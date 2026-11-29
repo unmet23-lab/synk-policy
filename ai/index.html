@@ -52,6 +52,12 @@
 }
 @media (prefers-reduced-motion:reduce){.tour-tabs button{transition:none}}
 </style>
+<style>
+.teachers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g4) var(--split-gap);align-items:start}
+.teachers .teacher{grid-template-columns:1fr;gap:var(--g3)}
+.teachers .teacher-say{align-self:start}
+@media (max-width:900px){.teachers{grid-template-columns:1fr}}
+</style>
 <link rel="stylesheet" href="/assets/v11/detail.css?v=4388ce1eb4fd">
 </head>
 <body data-tone="light">
@@ -143,16 +149,27 @@ const fit=()=>{place(now(),false);edge();};addEventListener('resize',fit);docume
       <h2>써 본 사람이 가르칩니다</h2>
       <p>자기 일을 AI로 돌리고, 그 과정을 채널에 공개해 온 사람이 섭니다.</p>
     </div>
+    <div class="teachers">
     <div class="teacher">
       <div class="teacher-pic"><img src="/assets/v11/d/t-yuho.webp" alt="양유호. 3D로 그린 인물이다." loading="lazy"></div>
       <div class="teacher-say">
-        <h3><small>강사 · SYNK 창업자</small>양유호</h3>
+        <h3><small>1인 기업 전문 강사</small>양유호</h3>
         <dl class="cv">
           <dt>강의</dt><dd>AI 특강 · 업무 자동화 입문 · 바이브코딩 · AI 영상</dd>
-          <dt>채널</dt><dd>유튜브 · 인스타그램 yuhobuilds</dd>
+          <dt>채널</dt><dd>인스타그램 synk.mn · yuhobuilds</dd>
         </dl>
         <a class="text-link" href="/founder/">창업자 소개 전체 보기 <span class="arr" aria-hidden="true">→</span></a>
       </div>
+    </div>
+    <div class="teacher">
+      <div class="teacher-pic"><img src="/assets/v11/d/t-jaeheon.webp" alt="김재헌. 3D로 그린 인물이다." loading="lazy"></div>
+      <div class="teacher-say">
+        <h3><small>강사</small>김재헌</h3>
+        <dl class="cv">
+          <dt>채널</dt><dd>jeo 808</dd>
+        </dl>
+      </div>
+    </div>
     </div>
     <p class="more-teachers">강사가 더 정해지면 이 자리에 더합니다.</p>
   </section>

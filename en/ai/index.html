@@ -51,6 +51,12 @@
 }
 @media (prefers-reduced-motion:reduce){.tour-tabs button{transition:none}}
 </style>
+<style>
+.teachers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g4) var(--split-gap);align-items:start}
+.teachers .teacher{grid-template-columns:1fr;gap:var(--g3)}
+.teachers .teacher-say{align-self:start}
+@media (max-width:900px){.teachers{grid-template-columns:1fr}}
+</style>
 <link rel="stylesheet" href="/assets/v11/detail.css?v=4388ce1eb4fd">
 <link rel="stylesheet" href="/assets/v11/en-fix.css?v=f6b218aa8dd1">
 </head>
@@ -140,19 +146,30 @@ const fit=()=>{place(now(),false);edge();};addEventListener('resize',fit);docume
   <section class="sec">
     <div class="sec-head">
       <p class="tag">Teacher</p>
-      <h2>Taught by someone who uses it</h2>
-      <p>The person at the front runs his own work on AI and has shared the process openly on his channels.</p>
+      <h2>Taught by people who use it</h2>
+      <p>The people at the front run their own work on AI and share the process openly on their channels.</p>
     </div>
+    <div class="teachers">
     <div class="teacher">
       <div class="teacher-pic"><img src="/assets/v11/d/t-yuho.webp" alt="Yuho Yang. A figure drawn in 3D." loading="lazy"></div>
       <div class="teacher-say">
-        <h3><small>Instructor · Founder of SYNK</small>Yuho Yang</h3>
+        <h3><small>Instructor for one-person businesses</small>Yuho Yang</h3>
         <dl class="cv">
           <dt>Lectures</dt><dd>Hands-on AI lecture · Intro to work automation · Vibe coding · AI video</dd>
-          <dt>Channels</dt><dd>YouTube · Instagram yuhobuilds</dd>
+          <dt>Channels</dt><dd>Instagram synk.mn · yuhobuilds</dd>
         </dl>
         <a class="text-link" href="/en/founder/">See the full founder profile <span class="arr" aria-hidden="true">→</span></a>
       </div>
+    </div>
+    <div class="teacher">
+      <div class="teacher-pic"><img src="/assets/v11/d/t-jaeheon.webp" alt="Jaeheon Kim. A figure drawn in 3D." loading="lazy"></div>
+      <div class="teacher-say">
+        <h3><small>Instructor</small>Jaeheon Kim</h3>
+        <dl class="cv">
+          <dt>Channel</dt><dd>jeo 808</dd>
+        </dl>
+      </div>
+    </div>
     </div>
     <p class="more-teachers">More instructors will be added here as they are confirmed.</p>
   </section>
