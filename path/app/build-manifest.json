@@ -6,7 +6,7 @@
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
     "sha256": "c6d92d0b8f9c6b79209e041f402d2bf98d783d4ee6e6c49f60f97cd14bc6ecae",
-    "esbuildVersion": "0.28.2"
+    "esbuildVersion": "0.28.1"
   },
   "sourceFiles": [
     {
@@ -55,7 +55,7 @@
     },
     {
       "file": "experiences/path-app/channel-data.mjs",
-      "sha256": "24d15cbad39a1caad926d08eb3d684dc4f914934a61ae358ff7a67199ff7f7f4"
+      "sha256": "2a61991ee445254435d49efbe57480f73a9cbd668619d6a854031e69dbf3237b"
     },
     {
       "file": "experiences/path-app/channel-ui.mjs",
@@ -67,7 +67,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "dd6209164e3341e1faa1e1de8cf399b0814cb1301e6fc4e5f0cda7ea4d9a4b0b"
+      "sha256": "b77005ef306b735ca621ecaf69f7b395bc5135317e84a1b9e1a34de321c042aa"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -79,7 +79,7 @@
     },
     {
       "file": "experiences/path-app/docs-data.mjs",
-      "sha256": "d45fd2acdabc17d2db8a7ea28a4ef9c1e83b7f0d6861b5bf1cb8f5b505be1736"
+      "sha256": "1c7a8d69874844d17c3d74dc87c6dfbd11bfc71d46c0833bb286320a0da6cd1a"
     },
     {
       "file": "experiences/path-app/document.mjs",
@@ -119,7 +119,7 @@
     },
     {
       "file": "experiences/path-app/study-data.mjs",
-      "sha256": "48572938b8b0abb597bdce688a26a64e479b2f10647c8339116736b055670308"
+      "sha256": "fbcff9050f3f29069cac38593d0d694ce2ed06d2de403defa755062ef12f22ed"
     },
     {
       "file": "experiences/path-app/study-profile.mjs",
@@ -165,8 +165,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 580763,
-      "sha256": "1416c25ab569ed8102771f587fea87f5113af45c75686adc6baaa97a1ec40d33"
+      "bytes": 583854,
+      "sha256": "b97014972f5dbb4e46901c11ab1cd5086a51a28c565fe01f21e5a332e6ea6103"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -221,7 +221,7 @@
     {
       "name": "index.html",
       "bytes": 3578,
-      "sha256": "5ed297feb82a53ff43794ce0241dc49ea41e87125281fc21024810c09b28b58c"
+      "sha256": "6d6e85dafb765a3fc26262fb52d5a1b2399da4814a781c8966a9039f8da26884"
     }
   ],
   "transformations": [
@@ -232,7 +232,7 @@
   ],
   "regression": {
     "checkedAgainst": "https://synk.im/path/app/app.mjs",
-    "compared": 31
+    "compared": 33
   },
   "limitations": {
     "registrationVerified": false,
