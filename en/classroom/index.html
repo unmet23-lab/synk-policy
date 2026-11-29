@@ -20,6 +20,25 @@
 <link rel="stylesheet" href="/assets/v11/en-fix.css?v=f6b218aa8dd1">
 <style id="synk-launch-offset">.nav{top:var(--synk-launch-h,0px)}</style>
 <script src="/assets/launch-notice.js" defer></script>
+<style id="classroom-year">
+.say3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,26px);width:100%;counter-reset:s}
+.say3 li{counter-increment:s;display:grid;gap:8px;align-content:start;padding-top:18px;border-top:1.5px solid var(--ink)}
+.say3 li::before{content:counter(s,decimal-leading-zero);font:700 clamp(14px,1.11vw,16px)/1 var(--sans);font-variant-numeric:tabular-nums}
+.e-fig.viz .say3 li>b{font:var(--t-h4);font-size:clamp(19px,1.8vw,26px);letter-spacing:-.025em;white-space:normal}
+.say3 span{font:var(--t-body)}
+.js .say3 li{transition:opacity .6s,transform .7s var(--ease);transition-delay:calc(.9s + var(--i,0) * .16s)}
+.js .e-fig:not(.in) .say3 li{opacity:0;transform:translateY(14px)}
+.years li small{display:block;margin-top:6px;font:var(--t-body);letter-spacing:-.012em}
+.sec .e-fig.years{max-width:none}
+.refs{margin:var(--g3) var(--wide) 0;font:var(--t-cap);color:var(--cap)}
+.refs summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
+.refs summary::-webkit-details-marker{display:none}
+.refs summary::after{content:"+";font-weight:500}
+.refs[open] summary::after{content:"−"}
+.refs p{margin-top:12px;max-width:60em}
+.refs a{border-bottom:1px solid currentColor;white-space:nowrap}
+@media (max-width:900px){.say3{grid-template-columns:1fr}.bar90 i{white-space:normal}.bar90 .hot i{font-size:19px;font-weight:700}}
+</style>
 </head>
 <body data-tone="light">
 <nav class="nav" aria-label="Main menu">
@@ -47,10 +66,17 @@
       <li><b>6 months</b><span>app extension if you miss Level 4</span></li>
     </ul>
     <ol>
-      <li class="e first"><div class="e-say"><span class="e-no">Speaking</span><h2 class="e-claim">Of every 90 minutes,<br><mark>30 are spoken together.</mark></h2><p class="e-proof">You settle on your own view, listen to a friend’s reasons, and explain your final choice yourself.</p></div><figure class="e-fig viz split" aria-label="Of the 90 minutes of class, 30 are spent speaking together"><div class="bar90"><span class="rest"><i>90-minute class</i></span><span class="hot"><b><span data-count="30">30</span><small>min</small></b><i>Speaking together</i></span></div></figure></li>
+      <li class="e first"><div class="e-say"><span class="e-no">Speaking</span><h2 class="e-claim">Of every 90 minutes,<br><mark>30 are spoken together.</mark></h2><p class="e-proof">You settle on your own view, listen to a friend’s reasons, and explain your final choice yourself.</p></div><figure class="e-fig viz split" aria-label="Of the 90 minutes of class, 30 are spent speaking together"><div class="bar90"><span class="rest"><i>90-minute class</i></span><span class="hot"><b><span data-count="30">30</span><small>min</small></b><i>Speaking together</i></span></div><ol class="say3" aria-label="The three steps of the 30 minutes spoken together"><li style="--i:0"><b>Decide what you think</b><span>Choose before you hear anyone else’s answer.</span></li><li style="--i:1"><b>Discuss together</b><span>Ask for reasons and agree how everyone takes part.</span></li><li style="--i:2"><b>Explain your decision</b><span>Say what you kept and what you changed.</span></li></ol></figure></li>
       <li class="e"><div class="e-say"><span class="e-no">K-pop · K-drama</span><h2 class="e-claim">Verbs <mark>with the body</mark>,<br>lines <mark>inside a scene.</mark></h2><p class="e-proof">You warm up with a teacher who majored in dance, and at weekend workshops you make one piece of work each term.</p></div><figure class="e-fig verbs"><b class="spin">돌다 (turn)</b><b class="stop">멈추다 (stop)</b></figure></li>
       <li class="e"><div class="e-say"><span class="e-no">Classroom and app</span><h2 class="e-claim">What you fix in class,<br><mark>the app brings back.</mark></h2><p class="e-proof">If you fall short of Level 4 in your first TOPIK after finishing the course, we extend your app account by 6 months.</p></div><figure class="e-fig viz months" aria-label="App account extended by 6 months"><b class="vnum"><span data-count="6">6</span><small>months</small></b><ol><li></li><li></li><li></li><li></li><li></li><li></li></ol></figure></li>
     </ol>
+  </section>
+
+  <section class="sec" id="year">
+    <div class="sec-head"><p class="tag">One-year course</p><h2>One year to get ready to study and live in Korea</h2><p>You build four things over the year.</p></div>
+    <ol class="lines five"><li><span class="no">01</span><h3>Korean</h3><p>Use the grammar and expressions from the textbooks <b>in conversation and games.</b></p></li><li><span class="no">02</span><h3>Teamwork</h3><p>Explain the reasons behind your choices in team projects, <b>in Korean.</b></p></li><li><span class="no">03</span><h3>Portfolio</h3><p>Collect the writing you revised and <b>the roles you took on.</b></p></li><li><span class="no">04</span><h3>Interviews</h3><p>Practise visa interviews and unfamiliar everyday situations <b>before they happen.</b></p></li></ol>
+    <div class="sec-head"><p class="tag">Every eight weeks</p><h2>Even with AI, you make the call</h2><p>Every eight weeks you choose what to take on next. What you make with your crew goes into your portfolio with the reasons you revised it.</p></div>
+    <figure class="e-fig viz years" aria-label="Four steps that repeat every eight weeks"><b class="vnum"><span data-count="8">8</span><small>weeks</small></b><ul><li>Set a goal<small>Pick a challenge when you start and every eight weeks.</small></li><li>Make it together<small>Your crew splits the roles and finishes the work.</small></li><li>Revise<small>Use the teacher’s feedback and try again.</small></li><li>Record the process<small>Keep the reasons for each revision in your portfolio.</small></li></ul></figure>
   </section>
 
   <section class="sec">
@@ -60,6 +86,7 @@
         <li class="on" tabindex="0"><span class="no">01</span><h3>Conversation with a native Korean speaker</h3><p>You fix pronunciation and honorifics, and <b>answer in your own words</b> even when the question is one you did not expect.</p></li>
         <li tabindex="0"><span class="no">02</span><h3>The “Synapse” textbooks</h3><p>Six grammar volumes and two conversation volumes. <b>The manuscripts for all eight are finished.</b></p></li>
         <li tabindex="0"><span class="no">03</span><h3>Interviews and daily life</h3><p>Visa interviews and unfamiliar everyday situations are <b>practised in VR beforehand.</b></p></li>
+        <li tabindex="0"><span class="no">04</span><h3>English classes</h3><p>From introductions to presentations, <b>taught separately at your level.</b></p></li>
       </ol>
       <div class="hang-stage">
         <div class="hang-pane on">
@@ -84,13 +111,21 @@
           </div></div>
           <p class="hang-foot"><span>Actual screens from the PATH app.</span><a href="/path/app/">Open the PATH app →</a></p>
         </div>
-        <div class="hang-no" aria-hidden="true"><b>0</b><span><i>1</i><i>2</i><i>3</i></span></div>
+        <div class="hang-pane">
+          <div class="hang-scroll"><div class="hang-line"><svg class="cord" aria-hidden="true"><path class="cord-sh"/><path class="cord-ln"/></svg>
+            <div class="hc" data-rest="-.022"><span class="pin" aria-hidden="true"><i></i><i></i></span><div class="hc-box"><div class="hc-face rec"><p class="hc-top">English classes</p><ol class="hc-list"><li><div><b>Introductions</b></div><span>01</span></li><li><div><b>Reading sources</b></div><span>02</span></li><li><div><b>Email</b></div><span>03</span></li><li><div><b>Presentations</b></div><span>04</span></li></ol></div></div></div>
+          </div></div>
+          <p class="hang-foot"><span>Dates will be in the enrolment notice.</span></p>
+        </div>
+        <div class="hang-no" aria-hidden="true"><b>0</b><span><i>1</i><i>2</i><i>3</i><i>4</i></span></div>
       </div>
     </div>
     <div class="credo"><p class="quote">What I came to see as most important was knowing <em>the character of each and every student</em>.</p><span>Yuho Yang · Lead teacher</span></div>
   </section>
 
   <p class="fine">These are the operating standards for a course that is preparing to open. Dates and conditions for taking part will be given in the enrolment notice. Teachers will be added once the opening is set. We do not guarantee that you will pass.</p>
+
+  <details class="refs"><summary>Research and school examples behind the movement classes</summary><p>On exercise and memory we drew on John Ratey of Harvard Medical School and the Naperville Central High School case. We also drew on Finland’s Schools on the Move and the Max Planck Institute’s research on gesture and vocabulary memory. These informed the class design. They are not measurements of our classes.</p><p><a href="https://www.health.harvard.edu/mind-and-mood/get-your-heart-pumping-in-the-fight-against-forgetfulness" target="_blank" rel="noopener">Harvard Health · John Ratey ↗</a> · <a href="https://iphionline.org/wp-content/uploads/2020/01/P.E._Case_Study_Naperville.pdf" target="_blank" rel="noopener">IPHI · Naperville case ↗</a> · <a href="https://liikkuvakoulu.fi/en/home/" target="_blank" rel="noopener">Finland · Schools on the Move ↗</a> · <a href="https://www.mpg.de/8934791/learning-senses-vocabulary" target="_blank" rel="noopener">Max Planck · gesture and vocabulary ↗</a></p></details>
 
   <p class="sns" data-sns=""><span>SNS</span><a href="https://www.instagram.com/synk.mn/" target="_blank" rel="noopener" aria-label="SYNK LAB Instagram">Instagram</a><a href="https://www.facebook.com/synkworld" target="_blank" rel="noopener" aria-label="SYNK LAB Facebook">Facebook</a></p>
 

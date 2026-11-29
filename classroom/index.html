@@ -20,6 +20,25 @@
 <script src="/assets/v11/loop-20261127/loop.js?v=6b4329654e89" defer></script>
 <style id="synk-launch-offset">.nav{top:var(--synk-launch-h,0px)}</style>
 <script src="/assets/launch-notice.js" defer></script>
+<style id="classroom-year">
+.say3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,26px);width:100%;counter-reset:s}
+.say3 li{counter-increment:s;display:grid;gap:8px;align-content:start;padding-top:18px;border-top:1.5px solid var(--ink)}
+.say3 li::before{content:counter(s,decimal-leading-zero);font:700 clamp(14px,1.11vw,16px)/1 var(--sans);font-variant-numeric:tabular-nums}
+.e-fig.viz .say3 li>b{font:var(--t-h4);font-size:clamp(19px,1.8vw,26px);letter-spacing:-.025em;white-space:normal}
+.say3 span{font:var(--t-body)}
+.js .say3 li{transition:opacity .6s,transform .7s var(--ease);transition-delay:calc(.9s + var(--i,0) * .16s)}
+.js .e-fig:not(.in) .say3 li{opacity:0;transform:translateY(14px)}
+.years li small{display:block;margin-top:6px;font:var(--t-body);letter-spacing:-.012em}
+.sec .e-fig.years{max-width:none}
+.refs{margin:var(--g3) var(--wide) 0;font:var(--t-cap);color:var(--cap)}
+.refs summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
+.refs summary::-webkit-details-marker{display:none}
+.refs summary::after{content:"+";font-weight:500}
+.refs[open] summary::after{content:"−"}
+.refs p{margin-top:12px;max-width:60em}
+.refs a{border-bottom:1px solid currentColor;white-space:nowrap}
+@media (max-width:900px){.say3{grid-template-columns:1fr}.bar90 i{white-space:normal}.bar90 .hot i{font-size:19px;font-weight:700}}
+</style>
 </head>
 <body data-tone="light">
 <nav class="nav" aria-label="주 메뉴">
@@ -47,10 +66,17 @@
       <li><b>6개월</b><span>4급에 못 미치면 앱 연장</span></li>
     </ul>
     <ol>
-      <li class="e first"><div class="e-say"><span class="e-no">말하기</span><h2 class="e-claim">90분 가운데<br><mark>30분은 함께 말합니다.</mark></h2><p class="e-proof">내 생각을 정하고, 친구의 이유를 듣고, 마지막 선택을 스스로 설명합니다.</p></div><figure class="e-fig viz split" aria-label="수업 90분 가운데 30분은 함께 말한다"><div class="bar90"><span class="rest"><i>수업 90분</i></span><span class="hot"><b><span data-count="30">30</span><small>분</small></b><i>함께 말하기</i></span></div></figure></li>
+      <li class="e first"><div class="e-say"><span class="e-no">말하기</span><h2 class="e-claim">90분 가운데<br><mark>30분은 함께 말합니다.</mark></h2><p class="e-proof">내 생각을 정하고, 친구의 이유를 듣고, 마지막 선택을 스스로 설명합니다.</p></div><figure class="e-fig viz split" aria-label="수업 90분 가운데 30분은 함께 말한다"><div class="bar90"><span class="rest"><i>수업 90분</i></span><span class="hot"><b><span data-count="30">30</span><small>분</small></b><i>함께 말하기</i></span></div><ol class="say3" aria-label="함께 말하는 30분의 세 단계"><li style="--i:0"><b>내 생각 정하기</b><span>친구의 답을 듣기 전에 먼저 고릅니다.</span></li><li style="--i:1"><b>함께 의논하기</b><span>이유를 묻고, 모두가 참여할 방법을 정합니다.</span></li><li style="--i:2"><b>내 판단 설명하기</b><span>무엇을 그대로 두고 무엇을 바꿀지 스스로 말합니다.</span></li></ol></figure></li>
       <li class="e"><div class="e-say"><span class="e-no">K-POP · K드라마</span><h2 class="e-claim">동사는 <mark>몸으로</mark>,<br>대사는 <mark>장면 안에서.</mark></h2><p class="e-proof">댄스 전공 강사와 몸을 풀고, 주말 워크숍에서 한 학기에 작품 한 편을 만듭니다.</p></div><figure class="e-fig verbs"><b class="spin">돌다</b><b class="stop">멈추다</b></figure></li>
       <li class="e"><div class="e-say"><span class="e-no">교실과 앱</span><h2 class="e-claim">교실에서 고친 말을<br><mark>앱이 다시 꺼냅니다.</mark></h2><p class="e-proof">과정을 마친 뒤 첫 TOPIK에서 4급에 못 미치면 앱 계정을 6개월 연장합니다.</p></div><figure class="e-fig viz months" aria-label="앱 계정 6개월 연장"><b class="vnum"><span data-count="6">6</span><small>개월</small></b><ol><li></li><li></li><li></li><li></li><li></li><li></li></ol></figure></li>
     </ol>
+  </section>
+
+  <section class="sec" id="year">
+    <div class="sec-head"><p class="tag">1년 과정</p><h2>한국에서 공부하고 살 준비, 1년</h2><p>1년 동안 네 가지를 갖춥니다.</p></div>
+    <ol class="lines five"><li><span class="no">01</span><h3>한국어</h3><p>교재로 익힌 문법과 표현을 <b>대화와 게임에서 써 봅니다.</b></p></li><li><span class="no">02</span><h3>판단과 협업</h3><p>팀 프로젝트에서 내 선택의 이유를 <b>한국어로 말합니다.</b></p></li><li><span class="no">03</span><h3>포트폴리오</h3><p>쓰고 고친 글과 맡은 역할을 <b>모아 둡니다.</b></p></li><li><span class="no">04</span><h3>면접과 생활</h3><p>비자 면접과 낯선 생활 상황을 <b>미리 연습합니다.</b></p></li></ol>
+    <div class="sec-head"><p class="tag">8주마다</p><h2>AI를 써도, 판단은 내가 합니다</h2><p>8주마다 도전할 목표를 고릅니다. 크루와 만든 결과물은 고친 이유까지 포트폴리오에 남깁니다.</p></div>
+    <figure class="e-fig viz years" aria-label="8주마다 도는 네 단계"><b class="vnum"><span data-count="8">8</span><small>주</small></b><ul><li>목표 정하기<small>입학할 때와 8주마다 도전할 일을 고릅니다.</small></li><li>함께 만들기<small>크루가 역할을 나눠 끝까지 완성합니다.</small></li><li>고쳐 보기<small>선생님의 피드백을 보고 다시 해 봅니다.</small></li><li>과정 남기기<small>고친 이유까지 포트폴리오에 담습니다.</small></li></ul></figure>
   </section>
 
   <section class="sec">
@@ -60,6 +86,7 @@
         <li class="on" tabindex="0"><span class="no">01</span><h3>한국인 원어민 회화</h3><p>발음과 높임말을 고치고, 예상하지 못한 질문에도 <b>내 말로 답합니다.</b></p></li>
         <li tabindex="0"><span class="no">02</span><h3>교재 「시냅스」</h3><p>문법 여섯 권과 회화 두 권. <b>여덟 권의 원고를 마쳤습니다.</b></p></li>
         <li tabindex="0"><span class="no">03</span><h3>면접과 생활</h3><p>비자 면접과 낯선 생활 상황을 <b>VR로 미리 연습합니다.</b></p></li>
+        <li tabindex="0"><span class="no">04</span><h3>영어 수업</h3><p>자기소개부터 발표까지 <b>수준에 맞춰 따로 배웁니다.</b></p></li>
       </ol>
       <div class="hang-stage">
         <div class="hang-pane on">
@@ -84,13 +111,21 @@
           </div></div>
           <p class="hang-foot"><span>PATH 앱의 실제 화면입니다.</span><a href="/path/app/">PATH 앱 열기 →</a></p>
         </div>
-        <div class="hang-no" aria-hidden="true"><b>0</b><span><i>1</i><i>2</i><i>3</i></span></div>
+        <div class="hang-pane">
+          <div class="hang-scroll"><div class="hang-line"><svg class="cord" aria-hidden="true"><path class="cord-sh"/><path class="cord-ln"/></svg>
+            <div class="hc" data-rest="-.022"><span class="pin" aria-hidden="true"><i></i><i></i></span><div class="hc-box"><div class="hc-face rec"><p class="hc-top">영어 수업</p><ol class="hc-list"><li><div><b>자기소개</b></div><span>01</span></li><li><div><b>자료 읽기</b></div><span>02</span></li><li><div><b>이메일</b></div><span>03</span></li><li><div><b>발표</b></div><span>04</span></li></ol></div></div></div>
+          </div></div>
+          <p class="hang-foot"><span>일정은 모집 안내에서 알려 드립니다.</span></p>
+        </div>
+        <div class="hang-no" aria-hidden="true"><b>0</b><span><i>1</i><i>2</i><i>3</i><i>4</i></span></div>
       </div>
     </div>
     <div class="credo"><p class="quote">가장 중요하다고 생각한 것은 <em>학생 한 명 한 명의 성향</em>을 아는 일이었습니다.</p><span>양유호 · 대표 강사</span></div>
   </section>
 
   <p class="fine">개원을 준비하는 과정의 운영 기준입니다. 일정과 참여 조건은 모집 안내에서 알려 드립니다. 강사진은 개원이 정해지면 더합니다. 합격을 보장하지 않습니다.</p>
+
+  <details class="refs"><summary>몸을 쓰는 수업에 참고한 연구와 학교 사례</summary><p>운동과 기억의 관계는 하버드 의대 존 레이티의 연구와 네이퍼빌 중앙고 사례를 참고했습니다. 핀란드의 「움직이는 학교」와 막스플랑크 연구소의 몸짓과 어휘 기억 연구도 참고했습니다. 수업 설계에 참고한 자료이며 교실 수업의 효과를 검증한 결과는 아닙니다.</p><p><a href="https://www.health.harvard.edu/mind-and-mood/get-your-heart-pumping-in-the-fight-against-forgetfulness" target="_blank" rel="noopener">Harvard Health · 존 레이티 ↗</a> · <a href="https://iphionline.org/wp-content/uploads/2020/01/P.E._Case_Study_Naperville.pdf" target="_blank" rel="noopener">IPHI · 네이퍼빌 사례 ↗</a> · <a href="https://liikkuvakoulu.fi/en/home/" target="_blank" rel="noopener">핀란드 · 움직이는 학교 ↗</a> · <a href="https://www.mpg.de/8934791/learning-senses-vocabulary" target="_blank" rel="noopener">막스플랑크 · 몸짓과 어휘 ↗</a></p></details>
 
   <p class="sns" data-sns><span>SNS</span><a href="https://www.instagram.com/synk.mn/" target="_blank" rel="noopener" aria-label="SYNK LAB Instagram">Instagram</a><a href="https://www.facebook.com/synkworld" target="_blank" rel="noopener" aria-label="SYNK LAB Facebook">Facebook</a></p>
 
