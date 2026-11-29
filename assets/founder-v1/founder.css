@@ -1,5 +1,5 @@
-@font-face{font-family:'FO Serif';src:url(/assets/founder-v1/serif-ko.woff2?v=5c8ad5c30dc1) format('woff2');font-weight:300;font-display:swap}
-@font-face{font-family:'FO Serif Latin';src:url(/assets/founder-v1/serif-latin.woff2?v=86698481b268) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'FO Serif';src:url(/assets/founder-v1/serif-ko.woff2?v=67f38d330ecd) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'FO Serif Latin';src:url(/assets/founder-v1/serif-latin.woff2?v=4d2837eba837) format('woff2');font-weight:300;font-display:swap}
 @font-face{font-family:'FO Num';src:url(/assets/founder-v1/num.woff2?v=d605808ae8ac) format('woff2');font-weight:100 900;font-display:swap}
 :root{--edge:max(var(--gut),calc((100vw - 1360px)/2 + var(--gut)));--y:#FED027;--ink:#141414;--mute:rgba(20,20,20,.64);--card:#FFFCF3;--wait:#E5401F;--ease:cubic-bezier(.2,.7,.2,1);
   --label:#1D1D1F;--label2:rgba(60,60,67,.82);--glass:rgba(255,254,250,.93);--hair:rgba(0,0,0,.08);
