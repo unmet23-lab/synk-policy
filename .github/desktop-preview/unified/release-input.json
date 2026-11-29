@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.14",
-  "releaseId": "platform-preview-0.5.14",
-  "buildId": "20261126.5",
+  "version": "0.5.15",
+  "releaseId": "platform-preview-0.5.15",
+  "buildId": "20261129.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "1b0c2a0093c0e1d3dae4936b8cf2d662568136785d0e125e40bd6ca585910a14",
+  "sourceHash": "ca56c7328aae45ef565c61c11a5cd9381e0505f20f19a36ff80f66ef758fad95",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -612,8 +612,8 @@
     },
     {
       "path": "src/blake2b.cjs",
-      "bytes": 6346,
-      "sha256": "42471baab9c22f75d8067187e8e5bf81aeca2ad6d05e1e63ef4f538afd37b9b6"
+      "bytes": 8288,
+      "sha256": "9208c11c11e561c3e9a40850f305c084006deb2cdb40dab5277f9b6734887500"
     },
     {
       "path": "src/care-account.cjs",
@@ -824,6 +824,16 @@
       "path": "src/messenger-teacher.cjs",
       "bytes": 3458,
       "sha256": "c4cb224f4185f62ece125ed200642de57c7021f3b295995153087b25276696f8"
+    },
+    {
+      "path": "src/native/solio-install-blake2b-LICENSE.txt",
+      "bytes": 11806,
+      "sha256": "4fc944c16ced43fc49017ca2088ab69413946bda51ef71bf8efbb21e47719781"
+    },
+    {
+      "path": "src/native/solio-install-blake2b.wasm",
+      "bytes": 23275,
+      "sha256": "0f647522cb1d8ba3110794c4486afa0df5a611dd05893ddab1a86454ac961520"
     },
     {
       "path": "src/native/tray-memory-win-x64.node",
