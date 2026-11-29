@@ -36,7 +36,10 @@ test('odiff 결과 가르기: 아주 작은 차이는 같음, 기준 파일이 �
   assert.equal(classify(null), 'missing');
 });
 
-test('흔들림 판정: 바이트가 같으면 안정 · 다르면 near가 참일 때만 안정(뒤 장을 남김) · near가 없거나 늘 거짓이면 흔들림', async () => {
+test('흔들림 판정: 바이트가 같으면 안정 · 다르면 near가 참일 때만 안정(뒤 장을 남김) · near가 없거나 늘 거짓이면 흔들림', async t => {
+  // nearShot은 dir에 0-a.jpg 같은 고정 이름을 쓴다 — 같은 PC에서 동시에 돌려도 부딪치지 않게 시험마다 새 폴더(11-29)
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-near-unit-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
   const page = {waitForTimeout: async () => {}};
   const seq = list => { let i = 0; return async () => list[Math.min(i++, list.length - 1)]; };
   const [A, B, C] = ['a', 'b', 'c'].map(s => Buffer.from(s));
@@ -52,9 +55,10 @@ test('흔들림 판정: 바이트가 같으면 안정 · 다르면 near가 참�
   assert.deepEqual(await stableShot(page, seq([A, B, C, A, B, C]), {near: no}), {image: C, unstable: true, near: false, shots: 6});
   assert.equal((await stableShot(page, seq([A, B, C, A, B, C]))).unstable, true, 'near가 없으면 옛 판정(바이트) 그대로');
   assert.equal((await stableShot(page, seq([[A, B], [A, B]]))).unstable, false, '나눠 찍은 조각도 바이트가 모두 같으면 안정');
-  assert.equal(nearShot(null, os.tmpdir()), null, 'odiff가 없으면 near도 없다');
-  assert.equal(await nearShot({compare: async () => ({match: true})}, os.tmpdir())([A], [A, B]), false, '조각 수가 다르면 거짓');
-  assert.equal(await nearShot({compare: async () => { throw new Error('odiff 실패'); }}, os.tmpdir())(A, B), false, '견주기가 실패하면 거짓');
+  assert.equal(nearShot(null, dir), null, 'odiff가 없으면 near도 없다');
+  assert.equal(await nearShot({compare: async () => ({match: true})}, dir)([A], [A, B]), false, '조각 수가 다르면 거짓');
+  assert.equal(await nearShot({compare: async () => { throw new Error('odiff 실패'); }}, dir)(A, B), false, '견주기가 실패하면 거짓');
+  assert.deepEqual(fs.readdirSync(dir), [], '견줄 그림은 견준 뒤 지운다');
 });
 
 test('axe 견주기: 기준에 없던 규칙과 곳 수가 는 규칙만 새것, 무거운 것부터', () => {
@@ -90,6 +94,13 @@ test('요약 줄: 기준이 없으면 올리는 명령을, 있으면 달라진 �
   assert.match(some, /`node tools\/공개\.js 기준 --점검 9 <쪽 경로…>`/);
   assert.match(some, /흔들림.*\/world\/ 컴퓨터/);
   assert.match(some, /치명 1 · 심각 0/);
+  assert.ok(!/거의 같음/.test(some), 'near가 없으면 그 줄을 보이지 않는다');
+  const nearOnly = summaryLines({baseline: null, checked: 2, same: 0, changed: [], layout: [], missing: [], unstable: [], removed: [], errors: [],
+    near: [{route: '/', device: 'desktop'}, {route: '/en/', device: 'mobile'}]}, null).join('\n');
+  assert.match(nearOnly, /거의 같음으로 안정 2장.*\/ 컴퓨터, \/en\/ 휴대폰.*그림을 열어/, '기준이 없을 때도 near 쪽을 보인다(처음 --전부로 올릴 때 볼 것)');
+  const many = summaryLines({baseline: null, checked: 50, same: 0, changed: [], layout: [], missing: [], unstable: [], removed: [], errors: [],
+    near: Array.from({length: 23}, (_, i) => ({route: `/p${i}/`, device: 'desktop'}))}, null).join('\n');
+  assert.match(many, /거의 같음으로 안정 23장.*\/p19\/ 컴퓨터 … 외 3장/);
 });
 
 // 실제로 찍고 견주기: 이 PC 고리 주소의 작은 쪽 하나. 플레이라이트·odiff가 없으면(손으로 돌릴 때) 건너뛴다.

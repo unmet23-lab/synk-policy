@@ -252,6 +252,9 @@ export function summaryLines(visual, a11y) {
       if (visual.changed.length || visual.layout.length) lines.push(`  - 의도한 변경이면 \`${update}\`로 그 쪽만 기준을 바꾼다. 차이 그림은 아티팩트 site-check-screens의 visual/`);
     }
     if (visual.unstable.length) lines.push(`- 흔들림(두 번 잇달아 같은 그림이 안 나와 견주지 않음): ${visual.unstable.slice(0, 10).map(who).join(', ')}`);
+    // 거의 같음은 잇단 두 장만 본다 — 조금씩 계속 그려지는 쪽은 그리다 만 그림이 안정으로 남을 수 있다(11-21 최종 검수 재현, 11-29)
+    const near = visual.near || [];
+    if (near.length) lines.push(`- 거의 같음으로 안정 ${near.length}장(바이트는 달랐고 odiff로 같음): ${near.slice(0, 20).map(who).join(', ')}${near.length > 20 ? ` … 외 ${near.length - 20}장` : ''} — 기준으로 올리기 전에 그림을 열어 끝까지 그려졌는지 본다`);
     for (const e of visual.errors.slice(0, 5)) lines.push(`- 캡처 오류: ${e}`);
   }
   if (a11y) {
