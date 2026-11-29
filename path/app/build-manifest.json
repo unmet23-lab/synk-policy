@@ -5,7 +5,7 @@
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "db37f09bc8f0c5a80fd9516f161b96e75af29342496c4a8d2624c607688df63b",
+    "sha256": "c6d92d0b8f9c6b79209e041f402d2bf98d783d4ee6e6c49f60f97cd14bc6ecae",
     "esbuildVersion": "0.28.2"
   },
   "sourceFiles": [
@@ -51,15 +51,15 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "7a1b37886727ebe57be4bdd069a9986a551747e6758db74d9574e5d0872c1ab1"
+      "sha256": "72626bf2c3abca9f2ae4e9cd89acaf5b08f2d3203f0a3f159702bf8224b857ce"
     },
     {
       "file": "experiences/path-app/channel-data.mjs",
-      "sha256": "50c7b8090fb2fc453654adfbb7095e89d2fa4baf76460af7f9cf188975b5d50e"
+      "sha256": "24d15cbad39a1caad926d08eb3d684dc4f914934a61ae358ff7a67199ff7f7f4"
     },
     {
       "file": "experiences/path-app/channel-ui.mjs",
-      "sha256": "95bd62ef7e5cd324080e003aa49100ef9c0ddff1587a2e145ed1f2ce80386715"
+      "sha256": "e5c54524effe75c673d992575595e356de072eca4c54f68455c01ee014c9d43b"
     },
     {
       "file": "experiences/path-app/consent-ui.mjs",
@@ -67,7 +67,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "695818031ec1b21f4248720d5be0cf11eccb1d6676982912069993e0f3ffa295"
+      "sha256": "dd6209164e3341e1faa1e1de8cf399b0814cb1301e6fc4e5f0cda7ea4d9a4b0b"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -79,11 +79,15 @@
     },
     {
       "file": "experiences/path-app/docs-data.mjs",
-      "sha256": "ba1259ab2dcab7a9b0138710689e23d5fbdf4d0320308aabff165c97bbe72e58"
+      "sha256": "d45fd2acdabc17d2db8a7ea28a4ef9c1e83b7f0d6861b5bf1cb8f5b505be1736"
     },
     {
       "file": "experiences/path-app/document.mjs",
       "sha256": "2fe10316bbfe549fb0cfa408c9135610d982cf213106193eb873b894bc4de16d"
+    },
+    {
+      "file": "experiences/path-app/freshness.mjs",
+      "sha256": "c09796216a8d6108228d45c6cab734899a3b5e33a24cc3c79ca7ff1e138b86b0"
     },
     {
       "file": "experiences/path-app/index.html",
@@ -115,7 +119,7 @@
     },
     {
       "file": "experiences/path-app/study-data.mjs",
-      "sha256": "9bcd366a53c8ad356985a7d26efb8baf2faecdb20911bdca3e7d16b98d2619ae"
+      "sha256": "48572938b8b0abb597bdce688a26a64e479b2f10647c8339116736b055670308"
     },
     {
       "file": "experiences/path-app/study-profile.mjs",
@@ -127,11 +131,11 @@
     },
     {
       "file": "experiences/path-app/study-ui.mjs",
-      "sha256": "470967222394bb64a94dc71c4ae2009144c7db08c30bffc2ba4f22f71aedce46"
+      "sha256": "2f3ba1572bb4e0cde510cb894e6979bdb298abf5f3892499ef6fcbedbbff68c6"
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "62826309a2351cf599e052020f04babb39cef121b364e69a7fe87dd1b7e0f306"
+      "sha256": "3be493ec872cea9e286469189c2a0e5860dabb9f7777024dd25d859dbfa28108"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -161,8 +165,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 566292,
-      "sha256": "d9fbe8f03bcad7a7470f500d624e08fc1bb78dd68ead8a056f2f62f1895a5b42"
+      "bytes": 580763,
+      "sha256": "1416c25ab569ed8102771f587fea87f5113af45c75686adc6baaa97a1ec40d33"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -206,8 +210,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 70698,
-      "sha256": "c3995d4d580452bb8ff2b681c2458338c89bbee58b8f295f10e8bf2e62b1b9a3"
+      "bytes": 69899,
+      "sha256": "e0ae2e435ef35338bf4284bfe5cd8bf59f2c86c97493a1c739087edd5666659a"
     },
     {
       "name": "config.json",
@@ -217,7 +221,7 @@
     {
       "name": "index.html",
       "bytes": 3578,
-      "sha256": "0504cf3d270fdfb5d0aa3ffcd68a9d653ab1f29b3bf6122730a861711a687f4e"
+      "sha256": "5ed297feb82a53ff43794ce0241dc49ea41e87125281fc21024810c09b28b58c"
     }
   ],
   "transformations": [
@@ -226,6 +230,10 @@
     "self-only script and style CSP, configured account origins",
     "entry cache tokens"
   ],
+  "regression": {
+    "checkedAgainst": "https://synk.im/path/app/app.mjs",
+    "compared": 31
+  },
   "limitations": {
     "registrationVerified": false,
     "realLoginVerified": false,
