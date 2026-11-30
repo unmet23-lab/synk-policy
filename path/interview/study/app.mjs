@@ -1478,6 +1478,10 @@ function render() {
   const s = getState(), active = ACTIVE.includes(s.phase);
   document.body.classList.toggle("in-session", active || s.phase === "complete");
   const step = s.phase === "complete" ? "3" : ["listening", "confirming", "reviewing"].includes(s.phase) ? "2" : ["question", "followup"].includes(s.phase) ? "1" : "0";
+  document.querySelectorAll(".steps li").forEach((li, i) => {
+    if (String(i + 1) === step) li.setAttribute("aria-current", "step");
+    else li.removeAttribute("aria-current");
+  });
   Object.assign(document.body.dataset, { phase: s.paused ? "paused" : s.phase, step, mode, mic: micActive ? "on" : "off", urgent: mode === "voice" && s.phase === "listening" && !s.paused && s.remainingSeconds <= 10 ? "on" : "off" });
   ui["phase-label"].textContent = s.paused ? "일시 정지" : PHASE[s.phase] || "";
   ui["turn-label"].textContent = active ? `${s.turn} / ${s.total}` : "";
@@ -1780,6 +1784,7 @@ async function listen() {
   partial = "";
   lastTick = performance.now();
   render();
+  if (!vr.active) ui["answer-area"].scrollIntoView?.({ block: "nearest" });
   if (mode !== "voice") {
     ui.answer.focus({ preventScroll: true });
     return;
