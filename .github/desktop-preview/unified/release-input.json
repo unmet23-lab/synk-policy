@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.15",
-  "releaseId": "platform-preview-0.5.15",
-  "buildId": "20261129.1",
+  "version": "0.5.16",
+  "releaseId": "platform-preview-0.5.16",
+  "buildId": "20261130.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "ca56c7328aae45ef565c61c11a5cd9381e0505f20f19a36ff80f66ef758fad95",
+  "sourceHash": "bf3e729483c21562ee8bd6b60c1b21fadfaa343f84b0401fa61a18f2bc7fde91",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -482,8 +482,8 @@
     },
     {
       "path": "renderer/site-visits-model.mjs",
-      "bytes": 24867,
-      "sha256": "b5cd39981f758a13d2a09b82467d1312f7bce3602e7f9de3981e11a544406ead"
+      "bytes": 31511,
+      "sha256": "45147a2f9da189736c9eaafe90a13cf40fbac2979a0d8dfa2592ef34d97ed7e4"
     },
     {
       "path": "renderer/sns-health-model.mjs",
@@ -817,8 +817,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 125833,
-      "sha256": "66e29c521f12e3818b2eb995d03ee7ddb3e747f743009e333e97f304168cf678"
+      "bytes": 125933,
+      "sha256": "fe98fb28728ff8be610315ed1aa05c824f1a0771d55ef8582241c99917e5a0da"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -1144,6 +1144,11 @@
       "path": "src/sign-in-return.cjs",
       "bytes": 2618,
       "sha256": "c41be9e3edfb9842cd952236ae82ba82d8b12d431dfd37cd0b727527cd87ebc6"
+    },
+    {
+      "path": "src/site-visit-outcomes.cjs",
+      "bytes": 6628,
+      "sha256": "a0905fa5e94c6968e01236198e03d80e3dc50e6129b323631662e0f31bd30ac2"
     },
     {
       "path": "src/site-visits.cjs",
