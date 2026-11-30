@@ -38,15 +38,15 @@ Windows 64비트와 Mac(Apple Silicon·Intel, macOS 13 이상)용 Preview 0.5.15
 
 K드라마 속 유학생이 되어, 한국어로 대답합니다. 상대가 먼저 말을 걸고, 소리 내어 대답해야 다음 장면이 열립니다.
 
-K드라마 상황극의 1화 장면 체험과 SYNK WORLD의 연습·게임은 지금 이용할 수 있습니다. 전체 말하기 시범판과 교재 「시냅스」는 준비 중입니다. SYNK는 2027년 2월에 정식 출시하고, 지금은 사전예약(https://synk.im/reserve/)을 받습니다.
+SYNK WORLD의 연습·게임은 지금 이용할 수 있습니다. K드라마 상황극 말하기 시범판과 교재 「시냅스」는 준비 중입니다. SYNK는 2027년 2월에 정식 출시하고, 지금은 사전예약(https://synk.im/reserve/)을 받습니다.
 
-- K드라마 상황극 — 1화 장면 체험은 지금 이용, 전체 시범판은 준비 중
+- K드라마 상황극 — 말하기 시범판 준비 중
 - SYNK WORLD — TOPIK 연습과 한국어 게임(지금 이용 · 미리보기)
 - SYNK 사전예약 — 2027년 2월 출시 안내(https://synk.im/reserve/)
 - TOPIK 4급 목표 정규 1년 과정(준비 중 · 개원 준비)
 - 교재 「시냅스」 8권(준비 중 · 원고 완성)
 
-[SYNK LAB 보기](https://synk.im/lab/)
+[한국어 쪽 보기](https://synk.im/korean/)
 
 ### SYNK SHIFT — AI 강의가 끝나면, 결과물 하나가 남습니다
 
@@ -58,7 +58,7 @@ K드라마 상황극의 1화 장면 체험과 SYNK WORLD의 연습·게임은 �
 - 학교 AI 진로 강의
 - 반나절 진단부터 시작하는 업무 자동화
 
-[SYNK SHIFT 보기](https://synk.im/shift/)
+[AI 강의 쪽 보기](https://synk.im/ai/)
 
 ### SYNK PULSE — 카메라 앞에서 10년, 배우가 AI 모델을 연출합니다
 
@@ -70,7 +70,7 @@ K드라마 상황극의 1화 장면 체험과 SYNK WORLD의 연습·게임은 �
 - 음악과 캐릭터 이야기
 - 작품 이용과 공동 제작 협업
 
-[SYNK PULSE 보기](https://synk.im/pulse/)
+[광고 쪽 보기](https://synk.im/studio/)
 
 ### SYNK PATH — 한국에 오기 전에, 먼저 해 봅니다
 
@@ -79,12 +79,12 @@ K드라마 상황극의 1화 장면 체험과 SYNK WORLD의 연습·게임은 �
 PATH 앱(대학 비교 · 서류 준비 · 입학 면접 연습), 서울 하루 일정, 요양보호사 면접 연습은 지금 써 볼 수 있고, 일자리 조건 알아보기와 한국 생활 정착을 준비하고 있습니다. 입학·비자·취업·체류를 보장하지 않습니다.
 
 - PATH 앱 · 대학 비교, 서류 준비, 입학 면접 연습(https://synk.im/path/app/)
-- 서울 하루 일정 · 무료, 가입 없이
+- 서울 하루 일정 · 무료, 가입 없이(https://synk.im/try/travel/)
 - 요양보호사 면접 연습(60~90초)
 - 일자리 조건 알아보기(준비 중)
 - 한국 생활 정착(준비 중)
 
-[SYNK PATH 보기](https://synk.im/path/)
+[유학 쪽 보기](https://synk.im/study-abroad/)
 
 ## 아틀라스
 
@@ -101,7 +101,6 @@ PATH 앱(대학 비교 · 서류 준비 · 입학 면접 연습), 서울 하루 
 
 아틀라스는 계속 개발하고 있습니다. 소개에는 아직 개발 중인 기능도 들어 있으며, 실제로 쓰이는 범위는 각 서비스에서 확인할 수 있습니다.
 
-[아틀라스 보기](https://synk.im/atlas/)
 
 ## 일하는 방식
 
@@ -125,14 +124,8 @@ PATH 앱(대학 비교 · 서류 준비 · 입학 면접 연습), 서울 하루 
 - [모임 · Community](https://synk.im/community/) · [English](https://synk.im/en/community/)
 - [AI 강의 · AI lectures](https://synk.im/ai/) · [English](https://synk.im/en/ai/)
 - [광고 · Ads](https://synk.im/studio/) · [English](https://synk.im/en/studio/)
-- [SYNK LAB](https://synk.im/lab/) · [English](https://synk.im/en/lab/)
-- [SYNK SHIFT](https://synk.im/shift/) · [English](https://synk.im/en/shift/)
-- [SYNK PULSE](https://synk.im/pulse/) · [English](https://synk.im/en/pulse/)
-- [SYNK PATH](https://synk.im/path/) · [English](https://synk.im/en/path/)
-- [Atlas](https://synk.im/atlas/) · [English](https://synk.im/en/atlas/)
 - [Founder](https://synk.im/founder/) · [English](https://synk.im/en/founder/)
-- [SYNK in Mongolian — SYNK-ийн танилцуулга — TOPIK бэлтгэл, солонгос хэлний сургалт](https://synk.im/mn/)
-- [Public company notes (Korean)](https://synk.im/knowledge.json) · [English](https://synk.im/en/knowledge.json)
+- [SYNK in Mongolian — Улаанбаатараас Солонгост суралцах бэлтгэл](https://synk.im/ub/)
 - [Privacy policy](https://synk.im/privacy/)
 - [Terms](https://synk.im/terms/)
 - [Data deletion](https://synk.im/data-deletion/)
@@ -141,7 +134,7 @@ PATH 앱(대학 비교 · 서류 준비 · 입학 면접 연습), 서울 하루 
 
 Everyone gets stuck somewhere different. We build AI that starts right there. We build Atlas, an engine that reads what one person has actually done and picks what they do next. Today SYNK does three things: Korean and study in Korea, AI lectures, and ads.
 
-- SYNK LAB — Say it, and the scene moves on. You are the student in a K-drama. Someone speaks first, and the next scene opens only when you answer aloud in Korean. The Episode 1 scene demo and SYNK WORLD practice and games are available now. The full speaking pilot and Synapse textbooks are in preparation. SYNK officially launches in February 2027; pre-registration is open at https://synk.im/reserve/.
+- SYNK LAB — Say it, and the scene moves on. You are the student in a K-drama. Someone speaks first, and the next scene opens only when you answer aloud in Korean. SYNK WORLD practice and games are available now. The K-drama speaking pilot and Synapse textbooks are in preparation. SYNK officially launches in February 2027; pre-registration is open at https://synk.im/reserve/.
 - SYNK SHIFT — When the AI lecture ends, you keep one thing you made. Not a tour of tool names. Each person makes one piece of work from their own job and learns to do it again alone. After the lecture, we can automate one of your company’s repetitive tasks. Hands-on AI lectures for companies and institutions, where staff practise on their own work, and AI career lectures for schools on the careers and skills the AI era calls for. We find and assign instructors who fit each request, and automate repetitive work with AI for companies that took a lecture.
 - SYNK PULSE — AI models can look real. We make them act. Our founder, who has appeared on Netflix and tvN and starred in a web drama with 10 million views on Facebook, directs the glance, the hand holding the product and the timing of a smile. A first conversation needs just one product photo and where the ad will run. AI product ads, brand films and lookbooks, with every shot shown to you as a still image before the video. We also make the music and stories of Mongle, Kkamong and Marin.
 - SYNK PATH — Before you come to Korea, try it first. Rehearse your first interview and plan a day in Seoul. Prepare to study in the PATH app (https://synk.im/path/app/); job preparation opens next. The PATH app, “A day in Seoul” and caregiver interview practice are available now; finding out job requirements and settling into life in Korea are in preparation. We do not guarantee admission, visas, jobs or residence.
