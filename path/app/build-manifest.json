@@ -6,7 +6,7 @@
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
     "sha256": "18253b1aae6f0942876f0f8fe0fea0241fb057ecb7772b7cc085dd5f844728d8",
-    "esbuildVersion": "0.28.2"
+    "esbuildVersion": "0.28.1"
   },
   "sourceFiles": [
     {
@@ -51,7 +51,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "72626bf2c3abca9f2ae4e9cd89acaf5b08f2d3203f0a3f159702bf8224b857ce"
+      "sha256": "8ea1d3d7795b0f83307ef687657024958f06fc83da846863efab277ed0b4ecde"
     },
     {
       "file": "experiences/path-app/assets/jelly-study.webp",
@@ -114,6 +114,18 @@
       "sha256": "78774b47996b0a66a00ac64d20e61f4870882f01c444482a6075670e53698cc9"
     },
     {
+      "file": "experiences/path-app/settle-app.mjs",
+      "sha256": "b84be4532a7d58aa1faf6df99515a39dda24f9df18ca9b0de3f8bf247b6bf99c"
+    },
+    {
+      "file": "experiences/path-app/settle-shape.mjs",
+      "sha256": "5d3eb2451fd6fc049c1c312ea63988fd3fd0531f1e088df2d11a303468dfdc4d"
+    },
+    {
+      "file": "experiences/path-app/settle-ui.mjs",
+      "sha256": "f5d86ae721612df0126dff0449b851cb25e9e7beb991bd9da45440adf1bb377d"
+    },
+    {
       "file": "experiences/path-app/state.mjs",
       "sha256": "7c1d5f16e6a020a63cddac0244da34ded7a78b127c08f2b817ee44eccd11f5a7"
     },
@@ -139,7 +151,7 @@
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "6541fb3bc752c602fc78f21a4fb39ba3fe9b6cc35ef412219e7ffce3fb0ae9c0"
+      "sha256": "465ee72e663d2a98a80e9e673859776372f059d64c066bb962c9d14ec8586458"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -169,8 +181,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 592035,
-      "sha256": "066d64dfab4d7217c0cfd51e155f467cea868e512b6f0566e5d7250df332dc61"
+      "bytes": 642907,
+      "sha256": "b08380dd848c70b9a469e73bdd6056a38bb831c53167475dc252a361cec5bd81"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -219,8 +231,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 82208,
-      "sha256": "59e0ef64593956a79d474f113461dbd424d226b3b2e7ba3f0bc0d147d99a504d"
+      "bytes": 94779,
+      "sha256": "e03966143206da49ed4542db13e17da8f970ab41d72ee5abcde54e5e54509105"
     },
     {
       "name": "config.json",
@@ -230,7 +242,7 @@
     {
       "name": "index.html",
       "bytes": 3578,
-      "sha256": "dde8c78419c6ed1c667f15ea455e50e4c22d28f9eafcd5898e1e03ed0a6567ca"
+      "sha256": "411de3c599f0f4bd930a36631719b6175cd99c9fe147e5b9840b39b8a300a4d0"
     }
   ],
   "transformations": [

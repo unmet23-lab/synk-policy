@@ -1739,13 +1739,13 @@ function normalizeState(raw) {
     const rawTasks = Array.isArray(raw.tasks) ? raw.tasks : [];
     if (rawTasks.length > MAX_TASKS) return null;
     const primaryGoal = isGoal(raw.primaryGoal) ? raw.primaryGoal : null;
-    const tasks = [];
+    const tasks2 = [];
     const seen = /* @__PURE__ */ new Set();
     for (const t2 of rawTasks) {
       const c = cleanTask(t2);
       if (!c || seen.has(c.id)) return null;
       seen.add(c.id);
-      tasks.push(c);
+      tasks2.push(c);
     }
     if (!Number.isSafeInteger(raw.revision) || raw.revision < 0) return null;
     const rev = raw.revision;
@@ -1759,7 +1759,7 @@ function normalizeState(raw) {
       secondaryGoals: cleanGoals(raw.secondaryGoals, primaryGoal),
       location: LOCATION_IDS.includes(raw.location) ? raw.location : "unknown",
       interests: cleanInterests(raw.interests),
-      tasks
+      tasks: tasks2
     };
   } catch {
     return null;
@@ -1911,7 +1911,7 @@ function validateSavedJob(raw) {
 function validatePathState(raw, savedJobs = []) {
   if (!exact(raw, ["schemaVersion", "revision", "savedAt", "lang", "onboarded", "primaryGoal", "secondaryGoals", "location", "interests", "tasks"]) || raw.schemaVersion !== 1 || !revision(raw.revision) || !(raw.savedAt === null || iso(raw.savedAt)) || !LANG_IDS.includes(raw.lang) || typeof raw.onboarded !== "boolean" || !(raw.primaryGoal === null || GOAL_IDS.includes(raw.primaryGoal)) || !LOCATION_IDS.includes(raw.location) || !uniqueList(raw.secondaryGoals, 3, (goal) => GOAL_IDS.includes(goal) && goal !== raw.primaryGoal) || !uniqueList(raw.interests, 20, sourceId) || !Array.isArray(raw.tasks) || raw.tasks.length > 50) fail();
   const known = new Set(savedJobs.map((job) => job.id)), seen = /* @__PURE__ */ new Set();
-  const tasks = raw.tasks.map((task) => {
+  const tasks2 = raw.tasks.map((task) => {
     if (!exact(task, ["id", "goal", "sourceId", "body", "confirmedAt", "updatedAt"]) || typeof task.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(task.id) || seen.has(task.id) || !GOAL_IDS.includes(task.goal) || !sourceId(task.sourceId) || !text(task.body, 6e3, true) || !iso(task.updatedAt) || !(task.confirmedAt === null || iso(task.confirmedAt) && task.body.trim())) fail();
     if (Object.hasOwn(DEMOS, task.sourceId) ? DEMOS[task.sourceId] !== task.goal : task.goal !== "job" || !known.has(task.sourceId)) fail();
     seen.add(task.id);
@@ -1927,7 +1927,7 @@ function validatePathState(raw, savedJobs = []) {
     secondaryGoals: [...raw.secondaryGoals],
     location: raw.location,
     interests: [...raw.interests],
-    tasks
+    tasks: tasks2
   };
 }
 function validatePathDocument(raw) {
@@ -2873,7 +2873,7 @@ function getAccountErrorMessage(error, lang = "ko") {
   const code = error && typeof error === "object" ? error.code : void 0;
   return Object.prototype.hasOwnProperty.call(m, code) && code !== "GENERIC" ? m[code] : m.GENERIC;
 }
-var btn = (action, label, cls = "secondary", id) => `<button type="button" class="${cls}" data-action="${esc(action)}"${id != null ? ` data-id="${esc(id)}"` : ""}>${esc(label)}</button>`;
+var btn = (action, label2, cls = "secondary", id) => `<button type="button" class="${cls}" data-action="${esc(action)}"${id != null ? ` data-id="${esc(id)}"` : ""}>${esc(label2)}</button>`;
 var isConflict = (s) => s.syncStatus === "conflict" || s.syncStatus === "local-conflict";
 var NO_RETRY_CODES = /* @__PURE__ */ new Set([
   "PATH_DOCUMENT_FUTURE_VERSION",
@@ -2952,8 +2952,8 @@ function renderAccountPanel(status = {}, lang = "ko", opts = {}) {
   if (opts && opts.pendingBackup) {
     const en = L(lang) === "en";
     const info = en ? "The browser cannot confirm whether the download finished. Check the backup file yourself before confirming." : "브라우저는 다운로드 완료 여부를 확인할 수 없어요. 백업 파일을 직접 확인한 뒤 눌러 주세요.";
-    const label = opts.useRemote ? en ? "I checked that the backup file is saved · load account version" : "백업 파일이 저장된 것을 확인했어요 · 계정 자료 불러오기" : en ? "I checked that the backup file is saved" : "백업 파일이 저장된 것을 확인했어요";
-    out.push(`<div class="notice"><p class="meta">${esc(info)}</p><div class="actions">${btn("accountConfirmBackup", label, "primary")}</div></div>`);
+    const label2 = opts.useRemote ? en ? "I checked that the backup file is saved · load account version" : "백업 파일이 저장된 것을 확인했어요 · 계정 자료 불러오기" : en ? "I checked that the backup file is saved" : "백업 파일이 저장된 것을 확인했어요";
+    out.push(`<div class="notice"><p class="meta">${esc(info)}</p><div class="actions">${btn("accountConfirmBackup", label2, "primary")}</div></div>`);
   }
   const ex = [btn("accountExport", t2.exportCurrent)];
   if (s.signedIn && s.loaded) ex.push(btn("accountExportRemote", t2.exportRemote));
@@ -3305,9 +3305,9 @@ ${savedItems ? `<h3>${esc2(t2.savedH)}</h3>${canEdit ? "" : `<p class="notice">$
     return src.status === "fresh" && src.complete ? t2.gone : t2.unconfirmed;
   };
   const sources = st.sources.map((s) => {
-    const label = s.status === "fresh" ? t2.fresh : s.status === "stale" ? t2.stale : t2.errorS;
+    const label2 = s.status === "fresh" ? t2.fresh : s.status === "stale" ? t2.stale : t2.errorS;
     const when = s.observedAt ? ` · ${esc2(t2.fetched)} ${esc2(fmt(s.observedAt, lang))}` : "";
-    return `<li class="chip jobs-source jobs-${esc2(s.status)}">${esc2(s.company)}: ${esc2(label)}${when}</li>`;
+    return `<li class="chip jobs-source jobs-${esc2(s.status)}">${esc2(s.company)}: ${esc2(label2)}${when}</li>`;
   }).join("");
   const notices2 = [];
   if (st.status === "unconfigured") notices2.push(t2.unconfigured);
@@ -5224,13 +5224,13 @@ function forYouLines(post2, view) {
   if (post2.forYou === "finance") {
     const lines = [];
     for (const [visa, name] of [["D-4", T2.L("어학연수(D-4)", "Language training (D-4)")], ["D-2", T2.L("유학(D-2)", "Study (D-2)")]]) {
-      const parts = [["local", T2.L("지방 대학", "outside Seoul area")], ["metro", T2.L("수도권 대학", "Seoul area")]].map(([region, label]) => {
+      const parts2 = [["local", T2.L("지방 대학", "outside Seoul area")], ["metro", T2.L("수도권 대학", "Seoul area")]].map(([region, label2]) => {
         const r = financeRule(T2.rules, visa, region);
         if (!r) return null;
         const firm = r.inCurrentGuide === true && !r.stale;
-        return firm ? `${label} ${T2.won(r.won)}` : `${label} ${T2.L("금액 확인 중(비교하지 않음)", "amount being confirmed (not compared)")}`;
+        return firm ? `${label2} ${T2.won(r.won)}` : `${label2} ${T2.L("금액 확인 중(비교하지 않음)", "amount being confirmed (not compared)")}`;
       }).filter(Boolean);
-      if (parts.length) lines.push({ text: `${name}: ${parts.join(", ")}` });
+      if (parts2.length) lines.push({ text: `${name}: ${parts2.join(", ")}` });
     }
     lines.push(p.fundsWon === null || p.fundsWon === void 0 ? enter({ ko: "준비한 돈", en: "your funds" }) : { text: T2.L(`내 값: ${T2.won(p.fundsWon)}`, `Yours: ${T2.won(p.fundsWon)}`) });
     const proof = proofRule(T2.rules, "D-2");
@@ -5303,7 +5303,7 @@ ${list.length ? `<ul class="sx-postlist">${rows2}</ul>` : `<p class="sx-note">${
   }
   const feat = featuredPost(T2.posts, T2.now);
   const featCh = feat && channelOf(feat.channel);
-  const hero = feat && featCh ? `<button type="button" class="sx-photo sx-feature" data-action="postOpen" data-id="${esc4(feat.id)}">${cover(featCh, T2)}<span class="sx-photo-body"><span class="sx-tag white">${esc4(T2.pick(featCh.name))}${postTag(feat, T2) ? ` · ${esc4(postTag(feat, T2))}` : ""}</span><b>${esc4(T2.pick(feat.title))}</b><small>${esc4(T2.pick(feat.points[0]))}</small></span></button>` : "";
+  const hero2 = feat && featCh ? `<button type="button" class="sx-photo sx-feature" data-action="postOpen" data-id="${esc4(feat.id)}">${cover(featCh, T2)}<span class="sx-photo-body"><span class="sx-tag white">${esc4(T2.pick(featCh.name))}${postTag(feat, T2) ? ` · ${esc4(postTag(feat, T2))}` : ""}</span><b>${esc4(T2.pick(feat.title))}</b><small>${esc4(T2.pick(feat.points[0]))}</small></span></button>` : "";
   const rows = CHANNELS.map((c) => {
     const list = T2.posts.filter((p) => p.channel === c.id);
     if (!list.length) return "";
@@ -5311,7 +5311,7 @@ ${list.length ? `<ul class="sx-postlist">${rows2}</ul>` : `<p class="sx-note">${
     return `<li class="sx-chrow"><button type="button" class="sx-ch" data-action="channelOpen" data-id="${esc4(c.id)}"><span class="sx-ic is-${esc4(c.tone)}">${ICON[c.id]}</span><span class="sx-ch-main"><b>${esc4(T2.pick(c.name))}</b><small>${esc4(T2.pick(c.sub))} · ${T2.L(`글 ${list.length}개`, `${list.length} post${list.length === 1 ? "" : "s"}`)}${fresh ? T2.L(` · 새 글 ${fresh}`, ` · ${fresh} new`) : ""}</small></span></button>${showButton(c, off, T2)}</li>`;
   }).join("");
   return `<div class="sx sx-wide"><header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("채널", "News")}</h1><p class="sx-lead">${T2.L("한국 유학 소식을 주제별로 모았어요. 모든 글에 공식 출처와 확인한 날이 붙어 있어요.", "Study-in-Korea news by topic. Every post shows its official source and the date we checked it.")}</p>${freshLine(T2.posts, T2)}</header>
-${hero}
+${hero2}
 <h2 class="sx-h">${T2.L("채널", "Channels")}</h2><ul class="sx-chlist">${rows}</ul>
 <p class="sx-fine">${T2.L("글을 모으는 중:", "Collecting posts:")} ${COLLECTING.filter((x) => !x.channel || !T2.posts.some((p) => p.channel === x.channel)).map((x) => esc4(T2.pick(x))).join(", ")}</p></div>`;
 }
@@ -5357,15 +5357,15 @@ function renderUpcoming(view) {
   const T2 = ctx(view), saved = T2.profile && T2.profile.dates || [];
   if (!saved.length) return "";
   const { upcoming, past, missing } = upcomingDates(T2.posts, saved, T2.now);
-  const row = (r) => {
+  const row2 = (r) => {
     const left = leftText(r.status, T2);
     const changed = r.changed ? `<span class="sx-changed">${T2.L(`날짜가 바뀌었어요(전에 본 날 ${spanText({ kind: r.date.kind, start: r.changed.start, end: r.changed.end }, T2)})`, `Date changed (you saw ${spanText({ kind: r.date.kind, start: r.changed.start, end: r.changed.end }, T2)})`)} <button type="button" class="sx-link sm" data-action="dateConfirm" data-id="${esc4(r.date.id)}">${T2.L("확인했어요", "Got it")}<span class="sr-only"> ${esc4(T2.pick(r.date.label))}</span></button></span>` : "";
     return `<li class="sx-dayrow${r.status.state === "past" || r.status.state === "cancelled" ? " is-gone" : ""}"><button type="button" class="sx-dayrow-btn" data-action="postOpen" data-id="${esc4(r.post.id)}" data-date="${esc4(r.date.id)}">${dayBox(r.date, r.status, T2)}<span class="sx-day-main"><b>${esc4(T2.pick(r.date.label))}</b><small>${esc4(spanText(r.date, T2))} · ${esc4(T2.pick(r.post.title))}</small></span><span class="sx-dleft${near(r.status) ? " is-near" : ""}"><span aria-hidden="true">${esc4(left.shown)}</span><span class="sr-only">${esc4(left.said)}</span></span></button>${changed}</li>`;
   };
   const gone = missing ? `<p class="sx-note">${T2.L(`글에서 빠지거나 바뀐 날이 ${missing}개 있어요.`, `${missing} saved date${missing === 1 ? " was" : "s were"} removed or changed in the posts.`)} <button type="button" class="sx-link sm" data-action="datesClean">${T2.L("목록에서 지우기", "Remove from list")}</button></p>` : "";
-  const pastList = past.length ? `<details class="sx-past"><summary>${T2.L(`지난 날 ${past.length}개`, `${past.length} past date${past.length === 1 ? "" : "s"}`)}</summary><ul class="sx-days">${past.map(row).join("")}</ul></details>` : "";
+  const pastList = past.length ? `<details class="sx-past"><summary>${T2.L(`지난 날 ${past.length}개`, `${past.length} past date${past.length === 1 ? "" : "s"}`)}</summary><ul class="sx-days">${past.map(row2).join("")}</ul></details>` : "";
   return `<section class="sx sx-today" aria-labelledby="sx-up-h"><h2 class="sx-h" id="sx-up-h" tabindex="-1">${T2.L("다가오는 날", "Coming up")}</h2>${storeLine(T2)}
-${upcoming.length ? `<ul class="sx-days">${upcoming.map(row).join("")}</ul>` : `<p class="sx-note">${T2.L("다가오는 날이 없어요.", "Nothing coming up.")}</p>`}${gone}${pastList}</section>`;
+${upcoming.length ? `<ul class="sx-days">${upcoming.map(row2).join("")}</ul>` : `<p class="sx-note">${T2.L("다가오는 날이 없어요.", "Nothing coming up.")}</p>`}${gone}${pastList}</section>`;
 }
 function renderNews(view) {
   const T2 = ctx(view), off = T2.profile && T2.profile.channelsOff || [];
@@ -5500,7 +5500,7 @@ function stageCounts(set, profile2) {
 }
 function docRow(d, T2, done) {
   const on = done.has(d.id);
-  const line = (label, o) => o ? `<p class="sx-doc-line"><b>${label}</b> ${esc5(T2.pick(o))}</p>` : "";
+  const line = (label2, o) => o ? `<p class="sx-doc-line"><b>${label2}</b> ${esc5(T2.pick(o))}</p>` : "";
   const visa = d.stage === "visa";
   const unclear = !d.unclear ? "" : visa ? `<div class="sx-unclear"><p><b>${T2.L("KVAC에 확인할 것", "Check with KVAC")}</b> ${esc5(T2.pick(d.unclear))}</p></div>` : `<div class="sx-unclear"><p><b>${T2.L("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b> ${esc5(T2.pick(d.unclear))}</p><p>${T2.L("대학에 먼저 물어보세요.", "Ask the university first.")}</p></div>`;
   const acts = (visa ? "" : `<button type="button" class="sx-link sx-trlink" data-action="dcOpen" data-id="${esc5(d.id)}">${T2.L("서류 점검", "Check this document")}<span class="sr-only"> · ${esc5(T2.pick(d.name))}</span>${GO2}</button>`) + (translateKindOf(d.id) ? `<button type="button" class="sx-link sx-trlink is-tr" data-action="trOpen" data-id="${esc5(d.id)}">${T2.L("몽골어 서류의 번역 초안 만들기", "Make a translation draft of the Mongolian document")}<span class="sr-only"> · ${esc5(T2.pick(d.name))}</span>${GO2}</button>` : "");
@@ -5511,8 +5511,8 @@ function stageBlock(stage, t2, T2, done, counts) {
   if (!docs.length && !folds.length) return "";
   const src = stage === "visa" ? t2.set.visa : t2.set.program;
   const c = counts[stage];
-  const label = stage === "visa" ? `${T2.pick(STAGE.visa)} · ${T2.pick(t2.set.visa.name)}` : T2.pick(STAGE[stage]);
-  const head2 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}">${esc5(label)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
+  const label2 = stage === "visa" ? `${T2.pick(STAGE.visa)} · ${T2.pick(t2.set.visa.name)}` : T2.pick(STAGE[stage]);
+  const head2 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}">${esc5(label2)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
   const meta = `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc5(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc5(T2.pick(src.source.title))}${newTab2(T2)}</a> · ${T2.L("확인", "checked")} ${esc5(src.checkedAt)}${stage !== "visa" && t2.set.program.term ? ` · ${esc5(T2.pick(t2.set.program.term))}` : ""}</p>`;
   const stale = isStalePost({ checkedAt: src.checkedAt }, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : "";
   const rules = stage !== "admitted" && ((src.rules || []).length || (src.unclear || []).length) ? `<ul class="sx-rules">${(src.rules || []).map((r) => `<li>${esc5(T2.pick(r))}</li>`).join("")}${(src.unclear || []).map((r) => `<li class="is-unclear"><b>${T2.L("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b> ${esc5(T2.pick(r))}</li>`).join("")}</ul>` : "";
@@ -5890,7 +5890,7 @@ var CONSENT_TEXT = Object.freeze(Object.fromEntries(["how1", "how2", "consentTit
 var pick3 = (en, a) => en ? a[1] : a[0];
 var mnLine = (a) => `<span class="sx-mn" lang="mn">${esc6(a[2])}</span>`;
 var both = (en, a, tag2 = "p", cls = "") => `<${tag2}${cls ? ` class="${cls}"` : ""}><span>${esc6(pick3(en, a))}</span>${mnLine(a)}</${tag2}>`;
-var reasonKeys = (row) => row.reasons.flatMap((r) => r === "differs" ? [row.reason === "term" ? "changed" : row.reason === "missing" || row.reason === "added" ? row.reason : "meaning"] : [r]);
+var reasonKeys = (row2) => row2.reasons.flatMap((r) => r === "differs" ? [row2.reason === "term" ? "changed" : row2.reason === "missing" || row2.reason === "added" ? row2.reason : "meaning"] : [r]);
 function renderTranslate(view) {
   const en = view.lang === "en", L6 = (ko, e) => en ? e : ko, P = (a) => pick3(en, a);
   const tr = view.tr || {};
@@ -5971,7 +5971,7 @@ var DOC_CHECK_CONSENT_VERSION = 1;
 var DOC_CHECK_STATUSES = Object.freeze(["done", "refused", "limit", "busy", "unavailable", "done_before"]);
 var MAX_FOUND_LINES = 5;
 var L5 = (ko, en) => Object.freeze({ ko, en });
-var item = (key, ask, label) => Object.freeze({ key, ask, label });
+var item = (key, ask, label2) => Object.freeze({ key, ask, label: label2 });
 var TITLE_GRAD = item("title", "the line that names this document as a graduation certificate, or as an expected-graduation (enrollment/completion) certificate", L5("졸업(예정)증명서라는 제목", "The title of the graduation or expected-graduation certificate"));
 var DONE = item("done", "every line that says the person graduated, completed the program, or is expected to graduate, including the year or date", L5("졸업했거나 졸업할 예정이라는 말과 그 날짜", "The statement and date of graduation or expected graduation"));
 var SCHOOL = item("school", "every line that names the school the person attended", L5("다닌 학교의 이름", "The name of the school"));
@@ -6131,7 +6131,7 @@ var dcCanSend = (dc) => dc.phase !== "sending" && (dc.age === "adult" || dc.age 
 function renderDocCheck(view) {
   const en = view.lang === "en", L6 = (ko, e) => en ? e : ko, P = (a) => pick32(en, a), pick2 = (o) => o ? en ? o.en : o.ko : "";
   const { doc: doc2, src } = view, dc = view.dc || {};
-  const line = (label, o) => o ? `<p class="sx-doc-line"><b>${label}</b> ${esc7(pick2(o))}</p>` : "";
+  const line = (label2, o) => o ? `<p class="sx-doc-line"><b>${label2}</b> ${esc7(pick2(o))}</p>` : "";
   const head2 = `<button type="button" class="sx-back" data-action="dcLeave">${BACK5}${L6("내 길", "My path")}</button>
 <header class="sx-head"><p class="sx-kicker">${esc7(P(M2.kicker))} · ${esc7(pick2(view.programName))}</p><h1 class="sx-title page-title" id="dc-title" tabindex="-1">${esc7(pick2(doc2.name))}</h1>${both2(en, M2.lead, "p", "sx-lead")}${doc2.only ? line(L6("해당자", "Who"), doc2.only.cond) : ""}${line(L6("구하는 곳", "Where to get it"), doc2.from)}</header>`;
   const band = `<div class="sx-tr-band" role="note"><b>${esc7(P(M2.band))}</b>${mnLine2(M2.band[2])}</div>`;
@@ -6157,9 +6157,9 @@ function renderFind(view, dc, { en, L: L6, P, pick: pick2, band }) {
   const wrap = (body) => `<section class="sx-dc-find" aria-labelledby="sx-dc-find"><h2 class="sx-h" id="sx-dc-find">${esc7(P(M2.findTitle))}</h2>${both2(en, M2.findLead, "p", "sx-lead")}${what}${body}</section>`;
   if (!view.signedIn) return wrap(`${both2(en, M2.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L6("SYNK ID로 로그인", "Sign in with SYNK ID")}</button>`);
   const busy = dc.phase === "sending", dis = busy ? " disabled" : "";
-  const errText = (k) => DC_ERROR_TEXT[k] || DC_ERROR_TEXT.unavailable;
-  const err = dc.error ? `<p class="sx-err" id="dc-err" role="alert"><span>${esc7(P(errText(dc.error)))}</span>${mnLine2(errText(dc.error)[2])}</p>` : "";
-  const notice = dc.notice ? `<p class="sx-store is-warn" role="status"><span>${esc7(P(errText(dc.notice)))}</span>${mnLine2(errText(dc.notice)[2])}</p>` : "";
+  const errText2 = (k) => DC_ERROR_TEXT[k] || DC_ERROR_TEXT.unavailable;
+  const err = dc.error ? `<p class="sx-err" id="dc-err" role="alert"><span>${esc7(P(errText2(dc.error)))}</span>${mnLine2(errText2(dc.error)[2])}</p>` : "";
+  const notice = dc.notice ? `<p class="sx-store is-warn" role="status"><span>${esc7(P(errText2(dc.notice)))}</span>${mnLine2(errText2(dc.notice)[2])}</p>` : "";
   const item2 = (k, t2) => `<div class="sx-tr-item"><dt>${esc7(P(CONSENT_TEXT[k]))}</dt><dd><span>${esc7(P(t2))}</span>${mnLine2(t2[2])}</dd></div>`;
   const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="dc-age-${a}" name="dc-age" value="${a}" data-action="dcAge"${dc.age === a ? " checked" : ""}${dis}><span>${esc7(P(CONSENT_TEXT[a]))}${mnLine2(CONSENT_TEXT[a][2])}</span></label>`).join("");
   const check = (elId, action, on, t2) => `<label class="sx-check"><input type="checkbox" id="${elId}" data-action="${action}"${on ? " checked" : ""}${dis}><span><span>${esc7(P(t2))}</span>${mnLine2(t2[2])}</span></label>`;
@@ -6175,20 +6175,840 @@ ${busy ? `<p class="sx-note is-box" id="dc-wait" tabindex="-1" role="status"><sp
 ${both2(en, M2.quota, "p", "sx-fine")}${left}`);
 }
 
-// experiences/path-app/study-ui.mjs
-var STUDY_FILTERS = Object.freeze(["all", "fit", "language", "undergraduate"]);
-var GRADE_MAX = 100;
-var FUNDS_MAX_MAN = 2e4;
+// experiences/path-app/settle-shape.mjs
+var SETTLE_KEY = "synk-path-settle-v1";
+var SETTLE_VERSION = 1;
+var GUEST_OWNER2 = "guest";
+var DATE_KEYS = Object.freeze(["topikEnd", "stayEnd"]);
+var ROW_KEYS = Object.freeze(["topikEnd", "stayEnd", "work"]);
+var MAX_TASKS2 = 20;
+var MAX_TASK_TEXT = 60;
+var MAX_CAP = 168;
+var MAX_HALVES = 336;
+var PAST_DAYS = 365 * 5;
+var FUTURE_DAYS = 365 * 10;
+var URGENT_DAYS = 30;
+var BAR_DAYS = 365;
+var DAY_MS = 864e5;
+var TASK_ID_RE = /^t[1-9][0-9]{0,5}$/;
+var OWNER_RE2 = /^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$/;
+var isObj5 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var intIn3 = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+var isDay2 = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T00:00:00Z")) && (/* @__PURE__ */ new Date(v + "T00:00:00Z")).toISOString().slice(0, 10) === v;
+var ownerOf2 = (v) => typeof v === "string" && OWNER_RE2.test(v) ? v : null;
+function seoulDay(now = /* @__PURE__ */ new Date()) {
+  const t2 = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  return new Date((Number.isFinite(t2) ? t2 : Date.now()) + 9 * 36e5).toISOString().slice(0, 10);
+}
+var dayNum = (d) => Math.round(Date.parse(d + "T00:00:00Z") / DAY_MS);
+var addDays = (d, n) => new Date((dayNum(d) + n) * DAY_MS).toISOString().slice(0, 10);
+var daysLeft = (day, today2) => dayNum(day) - dayNum(today2);
+function weekStart(day) {
+  const dow = (/* @__PURE__ */ new Date(day + "T00:00:00Z")).getUTCDay();
+  return addDays(day, -((dow + 6) % 7));
+}
+var inRange = (day, today2) => isDay2(day) && isDay2(today2) && daysLeft(day, today2) >= -PAST_DAYS && daysLeft(day, today2) <= FUTURE_DAYS;
+function cleanText(s) {
+  const flat = String(s ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
+  return [...flat].slice(0, MAX_TASK_TEXT).join("").trim();
+}
+function createSettle() {
+  return { v: SETTLE_VERSION, topikEnd: null, stayEnd: null, work: { cap: null, week: null, halves: 0 }, tasks: [] };
+}
+function cleanTask2(t2) {
+  if (!isObj5(t2) || typeof t2.id !== "string" || !TASK_ID_RE.test(t2.id) || typeof t2.text !== "string") return null;
+  const text2 = cleanText(t2.text);
+  if (!text2) return null;
+  return { id: t2.id, text: text2, day: isDay2(t2.day) ? t2.day : null, done: isDay2(t2.done) ? t2.done : null };
+}
+function normalizeSettle(raw) {
+  const out = createSettle();
+  if (!isObj5(raw) || raw.v !== SETTLE_VERSION) return out;
+  for (const k of DATE_KEYS) if (isDay2(raw[k])) out[k] = raw[k];
+  if (isObj5(raw.work)) {
+    if (intIn3(raw.work.cap, 1, MAX_CAP)) out.work.cap = raw.work.cap;
+    if (isDay2(raw.work.week) && weekStart(raw.work.week) === raw.work.week && intIn3(raw.work.halves, 0, MAX_HALVES)) {
+      out.work.week = raw.work.week;
+      out.work.halves = raw.work.halves;
+    }
+  }
+  if (Array.isArray(raw.tasks)) for (const t2 of raw.tasks) {
+    const c = cleanTask2(t2);
+    if (c && !out.tasks.some((x) => x.id === c.id) && out.tasks.length < MAX_TASKS2) out.tasks.push(c);
+  }
+  return out;
+}
+function isEmptySettle(settle, today2) {
+  const s = normalizeSettle(settle), w = workNow(s, today2);
+  return s.topikEnd === null && s.stayEnd === null && w.cap === null && w.halves === 0 && s.tasks.length === 0;
+}
+function setDate(settle, key, value, today2) {
+  if (!DATE_KEYS.includes(key)) throw new RangeError("key");
+  if (!(value === null || inRange(value, today2))) throw new RangeError("day");
+  const s = normalizeSettle(settle);
+  s[key] = value;
+  return s;
+}
+function workNow(settle, today2) {
+  const s = normalizeSettle(settle), week = weekStart(today2);
+  return { cap: s.work.cap, week, halves: s.work.week === week ? s.work.halves : 0 };
+}
+function setCap(settle, cap) {
+  if (!(cap === null || intIn3(cap, 1, MAX_CAP))) throw new RangeError("cap");
+  const s = normalizeSettle(settle);
+  s.work.cap = cap;
+  return s;
+}
+function addWork(settle, deltaHalves, today2) {
+  if (!Number.isInteger(deltaHalves)) throw new RangeError("delta");
+  const s = normalizeSettle(settle), cur = workNow(s, today2);
+  s.work.week = cur.week;
+  s.work.halves = Math.min(MAX_HALVES, Math.max(0, cur.halves + deltaHalves));
+  return s;
+}
+function clearWork(settle) {
+  const s = normalizeSettle(settle);
+  s.work = { cap: null, week: null, halves: 0 };
+  return s;
+}
+function addTask(settle, entry, today2) {
+  const s = normalizeSettle(settle), text2 = cleanText(entry?.text);
+  const day = entry?.day === null || entry?.day === void 0 || entry?.day === "" ? null : entry.day;
+  if (!text2) throw new RangeError("text");
+  if (!(day === null || inRange(day, today2))) throw new RangeError("day");
+  if (s.tasks.length >= MAX_TASKS2) return { settle: s, added: false, full: true, id: null };
+  const next = s.tasks.reduce((m, t2) => Math.max(m, Number(t2.id.slice(1))), 0) + 1;
+  const id = "t" + next;
+  if (!TASK_ID_RE.test(id)) return { settle: s, added: false, full: true, id: null };
+  s.tasks.push({ id, text: text2, day, done: null });
+  return { settle: s, added: true, full: false, id };
+}
+function toggleTask(settle, id, today2) {
+  const s = normalizeSettle(settle);
+  s.tasks = s.tasks.map((t2) => t2.id === id ? { ...t2, done: t2.done ? null : today2 } : t2);
+  return s;
+}
+function removeTask(settle, id) {
+  const s = normalizeSettle(settle);
+  s.tasks = s.tasks.filter((t2) => t2.id !== id);
+  return s;
+}
+function tidySettle(settle, today2) {
+  const s = normalizeSettle(settle), week = weekStart(today2);
+  s.tasks = s.tasks.filter((t2) => !(t2.done && t2.done < week));
+  return s;
+}
+var ddayText = (left) => left > 0 ? `D-${left}` : left === 0 ? "D-DAY" : `D+${-left}`;
+var toneOf = (left) => left < 0 ? "past" : left <= URGENT_DAYS ? "soon" : "plain";
+var hoursText = (halves) => halves % 2 ? `${(halves - 1) / 2}.5` : String(halves / 2);
+function settleRows(settle, today2) {
+  const s = normalizeSettle(settle), w = workNow(s, today2);
+  const dateRow2 = (key) => {
+    const day = s[key];
+    if (!day) return { key, kind: "date", set: false, day: null, left: null, tone: null, bar: 0 };
+    const left = daysLeft(day, today2);
+    return { key, kind: "date", set: true, day, left, tone: toneOf(left), bar: BAR_DAYS - Math.min(BAR_DAYS, Math.max(0, left)) };
+  };
+  const set = w.cap !== null || w.halves > 0;
+  const over = w.cap !== null && w.halves > w.cap * 2;
+  return [
+    dateRow2("topikEnd"),
+    dateRow2("stayEnd"),
+    { key: "work", kind: "work", set, cap: w.cap, halves: w.halves, over, tone: !set ? null : over ? "over" : "plain", bar: w.cap === null ? 0 : Math.min(w.cap * 2, w.halves) }
+  ];
+}
+function nearestKey(settle, today2) {
+  const rows = settleRows(settle, today2), dates = rows.filter((r) => r.kind === "date" && r.set).sort((a, b) => a.left - b.left);
+  if (dates.length) return dates[0].key;
+  return rows[2].set ? "work" : null;
+}
+function taskList(settle, today2) {
+  const s = normalizeSettle(settle), week = weekStart(today2), weekEnd = addDays(week, 6);
+  const group = (t2) => t2.day && t2.day < today2 && !t2.done ? 0 : t2.day ? 1 : 2;
+  return s.tasks.map((t2, i) => ({ ...t2, overdue: group(t2) === 0, isToday: t2.day === today2, thisWeek: !!t2.day && t2.day >= week && t2.day <= weekEnd, g: group(t2), i })).sort((a, b) => a.g - b.g || (a.day && b.day ? a.day < b.day ? -1 : a.day > b.day ? 1 : 0 : 0) || a.i - b.i).map(({ g, i, ...t2 }) => t2);
+}
+var icsEscape2 = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+function fold2(line) {
+  const enc = new TextEncoder(), out = [];
+  let cur = "", bytes = 0;
+  for (const ch of line) {
+    const b = enc.encode(ch).length, limit = out.length ? 74 : 75;
+    if (bytes + b > limit) {
+      out.push(cur);
+      cur = "";
+      bytes = 0;
+    }
+    cur += ch;
+    bytes += b;
+  }
+  out.push(cur);
+  return out.join("\r\n ");
+}
+var ICS_TITLE = Object.freeze({
+  topikEnd: { ko: "TOPIK 성적 유효기간 마지막 날(내가 넣은 날)", en: "TOPIK score validity: last day (date I entered)" },
+  stayEnd: { ko: "체류 기간 만료일(내가 넣은 날)", en: "Period of stay: expiry (date I entered)" }
+});
+var ICS_AHEAD_DAYS = 30;
+function settleIcs(key, day, lang, stamp2 = /* @__PURE__ */ new Date(), url = null) {
+  if (!DATE_KEYS.includes(key) || !isDay2(day)) throw new RangeError("ics");
+  const en = lang === "en", compact = (d) => d.replace(/-/g, "");
+  const at = stamp2 instanceof Date ? stamp2 : new Date(stamp2);
+  const dt = at.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const title = ICS_TITLE[key][en ? "en" : "ko"];
+  const link = typeof url === "string" && /^https:\/\/[^\s]+$/.test(url) ? url : null;
+  const desc = link ? (en ? "A date I entered in PATH. Check the official deadline and conditions here" : "PATH에 내가 넣은 날짜예요. 공식 기한과 조건은 여기서 확인하세요") + ": " + link : en ? "A date I entered in PATH. Check the official deadline and conditions in the official guidance." : "PATH에 내가 넣은 날짜예요. 공식 기한과 조건은 공식 안내에서 확인하세요.";
+  const event = (uid, d, summary, alarm) => [
+    "BEGIN:VEVENT",
+    `UID:${uid}@path.synk.im`,
+    `DTSTAMP:${dt}`,
+    `DTSTART;VALUE=DATE:${compact(d)}`,
+    `DTEND;VALUE=DATE:${compact(addDays(d, 1))}`,
+    `SUMMARY:${icsEscape2(summary)}`,
+    `DESCRIPTION:${icsEscape2(desc)}`,
+    "TRANSP:TRANSPARENT",
+    // 종일 일정의 시작(0시)에서 15시간 앞 = 전날 09시.
+    ...alarm ? ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEscape2(summary)}`, "TRIGGER:-PT15H", "END:VALARM"] : [],
+    "END:VEVENT"
+  ];
+  const ahead = addDays(day, -ICS_AHEAD_DAYS);
+  const aheadTitle = en ? `${ICS_AHEAD_DAYS} days before: ${title}` : `${ICS_AHEAD_DAYS}일 전: ${title}`;
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//SYNK//PATH settle//" + (en ? "EN" : "KO"),
+    "CALSCALE:GREGORIAN",
+    ...ahead > seoulDay(at) ? event(`settle-${key}-${compact(day)}-ahead`, ahead, aheadTitle, true) : [],
+    ...event(`settle-${key}-${compact(day)}`, day, title, true),
+    "END:VCALENDAR"
+  ].map(fold2).join("\r\n") + "\r\n";
+}
+function createSettleStore(storage) {
+  let settle = createSettle(), persisted = true, owner = GUEST_OWNER2;
+  try {
+    const raw = storage.getItem(SETTLE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      settle = normalizeSettle(saved);
+      const o = isObj5(saved) ? ownerOf2(saved.owner) : null;
+      if (o) owner = o;
+      else settle = createSettle();
+    }
+  } catch {
+    persisted = false;
+  }
+  const hasData = () => JSON.stringify(settle) !== JSON.stringify(createSettle());
+  const write = () => {
+    try {
+      const raw = JSON.stringify({ ...settle, owner });
+      storage.setItem(SETTLE_KEY, raw);
+      persisted = storage.getItem(SETTLE_KEY) === raw;
+    } catch {
+      persisted = false;
+    }
+    return persisted;
+  };
+  return {
+    get: () => normalizeSettle(settle),
+    persisted: () => persisted,
+    owner: () => owner,
+    hasData,
+    set(next) {
+      settle = normalizeSettle(next);
+      write();
+      return settle;
+    },
+    /** 주인을 바꾼다(손님이 넣은 값을 로그인한 계정이 이어받을 때). 넣은 것이 없으면 저장소를 건드리지 않는다. */
+    setOwner(next) {
+      const o = ownerOf2(next);
+      if (!o || o === owner) return;
+      owner = o;
+      if (hasData()) write();
+    },
+    clear() {
+      settle = createSettle();
+      owner = GUEST_OWNER2;
+      try {
+        storage.removeItem(SETTLE_KEY);
+        persisted = storage.getItem(SETTLE_KEY) === null;
+      } catch {
+        persisted = false;
+      }
+      return persisted;
+    }
+  };
+}
+
+// experiences/path-app/settle-ui.mjs
 var esc8 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var svg5 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
 var GO3 = svg5('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
 var BACK6 = svg5('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var NEXT2 = svg5('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
+var X = svg5('<path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/>');
+var GLYPH = {
+  topikEnd: svg5('<path d="M5.5 3.5h9v9.5h-9z"/><path d="M8 7h4M8 9.5h4"/><path d="m8.5 13 1.5 3.5 1.5-3.5"/>'),
+  stayEnd: svg5('<path d="M4 5.5h12v10.5H4z"/><path d="M4 8.75h12M7.5 3.5v3M12.5 3.5v3"/>'),
+  work: svg5('<path d="M10 5v5l3.2 2.2"/><path d="M10 2.8v.9M17.2 10h-.9M10 17.2v-.9M2.8 10h.9"/>')
+};
+var MON2 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+var WD = { ko: ["일", "월", "화", "수", "목", "금", "토"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
+var p2 = (n) => String(n).padStart(2, "0");
+var parts = (d) => d.split("-").map(Number);
+var QUICK_TASKS = Object.freeze([
+  { ko: "체류 기간 연장 서류 챙기기", en: "Gather papers to extend my stay" },
+  { ko: "TOPIK 시험 접수하기", en: "Register for the TOPIK test" },
+  { ko: "건강보험료 확인하기", en: "Check my health insurance payment" },
+  { ko: "시간제 취업 허가 확인하기", en: "Check my part-time work permit" }
+]);
+function ctx3(view) {
+  const en = view.lang === "en", L6 = (ko, e) => en ? e : ko;
+  const today2 = seoulDay(view.now || /* @__PURE__ */ new Date());
+  const year = parts(today2)[0];
+  const full = (d) => {
+    const [y, m, day] = parts(d);
+    return en ? `${MON2[m - 1]} ${day}, ${y}` : `${y}년 ${m}월 ${day}일`;
+  };
+  const short = (d) => {
+    const [y, m, day] = parts(d);
+    return `${y}.${p2(m)}.${p2(day)}`;
+  };
+  const when = (d) => {
+    const [y, m, day] = parts(d), w = WD[en ? "en" : "ko"][(/* @__PURE__ */ new Date(d + "T00:00:00Z")).getUTCDay()];
+    if (y !== year) return short(d);
+    return en ? `${w} ${m}/${day}` : `${w} ${p2(m)}.${p2(day)}`;
+  };
+  const settle = normalizeSettle(view.settle);
+  const ui = view.ui || {};
+  const links = Array.isArray(view.links) ? view.links.filter((l) => l && typeof l.url === "string" && l.url.startsWith("https://")) : [];
+  return { en, L: L6, today: today2, full, short, when, settle, ui, links, waiting: view.waiting === true, persisted: view.persisted !== false, rows: settleRows(settle, today2) };
+}
+var LABEL = {
+  // 줄에서 한 줄에 들어가게 짧게 쓴다(어느 서류의 어느 날인지는 칸의 이름표가 말한다).
+  topikEnd: { ko: "TOPIK 유효기간", en: "TOPIK validity" },
+  stayEnd: { ko: "체류 기간", en: "Period of stay" },
+  work: { ko: "시간제 취업", en: "Part-time work" }
+};
+var INPUT_LABEL = {
+  topikEnd: { ko: "성적증명서에 적힌 유효기간의 마지막 날", en: "Last day of validity on your score report" },
+  stayEnd: { ko: "외국인등록증에 적힌 체류 기간 만료일", en: "Expiry date of your period of stay (on your residence card)" },
+  work: { ko: "허가서에 적힌 주당 시간", en: "Weekly hours on your permit" }
+};
+var WORK_CHECK = { ko: "주말 · 방학 · 일하는 곳의 조건은 허가서와 하이코리아에서 확인하세요.", en: "Check your permit and HiKorea for weekend, vacation and workplace conditions." };
+var WAITING = { ko: "계정을 확인하는 중이에요. 넣어 둔 날짜는 확인이 끝나면 다시 보여요.", en: "Checking your account. The dates you entered will show again once that is done." };
+var label = (T2, key) => T2.L(LABEL[key].ko, LABEL[key].en);
+var hoursUnit = (T2, h) => T2.L(`${h}시간`, `${h} h`);
+var SETTLE_ERRORS = Object.freeze({
+  needDay: { ko: "날짜를 골라 주세요.", en: "Please pick a date." },
+  badDay: { ko: "날짜를 다시 확인해 주세요. 5년 전부터 10년 뒤까지 넣을 수 있어요.", en: "Please check the date. You can enter from 5 years ago to 10 years ahead." },
+  needCap: { ko: "허가서의 주당 시간을 숫자로 넣어 주세요.", en: "Please enter the weekly hours on your permit." },
+  badCap: { ko: `1부터 ${MAX_CAP}까지의 숫자로 넣어 주세요.`, en: `Enter a whole number from 1 to ${MAX_CAP}.` },
+  needText: { ko: "할 일을 적어 주세요.", en: "Please write the task." },
+  full: { ko: `할 일은 ${MAX_TASKS2}개까지 넣을 수 있어요. 끝낸 일을 지우고 다시 넣어 주세요.`, en: `You can keep up to ${MAX_TASKS2} tasks. Remove finished ones and try again.` }
+});
+var errText = (T2, code) => SETTLE_ERRORS[code] ? T2.L(SETTLE_ERRORS[code].ko, SETTLE_ERRORS[code].en) : "";
+function leftText2(T2, left) {
+  const n = Math.abs(left), s = n === 1 ? "" : "s";
+  if (left > 0) return T2.en ? { big: String(n), small: ` day${s} left`, say: `${n} day${s} left` } : { big: ddayText(left), small: "", say: `${n}일 남음` };
+  if (left === 0) return T2.en ? { big: "Today", small: "", say: "Last day is today" } : { big: ddayText(0), small: "", say: "오늘이 마지막 날" };
+  return T2.en ? { big: String(n), small: ` day${s} past`, say: `${n} day${s} past` } : { big: ddayText(left), small: "", say: `${n}일 지남` };
+}
+function rowValue(T2, r) {
+  if (r.kind === "date") {
+    const t2 = leftText2(T2, r.left);
+    return { show: t2.big + t2.small, say: t2.say };
+  }
+  const h = hoursText(r.halves), show = r.cap === null ? hoursUnit(T2, h) : T2.L(`${h} / ${r.cap}시간`, `${h} / ${r.cap} h`);
+  return { show, say: show };
+}
+function heroSub(T2, r) {
+  if (r.kind === "work") {
+    const head2 = r.over ? T2.L(`내가 넣은 ${r.cap}시간보다 많아요.`, `This is more than the ${r.cap} hours you entered.`) : r.cap === null ? T2.L("내가 적은 이번 주(월~일) 시간이에요. 허가서의 주당 시간을 넣으면 나란히 보여요.", "Hours I logged this week (Mon–Sun). Enter the weekly hours on your permit to see them side by side.") : T2.L("내가 적은 이번 주(월~일) 시간이에요.", "Hours I logged this week (Mon–Sun).");
+    return `${head2} ${T2.L(WORK_CHECK.ko, WORK_CHECK.en)}`;
+  }
+  const d = T2.full(r.day);
+  if (r.left > 0) return T2.L(`${d}까지 ${r.left}일 남았어요.`, `${r.left} day${r.left === 1 ? "" : "s"} left until ${d}.`);
+  if (r.left === 0) return T2.L(`오늘이 마지막 날이에요(${d}).`, `Today is the last day (${d}).`);
+  return T2.L(`넣은 날짜가 ${-r.left}일 지났어요(${d}). 공식 안내를 확인하세요.`, `The date you entered passed ${-r.left} day${r.left === -1 ? "" : "s"} ago (${d}). Check the official guidance.`);
+}
+function heroKey(view) {
+  const T2 = ctx3(view), picked = T2.rows.find((r) => r.key === T2.ui.hero && r.set);
+  return picked ? picked.key : nearestKey(T2.settle, T2.today);
+}
+function hero(T2, key) {
+  const r = T2.rows.find((x) => x.key === key);
+  if (!r) {
+    return `<div class="sd-hero" data-tone="none"><span class="sd-obj is-big" data-obj="stayEnd" aria-hidden="true">${GLYPH.stayEnd}</span>
+<p class="sd-hero-k">${T2.L("아직 넣은 날짜가 없어요", "No dates yet")}</p><p class="sd-hero-e">${T2.L("체류 기간과 TOPIK 유효기간을 넣어 보세요.", "Add your period of stay and TOPIK validity.")}</p>
+<p class="sd-hero-s">${T2.L("넣은 날짜까지 남은 날을 세어 드려요.", "We count the days left until the dates you enter.")}</p>
+<div class="sd-hero-act"><button type="button" class="sd-go" id="sd-hero-go" data-action="settleEdit" data-id="stayEnd" data-open="1">${T2.L("날짜 넣기", "Add a date")} ${GO3}</button></div></div>`;
+  }
+  const lt = r.kind === "date" ? leftText2(T2, r.left) : null;
+  const big = lt ? `<span aria-hidden="true">${esc8(lt.big)}${lt.small ? `<small>${esc8(lt.small)}</small>` : ""}</span><span class="sr-only">${esc8(lt.say)}</span>` : `${esc8(hoursText(r.halves))}<small>${r.cap === null ? T2.L("시간", " h") : T2.L(` / ${r.cap}시간`, ` / ${r.cap} h`)}</small>`;
+  const act = r.kind === "work" ? `<button type="button" class="sd-go" id="sd-hero-go" data-action="settleWork" data-value="2">${T2.L("+1시간", "+1 hour")}</button>` : r.left < 0 ? `<button type="button" class="sd-go" id="sd-hero-go" data-action="settleEdit" data-id="${r.key}" data-open="1">${T2.L("날짜 고치기", "Edit the date")} ${GO3}</button>` : `<button type="button" class="sd-go" id="sd-hero-go" data-action="settleIcs" data-id="${r.key}">${T2.L("달력에 넣기", "Add to calendar")} ${GO3}</button>`;
+  const note = T2.ui.icsNote === r.key ? `<p class="sd-hero-note" role="status">${T2.L("달력 파일 내려받기를 시작했어요. 파일을 열어 달력에 넣고, 일정이 들어갔는지 확인하세요. 안 되면 날짜를 직접 적어 두세요.", "The calendar file download has started. Open it to add the date, then check that it is in your calendar. If it does not work, write the date down yourself.")}</p>` : T2.ui.icsNote === "fail" ? `<p class="sd-hero-note" role="alert">${T2.L("이 브라우저에서는 달력 파일을 내려받지 못했어요. 날짜를 직접 적어 두세요.", "This browser could not download the calendar file. Please write the date down yourself.")}</p>` : "";
+  return `<div class="sd-hero" data-tone="${r.tone}"${T2.ui.pop ? " data-pop" : ""}><span class="sd-obj is-big" data-obj="${r.key}" aria-hidden="true">${GLYPH[r.key]}</span>
+<p class="sd-hero-k">${esc8(label(T2, r.key))}</p><p class="sd-hero-n">${big}</p><p class="sd-hero-s">${esc8(heroSub(T2, r))}</p>
+<div class="sd-hero-act">${act}</div>${note}</div>`;
+}
+function editor(T2, r) {
+  const key = r.key, err = errText(T2, T2.ui.errors?.[key]);
+  const errAttr = err ? ` aria-invalid="true" aria-describedby="sd-err-${key}"` : "";
+  const errP = err ? `<p class="sd-err" id="sd-err-${key}" role="alert">${esc8(err)}</p>` : "";
+  const draft = T2.ui.draft?.[key];
+  const close = `<button type="button" class="sd-txt" id="sd-close-${key}" data-action="settleEdit" data-id="${key}">${T2.L("닫기", "Close")}</button>`;
+  const unset = r.set ? `<button type="button" class="sd-txt" id="sd-unset-${key}" data-action="settleUnset" data-id="${key}">${T2.L("지우기", "Remove")}</button>` : "";
+  const lab = `<label class="sd-lab" for="sd-in-${key}">${T2.L(INPUT_LABEL[key].ko, INPUT_LABEL[key].en)}</label>`;
+  if (r.kind === "date") {
+    const value2 = typeof draft === "string" ? draft : r.day || "";
+    return `<div class="sd-ed" id="sd-ed-${key}">${lab}
+<input class="sd-in" type="date" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc8(value2)}" min="${addDays(T2.today, -PAST_DAYS)}" max="${addDays(T2.today, FUTURE_DAYS)}"${errAttr}>${errP}
+<div class="sd-ed-acts"><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button>${unset}${close}</div>
+<p class="sd-fine">${T2.L("이 탭에만 있어요. 저장한 뒤 「달력에 넣기」로 휴대폰 달력에 남길 수 있어요.", "Kept in this tab only. After saving, use “Add to calendar” to keep it on your phone.")}</p></div>`;
+  }
+  const value = typeof draft === "string" ? draft : r.cap === null ? "" : String(r.cap);
+  const h = hoursText(r.halves);
+  return `<div class="sd-ed" id="sd-ed-${key}">${lab}
+<div class="sd-inrow"><input class="sd-in" type="number" inputmode="numeric" min="1" max="${MAX_CAP}" step="1" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc8(value)}"${errAttr}><span class="sd-unit">${T2.L("시간", "hours")}</span><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button></div>${errP}
+<p class="sd-lab" id="sd-work-h">${T2.L("내가 적은 이번 주(월~일) 시간", "Hours I logged this week (Mon–Sun)")} <b>${esc8(hoursUnit(T2, h))}</b></p>
+<div class="sd-steps" role="group" aria-labelledby="sd-work-h"><button type="button" class="sd-step" id="sd-work-m1" data-action="settleWork" data-value="-1"${r.halves === 0 ? " disabled" : ""}>${T2.L("-30분", "-30 min")}</button><button type="button" class="sd-step" id="sd-work-p1" data-action="settleWork" data-value="1">${T2.L("+30분", "+30 min")}</button><button type="button" class="sd-step" id="sd-work-p2" data-action="settleWork" data-value="2">${T2.L("+1시간", "+1 hour")}</button></div>
+<p class="sd-fine">${T2.L(`월요일이 되면 0부터 다시 세요. 이 칸은 내가 적는 메모이고 이 탭에만 있어요. ${WORK_CHECK.ko}`, `It starts again from 0 on Monday. This is my own note, kept in this tab only. ${WORK_CHECK.en}`)}</p>
+<div class="sd-ed-acts">${unset}${close}</div></div>`;
+}
+function row(T2, r, on) {
+  const open = T2.ui.edit === r.key;
+  const obj = `<span class="sd-obj" data-obj="${r.key}" aria-hidden="true">${GLYPH[r.key]}</span>`;
+  const editBtn = (text2, fill) => `<button type="button" class="sd-mini${fill ? " is-fill" : ""}" id="sd-edit-${r.key}" data-action="settleEdit" data-id="${r.key}" aria-expanded="${open}"${open ? ` aria-controls="sd-ed-${r.key}"` : ""}>${text2}<span class="sr-only"> · ${esc8(label(T2, r.key))}</span></button>`;
+  if (!r.set) {
+    return `<li class="sd-row is-empty"><div class="sd-pick is-static">${obj}<span class="sd-row-main"><span class="sd-row-k">${esc8(label(T2, r.key))}</span><span class="sd-row-d">${T2.L("아직 안 넣었어요", "Not entered yet")}</span></span></div>${editBtn(T2.L("넣기", "Add"), true)}${open ? editor(T2, r) : ""}</li>`;
+  }
+  const sub = r.kind === "date" ? T2.short(r.day) : r.over ? T2.L(`내가 넣은 ${r.cap}시간보다 많아요`, `More than the ${r.cap} h you entered`) : T2.L("이번 주(월~일)", "This week (Mon–Sun)");
+  const max = r.kind === "date" ? BAR_DAYS : Math.max(1, (r.cap ?? 0) * 2);
+  const bar = r.kind === "date" || r.cap !== null ? `<progress class="sd-bar" max="${max}" value="${r.bar}" aria-hidden="true"></progress>` : "";
+  const v = rowValue(T2, r);
+  const value = v.show === v.say ? `<b class="sd-row-v">${esc8(v.show)}</b>` : `<b class="sd-row-v"><span aria-hidden="true">${esc8(v.show)}</span><span class="sr-only">${esc8(v.say)}</span></b>`;
+  return `<li class="sd-row" data-tone="${r.tone}"><button type="button" class="sd-pick" id="sd-pick-${r.key}" data-action="settlePick" data-id="${r.key}" aria-pressed="${on}">${obj}<span class="sd-row-top"><span class="sd-row-main"><span class="sd-row-k">${esc8(label(T2, r.key))}</span><span class="sd-row-d">${esc8(sub)}</span></span>${value}</span>${bar}</button>${editBtn(T2.L("고치기", "Edit"), false)}${open ? editor(T2, r) : ""}</li>`;
+}
+function tasks(T2) {
+  const list = taskList(T2.settle, T2.today), left = list.filter((t2) => !t2.done).length;
+  const count = list.length ? T2.L(`${list.length}개 가운데 ${list.length - left}개 끝냄`, `${list.length - left} of ${list.length} done`) : "";
+  const items = list.map((t2) => {
+    const when = t2.overdue ? T2.L(`지남 · ${T2.when(t2.day)}`, `Past · ${T2.when(t2.day)}`) : t2.isToday ? T2.L("오늘", "Today") : t2.day ? T2.when(t2.day) : T2.L("날짜 없음", "No date");
+    return `<li class="sd-task${t2.done ? " is-done" : ""}${t2.overdue ? " is-overdue" : ""}"><label class="sd-chk"><input type="checkbox" id="sd-chk-${t2.id}" data-action="settleTaskToggle" data-id="${t2.id}"${t2.done ? " checked" : ""}><span class="sd-box" aria-hidden="true"></span><span class="sd-task-when">${esc8(when)}</span><span class="sd-task-t">${esc8(t2.text)}</span></label><button type="button" class="sd-x" id="sd-x-${t2.id}" data-action="settleTaskRemove" data-id="${t2.id}" aria-label="${esc8(T2.L(`「${t2.text}」 지우기`, `Remove “${t2.text}”`))}">${X}</button></li>`;
+  }).join("");
+  const have = new Set(T2.settle.tasks.map((t2) => t2.text));
+  const quick = QUICK_TASKS.map((q, i) => ({ text: T2.L(q.ko, q.en), i, had: have.has(q.ko) || have.has(q.en) })).filter((q) => !q.had).map((q) => `<button type="button" class="sd-quick-btn" id="sd-quick-${q.i}" data-action="settleQuick" data-value="${q.i}"><span aria-hidden="true">+</span> ${esc8(q.text)}</button>`).join("");
+  const err = errText(T2, T2.ui.taskError);
+  const bad = ' aria-invalid="true" aria-describedby="sd-task-err"';
+  const errAttr = T2.ui.taskError === "needText" ? bad : "", dayAttr = T2.ui.taskError === "badDay" ? bad : "";
+  return `<section class="sd-sec" aria-labelledby="sd-tasks-h"><h2 class="sd-h" id="sd-tasks-h">${T2.L("할 일", "To do")}${count ? ` <small>${esc8(count)}</small>` : ""}</h2>
+${list.length ? `<ul class="sd-tasks">${items}</ul>` : `<p class="sd-empty">${T2.L("이번 주에 할 일을 적어 두면 끝낸 것을 표시할 수 있어요.", "Write what to do this week and tick it off when done.")}</p>`}
+<div class="sd-add"><label class="sr-only" for="sd-task-text">${T2.L("할 일", "Task")}</label><input class="sd-in" type="text" id="sd-task-text" data-action="settleTaskText" maxlength="${MAX_TASK_TEXT}" autocomplete="off" enterkeyhint="done" placeholder="${T2.L("할 일을 적어요", "Write a task")}" value="${esc8(T2.ui.taskText || "")}"${errAttr}>
+<label class="sd-lab sd-add-lab" for="sd-task-day">${T2.L("날짜(안 넣어도 돼요)", "Date (optional)")}</label><input class="sd-in sd-in-day" type="date" id="sd-task-day" data-action="settleTaskDay" value="${esc8(T2.ui.taskDay || "")}" min="${addDays(T2.today, -PAST_DAYS)}" max="${addDays(T2.today, FUTURE_DAYS)}"${dayAttr}>
+<button type="button" class="sd-btn" id="sd-task-add" data-action="settleTaskAdd">${T2.L("넣기", "Add")}</button></div>${err ? `<p class="sd-err" id="sd-task-err" role="alert">${esc8(err)}</p>` : ""}
+${quick ? `<div class="sd-quick" role="group" aria-label="${T2.L("자주 넣는 일", "Common tasks")}">${quick}</div>` : ""}</section>`;
+}
+function renderSettle(view) {
+  const T2 = ctx3(view), key = heroKey(view), empty = isEmptySettle(T2.settle, T2.today);
+  const head2 = `<button type="button" class="sd-back" id="sd-back" data-action="nav" data-page="today">${BACK6}${T2.L("오늘", "Today")}</button>
+<h1 class="sd-title page-title" id="sd-title" tabindex="-1">${T2.L("내 날짜", "My dates")}</h1>`;
+  if (T2.waiting) return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head2}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L(WAITING.ko, WAITING.en)}</p></div></section>`;
+  const store = T2.persisted ? T2.L("넣은 값은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요. 서버로 보내지 않아요.", "What you enter stays in this tab only. It disappears when you close the tab or sign out. Nothing is sent to a server.") : T2.L("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store it, so it is kept on this screen only. It disappears if you reload.");
+  const carried = T2.ui.inherited && !empty ? `<div class="sd-carry" role="status"><p>${T2.L("로그인하기 전에 이 탭에서 넣은 날짜와 할 일을 이어받았어요. 내 것이 아니면 지워 주세요.", "We carried over the dates and tasks entered in this tab before you signed in. Remove them if they are not yours.")}</p><div class="sd-ed-acts"><button type="button" class="sd-btn" id="sd-carry-ok" data-action="settleCarryOk">${T2.L("내 것이에요", "They are mine")}</button><button type="button" class="sd-txt" id="sd-carry-clear" data-action="settleClear">${T2.L("모두 지우기", "Remove all")}</button></div></div>` : "";
+  const links = T2.links.map((l) => `<li><a href="${esc8(l.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.L(l.title?.ko, l.title?.en))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a></li>`).join("");
+  return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head2}
+${carried}${hero(T2, key)}
+<ul class="sd-rows" aria-label="${T2.L("내 날짜 줄", "My date rows")}">${T2.rows.map((r) => row(T2, r, r.key === key)).join("")}</ul>
+<p class="sd-fine sd-tone-note">${T2.L(`${URGENT_DAYS}일 안으로 다가온 날과 지난 날은 색이 바뀌어요. 앱의 표시일 뿐 규칙이 아니에요. 색이 그대로라고 미뤄도 된다는 뜻이 아니에요.`, `Dates within ${URGENT_DAYS} days and past dates change color. This is only how the app shows them, not a rule. No color change does not mean you can wait.`)}</p>
+${tasks(T2)}
+<section class="sd-sec sd-foot" aria-labelledby="sd-foot-h"><h2 class="sd-h" id="sd-foot-h">${T2.L("알아 두세요", "Good to know")}</h2>
+<p class="sd-fine">${T2.L("남은 날은 내가 넣은 날짜를 세는 것뿐이에요. 체류나 취업의 조건을 판정하지 않아요. 기한과 조건은 공식 안내에서 확인하세요.", "The countdown only counts the dates you enter. It does not judge any condition of stay or work. Check deadlines and conditions in the official guidance.")}</p>
+${links ? `<ul class="sd-links">${links}</ul>` : ""}
+<p class="sd-fine sd-store"${T2.persisted ? "" : ' role="status"'}>${store}</p>
+${empty ? "" : `<button type="button" class="sd-txt sd-clear" id="sd-clear" data-action="settleClear">${T2.L("내 날짜와 할 일 모두 지우기", "Remove all my dates and tasks")}</button>`}</section></section>`;
+}
+function renderSettleEntry(view) {
+  const T2 = ctx3(view), key = nearestKey(T2.settle, T2.today), r = T2.rows.find((x) => x.key === key);
+  const left = T2.settle.tasks.filter((t2) => !t2.done).length;
+  const dateSay = (x) => T2.en ? `${label(T2, x.key)}: ${leftText2(T2, x.left).say.replace(/^L/, "l")}` : `${label(T2, x.key)} ${ddayText(x.left)}`;
+  let title, sub;
+  if (T2.waiting) {
+    title = T2.L("계정을 확인하는 중이에요", "Checking your account");
+    sub = T2.L("넣어 둔 날짜는 확인이 끝나면 다시 보여요.", "Your dates will show again once that is done.");
+  } else if (!r) {
+    title = left ? T2.L(`할 일 ${left}개가 남았어요`, `${left} task${left === 1 ? "" : "s"} left`) : T2.L("체류 기간과 TOPIK 유효기간을 넣어 보세요", "Add your period of stay and TOPIK validity");
+    sub = T2.L("남은 날을 세어 드려요. 넣은 값은 이 탭에만 있어요.", "We count the days left. What you enter stays in this tab.");
+  } else {
+    title = r.kind === "date" ? dateSay(r) : r.cap === null ? T2.L(`이번 주 ${hoursText(r.halves)}시간을 적었어요`, `${hoursText(r.halves)} h logged this week`) : T2.L(`이번 주 시간제 ${hoursText(r.halves)} / ${r.cap}시간`, `Part-time this week: ${hoursText(r.halves)} / ${r.cap} h`);
+    const others = T2.rows.filter((x) => x.set && x.key !== r.key && x.kind === "date").map(dateSay);
+    if (left) others.push(T2.L(`할 일 ${left}개`, `${left} task${left === 1 ? "" : "s"}`));
+    sub = others.length ? others.join(" · ") : T2.L("눌러서 고치거나 할 일을 넣어요.", "Tap to edit or add tasks.");
+  }
+  const tone = !T2.waiting && r && r.tone ? ` data-tone="${r.tone}"` : "";
+  const obj = !T2.waiting && r ? r.key : "stayEnd";
+  return `<section class="sd-entry" aria-label="${T2.L("내 날짜", "My dates")}"><button type="button" class="sd-entry-btn" id="sd-entry" data-action="settleOpen"${tone}><span class="sd-obj" data-obj="${obj}" aria-hidden="true">${GLYPH[obj]}</span><span class="sd-entry-t"><small>${T2.L("내 날짜 · 내가 직접 넣은 날", "My dates · entered by me")}</small><b>${esc8(title)}</b><span>${esc8(sub)}</span></span><span class="sd-entry-go" aria-hidden="true">${GO3}</span></button></section>`;
+}
+
+// experiences/path-app/settle-app.mjs
+var freshUi = () => ({ hero: null, edit: null, draft: {}, errors: {}, taskText: "", taskDay: "", taskError: null, icsNote: null, inherited: false, pop: false });
+var WORK_STEPS = [-1, 1, 2];
+function createSettleController(d) {
+  const store = createSettleStore(d.storage);
+  let ui = freshUi(), shownDay = null;
+  const L6 = (ko, en) => d.lang() === "en" ? en : ko;
+  const today2 = () => seoulDay(d.now());
+  const ownerNow = () => d.session.status().accountId || GUEST_OWNER2;
+  const q = (sel) => d.root.querySelector(sel);
+  const focus = (...ids) => {
+    for (const id of ids) {
+      const el = id && q("#" + id);
+      if (el && !el.disabled) {
+        el.focus();
+        return;
+      }
+    }
+  };
+  function sync() {
+    const now = ownerNow(), saved = store.owner();
+    if (saved === now) return false;
+    if (saved === GUEST_OWNER2) {
+      const had2 = shows();
+      store.setOwner(now);
+      if (had2) ui.inherited = true;
+      return false;
+    }
+    if (now === GUEST_OWNER2 && !d.signedOut()) return false;
+    const had = store.hasData();
+    store.clear();
+    if (now !== GUEST_OWNER2) store.setOwner(now);
+    ui = freshUi();
+    return had;
+  }
+  const mismatch2 = () => {
+    const o = store.owner();
+    return o !== GUEST_OWNER2 && o !== ownerNow();
+  };
+  const shows = () => !isEmptySettle(tidySettle(store.get(), today2()), today2());
+  const waiting = () => mismatch2() && shows();
+  const mine = () => mismatch2() ? createSettle() : tidySettle(store.get(), today2());
+  function write(next) {
+    if (waiting()) return false;
+    if (mismatch2()) {
+      const now = ownerNow();
+      store.clear();
+      if (now !== GUEST_OWNER2) store.setOwner(now);
+    }
+    store.set(tidySettle(next, today2()));
+    return true;
+  }
+  const view = () => {
+    shownDay = today2();
+    const settle = mine();
+    if (ui.inherited && isEmptySettle(settle, shownDay)) ui.inherited = false;
+    return { lang: d.lang(), settle, now: d.now(), persisted: store.persisted(), waiting: waiting(), links: d.links ? d.links() : [], ui };
+  };
+  const badInput = (el) => !!(el && el.validity && el.validity.badInput);
+  const savedSay = (text2) => d.say(store.persisted() ? text2 : L6("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요.", "This browser cannot store it, so it is kept on this screen only."));
+  function saveDate(key) {
+    const el = q("#sd-in-" + key), value = String((el ? el.value : ui.draft[key]) ?? "").trim();
+    if (badInput(el)) {
+      ui.errors = { ...ui.errors, [key]: "badDay" };
+      d.render(false);
+      focus("sd-in-" + key);
+      return;
+    }
+    if (!value) {
+      ui.errors = { ...ui.errors, [key]: "needDay" };
+      d.render(false);
+      focus("sd-in-" + key);
+      return;
+    }
+    let next;
+    try {
+      next = setDate(mine(), key, value, today2());
+    } catch {
+      ui.errors = { ...ui.errors, [key]: "badDay" };
+      ui.draft = { ...ui.draft, [key]: value };
+      d.render(false);
+      focus("sd-in-" + key);
+      return;
+    }
+    if (!write(next)) return;
+    ui = { ...ui, edit: null, hero: key, draft: {}, errors: {}, icsNote: null, pop: true };
+    d.render(false);
+    focus("sd-edit-" + key);
+    savedSay(L6("날짜를 저장했어요.", "Date saved."));
+  }
+  function saveCap() {
+    const el = q("#sd-in-work"), raw = String((el ? el.value : ui.draft.work) ?? "").trim();
+    let next;
+    try {
+      if (raw === "" && !badInput(el) && mine().work.cap === null) {
+        ui.errors = { ...ui.errors, work: "needCap" };
+        ui.draft = { ...ui.draft, work: raw };
+        d.render(false);
+        focus("sd-in-work");
+        return;
+      }
+      if (badInput(el) || raw !== "" && !/^\d{1,3}$/.test(raw)) throw new RangeError("cap");
+      next = setCap(mine(), raw === "" ? null : Number(raw));
+    } catch {
+      ui.errors = { ...ui.errors, work: "badCap" };
+      ui.draft = { ...ui.draft, work: raw };
+      d.render(false);
+      focus("sd-in-work");
+      return;
+    }
+    if (!write(next)) return;
+    const { work: _w, ...draft } = ui.draft, { work: _e, ...errors } = ui.errors;
+    ui = { ...ui, draft, errors, hero: "work", icsNote: null, pop: true };
+    d.render(false);
+    focus("sd-save-work");
+    savedSay(raw === "" ? L6("허가 시간을 비웠어요.", "Permit hours cleared.") : L6(`허가 시간을 ${Number(raw)}시간으로 저장했어요.`, `Permit hours saved as ${Number(raw)}.`));
+  }
+  function addOne(text2, day, backTo) {
+    let r;
+    try {
+      r = addTask(mine(), { text: text2, day: day || null }, today2());
+    } catch (err) {
+      ui.taskError = err?.message === "day" ? "badDay" : "needText";
+      d.render(false);
+      focus(err?.message === "day" ? "sd-task-day" : "sd-task-text");
+      return false;
+    }
+    if (r.full) {
+      ui.taskError = "full";
+      d.render(false);
+      focus(backTo, "sd-task-text");
+      return false;
+    }
+    if (!write(r.settle)) return false;
+    ui.taskError = null;
+    return true;
+  }
+  function taskDayTyped(el) {
+    ui.taskDay = el.value;
+    if (ui.taskError === "badDay") {
+      ui.taskError = null;
+      el.removeAttribute("aria-invalid");
+      el.removeAttribute("aria-describedby");
+      q("#sd-task-err")?.remove();
+    }
+  }
+  const actions = {
+    settleOpen() {
+      ui = { ...freshUi(), inherited: ui.inherited };
+      d.go("settle");
+    },
+    settlePick(el) {
+      if (!ROW_KEYS.includes(el.dataset.id)) return;
+      ui.pop = ui.hero !== el.dataset.id;
+      ui.hero = el.dataset.id;
+      ui.icsNote = null;
+      d.render(false);
+      focus("sd-pick-" + el.dataset.id);
+    },
+    settleEdit(el) {
+      const key = el.dataset.id;
+      if (!ROW_KEYS.includes(key) || waiting()) return;
+      if (el.dataset.open === "1" && ui.edit === key) {
+        focus("sd-in-" + key);
+        return;
+      }
+      const open = ui.edit !== key;
+      ui = { ...ui, edit: open ? key : null, draft: {}, errors: {} };
+      d.render(false);
+      if (open) focus("sd-in-" + key);
+      else focus("sd-edit-" + key);
+    },
+    settleSave(el) {
+      const key = el.dataset.id;
+      if (DATE_KEYS.includes(key)) saveDate(key);
+      else if (key === "work") saveCap();
+    },
+    settleUnset(el) {
+      const key = el.dataset.id;
+      if (!ROW_KEYS.includes(key)) return;
+      if (!write(key === "work" ? clearWork(mine()) : setDate(mine(), key, null, today2()))) return;
+      ui = { ...ui, edit: null, draft: {}, errors: {}, hero: ui.hero === key ? null : ui.hero, icsNote: null };
+      d.render(false);
+      focus("sd-edit-" + key);
+      savedSay(L6("지웠어요.", "Removed."));
+    },
+    settleWork(el) {
+      const delta = Number(el.dataset.value);
+      if (!WORK_STEPS.includes(delta)) return;
+      if (!write(addWork(mine(), delta, today2()))) return;
+      ui.pop = ui.hero !== "work";
+      ui.hero = "work";
+      ui.icsNote = null;
+      const id = el.id;
+      d.render(false);
+      focus(id, "sd-work-p1", "sd-hero-go");
+      const h = hoursText(workNow(mine(), today2()).halves);
+      savedSay(L6(`이번 주에 적은 시간 ${h}시간`, `${h} hours logged this week`));
+    },
+    settleIcs(el) {
+      const key = el.dataset.id, day = mine()[key];
+      if (!DATE_KEYS.includes(key) || !day || day < today2()) return;
+      let ok = false;
+      const url = key === "stayEnd" ? (d.links ? d.links() : [])[0]?.url ?? null : null;
+      try {
+        d.download(settleIcs(key, day, d.lang(), d.now(), url), `path-${key === "topikEnd" ? "topik" : "stay"}-${day}.ics`, "text/calendar;charset=utf-8");
+        ok = true;
+      } catch {
+        ok = false;
+      }
+      ui.icsNote = ok ? key : "fail";
+      d.render(false);
+      focus("sd-hero-go");
+      d.say(ok ? L6("달력 파일 내려받기를 시작했어요. 달력에 일정이 들어갔는지 확인하세요.", "The calendar file download has started. Check that the date is in your calendar.") : L6("이 브라우저에서는 달력 파일을 내려받지 못했어요.", "This browser could not download the calendar file."));
+    },
+    settleTaskAdd() {
+      const dayEl = q("#sd-task-day");
+      const text2 = String(q("#sd-task-text")?.value ?? ui.taskText ?? ""), day = String(dayEl?.value ?? ui.taskDay ?? "");
+      ui.taskText = text2;
+      ui.taskDay = day;
+      if (badInput(dayEl)) {
+        ui.taskError = "badDay";
+        d.render(false);
+        focus("sd-task-day");
+        return;
+      }
+      if (!addOne(text2, day, "sd-task-add")) return;
+      ui.taskText = "";
+      ui.taskDay = "";
+      d.render(false);
+      focus("sd-task-text");
+      savedSay(L6("할 일을 넣었어요.", "Task added."));
+    },
+    settleQuick(el) {
+      const item2 = QUICK_TASKS[Number(el.dataset.value)];
+      if (!item2) return;
+      if (!addOne(L6(item2.ko, item2.en), null, el.id)) return;
+      const at = Number(el.dataset.value), order = QUICK_TASKS.map((_, i) => "sd-quick-" + (at + 1 + i) % QUICK_TASKS.length);
+      d.render(false);
+      focus(...order, "sd-task-add");
+      savedSay(L6("할 일을 넣었어요.", "Task added."));
+    },
+    settleTaskRemove(el) {
+      const id = el.dataset.id, at = mine().tasks.findIndex((t2) => t2.id === id);
+      if (at < 0) return;
+      const shown = [...d.root.querySelectorAll(".sd-x")].findIndex((b) => b.dataset?.id === id);
+      if (!write(removeTask(mine(), id))) return;
+      ui.taskError = null;
+      d.render(false);
+      const rest = [...d.root.querySelectorAll(".sd-x")];
+      (rest[Math.min(Math.max(shown, 0), rest.length - 1)] || q("#sd-task-text"))?.focus();
+      savedSay(L6("할 일을 지웠어요.", "Task removed."));
+    },
+    settleCarryOk() {
+      ui.inherited = false;
+      d.render(false);
+      focus("sd-hero-go");
+    },
+    settleClear() {
+      if (waiting() || isEmptySettle(mine(), today2())) return;
+      if (!d.confirm(L6("이 탭에 넣은 내 날짜와 할 일을 모두 지울까요?", "Remove all the dates and tasks you entered in this tab?"))) return;
+      store.clear();
+      sync();
+      ui = freshUi();
+      d.render(false);
+      focus("sd-hero-go");
+      d.say(L6("모두 지웠어요.", "All removed."));
+    }
+  };
+  return {
+    actions,
+    sync,
+    page() {
+      const html = renderSettle(view());
+      ui.pop = false;
+      return html;
+    },
+    cardHtml: () => renderSettleEntry(view()),
+    /** 「이 탭의 PATH 데이터 지우기」가 함께 부른다. */
+    clear() {
+      store.clear();
+      ui = freshUi();
+    },
+    /** 보이던 화면의 서울 날짜가 지났는지(탭으로 돌아왔을 때 다시 그릴지 정한다). */
+    dayChanged: () => shownDay !== null && shownDay !== today2(),
+    /** 글자를 넣는 동안에는 다시 그리지 않는다(한글 입력 중에 칸을 덮지 않게). 값은 여기 담아 두어 다른 일로 다시 그려도 남는다. 처리했으면 true. */
+    input(el) {
+      const a = el?.dataset?.action;
+      if (a === "settleTaskText") {
+        ui.taskText = el.value;
+        if (ui.taskError === "needText" && String(el.value).trim()) {
+          ui.taskError = null;
+          el.removeAttribute("aria-invalid");
+          el.removeAttribute("aria-describedby");
+          q("#sd-task-err")?.remove();
+        }
+        return true;
+      }
+      if (a === "settleDraft") {
+        if (ROW_KEYS.includes(el.dataset.id)) ui.draft = { ...ui.draft, [el.dataset.id]: el.value };
+        return true;
+      }
+      if (a === "settleTaskDay") {
+        taskDayTyped(el);
+        return true;
+      }
+      return false;
+    },
+    change(el) {
+      const a = el?.dataset?.action;
+      if (a === "settleTaskToggle") {
+        const id = el.dataset.id;
+        if (!write(toggleTask(mine(), id, today2()))) return true;
+        d.render(false);
+        focus("sd-chk-" + id);
+        const t2 = mine().tasks.find((x) => x.id === id);
+        savedSay(t2?.done ? L6("끝냄으로 표시했어요.", "Marked as done.") : L6("끝냄 표시를 풀었어요.", "Marked as not done."));
+        return true;
+      }
+      if (a === "settleDraft") {
+        if (ROW_KEYS.includes(el.dataset.id)) ui.draft = { ...ui.draft, [el.dataset.id]: el.value };
+        return true;
+      }
+      if (a === "settleTaskDay") {
+        taskDayTyped(el);
+        return true;
+      }
+      return false;
+    },
+    /** 칸에서 Enter를 누르면 그 칸의 저장 · 넣기를 한다. 한글을 고르는 Enter(isComposing)는 건너뛴다. 처리했으면 true. */
+    key(e) {
+      if (e.key !== "Enter" || e.isComposing) return false;
+      const el = e.target, a = el?.dataset?.action;
+      if (a === "settleTaskText" || a === "settleTaskDay") {
+        e.preventDefault();
+        actions.settleTaskAdd();
+        return true;
+      }
+      if (a === "settleDraft" && ROW_KEYS.includes(el.dataset.id)) {
+        e.preventDefault();
+        actions.settleSave(el);
+        return true;
+      }
+      return false;
+    }
+  };
+}
+
+// experiences/path-app/study-ui.mjs
+var STUDY_FILTERS = Object.freeze(["all", "fit", "language", "undergraduate"]);
+var GRADE_MAX = 100;
+var FUNDS_MAX_MAN = 2e4;
+var esc9 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg6 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var GO4 = svg6('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
+var BACK7 = svg6('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var NEXT2 = svg6('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
 var STATUS = { ok: ["맞음", "Met"], lack: ["부족", "Short"], check: ["확인 필요", "To check"] };
 var KEY_NAME = { education: ["학력", "Education"], grade: ["성적", "Grades"], topik: ["한국어", "Korean"], finance: ["재정", "Funds"] };
 var EDU = { graduated: ["고등학교 졸업", "Finished high school"], expected: ["졸업 예정", "Graduating soon"], none: ["아직 아님", "Not yet"] };
 var LEVEL = { language: ["어학 과정", "Language program"], undergraduate: ["학부", "Undergraduate"] };
-function ctx3(view) {
+function ctx4(view) {
   const now = view.now || /* @__PURE__ */ new Date();
   const en = view.lang === "en";
   const L6 = (ko, e) => en ? e : ko;
@@ -6204,19 +7024,19 @@ function ctx3(view) {
   const fitText = (n) => allExample ? L6(`개의 예시 과정이 지금 조건에 맞아요 (예시 ${programs.length}개 중)`, `of ${programs.length} example programs fit your conditions`) : L6("개 과정이 지금 조건에 맞아요", n === 1 ? "program fits your conditions" : "programs fit your conditions");
   const needs = countNeeds(programs);
   const needWord = needs.length === 2 ? L6("성적과 한국어를", "your grades and Korean level") : needs[0] === "gradePct" ? L6("성적을", "your grades") : L6("한국어 급수를", "your Korean level");
-  const MON2 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const md = (d) => {
     const [, m, day] = d.split("-").map(Number);
-    return L6(`${m}월 ${day}일`, `${MON2[m - 1]} ${day}`);
+    return L6(`${m}월 ${day}일`, `${MON3[m - 1]} ${day}`);
   };
   return { now, en, L: L6, pick: pick2, pair, won, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
 }
 var tag = (status, T2) => `<span class="sx-tag is-${status}">${T2.pair(STATUS[status])}</span>`;
-var meter = (match, T2) => `<span class="sx-meter" role="img" aria-label="${esc8(match.items.map((i) => `${T2.pair(KEY_NAME[i.key])} ${T2.pair(STATUS[i.status])}`).join(", "))}">${match.items.map((i) => `<i class="is-${i.status}"></i>`).join("")}</span>`;
+var meter = (match, T2) => `<span class="sx-meter" role="img" aria-label="${esc9(match.items.map((i) => `${T2.pair(KEY_NAME[i.key])} ${T2.pair(STATUS[i.status])}`).join(", "))}">${match.items.map((i) => `<i class="is-${i.status}"></i>`).join("")}</span>`;
 var exampleTag = (p, T2) => p.example ? `<span class="sx-tag wait">${T2.L("예시", "Example")}</span>` : "";
-var image = (p) => p.image ? `<img class="sx-img" src="./assets/${esc8(p.image)}.webp" alt="" width="960" height="640">` : `<span class="sx-cover is-${esc8(p.tone || "lapis")}" aria-hidden="true"><span>${esc8(p.place.en.split(",")[0].toUpperCase())}</span></span>`;
+var image = (p) => p.image ? `<img class="sx-img" src="./assets/${esc9(p.image)}.webp" alt="" width="960" height="640">` : `<span class="sx-cover is-${esc9(p.tone || "lapis")}" aria-hidden="true"><span>${esc9(p.place.en.split(",")[0].toUpperCase())}</span></span>`;
 var newTab3 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
-var sourceLine = (rule, T2) => `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc8(rule.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(rule.source.title))}${newTab3(T2)}</a> · ${T2.L(`${rule.basis} 시행 · 확인 ${rule.checkedAt}`, `in force from ${rule.basis} · checked ${rule.checkedAt}`)}</p>`;
+var sourceLine = (rule, T2) => `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc9(rule.source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(rule.source.title))}${newTab3(T2)}</a> · ${T2.L(`${rule.basis} 시행 · 확인 ${rule.checkedAt}`, `in force from ${rule.basis} · checked ${rule.checkedAt}`)}</p>`;
 var promise2 = (T2) => `<p class="sx-fine">${T2.L("이 결과는 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This comparison does not promise admission or a visa. The university and immigration office make the final decision.")}</p>`;
 var inRound = (w, T2) => (ko, en) => w.round ? T2.L(`${w.round}차 ${ko}`, `Round ${w.round} ${en[0].toLowerCase()}${en.slice(1)}`) : T2.L(ko, en);
 var opens = (p, T2) => {
@@ -6265,14 +7085,14 @@ function filterPrograms(profile2, filter, programs = PROGRAMS, rules = RULES) {
   return programs.filter((p) => filter === "all" || p.level === filter);
 }
 function studyCountSay(view) {
-  const T2 = ctx3(view), n = countFit(T2.profile, T2.programs, T2.rules);
+  const T2 = ctx4(view), n = countFit(T2.profile, T2.programs, T2.rules);
   return n === null ? T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`) : T2.L(`지금 조건에 맞는 과정 ${n}개`, `${n} program${n === 1 ? " fits" : "s fit"} your conditions`);
 }
 function renderStudyEntry(view) {
-  const T2 = ctx3(view), empty = isEmptyProfile(T2.profile), n = countFit(T2.profile, T2.programs, T2.rules);
+  const T2 = ctx4(view), empty = isEmptyProfile(T2.profile), n = countFit(T2.profile, T2.programs, T2.rules);
   const title = T2.allExample ? T2.L("예시 과정으로 내 조건 맞춰 보기", "Try your conditions on example programs") : n === null ? T2.L("내 조건으로 갈 수 있는 대학을 알아봐요", "See which schools fit your conditions") : T2.L(`지금 조건에 맞는 과정 ${n}개`, `${n} program${n === 1 ? " fits" : "s fit"} your conditions`);
   const sub = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 한국어, 성적, 준비한 돈을 넣어 미리 맞춰 볼 수 있어요.", "Partner universities are being prepared. Enter your Korean level, grades and funds to try it in advance.") : n === null ? T2.L("한국어, 성적, 준비한 돈을 넣으면 맞는 과정과 모자란 것을 알려 줘요.", "Enter your Korean level, grades and funds to see what fits and what is missing.") : uncheckedNote(T2) || T2.L("조건을 바꾸면 바로 다시 계산해요.", "Change a condition and it recalculates right away.");
-  return `<section class="sx sx-entry" aria-label="${T2.L("대학", "Schools")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="${empty ? "cond" : "univ"}"><span><b>${esc8(title)}</b><small>${esc8(sub)}</small></span><span class="sx-go" aria-hidden="true">${GO3}</span></button></section>`;
+  return `<section class="sx sx-entry" aria-label="${T2.L("대학", "Schools")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="${empty ? "cond" : "univ"}"><span><b>${esc9(title)}</b><small>${esc9(sub)}</small></span><span class="sx-go" aria-hidden="true">${GO4}</span></button></section>`;
 }
 var mark = (d) => `<svg class="jb-mk" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="8" fill="currentColor"/>${d}</svg>`;
 var MARK = {
@@ -6283,30 +7103,30 @@ var MARK = {
 function findHero(T2, n, kicker) {
   const title = T2.L("<span>내 조건으로</span> <span>갈 수 있는 대학</span>", "<span>Schools that fit</span> <span>your conditions</span>");
   const note = n === null ? "" : uncheckedNote(T2);
-  const body = n === null ? `<p class="jb-hero-lead">${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</p>` : `<p class="jb-num"><b>${n}</b><span>${esc8(T2.fitText(n))}</span></p>`;
-  return `<section class="jb-hero" aria-labelledby="jb-find-h"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body}${note ? `<p class="jb-hero-note">${esc8(note)}</p>` : ""}</div></section>`;
+  const body = n === null ? `<p class="jb-hero-lead">${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</p>` : `<p class="jb-num"><b>${n}</b><span>${esc9(T2.fitText(n))}</span></p>`;
+  return `<section class="jb-hero" aria-labelledby="jb-find-h"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body}${note ? `<p class="jb-hero-note">${esc9(note)}</p>` : ""}</div></section>`;
 }
 function condCard(T2) {
   const p = T2.profile, none = T2.L("아직 안 넣음", "Not entered");
   const levels = [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])];
-  const seg = `<div class="sx-seg is-many" role="group" aria-label="${esc8(T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}">${levels.map(([v, l]) => `<button type="button" aria-pressed="${p.topik === v}" data-action="studySet" data-key="topik" data-id="${v}">${esc8(l)}</button>`).join("")}</div>`;
-  const cell = (dt, dd) => `<div><dt>${dt}</dt><dd>${esc8(dd)}</dd></div>`;
+  const seg = `<div class="sx-seg is-many" role="group" aria-label="${esc9(T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}">${levels.map(([v, l]) => `<button type="button" aria-pressed="${p.topik === v}" data-action="studySet" data-key="topik" data-id="${v}">${esc9(l)}</button>`).join("")}</div>`;
+  const cell = (dt, dd) => `<div><dt>${dt}</dt><dd>${esc9(dd)}</dd></div>`;
   const allSet = p.gradePct !== null && p.education && p.fundsWon !== null;
   return `<section class="jb-card jb-cond" aria-labelledby="jb-cond-h"><div class="jb-ch"><h2 id="jb-cond-h">${T2.L("내 조건", "My conditions")}</h2><span>${T2.L("바꾸면 바로 다시 걸러요", "Change one and the list updates")}</span></div>
-<p class="jb-lab"><span>${T2.L("한국어 급수", "Korean level")}</span><b>${esc8(T2.topik(p.topik))}</b></p>${seg}
+<p class="jb-lab"><span>${T2.L("한국어 급수", "Korean level")}</span><b>${esc9(T2.topik(p.topik))}</b></p>${seg}
 <dl class="jb-mine">${cell(T2.L("고교 성적", "Grades"), p.gradePct === null ? none : `${p.gradePct}%`)}${cell(T2.L("학력", "Education"), p.education ? T2.pair(EDU[p.education]) : none)}${cell(T2.L("준비한 돈", "Funds"), p.fundsWon === null ? none : T2.L("넣었어요", "Entered"))}</dl>
 <button type="button" class="jb-more" data-action="nav" data-page="cond"><span>${allSet ? T2.L("성적 · 학력 · 준비한 돈 바꾸기", "Change grades, education, funds") : T2.L("성적 · 학력 · 준비한 돈 넣기", "Enter grades, education, funds")}</span>${NEXT2}</button></section>`;
 }
 function freshLine2(items, T2) {
   const f = freshText(items, T2.now);
-  return f ? `<p class="sx-fine sx-fresh">${esc8(T2.pick(f))}</p>` : "";
+  return f ? `<p class="sx-fine sx-fresh">${esc9(T2.pick(f))}</p>` : "";
 }
 function renderUniv(view) {
-  const T2 = ctx3(view), profile2 = T2.profile, empty = isEmptyProfile(profile2);
+  const T2 = ctx4(view), profile2 = T2.profile, empty = isEmptyProfile(profile2);
   const f = STUDY_FILTERS.includes(view.filter) ? view.filter : "all";
   const rank = { open: 0, before: 1, unknown: 2, closed: 3 };
   const list = filterPrograms(profile2, f, T2.programs, T2.rules).map((p, i) => [rank[applyWindow(p, T2.now).state], i, p]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]);
-  const chip = (id, label) => `<button type="button" class="sx-chip" aria-pressed="${f === id}" data-action="studyFilter" data-id="${id}">${esc8(label)}</button>`;
+  const chip = (id, label2) => `<button type="button" class="sx-chip" aria-pressed="${f === id}" data-action="studyFilter" data-id="${id}">${esc9(label2)}</button>`;
   const openGuide = !T2.allExample && !T2.anyPartner && T2.programs.length > 0;
   const kicker = openGuide ? `${T2.L("대학 공개 모집 요강", "Published admissions guides")} <span class="sx-tag wait">${T2.L("협력 대학 준비 중", "Partners coming soon")}</span>` : T2.anyPartner ? T2.L("협력 대학", "Partner universities") : `${T2.L("협력 대학", "Partner universities")} <span class="sx-tag wait">${T2.L("준비 중", "Coming soon")}</span>`;
   const leadText = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 지금 보이는 과정은 화면을 미리 보이려고 넣은 예시이고, 실제 대학이 아니에요.", "Partner universities are being prepared. The programs below are examples to preview the screen, not real universities.") : openGuide ? T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아직 없어요. 지원하기 전에 대학 원문을 꼭 확인하세요.", "This information is taken from each university’s published admissions guide. SYNK has no partner universities yet. Always check the university’s original guide before applying.") : "";
@@ -6319,7 +7139,7 @@ function renderUniv(view) {
   const card2 = (p) => {
     const m = matchProgram(profile2, p, T2.rules), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
     const conds = empty ? `<span class="jb-wait">${T2.L("내 조건을 넣으면 맞춰 봐요", "Enter your conditions to compare")}</span>` : `<span class="jb-conds">${m.items.map((i) => `<span class="jb-c is-${i.status}">${MARK[i.status]}${T2.pair(KEY_NAME[i.key])}<span class="sr-only"> ${T2.pair(STATUS[i.status])},</span></span>`).join(" ")} <span class="sr-only">${T2.L(`내 조건 4개 중 ${m.okCount}개 맞음.`, `${m.okCount} of 4 conditions met.`)}</span></span>`;
-    return `<li class="jb-pg${empty ? "" : m.fits ? " is-ok" : " is-short"}"><button type="button" class="jb-pg-main" data-action="univOpen" data-id="${esc8(p.id)}"><span class="jb-tx"><b class="jb-nm">${esc8(T2.pick(p.name))}</b> <small>${exampleTag(p, T2)}${esc8(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])}${p.term ? ` · ${esc8(T2.pick(p.term))}` : ""}</small> ${conds} <span class="jb-facts"><span>${T2.L("원서", "Apply")} <b>${esc8(opens(p, T2))}</b><span class="sr-only">,</span></span> <span>${T2.L("필요한 한국어", "Korean needed")} <b>${needKorean(p, T2)}</b></span></span></span></button><button type="button" class="jb-cmp" aria-pressed="${on}" data-action="studyCompare" data-id="${esc8(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교", "Compare")}<span class="sr-only"> ${esc8(T2.pick(p.name))}</span></button></li>`;
+    return `<li class="jb-pg${empty ? "" : m.fits ? " is-ok" : " is-short"}"><button type="button" class="jb-pg-main" data-action="univOpen" data-id="${esc9(p.id)}"><span class="jb-tx"><b class="jb-nm">${esc9(T2.pick(p.name))}</b> <small>${exampleTag(p, T2)}${esc9(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])}${p.term ? ` · ${esc9(T2.pick(p.term))}` : ""}</small> ${conds} <span class="jb-facts"><span>${T2.L("원서", "Apply")} <b>${esc9(opens(p, T2))}</b><span class="sr-only">,</span></span> <span>${T2.L("필요한 한국어", "Korean needed")} <b>${needKorean(p, T2)}</b></span></span></span></button><button type="button" class="jb-cmp" aria-pressed="${on}" data-action="studyCompare" data-id="${esc9(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교", "Compare")}<span class="sr-only"> ${esc9(T2.pick(p.name))}</span></button></li>`;
   };
   const group = (cls, title, items, hint = "") => `<h2 class="jb-sec"><span class="${cls}">${title}</span> <b>${T2.L(`${items.length}개`, String(items.length))}</b>${hint ? ` ${hint}` : ""}</h2><ul class="jb-list">${items.map(card2).join("")}</ul>`;
   let body;
@@ -6338,7 +7158,7 @@ function renderUniv(view) {
     const unchecked = ok.some((p) => matchProgram(profile2, p, T2.rules).items.some((i) => i.status === "check"));
     body = (ok.length ? group("is-ok", unchecked ? T2.L("넣은 조건에는 맞아요", "Fits what you entered") : T2.L("조건이 맞아요", "Fits your conditions"), ok) : "") + (lack.length ? group("is-short", T2.L("모자란 것이 있어요", "Something is missing"), lack, hint) : "");
   }
-  const bar = profile2.compare.length >= 2 ? `<div class="sx-cmpbar"><button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO3}</button></div>` : profile2.compare.length === 1 ? `<p class="sx-fine">${T2.L("한 곳을 더 담으면 나란히 볼 수 있어요.", "Add one more to compare side by side.")}</p>` : "";
+  const bar = profile2.compare.length >= 2 ? `<div class="sx-cmpbar"><button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO4}</button></div>` : profile2.compare.length === 1 ? `<p class="sx-fine">${T2.L("한 곳을 더 담으면 나란히 볼 수 있어요.", "Add one more to compare side by side.")}</p>` : "";
   return `<div class="sx sx-wide jb jb-find">${findHero(T2, n, kicker)}
 ${leadText ? `<p class="jb-lead">${leadText}</p>` : ""}${fresh}
 ${condCard(T2)}
@@ -6352,14 +7172,14 @@ function financeMore(i, T2, visa) {
   if (i.rule && !i.firm) {
     note = `<p class="sx-note">${i.rule.stale ? T2.L("이 금액을 확인한 지 오래돼 다시 확인하고 있어요. 그래서 맞는지 판정하지 않았어요.", "This amount was checked a while ago and is being re-checked, so it is not judged here.") : T2.L(`이 금액은 ${i.rule.basis}에 시행된 기준이에요. 지금 쓰는 안내에서도 같은지 확인하고 있어서 맞는지 판정하지 않았어요.`, `This amount took effect on ${i.rule.basis}. We are confirming it against the current guide, so it is not judged here.`)}${i.mine !== null && i.gap > 0 ? ` ${T2.L(`이 기준으로는 ${T2.won(i.gap)}이 더 필요해요.`, `By this figure, ${T2.won(i.gap)} more would be needed.`)}` : ""}</p>`;
   } else if (i.status === "lack") note = `<p class="sx-note">${T2.L(`${T2.won(i.gap)}이 더 필요해요.`, `${T2.won(i.gap)} more is needed.`)}</p>`;
-  const plan = waiver ? `<p class="sx-note plan"><b>${T2.L("계획 발표", "Announced plan")}</b> ${T2.L(`TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시작하는 날은 아직 정해지지 않았어요.`, `A plan to waive this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set.`)} <a href="${esc8(waiver.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(waiver.source.title))}${newTab3(T2)}</a></p>` : "";
+  const plan = waiver ? `<p class="sx-note plan"><b>${T2.L("계획 발표", "Announced plan")}</b> ${T2.L(`TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시작하는 날은 아직 정해지지 않았어요.`, `A plan to waive this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set.`)} <a href="${esc9(waiver.source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(waiver.source.title))}${newTab3(T2)}</a></p>` : "";
   const proof = proofRule(T2.rules, visa);
-  const how = proof ? `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc8(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(proof.source.title))}${newTab3(T2)}</a></p>` : "";
+  const how = proof ? `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc9(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(proof.source.title))}${newTab3(T2)}</a></p>` : "";
   return enter + note + (i.rule ? sourceLine(i.rule, T2) : "") + how + plan;
 }
 function renderUnivDetail(view) {
-  const T2 = ctx3(view), profile2 = T2.profile, p = programById(T2.programs, view.programId);
-  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK6}${T2.L("대학", "Schools")}</button>`;
+  const T2 = ctx4(view), profile2 = T2.profile, p = programById(T2.programs, view.programId);
+  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK7}${T2.L("대학", "Schools")}</button>`;
   if (!p) return `<div class="sx">${back}<h1 class="sx-title page-title" tabindex="-1">${T2.L("과정을 찾지 못했어요.", "Program not found.")}</h1></div>`;
   const m = matchProgram(profile2, p, T2.rules), c = programCost(profile2, p), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
   const items = m.items.map((i) => {
@@ -6368,57 +7188,57 @@ function renderUnivDetail(view) {
     else if (i.status === "check") more = `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건에 넣기", "Enter it in my conditions")}${NEXT2}</button>`;
     else if (i.key === "topik" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}급을 더 올리면 맞아요.`, `${i.gap} more level${i.gap === 1 ? "" : "s"} to meet this.`)}</p>`;
     else if (i.key === "grade" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}%가 모자라요.`, `${i.gap}% short.`)}</p>`;
-    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc8(needText(i, T2))}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc8(mineText(i, T2))}</dd></div></dl>${more}</li>`;
+    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc9(needText(i, T2))}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc9(mineText(i, T2))}</dd></div></dl>${more}</li>`;
   }).join("");
   const pct = Math.round(c.rate * 100);
   const schNote = c.scholarship ? c.stepTopik === 0 ? T2.L(`신입생 모두에게 주는 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship every freshman receives.`) : c.rate === null ? T2.L(`한국어 ${c.stepTopik}급 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship for TOPIK level ${c.stepTopik}.`) : T2.L(`한국어 ${c.stepTopik}급 장학금 ${pct}%를 뺀 값이에요.`, `After the ${pct}% scholarship for TOPIK level ${c.stepTopik}.`) : !p.scholarship.length ? T2.L("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship.") : profile2.topik === null ? T2.L("한국어 급수를 넣으면 장학금을 빼서 보여 줘요.", "Enter your Korean level to subtract the scholarship.") : p.scholarshipNote ? T2.L("지금 급수로 정해진 장학금은 없어요. 아래 장학금 안내를 확인하세요.", "No fixed scholarship at your current level. See the scholarship note below.") : T2.L("지금 급수로는 장학금이 없어요.", "No scholarship at your current level.");
   const next = c.nextLevel ? `<section class="sx-card meadow"><p class="sx-k">${T2.L("급수를 올리면", "If you raise your level")}</p><h2>${T2.L(`${c.nextLevel.topik}급이면 ${c.missing.length ? "확인된 비용의 합이" : "내가 낼 돈이"} ${T2.won(c.nextLevel.total)}으로 줄어요.`, `At level ${c.nextLevel.topik}, ${c.missing.length ? "the confirmed costs drop" : "what you pay drops"} to ${T2.won(c.nextLevel.total)}.`)}</h2></section>` : "";
   const unknownCost = (key) => key === "dorm" ? T2.L("합계에 없음 · 아래 안내", "Not in total · see note") : T2.L("대학이 안내하지 않음", "Not stated by the university");
-  const note = (o) => o ? `<p class="sx-note">${esc8(T2.pick(o))}</p>` : "";
-  const small = (o) => o ? `<p class="sx-note is-small">${esc8(T2.pick(o))}</p>` : "";
+  const note = (o) => o ? `<p class="sx-note">${esc9(T2.pick(o))}</p>` : "";
+  const small = (o) => o ? `<p class="sx-note is-small">${esc9(T2.pick(o))}</p>` : "";
   const missingNote = c.missing.length ? `<p class="sx-note">${T2.L(`합계에는 ${c.missing.length === 2 ? "기숙사비와 생활비가" : c.missing[0] === "dorm" ? "기숙사비가" : "생활비가"} 빠져 있어요.`, `The total does not include ${c.missing.map((k) => k === "dorm" ? "dormitory fees" : "living costs").join(" or ")}.`)}</p>` : "";
-  const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc8(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(p.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc8(p.checkedAt)}</p>` : "";
+  const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc9(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(p.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc9(p.checkedAt)}</p>` : "";
   return `<div class="sx">${back}
-<div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc8(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc8(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc8(T2.pick(p.majors))}${p.term ? ` · ${esc8(T2.pick(p.term))}` : ""}</small></span></div>
-<h1 class="sx-title page-title" tabindex="-1">${esc8(T2.pick(p.name))}</h1>
+<div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc9(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc9(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc9(T2.pick(p.majors))}${p.term ? ` · ${esc9(T2.pick(p.term))}` : ""}</small></span></div>
+<h1 class="sx-title page-title" tabindex="-1">${esc9(T2.pick(p.name))}</h1>
 ${p.example ? `<p class="sx-lead">${T2.L("화면을 미리 보이려고 넣은 예시 과정이에요. 금액, 일정, 입학 조건은 실제 대학의 것이 아니에요.", "An example program to preview the screen. The amounts, dates and admission conditions are not from a real university.")}</p>` : `${p.partner ? "" : `<p class="sx-lead">${T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아니에요. 지원하기 전에 원문을 꼭 확인하세요.", "Taken from the university’s published admissions guide. This is not a SYNK partner university. Check the original before applying.")}</p>`}${realSource}`}
-${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc8(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
+${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc9(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
 <h2 class="sx-h">${T2.L("내 조건과 맞춰 보기", "Compare with my conditions")} ${meter(m, T2)}</h2><ul class="sx-match">${items}</ul>${note(p.requiresNote)}
 <h2 class="sx-h">${T2.L("한 해에 드는 돈", "Cost for one year")} ${exampleTag(p, T2)}</h2>
-<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc8(schNote)}</small></div>
-<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc8(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${next}
-<div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="studyCompare" data-id="${esc8(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교에 담기", "Add to compare")}</button></div>
-${profile2.compare.length >= 2 ? `<button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO3}</button>` : ""}${promise2(T2)}</div>`;
+<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc9(schNote)}</small></div>
+<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc9(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${next}
+<div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="studyCompare" data-id="${esc9(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교에 담기", "Add to compare")}</button></div>
+${profile2.compare.length >= 2 ? `<button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO4}</button>` : ""}${promise2(T2)}</div>`;
 }
 function renderUnivCompare(view) {
-  const T2 = ctx3(view), profile2 = T2.profile, list = profile2.compare.map((id) => programById(T2.programs, id)).filter(Boolean);
-  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK6}${T2.L("대학", "Schools")}</button>`;
+  const T2 = ctx4(view), profile2 = T2.profile, list = profile2.compare.map((id) => programById(T2.programs, id)).filter(Boolean);
+  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK7}${T2.L("대학", "Schools")}</button>`;
   const title = `<h1 class="sx-title page-title" tabindex="-1">${T2.L("나란히 보기", "Side by side")}</h1>`;
-  if (list.length < 2) return `<div class="sx">${back}${title}<section class="sx-card"><h2>${T2.L("두 곳 이상 담으면 나란히 볼 수 있어요.", "Add at least two programs to compare.")}</h2><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO3}</button></section></div>`;
-  const row = (h, fn) => `<tr><th scope="row">${h}</th>${list.map((p) => `<td>${fn(p)}</td>`).join("")}</tr>`;
+  if (list.length < 2) return `<div class="sx">${back}${title}<section class="sx-card"><h2>${T2.L("두 곳 이상 담으면 나란히 볼 수 있어요.", "Add at least two programs to compare.")}</h2><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO4}</button></section></div>`;
+  const row2 = (h, fn) => `<tr><th scope="row">${h}</th>${list.map((p) => `<td>${fn(p)}</td>`).join("")}</tr>`;
   const anyMissing = list.some((p) => programCost(profile2, p).missing.length);
   const costsWord = anyMissing ? T2.L("확인된 비용의 합", "Confirmed costs") : T2.L("내가 낼 돈", "What you pay");
   return `<div class="sx sx-wide">${back}${title}
-<div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc8(p.id)}">${image(p)}<span>${esc8(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
-${row(T2.L("지역", "Region"), (p) => esc8(T2.pick(p.place)))}${row(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
-${row(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc8(T2.pick(p.dormLabel))}</small>` : ""}`)}
-${row(T2.L("지금 급수 장학금", "Scholarship at your level"), (p) => {
+<div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc9(p.id)}">${image(p)}<span>${esc9(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
+${row2(T2.L("지역", "Region"), (p) => esc9(T2.pick(p.place)))}${row2(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row2(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
+${row2(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc9(T2.pick(p.dormLabel))}</small>` : ""}`)}
+${row2(T2.L("지금 급수 장학금", "Scholarship at your level"), (p) => {
     const c = programCost(profile2, p);
     return c.scholarship ? `− ${T2.won(c.scholarship)}` : T2.L("없음", "None");
   })}
-${row(costsWord, (p) => {
+${row2(costsWord, (p) => {
     const c = programCost(profile2, p);
-    return `<b>${T2.won(c.total)}</b>${c.missing.length ? `<small>${esc8(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
-  })}${row(T2.L("필요한 한국어", "Korean needed"), (p) => needKorean(p, T2))}
-${row(T2.L("필요한 성적", "Grades needed"), (p) => p.requires.gradePct ? `${p.requires.gradePct}%` : T2.L("조건 없음", "None"))}${row(T2.L("잔고 증명", "Proof of funds"), (p) => {
+    return `<b>${T2.won(c.total)}</b>${c.missing.length ? `<small>${esc9(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
+  })}${row2(T2.L("필요한 한국어", "Korean needed"), (p) => needKorean(p, T2))}
+${row2(T2.L("필요한 성적", "Grades needed"), (p) => p.requires.gradePct ? `${p.requires.gradePct}%` : T2.L("조건 없음", "None"))}${row2(T2.L("잔고 증명", "Proof of funds"), (p) => {
     const i = matchProgram(profile2, p, T2.rules).items[3];
     return i.need === null ? T2.L("확인 필요", "To check") : T2.won(i.need);
   })}
-${row(T2.L("원서 접수", "Applications"), (p) => esc8(opens(p, T2)))}${row(T2.L("내 조건", "My conditions"), (p) => {
+${row2(T2.L("원서 접수", "Applications"), (p) => esc9(opens(p, T2)))}${row2(T2.L("내 조건", "My conditions"), (p) => {
     const m = matchProgram(profile2, p, T2.rules);
     return `${m.okCount} / 4${meter(m, T2)}`;
   })}
-${row(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare")}</span>`, (p) => `<button type="button" class="sx-link" data-action="studyCompare" data-id="${esc8(p.id)}">${T2.L("빼기", "Remove")}<span class="sr-only"> ${esc8(T2.pick(p.name))}</span></button>`)}</tbody></table></div>
+${row2(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare")}</span>`, (p) => `<button type="button" class="sx-link" data-action="studyCompare" data-id="${esc9(p.id)}">${T2.L("빼기", "Remove")}<span class="sr-only"> ${esc9(T2.pick(p.name))}</span></button>`)}</tbody></table></div>
 <p class="sx-fine">${anyMissing ? T2.L("「확인된 비용의 합」은 한 해 금액을 알 수 있는 비용만 더하고 지금 급수의 장학금을 뺀 값이에요. 빠진 비용이 과정마다 달라서, 합계만 보지 말고 칸마다 견주어 보세요.", "“Confirmed costs” adds only the yearly costs that are known and subtracts the scholarship at your current level. Missing costs differ by program, so compare row by row rather than by the total alone.") : T2.L("「내가 낼 돈」은 지금 내 한국어 급수의 장학금을 뺀 값이에요.", "“What you pay” subtracts the scholarship for your current Korean level.")}${list.some((p) => p.example) ? ` ${T2.L("예시 과정의 금액은 실제 대학의 것이 아니에요.", "Amounts for example programs are not from a real university.")}` : ""}</p>${promise2(T2)}</div>`;
 }
 function condHint(lang, key, error) {
@@ -6428,7 +7248,7 @@ function condHint(lang, key, error) {
   return en ? "Money you can show as a bank balance, in units of ₩10,000. Example: 1600" : "잔고 증명에 쓸 수 있는 돈을 만 원 단위로 적어요. 예: 1600";
 }
 function renderCondResult(view) {
-  const T2 = ctx3(view), profile2 = T2.profile;
+  const T2 = ctx4(view), profile2 = T2.profile;
   const n = countFit(profile2, T2.programs, T2.rules), r = routes(profile2, T2.programs, T2.rules, T2.now);
   let up = null;
   if (n !== null) for (let t2 = profile2.topik + 1; t2 <= 6 && !up; t2++) {
@@ -6436,10 +7256,10 @@ function renderCondResult(view) {
     if (k > n) up = { t: t2, k };
   }
   const lead = n === null ? "" : up ? T2.allExample ? T2.L(`${up.t}급이면 예시 과정 ${up.k}개가 맞아요.`, `With level ${up.t}, ${up.k} example programs fit.`) : T2.L(`${up.t}급을 따면 ${up.k}개 과정으로 늘어요.`, `With level ${up.t} it becomes ${up.k} programs.`) : n === 0 ? T2.L("모자란 조건은 과정마다 달라요. 대학을 열어 무엇이 모자란지 확인하세요.", "What is missing differs by program. Open a school to see it.") : T2.L("과정을 열면 조건 넷을 하나씩 맞춰 볼 수 있어요.", "Open a program to check all four conditions one by one.");
-  const top = n === null ? `<section class="sx-card lapis jb-count"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO3}</button></section>` : `<section class="sx-card lapis jb-count"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc8(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc8(uncheckedNote(T2))}</p>` : ""}<p>${esc8(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO3}</button></section>`;
+  const top = n === null ? `<section class="sx-card lapis jb-count"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO4}</button></section>` : `<section class="sx-card lapis jb-count"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc9(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc9(uncheckedNote(T2))}</p>` : ""}<p>${esc9(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO4}</button></section>`;
   const route = (title, x, visa, body) => {
     const st = x.status === "none" ? "" : x.status === "ok" ? `<span class="sx-tag is-ok">${T2.L("조건 맞음", "Fits")}</span>` : tag(x.status, T2);
-    return `<section class="sx-card line"><div class="sx-match-top"><h3>${esc8(title)}</h3>${st}</div><p>${esc8(body)}</p><p class="sx-src"><b>${T2.L("비자", "Visa")}</b> ${esc8(visa)}</p></section>`;
+    return `<section class="sx-card line"><div class="sx-match-top"><h3>${esc9(title)}</h3>${st}</div><p>${esc9(body)}</p><p class="sx-src"><b>${T2.L("비자", "Visa")}</b> ${esc9(visa)}</p></section>`;
   };
   const unit = (c) => T2.allExample ? T2.L(`${c}개(예시)`, `${c} example program${c === 1 ? "" : "s"}`) : T2.L(`${c}개`, `${c} program${c === 1 ? "" : "s"}`);
   const none = T2.L("준비된 과정이 아직 없어요.", "No programs are ready yet.");
@@ -6455,16 +7275,16 @@ ${route(T2.L("바로 학부 입학", "Straight into undergraduate"), r.direct, T
 ${isEmptyProfile(profile2) ? "" : `<p class="sx-fine"><button type="button" class="sx-link" data-action="studyClear">${T2.L("조건 모두 지우기", "Clear all conditions")}</button></p>`}`;
 }
 function renderCond(view) {
-  const T2 = ctx3(view), profile2 = T2.profile, { persisted = true, text: text2 = {}, errors = {}, store = "tab", storeNote: storeNote2 = "" } = view;
-  const seg = (key, options, label) => `<div class="sx-seg${options.length > 4 ? " is-many" : ""}" role="group" aria-label="${esc8(label)}">${options.map(([v, l]) => `<button type="button" aria-pressed="${profile2[key] === v}" data-action="studySet" data-key="${key}" data-id="${esc8(v)}">${esc8(l)}</button>`).join("")}</div>`;
-  const field = (id, key, label, unit, value) => `<div class="sx-field"><label for="${id}">${esc8(label)}</label><div class="sx-input"><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-action="studyInput" data-key="${key}" value="${esc8(value)}" aria-describedby="${id}-hint"${errors[key] ? ' aria-invalid="true"' : ""}><span aria-hidden="true">${esc8(unit)}</span></div><p class="sx-hint${errors[key] ? " is-error" : ""}" id="${id}-hint">${esc8(condHint(view.lang, key, !!errors[key]))}</p></div>`;
+  const T2 = ctx4(view), profile2 = T2.profile, { persisted = true, text: text2 = {}, errors = {}, store = "tab", storeNote: storeNote2 = "" } = view;
+  const seg = (key, options, label2) => `<div class="sx-seg${options.length > 4 ? " is-many" : ""}" role="group" aria-label="${esc9(label2)}">${options.map(([v, l]) => `<button type="button" aria-pressed="${profile2[key] === v}" data-action="studySet" data-key="${key}" data-id="${esc9(v)}">${esc9(l)}</button>`).join("")}</div>`;
+  const field = (id, key, label2, unit, value) => `<div class="sx-field"><label for="${id}">${esc9(label2)}</label><div class="sx-input"><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-action="studyInput" data-key="${key}" value="${esc9(value)}" aria-describedby="${id}-hint"${errors[key] ? ' aria-invalid="true"' : ""}><span aria-hidden="true">${esc9(unit)}</span></div><p class="sx-hint${errors[key] ? " is-error" : ""}" id="${id}-hint">${esc9(condHint(view.lang, key, !!errors[key]))}</p></div>`;
   const gradeText = text2.gradePct ?? (profile2.gradePct === null ? "" : String(profile2.gradePct));
   const fundsText = text2.fundsWon ?? (profile2.fundsWon === null ? "" : String(Math.round(profile2.fundsWon / 1e4)));
-  return `<div class="sx jb jb-condpage"><button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK6}${T2.L("대학", "Schools")}</button>
+  return `<div class="sx jb jb-condpage"><button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK7}${T2.L("대학", "Schools")}</button>
 <header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건", "My conditions")}</h1><p class="sx-lead">${T2.L("넣거나 바꾸면 갈 수 있는 길과 맞는 과정이 바로 따라 바뀌어요.", "Enter or change a value and the routes and matches update right away.")}</p></header>
-${(store === "blocked" || store === "wait") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc8(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
-<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc8(T2.topik(profile2.topik))}</b></span>${seg("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
-<div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc8(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
+${(store === "blocked" || store === "wait") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc9(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
+<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc9(T2.topik(profile2.topik))}</b></span>${seg("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
+<div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc9(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
 ${field("sx-grade", "gradePct", T2.L("고등학교 성적 평균", "High school grade average"), "%", gradeText)}
 ${field("sx-funds", "fundsWon", T2.L("준비한 돈", "Funds prepared"), T2.L("만 원", "× ₩10,000"), fundsText)}
 <p class="sx-fine">${T2.L("누른 칸을 한 번 더 누르면 「아직 안 넣음」으로 돌아가요.", "Press a selected option again to clear it.")}</p>
@@ -6620,11 +7440,12 @@ var DICT = {
   pageAnn: ["페이지", "page"],
   datesStore: ["「다가오는 날」은 계정에 저장되지 않고 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "“Coming up” dates are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
   studyStore: ["「내 조건」(한국어 · 성적 · 준비한 돈)과 「다가오는 날」은 계정에 저장되지 않고 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "“My conditions” (Korean level, grades, funds) and “Coming up” dates are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
+  settleStore: ["「내 날짜」(체류 기간 · TOPIK 유효기간 · 시간제 취업 시간 · 할 일)는 계정에 저장되지 않고 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "“My dates” (period of stay, TOPIK validity, part-time hours, tasks) are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
   toolsLead: ["공식 안내와 별개인 SYNK 페이지예요. 새 탭에서 열리고 PATH 저장 내용과 분리돼요.", "Separate SYNK pages, not official sources. They open in a new tab, apart from PATH data."]
 };
 var t = (k) => (DICT[k] || [k, k])[state.lang === "en" ? 1 : 0];
 var pick = (o) => o ? o[state.lang] ?? o.ko : "";
-var esc9 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var esc10 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var goalById = (id) => GOALS.find((g) => g.id === id);
 var oppById = (id) => {
   const demo = OPPORTUNITIES.find((o) => o.id === id);
@@ -6961,7 +7782,7 @@ function commit(next) {
   if (!session.status().canEdit) {
     const err = session.status().error;
     const m = err ? getAccountErrorMessage(err, state.lang) : state.lang === "en" ? "You can't change data right now. Please check the save status in Profile." : "현재는 자료를 바꿀 수 없어요. 내 정보에서 저장 상태를 확인해 주세요.";
-    S.flash = esc9(m);
+    S.flash = esc10(m);
     say(m);
     return false;
   }
@@ -6973,7 +7794,7 @@ function commit(next) {
   } catch (e) {
     state = session.document()?.state || state;
     const m = getAccountErrorMessage(e, state.lang);
-    S.flash = esc9(m);
+    S.flash = esc10(m);
     say(m);
     return false;
   } finally {
@@ -6983,26 +7804,26 @@ function commit(next) {
 function newDraft() {
   return { primaryGoal: state.primaryGoal, interests: [...state.interests || []], secondaryGoals: [...state.secondaryGoals || []], location: state.location || "unknown" };
 }
-var svg6 = (box, sw, p) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var svg7 = (box, sw, p) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
 var ICON2 = {
-  arrow: svg6(20, 1.7, '<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>'),
-  back: svg6(20, 1.7, '<path d="M16 10H4.5M9 5.5 4.5 10 9 14.5"/>'),
-  out: svg6(20, 1.7, '<path d="M6 14 14 6M7.5 6H14v6.5"/>'),
-  check: svg6(20, 2.4, '<path d="m5 10.4 3.2 3.1L15 6.6"/>')
+  arrow: svg7(20, 1.7, '<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>'),
+  back: svg7(20, 1.7, '<path d="M16 10H4.5M9 5.5 4.5 10 9 14.5"/>'),
+  out: svg7(20, 1.7, '<path d="M6 14 14 6M7.5 6H14v6.5"/>'),
+  check: svg7(20, 2.4, '<path d="m5 10.4 3.2 3.1L15 6.6"/>')
 };
 var TAB_ICON = {
-  today: svg6(24, 1.6, '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.2h16M8.5 3.5v4M15.5 3.5v4"/><path d="M11.9 14.9h.2" stroke-width="2.6"/>'),
-  explore: svg6(24, 1.6, '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'),
-  prepare: svg6(24, 1.6, '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
-  channels: svg6(24, 1.6, '<rect x="4" y="5" width="13" height="14.5" rx="2"/><path d="M17 9h3v8.5a2 2 0 0 1-2 2H6"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>'),
-  univ: svg6(24, 1.6, '<path d="M3.5 9.6 12 4.6l8.5 5"/><path d="M6 11v7.5M10 11v7.5M14 11v7.5M18 11v7.5M3.5 19.5h17"/>'),
-  help: svg6(24, 1.6, '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M10.4 8.9a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1M12 13.4v.1"/>'),
-  profile: svg6(24, 1.6, '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/>')
+  today: svg7(24, 1.6, '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.2h16M8.5 3.5v4M15.5 3.5v4"/><path d="M11.9 14.9h.2" stroke-width="2.6"/>'),
+  explore: svg7(24, 1.6, '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'),
+  prepare: svg7(24, 1.6, '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  channels: svg7(24, 1.6, '<rect x="4" y="5" width="13" height="14.5" rx="2"/><path d="M17 9h3v8.5a2 2 0 0 1-2 2H6"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>'),
+  univ: svg7(24, 1.6, '<path d="M3.5 9.6 12 4.6l8.5 5"/><path d="M6 11v7.5M10 11v7.5M14 11v7.5M18 11v7.5M3.5 19.5h17"/>'),
+  help: svg7(24, 1.6, '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M10.4 8.9a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1M12 13.4v.1"/>'),
+  profile: svg7(24, 1.6, '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/>')
 };
 var SYMBOL = {
-  study: svg6(48, 1.6, '<rect x="11" y="3.5" width="26" height="41" rx="13"/><rect x="15.5" y="8" width="17" height="32" rx="8.5"/><path d="M15.6 16.8h16.8"/><path d="M24 16.8v2.6"/><path d="M16 32.4c4.6-3 11.2-4.6 16.2-2.9"/><circle cx="27.6" cy="24.2" r="1.7"/>'),
-  student: svg6(48, 1.6, '<path d="M24 14.2c-4.7-3.3-11.1-4-17.2-2.7v24.4c6.1-1.3 12.5-.6 17.2 2.7 4.7-3.3 11.1-4 17.2-2.7V11.5c-6.1-1.3-12.5-.6-17.2 2.7z"/><path d="M24 14.2v24.4"/><path d="M11.2 18.6c3-.4 6.1 0 8.6 1M11.2 23.6c3-.4 6.1 0 8.6 1M28.2 19.6c2.5-1 5.6-1.4 8.6-1"/>'),
-  job: svg6(48, 1.6, '<rect x="6.5" y="15.5" width="35" height="25" rx="3.6"/><path d="M18 15.5v-3.4a2.6 2.6 0 0 1 2.6-2.6h6.8a2.6 2.6 0 0 1 2.6 2.6v3.4"/><path d="M6.5 26.5h13.5M28 26.5h13.5"/><rect x="20" y="23.6" width="8" height="6" rx="1.4"/>')
+  study: svg7(48, 1.6, '<rect x="11" y="3.5" width="26" height="41" rx="13"/><rect x="15.5" y="8" width="17" height="32" rx="8.5"/><path d="M15.6 16.8h16.8"/><path d="M24 16.8v2.6"/><path d="M16 32.4c4.6-3 11.2-4.6 16.2-2.9"/><circle cx="27.6" cy="24.2" r="1.7"/>'),
+  student: svg7(48, 1.6, '<path d="M24 14.2c-4.7-3.3-11.1-4-17.2-2.7v24.4c6.1-1.3 12.5-.6 17.2 2.7 4.7-3.3 11.1-4 17.2-2.7V11.5c-6.1-1.3-12.5-.6-17.2 2.7z"/><path d="M24 14.2v24.4"/><path d="M11.2 18.6c3-.4 6.1 0 8.6 1M11.2 23.6c3-.4 6.1 0 8.6 1M28.2 19.6c2.5-1 5.6-1.4 8.6-1"/>'),
+  job: svg7(48, 1.6, '<rect x="6.5" y="15.5" width="35" height="25" rx="3.6"/><path d="M18 15.5v-3.4a2.6 2.6 0 0 1 2.6-2.6h6.8a2.6 2.6 0 0 1 2.6 2.6v3.4"/><path d="M6.5 26.5h13.5M28 26.5h13.5"/><rect x="20" y="23.6" width="8" height="6" rx="1.4"/>')
 };
 var CARD_NO = { study: "01", student: "02", job: "03" };
 var CLIP = '<svg class="clip" viewBox="0 0 22 38" aria-hidden="true" focusable="false"><path d="M5.5 0h11v6.6a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="url(#metal)"/><path d="M7.4 2.2h7.2" stroke="rgba(0,0,0,.18)" stroke-width=".8"/><circle cx="11" cy="12.6" r="3.8" fill="none" stroke="url(#metal)" stroke-width="2"/><rect x="9" y="16.1" width="4" height="4.6" rx="1.2" fill="url(#metal)"/><path d="M11 20.6v6.1a4.6 4.6 0 1 0 4.6-4.6" fill="none" stroke="url(#metal)" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -7013,9 +7834,9 @@ function seal(n = 0) {
 function hang(goal, { i = 0, slot = "mid", radio = false, on = false, action = "", kicker = "", name = "", desc = null, mode = "goal" } = {}) {
   const g = goalById(goal);
   const nm = name || pick(g.label), ds = desc ?? pick(g.description);
-  const bottom = `${kicker ? `<span class="pass-kicker">${esc9(kicker)}</span>` : ""}<span class="pass-name">${esc9(nm)}</span>${ds ? `<span class="pass-desc">${esc9(ds)}</span>` : ""}`;
+  const bottom = `${kicker ? `<span class="pass-kicker">${esc10(kicker)}</span>` : ""}<span class="pass-name">${esc10(nm)}</span>${ds ? `<span class="pass-desc">${esc10(ds)}</span>` : ""}`;
   const face = `<span class="pass-band" aria-hidden="true"></span><span class="pass-face" aria-hidden="true"><span class="pass-top"><span class="pass-brand">PATH</span><span class="pass-no">No.${CARD_NO[goal]}</span></span><span class="pass-symbol">${SYMBOL[goal]}</span><span class="pass-bottom">${bottom}</span></span><span class="pick-mark" aria-hidden="true">${ICON2.check}</span>`;
-  const card2 = radio ? `<button type="button" class="pass goal-choice" role="radio" aria-checked="${on}" tabindex="${on || !S.draft?.primaryGoal && i === 0 ? 0 : -1}" data-action="pickGoal" data-id="${goal}" data-mode="${mode}" aria-label="${esc9(`${pick(g.label)} — ${pick(g.description)}`)}">${face}</button>` : action ? `<button type="button" class="pass" data-action="${action}" data-id="${goal}" data-mode="${mode}" aria-label="${esc9(ds ? `${nm} — ${ds}` : nm)}">${face}</button>` : `<div class="pass" data-mode="${mode}" role="img" aria-label="${esc9(ds ? `${nm} — ${ds}` : nm)}">${face}</div>`;
+  const card2 = radio ? `<button type="button" class="pass goal-choice" role="radio" aria-checked="${on}" tabindex="${on || !S.draft?.primaryGoal && i === 0 ? 0 : -1}" data-action="pickGoal" data-id="${goal}" data-mode="${mode}" aria-label="${esc10(`${pick(g.label)} — ${pick(g.description)}`)}">${face}</button>` : action ? `<button type="button" class="pass" data-action="${action}" data-id="${goal}" data-mode="${mode}" aria-label="${esc10(ds ? `${nm} — ${ds}` : nm)}">${face}</button>` : `<div class="pass" data-mode="${mode}" role="img" aria-label="${esc10(ds ? `${nm} — ${ds}` : nm)}">${face}</div>`;
   return `<div class="hang${S.drop ? " is-drop" : ""}${on ? " is-on" : ""}" data-goal="${goal}" data-i="${i}" data-slot="${slot}"><div class="strap" aria-hidden="true"><span class="strap-print">PATH PATH PATH PATH PATH PATH PATH PATH</span></div>${CLIP}<div class="card-wrap"><span class="card-shadow" aria-hidden="true"></span>${card2}</div></div>`;
 }
 var sec = (title, sub, body, cls = "") => `<section class="sec${cls ? ` ${cls}` : ""}"><div class="sec-h"><h2>${title}</h2>${sub ? `<span>${sub}</span>` : ""}</div>${body}</section>`;
@@ -7024,9 +7845,9 @@ function demoBadge(o) {
   if (o?.source === "live") return `<span class="badge">${state.lang === "en" ? "Official job posting" : "공식 채용 공고"}</span>`;
   return `<span class="badge">${t("demo")}</span>`;
 }
-var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc9(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
+var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc10(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
 var findJobEntry = (id) => (jobsFeed.snapshot().jobs || []).find((j) => j.id === id) || (session.document()?.savedJobs || []).find((j) => j.id === id);
-var oppRow = (o) => `<li><button type="button" class="row" data-action="detail" data-id="${esc9(o.id)}"><span><b>${demoBadge(o)}${esc9(pick(o.title))}</b><small>${esc9(pick(o.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
+var oppRow = (o) => `<li><button type="button" class="row" data-action="detail" data-id="${esc10(o.id)}"><span><b>${demoBadge(o)}${esc10(pick(o.title))}</b><small>${esc10(pick(o.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
 var TABS = ["today", "channels", "univ", "explore", "prepare", "help", "profile"].filter((p) => (p !== "univ" || STUDY_ON) && (p !== "channels" || CHANNEL_ON));
 var UNIV_PAGES = ["cond", "univDetail", "univCompare"];
 function shell(main) {
@@ -7043,7 +7864,7 @@ ${nav ? `<nav class="tabs" aria-label="${t("navLabel")}">${tabs}</nav>` : ""}<di
 ${main}${nav ? `<nav class="tabbar" aria-label="${t("navLabel")}">${bar}</nav>` : ""}</div>`;
 }
 function navActive(p) {
-  return S.page === p || p === "explore" && S.page === "detail" || p === "prepare" && S.page === "editor" || p === "univ" && UNIV_PAGES.includes(S.page) || p === "channels" && S.page === "post" || p === "today" && S.page === "path";
+  return S.page === p || p === "explore" && S.page === "detail" || p === "prepare" && S.page === "editor" || p === "univ" && UNIV_PAGES.includes(S.page) || p === "channels" && S.page === "post" || p === "today" && (S.page === "path" || S.page === "settle");
 }
 function notices(quiet = false, noFlash = false) {
   const accSt = session.status();
@@ -7065,13 +7886,13 @@ function onboard() {
     const cards = GOALS.map((g3, i) => hang(g3.id, { i, slot: ["left", "mid", "right"][i], radio: true, on: d.primaryGoal === g3.id })).join("");
     const g2 = goalById(d.primaryGoal);
     return `<main class="ob" id="main"><div class="ob-title">${notices(true)}<h1 class="title page-title" id="q1" tabindex="-1"><span>${t("obT1")}</span> <span class="title-2">${t("obT2")}</span></h1></div>
-<div class="ob-lead"><p class="lead" id="ob-lead" aria-live="polite">${g2 ? `<b class="lead-pick">${esc9(pick(g2.label))}</b>${esc9(pick(g2.note))}` : t("obLead")}</p></div>
+<div class="ob-lead"><p class="lead" id="ob-lead" aria-live="polite">${g2 ? `<b class="lead-pick">${esc10(pick(g2.label))}</b>${esc10(pick(g2.note))}` : t("obLead")}</p></div>
 <div class="stage ob-stage${d.primaryGoal ? " has-pick" : ""}" role="radiogroup" aria-label="${t("q1")}"><div class="rod" aria-hidden="true"></div>${cards}</div>
 <div class="ob-actions"><button type="button" class="btn" data-action="finish"${d.primaryGoal ? "" : " disabled"}>${t("startCard")} ${ICON2.arrow}</button><button type="button" class="link" data-action="skip">${t("browse")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div>
 <p class="fine ob-fine">${t("obFine")}${d.primaryGoal ? ` <button type="button" class="link link-sm" data-action="step2">${t("fineTune")}</button>` : ""}</p></main>`;
   }
   const g = goalById(d.primaryGoal);
-  const chips = (list, key) => list.map((x) => `<button type="button" class="chip" aria-pressed="${d[key].includes(x.id)}" data-action="toggle" data-key="${key}" data-id="${x.id}">${esc9(pick(x.label))}</button>`).join("");
+  const chips = (list, key) => list.map((x) => `<button type="button" class="chip" aria-pressed="${d[key].includes(x.id)}" data-action="toggle" data-key="${key}" data-id="${x.id}">${esc10(pick(x.label))}</button>`).join("");
   const locs = ["abroad", "korea", "unknown"].map((l) => `<option value="${l}"${d.location === l ? " selected" : ""}>${t(l)}</option>`).join("");
   return `<main class="ob2" id="main"><div class="ob2-card">${hang(g.id, { slot: "mid" })}</div><div class="ob2-main">${notices(true)}<p class="eyebrow">${t("step2")}</p><h1 class="title page-title" tabindex="-1"><span>${t("q2")}</span> <span class="title-2">${t("q2lead")}</span></h1>
 <fieldset class="field"><legend>${t("interests")}</legend><div class="chips">${chips(g.interests, "interests")}</div></fieldset>
@@ -7081,7 +7902,7 @@ function onboard() {
 }
 function stamps(states, descs) {
   const names = ["j1", "j2", "j3"];
-  return `<ol class="stamps" aria-label="${t("stampsLabel")}">${states.map((s, i) => `<li class="stamp is-${s}"${s === "now" ? ' aria-current="step"' : ""}><span class="slot" aria-hidden="true">${s === "done" ? seal(i) : s === "now" ? t("sNow") : `<span class="slot-num">${i + 1}</span>`}</span><h3>${t(names[i])} <span class="stamp-state">${t(s === "done" ? "sDone" : s === "now" ? "sNow" : "sNext")}</span></h3><p>${esc9(descs[i])}</p></li>`).join("")}</ol>`;
+  return `<ol class="stamps" aria-label="${t("stampsLabel")}">${states.map((s, i) => `<li class="stamp is-${s}"${s === "now" ? ' aria-current="step"' : ""}><span class="slot" aria-hidden="true">${s === "done" ? seal(i) : s === "now" ? t("sNow") : `<span class="slot-num">${i + 1}</span>`}</span><h3>${t(names[i])} <span class="stamp-state">${t(s === "done" ? "sDone" : s === "now" ? "sNow" : "sNext")}</span></h3><p>${esc10(descs[i])}</p></li>`).join("")}</ol>`;
 }
 function today() {
   const g = goalById(state.primaryGoal);
@@ -7089,7 +7910,7 @@ function today() {
     const cards = GOALS.map((x, i) => hang(x.id, { i, slot: ["left", "mid", "right"][i], action: "exploreGoal" })).join("");
     return `<main class="home" id="main"><aside class="stage home-stage is-three" aria-label="${t("pickCard")}"><div class="rod" aria-hidden="true"></div>${cards}<div class="home-cap"><span></span><button type="button" class="link" data-action="changeGoal">${t("pickCard")}</button></div></aside>
 <div class="home-main">${notices()}<p class="eyebrow">${t("today")}</p><h1 class="title page-title" tabindex="-1"><span>${t("nT1")}</span> <span class="title-2">${t("nT2")}</span></h1>
-<ul class="goal-list">${GOALS.map((x) => `<li><button type="button" class="goal-row" data-action="exploreGoal" data-id="${x.id}"><span class="goal-sym" data-goal="${x.id}">${SYMBOL[x.id]}</span><span class="goal-txt"><b>${esc9(pick(x.label))}</b><small>${esc9(pick(x.description))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`).join("")}</ul>
+<ul class="goal-list">${GOALS.map((x) => `<li><button type="button" class="goal-row" data-action="exploreGoal" data-id="${x.id}"><span class="goal-sym" data-goal="${x.id}">${SYMBOL[x.id]}</span><span class="goal-txt"><b>${esc10(pick(x.label))}</b><small>${esc10(pick(x.description))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`).join("")}</ul>
 ${pathHtml()}${upcomingHtml()}${newsHtml()}<div class="home-grid">${sec(t("official"), t("offSub"), officialList("all"))}${sec(t("tools"), "", toolRows())}</div></div></main>`;
   }
   const mine = state.tasks.filter((x) => x.goal === g.id);
@@ -7101,31 +7922,31 @@ ${pathHtml()}${upcomingHtml()}${newsHtml()}<div class="home-grid">${sec(t("offic
   let card2;
   if (task) {
     const so = oppById(task.sourceId);
-    card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc9(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn" data-action="openTask" data-id="${esc9(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
+    card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc10(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn" data-action="openTask" data-id="${esc10(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
   } else if (allDone) {
     card2 = `<section class="resume is-done"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${t("doneNext")}</span></div><div class="resume-acts"><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${t("exploreMore")} ${ICON2.arrow}</button><button type="button" class="link" data-action="nav" data-page="prepare">${t("viewPrep")}</button></div></section>`;
   } else {
-    card2 = `<section class="resume is-start"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${esc9(pick(g.homeTitle))}</span><span class="resume-s">${esc9(pick(g.steps[0]))}</span></div><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${esc9(pick(g.homeAction))} ${ICON2.arrow}</button></section>`;
+    card2 = `<section class="resume is-start"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${esc10(pick(g.homeTitle))}</span><span class="resume-s">${esc10(pick(g.steps[0]))}</span></div><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${esc10(pick(g.homeAction))} ${ICON2.arrow}</button></section>`;
   }
   const opps = OPPORTUNITIES.filter((o) => o.goal === g.id).slice(0, 2);
   const off = g.id === "job" && jobsFeed.snapshot().status === "disabled" ? `<p class="off"><i aria-hidden="true"></i>${t("jobsOff")}</p>` : "";
   return `<main class="home" id="main"><aside class="stage home-stage" aria-label="${t("myCard")}"><div class="rod" aria-hidden="true"></div>${hang(g.id, { kicker: t("myCard"), mode: "next" })}<div class="home-cap"><span></span><button type="button" class="link" data-action="changeGoal">${t("changeCard")}</button></div></aside>
 <div class="home-main">${notices()}<p class="eyebrow">${t("today")}</p><h1 class="title page-title" tabindex="-1"><span>${h1a}</span> <span class="title-2">${h1b}</span></h1>
-${stamps(st, g.steps.map(pick))}${card2}${g.id === "study" && STUDY_ON ? renderStudyEntry(studyView()) : ""}${pathHtml()}${upcomingHtml()}${newsHtml()}
+${stamps(st, g.steps.map(pick))}${card2}${g.id === "study" && STUDY_ON ? renderStudyEntry(studyView()) : ""}${g.id === "student" ? settleCtl.cardHtml() : ""}${pathHtml()}${upcomingHtml()}${newsHtml()}
 <div class="home-grid">${sec(t("homeOpps"), t("demoSub"), `<ul class="rows">${opps.map(oppRow).join("")}</ul>`)}${sec(t("official"), t("offSub"), officialList(g.id) + off)}</div></div></main>`;
 }
 function officialList(goal) {
   const list = OFFICIAL_LINKS.filter((l) => goal === "all" || l.goal === goal || l.goal === null);
-  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc9(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc9(pick(l.title))}</b><small>${esc9(pick(l.summary))} · ${t("checked")} ${esc9(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
+  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc10(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc10(pick(l.title))}</b><small>${esc10(pick(l.summary))} · ${t("checked")} ${esc10(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
 }
 function freshHome(items) {
   const f = freshText(items, /* @__PURE__ */ new Date());
-  return f ? `<p class="fresh">${esc9(pick(f))}</p>` : "";
+  return f ? `<p class="fresh">${esc10(pick(f))}</p>` : "";
 }
-var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc9(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc9(pick(x.title))}</b><small>${esc9(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
+var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc10(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc10(pick(x.title))}</b><small>${esc10(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
 function explore() {
   const f = S.filter;
-  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc9(pick(goalById(id).description))}</button>`).join("");
+  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc10(pick(goalById(id).description))}</button>`).join("");
   const list = OPPORTUNITIES.filter((o) => f === "all" || o.goal === f);
   const full = S.compare.length >= 3;
   let h = head(t("exploreTitle"), t("explore"), "", t("exploreT2"));
@@ -7134,11 +7955,11 @@ function explore() {
   h += `<details class="practice"${S.practiceOpen ? " open" : ""}><summary><span>${t("practice")}</span><small>${t("demoSub")}</small></summary><p class="meta">${t("demoNote")}</p>`;
   h += `<ul class="rows opp-rows">${list.map((o) => {
     const on = S.compare.includes(o.id);
-    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc9(pick(o.title))}</b><small>${esc9(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
+    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc10(pick(o.title))}</b><small>${esc10(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
   }).join("")}</ul>`;
   if (full) h += `<p class="meta">${t("compareMax")}</p>`;
   if (S.compare.length) {
-    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc9(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc9(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
+    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc10(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc10(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
   }
   h += "</details>";
   h += sec(t("official"), t("offSub"), officialList(f));
@@ -7147,9 +7968,9 @@ function explore() {
 function detail() {
   const o = oppById(S.oppId);
   if (!o) return head(t("missing")) + `<button type="button" class="btn-line" data-action="nav" data-page="explore">${t("backList")}</button>`;
-  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc9(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc9(pick(o.title))}</span></h1><p class="lead">${esc9(pick(o.summary))}</p>${liveLink(o)}
-<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc9(pick(r))}</li>`).join("")}</ol>
-<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc9(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
+  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc10(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc10(pick(o.title))}</span></h1><p class="lead">${esc10(pick(o.summary))}</p>${liveLink(o)}
+<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc10(pick(r))}</li>`).join("")}</ol>
+<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc10(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
 ${sec(t("official"), t("offSub"), officialList(o.goal))}`;
 }
 var statusHtml = (task) => `<span class="status" data-state="${task.confirmedAt ? "done" : "draft"}">${task.confirmedAt ? t("done") : t("draft")}</span>`;
@@ -7159,15 +7980,15 @@ function prepare() {
   for (const g of GOALS) {
     const ts = state.tasks.filter((x) => x.goal === g.id);
     if (!ts.length) continue;
-    h += sec(esc9(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
+    h += sec(esc10(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
       const so = oppById(x.sourceId);
-      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc9(x.id)}"><span><b>${demoBadge(so)}${so ? esc9(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
+      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc10(x.id)}"><span><b>${demoBadge(so)}${so ? esc10(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
     }).join("")}</ul>`);
   }
   return h;
 }
 var countText2 = (v) => `${String(v || "").length.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")} / 6,000${state.lang === "en" ? "" : "자"}`;
-function editor() {
+function editor2() {
   const task = state.tasks.find((x) => x.id === S.taskId);
   const o = task && oppById(task.sourceId);
   if (!o) return `<main class="content" id="main">${notices()}${head(t("missing"))}<button type="button" class="btn-line" data-action="nav" data-page="prepare">${t("prepare")}</button></main>`;
@@ -7175,12 +7996,12 @@ function editor() {
   const st = session.status(), signed = st.signedIn;
   const savedOk = st.canEdit && !st.error;
   let h = `<main class="ed" id="main"><aside class="stage ed-stage" aria-label="${t("source")}"><div class="rod" aria-hidden="true"></div>${hang(goal, { kicker: t("srcK"), name: pick(o.title), desc: "", mode: "source" })}
-<div class="ed-src"><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc9(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc9(o.id)}">${t("reopen")}</button></div></aside>
+<div class="ed-src"><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc10(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc10(o.id)}">${t("reopen")}</button></div></aside>
 <div class="ed-main">${notices(false, true)}<button type="button" class="back" data-action="nav" data-page="prepare">${ICON2.back}${t("backPrep")}</button>
-<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc9(pick(o.prompt))}</span></h1>
-<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc9(pick(r))}</li>`).join("")}</ol>
+<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc10(pick(o.prompt))}</span></h1>
+<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc10(pick(r))}</li>`).join("")}</ol>
 <section class="editor"><div class="field"><label for="body" class="field-label">${t("body")}</label>
-<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc9(task.body)}</textarea>
+<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc10(task.body)}</textarea>
 <div class="field-meta" id="body-hint"><span class="count" id="count">${countText2(task.body)}</span>${savedOk ? `<span class="saved">${ICON2.check}${signed ? t("savedAccount") : t("savedGuest")}</span>` : ""}</div></div>
 <p id="task-status" class="task-status">${statusHtml(task)}</p>
 <label class="check"><input type="checkbox" id="ack"${task.confirmedAt ? " checked" : ""}><span class="box" aria-hidden="true">${ICON2.check}</span><span>${t("confirmCheck")}</span></label>
@@ -7189,8 +8010,8 @@ function editor() {
 ${S.flash ? `<div id="flash" class="notice flash-inline" role="status">${S.flash}</div>` : ""}<p class="fine">${t("confirmNote")}</p></section>`;
   if (task.confirmedAt) {
     const nx = getNextTask(state);
-    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc9(task.body)}</div>
-<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc9(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
+    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc10(task.body)}</div>
+<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc10(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
   }
   return h + "</div></main>";
 }
@@ -7216,10 +8037,10 @@ Thank you.` : `안녕하세요.
 감사합니다.`;
 }
 function help() {
-  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc9(l)}</option>`).join("");
+  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc10(l)}</option>`).join("");
   return head(t("helpTitle"), t("help"), t("helpLead"), t("helpT2")) + `<div class="field field-inline"><label for="topic" class="field-label">${t("topic")}</label><select id="topic" class="select" data-action="topic">${opts}</select></div>
 <section class="sec"><div class="sec-h"><h2>${t("template")}</h2><button type="button" class="btn-line" data-action="copy">${t("copy")}</button></div>
-${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc9(helpTemplate(S.help))}</pre></section>
+${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc10(helpTemplate(S.help))}</pre></section>
 ${sec(t("official"), t("offSub"), officialList(S.help === "general" ? "none" : S.help))}
 ${sec(t("tools"), t("offSub"), `<p class="meta">${t("toolsLead")}</p>${toolRows()}`)}`;
 }
@@ -7227,10 +8048,10 @@ function profile() {
   const g = goalById(state.primaryGoal);
   const accSt = session.status();
   return head(t("profileTitle"), t("profile"), "", t("profileT2")) + renderAccountPanel(accSt, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
-<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc9(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
+<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc10(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
 <section class="settings-group"><h2>${t("location")}</h2><p>${t(state.location || "unknown")}</p></section>
 <section class="settings-group"><h2>${t("lang")}</h2><p>${state.lang === "en" ? "English" : "한국어"}</p></section>
-<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t("studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}</div>`;
+<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t("studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t("settleStore")}</p>` : ""}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}</div>`;
 }
 var studyView = () => ({ lang: state.lang, profile: studyProfile(), programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), now: /* @__PURE__ */ new Date(), store: studyStore(), storeNote: studyStoreNote() });
 var condView = () => ({ ...studyView(), persisted: study.persisted(), text: S.studyText, errors: S.studyErrors });
@@ -7414,9 +8235,9 @@ async function dcSend() {
 }
 function trFocusTarget(el) {
   if (!el || !root.contains(el) || el.id || !el.getAttribute("data-action")) return null;
-  const parts = ["data-action", "data-page", "data-id"].filter((a) => el.getAttribute(a) !== null).map((a) => [a, el.getAttribute(a)]);
-  if (!parts.every(([, v]) => /^[\w-]+$/.test(v))) return null;
-  const sel = parts.map(([a, v]) => `[${a}="${v}"]`).join("");
+  const parts2 = ["data-action", "data-page", "data-id"].filter((a) => el.getAttribute(a) !== null).map((a) => [a, el.getAttribute(a)]);
+  if (!parts2.every(([, v]) => /^[\w-]+$/.test(v))) return null;
+  const sel = parts2.map(([a, v]) => `[${a}="${v}"]`).join("");
   const at = [...root.querySelectorAll(sel)].indexOf(el);
   return at < 0 ? null : { sel, at };
 }
@@ -7506,7 +8327,7 @@ async function trRunCheck(tr) {
   const n = tr.rows.filter((r) => r.verdict === "differs" || r.verdict === "unsure").length;
   say(reply.compared ? accL(`견주기를 마쳤어요. 뜻이 달라 보이는 줄 ${n}곳.`, `Check finished. ${n} line(s) may differ in meaning.`) : accL("자동 대조를 하지 못했어요. 원문과 다시 옮긴 몽골어를 직접 견줘 보세요.", "The automatic check did not run. Compare the original and the back-translation yourself."));
 }
-var PAGES = { today, path, channels, post, univ, univDetail, univCompare, cond, explore, detail, prepare, editor, help, profile, studyConsent, translate, doccheck };
+var PAGES = { today, path, channels, post, univ, univDetail, univCompare, cond, explore, detail, prepare, editor: editor2, help, profile, studyConsent, translate, doccheck, settle: () => settleCtl.page() };
 var LOCKED_ACTIONS = ["pickGoal", "step2", "toggle", "finish", "skip", "prepareThis", "confirm", "body", "loc", "setLang", "changeGoal", "prepareJob", "saveJob", "removeJob"];
 function render(focus = true) {
   if (composingEl && root.contains(composingEl) && document.activeElement === composingEl) {
@@ -7517,13 +8338,15 @@ function render(focus = true) {
   composingEl = null;
   syncStudyOwner();
   syncStudyAccount();
+  settleCtl.sync();
+  if (S.page === "settle" && !settleOn()) S.page = "today";
   if (!STUDY_ON && (S.page === "univ" || UNIV_PAGES.includes(S.page))) S.page = "today";
   if (!CHANNEL_ON && (S.page === "channels" || S.page === "post")) S.page = "today";
   if (S.tr && S.tr.owner !== ownerKey()) {
     const had = S.tr.phase !== "edit" || S.tr.text;
     if (had) {
       S.tr = null;
-      if (S.page === "translate") S.flash = esc9(trMsg("account"));
+      if (S.page === "translate") S.flash = esc10(trMsg("account"));
     } else S.tr = newTr(S.tr.docId);
   }
   if (S.page === "translate" && (!S.tr || !trDoc())) {
@@ -7534,7 +8357,7 @@ function render(focus = true) {
     const had = S.dc.phase !== "edit" || S.dc.text;
     if (had) {
       S.dc = null;
-      if (S.page === "doccheck") S.flash = esc9(dcMsg("account"));
+      if (S.page === "doccheck") S.flash = esc10(dcMsg("account"));
     } else S.dc = newDc(S.dc.docId);
   }
   if (S.page === "doccheck" && (!S.dc || !dcDoc())) {
@@ -7560,7 +8383,7 @@ function render(focus = true) {
   }
   if (!S.draft) S.draft = newDraft();
   document.documentElement.lang = state.lang;
-  const main = S.page === "onboard" ? onboard() : S.page === "today" ? today() : S.page === "editor" ? editor() : `<main class="content" id="main">${notices(S.page === "profile")}${PAGES[S.page]()}</main>`;
+  const main = S.page === "onboard" ? onboard() : S.page === "today" ? today() : S.page === "editor" ? editor2() : `<main class="content" id="main">${notices(S.page === "profile")}${PAGES[S.page]()}</main>`;
   const openFolds = focus ? [] : [...root.querySelectorAll("[data-fold]")].filter((d) => d.open).map((d) => d.getAttribute("data-fold"));
   root.innerHTML = shell(main);
   for (const f of openFolds) {
@@ -7634,6 +8457,40 @@ function ensureTask(oppId) {
   return id;
 }
 var jobsFeed = createJobsFeed({ configUrl: "./config.json", onChange: () => render(false) });
+var SETTLE_LINKS = OFFICIAL_LINKS.filter((l) => l.id === "hikorea").map((l) => ({ title: l.title, url: l.url }));
+var settleOn = () => state.primaryGoal === "student";
+var settleCtl = createSettleController({
+  root,
+  session,
+  storage: tabStorage(),
+  render,
+  go,
+  say,
+  lang: () => state.lang,
+  confirm: (m) => confirm(m),
+  now: () => Date.now(),
+  // 시작 직후(studySettled 전)와 계정 확인이 실패한 동안은 로그아웃으로 보지 않는다: 계정 주인의 값을 지우지 않고 가린다.
+  signedOut: () => studySettled && ["signed-out", "unconfigured"].includes(session.status().accountStatus),
+  links: () => SETTLE_LINKS,
+  download(text2, filename, type) {
+    const url = URL.createObjectURL(new Blob([text2], { type }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3e4);
+  }
+});
+try {
+  const settleAgain = () => {
+    if (!document.hidden && settleCtl.dayChanged()) render(false);
+  };
+  document.addEventListener?.("visibilitychange", settleAgain);
+  globalThis.addEventListener?.("pageshow", settleAgain);
+} catch {
+}
 var ACT = {
   noop() {
   },
@@ -7755,9 +8612,9 @@ var ACT = {
     if (!hit) return;
     studyWrite(confirmDate(studyProfile(), { id: hit.date.id, start: hit.date.start, end: endDay(hit.date) }));
     render(false);
-    const row = root.querySelector(`.sx-dayrow-btn[data-date="${hit.date.id}"]`), fold2 = row && row.closest("details");
-    if (fold2) fold2.open = true;
-    (row || root.querySelector("#sx-up-h"))?.focus();
+    const row2 = root.querySelector(`.sx-dayrow-btn[data-date="${hit.date.id}"]`), fold3 = row2 && row2.closest("details");
+    if (fold3) fold3.open = true;
+    (row2 || root.querySelector("#sx-up-h"))?.focus();
     say(accL("바뀐 날짜를 확인했어요.", "Changed date confirmed."));
   },
   datesClean() {
@@ -7951,8 +8808,8 @@ var ACT = {
     S.docFull = false;
     const next = studyWrite(r.profile), t2 = pathTarget({ ...channelView(), profile: next });
     render(false);
-    const btn2 = root.querySelector(`[data-action="docToggle"][data-id="${id}"]`), fold2 = btn2 && btn2.closest("details");
-    if (fold2) fold2.open = true;
+    const btn2 = root.querySelector(`[data-action="docToggle"][data-id="${id}"]`), fold3 = btn2 && btn2.closest("details");
+    if (fold3) fold3.open = true;
     btn2?.focus();
     const doc2 = t2 && t2.set.mine.find((d) => d.id === id), c = doc2 ? stageCounts(t2.set, next)[doc2.stage] : null;
     const count = c ? accL(` 이 묶음 ${c.n}/${c.total}.`, ` ${c.n} of ${c.total} in this group.`) : "";
@@ -8132,6 +8989,10 @@ var ACT = {
     return ACT.clearGuest();
   }
 };
+for (const [k, f] of Object.entries(settleCtl.actions)) {
+  if (Object.hasOwn(ACT, k)) throw new Error("settle action name clash: " + k);
+  ACT[k] = f;
+}
 function sayStudyCount() {
   say(studyCountSay(studyView()));
 }
@@ -8503,6 +9364,7 @@ Object.assign(ACT, {
     const r = session.clearGuest();
     if (accOk(r)) {
       study.clear();
+      settleCtl.clear();
       S.studyText = {};
       S.studyErrors = {};
       S.flash = accL("이 탭의 게스트 자료를 지웠습니다.", "Cleared guest data in this tab.");
@@ -8516,14 +9378,14 @@ root.addEventListener("click", (e) => {
   if (!el || el.disabled || !ACT[el.dataset.action]) return;
   if (STUDY_WRITE_ACTS.has(el.dataset.action) && studyLocked()) {
     const m = studyStoreNote();
-    S.flash = esc9(m);
+    S.flash = esc10(m);
     render(false);
     say(m);
     return;
   }
   const fail5 = (err) => {
     const m = getAccountErrorMessage(err, state.lang);
-    S.flash = esc9(m);
+    S.flash = esc10(m);
     render(false);
     say(m);
   };
@@ -8575,6 +9437,7 @@ root.addEventListener("input", (e) => {
     S.jobQueryText = e.target.value;
     return;
   }
+  if (settleCtl.input(e.target)) return;
   if (e.target.dataset.action === "trText") {
     if (!S.tr || S.tr.phase === "sending") return;
     S.tr.text = e.target.value;
@@ -8610,7 +9473,7 @@ root.addEventListener("input", (e) => {
       studyInput(e.target);
     } catch (err) {
       const m = getAccountErrorMessage(err, state.lang);
-      S.flash = esc9(m);
+      S.flash = esc10(m);
       render(false);
       say(m);
     }
@@ -8644,6 +9507,7 @@ root.addEventListener("input", (e) => {
 });
 root.addEventListener("change", (e) => {
   const a = e.target.dataset.action;
+  if (settleCtl.change(e.target)) return;
   if (a === "loc") {
     if (session.status().canEdit) S.draft.location = e.target.value;
   } else if (a === "jobBoard") {
@@ -8713,6 +9577,7 @@ root.addEventListener("keydown", (e) => {
     ACT.searchJobs();
     return;
   }
+  if (settleCtl.key(e)) return;
   const el = e.target.closest?.(".goal-choice");
   if (!el || !["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(e.key)) return;
   e.preventDefault();
@@ -8724,12 +9589,13 @@ S.draft = newDraft();
 render(false);
 void session.init().catch((err) => {
   const m = getAccountErrorMessage(err, state.lang);
-  S.flash = esc9(m);
+  S.flash = esc10(m);
   render(false);
   say(m);
 }).finally(() => {
   studySettled = true;
   if (["signed-out", "unconfigured"].includes(session.status().accountStatus)) trReturnClear();
-  if (syncStudyOwner()) render(false);
+  const studyCleared = syncStudyOwner(), settleShown = settleOn() && (S.page === "today" || S.page === "settle");
+  if (settleCtl.sync() || studyCleared || settleShown) render(false);
 });
 void jobsFeed.load();
