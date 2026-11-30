@@ -5,8 +5,8 @@
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "c6d92d0b8f9c6b79209e041f402d2bf98d783d4ee6e6c49f60f97cd14bc6ecae",
-    "esbuildVersion": "0.28.1"
+    "sha256": "18253b1aae6f0942876f0f8fe0fea0241fb057ecb7772b7cc085dd5f844728d8",
+    "esbuildVersion": "0.28.2"
   },
   "sourceFiles": [
     {
@@ -52,6 +52,10 @@
     {
       "file": "experiences/path-app/app.mjs",
       "sha256": "72626bf2c3abca9f2ae4e9cd89acaf5b08f2d3203f0a3f159702bf8224b857ce"
+    },
+    {
+      "file": "experiences/path-app/assets/jelly-study.webp",
+      "sha256": "84a8f0a0464b7bf15dcf21774cad8f197dcadda01701506c5e84a9e5803f445d"
     },
     {
       "file": "experiences/path-app/channel-data.mjs",
@@ -107,7 +111,7 @@
     },
     {
       "file": "experiences/path-app/path-ui.mjs",
-      "sha256": "1fecec25b4de72d2f086c140230e68fde81a8efcd2e72cd284bd1211cc65b2ad"
+      "sha256": "78774b47996b0a66a00ac64d20e61f4870882f01c444482a6075670e53698cc9"
     },
     {
       "file": "experiences/path-app/state.mjs",
@@ -131,11 +135,11 @@
     },
     {
       "file": "experiences/path-app/study-ui.mjs",
-      "sha256": "2f3ba1572bb4e0cde510cb894e6979bdb298abf5f3892499ef6fcbedbbff68c6"
+      "sha256": "994642402536416426b36e4fd9b2b70beea5d72f489f6e98109e11dd09ca9dd2"
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "3be493ec872cea9e286469189c2a0e5860dabb9f7777024dd25d859dbfa28108"
+      "sha256": "6541fb3bc752c602fc78f21a4fb39ba3fe9b6cc35ef412219e7ffce3fb0ae9c0"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -165,8 +169,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 587051,
-      "sha256": "bac40825fcd3685c15df02aec95eb1c77d5ede4cd750096b5ab3f7f742610c84"
+      "bytes": 592035,
+      "sha256": "066d64dfab4d7217c0cfd51e155f467cea868e512b6f0566e5d7250df332dc61"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -209,9 +213,14 @@
       "sha256": "2bada5ea45c3c63b7f1ea1f88ce9672c9e4f0c42b2c3b7378949084fe55a3066"
     },
     {
+      "name": "assets/jelly-study.webp",
+      "bytes": 9610,
+      "sha256": "84a8f0a0464b7bf15dcf21774cad8f197dcadda01701506c5e84a9e5803f445d"
+    },
+    {
       "name": "styles.css",
-      "bytes": 69899,
-      "sha256": "e0ae2e435ef35338bf4284bfe5cd8bf59f2c86c97493a1c739087edd5666659a"
+      "bytes": 82208,
+      "sha256": "59e0ef64593956a79d474f113461dbd424d226b3b2e7ba3f0bc0d147d99a504d"
     },
     {
       "name": "config.json",
@@ -221,7 +230,7 @@
     {
       "name": "index.html",
       "bytes": 3578,
-      "sha256": "83f904fd79e8bd3dc96a81d7bef796114095dd9e1d1844101c43f0189702a4cb"
+      "sha256": "dde8c78419c6ed1c667f15ea455e50e4c22d28f9eafcd5898e1e03ed0a6567ca"
     }
   ],
   "transformations": [
@@ -232,7 +241,7 @@
   ],
   "regression": {
     "checkedAgainst": "https://synk.im/path/app/app.mjs",
-    "compared": 34
+    "compared": 35
   },
   "limitations": {
     "registrationVerified": false,

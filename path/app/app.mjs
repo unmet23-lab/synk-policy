@@ -5452,275 +5452,13 @@ var TRACKS = Object.freeze([
 ]);
 var TRACK_IDS = Object.freeze(TRACKS.map((t2) => t2.id));
 
-// experiences/path-app/study-ui.mjs
-var STUDY_FILTERS = Object.freeze(["all", "fit", "language", "undergraduate"]);
-var GRADE_MAX = 100;
-var FUNDS_MAX_MAN = 2e4;
+// experiences/path-app/path-ui.mjs
 var esc5 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var svg3 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
 var GO2 = svg3('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
 var BACK3 = svg3('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var NEXT2 = svg3('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
-var STATUS = { ok: ["맞음", "Met"], lack: ["부족", "Short"], check: ["확인 필요", "To check"] };
-var KEY_NAME = { education: ["학력", "Education"], grade: ["성적", "Grades"], topik: ["한국어", "Korean"], finance: ["재정", "Funds"] };
-var EDU = { graduated: ["고등학교 졸업", "Finished high school"], expected: ["졸업 예정", "Graduating soon"], none: ["아직 아님", "Not yet"] };
-var LEVEL = { language: ["어학 과정", "Language program"], undergraduate: ["학부", "Undergraduate"] };
+var ON3 = svg3('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
 function ctx2(view) {
-  const now = view.now || /* @__PURE__ */ new Date();
-  const en = view.lang === "en";
-  const L6 = (ko, e) => en ? e : ko;
-  const pick2 = (o) => o ? en ? o.en : o.ko : "";
-  const pair = (a) => en ? a[1] : a[0];
-  const won = (n) => en ? `₩${n.toLocaleString("en-US")}` : n < 1e4 ? `${n.toLocaleString("ko-KR")}원` : n % 1e4 === 0 ? `${(n / 1e4).toLocaleString("ko-KR")}만 원` : `${Math.floor(n / 1e4).toLocaleString("ko-KR")}만 ${(n % 1e4).toLocaleString("ko-KR")}원`;
-  const topik = (n) => n === null || n === void 0 ? L6("아직 안 넣음", "Not entered") : n === 0 ? L6("성적 없음", "No score yet") : L6(`TOPIK ${n}급`, `TOPIK level ${n}`);
-  const programs = view.programs || PROGRAMS;
-  const rules = view.rules || rulesAt(RULES, now);
-  const profile2 = view.profile;
-  const allExample = programs.length > 0 && programs.every((p) => p.example);
-  const anyPartner = programs.some((p) => p.partner === true);
-  const fitText = (n) => allExample ? L6(`개의 예시 과정이 지금 조건에 맞아요 (예시 ${programs.length}개 중)`, `of ${programs.length} example programs fit your conditions`) : L6("개 과정이 지금 조건에 맞아요", n === 1 ? "program fits your conditions" : "programs fit your conditions");
-  const needs = countNeeds(programs);
-  const needWord = needs.length === 2 ? L6("성적과 한국어를", "your grades and Korean level") : needs[0] === "gradePct" ? L6("성적을", "your grades") : L6("한국어 급수를", "your Korean level");
-  const MON2 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const md = (d) => {
-    const [, m, day] = d.split("-").map(Number);
-    return L6(`${m}월 ${day}일`, `${MON2[m - 1]} ${day}`);
-  };
-  return { now, en, L: L6, pick: pick2, pair, won, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
-}
-var tag = (status, T2) => `<span class="sx-tag is-${status}">${T2.pair(STATUS[status])}</span>`;
-var meter = (match, T2) => `<span class="sx-meter" role="img" aria-label="${esc5(match.items.map((i) => `${T2.pair(KEY_NAME[i.key])} ${T2.pair(STATUS[i.status])}`).join(", "))}">${match.items.map((i) => `<i class="is-${i.status}"></i>`).join("")}</span>`;
-var exampleTag = (p, T2) => p.example ? `<span class="sx-tag wait">${T2.L("예시", "Example")}</span>` : "";
-var programImage = (p) => image(p);
-var image = (p) => p.image ? `<img class="sx-img" src="./assets/${esc5(p.image)}.webp" alt="" width="960" height="640">` : `<span class="sx-cover is-${esc5(p.tone || "lapis")}" aria-hidden="true"><span>${esc5(p.place.en.split(",")[0].toUpperCase())}</span></span>`;
-var newTab2 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
-var sourceLine = (rule, T2) => `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc5(rule.source.url)}" target="_blank" rel="noopener noreferrer">${esc5(T2.pick(rule.source.title))}${newTab2(T2)}</a> · ${T2.L(`${rule.basis} 시행 · 확인 ${rule.checkedAt}`, `in force from ${rule.basis} · checked ${rule.checkedAt}`)}</p>`;
-var promise2 = (T2) => `<p class="sx-fine">${T2.L("이 결과는 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This comparison does not promise admission or a visa. The university and immigration office make the final decision.")}</p>`;
-var inRound = (w, T2) => (ko, en) => w.round ? T2.L(`${w.round}차 ${ko}`, `Round ${w.round} ${en[0].toLowerCase()}${en.slice(1)}`) : T2.L(ko, en);
-var opens = (p, T2) => {
-  const w = applyWindow(p, T2.now), R = inRound(w, T2);
-  if (w.state === "before") return R(`시작 D-${w.days}`, `Opens in ${w.days}d`);
-  if (w.state === "open") return w.days === null ? R("접수 중", "Open now") : w.days === 0 ? R("오늘 마감", "Closes today") : R(`마감 D-${w.days}`, `Closes in ${w.days}d`);
-  if (w.state === "closed") return T2.L("접수 끝남", "Closed");
-  return T2.L("일정 확인 필요", "Check dates");
-};
-var opensLong = (p, T2) => {
-  const w = applyWindow(p, T2.now), R = inRound(w, T2);
-  const E = (long, short) => w.round ? short : long;
-  const next = w.state === "open" && w.nextOpens ? T2.L(` · ${w.round + 1}차 ${T2.md(w.nextOpens)}부터`, ` · round ${w.round + 1} from ${T2.md(w.nextOpens)}`) : "";
-  if (w.state === "before") return R(`접수 시작 D-${w.days}`, E(`Applications open in ${w.days}d`, `Opens in ${w.days}d`));
-  if (w.state === "open") return (w.days === null ? R("지금 접수 중", E("Applications open now", "Open now")) : w.days === 0 ? R("오늘 접수 마감", E("Applications close today", "Closes today")) : R(`접수 마감 D-${w.days}`, E(`Applications close in ${w.days}d`, `Closes in ${w.days}d`))) + next;
-  if (w.state === "closed") return T2.L("이번 접수 끝남", "Applications closed");
-  return T2.L("접수 일정 확인 필요", "Check application dates");
-};
-var costLabel = (c, T2) => c.missing.length ? T2.L("확인된 비용의 합", "Confirmed costs") : T2.L("내가 낼 돈", "What you pay");
-var needKorean = (p, T2) => p.requires.topik ? T2.L(`${p.requires.topik}급`, `Level ${p.requires.topik}`) : T2.L("없어도 됨", "None");
-function needText(item2, T2) {
-  if (item2.key === "education") return T2.L("고등학교 졸업", "High school graduation");
-  if (item2.key === "grade") return item2.need === 0 ? T2.L("조건 없음", "No requirement") : T2.L(`평균 ${item2.need}% 이상`, `Average ${item2.need}% or higher`);
-  if (item2.key === "topik") return item2.need === 0 ? T2.L("없어도 됨", "Not required") : T2.L(`TOPIK ${item2.need}급 이상`, `TOPIK level ${item2.need} or higher`);
-  return item2.need === null ? T2.L("기준 확인 필요", "Requirement to be checked") : T2.L(`은행 잔고 ${T2.won(item2.need)}`, `Bank balance of ${T2.won(item2.need)}`);
-}
-function mineText(item2, T2) {
-  const none = T2.L("아직 안 넣음", "Not entered");
-  if (item2.key === "education") return item2.mine ? T2.pair(EDU[item2.mine]) : none;
-  if (item2.key === "grade") return item2.mine === null ? none : `${item2.mine}%`;
-  if (item2.key === "topik") return T2.topik(item2.mine);
-  return item2.mine === null ? none : T2.won(item2.mine);
-}
-function uncheckedNote(T2) {
-  const fit = T2.programs.map((p) => matchProgram(T2.profile, p, T2.rules)).filter((m) => m.fits);
-  const keys = ["education", "finance"].filter((k) => fit.some((m) => m.items.find((i) => i.key === k).status === "check"));
-  if (!keys.length) return "";
-  const blank = keys.every((k) => (k === "education" ? T2.profile.education : T2.profile.fundsWon) == null);
-  const ko = keys.length === 2 ? "학력과 준비한 돈은" : keys[0] === "education" ? "학력은" : "준비한 돈은";
-  const many = keys.length === 2 || keys[0] === "finance";
-  const en = keys.length === 2 ? "Your education and funds" : keys[0] === "education" ? "Your education" : "Your funds";
-  return blank ? T2.L(`${ko} 아직 넣지 않아서 빼지 않고 셌어요.`, `${en} ${many ? "are" : "is"} not entered yet, so no program was ruled out by ${many ? "them" : "it"}.`) : T2.L(`${ko} 아직 맞춰 보지 못해 빼지 않고 셌어요.`, `${en} could not be checked yet, so no program was ruled out by ${many ? "them" : "it"}.`);
-}
-function filterPrograms(profile2, filter, programs = PROGRAMS, rules = RULES) {
-  if (filter === "fit") return readyToCount(profile2, programs) ? programs.filter((p) => matchProgram(profile2, p, rules).fits) : [];
-  return programs.filter((p) => filter === "all" || p.level === filter);
-}
-function studyCountSay(view) {
-  const T2 = ctx2(view), n = countFit(T2.profile, T2.programs, T2.rules);
-  return n === null ? T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`) : T2.L(`지금 조건에 맞는 과정 ${n}개`, `${n} program${n === 1 ? " fits" : "s fit"} your conditions`);
-}
-function renderStudyEntry(view) {
-  const T2 = ctx2(view), empty = isEmptyProfile(T2.profile), n = countFit(T2.profile, T2.programs, T2.rules);
-  const title = T2.allExample ? T2.L("예시 과정으로 내 조건 맞춰 보기", "Try your conditions on example programs") : n === null ? T2.L("내 조건으로 갈 수 있는 대학을 알아봐요", "See which schools fit your conditions") : T2.L(`지금 조건에 맞는 과정 ${n}개`, `${n} program${n === 1 ? " fits" : "s fit"} your conditions`);
-  const sub = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 한국어, 성적, 준비한 돈을 넣어 미리 맞춰 볼 수 있어요.", "Partner universities are being prepared. Enter your Korean level, grades and funds to try it in advance.") : n === null ? T2.L("한국어, 성적, 준비한 돈을 넣으면 맞는 과정과 모자란 것을 알려 줘요.", "Enter your Korean level, grades and funds to see what fits and what is missing.") : uncheckedNote(T2) || T2.L("조건을 바꾸면 바로 다시 계산해요.", "Change a condition and it recalculates right away.");
-  return `<section class="sx sx-entry" aria-label="${T2.L("대학", "Schools")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="${empty ? "cond" : "univ"}"><span><b>${esc5(title)}</b><small>${esc5(sub)}</small></span><span class="sx-go" aria-hidden="true">${GO2}</span></button></section>`;
-}
-function countCard(T2) {
-  const n = countFit(T2.profile, T2.programs, T2.rules);
-  if (n === null) {
-    return `<section class="sx-card lapis"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2><p>${T2.L("학력과 준비한 돈도 넣으면 그 조건이 모자란 과정은 빼고 세요.", "If you also enter your education and funds, programs where those fall short are left out.")}</p><button type="button" class="sx-cta" data-action="nav" data-page="cond">${T2.L("내 조건 넣기", "Enter my conditions")} ${GO2}</button></section>`;
-  }
-  return `<section class="sx-card lapis"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc5(T2.fitText(n))}</span></p><p>${T2.L("넣은 조건 가운데 모자란 것이 없는 과정을 셌어요.", "Counted programs where none of the conditions you entered fall short.")}${uncheckedNote(T2) ? ` ${esc5(uncheckedNote(T2))}` : ""}</p><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button></section>`;
-}
-function freshLine2(items, T2) {
-  const f = freshText(items, T2.now);
-  return f ? `<p class="sx-fine sx-fresh">${esc5(T2.pick(f))}</p>` : "";
-}
-function renderUniv(view) {
-  const T2 = ctx2(view), profile2 = T2.profile, empty = isEmptyProfile(profile2);
-  const f = STUDY_FILTERS.includes(view.filter) ? view.filter : "all";
-  const rank = { open: 0, before: 1, unknown: 2, closed: 3 };
-  const list = filterPrograms(profile2, f, T2.programs, T2.rules).map((p, i) => [rank[applyWindow(p, T2.now).state], i, p]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]);
-  const chip = (id, label) => `<button type="button" class="sx-chip" aria-pressed="${f === id}" data-action="studyFilter" data-id="${id}">${esc5(label)}</button>`;
-  const openGuide = !T2.allExample && !T2.anyPartner && T2.programs.length > 0;
-  const kicker = openGuide ? `${T2.L("대학 공개 모집 요강", "Published admissions guides")} <span class="sx-tag wait">${T2.L("협력 대학 준비 중", "Partners coming soon")}</span>` : T2.anyPartner ? T2.L("협력 대학", "Partner universities") : `${T2.L("협력 대학", "Partner universities")} <span class="sx-tag wait">${T2.L("준비 중", "Coming soon")}</span>`;
-  const leadText = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 지금 보이는 과정은 화면을 미리 보이려고 넣은 예시이고, 실제 대학이 아니에요.", "Partner universities are being prepared. The programs below are examples to preview the screen, not real universities.") : openGuide ? T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아직 없어요. 지원하기 전에 대학 원문을 꼭 확인하세요.", "This information is taken from each university’s published admissions guide. SYNK has no partner universities yet. Always check the university’s original guide before applying.") : "";
-  const head2 = `<header class="sx-head"><p class="sx-kicker">${kicker}</p><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건으로 갈 수 있는 대학", "Schools that fit your conditions")}</h1>${leadText ? `<p class="sx-lead">${leadText}</p>` : ""}${T2.allExample ? "" : freshLine2([...T2.programs.filter((p) => !p.example), ...T2.rules], T2)}</header>`;
-  if (!T2.programs.length) return `<div class="sx sx-wide">${head2}<section class="sx-card"><h2>${T2.L("협력 대학을 준비하고 있어요.", "Partner universities are being prepared.")}</h2><p>${T2.L("준비되면 여기에서 조건과 비용을 맞춰 볼 수 있어요.", "Once ready, you can compare conditions and costs here.")}</p></section></div>`;
-  const cards = list.map((p) => {
-    const m = matchProgram(profile2, p, T2.rules), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
-    return `<li class="sx-ucard"><div class="sx-ucard-top"><button type="button" class="sx-photo" data-action="univOpen" data-id="${esc5(p.id)}">${image(p)}<span class="sx-photo-body"><small>${esc5(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])}${p.term ? ` · ${esc5(T2.pick(p.term))}` : ""}</small><b>${esc5(T2.pick(p.name))}</b></span></button><button type="button" class="sx-pick" aria-pressed="${on}" data-action="studyCompare" data-id="${esc5(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교", "Compare")}<span class="sr-only"> ${esc5(T2.pick(p.name))}</span></button></div>
-<dl class="sx-facts"><div><dt>${p.level === "language" ? T2.L("한 해 수업료", "Tuition per year") : T2.L("한 해 등록금", "Tuition per year")}</dt><dd>${T2.won(p.costs.tuition)}</dd></div><div><dt>${T2.L("필요한 한국어", "Korean needed")}</dt><dd>${needKorean(p, T2)}</dd></div><div><dt>${T2.L("원서 접수", "Applications")}</dt><dd>${esc5(opens(p, T2))}</dd></div></dl>
-<p class="sx-fitline"><span>${exampleTag(p, T2)} ${empty ? T2.L("내 조건을 넣으면 맞춰 봐요", "Enter your conditions to compare") : T2.L(`내 조건 4개 중 ${m.okCount}개 맞음`, `${m.okCount} of 4 conditions met`)}</span>${empty ? "" : meter(m, T2)}</p></li>`;
-  }).join("");
-  const none = list.length ? "" : `<section class="sx-card"><h2>${f === "fit" && !readyToCount(profile2, T2.programs) ? T2.L(`${T2.needWord} 넣으면 맞는 과정만 골라 볼 수 있어요.`, `Enter ${T2.needWord} to filter by fit.`) : f === "fit" ? T2.L("지금 조건에 맞는 과정이 아직 없어요.", "Nothing fits your conditions yet.") : T2.L("이 갈래의 과정은 아직 없어요.", "No programs in this category yet.")}</h2><p>${T2.L("전체 목록에서 과정을 열면 무엇이 모자란지 볼 수 있어요.", "Open a program in the full list to see what is missing.")}</p><div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 보기", "My conditions")}</button><button type="button" class="sx-btn2" data-action="studyFilter" data-id="all">${T2.L("전체 보기", "Show all")}</button></div></section>`;
-  const bar = profile2.compare.length >= 2 ? `<div class="sx-cmpbar"><button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO2}</button></div>` : profile2.compare.length === 1 ? `<p class="sx-fine">${T2.L("한 곳을 더 담으면 나란히 볼 수 있어요.", "Add one more to compare side by side.")}</p>` : "";
-  return `<div class="sx sx-wide">${head2}
-${countCard(T2)}
-<div class="sx-chips" role="group" aria-label="${T2.L("거르기", "Filter")}">${chip("all", T2.L(`전체 ${T2.programs.length}`, `All ${T2.programs.length}`))}${chip("fit", T2.L("조건이 맞는 과정", "Fits me"))}${chip("language", T2.pair(LEVEL.language))}${chip("undergraduate", T2.pair(LEVEL.undergraduate))}</div>
-${list.length ? `<ul class="sx-ulist">${cards}</ul>` : none}${bar}${promise2(T2)}</div>`;
-}
-function financeMore(i, T2, visa) {
-  const waiver = announcedRules(T2.rules, "finance-waiver")[0];
-  const enter = i.mine === null ? `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("준비한 돈 넣기", "Enter my funds")}${NEXT2}</button>` : "";
-  let note = "";
-  if (i.rule && !i.firm) {
-    note = `<p class="sx-note">${i.rule.stale ? T2.L("이 금액을 확인한 지 오래돼 다시 확인하고 있어요. 그래서 맞는지 판정하지 않았어요.", "This amount was checked a while ago and is being re-checked, so it is not judged here.") : T2.L(`이 금액은 ${i.rule.basis}에 시행된 기준이에요. 지금 쓰는 안내에서도 같은지 확인하고 있어서 맞는지 판정하지 않았어요.`, `This amount took effect on ${i.rule.basis}. We are confirming it against the current guide, so it is not judged here.`)}${i.mine !== null && i.gap > 0 ? ` ${T2.L(`이 기준으로는 ${T2.won(i.gap)}이 더 필요해요.`, `By this figure, ${T2.won(i.gap)} more would be needed.`)}` : ""}</p>`;
-  } else if (i.status === "lack") note = `<p class="sx-note">${T2.L(`${T2.won(i.gap)}이 더 필요해요.`, `${T2.won(i.gap)} more is needed.`)}</p>`;
-  const plan = waiver ? `<p class="sx-note plan"><b>${T2.L("계획 발표", "Announced plan")}</b> ${T2.L(`TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시작하는 날은 아직 정해지지 않았어요.`, `A plan to waive this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set.`)} <a href="${esc5(waiver.source.url)}" target="_blank" rel="noopener noreferrer">${esc5(T2.pick(waiver.source.title))}${newTab2(T2)}</a></p>` : "";
-  const proof = proofRule(T2.rules, visa);
-  const how = proof ? `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc5(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc5(T2.pick(proof.source.title))}${newTab2(T2)}</a></p>` : "";
-  return enter + note + (i.rule ? sourceLine(i.rule, T2) : "") + how + plan;
-}
-function renderUnivDetail(view) {
-  const T2 = ctx2(view), profile2 = T2.profile, p = programById(T2.programs, view.programId);
-  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK3}${T2.L("대학", "Schools")}</button>`;
-  if (!p) return `<div class="sx">${back}<h1 class="sx-title page-title" tabindex="-1">${T2.L("과정을 찾지 못했어요.", "Program not found.")}</h1></div>`;
-  const m = matchProgram(profile2, p, T2.rules), c = programCost(profile2, p), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
-  const items = m.items.map((i) => {
-    let more = "";
-    if (i.key === "finance") more = financeMore(i, T2, p.visa);
-    else if (i.status === "check") more = `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건에 넣기", "Enter it in my conditions")}${NEXT2}</button>`;
-    else if (i.key === "topik" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}급을 더 올리면 맞아요.`, `${i.gap} more level${i.gap === 1 ? "" : "s"} to meet this.`)}</p>`;
-    else if (i.key === "grade" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}%가 모자라요.`, `${i.gap}% short.`)}</p>`;
-    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc5(needText(i, T2))}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc5(mineText(i, T2))}</dd></div></dl>${more}</li>`;
-  }).join("");
-  const pct = Math.round(c.rate * 100);
-  const schNote = c.scholarship ? c.stepTopik === 0 ? T2.L(`신입생 모두에게 주는 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship every freshman receives.`) : c.rate === null ? T2.L(`한국어 ${c.stepTopik}급 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship for TOPIK level ${c.stepTopik}.`) : T2.L(`한국어 ${c.stepTopik}급 장학금 ${pct}%를 뺀 값이에요.`, `After the ${pct}% scholarship for TOPIK level ${c.stepTopik}.`) : !p.scholarship.length ? T2.L("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship.") : profile2.topik === null ? T2.L("한국어 급수를 넣으면 장학금을 빼서 보여 줘요.", "Enter your Korean level to subtract the scholarship.") : p.scholarshipNote ? T2.L("지금 급수로 정해진 장학금은 없어요. 아래 장학금 안내를 확인하세요.", "No fixed scholarship at your current level. See the scholarship note below.") : T2.L("지금 급수로는 장학금이 없어요.", "No scholarship at your current level.");
-  const next = c.nextLevel ? `<section class="sx-card meadow"><p class="sx-k">${T2.L("급수를 올리면", "If you raise your level")}</p><h2>${T2.L(`${c.nextLevel.topik}급이면 ${c.missing.length ? "확인된 비용의 합이" : "내가 낼 돈이"} ${T2.won(c.nextLevel.total)}으로 줄어요.`, `At level ${c.nextLevel.topik}, ${c.missing.length ? "the confirmed costs drop" : "what you pay drops"} to ${T2.won(c.nextLevel.total)}.`)}</h2></section>` : "";
-  const unknownCost = (key) => key === "dorm" ? T2.L("합계에 없음 · 아래 안내", "Not in total · see note") : T2.L("대학이 안내하지 않음", "Not stated by the university");
-  const note = (o) => o ? `<p class="sx-note">${esc5(T2.pick(o))}</p>` : "";
-  const small = (o) => o ? `<p class="sx-note is-small">${esc5(T2.pick(o))}</p>` : "";
-  const missingNote = c.missing.length ? `<p class="sx-note">${T2.L(`합계에는 ${c.missing.length === 2 ? "기숙사비와 생활비가" : c.missing[0] === "dorm" ? "기숙사비가" : "생활비가"} 빠져 있어요.`, `The total does not include ${c.missing.map((k) => k === "dorm" ? "dormitory fees" : "living costs").join(" or ")}.`)}</p>` : "";
-  const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc5(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc5(T2.pick(p.source.title))}${newTab2(T2)}</a> · ${T2.L("확인", "checked")} ${esc5(p.checkedAt)}</p>` : "";
-  return `<div class="sx">${back}
-<div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc5(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc5(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc5(T2.pick(p.majors))}${p.term ? ` · ${esc5(T2.pick(p.term))}` : ""}</small></span></div>
-<h1 class="sx-title page-title" tabindex="-1">${esc5(T2.pick(p.name))}</h1>
-${p.example ? `<p class="sx-lead">${T2.L("화면을 미리 보이려고 넣은 예시 과정이에요. 금액, 일정, 입학 조건은 실제 대학의 것이 아니에요.", "An example program to preview the screen. The amounts, dates and admission conditions are not from a real university.")}</p>` : `${p.partner ? "" : `<p class="sx-lead">${T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아니에요. 지원하기 전에 원문을 꼭 확인하세요.", "Taken from the university’s published admissions guide. This is not a SYNK partner university. Check the original before applying.")}</p>`}${realSource}`}
-${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc5(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
-<h2 class="sx-h">${T2.L("내 조건과 맞춰 보기", "Compare with my conditions")} ${meter(m, T2)}</h2><ul class="sx-match">${items}</ul>${note(p.requiresNote)}
-<h2 class="sx-h">${T2.L("한 해에 드는 돈", "Cost for one year")} ${exampleTag(p, T2)}</h2>
-<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc5(schNote)}</small></div>
-<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc5(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${next}
-<div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="studyCompare" data-id="${esc5(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교에 담기", "Add to compare")}</button></div>
-${profile2.compare.length >= 2 ? `<button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO2}</button>` : ""}${promise2(T2)}</div>`;
-}
-function renderUnivCompare(view) {
-  const T2 = ctx2(view), profile2 = T2.profile, list = profile2.compare.map((id) => programById(T2.programs, id)).filter(Boolean);
-  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK3}${T2.L("대학", "Schools")}</button>`;
-  const title = `<h1 class="sx-title page-title" tabindex="-1">${T2.L("나란히 보기", "Side by side")}</h1>`;
-  if (list.length < 2) return `<div class="sx">${back}${title}<section class="sx-card"><h2>${T2.L("두 곳 이상 담으면 나란히 볼 수 있어요.", "Add at least two programs to compare.")}</h2><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO2}</button></section></div>`;
-  const row = (h, fn) => `<tr><th scope="row">${h}</th>${list.map((p) => `<td>${fn(p)}</td>`).join("")}</tr>`;
-  const anyMissing = list.some((p) => programCost(profile2, p).missing.length);
-  const costsWord = anyMissing ? T2.L("확인된 비용의 합", "Confirmed costs") : T2.L("내가 낼 돈", "What you pay");
-  return `<div class="sx sx-wide">${back}${title}
-<div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc5(p.id)}">${image(p)}<span>${esc5(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
-${row(T2.L("지역", "Region"), (p) => esc5(T2.pick(p.place)))}${row(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
-${row(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc5(T2.pick(p.dormLabel))}</small>` : ""}`)}
-${row(T2.L("지금 급수 장학금", "Scholarship at your level"), (p) => {
-    const c = programCost(profile2, p);
-    return c.scholarship ? `− ${T2.won(c.scholarship)}` : T2.L("없음", "None");
-  })}
-${row(costsWord, (p) => {
-    const c = programCost(profile2, p);
-    return `<b>${T2.won(c.total)}</b>${c.missing.length ? `<small>${esc5(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
-  })}${row(T2.L("필요한 한국어", "Korean needed"), (p) => needKorean(p, T2))}
-${row(T2.L("필요한 성적", "Grades needed"), (p) => p.requires.gradePct ? `${p.requires.gradePct}%` : T2.L("조건 없음", "None"))}${row(T2.L("잔고 증명", "Proof of funds"), (p) => {
-    const i = matchProgram(profile2, p, T2.rules).items[3];
-    return i.need === null ? T2.L("확인 필요", "To check") : T2.won(i.need);
-  })}
-${row(T2.L("원서 접수", "Applications"), (p) => esc5(opens(p, T2)))}${row(T2.L("내 조건", "My conditions"), (p) => {
-    const m = matchProgram(profile2, p, T2.rules);
-    return `${m.okCount} / 4${meter(m, T2)}`;
-  })}
-${row(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare")}</span>`, (p) => `<button type="button" class="sx-link" data-action="studyCompare" data-id="${esc5(p.id)}">${T2.L("빼기", "Remove")}<span class="sr-only"> ${esc5(T2.pick(p.name))}</span></button>`)}</tbody></table></div>
-<p class="sx-fine">${anyMissing ? T2.L("「확인된 비용의 합」은 한 해 금액을 알 수 있는 비용만 더하고 지금 급수의 장학금을 뺀 값이에요. 빠진 비용이 과정마다 달라서, 합계만 보지 말고 칸마다 견주어 보세요.", "“Confirmed costs” adds only the yearly costs that are known and subtracts the scholarship at your current level. Missing costs differ by program, so compare row by row rather than by the total alone.") : T2.L("「내가 낼 돈」은 지금 내 한국어 급수의 장학금을 뺀 값이에요.", "“What you pay” subtracts the scholarship for your current Korean level.")}${list.some((p) => p.example) ? ` ${T2.L("예시 과정의 금액은 실제 대학의 것이 아니에요.", "Amounts for example programs are not from a real university.")}` : ""}</p>${promise2(T2)}</div>`;
-}
-function condHint(lang, key, error) {
-  const en = lang === "en", max = key === "gradePct" ? GRADE_MAX : FUNDS_MAX_MAN;
-  if (error) return en ? `Enter a whole number from 0 to ${max.toLocaleString("en-US")}.` : `0부터 ${max.toLocaleString("ko-KR")}까지 소수점 없는 숫자로 적어 주세요.`;
-  if (key === "gradePct") return en ? "Your average on a 100-point scale, rounded. Example: 82" : "100점 만점으로 바꾼 평균을 반올림해 적어요. 예: 82";
-  return en ? "Money you can show as a bank balance, in units of ₩10,000. Example: 1600" : "잔고 증명에 쓸 수 있는 돈을 만 원 단위로 적어요. 예: 1600";
-}
-function renderCondResult(view) {
-  const T2 = ctx2(view), profile2 = T2.profile;
-  const n = countFit(profile2, T2.programs, T2.rules), r = routes(profile2, T2.programs, T2.rules, T2.now);
-  let up = null;
-  if (n !== null) for (let t2 = profile2.topik + 1; t2 <= 6 && !up; t2++) {
-    const k = countFit(profile2, T2.programs, T2.rules, t2);
-    if (k > n) up = { t: t2, k };
-  }
-  const lead = n === null ? "" : up ? T2.allExample ? T2.L(`${up.t}급이면 예시 과정 ${up.k}개가 맞아요.`, `With level ${up.t}, ${up.k} example programs fit.`) : T2.L(`${up.t}급을 따면 ${up.k}개 과정으로 늘어요.`, `With level ${up.t} it becomes ${up.k} programs.`) : n === 0 ? T2.L("모자란 조건은 과정마다 달라요. 대학을 열어 무엇이 모자란지 확인하세요.", "What is missing differs by program. Open a school to see it.") : T2.L("과정을 열면 조건 넷을 하나씩 맞춰 볼 수 있어요.", "Open a program to check all four conditions one by one.");
-  const top = n === null ? `<section class="sx-card lapis"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO2}</button></section>` : `<section class="sx-card lapis"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc5(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc5(uncheckedNote(T2))}</p>` : ""}<p>${esc5(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO2}</button></section>`;
-  const route = (title, x, visa, body) => {
-    const st = x.status === "none" ? "" : x.status === "ok" ? `<span class="sx-tag is-ok">${T2.L("조건 맞음", "Fits")}</span>` : tag(x.status, T2);
-    return `<section class="sx-card line"><div class="sx-match-top"><h3>${esc5(title)}</h3>${st}</div><p>${esc5(body)}</p><p class="sx-src"><b>${T2.L("비자", "Visa")}</b> ${esc5(visa)}</p></section>`;
-  };
-  const unit = (c) => T2.allExample ? T2.L(`${c}개(예시)`, `${c} example program${c === 1 ? "" : "s"}`) : T2.L(`${c}개`, `${c} program${c === 1 ? "" : "s"}`);
-  const none = T2.L("준비된 과정이 아직 없어요.", "No programs are ready yet.");
-  const openText = (x) => x.open === x.count ? "" : x.open ? T2.L(` 그 가운데 지금 접수 중이거나 곧 접수가 열리는 곳은 ${x.open}개예요.`, ` ${x.open} of them ${x.open === 1 ? "is" : "are"} open now or opening soon.`) : T2.L(" 다만 지금은 모두 이번 접수가 끝났어요.", " However, applications for all of them have closed for now.");
-  const lackText = (x, kind) => x.academic > 0 ? T2.L("성적과 한국어가 맞는 과정은 있지만 학력이나 준비한 돈이 모자라요. 과정을 열어 무엇이 모자란지 확인하세요.", "Some programs fit your grades and Korean, but your education or funds fall short. Open a program to see what is missing.") : x.topikGap ? T2.L(`가장 낮은 곳이 TOPIK ${x.lowestTopik}급을 요구해요. ${x.topikGap}급을 더 올리면 열려요.`, `The lowest requirement is TOPIK level ${x.lowestTopik}. ${x.topikGap} more level${x.topikGap === 1 ? "" : "s"} opens it.`) : kind === "language" ? T2.L("성적 조건이 맞는 어학 과정이 없어요.", "No language program matches your grades.") : T2.L("성적 조건이 맞는 학부 과정이 없어요.", "No undergraduate program matches your grades.");
-  const checkText = T2.L(`${T2.needWord} 넣으면 맞는 과정을 알려 줘요.`, `Enter ${T2.needWord} to see which programs fit.`);
-  const directBody = r.direct.status === "none" ? none : r.direct.status === "ok" ? T2.L(`조건이 맞는 학부 과정이 ${unit(r.direct.count)} 있어요.`, `${unit(r.direct.count)} for undergraduate study ${r.direct.count === 1 ? "fits" : "fit"} your conditions.`) + openText(r.direct) : r.direct.status === "check" ? checkText : lackText(r.direct, "undergraduate");
-  const langBody = r.languageFirst.status === "none" ? none : r.languageFirst.status === "ok" ? T2.L(`한국에서 한국어를 먼저 배운 뒤 학부에 들어가요. 조건이 맞는 어학 과정이 ${unit(r.languageFirst.count)} 있어요.`, `Learn Korean in Korea first, then enter an undergraduate program. ${unit(r.languageFirst.count)} for language study ${r.languageFirst.count === 1 ? "fits" : "fit"} your conditions.`) + openText(r.languageFirst) : r.languageFirst.status === "check" ? T2.L(`한국어 성적이 없어도 지원할 수 있는 과정이 많아요. ${checkText}`, `Many programs accept you without a Korean score. ${checkText}`) : lackText(r.languageFirst, "language");
-  return `${top}
-<h2 class="sx-h">${T2.L("갈 수 있는 길", "Routes you can take")}</h2>
-${route(T2.L("어학 과정 먼저, 그다음 학부", "Language program first, then undergraduate"), r.languageFirst, T2.L("어학연수(D-4) → 유학(D-2)", "Language training (D-4) → Study (D-2)"), langBody)}
-${route(T2.L("바로 학부 입학", "Straight into undergraduate"), r.direct, T2.L("유학(D-2)", "Study (D-2)"), directBody)}
-${isEmptyProfile(profile2) ? "" : `<p class="sx-fine"><button type="button" class="sx-link" data-action="studyClear">${T2.L("조건 모두 지우기", "Clear all conditions")}</button></p>`}`;
-}
-function renderCond(view) {
-  const T2 = ctx2(view), profile2 = T2.profile, { persisted = true, text: text2 = {}, errors = {}, store = "tab", storeNote: storeNote2 = "" } = view;
-  const seg = (key, options, label) => `<div class="sx-seg${options.length > 4 ? " is-many" : ""}" role="group" aria-label="${esc5(label)}">${options.map(([v, l]) => `<button type="button" aria-pressed="${profile2[key] === v}" data-action="studySet" data-key="${key}" data-id="${esc5(v)}">${esc5(l)}</button>`).join("")}</div>`;
-  const field = (id, key, label, unit, value) => `<div class="sx-field"><label for="${id}">${esc5(label)}</label><div class="sx-input"><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-action="studyInput" data-key="${key}" value="${esc5(value)}" aria-describedby="${id}-hint"${errors[key] ? ' aria-invalid="true"' : ""}><span aria-hidden="true">${esc5(unit)}</span></div><p class="sx-hint${errors[key] ? " is-error" : ""}" id="${id}-hint">${esc5(condHint(view.lang, key, !!errors[key]))}</p></div>`;
-  const gradeText = text2.gradePct ?? (profile2.gradePct === null ? "" : String(profile2.gradePct));
-  const fundsText = text2.fundsWon ?? (profile2.fundsWon === null ? "" : String(Math.round(profile2.fundsWon / 1e4)));
-  return `<div class="sx"><button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK3}${T2.L("대학", "Schools")}</button>
-<header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건", "My conditions")}</h1><p class="sx-lead">${T2.L("넣거나 바꾸면 갈 수 있는 길과 맞는 과정이 바로 따라 바뀌어요.", "Enter or change a value and the routes and matches update right away.")}</p></header>
-${(store === "blocked" || store === "wait") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc5(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
-<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc5(T2.topik(profile2.topik))}</b></span>${seg("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
-<div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc5(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
-${field("sx-grade", "gradePct", T2.L("고등학교 성적 평균", "High school grade average"), "%", gradeText)}
-${field("sx-funds", "fundsWon", T2.L("준비한 돈", "Funds prepared"), T2.L("만 원", "× ₩10,000"), fundsText)}
-<p class="sx-fine">${T2.L("누른 칸을 한 번 더 누르면 「아직 안 넣음」으로 돌아가요.", "Press a selected option again to clear it.")}</p>
-<div id="sx-cond-result">${renderCondResult(view)}</div>
-${promise2(T2)}</div>`;
-}
-
-// experiences/path-app/path-ui.mjs
-var esc6 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg4 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var GO3 = svg4('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
-var BACK4 = svg4('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var ON3 = svg4('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
-function ctx3(view) {
   const now = view.now || /* @__PURE__ */ new Date();
   const en = view.lang === "en";
   const L6 = (ko, e) => en ? e : ko;
@@ -5728,7 +5466,7 @@ function ctx3(view) {
   const thisYear = Number(new Date((now instanceof Date ? now.getTime() : new Date(now).getTime()) + 9 * 36e5).toISOString().slice(0, 4));
   return { now, en, L: L6, pick: pick2, md: (d) => monthDay(d, en, thisYear), profile: view.profile || {}, programs: view.programs || [], posts: view.posts || [], persisted: view.persisted !== false, store: ["account", "blocked", "wait"].includes(view.store) ? view.store : "tab", storeNote: String(view.storeNote || ""), note: typeof view.note === "string" ? view.note : "" };
 }
-var newTab3 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
+var newTab2 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
 var STAGE = {
   apply: { ko: "원서와 함께", en: "With the application", who: { ko: "대학에 내요", en: "To the university" } },
   admitted: { ko: "합격 뒤", en: "After admission", who: { ko: "대학에 내요", en: "To the university" } },
@@ -5745,7 +5483,7 @@ function nextInfo(post2, T2) {
   return { closed: true, docs: docs ? `${T2.pick(docs.date.label)} ${T2.md(docs.due)}` : "" };
 }
 function pathTarget(view) {
-  const T2 = ctx3(view), id = T2.profile.target;
+  const T2 = ctx2(view), id = T2.profile.target;
   const program = id ? programById(T2.programs, id) : null;
   const set = program && !program.example ? docsFor(program, T2.profile) : null;
   return set ? { program, set } : null;
@@ -5762,10 +5500,11 @@ function stageCounts(set, profile2) {
 }
 function docRow(d, T2, done) {
   const on = done.has(d.id);
-  const line = (label, o) => o ? `<p class="sx-doc-line"><b>${label}</b> ${esc6(T2.pick(o))}</p>` : "";
+  const line = (label, o) => o ? `<p class="sx-doc-line"><b>${label}</b> ${esc5(T2.pick(o))}</p>` : "";
   const visa = d.stage === "visa";
-  const unclear = !d.unclear ? "" : visa ? `<div class="sx-unclear"><p><b>${T2.L("KVAC에 확인할 것", "Check with KVAC")}</b> ${esc6(T2.pick(d.unclear))}</p></div>` : `<div class="sx-unclear"><p><b>${T2.L("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b> ${esc6(T2.pick(d.unclear))}</p><p>${T2.L("대학에 먼저 물어보세요.", "Ask the university first.")}</p></div>`;
-  return `<li class="sx-docrow"><div class="sx-doc-main"><b class="sx-doc-name">${esc6(T2.pick(d.name))}</b>${T2.en ? `<small class="sx-doc-ko" lang="ko">${esc6(d.name.ko)}</small>` : ""}${d.only ? `<p class="sx-doc-line"><b>${T2.L("해당자", "Who")}</b> ${esc6(T2.pick(d.only.cond))}</p>` : ""}${line(T2.L("구하는 곳", "Where to get it"), d.from)}${line(T2.L("날짜 조건", "Date rule"), d.when)}${d.note ? `<p class="sx-doc-note">${esc6(T2.pick(d.note))}</p>` : ""}${unclear}${visa ? "" : `<button type="button" class="sx-link sx-trlink" data-action="dcOpen" data-id="${esc6(d.id)}">${T2.L("서류 점검", "Check this document")}<span class="sr-only"> · ${esc6(T2.pick(d.name))}</span>${GO3}</button>`}${translateKindOf(d.id) ? `<button type="button" class="sx-link sx-trlink" data-action="trOpen" data-id="${esc6(d.id)}">${T2.L("몽골어 서류의 번역 초안 만들기", "Make a translation draft of the Mongolian document")}<span class="sr-only"> · ${esc6(T2.pick(d.name))}</span>${GO3}</button>` : ""}</div><button type="button" class="sx-btn2 sm sx-docbtn" aria-pressed="${on}" data-action="docToggle" data-id="${esc6(d.id)}"><span class="sx-on">${ON3}</span>${T2.L("준비했어요", "Ready")}<span class="sr-only"> ${esc6(T2.pick(d.name))}</span></button></li>`;
+  const unclear = !d.unclear ? "" : visa ? `<div class="sx-unclear"><p><b>${T2.L("KVAC에 확인할 것", "Check with KVAC")}</b> ${esc5(T2.pick(d.unclear))}</p></div>` : `<div class="sx-unclear"><p><b>${T2.L("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b> ${esc5(T2.pick(d.unclear))}</p><p>${T2.L("대학에 먼저 물어보세요.", "Ask the university first.")}</p></div>`;
+  const acts = (visa ? "" : `<button type="button" class="sx-link sx-trlink" data-action="dcOpen" data-id="${esc5(d.id)}">${T2.L("서류 점검", "Check this document")}<span class="sr-only"> · ${esc5(T2.pick(d.name))}</span>${GO2}</button>`) + (translateKindOf(d.id) ? `<button type="button" class="sx-link sx-trlink is-tr" data-action="trOpen" data-id="${esc5(d.id)}">${T2.L("몽골어 서류의 번역 초안 만들기", "Make a translation draft of the Mongolian document")}<span class="sr-only"> · ${esc5(T2.pick(d.name))}</span>${GO2}</button>` : "");
+  return `<li class="sx-docrow jb-doc${on ? " is-on" : ""}"><div class="jb-doc-h"><span class="jb-sheet" aria-hidden="true"></span><div class="sx-doc-main"><b class="sx-doc-name">${esc5(T2.pick(d.name))}</b>${T2.en ? `<small class="sx-doc-ko" lang="ko">${esc5(d.name.ko)}</small>` : ""}</div><button type="button" class="sx-btn2 sm sx-docbtn" aria-pressed="${on}" data-action="docToggle" data-id="${esc5(d.id)}"><span class="sx-on">${ON3}</span>${T2.L("준비했어요", "Ready")}<span class="sr-only"> ${esc5(T2.pick(d.name))}</span></button></div><div class="jb-doc-body">${d.only ? `<p class="sx-doc-line"><b>${T2.L("해당자", "Who")}</b> ${esc5(T2.pick(d.only.cond))}</p>` : ""}${line(T2.L("구하는 곳", "Where to get it"), d.from)}${line(T2.L("날짜 조건", "Date rule"), d.when)}${d.note ? `<p class="sx-doc-note">${esc5(T2.pick(d.note))}</p>` : ""}${unclear}${acts ? `<div class="jb-acts">${acts}</div>` : ""}</div></li>`;
 }
 function stageBlock(stage, t2, T2, done, counts) {
   const docs = t2.set.mine.filter((d) => d.stage === stage), folds = t2.set.notMine.filter((d) => d.stage === stage);
@@ -5773,72 +5512,81 @@ function stageBlock(stage, t2, T2, done, counts) {
   const src = stage === "visa" ? t2.set.visa : t2.set.program;
   const c = counts[stage];
   const label = stage === "visa" ? `${T2.pick(STAGE.visa)} · ${T2.pick(t2.set.visa.name)}` : T2.pick(STAGE[stage]);
-  const head2 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}">${esc6(label)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
-  const meta = `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc6(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc6(T2.pick(src.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc6(src.checkedAt)}${stage !== "visa" && t2.set.program.term ? ` · ${esc6(T2.pick(t2.set.program.term))}` : ""}</p>`;
+  const head2 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}">${esc5(label)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
+  const meta = `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc5(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc5(T2.pick(src.source.title))}${newTab2(T2)}</a> · ${T2.L("확인", "checked")} ${esc5(src.checkedAt)}${stage !== "visa" && t2.set.program.term ? ` · ${esc5(T2.pick(t2.set.program.term))}` : ""}</p>`;
   const stale = isStalePost({ checkedAt: src.checkedAt }, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : "";
-  const rules = stage !== "admitted" && ((src.rules || []).length || (src.unclear || []).length) ? `<ul class="sx-rules">${(src.rules || []).map((r) => `<li>${esc6(T2.pick(r))}</li>`).join("")}${(src.unclear || []).map((r) => `<li class="is-unclear"><b>${T2.L("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b> ${esc6(T2.pick(r))}</li>`).join("")}</ul>` : "";
+  const rules = stage !== "admitted" && ((src.rules || []).length || (src.unclear || []).length) ? `<ul class="sx-rules">${(src.rules || []).map((r) => `<li>${esc5(T2.pick(r))}</li>`).join("")}${(src.unclear || []).map((r) => `<li class="is-unclear"><b>${T2.L("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b> ${esc5(T2.pick(r))}</li>`).join("")}</ul>` : "";
   const progress = `<div class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-labelledby="sx-stage-${stage} sx-prog-${stage}"></progress><span class="sx-prog-text" id="sx-prog-${stage}">${T2.L(`${c.n}/${c.total} 표시`, `${c.n} of ${c.total} marked`)}</span></div>`;
   let doneMsg = "";
   if (stage === "apply" && c.total > 0 && c.n === c.total) {
     const folded = folds.length, unclear = docs.filter((d) => d.unclear).length + (t2.set.program.unclear || []).length;
     const extra = [folded ? T2.L(`해당하는 사람만 내는 서류 ${folded}개`, `${folded} document${folded === 1 ? "" : "s"} only some applicants submit`) : "", unclear ? T2.L(`요강이 두 가지로 읽히는 곳 ${unclear}개`, `${unclear} place${unclear === 1 ? "" : "s"} where the guide reads two ways`) : ""].filter(Boolean);
-    doneMsg = `<p class="sx-note is-box sx-done">${T2.L("원서 서류를 다 표시했어요.", "You have marked all application documents.")}${extra.length ? ` ${T2.L(`${extra.join(", ")}는 따로 확인하세요.`, `Check separately: ${extra.join("; ")}.`)}` : ""} ${T2.L("접수 방법은 요강에서 확인하세요.", "Check how to apply in the guide.")} <a href="${esc6(t2.set.program.source.url)}" target="_blank" rel="noopener noreferrer">${T2.L("요강 보기", "Open the guide")}${newTab3(T2)}</a></p>`;
+    doneMsg = `<p class="sx-note is-box sx-done">${T2.L("원서 서류를 다 표시했어요.", "You have marked all application documents.")}${extra.length ? ` ${T2.L(`${extra.join(", ")}는 따로 확인하세요.`, `Check separately: ${extra.join("; ")}.`)}` : ""} ${T2.L("접수 방법은 요강에서 확인하세요.", "Check how to apply in the guide.")} <a href="${esc5(t2.set.program.source.url)}" target="_blank" rel="noopener noreferrer">${T2.L("요강 보기", "Open the guide")}${newTab2(T2)}</a></p>`;
   }
   const marked = folds.filter((d) => done.has(d.id)).length;
   const foldedList = folds.length ? `<details class="sx-past sx-folded" data-fold="docs-${stage}"><summary>${T2.L(`해당하는 사람만 내는 서류 ${folds.length}개`, `${folds.length} document${folds.length === 1 ? "" : "s"} only some applicants submit`)}${marked ? T2.L(` · ${marked}개 표시`, ` · ${marked} marked`) : ""}</summary><ul class="sx-docs">${folds.map((d) => docRow(d, T2, done)).join("")}</ul></details>` : "";
   return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}">${head2}${meta}${stale}${docs.length ? progress : ""}${rules}${docs.length ? `<ul class="sx-docs">${docs.map((d) => docRow(d, T2, done)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
 }
 function storeNote(T2) {
-  if ((T2.store === "blocked" || T2.store === "wait") && T2.storeNote) return `<p class="sx-fine">${esc6(T2.storeNote)}</p>`;
+  if ((T2.store === "blocked" || T2.store === "wait") && T2.storeNote) return `<p class="sx-fine">${esc5(T2.storeNote)}</p>`;
   if (T2.store === "account") return `<p class="sx-fine">${T2.L("표시는 계정에 저장돼요. 내 정보에서 지울 수 있어요.", "Marks are saved to your account. You can delete them on the Profile page.")}</p>`;
   return T2.persisted ? `<p class="sx-fine">${T2.L("표시는 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "Marks stay in this tab only. They disappear when you close the tab or sign out.")}</p>` : `<p class="sx-store is-warn">${T2.L("이 브라우저에서는 저장할 수 없어서 표시를 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store marks, so they are remembered on this screen only and are lost on reload.")}</p>`;
 }
 function interviewCard(program, T2) {
   if (!Object.hasOwn(INTERVIEW_PROGRAMS, program.id)) return "";
-  return `<section class="sx-card lapis" aria-labelledby="sx-interview-h"><h2 id="sx-interview-h">${T2.L("면접을 한국어로 연습해 봐요", "Practice the interview in Korean")}</h2><p>${T2.L("여섯 질문에 글이나 말로 답해요. 실제 질문은 대학마다 달라요. 연습이고, 점수나 합격을 말하지 않아요.", "Answer six questions by typing or speaking. Real questions differ by university. It is practice and gives no score or admission result.")}</p><button type="button" class="sx-btn2" data-action="interviewOpen" data-id="${esc6(program.id)}">${T2.L("면접 연습", "Interview practice")}${GO3}</button></section>`;
+  return `<section class="sx-card lapis" aria-labelledby="sx-interview-h"><h2 id="sx-interview-h">${T2.L("면접을 한국어로 연습해 봐요", "Practice the interview in Korean")}</h2><p>${T2.L("여섯 질문에 글이나 말로 답해요. 실제 질문은 대학마다 달라요. 연습이고, 점수나 합격을 말하지 않아요.", "Answer six questions by typing or speaking. Real questions differ by university. It is practice and gives no score or admission result.")}</p><button type="button" class="sx-btn2" data-action="interviewOpen" data-id="${esc5(program.id)}">${T2.L("면접 연습", "Interview practice")}${GO2}</button></section>`;
 }
 function renderPath(view) {
-  const T2 = ctx3(view), t2 = pathTarget(view);
-  const back = `<button type="button" class="sx-back" data-action="nav" data-page="today">${BACK4}${T2.L("오늘", "Today")}</button>`;
+  const T2 = ctx2(view), t2 = pathTarget(view);
+  const back = `<button type="button" class="sx-back" data-action="nav" data-page="today">${BACK3}${T2.L("오늘", "Today")}</button>`;
   if (!t2) {
-    return `<div class="sx">${back}<header class="sx-head"><p class="sx-kicker">${T2.L("내 길", "My path")}</p><h1 class="sx-title page-title" tabindex="-1">${T2.L("준비할 과정을 골라 주세요", "Pick a program to prepare for")}</h1><p class="sx-lead">${T2.L("대학 탭에서 과정을 열고 「이 과정으로 준비하기」를 누르면, 그 과정에 내는 서류와 기한을 여기에 모아 보여 줘요.", "Open a program in the Schools tab and press “Prepare for this program”. Its documents and deadlines will be gathered here.")}</p></header><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO3}</button></div>`;
+    return `<div class="sx">${back}<header class="sx-head"><p class="sx-kicker">${T2.L("내 길", "My path")}</p><h1 class="sx-title page-title" tabindex="-1">${T2.L("준비할 과정을 골라 주세요", "Pick a program to prepare for")}</h1><p class="sx-lead">${T2.L("대학 탭에서 과정을 열고 「이 과정으로 준비하기」를 누르면, 그 과정에 내는 서류와 기한을 여기에 모아 보여 줘요.", "Open a program in the Schools tab and press “Prepare for this program”. Its documents and deadlines will be gathered here.")}</p></header><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO2}</button></div>`;
   }
   const { program, set } = t2, done = doneIds(T2), counts = stageCounts(set, T2.profile);
   const post2 = postById(T2.posts, "univ-" + program.id);
   const n = nextInfo(post2, T2);
   const tag2 = !n.closed ? n.text : T2.L("이번 원서 접수 끝남", "Applications closed");
-  const closed = n.closed ? `<p class="sx-note is-box">${n.docs ? T2.L(`이번 원서 접수는 끝났어요. 이미 원서를 냈다면 남은 기한은 ${esc6(n.docs)}이에요. 아니면 다음 요강을 기다려요.`, `Applications for this intake have closed. If you already applied, your remaining deadline is ${esc6(n.docs)}. Otherwise, wait for the next guide.`) : T2.L("이번 원서 접수는 끝났어요. 다음 요강을 기다려요.", "Applications for this intake have closed. Wait for the next guide.")}</p>` : "";
-  const status = set.program.status ? `<p class="sx-note is-box">${esc6(T2.pick(set.program.status))}</p>` : "";
-  const ask = set.program.ask ? `<p class="sx-fine"><b>${T2.L("물을 곳", "Ask")}</b> ${esc6(T2.pick(set.program.ask))}</p>` : "";
-  return `<div class="sx">${back}
-<div class="sx-photo is-hero sx-post-hero">${programImage(program)}<span class="sx-photo-body"><span class="sx-tag white">${esc6(tag2)}</span></span></div>
-<p class="sx-kicker">${T2.L("준비 중인 과정", "Preparing for")} · ${esc6(T2.pick(program.place))}</p>
-<h1 class="sx-title page-title" tabindex="-1">${esc6(T2.pick(program.name))}${program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</h1>
-<p class="sx-lead">${esc6(T2.pick(set.program.how))}</p>${closed}${status}${ask}
+  const closed = n.closed ? `<p class="sx-note is-box">${n.docs ? T2.L(`이번 원서 접수는 끝났어요. 이미 원서를 냈다면 남은 기한은 ${esc5(n.docs)}이에요. 아니면 다음 요강을 기다려요.`, `Applications for this intake have closed. If you already applied, your remaining deadline is ${esc5(n.docs)}. Otherwise, wait for the next guide.`) : T2.L("이번 원서 접수는 끝났어요. 다음 요강을 기다려요.", "Applications for this intake have closed. Wait for the next guide.")}</p>` : "";
+  const status = set.program.status ? `<p class="sx-note is-box">${esc5(T2.pick(set.program.status))}</p>` : "";
+  const ask = set.program.ask ? `<p class="sx-fine"><b>${T2.L("물을 곳", "Ask")}</b> ${esc5(T2.pick(set.program.ask))}</p>` : "";
+  const stages = ["apply", "admitted", "visa"], total = stages.reduce((a, s) => a + counts[s].total, 0), doneN = stages.reduce((a, s) => a + counts[s].n, 0);
+  const segs = stages.map((s) => Array.from({ length: counts[s].total }, (_, i) => {
+    const c = [i < counts[s].n ? "is-on" : "", i === 0 && s !== "apply" ? "is-gap" : ""].filter(Boolean).join(" ");
+    return c ? `<i class="${c}"></i>` : "<i></i>";
+  }).join("")).join("");
+  const stageName = (s) => s === "visa" ? T2.pick(STAGE.visa) : T2.pick(STAGE[s]);
+  const sum = `<section class="jb-card jb-sum" aria-labelledby="jb-sum-h"><div class="jb-dnum"><p class="jb-n" id="jb-sum-h"><span aria-hidden="true"><b>${doneN}</b><small>/${total}</small><em>${T2.L("준비했어요", "ready")}</em></span><span class="sr-only">${T2.L(`꼭 내는 서류 ${total}개 가운데 ${doneN}개를 준비했어요`, `${doneN} of ${total} required documents ready`)}</span></p><span class="jb-due">${esc5(tag2)}</span></div>
+<div class="jb-segs" aria-hidden="true">${segs}</div><ul class="jb-stg">${stages.filter((s) => counts[s].total).map((s) => `<li>${esc5(stageName(s))} <b>${counts[s].n}/${counts[s].total}</b></li>`).join("")}</ul></section>`;
+  return `<div class="sx jb jb-docs">${back}
+<header class="jb-dh"><p class="sx-kicker">${T2.L("준비 중인 과정", "Preparing for")} · ${esc5(T2.pick(program.place))}</p>
+<h1 class="sx-title page-title" tabindex="-1">${esc5(T2.pick(program.name))}${program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</h1>
+<p class="jb-dsub">${set.program.term ? `${esc5(T2.pick(set.program.term))} · ` : ""}${T2.L("요강 확인", "guide checked")} ${esc5(set.program.checkedAt)}</p></header>
+${sum}
+<p class="sx-lead">${esc5(T2.pick(set.program.how))}</p>${closed}${status}${ask}
 <p class="sx-note">${T2.L("「준비했어요」는 내가 표시한 것이에요. 대학이나 비자신청센터(KVAC)가 확인한 것이 아니에요.", "“Ready” is your own mark. It is not a check by the university or the visa center (KVAC).")}</p>
 ${storeNote(T2)}${view.docFull ? `<p class="sx-store is-warn">${T2.L("표시가 예순 개라 더 넣을 수 없어요. 다른 과정의 표시를 뺀 뒤 넣어 주세요.", "You already have 60 marks. Remove some from another program first.")}</p>` : ""}
 ${renderDates(view, post2, T2.L("이 과정의 날짜", "Dates for this program"))}
 ${interviewCard(program, T2)}
 ${["apply", "admitted", "visa"].map((s) => stageBlock(s, t2, T2, done, counts)).join("")}
-<div class="sx-row2"><button type="button" class="sx-btn2" data-action="univOpen" data-id="${esc6(program.id)}">${T2.L("과정 자세히 보기", "Program details")}</button><button type="button" class="sx-btn2 line" data-action="pathPick" data-id="${esc6(program.id)}">${T2.L("준비 그만하기", "Stop preparing")}</button></div>
+<div class="sx-row2"><button type="button" class="sx-btn2" data-action="univOpen" data-id="${esc5(program.id)}">${T2.L("과정 자세히 보기", "Program details")}</button><button type="button" class="sx-btn2 line" data-action="pathPick" data-id="${esc5(program.id)}">${T2.L("준비 그만하기", "Stop preparing")}</button></div>
 <p class="sx-fine">${T2.L("이 목록은 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This list does not promise admission or a visa. The university and immigration office make the final decision.")}</p></div>`;
 }
 function renderPathCard(view) {
-  const T2 = ctx3(view), t2 = pathTarget(view);
+  const T2 = ctx2(view), t2 = pathTarget(view);
   if (!t2) return "";
   const c = stageCounts(t2.set, T2.profile).apply;
   const n = nextInfo(postById(T2.posts, "univ-" + t2.program.id), T2);
   const next = !n.closed ? T2.L(`다음: ${n.text}`, `Next: ${n.text}`) : n.docs ? T2.L(`이번 원서 접수는 끝났어요 · 이미 냈다면 ${n.docs}`, `Applications closed · if you applied: ${n.docs}`) : T2.L("이번 원서 접수는 끝났어요", "Applications closed");
-  return `<section class="sx sx-today" aria-labelledby="sx-path-h"><h2 class="sx-h" id="sx-path-h">${T2.L("내 길", "My path")}</h2><button type="button" class="sx-pathcard" data-action="nav" data-page="path"><span class="sx-pathcard-main"><small>${T2.L("준비 중인 과정", "Preparing for")}</small><b>${esc6(T2.pick(t2.program.name))}${t2.program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</b><span class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-hidden="true"></progress><span>${T2.L(`원서 서류 ${c.n}/${c.total} 표시`, `Application documents ${c.n} of ${c.total} marked`)}</span></span><small>${esc6(next)}</small></span><span class="sx-go" aria-hidden="true">${GO3}</span></button></section>`;
+  return `<section class="sx sx-today" aria-labelledby="sx-path-h"><h2 class="sx-h" id="sx-path-h">${T2.L("내 길", "My path")}</h2><button type="button" class="sx-pathcard" data-action="nav" data-page="path"><span class="sx-pathcard-main"><small>${T2.L("준비 중인 과정", "Preparing for")}</small><b>${esc5(T2.pick(t2.program.name))}${t2.program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</b><span class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-hidden="true"></progress><span>${T2.L(`원서 서류 ${c.n}/${c.total} 표시`, `Application documents ${c.n} of ${c.total} marked`)}</span></span><small>${esc5(next)}</small></span><span class="sx-go" aria-hidden="true">${GO2}</span></button></section>`;
 }
 function renderPathPick(view, program) {
-  const T2 = ctx3(view);
+  const T2 = ctx2(view);
   if (!program || program.example) return "";
   const set = docsFor(program, T2.profile);
   if (!set) return "";
   const on = T2.profile.target === program.id;
   const visa = visaFor(program) === "D-2" ? T2.L("유학(D-2)", "student (D-2)") : T2.L("어학연수(D-4-1)", "language trainee (D-4-1)");
-  return `<section class="sx-card butter sx-pathpick"><p class="sx-k">${T2.L("내 길", "My path")}</p><h2>${T2.L(`이 과정의 원서 · 합격 뒤 서류와 ${visa} 비자 서류를 한곳에서 챙겨요.`, `Keep this program’s application and post-admission documents and the ${visa} visa documents in one place.`)}</h2><div class="sx-row2"><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="pathPick" data-id="${esc6(program.id)}"><span class="sx-on">${ON3}</span>${T2.L("이 과정으로 준비하기", "Prepare for this program")}</button>${on ? `<button type="button" class="sx-link" data-action="nav" data-page="path">${T2.L("내 길 열기", "Open my path")}${GO3}</button>` : ""}</div></section>`;
+  return `<section class="sx-card butter sx-pathpick"><p class="sx-k">${T2.L("내 길", "My path")}</p><h2>${T2.L(`이 과정의 원서 · 합격 뒤 서류와 ${visa} 비자 서류를 한곳에서 챙겨요.`, `Keep this program’s application and post-admission documents and the ${visa} visa documents in one place.`)}</h2><div class="sx-row2"><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="pathPick" data-id="${esc5(program.id)}"><span class="sx-on">${ON3}</span>${T2.L("이 과정으로 준비하기", "Prepare for this program")}</button>${on ? `<button type="button" class="sx-link" data-action="nav" data-page="path">${T2.L("내 길 열기", "Open my path")}${GO2}</button>` : ""}</div></section>`;
 }
 
 // experiences/path-app/translate-shape.mjs
@@ -6041,10 +5789,10 @@ function draftRows(source, drafts, checks, slots, hidden) {
 }
 
 // experiences/path-app/translate-ui.mjs
-var esc7 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg5 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var BACK5 = svg5('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var ON4 = svg5('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
+var esc6 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg4 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var BACK4 = svg4('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var ON4 = svg4('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
 var PRIVACY_URL2 = "https://synk.im/privacy/#path-translate";
 var PRIVACY_URL_EN = "https://synk.im/privacy/#synk-id-en";
 var M = {
@@ -6140,41 +5888,41 @@ var ERROR_TEXT = {
 };
 var CONSENT_TEXT = Object.freeze(Object.fromEntries(["how1", "how2", "consentTitle", "what", "whatText", "who", "keep", "no", "ask", "age", "adult", "teen", "under14", "under14Note", "guardian", "agree"].map((k) => [k, M[k]])));
 var pick3 = (en, a) => en ? a[1] : a[0];
-var mnLine = (a) => `<span class="sx-mn" lang="mn">${esc7(a[2])}</span>`;
-var both = (en, a, tag2 = "p", cls = "") => `<${tag2}${cls ? ` class="${cls}"` : ""}><span>${esc7(pick3(en, a))}</span>${mnLine(a)}</${tag2}>`;
+var mnLine = (a) => `<span class="sx-mn" lang="mn">${esc6(a[2])}</span>`;
+var both = (en, a, tag2 = "p", cls = "") => `<${tag2}${cls ? ` class="${cls}"` : ""}><span>${esc6(pick3(en, a))}</span>${mnLine(a)}</${tag2}>`;
 var reasonKeys = (row) => row.reasons.flatMap((r) => r === "differs" ? [row.reason === "term" ? "changed" : row.reason === "missing" || row.reason === "added" ? row.reason : "meaning"] : [r]);
 function renderTranslate(view) {
   const en = view.lang === "en", L6 = (ko, e) => en ? e : ko, P = (a) => pick3(en, a);
   const tr = view.tr || {};
-  const back = `<button type="button" class="sx-back" data-action="trLeave">${BACK5}${L6("내 길", "My path")}</button>`;
-  const head2 = `<header class="sx-head"><p class="sx-kicker">${esc7(P(M.kicker))}</p><h1 class="sx-title page-title" id="tr-title" tabindex="-1">${esc7(en ? view.docName?.en : view.docName?.ko)}</h1>${both(en, M.lead, "p", "sx-lead")}</header>`;
+  const back = `<button type="button" class="sx-back" data-action="trLeave">${BACK4}${L6("내 길", "My path")}</button>`;
+  const head2 = `<header class="sx-head"><p class="sx-kicker">${esc6(P(M.kicker))}</p><h1 class="sx-title page-title" id="tr-title" tabindex="-1">${esc6(en ? view.docName?.en : view.docName?.ko)}</h1>${both(en, M.lead, "p", "sx-lead")}</header>`;
   if (!view.signedIn) {
     return `<div class="sx sx-tr">${back}${head2}${both(en, M.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L6("SYNK ID로 로그인", "Sign in with SYNK ID")}</button></div>`;
   }
   const busy = tr.phase === "sending";
-  const notice = tr.notice ? `<p class="sx-store is-warn" role="status"><span>${esc7(P(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable)}</p>` : "";
-  const rules = (view.rules || []).length ? `<section class="sx-tr-rules" aria-labelledby="sx-tr-rules-h"><h2 class="sx-h" id="sx-tr-rules-h">${esc7(P(M.rules))}</h2><ul class="sx-rules">${view.rules.map((r) => `<li>${esc7(en ? r.en : r.ko)}</li>`).join("")}</ul></section>` : "";
+  const notice = tr.notice ? `<p class="sx-store is-warn" role="status"><span>${esc6(P(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable)}</p>` : "";
+  const rules = (view.rules || []).length ? `<section class="sx-tr-rules" aria-labelledby="sx-tr-rules-h"><h2 class="sx-h" id="sx-tr-rules-h">${esc6(P(M.rules))}</h2><ul class="sx-rules">${view.rules.map((r) => `<li>${esc6(en ? r.en : r.ko)}</li>`).join("")}</ul></section>` : "";
   if (tr.phase === "draft" && Array.isArray(tr.rows)) return `<div class="sx sx-tr">${back}${head2}${notice}${renderDraft(tr, en, rules)}${both(en, M.fine, "p", "sx-fine")}</div>`;
-  const err = tr.error ? `<p class="sx-err" id="tr-err" role="alert"><span>${esc7(P(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable)}</p>` : "";
-  const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="tr-age-${a}" name="tr-age" value="${a}" data-action="trAge"${tr.age === a ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc7(P(M[a]))}<span class="sx-mn" lang="mn">${esc7(M[a][2])}</span></span></label>`).join("");
-  const item2 = (k, t2) => `<div class="sx-tr-item"><dt>${esc7(P(M[k]))}</dt><dd><span>${esc7(P(M[t2]))}</span>${mnLine(M[t2])}</dd></div>`;
+  const err = tr.error ? `<p class="sx-err" id="tr-err" role="alert"><span>${esc6(P(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable)}</p>` : "";
+  const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="tr-age-${a}" name="tr-age" value="${a}" data-action="trAge"${tr.age === a ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc6(P(M[a]))}<span class="sx-mn" lang="mn">${esc6(M[a][2])}</span></span></label>`).join("");
+  const item2 = (k, t2) => `<div class="sx-tr-item"><dt>${esc6(P(M[k]))}</dt><dd><span>${esc6(P(M[t2]))}</span>${mnLine(M[t2])}</dd></div>`;
   const ready = tr.age === "adult" || tr.age === "teen" && tr.guardian;
   const canSend = !busy && ready && tr.agree === true && String(tr.text || "").trim().length > 0;
-  const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-tr-consent-h"><h2 class="sx-h" id="sx-tr-consent-h">${esc7(P(M.consentTitle))}<span class="sx-mn" lang="mn">${esc7(M.consentTitle[2])}</span></h2>
-<dl class="sx-tr-items">${item2("what", "whatText")}${item2("who", "whoText")}${item2("keep", "keepText")}${item2("no", "noText")}<div class="sx-tr-item"><dt>${esc7(P(M.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL2}" target="_blank" rel="noopener noreferrer">${L6("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
-<fieldset class="sx-tr-age"><legend>${esc7(P(M.age))}</legend>${ages}</fieldset>
+  const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-tr-consent-h"><h2 class="sx-h" id="sx-tr-consent-h">${esc6(P(M.consentTitle))}<span class="sx-mn" lang="mn">${esc6(M.consentTitle[2])}</span></h2>
+<dl class="sx-tr-items">${item2("what", "whatText")}${item2("who", "whoText")}${item2("keep", "keepText")}${item2("no", "noText")}<div class="sx-tr-item"><dt>${esc6(P(M.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL2}" target="_blank" rel="noopener noreferrer">${L6("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
+<fieldset class="sx-tr-age"><legend>${esc6(P(M.age))}</legend>${ages}</fieldset>
 ${tr.age === "under14" ? both(en, M.under14Note, "p", "sx-store is-warn") : ""}
-${tr.age === "teen" ? `<label class="sx-check"><input type="checkbox" id="tr-guardian" data-action="trGuardian"${tr.guardian ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc7(P(M.guardian))}</span>${mnLine(M.guardian)}</span></label>` : ""}
-${tr.age && tr.age !== "under14" ? `<label class="sx-check"><input type="checkbox" id="tr-agree" data-action="trAgree"${tr.agree ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc7(P(M.agree))}</span>${mnLine(M.agree)}</span></label>` : ""}</section>`;
-  const kinds = view.kindChoice ? `<fieldset class="sx-tr-kind"><legend>${esc7(P(M.kind))}</legend>${["grad", "transcript"].map((k) => `<label class="sx-choice"><input type="radio" id="tr-kind-${k}" name="tr-kind" value="${k}" data-action="trKind"${tr.kind === k ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc7(P(M[k]))}<span class="sx-mn" lang="mn">${esc7(M[k][2])}</span></span></label>`).join("")}</fieldset>` : "";
+${tr.age === "teen" ? `<label class="sx-check"><input type="checkbox" id="tr-guardian" data-action="trGuardian"${tr.guardian ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc6(P(M.guardian))}</span>${mnLine(M.guardian)}</span></label>` : ""}
+${tr.age && tr.age !== "under14" ? `<label class="sx-check"><input type="checkbox" id="tr-agree" data-action="trAgree"${tr.agree ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc6(P(M.agree))}</span>${mnLine(M.agree)}</span></label>` : ""}</section>`;
+  const kinds = view.kindChoice ? `<fieldset class="sx-tr-kind"><legend>${esc6(P(M.kind))}</legend>${["grad", "transcript"].map((k) => `<label class="sx-choice"><input type="radio" id="tr-kind-${k}" name="tr-kind" value="${k}" data-action="trKind"${tr.kind === k ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc6(P(M[k]))}<span class="sx-mn" lang="mn">${esc6(M[k][2])}</span></span></label>`).join("")}</fieldset>` : "";
   return `<div class="sx sx-tr">${back}${head2}
 ${rules}
-<section class="sx-tr-how" aria-labelledby="sx-tr-how-h"><h2 class="sx-h" id="sx-tr-how-h">${esc7(P(M.howTitle))}</h2>${both(en, M.how1, "p", "sx-fine")}${both(en, M.how2, "p", "sx-fine")}</section>
+<section class="sx-tr-how" aria-labelledby="sx-tr-how-h"><h2 class="sx-h" id="sx-tr-how-h">${esc6(P(M.howTitle))}</h2>${both(en, M.how1, "p", "sx-fine")}${both(en, M.how2, "p", "sx-fine")}</section>
 ${kinds}
-<div class="sx-field"><label for="tr-text">${esc7(P(M.textLabel))}</label><textarea id="tr-text" class="sx-tr-text" lang="mn" rows="10" spellcheck="false" autocomplete="off" data-action="trText"${tr.error ? ' aria-invalid="true" aria-describedby="tr-err tr-count"' : ' aria-describedby="tr-count"'}${busy ? " readonly" : ""}>${esc7(tr.text || "")}</textarea><p class="sx-fine" id="tr-count">${esc7(countText(tr.text, en))}</p>${err}</div>
+<div class="sx-field"><label for="tr-text">${esc6(P(M.textLabel))}</label><textarea id="tr-text" class="sx-tr-text" lang="mn" rows="10" spellcheck="false" autocomplete="off" data-action="trText"${tr.error ? ' aria-invalid="true" aria-describedby="tr-err tr-count"' : ' aria-describedby="tr-count"'}${busy ? " readonly" : ""}>${esc6(tr.text || "")}</textarea><p class="sx-fine" id="tr-count">${esc6(countText(tr.text, en))}</p>${err}</div>
 ${consent}
-<button type="button" class="sx-cta" data-action="trSend"${canSend ? "" : " disabled"}>${esc7(P(M.send))}</button>
-${busy ? `<p class="sx-note is-box" role="status"><span>${esc7(P(M.waiting))}</span>${mnLine(M.waiting)}</p>` : notice}
+<button type="button" class="sx-cta" data-action="trSend"${canSend ? "" : " disabled"}>${esc6(P(M.send))}</button>
+${busy ? `<p class="sx-note is-box" role="status"><span>${esc6(P(M.waiting))}</span>${mnLine(M.waiting)}</p>` : notice}
 ${both(en, M.quota, "p", "sx-fine")}${leftLine(tr, en)}
 ${both(en, M.fine, "p", "sx-fine")}</div>`;
 }
@@ -6188,26 +5936,26 @@ function renderDraft(tr, en, rules) {
   const rows = tr.rows;
   const flagged = rows.filter((r) => reasonKeys(r).length).length;
   const meaning = rows.filter((r) => r.verdict === "differs" || r.verdict === "unsure").length;
-  const band = `<div class="sx-tr-band" role="note"><b>${esc7(P(M.band))}</b><span class="sx-mn" lang="mn">${esc7(M.band[2])}</span></div>`;
-  const notices2 = `<ul class="sx-tr-notices">${[M.notice1, M.notice3].map((a) => `<li><span>${esc7(P(a))}</span>${mnLine(a)}</li>`).join("")}</ul>`;
+  const band = `<div class="sx-tr-band" role="note"><b>${esc6(P(M.band))}</b><span class="sx-mn" lang="mn">${esc6(M.band[2])}</span></div>`;
+  const notices2 = `<ul class="sx-tr-notices">${[M.notice1, M.notice3].map((a) => `<li><span>${esc6(P(a))}</span>${mnLine(a)}</li>`).join("")}</ul>`;
   let checkLine = "";
-  if (tr.check === "checking") checkLine = `<p class="sx-note" role="status"><span>${esc7(P(M.checking))}</span>${mnLine(M.checking)}</p>`;
-  else if (tr.check === "failed") checkLine = `<div class="sx-note is-box" role="status">${both(en, M.noBack)}<button type="button" class="sx-btn2 sm line" data-action="trRecheck">${esc7(P(M.recheck))}</button></div>`;
+  if (tr.check === "checking") checkLine = `<p class="sx-note" role="status"><span>${esc6(P(M.checking))}</span>${mnLine(M.checking)}</p>`;
+  else if (tr.check === "failed") checkLine = `<div class="sx-note is-box" role="status">${both(en, M.noBack)}<button type="button" class="sx-btn2 sm line" data-action="trRecheck">${esc6(P(M.recheck))}</button></div>`;
   else if (tr.check === "done") {
     const summary = meaning ? [`뜻이 달라 보이는 줄 ${meaning}곳`, `${meaning} line${meaning === 1 ? "" : "s"} may differ in meaning`, `Утга нь өөр байж болзошгүй ${meaning} мөр байна`] : M.noDiff;
-    checkLine = `<div class="sx-note" role="status">${tr.compared ? `<p><b>${esc7(P(summary))}</b></p>${mnLine(summary)}` : both(en, M.notCompared)}${both(en, M.checkNote)}</div>`;
+    checkLine = `<div class="sx-note" role="status">${tr.compared ? `<p><b>${esc6(P(summary))}</b></p>${mnLine(summary)}` : both(en, M.notCompared)}${both(en, M.checkNote)}</div>`;
   }
   const only2 = tr.onlyFlagged === true && flagged > 0;
   const list = rows.filter((r) => !only2 || reasonKeys(r).length).map((r) => {
     const keys = reasonKeys(r);
-    const reasons = keys.length ? `<ul class="sx-tr-why">${keys.map((k) => `<li><span>${esc7(P(REASON_TEXT[k]))}</span>${mnLine(REASON_TEXT[k])}</li>`).join("")}</ul>` : "";
-    return `<li class="sx-tr-row${keys.length ? " is-flag" : ""}"><p class="sx-tr-n">${r.i + 1}</p><dl><div><dt>${esc7(P(M.source))}</dt><dd lang="mn">${esc7(r.source)}</dd></div><div><dt>${esc7(P(M.draft))}</dt><dd lang="ko">${esc7(r.ko)}</dd></div>${r.back !== null ? `<div><dt>${esc7(P(M.back))}</dt><dd lang="mn">${esc7(r.back)}</dd></div>` : ""}</dl>${reasons}</li>`;
+    const reasons = keys.length ? `<ul class="sx-tr-why">${keys.map((k) => `<li><span>${esc6(P(REASON_TEXT[k]))}</span>${mnLine(REASON_TEXT[k])}</li>`).join("")}</ul>` : "";
+    return `<li class="sx-tr-row${keys.length ? " is-flag" : ""}"><p class="sx-tr-n">${r.i + 1}</p><dl><div><dt>${esc6(P(M.source))}</dt><dd lang="mn">${esc6(r.source)}</dd></div><div><dt>${esc6(P(M.draft))}</dt><dd lang="ko">${esc6(r.ko)}</dd></div>${r.back !== null ? `<div><dt>${esc6(P(M.back))}</dt><dd lang="mn">${esc6(r.back)}</dd></div>` : ""}</dl>${reasons}</li>`;
   }).join("");
-  const tools = `<div class="sx-row2"><button type="button" class="sx-btn2" data-action="trCopy">${esc7(P(M.copy))}</button><button type="button" class="sx-btn2" data-action="trDownload">${esc7(P(M.download))}</button></div>
-<div class="sx-row2"><button type="button" class="sx-btn2 line" data-action="trEdit">${esc7(P(M.edit))}</button><button type="button" class="sx-btn2 line" data-action="trFresh">${esc7(P(M.fresh))}</button></div>`;
-  const toggle = flagged === 0 ? "" : `<button type="button" class="sx-btn2 sm" aria-pressed="${only2}" data-action="trFlagged"><span class="sx-on">${ON4}</span>${esc7(P(M.onlyFlagged))} (${flagged})</button>`;
-  return `<section class="sx-tr-draft" aria-labelledby="sx-tr-draft-h"><h2 class="sx-h sr-only" id="sx-tr-draft-h">${esc7(P(M.draft))}</h2>${band}${notices2}${rules}${checkLine}${toggle}
-<ol class="sx-tr-rows">${list}</ol>${tools}${tr.copied === "copied" || tr.copied === "copyFail" ? `<p class="sx-note" role="status"><span>${esc7(P(M[tr.copied]))}</span>${mnLine(M[tr.copied])}</p>` : ""}${leftLine(tr, en)}</section>`;
+  const tools = `<div class="sx-row2"><button type="button" class="sx-btn2" data-action="trCopy">${esc6(P(M.copy))}</button><button type="button" class="sx-btn2" data-action="trDownload">${esc6(P(M.download))}</button></div>
+<div class="sx-row2"><button type="button" class="sx-btn2 line" data-action="trEdit">${esc6(P(M.edit))}</button><button type="button" class="sx-btn2 line" data-action="trFresh">${esc6(P(M.fresh))}</button></div>`;
+  const toggle = flagged === 0 ? "" : `<button type="button" class="sx-btn2 sm" aria-pressed="${only2}" data-action="trFlagged"><span class="sx-on">${ON4}</span>${esc6(P(M.onlyFlagged))} (${flagged})</button>`;
+  return `<section class="sx-tr-draft" aria-labelledby="sx-tr-draft-h"><h2 class="sx-h sr-only" id="sx-tr-draft-h">${esc6(P(M.draft))}</h2>${band}${notices2}${rules}${checkLine}${toggle}
+<ol class="sx-tr-rows">${list}</ol>${tools}${tr.copied === "copied" || tr.copied === "copyFail" ? `<p class="sx-note" role="status"><span>${esc6(P(M[tr.copied]))}</span>${mnLine(M[tr.copied])}</p>` : ""}${leftLine(tr, en)}</section>`;
 }
 function draftText(rows, docName) {
   const head2 = ["[번역 초안 — 번역본이 아닙니다. 번역자가 원문과 대조해 고쳐야 합니다.]", "[Орчуулгын ноорог — албан ёсны орчуулга биш. Орчуулагч эх хувьтай тулгаж засах ёстой.]"];
@@ -6314,8 +6062,8 @@ function docCheckRows(docId, found, shownLines) {
 }
 
 // experiences/path-app/doc-check-ui.mjs
-var esc8 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var BACK6 = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>';
+var esc7 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var BACK5 = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>';
 var PRIVACY_URL3 = "https://synk.im/privacy/#path-assist";
 var M2 = {
   kicker: ["서류 점검", "Document check", "Баримт шалгах"],
@@ -6376,55 +6124,352 @@ var DC_ERROR_TEXT = {
   account: ["계정이 바뀌어 붙여 넣은 글을 지웠어요.", "Your account changed, so the pasted text was cleared.", "Бүртгэл солигдсон тул буулгасан бичвэр устгагдлаа."]
 };
 var pick32 = (en, a) => en ? a[1] : a[0];
-var mnLine2 = (t2) => `<span class="sx-mn" lang="mn">${esc8(t2)}</span>`;
-var both2 = (en, a, tag2 = "p", cls = "") => `<${tag2}${cls ? ` class="${cls}"` : ""}><span>${esc8(pick32(en, a))}</span>${mnLine2(a[2])}</${tag2}>`;
+var mnLine2 = (t2) => `<span class="sx-mn" lang="mn">${esc7(t2)}</span>`;
+var both2 = (en, a, tag2 = "p", cls = "") => `<${tag2}${cls ? ` class="${cls}"` : ""}><span>${esc7(pick32(en, a))}</span>${mnLine2(a[2])}</${tag2}>`;
 var dcMarkKey = (lang, i) => `${lang === "en" ? "en" : "ko"}:${i}`;
 var dcCanSend = (dc) => dc.phase !== "sending" && (dc.age === "adult" || dc.age === "teen" && dc.guardian === true) && dc.agree === true && String(dc.text || "").trim().length > 0;
 function renderDocCheck(view) {
   const en = view.lang === "en", L6 = (ko, e) => en ? e : ko, P = (a) => pick32(en, a), pick2 = (o) => o ? en ? o.en : o.ko : "";
   const { doc: doc2, src } = view, dc = view.dc || {};
-  const line = (label, o) => o ? `<p class="sx-doc-line"><b>${label}</b> ${esc8(pick2(o))}</p>` : "";
-  const head2 = `<button type="button" class="sx-back" data-action="dcLeave">${BACK6}${L6("내 길", "My path")}</button>
-<header class="sx-head"><p class="sx-kicker">${esc8(P(M2.kicker))} · ${esc8(pick2(view.programName))}</p><h1 class="sx-title page-title" id="dc-title" tabindex="-1">${esc8(pick2(doc2.name))}</h1>${both2(en, M2.lead, "p", "sx-lead")}${doc2.only ? line(L6("해당자", "Who"), doc2.only.cond) : ""}${line(L6("구하는 곳", "Where to get it"), doc2.from)}</header>`;
-  const band = `<div class="sx-tr-band" role="note"><b>${esc8(P(M2.band))}</b>${mnLine2(M2.band[2])}</div>`;
-  const source = `<p class="sx-src"><b>${L6("출처", "Source")}</b> <a href="${esc8(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(pick2(src.source.title))}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a> · ${L6("확인", "checked")} ${esc8(src.checkedAt)}${src.term ? ` · ${esc8(pick2(src.term))}` : ""}</p>
-${src.status ? `<p class="sx-note is-box">${esc8(pick2(src.status))}</p>` : ""}${isStalePost({ checkedAt: src.checkedAt }, view.now) ? `<p class="sx-note is-box">${L6("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : ""}${line(L6("물을 곳", "Ask"), src.ask)}`;
+  const line = (label, o) => o ? `<p class="sx-doc-line"><b>${label}</b> ${esc7(pick2(o))}</p>` : "";
+  const head2 = `<button type="button" class="sx-back" data-action="dcLeave">${BACK5}${L6("내 길", "My path")}</button>
+<header class="sx-head"><p class="sx-kicker">${esc7(P(M2.kicker))} · ${esc7(pick2(view.programName))}</p><h1 class="sx-title page-title" id="dc-title" tabindex="-1">${esc7(pick2(doc2.name))}</h1>${both2(en, M2.lead, "p", "sx-lead")}${doc2.only ? line(L6("해당자", "Who"), doc2.only.cond) : ""}${line(L6("구하는 곳", "Where to get it"), doc2.from)}</header>`;
+  const band = `<div class="sx-tr-band" role="note"><b>${esc7(P(M2.band))}</b>${mnLine2(M2.band[2])}</div>`;
+  const source = `<p class="sx-src"><b>${L6("출처", "Source")}</b> <a href="${esc7(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc7(pick2(src.source.title))}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a> · ${L6("확인", "checked")} ${esc7(src.checkedAt)}${src.term ? ` · ${esc7(pick2(src.term))}` : ""}</p>
+${src.status ? `<p class="sx-note is-box">${esc7(pick2(src.status))}</p>` : ""}${isStalePost({ checkedAt: src.checkedAt }, view.now) ? `<p class="sx-note is-box">${L6("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : ""}${line(L6("물을 곳", "Ask"), src.ask)}`;
   const { own, rules } = selfChecks(doc2, src.rules, pick2);
   const marked = (i) => dc.marks?.has?.(dcMarkKey(view.lang, i)) === true;
-  const markLine = (text2, i) => `<li><label class="sx-check"><input type="checkbox" id="dc-m-${i}" data-action="dcMark" data-value="${i}"${marked(i) ? " checked" : ""}><span>${esc8(text2)}</span></label></li>`;
-  const list = (title, items, from, id) => items.length ? `<section aria-labelledby="${id}"><h2 class="sx-h" id="${id}">${esc8(P(title))}</h2><ul class="sx-dc-list">${items.map((t2, i) => markLine(t2, from + i)).join("")}</ul></section>` : "";
+  const markLine = (text2, i) => `<li><label class="sx-check"><input type="checkbox" id="dc-m-${i}" data-action="dcMark" data-value="${i}"${marked(i) ? " checked" : ""}><span>${esc7(text2)}</span></label></li>`;
+  const list = (title, items, from, id) => items.length ? `<section aria-labelledby="${id}"><h2 class="sx-h" id="${id}">${esc7(P(title))}</h2><ul class="sx-dc-list">${items.map((t2, i) => markLine(t2, from + i)).join("")}</ul></section>` : "";
   const checks = own.length || rules.length ? `${both2(en, M2.marks, "p", "sx-fine")}${list(M2.own, own, 0, "sx-dc-own")}${list(M2.rules, rules, own.length, "sx-dc-rules")}` : "";
   const unclear = [doc2.unclear, ...src.unclear || []].filter(Boolean);
-  const unclearBox = unclear.length ? `<div class="sx-unclear"><p><b>${L6("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b></p>${unclear.map((u) => `<p>${esc8(pick2(u))}</p>`).join("")}<p>${L6("대학에 먼저 물어보세요.", "Ask the university first.")}</p></div>` : "";
+  const unclearBox = unclear.length ? `<div class="sx-unclear"><p><b>${L6("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b></p>${unclear.map((u) => `<p>${esc7(pick2(u))}</p>`).join("")}<p>${L6("대학에 먼저 물어보세요.", "Ask the university first.")}</p></div>` : "";
   return `<div class="sx sx-tr sx-dc">${head2}${band}${source}${checks}${unclearBox}${docCheckItems(doc2.id) ? renderFind(view, dc, { en, L: L6, P, pick: pick2, band }) : ""}</div>`;
 }
 function renderFind(view, dc, { en, L: L6, P, pick: pick2, band }) {
   const id = view.doc.id, items = docCheckItems(id);
   const left = Number.isInteger(dc.remaining) && dc.remaining > 0 ? both2(en, [`오늘 ${dc.remaining}번 더 찾을 수 있어요.`, `${dc.remaining} left today.`, `Өнөөдөр дахиад ${dc.remaining} удаа хайж болно.`], "p", "sx-fine") : "";
   if (view.signedIn && dc.phase === "done" && Array.isArray(dc.rows)) {
-    const rows = dc.rows.map((r) => `<li class="sx-dc-row"><p class="sx-dc-label">${esc8(pick2(r.label))}</p>${mnLine2(itemMn(id, r.key))}${r.lines.length ? `${both2(en, M2.found, "p", "sx-fine")}<ul class="sx-dc-quote">${r.lines.map((t2) => `<li>${esc8(t2)}</li>`).join("")}</ul>` : both2(en, M2.missing, "p", "sx-fine")}</li>`).join("");
-    return `<section class="sx-dc-find" aria-labelledby="dc-result"><h2 class="sx-h" id="dc-result" tabindex="-1">${esc8(P(M2.resultTitle))}</h2>${band}${both2(en, M2.resultNote, "p", "sx-fine")}<ul class="sx-dc-rows">${rows}</ul><div class="sx-row2"><button type="button" class="sx-btn2" data-action="dcEdit">${esc8(P(M2.edit))}</button><button type="button" class="sx-btn2 line" data-action="dcFresh">${esc8(P(M2.fresh))}</button></div>${left}</section>`;
+    const rows = dc.rows.map((r) => `<li class="sx-dc-row"><p class="sx-dc-label">${esc7(pick2(r.label))}</p>${mnLine2(itemMn(id, r.key))}${r.lines.length ? `${both2(en, M2.found, "p", "sx-fine")}<ul class="sx-dc-quote">${r.lines.map((t2) => `<li>${esc7(t2)}</li>`).join("")}</ul>` : both2(en, M2.missing, "p", "sx-fine")}</li>`).join("");
+    return `<section class="sx-dc-find" aria-labelledby="dc-result"><h2 class="sx-h" id="dc-result" tabindex="-1">${esc7(P(M2.resultTitle))}</h2>${band}${both2(en, M2.resultNote, "p", "sx-fine")}<ul class="sx-dc-rows">${rows}</ul><div class="sx-row2"><button type="button" class="sx-btn2" data-action="dcEdit">${esc7(P(M2.edit))}</button><button type="button" class="sx-btn2 line" data-action="dcFresh">${esc7(P(M2.fresh))}</button></div>${left}</section>`;
   }
-  const what = `<ul class="sx-rules">${items.map((it) => `<li><span>${esc8(pick2(it.label))}</span>${mnLine2(itemMn(id, it.key))}</li>`).join("")}</ul>`;
-  const wrap = (body) => `<section class="sx-dc-find" aria-labelledby="sx-dc-find"><h2 class="sx-h" id="sx-dc-find">${esc8(P(M2.findTitle))}</h2>${both2(en, M2.findLead, "p", "sx-lead")}${what}${body}</section>`;
+  const what = `<ul class="sx-rules">${items.map((it) => `<li><span>${esc7(pick2(it.label))}</span>${mnLine2(itemMn(id, it.key))}</li>`).join("")}</ul>`;
+  const wrap = (body) => `<section class="sx-dc-find" aria-labelledby="sx-dc-find"><h2 class="sx-h" id="sx-dc-find">${esc7(P(M2.findTitle))}</h2>${both2(en, M2.findLead, "p", "sx-lead")}${what}${body}</section>`;
   if (!view.signedIn) return wrap(`${both2(en, M2.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L6("SYNK ID로 로그인", "Sign in with SYNK ID")}</button>`);
   const busy = dc.phase === "sending", dis = busy ? " disabled" : "";
   const errText = (k) => DC_ERROR_TEXT[k] || DC_ERROR_TEXT.unavailable;
-  const err = dc.error ? `<p class="sx-err" id="dc-err" role="alert"><span>${esc8(P(errText(dc.error)))}</span>${mnLine2(errText(dc.error)[2])}</p>` : "";
-  const notice = dc.notice ? `<p class="sx-store is-warn" role="status"><span>${esc8(P(errText(dc.notice)))}</span>${mnLine2(errText(dc.notice)[2])}</p>` : "";
-  const item2 = (k, t2) => `<div class="sx-tr-item"><dt>${esc8(P(CONSENT_TEXT[k]))}</dt><dd><span>${esc8(P(t2))}</span>${mnLine2(t2[2])}</dd></div>`;
-  const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="dc-age-${a}" name="dc-age" value="${a}" data-action="dcAge"${dc.age === a ? " checked" : ""}${dis}><span>${esc8(P(CONSENT_TEXT[a]))}${mnLine2(CONSENT_TEXT[a][2])}</span></label>`).join("");
-  const check = (elId, action, on, t2) => `<label class="sx-check"><input type="checkbox" id="${elId}" data-action="${action}"${on ? " checked" : ""}${dis}><span><span>${esc8(P(t2))}</span>${mnLine2(t2[2])}</span></label>`;
-  const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-dc-consent-h"><h3 class="sx-h" id="sx-dc-consent-h">${esc8(P(CONSENT_TEXT.consentTitle))}${mnLine2(CONSENT_TEXT.consentTitle[2])}</h3>
-<dl class="sx-tr-items">${item2("what", CONSENT_TEXT.whatText)}${item2("who", M2.whoText)}${item2("keep", M2.keepText)}${item2("no", M2.noText)}<div class="sx-tr-item"><dt>${esc8(P(CONSENT_TEXT.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL3}" target="_blank" rel="noopener noreferrer">${L6("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
-<fieldset class="sx-tr-age"><legend>${esc8(P(CONSENT_TEXT.age))}</legend>${ages}</fieldset>
+  const err = dc.error ? `<p class="sx-err" id="dc-err" role="alert"><span>${esc7(P(errText(dc.error)))}</span>${mnLine2(errText(dc.error)[2])}</p>` : "";
+  const notice = dc.notice ? `<p class="sx-store is-warn" role="status"><span>${esc7(P(errText(dc.notice)))}</span>${mnLine2(errText(dc.notice)[2])}</p>` : "";
+  const item2 = (k, t2) => `<div class="sx-tr-item"><dt>${esc7(P(CONSENT_TEXT[k]))}</dt><dd><span>${esc7(P(t2))}</span>${mnLine2(t2[2])}</dd></div>`;
+  const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="dc-age-${a}" name="dc-age" value="${a}" data-action="dcAge"${dc.age === a ? " checked" : ""}${dis}><span>${esc7(P(CONSENT_TEXT[a]))}${mnLine2(CONSENT_TEXT[a][2])}</span></label>`).join("");
+  const check = (elId, action, on, t2) => `<label class="sx-check"><input type="checkbox" id="${elId}" data-action="${action}"${on ? " checked" : ""}${dis}><span><span>${esc7(P(t2))}</span>${mnLine2(t2[2])}</span></label>`;
+  const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-dc-consent-h"><h3 class="sx-h" id="sx-dc-consent-h">${esc7(P(CONSENT_TEXT.consentTitle))}${mnLine2(CONSENT_TEXT.consentTitle[2])}</h3>
+<dl class="sx-tr-items">${item2("what", CONSENT_TEXT.whatText)}${item2("who", M2.whoText)}${item2("keep", M2.keepText)}${item2("no", M2.noText)}<div class="sx-tr-item"><dt>${esc7(P(CONSENT_TEXT.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL3}" target="_blank" rel="noopener noreferrer">${L6("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
+<fieldset class="sx-tr-age"><legend>${esc7(P(CONSENT_TEXT.age))}</legend>${ages}</fieldset>
 ${dc.age === "under14" ? both2(en, CONSENT_TEXT.under14Note, "p", "sx-store is-warn") : ""}${dc.age === "teen" ? check("dc-guardian", "dcGuardian", dc.guardian, CONSENT_TEXT.guardian) : ""}${dc.age && dc.age !== "under14" ? check("dc-agree", "dcAgree", dc.agree, CONSENT_TEXT.agree) : ""}</section>`;
   return wrap(`<div class="sx-tr-how">${both2(en, CONSENT_TEXT.how1, "p", "sx-fine")}${both2(en, CONSENT_TEXT.how2, "p", "sx-fine")}</div>
-<div class="sx-field"><label for="dc-text">${esc8(P(M2.textLabel))}</label><textarea id="dc-text" class="sx-tr-text" rows="8" spellcheck="false" autocomplete="off" data-action="dcText"${dc.error ? ' aria-invalid="true" aria-describedby="dc-err dc-count"' : ' aria-describedby="dc-count"'}${busy ? " readonly" : ""}>${esc8(dc.text || "")}</textarea><p class="sx-fine" id="dc-count">${esc8(countText(dc.text, en))}</p>${err}</div>
+<div class="sx-field"><label for="dc-text">${esc7(P(M2.textLabel))}</label><textarea id="dc-text" class="sx-tr-text" rows="8" spellcheck="false" autocomplete="off" data-action="dcText"${dc.error ? ' aria-invalid="true" aria-describedby="dc-err dc-count"' : ' aria-describedby="dc-count"'}${busy ? " readonly" : ""}>${esc7(dc.text || "")}</textarea><p class="sx-fine" id="dc-count">${esc7(countText(dc.text, en))}</p>${err}</div>
 ${consent}
-<button type="button" class="sx-cta" data-action="dcSend"${dcCanSend(dc) ? "" : " disabled"}>${esc8(P(M2.send))}</button>
-${busy ? `<p class="sx-note is-box" id="dc-wait" tabindex="-1" role="status"><span>${esc8(P(M2.waiting))}</span>${mnLine2(M2.waiting[2])}</p>` : notice}
+<button type="button" class="sx-cta" data-action="dcSend"${dcCanSend(dc) ? "" : " disabled"}>${esc7(P(M2.send))}</button>
+${busy ? `<p class="sx-note is-box" id="dc-wait" tabindex="-1" role="status"><span>${esc7(P(M2.waiting))}</span>${mnLine2(M2.waiting[2])}</p>` : notice}
 ${both2(en, M2.quota, "p", "sx-fine")}${left}`);
+}
+
+// experiences/path-app/study-ui.mjs
+var STUDY_FILTERS = Object.freeze(["all", "fit", "language", "undergraduate"]);
+var GRADE_MAX = 100;
+var FUNDS_MAX_MAN = 2e4;
+var esc8 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg5 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var GO3 = svg5('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
+var BACK6 = svg5('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var NEXT2 = svg5('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
+var STATUS = { ok: ["맞음", "Met"], lack: ["부족", "Short"], check: ["확인 필요", "To check"] };
+var KEY_NAME = { education: ["학력", "Education"], grade: ["성적", "Grades"], topik: ["한국어", "Korean"], finance: ["재정", "Funds"] };
+var EDU = { graduated: ["고등학교 졸업", "Finished high school"], expected: ["졸업 예정", "Graduating soon"], none: ["아직 아님", "Not yet"] };
+var LEVEL = { language: ["어학 과정", "Language program"], undergraduate: ["학부", "Undergraduate"] };
+function ctx3(view) {
+  const now = view.now || /* @__PURE__ */ new Date();
+  const en = view.lang === "en";
+  const L6 = (ko, e) => en ? e : ko;
+  const pick2 = (o) => o ? en ? o.en : o.ko : "";
+  const pair = (a) => en ? a[1] : a[0];
+  const won = (n) => en ? `₩${n.toLocaleString("en-US")}` : n < 1e4 ? `${n.toLocaleString("ko-KR")}원` : n % 1e4 === 0 ? `${(n / 1e4).toLocaleString("ko-KR")}만 원` : `${Math.floor(n / 1e4).toLocaleString("ko-KR")}만 ${(n % 1e4).toLocaleString("ko-KR")}원`;
+  const topik = (n) => n === null || n === void 0 ? L6("아직 안 넣음", "Not entered") : n === 0 ? L6("성적 없음", "No score yet") : L6(`TOPIK ${n}급`, `TOPIK level ${n}`);
+  const programs = view.programs || PROGRAMS;
+  const rules = view.rules || rulesAt(RULES, now);
+  const profile2 = view.profile;
+  const allExample = programs.length > 0 && programs.every((p) => p.example);
+  const anyPartner = programs.some((p) => p.partner === true);
+  const fitText = (n) => allExample ? L6(`개의 예시 과정이 지금 조건에 맞아요 (예시 ${programs.length}개 중)`, `of ${programs.length} example programs fit your conditions`) : L6("개 과정이 지금 조건에 맞아요", n === 1 ? "program fits your conditions" : "programs fit your conditions");
+  const needs = countNeeds(programs);
+  const needWord = needs.length === 2 ? L6("성적과 한국어를", "your grades and Korean level") : needs[0] === "gradePct" ? L6("성적을", "your grades") : L6("한국어 급수를", "your Korean level");
+  const MON2 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const md = (d) => {
+    const [, m, day] = d.split("-").map(Number);
+    return L6(`${m}월 ${day}일`, `${MON2[m - 1]} ${day}`);
+  };
+  return { now, en, L: L6, pick: pick2, pair, won, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
+}
+var tag = (status, T2) => `<span class="sx-tag is-${status}">${T2.pair(STATUS[status])}</span>`;
+var meter = (match, T2) => `<span class="sx-meter" role="img" aria-label="${esc8(match.items.map((i) => `${T2.pair(KEY_NAME[i.key])} ${T2.pair(STATUS[i.status])}`).join(", "))}">${match.items.map((i) => `<i class="is-${i.status}"></i>`).join("")}</span>`;
+var exampleTag = (p, T2) => p.example ? `<span class="sx-tag wait">${T2.L("예시", "Example")}</span>` : "";
+var image = (p) => p.image ? `<img class="sx-img" src="./assets/${esc8(p.image)}.webp" alt="" width="960" height="640">` : `<span class="sx-cover is-${esc8(p.tone || "lapis")}" aria-hidden="true"><span>${esc8(p.place.en.split(",")[0].toUpperCase())}</span></span>`;
+var newTab3 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
+var sourceLine = (rule, T2) => `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc8(rule.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(rule.source.title))}${newTab3(T2)}</a> · ${T2.L(`${rule.basis} 시행 · 확인 ${rule.checkedAt}`, `in force from ${rule.basis} · checked ${rule.checkedAt}`)}</p>`;
+var promise2 = (T2) => `<p class="sx-fine">${T2.L("이 결과는 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This comparison does not promise admission or a visa. The university and immigration office make the final decision.")}</p>`;
+var inRound = (w, T2) => (ko, en) => w.round ? T2.L(`${w.round}차 ${ko}`, `Round ${w.round} ${en[0].toLowerCase()}${en.slice(1)}`) : T2.L(ko, en);
+var opens = (p, T2) => {
+  const w = applyWindow(p, T2.now), R = inRound(w, T2);
+  if (w.state === "before") return R(`시작 D-${w.days}`, `Opens in ${w.days}d`);
+  if (w.state === "open") return w.days === null ? R("접수 중", "Open now") : w.days === 0 ? R("오늘 마감", "Closes today") : R(`마감 D-${w.days}`, `Closes in ${w.days}d`);
+  if (w.state === "closed") return T2.L("접수 끝남", "Closed");
+  return T2.L("일정 확인 필요", "Check dates");
+};
+var opensLong = (p, T2) => {
+  const w = applyWindow(p, T2.now), R = inRound(w, T2);
+  const E = (long, short) => w.round ? short : long;
+  const next = w.state === "open" && w.nextOpens ? T2.L(` · ${w.round + 1}차 ${T2.md(w.nextOpens)}부터`, ` · round ${w.round + 1} from ${T2.md(w.nextOpens)}`) : "";
+  if (w.state === "before") return R(`접수 시작 D-${w.days}`, E(`Applications open in ${w.days}d`, `Opens in ${w.days}d`));
+  if (w.state === "open") return (w.days === null ? R("지금 접수 중", E("Applications open now", "Open now")) : w.days === 0 ? R("오늘 접수 마감", E("Applications close today", "Closes today")) : R(`접수 마감 D-${w.days}`, E(`Applications close in ${w.days}d`, `Closes in ${w.days}d`))) + next;
+  if (w.state === "closed") return T2.L("이번 접수 끝남", "Applications closed");
+  return T2.L("접수 일정 확인 필요", "Check application dates");
+};
+var costLabel = (c, T2) => c.missing.length ? T2.L("확인된 비용의 합", "Confirmed costs") : T2.L("내가 낼 돈", "What you pay");
+var needKorean = (p, T2) => p.requires.topik ? T2.L(`${p.requires.topik}급`, `Level ${p.requires.topik}`) : T2.L("없어도 됨", "None");
+function needText(item2, T2) {
+  if (item2.key === "education") return T2.L("고등학교 졸업", "High school graduation");
+  if (item2.key === "grade") return item2.need === 0 ? T2.L("조건 없음", "No requirement") : T2.L(`평균 ${item2.need}% 이상`, `Average ${item2.need}% or higher`);
+  if (item2.key === "topik") return item2.need === 0 ? T2.L("없어도 됨", "Not required") : T2.L(`TOPIK ${item2.need}급 이상`, `TOPIK level ${item2.need} or higher`);
+  return item2.need === null ? T2.L("기준 확인 필요", "Requirement to be checked") : T2.L(`은행 잔고 ${T2.won(item2.need)}`, `Bank balance of ${T2.won(item2.need)}`);
+}
+function mineText(item2, T2) {
+  const none = T2.L("아직 안 넣음", "Not entered");
+  if (item2.key === "education") return item2.mine ? T2.pair(EDU[item2.mine]) : none;
+  if (item2.key === "grade") return item2.mine === null ? none : `${item2.mine}%`;
+  if (item2.key === "topik") return T2.topik(item2.mine);
+  return item2.mine === null ? none : T2.won(item2.mine);
+}
+function uncheckedNote(T2) {
+  const fit = T2.programs.map((p) => matchProgram(T2.profile, p, T2.rules)).filter((m) => m.fits);
+  const keys = ["education", "finance"].filter((k) => fit.some((m) => m.items.find((i) => i.key === k).status === "check"));
+  if (!keys.length) return "";
+  const blank = keys.every((k) => (k === "education" ? T2.profile.education : T2.profile.fundsWon) == null);
+  const ko = keys.length === 2 ? "학력과 준비한 돈은" : keys[0] === "education" ? "학력은" : "준비한 돈은";
+  const many = keys.length === 2 || keys[0] === "finance";
+  const en = keys.length === 2 ? "Your education and funds" : keys[0] === "education" ? "Your education" : "Your funds";
+  return blank ? T2.L(`${ko} 아직 넣지 않아서 빼지 않고 셌어요.`, `${en} ${many ? "are" : "is"} not entered yet, so no program was ruled out by ${many ? "them" : "it"}.`) : T2.L(`${ko} 아직 맞춰 보지 못해 빼지 않고 셌어요.`, `${en} could not be checked yet, so no program was ruled out by ${many ? "them" : "it"}.`);
+}
+function filterPrograms(profile2, filter, programs = PROGRAMS, rules = RULES) {
+  if (filter === "fit") return readyToCount(profile2, programs) ? programs.filter((p) => matchProgram(profile2, p, rules).fits) : [];
+  return programs.filter((p) => filter === "all" || p.level === filter);
+}
+function studyCountSay(view) {
+  const T2 = ctx3(view), n = countFit(T2.profile, T2.programs, T2.rules);
+  return n === null ? T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`) : T2.L(`지금 조건에 맞는 과정 ${n}개`, `${n} program${n === 1 ? " fits" : "s fit"} your conditions`);
+}
+function renderStudyEntry(view) {
+  const T2 = ctx3(view), empty = isEmptyProfile(T2.profile), n = countFit(T2.profile, T2.programs, T2.rules);
+  const title = T2.allExample ? T2.L("예시 과정으로 내 조건 맞춰 보기", "Try your conditions on example programs") : n === null ? T2.L("내 조건으로 갈 수 있는 대학을 알아봐요", "See which schools fit your conditions") : T2.L(`지금 조건에 맞는 과정 ${n}개`, `${n} program${n === 1 ? " fits" : "s fit"} your conditions`);
+  const sub = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 한국어, 성적, 준비한 돈을 넣어 미리 맞춰 볼 수 있어요.", "Partner universities are being prepared. Enter your Korean level, grades and funds to try it in advance.") : n === null ? T2.L("한국어, 성적, 준비한 돈을 넣으면 맞는 과정과 모자란 것을 알려 줘요.", "Enter your Korean level, grades and funds to see what fits and what is missing.") : uncheckedNote(T2) || T2.L("조건을 바꾸면 바로 다시 계산해요.", "Change a condition and it recalculates right away.");
+  return `<section class="sx sx-entry" aria-label="${T2.L("대학", "Schools")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="${empty ? "cond" : "univ"}"><span><b>${esc8(title)}</b><small>${esc8(sub)}</small></span><span class="sx-go" aria-hidden="true">${GO3}</span></button></section>`;
+}
+var mark = (d) => `<svg class="jb-mk" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="8" fill="currentColor"/>${d}</svg>`;
+var MARK = {
+  ok: mark('<path d="m4.7 8.3 2.2 2.1 4.4-4.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'),
+  lack: mark('<path d="M4.9 8h6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),
+  check: mark('<path d="M6.3 6.4a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.7" r="1" fill="#fff"/>')
+};
+function findHero(T2, n, kicker) {
+  const title = T2.L("<span>내 조건으로</span> <span>갈 수 있는 대학</span>", "<span>Schools that fit</span> <span>your conditions</span>");
+  const note = n === null ? "" : uncheckedNote(T2);
+  const body = n === null ? `<p class="jb-hero-lead">${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</p>` : `<p class="jb-num"><b>${n}</b><span>${esc8(T2.fitText(n))}</span></p>`;
+  return `<section class="jb-hero" aria-labelledby="jb-find-h"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body}${note ? `<p class="jb-hero-note">${esc8(note)}</p>` : ""}</div></section>`;
+}
+function condCard(T2) {
+  const p = T2.profile, none = T2.L("아직 안 넣음", "Not entered");
+  const levels = [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])];
+  const seg = `<div class="sx-seg is-many" role="group" aria-label="${esc8(T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}">${levels.map(([v, l]) => `<button type="button" aria-pressed="${p.topik === v}" data-action="studySet" data-key="topik" data-id="${v}">${esc8(l)}</button>`).join("")}</div>`;
+  const cell = (dt, dd) => `<div><dt>${dt}</dt><dd>${esc8(dd)}</dd></div>`;
+  const allSet = p.gradePct !== null && p.education && p.fundsWon !== null;
+  return `<section class="jb-card jb-cond" aria-labelledby="jb-cond-h"><div class="jb-ch"><h2 id="jb-cond-h">${T2.L("내 조건", "My conditions")}</h2><span>${T2.L("바꾸면 바로 다시 걸러요", "Change one and the list updates")}</span></div>
+<p class="jb-lab"><span>${T2.L("한국어 급수", "Korean level")}</span><b>${esc8(T2.topik(p.topik))}</b></p>${seg}
+<dl class="jb-mine">${cell(T2.L("고교 성적", "Grades"), p.gradePct === null ? none : `${p.gradePct}%`)}${cell(T2.L("학력", "Education"), p.education ? T2.pair(EDU[p.education]) : none)}${cell(T2.L("준비한 돈", "Funds"), p.fundsWon === null ? none : T2.L("넣었어요", "Entered"))}</dl>
+<button type="button" class="jb-more" data-action="nav" data-page="cond"><span>${allSet ? T2.L("성적 · 학력 · 준비한 돈 바꾸기", "Change grades, education, funds") : T2.L("성적 · 학력 · 준비한 돈 넣기", "Enter grades, education, funds")}</span>${NEXT2}</button></section>`;
+}
+function freshLine2(items, T2) {
+  const f = freshText(items, T2.now);
+  return f ? `<p class="sx-fine sx-fresh">${esc8(T2.pick(f))}</p>` : "";
+}
+function renderUniv(view) {
+  const T2 = ctx3(view), profile2 = T2.profile, empty = isEmptyProfile(profile2);
+  const f = STUDY_FILTERS.includes(view.filter) ? view.filter : "all";
+  const rank = { open: 0, before: 1, unknown: 2, closed: 3 };
+  const list = filterPrograms(profile2, f, T2.programs, T2.rules).map((p, i) => [rank[applyWindow(p, T2.now).state], i, p]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]);
+  const chip = (id, label) => `<button type="button" class="sx-chip" aria-pressed="${f === id}" data-action="studyFilter" data-id="${id}">${esc8(label)}</button>`;
+  const openGuide = !T2.allExample && !T2.anyPartner && T2.programs.length > 0;
+  const kicker = openGuide ? `${T2.L("대학 공개 모집 요강", "Published admissions guides")} <span class="sx-tag wait">${T2.L("협력 대학 준비 중", "Partners coming soon")}</span>` : T2.anyPartner ? T2.L("협력 대학", "Partner universities") : `${T2.L("협력 대학", "Partner universities")} <span class="sx-tag wait">${T2.L("준비 중", "Coming soon")}</span>`;
+  const leadText = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 지금 보이는 과정은 화면을 미리 보이려고 넣은 예시이고, 실제 대학이 아니에요.", "Partner universities are being prepared. The programs below are examples to preview the screen, not real universities.") : openGuide ? T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아직 없어요. 지원하기 전에 대학 원문을 꼭 확인하세요.", "This information is taken from each university’s published admissions guide. SYNK has no partner universities yet. Always check the university’s original guide before applying.") : "";
+  const fresh = T2.allExample ? "" : freshLine2([...T2.programs.filter((p) => !p.example), ...T2.rules], T2);
+  if (!T2.programs.length) {
+    const head2 = `<header class="sx-head"><p class="sx-kicker">${kicker}</p><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건으로 갈 수 있는 대학", "Schools that fit your conditions")}</h1>${leadText ? `<p class="sx-lead">${leadText}</p>` : ""}${fresh}</header>`;
+    return `<div class="sx sx-wide">${head2}<section class="sx-card"><h2>${T2.L("협력 대학을 준비하고 있어요.", "Partner universities are being prepared.")}</h2><p>${T2.L("준비되면 여기에서 조건과 비용을 맞춰 볼 수 있어요.", "Once ready, you can compare conditions and costs here.")}</p></section></div>`;
+  }
+  const n = countFit(profile2, T2.programs, T2.rules);
+  const card2 = (p) => {
+    const m = matchProgram(profile2, p, T2.rules), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
+    const conds = empty ? `<span class="jb-wait">${T2.L("내 조건을 넣으면 맞춰 봐요", "Enter your conditions to compare")}</span>` : `<span class="jb-conds">${m.items.map((i) => `<span class="jb-c is-${i.status}">${MARK[i.status]}${T2.pair(KEY_NAME[i.key])}<span class="sr-only"> ${T2.pair(STATUS[i.status])},</span></span>`).join(" ")} <span class="sr-only">${T2.L(`내 조건 4개 중 ${m.okCount}개 맞음.`, `${m.okCount} of 4 conditions met.`)}</span></span>`;
+    return `<li class="jb-pg${empty ? "" : m.fits ? " is-ok" : " is-short"}"><button type="button" class="jb-pg-main" data-action="univOpen" data-id="${esc8(p.id)}"><span class="jb-tx"><b class="jb-nm">${esc8(T2.pick(p.name))}</b> <small>${exampleTag(p, T2)}${esc8(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])}${p.term ? ` · ${esc8(T2.pick(p.term))}` : ""}</small> ${conds} <span class="jb-facts"><span>${T2.L("원서", "Apply")} <b>${esc8(opens(p, T2))}</b><span class="sr-only">,</span></span> <span>${T2.L("필요한 한국어", "Korean needed")} <b>${needKorean(p, T2)}</b></span></span></span></button><button type="button" class="jb-cmp" aria-pressed="${on}" data-action="studyCompare" data-id="${esc8(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교", "Compare")}<span class="sr-only"> ${esc8(T2.pick(p.name))}</span></button></li>`;
+  };
+  const group = (cls, title, items, hint = "") => `<h2 class="jb-sec"><span class="${cls}">${title}</span> <b>${T2.L(`${items.length}개`, String(items.length))}</b>${hint ? ` ${hint}` : ""}</h2><ul class="jb-list">${items.map(card2).join("")}</ul>`;
+  let body;
+  if (!list.length) {
+    body = `<section class="jb-card"><h2 class="jb-empty">${f === "fit" && !readyToCount(profile2, T2.programs) ? T2.L(`${T2.needWord} 넣으면 맞는 과정만 골라 볼 수 있어요.`, `Enter ${T2.needWord} to filter by fit.`) : f === "fit" ? T2.L("지금 조건에 맞는 과정이 아직 없어요.", "Nothing fits your conditions yet.") : T2.L("이 갈래의 과정은 아직 없어요.", "No programs in this category yet.")}</h2><p class="jb-empty-p">${T2.L("전체 목록에서 과정을 열면 무엇이 모자란지 볼 수 있어요.", "Open a program in the full list to see what is missing.")}</p><div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 보기", "My conditions")}</button><button type="button" class="sx-btn2" data-action="studyFilter" data-id="all">${T2.L("전체 보기", "Show all")}</button></div></section>`;
+  } else if (n === null) {
+    body = group("", T2.allExample ? T2.L("예시 과정", "Example programs") : T2.L("과정", "Programs"), list);
+  } else {
+    const ok = list.filter((p) => matchProgram(profile2, p, T2.rules).fits), lack = list.filter((p) => !matchProgram(profile2, p, T2.rules).fits);
+    let up = null;
+    for (let t2 = (profile2.topik ?? 0) + 1; t2 <= 6 && !up; t2++) {
+      const k = countFit(profile2, list, T2.rules, t2);
+      if (k !== null && k > ok.length) up = { t: t2, more: k - ok.length };
+    }
+    const hint = up && lack.length ? `<small>${T2.L(`TOPIK ${up.t}급이면 <b>+${up.more}개</b>`, `TOPIK ${up.t}: <b>+${up.more}</b>`)}</small>` : "";
+    const unchecked = ok.some((p) => matchProgram(profile2, p, T2.rules).items.some((i) => i.status === "check"));
+    body = (ok.length ? group("is-ok", unchecked ? T2.L("넣은 조건에는 맞아요", "Fits what you entered") : T2.L("조건이 맞아요", "Fits your conditions"), ok) : "") + (lack.length ? group("is-short", T2.L("모자란 것이 있어요", "Something is missing"), lack, hint) : "");
+  }
+  const bar = profile2.compare.length >= 2 ? `<div class="sx-cmpbar"><button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO3}</button></div>` : profile2.compare.length === 1 ? `<p class="sx-fine">${T2.L("한 곳을 더 담으면 나란히 볼 수 있어요.", "Add one more to compare side by side.")}</p>` : "";
+  return `<div class="sx sx-wide jb jb-find">${findHero(T2, n, kicker)}
+${leadText ? `<p class="jb-lead">${leadText}</p>` : ""}${fresh}
+${condCard(T2)}
+<div class="sx-chips" role="group" aria-label="${T2.L("거르기", "Filter")}">${chip("all", T2.L(`전체 ${T2.programs.length}`, `All ${T2.programs.length}`))}${chip("fit", T2.L("맞는 과정", "Fits me"))}${chip("language", T2.L("어학 과정", "Language"))}${chip("undergraduate", T2.L("학부", "Undergrad"))}</div>
+${body}${bar}${promise2(T2)}</div>`;
+}
+function financeMore(i, T2, visa) {
+  const waiver = announcedRules(T2.rules, "finance-waiver")[0];
+  const enter = i.mine === null ? `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("준비한 돈 넣기", "Enter my funds")}${NEXT2}</button>` : "";
+  let note = "";
+  if (i.rule && !i.firm) {
+    note = `<p class="sx-note">${i.rule.stale ? T2.L("이 금액을 확인한 지 오래돼 다시 확인하고 있어요. 그래서 맞는지 판정하지 않았어요.", "This amount was checked a while ago and is being re-checked, so it is not judged here.") : T2.L(`이 금액은 ${i.rule.basis}에 시행된 기준이에요. 지금 쓰는 안내에서도 같은지 확인하고 있어서 맞는지 판정하지 않았어요.`, `This amount took effect on ${i.rule.basis}. We are confirming it against the current guide, so it is not judged here.`)}${i.mine !== null && i.gap > 0 ? ` ${T2.L(`이 기준으로는 ${T2.won(i.gap)}이 더 필요해요.`, `By this figure, ${T2.won(i.gap)} more would be needed.`)}` : ""}</p>`;
+  } else if (i.status === "lack") note = `<p class="sx-note">${T2.L(`${T2.won(i.gap)}이 더 필요해요.`, `${T2.won(i.gap)} more is needed.`)}</p>`;
+  const plan = waiver ? `<p class="sx-note plan"><b>${T2.L("계획 발표", "Announced plan")}</b> ${T2.L(`TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시작하는 날은 아직 정해지지 않았어요.`, `A plan to waive this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set.`)} <a href="${esc8(waiver.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(waiver.source.title))}${newTab3(T2)}</a></p>` : "";
+  const proof = proofRule(T2.rules, visa);
+  const how = proof ? `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc8(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(proof.source.title))}${newTab3(T2)}</a></p>` : "";
+  return enter + note + (i.rule ? sourceLine(i.rule, T2) : "") + how + plan;
+}
+function renderUnivDetail(view) {
+  const T2 = ctx3(view), profile2 = T2.profile, p = programById(T2.programs, view.programId);
+  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK6}${T2.L("대학", "Schools")}</button>`;
+  if (!p) return `<div class="sx">${back}<h1 class="sx-title page-title" tabindex="-1">${T2.L("과정을 찾지 못했어요.", "Program not found.")}</h1></div>`;
+  const m = matchProgram(profile2, p, T2.rules), c = programCost(profile2, p), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
+  const items = m.items.map((i) => {
+    let more = "";
+    if (i.key === "finance") more = financeMore(i, T2, p.visa);
+    else if (i.status === "check") more = `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건에 넣기", "Enter it in my conditions")}${NEXT2}</button>`;
+    else if (i.key === "topik" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}급을 더 올리면 맞아요.`, `${i.gap} more level${i.gap === 1 ? "" : "s"} to meet this.`)}</p>`;
+    else if (i.key === "grade" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}%가 모자라요.`, `${i.gap}% short.`)}</p>`;
+    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc8(needText(i, T2))}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc8(mineText(i, T2))}</dd></div></dl>${more}</li>`;
+  }).join("");
+  const pct = Math.round(c.rate * 100);
+  const schNote = c.scholarship ? c.stepTopik === 0 ? T2.L(`신입생 모두에게 주는 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship every freshman receives.`) : c.rate === null ? T2.L(`한국어 ${c.stepTopik}급 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship for TOPIK level ${c.stepTopik}.`) : T2.L(`한국어 ${c.stepTopik}급 장학금 ${pct}%를 뺀 값이에요.`, `After the ${pct}% scholarship for TOPIK level ${c.stepTopik}.`) : !p.scholarship.length ? T2.L("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship.") : profile2.topik === null ? T2.L("한국어 급수를 넣으면 장학금을 빼서 보여 줘요.", "Enter your Korean level to subtract the scholarship.") : p.scholarshipNote ? T2.L("지금 급수로 정해진 장학금은 없어요. 아래 장학금 안내를 확인하세요.", "No fixed scholarship at your current level. See the scholarship note below.") : T2.L("지금 급수로는 장학금이 없어요.", "No scholarship at your current level.");
+  const next = c.nextLevel ? `<section class="sx-card meadow"><p class="sx-k">${T2.L("급수를 올리면", "If you raise your level")}</p><h2>${T2.L(`${c.nextLevel.topik}급이면 ${c.missing.length ? "확인된 비용의 합이" : "내가 낼 돈이"} ${T2.won(c.nextLevel.total)}으로 줄어요.`, `At level ${c.nextLevel.topik}, ${c.missing.length ? "the confirmed costs drop" : "what you pay drops"} to ${T2.won(c.nextLevel.total)}.`)}</h2></section>` : "";
+  const unknownCost = (key) => key === "dorm" ? T2.L("합계에 없음 · 아래 안내", "Not in total · see note") : T2.L("대학이 안내하지 않음", "Not stated by the university");
+  const note = (o) => o ? `<p class="sx-note">${esc8(T2.pick(o))}</p>` : "";
+  const small = (o) => o ? `<p class="sx-note is-small">${esc8(T2.pick(o))}</p>` : "";
+  const missingNote = c.missing.length ? `<p class="sx-note">${T2.L(`합계에는 ${c.missing.length === 2 ? "기숙사비와 생활비가" : c.missing[0] === "dorm" ? "기숙사비가" : "생활비가"} 빠져 있어요.`, `The total does not include ${c.missing.map((k) => k === "dorm" ? "dormitory fees" : "living costs").join(" or ")}.`)}</p>` : "";
+  const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc8(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(p.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc8(p.checkedAt)}</p>` : "";
+  return `<div class="sx">${back}
+<div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc8(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc8(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc8(T2.pick(p.majors))}${p.term ? ` · ${esc8(T2.pick(p.term))}` : ""}</small></span></div>
+<h1 class="sx-title page-title" tabindex="-1">${esc8(T2.pick(p.name))}</h1>
+${p.example ? `<p class="sx-lead">${T2.L("화면을 미리 보이려고 넣은 예시 과정이에요. 금액, 일정, 입학 조건은 실제 대학의 것이 아니에요.", "An example program to preview the screen. The amounts, dates and admission conditions are not from a real university.")}</p>` : `${p.partner ? "" : `<p class="sx-lead">${T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아니에요. 지원하기 전에 원문을 꼭 확인하세요.", "Taken from the university’s published admissions guide. This is not a SYNK partner university. Check the original before applying.")}</p>`}${realSource}`}
+${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc8(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
+<h2 class="sx-h">${T2.L("내 조건과 맞춰 보기", "Compare with my conditions")} ${meter(m, T2)}</h2><ul class="sx-match">${items}</ul>${note(p.requiresNote)}
+<h2 class="sx-h">${T2.L("한 해에 드는 돈", "Cost for one year")} ${exampleTag(p, T2)}</h2>
+<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc8(schNote)}</small></div>
+<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc8(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${next}
+<div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="studyCompare" data-id="${esc8(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교에 담기", "Add to compare")}</button></div>
+${profile2.compare.length >= 2 ? `<button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO3}</button>` : ""}${promise2(T2)}</div>`;
+}
+function renderUnivCompare(view) {
+  const T2 = ctx3(view), profile2 = T2.profile, list = profile2.compare.map((id) => programById(T2.programs, id)).filter(Boolean);
+  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK6}${T2.L("대학", "Schools")}</button>`;
+  const title = `<h1 class="sx-title page-title" tabindex="-1">${T2.L("나란히 보기", "Side by side")}</h1>`;
+  if (list.length < 2) return `<div class="sx">${back}${title}<section class="sx-card"><h2>${T2.L("두 곳 이상 담으면 나란히 볼 수 있어요.", "Add at least two programs to compare.")}</h2><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO3}</button></section></div>`;
+  const row = (h, fn) => `<tr><th scope="row">${h}</th>${list.map((p) => `<td>${fn(p)}</td>`).join("")}</tr>`;
+  const anyMissing = list.some((p) => programCost(profile2, p).missing.length);
+  const costsWord = anyMissing ? T2.L("확인된 비용의 합", "Confirmed costs") : T2.L("내가 낼 돈", "What you pay");
+  return `<div class="sx sx-wide">${back}${title}
+<div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc8(p.id)}">${image(p)}<span>${esc8(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
+${row(T2.L("지역", "Region"), (p) => esc8(T2.pick(p.place)))}${row(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
+${row(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc8(T2.pick(p.dormLabel))}</small>` : ""}`)}
+${row(T2.L("지금 급수 장학금", "Scholarship at your level"), (p) => {
+    const c = programCost(profile2, p);
+    return c.scholarship ? `− ${T2.won(c.scholarship)}` : T2.L("없음", "None");
+  })}
+${row(costsWord, (p) => {
+    const c = programCost(profile2, p);
+    return `<b>${T2.won(c.total)}</b>${c.missing.length ? `<small>${esc8(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
+  })}${row(T2.L("필요한 한국어", "Korean needed"), (p) => needKorean(p, T2))}
+${row(T2.L("필요한 성적", "Grades needed"), (p) => p.requires.gradePct ? `${p.requires.gradePct}%` : T2.L("조건 없음", "None"))}${row(T2.L("잔고 증명", "Proof of funds"), (p) => {
+    const i = matchProgram(profile2, p, T2.rules).items[3];
+    return i.need === null ? T2.L("확인 필요", "To check") : T2.won(i.need);
+  })}
+${row(T2.L("원서 접수", "Applications"), (p) => esc8(opens(p, T2)))}${row(T2.L("내 조건", "My conditions"), (p) => {
+    const m = matchProgram(profile2, p, T2.rules);
+    return `${m.okCount} / 4${meter(m, T2)}`;
+  })}
+${row(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare")}</span>`, (p) => `<button type="button" class="sx-link" data-action="studyCompare" data-id="${esc8(p.id)}">${T2.L("빼기", "Remove")}<span class="sr-only"> ${esc8(T2.pick(p.name))}</span></button>`)}</tbody></table></div>
+<p class="sx-fine">${anyMissing ? T2.L("「확인된 비용의 합」은 한 해 금액을 알 수 있는 비용만 더하고 지금 급수의 장학금을 뺀 값이에요. 빠진 비용이 과정마다 달라서, 합계만 보지 말고 칸마다 견주어 보세요.", "“Confirmed costs” adds only the yearly costs that are known and subtracts the scholarship at your current level. Missing costs differ by program, so compare row by row rather than by the total alone.") : T2.L("「내가 낼 돈」은 지금 내 한국어 급수의 장학금을 뺀 값이에요.", "“What you pay” subtracts the scholarship for your current Korean level.")}${list.some((p) => p.example) ? ` ${T2.L("예시 과정의 금액은 실제 대학의 것이 아니에요.", "Amounts for example programs are not from a real university.")}` : ""}</p>${promise2(T2)}</div>`;
+}
+function condHint(lang, key, error) {
+  const en = lang === "en", max = key === "gradePct" ? GRADE_MAX : FUNDS_MAX_MAN;
+  if (error) return en ? `Enter a whole number from 0 to ${max.toLocaleString("en-US")}.` : `0부터 ${max.toLocaleString("ko-KR")}까지 소수점 없는 숫자로 적어 주세요.`;
+  if (key === "gradePct") return en ? "Your average on a 100-point scale, rounded. Example: 82" : "100점 만점으로 바꾼 평균을 반올림해 적어요. 예: 82";
+  return en ? "Money you can show as a bank balance, in units of ₩10,000. Example: 1600" : "잔고 증명에 쓸 수 있는 돈을 만 원 단위로 적어요. 예: 1600";
+}
+function renderCondResult(view) {
+  const T2 = ctx3(view), profile2 = T2.profile;
+  const n = countFit(profile2, T2.programs, T2.rules), r = routes(profile2, T2.programs, T2.rules, T2.now);
+  let up = null;
+  if (n !== null) for (let t2 = profile2.topik + 1; t2 <= 6 && !up; t2++) {
+    const k = countFit(profile2, T2.programs, T2.rules, t2);
+    if (k > n) up = { t: t2, k };
+  }
+  const lead = n === null ? "" : up ? T2.allExample ? T2.L(`${up.t}급이면 예시 과정 ${up.k}개가 맞아요.`, `With level ${up.t}, ${up.k} example programs fit.`) : T2.L(`${up.t}급을 따면 ${up.k}개 과정으로 늘어요.`, `With level ${up.t} it becomes ${up.k} programs.`) : n === 0 ? T2.L("모자란 조건은 과정마다 달라요. 대학을 열어 무엇이 모자란지 확인하세요.", "What is missing differs by program. Open a school to see it.") : T2.L("과정을 열면 조건 넷을 하나씩 맞춰 볼 수 있어요.", "Open a program to check all four conditions one by one.");
+  const top = n === null ? `<section class="sx-card lapis jb-count"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO3}</button></section>` : `<section class="sx-card lapis jb-count"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc8(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc8(uncheckedNote(T2))}</p>` : ""}<p>${esc8(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO3}</button></section>`;
+  const route = (title, x, visa, body) => {
+    const st = x.status === "none" ? "" : x.status === "ok" ? `<span class="sx-tag is-ok">${T2.L("조건 맞음", "Fits")}</span>` : tag(x.status, T2);
+    return `<section class="sx-card line"><div class="sx-match-top"><h3>${esc8(title)}</h3>${st}</div><p>${esc8(body)}</p><p class="sx-src"><b>${T2.L("비자", "Visa")}</b> ${esc8(visa)}</p></section>`;
+  };
+  const unit = (c) => T2.allExample ? T2.L(`${c}개(예시)`, `${c} example program${c === 1 ? "" : "s"}`) : T2.L(`${c}개`, `${c} program${c === 1 ? "" : "s"}`);
+  const none = T2.L("준비된 과정이 아직 없어요.", "No programs are ready yet.");
+  const openText = (x) => x.open === x.count ? "" : x.open ? T2.L(` 그 가운데 지금 접수 중이거나 곧 접수가 열리는 곳은 ${x.open}개예요.`, ` ${x.open} of them ${x.open === 1 ? "is" : "are"} open now or opening soon.`) : T2.L(" 다만 지금은 모두 이번 접수가 끝났어요.", " However, applications for all of them have closed for now.");
+  const lackText = (x, kind) => x.academic > 0 ? T2.L("성적과 한국어가 맞는 과정은 있지만 학력이나 준비한 돈이 모자라요. 과정을 열어 무엇이 모자란지 확인하세요.", "Some programs fit your grades and Korean, but your education or funds fall short. Open a program to see what is missing.") : x.topikGap ? T2.L(`가장 낮은 곳이 TOPIK ${x.lowestTopik}급을 요구해요. ${x.topikGap}급을 더 올리면 열려요.`, `The lowest requirement is TOPIK level ${x.lowestTopik}. ${x.topikGap} more level${x.topikGap === 1 ? "" : "s"} opens it.`) : kind === "language" ? T2.L("성적 조건이 맞는 어학 과정이 없어요.", "No language program matches your grades.") : T2.L("성적 조건이 맞는 학부 과정이 없어요.", "No undergraduate program matches your grades.");
+  const checkText = T2.L(`${T2.needWord} 넣으면 맞는 과정을 알려 줘요.`, `Enter ${T2.needWord} to see which programs fit.`);
+  const directBody = r.direct.status === "none" ? none : r.direct.status === "ok" ? T2.L(`조건이 맞는 학부 과정이 ${unit(r.direct.count)} 있어요.`, `${unit(r.direct.count)} for undergraduate study ${r.direct.count === 1 ? "fits" : "fit"} your conditions.`) + openText(r.direct) : r.direct.status === "check" ? checkText : lackText(r.direct, "undergraduate");
+  const langBody = r.languageFirst.status === "none" ? none : r.languageFirst.status === "ok" ? T2.L(`한국에서 한국어를 먼저 배운 뒤 학부에 들어가요. 조건이 맞는 어학 과정이 ${unit(r.languageFirst.count)} 있어요.`, `Learn Korean in Korea first, then enter an undergraduate program. ${unit(r.languageFirst.count)} for language study ${r.languageFirst.count === 1 ? "fits" : "fit"} your conditions.`) + openText(r.languageFirst) : r.languageFirst.status === "check" ? T2.L(`한국어 성적이 없어도 지원할 수 있는 과정이 많아요. ${checkText}`, `Many programs accept you without a Korean score. ${checkText}`) : lackText(r.languageFirst, "language");
+  return `${top}
+<h2 class="sx-h">${T2.L("갈 수 있는 길", "Routes you can take")}</h2>
+${route(T2.L("어학 과정 먼저, 그다음 학부", "Language program first, then undergraduate"), r.languageFirst, T2.L("어학연수(D-4) → 유학(D-2)", "Language training (D-4) → Study (D-2)"), langBody)}
+${route(T2.L("바로 학부 입학", "Straight into undergraduate"), r.direct, T2.L("유학(D-2)", "Study (D-2)"), directBody)}
+${isEmptyProfile(profile2) ? "" : `<p class="sx-fine"><button type="button" class="sx-link" data-action="studyClear">${T2.L("조건 모두 지우기", "Clear all conditions")}</button></p>`}`;
+}
+function renderCond(view) {
+  const T2 = ctx3(view), profile2 = T2.profile, { persisted = true, text: text2 = {}, errors = {}, store = "tab", storeNote: storeNote2 = "" } = view;
+  const seg = (key, options, label) => `<div class="sx-seg${options.length > 4 ? " is-many" : ""}" role="group" aria-label="${esc8(label)}">${options.map(([v, l]) => `<button type="button" aria-pressed="${profile2[key] === v}" data-action="studySet" data-key="${key}" data-id="${esc8(v)}">${esc8(l)}</button>`).join("")}</div>`;
+  const field = (id, key, label, unit, value) => `<div class="sx-field"><label for="${id}">${esc8(label)}</label><div class="sx-input"><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-action="studyInput" data-key="${key}" value="${esc8(value)}" aria-describedby="${id}-hint"${errors[key] ? ' aria-invalid="true"' : ""}><span aria-hidden="true">${esc8(unit)}</span></div><p class="sx-hint${errors[key] ? " is-error" : ""}" id="${id}-hint">${esc8(condHint(view.lang, key, !!errors[key]))}</p></div>`;
+  const gradeText = text2.gradePct ?? (profile2.gradePct === null ? "" : String(profile2.gradePct));
+  const fundsText = text2.fundsWon ?? (profile2.fundsWon === null ? "" : String(Math.round(profile2.fundsWon / 1e4)));
+  return `<div class="sx jb jb-condpage"><button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK6}${T2.L("대학", "Schools")}</button>
+<header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건", "My conditions")}</h1><p class="sx-lead">${T2.L("넣거나 바꾸면 갈 수 있는 길과 맞는 과정이 바로 따라 바뀌어요.", "Enter or change a value and the routes and matches update right away.")}</p></header>
+${(store === "blocked" || store === "wait") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc8(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
+<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc8(T2.topik(profile2.topik))}</b></span>${seg("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
+<div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc8(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
+${field("sx-grade", "gradePct", T2.L("고등학교 성적 평균", "High school grade average"), "%", gradeText)}
+${field("sx-funds", "fundsWon", T2.L("준비한 돈", "Funds prepared"), T2.L("만 원", "× ₩10,000"), fundsText)}
+<p class="sx-fine">${T2.L("누른 칸을 한 번 더 누르면 「아직 안 넣음」으로 돌아가요.", "Press a selected option again to clear it.")}</p>
+<div id="sx-cond-result">${renderCondResult(view)}</div>
+${promise2(T2)}</div>`;
 }
 
 // experiences/path-app/app.mjs
