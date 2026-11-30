@@ -13,12 +13,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-synk-20260919-16.png"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-synk-20260919-32.png"><link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-synk-20260919-48.png">
 <link rel="preload" href="/assets/v11/synk-sans-v11.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:'SYNK Sans';src:url(/assets/v11/synk-sans-v11.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
-<link rel="stylesheet" href="/assets/v12/home.css?v=1c5a63bbb45f">
+<link rel="stylesheet" href="/assets/v12/home.css?v=3d64b941ef7d">
 <script type="module" src="/assets/v10/visit-count.js?v=37cff7e301e4"></script>
 <script type="module" src="/social-conversion.js?v=07c3d1bb5c11"></script>
 <script>(()=>{const a=document.documentElement.lang==='en'?'/en':'',m={'#atlas':a+'/founder/','#principles':a+'/founder/','#philosophy':a+'/founder/','#drama':a+'/classroom/','#founder':a+'/founder/','#founder-quote':a+'/founder/'},go=()=>{const t=m[location.hash];if(t)location.replace(t)};go();addEventListener('hashchange',go);let moved=0;for(const e of ['wheel','touchstart','keydown','pointerdown'])addEventListener(e,()=>{moved=1},{passive:true,once:true});const settle=()=>{if(moved||!location.hash)return;let id;try{id=decodeURIComponent(location.hash.slice(1))}catch(e){return}const el=document.getElementById(id);if(el&&!el.closest('dialog'))el.scrollIntoView({block:'start',behavior:'instant'})};addEventListener('load',()=>{for(const ms of [0,400,1000,1800,2800])setTimeout(settle,ms)})})()</script>
 <script type="module" src="/assets/v10/site.js?v=cb64453758c6"></script>
-<script type="module" src="/assets/v12/home.js?v=94a4e102da3a"></script>
+<script type="module" src="/assets/v12/home.js?v=8bebf40211a7"></script>
 <script>(function(c,l,a,r,i,t,y){if(c.location.hostname!=="synk.im"||c.navigator.webdriver)return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","z67ez8kfp3");</script>
 </head>
 <body>
@@ -43,8 +43,9 @@
 </div>
 
 <section class="end">
-  <p class="ask"><button type="button" data-sheet="ask" aria-haspopup="dialog">무엇이든 물어보세요</button> <a href="mailto:hello@synk.im">hello@synk.im</a></p>
-  <nav aria-label="바로 가기"><button type="button" data-sheet="now" aria-haspopup="dialog">새 소식</button><a href="/account/platform.html#home">내 홈</a></nav>
+  <button type="button" class="ask-in" data-sheet="ask" aria-haspopup="dialog"><span class="ask-t">무엇이든 물어보세요</span><span class="ask-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+  <nav aria-label="바로 가기"><button type="button" data-sheet="now" aria-haspopup="dialog">새 소식</button><a href="/account/platform.html#home">내 홈</a><button type="button" class="mail" data-copy="hello@synk.im" data-done="복사했어요" data-said="이메일 주소를 복사했습니다." aria-label="이메일 주소 hello@synk.im, 누르면 복사"><svg class="ok" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>hello@synk.im</span><svg class="cp" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></nav>
+  <p class="vh" id="mail-said" aria-live="polite"></p>
 </section>
 </main>
 
