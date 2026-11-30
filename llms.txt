@@ -80,7 +80,7 @@ PATH 앱(대학 비교 · 서류 준비 · 입학 면접 연습), 서울 하루 
 
 - PATH 앱 · 대학 비교, 서류 준비, 입학 면접 연습(https://synk.im/path/app/)
 - 서울 하루 일정 · 무료, 가입 없이(https://synk.im/try/travel/)
-- 요양보호사 면접 연습(60~90초)
+- 요양보호사 면접 연습 · 영상 속 면접관 앞에서 말이나 글로 답하는 60~90초 면접(https://synk.im/path/interview/film/rehearsal.html)
 - 일자리 조건 알아보기(준비 중)
 - 한국 생활 정착(준비 중)
 
@@ -125,7 +125,7 @@ PATH 앱(대학 비교 · 서류 준비 · 입학 면접 연습), 서울 하루 
 - [AI 강의 · AI lectures](https://synk.im/ai/) · [English](https://synk.im/en/ai/)
 - [광고 · Ads](https://synk.im/studio/) · [English](https://synk.im/en/studio/)
 - [Founder](https://synk.im/founder/) · [English](https://synk.im/en/founder/)
-- [SYNK in Mongolian — Улаанбаатараас Солонгост суралцах бэлтгэл](https://synk.im/ub/)
+- [SYNK in Mongolian — Улаанбаатараас Солонгост суралцах бэлтгэл](https://synk.im/ub/?lang=mn)
 - [Privacy policy](https://synk.im/privacy/)
 - [Terms](https://synk.im/terms/)
 - [Data deletion](https://synk.im/data-deletion/)

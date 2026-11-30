@@ -18,6 +18,7 @@
 <script>(()=>{const a=document.documentElement.lang==='en'?'/en':'',m={'#atlas':a+'/founder/','#principles':a+'/founder/','#philosophy':a+'/founder/','#drama':a+'/classroom/','#founder':a+'/founder/','#founder-quote':a+'/founder/'},go=()=>{const t=m[location.hash];if(t)location.replace(t)};go();addEventListener('hashchange',go);let moved=0;for(const e of ['wheel','touchstart','keydown','pointerdown'])addEventListener(e,()=>{moved=1},{passive:true,once:true});const settle=()=>{if(moved||!location.hash)return;let id;try{id=decodeURIComponent(location.hash.slice(1))}catch(e){return}const el=document.getElementById(id);if(el&&!el.closest('dialog'))el.scrollIntoView({block:'start',behavior:'instant'})};addEventListener('load',()=>{for(const ms of [0,400,1000,1800,2800])setTimeout(settle,ms)})})()</script>
 <script type="module" src="/assets/v10/site.js?v=cb64453758c6"></script>
 <script type="module" src="/assets/v12/home.js?v=94a4e102da3a"></script>
+<script>(function(c,l,a,r,i,t,y){if(c.location.hostname!=="synk.im"||c.navigator.webdriver)return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","z67ez8kfp3");</script>
 </head>
 <body>
 <header class="nav"><a class="logo" href="#top" aria-label="SYNK home">synk</a><nav class="lang" aria-label="Language"><a href="/" hreflang="ko" lang="ko">한글</a><b aria-current="true">ENG</b><a href="/ub/?lang=mn" hreflang="mn" lang="mn">MN</a></nav></header>
@@ -52,7 +53,7 @@
 </footer>
 <div class="wm" aria-hidden="true"><span>synk</span></div>
 
-<dialog class="sheet sheet-stage" id="sheet-ask" aria-labelledby="ask-t">
+<dialog class="sheet sheet-stage" id="sheet-ask" data-clarity-mask="True" aria-labelledby="ask-t">
   <div class="st" id="questions" data-stage data-src="/assets/v12/ask-en.json?v=952b1d92d5d0">
     <header class="st-top"><span class="st-mark" aria-hidden="true">synk</span><button type="button" class="st-x" data-close>Close <kbd>esc</kbd></button></header>
     <div class="st-stage">
