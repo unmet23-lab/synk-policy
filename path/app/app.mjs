@@ -3555,8 +3555,8 @@ var PROGRAMS = Object.freeze([
     applyOpens: null,
     applyRounds: [["2026-11-23", "2026-11-27"], ["2026-12-28", "2026-12-31"]],
     applyNote: L2(
-      "1차 접수는 2026-11-23부터 11-27까지, 2차는 12-28부터 12-31까지예요. 방문이나 우편으로 접수해요. 요강 파일 이름에 「(안)」이 붙어 있어 일정이 바뀔 수 있어요.",
-      "Round 1 runs 2026-11-23 to 11-27 and round 2 runs 12-28 to 12-31. Apply in person or by post. The guide file is marked as a draft, so dates may change."
+      "1차 접수(2026-11-23~11-27)는 끝났어요. 2차는 2026-12-28부터 12-31까지예요. 방문이나 우편으로 접수해요. 요강 파일 이름에 「(안)」이 붙어 있어 일정이 바뀔 수 있어요.",
+      "Round 1 (2026-11-23 to 11-27) has closed. Round 2 runs 2026-12-28 to 12-31. Apply in person or by post. The guide file is marked as a draft, so dates may change."
     ),
     certified: false,
     checkedAt: "2026-11-30",
@@ -4678,7 +4678,7 @@ var POSTS = Object.freeze([
     title: L4("몽골에서 본 하반기 TOPIK 성적은 12월에 나와요", "Scores from the autumn TOPIK tests in Mongolia come out in December"),
     points: [
       L4("PBT 제108회(10월 18일 시험) 성적은 12월 10일, 제109회(11월 15일 시험) 성적은 12월 22일에 나와요.", "PBT round 108 (tested Oct 18) results come out on Dec 10, and round 109 (tested Nov 15) on Dec 22."),
-      L4("IBT 제16회 시험일은 11월 28일(몽골국립대학교)이고 성적은 12월 18일에 나와요. 이 회차 접수는 9월에 끝났어요.", "IBT round 16 is on Nov 28 at the National University of Mongolia, with results on Dec 18. Registration for it closed in September."),
+      L4("IBT 제16회(11월 28일 시험, 몽골국립대학교) 성적은 12월 18일에 나와요.", "IBT round 16 (tested Nov 28 at the National University of Mongolia) results come out on Dec 18."),
       L4("TOPIK 성적은 성적 발표일로부터 2년 동안 유효해요.", "TOPIK scores are valid for two years from the results date.")
     ],
     source: { title: L4("TOPIK 누리집 시험 일정", "TOPIK official test schedule"), url: "https://www.topik.go.kr/TWGUID/TWGUID0020.do?searchGubun=ALL" },
@@ -4754,7 +4754,7 @@ var POSTS = Object.freeze([
     title: L4("2027년 1월부터 몽골에서 한국 비자는 KVAC에서만 접수해요", "From January 2027, Korean visas in Mongolia are filed only at KVAC"),
     points: [
       L4("주몽골 한국대사관은 2027년 1월 1일부터 한국 비자 신청서를 KVAC 한 곳에서만 받는다고 공고했어요(2026-11-23). 원칙적으로 본인이 KVAC에 직접 가서 신청해요.", "The Korean Embassy in Mongolia announced on 2026-11-23 that from Jan 1, 2027, Korean visa applications will be accepted only at KVAC. In principle, you apply in person at KVAC."),
-      L4("다른 사람에게 맡기려면 대사관이나 KVAC에 등록한 업체만 대리신청을 할 수 있어요. 유학원도 등록할 수 있어요. 사증발급인정서로 신청하는 비자는 대리신청이 안 되고 KVAC에 직접 가야 해요.", "If someone else applies for you, it must be an agency registered with the embassy or KVAC. Study agencies can register too. A visa applied for with a visa issuance certificate cannot be filed by an agency; you must go to KVAC yourself."),
+      L4("다른 사람에게 맡기려면 대사관에 등록한 업체를 통해야 해요. 유학원도 등록할 수 있어요. 업체에 맡기는 일은 본인이나 대사관이 지정한 사람만 할 수 있어요. F 계열 비자는 대리신청이 안 돼요. 사증발급인정서로 신청하는 비자도 대리신청이 안 되고 KVAC에 직접 가야 해요.", "Anyone applying for you must be an agency registered with the embassy; study agencies can register. Only you or someone the embassy designates may hire the agency. F-series visas cannot be filed by an agency, nor can visas applied for with a visa issuance certificate: go to KVAC yourself."),
       L4("대사관은 등록 업체 명단을 2026년 12월 16일에 누리집에 발표할 예정이에요. 등록 업체는 대사관이 정한 표준 수수료를 지키고 수수료를 공개해야 해요. KVAC 수수료는 따로 내요.", "The embassy plans to post the list of registered agencies on its website on Dec 16, 2026. Registered agencies must keep to the embassy’s standard fees and publish their fees. KVAC fees are paid separately.")
     ],
     note: L4("업체가 등록하려면 몽골 법인으로 3년 이상, 한국 비자 관련 실적 3년 이상, 한국어 능통 직원(TOPIK 4급 이상 등) 1명 이상 같은 요건을 갖춰야 해요. 허위 · 위조 서류를 내면 업무가 정지되거나 등록이 취소돼요. 등록 업체는 과장 광고를 할 수 없어요.", "To register, an agency needs, among other things, 3 or more years as a Mongolian company, 3 or more years of Korean visa work, and at least one staff member fluent in Korean (such as TOPIK level 4). Agencies that submit false or forged documents can be suspended or removed. Registered agencies may not use exaggerated advertising."),
@@ -4913,6 +4913,34 @@ var POSTS = Object.freeze([
     dates: [],
     forYou: null,
     action: { label: L4("하이코리아 전자민원 안내", "HiKorea e-applications"), url: "https://www.hikorea.go.kr/cvlappl/CvlapplInfoPageR.pt" }
+  },
+  // 2026-11-30 법무부 보도자료와 그 첨부(hwpx)에서 직접 읽었다. 적발 수와 플랫폼 요청 사항은 첨부에만 있다.
+  {
+    id: "jobs-delivery-crackdown",
+    channel: "jobs",
+    status: "official",
+    title: L4("외국인 불법 배달 단속과 계정 · 계좌 빌려주기 수사가 늘어요", "More checks on illegal delivery work by foreigners and on lending accounts"),
+    points: [
+      L4(
+        "법무부는 11월 27일 배달 플랫폼 업체 여섯 곳과 간담회를 열고, 경찰청 등과 함께 외국인 불법 배달을 합동 단속하겠다고 밝혔어요(2026-11-30 보도자료). 올해 1~10월에 취업 자격 없이 배달 일을 하다 적발된 외국인은 1,347명으로, 지난해 한 해 67명의 약 20배예요.",
+        "On Nov 27 the Ministry of Justice met six delivery platforms and said it will run joint checks on illegal delivery work by foreigners with the police and others (press release, Nov 30). In Jan–Oct this year, 1,347 foreigners were caught delivering without work status, about 20 times last year’s 67."
+      ),
+      L4(
+        "불법 배달에 쓰이는 배달 계정이나 배달 대금을 받는 계좌를 빌려주는 일과, 이를 조직적으로 알선하는 일은 경찰과 함께 수사해요. 배달 계정이나 통장을 빌려 달라는 부탁은 거절하세요.",
+        "Lending a delivery account, or the bank account that receives delivery pay, for illegal delivery work, and organizing such lending, will be investigated together with the police. Say no if someone asks to borrow your delivery account or bank account."
+      ),
+      L4(
+        "법무부는 플랫폼에 한 사람당 배달 계정 하나만 허용하고, 실제 배달원이 계정 주인과 같은 사람인지 수시로 확인하라고 요청했어요. 외국인은 배달원으로 등록할 때와 체류 기간이 끝나거나 체류 자격이 바뀔 때 배달 일을 할 수 있는지 확인하라고 했어요.",
+        "The ministry asked platforms to allow one delivery account per person and to check often that the rider is the account holder. For foreigners, platforms are to check whether they may do delivery work when they register and again when their stay ends or their status changes."
+      )
+    ],
+    note: L4("유학 · 어학연수 학생이 할 수 있는 아르바이트와 허가 받는 법은 이 채널의 「아르바이트는 허가부터」 글에 있어요.", "For the part-time work students and language trainees may do and how to get a permit, see “Part-time work starts with a permit” in this channel."),
+    source: { title: L4("법무부 2026-11-30 보도자료 「외국인 불법 배달라이더 근절을 위해 배달 플랫폼 업체와 간담회 개최」", "Ministry of Justice press release, 2026-11-30: meeting with delivery platforms to stop illegal delivery work by foreigners"), url: "https://www.moj.go.kr/bbs/moj/182/612783/artclView.do" },
+    checkedAt: "2026-11-30",
+    postedAt: "2026-11-30",
+    dates: [],
+    forYou: null,
+    action: null
   }
 ].map((p) => freezePost(p)));
 var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
