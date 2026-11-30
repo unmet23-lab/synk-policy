@@ -1,11 +1,11 @@
-import { REAL_PLACES, REAL_META, REAL_CONDITION_CALENDAR } from './real-places.mjs?v=300ff69f01df';
-import { createRealCourseUI } from './real-course-ui.mjs?v=8d558aab8fb8';
+import { REAL_PLACES, REAL_META, REAL_CONDITION_CALENDAR } from './real-places.mjs?v=660c62df766b';
+import { createRealCourseUI } from './real-course-ui.mjs?v=679f2a2e6f7c';
 import { normalizeRealQuery, evaluateRealConditions } from './real-conditions.mjs?v=20261019-hours';
 import {
   CATEGORIES, REAL_STORAGE_KEY, VISIT_REASONS, normalizeRealState, rankRealPlaces,
   readRealState, serializeRealState, mapLink, exportRealMemo, formatRealQuery,
   setRealReaction, setRealVisit, setRealCategoryPreference, clearRealFeedback,
-} from './real-guide.mjs?v=021cfc5ea662';
+} from './real-guide.mjs?v=1f8e22084df9';
 
 const $ = selector => document.querySelector(selector);
 const byId = new Map(REAL_PLACES.map(item => [item.id, item]));
