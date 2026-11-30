@@ -99,15 +99,6 @@ $('#ask-copy')?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText('hello@synk.im'); out.textContent = en ? 'Email address copied.' : '이메일 주소를 복사했습니다.'; }
   catch { out.textContent = en ? 'Copying is not available. The address is hello@synk.im.' : '복사하지 못했습니다. 주소는 hello@synk.im입니다.'; }
 });
-/* 맨 아래 메일 주소: 누르면 복사하고 그 자리 글이 잠깐 「복사했어요」로 바뀐다. 폭을 잡아 둬 옆 글이 밀리지 않는다. 복사를 못 하면 메일 앱을 연다 */
-const mail = $('.end .mail'), said = $('#mail-said');
-mail?.addEventListener('click', async () => {
-  const t = $('span', mail);
-  try { await navigator.clipboard.writeText(mail.dataset.copy); } catch { location.href = 'mailto:' + mail.dataset.copy; return; }
-  if (!mail.classList.contains('done')) mail.style.minWidth = mail.getBoundingClientRect().width + 'px';
-  t.textContent = mail.dataset.done; mail.classList.add('done'); said.textContent = mail.dataset.said;
-  clearTimeout(mail.t); mail.t = setTimeout(() => { t.textContent = mail.dataset.copy; mail.classList.remove('done'); mail.style.minWidth = ''; said.textContent = ''; }, 2400);
-});
 
 /* 묻기 창 · 검정 무대(유호님 11-26 「다로 하돼」). 질문 줄이 곧 큰 글자이고, 고르면 그 질문이 제목이 되어 답이 열린다.
    자료는 /assets/v12/ask-ko.json · ask-en.json의 질문 열여덟 개다(한국 유학 · AI 강의 · 광고 · 회사). 한국 유학은 LAB과 PATH를 하나로 합쳤다.
