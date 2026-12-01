@@ -32,7 +32,7 @@ const koText = (v) => (typeof v === 'string' && /[가-힣]/.test(v) ? v.trim() :
 
 function chargeCandidateGuide(ambiguous, candidate, receipt) {
   if (ambiguous) {
-    return "여러 후보가 있거나 거래를 특정할 수 없을 때는 각 원자료에 있는 거래별 고유 주문번호로 어느 한 거래인지 구별할 수 있어야 하며, 주문번호가 없으면 후보로 남습니다.";
+    return '카드나 영수증 후보를 하나로 특정할 수 없으니, 양쪽 원본의 주문번호를 대조해 어느 거래인지 확인해 주세요.';
   }
   if (typeof candidate !== "number" || !Number.isFinite(candidate) || typeof receipt !== "number" || !Number.isFinite(receipt)) {
     return "";
@@ -222,17 +222,40 @@ export function createCardReconciliationView({ getOwner, changed, getBridge = ()
     const [ds, dr, ss, sr] = ['duplicateStatements', 'duplicateReceipts', 'suspectedDuplicateStatements', 'suspectedDuplicateReceipts'].map((k) => countOf(sum[k] ?? d.report[k]));
     if (ds || dr || ss || sr) out.push(['note', `중복 명세 ${ds}·영수증 ${dr}건 / 중복 의심 명세 ${ss}·영수증 ${sr}건`]);
     if (
-      d &&
-      d.statementFiles > 0 &&
-      d.receiptFiles > 0 &&
-      d.report &&
-      Array.isArray(d.report.unmatchedEntries) &&
-      d.report.unmatchedEntries.some((row) => row && row.source === 'statement')
+      ss > 0 &&
+      Array.isArray(d?.report?.unmatchedEntries) &&
+      d.report.unmatchedEntries.some(
+        (e) => e?.source === 'statement' && e?.kind === 'charge' && e?.uncertain === true
+      )
     ) {
       out.push([
         'note',
-        '연결되지 않은 명세의 가맹점명 띄어쓰기와 통화를 원본에서 확인해 주세요. 주문번호 또는 거래 날짜와 시각도 확인해 주세요.'
+        '같은 날짜·가맹점·통화·금액의 명세 행이 여럿이면 같은 행을 두 번 가져왔는지 원본에서 먼저 확인해 주세요. 카드사 원본의 청구가 두 건이면 서로 다른 거래의 주문번호를 해당 영수증에서 각각 대조해 일치하는 것만 별개 청구로 확인해 주세요. 한 건의 영수증만 맞으면 청구액과 차액은 미확인으로 남습니다.'
       ]);
+    }
+    if (
+      d.receiptFiles > 0 &&
+      sr > 0 &&
+      Array.isArray(d.report.unmatchedEntries) &&
+      d.report.unmatchedEntries.some(function (entry) {
+        return entry !== null && typeof entry === 'object' && !Array.isArray(entry) && entry.source === 'receipt' && entry.uncertain === true;
+      })
+    ) {
+      out.push(['note','중복 의심 영수증 원본의 거래 날짜·시각과 각각의 주문번호를 보고 실제로 서로 다른 주문인지 확인해 주세요. 같은 영수증을 두 번 담았다면 원본은 보존하고 하나만 담은 사본을 준비합니다. 파일이 이미 선택된 상태에서 다른 이름의 사본을 추가하면 앞서 선택한 내역에 그대로 더해져 항목이 늘어납니다. 먼저 ‘자료 비우기’를 누르고 ‘명세 추가’에서 원래 명세를, ‘영수증 추가’에서 고친 사본과 필요한 다른 영수증을 다시 선택해 주세요.']);
+    }
+    if (
+      d.statementFiles > 0 &&
+      d.receiptFiles > 0 &&
+      Array.isArray(d.report.unmatchedEntries) &&
+      d.report.unmatchedEntries.some(function (entry) {
+        return entry !== null && typeof entry === 'object' && !Array.isArray(entry) && entry.source === 'statement';
+      }) &&
+      Array.isArray(d.report.items) &&
+      d.report.items.some(function (item) {
+        return item !== null && typeof item === 'object' && !Array.isArray(item) && item.chargeAmount == null;
+      })
+    ) {
+      out.push(['note', '연결되지 않은 명세의 가맹점명 띄어쓰기와 통화를 원본에서 확인해 주세요. 주문번호 또는 거래 날짜와 시각도 확인해 주세요.']);
     }
     const paged = pageRows(d.report, state.page);
     state.page = paged.cur;

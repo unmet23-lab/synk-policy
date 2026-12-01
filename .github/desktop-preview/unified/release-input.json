@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.18",
-  "releaseId": "platform-preview-0.5.18",
-  "buildId": "20261201.2",
+  "version": "0.5.19",
+  "releaseId": "platform-preview-0.5.19",
+  "buildId": "20261202.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "0dfd280a9525ab9e0e1a8926d69c6ff3d8780e42b0102118c4cf09718c645f7d",
+  "sourceHash": "4662b9e43924ca2d2e7761ff0aedd591f83de5a25a65bd1fa2d16fd7ec104298",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -187,8 +187,8 @@
     },
     {
       "path": "renderer/card-reconciliation.mjs",
-      "bytes": 18200,
-      "sha256": "d0215ef22900c3aa71f3a3c4d76a3936bb54f407e0784282c7b282f3b695a72b"
+      "bytes": 20030,
+      "sha256": "44c2239afcb7d4033f3b022f4ce6632e8ca4ca32b482db9d24d700e420986e67"
     },
     {
       "path": "renderer/convenience-state.mjs",
@@ -417,8 +417,8 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 198649,
-      "sha256": "294aa962c863398e1e46e3c9d702f09a813fcc2a1325cd87653a516f02850450"
+      "bytes": 198715,
+      "sha256": "078cdef54efc875d312b13fca1400186360ed365f69b4e8e5f3aafc69be69166"
     },
     {
       "path": "renderer/orb-face.css",
@@ -432,8 +432,8 @@
     },
     {
       "path": "renderer/orb-rooms.mjs",
-      "bytes": 71532,
-      "sha256": "c1f2750e1de961476d7cdf5a8f7107aafe0cb642d14ac93e00ad35198de0bf61"
+      "bytes": 71969,
+      "sha256": "43ff68d7fbdc75bb3edb3a5309b1e4aad866e31a823f378b8c201535b25db864"
     },
     {
       "path": "renderer/orb-signature.mjs",
