@@ -6,7 +6,7 @@
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
     "sha256": "18253b1aae6f0942876f0f8fe0fea0241fb057ecb7772b7cc085dd5f844728d8",
-    "esbuildVersion": "0.28.2"
+    "esbuildVersion": "0.28.1"
   },
   "sourceFiles": [
     {
@@ -71,7 +71,7 @@
     },
     {
       "file": "experiences/path-app/channel-data.mjs",
-      "sha256": "5abae77591f5d3c0c7414f249e668f04d35444a10d75d0ce3f9976d34d0d83fd"
+      "sha256": "8b709bbf0bea0fb1f5484247969270c486218f3781ea95e9ba776f4dc9e95ec3"
     },
     {
       "file": "experiences/path-app/channel-ui.mjs",
@@ -83,7 +83,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "b77005ef306b735ca621ecaf69f7b395bc5135317e84a1b9e1a34de321c042aa"
+      "sha256": "869433a80981e3005885445549eb3ec22b7c784cfb6c85552c7ea4844b91adeb"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -95,7 +95,7 @@
     },
     {
       "file": "experiences/path-app/docs-data.mjs",
-      "sha256": "1c7a8d69874844d17c3d74dc87c6dfbd11bfc71d46c0833bb286320a0da6cd1a"
+      "sha256": "f6272fdcf672b13001a7d9a4d59fc2db011b10785ae6d0364ab3ddf9f8fcc1e4"
     },
     {
       "file": "experiences/path-app/document.mjs",
@@ -151,7 +151,7 @@
     },
     {
       "file": "experiences/path-app/study-data.mjs",
-      "sha256": "fa4d032cb30cb1a5a127c3a4b24ee0f9912377bdd1b6070031a4dd88bc3af6bf"
+      "sha256": "7d92b08c35b676241c64b508cf1b897eea00730ae69719c0b47530baf7ed5c88"
     },
     {
       "file": "experiences/path-app/study-profile.mjs",
@@ -197,8 +197,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 691389,
-      "sha256": "4fe75718441a6826d0f559cb3fa76623422b67460b51f05a6187e596dcd7a30d"
+      "bytes": 695497,
+      "sha256": "691547aa70a68d9ae4e600ee83280b4b6983ff7e087ccfa934dd7f04374b1cac"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -258,7 +258,7 @@
     {
       "name": "index.html",
       "bytes": 3629,
-      "sha256": "2ff4061abe125b86cf05e9516dffd4608fb4f830ab9716112559bedb4278269a"
+      "sha256": "4678715397ac30b427dbe3fdbde40c03a267459a0a62ddee80f9727ed40d4b25"
     }
   ],
   "transformations": [
