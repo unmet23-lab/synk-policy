@@ -430,4 +430,4 @@ function xlsxLines(buf,{maxLines=20000}={}){
   return lines;
 }
 
-module.exports={readZip,writeZip,crc32,docxDocument,docxParagraphs,docxApply,canReplace,wellFormed,xlsxLines,decode,escape,clean,LIMITS};
+module.exports={readZip,writeZip,crc32,docxDocument,docxParagraphs,docxApply,canReplace,wellFormed,xlsxLines,decode,escape,clean,LIMITS,tags,attr,formatKinds};

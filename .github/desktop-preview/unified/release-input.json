@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.17",
-  "releaseId": "platform-preview-0.5.17",
-  "buildId": "20261201.1",
+  "version": "0.5.18",
+  "releaseId": "platform-preview-0.5.18",
+  "buildId": "20261201.2",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "4e96a08fcb7366d48b6fb8b1e2f95043bfb798cbfc088bc868a1e355dc5077fb",
+  "sourceHash": "0dfd280a9525ab9e0e1a8926d69c6ff3d8780e42b0102118c4cf09718c645f7d",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -184,6 +184,11 @@
       "path": "renderer/benefits.mjs",
       "bytes": 3835,
       "sha256": "e5d7b1361a2bd01dbfc1682aa30f3e8802d64fe815631c82e2e88df7f3502996"
+    },
+    {
+      "path": "renderer/card-reconciliation.mjs",
+      "bytes": 18200,
+      "sha256": "d0215ef22900c3aa71f3a3c4d76a3936bb54f407e0784282c7b282f3b695a72b"
     },
     {
       "path": "renderer/convenience-state.mjs",
@@ -412,8 +417,8 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 198368,
-      "sha256": "8c85f74dba2ac2ddfa983741c763addb429526773b8abd449bf92882cf5d445f"
+      "bytes": 198649,
+      "sha256": "294aa962c863398e1e46e3c9d702f09a813fcc2a1325cd87653a516f02850450"
     },
     {
       "path": "renderer/orb-face.css",
@@ -422,13 +427,13 @@
     },
     {
       "path": "renderer/orb-face.mjs",
-      "bytes": 157989,
-      "sha256": "a2852bbaa5c7dd1784d5c8de18ae7a5dfc97113a207ded83380a6f7b7354e4d6"
+      "bytes": 157959,
+      "sha256": "92f6f07e64fd8f4586902bdf851368b28531776c9bdcd33fd1aaa6f3b98cabc0"
     },
     {
       "path": "renderer/orb-rooms.mjs",
-      "bytes": 70236,
-      "sha256": "cf03a97b69bdb3572c0b949e8e96855da963db796894d0d18c2802959e2937fd"
+      "bytes": 71532,
+      "sha256": "c1f2750e1de961476d7cdf5a8f7107aafe0cb642d14ac93e00ad35198de0bf61"
     },
     {
       "path": "renderer/orb-signature.mjs",
@@ -614,6 +619,31 @@
       "path": "src/blake2b.cjs",
       "bytes": 8288,
       "sha256": "9208c11c11e561c3e9a40850f305c084006deb2cdb40dab5277f9b6734887500"
+    },
+    {
+      "path": "src/card-currency.cjs",
+      "bytes": 1482,
+      "sha256": "fe7abad1605329db8eb2b1e554ce75290e026ff581ad4e97c05fd55c606e7613"
+    },
+    {
+      "path": "src/card-reconcile.cjs",
+      "bytes": 24981,
+      "sha256": "da134d0d290c1098f65855b42dc6049ffc2997222fc691c7a95f0283cb348633"
+    },
+    {
+      "path": "src/card-reconciliation-service.cjs",
+      "bytes": 14920,
+      "sha256": "feb740cc68af5f7cadae05a364211f945f9c26fc758a778e974edf500f6a93d2"
+    },
+    {
+      "path": "src/card-statement-input.cjs",
+      "bytes": 8341,
+      "sha256": "b624371bbd17bc8d77859882d14398da280cdd0a36404ab6c827ed7a47fbe4a7"
+    },
+    {
+      "path": "src/card-statement-xlsx.cjs",
+      "bytes": 9460,
+      "sha256": "a28d3119234cec53e2a89dda4efae4f7b5862364d2e1f0b27d09c89408b4dfa8"
     },
     {
       "path": "src/care-account.cjs",
@@ -817,8 +847,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 125933,
-      "sha256": "fe98fb28728ff8be610315ed1aa05c824f1a0771d55ef8582241c99917e5a0da"
+      "bytes": 127766,
+      "sha256": "cbbf9d786e746d6777c1c367cf6af1986d722f710551506e628c01c7e556454e"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -837,13 +867,13 @@
     },
     {
       "path": "src/native/tray-memory-win-x64.node",
-      "bytes": 218624,
-      "sha256": "9f8d36e9fcd24d7000fe08bdf6c566d5e095ceefceabbf5118382aa9b5fb163f"
+      "bytes": 221184,
+      "sha256": "08e854b49533a6a967a5753134a53511ab51e43ecab752d86c3d3408655edc6f"
     },
     {
       "path": "src/native/tray-memory-win-x64.sha256",
       "bytes": 65,
-      "sha256": "be874a0f83d3ba98a56b473239ef3c08bb3ed8174a323cd482050f04c4875195"
+      "sha256": "d9191d4e362bc1abbe55797124162148b480952d71d09284a7410aeae41ff4af"
     },
     {
       "path": "src/native-content.cjs",
@@ -932,8 +962,8 @@
     },
     {
       "path": "src/office-ooxml.cjs",
-      "bytes": 22833,
-      "sha256": "c9e6f8f5adbc0074796f6462e882bcf438bf15ea4f65866ca74ec4bae25d51a9"
+      "bytes": 22855,
+      "sha256": "7e437b162a230c003197ac543b743434ca853a17d43e24d9e2bc62f35fcd6b21"
     },
     {
       "path": "src/office-quote-cards.cjs",
@@ -1052,8 +1082,8 @@
     },
     {
       "path": "src/platform-tray-memory.cjs",
-      "bytes": 4030,
-      "sha256": "23de391a06c8d72b2a3a51c105b88e417c2e820b50bbbd61167842ed7ef5d726"
+      "bytes": 4042,
+      "sha256": "9aee7409915d45fd0a888a73a375b4259f540f14630fd1b9c0b5c87995a63718"
     },
     {
       "path": "src/platform-tray.cjs",
@@ -1087,8 +1117,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 30776,
-      "sha256": "4bb6d7dc490fa78c6fbee9961633321253adc081b8e3aac0110e99469641a58f"
+      "bytes": 31234,
+      "sha256": "0fd7195e7b7136209af9e7d4637d1262e3d2c572702b5ed39ae8737a57176154"
     },
     {
       "path": "src/product-main.cjs",
