@@ -2,7 +2,8 @@
 // 손으로 하던 공개 확인을 그대로 옮겼다:
 // 1. 반영 기다리기 — 이번 커밋에서 바뀐 파일이 synk.im에서 저장소와 바이트가 같아질 때까지(지운 파일은 404까지) 기다린다.
 // 2. 도구 이름 — 공개 글·데이터·MP3 태그에 제작 도구 이름(음악·영상·그림·음성 생성 도구와 음성 모델 이름, 작업을 검수하는 AI 이름, 한글 표기 포함)과 작업 PC의 경로가 없는지 저장소 파일로 본다.
-//    개인정보·약관처럼 처리 업체를 적어야 하는 곳과 도구 사용법 안내(brief)는 뺀다(2026-10-02 원칙).
+//    개인정보·약관처럼 처리 업체를 적어야 하는 곳과 도구 사용법 안내(brief)는 뺀다(2026-10-02 원칙). AI 도구를 고르는 책(ai/manual)도
+//    도구 이름이 곧 내용이라 뺀다(2026-12-01).
 //    찾을 이름 목록은 이 저장소가 공개라 검색에 걸리지 않게 base64로 적었다.
 // 3. 페이지 — 주요 페이지를 컴퓨터·휴대폰으로 열어 콘솔 오류·실패한 요청·가로 넘침이 없는지 본다.
 // 4. LAB 상황극 · 게임 — LAB 첫 구역의 K드라마 상황극 장면 재생기(#drama [data-scene])가 부르는 소리 · 그림이 다 받아지는지 보고, 기기마다 「끝까지 듣기」를 눌러
@@ -97,7 +98,7 @@ console.log('1. synk.im 반영 기다리기');
 console.log('2. 제작 도구 이름');
 {
   const skipDir = /(^|\/)(vendor|node_modules)\//;
-  const skipPage = /^(en\/)?(privacy|terms|data-deletion|brief)\//;
+  const skipPage = /^(en\/)?(privacy|terms|data-deletion|brief|ai\/manual)\//;
   // 질문창 엔진은 “그림 만드는 AI는 뭘 써요?” 같은 질문을 알아듣는 단어 목록을 코드로 갖고 있다(표기가 아니다).
   const skipFile = /(^|\/)knowledge-engine\.js$/;
   const listOf = b64 => new RegExp(Buffer.from(b64, 'base64').toString('utf8'), 'i');
