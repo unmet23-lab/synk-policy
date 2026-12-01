@@ -7337,7 +7337,7 @@ function createCareController(d) {
   const L7 = (ko, en) => d.lang() === "en" ? en : ko;
   const freshUi2 = () => ({ pick: {}, edit: false, sending: false, error: null, note: null, retry: false, age: null, guardian: false, agree: false, mind: false, mindStart: false, guardianNeeded: false });
   let owner = null, phase = "idle", classes = [], classId = null, care = null, seq = 0, ui = freshUi2(), lastBody = null, hidden = false, opened = false;
-  let readWeek = null, lastOpen = null, retryAt = 0;
+  let readWeek = null, lastOpen = null, retryAt = 0, findSkip = null;
   const RETRY_MS = 6e4;
   const me = () => {
     const s = d.session.status();
@@ -7357,6 +7357,7 @@ function createCareController(d) {
     readWeek = null;
     lastOpen = null;
     retryAt = 0;
+    findSkip = null;
   };
   const isOpen = () => opened && !hidden;
   const ready = () => phase === "ready" && !!care;
@@ -7377,6 +7378,68 @@ function createCareController(d) {
     phase = "closed";
     ui = { ...freshUi2(), note: notOpenYet() };
     lastBody = null;
+    if (lastOpen && lastOpen.classId === classId) {
+      lastOpen = null;
+      void findOpen(classId);
+    }
+  }
+  async function findOpen(skip) {
+    const t2 = { seq, owner: me() };
+    findSkip = null;
+    try {
+      for (const c of classes) {
+        if (c.id === skip) continue;
+        const next = await readClass(t2, c.id);
+        if (next === "stale") return;
+        if (next === "closed") continue;
+        lastOpen = { classId: c.id, care: next };
+        d.render(false);
+        return;
+      }
+    } catch (err) {
+      if (!still(t2)) return;
+      if (careErrorKind(err) === "hide") {
+        hide();
+        d.render(false);
+        return;
+      }
+      findSkip = skip;
+      retryAt = d.now() + RETRY_MS;
+    }
+  }
+  async function refreshLast() {
+    const t2 = { seq, owner: me() }, id = lastOpen.classId, before = readWeek, was = lastOpen;
+    readWeek = thisWeek();
+    const undo = () => {
+      if (lastOpen === was) readWeek = before;
+    };
+    try {
+      const next = await readClass(t2, id);
+      if (next === "stale") {
+        undo();
+        return;
+      }
+      if (next === "closed") {
+        lastOpen = null;
+        await findOpen(id);
+        d.render(false);
+        return;
+      }
+      lastOpen = { classId: id, care: next };
+      d.render(false);
+    } catch (err) {
+      if (!still(t2)) {
+        undo();
+        return;
+      }
+      if (careErrorKind(err) === "hide") {
+        hide();
+        d.render(false);
+        return;
+      }
+      readWeek = before;
+      retryAt = d.now() + RETRY_MS;
+    }
   }
   const manyClasses = () => opened && classes.length > 1;
   function accept(next, id) {
@@ -7789,7 +7852,7 @@ function createCareController(d) {
     }
     return true;
   }
-  const weekChanged = () => ready() && readWeek !== null && readWeek !== thisWeek();
+  const weekChanged = () => (ready() || isOpen() && !!lastOpen) && readWeek !== null && readWeek !== thisWeek();
   function sync() {
     const now = me();
     if (now !== owner) {
@@ -7805,15 +7868,20 @@ function createCareController(d) {
       void load();
       return;
     }
-    if (phase === "error" && !care && d.now() >= retryAt) {
+    if (d.now() < retryAt || phase === "loading") return;
+    if (weekChanged()) {
+      if (ready()) {
+        readWeek = thisWeek();
+        void load();
+      } else void refreshLast();
+      return;
+    }
+    if (phase === "error" && !care) {
       phase = "loading";
       void load();
       return;
     }
-    if (weekChanged()) {
-      readWeek = thisWeek();
-      void load();
-    }
+    if (findSkip !== null && !lastOpen && isOpen()) void findOpen(findSkip);
   }
   return {
     actions,
