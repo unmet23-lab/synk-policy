@@ -30,26 +30,26 @@ __export(core_exports, {
   tokenRequest: () => tokenRequest,
   trustedConsentRedirect: () => trustedConsentRedirect
 });
-function callbackUrl(value) {
-  const url = new URL(value);
-  if (!nativeSchemes.has(url.protocol)) publicUrl(value);
+function callbackUrl(value2) {
+  const url = new URL(value2);
+  if (!nativeSchemes.has(url.protocol)) publicUrl(value2);
   if (url.username || url.password || url.hash || [...url.searchParams.keys()].some((key) => url.searchParams.getAll(key).length !== 1) || ["code", "state", "error", "error_description", "access_token", "refresh_token"].some((key) => url.searchParams.has(key))) throw new Error("로그인 도착 주소의 형식을 확인해 주세요.");
   return url;
 }
 function callbackMatches(actual, expected) {
   if (actual.username || actual.password || actual.hash || actual.protocol !== expected.protocol || actual.host !== expected.host || actual.pathname !== expected.pathname) return false;
   const allowed = /* @__PURE__ */ new Set([...expected.searchParams.keys(), "code", "state", "error", "error_description"]);
-  return [...actual.searchParams.keys()].every((key) => allowed.has(key) && actual.searchParams.getAll(key).length === 1) && [...expected.searchParams].every(([key, value]) => actual.searchParams.get(key) === value) && !(actual.searchParams.has("code") && actual.searchParams.has("error"));
+  return [...actual.searchParams.keys()].every((key) => allowed.has(key) && actual.searchParams.getAll(key).length === 1) && [...expected.searchParams].every(([key, value2]) => actual.searchParams.get(key) === value2) && !(actual.searchParams.has("code") && actual.searchParams.has("error"));
 }
-function publicUrl(value, { relative = false, base } = {}) {
-  const url = relative ? new URL(value, base) : new URL(value);
+function publicUrl(value2, { relative = false, base } = {}) {
+  const url = relative ? new URL(value2, base) : new URL(value2);
   if (url.username || url.password || !["https:", "http:"].includes(url.protocol) || url.protocol === "http:" && !isLoopback(url.hostname)) throw new Error("HTTPS 또는 로컬 개발 주소만 사용할 수 있어요.");
   return url;
 }
-function readConfig(value, base) {
+function readConfig(value2, base) {
   const allowed = ["version", "supabaseUrl", "supabasePublishableKey", "accountApiUrl", "portalUrl", "learningUrl", "messengerUrl", "clients", "authorizationClients"];
-  if (!value || value.version !== 1 || Object.keys(value).some((key2) => !allowed.includes(key2))) throw new Error("공개 설정 파일의 형식을 확인해 주세요.");
-  const key = value.supabasePublishableKey || "";
+  if (!value2 || value2.version !== 1 || Object.keys(value2).some((key2) => !allowed.includes(key2))) throw new Error("공개 설정 파일의 형식을 확인해 주세요.");
+  const key = value2.supabasePublishableKey || "";
   if (typeof key !== "string" || key.startsWith("sb_secret_")) throw new Error("서버 비밀 키를 브라우저 설정에 넣을 수 없어요.");
   if (key.split(".").length === 3) {
     try {
@@ -58,10 +58,10 @@ function readConfig(value, base) {
       throw new Error("브라우저에는 공개 publishable 또는 anon 키만 사용할 수 있어요.");
     }
   }
-  const config = { ...value, clients: {}, configured: !!value.supabaseUrl && !!key && !!value.portalUrl };
-  for (const field of ["supabaseUrl", "accountApiUrl", "portalUrl"]) if (value[field]) publicUrl(value[field]);
+  const config = { ...value2, clients: {}, configured: !!value2.supabaseUrl && !!key && !!value2.portalUrl };
+  for (const field of ["supabaseUrl", "accountApiUrl", "portalUrl"]) if (value2[field]) publicUrl(value2[field]);
   for (const product of Object.keys(PRODUCTS)) {
-    const client = value.clients?.[product] || {};
+    const client = value2.clients?.[product] || {};
     if (Object.keys(client).some((key2) => !["clientId", "redirectUri"].includes(key2))) throw new Error("공개 OAuth 클라이언트에는 비밀 키를 넣지 않아요.");
     if (client.redirectUri) {
       publicUrl(client.redirectUri);
@@ -69,13 +69,13 @@ function readConfig(value, base) {
     }
     config.clients[product] = { clientId: client.clientId || "", redirectUri: client.redirectUri || "" };
   }
-  config.authorizationClients = (value.authorizationClients || []).map((client) => {
+  config.authorizationClients = (value2.authorizationClients || []).map((client) => {
     if (!PRODUCTS[client.product] || typeof client.clientId !== "string" || !Array.isArray(client.redirectUris) || Object.keys(client).some((key2) => !["product", "clientId", "redirectUris"].includes(key2))) throw new Error("제품별 로그인 도착 주소 설정을 확인해 주세요.");
-    for (const value2 of client.redirectUris) callbackUrl(value2);
+    for (const value3 of client.redirectUris) callbackUrl(value3);
     return { ...client };
   });
   config.accountApiUrl ||= config.supabaseUrl;
-  config.learningUrl = publicUrl(value.learningUrl || "../learning-hub/", { relative: true, base }).href;
+  config.learningUrl = publicUrl(value2.learningUrl || "../learning-hub/", { relative: true, base }).href;
   return config;
 }
 async function createPKCE(cryptoAPI = globalThis.crypto) {
@@ -147,8 +147,8 @@ async function tokenRequest(config, fields, fetcher = fetch) {
     clearTimeout(timer);
   }
 }
-function trustedConsentRedirect(value, config, clientId) {
-  const target = new URL(value);
+function trustedConsentRedirect(value2, config, clientId) {
+  const target = new URL(value2);
   if (target.username || target.password || target.hash) throw new Error("등록한 SYNK 제품의 도착 주소를 확인하지 못했어요.");
   const matchesClient = (c) => c.clientId && (!clientId || c.clientId === clientId);
   const redirects = [...Object.values(config.clients).filter(matchesClient).map((c) => c.redirectUri), ...config.authorizationClients.filter(matchesClient).flatMap((c) => c.redirectUris)];
@@ -414,12 +414,12 @@ var EXISTING_TOOLS = [
 // experiences/synk-account/src/platform-entry.mjs
 var PARAM = "synk-platform-account";
 var CANCEL = "synk-platform-cancelled";
-var validId = (value) => typeof value === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
+var validId = (value2) => typeof value2 === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value2);
 var mismatch = () => Object.assign(new Error("플랫폼에서 로그인한 SYNK ID와 이 화면의 계정이 달라요. 같은 계정으로 로그인한 뒤 다시 열어 주세요."), { code: "PLATFORM_ACCOUNT_MISMATCH" });
 function createPlatformEntry({ clientKey, getUrl, replaceUrl }) {
   const key = `synk.platform.entry.${clientKey}`;
   let captured = false, restored = false, invalid = false, cancelled = false, intent = null, storage;
-  function capture(value) {
+  function capture(value2) {
     if (captured) return;
     const url = new URL(getUrl()), params = new URLSearchParams(url.hash.slice(1));
     if (params.get(CANCEL) === clientKey) {
@@ -433,7 +433,7 @@ function createPlatformEntry({ clientKey, getUrl, replaceUrl }) {
     }
     const values = params.getAll(PARAM), next = values.length === 1 && validId(values[0]) ? { version: 1, accountId: values[0], attempted: false } : { version: 1, invalid: true };
     try {
-      storage = typeof value === "function" ? value() : value;
+      storage = typeof value2 === "function" ? value2() : value2;
       storage.setItem(key, JSON.stringify(next));
     } catch {
       throw Object.assign(new Error("브라우저가 저장을 막아 플랫폼의 로그인을 이어받지 못했어요. 사이트 데이터 저장을 허용한 뒤 다시 열어 주세요."), { code: "PLATFORM_ENTRY_STORAGE", retryable: true });
@@ -450,10 +450,10 @@ function createPlatformEntry({ clientKey, getUrl, replaceUrl }) {
   }
   return {
     capture,
-    restore(value) {
+    restore(value2) {
       if (invalid) throw mismatch();
       if (restored) return;
-      storage = value;
+      storage = value2;
       const text2 = storage.getItem(key);
       if (text2) {
         try {
@@ -537,6 +537,10 @@ var PUBLIC = Object.freeze({ world: "https://synk.im/world/", care: "https://syn
 // experiences/synk-account/src/product-account.mjs
 var AUTH_ERRORS = /* @__PURE__ */ new Set(["AUTH_REQUIRED", "AUTH_SESSION_MISSING", "SESSION_REVOKED"]);
 var PATH_AI_WAIT_MS = Object.freeze({ translate: 125e3, check: 125e3, doc_check: 6e4, interview_turn: 3e4, interview_review: 3e4 });
+var CLASSROOM_ROUTES = Object.freeze({ classes: ["GET"], care: ["GET", "POST"] });
+var CLASSROOM_ACTIONS = Object.freeze(["consent", "withdraw", "checkin"]);
+var CLASSROOM_MAX_BYTES = 4096;
+var CLASS_ID = /^[A-Za-z0-9_-]{1,64}$/;
 var fault = (code, message, extra = {}) => Object.assign(new Error(message), { code, ...extra });
 var missingAsset = (error) => ["ASSET_NOT_FOUND", "ASSET_NOT_CONFIRMED"].includes(error?.code) && typeof error?.assetId === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(error.assetId) ? { assetId: error.assetId } : {};
 var publicError = (error) => ({ code: error.code || "ACCOUNT_UNAVAILABLE", message: error.message || "계정 연결을 확인하지 못했어요.", retryable: error.retryable === true, ...error.status ? { status: error.status } : {}, ...missingAsset(error) });
@@ -628,14 +632,14 @@ function createProductAccount({
     let bytes = 0, text2 = "";
     try {
       for (; ; ) {
-        const { done, value } = await reader.read();
+        const { done, value: value2 } = await reader.read();
         if (done) break;
-        bytes += value.byteLength;
+        bytes += value2.byteLength;
         if (bytes > LIMIT) {
           await reader.cancel();
           throw fault("INVALID_RESPONSE", "계정 자료의 크기를 확인하지 못했어요.");
         }
-        text2 += decoder.decode(value, { stream: true });
+        text2 += decoder.decode(value2, { stream: true });
       }
       text2 += decoder.decode();
       try {
@@ -845,10 +849,10 @@ function createProductAccount({
       try {
         const text2 = storage.getItem(SESSION_KEY2);
         if (text2 && text2.length > 65536) throw Error("INVALID_SESSION");
-        const value = JSON.parse(text2 || "null");
-        if (value) {
-          if (value.configKey !== binding() || typeof value.access_token !== "string" || !value.access_token || value.access_token.length > 16384 || value.refresh_token !== null && typeof value.refresh_token !== "string" || !Number.isFinite(value.expires_at)) throw Error("INVALID_SESSION");
-          session2 = { access_token: value.access_token, refresh_token: value.refresh_token, expires_at: value.expires_at };
+        const value2 = JSON.parse(text2 || "null");
+        if (value2) {
+          if (value2.configKey !== binding() || typeof value2.access_token !== "string" || !value2.access_token || value2.access_token.length > 16384 || value2.refresh_token !== null && typeof value2.refresh_token !== "string" || !Number.isFinite(value2.expires_at)) throw Error("INVALID_SESSION");
+          session2 = { access_token: value2.access_token, refresh_token: value2.refresh_token, expires_at: value2.expires_at };
         }
       } catch {
         storage.removeItem(SESSION_KEY2);
@@ -1060,6 +1064,39 @@ function createProductAccount({
       throw error;
     }
   }
+  async function requestClassroom(method, route, { classId = null, body } = {}) {
+    if (!pathApp || native) throw fault("CLASSROOM_UNSUPPORTED", "이 기능은 PATH 웹에서만 쓸 수 있어요.");
+    if (!snapshot.signedIn || !snapshot.accountId) throw fault("AUTH_REQUIRED", "SYNK ID로 로그인한 뒤 다시 눌러 주세요.");
+    if (typeof route !== "string" || !Object.hasOwn(CLASSROOM_ROUTES, route) || !CLASSROOM_ROUTES[route].includes(method)) throw fault("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    if (route === "care" ? typeof classId !== "string" || !CLASS_ID.test(classId) : classId !== null) throw fault("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    const hasBody = method === "POST";
+    if (hasBody ? !body || typeof body !== "object" || Array.isArray(body) : body !== void 0) throw fault("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    const text2 = hasBody ? JSON.stringify(body) : void 0;
+    if (hasBody && new TextEncoder().encode(text2).byteLength > CLASSROOM_MAX_BYTES) throw fault("INVALID_REQUEST", "보낼 내용이 너무 커요.");
+    const payload = hasBody ? JSON.parse(text2) : void 0;
+    if (hasBody && (!payload || typeof payload !== "object" || Array.isArray(payload) || !CLASSROOM_ACTIONS.includes(payload.action))) throw fault("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    const base = new URL(config.accountApiUrl);
+    const url = new URL(`/functions/v1/synk-classroom/api/${route === "care" ? "learner/care" : "classes"}`, base.origin);
+    if (route === "care") url.searchParams.set("classId", classId);
+    const expected = epoch, ownerId = snapshot.accountId;
+    guard(expected);
+    let token2 = session2?.access_token;
+    if (!token2) throw fault("AUTH_REQUIRED", "SYNK ID로 다시 로그인해 주세요.");
+    if (session2.expires_at <= now() + 3e4) token2 = await refresh(expected);
+    guard(expected);
+    let result = await send(url.href, token2, payload, { timeoutMs: 15e3 });
+    guard(expected);
+    if (result.response.status === 401 && session2?.refresh_token) {
+      token2 = session2.access_token !== token2 ? session2.access_token : await refresh(expected);
+      guard(expected);
+      result = await send(url.href, token2, payload, { timeoutMs: 15e3 });
+      guard(expected);
+    }
+    const data = result.data, status2 = result.response.status;
+    if (!result.response.ok || data?.ok !== true) throw fault(typeof data?.error?.code === "string" ? data.error.code : status2 === 401 || status2 === 403 ? "CLASSROOM_AUTH" : "CLASSROOM_UNAVAILABLE", "요청을 처리하지 못했어요.", { status: status2, retryable: status2 === 429 || status2 >= 500 });
+    if (Object.hasOwn(data, "accountId") && data.accountId !== ownerId) throw fault("ACCOUNT_CHANGED", "계정이 바뀌어 결과를 보이지 않았어요.");
+    return data;
+  }
   function dispose() {
     disposed = true;
     epoch++;
@@ -1070,11 +1107,11 @@ function createProductAccount({
     unsubscribe?.();
     stopRequests();
   }
-  return Object.freeze({ start, status, signIn, signOut, request, requestPush, requestTranslate, dispose });
+  return Object.freeze({ start, status, signIn, signOut, request, requestPush, requestTranslate, requestClassroom, dispose });
 }
 
 // experiences/synk-account/src/document-sync.mjs
-var validRevision = (value) => Number.isSafeInteger(value) && value >= 0;
+var validRevision = (value2) => Number.isSafeInteger(value2) && value2 >= 0;
 var failure = (code, revision2) => Object.assign(new Error(code), { code, ...validRevision(revision2) ? { revision: revision2 } : {} });
 var messages = {
   CARE_CLIENT_UPDATE_REQUIRED: "더 새 판의 앱에서 저장한 문구 보관함이나 안부 설정이 있어요. 지금 자료를 파일로 내보낸 뒤 페이지를 새로 고쳐 주세요.",
@@ -1110,20 +1147,20 @@ function createDocumentSync({ transport, storage, onState = () => {
 }, onRemoved = () => {
 }, validateState, emptyState, requiresConflictReview = () => false, preferRemoteOnOpen = false, scope, resource = null, cachePrefix, operations = { load: "careLoad", save: "careSave", delete: "careDelete" } }) {
   if (typeof validateState !== "function" || typeof emptyState !== "function" || typeof requiresConflictReview !== "function" || !scope || !cachePrefix) throw new TypeError("제품 기록 계약이 필요해요.");
-  const clone3 = (value) => validateState(value);
+  const clone3 = (value2) => validateState(value2);
   const PREFIX = cachePrefix;
   if (typeof transport !== "function") throw new TypeError("계정 저장 통로가 필요해요.");
   let active = null, generation = 0, localError = null;
   const records = /* @__PURE__ */ new Map(), knownKeys = /* @__PURE__ */ new Set();
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const localSummary = () => {
-    const all = [...records.values()], own = active ? all.filter((value) => value.accountId === active.accountId) : [];
+    const all = [...records.values()], own = active ? all.filter((value2) => value2.accountId === active.accountId) : [];
     return {
       count: active ? own.length : all.length,
-      pending: own.filter((value) => value.pending).length,
-      corrupt: own.filter((value) => value.corrupt).length,
+      pending: own.filter((value2) => value2.pending).length,
+      corrupt: own.filter((value2) => value2.corrupt).length,
       exportable: own.length,
-      unknown: all.filter((value) => !value.accountId).length,
+      unknown: all.filter((value2) => !value2.accountId).length,
       error: localError
     };
   };
@@ -1249,7 +1286,7 @@ function createDocumentSync({ transport, storage, onState = () => {
           baseRevision: record.cached.baseRevision,
           state: record.cached.state,
           entries: /* @__PURE__ */ new Map(),
-          itemCount: Object.values(record.cached.state).reduce((n, value) => n + (Array.isArray(value) ? value.length : 0), 0)
+          itemCount: Object.values(record.cached.state).reduce((n, value2) => n + (Array.isArray(value2) ? value2.length : 0), 0)
         };
         groups.set(signature, group);
       }
@@ -1859,32 +1896,32 @@ var DEMOS = Object.freeze(Object.fromEntries(GOAL_IDS.flatMap((goal) => ["a", "b
 var fail = (code = "INVALID_PATH_DOCUMENT") => {
   throw Object.assign(new TypeError(code), { code });
 };
-var object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-var exact = (value, keys) => object(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
-var wellFormed = (value) => {
-  for (let i = 0; i < value.length; i++) {
-    const code = value.charCodeAt(i);
+var object = (value2) => value2 !== null && typeof value2 === "object" && !Array.isArray(value2);
+var exact = (value2, keys) => object(value2) && Object.keys(value2).length === keys.length && keys.every((key) => Object.hasOwn(value2, key));
+var wellFormed = (value2) => {
+  for (let i = 0; i < value2.length; i++) {
+    const code = value2.charCodeAt(i);
     if (code >= 55296 && code <= 56319) {
-      const next = value.charCodeAt(++i);
+      const next = value2.charCodeAt(++i);
       if (!(next >= 56320 && next <= 57343)) return false;
     } else if (code >= 56320 && code <= 57343) return false;
   }
   return true;
 };
-var text = (value, max, empty = false) => typeof value === "string" && value.length <= max && (empty || value.trim().length > 0) && wellFormed(value) && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value);
-var iso = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value) && Number.isFinite(Date.parse(value));
-var revision = (value) => Number.isSafeInteger(value) && value >= 0;
-var sourceId = (value) => typeof value === "string" && /^[a-z0-9][a-z0-9-]{0,63}$/.test(value);
-var uniqueList = (value, max, valid) => Array.isArray(value) && value.length <= max && new Set(value).size === value.length && value.every(valid);
+var text = (value2, max, empty = false) => typeof value2 === "string" && value2.length <= max && (empty || value2.trim().length > 0) && wellFormed(value2) && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value2);
+var iso = (value2) => typeof value2 === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value2) && Number.isFinite(Date.parse(value2));
+var revision = (value2) => Number.isSafeInteger(value2) && value2 >= 0;
+var sourceId = (value2) => typeof value2 === "string" && /^[a-z0-9][a-z0-9-]{0,63}$/.test(value2);
+var uniqueList = (value2, max, valid) => Array.isArray(value2) && value2.length <= max && new Set(value2).size === value2.length && value2.every(valid);
 function jobSourceId(board, jobId) {
   if (!BOARDS.includes(board) || typeof jobId !== "string" || !/^[1-9][0-9]{0,19}$/.test(jobId)) fail();
   return `greenhouse-${board}-${jobId}`;
 }
-function isSafeJobUrl(value, board, jobId) {
+function isSafeJobUrl(value2, board, jobId) {
   try {
     jobSourceId(board, jobId);
-    if (!text(value, 2048) || /[\s\\\u0000-\u001f]/.test(value)) return false;
-    const url = new URL(value);
+    if (!text(value2, 2048) || /[\s\\\u0000-\u001f]/.test(value2)) return false;
+    const url = new URL(value2);
     if (url.protocol !== "https:" || url.username || url.password || url.hash || url.port) return false;
     if (["boards.greenhouse.io", "job-boards.greenhouse.io"].includes(url.hostname))
       return [`/${board}/jobs/${jobId}`, `/${board}/jobs/${jobId}/`].includes(url.pathname) && !url.search;
@@ -2046,7 +2083,7 @@ var ACCOUNT_CACHE_PREFIX = "synk-path-app-account:";
 var MAX_SAVED_JOBS2 = 100;
 var OPERATIONS = Object.freeze({ load: "pathLoad", save: "pathSave", delete: "pathDelete" });
 var fault2 = (code, message, extra = {}) => Object.assign(new Error(message), { code, ...extra });
-var clone = (value) => value === null || value === void 0 ? null : JSON.parse(JSON.stringify(value));
+var clone = (value2) => value2 === null || value2 === void 0 ? null : JSON.parse(JSON.stringify(value2));
 var same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 var publicError2 = (error) => error ? {
   code: typeof error.code === "string" ? error.code : "PATH_SESSION_ERROR",
@@ -2734,6 +2771,12 @@ function createPathSession(options = {}) {
     if (!acc || typeof acc.requestTranslate !== "function") throw fault2("TRANSLATE_UNSUPPORTED", "번역 초안을 만들 수 없어요.");
     return acc.requestTranslate(body);
   }
+  async function classroom(method, route, options2) {
+    if (disposed) throw fault2("PATH_SESSION_DISPOSED", "disposed");
+    const acc = account || await startAccount();
+    if (!acc || typeof acc.requestClassroom !== "function") throw fault2("CLASSROOM_UNSUPPORTED", "주간 안부를 쓸 수 없어요.");
+    return acc.requestClassroom(method, route, options2);
+  }
   return Object.freeze({
     document: () => clone(currentDoc()),
     status: snapshot,
@@ -2746,6 +2789,7 @@ function createPathSession(options = {}) {
     importGuest,
     studyRequest,
     translate: translate2,
+    classroom,
     exportGuest,
     exportCurrent,
     confirmBackup,
@@ -3003,9 +3047,9 @@ async function boundedFetch(fetcher, url, init, signal) {
       const dec = new TextDecoder();
       let total = 0;
       for (; ; ) {
-        const { done, value } = await reader.read();
+        const { done, value: value2 } = await reader.read();
         if (done) break;
-        total += value.byteLength;
+        total += value2.byteLength;
         if (total > MAX_BYTES) {
           try {
             await reader.cancel();
@@ -3013,7 +3057,7 @@ async function boundedFetch(fetcher, url, init, signal) {
           }
           throw fail3("too_large");
         }
-        text2 += dec.decode(value, { stream: true });
+        text2 += dec.decode(value2, { stream: true });
       }
       text2 += dec.decode();
     } else {
@@ -3817,20 +3861,20 @@ function normalizeProfile(raw) {
   }
   return out;
 }
-function setField(profile2, key, value) {
+function setField(profile2, key, value2) {
   const p = normalizeProfile(profile2);
   if (key === "topik") {
-    if (!(value === null || intIn2(value, 0, MAX_TOPIK))) throw new RangeError("topik");
-    p.topik = value;
+    if (!(value2 === null || intIn2(value2, 0, MAX_TOPIK))) throw new RangeError("topik");
+    p.topik = value2;
   } else if (key === "gradePct") {
-    if (!(value === null || intIn2(value, 0, 100))) throw new RangeError("gradePct");
-    p.gradePct = value;
+    if (!(value2 === null || intIn2(value2, 0, 100))) throw new RangeError("gradePct");
+    p.gradePct = value2;
   } else if (key === "fundsWon") {
-    if (!(value === null || intIn2(value, 0, MAX_FUNDS_WON))) throw new RangeError("fundsWon");
-    p.fundsWon = value;
+    if (!(value2 === null || intIn2(value2, 0, MAX_FUNDS_WON))) throw new RangeError("fundsWon");
+    p.fundsWon = value2;
   } else if (key === "education") {
-    if (!(value === null || EDUCATION_IDS.includes(value))) throw new RangeError("education");
-    p.education = value;
+    if (!(value2 === null || EDUCATION_IDS.includes(value2))) throw new RangeError("education");
+    p.education = value2;
   } else throw new RangeError("field");
   return p;
 }
@@ -4013,11 +4057,11 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   const transport = (operation, values) => request(operation, values || {});
   function wipe(id) {
     if (!id || !storage) return;
-    const head2 = STUDY_CACHE_PREFIX + encodeURIComponent(id), keys = [];
+    const head3 = STUDY_CACHE_PREFIX + encodeURIComponent(id), keys = [];
     try {
       for (let i = 0; i < storage.length; i++) {
         const k = storage.key(i);
-        if (k === head2 || typeof k === "string" && k.startsWith(head2 + ":")) keys.push(k);
+        if (k === head3 || typeof k === "string" && k.startsWith(head3 + ":")) keys.push(k);
       }
       for (const k of keys) storage.removeItem(k);
     } catch {
@@ -4348,55 +4392,55 @@ var MINOR_NOTE = [
   "Хэрэв 18 нас хүрээгүй бол асран хамгаалагч тань энэ мэдээллийг хамт уншиж, зөвшөөрөх ёстой. SYNK асран хамгаалагчийг тусад нь шалгахгүй."
 ];
 function renderStudyConsent(view) {
-  const en = view.lang === "en", L6 = (ko, e) => en ? e : ko;
+  const en = view.lang === "en", L7 = (ko, e) => en ? e : ko;
   const minor = view.minor === true || view.minor === false ? view.minor : null, guardian = view.guardian === true;
   const ready = minor === false || minor === true && guardian;
-  const rows = ITEMS.map(([id, hk, he, , tk, te]) => `<div class="sx-consent-row"><dt>${esc3(en ? he : hk)}</dt><dd>${esc3(en ? te : tk)}${id === "ask" ? ` · <a href="${PRIVACY_URL}" target="_blank" rel="noopener noreferrer">${L6("개인정보처리방침", "Privacy policy")}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a>` : ""}</dd></div>`).join("");
+  const rows = ITEMS.map(([id, hk, he, , tk, te]) => `<div class="sx-consent-row"><dt>${esc3(en ? he : hk)}</dt><dd>${esc3(en ? te : tk)}${id === "ask" ? ` · <a href="${PRIVACY_URL}" target="_blank" rel="noopener noreferrer">${L7("개인정보처리방침", "Privacy policy")}<span class="sr-only"> (${L7("새 탭에서 열림", "opens in new tab")})</span></a>` : ""}</dd></div>`).join("");
   const mn = `<details class="sx-past sx-consent-mn" lang="mn" data-fold="consent-mn"><summary>Монгол хэлээр унших</summary><h2 class="sx-h">Миний нөхцөлийг бүртгэлдээ хадгалах уу?</h2><dl class="sx-consent">${ITEMS.map(([, , , hm, , , tm]) => `<div class="sx-consent-row"><dt>${esc3(hm)}</dt><dd>${esc3(tm)}</dd></div>`).join("")}</dl><p class="sx-fine">${esc3(MINOR_NOTE[2])}</p></details>`;
-  const age = (id, ko, e, mnText) => `<button type="button" class="sx-btn2 sx-consent-age" aria-pressed="${id === "minor" === minor && minor !== null}" data-action="consentAge" data-id="${id}"><span class="sx-consent-main"><span class="sx-on">${ON}</span>${esc3(L6(ko, e))}</span><small lang="mn">${esc3(mnText)}</small></button>`;
-  const guardianBox = minor === true ? `<button type="button" class="sx-consent-guardian" role="checkbox" aria-checked="${guardian}" data-action="consentGuardian"><span class="sx-consent-box">${ON}</span><span class="sx-consent-text"><span>${esc3(L6("보호자가 이 내용을 함께 읽고 동의했어요", "A parent or guardian read this with me and agreed"))}</span><small lang="mn">Асран хамгаалагч маань энэ мэдээллийг хамт уншиж, зөвшөөрсөн</small></span></button>` : "";
+  const age = (id, ko, e, mnText) => `<button type="button" class="sx-btn2 sx-consent-age" aria-pressed="${id === "minor" === minor && minor !== null}" data-action="consentAge" data-id="${id}"><span class="sx-consent-main"><span class="sx-on">${ON}</span>${esc3(L7(ko, e))}</span><small lang="mn">${esc3(mnText)}</small></button>`;
+  const guardianBox = minor === true ? `<button type="button" class="sx-consent-guardian" role="checkbox" aria-checked="${guardian}" data-action="consentGuardian"><span class="sx-consent-box">${ON}</span><span class="sx-consent-text"><span>${esc3(L7("보호자가 이 내용을 함께 읽고 동의했어요", "A parent or guardian read this with me and agreed"))}</span><small lang="mn">Асран хамгаалагч маань энэ мэдээллийг хамт уншиж, зөвшөөрсөн</small></span></button>` : "";
   const error = view.error ? `<p class="sx-store is-warn" role="alert">${esc3(view.error)}</p>` : "";
-  const why = minor === null ? [L6("나이를 고르면 저장할 수 있어요.", "Choose your age to save."), "Насаа сонговол хадгалах боломжтой."] : minor === true && !guardian ? [L6("보호자 확인을 누르면 저장할 수 있어요.", "Tick the guardian check to save."), "Асран хамгаалагчийн зөвшөөрлийн нүдийг чагталбал хадгалах боломжтой."] : null;
+  const why = minor === null ? [L7("나이를 고르면 저장할 수 있어요.", "Choose your age to save."), "Насаа сонговол хадгалах боломжтой."] : minor === true && !guardian ? [L7("보호자 확인을 누르면 저장할 수 있어요.", "Tick the guardian check to save."), "Асран хамгаалагчийн зөвшөөрлийн нүдийг чагталбал хадгалах боломжтой."] : null;
   const whyLine = why ? `<p class="sx-fine sx-consent-why" id="sx-consent-why">${esc3(why[0])} <span lang="mn">${esc3(why[1])}</span></p>` : "";
   return `<div class="sx">
-<button type="button" class="sx-back" data-action="consentRefuse">${BACK}${L6("돌아가기", "Back")}</button>
-<header class="sx-head"><p class="sx-kicker">${L6("계정에 저장", "Save to account")}</p><h1 class="sx-title page-title" tabindex="-1">${L6("내 조건을 계정에 저장할까요?", "Save your conditions to your account?")}</h1></header>
+<button type="button" class="sx-back" data-action="consentRefuse">${BACK}${L7("돌아가기", "Back")}</button>
+<header class="sx-head"><p class="sx-kicker">${L7("계정에 저장", "Save to account")}</p><h1 class="sx-title page-title" tabindex="-1">${L7("내 조건을 계정에 저장할까요?", "Save your conditions to your account?")}</h1></header>
 <dl class="sx-consent">${rows}</dl>
 ${mn}
-<fieldset class="sx-consent-ages"><legend class="sx-h">${L6("나이", "Age")}</legend><p class="sx-fine">${esc3(L6(MINOR_NOTE[0], MINOR_NOTE[1]))}</p><div class="sx-row2">${age("adult", "만 18세 이상이에요", "I am 18 or older", "Би 18 нас хүрсэн")}${age("minor", "만 18세 미만이에요", "I am under 18", "Би 18 нас хүрээгүй")}</div>${guardianBox}</fieldset>
+<fieldset class="sx-consent-ages"><legend class="sx-h">${L7("나이", "Age")}</legend><p class="sx-fine">${esc3(L7(MINOR_NOTE[0], MINOR_NOTE[1]))}</p><div class="sx-row2">${age("adult", "만 18세 이상이에요", "I am 18 or older", "Би 18 нас хүрсэн")}${age("minor", "만 18세 미만이에요", "I am under 18", "Би 18 нас хүрээгүй")}</div>${guardianBox}</fieldset>
 ${error}
 ${whyLine}
-<div class="sx-row2 sx-consent-actions"><button type="button" class="sx-cta" data-action="consentSave"${why ? ' aria-describedby="sx-consent-why"' : ""}${ready && !view.busy ? "" : ' disabled aria-disabled="true"'}><span class="sx-consent-main">${view.busy ? L6("저장하는 중…", "Saving…") : L6("계정에 저장", "Save to account")}</span><small lang="mn">Бүртгэлдээ хадгалах</small></button><button type="button" class="sx-btn2 line" data-action="consentRefuse"><span class="sx-consent-main">${L6("이 탭에만 두기", "Keep in this tab only")}</span><small lang="mn">Зөвхөн энэ табд үлдээх</small></button></div>
+<div class="sx-row2 sx-consent-actions"><button type="button" class="sx-cta" data-action="consentSave"${why ? ' aria-describedby="sx-consent-why"' : ""}${ready && !view.busy ? "" : ' disabled aria-disabled="true"'}><span class="sx-consent-main">${view.busy ? L7("저장하는 중…", "Saving…") : L7("계정에 저장", "Save to account")}</span><small lang="mn">Бүртгэлдээ хадгалах</small></button><button type="button" class="sx-btn2 line" data-action="consentRefuse"><span class="sx-consent-main">${L7("이 탭에만 두기", "Keep in this tab only")}</span><small lang="mn">Зөвхөн энэ табд үлдээх</small></button></div>
 </div>`;
 }
 function renderStudyNotices(view) {
-  const en = view.lang === "en", L6 = (ko, e) => en ? e : ko;
+  const en = view.lang === "en", L7 = (ko, e) => en ? e : ko;
   const out = [];
-  if (view.blocked) out.push(`<div class="notice error" role="alert"><p>${L6("계정에 저장한 조건을 지금 불러오지 못했어요. 연결을 확인하고 「다시 시도」를 눌러 주세요. 그동안은 조건을 고칠 수 없어요.", "Your saved conditions could not be loaded right now. Check your connection and press Retry. Until then, conditions cannot be changed.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyAccountRetry">${L6("다시 시도", "Retry")}</button></div></div>`);
-  if (view.drafts) out.push(`<div class="notice" role="status"><p>${L6("이 탭에 계정에 올라가지 않은 조건 변경이 남아 있는데, 그사이 계정 쪽도 바뀌었어요. 어느 쪽을 쓸까요?", "This tab has condition changes that never reached your account, and your account changed in the meantime. Which should we use?")}</p><div class="actions"><button type="button" class="secondary" data-action="studyDraftAccount">${L6("계정 것 쓰기", "Use the account")}</button><button type="button" class="secondary" data-action="studyDraftPick">${L6("남은 변경 쓰기", "Use the unsent changes")}</button></div></div>`);
-  if (view.choice) out.push(`<div class="notice" role="status"><p>${L6("이 탭에서 넣은 조건이 계정에 저장된 것과 달라요. 어느 쪽을 쓸까요?", "The conditions in this tab differ from the ones saved to your account. Which should we use?")}</p><div class="actions"><button type="button" class="secondary" data-action="studyUseAccount">${L6("계정 것 쓰기", "Use the account")}</button><button type="button" class="secondary" data-action="studyUseTab">${L6("이 탭 것으로 바꾸기", "Replace with this tab")}</button></div></div>`);
-  if (view.deleted) out.push(`<div class="notice" role="status"><p>${L6("계정의 유학 준비 자료가 다른 곳에서 지워졌어요. 이제 넣는 조건은 이 탭에만 남아요.", "Your study data was deleted from your account elsewhere. Conditions you add now stay in this tab only.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyNoticeClose">${L6("알겠어요", "OK")}</button></div></div>`);
-  if (view.ask) out.push(`<div class="notice" role="status"><p>${L6("이 조건을 계정에 저장하면 다른 기기에서도 이어서 볼 수 있어요. 저장하기 전에 무엇을 어디에 두는지 읽어 주세요.", "If you save these conditions to your account, you can continue on other devices. Before saving, please read what is stored and where.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyConsentOpen">${L6("읽고 정하기", "Read and decide")}</button><button type="button" class="secondary" data-action="consentRefuse">${L6("이 탭에만 두기", "Keep in this tab only")}</button></div></div>`);
-  if (view.pending) out.push(`<div class="notice" role="status"><p>${L6("아직 계정에 올라가지 않은 변경이 있어요. 연결이 돌아오면 다시 보내요.", "Some changes are not in your account yet. They are sent again when your connection is back.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyAccountRetry">${L6("지금 다시 보내기", "Send again now")}</button></div></div>`);
+  if (view.blocked) out.push(`<div class="notice error" role="alert"><p>${L7("계정에 저장한 조건을 지금 불러오지 못했어요. 연결을 확인하고 「다시 시도」를 눌러 주세요. 그동안은 조건을 고칠 수 없어요.", "Your saved conditions could not be loaded right now. Check your connection and press Retry. Until then, conditions cannot be changed.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyAccountRetry">${L7("다시 시도", "Retry")}</button></div></div>`);
+  if (view.drafts) out.push(`<div class="notice" role="status"><p>${L7("이 탭에 계정에 올라가지 않은 조건 변경이 남아 있는데, 그사이 계정 쪽도 바뀌었어요. 어느 쪽을 쓸까요?", "This tab has condition changes that never reached your account, and your account changed in the meantime. Which should we use?")}</p><div class="actions"><button type="button" class="secondary" data-action="studyDraftAccount">${L7("계정 것 쓰기", "Use the account")}</button><button type="button" class="secondary" data-action="studyDraftPick">${L7("남은 변경 쓰기", "Use the unsent changes")}</button></div></div>`);
+  if (view.choice) out.push(`<div class="notice" role="status"><p>${L7("이 탭에서 넣은 조건이 계정에 저장된 것과 달라요. 어느 쪽을 쓸까요?", "The conditions in this tab differ from the ones saved to your account. Which should we use?")}</p><div class="actions"><button type="button" class="secondary" data-action="studyUseAccount">${L7("계정 것 쓰기", "Use the account")}</button><button type="button" class="secondary" data-action="studyUseTab">${L7("이 탭 것으로 바꾸기", "Replace with this tab")}</button></div></div>`);
+  if (view.deleted) out.push(`<div class="notice" role="status"><p>${L7("계정의 유학 준비 자료가 다른 곳에서 지워졌어요. 이제 넣는 조건은 이 탭에만 남아요.", "Your study data was deleted from your account elsewhere. Conditions you add now stay in this tab only.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyNoticeClose">${L7("알겠어요", "OK")}</button></div></div>`);
+  if (view.ask) out.push(`<div class="notice" role="status"><p>${L7("이 조건을 계정에 저장하면 다른 기기에서도 이어서 볼 수 있어요. 저장하기 전에 무엇을 어디에 두는지 읽어 주세요.", "If you save these conditions to your account, you can continue on other devices. Before saving, please read what is stored and where.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyConsentOpen">${L7("읽고 정하기", "Read and decide")}</button><button type="button" class="secondary" data-action="consentRefuse">${L7("이 탭에만 두기", "Keep in this tab only")}</button></div></div>`);
+  if (view.pending) out.push(`<div class="notice" role="status"><p>${L7("아직 계정에 올라가지 않은 변경이 있어요. 연결이 돌아오면 다시 보내요.", "Some changes are not in your account yet. They are sent again when your connection is back.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyAccountRetry">${L7("지금 다시 보내기", "Send again now")}</button></div></div>`);
   return out.join("");
 }
 var NETWORK_CODES = /* @__PURE__ */ new Set(["NETWORK", "OFFLINE", "ACCOUNT_UNAVAILABLE"]);
 function renderStudyAccountSettings(view) {
-  const en = view.lang === "en", L6 = (ko, e) => en ? e : ko;
-  const box = (body) => `<section class="settings-group"><h2>${L6("유학 준비 자료", "Study data")}</h2>${body}</section>`;
-  const retry = `<button type="button" class="btn-line" data-action="studyAccountRetry">${L6("다시 시도", "Retry")}</button>`;
+  const en = view.lang === "en", L7 = (ko, e) => en ? e : ko;
+  const box = (body) => `<section class="settings-group"><h2>${L7("유학 준비 자료", "Study data")}</h2>${body}</section>`;
+  const retry = `<button type="button" class="btn-line" data-action="studyAccountRetry">${L7("다시 시도", "Retry")}</button>`;
   if (view.phase === "consented") {
     const when = view.consent?.at ? new Date(view.consent.at) : null;
     const at = when && !Number.isNaN(when.getTime()) ? `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, "0")}-${String(when.getDate()).padStart(2, "0")}` : "";
-    return box(`<p>${L6(`「내 조건」 · 「다가오는 날」 · 고른 과정 · 서류 표시를 계정에 저장하고 있어요(동의 ${esc3(at)}). 다른 기기에서도 보여요.`, `Your conditions, upcoming dates, the program you picked and your marks are saved to your account (consent ${esc3(at)}). They show on your other devices too.`)}</p><button type="button" class="btn-line danger" data-action="studyAccountDelete">${L6("계정의 유학 준비 자료 지우기", "Delete study data from account")}</button>`);
+    return box(`<p>${L7(`「내 조건」 · 「다가오는 날」 · 고른 과정 · 서류 표시를 계정에 저장하고 있어요(동의 ${esc3(at)}). 다른 기기에서도 보여요.`, `Your conditions, upcoming dates, the program you picked and your marks are saved to your account (consent ${esc3(at)}). They show on your other devices too.`)}</p><button type="button" class="btn-line danger" data-action="studyAccountDelete">${L7("계정의 유학 준비 자료 지우기", "Delete study data from account")}</button>`);
   }
-  if (view.phase === "choose") return box(`<p>${L6("이 탭에 계정에 올라가지 않은 조건 변경이 남아 있어요. 고르기 전에는 조건을 고칠 수 없어요.", "This tab has condition changes that never reached your account. You cannot change conditions until you choose.")}</p><div class="actions"><button type="button" class="btn-line" data-action="studyDraftAccount">${L6("계정 것 쓰기", "Use the account")}</button><button type="button" class="btn-line" data-action="studyDraftPick">${L6("남은 변경 쓰기", "Use the unsent changes")}</button></div>`);
-  if (view.store === "wait") return box(`<p class="meta">${L6("계정에 저장한 조건을 불러오는 중이에요.", "Loading the conditions saved to your account.")}</p>`);
-  if (view.store === "blocked") return box(`<p>${L6("계정에 저장한 조건을 지금 불러오지 못했어요. 그동안은 조건을 고칠 수 없어요.", "Your saved conditions could not be loaded right now. Until then, conditions cannot be changed.")}</p>${retry}`);
-  if (view.phase === "none") return box(`<p>${L6("계정에 저장하면 다른 기기에서도 이어서 볼 수 있어요.", "Save them to your account to continue on other devices.")}</p><button type="button" class="btn-line" data-action="studyConsentOpen">${L6("계정에 저장하기", "Save to account")}</button>`);
-  if (view.phase === "paused" && NETWORK_CODES.has(view.errorCode)) return box(`<p>${L6("계정에 연결하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", "Could not reach your account. Check your connection and try again.")}</p>${retry}`);
+  if (view.phase === "choose") return box(`<p>${L7("이 탭에 계정에 올라가지 않은 조건 변경이 남아 있어요. 고르기 전에는 조건을 고칠 수 없어요.", "This tab has condition changes that never reached your account. You cannot change conditions until you choose.")}</p><div class="actions"><button type="button" class="btn-line" data-action="studyDraftAccount">${L7("계정 것 쓰기", "Use the account")}</button><button type="button" class="btn-line" data-action="studyDraftPick">${L7("남은 변경 쓰기", "Use the unsent changes")}</button></div>`);
+  if (view.store === "wait") return box(`<p class="meta">${L7("계정에 저장한 조건을 불러오는 중이에요.", "Loading the conditions saved to your account.")}</p>`);
+  if (view.store === "blocked") return box(`<p>${L7("계정에 저장한 조건을 지금 불러오지 못했어요. 그동안은 조건을 고칠 수 없어요.", "Your saved conditions could not be loaded right now. Until then, conditions cannot be changed.")}</p>${retry}`);
+  if (view.phase === "none") return box(`<p>${L7("계정에 저장하면 다른 기기에서도 이어서 볼 수 있어요.", "Save them to your account to continue on other devices.")}</p><button type="button" class="btn-line" data-action="studyConsentOpen">${L7("계정에 저장하기", "Save to account")}</button>`);
+  if (view.phase === "paused" && NETWORK_CODES.has(view.errorCode)) return box(`<p>${L7("계정에 연결하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", "Could not reach your account. Check your connection and try again.")}</p>${retry}`);
   if (view.phase === "paused") return "";
-  if (view.phase === "error") return box(`<p>${L6("계정 상태를 확인하지 못했어요.", "Could not check your account.")}</p>${retry}`);
+  if (view.phase === "error") return box(`<p>${L7("계정 상태를 확인하지 못했어요.", "Could not check your account.")}</p>${retry}`);
   return "";
 }
 
@@ -5173,12 +5217,12 @@ var CAL = svg2('<rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3
 function ctx(view) {
   const now = view.now || /* @__PURE__ */ new Date();
   const en = view.lang === "en";
-  const L6 = (ko, e) => en ? e : ko;
+  const L7 = (ko, e) => en ? e : ko;
   const pick2 = (o) => o ? en ? o.en : o.ko : "";
   const won = (n) => en ? `₩${n.toLocaleString("en-US")}` : n < 1e4 ? `${n.toLocaleString("ko-KR")}원` : n % 1e4 === 0 ? `${(n / 1e4).toLocaleString("ko-KR")}만 원` : `${Math.floor(n / 1e4).toLocaleString("ko-KR")}만 ${(n % 1e4).toLocaleString("ko-KR")}원`;
   const thisYear = Number(new Date((now instanceof Date ? now.getTime() : new Date(now).getTime()) + 9 * 36e5).toISOString().slice(0, 4));
   const md = (d) => monthDay(d, en, thisYear);
-  return { now, en, L: L6, pick: pick2, won, md, posts: view.posts || [], programs: view.programs || [], rules: view.rules || [], profile: view.profile, lang: en ? "en" : "ko", condOn: view.condOn !== false, store: ["account", "blocked", "wait"].includes(view.store) ? view.store : "tab", storeNote: String(view.storeNote || ""), persisted: view.persisted !== false, note: typeof view.note === "string" ? view.note : "" };
+  return { now, en, L: L7, pick: pick2, won, md, posts: view.posts || [], programs: view.programs || [], rules: view.rules || [], profile: view.profile, lang: en ? "en" : "ko", condOn: view.condOn !== false, store: ["account", "blocked", "wait"].includes(view.store) ? view.store : "tab", storeNote: String(view.storeNote || ""), persisted: view.persisted !== false, note: typeof view.note === "string" ? view.note : "" };
 }
 var channelOf = (id) => CHANNELS.find((c) => c.id === id) || null;
 var newTab = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
@@ -5461,10 +5505,10 @@ var ON3 = svg3('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
 function ctx2(view) {
   const now = view.now || /* @__PURE__ */ new Date();
   const en = view.lang === "en";
-  const L6 = (ko, e) => en ? e : ko;
+  const L7 = (ko, e) => en ? e : ko;
   const pick2 = (o) => o ? en ? o.en : o.ko : "";
   const thisYear = Number(new Date((now instanceof Date ? now.getTime() : new Date(now).getTime()) + 9 * 36e5).toISOString().slice(0, 4));
-  return { now, en, L: L6, pick: pick2, md: (d) => monthDay(d, en, thisYear), profile: view.profile || {}, programs: view.programs || [], posts: view.posts || [], persisted: view.persisted !== false, store: ["account", "blocked", "wait"].includes(view.store) ? view.store : "tab", storeNote: String(view.storeNote || ""), note: typeof view.note === "string" ? view.note : "" };
+  return { now, en, L: L7, pick: pick2, md: (d) => monthDay(d, en, thisYear), profile: view.profile || {}, programs: view.programs || [], posts: view.posts || [], persisted: view.persisted !== false, store: ["account", "blocked", "wait"].includes(view.store) ? view.store : "tab", storeNote: String(view.storeNote || ""), note: typeof view.note === "string" ? view.note : "" };
 }
 var newTab2 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
 var STAGE = {
@@ -5512,7 +5556,7 @@ function stageBlock(stage, t2, T2, done, counts) {
   const src = stage === "visa" ? t2.set.visa : t2.set.program;
   const c = counts[stage];
   const label2 = stage === "visa" ? `${T2.pick(STAGE.visa)} · ${T2.pick(t2.set.visa.name)}` : T2.pick(STAGE[stage]);
-  const head2 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}">${esc5(label2)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
+  const head3 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}">${esc5(label2)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
   const meta = `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc5(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc5(T2.pick(src.source.title))}${newTab2(T2)}</a> · ${T2.L("확인", "checked")} ${esc5(src.checkedAt)}${stage !== "visa" && t2.set.program.term ? ` · ${esc5(T2.pick(t2.set.program.term))}` : ""}</p>`;
   const stale = isStalePost({ checkedAt: src.checkedAt }, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : "";
   const rules = stage !== "admitted" && ((src.rules || []).length || (src.unclear || []).length) ? `<ul class="sx-rules">${(src.rules || []).map((r) => `<li>${esc5(T2.pick(r))}</li>`).join("")}${(src.unclear || []).map((r) => `<li class="is-unclear"><b>${T2.L("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b> ${esc5(T2.pick(r))}</li>`).join("")}</ul>` : "";
@@ -5525,7 +5569,7 @@ function stageBlock(stage, t2, T2, done, counts) {
   }
   const marked = folds.filter((d) => done.has(d.id)).length;
   const foldedList = folds.length ? `<details class="sx-past sx-folded" data-fold="docs-${stage}"><summary>${T2.L(`해당하는 사람만 내는 서류 ${folds.length}개`, `${folds.length} document${folds.length === 1 ? "" : "s"} only some applicants submit`)}${marked ? T2.L(` · ${marked}개 표시`, ` · ${marked} marked`) : ""}</summary><ul class="sx-docs">${folds.map((d) => docRow(d, T2, done)).join("")}</ul></details>` : "";
-  return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}">${head2}${meta}${stale}${docs.length ? progress : ""}${rules}${docs.length ? `<ul class="sx-docs">${docs.map((d) => docRow(d, T2, done)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
+  return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}">${head3}${meta}${stale}${docs.length ? progress : ""}${rules}${docs.length ? `<ul class="sx-docs">${docs.map((d) => docRow(d, T2, done)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
 }
 function storeNote(T2) {
   if ((T2.store === "blocked" || T2.store === "wait") && T2.storeNote) return `<p class="sx-fine">${esc5(T2.storeNote)}</p>`;
@@ -5892,30 +5936,30 @@ var mnLine = (a) => `<span class="sx-mn" lang="mn">${esc6(a[2])}</span>`;
 var both = (en, a, tag2 = "p", cls = "") => `<${tag2}${cls ? ` class="${cls}"` : ""}><span>${esc6(pick3(en, a))}</span>${mnLine(a)}</${tag2}>`;
 var reasonKeys = (row2) => row2.reasons.flatMap((r) => r === "differs" ? [row2.reason === "term" ? "changed" : row2.reason === "missing" || row2.reason === "added" ? row2.reason : "meaning"] : [r]);
 function renderTranslate(view) {
-  const en = view.lang === "en", L6 = (ko, e) => en ? e : ko, P = (a) => pick3(en, a);
+  const en = view.lang === "en", L7 = (ko, e) => en ? e : ko, P = (a) => pick3(en, a);
   const tr = view.tr || {};
-  const back = `<button type="button" class="sx-back" data-action="trLeave">${BACK4}${L6("내 길", "My path")}</button>`;
-  const head2 = `<header class="sx-head"><p class="sx-kicker">${esc6(P(M.kicker))}</p><h1 class="sx-title page-title" id="tr-title" tabindex="-1">${esc6(en ? view.docName?.en : view.docName?.ko)}</h1>${both(en, M.lead, "p", "sx-lead")}</header>`;
+  const back = `<button type="button" class="sx-back" data-action="trLeave">${BACK4}${L7("내 길", "My path")}</button>`;
+  const head3 = `<header class="sx-head"><p class="sx-kicker">${esc6(P(M.kicker))}</p><h1 class="sx-title page-title" id="tr-title" tabindex="-1">${esc6(en ? view.docName?.en : view.docName?.ko)}</h1>${both(en, M.lead, "p", "sx-lead")}</header>`;
   if (!view.signedIn) {
-    return `<div class="sx sx-tr">${back}${head2}${both(en, M.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L6("SYNK ID로 로그인", "Sign in with SYNK ID")}</button></div>`;
+    return `<div class="sx sx-tr">${back}${head3}${both(en, M.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L7("SYNK ID로 로그인", "Sign in with SYNK ID")}</button></div>`;
   }
   const busy = tr.phase === "sending";
   const notice = tr.notice ? `<p class="sx-store is-warn" role="status"><span>${esc6(P(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable)}</p>` : "";
   const rules = (view.rules || []).length ? `<section class="sx-tr-rules" aria-labelledby="sx-tr-rules-h"><h2 class="sx-h" id="sx-tr-rules-h">${esc6(P(M.rules))}</h2><ul class="sx-rules">${view.rules.map((r) => `<li>${esc6(en ? r.en : r.ko)}</li>`).join("")}</ul></section>` : "";
-  if (tr.phase === "draft" && Array.isArray(tr.rows)) return `<div class="sx sx-tr">${back}${head2}${notice}${renderDraft(tr, en, rules)}${both(en, M.fine, "p", "sx-fine")}</div>`;
+  if (tr.phase === "draft" && Array.isArray(tr.rows)) return `<div class="sx sx-tr">${back}${head3}${notice}${renderDraft(tr, en, rules)}${both(en, M.fine, "p", "sx-fine")}</div>`;
   const err = tr.error ? `<p class="sx-err" id="tr-err" role="alert"><span>${esc6(P(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable)}</p>` : "";
   const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="tr-age-${a}" name="tr-age" value="${a}" data-action="trAge"${tr.age === a ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc6(P(M[a]))}<span class="sx-mn" lang="mn">${esc6(M[a][2])}</span></span></label>`).join("");
   const item2 = (k, t2) => `<div class="sx-tr-item"><dt>${esc6(P(M[k]))}</dt><dd><span>${esc6(P(M[t2]))}</span>${mnLine(M[t2])}</dd></div>`;
   const ready = tr.age === "adult" || tr.age === "teen" && tr.guardian;
   const canSend = !busy && ready && tr.agree === true && String(tr.text || "").trim().length > 0;
   const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-tr-consent-h"><h2 class="sx-h" id="sx-tr-consent-h">${esc6(P(M.consentTitle))}<span class="sx-mn" lang="mn">${esc6(M.consentTitle[2])}</span></h2>
-<dl class="sx-tr-items">${item2("what", "whatText")}${item2("who", "whoText")}${item2("keep", "keepText")}${item2("no", "noText")}<div class="sx-tr-item"><dt>${esc6(P(M.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL2}" target="_blank" rel="noopener noreferrer">${L6("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
+<dl class="sx-tr-items">${item2("what", "whatText")}${item2("who", "whoText")}${item2("keep", "keepText")}${item2("no", "noText")}<div class="sx-tr-item"><dt>${esc6(P(M.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL2}" target="_blank" rel="noopener noreferrer">${L7("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L7("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
 <fieldset class="sx-tr-age"><legend>${esc6(P(M.age))}</legend>${ages}</fieldset>
 ${tr.age === "under14" ? both(en, M.under14Note, "p", "sx-store is-warn") : ""}
 ${tr.age === "teen" ? `<label class="sx-check"><input type="checkbox" id="tr-guardian" data-action="trGuardian"${tr.guardian ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc6(P(M.guardian))}</span>${mnLine(M.guardian)}</span></label>` : ""}
 ${tr.age && tr.age !== "under14" ? `<label class="sx-check"><input type="checkbox" id="tr-agree" data-action="trAgree"${tr.agree ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc6(P(M.agree))}</span>${mnLine(M.agree)}</span></label>` : ""}</section>`;
   const kinds = view.kindChoice ? `<fieldset class="sx-tr-kind"><legend>${esc6(P(M.kind))}</legend>${["grad", "transcript"].map((k) => `<label class="sx-choice"><input type="radio" id="tr-kind-${k}" name="tr-kind" value="${k}" data-action="trKind"${tr.kind === k ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc6(P(M[k]))}<span class="sx-mn" lang="mn">${esc6(M[k][2])}</span></span></label>`).join("")}</fieldset>` : "";
-  return `<div class="sx sx-tr">${back}${head2}
+  return `<div class="sx sx-tr">${back}${head3}
 ${rules}
 <section class="sx-tr-how" aria-labelledby="sx-tr-how-h"><h2 class="sx-h" id="sx-tr-how-h">${esc6(P(M.howTitle))}</h2>${both(en, M.how1, "p", "sx-fine")}${both(en, M.how2, "p", "sx-fine")}</section>
 ${kinds}
@@ -5932,7 +5976,7 @@ function countText(text2, en) {
   return en ? `${lines} lines · ${n.toLocaleString("en-US")} / ${MAX_TOTAL_CHARS.toLocaleString("en-US")} characters` : `${lines}줄 · ${n.toLocaleString("ko-KR")} / ${MAX_TOTAL_CHARS.toLocaleString("ko-KR")}자`;
 }
 function renderDraft(tr, en, rules) {
-  const P = (a) => pick3(en, a), L6 = (ko, e) => en ? e : ko;
+  const P = (a) => pick3(en, a), L7 = (ko, e) => en ? e : ko;
   const rows = tr.rows;
   const flagged = rows.filter((r) => reasonKeys(r).length).length;
   const meaning = rows.filter((r) => r.verdict === "differs" || r.verdict === "unsure").length;
@@ -5958,12 +6002,12 @@ function renderDraft(tr, en, rules) {
 <ol class="sx-tr-rows">${list}</ol>${tools}${tr.copied === "copied" || tr.copied === "copyFail" ? `<p class="sx-note" role="status"><span>${esc6(P(M[tr.copied]))}</span>${mnLine(M[tr.copied])}</p>` : ""}${leftLine(tr, en)}</section>`;
 }
 function draftText(rows, docName) {
-  const head2 = ["[번역 초안 — 번역본이 아닙니다. 번역자가 원문과 대조해 고쳐야 합니다.]", "[Орчуулгын ноорог — албан ёсны орчуулга биш. Орчуулагч эх хувьтай тулгаж засах ёстой.]"];
+  const head3 = ["[번역 초안 — 번역본이 아닙니다. 번역자가 원문과 대조해 고쳐야 합니다.]", "[Орчуулгын ноорог — албан ёсны орчуулга биш. Орчуулагч эх хувьтай тулгаж засах ёстой.]"];
   const body = rows.flatMap((r) => {
     const keys = reasonKeys(r);
     return [`${r.i + 1}. ${r.ko}`, `   원문: ${r.source}`, ...keys.length ? [`   확인 필요: ${keys.map((k) => REASON_TEXT[k][0]).join(" ")}`] : []];
   });
-  return [...head2, `${docName?.ko || ""}`.trim(), "", ...body, "", ...head2].join("\n") + "\n";
+  return [...head3, `${docName?.ko || ""}`.trim(), "", ...body, "", ...head3].join("\n") + "\n";
 }
 
 // experiences/path-app/doc-check.mjs
@@ -6129,24 +6173,24 @@ var both2 = (en, a, tag2 = "p", cls = "") => `<${tag2}${cls ? ` class="${cls}"` 
 var dcMarkKey = (lang, i) => `${lang === "en" ? "en" : "ko"}:${i}`;
 var dcCanSend = (dc) => dc.phase !== "sending" && (dc.age === "adult" || dc.age === "teen" && dc.guardian === true) && dc.agree === true && String(dc.text || "").trim().length > 0;
 function renderDocCheck(view) {
-  const en = view.lang === "en", L6 = (ko, e) => en ? e : ko, P = (a) => pick32(en, a), pick2 = (o) => o ? en ? o.en : o.ko : "";
+  const en = view.lang === "en", L7 = (ko, e) => en ? e : ko, P = (a) => pick32(en, a), pick2 = (o) => o ? en ? o.en : o.ko : "";
   const { doc: doc2, src } = view, dc = view.dc || {};
   const line = (label2, o) => o ? `<p class="sx-doc-line"><b>${label2}</b> ${esc7(pick2(o))}</p>` : "";
-  const head2 = `<button type="button" class="sx-back" data-action="dcLeave">${BACK5}${L6("내 길", "My path")}</button>
-<header class="sx-head"><p class="sx-kicker">${esc7(P(M2.kicker))} · ${esc7(pick2(view.programName))}</p><h1 class="sx-title page-title" id="dc-title" tabindex="-1">${esc7(pick2(doc2.name))}</h1>${both2(en, M2.lead, "p", "sx-lead")}${doc2.only ? line(L6("해당자", "Who"), doc2.only.cond) : ""}${line(L6("구하는 곳", "Where to get it"), doc2.from)}</header>`;
+  const head3 = `<button type="button" class="sx-back" data-action="dcLeave">${BACK5}${L7("내 길", "My path")}</button>
+<header class="sx-head"><p class="sx-kicker">${esc7(P(M2.kicker))} · ${esc7(pick2(view.programName))}</p><h1 class="sx-title page-title" id="dc-title" tabindex="-1">${esc7(pick2(doc2.name))}</h1>${both2(en, M2.lead, "p", "sx-lead")}${doc2.only ? line(L7("해당자", "Who"), doc2.only.cond) : ""}${line(L7("구하는 곳", "Where to get it"), doc2.from)}</header>`;
   const band = `<div class="sx-tr-band" role="note"><b>${esc7(P(M2.band))}</b>${mnLine2(M2.band[2])}</div>`;
-  const source = `<p class="sx-src"><b>${L6("출처", "Source")}</b> <a href="${esc7(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc7(pick2(src.source.title))}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a> · ${L6("확인", "checked")} ${esc7(src.checkedAt)}${src.term ? ` · ${esc7(pick2(src.term))}` : ""}</p>
-${src.status ? `<p class="sx-note is-box">${esc7(pick2(src.status))}</p>` : ""}${isStalePost({ checkedAt: src.checkedAt }, view.now) ? `<p class="sx-note is-box">${L6("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : ""}${line(L6("물을 곳", "Ask"), src.ask)}`;
+  const source = `<p class="sx-src"><b>${L7("출처", "Source")}</b> <a href="${esc7(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc7(pick2(src.source.title))}<span class="sr-only"> (${L7("새 탭에서 열림", "opens in new tab")})</span></a> · ${L7("확인", "checked")} ${esc7(src.checkedAt)}${src.term ? ` · ${esc7(pick2(src.term))}` : ""}</p>
+${src.status ? `<p class="sx-note is-box">${esc7(pick2(src.status))}</p>` : ""}${isStalePost({ checkedAt: src.checkedAt }, view.now) ? `<p class="sx-note is-box">${L7("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : ""}${line(L7("물을 곳", "Ask"), src.ask)}`;
   const { own, rules } = selfChecks(doc2, src.rules, pick2);
   const marked = (i) => dc.marks?.has?.(dcMarkKey(view.lang, i)) === true;
   const markLine = (text2, i) => `<li><label class="sx-check"><input type="checkbox" id="dc-m-${i}" data-action="dcMark" data-value="${i}"${marked(i) ? " checked" : ""}><span>${esc7(text2)}</span></label></li>`;
   const list = (title, items, from, id) => items.length ? `<section aria-labelledby="${id}"><h2 class="sx-h" id="${id}">${esc7(P(title))}</h2><ul class="sx-dc-list">${items.map((t2, i) => markLine(t2, from + i)).join("")}</ul></section>` : "";
   const checks = own.length || rules.length ? `${both2(en, M2.marks, "p", "sx-fine")}${list(M2.own, own, 0, "sx-dc-own")}${list(M2.rules, rules, own.length, "sx-dc-rules")}` : "";
   const unclear = [doc2.unclear, ...src.unclear || []].filter(Boolean);
-  const unclearBox = unclear.length ? `<div class="sx-unclear"><p><b>${L6("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b></p>${unclear.map((u) => `<p>${esc7(pick2(u))}</p>`).join("")}<p>${L6("대학에 먼저 물어보세요.", "Ask the university first.")}</p></div>` : "";
-  return `<div class="sx sx-tr sx-dc">${head2}${band}${source}${checks}${unclearBox}${docCheckItems(doc2.id) ? renderFind(view, dc, { en, L: L6, P, pick: pick2, band }) : ""}</div>`;
+  const unclearBox = unclear.length ? `<div class="sx-unclear"><p><b>${L7("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b></p>${unclear.map((u) => `<p>${esc7(pick2(u))}</p>`).join("")}<p>${L7("대학에 먼저 물어보세요.", "Ask the university first.")}</p></div>` : "";
+  return `<div class="sx sx-tr sx-dc">${head3}${band}${source}${checks}${unclearBox}${docCheckItems(doc2.id) ? renderFind(view, dc, { en, L: L7, P, pick: pick2, band }) : ""}</div>`;
 }
-function renderFind(view, dc, { en, L: L6, P, pick: pick2, band }) {
+function renderFind(view, dc, { en, L: L7, P, pick: pick2, band }) {
   const id = view.doc.id, items = docCheckItems(id);
   const left = Number.isInteger(dc.remaining) && dc.remaining > 0 ? both2(en, [`오늘 ${dc.remaining}번 더 찾을 수 있어요.`, `${dc.remaining} left today.`, `Өнөөдөр дахиад ${dc.remaining} удаа хайж болно.`], "p", "sx-fine") : "";
   if (view.signedIn && dc.phase === "done" && Array.isArray(dc.rows)) {
@@ -6155,7 +6199,7 @@ function renderFind(view, dc, { en, L: L6, P, pick: pick2, band }) {
   }
   const what = `<ul class="sx-rules">${items.map((it) => `<li><span>${esc7(pick2(it.label))}</span>${mnLine2(itemMn(id, it.key))}</li>`).join("")}</ul>`;
   const wrap = (body) => `<section class="sx-dc-find" aria-labelledby="sx-dc-find"><h2 class="sx-h" id="sx-dc-find">${esc7(P(M2.findTitle))}</h2>${both2(en, M2.findLead, "p", "sx-lead")}${what}${body}</section>`;
-  if (!view.signedIn) return wrap(`${both2(en, M2.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L6("SYNK ID로 로그인", "Sign in with SYNK ID")}</button>`);
+  if (!view.signedIn) return wrap(`${both2(en, M2.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L7("SYNK ID로 로그인", "Sign in with SYNK ID")}</button>`);
   const busy = dc.phase === "sending", dis = busy ? " disabled" : "";
   const errText2 = (k) => DC_ERROR_TEXT[k] || DC_ERROR_TEXT.unavailable;
   const err = dc.error ? `<p class="sx-err" id="dc-err" role="alert"><span>${esc7(P(errText2(dc.error)))}</span>${mnLine2(errText2(dc.error)[2])}</p>` : "";
@@ -6164,7 +6208,7 @@ function renderFind(view, dc, { en, L: L6, P, pick: pick2, band }) {
   const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="dc-age-${a}" name="dc-age" value="${a}" data-action="dcAge"${dc.age === a ? " checked" : ""}${dis}><span>${esc7(P(CONSENT_TEXT[a]))}${mnLine2(CONSENT_TEXT[a][2])}</span></label>`).join("");
   const check = (elId, action, on, t2) => `<label class="sx-check"><input type="checkbox" id="${elId}" data-action="${action}"${on ? " checked" : ""}${dis}><span><span>${esc7(P(t2))}</span>${mnLine2(t2[2])}</span></label>`;
   const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-dc-consent-h"><h3 class="sx-h" id="sx-dc-consent-h">${esc7(P(CONSENT_TEXT.consentTitle))}${mnLine2(CONSENT_TEXT.consentTitle[2])}</h3>
-<dl class="sx-tr-items">${item2("what", CONSENT_TEXT.whatText)}${item2("who", M2.whoText)}${item2("keep", M2.keepText)}${item2("no", M2.noText)}<div class="sx-tr-item"><dt>${esc7(P(CONSENT_TEXT.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL3}" target="_blank" rel="noopener noreferrer">${L6("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L6("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
+<dl class="sx-tr-items">${item2("what", CONSENT_TEXT.whatText)}${item2("who", M2.whoText)}${item2("keep", M2.keepText)}${item2("no", M2.noText)}<div class="sx-tr-item"><dt>${esc7(P(CONSENT_TEXT.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL3}" target="_blank" rel="noopener noreferrer">${L7("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L7("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
 <fieldset class="sx-tr-age"><legend>${esc7(P(CONSENT_TEXT.age))}</legend>${ages}</fieldset>
 ${dc.age === "under14" ? both2(en, CONSENT_TEXT.under14Note, "p", "sx-store is-warn") : ""}${dc.age === "teen" ? check("dc-guardian", "dcGuardian", dc.guardian, CONSENT_TEXT.guardian) : ""}${dc.age && dc.age !== "under14" ? check("dc-agree", "dcAgree", dc.agree, CONSENT_TEXT.agree) : ""}</section>`;
   return wrap(`<div class="sx-tr-how">${both2(en, CONSENT_TEXT.how1, "p", "sx-fine")}${both2(en, CONSENT_TEXT.how2, "p", "sx-fine")}</div>
@@ -6242,11 +6286,11 @@ function isEmptySettle(settle, today2) {
   const s = normalizeSettle(settle), w = workNow(s, today2);
   return s.topikEnd === null && s.stayEnd === null && w.cap === null && w.halves === 0 && s.tasks.length === 0;
 }
-function setDate(settle, key, value, today2) {
+function setDate(settle, key, value2, today2) {
   if (!DATE_KEYS.includes(key)) throw new RangeError("key");
-  if (!(value === null || inRange(value, today2))) throw new RangeError("day");
+  if (!(value2 === null || inRange(value2, today2))) throw new RangeError("day");
   const s = normalizeSettle(settle);
-  s[key] = value;
+  s[key] = value2;
   return s;
 }
 function workNow(settle, today2) {
@@ -6460,7 +6504,7 @@ var QUICK_TASKS = Object.freeze([
   { ko: "시간제 취업 허가 확인하기", en: "Check my part-time work permit" }
 ]);
 function ctx3(view) {
-  const en = view.lang === "en", L6 = (ko, e) => en ? e : ko;
+  const en = view.lang === "en", L7 = (ko, e) => en ? e : ko;
   const today2 = seoulDay(view.now || /* @__PURE__ */ new Date());
   const year = parts(today2)[0];
   const full = (d) => {
@@ -6479,7 +6523,7 @@ function ctx3(view) {
   const settle = normalizeSettle(view.settle);
   const ui = view.ui || {};
   const links = Array.isArray(view.links) ? view.links.filter((l) => l && typeof l.url === "string" && l.url.startsWith("https://")) : [];
-  return { en, L: L6, today: today2, full, short, when, settle, ui, links, waiting: view.waiting === true, persisted: view.persisted !== false, rows: settleRows(settle, today2) };
+  return { en, L: L7, today: today2, full, short, when, settle, ui, links, waiting: view.waiting === true, persisted: view.persisted !== false, rows: settleRows(settle, today2) };
 }
 var LABEL = {
   // 줄에서 한 줄에 들어가게 짧게 쓴다(어느 서류의 어느 날인지는 칸의 이름표가 말한다).
@@ -6521,8 +6565,8 @@ function rowValue(T2, r) {
 }
 function heroSub(T2, r) {
   if (r.kind === "work") {
-    const head2 = r.over ? T2.L(`내가 넣은 ${r.cap}시간보다 많아요.`, `This is more than the ${r.cap} hours you entered.`) : r.cap === null ? T2.L("내가 적은 이번 주(월~일) 시간이에요. 허가서의 주당 시간을 넣으면 나란히 보여요.", "Hours I logged this week (Mon–Sun). Enter the weekly hours on your permit to see them side by side.") : T2.L("내가 적은 이번 주(월~일) 시간이에요.", "Hours I logged this week (Mon–Sun).");
-    return `${head2} ${T2.L(WORK_CHECK.ko, WORK_CHECK.en)}`;
+    const head3 = r.over ? T2.L(`내가 넣은 ${r.cap}시간보다 많아요.`, `This is more than the ${r.cap} hours you entered.`) : r.cap === null ? T2.L("내가 적은 이번 주(월~일) 시간이에요. 허가서의 주당 시간을 넣으면 나란히 보여요.", "Hours I logged this week (Mon–Sun). Enter the weekly hours on your permit to see them side by side.") : T2.L("내가 적은 이번 주(월~일) 시간이에요.", "Hours I logged this week (Mon–Sun).");
+    return `${head3} ${T2.L(WORK_CHECK.ko, WORK_CHECK.en)}`;
   }
   const d = T2.full(r.day);
   if (r.left > 0) return T2.L(`${d}까지 ${r.left}일 남았어요.`, `${r.left} day${r.left === 1 ? "" : "s"} left until ${d}.`);
@@ -6558,16 +6602,16 @@ function editor(T2, r) {
   const unset = r.set ? `<button type="button" class="sd-txt" id="sd-unset-${key}" data-action="settleUnset" data-id="${key}">${T2.L("지우기", "Remove")}</button>` : "";
   const lab = `<label class="sd-lab" for="sd-in-${key}">${T2.L(INPUT_LABEL[key].ko, INPUT_LABEL[key].en)}</label>`;
   if (r.kind === "date") {
-    const value2 = typeof draft === "string" ? draft : r.day || "";
+    const value3 = typeof draft === "string" ? draft : r.day || "";
     return `<div class="sd-ed" id="sd-ed-${key}">${lab}
-<input class="sd-in" type="date" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc8(value2)}" min="${addDays(T2.today, -PAST_DAYS)}" max="${addDays(T2.today, FUTURE_DAYS)}"${errAttr}>${errP}
+<input class="sd-in" type="date" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc8(value3)}" min="${addDays(T2.today, -PAST_DAYS)}" max="${addDays(T2.today, FUTURE_DAYS)}"${errAttr}>${errP}
 <div class="sd-ed-acts"><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button>${unset}${close}</div>
 <p class="sd-fine">${T2.L("이 탭에만 있어요. 저장한 뒤 「달력에 넣기」로 휴대폰 달력에 남길 수 있어요.", "Kept in this tab only. After saving, use “Add to calendar” to keep it on your phone.")}</p></div>`;
   }
-  const value = typeof draft === "string" ? draft : r.cap === null ? "" : String(r.cap);
+  const value2 = typeof draft === "string" ? draft : r.cap === null ? "" : String(r.cap);
   const h = hoursText(r.halves);
   return `<div class="sd-ed" id="sd-ed-${key}">${lab}
-<div class="sd-inrow"><input class="sd-in" type="number" inputmode="numeric" min="1" max="${MAX_CAP}" step="1" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc8(value)}"${errAttr}><span class="sd-unit">${T2.L("시간", "hours")}</span><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button></div>${errP}
+<div class="sd-inrow"><input class="sd-in" type="number" inputmode="numeric" min="1" max="${MAX_CAP}" step="1" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc8(value2)}"${errAttr}><span class="sd-unit">${T2.L("시간", "hours")}</span><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button></div>${errP}
 <p class="sd-lab" id="sd-work-h">${T2.L("내가 적은 이번 주(월~일) 시간", "Hours I logged this week (Mon–Sun)")} <b>${esc8(hoursUnit(T2, h))}</b></p>
 <div class="sd-steps" role="group" aria-labelledby="sd-work-h"><button type="button" class="sd-step" id="sd-work-m1" data-action="settleWork" data-value="-1"${r.halves === 0 ? " disabled" : ""}>${T2.L("-30분", "-30 min")}</button><button type="button" class="sd-step" id="sd-work-p1" data-action="settleWork" data-value="1">${T2.L("+30분", "+30 min")}</button><button type="button" class="sd-step" id="sd-work-p2" data-action="settleWork" data-value="2">${T2.L("+1시간", "+1 hour")}</button></div>
 <p class="sd-fine">${T2.L(`월요일이 되면 0부터 다시 세요. 이 칸은 내가 적는 메모이고 이 탭에만 있어요. ${WORK_CHECK.ko}`, `It starts again from 0 on Monday. This is my own note, kept in this tab only. ${WORK_CHECK.en}`)}</p>
@@ -6584,8 +6628,8 @@ function row(T2, r, on) {
   const max = r.kind === "date" ? BAR_DAYS : Math.max(1, (r.cap ?? 0) * 2);
   const bar = r.kind === "date" || r.cap !== null ? `<progress class="sd-bar" max="${max}" value="${r.bar}" aria-hidden="true"></progress>` : "";
   const v = rowValue(T2, r);
-  const value = v.show === v.say ? `<b class="sd-row-v">${esc8(v.show)}</b>` : `<b class="sd-row-v"><span aria-hidden="true">${esc8(v.show)}</span><span class="sr-only">${esc8(v.say)}</span></b>`;
-  return `<li class="sd-row" data-tone="${r.tone}"><button type="button" class="sd-pick" id="sd-pick-${r.key}" data-action="settlePick" data-id="${r.key}" aria-pressed="${on}">${obj}<span class="sd-row-top"><span class="sd-row-main"><span class="sd-row-k">${esc8(label(T2, r.key))}</span><span class="sd-row-d">${esc8(sub)}</span></span>${value}</span>${bar}</button>${editBtn(T2.L("고치기", "Edit"), false)}${open ? editor(T2, r) : ""}</li>`;
+  const value2 = v.show === v.say ? `<b class="sd-row-v">${esc8(v.show)}</b>` : `<b class="sd-row-v"><span aria-hidden="true">${esc8(v.show)}</span><span class="sr-only">${esc8(v.say)}</span></b>`;
+  return `<li class="sd-row" data-tone="${r.tone}"><button type="button" class="sd-pick" id="sd-pick-${r.key}" data-action="settlePick" data-id="${r.key}" aria-pressed="${on}">${obj}<span class="sd-row-top"><span class="sd-row-main"><span class="sd-row-k">${esc8(label(T2, r.key))}</span><span class="sd-row-d">${esc8(sub)}</span></span>${value2}</span>${bar}</button>${editBtn(T2.L("고치기", "Edit"), false)}${open ? editor(T2, r) : ""}</li>`;
 }
 function tasks(T2) {
   const list = taskList(T2.settle, T2.today), left = list.filter((t2) => !t2.done).length;
@@ -6608,13 +6652,13 @@ ${quick ? `<div class="sd-quick" role="group" aria-label="${T2.L("자주 넣는 
 }
 function renderSettle(view) {
   const T2 = ctx3(view), key = heroKey(view), empty = isEmptySettle(T2.settle, T2.today);
-  const head2 = `<button type="button" class="sd-back" id="sd-back" data-action="nav" data-page="today">${BACK6}${T2.L("오늘", "Today")}</button>
+  const head3 = `<button type="button" class="sd-back" id="sd-back" data-action="nav" data-page="today">${BACK6}${T2.L("오늘", "Today")}</button>
 <h1 class="sd-title page-title" id="sd-title" tabindex="-1">${T2.L("내 날짜", "My dates")}</h1>`;
-  if (T2.waiting) return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head2}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L(WAITING.ko, WAITING.en)}</p></div></section>`;
+  if (T2.waiting) return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head3}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L(WAITING.ko, WAITING.en)}</p></div></section>`;
   const store = T2.persisted ? T2.L("넣은 값은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요. 서버로 보내지 않아요.", "What you enter stays in this tab only. It disappears when you close the tab or sign out. Nothing is sent to a server.") : T2.L("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store it, so it is kept on this screen only. It disappears if you reload.");
   const carried = T2.ui.inherited && !empty ? `<div class="sd-carry" role="status"><p>${T2.L("로그인하기 전에 이 탭에서 넣은 날짜와 할 일을 이어받았어요. 내 것이 아니면 지워 주세요.", "We carried over the dates and tasks entered in this tab before you signed in. Remove them if they are not yours.")}</p><div class="sd-ed-acts"><button type="button" class="sd-btn" id="sd-carry-ok" data-action="settleCarryOk">${T2.L("내 것이에요", "They are mine")}</button><button type="button" class="sd-txt" id="sd-carry-clear" data-action="settleClear">${T2.L("모두 지우기", "Remove all")}</button></div></div>` : "";
   const links = T2.links.map((l) => `<li><a href="${esc8(l.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.L(l.title?.ko, l.title?.en))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a></li>`).join("");
-  return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head2}
+  return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head3}
 ${carried}${hero(T2, key)}
 <ul class="sd-rows" aria-label="${T2.L("내 날짜 줄", "My date rows")}">${T2.rows.map((r) => row(T2, r, r.key === key)).join("")}</ul>
 <p class="sd-fine sd-tone-note">${T2.L(`${URGENT_DAYS}일 안으로 다가온 날과 지난 날은 색이 바뀌어요. 앱의 표시일 뿐 규칙이 아니에요. 색이 그대로라고 미뤄도 된다는 뜻이 아니에요.`, `Dates within ${URGENT_DAYS} days and past dates change color. This is only how the app shows them, not a rule. No color change does not mean you can wait.`)}</p>
@@ -6653,7 +6697,7 @@ var WORK_STEPS = [-1, 1, 2];
 function createSettleController(d) {
   const store = createSettleStore(d.storage);
   let ui = freshUi(), shownDay = null;
-  const L6 = (ko, en) => d.lang() === "en" ? en : ko;
+  const L7 = (ko, en) => d.lang() === "en" ? en : ko;
   const today2 = () => seoulDay(d.now());
   const ownerNow = () => d.session.status().accountId || GUEST_OWNER2;
   const q = (sel) => d.root.querySelector(sel);
@@ -6706,16 +6750,16 @@ function createSettleController(d) {
     return { lang: d.lang(), settle, now: d.now(), persisted: store.persisted(), waiting: waiting(), links: d.links ? d.links() : [], ui };
   };
   const badInput = (el) => !!(el && el.validity && el.validity.badInput);
-  const savedSay = (text2) => d.say(store.persisted() ? text2 : L6("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요.", "This browser cannot store it, so it is kept on this screen only."));
+  const savedSay = (text2) => d.say(store.persisted() ? text2 : L7("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요.", "This browser cannot store it, so it is kept on this screen only."));
   function saveDate(key) {
-    const el = q("#sd-in-" + key), value = String((el ? el.value : ui.draft[key]) ?? "").trim();
+    const el = q("#sd-in-" + key), value2 = String((el ? el.value : ui.draft[key]) ?? "").trim();
     if (badInput(el)) {
       ui.errors = { ...ui.errors, [key]: "badDay" };
       d.render(false);
       focus("sd-in-" + key);
       return;
     }
-    if (!value) {
+    if (!value2) {
       ui.errors = { ...ui.errors, [key]: "needDay" };
       d.render(false);
       focus("sd-in-" + key);
@@ -6723,10 +6767,10 @@ function createSettleController(d) {
     }
     let next;
     try {
-      next = setDate(mine(), key, value, today2());
+      next = setDate(mine(), key, value2, today2());
     } catch {
       ui.errors = { ...ui.errors, [key]: "badDay" };
-      ui.draft = { ...ui.draft, [key]: value };
+      ui.draft = { ...ui.draft, [key]: value2 };
       d.render(false);
       focus("sd-in-" + key);
       return;
@@ -6735,7 +6779,7 @@ function createSettleController(d) {
     ui = { ...ui, edit: null, hero: key, draft: {}, errors: {}, icsNote: null, pop: true };
     d.render(false);
     focus("sd-edit-" + key);
-    savedSay(L6("날짜를 저장했어요.", "Date saved."));
+    savedSay(L7("날짜를 저장했어요.", "Date saved."));
   }
   function saveCap() {
     const el = q("#sd-in-work"), raw = String((el ? el.value : ui.draft.work) ?? "").trim();
@@ -6762,7 +6806,7 @@ function createSettleController(d) {
     ui = { ...ui, draft, errors, hero: "work", icsNote: null, pop: true };
     d.render(false);
     focus("sd-save-work");
-    savedSay(raw === "" ? L6("허가 시간을 비웠어요.", "Permit hours cleared.") : L6(`허가 시간을 ${Number(raw)}시간으로 저장했어요.`, `Permit hours saved as ${Number(raw)}.`));
+    savedSay(raw === "" ? L7("허가 시간을 비웠어요.", "Permit hours cleared.") : L7(`허가 시간을 ${Number(raw)}시간으로 저장했어요.`, `Permit hours saved as ${Number(raw)}.`));
   }
   function addOne(text2, day, backTo) {
     let r;
@@ -6831,7 +6875,7 @@ function createSettleController(d) {
       ui = { ...ui, edit: null, draft: {}, errors: {}, hero: ui.hero === key ? null : ui.hero, icsNote: null };
       d.render(false);
       focus("sd-edit-" + key);
-      savedSay(L6("지웠어요.", "Removed."));
+      savedSay(L7("지웠어요.", "Removed."));
     },
     settleWork(el) {
       const delta = Number(el.dataset.value);
@@ -6844,7 +6888,7 @@ function createSettleController(d) {
       d.render(false);
       focus(id, "sd-work-p1", "sd-hero-go");
       const h = hoursText(workNow(mine(), today2()).halves);
-      savedSay(L6(`이번 주에 적은 시간 ${h}시간`, `${h} hours logged this week`));
+      savedSay(L7(`이번 주에 적은 시간 ${h}시간`, `${h} hours logged this week`));
     },
     settleIcs(el) {
       const key = el.dataset.id, day = mine()[key];
@@ -6860,7 +6904,7 @@ function createSettleController(d) {
       ui.icsNote = ok ? key : "fail";
       d.render(false);
       focus("sd-hero-go");
-      d.say(ok ? L6("달력 파일 내려받기를 시작했어요. 달력에 일정이 들어갔는지 확인하세요.", "The calendar file download has started. Check that the date is in your calendar.") : L6("이 브라우저에서는 달력 파일을 내려받지 못했어요.", "This browser could not download the calendar file."));
+      d.say(ok ? L7("달력 파일 내려받기를 시작했어요. 달력에 일정이 들어갔는지 확인하세요.", "The calendar file download has started. Check that the date is in your calendar.") : L7("이 브라우저에서는 달력 파일을 내려받지 못했어요.", "This browser could not download the calendar file."));
     },
     settleTaskAdd() {
       const dayEl = q("#sd-task-day");
@@ -6878,16 +6922,16 @@ function createSettleController(d) {
       ui.taskDay = "";
       d.render(false);
       focus("sd-task-text");
-      savedSay(L6("할 일을 넣었어요.", "Task added."));
+      savedSay(L7("할 일을 넣었어요.", "Task added."));
     },
     settleQuick(el) {
       const item2 = QUICK_TASKS[Number(el.dataset.value)];
       if (!item2) return;
-      if (!addOne(L6(item2.ko, item2.en), null, el.id)) return;
+      if (!addOne(L7(item2.ko, item2.en), null, el.id)) return;
       const at = Number(el.dataset.value), order = QUICK_TASKS.map((_, i) => "sd-quick-" + (at + 1 + i) % QUICK_TASKS.length);
       d.render(false);
       focus(...order, "sd-task-add");
-      savedSay(L6("할 일을 넣었어요.", "Task added."));
+      savedSay(L7("할 일을 넣었어요.", "Task added."));
     },
     settleTaskRemove(el) {
       const id = el.dataset.id, at = mine().tasks.findIndex((t2) => t2.id === id);
@@ -6898,7 +6942,7 @@ function createSettleController(d) {
       d.render(false);
       const rest = [...d.root.querySelectorAll(".sd-x")];
       (rest[Math.min(Math.max(shown, 0), rest.length - 1)] || q("#sd-task-text"))?.focus();
-      savedSay(L6("할 일을 지웠어요.", "Task removed."));
+      savedSay(L7("할 일을 지웠어요.", "Task removed."));
     },
     settleCarryOk() {
       ui.inherited = false;
@@ -6907,13 +6951,13 @@ function createSettleController(d) {
     },
     settleClear() {
       if (waiting() || isEmptySettle(mine(), today2())) return;
-      if (!d.confirm(L6("이 탭에 넣은 내 날짜와 할 일을 모두 지울까요?", "Remove all the dates and tasks you entered in this tab?"))) return;
+      if (!d.confirm(L7("이 탭에 넣은 내 날짜와 할 일을 모두 지울까요?", "Remove all the dates and tasks you entered in this tab?"))) return;
       store.clear();
       sync();
       ui = freshUi();
       d.render(false);
       focus("sd-hero-go");
-      d.say(L6("모두 지웠어요.", "All removed."));
+      d.say(L7("모두 지웠어요.", "All removed."));
     }
   };
   return {
@@ -6963,7 +7007,7 @@ function createSettleController(d) {
         d.render(false);
         focus("sd-chk-" + id);
         const t2 = mine().tasks.find((x) => x.id === id);
-        savedSay(t2?.done ? L6("끝냄으로 표시했어요.", "Marked as done.") : L6("끝냄 표시를 풀었어요.", "Marked as not done."));
+        savedSay(t2?.done ? L7("끝냄으로 표시했어요.", "Marked as done.") : L7("끝냄 표시를 풀었어요.", "Marked as not done."));
         return true;
       }
       if (a === "settleDraft") {
@@ -6995,15 +7039,769 @@ function createSettleController(d) {
   };
 }
 
+// experiences/path-app/care-shape.mjs
+var CARE_TEXT_VERSION = "care-v1";
+var CARE_VALUES = Object.freeze(["good", "mid", "hard"]);
+var CARE_ROWS = Object.freeze(["study", "money", "mind"]);
+var HISTORY_MAX = 8;
+var CLASS_ID2 = /^[A-Za-z0-9_-]{1,64}$/;
+var REVISION = /^[0-9a-f]{32}$/;
+var isObj6 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isDay3 = (s) => {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number), t2 = new Date(Date.UTC(y, m - 1, d));
+  return t2.getUTCFullYear() === y && t2.getUTCMonth() === m - 1 && t2.getUTCDate() === d;
+};
+var isMonday = (s) => isDay3(s) && (/* @__PURE__ */ new Date(`${s}T00:00:00Z`)).getUTCDay() === 1;
+var value = (v) => CARE_VALUES.includes(v) ? v : null;
+var cleanName = (s) => typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) : "";
+function readClasses(data) {
+  if (!isObj6(data) || data.ok !== true || !Array.isArray(data.classes)) return null;
+  const seen = /* @__PURE__ */ new Set(), out = [];
+  for (const row2 of data.classes) {
+    if (!isObj6(row2) || row2.role !== "learner" || typeof row2.id !== "string" || !CLASS_ID2.test(row2.id) || seen.has(row2.id)) continue;
+    seen.add(row2.id);
+    out.push({ id: row2.id, name: cleanName(row2.name) });
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+function readConsent(v) {
+  if (!isObj6(v) || typeof v.version !== "string" || !v.version || v.version.length > 40) return null;
+  return { version: v.version, under18: v.under18 === true };
+}
+function readCare(data, classId) {
+  if (!isObj6(data) || data.ok !== true || typeof classId !== "string" || !CLASS_ID2.test(classId)) return null;
+  if (!isMonday(data.week) || typeof data.consentRevision !== "string" || !REVISION.test(data.consentRevision) || !Array.isArray(data.textVersions)) return null;
+  const textVersions = data.textVersions.filter((x) => typeof x === "string" && x.length <= 40).slice(0, 10);
+  const consent = isObj6(data.consent) ? data.consent : {};
+  const checkin = readConsent(consent.checkin);
+  const mind = checkin ? readConsent(consent.mind) : null;
+  let answer = null;
+  const a = data.answer;
+  if (isObj6(a) && a.week === data.week && value(a.study) && value(a.money) && Number.isSafeInteger(a.revision) && a.revision >= 1) {
+    answer = { week: a.week, study: a.study, money: a.money, mind: mind ? value(a.mind) : null, revision: a.revision };
+  }
+  const history2 = (Array.isArray(data.history) ? data.history : []).filter((h) => isObj6(h) && isMonday(h.week) && h.week < data.week && value(h.study) && value(h.money)).map((h) => ({ week: h.week, study: h.study, money: h.money, mind: value(h.mind) })).sort((x, y) => x.week < y.week ? 1 : x.week > y.week ? -1 : 0).filter((h, i, list) => i === 0 || list[i - 1].week !== h.week).slice(0, HISTORY_MAX);
+  return { classId, week: data.week, textVersions, consentRevision: data.consentRevision, consent: { checkin, mind }, answer, history: history2 };
+}
+var knowsText = (care) => !!care && care.textVersions.includes(CARE_TEXT_VERSION);
+var consentCurrent = (c) => !!c && c.version === CARE_TEXT_VERSION;
+var AGES = Object.freeze(["adult", "teen", "under14"]);
+function consentBody({ scopes, age, guardian = false, care }) {
+  if (!care || !Array.isArray(scopes) || !scopes.length) throw new RangeError("scopes");
+  const set = [...new Set(scopes)];
+  if (set.some((s) => s !== "checkin" && s !== "mind")) throw new RangeError("scopes");
+  if (set.includes("mind") && !set.includes("checkin") && !consentCurrent(care.consent.checkin)) throw new RangeError("scopes");
+  if (!AGES.includes(age) || age === "under14") throw new RangeError("age");
+  const wasMinor = !!(care.consent.checkin?.under18 || care.consent.mind?.under18);
+  const under18 = age === "teen";
+  if ((under18 || wasMinor) && guardian !== true) throw new RangeError("guardian");
+  return { action: "consent", scopes: set.sort((x, y) => CARE_ROWS.indexOf(x) - CARE_ROWS.indexOf(y)), textVersion: CARE_TEXT_VERSION, under18, guardianAck: under18 || wasMinor ? true : guardian === true, consentRevision: care.consentRevision };
+}
+function withdrawBody({ scopes, care }) {
+  if (!care || !Array.isArray(scopes) || !scopes.length || scopes.some((s) => s !== "checkin" && s !== "mind")) throw new RangeError("scopes");
+  return { action: "withdraw", scopes: [...new Set(scopes)], consentRevision: care.consentRevision };
+}
+function checkinBody({ pick: pick2, care, lang }) {
+  if (!care || !consentCurrent(care.consent.checkin)) throw new RangeError("consent");
+  if (!isObj6(pick2) || !value(pick2.study) || !value(pick2.money)) throw new RangeError("pick");
+  const mind = consentCurrent(care.consent.mind) ? value(pick2.mind) : null;
+  return { action: "checkin", week: care.week, study: pick2.study, money: pick2.money, mind, lang: lang === "en" ? "en" : "ko", consentRevision: care.consentRevision, baseRevision: care.answer ? care.answer.revision : 0 };
+}
+function checkinLanded(body, fresh) {
+  const a = fresh?.answer;
+  return !!(a && body && a.week === body.week && a.study === body.study && a.money === body.money && (a.mind ?? null) === (body.mind ?? null) && a.revision === body.baseRevision + 1);
+}
+function consentLanded(body, fresh) {
+  if (!body || !fresh) return false;
+  const c = fresh.consent;
+  if (body.action === "consent") return body.scopes.every((s) => consentCurrent(c[s]));
+  if (body.action === "withdraw") return body.scopes.every((s) => c[s] === null) && (!body.scopes.includes("checkin") || c.mind === null);
+  return false;
+}
+function careErrorKind(error) {
+  const code = typeof error?.code === "string" ? error.code : "", status = Number(error?.status) || 0;
+  if (["CARE_UNAVAILABLE", "CARE_NOT_SHARED", "CLASSROOM_AUTH", "PRODUCT_FORBIDDEN", "OAUTH_CLIENT_UNREGISTERED", "AUTH_REQUIRED", "AUTH_SESSION_MISSING", "SESSION_REVOKED", "ACCOUNT_CHANGED", "CLASSROOM_UNSUPPORTED", "PATH_SESSION_DISPOSED"].includes(code)) return "hide";
+  if (code === "CONSENT_STALE" || code === "CHECKIN_STALE") return "stale";
+  if (code === "CONSENT_REQUIRED") return "consent";
+  if (code === "GUARDIAN_REQUIRED") return "guardian";
+  if (code === "WEEK_CLOSED") return "week";
+  if (code === "INVALID_CARE" || code === "INVALID_REQUEST") return "invalid";
+  if (status === 401 || status === 403 || status === 404) return "hide";
+  return "retry";
+}
+
+// experiences/path-app/emergency.mjs
+var EMERGENCY_CHECKED = "2026-11-27";
+var C = (country, number, ko, en, mn, whatKo, whatEn, hours, source) => Object.freeze({ country, number, label: Object.freeze({ ko, en, mn }), what: Object.freeze({ ko: whatKo, en: whatEn }), hours, source });
+var CONTACTS = Object.freeze([
+  C("MN", "102", "경찰", "Police", "Цагдаа", "범죄 · 위험 신고", "Report a crime or danger", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
+  C("MN", "103", "구급차", "Ambulance", "Түргэн тусламж", "아프거나 다쳤을 때", "Medical emergency", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
+  C("MN", "101", "소방", "Fire", "Гал түймэр унтраах алба", "불이 났을 때", "Fire", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
+  C("MN", "108", "아동 · 청소년 긴급 도움", "Child helpline", "Хүүхдийн тусламжийн утас", "아동 · 청소년 보호 긴급 도움", "Child protection emergency help", null, "https://mlsp.gov.mn/eng/content/detail/2016"),
+  C("KR", "112", "경찰", "Police", "Цагдаа", "범죄 · 위험 신고(영어 · 중국어 통역)", "Report a crime or danger (English, Chinese interpreting)", "24h", "https://www.korea.net/NewsFocus/policies/view?articleId=248494"),
+  C("KR", "119", "화재 · 구조 · 구급", "Fire, rescue, ambulance", "Гал түймэр унтраах, аврах, түргэн тусламж", "불, 사고, 아프거나 다쳤을 때", "Fire, accidents, medical emergencies", "24h", "https://nfa.go.kr/nfa/news/pressrelease/press/?boardId=bbs_0000000000000010&mode=view&cntId=561"),
+  C("KR", "1345", "외국인종합안내센터", "Immigration Contact Center", "Гадаадын иргэдийн лавлах төв", "체류 · 생활 상담(평일 09~22시, 몽골어는 18시까지, 18시 뒤는 한국어 · 영어 · 중국어)", "Stay and daily-life help (weekdays 9:00-22:00; Mongolian until 18:00, then Korean, English and Chinese)", "weekdays 09:00-22:00 (Mongolian until 18:00)", "https://moj.go.kr/immigration/1530/subview.do"),
+  C("KR", "1366", "여성긴급전화", "Women's emergency hotline", "Эмэгтэйчүүдийн яаралтай утас", "가정폭력 · 성폭력 · 스토킹 · 교제폭력", "Domestic or sexual violence, stalking, dating violence", "24h", "https://www.mogef.go.kr/cc/wcc/cc_wcc_f001.do"),
+  C("KR", "109", "자살예방 상담", "Suicide prevention line", "Амиа хорлолтоос сэргийлэх зөвлөгөөний утас", "마음이 너무 힘들 때", "When you feel overwhelmed or unsafe with yourself", null, "https://www.korea.kr/news/policyNewsView.do?newsId=148921874")
+]);
+var URGENT_TEXT = Object.freeze({
+  ko: "지금 위험하다면 아래 번호로 먼저 연락하세요. 혼자 견디지 않아도 돼요.",
+  en: "If you are in danger now, call one of the numbers below first. You do not have to handle this alone.",
+  mn: "Хэрэв та яг одоо аюулд байгаа бол доорх дугааруудын аль нэг рүү эхлээд залгаарай. Ганцаараа тэвчих шаардлагагүй."
+});
+
+// experiences/path-app/care-ui.mjs
+var esc9 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg6 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var BACK7 = svg6('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var GO4 = svg6('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
+var ON5 = svg6('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
+var HEART = svg6('<path d="M10 16s-5.5-3.3-5.5-7.2A3 3 0 0 1 10 7a3 3 0 0 1 5.5 1.8C15.5 12.7 10 16 10 16Z"/>');
+var PRIVACY_URL4 = "https://synk.im/privacy/#synk-id";
+var ROW_LABEL = Object.freeze({ study: ["수업", "Classes"], money: ["생활비", "Living costs"], mind: ["몸과 마음", "Body and mind"] });
+var VALUE_LABEL = Object.freeze({ good: ["괜찮아요", "Doing fine"], mid: ["그저 그래요", "So-so"], hard: ["힘들어요", "Having a hard time"] });
+var SEEN = ["담당 선생님이 보고 필요하면 연락해요. 바로 보지는 않아요. 급하면 아래 긴급 연락처를 보세요.", "Your teacher reads this and gets in touch if needed. It is not read right away. If it is urgent, see the emergency numbers below."];
+var CARE_CONSENT_ITEMS = Object.freeze([
+  ["저장하는 것", "What is saved", "한 주에 한 번 고른 수업 · 생활비의 상태(괜찮아요 · 그저 그래요 · 힘들어요)와 답한 화면 언어, 동의한 시각이에요. 몸과 마음은 따로 동의할 때만 저장해요.", "Once a week, the state you choose for classes and living costs (doing fine, so-so, having a hard time), the screen language, and when you agreed. Body and mind is saved only if you agree to it separately."],
+  ["쓰는 곳", "What it is for", "담당 선생님이 내 상태를 보고 필요하면 먼저 연락하는 데 써요. 성적이나 비자 심사에 쓰지 않아요.", "So your teacher can see how you are and reach out first if needed. It is not used for grades or visa decisions."],
+  ["보는 사람", "Who sees it", "내가 든 반에 배정된 SYNK 직원(담당 멘토, 그 지점 원장, 대표)만 봐요. 다른 반 직원, 대학, 부모님은 보지 않아요. 답하지 않은 주는 「답 없음」으로 보여요.", "Only SYNK staff assigned to your class (your mentor, the branch director and the CEO). Staff of other classes, universities and parents do not see it. Weeks you skip show as “no answer”."],
+  ["저장하는 곳", "Where it is stored", "SYNK 계정 데이터베이스(Supabase, Inc.)의 싱가포르 서버예요. 정보가 몽골 밖으로 옮겨져요.", "Servers in Singapore for the SYNK account database (Supabase, Inc.). Your information leaves Mongolia."],
+  ["보관", "How long", "26주가 지난 답은 지워요. 그만하거나, 반 공유나 계정의 학습 동의를 끄거나, 반을 옮기거나, 계정을 지우면 바로 지워요. 만 18세 미만으로 동의한 표시는 계정을 지울 때까지 남아요.", "Answers older than 26 weeks are deleted. They are deleted right away if you stop, turn off class sharing or learning consent on your account, change class, or delete your account. The under-18 mark stays until you delete your account."],
+  ["거부", "Saying no", "하지 않아도 돼요. 하지 않아도 수업과 앱은 그대로 써요. 언제든 이 쪽 아래에서 그만할 수 있어요.", "You do not have to. Classes and the app work the same either way. You can stop at any time at the bottom of this page."]
+]);
+var L6 = (v) => (ko, en) => v.lang === "en" ? en : ko;
+var pair = (v, p) => v.lang === "en" ? p[1] : p[0];
+var monthDay2 = (day) => {
+  const [, m, d] = day.split("-").map(Number);
+  return `${m}월 ${d}일`;
+};
+var errLine = (ui) => ui.error ? `<p class="sd-err" id="cr-error" role="alert" tabindex="-1">${esc9(ui.error)}</p>` : "";
+function head(v) {
+  const t2 = L6(v);
+  return `<button type="button" class="sd-back" id="cr-back" data-action="nav" data-page="today">${BACK7}${t2("오늘", "Today")}</button>
+<h1 class="sd-title page-title" id="cr-title" tabindex="-1">${t2("주간 안부", "Weekly check-in")}</h1>`;
+}
+function classPick(v) {
+  if (!Array.isArray(v.classes) || v.classes.length < 2) return "";
+  const t2 = L6(v);
+  return `<label class="cr-class"><span>${t2("반", "Class")}</span><select id="cr-class" class="sd-in" data-action="careClass">${v.classes.map((c) => `<option value="${esc9(c.id)}"${c.id === v.classId ? " selected" : ""}>${esc9(c.name || c.id)}</option>`).join("")}</select></label>
+<p class="sd-fine">${t2("안부는 반마다 따로예요. 그 반의 선생님만 봐요.", "Check-ins are separate for each class. Only that class’s staff see them.")}</p>`;
+}
+function emergency(v) {
+  const t2 = L6(v), kr = CONTACTS.filter((c) => c.country === "KR");
+  const rows = kr.map((c) => `<li><a href="tel:${esc9(c.number)}"><b>${esc9(c.number)}</b> ${esc9(v.lang === "en" ? c.label.en : c.label.ko)}</a><small>${esc9(v.lang === "en" ? c.what.en : c.what.ko)}</small></li>`).join("");
+  return `<details class="cr-sos" id="cr-sos" data-fold="cr-sos"><summary><span>${t2("지금 도움이 필요하면", "If you need help now")}</span><span class="cr-sos-ic" aria-hidden="true">${GO4}</span></summary>
+<p class="sd-fine">${t2("한국의 긴급 연락처예요. 누르면 전화를 걸어요.", "Emergency numbers in Korea. Tap to call.")}</p>
+<ul class="cr-sos-list">${rows}</ul>
+<p class="sd-fine">${t2(`번호는 ${EMERGENCY_CHECKED}에 공식 안내에서 확인했어요.`, `Numbers checked against official sources on ${EMERGENCY_CHECKED}.`)}</p></details>`;
+}
+function consentForm(v) {
+  const t2 = L6(v), care = v.care, ui = v.ui || {};
+  const wasMinor = !!(care.consent.checkin?.under18 || care.consent.mind?.under18);
+  const startMind = consentCurrent(care.consent.checkin);
+  const age = ui.age || null, needGuardian = age === "teen" || (wasMinor || ui.guardianNeeded === true) && age !== "under14";
+  const ready = age && age !== "under14" && (!needGuardian || ui.guardian === true) && ui.agree === true && !ui.sending;
+  const why = !age ? t2("나이를 고르면 시작할 수 있어요.", "Choose your age to start.") : age === "under14" ? t2("만 14세 미만은 주간 안부를 쓸 수 없어요.", "Weekly check-ins are not available under 14.") : needGuardian && ui.guardian !== true ? t2("보호자 확인을 누르면 시작할 수 있어요.", "Tick the guardian check to start.") : ui.agree !== true ? t2("동의 칸을 누르면 시작할 수 있어요.", "Tick the consent box to start.") : "";
+  const items = CARE_CONSENT_ITEMS.map(([hk, he, tk, te]) => `<div class="cr-consent-row"><dt>${esc9(t2(hk, he))}</dt><dd>${esc9(t2(tk, te))}</dd></div>`).join("");
+  const ageOpt = (id, ko, en) => `<label class="cr-opt"><input type="radio" name="cr-age" id="cr-age-${id}" value="${id}" data-action="careAge"${age === id ? " checked" : ""}><span>${ON5}${esc9(t2(ko, en))}</span></label>`;
+  const box = (id, action, checked, ko, en) => `<label class="cr-check"><input type="checkbox" id="${id}" data-action="${action}"${checked ? " checked" : ""}><span>${ON5}</span><span>${esc9(t2(ko, en))}</span></label>`;
+  const guardianNote = wasMinor ? `<p class="sd-fine">${t2("예전에 만 18세 미만으로 동의했어요. 계정을 지울 때까지 보호자와 함께 동의해야 해요.", "You agreed as under 18 before. Until you delete your account, a guardian must agree with you.")}</p>` : "";
+  return `<section class="cr-sec" aria-labelledby="cr-consent-h">
+<h2 class="sd-h" id="cr-consent-h" tabindex="-1">${startMind ? t2("몸과 마음 안부도 할까요?", "Add body and mind?") : t2("주간 안부를 시작할까요?", "Start weekly check-ins?")}</h2>
+<p class="sd-fine">${startMind ? t2("수업과 생활비에 더해 몸과 마음이 어떤지도 세 칸 가운데 하나로 골라요. 이 칸은 따로 동의할 때만 저장해요.", "Besides classes and living costs, also pick one of three for body and mind. This is saved only with separate consent.") : t2("한 주에 한 번, 수업과 생활비가 어떤지 세 칸 가운데 하나를 골라요. 담당 선생님이 봐요.", "Once a week, pick one of three for how classes and living costs are going. Your teacher sees it.")}</p>
+<dl class="cr-consent">${items}</dl>
+<p class="sd-fine"><a href="${PRIVACY_URL4}" target="_blank" rel="noopener noreferrer">${t2("개인정보처리방침", "Privacy policy")}<span class="sr-only"> (${t2("새 탭에서 열림", "opens in new tab")})</span></a> · ${t2("문의: 담당 선생님 또는 hello@synk.im", "Questions: your teacher or hello@synk.im")}</p>
+<fieldset class="cr-row"><legend>${t2("나이", "Age")}</legend><div class="cr-opts">${ageOpt("adult", "만 18세 이상", "18 or older")}${ageOpt("teen", "만 14~17세", "14 to 17")}${ageOpt("under14", "만 14세 미만", "Under 14")}</div></fieldset>
+${guardianNote}
+${needGuardian ? box("cr-guardian", "careGuardian", ui.guardian === true, "보호자가 이 내용을 함께 읽고 동의했어요", "A parent or guardian read this with me and agreed") : ""}
+${startMind ? "" : box("cr-mind-on", "careMindOn", ui.mind === true, "몸과 마음 안부도 해요(따로 동의, 안 해도 돼요)", "Also check in on body and mind (separate consent, optional)")}
+${box("cr-agree", "careAgree", ui.agree === true, "위 내용을 읽고 동의해요", "I have read the above and agree")}
+${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc9(ui.note)}</p>` : ""}
+${why ? `<p class="sd-fine cr-why" id="cr-why">${esc9(why)}</p>` : ""}
+<div class="sd-hero-act"><button type="button" class="sd-go" id="cr-consent-go" data-action="careConsent"${why ? ' aria-describedby="cr-why"' : ""}${ready ? "" : ' disabled aria-disabled="true"'}>${ui.sending ? t2("보내는 중…", "Sending…") : startMind ? t2("동의하고 켜기", "Agree and turn on") : t2("동의하고 시작", "Agree and start")}</button>${startMind ? `<button type="button" class="sd-txt" id="cr-mind-cancel" data-action="careMindCancel">${t2("그만두기", "Not now")}</button>` : ""}</div>
+</section>`;
+}
+function checkinForm(v) {
+  const t2 = L6(v), care = v.care, ui = v.ui || {}, a = care.answer, editing = !a || ui.edit === true;
+  const rows = ["study", "money", ...consentCurrent(care.consent.mind) ? ["mind"] : []];
+  const pick2 = ui.pick || {};
+  if (!editing) {
+    const said = rows.map((r) => `<li><span>${esc9(pair(v, ROW_LABEL[r]))}</span><b>${a[r] ? esc9(pair(v, VALUE_LABEL[a[r]])) : t2("고르지 않음", "Not chosen")}</b></li>`).join("");
+    return `<section class="cr-sec" aria-labelledby="cr-week-h"><h2 class="sd-h" id="cr-week-h" tabindex="-1">${t2("이번 주 안부를 보냈어요", "This week’s check-in is sent")}</h2>
+<ul class="cr-said">${said}</ul>
+${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc9(ui.note)}</p>` : ""}
+<p class="sd-fine">${esc9(pair(v, SEEN))}</p>
+<button type="button" class="sd-txt" id="cr-edit" data-action="careEdit">${t2("고치기", "Edit")}</button></section>`;
+  }
+  const row2 = (r) => `<fieldset class="cr-row"><legend>${esc9(pair(v, ROW_LABEL[r]))}${r === "mind" ? `<small>${t2(" · 비워 둬도 돼요", " · optional")}</small>` : ""}</legend><div class="cr-opts">${CARE_VALUES.map((val) => `<label class="cr-opt"><input type="radio" name="cr-${r}" id="cr-${r}-${val}" value="${val}" data-action="carePick" data-row="${r}"${pick2[r] === val ? " checked" : ""}${ui.sending ? " disabled" : ""}><span>${ON5}${esc9(pair(v, VALUE_LABEL[val]))}</span></label>`).join("")}</div></fieldset>`;
+  const ready = pick2.study && pick2.money && !ui.sending;
+  const why = !pick2.study || !pick2.money ? t2("수업과 생활비를 고르면 보낼 수 있어요.", "Choose classes and living costs to send.") : "";
+  return `<section class="cr-sec" aria-labelledby="cr-week-h"><h2 class="sd-h" id="cr-week-h" tabindex="-1">${t2("이번 주는 어때요?", "How is this week?")}</h2>
+<p class="sd-fine">${t2(`${monthDay2(care.week)}에 시작한 주예요.`, `Week starting ${care.week}.`)}</p>
+${rows.map(row2).join("")}
+${rows.includes("mind") && pick2.mind && !ui.sending ? `<button type="button" class="sd-txt" id="cr-mind-clear" data-action="careMindClear">${t2("몸과 마음 칸 비우기", "Clear body and mind")}</button>` : ""}
+<p class="sd-fine">${esc9(pair(v, SEEN))}</p>
+${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc9(ui.note)}</p>` : ""}
+${why ? `<p class="sd-fine cr-why" id="cr-why">${esc9(why)}</p>` : ""}
+<div class="sd-hero-act"><button type="button" class="sd-go" id="cr-send" data-action="careSend"${why ? ' aria-describedby="cr-why"' : ""}${ready ? "" : ' disabled aria-disabled="true"'}>${ui.sending ? t2("보내는 중…", "Sending…") : ui.retry ? t2("다시 보내기", "Send again") : t2("보내기", "Send")} ${GO4}</button>${a ? `<button type="button" class="sd-txt" id="cr-edit-cancel" data-action="careEditCancel">${t2("그대로 두기", "Keep as sent")}</button>` : ""}</div></section>`;
+}
+function history(v) {
+  const h = v.care.history;
+  if (!h.length) return "";
+  const t2 = L6(v), rows = ["study", "money", ...consentCurrent(v.care.consent.mind) ? ["mind"] : []];
+  return `<section class="cr-sec" aria-labelledby="cr-past-h"><h2 class="sd-h" id="cr-past-h">${t2("지난 안부", "Past check-ins")}</h2>
+<ul class="cr-past">${h.map((x) => `<li><span class="cr-past-w">${esc9(t2(`${monthDay2(x.week)} 주`, `Week of ${x.week}`))}</span><span>${rows.map((r) => `${esc9(pair(v, ROW_LABEL[r]))} ${x[r] ? esc9(pair(v, VALUE_LABEL[x[r]])) : "—"}`).join(" · ")}</span></li>`).join("")}</ul></section>`;
+}
+function stop(v) {
+  const t2 = L6(v), c = v.care.consent;
+  if (!consentCurrent(c.checkin)) return "";
+  return `<section class="cr-sec cr-stop" aria-labelledby="cr-stop-h"><h2 class="sd-h" id="cr-stop-h">${t2("그만하기", "Stop")}</h2>
+<p class="sd-fine">${t2("그만하면 그 기록을 바로 지워요. 다시 하려면 처음부터 동의해요.", "Stopping deletes those records right away. To start again, you agree from the beginning.")}</p>
+${consentCurrent(c.mind) ? `<button type="button" class="sd-txt" id="cr-stop-mind" data-action="careStop" data-scope="mind">${t2("몸과 마음 안부 그만하기", "Stop body and mind check-ins")}</button>` : `<button type="button" class="sd-txt" id="cr-mind-start" data-action="careMindStart">${t2("몸과 마음 안부도 하기", "Also check in on body and mind")}</button>`}
+<button type="button" class="sd-txt sd-clear" id="cr-stop-all" data-action="careStop" data-scope="checkin">${t2("주간 안부 그만하기", "Stop weekly check-ins")}</button></section>`;
+}
+function renderCare(view) {
+  const t2 = L6(view);
+  if (view.phase !== "ready" || !view.care) {
+    const ui2 = view.ui || {};
+    const msg = view.phase === "loading" ? t2("안부를 불러오는 중이에요", "Loading your check-in") : view.phase === "closed" && ui2.note ? ui2.note : t2("지금은 안부를 불러오지 못했어요. 잠시 뒤 다시 들어와 주세요.", "Your check-in could not be loaded right now. Please come back a little later.");
+    const again = view.phase === "error" ? `<div class="sd-hero-act"><button type="button" class="sd-go" id="cr-reload" data-action="careReload">${t2("다시 읽기", "Try again")}</button></div>` : "";
+    return `<section class="sd cr" data-lang="${view.lang === "en" ? "en" : "ko"}" aria-labelledby="cr-title">${head(view)}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${esc9(msg)}</p>${again}</div>${classPick(view)}${emergency(view)}</section>`;
+  }
+  const care = view.care, ui = view.ui || {};
+  const needConsent = !consentCurrent(care.consent.checkin) || ui.mindStart === true;
+  const body = needConsent ? consentForm(view) : `${checkinForm(view)}${history(view)}${stop(view)}`;
+  return `<section class="sd cr" data-lang="${view.lang === "en" ? "en" : "ko"}" aria-labelledby="cr-title">${head(view)}
+<div class="sd-hero cr-hero" data-tone="none"><span class="sd-obj is-big" data-obj="care" aria-hidden="true">${HEART}</span><p class="sd-hero-k">${t2("주간 안부", "Weekly check-in")}</p><p class="sd-hero-e">${needConsent ? t2("한 주에 한 번, 어떤지 골라요", "Once a week, pick how it is going") : care.answer ? t2("이번 주 안부를 보냈어요", "This week’s check-in is sent") : t2("이번 주 안부를 보내 주세요", "Send this week’s check-in")}</p></div>
+${classPick(view)}
+${body}
+${emergency(view)}</section>`;
+}
+function renderCareEntry(view) {
+  if (view.phase !== "ready" || !view.care) return "";
+  const t2 = L6(view), care = view.care;
+  const title = !consentCurrent(care.consent.checkin) ? t2("주간 안부를 시작해요", "Start weekly check-ins") : care.answer ? t2("이번 주 안부를 보냈어요", "This week’s check-in is sent") : t2("이번 주 안부를 보내 주세요", "Send this week’s check-in");
+  const sub = !consentCurrent(care.consent.checkin) ? t2("한 주에 한 번, 수업과 생활비가 어떤지 골라요.", "Once a week, pick how classes and living costs are going.") : t2("담당 선생님이 봐요. 고칠 수도 있어요.", "Your teacher sees it. You can edit it.");
+  return `<section class="sd-entry" aria-label="${t2("주간 안부", "Weekly check-in")}"><button type="button" class="sd-entry-btn" id="cr-entry" data-action="careOpen"><span class="sd-obj" data-obj="care" aria-hidden="true">${HEART}</span><span class="sd-entry-t"><small>${t2("주간 안부", "Weekly check-in")}</small><b>${esc9(title)}</b><span>${esc9(sub)}</span></span><span class="sd-entry-go" aria-hidden="true">${GO4}</span></button></section>`;
+}
+
+// experiences/path-app/care-app.mjs
+var CLASS_CLOSED = /* @__PURE__ */ new Set(["CARE_NOT_SHARED"]);
+function createCareController(d) {
+  const q = (sel) => d.root.querySelector(sel);
+  const focus = (...ids) => {
+    for (const id of ids) {
+      const el = id && q("#" + id);
+      if (el && !el.disabled) {
+        el.focus();
+        return;
+      }
+    }
+  };
+  const L7 = (ko, en) => d.lang() === "en" ? en : ko;
+  const freshUi2 = () => ({ pick: {}, edit: false, sending: false, error: null, note: null, retry: false, age: null, guardian: false, agree: false, mind: false, mindStart: false, guardianNeeded: false });
+  let owner = null, phase = "idle", classes = [], classId = null, care = null, seq = 0, ui = freshUi2(), lastBody = null, hidden = false, opened = false;
+  let readWeek = null, lastOpen = null, retryAt = 0;
+  const RETRY_MS = 6e4;
+  const me = () => {
+    const s = d.session.status();
+    return s.signedIn && s.accountId ? s.accountId : null;
+  };
+  const thisWeek = () => weekStart(seoulDay(new Date(d.now())));
+  const reset = () => {
+    seq++;
+    phase = "idle";
+    classes = [];
+    classId = null;
+    care = null;
+    ui = freshUi2();
+    lastBody = null;
+    hidden = false;
+    opened = false;
+    readWeek = null;
+    lastOpen = null;
+    retryAt = 0;
+  };
+  const isOpen = () => opened && !hidden;
+  const ready = () => phase === "ready" && !!care;
+  const view = () => ({ lang: d.lang(), phase, classes, classId, care, ui: { ...ui } });
+  const still = (ticket2) => ticket2.seq === seq && ticket2.owner === me();
+  const ticket = () => ({ seq: ++seq, owner: me() });
+  const notOpenYet = () => L7("이 반은 아직 안부가 열리지 않았어요. 담당 선생님과 반 공유를 켜면 열려요.", "Check-ins are not open for this class yet. They open when class sharing is turned on with your teacher.");
+  function hide() {
+    phase = "hidden";
+    hidden = true;
+    opened = false;
+    care = null;
+    ui = freshUi2();
+    lastOpen = null;
+  }
+  function closeClass() {
+    care = null;
+    phase = "closed";
+    ui = { ...freshUi2(), note: notOpenYet() };
+    lastBody = null;
+  }
+  const manyClasses = () => opened && classes.length > 1;
+  function accept(next, id) {
+    care = next;
+    classId = id;
+    phase = "ready";
+    opened = true;
+    readWeek = thisWeek();
+    lastOpen = { classId: id, care: next };
+    retryAt = 0;
+    ui = { ...ui, sending: false };
+  }
+  async function readClass(t2, id) {
+    let data;
+    try {
+      data = await d.session.classroom("GET", "care", { classId: id });
+    } catch (err) {
+      if (!still(t2)) return "stale";
+      if (CLASS_CLOSED.has(err?.code)) return "closed";
+      throw err;
+    }
+    if (!still(t2)) return "stale";
+    const next = readCare(data, id);
+    if (!next || !knowsText(next)) throw Object.assign(new Error("text"), { code: "CARE_UNAVAILABLE" });
+    return next;
+  }
+  async function load({ keepPick = false, switching = false } = {}) {
+    const t2 = ticket();
+    if (!t2.owner || !d.eligible()) {
+      phase = "idle";
+      return;
+    }
+    if (!ready()) phase = "loading";
+    try {
+      const list = readClasses(await d.session.classroom("GET", "classes"));
+      if (!still(t2)) return;
+      if (!list || !list.length) {
+        hide();
+        d.render(false);
+        return;
+      }
+      classes = list;
+      const order = classes.some((c) => c.id === classId) && (switching || opened) ? [classId] : classes.map((c) => c.id);
+      let next = "closed";
+      for (const id of order) {
+        next = await readClass(t2, id);
+        if (next === "stale") return;
+        if (next !== "closed") {
+          classId = id;
+          break;
+        }
+      }
+      if (next === "closed") {
+        if (!opened) {
+          hide();
+          d.render(false);
+          return;
+        }
+        closeClass();
+        d.render(false);
+        if (switching) {
+          focus("cr-class");
+          d.say(ui.note);
+        }
+        return;
+      }
+      accept(next, classId);
+      if (!keepPick) ui.pick = {};
+      d.render(false);
+      if (switching) focus("cr-class");
+    } catch (err) {
+      if (!still(t2)) return;
+      if (careErrorKind(err) === "hide") {
+        hide();
+        d.render(false);
+        return;
+      }
+      retryAt = d.now() + RETRY_MS;
+      ui = { ...ui, sending: false };
+      if (care) {
+        phase = "ready";
+        ui.error = L7("지금은 안부를 다시 읽지 못했어요. 잠시 뒤 다시 해 주세요.", "Could not refresh your check-in. Please try again shortly.");
+      } else phase = "error";
+      d.render(false);
+      if (switching) focus("cr-class");
+    }
+  }
+  async function reread(t2, keepPick) {
+    let next;
+    try {
+      next = await readClass(t2, classId);
+    } catch (err) {
+      if (careErrorKind(err) === "hide") {
+        hide();
+        return null;
+      }
+      throw err;
+    }
+    if (next === "stale") return "stale";
+    if (next === "closed") {
+      if (manyClasses()) {
+        closeClass();
+        return "closed";
+      }
+      hide();
+      return null;
+    }
+    accept(next, classId);
+    if (!keepPick) ui.pick = {};
+    return next;
+  }
+  async function post2(body, { kind }) {
+    if (ui.sending || !care) return;
+    const t2 = ticket();
+    ui = { ...ui, sending: true, error: null, note: null };
+    d.render(false);
+    try {
+      const data = await d.session.classroom("POST", "care", { classId, body });
+      if (!still(t2)) return;
+      const next = readCare(data, classId);
+      if (!next) throw Object.assign(new Error("response"), { code: "INVALID_RESPONSE" });
+      accept(next, classId);
+      lastBody = null;
+      done(kind);
+    } catch (err) {
+      if (!still(t2)) return;
+      await failed(err, body, kind, t2);
+    }
+  }
+  function done(kind) {
+    ui = { ...freshUi2(), note: kind === "checkin" ? L7("이번 주 안부를 보냈어요.", "This week’s check-in is sent.") : kind === "withdraw" ? L7("그만했어요. 그 기록을 지웠어요.", "Stopped. Those records are deleted.") : L7("동의했어요.", "Agreed.") };
+    d.render(false);
+    d.say(ui.note);
+    focus(kind === "checkin" ? "cr-edit" : "cr-week-h", "cr-consent-h", "cr-title");
+  }
+  const gone = () => {
+    d.go("today");
+    d.say(L7("지금은 안부를 보낼 수 없어요.", "Check-ins are not available right now."));
+  };
+  const showClosed = () => {
+    d.render(false);
+    d.say(ui.note);
+    focus("cr-class", "cr-title");
+  };
+  async function failed(err, body, kind, t2) {
+    const k = careErrorKind(err);
+    ui = { ...ui, sending: false };
+    if (err?.code === "CARE_NOT_SHARED" && manyClasses()) {
+      closeClass();
+      showClosed();
+      return;
+    }
+    if (k === "hide") {
+      hide();
+      gone();
+      return;
+    }
+    try {
+      if (k === "stale") {
+        const fresh = await reread(t2, true);
+        if (fresh === "stale") return;
+        if (fresh === "closed") {
+          showClosed();
+          return;
+        }
+        if (!fresh) {
+          gone();
+          return;
+        }
+        const landed = body.action === "checkin" ? checkinLanded(body, fresh) : consentLanded(body, fresh);
+        if (landed) {
+          lastBody = null;
+          done(kind);
+          return;
+        }
+        if (!consentCurrent(fresh.consent.mind)) {
+          const { mind: _m, ...rest } = ui.pick;
+          ui.pick = rest;
+        }
+        if (body.action === "checkin") ui = { ...ui, edit: true };
+        ui.error = L7("다른 기기에서 바뀌었어요. 확인하고 다시 보내 주세요.", "It changed on another device. Please check and send again.");
+      } else if (k === "retry") {
+        lastBody = body;
+        ui = { ...ui, retry: body.action === "checkin", error: L7("보내지 못했어요. 연결을 확인하고 다시 보내 주세요.", "Could not send. Check your connection and send again.") };
+      } else if (k === "week") {
+        const fresh = await reread(t2, false);
+        if (fresh === "stale") return;
+        if (fresh === "closed") {
+          showClosed();
+          return;
+        }
+        if (!fresh) {
+          gone();
+          return;
+        }
+        ui = { ...ui, edit: false, note: L7("새 주가 시작됐어요. 이번 주 안부를 골라 주세요.", "A new week has started. Please choose for this week.") };
+      } else if (k === "consent") {
+        const fresh = await reread(t2, false);
+        if (fresh === "stale") return;
+        if (fresh === "closed") {
+          showClosed();
+          return;
+        }
+        if (!fresh) {
+          gone();
+          return;
+        }
+        ui = { ...freshUi2(), note: L7("동의가 바뀌어 다시 동의가 필요해요.", "Your consent changed, so please agree again.") };
+      } else if (k === "guardian") {
+        ui = { ...ui, guardianNeeded: true, error: L7("예전에 만 18세 미만으로 동의했어요. 보호자와 함께 다시 동의해 주세요.", "You agreed as under 18 before. Please agree again with a guardian.") };
+      } else {
+        ui = { ...ui, error: L7("보내지 못했어요. 앱을 새로 고친 뒤 다시 해 주세요.", "Could not send. Please reload the app and try again.") };
+      }
+    } catch (again) {
+      if (!still(t2)) return;
+      if (careErrorKind(again) === "hide") {
+        hide();
+        gone();
+        return;
+      }
+      lastBody = body;
+      ui = { ...ui, retry: body.action === "checkin", error: L7("보내지 못했어요. 연결을 확인하고 다시 보내 주세요.", "Could not send. Check your connection and send again.") };
+    }
+    d.render(false);
+    if (ui.error) d.say(ui.error);
+    else if (ui.note) d.say(ui.note);
+    focus("cr-error", "cr-send", "cr-consent-go", "cr-title");
+  }
+  const samePick = (body, pick2) => !!body && body.study === pick2.study && body.money === pick2.money && (body.mind ?? null) === (pick2.mind ?? null);
+  async function resend() {
+    if (ui.sending || !care || !lastBody) return;
+    const t2 = ticket(), body = lastBody;
+    ui = { ...ui, sending: true, error: null };
+    d.render(false);
+    try {
+      const fresh = await reread(t2, true);
+      if (fresh === "stale") return;
+      if (fresh === "closed") {
+        showClosed();
+        return;
+      }
+      if (!fresh) {
+        gone();
+        return;
+      }
+      ui = { ...ui, sending: false };
+      if (checkinLanded(body, fresh) && samePick(body, ui.pick)) {
+        lastBody = null;
+        done("checkin");
+        return;
+      }
+      let next;
+      try {
+        next = checkinBody({ pick: ui.pick, care: fresh, lang: d.lang() });
+      } catch {
+        lastBody = null;
+        ui = { ...ui, retry: false };
+        d.render(false);
+        return;
+      }
+      lastBody = null;
+      ui = { ...ui, retry: false };
+      await post2(next, { kind: "checkin" });
+    } catch (err) {
+      if (!still(t2)) return;
+      ui = { ...ui, sending: false };
+      if (careErrorKind(err) === "hide") {
+        hide();
+        gone();
+        return;
+      }
+      ui = { ...ui, retry: true, error: L7("보내지 못했어요. 연결을 확인하고 다시 보내 주세요.", "Could not send. Check your connection and send again.") };
+      d.render(false);
+      d.say(ui.error);
+      focus("cr-send");
+    }
+  }
+  const actions = {
+    careOpen() {
+      if (!isOpen()) return;
+      if (!ready() && lastOpen) {
+        classId = lastOpen.classId;
+        care = lastOpen.care;
+        phase = "ready";
+      }
+      if (!ready()) return;
+      ui = { ...freshUi2() };
+      d.go("care");
+      void load({ keepPick: true });
+    },
+    /** 읽기에 실패한 쪽에서 다시 읽는다(검수 F3). */
+    careReload() {
+      if (!isOpen() || phase === "loading") return;
+      phase = care ? "ready" : "loading";
+      ui = { ...ui, error: null };
+      retryAt = 0;
+      d.render(false);
+      void load({ keepPick: true, switching: true });
+    },
+    careSend() {
+      if (!ready()) return;
+      if (ui.retry && lastBody) {
+        void resend();
+        return;
+      }
+      let body;
+      try {
+        body = checkinBody({ pick: ui.pick, care, lang: d.lang() });
+      } catch {
+        return;
+      }
+      lastBody = null;
+      void post2(body, { kind: "checkin" });
+    },
+    careEdit() {
+      if (!ready() || !care.answer) return;
+      ui = { ...ui, edit: true, note: null, error: null, pick: { study: care.answer.study, money: care.answer.money, ...care.answer.mind ? { mind: care.answer.mind } : {} } };
+      d.render(false);
+      focus(`cr-study-${care.answer.study}`);
+    },
+    careEditCancel() {
+      ui = { ...ui, edit: false, pick: {}, error: null, retry: false };
+      lastBody = null;
+      d.render(false);
+      focus("cr-edit");
+    },
+    /** 몸과 마음 칸을 비운다(비워 보낼 수 있다). */
+    careMindClear() {
+      const { mind: _m, ...rest } = ui.pick;
+      ui = { ...ui, pick: rest };
+      d.render(false);
+      focus("cr-mind-good");
+    },
+    careConsent() {
+      if (!ready()) return;
+      const startMind = consentCurrent(care.consent.checkin);
+      let body;
+      try {
+        body = consentBody({ scopes: startMind ? ["mind"] : ["checkin", ...ui.mind ? ["mind"] : []], age: ui.age, guardian: ui.guardian, care });
+        if (ui.guardianNeeded && !body.guardianAck) throw new RangeError("guardian");
+      } catch {
+        return;
+      }
+      void post2(body, { kind: "consent" });
+    },
+    careMindStart() {
+      if (!ready()) return;
+      ui = { ...freshUi2(), mindStart: true };
+      d.render(false);
+      focus("cr-consent-h");
+    },
+    careMindCancel() {
+      ui = { ...freshUi2() };
+      d.render(false);
+      focus("cr-mind-start", "cr-title");
+    },
+    careStop(el) {
+      if (!ready()) return;
+      const scope = el?.dataset?.scope === "mind" ? "mind" : "checkin";
+      const text2 = scope === "mind" ? L7("몸과 마음 안부를 그만할까요? 그 답을 바로 지워요.", "Stop body and mind check-ins? Those answers are deleted right away.") : L7("주간 안부를 그만할까요? 지금까지의 안부를 바로 지우고, 다시 하려면 처음부터 동의해요.", "Stop weekly check-ins? All your check-ins are deleted right away, and you agree again to restart.");
+      if (!d.confirm(text2)) return;
+      void post2(withdrawBody({ scopes: [scope], care }), { kind: "withdraw" });
+    }
+  };
+  function change(el) {
+    const a = el?.dataset?.action;
+    if (!a || !a.startsWith("care")) return false;
+    if (a === "carePick" && ["study", "money", "mind"].includes(el.dataset.row) && ["good", "mid", "hard"].includes(el.value)) {
+      ui.pick = { ...ui.pick, [el.dataset.row]: el.value };
+      ui.error = null;
+      d.render(false);
+      focus(el.id);
+      return true;
+    }
+    if (a === "careAge" && ["adult", "teen", "under14"].includes(el.value)) {
+      ui.age = el.value;
+      if (el.value !== "teen" && !ui.guardianNeeded) ui.guardian = false;
+      d.render(false);
+      focus(el.id);
+      return true;
+    }
+    if (a === "careGuardian") {
+      ui.guardian = el.checked === true;
+      d.render(false);
+      focus(el.id);
+      return true;
+    }
+    if (a === "careAgree") {
+      ui.agree = el.checked === true;
+      d.render(false);
+      focus(el.id);
+      return true;
+    }
+    if (a === "careMindOn") {
+      ui.mind = el.checked === true;
+      d.render(false);
+      focus(el.id);
+      return true;
+    }
+    if (a === "careClass" && classes.some((c) => c.id === el.value) && el.value !== classId) {
+      classId = el.value;
+      care = null;
+      ui = freshUi2();
+      lastBody = null;
+      phase = "loading";
+      d.render(false);
+      focus("cr-class");
+      void load({ switching: true });
+      return true;
+    }
+    return true;
+  }
+  const weekChanged = () => ready() && readWeek !== null && readWeek !== thisWeek();
+  function sync() {
+    const now = me();
+    if (now !== owner) {
+      owner = now;
+      reset();
+    }
+    if (!now || !d.eligible()) {
+      if (phase !== "idle") reset();
+      return;
+    }
+    if (hidden) return;
+    if (phase === "idle") {
+      void load();
+      return;
+    }
+    if (phase === "error" && !care && d.now() >= retryAt) {
+      phase = "loading";
+      void load();
+      return;
+    }
+    if (weekChanged()) {
+      readWeek = thisWeek();
+      void load();
+    }
+  }
+  return {
+    actions,
+    change,
+    sync,
+    weekChanged,
+    open: isOpen,
+    page: () => renderCare(view()),
+    cardHtml: () => ready() ? renderCareEntry(view()) : isOpen() && lastOpen ? renderCareEntry({ ...view(), phase: "ready", classId: lastOpen.classId, care: lastOpen.care }) : "",
+    clear: reset
+  };
+}
+
 // experiences/path-app/study-ui.mjs
 var STUDY_FILTERS = Object.freeze(["all", "fit", "language", "undergraduate"]);
 var GRADE_MAX = 100;
 var FUNDS_MAX_MAN = 2e4;
-var esc9 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg6 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var GO4 = svg6('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
-var BACK7 = svg6('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var NEXT2 = svg6('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
+var esc10 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg7 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var GO5 = svg7('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
+var BACK8 = svg7('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var NEXT2 = svg7('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
 var STATUS = { ok: ["맞음", "Met"], lack: ["부족", "Short"], check: ["확인 필요", "To check"] };
 var KEY_NAME = { education: ["학력", "Education"], grade: ["성적", "Grades"], topik: ["한국어", "Korean"], finance: ["재정", "Funds"] };
 var EDU = { graduated: ["고등학교 졸업", "Finished high school"], expected: ["졸업 예정", "Graduating soon"], none: ["아직 아님", "Not yet"] };
@@ -7011,32 +7809,32 @@ var LEVEL = { language: ["어학 과정", "Language program"], undergraduate: ["
 function ctx4(view) {
   const now = view.now || /* @__PURE__ */ new Date();
   const en = view.lang === "en";
-  const L6 = (ko, e) => en ? e : ko;
+  const L7 = (ko, e) => en ? e : ko;
   const pick2 = (o) => o ? en ? o.en : o.ko : "";
-  const pair = (a) => en ? a[1] : a[0];
+  const pair2 = (a) => en ? a[1] : a[0];
   const won = (n) => en ? `₩${n.toLocaleString("en-US")}` : n < 1e4 ? `${n.toLocaleString("ko-KR")}원` : n % 1e4 === 0 ? `${(n / 1e4).toLocaleString("ko-KR")}만 원` : `${Math.floor(n / 1e4).toLocaleString("ko-KR")}만 ${(n % 1e4).toLocaleString("ko-KR")}원`;
-  const topik = (n) => n === null || n === void 0 ? L6("아직 안 넣음", "Not entered") : n === 0 ? L6("성적 없음", "No score yet") : L6(`TOPIK ${n}급`, `TOPIK level ${n}`);
+  const topik = (n) => n === null || n === void 0 ? L7("아직 안 넣음", "Not entered") : n === 0 ? L7("성적 없음", "No score yet") : L7(`TOPIK ${n}급`, `TOPIK level ${n}`);
   const programs = view.programs || PROGRAMS;
   const rules = view.rules || rulesAt(RULES, now);
   const profile2 = view.profile;
   const allExample = programs.length > 0 && programs.every((p) => p.example);
   const anyPartner = programs.some((p) => p.partner === true);
-  const fitText = (n) => allExample ? L6(`개의 예시 과정이 지금 조건에 맞아요 (예시 ${programs.length}개 중)`, `of ${programs.length} example programs fit your conditions`) : L6("개 과정이 지금 조건에 맞아요", n === 1 ? "program fits your conditions" : "programs fit your conditions");
+  const fitText = (n) => allExample ? L7(`개의 예시 과정이 지금 조건에 맞아요 (예시 ${programs.length}개 중)`, `of ${programs.length} example programs fit your conditions`) : L7("개 과정이 지금 조건에 맞아요", n === 1 ? "program fits your conditions" : "programs fit your conditions");
   const needs = countNeeds(programs);
-  const needWord = needs.length === 2 ? L6("성적과 한국어를", "your grades and Korean level") : needs[0] === "gradePct" ? L6("성적을", "your grades") : L6("한국어 급수를", "your Korean level");
+  const needWord = needs.length === 2 ? L7("성적과 한국어를", "your grades and Korean level") : needs[0] === "gradePct" ? L7("성적을", "your grades") : L7("한국어 급수를", "your Korean level");
   const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const md = (d) => {
     const [, m, day] = d.split("-").map(Number);
-    return L6(`${m}월 ${day}일`, `${MON3[m - 1]} ${day}`);
+    return L7(`${m}월 ${day}일`, `${MON3[m - 1]} ${day}`);
   };
-  return { now, en, L: L6, pick: pick2, pair, won, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
+  return { now, en, L: L7, pick: pick2, pair: pair2, won, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
 }
 var tag = (status, T2) => `<span class="sx-tag is-${status}">${T2.pair(STATUS[status])}</span>`;
-var meter = (match, T2) => `<span class="sx-meter" role="img" aria-label="${esc9(match.items.map((i) => `${T2.pair(KEY_NAME[i.key])} ${T2.pair(STATUS[i.status])}`).join(", "))}">${match.items.map((i) => `<i class="is-${i.status}"></i>`).join("")}</span>`;
+var meter = (match, T2) => `<span class="sx-meter" role="img" aria-label="${esc10(match.items.map((i) => `${T2.pair(KEY_NAME[i.key])} ${T2.pair(STATUS[i.status])}`).join(", "))}">${match.items.map((i) => `<i class="is-${i.status}"></i>`).join("")}</span>`;
 var exampleTag = (p, T2) => p.example ? `<span class="sx-tag wait">${T2.L("예시", "Example")}</span>` : "";
-var image = (p) => p.image ? `<img class="sx-img" src="./assets/${esc9(p.image)}.webp" alt="" width="960" height="640">` : `<span class="sx-cover is-${esc9(p.tone || "lapis")}" aria-hidden="true"><span>${esc9(p.place.en.split(",")[0].toUpperCase())}</span></span>`;
+var image = (p) => p.image ? `<img class="sx-img" src="./assets/${esc10(p.image)}.webp" alt="" width="960" height="640">` : `<span class="sx-cover is-${esc10(p.tone || "lapis")}" aria-hidden="true"><span>${esc10(p.place.en.split(",")[0].toUpperCase())}</span></span>`;
 var newTab3 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
-var sourceLine = (rule, T2) => `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc9(rule.source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(rule.source.title))}${newTab3(T2)}</a> · ${T2.L(`${rule.basis} 시행 · 확인 ${rule.checkedAt}`, `in force from ${rule.basis} · checked ${rule.checkedAt}`)}</p>`;
+var sourceLine = (rule, T2) => `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc10(rule.source.url)}" target="_blank" rel="noopener noreferrer">${esc10(T2.pick(rule.source.title))}${newTab3(T2)}</a> · ${T2.L(`${rule.basis} 시행 · 확인 ${rule.checkedAt}`, `in force from ${rule.basis} · checked ${rule.checkedAt}`)}</p>`;
 var promise2 = (T2) => `<p class="sx-fine">${T2.L("이 결과는 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This comparison does not promise admission or a visa. The university and immigration office make the final decision.")}</p>`;
 var inRound = (w, T2) => (ko, en) => w.round ? T2.L(`${w.round}차 ${ko}`, `Round ${w.round} ${en[0].toLowerCase()}${en.slice(1)}`) : T2.L(ko, en);
 var opens = (p, T2) => {
@@ -7092,7 +7890,7 @@ function renderStudyEntry(view) {
   const T2 = ctx4(view), empty = isEmptyProfile(T2.profile), n = countFit(T2.profile, T2.programs, T2.rules);
   const title = T2.allExample ? T2.L("예시 과정으로 내 조건 맞춰 보기", "Try your conditions on example programs") : n === null ? T2.L("내 조건으로 갈 수 있는 대학을 알아봐요", "See which schools fit your conditions") : T2.L(`지금 조건에 맞는 과정 ${n}개`, `${n} program${n === 1 ? " fits" : "s fit"} your conditions`);
   const sub = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 한국어, 성적, 준비한 돈을 넣어 미리 맞춰 볼 수 있어요.", "Partner universities are being prepared. Enter your Korean level, grades and funds to try it in advance.") : n === null ? T2.L("한국어, 성적, 준비한 돈을 넣으면 맞는 과정과 모자란 것을 알려 줘요.", "Enter your Korean level, grades and funds to see what fits and what is missing.") : uncheckedNote(T2) || T2.L("조건을 바꾸면 바로 다시 계산해요.", "Change a condition and it recalculates right away.");
-  return `<section class="sx sx-entry" aria-label="${T2.L("대학", "Schools")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="${empty ? "cond" : "univ"}"><span><b>${esc9(title)}</b><small>${esc9(sub)}</small></span><span class="sx-go" aria-hidden="true">${GO4}</span></button></section>`;
+  return `<section class="sx sx-entry" aria-label="${T2.L("대학", "Schools")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="${empty ? "cond" : "univ"}"><span><b>${esc10(title)}</b><small>${esc10(sub)}</small></span><span class="sx-go" aria-hidden="true">${GO5}</span></button></section>`;
 }
 var mark = (d) => `<svg class="jb-mk" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="8" fill="currentColor"/>${d}</svg>`;
 var MARK = {
@@ -7103,43 +7901,43 @@ var MARK = {
 function findHero(T2, n, kicker) {
   const title = T2.L("<span>내 조건으로</span> <span>갈 수 있는 대학</span>", "<span>Schools that fit</span> <span>your conditions</span>");
   const note = n === null ? "" : uncheckedNote(T2);
-  const body = n === null ? `<p class="jb-hero-lead">${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</p>` : `<p class="jb-num"><b>${n}</b><span>${esc9(T2.fitText(n))}</span></p>`;
-  return `<section class="jb-hero" aria-labelledby="jb-find-h"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body}${note ? `<p class="jb-hero-note">${esc9(note)}</p>` : ""}</div></section>`;
+  const body = n === null ? `<p class="jb-hero-lead">${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</p>` : `<p class="jb-num"><b>${n}</b><span>${esc10(T2.fitText(n))}</span></p>`;
+  return `<section class="jb-hero" aria-labelledby="jb-find-h"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body}${note ? `<p class="jb-hero-note">${esc10(note)}</p>` : ""}</div></section>`;
 }
 function condCard(T2) {
   const p = T2.profile, none = T2.L("아직 안 넣음", "Not entered");
   const levels = [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])];
-  const seg = `<div class="sx-seg is-many" role="group" aria-label="${esc9(T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}">${levels.map(([v, l]) => `<button type="button" aria-pressed="${p.topik === v}" data-action="studySet" data-key="topik" data-id="${v}">${esc9(l)}</button>`).join("")}</div>`;
-  const cell = (dt, dd) => `<div><dt>${dt}</dt><dd>${esc9(dd)}</dd></div>`;
+  const seg = `<div class="sx-seg is-many" role="group" aria-label="${esc10(T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}">${levels.map(([v, l]) => `<button type="button" aria-pressed="${p.topik === v}" data-action="studySet" data-key="topik" data-id="${v}">${esc10(l)}</button>`).join("")}</div>`;
+  const cell = (dt, dd) => `<div><dt>${dt}</dt><dd>${esc10(dd)}</dd></div>`;
   const allSet = p.gradePct !== null && p.education && p.fundsWon !== null;
   return `<section class="jb-card jb-cond" aria-labelledby="jb-cond-h"><div class="jb-ch"><h2 id="jb-cond-h">${T2.L("내 조건", "My conditions")}</h2><span>${T2.L("바꾸면 바로 다시 걸러요", "Change one and the list updates")}</span></div>
-<p class="jb-lab"><span>${T2.L("한국어 급수", "Korean level")}</span><b>${esc9(T2.topik(p.topik))}</b></p>${seg}
+<p class="jb-lab"><span>${T2.L("한국어 급수", "Korean level")}</span><b>${esc10(T2.topik(p.topik))}</b></p>${seg}
 <dl class="jb-mine">${cell(T2.L("고교 성적", "Grades"), p.gradePct === null ? none : `${p.gradePct}%`)}${cell(T2.L("학력", "Education"), p.education ? T2.pair(EDU[p.education]) : none)}${cell(T2.L("준비한 돈", "Funds"), p.fundsWon === null ? none : T2.L("넣었어요", "Entered"))}</dl>
 <button type="button" class="jb-more" data-action="nav" data-page="cond"><span>${allSet ? T2.L("성적 · 학력 · 준비한 돈 바꾸기", "Change grades, education, funds") : T2.L("성적 · 학력 · 준비한 돈 넣기", "Enter grades, education, funds")}</span>${NEXT2}</button></section>`;
 }
 function freshLine2(items, T2) {
   const f = freshText(items, T2.now);
-  return f ? `<p class="sx-fine sx-fresh">${esc9(T2.pick(f))}</p>` : "";
+  return f ? `<p class="sx-fine sx-fresh">${esc10(T2.pick(f))}</p>` : "";
 }
 function renderUniv(view) {
   const T2 = ctx4(view), profile2 = T2.profile, empty = isEmptyProfile(profile2);
   const f = STUDY_FILTERS.includes(view.filter) ? view.filter : "all";
   const rank = { open: 0, before: 1, unknown: 2, closed: 3 };
   const list = filterPrograms(profile2, f, T2.programs, T2.rules).map((p, i) => [rank[applyWindow(p, T2.now).state], i, p]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]);
-  const chip = (id, label2) => `<button type="button" class="sx-chip" aria-pressed="${f === id}" data-action="studyFilter" data-id="${id}">${esc9(label2)}</button>`;
+  const chip = (id, label2) => `<button type="button" class="sx-chip" aria-pressed="${f === id}" data-action="studyFilter" data-id="${id}">${esc10(label2)}</button>`;
   const openGuide = !T2.allExample && !T2.anyPartner && T2.programs.length > 0;
   const kicker = openGuide ? `${T2.L("대학 공개 모집 요강", "Published admissions guides")} <span class="sx-tag wait">${T2.L("협력 대학 준비 중", "Partners coming soon")}</span>` : T2.anyPartner ? T2.L("협력 대학", "Partner universities") : `${T2.L("협력 대학", "Partner universities")} <span class="sx-tag wait">${T2.L("준비 중", "Coming soon")}</span>`;
   const leadText = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 지금 보이는 과정은 화면을 미리 보이려고 넣은 예시이고, 실제 대학이 아니에요.", "Partner universities are being prepared. The programs below are examples to preview the screen, not real universities.") : openGuide ? T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아직 없어요. 지원하기 전에 대학 원문을 꼭 확인하세요.", "This information is taken from each university’s published admissions guide. SYNK has no partner universities yet. Always check the university’s original guide before applying.") : "";
   const fresh = T2.allExample ? "" : freshLine2([...T2.programs.filter((p) => !p.example), ...T2.rules], T2);
   if (!T2.programs.length) {
-    const head2 = `<header class="sx-head"><p class="sx-kicker">${kicker}</p><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건으로 갈 수 있는 대학", "Schools that fit your conditions")}</h1>${leadText ? `<p class="sx-lead">${leadText}</p>` : ""}${fresh}</header>`;
-    return `<div class="sx sx-wide">${head2}<section class="sx-card"><h2>${T2.L("협력 대학을 준비하고 있어요.", "Partner universities are being prepared.")}</h2><p>${T2.L("준비되면 여기에서 조건과 비용을 맞춰 볼 수 있어요.", "Once ready, you can compare conditions and costs here.")}</p></section></div>`;
+    const head3 = `<header class="sx-head"><p class="sx-kicker">${kicker}</p><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건으로 갈 수 있는 대학", "Schools that fit your conditions")}</h1>${leadText ? `<p class="sx-lead">${leadText}</p>` : ""}${fresh}</header>`;
+    return `<div class="sx sx-wide">${head3}<section class="sx-card"><h2>${T2.L("협력 대학을 준비하고 있어요.", "Partner universities are being prepared.")}</h2><p>${T2.L("준비되면 여기에서 조건과 비용을 맞춰 볼 수 있어요.", "Once ready, you can compare conditions and costs here.")}</p></section></div>`;
   }
   const n = countFit(profile2, T2.programs, T2.rules);
   const card2 = (p) => {
     const m = matchProgram(profile2, p, T2.rules), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
     const conds = empty ? `<span class="jb-wait">${T2.L("내 조건을 넣으면 맞춰 봐요", "Enter your conditions to compare")}</span>` : `<span class="jb-conds">${m.items.map((i) => `<span class="jb-c is-${i.status}">${MARK[i.status]}${T2.pair(KEY_NAME[i.key])}<span class="sr-only"> ${T2.pair(STATUS[i.status])},</span></span>`).join(" ")} <span class="sr-only">${T2.L(`내 조건 4개 중 ${m.okCount}개 맞음.`, `${m.okCount} of 4 conditions met.`)}</span></span>`;
-    return `<li class="jb-pg${empty ? "" : m.fits ? " is-ok" : " is-short"}"><button type="button" class="jb-pg-main" data-action="univOpen" data-id="${esc9(p.id)}"><span class="jb-tx"><b class="jb-nm">${esc9(T2.pick(p.name))}</b> <small>${exampleTag(p, T2)}${esc9(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])}${p.term ? ` · ${esc9(T2.pick(p.term))}` : ""}</small> ${conds} <span class="jb-facts"><span>${T2.L("원서", "Apply")} <b>${esc9(opens(p, T2))}</b><span class="sr-only">,</span></span> <span>${T2.L("필요한 한국어", "Korean needed")} <b>${needKorean(p, T2)}</b></span></span></span></button><button type="button" class="jb-cmp" aria-pressed="${on}" data-action="studyCompare" data-id="${esc9(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교", "Compare")}<span class="sr-only"> ${esc9(T2.pick(p.name))}</span></button></li>`;
+    return `<li class="jb-pg${empty ? "" : m.fits ? " is-ok" : " is-short"}"><button type="button" class="jb-pg-main" data-action="univOpen" data-id="${esc10(p.id)}"><span class="jb-tx"><b class="jb-nm">${esc10(T2.pick(p.name))}</b> <small>${exampleTag(p, T2)}${esc10(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])}${p.term ? ` · ${esc10(T2.pick(p.term))}` : ""}</small> ${conds} <span class="jb-facts"><span>${T2.L("원서", "Apply")} <b>${esc10(opens(p, T2))}</b><span class="sr-only">,</span></span> <span>${T2.L("필요한 한국어", "Korean needed")} <b>${needKorean(p, T2)}</b></span></span></span></button><button type="button" class="jb-cmp" aria-pressed="${on}" data-action="studyCompare" data-id="${esc10(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교", "Compare")}<span class="sr-only"> ${esc10(T2.pick(p.name))}</span></button></li>`;
   };
   const group = (cls, title, items, hint = "") => `<h2 class="jb-sec"><span class="${cls}">${title}</span> <b>${T2.L(`${items.length}개`, String(items.length))}</b>${hint ? ` ${hint}` : ""}</h2><ul class="jb-list">${items.map(card2).join("")}</ul>`;
   let body;
@@ -7158,7 +7956,7 @@ function renderUniv(view) {
     const unchecked = ok.some((p) => matchProgram(profile2, p, T2.rules).items.some((i) => i.status === "check"));
     body = (ok.length ? group("is-ok", unchecked ? T2.L("넣은 조건에는 맞아요", "Fits what you entered") : T2.L("조건이 맞아요", "Fits your conditions"), ok) : "") + (lack.length ? group("is-short", T2.L("모자란 것이 있어요", "Something is missing"), lack, hint) : "");
   }
-  const bar = profile2.compare.length >= 2 ? `<div class="sx-cmpbar"><button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO4}</button></div>` : profile2.compare.length === 1 ? `<p class="sx-fine">${T2.L("한 곳을 더 담으면 나란히 볼 수 있어요.", "Add one more to compare side by side.")}</p>` : "";
+  const bar = profile2.compare.length >= 2 ? `<div class="sx-cmpbar"><button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO5}</button></div>` : profile2.compare.length === 1 ? `<p class="sx-fine">${T2.L("한 곳을 더 담으면 나란히 볼 수 있어요.", "Add one more to compare side by side.")}</p>` : "";
   return `<div class="sx sx-wide jb jb-find">${findHero(T2, n, kicker)}
 ${leadText ? `<p class="jb-lead">${leadText}</p>` : ""}${fresh}
 ${condCard(T2)}
@@ -7172,14 +7970,14 @@ function financeMore(i, T2, visa) {
   if (i.rule && !i.firm) {
     note = `<p class="sx-note">${i.rule.stale ? T2.L("이 금액을 확인한 지 오래돼 다시 확인하고 있어요. 그래서 맞는지 판정하지 않았어요.", "This amount was checked a while ago and is being re-checked, so it is not judged here.") : T2.L(`이 금액은 ${i.rule.basis}에 시행된 기준이에요. 지금 쓰는 안내에서도 같은지 확인하고 있어서 맞는지 판정하지 않았어요.`, `This amount took effect on ${i.rule.basis}. We are confirming it against the current guide, so it is not judged here.`)}${i.mine !== null && i.gap > 0 ? ` ${T2.L(`이 기준으로는 ${T2.won(i.gap)}이 더 필요해요.`, `By this figure, ${T2.won(i.gap)} more would be needed.`)}` : ""}</p>`;
   } else if (i.status === "lack") note = `<p class="sx-note">${T2.L(`${T2.won(i.gap)}이 더 필요해요.`, `${T2.won(i.gap)} more is needed.`)}</p>`;
-  const plan = waiver ? `<p class="sx-note plan"><b>${T2.L("계획 발표", "Announced plan")}</b> ${T2.L(`TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시작하는 날은 아직 정해지지 않았어요.`, `A plan to waive this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set.`)} <a href="${esc9(waiver.source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(waiver.source.title))}${newTab3(T2)}</a></p>` : "";
+  const plan = waiver ? `<p class="sx-note plan"><b>${T2.L("계획 발표", "Announced plan")}</b> ${T2.L(`TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시작하는 날은 아직 정해지지 않았어요.`, `A plan to waive this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set.`)} <a href="${esc10(waiver.source.url)}" target="_blank" rel="noopener noreferrer">${esc10(T2.pick(waiver.source.title))}${newTab3(T2)}</a></p>` : "";
   const proof = proofRule(T2.rules, visa);
-  const how = proof ? `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc9(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(proof.source.title))}${newTab3(T2)}</a></p>` : "";
+  const how = proof ? `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc10(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc10(T2.pick(proof.source.title))}${newTab3(T2)}</a></p>` : "";
   return enter + note + (i.rule ? sourceLine(i.rule, T2) : "") + how + plan;
 }
 function renderUnivDetail(view) {
   const T2 = ctx4(view), profile2 = T2.profile, p = programById(T2.programs, view.programId);
-  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK7}${T2.L("대학", "Schools")}</button>`;
+  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK8}${T2.L("대학", "Schools")}</button>`;
   if (!p) return `<div class="sx">${back}<h1 class="sx-title page-title" tabindex="-1">${T2.L("과정을 찾지 못했어요.", "Program not found.")}</h1></div>`;
   const m = matchProgram(profile2, p, T2.rules), c = programCost(profile2, p), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
   const items = m.items.map((i) => {
@@ -7188,57 +7986,57 @@ function renderUnivDetail(view) {
     else if (i.status === "check") more = `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건에 넣기", "Enter it in my conditions")}${NEXT2}</button>`;
     else if (i.key === "topik" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}급을 더 올리면 맞아요.`, `${i.gap} more level${i.gap === 1 ? "" : "s"} to meet this.`)}</p>`;
     else if (i.key === "grade" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}%가 모자라요.`, `${i.gap}% short.`)}</p>`;
-    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc9(needText(i, T2))}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc9(mineText(i, T2))}</dd></div></dl>${more}</li>`;
+    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc10(needText(i, T2))}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc10(mineText(i, T2))}</dd></div></dl>${more}</li>`;
   }).join("");
   const pct = Math.round(c.rate * 100);
   const schNote = c.scholarship ? c.stepTopik === 0 ? T2.L(`신입생 모두에게 주는 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship every freshman receives.`) : c.rate === null ? T2.L(`한국어 ${c.stepTopik}급 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship for TOPIK level ${c.stepTopik}.`) : T2.L(`한국어 ${c.stepTopik}급 장학금 ${pct}%를 뺀 값이에요.`, `After the ${pct}% scholarship for TOPIK level ${c.stepTopik}.`) : !p.scholarship.length ? T2.L("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship.") : profile2.topik === null ? T2.L("한국어 급수를 넣으면 장학금을 빼서 보여 줘요.", "Enter your Korean level to subtract the scholarship.") : p.scholarshipNote ? T2.L("지금 급수로 정해진 장학금은 없어요. 아래 장학금 안내를 확인하세요.", "No fixed scholarship at your current level. See the scholarship note below.") : T2.L("지금 급수로는 장학금이 없어요.", "No scholarship at your current level.");
   const next = c.nextLevel ? `<section class="sx-card meadow"><p class="sx-k">${T2.L("급수를 올리면", "If you raise your level")}</p><h2>${T2.L(`${c.nextLevel.topik}급이면 ${c.missing.length ? "확인된 비용의 합이" : "내가 낼 돈이"} ${T2.won(c.nextLevel.total)}으로 줄어요.`, `At level ${c.nextLevel.topik}, ${c.missing.length ? "the confirmed costs drop" : "what you pay drops"} to ${T2.won(c.nextLevel.total)}.`)}</h2></section>` : "";
   const unknownCost = (key) => key === "dorm" ? T2.L("합계에 없음 · 아래 안내", "Not in total · see note") : T2.L("대학이 안내하지 않음", "Not stated by the university");
-  const note = (o) => o ? `<p class="sx-note">${esc9(T2.pick(o))}</p>` : "";
-  const small = (o) => o ? `<p class="sx-note is-small">${esc9(T2.pick(o))}</p>` : "";
+  const note = (o) => o ? `<p class="sx-note">${esc10(T2.pick(o))}</p>` : "";
+  const small = (o) => o ? `<p class="sx-note is-small">${esc10(T2.pick(o))}</p>` : "";
   const missingNote = c.missing.length ? `<p class="sx-note">${T2.L(`합계에는 ${c.missing.length === 2 ? "기숙사비와 생활비가" : c.missing[0] === "dorm" ? "기숙사비가" : "생활비가"} 빠져 있어요.`, `The total does not include ${c.missing.map((k) => k === "dorm" ? "dormitory fees" : "living costs").join(" or ")}.`)}</p>` : "";
-  const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc9(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(p.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc9(p.checkedAt)}</p>` : "";
+  const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc10(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc10(T2.pick(p.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc10(p.checkedAt)}</p>` : "";
   return `<div class="sx">${back}
-<div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc9(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc9(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc9(T2.pick(p.majors))}${p.term ? ` · ${esc9(T2.pick(p.term))}` : ""}</small></span></div>
-<h1 class="sx-title page-title" tabindex="-1">${esc9(T2.pick(p.name))}</h1>
+<div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc10(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc10(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc10(T2.pick(p.majors))}${p.term ? ` · ${esc10(T2.pick(p.term))}` : ""}</small></span></div>
+<h1 class="sx-title page-title" tabindex="-1">${esc10(T2.pick(p.name))}</h1>
 ${p.example ? `<p class="sx-lead">${T2.L("화면을 미리 보이려고 넣은 예시 과정이에요. 금액, 일정, 입학 조건은 실제 대학의 것이 아니에요.", "An example program to preview the screen. The amounts, dates and admission conditions are not from a real university.")}</p>` : `${p.partner ? "" : `<p class="sx-lead">${T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아니에요. 지원하기 전에 원문을 꼭 확인하세요.", "Taken from the university’s published admissions guide. This is not a SYNK partner university. Check the original before applying.")}</p>`}${realSource}`}
-${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc9(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
+${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc10(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
 <h2 class="sx-h">${T2.L("내 조건과 맞춰 보기", "Compare with my conditions")} ${meter(m, T2)}</h2><ul class="sx-match">${items}</ul>${note(p.requiresNote)}
 <h2 class="sx-h">${T2.L("한 해에 드는 돈", "Cost for one year")} ${exampleTag(p, T2)}</h2>
-<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc9(schNote)}</small></div>
-<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc9(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${next}
-<div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="studyCompare" data-id="${esc9(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교에 담기", "Add to compare")}</button></div>
-${profile2.compare.length >= 2 ? `<button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO4}</button>` : ""}${promise2(T2)}</div>`;
+<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc10(schNote)}</small></div>
+<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc10(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${next}
+<div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="studyCompare" data-id="${esc10(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교에 담기", "Add to compare")}</button></div>
+${profile2.compare.length >= 2 ? `<button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO5}</button>` : ""}${promise2(T2)}</div>`;
 }
 function renderUnivCompare(view) {
   const T2 = ctx4(view), profile2 = T2.profile, list = profile2.compare.map((id) => programById(T2.programs, id)).filter(Boolean);
-  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK7}${T2.L("대학", "Schools")}</button>`;
+  const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK8}${T2.L("대학", "Schools")}</button>`;
   const title = `<h1 class="sx-title page-title" tabindex="-1">${T2.L("나란히 보기", "Side by side")}</h1>`;
-  if (list.length < 2) return `<div class="sx">${back}${title}<section class="sx-card"><h2>${T2.L("두 곳 이상 담으면 나란히 볼 수 있어요.", "Add at least two programs to compare.")}</h2><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO4}</button></section></div>`;
+  if (list.length < 2) return `<div class="sx">${back}${title}<section class="sx-card"><h2>${T2.L("두 곳 이상 담으면 나란히 볼 수 있어요.", "Add at least two programs to compare.")}</h2><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO5}</button></section></div>`;
   const row2 = (h, fn) => `<tr><th scope="row">${h}</th>${list.map((p) => `<td>${fn(p)}</td>`).join("")}</tr>`;
   const anyMissing = list.some((p) => programCost(profile2, p).missing.length);
   const costsWord = anyMissing ? T2.L("확인된 비용의 합", "Confirmed costs") : T2.L("내가 낼 돈", "What you pay");
   return `<div class="sx sx-wide">${back}${title}
-<div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc9(p.id)}">${image(p)}<span>${esc9(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
-${row2(T2.L("지역", "Region"), (p) => esc9(T2.pick(p.place)))}${row2(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row2(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
-${row2(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc9(T2.pick(p.dormLabel))}</small>` : ""}`)}
+<div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc10(p.id)}">${image(p)}<span>${esc10(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
+${row2(T2.L("지역", "Region"), (p) => esc10(T2.pick(p.place)))}${row2(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row2(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
+${row2(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc10(T2.pick(p.dormLabel))}</small>` : ""}`)}
 ${row2(T2.L("지금 급수 장학금", "Scholarship at your level"), (p) => {
     const c = programCost(profile2, p);
     return c.scholarship ? `− ${T2.won(c.scholarship)}` : T2.L("없음", "None");
   })}
 ${row2(costsWord, (p) => {
     const c = programCost(profile2, p);
-    return `<b>${T2.won(c.total)}</b>${c.missing.length ? `<small>${esc9(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
+    return `<b>${T2.won(c.total)}</b>${c.missing.length ? `<small>${esc10(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
   })}${row2(T2.L("필요한 한국어", "Korean needed"), (p) => needKorean(p, T2))}
 ${row2(T2.L("필요한 성적", "Grades needed"), (p) => p.requires.gradePct ? `${p.requires.gradePct}%` : T2.L("조건 없음", "None"))}${row2(T2.L("잔고 증명", "Proof of funds"), (p) => {
     const i = matchProgram(profile2, p, T2.rules).items[3];
     return i.need === null ? T2.L("확인 필요", "To check") : T2.won(i.need);
   })}
-${row2(T2.L("원서 접수", "Applications"), (p) => esc9(opens(p, T2)))}${row2(T2.L("내 조건", "My conditions"), (p) => {
+${row2(T2.L("원서 접수", "Applications"), (p) => esc10(opens(p, T2)))}${row2(T2.L("내 조건", "My conditions"), (p) => {
     const m = matchProgram(profile2, p, T2.rules);
     return `${m.okCount} / 4${meter(m, T2)}`;
   })}
-${row2(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare")}</span>`, (p) => `<button type="button" class="sx-link" data-action="studyCompare" data-id="${esc9(p.id)}">${T2.L("빼기", "Remove")}<span class="sr-only"> ${esc9(T2.pick(p.name))}</span></button>`)}</tbody></table></div>
+${row2(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare")}</span>`, (p) => `<button type="button" class="sx-link" data-action="studyCompare" data-id="${esc10(p.id)}">${T2.L("빼기", "Remove")}<span class="sr-only"> ${esc10(T2.pick(p.name))}</span></button>`)}</tbody></table></div>
 <p class="sx-fine">${anyMissing ? T2.L("「확인된 비용의 합」은 한 해 금액을 알 수 있는 비용만 더하고 지금 급수의 장학금을 뺀 값이에요. 빠진 비용이 과정마다 달라서, 합계만 보지 말고 칸마다 견주어 보세요.", "“Confirmed costs” adds only the yearly costs that are known and subtracts the scholarship at your current level. Missing costs differ by program, so compare row by row rather than by the total alone.") : T2.L("「내가 낼 돈」은 지금 내 한국어 급수의 장학금을 뺀 값이에요.", "“What you pay” subtracts the scholarship for your current Korean level.")}${list.some((p) => p.example) ? ` ${T2.L("예시 과정의 금액은 실제 대학의 것이 아니에요.", "Amounts for example programs are not from a real university.")}` : ""}</p>${promise2(T2)}</div>`;
 }
 function condHint(lang, key, error) {
@@ -7256,10 +8054,10 @@ function renderCondResult(view) {
     if (k > n) up = { t: t2, k };
   }
   const lead = n === null ? "" : up ? T2.allExample ? T2.L(`${up.t}급이면 예시 과정 ${up.k}개가 맞아요.`, `With level ${up.t}, ${up.k} example programs fit.`) : T2.L(`${up.t}급을 따면 ${up.k}개 과정으로 늘어요.`, `With level ${up.t} it becomes ${up.k} programs.`) : n === 0 ? T2.L("모자란 조건은 과정마다 달라요. 대학을 열어 무엇이 모자란지 확인하세요.", "What is missing differs by program. Open a school to see it.") : T2.L("과정을 열면 조건 넷을 하나씩 맞춰 볼 수 있어요.", "Open a program to check all four conditions one by one.");
-  const top = n === null ? `<section class="sx-card lapis jb-count"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO4}</button></section>` : `<section class="sx-card lapis jb-count"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc9(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc9(uncheckedNote(T2))}</p>` : ""}<p>${esc9(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO4}</button></section>`;
+  const top = n === null ? `<section class="sx-card lapis jb-count"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO5}</button></section>` : `<section class="sx-card lapis jb-count"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc10(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc10(uncheckedNote(T2))}</p>` : ""}<p>${esc10(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO5}</button></section>`;
   const route = (title, x, visa, body) => {
     const st = x.status === "none" ? "" : x.status === "ok" ? `<span class="sx-tag is-ok">${T2.L("조건 맞음", "Fits")}</span>` : tag(x.status, T2);
-    return `<section class="sx-card line"><div class="sx-match-top"><h3>${esc9(title)}</h3>${st}</div><p>${esc9(body)}</p><p class="sx-src"><b>${T2.L("비자", "Visa")}</b> ${esc9(visa)}</p></section>`;
+    return `<section class="sx-card line"><div class="sx-match-top"><h3>${esc10(title)}</h3>${st}</div><p>${esc10(body)}</p><p class="sx-src"><b>${T2.L("비자", "Visa")}</b> ${esc10(visa)}</p></section>`;
   };
   const unit = (c) => T2.allExample ? T2.L(`${c}개(예시)`, `${c} example program${c === 1 ? "" : "s"}`) : T2.L(`${c}개`, `${c} program${c === 1 ? "" : "s"}`);
   const none = T2.L("준비된 과정이 아직 없어요.", "No programs are ready yet.");
@@ -7276,15 +8074,15 @@ ${isEmptyProfile(profile2) ? "" : `<p class="sx-fine"><button type="button" clas
 }
 function renderCond(view) {
   const T2 = ctx4(view), profile2 = T2.profile, { persisted = true, text: text2 = {}, errors = {}, store = "tab", storeNote: storeNote2 = "" } = view;
-  const seg = (key, options, label2) => `<div class="sx-seg${options.length > 4 ? " is-many" : ""}" role="group" aria-label="${esc9(label2)}">${options.map(([v, l]) => `<button type="button" aria-pressed="${profile2[key] === v}" data-action="studySet" data-key="${key}" data-id="${esc9(v)}">${esc9(l)}</button>`).join("")}</div>`;
-  const field = (id, key, label2, unit, value) => `<div class="sx-field"><label for="${id}">${esc9(label2)}</label><div class="sx-input"><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-action="studyInput" data-key="${key}" value="${esc9(value)}" aria-describedby="${id}-hint"${errors[key] ? ' aria-invalid="true"' : ""}><span aria-hidden="true">${esc9(unit)}</span></div><p class="sx-hint${errors[key] ? " is-error" : ""}" id="${id}-hint">${esc9(condHint(view.lang, key, !!errors[key]))}</p></div>`;
+  const seg = (key, options, label2) => `<div class="sx-seg${options.length > 4 ? " is-many" : ""}" role="group" aria-label="${esc10(label2)}">${options.map(([v, l]) => `<button type="button" aria-pressed="${profile2[key] === v}" data-action="studySet" data-key="${key}" data-id="${esc10(v)}">${esc10(l)}</button>`).join("")}</div>`;
+  const field = (id, key, label2, unit, value2) => `<div class="sx-field"><label for="${id}">${esc10(label2)}</label><div class="sx-input"><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-action="studyInput" data-key="${key}" value="${esc10(value2)}" aria-describedby="${id}-hint"${errors[key] ? ' aria-invalid="true"' : ""}><span aria-hidden="true">${esc10(unit)}</span></div><p class="sx-hint${errors[key] ? " is-error" : ""}" id="${id}-hint">${esc10(condHint(view.lang, key, !!errors[key]))}</p></div>`;
   const gradeText = text2.gradePct ?? (profile2.gradePct === null ? "" : String(profile2.gradePct));
   const fundsText = text2.fundsWon ?? (profile2.fundsWon === null ? "" : String(Math.round(profile2.fundsWon / 1e4)));
-  return `<div class="sx jb jb-condpage"><button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK7}${T2.L("대학", "Schools")}</button>
+  return `<div class="sx jb jb-condpage"><button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK8}${T2.L("대학", "Schools")}</button>
 <header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건", "My conditions")}</h1><p class="sx-lead">${T2.L("넣거나 바꾸면 갈 수 있는 길과 맞는 과정이 바로 따라 바뀌어요.", "Enter or change a value and the routes and matches update right away.")}</p></header>
-${(store === "blocked" || store === "wait") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc9(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
-<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc9(T2.topik(profile2.topik))}</b></span>${seg("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
-<div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc9(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
+${(store === "blocked" || store === "wait") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc10(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
+<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc10(T2.topik(profile2.topik))}</b></span>${seg("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
+<div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc10(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
 ${field("sx-grade", "gradePct", T2.L("고등학교 성적 평균", "High school grade average"), "%", gradeText)}
 ${field("sx-funds", "fundsWon", T2.L("준비한 돈", "Funds prepared"), T2.L("만 원", "× ₩10,000"), fundsText)}
 <p class="sx-fine">${T2.L("누른 칸을 한 번 더 누르면 「아직 안 넣음」으로 돌아가요.", "Press a selected option again to clear it.")}</p>
@@ -7445,7 +8243,7 @@ var DICT = {
 };
 var t = (k) => (DICT[k] || [k, k])[state.lang === "en" ? 1 : 0];
 var pick = (o) => o ? o[state.lang] ?? o.ko : "";
-var esc10 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var esc11 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var goalById = (id) => GOALS.find((g) => g.id === id);
 var oppById = (id) => {
   const demo = OPPORTUNITIES.find((o) => o.id === id);
@@ -7782,7 +8580,7 @@ function commit(next) {
   if (!session.status().canEdit) {
     const err = session.status().error;
     const m = err ? getAccountErrorMessage(err, state.lang) : state.lang === "en" ? "You can't change data right now. Please check the save status in Profile." : "현재는 자료를 바꿀 수 없어요. 내 정보에서 저장 상태를 확인해 주세요.";
-    S.flash = esc10(m);
+    S.flash = esc11(m);
     say(m);
     return false;
   }
@@ -7794,7 +8592,7 @@ function commit(next) {
   } catch (e) {
     state = session.document()?.state || state;
     const m = getAccountErrorMessage(e, state.lang);
-    S.flash = esc10(m);
+    S.flash = esc11(m);
     say(m);
     return false;
   } finally {
@@ -7804,26 +8602,26 @@ function commit(next) {
 function newDraft() {
   return { primaryGoal: state.primaryGoal, interests: [...state.interests || []], secondaryGoals: [...state.secondaryGoals || []], location: state.location || "unknown" };
 }
-var svg7 = (box, sw, p) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var svg8 = (box, sw, p) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
 var ICON2 = {
-  arrow: svg7(20, 1.7, '<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>'),
-  back: svg7(20, 1.7, '<path d="M16 10H4.5M9 5.5 4.5 10 9 14.5"/>'),
-  out: svg7(20, 1.7, '<path d="M6 14 14 6M7.5 6H14v6.5"/>'),
-  check: svg7(20, 2.4, '<path d="m5 10.4 3.2 3.1L15 6.6"/>')
+  arrow: svg8(20, 1.7, '<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>'),
+  back: svg8(20, 1.7, '<path d="M16 10H4.5M9 5.5 4.5 10 9 14.5"/>'),
+  out: svg8(20, 1.7, '<path d="M6 14 14 6M7.5 6H14v6.5"/>'),
+  check: svg8(20, 2.4, '<path d="m5 10.4 3.2 3.1L15 6.6"/>')
 };
 var TAB_ICON = {
-  today: svg7(24, 1.6, '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.2h16M8.5 3.5v4M15.5 3.5v4"/><path d="M11.9 14.9h.2" stroke-width="2.6"/>'),
-  explore: svg7(24, 1.6, '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'),
-  prepare: svg7(24, 1.6, '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
-  channels: svg7(24, 1.6, '<rect x="4" y="5" width="13" height="14.5" rx="2"/><path d="M17 9h3v8.5a2 2 0 0 1-2 2H6"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>'),
-  univ: svg7(24, 1.6, '<path d="M3.5 9.6 12 4.6l8.5 5"/><path d="M6 11v7.5M10 11v7.5M14 11v7.5M18 11v7.5M3.5 19.5h17"/>'),
-  help: svg7(24, 1.6, '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M10.4 8.9a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1M12 13.4v.1"/>'),
-  profile: svg7(24, 1.6, '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/>')
+  today: svg8(24, 1.6, '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.2h16M8.5 3.5v4M15.5 3.5v4"/><path d="M11.9 14.9h.2" stroke-width="2.6"/>'),
+  explore: svg8(24, 1.6, '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'),
+  prepare: svg8(24, 1.6, '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  channels: svg8(24, 1.6, '<rect x="4" y="5" width="13" height="14.5" rx="2"/><path d="M17 9h3v8.5a2 2 0 0 1-2 2H6"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>'),
+  univ: svg8(24, 1.6, '<path d="M3.5 9.6 12 4.6l8.5 5"/><path d="M6 11v7.5M10 11v7.5M14 11v7.5M18 11v7.5M3.5 19.5h17"/>'),
+  help: svg8(24, 1.6, '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M10.4 8.9a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1M12 13.4v.1"/>'),
+  profile: svg8(24, 1.6, '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/>')
 };
 var SYMBOL = {
-  study: svg7(48, 1.6, '<rect x="11" y="3.5" width="26" height="41" rx="13"/><rect x="15.5" y="8" width="17" height="32" rx="8.5"/><path d="M15.6 16.8h16.8"/><path d="M24 16.8v2.6"/><path d="M16 32.4c4.6-3 11.2-4.6 16.2-2.9"/><circle cx="27.6" cy="24.2" r="1.7"/>'),
-  student: svg7(48, 1.6, '<path d="M24 14.2c-4.7-3.3-11.1-4-17.2-2.7v24.4c6.1-1.3 12.5-.6 17.2 2.7 4.7-3.3 11.1-4 17.2-2.7V11.5c-6.1-1.3-12.5-.6-17.2 2.7z"/><path d="M24 14.2v24.4"/><path d="M11.2 18.6c3-.4 6.1 0 8.6 1M11.2 23.6c3-.4 6.1 0 8.6 1M28.2 19.6c2.5-1 5.6-1.4 8.6-1"/>'),
-  job: svg7(48, 1.6, '<rect x="6.5" y="15.5" width="35" height="25" rx="3.6"/><path d="M18 15.5v-3.4a2.6 2.6 0 0 1 2.6-2.6h6.8a2.6 2.6 0 0 1 2.6 2.6v3.4"/><path d="M6.5 26.5h13.5M28 26.5h13.5"/><rect x="20" y="23.6" width="8" height="6" rx="1.4"/>')
+  study: svg8(48, 1.6, '<rect x="11" y="3.5" width="26" height="41" rx="13"/><rect x="15.5" y="8" width="17" height="32" rx="8.5"/><path d="M15.6 16.8h16.8"/><path d="M24 16.8v2.6"/><path d="M16 32.4c4.6-3 11.2-4.6 16.2-2.9"/><circle cx="27.6" cy="24.2" r="1.7"/>'),
+  student: svg8(48, 1.6, '<path d="M24 14.2c-4.7-3.3-11.1-4-17.2-2.7v24.4c6.1-1.3 12.5-.6 17.2 2.7 4.7-3.3 11.1-4 17.2-2.7V11.5c-6.1-1.3-12.5-.6-17.2 2.7z"/><path d="M24 14.2v24.4"/><path d="M11.2 18.6c3-.4 6.1 0 8.6 1M11.2 23.6c3-.4 6.1 0 8.6 1M28.2 19.6c2.5-1 5.6-1.4 8.6-1"/>'),
+  job: svg8(48, 1.6, '<rect x="6.5" y="15.5" width="35" height="25" rx="3.6"/><path d="M18 15.5v-3.4a2.6 2.6 0 0 1 2.6-2.6h6.8a2.6 2.6 0 0 1 2.6 2.6v3.4"/><path d="M6.5 26.5h13.5M28 26.5h13.5"/><rect x="20" y="23.6" width="8" height="6" rx="1.4"/>')
 };
 var CARD_NO = { study: "01", student: "02", job: "03" };
 var CLIP = '<svg class="clip" viewBox="0 0 22 38" aria-hidden="true" focusable="false"><path d="M5.5 0h11v6.6a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="url(#metal)"/><path d="M7.4 2.2h7.2" stroke="rgba(0,0,0,.18)" stroke-width=".8"/><circle cx="11" cy="12.6" r="3.8" fill="none" stroke="url(#metal)" stroke-width="2"/><rect x="9" y="16.1" width="4" height="4.6" rx="1.2" fill="url(#metal)"/><path d="M11 20.6v6.1a4.6 4.6 0 1 0 4.6-4.6" fill="none" stroke="url(#metal)" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -7834,20 +8632,20 @@ function seal(n = 0) {
 function hang(goal, { i = 0, slot = "mid", radio = false, on = false, action = "", kicker = "", name = "", desc = null, mode = "goal" } = {}) {
   const g = goalById(goal);
   const nm = name || pick(g.label), ds = desc ?? pick(g.description);
-  const bottom = `${kicker ? `<span class="pass-kicker">${esc10(kicker)}</span>` : ""}<span class="pass-name">${esc10(nm)}</span>${ds ? `<span class="pass-desc">${esc10(ds)}</span>` : ""}`;
+  const bottom = `${kicker ? `<span class="pass-kicker">${esc11(kicker)}</span>` : ""}<span class="pass-name">${esc11(nm)}</span>${ds ? `<span class="pass-desc">${esc11(ds)}</span>` : ""}`;
   const face = `<span class="pass-band" aria-hidden="true"></span><span class="pass-face" aria-hidden="true"><span class="pass-top"><span class="pass-brand">PATH</span><span class="pass-no">No.${CARD_NO[goal]}</span></span><span class="pass-symbol">${SYMBOL[goal]}</span><span class="pass-bottom">${bottom}</span></span><span class="pick-mark" aria-hidden="true">${ICON2.check}</span>`;
-  const card2 = radio ? `<button type="button" class="pass goal-choice" role="radio" aria-checked="${on}" tabindex="${on || !S.draft?.primaryGoal && i === 0 ? 0 : -1}" data-action="pickGoal" data-id="${goal}" data-mode="${mode}" aria-label="${esc10(`${pick(g.label)} — ${pick(g.description)}`)}">${face}</button>` : action ? `<button type="button" class="pass" data-action="${action}" data-id="${goal}" data-mode="${mode}" aria-label="${esc10(ds ? `${nm} — ${ds}` : nm)}">${face}</button>` : `<div class="pass" data-mode="${mode}" role="img" aria-label="${esc10(ds ? `${nm} — ${ds}` : nm)}">${face}</div>`;
+  const card2 = radio ? `<button type="button" class="pass goal-choice" role="radio" aria-checked="${on}" tabindex="${on || !S.draft?.primaryGoal && i === 0 ? 0 : -1}" data-action="pickGoal" data-id="${goal}" data-mode="${mode}" aria-label="${esc11(`${pick(g.label)} — ${pick(g.description)}`)}">${face}</button>` : action ? `<button type="button" class="pass" data-action="${action}" data-id="${goal}" data-mode="${mode}" aria-label="${esc11(ds ? `${nm} — ${ds}` : nm)}">${face}</button>` : `<div class="pass" data-mode="${mode}" role="img" aria-label="${esc11(ds ? `${nm} — ${ds}` : nm)}">${face}</div>`;
   return `<div class="hang${S.drop ? " is-drop" : ""}${on ? " is-on" : ""}" data-goal="${goal}" data-i="${i}" data-slot="${slot}"><div class="strap" aria-hidden="true"><span class="strap-print">PATH PATH PATH PATH PATH PATH PATH PATH</span></div>${CLIP}<div class="card-wrap"><span class="card-shadow" aria-hidden="true"></span>${card2}</div></div>`;
 }
 var sec = (title, sub, body, cls = "") => `<section class="sec${cls ? ` ${cls}` : ""}"><div class="sec-h"><h2>${title}</h2>${sub ? `<span>${sub}</span>` : ""}</div>${body}</section>`;
-var head = (title, eyebrow, lead, title2) => `<header class="page-head">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1 class="title page-title" tabindex="-1"><span>${title}</span>${title2 ? ` <span class="title-2">${title2}</span>` : ""}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</header>`;
+var head2 = (title, eyebrow, lead, title2) => `<header class="page-head">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1 class="title page-title" tabindex="-1"><span>${title}</span>${title2 ? ` <span class="title-2">${title2}</span>` : ""}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</header>`;
 function demoBadge(o) {
   if (o?.source === "live") return `<span class="badge">${state.lang === "en" ? "Official job posting" : "공식 채용 공고"}</span>`;
   return `<span class="badge">${t("demo")}</span>`;
 }
-var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc10(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
+var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc11(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
 var findJobEntry = (id) => (jobsFeed.snapshot().jobs || []).find((j) => j.id === id) || (session.document()?.savedJobs || []).find((j) => j.id === id);
-var oppRow = (o) => `<li><button type="button" class="row" data-action="detail" data-id="${esc10(o.id)}"><span><b>${demoBadge(o)}${esc10(pick(o.title))}</b><small>${esc10(pick(o.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
+var oppRow = (o) => `<li><button type="button" class="row" data-action="detail" data-id="${esc11(o.id)}"><span><b>${demoBadge(o)}${esc11(pick(o.title))}</b><small>${esc11(pick(o.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
 var TABS = ["today", "channels", "univ", "explore", "prepare", "help", "profile"].filter((p) => (p !== "univ" || STUDY_ON) && (p !== "channels" || CHANNEL_ON));
 var UNIV_PAGES = ["cond", "univDetail", "univCompare"];
 function shell(main) {
@@ -7864,7 +8662,7 @@ ${nav ? `<nav class="tabs" aria-label="${t("navLabel")}">${tabs}</nav>` : ""}<di
 ${main}${nav ? `<nav class="tabbar" aria-label="${t("navLabel")}">${bar}</nav>` : ""}</div>`;
 }
 function navActive(p) {
-  return S.page === p || p === "explore" && S.page === "detail" || p === "prepare" && S.page === "editor" || p === "univ" && UNIV_PAGES.includes(S.page) || p === "channels" && S.page === "post" || p === "today" && (S.page === "path" || S.page === "settle");
+  return S.page === p || p === "explore" && S.page === "detail" || p === "prepare" && S.page === "editor" || p === "univ" && UNIV_PAGES.includes(S.page) || p === "channels" && S.page === "post" || p === "today" && (S.page === "path" || S.page === "settle" || S.page === "care");
 }
 function notices(quiet = false, noFlash = false) {
   const accSt = session.status();
@@ -7886,13 +8684,13 @@ function onboard() {
     const cards = GOALS.map((g3, i) => hang(g3.id, { i, slot: ["left", "mid", "right"][i], radio: true, on: d.primaryGoal === g3.id })).join("");
     const g2 = goalById(d.primaryGoal);
     return `<main class="ob" id="main"><div class="ob-title">${notices(true)}<h1 class="title page-title" id="q1" tabindex="-1"><span>${t("obT1")}</span> <span class="title-2">${t("obT2")}</span></h1></div>
-<div class="ob-lead"><p class="lead" id="ob-lead" aria-live="polite">${g2 ? `<b class="lead-pick">${esc10(pick(g2.label))}</b>${esc10(pick(g2.note))}` : t("obLead")}</p></div>
+<div class="ob-lead"><p class="lead" id="ob-lead" aria-live="polite">${g2 ? `<b class="lead-pick">${esc11(pick(g2.label))}</b>${esc11(pick(g2.note))}` : t("obLead")}</p></div>
 <div class="stage ob-stage${d.primaryGoal ? " has-pick" : ""}" role="radiogroup" aria-label="${t("q1")}"><div class="rod" aria-hidden="true"></div>${cards}</div>
 <div class="ob-actions"><button type="button" class="btn" data-action="finish"${d.primaryGoal ? "" : " disabled"}>${t("startCard")} ${ICON2.arrow}</button><button type="button" class="link" data-action="skip">${t("browse")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div>
 <p class="fine ob-fine">${t("obFine")}${d.primaryGoal ? ` <button type="button" class="link link-sm" data-action="step2">${t("fineTune")}</button>` : ""}</p></main>`;
   }
   const g = goalById(d.primaryGoal);
-  const chips = (list, key) => list.map((x) => `<button type="button" class="chip" aria-pressed="${d[key].includes(x.id)}" data-action="toggle" data-key="${key}" data-id="${x.id}">${esc10(pick(x.label))}</button>`).join("");
+  const chips = (list, key) => list.map((x) => `<button type="button" class="chip" aria-pressed="${d[key].includes(x.id)}" data-action="toggle" data-key="${key}" data-id="${x.id}">${esc11(pick(x.label))}</button>`).join("");
   const locs = ["abroad", "korea", "unknown"].map((l) => `<option value="${l}"${d.location === l ? " selected" : ""}>${t(l)}</option>`).join("");
   return `<main class="ob2" id="main"><div class="ob2-card">${hang(g.id, { slot: "mid" })}</div><div class="ob2-main">${notices(true)}<p class="eyebrow">${t("step2")}</p><h1 class="title page-title" tabindex="-1"><span>${t("q2")}</span> <span class="title-2">${t("q2lead")}</span></h1>
 <fieldset class="field"><legend>${t("interests")}</legend><div class="chips">${chips(g.interests, "interests")}</div></fieldset>
@@ -7902,7 +8700,7 @@ function onboard() {
 }
 function stamps(states, descs) {
   const names = ["j1", "j2", "j3"];
-  return `<ol class="stamps" aria-label="${t("stampsLabel")}">${states.map((s, i) => `<li class="stamp is-${s}"${s === "now" ? ' aria-current="step"' : ""}><span class="slot" aria-hidden="true">${s === "done" ? seal(i) : s === "now" ? t("sNow") : `<span class="slot-num">${i + 1}</span>`}</span><h3>${t(names[i])} <span class="stamp-state">${t(s === "done" ? "sDone" : s === "now" ? "sNow" : "sNext")}</span></h3><p>${esc10(descs[i])}</p></li>`).join("")}</ol>`;
+  return `<ol class="stamps" aria-label="${t("stampsLabel")}">${states.map((s, i) => `<li class="stamp is-${s}"${s === "now" ? ' aria-current="step"' : ""}><span class="slot" aria-hidden="true">${s === "done" ? seal(i) : s === "now" ? t("sNow") : `<span class="slot-num">${i + 1}</span>`}</span><h3>${t(names[i])} <span class="stamp-state">${t(s === "done" ? "sDone" : s === "now" ? "sNow" : "sNext")}</span></h3><p>${esc11(descs[i])}</p></li>`).join("")}</ol>`;
 }
 function today() {
   const g = goalById(state.primaryGoal);
@@ -7910,7 +8708,7 @@ function today() {
     const cards = GOALS.map((x, i) => hang(x.id, { i, slot: ["left", "mid", "right"][i], action: "exploreGoal" })).join("");
     return `<main class="home" id="main"><aside class="stage home-stage is-three" aria-label="${t("pickCard")}"><div class="rod" aria-hidden="true"></div>${cards}<div class="home-cap"><span></span><button type="button" class="link" data-action="changeGoal">${t("pickCard")}</button></div></aside>
 <div class="home-main">${notices()}<p class="eyebrow">${t("today")}</p><h1 class="title page-title" tabindex="-1"><span>${t("nT1")}</span> <span class="title-2">${t("nT2")}</span></h1>
-<ul class="goal-list">${GOALS.map((x) => `<li><button type="button" class="goal-row" data-action="exploreGoal" data-id="${x.id}"><span class="goal-sym" data-goal="${x.id}">${SYMBOL[x.id]}</span><span class="goal-txt"><b>${esc10(pick(x.label))}</b><small>${esc10(pick(x.description))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`).join("")}</ul>
+<ul class="goal-list">${GOALS.map((x) => `<li><button type="button" class="goal-row" data-action="exploreGoal" data-id="${x.id}"><span class="goal-sym" data-goal="${x.id}">${SYMBOL[x.id]}</span><span class="goal-txt"><b>${esc11(pick(x.label))}</b><small>${esc11(pick(x.description))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`).join("")}</ul>
 ${pathHtml()}${upcomingHtml()}${newsHtml()}<div class="home-grid">${sec(t("official"), t("offSub"), officialList("all"))}${sec(t("tools"), "", toolRows())}</div></div></main>`;
   }
   const mine = state.tasks.filter((x) => x.goal === g.id);
@@ -7922,44 +8720,44 @@ ${pathHtml()}${upcomingHtml()}${newsHtml()}<div class="home-grid">${sec(t("offic
   let card2;
   if (task) {
     const so = oppById(task.sourceId);
-    card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc10(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn" data-action="openTask" data-id="${esc10(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
+    card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc11(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn" data-action="openTask" data-id="${esc11(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
   } else if (allDone) {
     card2 = `<section class="resume is-done"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${t("doneNext")}</span></div><div class="resume-acts"><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${t("exploreMore")} ${ICON2.arrow}</button><button type="button" class="link" data-action="nav" data-page="prepare">${t("viewPrep")}</button></div></section>`;
   } else {
-    card2 = `<section class="resume is-start"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${esc10(pick(g.homeTitle))}</span><span class="resume-s">${esc10(pick(g.steps[0]))}</span></div><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${esc10(pick(g.homeAction))} ${ICON2.arrow}</button></section>`;
+    card2 = `<section class="resume is-start"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${esc11(pick(g.homeTitle))}</span><span class="resume-s">${esc11(pick(g.steps[0]))}</span></div><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${esc11(pick(g.homeAction))} ${ICON2.arrow}</button></section>`;
   }
   const opps = OPPORTUNITIES.filter((o) => o.goal === g.id).slice(0, 2);
   const off = g.id === "job" && jobsFeed.snapshot().status === "disabled" ? `<p class="off"><i aria-hidden="true"></i>${t("jobsOff")}</p>` : "";
   return `<main class="home" id="main"><aside class="stage home-stage" aria-label="${t("myCard")}"><div class="rod" aria-hidden="true"></div>${hang(g.id, { kicker: t("myCard"), mode: "next" })}<div class="home-cap"><span></span><button type="button" class="link" data-action="changeGoal">${t("changeCard")}</button></div></aside>
 <div class="home-main">${notices()}<p class="eyebrow">${t("today")}</p><h1 class="title page-title" tabindex="-1"><span>${h1a}</span> <span class="title-2">${h1b}</span></h1>
-${stamps(st, g.steps.map(pick))}${card2}${g.id === "study" && STUDY_ON ? renderStudyEntry(studyView()) : ""}${g.id === "student" ? settleCtl.cardHtml() : ""}${pathHtml()}${upcomingHtml()}${newsHtml()}
+${stamps(st, g.steps.map(pick))}${card2}${g.id === "study" && STUDY_ON ? renderStudyEntry(studyView()) : ""}${g.id === "student" ? settleCtl.cardHtml() + careCtl.cardHtml() : ""}${pathHtml()}${upcomingHtml()}${newsHtml()}
 <div class="home-grid">${sec(t("homeOpps"), t("demoSub"), `<ul class="rows">${opps.map(oppRow).join("")}</ul>`)}${sec(t("official"), t("offSub"), officialList(g.id) + off)}</div></div></main>`;
 }
 function officialList(goal) {
   const list = OFFICIAL_LINKS.filter((l) => goal === "all" || l.goal === goal || l.goal === null);
-  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc10(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc10(pick(l.title))}</b><small>${esc10(pick(l.summary))} · ${t("checked")} ${esc10(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
+  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc11(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc11(pick(l.title))}</b><small>${esc11(pick(l.summary))} · ${t("checked")} ${esc11(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
 }
 function freshHome(items) {
   const f = freshText(items, /* @__PURE__ */ new Date());
-  return f ? `<p class="fresh">${esc10(pick(f))}</p>` : "";
+  return f ? `<p class="fresh">${esc11(pick(f))}</p>` : "";
 }
-var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc10(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc10(pick(x.title))}</b><small>${esc10(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
+var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc11(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc11(pick(x.title))}</b><small>${esc11(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
 function explore() {
   const f = S.filter;
-  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc10(pick(goalById(id).description))}</button>`).join("");
+  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc11(pick(goalById(id).description))}</button>`).join("");
   const list = OPPORTUNITIES.filter((o) => f === "all" || o.goal === f);
   const full = S.compare.length >= 3;
-  let h = head(t("exploreTitle"), t("explore"), "", t("exploreT2"));
+  let h = head2(t("exploreTitle"), t("explore"), "", t("exploreT2"));
   h += `<div role="group" aria-label="${t("filter")}" class="chips filters">${filt}</div>`;
   if (["all", "job", "student"].includes(f)) h += renderJobs({ feed: jobsFeed.snapshot(), lang: state.lang, savedJobs: session.document()?.savedJobs || [], query: S.jobQueryText ?? S.jobQuery ?? "", board: S.jobBoard || "all", onlySaved: !!S.onlySaved, page: S.jobPage || 0, canEdit: session.status().canEdit });
   h += `<details class="practice"${S.practiceOpen ? " open" : ""}><summary><span>${t("practice")}</span><small>${t("demoSub")}</small></summary><p class="meta">${t("demoNote")}</p>`;
   h += `<ul class="rows opp-rows">${list.map((o) => {
     const on = S.compare.includes(o.id);
-    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc10(pick(o.title))}</b><small>${esc10(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
+    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc11(pick(o.title))}</b><small>${esc11(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
   }).join("")}</ul>`;
   if (full) h += `<p class="meta">${t("compareMax")}</p>`;
   if (S.compare.length) {
-    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc10(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc10(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
+    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc11(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc11(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
   }
   h += "</details>";
   h += sec(t("official"), t("offSub"), officialList(f));
@@ -7967,22 +8765,22 @@ function explore() {
 }
 function detail() {
   const o = oppById(S.oppId);
-  if (!o) return head(t("missing")) + `<button type="button" class="btn-line" data-action="nav" data-page="explore">${t("backList")}</button>`;
-  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc10(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc10(pick(o.title))}</span></h1><p class="lead">${esc10(pick(o.summary))}</p>${liveLink(o)}
-<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc10(pick(r))}</li>`).join("")}</ol>
-<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc10(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
+  if (!o) return head2(t("missing")) + `<button type="button" class="btn-line" data-action="nav" data-page="explore">${t("backList")}</button>`;
+  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc11(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc11(pick(o.title))}</span></h1><p class="lead">${esc11(pick(o.summary))}</p>${liveLink(o)}
+<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc11(pick(r))}</li>`).join("")}</ol>
+<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc11(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
 ${sec(t("official"), t("offSub"), officialList(o.goal))}`;
 }
 var statusHtml = (task) => `<span class="status" data-state="${task.confirmedAt ? "done" : "draft"}">${task.confirmedAt ? t("done") : t("draft")}</span>`;
 function prepare() {
-  let h = head(t("prepareTitle"), t("prepare"), "", t("prepareT2"));
+  let h = head2(t("prepareTitle"), t("prepare"), "", t("prepareT2"));
   if (!state.tasks.length) return h + `<p class="empty">${t("noTasks")}</p><div class="actions"><button type="button" class="btn" data-action="nav" data-page="explore">${t("exploreTitle")} ${ICON2.arrow}</button></div>`;
   for (const g of GOALS) {
     const ts = state.tasks.filter((x) => x.goal === g.id);
     if (!ts.length) continue;
-    h += sec(esc10(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
+    h += sec(esc11(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
       const so = oppById(x.sourceId);
-      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc10(x.id)}"><span><b>${demoBadge(so)}${so ? esc10(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
+      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc11(x.id)}"><span><b>${demoBadge(so)}${so ? esc11(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
     }).join("")}</ul>`);
   }
   return h;
@@ -7991,17 +8789,17 @@ var countText2 = (v) => `${String(v || "").length.toLocaleString(state.lang === 
 function editor2() {
   const task = state.tasks.find((x) => x.id === S.taskId);
   const o = task && oppById(task.sourceId);
-  if (!o) return `<main class="content" id="main">${notices()}${head(t("missing"))}<button type="button" class="btn-line" data-action="nav" data-page="prepare">${t("prepare")}</button></main>`;
+  if (!o) return `<main class="content" id="main">${notices()}${head2(t("missing"))}<button type="button" class="btn-line" data-action="nav" data-page="prepare">${t("prepare")}</button></main>`;
   const goal = goalById(task.goal) ? task.goal : "job";
   const st = session.status(), signed = st.signedIn;
   const savedOk = st.canEdit && !st.error;
   let h = `<main class="ed" id="main"><aside class="stage ed-stage" aria-label="${t("source")}"><div class="rod" aria-hidden="true"></div>${hang(goal, { kicker: t("srcK"), name: pick(o.title), desc: "", mode: "source" })}
-<div class="ed-src"><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc10(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc10(o.id)}">${t("reopen")}</button></div></aside>
+<div class="ed-src"><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc11(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc11(o.id)}">${t("reopen")}</button></div></aside>
 <div class="ed-main">${notices(false, true)}<button type="button" class="back" data-action="nav" data-page="prepare">${ICON2.back}${t("backPrep")}</button>
-<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc10(pick(o.prompt))}</span></h1>
-<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc10(pick(r))}</li>`).join("")}</ol>
+<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc11(pick(o.prompt))}</span></h1>
+<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc11(pick(r))}</li>`).join("")}</ol>
 <section class="editor"><div class="field"><label for="body" class="field-label">${t("body")}</label>
-<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc10(task.body)}</textarea>
+<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc11(task.body)}</textarea>
 <div class="field-meta" id="body-hint"><span class="count" id="count">${countText2(task.body)}</span>${savedOk ? `<span class="saved">${ICON2.check}${signed ? t("savedAccount") : t("savedGuest")}</span>` : ""}</div></div>
 <p id="task-status" class="task-status">${statusHtml(task)}</p>
 <label class="check"><input type="checkbox" id="ack"${task.confirmedAt ? " checked" : ""}><span class="box" aria-hidden="true">${ICON2.check}</span><span>${t("confirmCheck")}</span></label>
@@ -8010,8 +8808,8 @@ function editor2() {
 ${S.flash ? `<div id="flash" class="notice flash-inline" role="status">${S.flash}</div>` : ""}<p class="fine">${t("confirmNote")}</p></section>`;
   if (task.confirmedAt) {
     const nx = getNextTask(state);
-    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc10(task.body)}</div>
-<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc10(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
+    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc11(task.body)}</div>
+<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc11(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
   }
   return h + "</div></main>";
 }
@@ -8037,18 +8835,18 @@ Thank you.` : `안녕하세요.
 감사합니다.`;
 }
 function help() {
-  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc10(l)}</option>`).join("");
-  return head(t("helpTitle"), t("help"), t("helpLead"), t("helpT2")) + `<div class="field field-inline"><label for="topic" class="field-label">${t("topic")}</label><select id="topic" class="select" data-action="topic">${opts}</select></div>
+  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc11(l)}</option>`).join("");
+  return head2(t("helpTitle"), t("help"), t("helpLead"), t("helpT2")) + `<div class="field field-inline"><label for="topic" class="field-label">${t("topic")}</label><select id="topic" class="select" data-action="topic">${opts}</select></div>
 <section class="sec"><div class="sec-h"><h2>${t("template")}</h2><button type="button" class="btn-line" data-action="copy">${t("copy")}</button></div>
-${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc10(helpTemplate(S.help))}</pre></section>
+${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc11(helpTemplate(S.help))}</pre></section>
 ${sec(t("official"), t("offSub"), officialList(S.help === "general" ? "none" : S.help))}
 ${sec(t("tools"), t("offSub"), `<p class="meta">${t("toolsLead")}</p>${toolRows()}`)}`;
 }
 function profile() {
   const g = goalById(state.primaryGoal);
   const accSt = session.status();
-  return head(t("profileTitle"), t("profile"), "", t("profileT2")) + renderAccountPanel(accSt, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
-<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc10(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
+  return head2(t("profileTitle"), t("profile"), "", t("profileT2")) + renderAccountPanel(accSt, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
+<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc11(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
 <section class="settings-group"><h2>${t("location")}</h2><p>${t(state.location || "unknown")}</p></section>
 <section class="settings-group"><h2>${t("lang")}</h2><p>${state.lang === "en" ? "English" : "한국어"}</p></section>
 <section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t("studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t("settleStore")}</p>` : ""}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}</div>`;
@@ -8327,7 +9125,7 @@ async function trRunCheck(tr) {
   const n = tr.rows.filter((r) => r.verdict === "differs" || r.verdict === "unsure").length;
   say(reply.compared ? accL(`견주기를 마쳤어요. 뜻이 달라 보이는 줄 ${n}곳.`, `Check finished. ${n} line(s) may differ in meaning.`) : accL("자동 대조를 하지 못했어요. 원문과 다시 옮긴 몽골어를 직접 견줘 보세요.", "The automatic check did not run. Compare the original and the back-translation yourself."));
 }
-var PAGES = { today, path, channels, post, univ, univDetail, univCompare, cond, explore, detail, prepare, editor: editor2, help, profile, studyConsent, translate, doccheck, settle: () => settleCtl.page() };
+var PAGES = { today, path, channels, post, univ, univDetail, univCompare, cond, explore, detail, prepare, editor: editor2, help, profile, studyConsent, translate, doccheck, settle: () => settleCtl.page(), care: () => careCtl.page() };
 var LOCKED_ACTIONS = ["pickGoal", "step2", "toggle", "finish", "skip", "prepareThis", "confirm", "body", "loc", "setLang", "changeGoal", "prepareJob", "saveJob", "removeJob"];
 function render(focus = true) {
   if (composingEl && root.contains(composingEl) && document.activeElement === composingEl) {
@@ -8340,13 +9138,15 @@ function render(focus = true) {
   syncStudyAccount();
   settleCtl.sync();
   if (S.page === "settle" && !settleOn()) S.page = "today";
+  careCtl.sync();
+  if (S.page === "care" && (!settleOn() || !careCtl.open())) S.page = "today";
   if (!STUDY_ON && (S.page === "univ" || UNIV_PAGES.includes(S.page))) S.page = "today";
   if (!CHANNEL_ON && (S.page === "channels" || S.page === "post")) S.page = "today";
   if (S.tr && S.tr.owner !== ownerKey()) {
     const had = S.tr.phase !== "edit" || S.tr.text;
     if (had) {
       S.tr = null;
-      if (S.page === "translate") S.flash = esc10(trMsg("account"));
+      if (S.page === "translate") S.flash = esc11(trMsg("account"));
     } else S.tr = newTr(S.tr.docId);
   }
   if (S.page === "translate" && (!S.tr || !trDoc())) {
@@ -8357,7 +9157,7 @@ function render(focus = true) {
     const had = S.dc.phase !== "edit" || S.dc.text;
     if (had) {
       S.dc = null;
-      if (S.page === "doccheck") S.flash = esc10(dcMsg("account"));
+      if (S.page === "doccheck") S.flash = esc11(dcMsg("account"));
     } else S.dc = newDc(S.dc.docId);
   }
   if (S.page === "doccheck" && (!S.dc || !dcDoc())) {
@@ -8483,9 +9283,20 @@ var settleCtl = createSettleController({
     setTimeout(() => URL.revokeObjectURL(url), 3e4);
   }
 });
+var careCtl = createCareController({
+  root,
+  session,
+  render,
+  go,
+  say,
+  lang: () => state.lang,
+  confirm: (m) => confirm(m),
+  now: () => Date.now(),
+  eligible: () => settleOn() && studySettled
+});
 try {
   const settleAgain = () => {
-    if (!document.hidden && settleCtl.dayChanged()) render(false);
+    if (!document.hidden && settleCtl.dayChanged() | careCtl.weekChanged()) render(false);
   };
   document.addEventListener?.("visibilitychange", settleAgain);
   globalThis.addEventListener?.("pageshow", settleAgain);
@@ -8656,9 +9467,9 @@ var ACT = {
   },
   studySet(el) {
     const key = el.dataset.key, id = el.dataset.id;
-    const value = key === "topik" ? Number(id) : id;
+    const value2 = key === "topik" ? Number(id) : id;
     const cur = studyProfile();
-    studyWrite(setField(cur, key, cur[key] === value ? null : value));
+    studyWrite(setField(cur, key, cur[key] === value2 ? null : value2));
     render(false);
     root.querySelector(`[data-action="studySet"][data-key="${key}"][data-id="${id}"]`)?.focus();
     sayStudyCount();
@@ -8991,6 +9802,10 @@ var ACT = {
 };
 for (const [k, f] of Object.entries(settleCtl.actions)) {
   if (Object.hasOwn(ACT, k)) throw new Error("settle action name clash: " + k);
+  ACT[k] = f;
+}
+for (const [k, f] of Object.entries(careCtl.actions)) {
+  if (Object.hasOwn(ACT, k)) throw new Error("care action name clash: " + k);
   ACT[k] = f;
 }
 function sayStudyCount() {
@@ -9378,14 +10193,14 @@ root.addEventListener("click", (e) => {
   if (!el || el.disabled || !ACT[el.dataset.action]) return;
   if (STUDY_WRITE_ACTS.has(el.dataset.action) && studyLocked()) {
     const m = studyStoreNote();
-    S.flash = esc10(m);
+    S.flash = esc11(m);
     render(false);
     say(m);
     return;
   }
   const fail5 = (err) => {
     const m = getAccountErrorMessage(err, state.lang);
-    S.flash = esc10(m);
+    S.flash = esc11(m);
     render(false);
     say(m);
   };
@@ -9473,7 +10288,7 @@ root.addEventListener("input", (e) => {
       studyInput(e.target);
     } catch (err) {
       const m = getAccountErrorMessage(err, state.lang);
-      S.flash = esc10(m);
+      S.flash = esc11(m);
       render(false);
       say(m);
     }
@@ -9508,6 +10323,7 @@ root.addEventListener("input", (e) => {
 root.addEventListener("change", (e) => {
   const a = e.target.dataset.action;
   if (settleCtl.change(e.target)) return;
+  if (careCtl.change(e.target)) return;
   if (a === "loc") {
     if (session.status().canEdit) S.draft.location = e.target.value;
   } else if (a === "jobBoard") {
@@ -9589,7 +10405,7 @@ S.draft = newDraft();
 render(false);
 void session.init().catch((err) => {
   const m = getAccountErrorMessage(err, state.lang);
-  S.flash = esc10(m);
+  S.flash = esc11(m);
   render(false);
   say(m);
 }).finally(() => {
