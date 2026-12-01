@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.19",
-  "releaseId": "platform-preview-0.5.19",
-  "buildId": "20261202.1",
+  "version": "0.5.20",
+  "releaseId": "platform-preview-0.5.20",
+  "buildId": "20261202.2",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "4662b9e43924ca2d2e7761ff0aedd591f83de5a25a65bd1fa2d16fd7ec104298",
+  "sourceHash": "7f44d1528ac3e987a4c26ac1a1ffef4fcbc3a3b10e984d82a24c5d096bfa845d",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -432,8 +432,8 @@
     },
     {
       "path": "renderer/orb-rooms.mjs",
-      "bytes": 71969,
-      "sha256": "43ff68d7fbdc75bb3edb3a5309b1e4aad866e31a823f378b8c201535b25db864"
+      "bytes": 72133,
+      "sha256": "0ce759e12da2783721980f13418c3d08e23a4f7de9a4d238797477afe17d0127"
     },
     {
       "path": "renderer/orb-signature.mjs",
@@ -512,8 +512,8 @@
     },
     {
       "path": "renderer/solio-rooms.mjs",
-      "bytes": 130657,
-      "sha256": "391cde1c42bc7146d3e25c3bc0f13b4cd2705cd394ff37ececcf212f3584fa52"
+      "bytes": 130690,
+      "sha256": "113ffd23c587086d941a73b4413dc7fca1705c75616ef756e1a930eb6d81112a"
     },
     {
       "path": "renderer/solio-today.mjs",
@@ -552,8 +552,8 @@
     },
     {
       "path": "renderer/subscriptions-tokens.mjs",
-      "bytes": 18375,
-      "sha256": "f829d2e7ea3b6525fb889dd7d100d92548a25bd8542e4a24ff8c6fb42f1909d3"
+      "bytes": 18451,
+      "sha256": "260bb693657f8e1d13d8af3b2a3068cc1cabf61cd6f0a62525309920a6051c24"
     },
     {
       "path": "renderer/town-records-card.mjs",
@@ -587,8 +587,8 @@
     },
     {
       "path": "src/ai-tokens.cjs",
-      "bytes": 66075,
-      "sha256": "0731f821d8be0bb5fd497fb83bdcefbf5df65bc40081e1f2900b2c697dc2c8f5"
+      "bytes": 66133,
+      "sha256": "d6ac482e173c1b14e266cf190eb4cb46067bb837a69af30ad7666c70cdfd3ef5"
     },
     {
       "path": "src/ai-usage.cjs",
