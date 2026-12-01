@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.16",
-  "releaseId": "platform-preview-0.5.16",
-  "buildId": "20261130.1",
+  "version": "0.5.17",
+  "releaseId": "platform-preview-0.5.17",
+  "buildId": "20261201.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "bf3e729483c21562ee8bd6b60c1b21fadfaa343f84b0401fa61a18f2bc7fde91",
+  "sourceHash": "4e96a08fcb7366d48b6fb8b1e2f95043bfb798cbfc088bc868a1e355dc5077fb",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -507,8 +507,8 @@
     },
     {
       "path": "renderer/solio-rooms.mjs",
-      "bytes": 129594,
-      "sha256": "41428b840fedb1d6039cd8acbeeebd6c4c5bd4965eceb2aee4db2afb24dee7b2"
+      "bytes": 130657,
+      "sha256": "391cde1c42bc7146d3e25c3bc0f13b4cd2705cd394ff37ececcf212f3584fa52"
     },
     {
       "path": "renderer/solio-today.mjs",
@@ -547,8 +547,8 @@
     },
     {
       "path": "renderer/subscriptions-tokens.mjs",
-      "bytes": 17057,
-      "sha256": "5b7e8f86fcd7d58a20bdbcce837a02b7bd3895b3cc1cc92e45aa9c2a9547239f"
+      "bytes": 18375,
+      "sha256": "f829d2e7ea3b6525fb889dd7d100d92548a25bd8542e4a24ff8c6fb42f1909d3"
     },
     {
       "path": "renderer/town-records-card.mjs",
@@ -582,8 +582,8 @@
     },
     {
       "path": "src/ai-tokens.cjs",
-      "bytes": 60256,
-      "sha256": "25a596f6d802359d302b448dc2fb71bd38d80c4cf95b522766149aead8a5e2c7"
+      "bytes": 66075,
+      "sha256": "0731f821d8be0bb5fd497fb83bdcefbf5df65bc40081e1f2900b2c697dc2c8f5"
     },
     {
       "path": "src/ai-usage.cjs",
