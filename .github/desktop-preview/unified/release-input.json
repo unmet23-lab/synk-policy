@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.22",
-  "releaseId": "platform-preview-0.5.22",
-  "buildId": "20261202.3",
+  "version": "0.5.23",
+  "releaseId": "platform-preview-0.5.23",
+  "buildId": "20261202.4",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "9899a17c61b757d587983d1d94db260bc51f5d842e42c121314a984b6861035f",
+  "sourceHash": "c1d1226529e9e449db9d4cc1e9c18704285b22789991285403b7a76210782eb5",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -187,8 +187,8 @@
     },
     {
       "path": "renderer/card-reconciliation.mjs",
-      "bytes": 22593,
-      "sha256": "55feb458f7d2fb77f3670799a8df395b77cb3625e7263625956df2d6c34cb6d7"
+      "bytes": 22850,
+      "sha256": "f822babf5d7208e84edbac544cf530872b40e0afba70745be866d8f969164024"
     },
     {
       "path": "renderer/convenience-state.mjs",
