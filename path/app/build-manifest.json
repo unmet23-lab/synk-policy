@@ -5,7 +5,7 @@
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "18253b1aae6f0942876f0f8fe0fea0241fb057ecb7772b7cc085dd5f844728d8",
+    "sha256": "b138aa91f1230b39852483bb97c28ef26793cf37030616d633a14fc51f55c746",
     "esbuildVersion": "0.28.1"
   },
   "sourceFiles": [
@@ -50,8 +50,16 @@
       "sha256": "c7bc6ae2f7336da30db0d059f65ae0569443177209a719099b77402622e7278e"
     },
     {
+      "file": "experiences/path-app/admission-plan-ui.mjs",
+      "sha256": "25e4bceb006c7cf5514f21e41647e5cece59a1ed1c66b81cf686829288314e25"
+    },
+    {
+      "file": "experiences/path-app/admission-plan.mjs",
+      "sha256": "e66b732c9f60922789f80b13c5c2ea6080c36a6d5e0cae457542e333750702a7"
+    },
+    {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "33399d9f4a1353f10d9a45009c6d1bad895133a653a417d7eb1a760354731ca4"
+      "sha256": "46125d0f78c7ad02b75d48c53b575fa55e44d3794efab3d3bc970ad0e86c2cf8"
     },
     {
       "file": "experiences/path-app/assets/jelly-study.webp",
@@ -71,11 +79,11 @@
     },
     {
       "file": "experiences/path-app/channel-data.mjs",
-      "sha256": "f724bd10c72d3c0bb3c3d50d616c48a293b622094328788dd2edf166f2fadf0a"
+      "sha256": "b3f32545c9d5a7b2e66a4f85550c92a153d063bbebea47f8e080de0e4c380d15"
     },
     {
       "file": "experiences/path-app/channel-ui.mjs",
-      "sha256": "e5c54524effe75c673d992575595e356de072eca4c54f68455c01ee014c9d43b"
+      "sha256": "d927ed4cc4f46c89c8594ad9f60472bc166e2e6c4676385ed4834aa0f96f86e6"
     },
     {
       "file": "experiences/path-app/consent-ui.mjs",
@@ -95,7 +103,7 @@
     },
     {
       "file": "experiences/path-app/docs-data.mjs",
-      "sha256": "114f4d8798104faed0970a84f17098915a5a86bbe831ce79c2f16a7e142d6cab"
+      "sha256": "eda02fab77b87b2bf8fd5d803ce7b71ad5584cf11b067fc251d75879da908ae2"
     },
     {
       "file": "experiences/path-app/document.mjs",
@@ -123,11 +131,19 @@
     },
     {
       "file": "experiences/path-app/match.mjs",
-      "sha256": "f6e66aa4db149874fdb1aa2d75fdee885679a97c8489fd687c8bd64b4e0923bd"
+      "sha256": "e90cd58cb268951a0d7dd513cbdf7700fc977299adb9807bda8fe4fd05c1e305"
     },
     {
       "file": "experiences/path-app/path-ui.mjs",
-      "sha256": "78774b47996b0a66a00ac64d20e61f4870882f01c444482a6075670e53698cc9"
+      "sha256": "fe766b4c78fdcf54e526a9126f74e64f5a4dca0d1e8d01c7913a8448419c9c2a"
+    },
+    {
+      "file": "experiences/path-app/service-fees-ui.mjs",
+      "sha256": "075f34e934935cae0ca7e024835c1af1a46ff0fa6c01e4225725f094ae724b75"
+    },
+    {
+      "file": "experiences/path-app/service-fees.mjs",
+      "sha256": "885d72eab62c7935669961a90d8283c32e90e6862d7796aabd4156a773eeadb0"
     },
     {
       "file": "experiences/path-app/settle-app.mjs",
@@ -151,11 +167,11 @@
     },
     {
       "file": "experiences/path-app/study-data.mjs",
-      "sha256": "e84e56db890d6dc456fe085e9f9b1bbecba671459ecaa4bcfab70bf8f23d921b"
+      "sha256": "8c769b00c800dfcf7b2ce57801920370c52410dff738bcadb2588b6e42f97324"
     },
     {
       "file": "experiences/path-app/study-profile.mjs",
-      "sha256": "ffd43ed3afbbaa9e3b32600aa899b1a9542e7d7dd65a0e2facadf8f811a45692"
+      "sha256": "9061ca80c8dc7299196881333f7a3c4c310a30134efd5619de27b715c4ceb939"
     },
     {
       "file": "experiences/path-app/study-shape.mjs",
@@ -167,7 +183,7 @@
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "fe01b7e185b7bd5414e6a8d6e7a9edb5206a168c72162b16d40539a224bd8d1c"
+      "sha256": "a8203ad5d784d44518a7fc24d393961effe3a013e8a2cbe956af842832e5249d"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -176,6 +192,14 @@
     {
       "file": "experiences/path-app/translate-ui.mjs",
       "sha256": "1245a93f9dc9bf418d99ae09ca90253ab0b649764d9eb7c805be7909e082c2ad"
+    },
+    {
+      "file": "experiences/path-app/work-hours-ui.mjs",
+      "sha256": "43ee6dffd7019040abfaf84c0978748971e8f5ffb4eb2057fe83a0ee611bd886"
+    },
+    {
+      "file": "experiences/path-app/work-hours.mjs",
+      "sha256": "37611610172620b57b4f82d8095aa1b5f58c089fa3b066c0d90a49e1b8129c0e"
     },
     {
       "file": "experiences/synk-account/src/core.mjs",
@@ -197,8 +221,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 698133,
-      "sha256": "b25813189472b540397f85d219d0f4c67ac503c1397162e04a220f8f963b1b5b"
+      "bytes": 785782,
+      "sha256": "d234f74b9389ccff066402b78f5e09bad63382ba744f054fa7698799cbc40862"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -247,8 +271,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 98801,
-      "sha256": "ef0bcd6f93bd642a0af40b7a96bcfae00b9814fef1922f77a593cc6f25e4ada0"
+      "bytes": 100009,
+      "sha256": "e0b52fd7ca3c8d78155e1ba5ad76c5c7bfe471fcc462f50e033cd6639b4c90b1"
     },
     {
       "name": "config.json",
@@ -258,7 +282,7 @@
     {
       "name": "index.html",
       "bytes": 3629,
-      "sha256": "f261032e3469a1a4cf79551f35080e234a8c5fb3c2e15779168b1bdafcf693f2"
+      "sha256": "5a537cf2f66ee0a7460f0cdec0f8b5f336a682f343f84bb8d6db626d6c1a44e9"
     }
   ],
   "transformations": [
