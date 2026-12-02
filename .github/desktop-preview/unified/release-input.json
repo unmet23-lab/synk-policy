@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.25",
-  "releaseId": "platform-preview-0.5.25",
-  "buildId": "20261203.1",
+  "version": "0.5.26",
+  "releaseId": "platform-preview-0.5.26",
+  "buildId": "20261203.2",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "29fd8dcfa5b3c101ad3daf7e53a287ca0d6d035380f87f02e504d9ef42681963",
+  "sourceHash": "79da8a2b27054efbd62dd9b321ee3d73d9ad531462c20548449808ca4367d956",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -432,8 +432,8 @@
     },
     {
       "path": "renderer/orb-rooms.mjs",
-      "bytes": 72202,
-      "sha256": "fd63b47648702a2ebecc9c5271c2dc581388eba02ff75996f0f05dc9471c5c8a"
+      "bytes": 72130,
+      "sha256": "efdc43e6ed9ce53bf271035ab1bf8988059b2b08fa0a420ed99c8eef4959f9bc"
     },
     {
       "path": "renderer/orb-signature.mjs",
@@ -507,8 +507,8 @@
     },
     {
       "path": "renderer/solio-brief.mjs",
-      "bytes": 76650,
-      "sha256": "2ae81892ee19df10ba655474e2fcdcdd4b1fba5f137fd69bfed8bb6109d7a020"
+      "bytes": 78630,
+      "sha256": "7433569754c2c35001e3c2c6f0276d294241cc7aebdc99e7816e606eb0bfa9c2"
     },
     {
       "path": "renderer/solio-queue.mjs",
@@ -517,8 +517,8 @@
     },
     {
       "path": "renderer/solio-rooms.mjs",
-      "bytes": 130690,
-      "sha256": "113ffd23c587086d941a73b4413dc7fca1705c75616ef756e1a930eb6d81112a"
+      "bytes": 131212,
+      "sha256": "58471394ee61e33de669b354096e507748343bae3bc89d61fb99cdb1ee172524"
     },
     {
       "path": "renderer/solio-today.mjs",
@@ -552,8 +552,8 @@
     },
     {
       "path": "renderer/subscriptions-model.mjs",
-      "bytes": 78414,
-      "sha256": "4e0ccc56478994520f8ef3b7d60595ad9c8738471955d517658b80086b286726"
+      "bytes": 79103,
+      "sha256": "241611399662b5360e3c6a5f86fc256b6d6439301e0145802d1d051910719e5e"
     },
     {
       "path": "renderer/subscriptions-tokens.mjs",
@@ -586,14 +586,19 @@
       "sha256": "e0ee3eb71f8ce54c27fc2b2b3812a6a4b7a0e3b940e0e04c780edbf7a0b5db0c"
     },
     {
+      "path": "src/agy-file-login.cjs",
+      "bytes": 4976,
+      "sha256": "29be514c5fba7c95a12f2683db7b1fc2cc669c33849726f1d894c8bd881928f5"
+    },
+    {
       "path": "src/ai-prices.cjs",
       "bytes": 17152,
       "sha256": "a5f234bf2c1d11f064e887a84f3f8e9290d6e1b207c2b3a6e4c1a25ae050cc29"
     },
     {
       "path": "src/ai-subscriptions.cjs",
-      "bytes": 41764,
-      "sha256": "c3c147a7a2bcfc2ec69530925714b88a08d1370c3e4f2ffefbda3e15cfb59b81"
+      "bytes": 46106,
+      "sha256": "57bb4eb41ab21885e381c3d7e278af9ae9d0b472058bf6a09f7dca05b03cc0ed"
     },
     {
       "path": "src/ai-tokens.cjs",
@@ -1227,13 +1232,13 @@
     },
     {
       "path": "src/subscription-adapters/claude.cjs",
-      "bytes": 6498,
-      "sha256": "ce18b9634ca8788e3b68549beeee9b0d87fcbb6a0f34b06f91b707634d6fc3f8"
+      "bytes": 7012,
+      "sha256": "a1beb296e830c460e112f7eca7a35dbe132259a7a43678ada0b6131b6688cdf7"
     },
     {
       "path": "src/subscription-adapters/gemini.cjs",
-      "bytes": 4497,
-      "sha256": "63763c681982734938867c381635486b5601093b13a58278d45a4d943b2cad24"
+      "bytes": 8547,
+      "sha256": "9a82874b34868a582f05c211f78cb0aa90d8d94f17dd6878cce9cbd9fe24ef1e"
     },
     {
       "path": "src/subscription-adapters/gpt.cjs",
@@ -1257,8 +1262,8 @@
     },
     {
       "path": "src/subscription-common.cjs",
-      "bytes": 15104,
-      "sha256": "995f0a582ea7f14f3453ac223332f24612e1f07f17e9f53ee078490198c16527"
+      "bytes": 15303,
+      "sha256": "6d6ea7d476ab9c3f82cd308a3078d02e66724c5cd5cfcf38d10a1ff6b4128708"
     },
     {
       "path": "src/subscription-credit-checks.cjs",
@@ -1287,8 +1292,8 @@
     },
     {
       "path": "src/subscription-shared-accounts.cjs",
-      "bytes": 3234,
-      "sha256": "6557ae1b8c6c1272ff581c46e50ec18f441af86375c653f8dd33c4dd4fa2f227"
+      "bytes": 4694,
+      "sha256": "7dccdcaccd9fcac052a6ddb8a56e19beb111e43a87bb43d3a5bc2c97bee67567"
     },
     {
       "path": "src/subscription-store.cjs",
