@@ -3154,11 +3154,20 @@ function parsePayload(p) {
   if (new Set(jobs.map((j) => j.id)).size !== jobs.length) throw fail3("invalid");
   return { jobs, sources };
 }
-function createJobsFeed({ fetcher = fetch, configUrl = "./config.json", onChange = () => {
-}, getUrl = () => location.href } = {}) {
+var JOBS_REFRESH_MS = 15 * 6e4;
+function createJobsFeed({
+  fetcher = fetch,
+  configUrl = "./config.json",
+  onChange = () => {
+  },
+  getUrl = () => location.href,
+  autoRefresh = false
+} = {}) {
   let state2 = { status: "idle", jobs: [], sources: [], error: null };
   let inflight = null;
   let disposed = false;
+  let refreshTimer = null;
+  let refreshAt = null;
   const ctl = new AbortController();
   const snapshot = () => ({ ...state2, jobs: state2.jobs.slice(), sources: state2.sources.slice() });
   const set = (next) => {
@@ -3176,6 +3185,7 @@ function createJobsFeed({ fetcher = fetch, configUrl = "./config.json", onChange
       config = readConfig(raw, getUrl());
     } catch (e) {
       if (e?.code === "aborted") return;
+      if (state2.jobs.length || state2.sources.length) return set({ ...state2, status: "error", error: e?.code || "unknown", stale: true });
       if (e?.code === "http" || e?.code === "invalid" || !e?.code) config = null;
       else return set({ ...state2, status: "error", error: e.code, stale: state2.jobs.length > 0 });
     }
@@ -3196,20 +3206,36 @@ function createJobsFeed({ fetcher = fetch, configUrl = "./config.json", onChange
       set({ ...state2, status: "error", error: e?.code || "unknown", stale: state2.jobs.length > 0 });
     }
   }
+  function clearRefresh() {
+    if (refreshTimer !== null) clearTimeout(refreshTimer);
+    refreshTimer = null;
+    refreshAt = null;
+  }
+  function load({ showLoading = true } = {}) {
+    if (disposed) return Promise.resolve(snapshot());
+    if (!inflight) {
+      clearRefresh();
+      inflight = run().finally(() => {
+        inflight = null;
+        if (!autoRefresh || disposed) return;
+        refreshAt = Date.now() + JOBS_REFRESH_MS;
+        refreshTimer = setTimeout(() => {
+          void load({ showLoading: false });
+        }, JOBS_REFRESH_MS);
+      });
+    }
+    if (showLoading && state2.status !== "loading") set({ ...state2, status: "loading" });
+    return inflight.then(snapshot);
+  }
   return {
-    load() {
-      if (disposed) return Promise.resolve(snapshot());
-      if (!inflight) {
-        inflight = run().finally(() => {
-          inflight = null;
-        });
-        set({ ...state2, status: "loading" });
-      }
-      return inflight.then(snapshot);
+    load,
+    refreshIfDue() {
+      if (refreshAt !== null && Date.now() >= refreshAt) return load({ showLoading: false });
     },
     snapshot,
     dispose() {
       disposed = true;
+      clearRefresh();
       ctl.abort();
     }
   };
@@ -3307,11 +3333,21 @@ function card(job, t2, lang, { saved, live, freshness, canEdit }) {
 <p class="meta">${esc2(s.company)} · ${esc2(s.location)}${s.employmentType ? ` · ${esc2(s.employmentType)}` : ""}</p>
 <p class="meta">${esc2(t2.fetched)}: <time datetime="${esc2(s.observedAt)}">${esc2(fmt(s.observedAt, lang))}</time>${live?.updatedAt ? ` · ${esc2(t2.updated)}: <time datetime="${esc2(live.updatedAt)}">${esc2(fmt(live.updatedAt, lang))}</time>` : ""}</p>
 ${freshness ? `<p class="chip jobs-freshness">${esc2(freshness)}</p>` : ""}
-<div class="actions"><button type="button" class="primary" data-action="prepareJob" data-id="${id}"${dis}>${esc2(t2.prepare)}</button>
-${saved ? `<button type="button" class="secondary" data-action="removeJob" data-id="${id}" title="${esc2(t2.inUse)}"${dis}>${esc2(t2.remove)}</button>` : `<button type="button" class="secondary" data-action="saveJob" data-id="${id}"${dis}>${esc2(t2.save)}</button>`}
-<a class="secondary" href="${esc2(s.url)}" target="_blank" rel="noopener noreferrer">${esc2(t2.open)}</a></div></li>`;
+<div class="actions"><button id="job-prepare-${id}" type="button" class="primary" data-action="prepareJob" data-id="${id}"${dis}>${esc2(t2.prepare)}</button>
+${saved ? `<button id="job-save-${id}" type="button" class="secondary" data-action="removeJob" data-id="${id}" title="${esc2(t2.inUse)}"${dis}>${esc2(t2.remove)}</button>` : `<button id="job-save-${id}" type="button" class="secondary" data-action="saveJob" data-id="${id}"${dis}>${esc2(t2.save)}</button>`}
+<a id="job-link-${id}" class="secondary" href="${esc2(s.url)}" target="_blank" rel="noopener noreferrer">${esc2(t2.open)}</a></div></li>`;
 }
-function renderJobs({ feed, lang = "ko", savedJobs = [], query = "", board = "all", onlySaved = false, page = 0, canEdit = true } = {}) {
+function renderJobs({
+  feed,
+  lang = "ko",
+  savedJobs = [],
+  query = "",
+  queryText = query,
+  board = "all",
+  onlySaved = false,
+  page = 0,
+  canEdit = true
+} = {}) {
   const t2 = T[lang] || T.ko;
   const st = feed || { status: "idle", jobs: [], sources: [], error: null };
   const boardSel = board === "all" || BOARDS2.includes(board) ? board : "all";
@@ -3327,7 +3363,7 @@ function renderJobs({ feed, lang = "ko", savedJobs = [], query = "", board = "al
     const savedItems = [...savedMap.values()].map((j) => card(j, t2, lang, { saved: true, live: null, freshness: null, canEdit })).join("");
     const links = OFFICIAL.map(([n, u]) => `<li><a class="secondary" href="${esc2(u)}" target="_blank" rel="noopener noreferrer">${esc2(n)}</a></li>`).join("");
     return `<section class="jobs" aria-labelledby="jobs-heading">
-<div class="section-heading"><h2 id="jobs-heading">${esc2(t2.h)}</h2></div>
+<div class="section-heading"><h2 id="jobs-heading" tabindex="-1">${esc2(t2.h)}</h2></div>
 <p class="notice">${esc2(t2.disabled)}</p>
 <ul class="jobs-official">${links}</ul>
 ${savedItems ? `<h3>${esc2(t2.savedH)}</h3>${canEdit ? "" : `<p class="notice">${esc2(t2.readonly)}</p>`}<ul class="opportunity-list">${savedItems}</ul>` : ""}</section>`;
@@ -3365,28 +3401,30 @@ ${savedItems ? `<h3>${esc2(t2.savedH)}</h3>${canEdit ? "" : `<p class="notice">$
   }
   const items = list.slice(p * PAGE_SIZE, (p + 1) * PAGE_SIZE).map((j) => card(j, t2, lang, { saved: savedMap.has(j.id), live: liveMap.get(j.id), freshness: onlySaved ? freshnessOf(j) : null, canEdit })).join("");
   const opt = (v, l) => `<option value="${v}"${boardSel === v ? " selected" : ""}>${esc2(l)}</option>`;
-  const companyName = (b) => srcMap.get(b)?.company || (b === "moloco" ? "Moloco" : "Coupang");
+  const companyName = (b) => b === "moloco" ? "Moloco" : "Coupang";
   const pager = pages > 1 ? `<nav class="jobs-pager" aria-label="${esc2(t2.page)}">
-<button type="button" class="secondary" data-action="jobPage" data-page="${p - 1}"${p === 0 ? " disabled" : ""}>${esc2(t2.prev)}</button>
+<button id="job-page-prev" type="button" class="secondary" data-action="jobPage" data-page="${p - 1}"${p === 0 ? " disabled" : ""}>${esc2(t2.prev)}</button>
 <span class="meta">${p + 1} / ${pages}</span>
-<button type="button" class="secondary" data-action="jobPage" data-page="${p + 1}"${p >= pages - 1 ? " disabled" : ""}>${esc2(t2.next)}</button></nav>` : "";
+<button id="job-page-next" type="button" class="secondary" data-action="jobPage" data-page="${p + 1}"${p >= pages - 1 ? " disabled" : ""}>${esc2(t2.next)}</button></nav>` : "";
   return `<section class="jobs" aria-labelledby="jobs-heading" aria-busy="${busy}">
-<div class="section-heading"><h2 id="jobs-heading">${esc2(t2.h)}</h2>
-<button type="button" class="secondary" data-action="refreshJobs"${busy ? " disabled" : ""}>${esc2(busy ? t2.loading : t2.refresh)}</button></div>
+<div class="section-heading"><h2 id="jobs-heading" tabindex="-1">${esc2(t2.h)}</h2>
+<button id="job-refresh" type="button" class="secondary" data-action="refreshJobs" aria-disabled="${busy}">${esc2(busy ? t2.loading : t2.refresh)}</button></div>
 <p class="notice">${esc2(t2.note)}</p>
+<div class="jobs-health">
 ${sources ? `<ul class="jobs-sources" aria-label="${esc2(t2.company)}">${sources}</ul>` : ""}
-<div role="status" aria-live="polite" class="jobs-status">${busy ? `<p class="meta">${esc2(t2.loading)}</p>` : ""}${notices2.map((n) => `<p class="notice">${esc2(n)}</p>`).join("")}</div>
+<div role="status" aria-live="polite" class="jobs-status">${busy ? `<p class="meta">${esc2(t2.loading)}</p>` : ""}${notices2.map((n) => `<p class="notice">${esc2(n)}</p>`).join("")}</div></div>
 <form class="jobs-filters" role="search">
 <label for="job-query">${esc2(t2.query)}</label>
-<input id="job-query" type="search" data-action="jobQuery" value="${esc2(query)}">
-<button type="button" class="primary" data-action="searchJobs">${esc2(t2.search)}</button>
+<input id="job-query" type="search" data-action="jobQuery" value="${esc2(queryText)}">
+<button id="job-search" type="button" class="primary" data-action="searchJobs">${esc2(t2.search)}</button>
 <label for="job-board">${esc2(t2.company)}</label>
 <select id="job-board" data-action="jobBoard">${opt("all", t2.all)}${BOARDS2.map((b) => opt(b, companyName(b))).join("")}</select>
-<label class="jobs-toggle"><input type="checkbox" data-action="savedJobs"${onlySaved ? " checked" : ""}> ${esc2(t2.saved)}</label>
+<label class="jobs-toggle"><input id="job-saved-only" type="checkbox" data-action="savedJobs"${onlySaved ? " checked" : ""}> ${esc2(t2.saved)}</label>
 </form>
+<div class="jobs-results">
 ${list.length ? `<p class="meta">${esc2(t2.count(list.length))}</p>` : ""}
 ${empty ? `<p class="notice">${esc2(empty)}</p>` : ""}
-<ul class="opportunity-list">${items}</ul>${pager}</section>`;
+<ul class="opportunity-list">${items}</ul>${pager}</div></section>`;
 }
 function jobOpportunity(savedJob) {
   const j = validateSavedJob(savedJob);
@@ -10209,7 +10247,7 @@ function explore() {
   const full = S.compare.length >= 3;
   let h = head2(t("exploreTitle"), t("explore"), "", t("exploreT2"));
   h += `<div role="group" aria-label="${t("filter")}" class="chips filters">${filt}</div>`;
-  if (["all", "job", "student"].includes(f)) h += renderJobs({ feed: jobsFeed.snapshot(), lang: state.lang, savedJobs: session.document()?.savedJobs || [], query: S.jobQueryText ?? S.jobQuery ?? "", board: S.jobBoard || "all", onlySaved: !!S.onlySaved, page: S.jobPage || 0, canEdit: session.status().canEdit });
+  if (["all", "job", "student"].includes(f)) h += jobsHtml(jobsFeed.snapshot());
   h += `<details class="practice"${S.practiceOpen ? " open" : ""}><summary><span>${t("practice")}</span><small>${t("demoSub")}</small></summary><p class="meta">${t("demoNote")}</p>`;
   h += `<ul class="rows opp-rows">${list.map((o) => {
     const on = S.compare.includes(o.id);
@@ -10735,13 +10773,56 @@ function ensureTask(oppId) {
   if (!state.tasks.some((x) => x.id === id) && !commit(upsertTask(state, { id, goal: o.goal, sourceId: o.id, body: "" }))) return null;
   return id;
 }
+function jobsHtml(feed) {
+  return renderJobs({
+    feed,
+    lang: state.lang,
+    savedJobs: session.document()?.savedJobs || [],
+    query: S.jobQuery ?? "",
+    queryText: S.jobQueryText,
+    board: S.jobBoard || "all",
+    onlySaved: !!S.onlySaved,
+    page: S.jobPage || 0,
+    canEdit: session.status().canEdit
+  });
+}
 var jobsFeed = createJobsFeed({
   configUrl: "./config.json",
+  autoRefresh: true,
   onChange(feed) {
     const homeNoticeChanged = S.page === "today" && state.primaryGoal === "job" && Boolean(root.querySelector("p.off")) !== (feed.status === "disabled");
-    if (homeNoticeChanged || root.querySelector("#jobs-heading")) render(false);
+    const jobs = root.querySelector("section.jobs");
+    if (homeNoticeChanged) return render(false);
+    if (!jobs) return;
+    const active = document.activeElement;
+    const hadJobFocus = jobs.contains(active);
+    const fragment = document.createElement("div");
+    fragment.innerHTML = jobsHtml(feed);
+    const replacement = fragment.querySelector("section.jobs");
+    const refresh = jobs.querySelector("#job-refresh");
+    const nextRefresh = replacement.querySelector("#job-refresh");
+    if (refresh && nextRefresh) {
+      jobs.setAttribute("aria-busy", replacement.getAttribute("aria-busy"));
+      refresh.setAttribute("aria-disabled", nextRefresh.getAttribute("aria-disabled"));
+      refresh.textContent = nextRefresh.textContent;
+      for (const selector of [".jobs-health", ".jobs-results"]) {
+        jobs.querySelector(selector).replaceWith(replacement.querySelector(selector));
+      }
+    } else {
+      if (hadJobFocus && active === composingEl) return render(false);
+      jobs.replaceWith(replacement);
+    }
+    if (!hadJobFocus || root.contains(active)) return;
+    const control = active.id && document.getElementById(active.id);
+    const next = control && !control.disabled ? control : root.querySelector("#jobs-heading");
+    next?.focus({ preventScroll: true });
   }
 });
+var resumeJobsRefresh = () => {
+  if (!document.hidden) void jobsFeed.refreshIfDue();
+};
+document.addEventListener?.("visibilitychange", resumeJobsRefresh);
+globalThis.addEventListener?.("pageshow", resumeJobsRefresh);
 var SETTLE_LINKS = OFFICIAL_LINKS.filter((l) => l.id === "hikorea").map((l) => ({ title: l.title, url: l.url }));
 var settleOn = () => state.primaryGoal === "student";
 var settleCtl = createSettleController({
@@ -10790,8 +10871,8 @@ try {
 var ACT = {
   noop() {
   },
-  async refreshJobs() {
-    await jobsFeed.load();
+  async refreshJobs(el) {
+    if (el.getAttribute("aria-disabled") !== "true") await jobsFeed.load();
   },
   searchJobs() {
     const v = root.querySelector("#job-query")?.value ?? S.jobQueryText ?? "";
