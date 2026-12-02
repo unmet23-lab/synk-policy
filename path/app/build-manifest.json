@@ -183,7 +183,7 @@
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "a8203ad5d784d44518a7fc24d393961effe3a013e8a2cbe956af842832e5249d"
+      "sha256": "3bfc41c0107dfe8aa5ea8125ac7cc95c9c1bfb94bc10c5d1731e9c219eb88de2"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -271,8 +271,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 100009,
-      "sha256": "e0b52fd7ca3c8d78155e1ba5ad76c5c7bfe471fcc462f50e033cd6639b4c90b1"
+      "bytes": 100095,
+      "sha256": "bb93f1ccc596dd48dc4c29a24186c6b3eb5f18e3226b05af0e61203c247fb0a9"
     },
     {
       "name": "config.json",
@@ -282,7 +282,7 @@
     {
       "name": "index.html",
       "bytes": 3629,
-      "sha256": "78d09dfae97ba42f960a41ac0001470840229c2426bdc2b38b4fc45032a7f0f9"
+      "sha256": "d44d33cee6d72466ced30bf00b41139f4a6464caee5bf609311ede86b18c14b8"
     }
   ],
   "transformations": [
