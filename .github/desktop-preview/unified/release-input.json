@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.24",
-  "releaseId": "platform-preview-0.5.24",
-  "buildId": "20261202.5",
+  "version": "0.5.25",
+  "releaseId": "platform-preview-0.5.25",
+  "buildId": "20261203.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "c6b2de69d29bc42d6ba2a8758a6756216c091bc2c0173a7ae66cf5f7e4a46dbd",
+  "sourceHash": "29fd8dcfa5b3c101ad3daf7e53a287ca0d6d035380f87f02e504d9ef42681963",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -287,8 +287,8 @@
     },
     {
       "path": "renderer/launcher.mjs",
-      "bytes": 31396,
-      "sha256": "c29e8916d29c3655d6b702bec55d750fcac0fe2558d0a3690747d05b1543fa5e"
+      "bytes": 31430,
+      "sha256": "66489ebdf2f5719d4c0152ebd0814623a7e04642fc6e0958a94ee1e22659b63e"
     },
     {
       "path": "renderer/library.mjs",
@@ -417,18 +417,18 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 203154,
-      "sha256": "b53fe67541cf6fc6231d56b30576dace98cc7856a49ae79588df27878cab7aa7"
+      "bytes": 208939,
+      "sha256": "ec10fb1b5f3c6858013a6e80fbe9f51c93be7137d7dcbb2f62408c256e86775b"
     },
     {
       "path": "renderer/orb-face.css",
-      "bytes": 140061,
-      "sha256": "722aa3fe3533d90d6a3c1a1b7aaeb3236f9bc542df13f5a186914c853d3be262"
+      "bytes": 140595,
+      "sha256": "14535cfb0c04eea6b87b6a6eece45d0ac7683cfced21fc27fe464b6857310439"
     },
     {
       "path": "renderer/orb-face.mjs",
-      "bytes": 161397,
-      "sha256": "548c4dd5e32a70bb75254176be0d7e0a90307b041c38c2ff10b4f5fc42029ebf"
+      "bytes": 167400,
+      "sha256": "e10b1abd0bb27cfff4c6ea62b7e41ee57a371f1335ce3a16558b048682d6f114"
     },
     {
       "path": "renderer/orb-rooms.mjs",
@@ -484,6 +484,11 @@
       "path": "renderer/portal-orb.mjs",
       "bytes": 27087,
       "sha256": "d3421730579b8804c2b8b7043b28271b7a2476c0bcbad842eba26e33aeabe19a"
+    },
+    {
+      "path": "renderer/rsi-health-model.mjs",
+      "bytes": 35382,
+      "sha256": "cba78494af9fb3ae1ae2b9d67e287f1d56d1b7ba9cba15f3dc3fcd9ae84d364f"
     },
     {
       "path": "renderer/site-visits-model.mjs",
@@ -852,8 +857,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 131188,
-      "sha256": "d43e6c20e2ef36ab7b809ff162db99a6a419ebdcb63ff122039617ad83a055ae"
+      "bytes": 132814,
+      "sha256": "f32158d67ddc168209c4680d70dc398abc7394518207d6ea0a2e8c78e4f0d8aa"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -1122,8 +1127,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 32189,
-      "sha256": "92be6cfcf6bdc4a8010dacc86271ef68b14dfd01f14952998b02b93daa500055"
+      "bytes": 34947,
+      "sha256": "79e1463fbfee4094f836366e2ed4a85269199954ca7fbb1bf9f5dc3defa27b6c"
     },
     {
       "path": "src/product-main.cjs",
@@ -1169,6 +1174,11 @@
       "path": "src/release-catalog.cjs",
       "bytes": 2046,
       "sha256": "54c3ab27d8497b37f6a2162db00e3675858ca2da04d772a06f99c06094bf122a"
+    },
+    {
+      "path": "src/rsi-health.cjs",
+      "bytes": 52087,
+      "sha256": "2d96aed4cf43d458b3c5f6c7fa8e515548d9a9b2eb0c08e124ff3c4da957aa6a"
     },
     {
       "path": "src/security.cjs",

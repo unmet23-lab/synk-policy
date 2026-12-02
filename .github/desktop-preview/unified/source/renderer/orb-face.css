@@ -1489,3 +1489,8 @@ html[data-motion="reduced"] #portal-entry .room-todo.todo-in > *{animation:none}
 /* 솔리오 「워크플로우」(12-02): 방 안 계기판 자리(WebContentsView, src/workflow-board-view.cjs)가 솔리오 머리 줄 아래 전체를 채운다.
    방의 글은 그 자리가 뜨기 전에만 보이므로 계기판이 열릴 자리인 머리 줄 바로 아래에 둔다 */
 #portal-entry [data-room="solio-workflows"]{top:96px;transform:none;max-height:calc(100% - 96px - 24px);-webkit-mask-image:none;mask-image:none}
+/* 솔리오 「시스템 건강」(12-02). 검정 구 결(검정 바탕, 흰 글, 1px 선)을 그대로 두고 두 가지만 더한다:
+   누른 뒤의 한 줄은 비면 자리를 접고(낭독기가 새 글을 놓치지 않게 숨기지는 않는다), 줄 안의 몫 선은 이름 아래 한 줄을 다 쓴다 */
+#portal-entry .read.rsi-note{margin:10px 0 0;color:rgba(243,241,236,.84)}
+#portal-entry .read.rsi-note:empty{margin:0}
+#portal-entry .rows.rsi .more-in .row.sub > .gauge{grid-column:1 / -1;grid-row:2;margin:4px 0 2px}
