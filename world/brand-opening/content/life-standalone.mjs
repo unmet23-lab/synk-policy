@@ -25165,7 +25165,8 @@ function msIndex(events) {
       return excluded.has(row.id) || excluded.has(row.presentationId) || !!presentation && excluded.has(presentation.decisionId);
     },
     // 그 제시에 이 답보다 먼저 도움이 남았나(차례나 시각 가운데 하나라도 앞서면). Trail은 기록 순서나 시각으로 가르는데, 여기 차례는 판 4부터
-    // 시각 순서라 기기 시계가 크게 뒤로 간 드문 경우에만 Trail과 갈린다 — 그때는 「도움 받아 맞힘」 대신 덜 말하는 「만남」이 된다.
+    // 시각 순서다. 기록 순서와 시각 순서가 다를 때 Trail과 갈린다 — 기기 시계가 크게 뒤로 간 때와, 가져오기로 나중에 붙은 앞 시각의 답(같은
+    // 제시의 10:10 도움 뒤에 붙은 10:00 답)이 그렇다(5-3 ② l 검수 GZ3). 그때는 「도움 받아 맞힘」 대신 덜 말하는 「만남」이 된다.
     helped: (row) => {
       const hit = help.get(row?.presentationId);
       if (!hit) return false;
@@ -27475,8 +27476,10 @@ function createWorldEducation({
     }
     heard = { coach: null, off: null, home: false, panel: false, timer: null };
   }
-  const nextViewOf = () => nextView ||= homePlanner?.position?.createView?.({ t: t2, has: hasString2, formatDate: formatDate2 }) || null;
-  const nextChecking = () => `<div class="wpos life-heading" data-position-next="checking" tabindex="-1" aria-busy="true"><div class="life-poster wpos-poster"><span class="w-print wpos-print" data-print="position" aria-hidden="true"><i></i></span><small class="life-poster-label">MY POSITION</small><strong class="life-poster-word">${escape3(t2("position.title"))}</strong><p class="life-poster-sub">${escape3(t2("homeTutor.checking"))}</p></div></div>`;
+  const nextViewOf = () => nextView ||= homePlanner?.position?.createView?.({ t: t2, has: hasString2, formatDate: formatDate2, lang: currentLang2 }) || null;
+  const nextPoster = (state, sub) => `<div class="wpos life-heading" data-position-next="${state}" tabindex="-1"${state === "checking" ? ' aria-busy="true"' : ""}><div class="life-poster wpos-poster"><span class="w-print wpos-print" data-print="position" aria-hidden="true"><i></i></span><small class="life-poster-label" lang="en">MY POSITION</small><strong class="life-poster-word">${escape3(t2("position.title"))}</strong><p class="life-poster-sub">${escape3(sub)}</p></div></div>`;
+  const nextChecking = () => nextPoster("checking", t2("homeTutor.checking"));
+  const nextFailed = () => nextPoster("failed", t2("position.failed"));
   function nextData(coachNow, P) {
     let values = {};
     try {
@@ -27497,7 +27500,7 @@ function createWorldEducation({
     const skills = P.examSkills(engine.SKILLS, exam);
     const board = P.buildPositionNext({ exam, skills, summary, prefer: (id) => fresh.has(id), synced, unseen });
     const plan = P.selectDiagnosticNext({ position: board, items: diagnostic, exposures: rows2.diagnostic, audioAvailable });
-    const practiceRoutes2 = /* @__PURE__ */ new Map(), routeOf = routes.reader();
+    const practiceRoutes2 = /* @__PURE__ */ new Map(), routeOf = routes.reader(), today = todayOf(routes), found = [];
     for (const skill2 of skills) {
       let route = null;
       try {
@@ -27505,8 +27508,12 @@ function createWorldEducation({
       } catch {
         route = null;
       }
-      const way = practiceWay(route, audioAvailable);
-      if (way) practiceRoutes2.set(skill2.id, way);
+      if (route) found.push([skill2.id, route]);
+    }
+    const served = servedOf((keys) => P.servableItems?.(coachNow, keys) ?? null, routes, found.map(([, route]) => route));
+    for (const [id, route] of found) {
+      const way = today(route, audioAvailable, served);
+      if (way) practiceRoutes2.set(id, way.route === "game" ? { route: "game", gameId: way.gameId } : { route: "practice", skillId: way.skillId });
     }
     let life = [];
     try {
@@ -27522,7 +27529,7 @@ function createWorldEducation({
       judged = null;
     }
     const lifeOpen = (unit) => judged?.state === "engine" && Array.isArray(judged.items) ? judged.items.some((row) => row.unit === unit) : null;
-    const cards = P.recheckCards({ due: coachNow.due(), units: summary.units, routes: unitWays, capped: current?.today?.capped === true, audioAvailable, lifeOpen });
+    const cards = P.recheckCards({ due: coachNow.due(), units: summary.units, routes: unitWays, capped: current?.today?.capped === true, audioAvailable, lifeOpen, coach: coachNow });
     const scope = owner === "guest" ? "device" : summary.storage?.guest === false ? "account" : null;
     return {
       values,
@@ -27586,6 +27593,7 @@ function createWorldEducation({
   }
   let planEnds = 0;
   let routesNow = { coach: null, key: null, pools: [], routes: null };
+  let routesGap = false;
   function gamesNow(values, now = Date.now()) {
     if (typeof homePlanner?.games !== "function") return [];
     let progress2 = {}, openGames = null, storage = null;
@@ -27606,7 +27614,7 @@ function createWorldEducation({
     }
     try {
       const list = homePlanner.games({ progress: progress2, settings: values, now, openGames, storage });
-      return Array.isArray(list) ? list : [];
+      return Array.isArray(list) ? list.filter((game) => game && typeof game === "object").map((game) => Array.isArray(game.items) ? game : { ...game, items: [] }) : [];
     } catch {
       return [];
     }
@@ -27614,6 +27622,7 @@ function createWorldEducation({
   const NO_MOCK = Object.freeze([]);
   function routesFor(coachNow, values, now = Date.now(), games = gamesNow(values, now)) {
     const make = homePlanner?.createRoutes;
+    routesGap = Boolean(homePlanner) && typeof make !== "function";
     if (typeof make !== "function" || !coachNow || typeof coachNow.exposures !== "function" || !position?.practice) return null;
     const diagnostic = position.items, practice = position.practice.pool, mock = Array.isArray(position.mock?.pool) ? position.mock.pool : NO_MOCK;
     const summary = coachNow.summary(), synced = nextSync.coach === coachNow ? nextSync.value : null;
@@ -27642,18 +27651,36 @@ function createWorldEducation({
     const two2 = topik2Domains();
     return (id) => two2[String(id).split(".")[1]] ? skillExam(id) === "topik2" : skillExam(id) === "topik1";
   }
-  function supplyOf(routes, values, audioAvailable) {
-    const fits = studentSkill(values), skills = /* @__PURE__ */ new Set(), practice = {}, listening = {}, routeOf = routes.reader();
+  function supplyOf(routes, values, audioAvailable, servable = null) {
+    const fits = studentSkill(values), skills = /* @__PURE__ */ new Set(), practice = {}, listening = {}, routeOf = routes.reader(), today = todayOf(routes);
     for (const item of [...routes.pools.practice, ...routes.pools.games]) if (typeof item?.skillId === "string" && fits(item.skillId)) skills.add(item.skillId);
-    for (const id of [...skills].sort()) {
-      const route = routeOf(id);
-      const fresh = route.practice.filter((item) => audioAvailable || !(item.audioRequired ?? item.modality === "listening")).length;
-      if (fresh > 0) practice[id] = fresh;
-      if (route.games.length) listening[id] = route.games.map((game) => game.id);
+    const found = [...skills].sort().map((id) => routeOf(id));
+    const served = servedOf(servable, routes, found);
+    for (const route of found) {
+      const way = today(route, audioAvailable, served), open2 = today(route, true, served)?.games ?? [];
+      if (way?.route === "practice") practice[route.skillId] = way.items.length;
+      if (open2.length) listening[route.skillId] = open2.map((game) => game.id);
     }
     return { practice, listening };
   }
-  const practiceWay = (route, audioAvailable) => route?.route === "practice" && (audioAvailable || route.practice.some((item) => !(item.audioRequired ?? item.modality === "listening"))) ? { route: "practice", skillId: route.skillId } : route?.route === "game" && audioAvailable ? { route: "game", gameId: route.gameId } : null;
+  const todayOf = (routes) => typeof routes?.today === "function" ? routes.today : (route, audioAvailable, served) => {
+    const can = (item) => !(served instanceof Map) || served.get(item?.itemKey) !== false;
+    const freeOf = (game2) => Array.isArray(game2?.free) ? game2.free : [];
+    const open2 = Array.isArray(route?.games) ? route.games.filter((game2) => Array.isArray(game2?.items) && game2.items.some(can)) : [];
+    const games = [...open2.filter((game2) => freeOf(game2).some(can)), ...open2.filter((game2) => !freeOf(game2).some(can))];
+    const items = Array.isArray(route?.practice) ? route.practice.filter((item) => audioAvailable || !(item.audioRequired ?? item.modality === "listening")) : [];
+    if (items.length && items.some(can)) return { route: "practice", skillId: route.skillId, items, games };
+    const game = audioAvailable ? games[0] : void 0;
+    return game ? { route: "game", skillId: route.skillId, gameId: game.gameId, id: game.id, game, games } : null;
+  };
+  const keysOf = (table) => typeof table?.keysOf === "function" ? table.keysOf : (route) => [...Array.isArray(route?.practice) ? route.practice : [], ...Array.isArray(route?.games) ? route.games.flatMap((game) => Array.isArray(game?.items) ? game.items : []) : []].map((item) => item?.itemKey).filter((key) => typeof key === "string");
+  const servedOf = (servable, table, found) => {
+    try {
+      return typeof servable === "function" ? servable(found.flatMap(keysOf(table))) : null;
+    } catch {
+      return null;
+    }
+  };
   const monthAsker = createMonthAsker({
     answers: createMonthAnswers({ storage: (() => {
       try {
@@ -27736,7 +27763,7 @@ function createWorldEducation({
       progress2 = null;
     }
     const ready = diag.status === "ready" && diag.items.length > 0;
-    const supply = supplyOf(routes, values, audioAvailable);
+    const supply = supplyOf(routes, values, audioAvailable, (keys) => P.servableItems?.(coachNow, keys) ?? null);
     const examPlan = N2.buildPlanNext({
       examPlan: position.exam,
       info,
@@ -27882,6 +27909,11 @@ function createWorldEducation({
       }
     }
     const scroller = keepScroll ? panelNode("[data-position-next]")?.closest?.("#panel-content") : null, scrollTop = scroller?.scrollTop || 0, focusKey = keepScroll ? nextFocusOf(panelNode("[data-position-next]")) : null, openRows = keepScroll ? openRowsOf(panelNode("[data-position-next]")) : [];
+    if (!data && coachNow && P && draw && routesGap) {
+      show(t2("position.title"), nextFailed(), PANEL);
+      panelNode("[data-position-next]")?.focus?.({ preventScroll: true });
+      return;
+    }
     if (!data) {
       if (start) startWanted = asked;
       show(t2("position.title"), nextChecking(), PANEL);
@@ -28415,6 +28447,8 @@ function createWorldEducation({
         if (session.results().length) diagnosed = true;
         queueMicrotask(() => refresh());
       },
+      // 문항을 하나도 내지 않고 끝낸 판은 진단 끝 기록(finishSet)과 완료 알림(evidenced)을 남기지 않는다 — 답이 없어도 둘을 불렀다(5-3 ② l 검수 GZ2).
+      // 낸 문항은 답 · 건너뜀(results)이거나 지금 문항(current)이다.
       finish() {
         if (ended) return null;
         ended = true;
@@ -28424,12 +28458,42 @@ function createWorldEducation({
         }
         const results = session.results();
         if (results.length) diagnosed = true;
-        const set = finishSet(coachNow, "diagnostic");
+        let shown = results.length > 0;
+        if (!shown) {
+          try {
+            shown = session.current != null;
+          } catch {
+            shown = false;
+          }
+        }
+        const set = shown ? finishSet(coachNow, "diagnostic") : null;
         refresh();
-        evidenced();
+        if (shown) evidenced();
         return { set, map: mapNow(), results };
       }
     };
+  }
+  async function clubMap() {
+    if (!position) return null;
+    check3();
+    try {
+      await prepare();
+    } catch {
+    }
+    check3();
+    try {
+      await target.SYNKLearningHost?.ready?.();
+    } catch {
+    }
+    check3();
+    if (homePhase() !== "old") return null;
+    const coachNow = readCoach();
+    if (!coachNow) return null;
+    try {
+      return positionData(coachNow).map || null;
+    } catch {
+      return null;
+    }
   }
   function runDiagnostic({ coachNow, items, map, title, eyebrow, done, stopLabel = null, onStop = null }) {
     const session = position.createDiagnosticSession({ coach: coachNow, items });
@@ -28972,7 +29036,14 @@ function createWorldEducation({
       audioAvailable = getProgress().learningProfileValues().audio !== "off";
     } catch {
     }
-    const all = position.practice.pool, fits = (item) => audioAvailable || !(item.audioRequired ?? item.modality === "listening");
+    const hears = (item) => {
+      try {
+        return atlasNext.listeningOf(item);
+      } catch {
+        return item.audioRequired ?? item.modality === "listening";
+      }
+    };
+    const all = position.practice.pool, fits = (item) => audioAvailable || !hears(item);
     const pool = Array.isArray(only) ? all.filter((item) => only.includes(item.itemKey) && fits(item)) : all.filter((item) => item.skillId === skillId && fits(item));
     if (Array.isArray(only) && pool.length) skillId = pool[0].skillId;
     const listening = String(skillId).split(".")[1] === "listening";
@@ -29916,7 +29987,7 @@ function createWorldEducation({
       return Promise.resolve();
     }
   }, life: engine.life || null });
-  return { next, open, examLink, refresh, repaint, applyPreferences, planRow, examType, positionTotal: topikTotal, responses: responseList, removeResponse, readResponses, me: meNow, meReady, tellMe, undoMe, clearPractice, lifeLearning, ...position ? { position: openMyPosition, practice: startPractice, clubCheck, plan: openPlan, mock: openMock, mockReady, townCheck, townEvidence } : {}, presentation() {
+  return { next, open, examLink, refresh, repaint, applyPreferences, planRow, examType, positionTotal: topikTotal, responses: responseList, removeResponse, readResponses, me: meNow, meReady, tellMe, undoMe, clearPractice, lifeLearning, ...position ? { position: openMyPosition, practice: startPractice, clubCheck, clubMap, plan: openPlan, mock: openMock, mockReady, townCheck, townEvidence } : {}, presentation() {
     check3();
     const values = settingsFor(getProgress().learningProfileValues());
     return Object.fromEntries(["support", "explanation"].filter((k) => values[k]).map((k) => [k, values[k]]));
