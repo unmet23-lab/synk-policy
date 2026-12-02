@@ -57,7 +57,7 @@ function top(day, index) {
   const done = day ? day.a.filter((x) => x !== null).length : 3;
   return h('header', { class: 'top' },
     h('span', { class: 'brand' }, 'SYNK LAB', h('small', {}, '하루 세 문제')),
-    h('div', { class: 'steps', 'aria-label': `세 문제 가운데 ${Math.min(done + (index === null ? 0 : 1), 3)}번째` },
+    h('div', { role: 'img', class: 'steps', 'aria-label': `세 문제 가운데 ${Math.min(done + (index === null ? 0 : 1), 3)}번째` },
       [0, 1, 2].map((i) => h('i', { class: i < done ? 'on' : i === index ? 'now' : '' })),
       h('b', { 'aria-hidden': 'true' }, `${Math.min(done + (index === null ? 0 : 1), 3)}/3`)));
 }
@@ -73,7 +73,7 @@ function questionHead(item, q) {
   const [ko, english] = ASK[q.format];
   if (q.format === 'blank') {
     const parts = exampleParts(item.example.ko);
-    head.push(h('p', { class: 'ask' }, ko, en(english)));
+    head.push(h('h1', { class: 'ask' }, ko, en(english)));
     head.push(h('p', { class: 'sentence', id: 'sentence' },
       parts.map((p) => (p.key ? h('span', { class: 'slot', role: 'img', 'aria-label': '빈칸' }) : p.text))));
     return head;
