@@ -223,6 +223,12 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
     open:topic=>typeof topic==='string'&&/^[a-z]{1,16}$/.test(topic)?ipcRenderer.invoke('synk:solio-backup-open',topic):Promise.resolve({ok:false,code:'INVALID'}),
     dismiss:()=>ipcRenderer.invoke('synk:solio-backup-dismiss'),
     oneClick:()=>ipcRenderer.invoke('synk:solio-backup-oneclick'),
+    // 한 몸(11-26): 방 안 엔진 화면의 자리는 꼭 {shown, top}으로만 건넌다(본체 workbackup-view.cjs doorPlacement가 다시 거른다)
+    place:input=>input&&typeof input==='object'&&typeof input.shown==='boolean'&&typeof input.top==='number'&&Number.isFinite(input.top)&&input.top>=0&&input.top<=160?ipcRenderer.invoke('synk:solio-backup-place',{shown:input.shown,top:input.top}):Promise.resolve({ok:false,code:'INVALID_INPUT'}),
+    closeView:()=>ipcRenderer.invoke('synk:solio-backup-close-view'),
+    update:()=>ipcRenderer.invoke('synk:solio-backup-update'),
+    openWindow:()=>ipcRenderer.invoke('synk:solio-backup-window'),
+    onChanged:callback=>subscribe('synk:solio-backup-changed',callback),
   }),
   // 솔리오 워크플로우(12-02): 오브제를 세울지만 묻는다(넘기는 값 없음). 방 안 계기판의 자리는 {shown, top}, 창 아래로 내려간 「다음 일」 줄이 있으면 {shown, top, bottom}으로만 건넌다
   // (bottom은 0~160 CSS px, GPT 검수 GA5. 본체 workflow-board-view.cjs doorPlacement가 다시 거른다)

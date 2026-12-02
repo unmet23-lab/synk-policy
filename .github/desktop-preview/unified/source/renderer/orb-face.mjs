@@ -21,7 +21,7 @@ import { rsiHealthView, rsiActionNotice, rsiRevertible, parseDecisionArg, RSI_HE
 import { createOfficeRoom, OFFICE_NAME, OFFICE_TIMING } from './office-room.mjs';
 import { createOrbFaceView } from './orb-face-view.mjs';
 import { createOrbRooms, ASIDE_ROOMS } from './orb-rooms.mjs';
-import { solioQueue, solioQueueMemoPrune, solioTodoItems, solioTodoAiSay, solioTodoEndThen } from './solio-queue.mjs';
+import { solioQueue, solioQueueMemoPrune, solioTodoItems, solioTodoAiSay, solioTodoEndThen, BACKUP_UPDATE_KEY } from './solio-queue.mjs';
 
 /* 구 위의 자리(places)와 점 로고(signature)를 켜고 끄는 값. 하나를 false로 바꾸면 그 모양이 빠진다(설계 12절) */
 /* eyes: 구의 점 눈(유호님 11-17 「점눈으로 하자」, 결정 표 11-16 「구에 눈을 넣는다」). 끄면 셰이더가 눈을 그리지 않는다 */
@@ -48,6 +48,8 @@ const READ_PROGRAMS = Object.freeze(['visits', 'health', 'backup', 'office', 'wo
 const READ_VIEW = Object.freeze({ visits: siteVisitsView, health: snsHealthView, backup: solioBackupView, workflows: workflowBoardView, rsi: rsiHealthView });
 /* 백업 방이 보이는 동안 다시 읽는 간격(ms). 설치가 도는 동안은 짧게, 아니면 엔진이 상태를 쓰는 주기에 맞춘다 */
 const BACKUP_POLL = Object.freeze({ busy: 2000, idle: 15000 });
+/* 카드에서 누른 시작을 따라가는 시간(ms). 받기 · 관리자 확인 · 설치를 넉넉히 덮고, 그 뒤 열린 화면으로는 끌고 가지 않는다 */
+const BACKUP_START_FOLLOW = 30 * 60000;
 
 /* 움직임의 길이(ms). 시안 검정구.html의 값이다 */
 export const ORB_TIMING = Object.freeze({
@@ -286,7 +288,25 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
   const embedOff = [];
   // 본체의 단축 동작. 지금은 트레이 줄이 보내는 {type:'open-space', space:'workspace'} 하나만 받는다(4단계 구현 설계 3.5)
   if (typeof options.onDesktopAction === 'function') {
-    try { const off = options.onDesktopAction(action => { if (action && typeof action === 'object' && action.type === 'open-space' && slotOf(action.space)) openFromMain(action.space); }); if (typeof off === 'function') embedOff.push(off); } catch { /* 본체 알림 없이도 연다 */ }
+    try { const off = options.onDesktopAction(action => { if (action && typeof action === 'object' && action.type === 'open-space' && slotOf(action.space)) openFromMain(action.space); else if (action && typeof action === 'object' && action.type === 'open-backup') openBackupFromMain(action.topic); }); if (typeof off === 'function') embedOff.push(off); } catch { /* 본체 알림 없이도 연다 */ }
+  }
+  /* 한 몸(11-26, SOLIO_ONE_CLIENT.md 2.2 · 2.5): 백업 방 안의 엔진 화면 자리. 본체가 호스트 · 화면이 바뀌었다고 알리면 다시 읽는다.
+   * pendingBackupTopic은 synk-solio 낱말로 연 방의 낱말이다(들어온 뒤, 방을 볼 계정인지 읽힌 뒤에 연다).
+   * 그 방을 열 수 없을 때의 「백업 창 따로 열기」 한 줄은 둘이다. aloneAskAt은 로그아웃 화면 위의 줄을 세운 때이고, aloneApp은 방이 없는 계정의 줄이다({ at, account }).
+   * 둘을 따로 두어 앞 로그아웃의 줄이 들어온 계정에, 앞 계정의 줄이 다른 계정에 번지지 않게 한다(카본 workbackup-solio-one-ui-20261127 A2). doorSent는 마지막으로 보낸 자리다 */
+  let pendingBackupTopic = null, aloneAskAt = 0, aloneApp = null, doorSent = '', backupDrain = null, drainReadAt = -Infinity;
+  /* 「한 번에 처리」 카드에서 「보호 시작」 · 「이 PC로 옮겨 오기」를 누른 표시 { account, at }. 본체가 방 안 첫 시작 화면을 연 뒤 그 방으로 데려가고 지운다(Fable -r2 FA1 · FA3) */
+  let backupStartAsk = null;
+  const BACKUP_ALONE_FOR = 30 * 60000;
+  if (typeof options.solioBackup?.onChanged === 'function') {
+    try {
+      const off = options.solioBackup.onChanged(value => {
+        if (disposed) return;
+        if (value && value.type === 'focus-band') { view.focusBackupBack?.(); return; }
+        syncRead('backup', { again: true });
+      });
+      if (typeof off === 'function') embedOff.push(off);
+    } catch { /* 알림 없이도 주기 읽기로 따라간다 */ }
   }
   for (const [name, slot] of Object.entries(embeds)) {
     const bridge = slot.embed;
@@ -648,11 +668,16 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       return true;
     }
     const run = a.run || {};
-    let call = null;
+    let call = null, startAsk = null;
     // 맡긴 일 동작은 본체를 바로 불러 답을 받는다. 사무실 방을 거치면 거절을 카드가 알 수 없다(Fable F3)
     if (run.task) call = Promise.resolve().then(() => readApi.office?.taskAction ? readApi.office.taskAction(run.task.id, run.task.kind) : { ok: false });
     else if (run.office) call = office.handle(run.office);
-    else if (run.backup) call = backupAction(run.backup[0], run.backup[1], { anywhere: true }) || Promise.resolve({ ok: false });
+    else if (run.backup) {
+      // 카드에서 누른 시작은 표시를 든다. 본체는 곧바로 ok만 답하고, 첫 시작 화면은 설치 · 확인을 마친 뒤 방 안에 따로 연다
+      // seq: 시작이 받아들여졌을 때 원클릭 읽기의 번호. 그 뒤에 부탁한 읽기의 설치 실패만 이 누름의 실패다(Fable -r3 FA1)
+      if (run.backup[0] === 'backup-start') startAsk = backupStartAsk = { account: machine.read().accountKey, at: now(), seq: null };
+      call = backupAction(run.backup[0], run.backup[1], { anywhere: true }) || Promise.resolve({ ok: false });
+    }
     if (call === null) return true;
     if (a.kind === 'open') todo.waiting = key; else todo.busy = key;
     todoCalls.add(key);
@@ -660,11 +685,18 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     void Promise.resolve(call).catch(() => ({ ok: false })).then(res => {
       todoCalls.delete(key);
       if (disposed) return;
+      // 시작이 거절됐으면 따라갈 화면이 없다. 받아들여졌으면 그때까지 부탁한 읽기는 누르기 전 상태다(앞 실패의 'error'가 남아 있을 수 있다)
+      if (startAsk && startAsk === backupStartAsk) {
+        if (!res || res.ok === false) backupStartAsk = null;
+        else startAsk.seq = reads.backup.seq;
+      }
       // 사무실은 카드를 넘겼어도 다시 읽는다. 바뀐 일과 머리 줄의 수가 다음 주기까지 남지 않게(카본 A8)
       if (run.office || run.task) syncRead('office', { again: true });
       if (todo.current !== key) return;
       todo.busy = null;
       if (res && res.ok === false) todo.note = a.kind === 'open' ? '창을 열지 못했습니다. 그 방에서 확인해 주세요.' : '여기서 끝내지 못했습니다. 그 방에서 확인해 주세요.';
+      // 원클릭 방 안에 그 화면을 열었으면 카드를 접고 그 방으로 간다(「다음 일」로 돌아온다, SOLIO_ONE_CLIENT.md 2.2)
+      if (res?.view === true) { todo.open = false; todo.paused = true; todo.went = key; todo.waiting = null; showProgram('backup'); }
       render();
     });
     return true;
@@ -799,6 +831,8 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       band: bandOn() ? space : null,
       bandClose: bandOn() && !!slotOf(space)?.open && !slotOf(space).closing && !switchOpen && !aside && !share && typeof slotOf(space).embed.close === 'function',
       bandCloseLabel: bandOn() ? `${SPACE_NAME[space]} 닫기` : '',
+      // synk-solio 낱말로 열렸는데 방을 열 수 없을 때의 「백업 창 따로 열기」 한 줄(30분 동안)
+      bakAlone: !!readApi.backup && (mode === 'portal' ? !state.accountKey && !!aloneAskAt && now() - aloneAskAt < BACKUP_ALONE_FOR : aloneAppShown(state)),
       share: share && mode === 'app' && space === 'workspace' ? { id: share.id, items: share.items } : null,
       focus: focusKey,
       focusSeq,
@@ -987,6 +1021,9 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     }
     syncEmbed();
     syncWorkflowBoardDoor(scene);
+    syncBackupDoor(scene);
+    // synk-solio 낱말로 연 방은 그리기가 끝난 뒤에 잇는다(그리기 안에서 다시 그리지 않게)
+    if (pendingBackupTopic && !backupDrain) backupDrain = setTimer(() => { backupDrain = null; if (drainBackupTopic()) render(); }, 0);
     syncClock(scene);
     syncAuthRecheck(scene);
     // 모델별 토큰의 실시간은 구독 방이 보이는 동안 부탁한다(11-20부터 맨 위 「지금 출력」이 늘 보인다, 솔리오 구독 비서 설계 3.3)
@@ -1046,12 +1083,17 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
   function backupAction(name, arg, { anywhere = false } = {}) {
     const api = readApi.backup;
     if (!api || space !== 'solio' || (prog !== 'backup' && !anywhere) || clientMode() !== 'app') return false;
-    const call = name === 'backup-start' ? api.start?.(arg) : name === 'backup-open' ? api.open?.(arg) : name === 'backup-oneclick' ? api.oneClick?.() : api.dismiss?.();
+    // 한 몸(11-26): 「← 원클릭」(backup-view-close), 업데이트 카드(backup-update), 「백업 창 따로 열기」(backup-window)
+    const call = name === 'backup-start' ? api.start?.(arg) : name === 'backup-open' ? api.open?.(arg) : name === 'backup-oneclick' ? api.oneClick?.()
+      : name === 'backup-update' ? api.update?.() : name === 'backup-window' ? api.openWindow?.() : name === 'backup-view-close' ? api.closeView?.() : api.dismiss?.();
     backupNotice = null;
+    if (name === 'backup-view-close') { doorSent = ''; focus('here'); }
     const done = Promise.resolve(call).catch(() => ({ ok: false })).then(result => {
       if (disposed) return result;
       const text = backupActionNotice(result);
       backupNotice = text ? { text, at: now() } : null;
+      // 방 안에 화면을 열었으면 원클릭 방으로 간다(「한 번에 처리」 카드 · 다른 방에서 부른 때)
+      if (result?.view === true && prog !== 'backup') showProgram('backup');
       syncRead('backup', { again: true });
       if (text) render();
       return result;
@@ -1124,6 +1166,89 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       render();
     });
     return true;
+  }
+  /* 로그인 화면 위나 방이 없는 계정의 「백업 창 따로 열기」. 방을 거치지 않고 본체가 비상 창을 띄운다(본체는 synk-solio 낱말을 받은 뒤 30분만 받는다) */
+  function backupAlone() {
+    const api = readApi.backup;
+    if (!api || typeof api.openWindow !== 'function') return false;
+    void Promise.resolve(api.openWindow()).catch(() => null).then(result => {
+      if (disposed) return;
+      // 따로 연 창이 그 일을 맡았다. 낱말도 거둔다(로그인한 뒤 방이 또 열리지 않게)
+      if (result?.ok === true) { aloneAskAt = 0; aloneApp = null; pendingBackupTopic = null; }
+      render();
+    });
+    return true;
+  }
+  /* 본체가 synk-solio 낱말로 백업 방을 열라고 했다. 들어오기 전이면 들어온 뒤에, 방을 볼 계정인지 읽힌 뒤에 연다 */
+  function openBackupFromMain(topic) {
+    if (disposed || typeof topic !== 'string' || !/^[a-z]{1,16}$/.test(topic)) return;
+    pendingBackupTopic = topic;
+    // 새 낱말마다 로그아웃 화면의 줄을 다시 세운다. 본체도 새 낱말마다 30분을 다시 연다(Fable workbackup-solio-one-ui-20261127 F6)
+    aloneAskAt = 0;
+    drainBackupTopic();
+    render();
+  }
+  /* 방이 없는 계정의 줄: 그 줄을 세운 계정이 지금 들어와 있고, 그 계정의 지금 답도 방이 없다고 할 때만(30분) */
+  function aloneAppShown(state) {
+    if (!aloneApp || !state.accountKey || aloneApp.account !== state.accountKey || now() - aloneApp.at >= BACKUP_ALONE_FOR) return false;
+    const r = reads.backup;
+    return r.account === state.accountKey && !!r.result && r.result.available !== true;
+  }
+  /* 낱말을 이을 수 있으면 잇는다. 화면이 바뀌었으면 true(그때만 다시 그린다. 로그인을 기다리는 동안 그리기를 되풀이하지 않는다) */
+  function drainBackupTopic() {
+    const topic = pendingBackupTopic;
+    if (!topic || disposed) return false;
+    const state = machine.read();
+    // 로그아웃: 로그인 화면 위에 한 줄. 낱말은 들고 있다가 로그인해 들어오면 그 방을 연다
+    if (clientMode() === 'portal') {
+      if (!state.accountKey && ['auth', 'error', 'signing-in'].includes(state.phase) && !aloneAskAt) { aloneAskAt = now(); return true; }
+      return false;
+    }
+    if (clientMode() !== 'app' || orbTarget === 'inside' || !state.accountKey) return false;
+    // 다른 공간(PULSE · Workspace)을 보는 중이면 솔리오로 돌아온다. 낱말은 들고 있다가 들어온 뒤 연다(카본 workbackup-solio-one-ui-20261127 A7)
+    if (space !== 'solio') { enterSpace('solio', { fromSwitch: true }); return true; }
+    const r = reads.backup;
+    // 답이 아직 없으면 읽기를 부탁하되, 읽기가 거듭 실패하는 동안 그리기 · 읽기가 쉬지 않고 돌지 않게 1초에 한 번까지만(Fable workbackup-solio-one-ui-20261127 상한 밖 P3)
+    if (r.account !== state.accountKey || !r.result) {
+      if (!r.loading && now() - drainReadAt >= ORB_TIMING.busyRetry) { drainReadAt = now(); syncRead('backup', { anywhere: true }); }
+      return false;
+    }
+    pendingBackupTopic = null;
+    aloneAskAt = 0;
+    if (r.result.available !== true) { aloneApp = { at: now(), account: state.accountKey }; return true; }
+    aloneApp = null;
+    if (switchOpen) { switchOpen = false; fanPin = false; }
+    if (aside) { aside = null; rooms.close(); }
+    // update 낱말은 할 일의 업데이트 카드를 연다(3.2). 카드가 없으면 방 안의 그 화면을 연다
+    if (topic === 'update' && openUpdateCard(state)) return true;
+    if (todo.open) { todo.open = false; todo.paused = !!todo.current; }
+    showProgram('backup');
+    backupAction('backup-open', topic, { anywhere: true });
+    return true;
+  }
+  function openUpdateCard(state) {
+    const live = todoLive(state, readScenes(state));
+    if (!live?.queue.some(i => i.key === BACKUP_UPDATE_KEY)) return false;
+    if (!todoStart()) return false;
+    todo.current = BACKUP_UPDATE_KEY;
+    render();
+    return true;
+  }
+  /* 백업 방 안 엔진 화면의 자리. 백업 방이 화면에 있는지와 길(← 원클릭 › 이름) 아래 높이만 본체에 보낸다.
+     엔진 화면은 본체가 화면을 열었고 호스트와 화면 파일이 준비됐을 때만 띄운다. 길이 서 있지 않으면 띄우지 않는다 */
+  function syncBackupDoor(scene) {
+    const api = readApi.backup;
+    if (!api || typeof api.place !== 'function') return;
+    const roomOn = !!scene && !disposed && scene.mode === 'app' && scene.layer === 'app' && space === 'solio' && scene.room?.prog === 'backup' && !aside && !switchOpen && !legacyKind && !todo.open
+      && busyAction === null && !isHidden() && orbAt === 'home' && orbTarget === 'home' && !!scene.room?.backup?.visible;
+    const door = roomOn ? scene.room?.backup?.door : null;
+    let top = 0;
+    if (door) { let at = null; try { at = view.backupDoorTop?.(); } catch { at = null; } if (Number.isFinite(at)) top = Math.max(0, Math.min(160, Math.round(at))); }
+    const next = { shown: roomOn && (!door || top > 0), top };
+    const key = JSON.stringify(next);
+    if (key === doorSent) return;
+    doorSent = key;
+    try { void Promise.resolve(api.place(next)).catch(() => { doorSent = ''; }); } catch { doorSent = ''; }
   }
 
   function onPhaseChange(state, prev) {
@@ -2131,6 +2256,8 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     if (result.shouldTriggerEnter && busyAction === null) void triggerEnter();
     // 솔리오에 있는 동안 계정이 돌아왔는데 자료가 그 계정 것이 아니거나, 읽을 수 있게 되었는데 아직 읽지 않았으면 읽는다(다시 검수 -b · -c, 설계 검토 3차)
     const after = machine.read();
+    // 로그아웃하거나 계정이 바뀌면 카드에서 누른 시작의 표시를 버린다(-r2 FA1)
+    if (backupStartAsk && backupStartAsk.account !== after.accountKey) backupStartAsk = null;
     // 조용한 다시 확인은 계정 장애 한 번에 네 번까지다. 새 장애는 signed-in이던 계정이 우리 확인 밖에서 signed-in을 벗어날 때 시작한다.
     // signed-in 알림으로는 되돌리지 않는다. 알림마다 되돌리면 두 번 거절한 기다림에서 네 번 상한이 풀렸다(다시 검수 -e · -f).
     // 그 밖에 되돌리는 곳은 본체가 읽기를 받아 준 답, 구독 알림, 계정 정리뿐이다
@@ -2257,8 +2384,32 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       }
       r.retried = false;
       r.result = res;
+      // 카드에서 시작을 누른 뒤 본체가 방 안 화면을 열었으면 원클릭 방으로 간다(Fable workbackup-solio-one-ui-20261127 F1 · -r2 FA1).
+      // 카드에서 누르지 않았으면 열린 화면으로 끌고 가지 않는다(창을 다시 열었을 때, 다른 방에서 글을 쓰는 중, -r2 FA3)
+      if (key === 'backup') followBackupStart(res, my);
       render();
     });
+  }
+  /* 카드에서 누른 시작의 표시가 있고 방 안 화면이 열려 있으면(이미 열려 있었어도) 그 방으로 데려간다. 설치가 실패했거나 30분이 지났으면 표시를 버린다.
+     설치 실패는 시작이 받아들여진 뒤에 부탁한 읽기(my > ask.seq)의 것만 친다. 실패 카드에서 「다시 받기」를 누른 직후의 읽기에는 앞 실패가 남아 있다(Fable -r3 FA1) */
+  function followBackupStart(res, my) {
+    const ask = backupStartAsk;
+    if (!ask) return;
+    const failed = res?.install?.phase === 'error' && ask.seq !== null && my > ask.seq;
+    if (ask.account !== machine.read().accountKey || now() - ask.at > BACKUP_START_FOLLOW || failed) { backupStartAsk = null; return; }
+    if (res?.room?.open !== true) return;
+    if (followBackupDoor()) backupStartAsk = null;
+  }
+  /* 그 방으로 데려간다. 카드를 보던 중이면 접는다. 지금 카드가 백업 카드면 「다음 일」에서 그 카드를 넘기고, 끝 카드나 다른 일의 카드면 돌아왔을 때 그대로 보인다.
+     다른 공간이나 펼침이 열려 있으면 데려가지 않고 false(표시는 남아 솔리오로 돌아온 뒤의 답에서 다시 본다) */
+  function followBackupDoor() {
+    if (disposed || space !== 'solio' || clientMode() !== 'app' || switchOpen) return false;
+    if (todo.open) {
+      const key = todo.current;
+      todo.open = false; todo.paused = true; todo.went = key && String(key).startsWith('backup:') ? key : null; todo.waiting = null; todo.busy = null;
+    }
+    if (prog !== 'backup' || aside) showProgram('backup');
+    return prog === 'backup' && !aside;
   }
   /* 오브제를 눌렀거나 그 위에 머물렀을 때. 솔리오의 첫 화면에서 회원에게 있는 프로그램만 연다 */
   function showProgram(name) {
@@ -2471,7 +2622,8 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       case 'todo-skip': return todoSkip();
       case 'todo-later': return todoLater();
       case 'todo-stop': return todoStop();
-      case 'backup-start': case 'backup-open': case 'backup-dismiss': case 'backup-oneclick': return backupAction(action, typeof payload === 'string' ? payload : '');
+      case 'backup-start': case 'backup-open': case 'backup-dismiss': case 'backup-oneclick': case 'backup-update': case 'backup-window': case 'backup-view-close': return backupAction(action, typeof payload === 'string' ? payload : '');
+      case 'backup-alone': return backupAlone();
       // 솔리오 「시스템 건강」(12-02). 인자는 결정(「제안번호|결정」)이나 되돌릴 커밋이다
       case 'rsi-refresh': case 'rsi-pause': case 'rsi-resume': case 'rsi-decide': case 'rsi-revert': return rsiAction(action, typeof payload === 'string' ? payload : '');
       // 화면이 Esc로 펼친 줄을 접을 때 알린다. 한 번 누른 「되돌리기」도 함께 거두어, 같은 줄을 곧바로 다시 열어도 두 번 눌러야 한다
