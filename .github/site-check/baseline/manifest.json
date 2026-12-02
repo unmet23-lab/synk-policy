@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-11-26T21:37:21.306Z",
- "commit": "ea9556c02818006758306e2c76a59fc1a176eac1",
- "run": 45896469212,
+ "createdAt": "2026-12-02T21:14:58.309Z",
+ "commit": "c988a885115b965a0c3ce8f2c0805d579809280f",
+ "run": 46967751123,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -383,6 +383,20 @@
     "sha256": "b7ebd95961cf9b8361e8717a77d869c0031e519fe8b234f03f811c6f2a56e3e4",
     "cssHeight": 8067,
     "run": 43731118070
+   }
+  },
+  "/genie/": {
+   "desktop": {
+    "file": "desktop/genie.jpg",
+    "sha256": "e65a779d3a2b9ef2181529734c5297e41abfebe3c6e7463d457b17327dc09fb0",
+    "cssHeight": 1066,
+    "run": 46967751123
+   },
+   "mobile": {
+    "file": "mobile/genie.jpg",
+    "sha256": "393e5dabeb4e55ad1f7aca2e4ca2540ab6a6a009bbf565deb5cc9a2745bdc98d",
+    "cssHeight": 1247,
+    "run": 46967751123
    }
   },
   "/job/": {
