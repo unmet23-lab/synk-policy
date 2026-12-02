@@ -49,6 +49,9 @@ const {createSiteVisits}=require('./site-visits.cjs');
 const {siteVisitsWithOutcomes}=require('./site-visit-outcomes.cjs');
 const {createSnsHealth}=require('./sns-health.cjs');
 const {createSolioBackup}=require('./solio-backup.cjs');
+// 솔리오 「워크플로우」(12-02): tools/workflow-board/ 계기판을 방 안의 격리된 자리에 연다(workflow-board.cjs · workflow-board-view.cjs)
+const {createWorkflowBoard}=require('./workflow-board.cjs');
+const {createWorkflowBoardDoor}=require('./workflow-board-view.cjs');
 const {createPcProfile}=require('./pc-profile.cjs');
 const {createMacApplicationLocationGate}=require('./mac-application-location.cjs');
 const {createAiSubscriptions}=require('./ai-subscriptions.cjs');
@@ -59,7 +62,8 @@ const {createOffice,loadOfficeModel}=require('./office.cjs');
 const {enabled:officeTasksEnabled,createTaskRuntime}=require('./office-task-runtime.cjs');
 const {createChatGPTConnection}=require('./chatgpt-connection.cjs');
 app.enableSandbox();
-protocol.registerSchemesAsPrivileged([{scheme:'synk-desktop',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
+// workflow-board-ui는 워크플로우 방 안 계기판의 파일이다. 처리기는 그 자리의 세션(persist:workflow-board)에만 단다(workflow-board-view.cjs)
+protocol.registerSchemesAsPrivileged([{scheme:'synk-desktop',privileges:{standard:true,secure:true,supportFetchAPI:true}},{scheme:'workflow-board-ui',privileges:{standard:true,secure:true}}]);
 const packaged=app.isPackaged;
 let runtime,developmentAuthConfigPath;
 if(packaged)runtime=JSON.parse(fs.readFileSync(path.join(app.getAppPath(),'runtime.json'),'utf8'));
@@ -117,7 +121,7 @@ const suiteBindingKey=authConfig?suiteKey(authConfig,runtime.mode):null;
 // Workspace 로그인의 Suite 따라가기를 500ms 틈 없이 지금 플랫폼 기록에 묶는다. 묶지 않으면 계정을 바꾼 직후 새 계정의 뷰가 앞 계정의 로그인 상태와 계정 정보를 받는다(4단계 설계 검토 R2).
 // 따라가기를 아직 만들지 않았거나 닫은 뒤에 불려도 다음 따라가기가 다시 본다
 function followWorkspaceNow(){try{void workspaceFollower?.refresh();}catch{}}
-function publishAuthState(state){cardReconciliation?.sync();chatgptConnection?.accountChanged();careNotifications?.syncAccount();pulseApp?.syncContext(state);followWorkspaceNow();workspaceApp?.syncContext(state);syncCompanyEntry();estimateWindow?.sync();officeService?.accountChanged(officeLoginOf(state));officeEmployeeTasks?.accountChanged(officeLoginOf(state));solioBackupSweep();pcProfileWarm();scheduleHiddenAuthRetry(state);void syncTrayApps();if(window&&!window.isDestroyed()&&trustedEntry(window.webContents.getURL(),entry,runtime.clientId))window.webContents.send('synk:auth-changed',state);}
+function publishAuthState(state){cardReconciliation?.sync();chatgptConnection?.accountChanged();careNotifications?.syncAccount();pulseApp?.syncContext(state);followWorkspaceNow();workspaceApp?.syncContext(state);syncCompanyEntry();estimateWindow?.sync();officeService?.accountChanged(officeLoginOf(state));officeEmployeeTasks?.accountChanged(officeLoginOf(state));solioBackupSweep();pcProfileWarm();workflowBoardSweep();scheduleHiddenAuthRetry(state);void syncTrayApps();if(window&&!window.isDestroyed()&&trustedEntry(window.webContents.getURL(),entry,runtime.clientId))window.webContents.send('synk:auth-changed',state);}
 // 설치 생명주기는 창 밖에서 만든다. 숨은 시작의 트레이 메뉴도 설치 여부를 본다(PC 0.5.0 설계 1.5)
 function ensureInstallations(){
   if(installations)return installations;
@@ -288,6 +292,21 @@ let solioBackupService=null;
 // 원클릭(11-23)의 04 업데이트 확인: PC 앱 업데이터의 상태를 읽고 확인을 부탁한다(받지는 않는다). platformUpdate는 부를 때 읽는다
 const solioAppUpdate=Object.freeze({snapshot:()=>platformUpdate?.snapshot(),checkForUpdate:()=>platformUpdate?.checkForUpdate()});
 function solioBackup(){if(!solioBackupService)solioBackupService=createSolioBackup({packaged,cacheRoot:path.join(app.getPath('userData'),'WorkBackupSetup'),openExternal:url=>shell.openExternal(url),pcDrives:pcSpaceDrives,appUpdate:solioAppUpdate});return solioBackupService;}
+// 솔리오 「워크플로우」(12-02): 이 PC의 예약 작업 · AI 에이전트 · GitHub 도구 · 허깅페이스 모델 계기판(tools/workflow-board/).
+// 볼 계정은 방문자 분석과 같은 viewers.json이고, 계기판 파일이 있는 PC(저장소 작업본이나 운영 사본)에서만 선다. 서비스와 자리는 처음 부를 때 만든다.
+// 서명된 설치 앱(packaged)은 SYNK_WORKFLOW_BOARD_ROOT를 읽지 않고 운영 사본만 본다(Claude 검수 CA4).
+// 계기판의 부름은 자리가 받아 지금 로그인한 계정을 다시 보고 서비스에 넘긴다. 폴더는 스캔이 찾은 id만 탐색기로 연다
+let workflowBoardService=null,workflowBoardDoorService=null;
+function workflowBoard(){if(runtime.clientId!=='platform'||smoke)return null;if(!workflowBoardService)workflowBoardService=createWorkflowBoard({packaged,openPath:dir=>shell.openPath(dir),showItemInFolder:file=>shell.showItemInFolder(file)});return workflowBoardService;}
+function workflowBoardDoor(){
+  const service=workflowBoard();if(!service)return null;
+  if(!workflowBoardDoorService)workflowBoardDoorService=createWorkflowBoardDoor({WebContentsView,session,ipcMain,getWindow:()=>window,createSpaceViewHost,preload:path.join(__dirname,'workflow-board-preload.cjs'),service,packaged,
+    getAccount:()=>{const state=accountStatus();return state?.signedIn===true?state.account||null:null;},openExternal:url=>shell.openExternal(url)});
+  return workflowBoardDoorService;
+}
+function workflowBoardCall(work){if(runtime.clientId!=='platform'||smoke)return {ok:false,code:'LAUNCHER_ONLY'};const status=accountStatus();if(status?.signedIn!==true||!status.account)return {ok:false,code:'SIGN_IN_REQUIRED'};const service=workflowBoard();return service?work(service,status.account):{ok:false,code:'LAUNCHER_ONLY'};}
+// 로그인 알림마다 자리에 알린다. 다른 계정이거나 로그아웃이면 자리를 닫고 캐시를 버린다. 같은 계정의 토큰 갱신은 그 계정 그대로 본다(officeAccountOf)
+function workflowBoardSweep(){try{workflowBoardDoorService?.accountChanged(officeAccountOf(accountStatus()));}catch{}}
 // 솔리오 「내 PC 진단」(11-24, docs/디자인/솔리오_PC진단_20261123/설계.md): 이 PC의 사양을 읽어 앱 자료 폴더에만 둔다. 계정과 상관없이 PC마다 하나이고, 서버 · 로그로 보내지 않는다
 let pcProfileService=null;
 function pcProfile(){if(runtime.clientId!=='platform'||smoke)return null;if(!pcProfileService)pcProfileService=createPcProfile({userData:app.getPath('userData'),display:()=>{const d=screen.getPrimaryDisplay();return {width:d.size.width,height:d.size.height,scale:d.scaleFactor,workWidth:d.workAreaSize.width};}});return pcProfileService;}
@@ -409,6 +428,7 @@ app.on('before-quit',()=>{chatgptConnection?.close();chatgptConnection=undefined
 app.on('before-quit',()=>estimateWindow?.close());
 app.on('before-quit',()=>officeService?.close());
 app.on('before-quit',()=>officeEmployeeTasks?.close());
+app.on('before-quit',()=>{try{workflowBoardDoorService?.dispose();}catch{}});
 app.on('browser-window-focus',(_event,focused)=>{if(officeTaskSource&&focused===window)sendDesktop('synk:office-changed');});
 app.on('will-quit',event=>{
   if(platformUpdate?.needsInstallHandoff()){
@@ -894,6 +914,8 @@ function createWindow(){
   contents.on('did-finish-load',sendTeachingView);
   if(isPlatform)contents.on('did-stop-loading',deliverPendingAction);
   if(isPlatform){placementControl=windowPlacement.attach(window,{maximized:placement.maximized});contents.on('did-finish-load',()=>desktopPreferences.applyWindow(window));}
+  // 워크플로우 계기판 자리는 앞 창에 붙어 있던 것을 닫는다. 새 화면이 자리를 다시 알린다
+  if(isPlatform)workflowBoardDoorService?.windowChanged();
   // A new document committed in the platform window drops the company assignment its former document confirmed and
   // ends that document's lookup in flight (company-entry-destinations.cjs invalidate). Electron sends did-navigate only
   // for a main-frame document that actually changed: a move inside the same document, a subframe, and a navigation
@@ -1051,6 +1073,9 @@ function createWindow(){
     'synk:solio-backup-dismiss':()=>solioBackupCall((service,account)=>service.dismiss(account)),
     // 원클릭(11-23): run-now 요청을 쓰고 엔진의 요청 작업을 깨운다. 본체가 계정 · 엔진 · 보호 상태를 다시 확인한다
     'synk:solio-backup-oneclick':()=>solioBackupCall((service,account)=>service.oneClick(account)),
+    // 솔리오 「워크플로우」(12-02): 오브제를 세울지와 방 안 계기판의 자리(꼭 {shown, top}). 계기판의 부름은 자리의 세 채널이 받는다(workflow-board-view.cjs)
+    'synk:workflow-board-status':()=>workflowBoardCall((service,account)=>service.status(account)),
+    'synk:workflow-board-place':input=>workflowBoardCall((_service,account)=>workflowBoardDoor()?.place(account,input)??{ok:false,code:'LAUNCHER_ONLY'}),
     // 「이 PC에 이렇게 맞췄습니다」(PC 진단 설계 5.2): 넘기는 값은 없다. 저장 위치 열기는 Windows 설정의 정해진 화면 하나만 연다
     'synk:pc-profile':()=>pcProfileCall(service=>pcProfileRead(service)),
     'synk:pc-profile-again':()=>pcProfileCall(service=>pcProfileRead(service,{full:true})),

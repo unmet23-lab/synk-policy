@@ -1486,3 +1486,6 @@ html[data-motion="reduced"] #portal-entry .one-board *,html[data-motion="reduced
 @media (prefers-reduced-motion:reduce){#portal-entry .room-todo.todo-in > *{animation:none}}
 /* 앱 안 「움직임 줄이기」도 같이 막는다(PC 0.5.10 공개 후보 Fable F6) */
 html[data-motion="reduced"] #portal-entry .room-todo.todo-in > *{animation:none}
+/* 솔리오 「워크플로우」(12-02): 방 안 계기판 자리(WebContentsView, src/workflow-board-view.cjs)가 솔리오 머리 줄 아래 전체를 채운다.
+   방의 글은 그 자리가 뜨기 전에만 보이므로 계기판이 열릴 자리인 머리 줄 바로 아래에 둔다 */
+#portal-entry [data-room="solio-workflows"]{top:96px;transform:none;max-height:calc(100% - 96px - 24px);-webkit-mask-image:none;mask-image:none}

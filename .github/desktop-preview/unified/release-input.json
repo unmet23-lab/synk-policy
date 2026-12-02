@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.23",
-  "releaseId": "platform-preview-0.5.23",
-  "buildId": "20261202.4",
+  "version": "0.5.24",
+  "releaseId": "platform-preview-0.5.24",
+  "buildId": "20261202.5",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "c1d1226529e9e449db9d4cc1e9c18704285b22789991285403b7a76210782eb5",
+  "sourceHash": "c6b2de69d29bc42d6ba2a8758a6756216c091bc2c0173a7ae66cf5f7e4a46dbd",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -287,8 +287,8 @@
     },
     {
       "path": "renderer/launcher.mjs",
-      "bytes": 31354,
-      "sha256": "56744ae668ab0313b945e1a3cc63612f65c9d74b8d53cac448ac30e3a28858fe"
+      "bytes": 31396,
+      "sha256": "c29e8916d29c3655d6b702bec55d750fcac0fe2558d0a3690747d05b1543fa5e"
     },
     {
       "path": "renderer/library.mjs",
@@ -417,18 +417,18 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 198715,
-      "sha256": "078cdef54efc875d312b13fca1400186360ed365f69b4e8e5f3aafc69be69166"
+      "bytes": 203154,
+      "sha256": "b53fe67541cf6fc6231d56b30576dace98cc7856a49ae79588df27878cab7aa7"
     },
     {
       "path": "renderer/orb-face.css",
-      "bytes": 139621,
-      "sha256": "f9cb8b2de473f1020a5f3d14c69c52e02f73e981b9483f751cb37b1a49e4115f"
+      "bytes": 140061,
+      "sha256": "722aa3fe3533d90d6a3c1a1b7aaeb3236f9bc542df13f5a186914c853d3be262"
     },
     {
       "path": "renderer/orb-face.mjs",
-      "bytes": 157959,
-      "sha256": "92f6f07e64fd8f4586902bdf851368b28531776c9bdcd33fd1aaa6f3b98cabc0"
+      "bytes": 161397,
+      "sha256": "548c4dd5e32a70bb75254176be0d7e0a90307b041c38c2ff10b4f5fc42029ebf"
     },
     {
       "path": "renderer/orb-rooms.mjs",
@@ -559,6 +559,11 @@
       "path": "renderer/town-records-card.mjs",
       "bytes": 14312,
       "sha256": "f4d3fe0c4cc7a5c44c30d1a986c418570d91caf342c1dd775e3d448e5e685f65"
+    },
+    {
+      "path": "renderer/workflow-board-model.mjs",
+      "bytes": 2047,
+      "sha256": "64b694b96e020aa65919d0f95608b3a120a4767fc8588a11d3478a6e12b1c21e"
     },
     {
       "path": "renderer/world-phone.mjs",
@@ -847,8 +852,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 127766,
-      "sha256": "cbbf9d786e746d6777c1c367cf6af1986d722f710551506e628c01c7e556454e"
+      "bytes": 131188,
+      "sha256": "d43e6c20e2ef36ab7b809ff162db99a6a419ebdcb63ff122039617ad83a055ae"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -1117,8 +1122,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 31234,
-      "sha256": "0fd7195e7b7136209af9e7d4637d1262e3d2c572702b5ed39ae8737a57176154"
+      "bytes": 32189,
+      "sha256": "92be6cfcf6bdc4a8010dacc86271ef68b14dfd01f14952998b02b93daa500055"
     },
     {
       "path": "src/product-main.cjs",
@@ -1202,8 +1207,8 @@
     },
     {
       "path": "src/space-view.cjs",
-      "bytes": 11689,
-      "sha256": "51bed4d83c522b967a9dacfe973dfdd9e5faf352cf42870e6d44f48ed2bd7015"
+      "bytes": 12273,
+      "sha256": "71a469e55ea542a7e600e0dd3f2cd9b915c18752b73ecf55adfac6bf700d408e"
     },
     {
       "path": "src/startup-update-preload.cjs",
@@ -1319,6 +1324,21 @@
       "path": "src/window-placement.cjs",
       "bytes": 6422,
       "sha256": "f48d762216cf56a061c2d90a7b2b16190d541416c18d25dcec9f27545dd2fa1f"
+    },
+    {
+      "path": "src/workflow-board-preload.cjs",
+      "bytes": 4047,
+      "sha256": "cb3333f75a364ed664f8b87db4f8b1ab7055bba6253347e8fbe57898489a9d6b"
+    },
+    {
+      "path": "src/workflow-board-view.cjs",
+      "bytes": 16847,
+      "sha256": "f7b551e8514c0750bffb557e5209cca92b9a3cf8f48c5ea174c7924d7c00972c"
+    },
+    {
+      "path": "src/workflow-board.cjs",
+      "bytes": 16489,
+      "sha256": "8ad0de9faf7af0094717f2f477408a00b11d7fdfe366954a4b9c89246d1eff70"
     },
     {
       "path": "src/workspace-app.cjs",
