@@ -1,5 +1,45 @@
 'use strict';
-const {contextBridge,ipcRenderer}=require('electron');
+const {contextBridge,ipcRenderer,webUtils}=require('electron');
+const billingObservers = new Map();
+function onBillingChanged(session, callback, onAvailability) {
+  if (typeof session !== 'string' || session.length !== 36 || typeof callback !== 'function') {
+    throw new TypeError('Expected a billing session and callback');
+  }
+  const observer = {callback, onAvailability:typeof onAvailability === 'function' ? onAvailability : null};
+  let group = billingObservers.get(session);
+  if (group) {
+    group.observers.add(observer);
+    if (group.ready) Promise.resolve().then(() => {
+      if (group.ready && group.observers.has(observer)) observer.onAvailability?.(true);
+    });
+  } else {
+    group = {observers:new Set([observer]), ready:false, failed:false};
+    billingObservers.set(session, group);
+    group.listener = (_event, data) => {
+      if (data === session) {
+        for (const item of group.observers) item.callback();
+      } else if (data?.session === session && data.unavailable === true) {
+        group.failed = true;
+        group.ready = false;
+        for (const item of group.observers) item.onAvailability?.(false);
+      }
+    };
+    ipcRenderer.on('synk:billing-assistant-disk', group.listener);
+    ipcRenderer.invoke('synk:billing-assistant-watch', session, true).then(result => {
+      if (billingObservers.get(session) !== group || group.failed || result?.ok !== true) return;
+      group.ready = true;
+      for (const item of group.observers) item.onAvailability?.(true);
+    }).catch(() => {});
+  }
+  return () => {
+    if (!group.observers.delete(observer)) return;
+    if (!group.observers.size) {
+      ipcRenderer.removeListener('synk:billing-assistant-disk', group.listener);
+      billingObservers.delete(session);
+      ipcRenderer.invoke('synk:billing-assistant-watch', session, false).catch(() => {});
+    }
+  };
+}
 // Fixed operations only. Tokens, raw IPC, paths, URLs and commands stay in main.
 const SUBSCRIPTION_SERVICES=['claude','gpt','higgsfield','gemini'],SUBSCRIPTION_KEY_SERVICES=['typecast'],SUBSCRIPTION_HELP=['node','claude-plans','chatgpt-plans','claude-install','codex-install','higgsfield-install','gemini-plans','antigravity-install','typecast-api','higgsfield-credits','codex-resets','claude-resets','claude-usage','claude-api-credits','claude-console-billing','claude-benefit-settings','gpt-api-credits','gpt-credit-grants','gpt-benefit-settings','gemini-api-credits','gemini-ai-studio-billing','gemini-studio-usage','gemini-dev-benefits','flow-app','flow-activity','flow-credits','higgsfield-pricing','higgsfield-annual','typecast-api-pricing'];
 const unknownSubscription=code=>Promise.resolve({ok:false,code});
@@ -63,8 +103,149 @@ function officeTaskInput(input){
 }
 // 기능(사업계획서_설계.md 9절): 기능 이름, 부서 번호, 정해 둔 동작과 그 동작의 칸만 건너간다. 경로는 건너가지 않는다(파일은 본체가 고르기 창으로 받는다)
 const OFFICE_FEATURE=/^[a-z][a-z0-9-]{1,31}$/;
-const OFFICE_FEATURE_ACTIONS=['pick-plan','pick-data','remove-data','criteria','start','choose','draft','save','reveal','handoff','clear'];
+const OFFICE_FEATURE_ACTIONS=['pick-plan','pick-data','remove-data','criteria','start','choose','draft','save','reveal','handoff','clear','write-save','write-done','rescore','setting','compose','revise','undo','export','reveal-export',
+  // 개발부 「오픈소스」(조사관_오픈소스_설계.md 13절). 후보 id는 repo 칸으로만 건너간다
+  'about-save','level','scan','hide','unhide','plan','reset','seen'];
+const OFFICE_OSS_ID=/^(?:gh:[\w-][\w.-]{0,99}\/[\w-][\w.-]{0,99}|hf:(?:model|space):[\w-][\w.-]{0,99}\/[\w-][\w.-]{0,99})$/;
 const officeText=(v,max)=>typeof v==='string'&&v.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v);
+function officeCompetitorArgs(action, input={}){
+  if(!input||typeof input!=='object'||Array.isArray(input))return null;
+  const fields={
+    'page-add':['url','owner','name','kind','label'],'page-edit':['owner','page','url','kind','label'],
+    'page-remove':['owner','page'],'owner-rename':['owner','name'],'owner-remove':['owner'],
+    weekly:['on','day','hour'],read:['requestId'],clear:['confirm'],seen:[],
+    'response-draft':['ref','index'],'response-submit':['text','confirm'],
+    // 계획서 초안 채우기: 보기는 넘기는 값이 없고, 넣기는 손님의 확인(true)만 건너간다
+    'plan-draft':[],'plan-fill':['confirm','draftToken']
+  };
+  const short=v=>officeText(v,80)&&!!v.trim(), id=v=>typeof v==='string'&&/^[a-z0-9_-]{1,64}$/i.test(v);
+  const validators={url:v=>officeText(v,2048)&&!!v,owner:id,page:id,name:short,label:short,kind:v=>['auto','product','shipping','posts'].includes(v),
+    requestId:officeTaskId,on:v=>typeof v==='boolean',day:v=>Number.isInteger(v)&&v>=0&&v<=6,
+    hour:v=>Number.isInteger(v)&&v>=0&&v<24,confirm:v=>action==='clear'?officeTaskId(v):v===true,draftToken:v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v),
+    ref:v=>typeof v==='string'&&/^\d{8}T\d{6}Z-[a-f0-9-]{36}$/.test(v),index:v=>Number.isInteger(v)&&v>=0&&v<100,
+    text:v=>officeText(v,2000)&&!!v.trim()};
+  return Object.hasOwn(fields,action)&&Object.entries(input).every(([k,v])=>fields[action].includes(k)&&validators[k](v))?{...input}:null;
+}
+// 기획부 「시장 수요 조사관」: 나라 1~5개, 조사 · 복구, 빈 [출처] 칸 대조만 건너간다. 회원과 회차는 본체가 붙인다
+const OFFICE_MARKET_SLOT={placeholder:v=>v==='[출처]',field:v=>typeof v==='string'&&v.length<=48&&/^[a-z0-9.]+$/.test(v),n:v=>Number.isSafeInteger(v)&&v>=1&&v<=999,
+  country:v=>typeof v==='string'&&/^[A-Z]{2}$/.test(v),seriesId:v=>typeof v==='string'&&/^[A-Za-z0-9._:-]{1,80}$/.test(v),kind:v=>typeof v==='string'&&/^[A-Za-z]{1,32}$/.test(v),
+  year:v=>(Number.isSafeInteger(v)&&v>=1900&&v<=2100)||(typeof v==='string'&&/^\d{4}$/.test(v)),value:v=>(typeof v==='number'&&Number.isFinite(v))||(typeof v==='string'&&/^-?[\d,]{1,40}(?:\.\d{1,12})?$/.test(v)),
+  unit:v=>typeof v==='string'&&/^[A-Za-z%]{1,32}$/.test(v),label:v=>v==='원문'||v==='추정',startYear:v=>Number.isSafeInteger(v)&&v>=1900&&v<=2100,displayDecimals:v=>Number.isSafeInteger(v)&&v>=0&&v<=6};
+function officeMarketDemandArgs(action,a){
+  if(a==null)a={};
+  if(typeof a!=='object'||Array.isArray(a))return null;
+  const keys=Object.keys(a);
+  if(action==='set-countries')return keys.length===1&&Array.isArray(a.countries)&&a.countries.length<=5&&
+    a.countries.every(c=>typeof c==='string'&&/^[\p{L}\p{N} .'-]{2,64}$/u.test(c.trim()))?{countries:a.countries.map(c=>c.trim())}:null;
+  if(action==='run')return keys.every(k=>k==='recoverCorrupt')&&(a.recoverCorrupt===undefined||typeof a.recoverCorrupt==='boolean')?(a.recoverCorrupt===undefined?{}:{recoverCorrupt:a.recoverCorrupt}):null;
+  if(action==='recover')return keys.length?null:{};
+  if(action==='gap-check'){
+    const slot=keys.includes('slot')&&keys.every(k=>k==='slot'||k==='planFingerprint')?a.slot:null;
+    if(!slot||typeof slot!=='object'||Array.isArray(slot))return null;
+    if(a.planFingerprint!==undefined&&(typeof a.planFingerprint!=='string'||!/^[a-f0-9]{16}$/.test(a.planFingerprint)))return null;
+    const entries=Object.entries(slot);
+    return entries.length&&entries.every(([k,v])=>Object.hasOwn(OFFICE_MARKET_SLOT,k)&&OFFICE_MARKET_SLOT[k](v))?{slot:Object.fromEntries(entries),...(a.planFingerprint!==undefined?{planFingerprint:a.planFingerprint}:{})}:null;
+  }
+  return null;
+}
+// 개발부 「안 쓰는 코드 정리」: 폴더는 부서 폴더나 본체의 고르기 창으로만 정한다(경로를 보내지 않는다). 검증 명령은 정해진 이름만, 지울 후보는 프로젝트 안의 상대 경로만 건너간다
+const OFFICE_CLEAN_CHECKS=['npm-test','npm-build','npm-lint','node-test'];
+const officeRelative=v=>typeof v==='string'&&v.length>0&&v.length<=1024&&!/^(?:[A-Za-z]:|[\\/])/.test(v)&&!v.split(/[\\/]/).includes('..')&&!/[\u0000-\u001f]/.test(v);
+function officeHarnessCleanArgs(action,a){
+  if(a==null)a={};
+  if(typeof a!=='object'||Array.isArray(a))return null;
+  const keys=Object.keys(a);
+  if(action==='scan')return keys.every(k=>k==='source')&&(a.source===undefined||['department','choose'].includes(a.source))?(a.source===undefined?{}:{source:a.source}):null;
+  if(action==='verify')return keys.length===2&&Array.isArray(a.paths)&&a.paths.length>=1&&a.paths.length<=200&&a.paths.every(officeRelative)&&
+    Array.isArray(a.checks)&&a.checks.length>=1&&a.checks.length<=4&&a.checks.every(c=>OFFICE_CLEAN_CHECKS.includes(c))?{paths:[...a.paths],checks:[...a.checks]}:null;
+  // 저장은 화면이 검증했다고 아는 파일 목록(paths)과 검증한 폴더 표(rootId)를 반드시 함께 건넨다. 본체가 자기 검증과 대조한다(VERIFY_STALE, R2A-P1-4)
+  if(action==='save-patch')return keys.length===2&&Array.isArray(a.paths)&&a.paths.length>=1&&a.paths.length<=200&&a.paths.every(officeRelative)&&
+    typeof a.rootId==='string'&&/^[a-f0-9]{16}$/.test(a.rootId)?{paths:[...a.paths],rootId:a.rootId}:null;
+  return null;
+}
+// 기획부 「공모전 조사관」(12-04): 동작마다 정해진 칸만, 글은 길이와 제어 글자를 보고, 공고 출처는 HTTPS 주소 글만 건너간다(본체가 사설 주소 · 비밀 물음 값을 다시 거른다)
+const OFFICE_CONTEST_ID=/^[a-f0-9]{16}$/,OFFICE_CONTEST_SOURCE=/^[a-f0-9]{12}$/,OFFICE_CONTEST_READ=/^\d{8}T\d{6}Z-[0-9a-f-]{36}$/;
+const officeContestText=(v,max)=>typeof v==='string'&&v.length<=max&&!/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/.test(v);
+function officeContestsArgs(action,a){
+  if(a==null)a={};
+  if(typeof a!=='object'||Array.isArray(a))return null;
+  const keys=Object.keys(a),only=list=>keys.every(k=>list.includes(k));
+  if(action==='about-save')return keys.length&&only(['work','target','strength'])&&keys.every(k=>officeContestText(a[k],400))?Object.fromEntries(keys.map(k=>[k,a[k]])):null;
+  if(action==='level')return keys.length===1&&[1,2,3].includes(a.level)?{level:a.level}:null;
+  if(action==='source-add')return only(['url','label'])&&typeof a.url==='string'&&a.url.length<=2048&&/^https:\/\/[^\s/@]+(?:[/?#]\S*)?$/i.test(a.url)&&(a.label===undefined||officeContestText(a.label,80))
+    ?{url:a.url,...(a.label===undefined?{}:{label:a.label})}:null;
+  if(action==='source-remove')return keys.length===1&&typeof a.id==='string'&&OFFICE_CONTEST_SOURCE.test(a.id)?{id:a.id}:null;
+  if(action==='scan')return only(['provider'])&&(a.provider===undefined||['claude','codex'].includes(a.provider))?(a.provider===undefined?{}:{provider:a.provider}):null;
+  if(action==='hide'||action==='unhide')return keys.length===1&&typeof a.contestId==='string'&&OFFICE_CONTEST_ID.test(a.contestId)?{contestId:a.contestId}:null;
+  if(action==='seen')return keys.length===1&&typeof a.readId==='string'&&OFFICE_CONTEST_READ.test(a.readId)?{readId:a.readId}:null;
+  if(action==='prepare')return keys.length===2&&typeof a.readId==='string'&&OFFICE_CONTEST_READ.test(a.readId)&&typeof a.contestId==='string'&&OFFICE_CONTEST_ID.test(a.contestId)?{readId:a.readId,contestId:a.contestId}:null;
+  return null;
+}
+const OFFICE_FEATURE_ARGS={competitors:officeCompetitorArgs,'market-demand':officeMarketDemandArgs,'harness-clean':officeHarnessCleanArgs,contests:officeContestsArgs};
+// 솔리오 기본 6(보고 스타일 · 실행 권한 · 처음 안내), 유료 9(워크플로우 지도), 유료 3(직원 규칙 · MD): 정해진 값과 꼴만 새 객체로 건너간다. 계정 번호는 건너가지 않는다
+const SOLIO_REPORT_STYLES=['detailed','brief','ultrabrief'],SOLIO_PERMISSION_MODES=['readonly','confirm','auto_scoped'];
+const SOLIO_FEATURE_TUTORIALS=['office','competitors','market-demand','harness-clean','contests','pc-audit','workflows','export','employee-rules'];
+const SOLIO_WORKFLOW_NODES=['writer','reviewPrimary','reviewFinal','collectDesign','collectOss','collectContests'];
+const SOLIO_WORKFLOW_MODELS=['claude-opus-5-5','claude-fable-5-2','claude-haiku-5-5','gpt-6.2-sol-max','gpt-6.2-astra','gpt-6-luna','gemini-4-neon','gemini-4-carbon-high'];
+const SOLIO_WORKFLOW_PRESETS=['solio_recommended','speed_saving','gpt_lead','claude_lead'];
+const solioInvalid=()=>Promise.resolve({ok:false,code:'VALUE'});
+const solioPlain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+function solioPrefsPatch(input){
+  if(!solioPlain(input))return null;
+  const keys=Object.keys(input);
+  if(!keys.length||keys.some(k=>!['reportStyle','permissionMode'].includes(k)))return null;
+  if(input.reportStyle!==undefined&&!SOLIO_REPORT_STYLES.includes(input.reportStyle))return null;
+  if(input.permissionMode!==undefined&&!SOLIO_PERMISSION_MODES.includes(input.permissionMode))return null;
+  return {...(input.reportStyle!==undefined?{reportStyle:input.reportStyle}:{}),...(input.permissionMode!==undefined?{permissionMode:input.permissionMode}:{})};
+}
+function solioPrefsTutorial(input){
+  return solioPlain(input)&&Object.keys(input).length===2&&SOLIO_REPORT_STYLES.includes(input.reportStyle)&&SOLIO_PERMISSION_MODES.includes(input.permissionMode)
+    ?{reportStyle:input.reportStyle,permissionMode:input.permissionMode}:null;
+}
+// 글자 수는 본체와 같이 유니코드 글자(코드 포인트)로 센다. 이모지 하나가 두 글자로 세어지지 않는다
+const officeRulesText=(v,max)=>typeof v==='string'&&v.length<=max*2&&[...v].length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/.test(v);
+function officeRulesDept(input){
+  if(!solioPlain(input)||!officeId(input.departmentId))return null;
+  const keys=Object.keys(input);
+  if(keys.some(k=>!['departmentId','role','prohibitions'].includes(k))||(input.role===undefined&&input.prohibitions===undefined))return null;
+  // 저장소와 같은 글자 수로 세도록 먼저 NFC로 모은다(풀어 쓴 한글은 한 글자가 두세 개로 나뉜다)
+  const nfc=(v,max)=>typeof v==='string'&&v.length<=max*8?v.normalize('NFC'):null;
+  const role=typeof input.role==='string'?nfc(input.role,1000):input.role;
+  if(role!==undefined&&(input.role!==null&&!officeRulesText(role,1000)))return null;
+  let prohibitions;
+  if(input.prohibitions!==undefined){
+    if(!Array.isArray(input.prohibitions)||input.prohibitions.length>20)return null;
+    prohibitions=[...input.prohibitions].map(v=>nfc(v,200));
+    if(!prohibitions.every(v=>v!==null&&[...v].length<=200&&officeContestText(v,400)))return null;
+  }
+  return {departmentId:input.departmentId,...(role!==undefined?{role}:{}),...(prohibitions?{prohibitions}:{})};
+}
+function officeRulesMd(input){
+  if(!solioPlain(input)||Object.keys(input).some(k=>!['departmentId','fileName','content','expectedSha256','expectedFolderToken'].includes(k))||!officeId(input.departmentId)||!['CLAUDE.md','AGENTS.md'].includes(input.fileName))return null;
+  if(typeof input.content!=='string'||input.content.length>65536||input.content.includes('\u0000'))return null;
+  if(!(input.expectedSha256===null||(typeof input.expectedSha256==='string'&&/^[a-f0-9]{64}$/.test(input.expectedSha256))))return null;
+  // 화면이 글을 읽은 폴더의 지문(반드시 있어야 한다). 그사이 부서 폴더가 바뀌었으면 본체가 저장하지 않는다
+  if(!(typeof input.expectedFolderToken==='string'&&/^[a-f0-9]{64}$/.test(input.expectedFolderToken)))return null;
+  return {departmentId:input.departmentId,fileName:input.fileName,content:input.content,expectedSha256:input.expectedSha256,expectedFolderToken:input.expectedFolderToken};
+}
+// 책상 정리(문맥 이어받기): 세션 번호 · 도구 · 요약 · 남은 일 · 바뀐 파일(프로젝트 안 상대 경로)만 건너간다
+function officeHandoffInput(input){
+  if(!input||typeof input!=='object'||Array.isArray(input))return null;
+  const {sessionId,provider,summary,nextSteps=[],changedFiles=[],firstCheckCommand}=input;
+  const ok=officeSession(sessionId)&&['claude','codex'].includes(provider)&&officeText(summary,2000)&&!!summary.trim()&&
+    Array.isArray(nextSteps)&&nextSteps.length<=20&&nextSteps.every(v=>officeText(v,400)&&!!v.trim())&&
+    Array.isArray(changedFiles)&&changedFiles.length<=50&&changedFiles.every(v=>officeRelative(v)&&v.length<=260)&&
+    (firstCheckCommand===undefined||(officeText(firstCheckCommand,200)&&!!firstCheckCommand.trim()));
+  return ok?{sessionId,provider,summary,nextSteps:[...nextSteps],changedFiles:[...changedFiles],...(firstCheckCommand===undefined?{}:{firstCheckCommand})}:null;
+}
+// 작업 지침 내보내기: 도구 이름과 칸 이름만 건너간다. 폴더는 본체의 고르기 창으로만 받는다
+const EXPORT_TARGETS=['claude','codex','cursor','windsurf'],EXPORT_SECTIONS=['businessPlan','departments','prohibitions','activeTasks','recentDecisions','folders'];
+const exportOptions=input=>{if(!input||typeof input!=='object'||Array.isArray(input))return null;const {targets,sections}=input;
+  return Array.isArray(targets)&&targets.length>=1&&targets.length<=4&&targets.every(t=>EXPORT_TARGETS.includes(t))&&new Set(targets).size===targets.length&&
+    (sections===undefined||(Array.isArray(sections)&&sections.length>=1&&sections.length<=6&&sections.every(k=>EXPORT_SECTIONS.includes(k))&&new Set(sections).size===sections.length))
+    ?{targets:[...targets],...(sections===undefined?{}:{sections:[...sections]})}:null;};
+// PC 점검: 범위 이름과 정해진 설정 화면 이름만 건너간다. 설정 화면은 본체가 고정 목록의 ms-settings: 주소로 연다
+const PC_AUDIT_SCOPES=['all','security','startup'],PC_AUDIT_SETTINGS=['windowsdefender','startupapps','windowsupdate','lockscreen','powersleep','deviceencryption','firewall'];
 function officeFeatureArgs(action,a){
   if(a==null)a={};
   if(typeof a!=='object'||Array.isArray(a))return null;
@@ -73,7 +254,12 @@ function officeFeatureArgs(action,a){
   const ok=take('index',v=>Number.isInteger(v)&&v>=0&&v<100)&&take('mode',v=>['default','pasted'].includes(v))&&take('text',v=>officeText(v,4000))&&
     take('provider',v=>['claude','codex'].includes(v))&&take('key',v=>typeof v==='string'&&/^n\d{1,3}$/.test(v))&&take('kind',v=>['fix','edit','keep','undo'].includes(v))&&
     take('item',v=>officeText(v,40))&&take('answers',v=>Array.isArray(v)&&v.length<=3&&v.every(x=>Number.isInteger(x)&&x>=0&&x<4))&&take('remove',v=>typeof v==='boolean')&&
-    take('departmentId',officeId)&&take('extra',v=>officeText(v,2000))&&take('confirm',v=>typeof v==='boolean');
+    take('departmentId',officeId)&&take('extra',v=>officeText(v,2000))&&take('confirm',v=>typeof v==='boolean')&&
+    take('chapter',v=>Number.isInteger(v)&&v>=0&&v<7)&&take('skipped',v=>typeof v==='boolean')&&
+    take('name',v=>['others','marks','use','calc','paper'].includes(v))&&take('value',v=>typeof v==='boolean'||v===3||v===4||v==='summary'||v==='submit'||v==='white'||v==='dark')&&
+    take('id',v=>typeof v==='string'&&/^\d{8}T\d{6}Z-[0-9a-f-]{36}$/.test(v))&&take('part',v=>Number.isInteger(v)&&v>=1&&v<=40)&&
+    take('work',v=>officeText(v,400))&&take('make',v=>officeText(v,400))&&take('tools',v=>officeText(v,400))&&take('level',v=>v===1||v===2)&&
+    take('repo',v=>typeof v==='string'&&v.length<=220&&OFFICE_OSS_ID.test(v))&&take('where',v=>officeText(v,200));
   return ok&&Object.keys(a).every(k=>k in out)&&OFFICE_FEATURE_ACTIONS.includes(action)?out:null;
 }
 // 번호가 있는 부서는 이름이나 폴더 가운데 하나만 건너갈 수 있다. 뺀 칸은 본체가 저장된 값으로 채운다(GPT 검수 GA3)
@@ -184,7 +370,29 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
     compare:owner=>ipcRenderer.invoke('synk:card-reconciliation-compare',owner),
     clear:owner=>ipcRenderer.invoke('synk:card-reconciliation-clear',owner)
   }),
+  billingAssistant:Object.freeze({
+    onChanged:onBillingChanged,
+    snapshot:owner=>ipcRenderer.invoke('synk:billing-assistant-snapshot',typeof owner==='string' && owner ? owner : null),
+    checkChanges:cursor=>ipcRenderer.invoke('synk:billing-assistant-changes',
+      typeof cursor?.session==='string' && cursor.session.length===36 && Number.isSafeInteger(cursor.revision) && cursor.revision>=0
+        ? {session:cursor.session,revision:cursor.revision} : null),
+    importMail:session=>ipcRenderer.invoke('synk:billing-assistant-import',
+      typeof session==='string' && session.length===36 ? session : null)
+  }),
   subscriptions:Object.freeze({
+    byok:(action,input={})=>{
+      if(!['state','register','policy','remove','ask','reconcile','ack'].includes(action)||
+          !['openai','claude','gemini'].includes(input?.provider)||typeof input.accountId!=='string'||
+          input.accountId.length>128)return unknownSubscription('invalid_request');
+      const fields={provider:input.provider,accountId:input.accountId,stamp:input.stamp};
+      if(action==='register')fields.key=input.key;
+      if(action==='policy')Object.assign(fields,{enabled:input.enabled,dailyMicros:input.dailyMicros,monthlyMicros:input.monthlyMicros});
+      if(action==='ask')Object.assign(fields,{requestId:input.requestId,text:input.text});
+      if(action==='ack'||action==='reconcile')fields.confirmed=input.confirmed===true;
+      if(action==='reconcile')fields.receiptId=input.receiptId;
+      return ipcRenderer.invoke('synk:subscriptions-byok',action,fields);
+    },
+    onByokEvent:callback=>subscribe('synk:subscriptions-byok-event',callback),
     snapshot:(options={})=>ipcRenderer.invoke('synk:subscriptions-snapshot',{refreshTools:options?.refreshTools===true}),
     check:(ids)=>ipcRenderer.invoke('synk:subscriptions-check',Array.isArray(ids)?ids.filter(id=>typeof id==='string').slice(0,200).map(id=>id.slice(0,80)):null),
     useExisting:service=>SUBSCRIPTION_SERVICES.includes(service)?ipcRenderer.invoke('synk:subscriptions-use-existing',service):unknownSubscription('UNKNOWN_SERVICE'),
@@ -230,6 +438,29 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
     openWindow:()=>ipcRenderer.invoke('synk:solio-backup-window'),
     onChanged:callback=>subscribe('synk:solio-backup-changed',callback),
   }),
+  // 솔리오 「사업계획서 원클릭」(12-01): 화면은 경로를 보내지 않는다. 끌어 놓은 파일은 여기서 그 파일의 경로를 읽어 건넨다(만든 File에는 경로가 없다).
+  // 그 밖의 동작은 정해진 낱말과 메모 열쇠 · 고름만 건너간다
+  solioBizplan:Object.freeze({
+    snapshot:()=>ipcRenderer.invoke('synk:solio-bizplan-snapshot'),
+    act:(action,args)=>{
+      if(!['pick','consent','cancel','dismiss','stop','revoke','save','choose','reveal','open','rescore','refresh'].includes(action))return Promise.resolve({ok:false,code:'VALUE'});
+      if(action==='choose')return typeof args?.key==='string'&&/^n\d{1,3}$/.test(args.key)&&['keep','undo','fix'].includes(args?.kind)?ipcRenderer.invoke('synk:solio-bizplan-action','choose',{key:args.key,kind:args.kind}):Promise.resolve({ok:false,code:'VALUE'});
+      return ipcRenderer.invoke('synk:solio-bizplan-action',action,{});
+    },
+    dropFiles:files=>{
+      const paths=[];
+      for(const file of Array.from(files||[]).slice(0,20)){let p='';try{p=webUtils.getPathForFile(file);}catch{p='';}if(typeof p==='string'&&p)paths.push(p);}
+      return paths.length?ipcRenderer.invoke('synk:solio-bizplan-action','drop',{paths}):Promise.resolve({ok:false,code:'PLAN_FORMAT'});
+    },
+    onChanged:callback=>subscribe('synk:solio-bizplan-changed',callback),
+  }),
+  // 솔리오 「피드백 · 문의」(12-02): 앱 판과 계정 번호를 받고, 보낼 때는 번호 · 종류 · 글 · 화면이 보인 계정 번호만 건넌다(본체 solio-feedback.cjs가 다시 거른다)
+  solioFeedback:Object.freeze({
+    snapshot:()=>ipcRenderer.invoke('synk:solio-feedback-snapshot'),
+    send:input=>{const {requestId,kind,text,account}=input&&typeof input==='object'?input:{};
+      return [requestId,kind,text,account].every(v=>typeof v==='string')&&['idea','bug','question'].includes(kind)&&requestId.length<=40&&account.length<=40&&text.length<=2000
+        ?ipcRenderer.invoke('synk:solio-feedback-send',{requestId,kind,text,account}):Promise.resolve({ok:false,code:'VALUE'});},
+  }),
   // 솔리오 워크플로우(12-02): 오브제를 세울지만 묻는다(넘기는 값 없음). 방 안 계기판의 자리는 {shown, top}, 창 아래로 내려간 「다음 일」 줄이 있으면 {shown, top, bottom}으로만 건넌다
   // (bottom은 0~160 CSS px, GPT 검수 GA5. 본체 workflow-board-view.cjs doorPlacement가 다시 거른다)
   workflowBoard:Object.freeze({
@@ -253,6 +484,11 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
   }),
   office:Object.freeze({
     snapshot:()=>ipcRenderer.invoke('synk:office-snapshot'),
+    ideaSnapshot:()=>ipcRenderer.invoke('synk:office-idea-snapshot'),
+    ideaStart:topic=>typeof topic==='string' && topic.trim() && topic.length<=8192
+      ? ipcRenderer.invoke('synk:office-idea-start',topic.trim()) : officeInvalid(),
+    ideaResume:()=>ipcRenderer.invoke('synk:office-idea-resume'),
+    ideaCancel:()=>ipcRenderer.invoke('synk:office-idea-cancel'),
     connectMail:p=>['gmail','outlook'].includes(p)?ipcRenderer.invoke('synk:office-mail-connect',p):officeInvalid(),
     disconnectMail:p=>['gmail','outlook'].includes(p)?ipcRenderer.invoke('synk:office-mail-disconnect',p):officeInvalid(),
     openMailResult:(task,item)=>officeTaskId(task)&&officeTaskId(item)?ipcRenderer.invoke('synk:office-mail-open',task,item):officeInvalid(),
@@ -279,10 +515,11 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
         return ipcRenderer.invoke('synk:office-task-action',id,action,{reviewId:text.reviewId,filter,...Object.fromEntries(choices.map(key=>[key,text[key]])),
           ...(hasRoles?{roleDecisions:{...roles}}:{})});
       }
-      return ['cancel','resume','terminal'].includes(action)?ipcRenderer.invoke('synk:office-task-action',id,action):officeInvalid();
+      // mailDraft: 견적 초안을 메일 프로그램에 넣어 연다. 번호만 건너가고 받는 사람 · 글은 본체가 기록에서 읽는다(솔리오 첫 화면 12-02)
+      return ['cancel','resume','terminal','mailDraft'].includes(action)?ipcRenderer.invoke('synk:office-task-action',id,action):officeInvalid();
     },
     featureSnapshot:(feature,departmentId)=>OFFICE_FEATURE.test(feature||'')&&officeId(departmentId)?ipcRenderer.invoke('synk:office-feature-snapshot',feature,departmentId):officeInvalid(),
-    featureAction:(feature,departmentId,action,args)=>{const value=OFFICE_FEATURE.test(feature||'')&&officeId(departmentId)?officeFeatureArgs(action,args):null;return value?ipcRenderer.invoke('synk:office-feature-action',feature,departmentId,action,value):officeInvalid();},
+    featureAction:(feature,departmentId,action,args)=>{const value=OFFICE_FEATURE.test(feature||'')&&officeId(departmentId)?(Object.hasOwn(OFFICE_FEATURE_ARGS,feature)?OFFICE_FEATURE_ARGS[feature](action,args):officeFeatureArgs(action,args)):null;return value?ipcRenderer.invoke('synk:office-feature-action',feature,departmentId,action,value):officeInvalid();},
     watch:on=>ipcRenderer.invoke('synk:office-watch',on===true),
     saveDepartment:input=>{const value=officeDepartment(input);return value?ipcRenderer.invoke('synk:office-department-save',value):officeInvalid();},
     removeDepartment:id=>officeId(id)?ipcRenderer.invoke('synk:office-department-remove',id):officeInvalid(),
@@ -291,7 +528,47 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
     addRoot:()=>ipcRenderer.invoke('synk:office-roots-add'),
     removeRoot:dir=>typeof dir==='string'&&dir.length>0&&dir.length<=1024?ipcRenderer.invoke('synk:office-roots-remove',dir):officeInvalid(),
     seen:departmentId=>departmentId===null||officeId(departmentId)?ipcRenderer.invoke('synk:office-seen',departmentId):officeInvalid(),
+    handoffStatus:()=>ipcRenderer.invoke('synk:office-handoff-status'),
+    triggerHandoff:input=>{const value=officeHandoffInput(input);return value?ipcRenderer.invoke('synk:office-handoff-trigger',value):officeInvalid();},
     onChanged:callback=>subscribe('synk:office-changed',callback),
+  }),
+  // 솔리오 기본 6(12-04): 보고 스타일 · 실행 권한 · 처음 안내 · 기능별 첫 진입 안내
+  solioPrefs:Object.freeze({
+    snapshot:()=>ipcRenderer.invoke('synk:solio-prefs-snapshot'),
+    update:patch=>{const value=solioPrefsPatch(patch);return value?ipcRenderer.invoke('synk:solio-prefs-update',value):solioInvalid();},
+    completeTutorial:input=>{const value=solioPrefsTutorial(input);return value?ipcRenderer.invoke('synk:solio-prefs-complete-tutorial',value):solioInvalid();},
+    markFeatureSeen:featureId=>typeof featureId==='string'&&SOLIO_FEATURE_TUTORIALS.includes(featureId)?ipcRenderer.invoke('synk:solio-prefs-mark-feature',featureId):solioInvalid(),
+    resetTutorials:()=>ipcRenderer.invoke('synk:solio-prefs-reset-tutorials'),
+    onChanged:callback=>subscribe('synk:solio-prefs-changed',callback),
+  }),
+  // 솔리오 유료 9(12-04): 워크플로우 지도. 자리와 모델은 정해진 이름만 건너간다
+  solioWorkflow:Object.freeze({
+    snapshot:()=>ipcRenderer.invoke('synk:solio-workflow-snapshot'),
+    setAssignment:input=>solioPlain(input)&&Object.keys(input).length===2&&SOLIO_WORKFLOW_NODES.includes(input.nodeId)&&SOLIO_WORKFLOW_MODELS.includes(input.modelId)
+      ?ipcRenderer.invoke('synk:solio-workflow-set',{nodeId:input.nodeId,modelId:input.modelId}):solioInvalid(),
+    applyPreset:presetId=>typeof presetId==='string'&&SOLIO_WORKFLOW_PRESETS.includes(presetId)?ipcRenderer.invoke('synk:solio-workflow-preset',presetId):solioInvalid(),
+    reset:()=>ipcRenderer.invoke('synk:solio-workflow-reset'),
+    onChanged:callback=>subscribe('synk:solio-workflow-changed',callback),
+  }),
+  // 솔리오 유료 3(12-04): 직원 특징. 부서 번호, 역할 · 금지 사항 글, MD 이름(CLAUDE.md · AGENTS.md)과 내용 · 본 지문만 건너간다. 경로는 오가지 않는다
+  officeRules:Object.freeze({
+    snapshot:departmentId=>officeId(departmentId)?ipcRenderer.invoke('synk:office-rules-snapshot',departmentId):solioInvalid(),
+    saveDepartmentRules:input=>{const value=officeRulesDept(input);return value?ipcRenderer.invoke('synk:office-rules-save-dept',value):solioInvalid();},
+    saveMarkdown:input=>{const value=officeRulesMd(input);return value?ipcRenderer.invoke('synk:office-rules-save-md',value):solioInvalid();},
+    onChanged:callback=>subscribe('synk:office-rules-changed',callback),
+  }),
+  // 솔리오 「작업 지침 내보내기」: 미리보기와 내보내기, 마지막 폴더 열기. 폴더 경로는 오가지 않는다
+  solioExport:Object.freeze({
+    preview:()=>ipcRenderer.invoke('synk:solio-export-preview'),
+    exportBundle:input=>{const value=exportOptions(input);return value?ipcRenderer.invoke('synk:solio-export-run',value):Promise.resolve({ok:false,code:'VALUE'});},
+    openLastFolder:()=>ipcRenderer.invoke('synk:solio-export-open'),
+  }),
+  // 솔리오 「PC 점검」(보안 · 시작 프로그램): 읽기만 하고, 고칠 곳은 정해진 설정 화면만 연다
+  pcAudit:Object.freeze({
+    snapshot:()=>ipcRenderer.invoke('synk:pc-audit-snapshot'),
+    run:input=>{const scope=input&&typeof input==='object'?input.scope??'all':'all';return PC_AUDIT_SCOPES.includes(scope)?ipcRenderer.invoke('synk:pc-audit-run',{scope}):Promise.resolve({ok:false,code:'VALUE'});},
+    openSetting:key=>PC_AUDIT_SETTINGS.includes(key)?ipcRenderer.invoke('synk:pc-audit-open-setting',key):Promise.resolve({ok:false,code:'VALUE'}),
+    onChanged:callback=>subscribe('synk:pc-audit-changed',callback),
   }),
   onAuthChanged:callback=>{if(typeof callback!=='function')throw new TypeError('A callback is required');const listener=(_event,status)=>callback(status);ipcRenderer.on('synk:auth-changed',listener);return ()=>ipcRenderer.removeListener('synk:auth-changed',listener);},
   onClientsChanged:callback=>subscribe('synk:clients-changed',callback),

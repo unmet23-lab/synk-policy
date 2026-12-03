@@ -9,6 +9,19 @@ import { officeSessions, officeHeadline, officeCapacity, officeSeats, countWord,
 import { createOfficeTaskRoom, officeTaskHeadline } from './office-task-room.mjs';
 import { createBizplanRoom } from './office-bizplan-room.mjs';
 import { bizplanLine, attachesBizplan } from './office-bizplan-model.mjs';
+import { createOssRoom } from './office-oss-room.mjs';
+import { ossLine, attachesOss } from './office-oss-model.mjs';
+import { createCompetitorsRoom } from './office-competitors-room.mjs';
+import { cmpTaskLine, attachesCompetitors, COMPETITORS_FEATURE } from './office-competitors-model.mjs';
+import { createMarketDemandRoom } from './office-market-demand-room.mjs';
+import { marketTaskLine, attachesMarketDemand, MARKET_FEATURE } from './office-market-demand-model.mjs';
+import { createHarnessCleanRoom } from './office-harness-clean-room.mjs';
+import { cleanTaskLine, attachesHarnessClean, CLEAN_FEATURE } from './office-harness-clean-model.mjs';
+import { createContestsRoom } from './office-contests-room.mjs';
+import { contestsTaskLine, attachesContests, CONTESTS_FEATURE, CONTESTS_NAME } from './office-contests-model.mjs';
+import { createEmployeeRulesRoom } from './office-employee-rules-room.mjs';
+import { rulesLine, RULES_KIND, RULES_NAME } from './office-employee-rules-model.mjs';
+import { floorHandoffPhase, floorHandoffSay } from './office-floor.mjs';
 import { limitGauge } from './subscriptions-model.mjs';
 import { josa, whenWords } from './solio-today.mjs';
 import { OFFICE_CHAT_ALL, officeChatContacts, officeChatFirst, officeChatPanes, officeChatKeyOk, officeChatDepartment, officeTaskChatKey } from './office-chat-model.mjs';
@@ -110,12 +123,54 @@ function staffItem(v, deptFolder) {
   const nm = v.lookName || tool, small = v.lookName ? [tool, model].filter(Boolean).join(' · ') : model;
   return ['staff', v.id, nm, small, v.say, officeStaffDetail(v, deptFolder), flags(v.alert && 'alert', v.status === 'asked' && 'now')];
 }
-function staffItems(v, tasking, deptFolder = null) {
-  const rows = [staffItem(v, deptFolder)];
+function staffItems(v, tasking, deptFolder = null, ui = {}) {
+  const rows = [staffItem(v, deptFolder), ...handoffItems(v, ui)];
   if (tasking && Object.hasOwn(TOOL_NAME, v.tool)) {
     const name = v.tool === 'codex' ? 'GPT (Codex)' : TOOL_NAME[v.tool];
     rows.push(['acts', [[name + '에게 새 일 맡기기', 'task-open', v.tool]]]);
   }
+  return rows;
+}
+/* ── 책상 정리(작업 기억 80% 자동 인계, 화면 연결 12-03) ── 본체가 판에 실은 세션별 상태(snap.handoff[세션 번호] = { ratio, state, nextSessionId, reason, updatedAt }).
+   직원 줄 아래에 작업 기억 막대 한 줄을 둔다. 이름 · 막대 · 퍼센트 · 단추가 고정 열에 서고(office-handoff.css .row.sub.handoff), 80% 이상은 금색이다.
+   「지금 인계하기」는 본체가 지금 인계할 수 있다고 한 때(threshold_reached)에만 선다. 상태 글은 그 아래 한 줄이다. 사용률을 모르는 직원에게는 아무것도 더하지 않는다 */
+export const HANDOFF_STATE_SAY = Object.freeze({
+  idle: '', threshold_reached: '작업 기억이 80%를 넘어 지금까지 한 일을 정리한 뒤 새 책상으로 이어갈 수 있습니다.',
+  writing_handoff: '지금까지 한 일을 인계문으로 정리하고 있습니다.', handoff_verified: '인계문을 확인했습니다. 새 책상을 준비합니다.',
+  spawning_next: '새 책상에서 일을 시작하고 있습니다.', completed: '새 책상에서 이어서 일하고 있습니다.',
+  failed_fallback: '인계문은 남겼지만 새 작업을 시작하지 못했습니다. 같은 폴더에서 새로 시작해 이어 가 주세요.',
+});
+export const HANDOFF_FRESH_MS = 60000;
+const HANDOFF_SPAWN_FAILED = '새 작업을 시작하지 못했습니다. 인계문은 남겨 두었으니 같은 폴더에서 직접 이어 가 주세요.';
+export const HANDOFF_CODE_SAY = Object.freeze({
+  NOT_READY: '작업 기억이 80%에 닿으면 인계할 수 있습니다. 조금 더 일한 뒤 다시 눌러 주세요.',
+  NO_SPAWN_ADAPTER: HANDOFF_SPAWN_FAILED, SPAWN_FAILED: HANDOFF_SPAWN_FAILED, SPAWN_UNCONFIRMED: HANDOFF_SPAWN_FAILED,
+  FOLDER: HANDOFF_SPAWN_FAILED, NOT_ALLOWED: HANDOFF_SPAWN_FAILED, BUSY: '이 폴더에서 다른 일이 돌고 있어 새 작업을 시작하지 못했습니다. 끝난 뒤 다시 눌러 주세요.',
+  HANDOFF_TIMEOUT: '새 작업이 제때 답하지 않았습니다. 인계문은 남겨 두었으니 같은 폴더에서 직접 이어 가 주세요.',
+  GENERATION_LIMIT: '이 일은 여러 번 이어받아 더 넘기지 않습니다. 같은 폴더에서 새로 시작해 주세요.',
+  UNKNOWN_SESSION: '그 직원의 작업을 찾지 못했습니다.', ACCOUNT: '로그인이 바뀌어 인계하지 않았습니다.',
+  AUTH_CHANGED: '계정이 바뀌어 인계하지 않았습니다.', VALUE: '인계할 내용을 확인해 주세요.',
+  NOT_AVAILABLE: '지금은 인계할 수 없습니다.', HANDOFF_STORAGE: '인계문을 저장하지 못했습니다.',
+  INVALID_PACKET: '인계문을 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.', PACKET_TOO_LARGE: '인계문이 너무 길어 만들지 못했습니다.',
+});
+export function officeHandoffOf(v, handoff, now = Date.now()) {
+  const h = handoff && typeof handoff === 'object' ? handoff[v?.id] : null;
+  if (!h || typeof h !== 'object') return null;
+  const ratio = Number.isFinite(Number(h.ratio)) && h.ratio !== null ? Math.max(0, Math.min(1, Number(h.ratio))) : null;
+  const state = typeof h.state === 'string' ? h.state : 'idle';
+  return { ratio, state, fresh: state === 'completed' && Number.isFinite(h.updatedAt) && now - h.updatedAt < HANDOFF_FRESH_MS, reason: typeof h.reason === 'string' ? h.reason : null };
+}
+function handoffItems(v, ui = {}) {
+  const h = v.handoff;
+  if (!h || h.ratio === null) return [];
+  // 퍼센트는 내림한다(79.9%를 80%로 올리지 않는다). 소수 오차(0.57 * 100 = 56.99…)만 아주 작은 값으로 거두고, 0.8 밑이면 79를 넘지 않는다(R2B1-P2-1)
+  const pct = Math.min(Math.floor(h.ratio * 100 + 1e-7), h.ratio < 0.8 ? 79 : 100), hot = h.ratio >= 0.8 || ['threshold_reached', 'writing_handoff', 'handoff_verified', 'spawning_next'].includes(h.state);
+  // 단추는 지금 인계할 수 있을 때만 선다. 다른 단계(정리 중 · 옮기는 중 · 마침 · 실패)에서는 빈 칸이라 막대와 퍼센트 자리가 그대로다
+  const can = h.state === 'threshold_reached' && Object.hasOwn(TOOL_NAME, v.tool);
+  const btn = can ? ['지금 인계하기', 'handoff-now', v.id, ui.busy ? 'off' : ''] : '';
+  const rows = [['gauge', '작업 기억', pct, pct + '%', btn, ['handoff', hot ? 'hot' : ''].filter(Boolean).join(' ')]];
+  const say = HANDOFF_STATE_SAY[h.state] || '';
+  if (say) rows.push(['note', say]);
   return rows;
 }
 const rowLabel = parts => parts.filter(Boolean).join(', ');
@@ -341,12 +396,12 @@ function deskItems(d, staffCount, ui, { seats = 1, index = 0 } = {}) {
   if (index >= OFFICE_FLOOR_DEPTS) inner.push(['note', '그림에는 여섯째 부서까지 책상이 놓입니다.']);
   return [['item', '책상', officeDeskLine(plan), open, 'desk', ''], ['grp', 'desk', inner, !open]];
 }
-function departmentRow(d, staff, ui, tasking, tasks = [], place = {}) {
+function departmentRow(d, staff, ui, tasking, tasks = [], place = {}, used = new Set()) {
   const key = 'd:' + d.id, lead = officeLead(staff), alert = staff.some(v => v.alert);
   // 닫힌 줄에는 경로를 쓰지 않는다(11-23 맹검이 「inapp\기획부」를 짚었다). 빈 부서는 직원이 서는 길을 말하고, 온전한 경로는 부서 설정의 「폴더」 줄에 있다
   const mid = lead ? rowActivity(lead, d.folder || '') : tasking ? '일을 맡기면 직원이 자리에 앉습니다' : '이 부서 폴더에서 일을 시작하면 직원이 섭니다';
   const val = officeGroupStatus(staff);
-  const staffMore = staff.flatMap(v => staffItems(v, tasking, d.folder || ''));
+  const staffMore = staff.flatMap(v => staffItems(v, tasking, d.folder || '', ui));
   if (tasking) staffMore.push(['acts', [['이 부서에 일 맡기기', 'task-open', '']]]);
   else if (!staff.length) staffMore.push(['note', '이 폴더에서 Claude Code나 Codex를 켜면 여기에 섭니다.']);
   const more = [];
@@ -355,6 +410,32 @@ function departmentRow(d, staff, ui, tasking, tasks = [], place = {}) {
     const l = bizplanLine(featureTask(tasks, 'bizplan', d.id));
     more.push(['item', '사업계획서', l.line, false, 'bizplan', l.when, 'feature']);
   }
+  // 개발부 「오픈소스」(조사관_오픈소스_설계.md 2절). 사업계획서와 같은 기능 줄이다.
+  // 이름에 「개발」이 들거나, 한 번 쓴 부서(본체가 판에 실은 used의 'oss/<부서 id>')면 선다. 그래서 부서 이름을 바꿔도 줄이 남는다
+  if (tasking && (attachesOss(d) || used.has('oss/' + d.id))) {
+    const l = ossLine(featureTask(tasks, 'oss', d.id));
+    more.push(['item', '오픈소스', l.line, false, 'oss', l.when, 'feature']);
+  }
+  // 화면 연결 12-03: 마케팅부 「경쟁사」, 기획부 「시장 수요」, 개발부 「안 쓰는 코드 정리」. 본체 attach와 같은 이름이거나 한 번 쓴 부서면 선다
+  if (tasking && (attachesCompetitors(d) || used.has(COMPETITORS_FEATURE + '/' + d.id))) {
+    const l = cmpTaskLine(featureTask(tasks, COMPETITORS_FEATURE, d.id));
+    more.push(['item', '경쟁사', l.line, false, COMPETITORS_FEATURE, l.when, 'feature']);
+  }
+  if (tasking && (attachesMarketDemand(d) || used.has(MARKET_FEATURE + '/' + d.id))) {
+    const l = marketTaskLine(featureTask(tasks, MARKET_FEATURE, d.id));
+    more.push(['item', '시장 수요', l.line, false, MARKET_FEATURE, l.when, 'feature']);
+  }
+  if (tasking && (attachesHarnessClean(d) || used.has(CLEAN_FEATURE + '/' + d.id))) {
+    const l = cleanTaskLine();
+    more.push(['item', '안 쓰는 코드 정리', l.line, false, CLEAN_FEATURE, l.when, 'feature']);
+  }
+  // 12-04: 기획부 「공모전 조사관」(유료 1). 본체 attach와 같은 이름이거나 한 번 쓴 부서면 선다
+  if (tasking && (attachesContests(d) || used.has(CONTESTS_FEATURE + '/' + d.id))) {
+    const l = contestsTaskLine(featureTask(tasks, CONTESTS_FEATURE, d.id));
+    more.push(['item', CONTESTS_NAME, l.line, false, CONTESTS_FEATURE, l.when, 'feature']);
+  }
+  // 12-04: 「직원 특징과 규칙」(유료 3). 직원 규칙 다리가 있는 판이면 어느 부서에서든 선다
+  if (ui.rules) more.push(['item', RULES_NAME, rulesLine(d), false, RULES_KIND, '', 'feature']);
   more.push(...deskItems(d, staff.length, ui, place));
   const open = !!ui.grps?.has?.(key + ':set'), asking = ui.asking === d.id;
   more.push(['item', '부서 설정', '이름 · 폴더 · 빼기', open, 'set', '']);
@@ -381,7 +462,7 @@ function lobbyRow(staff, departments, ui, tasking) {
   const mid = rowActivity(lead, null, staff), val = officeGroupStatus(staff);
   const more = [];
   for (const v of staff) {
-    more.push(...staffItems(v, tasking));
+    more.push(...staffItems(v, tasking, null, ui));
     if (departments.length) more.push(['acts', departments.map(d => [d.name, 'assign', v.id + '|' + d.id, ui.busy ? 'off' : '']), '보낼 부서']);
     if (v.cwd) {
       const grp = 'mk-' + v.id, open = !!ui.grps?.has?.('lobby:' + grp);
@@ -406,6 +487,8 @@ export function officeFloorScene({ departments = [], list = [], cap = null, view
     hat: HAT_IDS.has(v.hat) ? v.hat : null, picked: !!(picking && pick && v.seat === pick),
     provider: Object.hasOwn(TOOL_NAME, v.tool) ? v.tool : null,
     zone: v.departmentId == null ? 'lobby' : 'd:' + v.departmentId,
+    // 책상 정리 중인 직원만 그림에 단계를 싣는다(과열 · 정리 · 옮김 · 마침). 그 밖의 직원 꼴은 그대로다
+    ...(floorHandoffPhase(v.handoff) ? { handoff: { ratio: v.handoff.ratio, state: v.handoff.state, fresh: !!v.handoff.fresh } } : {}),
   });
   const zones = departments.slice(0, OFFICE_FLOOR_DEPTS).map(d => {
     const staff = list.filter(v => v.departmentId === d.id);
@@ -433,7 +516,8 @@ export function officeRoom(snap, ui = {}, now = Date.now(), { subs = null } = {}
   const plain = all.some(v => v.hooked) ? all : all.map(v => ({ ...v, note: '' }));
   const subscriptions = officeSubscriptions(subs, now);
   const settings = snap.settings && typeof snap.settings === 'object' ? snap.settings : {};
-  const list = officeSeated(plain, departments, looksOf(settings, ui));
+  const seatedList = officeSeated(plain, departments, looksOf(settings, ui));
+  const list = snap.handoff && typeof snap.handoff === 'object' ? seatedList.map(v => { const h = officeHandoffOf(v, snap.handoff, now); return h ? { ...v, handoff: h } : v; }) : seatedList;
   const skin = skinOf(ui.skinWant || settings.skin);
   const pick = (list.find(v => v.seat && v.seat === ui.pick) || officeLookOrder(list, departments)[0])?.seat || null;
   const pc = snap.pc && typeof snap.pc === 'object' ? snap.pc : null;
@@ -443,7 +527,8 @@ export function officeRoom(snap, ui = {}, now = Date.now(), { subs = null } = {}
   const head = officeTaskHeadline(officeHeadline(list, { cap }), list, snap.tasking);
   const view = ui.view || (settings.view === 'top' ? 'top' : 'tilted');
   const tasking = Array.isArray(snap.tasking?.tasks);
-  const rows = departments.map((d, index) => departmentRow(d, list.filter(v => v.departmentId === d.id), ui, tasking, snap.tasking?.tasks, { seats: officeSeats(cap ?? 1), index }));
+  const used = new Set(Array.isArray(snap.tasking?.used) ? snap.tasking.used.filter(x => typeof x === 'string') : []);
+  const rows = departments.map((d, index) => departmentRow(d, list.filter(v => v.departmentId === d.id), ui, tasking, snap.tasking?.tasks, { seats: officeSeats(cap ?? 1), index }, used));
   const lobby = list.filter(v => v.departmentId == null);
   if (lobby.length) rows.push(lobbyRow(lobby, departments, ui, tasking));
   // 종류가 다른 줄 앞의 틈은 위에 부서 줄이 있을 때만 둔다(세션도 부서도 없으면 수용 인원이 첫 줄이다)
@@ -467,16 +552,29 @@ export function officeRoom(snap, ui = {}, now = Date.now(), { subs = null } = {}
    snapshot(): 지금 가진 사무실 판. reread(): 판을 다시 읽게 한다. changed(): 다시 그린다.
    한 번에 한 일만 보낸다(orb-rooms.mjs의 run과 같다). 계정이 바뀌면(reset) 늦게 온 답을 버린다 */
 // todoDone: 「한 번에 처리」가 끝냈다고 적은 일({ [열쇠]: 때 }). 대화 목록의 「확인 기다림」이 같은 기록을 본다(Fable 최종 F4)
-export function createOfficeRoom({ api = null, snapshot = () => null, reread = () => {}, changed = () => {}, hidden = () => false, todoDone = () => null } = {}) {
+export function createOfficeRoom({ api = null, rulesApi = null, snapshot = () => null, reread = () => {}, changed = () => {}, hidden = () => false, todoDone = () => null, tour = null } = {}) {
   const tasks = createOfficeTaskRoom({ api, reread, changed });
   const biz = createBizplanRoom({ api, changed, hidden });
+  const oss = createOssRoom({ api, changed, hidden });
+  // 화면 연결 12-03: 부서의 기능 화면 셋. 열면 사무실 방을 닫지 않고 가린다(장면의 feature)
+  const cmp = createCompetitorsRoom({ api, changed, hidden });
+  const mkt = createMarketDemandRoom({ api, changed, hidden });
+  const hcl = createHarnessCleanRoom({ api, changed, hidden });
+  // 12-04: 기획부 「공모전 조사관」과 부서마다의 「직원 특징과 규칙」. 공모전 준비 초안은 그 부서의 도구로 일감이 된다
+  const ctr = createContestsRoom({ api, changed, hidden, providerOf: id => (departments().find(d => d.id === id)?.tool === 'codex' ? 'codex' : 'claude') });
+  const err = createEmployeeRulesRoom({ api: rulesApi, changed, departmentName: id => departments().find(d => d.id === id)?.name || '' });
+  const DEPT_FEATURES = Object.freeze([['oss', oss, 'oss'], [COMPETITORS_FEATURE, cmp, 'cmp'], [MARKET_FEATURE, mkt, 'mkt'], [CLEAN_FEATURE, hcl, 'hcl'], [CONTESTS_FEATURE, ctr, 'ct'], [RULES_KIND, err, 'er']]);
+  const closeFeatures = () => { biz.close(); for (const [, r] of DEPT_FEATURES) r.close(); };
+  const openDeptId = () => biz.departmentId || DEPT_FEATURES.map(([, r]) => r.departmentId).find(Boolean) || null;
   const fresh = () => ({ grps: new Set(), asking: null, notes: new Map(), busy: null, addName: '', addSeq: 0, view: null, viewSeq: 0, roomNote: '',
     skinWant: null, skinSeq: 0, lookWant: new Map(), pick: null, lookSeq: 0, lookOpen: false,
     // 부서별 책상: 눌렀지만 아직 판에 오지 않은 값, 조금 전까지 놓였던 수와 남기 시작한 때, 손님이 고른 차례
     deskWant: new Map(), deskHold: new Map(), deskSeq: 0,
     // 대화 짜임(PC앱_옮기기.md): 고른 상대, 보낸 뒤 「부서 없는 일」이 비면 갈 상대, 더한 부서 이름(판에 오면 고른다), 더하기 칸 열림,
     // 상대마다 마지막으로 본 때와 처음 그린 때(새 결과 느낌표), 「한 번에 처리」에서 온 일
-    chat: null, chatAfter: null, chatWantName: null, addOpen: false, chatSeen: new Map(), chatBase: null });
+    chat: null, chatAfter: null, chatWantName: null, addOpen: false, chatSeen: new Map(), chatBase: null,
+    // 직원 규칙 다리가 있으면 부서마다 「직원 특징과 규칙」 줄이 선다
+    rules: !!rulesApi && typeof rulesApi.snapshot === 'function' });
   let st = fresh(), gen = 0, seq = 0, focusReq = null, openReq = null, seenAt = null; // seenAt: 마지막으로 그린 때. 자리는 손님이 본 그때로 센다
   const ask = req => ({ ...req, seq: ++seq });
   const note = (key, text) => { if (text) st.notes.set(key, text); else st.notes.delete(key); };
@@ -509,6 +607,22 @@ export function createOfficeRoom({ api = null, snapshot = () => null, reread = (
     done?.();
     reread();
     changed();
+    return true;
+  }
+  async function handoffNow(key, sessionId) {
+    const snap = snapshot();
+    if (!snap || snap.available !== true) return true;
+    const v = officeSessions(snap.state, seenAt ?? Date.now(), { departments: departments(), assignments: snap.assignments && typeof snap.assignments === 'object' ? snap.assignments : {} }).find(x => x.id === sessionId);
+    const where = key || 'lobby';
+    if (!v || !Object.hasOwn(TOOL_NAME, v.tool)) { note(where, officeCodeSay('NOT_FOUND')); changed(); return true; }
+    const dept = v.departmentId ? deptOf(v.departmentId) : null;
+    const doing = String(v.activity || v.say || '').trim().slice(0, 300);
+    const summary = `${dept ? dept.name + ' ' : ''}${TOOL_NAME[v.tool]} 세션에서 하던 일을 이어 갑니다.${doing ? ' 마지막으로 한 일: ' + doing : ''}`.slice(0, 2000);
+    const res = await run(where, () => call('triggerHandoff', { sessionId, provider: v.tool, summary, nextSteps: [], changedFiles: [] }));
+    if (res === null) return true;
+    if (res.ok === false) note(where, HANDOFF_CODE_SAY[res.code] || HANDOFF_CODE_SAY[res.state] || '인계하지 못했습니다. 잠시 뒤 다시 해 주세요.');
+    else note(where, '인계를 마쳤습니다. 새 책상에서 이어서 일합니다.');
+    reread(); changed();
     return true;
   }
   /* 지금 선 직원의 자리(꾸미기). 판과 손님이 누른 값으로 센다 */
@@ -618,8 +732,21 @@ export function createOfficeRoom({ api = null, snapshot = () => null, reread = (
       return true;
     }
     // 기능의 작업 화면: 부서 줄의 기능 줄을 누르면 열리고, 「← 사무실」로 닫는다
-    if (p.act === 'feature-open' && String(p.key || '').startsWith('d:') && p.arg === 'bizplan') { biz.open(String(p.key).slice(2)); changed(); return true; }
-    if (p.act === 'biz-close') { const back = biz.departmentId; biz.close(); if (back && deptOf(back)) pickChat('d:' + back); focusReq = ask({ say: true }); changed(); return true; }
+    if (p.act === 'feature-open' && String(p.key || '').startsWith('d:') && p.arg === 'bizplan') { closeFeatures(); biz.open(String(p.key).slice(2)); changed(); return true; }
+    // 「직원 특징과 규칙」: 「이 부서」 칸의 단추(rules-open, 값은 부서 번호)로도 연다
+    if (p.act === 'rules-open' && st.rules) { const id = String(p.arg || '') || String(p.key || '').replace(/^d:/, ''); if (deptOf(id)) { closeFeatures(); err.open(id); changed(); } return true; }
+    // 기능별 첫 진입 안내(solio-feature-tour.mjs): 「이해하고 시작하기」
+    if (p.act === 'tour-done') { if (tour) await tour.complete(String(p.arg || '')); changed(); return true; }
+    for (const [feature, room, prefix] of DEPT_FEATURES) {
+      if (p.act === 'feature-open' && String(p.key || '').startsWith('d:') && p.arg === feature) { if (feature === RULES_KIND && !st.rules) return true; closeFeatures(); room.open(String(p.key).slice(2)); changed(); return true; }
+      if (p.act === prefix + '-close') { const back = room.departmentId; room.close(); if (back && deptOf(back)) pickChat('d:' + back); focusReq = ask({ say: true }); changed(); return true; }
+      // 사업계획서 방으로 가는 단추(data-orb-act가 방을 연다). 이 방에서는 할 일이 없다
+      if (p.act === prefix + '-plan-go') return true;
+      if (typeof p.act === 'string' && p.act.startsWith(prefix + '-')) { if (room.departmentId) await room.handle(p); return true; }
+    }
+    // 「지금 인계하기」: 문맥이 찬 직원의 세션을 인계문으로 정리해 새 세션으로 옮긴다(본체 triggerHandoff)
+    if (p.act === 'handoff-now') return handoffNow(String(p.key || ''), String(p.arg || ''));
+    if (p.act === 'biz-close') { const back = biz.departmentId; biz.close({ fields: p.fields }); if (back && deptOf(back)) pickChat('d:' + back); focusReq = ask({ say: true }); changed(); return true; }
     if (typeof p.act === 'string' && p.act.startsWith('biz-')) { await biz.handle(p); return true; }
     const key = String(p.key || ''), act = String(p.act || ''), arg = p.arg == null ? '' : String(p.arg), fields = p.fields && typeof p.fields === 'object' ? p.fields : {};
     if (act === 'disarm') return true;
@@ -836,20 +963,31 @@ export function createOfficeRoom({ api = null, snapshot = () => null, reread = (
       const plain = room.visible && snap.tasking && Array.isArray(snap.tasking.tasks) ? { ...snap.tasking, tasks: snap.tasking.tasks.filter(t => !t.feature) } : (room.visible ? snap.tasking : null);
       const chat = room.visible ? chatScene(room, plain, now, snap.assignments) : null;
       const tasking = tasks.scene(plain, snap?.departments);
-      const deptId = biz.departmentId, depts = Array.isArray(snap?.departments) ? snap.departments : [];
+      const deptId = openDeptId(), depts = Array.isArray(snap?.departments) ? snap.departments : [];
       const dept = deptId && depts.find(d => d.id === deptId);
       // 작업 화면은 일 맡기기가 켜진 판에서 부서가 남아 있을 때만 선다. 부서를 빼면 사무실로 돌아간다
-      if (deptId && (!room.visible || !dept || !Array.isArray(snap?.tasking?.tasks))) biz.close();
+      // 「직원 특징과 규칙」은 일 맡기기가 꺼진 판에서도 선다(부서와 폴더만 쓴다)
+      const rulesOnly = !!err.departmentId && !biz.departmentId && !DEPT_FEATURES.some(([k, r]) => k !== RULES_KIND && r.departmentId);
+      if (deptId && (!room.visible || !dept || (!rulesOnly && !Array.isArray(snap?.tasking?.tasks)))) closeFeatures();
       // 눌린 직원의 한마디(office-greet.mjs). 그림의 자료와 따로 둔다 — 분이 바뀔 때마다 그림을 다시 짓지 않게
       const greets = room.visible ? officeGreets(room.seated, { tasks: Array.isArray(plain?.tasks) ? plain.tasks : null, now, done: todoDone() }) : null;
-      const feature = biz.departmentId ? biz.scene(featureTask(snap.tasking.tasks, 'bizplan', deptId), { departments: depts, deptName: dept.name }) : null;
+      const open = DEPT_FEATURES.find(([, r]) => r.departmentId);
+      const opened = biz.departmentId ? biz.scene(featureTask(snap?.tasking?.tasks, 'bizplan', deptId), { departments: depts, deptName: dept.name })
+        : open ? open[1].scene(featureTask(snap?.tasking?.tasks, open[0], deptId), { deptName: dept.name }) : null;
+      // 기능별 첫 진입 안내: 처음 여는 기능이면 본 화면 위에 안내 한 장이 먼저 선다(건너뛰기 없음)
+      const tourScene = opened && tour ? tour.scene(opened.kind) : null;
+      const feature = opened && tourScene ? { ...opened, tour: tourScene } : opened;
       return room.visible ? { ...room, greets, ...(tasking ? {tasking} : {}), ...(feature ? { feature } : {}), ...(chat ? { chat } : {}), focus: focusReq, opening: openReq } : room;
     },
     /* 방을 떠날 때: 열어 둔 묶음과 물음, 알림 줄을 지운다(보기 고른 것은 남긴다).
        keepFeature: 앱 창이 가려졌을 뿐이면 사업계획서 작업 화면은 둔다. 읽는 동안 다른 창을 보고 와도 그 화면이고 쓰던 글이 남는다(11-26 개발판에서 닫히던 것) */
-    close({ keepFeature = false } = {}) { leaveChat(seenAt ?? Date.now(), { again: false }); st.grps.clear(); st.asking = null; st.notes.clear(); st.roomNote = ''; st.lookOpen = false; st.addOpen = false; st.deskHold.clear(); focusReq = null; openReq = null; if (!keepFeature) biz.close(); },
+    close({ keepFeature = false } = {}) { leaveChat(seenAt ?? Date.now(), { again: false }); st.grps.clear(); st.asking = null; st.notes.clear(); st.roomNote = ''; st.lookOpen = false; st.addOpen = false; st.deskHold.clear(); focusReq = null; openReq = null; if (!keepFeature) closeFeatures(); },
     /* 계정이 바뀌면 다 비운다 */
-    reset() { gen += 1; tasks.reset(); biz.reset(); st = fresh(); focusReq = null; openReq = null; },
+    reset() { gen += 1; tasks.reset(); biz.reset(); for (const [, r] of DEPT_FEATURES) r.reset(); st = fresh(); focusReq = null; openReq = null; },
+    // 창이 가려지거나 닫힐 때 사업계획서 쓰기 화면의 쓰던 장을 남긴다(계정 생명주기 flushDraft)
+    flushDrafts() { biz.flush(); },
+    // 직원 규칙이 다른 곳에서 바뀌었다(본체 알림). 열린 규칙 화면은 쓰던 글을 둔 채 판만 다시 읽는다
+    rulesChanged() { err.changedOutside(); },
     busy: () => st.busy,
   };
 }

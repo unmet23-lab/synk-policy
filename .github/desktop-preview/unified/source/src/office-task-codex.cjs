@@ -10,6 +10,12 @@ const MAX_FRAME = 12 * 1024 * 1024;
 const POLL_MS = 900;
 const TURN_IDLE_MS = 10 * 60_000;
 const reviewer = { approvalPolicy: 'on-request', approvalsReviewer: 'user' };
+// 회원이 고른 실행 권한(12-04)을 샌드박스로 옮긴다. 「실행 전 확인」이거나 고르지 않았으면 읽기 전용에서 시작해 승인을 묻는다
+function permissions(spec) {
+  if (spec.permissionMode==='readonly') return {ask:{...reviewer,approvalPolicy:'never'},sandbox:'read-only',policy:{type:'readOnly',networkAccess:false}};
+  if (spec.permissionMode==='auto_scoped') return {ask:reviewer,sandbox:'workspace-write',policy:{type:'workspaceWrite',writableRoots:[spec.cwd],networkAccess:false,excludeTmpdirEnvVar:true,excludeSlashTmp:true}};
+  return {ask:reviewer,sandbox:'read-only',policy:{type:'readOnly',networkAccess:false}};
+}
 const error = code => Object.assign(new Error(code), {code});
 
 function providerError(raw, fallback = 'PROVIDER') {
@@ -33,7 +39,7 @@ function connect(spec, hooks, tools, receive, args=['app-server','--stdio','-c',
   try { child = tools.spawn(tools.file,args,{cwd:spec.cwd,env:tools.env,stdio:['pipe','pipe','pipe'],shell:false,windowsHide:true}); }
   catch { throw error('NATIVE'); }
   const pending = new Map();
-  let tail = '', next = 0, ended = false, fault = null, finishClose, activeTurn;
+  let tail = '', next = 0, ended = false, fault = null, finishClose, activeTurn, retired = false;
   const closed = new Promise(resolve=>{ finishClose = resolve; });
   const fail = e => {
     fault ??= e;
@@ -102,6 +108,13 @@ function connect(spec, hooks, tools, receive, args=['app-server','--stdio','-c',
   if (hooks.signal.aborted) abort();
   return {
     rpc, send, get fault(){return fault;}, active(turn){activeTurn=turn;}, interruptActive,
+    get retired(){return retired;},
+    async stopUnconfirmed(){
+      fail(error('NATIVE'));
+      require('./office-schema-turn.cjs').stopTree(child,tools);
+      if(!await waitClosed(closed,3000))throw error('FEATURE_FENCE');
+      retired=true;
+    },
     async close() {
       hooks.signal.removeEventListener('abort',abort);
       try {
@@ -141,7 +154,7 @@ async function readAccount(client,salt,capture) {
   if (typeof workspace!=='string' || !workspace.trim()) return null;
   const identity=[user?'id':'email',user||mail,workspace.trim()];
   const tagFor=key=>createHmac('sha256',key).update(JSON.stringify(identity)).digest('hex');
-  capture?.(workspace.trim(),tagFor);
+  capture?.(workspace.trim(),tagFor,mail);
   return tagFor(salt);
 }
 
@@ -221,7 +234,7 @@ function nativePrompt(taskId) {
 
 async function nativeContinuation(spec,hooks,tools,threadId,identity,salt) {
   // A positional prompt submits it immediately. The operator enters the continuation in the official terminal.
-  const args=['resume','--no-daemon','--sandbox','read-only','--ask-for-approval','on-request','-c','approvals_reviewer="user"','-c','model_provider="openai"',threadId];
+  const args=['resume','--no-daemon','--sandbox',permissions(spec).sandbox,'--ask-for-approval','on-request','-c','approvals_reviewer="user"','-c','model_provider="openai"',threadId];
   let active=true,opening=null,handle=null,closed=null,ended=false,closeFailed=false,stopIssued=false;
   async function verify(client) {
     if (!sameAccount(identity,await readAccount(client,salt))) throw error('LOGIN');
@@ -305,7 +318,8 @@ async function runCodex(spec,hooks,tools) {
     identity=await openAccount(client,salt);
     if (spec.sessionId && !sameAccount(spec.providerTag,identity)) throw error('LOGIN');
     await checkpoint(hooks);
-    const options={cwd:spec.cwd,modelProvider:'openai',...reviewer,sandbox:'read-only'};
+    const power=permissions(spec);
+    const options={cwd:spec.cwd,modelProvider:'openai',...power.ask,sandbox:power.sandbox};
     if (spec.sessionId) {
       const saved=await client.rpc('thread/read',{threadId:spec.sessionId,includeTurns:false});
       if (saved?.thread?.id!==spec.sessionId || saved.thread.modelProvider!=='openai' || !sameDirectory(saved.thread.cwd,spec.cwd) || saved.thread.status?.type==='active') throw error('SESSION');
@@ -321,7 +335,7 @@ async function runCodex(spec,hooks,tools) {
     const content=[];
     if (spec.role) content.push({type:'text',text:'담당 역할\n'+spec.role,text_elements:[]});
     content.push({type:'text',text:spec.prompt,text_elements:[]});
-    const started=await client.rpc('turn/start',{threadId,clientUserMessageId:spec.id,input:content,...reviewer,sandboxPolicy:{type:'readOnly',networkAccess:false}});
+    const started=await client.rpc('turn/start',{threadId,clientUserMessageId:spec.id,input:content,...power.ask,sandboxPolicy:power.policy});
     turnId=started?.turn?.id;
     if (!goodId(turnId)) throw error('SESSION');
     live.turn(turnId);
@@ -358,6 +372,8 @@ async function runCodex(spec,hooks,tools) {
     if (handOff && !closed) throw error('NATIVE');
   }
   await checkpoint(hooks);
+  // 보고만 받기로 한 업무는 승인을 받을 수 있는 터미널로 넘기지 않는다
+  if (spec.permissionMode==='readonly') throw error('PERMISSION');
   return nativeContinuation(spec,hooks,tools,threadId,identity,salt);
 }
 async function withMailPlannerAccount(spec,hooks,tools,work) {
@@ -395,19 +411,87 @@ async function withSchemaAccount(spec,hooks,tools,work,codes) {
   if(!goodId(spec.id))throw error('SESSION');
   const salt='solio:office:feature:v1\0'+spec.id;
   await checkpoint(hooks);
-  const turn=schemaTurn(providerError,codes),client=connect(spec,hooks,tools,turn.receive,mailServerArgs());
-  let workspace;
-  const capture=current=>{if(workspace&&workspace!==current)throw error('LOGIN');workspace=current;};
-  try{
-    const account=await openAccount(client,salt,capture);
-    if(!account)throw error('LOGIN');
-    turn.guard();
+  let workspace,account,client,turn;
+  const capture=(current,_tag,mail)=>{
+    const expected=spec.subscriptionIdentity;
+    if(expected&&(expected.workspace!==current||expected.email!==mail))throw error('LOGIN');
+    if(workspace&&workspace!==current)throw error('LOGIN');workspace=current;
+  };
+  async function open(signal){
+    const nextTurn=schemaTurn(providerError,codes);
+    const nextClient=connect(spec,hooks,tools,nextTurn.receive,mailServerArgs());
+    // Opening a replacement only reads identity. Abort those RPCs if the new page expires.
+    const cancel=()=>nextClient.close();
+    signal?.addEventListener('abort',cancel,{once:true});
+    try{
+      if(signal?.aborted)throw error('CANCELLED');
+      const current=await openAccount(nextClient,salt,capture);
+      if(!current||account&&!sameAccount(account,current))throw error('LOGIN');
+      account=current;
+      nextTurn.guard();
+      turn=nextTurn;
+      client=nextClient;
+    }catch(e){await nextClient.close();throw e;}
+    finally{signal?.removeEventListener('abort',cancel);}
+  }
+  const verify=async()=>{
     await checkpoint(hooks);
-    const verify=async()=>{await checkpoint(hooks);if(!sameAccount(account,await readAccount(client,salt,capture)))throw error('LOGIN');turn.check();};
-    const result=await work((prompt,schema,options={})=>turn.ask(client,{cwd:spec.cwd,workspace,signal:hooks.signal,verify,...options},prompt,schema));
-    await verify();
+    if(!sameAccount(account,await readAccount(client,salt,capture)))throw error('LOGIN');
+    if(spec.subscriptionIdentity){
+      const limits=await client.rpc('account/rateLimits/read',{});
+      const credits=limits?.rateLimits?.credits;
+      if(credits?.hasCredits!==false||credits.unlimited!==false)throw error('SUBSCRIPTION_BILLING_UNVERIFIED');
+    }
+    turn.check();
+  };
+  let currentAsk=null,accepting=true;
+  async function askPage(prompt,schema,options={}){
+    turn?.check();
+    if(!client||client.retired){
+      const timeoutMs=options.timeoutMs??90_000;
+      const start=performance.now(),deadline=AbortSignal.timeout(timeoutMs);
+      const signal=AbortSignal.any([hooks.signal,options.signal||hooks.signal,deadline]);
+      try{
+        if(client){await client.close();turn.check();}
+        await checkpoint(hooks);
+        await open(signal);
+      }catch(e){
+        turn?.check();
+        if(e.code==='LOGIN')throw e;
+        if(hooks.signal.aborted||options.signal?.aborted)throw error('CANCELLED');
+        if(deadline.aborted)throw error(codes.timeout);
+        throw e;
+      }
+      turn.check();
+      if(hooks.signal.aborted||options.signal?.aborted)throw error('CANCELLED');
+      const remaining=timeoutMs-(performance.now()-start);
+      if(deadline.aborted||remaining<=0)throw error(codes.timeout);
+      options={...options,timeoutMs:Math.ceil(remaining)};
+    }
+    return turn.ask(client,{cwd:spec.cwd,workspace,signal:hooks.signal,verify,...options},prompt,schema);
+  }
+  function ask(prompt,schema,options){
+    if(!accepting)return Promise.reject(error('CANCELLED'));
+    if(currentAsk)return Promise.reject(error('BUSY'));
+    currentAsk=askPage(prompt,schema,options);
+    const release=()=>{currentAsk=null;};
+    currentAsk.then(release,release);
+    return currentAsk;
+  }
+  try{
+    if(!codes.fence){await open();await checkpoint(hooks);}
+    const result=await work(ask);
+    accepting=false;
+    if(currentAsk)await currentAsk;
+    turn?.check();
+    if(!client||client.retired)await checkpoint(hooks);
+    else await verify();
     return result;
-  }finally{client.interruptActive();await client.close();}
+  }finally{
+    accepting=false;
+    if(currentAsk)await currentAsk.catch(()=>{});
+    if(client){client.interruptActive();await client.close();}
+  }
 }
 module.exports={runCodex,nativePrompt,withMailPlannerAccount,withSchemaAccount};
 

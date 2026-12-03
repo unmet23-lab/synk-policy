@@ -98,7 +98,7 @@ namespace Synk.SignalInstaller
         {
             string parent = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SYNK", "Installer", "Cache");
             RejectReparsePoints(parent);
-            Directory.CreateDirectory(parent);
+            CreateInstallerDirectory(parent);
             string directory = System.IO.Path.Combine(parent, System.Guid.NewGuid().ToString("N"));
             DirectorySecurity security = new DirectorySecurity();
             security.SetAccessRuleProtection(true, false);
@@ -106,6 +106,44 @@ namespace Synk.SignalInstaller
                 InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
             Directory.CreateDirectory(directory, security);
             return directory;
+        }
+
+        // New directory names need a durable entry in their parent. Existing parents
+        // require no extra rights and LocalApplicationData is the profile boundary.
+        internal static void CreateInstallerDirectory(string directory)
+        {
+            if (Directory.Exists(directory)) return;
+            string parent = Path.GetDirectoryName(directory);
+            bool privateParent = !SamePath(parent, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            if (privateParent) CreateInstallerDirectory(parent);
+            RetryWhileHeld(delegate {
+                // Open the parent before publishing any name. A sharing or ACL failure must
+                // not leave a visible child that a retry could accept as an existing folder.
+                using (var handle = privateParent ? OpenDirectoryForFlush(parent, FileAddSubdirectory) : null)
+                {
+                    bool created = CreateDirectory(directory, IntPtr.Zero);
+                    if (!created)
+                    {
+                        int code = Marshal.GetLastWin32Error();
+                        if (code != 183 || !Directory.Exists(directory)) throw FileError(code, directory);
+                        // A concurrent creator or a failed cleanup from an earlier attempt
+                        // left this name visible. Still confirm it with the held parent.
+                    }
+                    if (privateParent && !FlushFileBuffers(handle))
+                    {
+                        int code = Marshal.GetLastWin32Error();
+                        // CreateDirectory succeeded for this call. Remove only an empty,
+                        // ordinary folder; a concurrent user's contents must survive.
+                        try {
+                            if (created && (File.GetAttributes(directory) & FileAttributes.ReparsePoint) == 0)
+                                Directory.Delete(directory, false);
+                        }
+                        catch (IOException) { }
+                        catch (UnauthorizedAccessException) { }
+                        throw FileError(code, parent);
+                    }
+                }
+            });
         }
 
         // The app is installed per Windows account, so only copies running in this
@@ -166,11 +204,172 @@ namespace Synk.SignalInstaller
             return directory;
         }
 
+        [ThreadStatic] static byte[] hashBuffer;
         public static string HashFile(string file)
         {
-            using (FileStream input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (SHA256 sha = SHA256.Create())
-                return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
+            using (var input = OpenHashFile(file)) return HashStream(input);
+        }
+        static FileStream OpenHashFile(string file)
+        {
+            return new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.SequentialScan);
+        }
+        static string HashStream(Stream input)
+        {
+            // ComputeHash(Stream) on .NET Framework feeds CNG only 4 KiB at a time.
+            // Reuse one buffer per hashing thread, including across the installed-file inventory.
+            byte[] block = hashBuffer ?? (hashBuffer = new byte[1024 * 1024]);
+            using (var sha = new SHA256Cng())
+            {
+                int count;
+                while ((count = input.Read(block, 0, block.Length)) > 0)
+                    sha.TransformBlock(block, 0, count, null, 0);
+                sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
+                return BitConverter.ToString(sha.Hash).Replace("-", "").ToLowerInvariant();
+            }
+        }
+
+        // Publish only bytes which the filesystem has acknowledged on disk. A failed
+        // write or flush leaves the previous state visible, including for lock-free readers.
+        internal static void WriteStateFile(string destination, Action<FileStream> write, bool createNew = false, string temporary = null)
+        {
+            if (temporary == null)
+                temporary = Path.Combine(Path.GetDirectoryName(destination) ?? "", Path.GetRandomFileName() + ".partial");
+            bool ownsTemporary = false;
+            try
+            {
+                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    ownsTemporary = true;
+                    WriteAndFlush(stream, write);
+                }
+                if (createNew)
+                    RetryWhileHeld(delegate {
+                        // Publish a new barrier durably without replacing a competing transaction.
+                        if (!MoveFileEx(temporary, destination, MoveFileWriteThrough))
+                            throw FileError(Marshal.GetLastWin32Error(), destination);
+                    });
+                else
+                    ReplaceWith(temporary, destination);
+                ownsTemporary = false;
+            }
+            finally
+            {
+                if (ownsTemporary) try { File.Delete(temporary); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        }
+
+        internal static void WriteAndFlush(FileStream stream, Action<FileStream> write)
+        {
+            write(stream);
+            stream.Flush(true);
+        }
+
+        internal static void WriteStateText(string destination, string text, bool createNew = false)
+        {
+            byte[] bytes = System.Text.Encoding.UTF8.GetBytes(text);
+            WriteStateFile(destination, delegate(FileStream stream) { stream.Write(bytes, 0, bytes.Length); }, createNew);
+        }
+
+        /// <summary>
+        /// 다 쓴 옆 파일을 제자리에 바꿔 끼운다(대상이 없으면 그냥 옮긴다). 백신 검사나 폴더를 지켜보는 프로그램이 막 쓴 파일을 잠깐 쥐면
+        /// 바꿔 끼우기가 실패한다(2026-12-04 설치기 시험, CPU가 바쁜 PC에서 `File.Replace`가 1175 · 32로 실패했다).
+        /// 그런 잠깐의 실패만 짧게 다시 한다. 바꿔 끼우기는 이름 바꾸기 한 번이라 어느 순간에 꺼져도 대상 이름에는 앞 파일이나 새 파일 가운데 하나가
+        /// 온전히 남는다(`File.Replace`는 백업 없이 1176 · 1177로 실패하면 대상 이름을 비운 채 끝나 쓰지 않는다). POSIX 방식 덮어쓰기라 앱(Node)이
+        /// 대상을 FILE_SHARE_DELETE로 열어 읽는 중에도 바꾼다(`MoveFileEx`는 그때 접근 거부로 실패한다). 그 방식을 못 쓰는 드라이브에서만 `MoveFileEx`로 한다
+        /// </summary>
+        static void ReplaceWith(string temporary, string destination)
+        {
+            RetryWhileHeld(delegate
+            {
+                int code = RenameReplacing(temporary, destination);
+                if (code == 1 || code == 50 || code == 87) code = MoveFileEx(temporary, destination, MoveFileReplaceExisting | MoveFileWriteThrough) ? 0 : Marshal.GetLastWin32Error();
+                if (code != 0) throw FileError(code, destination);
+            });
+        }
+        static Exception FileError(int code, string destination)
+        {
+            string message = new System.ComponentModel.Win32Exception(code).Message + " (" + destination + ")";
+            if (code == 5) return new UnauthorizedAccessException(message);
+            return new IOException(message, unchecked((int)0x80070000) | code);
+        }
+
+        // A same-volume rename may return before NTFS persists the final directory entry.
+        // Request only the write access used to add this kind of child to the directory.
+        static void FlushDirectory(string directory, uint access, uint alternateAccess = 0)
+        {
+            RetryWhileHeld(delegate {
+                using (var handle = OpenDirectoryForFlush(directory, access, alternateAccess))
+                {
+                    if (!FlushFileBuffers(handle)) throw FileError(Marshal.GetLastWin32Error(), directory);
+                }
+            });
+        }
+        static Microsoft.Win32.SafeHandles.SafeFileHandle OpenDirectoryForFlush(string directory, uint access, uint alternateAccess = 0)
+        {
+            var handle = CreateFile(directory, access, ShareAll, IntPtr.Zero, OpenExisting, BackupSemantics, IntPtr.Zero);
+            if (!handle.IsInvalid) return handle;
+            int code = Marshal.GetLastWin32Error();
+            handle.Dispose();
+            if (code == 5 && alternateAccess != 0) return OpenDirectoryForFlush(directory, alternateAccess);
+            throw FileError(code, directory);
+        }
+        /// <summary>옆 파일을 대상 이름으로 바꾼다(FileRenameInfoEx, 덮어쓰기 · POSIX 방식). 성공이면 0, 아니면 Win32 오류 번호</summary>
+        static int RenameReplacing(string temporary, string destination)
+        {
+            using (Microsoft.Win32.SafeHandles.SafeFileHandle handle = CreateFile(temporary, AccessDelete | AccessSynchronize, ShareAll, IntPtr.Zero, OpenExisting, 0, IntPtr.Zero))
+            {
+                if (handle.IsInvalid) return Marshal.GetLastWin32Error();
+                byte[] name = System.Text.Encoding.Unicode.GetBytes(Path.GetFullPath(destination));
+                // FILE_RENAME_INFO: 깃발(4바이트, 64비트에서는 뒤에 4바이트 채움) · 뿌리 폴더 핸들 · 이름 길이(4바이트) · 이름
+                int nameAt = 2 * IntPtr.Size + 4, size = nameAt + name.Length + 2;
+                IntPtr buffer = Marshal.AllocHGlobal(size);
+                try
+                {
+                    for (int i = 0; i < size; i++) Marshal.WriteByte(buffer, i, 0);
+                    Marshal.WriteInt32(buffer, 0, RenameReplaceIfExists | RenamePosixSemantics);
+                    Marshal.WriteInt32(buffer, 2 * IntPtr.Size, name.Length);
+                    Marshal.Copy(name, 0, buffer + nameAt, name.Length);
+                    return SetFileInformationByHandle(handle, FileRenameInfoEx, buffer, size) ? 0 : Marshal.GetLastWin32Error();
+                }
+                finally { Marshal.FreeHGlobal(buffer); }
+            }
+        }
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern bool MoveFileEx(string existing, string replacement, int flags);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern bool CreateDirectory(string path, IntPtr security);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool SetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle file, int kind, IntPtr information, int size);
+        const int MoveFileReplaceExisting = 1, MoveFileWriteThrough = 8, FileRenameInfoEx = 22, RenameReplaceIfExists = 1, RenamePosixSemantics = 2;
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool FlushFileBuffers(Microsoft.Win32.SafeHandles.SafeFileHandle handle);
+        const uint FileAddFile = 2, FileAddSubdirectory = 4, BackupSemantics = 0x02000000;
+        const uint AccessDelete = 0x00010000, AccessSynchronize = 0x00100000, ShareAll = 7, OpenExisting = 3;
+
+        /// <summary>
+        /// 다른 프로그램이 파일을 잠깐 쥐어 난 실패(공유 위반 32, 잠금 위반 33, 접근 거부)만 0.05초부터 늘려 가며 모두 여섯 번까지(기다림 합 0.75초) 다시 한다.
+        /// 그 밖의 실패와 마지막 실패는 그대로 던진다. 같은 일을 다시 해도 결과가 같은 동작에만 쓴다.
+        /// 대상을 누가 FILE_SHARE_DELETE 없이 열고 있으면 이름 바꾸기는 공유 위반이나 접근 거부로 실패하므로 둘 다 다시 한다
+        /// </summary>
+        internal static void RetryWhileHeld(Action action)
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                try { action(); return; }
+                catch (IOException error) { if (attempt >= HeldAttempts || !Held(error)) throw; }
+                catch (UnauthorizedAccessException) { if (attempt >= HeldAttempts) throw; }
+                System.Threading.Thread.Sleep(50 * attempt);
+            }
+        }
+        const int HeldAttempts = 6;
+        static bool Held(IOException error)
+        {
+            int result = error.HResult;
+            if ((result & unchecked((int)0xFFFF0000)) != unchecked((int)0x80070000)) return false;
+            int code = result & 0xFFFF;
+            return code == 32 || code == 33;
         }
 
         string InstallPayload(Action<InstallProgress> progress) { return InstallPayload(progress,BackendProcess.DeadlineMilliseconds); }
@@ -220,13 +419,20 @@ namespace Synk.SignalInstaller
         public string VerifyInstalled() { return VerifyInstalled(delegate(InstallProgress progress) { }); }
         string VerifyInstalled(Action<InstallProgress> progress)
         {
+            string directory = CheckInstalled(spec.Version, spec.Files, progress);
+            verifiedDirectory = directory;
+            return directory;
+        }
+        /// <summary>설치 폴더가 그 판(판 번호와 파일 목록)으로 온전히 깔렸는지 본다. 이 설치기의 판뿐 아니라, 꺼진 설치기가 남긴 거래의 목표 판을 가릴 때도 쓴다</summary>
+        string CheckInstalled(string version, IList<InstallFile> files, Action<InstallProgress> progress)
+        {
             string directory = ResolveDirectory();
             RejectReparsePoints(directory);
             if (String.IsNullOrWhiteSpace(ReadRegistry(RegistryHive.CurrentUser, RegistryKey, "InstallLocation")) ||
-                ReadRegistry(RegistryHive.CurrentUser, UninstallKey, "DisplayVersion") != spec.Version)
+                ReadRegistry(RegistryHive.CurrentUser, UninstallKey, "DisplayVersion") != version)
                 throw new IOException("설치 등록을 확인하지 못했어요. 다시 설치해 주세요.");
             int done = 0;
-            foreach (InstallFile item in spec.Files)
+            foreach (InstallFile item in files)
             {
                 string file = System.IO.Path.GetFullPath(System.IO.Path.Combine(directory, item.Path.Replace('/', '\\')));
                 if (!file.StartsWith(directory + "\\", StringComparison.OrdinalIgnoreCase)) throw new IOException("설치 파일 경로가 맞지 않아요.");
@@ -234,7 +440,7 @@ namespace Synk.SignalInstaller
                 if (!info.Exists || (info.Attributes & FileAttributes.ReparsePoint) != 0 || info.Length != item.Bytes ||
                     !String.Equals(HashFile(file), item.SHA256, StringComparison.OrdinalIgnoreCase))
                     throw new IOException("설치된 파일을 확인하지 못했어요: " + item.Path + ". 다시 설치해 주세요.");
-                progress(new InstallProgress(InstallStage.Verifying, "설치를 확인해요", Short + "를 열기 전에 설치된 파일을 확인해요.", ++done * 100 / spec.Files.Count));
+                progress(new InstallProgress(InstallStage.Verifying, "설치를 확인해요", Short + "를 열기 전에 설치된 파일을 확인해요.", ++done * 100 / files.Count));
             }
             string uninstall = ReadRegistry(RegistryHive.CurrentUser, UninstallKey, "UninstallString");
             string uninstallFile = null;
@@ -247,7 +453,6 @@ namespace Synk.SignalInstaller
                 throw new IOException("제거 프로그램을 확인하지 못했어요. 다시 설치해 주세요.");
             string shortcut = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), spec.ShortcutName + ".lnk");
             if (File.Exists(shortcut)) VerifyShortcut(shortcut, System.IO.Path.Combine(directory, spec.ExecutableName));
-            verifiedDirectory = directory;
             return directory;
         }
 

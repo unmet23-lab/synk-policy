@@ -78,6 +78,17 @@ namespace Synk.SignalInstaller
         /// <summary>단계 이름과 시작 시각(설치기가 일을 시작한 때부터 밀리초). 같은 단계가 다시 오면 처음 온 때만 적는다</summary>
         [DataMember(Name = "stages")] public System.Collections.Generic.List<StageMark> Stages = new System.Collections.Generic.List<StageMark>();
         [DataMember(Name = "totalMs")] public long TotalMs;
+        [DataMember(Name = "readyTiming", EmitDefaultValue = false)] public ReadyTiming ReadyTiming;
+    }
+    [DataContract]
+    public sealed class ReadyTiming
+    {
+        [DataMember(Name = "totalMs")] public long TotalMs;
+        [DataMember(Name = "mutexMs")] public long MutexMs;
+        [DataMember(Name = "fontsMs")] public long FontsMs;
+        [DataMember(Name = "windowMs")] public long WindowMs;
+        [DataMember(Name = "installerHashMs")] public long InstallerHashMs;
+        [DataMember(Name = "installedHashMs")] public long InstalledHashMs;
     }
     [DataContract]
     public sealed class StageMark
@@ -102,23 +113,18 @@ namespace Synk.SignalInstaller
         /// <summary>표시를 쓰고 박동을 시작한다. 쓰지 못하면 null이다</summary>
         public static UpdatingMarker Hold(string appId, string product)
         {
-            string temporary = null;
             try
             {
                 int pid; using (Process self = Process.GetCurrentProcess()) pid = self.Id;
                 string file = Handoff.MarkerFile(appId);
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
-                temporary = file + "." + Guid.NewGuid().ToString("N") + ".partial";
                 string text = "{\"pid\":" + pid + ",\"product\":\"" + Regex.Replace(product ?? "", "[^a-z]", "") + "\",\"at\":\"" + DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture) + "\"}";
-                using (FileStream stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { byte[] bytes = Encoding.UTF8.GetBytes(text); stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
-                if (System.IO.File.Exists(file)) System.IO.File.Replace(temporary, file, null, true); else System.IO.File.Move(temporary, file);
-                temporary = null;
+                InstallerEngine.WriteStateText(file, text);
                 UpdatingMarker marker = new UpdatingMarker(file, pid);
                 marker.beat = new System.Threading.Timer(marker.Beat, null, BeatMilliseconds, BeatMilliseconds);
                 return marker;
             }
-            catch (Exception) { return null; }
-            finally { if (temporary != null) try { System.IO.File.Delete(temporary); } catch (Exception) { } }
+            catch (Exception error) { Handoff.Report("marker-hold", error); return null; }
         }
         /// <summary>표시에 적힌 설치기 번호(둘째 설치기가 창 보이기 요청에 적는다). 없거나 못 읽으면 0</summary>
         public static int ReadPid(string appId)
@@ -138,7 +144,7 @@ namespace Synk.SignalInstaller
             {
                 if (released) return;
                 try { if (!Owned()) { StopBeat(); return; } System.IO.File.SetLastWriteTimeUtc(file, DateTime.UtcNow); }
-                catch (Exception) { }
+                catch (Exception error) { Handoff.Report("marker-beat", error); }
             }
         }
         void StopBeat() { try { if (beat != null) beat.Dispose(); } catch (Exception) { } beat = null; }
@@ -193,17 +199,13 @@ namespace Synk.SignalInstaller
         }
         public static bool Write(string appId, int pid)
         {
-            for (int attempt = 0; attempt < 6; attempt++)
+            try
             {
-                try
-                {
-                    Directory.CreateDirectory(Handoff.Folder);
-                    System.IO.File.WriteAllText(File(appId), "{\"pid\":" + (pid > 0 ? pid.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null") + ",\"at\":\"" + DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture) + "\"}");
-                    return true;
-                }
-                catch (Exception) { if (attempt < 5) Thread.Sleep(200); }
+                Directory.CreateDirectory(Handoff.Folder);
+                InstallerEngine.WriteStateText(File(appId), "{\"pid\":" + (pid > 0 ? pid.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null") + ",\"at\":\"" + DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture) + "\"}");
+                return true;
             }
-            return false;
+            catch (Exception error) { Handoff.Report("show-request", error); return false; }
         }
     }
 
@@ -261,6 +263,14 @@ namespace Synk.SignalInstaller
         /// <summary>가림막 캐시 폴더의 이름 꼴. 주인 없는 것을 지울 때 이 꼴과 꼭 맞는 것만 지운다(2절 가림막 8번)</summary>
         static readonly Regex CurtainCachePattern = new Regex("^curtain-([1-9][0-9]{0,9})-[a-f0-9]{32}$");
 
+        /// <summary>쪽지 · 단계 시각 · 「바꾸는 중」 표시가 삼킨 실패를 시험이 듣는 자리. 제품은 비워 둔다. 듣는 쪽의 예외도 삼킨다</summary>
+        internal static Action<string, Exception> Swallowed;
+        internal static void Report(string where, Exception error)
+        {
+            Action<string, Exception> listener = Swallowed;
+            if (listener != null) try { listener(where, error); } catch (Exception) { }
+        }
+
         /// <summary>시험이 바꿔 끼운다. 지정하지 않으면 %LOCALAPPDATA%\SYNK\Installer</summary>
         public static string InstallerRoot;
         static string Root { get { return InstallerRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SYNK", "Installer"); } }
@@ -301,7 +311,6 @@ namespace Synk.SignalInstaller
         /// </summary>
         public static bool WriteArrival(string appId, ArrivalNote note)
         {
-            string temporary = null;
             try
             {
                 if (!AppIdPattern.IsMatch(appId ?? "") || note == null) return false;
@@ -310,28 +319,37 @@ namespace Synk.SignalInstaller
                 if (String.IsNullOrEmpty(note.WrittenAt)) note.WrittenAt = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
                 Directory.CreateDirectory(Folder);
                 string file = ArrivalFile(appId);
-                temporary = file + "." + Guid.NewGuid().ToString("N") + ".partial";
                 using (MemoryStream buffer = new MemoryStream())
                 {
                     new DataContractJsonSerializer(typeof(ArrivalNote)).WriteObject(buffer, note);
                     if (buffer.Length > MaxBytes) return false;
-                    using (FileStream stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { buffer.WriteTo(stream); stream.Flush(true); }
+                    InstallerEngine.WriteStateFile(file, buffer.WriteTo);
                 }
-                if (File.Exists(file)) File.Replace(temporary, file, null, true); else File.Move(temporary, file);
-                temporary = null;
                 return true;
             }
-            catch (Exception) { return false; }
-            finally { if (temporary != null) try { File.Delete(temporary); } catch (Exception) { } }
+            catch (Exception error) { Report("arrival", error); return false; }
         }
 
+        internal static ArrivalNote WriteStartupArrival(string appId, HandoffNote note, string version, int pid, DateTime sinceUtc, bool earlierRequest)
+        {
+            bool lateRequest = ShowRequest.Take(appId, pid, sinceUtc);
+            if (note == null) return null;
+            var arrival = new ArrivalNote { Kind = "restored", Version = version, InstallerPid = pid,
+                Visibility = earlierRequest || lateRequest || (!note.Quiet && !note.Behind) ? "front" : note.Visibility,
+                X = note.X, Y = note.Y, Width = note.Width, Height = note.Height, Maximized = note.Maximized, Cut = note.Cut };
+            return WriteArrival(appId, arrival) ? arrival : null;
+        }
+        internal static void CancelStartupArrival(string appId, ArrivalNote published)
+        {
+            if (published != null) InstallerEngine.RemoveOwnedStartupRecord<ArrivalNote>(ArrivalFile(appId),
+                delegate(ArrivalNote value) { return value.InstallerPid == published.InstallerPid && value.WrittenAt == published.WrittenAt; });
+        }
         public static string TimingFile(string appId) { return Path.Combine(Root, "Timings", appId + ".json"); }
         /// <summary>
         /// 성공한 설치의 단계 시각을 최근 20회까지 남긴다. 쪽지처럼 결과를 바꾸지 않는다: 쓰다 난 실패는 모두 삼키고 false를 돌려준다(6절)
         /// </summary>
         public static bool WriteStageTiming(string appId, StageTiming timing)
         {
-            string temporary = null;
             try
             {
                 if (!AppIdPattern.IsMatch(appId ?? "") || timing == null) return false;
@@ -350,14 +368,10 @@ namespace Synk.SignalInstaller
                 catch (Exception) { rows = new System.Collections.Generic.List<StageTiming>(); }
                 rows.Add(timing);
                 while (rows.Count > 20) rows.RemoveAt(0);
-                temporary = file + "." + Guid.NewGuid().ToString("N") + ".partial";
-                using (FileStream stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { serializer.WriteObject(stream, rows); stream.Flush(true); }
-                if (File.Exists(file)) File.Replace(temporary, file, null, true); else File.Move(temporary, file);
-                temporary = null;
+                InstallerEngine.WriteJson(file, rows);
                 return true;
             }
-            catch (Exception) { return false; }
-            finally { if (temporary != null) try { File.Delete(temporary); } catch (Exception) { } }
+            catch (Exception error) { Report("stage-timing", error); return false; }
         }
 
         /// <summary>가림막의 개인 캐시. 이름에 가림막의 프로세스 번호를 넣어, 앱이 끝낸 가림막의 캐시를 다음 가림막이나 설치기가 지울 수 있게 한다</summary>

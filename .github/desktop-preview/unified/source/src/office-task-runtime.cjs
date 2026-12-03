@@ -11,6 +11,7 @@ const {openTaskConsole}=require('./office-task-console.cjs');
 const {runClaude}=require('./office-task-claude.cjs');
 const {claudeSubscriber,readSubscriber}=require('./office-task-claude-hook.cjs');
 const {createOfficeTasks}=require('./office-tasks.cjs');
+const {PERMISSION_MODES}=require('./solio-user-prefs.cjs');
 const fail=code=>Object.assign(new Error(code),{code});
 const inside=(child,parent)=>{const rel=path.relative(parent,child);return !path.isAbsolute(rel) && rel!=='..' && !rel.startsWith('..'+path.sep);};
 
@@ -33,7 +34,7 @@ function supportsPromptGuard(version){
 function employeeEnv(source){
   const env={...source};
   // Use the PC's signed-in CLI. A launcher may itself run inside a review profile or have an API key.
-  const override=/^(?:ELECTRON_.*|NODE_OPTIONS|CLAUDECODE|CLAUDE_CONFIG_DIR|CLAUDE_CODE_(?:OAUTH_.*|API_KEY|ENTRYPOINT|CHILD_SESSION|USE_(?:BEDROCK|VERTEX|FOUNDRY))|CODEX_HOME|CODEX_API_KEY|CODEX_API_BASE_URL|OPENAI_(?:API_KEY|BASE_URL)|ANTHROPIC_(?:API_KEY|AUTH_TOKEN|BASE_URL|CUSTOM_HEADERS|PROFILE|CONFIG_DIR|FEDERATION_RULE_ID|ORGANIZATION_ID|IDENTITY_TOKEN(?:_FILE)?|SERVICE_ACCOUNT_ID|WORKSPACE_ID))$/i;
+  const override=/^(?:ELECTRON_.*|NODE_OPTIONS|CLAUDECODE|CLAUDE_CONFIG_DIR|CLAUDE_CODE_(?:OAUTH_.*|API_KEY|ENTRYPOINT|CHILD_SESSION|USE_(?:BEDROCK|VERTEX|FOUNDRY))|CODEX_HOME|CODEX_API_KEY|CODEX_API_BASE_URL|OPENAI_(?:API_KEY|BASE_URL)|ANTHROPIC_(?:API_KEY|AUTH_TOKEN|BASE_URL|CUSTOM_HEADERS|PROFILE|CONFIG_DIR|FEDERATION_RULE_ID|ORGANIZATION_ID|IDENTITY_TOKEN(?:_FILE)?|SERVICE_ACCOUNT_ID|WORKSPACE_ID|MODEL|SMALL_FAST_MODEL|DEFAULT_[A-Z]+_MODEL)|CLAUDE_CODE_SUBAGENT_MODEL)$/i;
   for(const k of Object.keys(env)) if(override.test(k)||/^SOLIO_MAIL_/i.test(k)) delete env[k];
   return env;
 }
@@ -118,9 +119,100 @@ async function ownsWorkers(userData,service,member,localAppData=process.env.LOCA
     return await readOwner(file);
   }catch{return false;}
 }
-function createTaskRuntime({userData,current,office,model,changed,mailOptions,featureOptions={}}){
+/* 기능 업무의 차례 고르기(사업계획서 설계 14.3, 설계 검토 2). 차례마다 {provider, model}을 고를 수 있다.
+   업무 줄의 회사(spec.provider)는 처음에 판 · 계정을 보고, 곁 회사(spec.alsoProviders, 손님이 켠 「다른 회사 심사위원」)는
+   처음 부를 때 연다. 곁 회사가 막히면 그 회사의 차례만 실패한다. 시험은 deps를 바꿔 끼운다 */
+async function featureRun({spec,hooks,file,env,cwd,run},deps={}){
+  const st=require('./office-schema-turn.cjs');
+  const d={native,exec,spawn,claudeAccount:st.claudeAccount,claudeSchemaTurn:st.claudeSchemaTurn,
+    withSchemaAccount:(...a)=>require('./office-task-codex.cjs').withSchemaAccount(...a),...deps};
+  const competitors=spec.feature==='competitors';
+  const codes=competitors?{ai:'FEATURE_AI',timeout:'FEATURE_TIMEOUT',fence:'FEATURE_FENCE'}:{ai:'PROVIDER',timeout:'PROVIDER'};
+  const also=(Array.isArray(spec.alsoProviders)?spec.alsoProviders:[]).filter(p=>['claude','codex'].includes(p)&&p!==spec.provider);
+  let claudeReady=null;
+  const claudeOpen=(signal=hooks.signal)=>claudeReady??=(async()=>{
+    const exe=spec.provider==='claude'?file:await d.native('claude',env);
+    const {stdout}=await d.exec(exe,['--version'],{env,signal,timeout:10000,maxBuffer:8192,windowsHide:true,shell:false});
+    if(!supportsSchema(stdout))throw fail('NO_CLI');
+    let processTag;
+    const first=await d.claudeAccount({file:exe,cwd,env,signal,safeMode:competitors,
+      onProcessTag:competitors?tag=>{processTag=tag;}:undefined});
+    if(!first||competitors&&!processTag)throw fail('LOGIN');
+    return {exe,first,processTag};
+  })().catch(e=>{claudeReady=null;throw e;});
+  const claudeTurn=async(prompt,schema,options)=>{
+    const signal=options.signal||hooks.signal;
+    const {exe,first,processTag}=await claudeOpen(signal);
+    const verifyAccount=async()=>{
+      if(await d.claudeAccount({file:exe,cwd,env,signal,safeMode:competitors})!==first)throw fail('LOGIN');
+      if(typeof options.allow==='function'&&!options.allow())throw fail('OFF');
+    };
+    if(!competitors)await verifyAccount();
+    return d.claudeSchemaTurn({file:exe,env,spawn:d.spawn,cwd,prompt,schema,model:typeof options.model==='string'?options.model:null,signal:options.signal||hooks.signal,
+      safeMode:competitors,processTag,verifyAccount,onUsage:options.onUsage,
+      timeoutMs:options.timeoutMs,codes,onInit:typeof options.onInit==='function'?options.onInit:null});
+  };
+  if(spec.provider==='claude'&&!competitors)await claudeOpen();
+  let codexDown='LOGIN';
+  const go=ask=>run({providers:[spec.provider,...also].filter(p=>p!=='codex'||ask),asked:[spec.provider,...also],turn:async(prompt,schema,options={})=>{
+    const {provider=spec.provider,...rest}=options;
+    if(competitors){
+      if((await fs.readdir(cwd)).length)throw fail('FEATURE_FENCE');
+      if(rest.signal?.aborted||hooks.signal.aborted)throw fail('CANCELLED');
+      rest.signal=rest.signal?AbortSignal.any([hooks.signal,rest.signal]):hooks.signal;
+    }
+    if(provider==='claude'&&(spec.provider==='claude'||also.includes('claude'))){
+      if(!competitors)return claudeTurn(prompt,schema,rest);
+      // The 90-second page budget covers the preflight account lookup as well as inference.
+      const deadline=AbortSignal.timeout(rest.timeoutMs??90_000);
+      const signal=AbortSignal.any([rest.signal,deadline]);
+      try{return await claudeTurn(prompt,schema,{...rest,signal});}
+      catch(e){if(deadline.aborted&&!rest.signal.aborted)throw fail(codes.timeout);throw e;}
+    }
+    if(provider==='codex'&&ask){const {onInit,...codex}=rest;return ask(prompt,schema,codex);}
+    return Promise.reject(fail(provider==='codex'?codexDown:'LOGIN'));
+  }});
+  if(spec.provider!=='codex'&&!also.includes('codex'))return go(null);
+  let exe=file;
+  if(spec.provider!=='codex'){try{exe=await d.native('codex',env);}catch(e){codexDown=e.code==='NO_CLI'?'NO_CLI':'LOGIN';return go(null);}}
+  let started=false,finished=false,result;
+  try{
+    return await d.withSchemaAccount({...spec,cwd},hooks,{file:exe,env,spawn:d.spawn},
+      ask=>{started=true;return go(ask).then(r=>{finished=true;result=r;return r;});},codes);
+  }catch(e){
+    // 취소는 업무가 끝난 뒤의 마지막 확인에서 와도 취소다(GPT 검수 2회차 GA1)
+    if(e.code==='CANCELLED')throw e;
+    // 업무가 끝난 뒤 마지막 계정 확인에서 로그인이 바뀌었으면 결과를 돌려준다. 그 차례들은 차례마다 계정을 봤다(GPT 검수 GA10)
+    if(finished)return result;
+    if(spec.provider==='codex')throw e;
+    if(started)throw e;
+    // 곁 회사 연결이 안 되면 Codex 자리만 비우고 돈다
+    codexDown=['LOGIN','NO_CLI','LIMIT'].includes(e.code)?e.code:'LOGIN';
+    return go(null);
+  }
+}
+/* 직원 업무의 부서 역할에 부서의 금지 사항과 회원이 정한 보고 스타일 · 실행 권한 지시(12-04 기본 6 · 유료 3)를 조용히 덧붙인다.
+   둘 다 없으면 부서 역할 그대로다(기존 업무 글이 바뀌지 않는다). getUserGuidance는 지금 로그인과 다른 묶음이면 null을 준다 */
+async function roleWithRules(a,dept,getUserGuidance){
+  // 회원의 방식은 글 하나이거나 {guidance, permissionMode} 묶음이다
+  const base=typeof dept?.role==='string'?dept.role:'';
+  const extra=[];
+  const bans=Array.isArray(dept?.prohibitions)?dept.prohibitions.filter(x=>typeof x==='string'&&x.trim()).slice(0,20):[];
+  if(bans.length)extra.push('금지 사항\n'+bans.map(x=>'- '+x.trim()).join('\n'));
+  if(typeof getUserGuidance==='function'){
+    let g=null;
+    try{g=await getUserGuidance(a);}catch{g=null;}
+    if(g&&typeof g==='object')g=g.guidance;
+    if(typeof g==='string'&&g.trim())extra.push('회원이 정한 보고와 실행 방식\n'+g.trim().slice(0,1000));
+  }
+  return extra.length?[base,...extra].filter(Boolean).join('\n\n'):base;
+}
+function createTaskRuntime({userData,current,office,model,changed,mailOptions,featureOptions={},getUserGuidance=null,getUserPolicy=getUserGuidance}){
   let tasks=null;
-  const features=require('./office-features.cjs').createOfficeFeatures({userData,tasks:()=>tasks,pick:featureOptions.pick,reveal:featureOptions.reveal,
+  const authorized=async a=>{const service=await office();return await service.allowed(a)&&await ownsWorkers(userData,service,a.synk_user_id);};
+  const isCurrent=a=>{const live=current();return !!live&&a?.synk_user_id===live.synk_user_id&&a.sessionGeneration===live.sessionGeneration;};
+  const quota=featureOptions.quota|| (async()=>({}));
+  const features=require('./office-features.cjs').createOfficeFeatures({userData,tasks:()=>tasks,pick:featureOptions.pick,reveal:featureOptions.reveal,chooseFolder:featureOptions.chooseFolder,saveFile:featureOptions.saveFile,readCountry:featureOptions.readCountry,workflowModel:featureOptions.workflowModel,authorized,isCurrent,quota,
     departments:async a=>{const s=await (await office()).snapshot(a);return s?.available&&Array.isArray(s.departments)?s.departments:[];}});
   async function context(a,departmentId,{folder=true}={}){
     const s=await (await office()).snapshot(a);
@@ -136,7 +228,17 @@ function createTaskRuntime({userData,current,office,model,changed,mailOptions,fe
     let cwd;
     try {cwd=await taskDirectory(userData,a.synk_user_id,dept);}catch{return {ok:false,code:'FOLDER'};}
     const {cap,toolCaps}=(await model()).officeCapacity({...s.pc,manual:s.settings?.manualCap});
-    return {ok:true,cwd,name:dept?.name||'사무실',role:dept?.role||'',cap,toolCaps};
+    // 지시 문장과 실행 권한은 한 번에 읽는다. 따로 읽으면 사이에 바뀐 값이 섞인다
+    let policy=null;
+    if(typeof getUserPolicy==='function'){
+      try{policy=await getUserPolicy(a);}catch{policy={ok:false,code:'STORAGE'};}
+      if(!isCurrent(a))return {ok:false,code:'NOT_ALLOWED'};
+      // 저장된 실행 권한을 읽지 못하면 시작하지 않는다. 「보고만 받기」를 모른 채 더 넓은 권한으로 돌지 않게 한다
+      if(policy?.ok===false)return {ok:false,code:'STORAGE'};
+    }
+    const role=await roleWithRules(a,dept,()=>policy);
+    const mode=policy&&typeof policy==='object'&&PERMISSION_MODES.includes(policy.permissionMode)?policy.permissionMode:null;
+    return {ok:true,cwd,name:dept?.name||'사무실',role,cap,toolCaps,...(mode?{permissionMode:mode}:{})};
   }
   async function run(spec,hooks){
     const env=employeeEnv(process.env), base=path.join(userData,'OfficeTaskRuns');
@@ -158,30 +260,19 @@ function createTaskRuntime({userData,current,office,model,changed,mailOptions,fe
     };
     return spec.provider==='claude'?runClaude(spec,hooks,tools):require('./office-task-codex.cjs').runCodex(spec,hooks,tools);
   }
-  /* 기능 업무: 도구 없는 차례를 기능의 run에 건넨다(사업계획서_설계.md 5절). 작업 폴더는 비어 있는 고정 폴더 하나다 */
+  /* 기능 업무: 도구 없는 차례를 기능의 run에 건넨다(사업계획서_설계.md 5절). 작업 폴더는 비어 있는 고정 폴더 하나다.
+     차례마다 {provider, model}을 고를 수 있다(설계 14.3, 설계 검토 2). 업무 줄의 회사(spec.provider)는 처음에 판 · 계정을 보고,
+     곁 회사(spec.alsoProviders, 손님이 켠 「다른 회사 심사위원」)는 처음 부를 때 연다. 곁 회사가 막히면 그 차례만 실패한다 */
   async function runFeature(spec,hooks,{file,env}){
     const cwd=path.join(userData,'OfficeFeatureRun');
     await fs.mkdir(cwd,{recursive:true,mode:0o700});
     if((await fs.readdir(cwd)).length)throw fail('FOLDER');
-    const codes={ai:'PROVIDER',timeout:'PROVIDER'};
-    const {claudeSchemaTurn,claudeAccount}=require('./office-schema-turn.cjs');
-    if(spec.provider==='codex'){
-      return require('./office-task-codex.cjs').withSchemaAccount({...spec,cwd},hooks,{file,env,spawn},
-        ask=>features.run(spec,hooks,{turn:(prompt,schema,options)=>ask(prompt,schema,options)}),codes);
-    }
-    const {stdout}=await exec(file,['--version'],{env,signal:hooks.signal,timeout:10000,maxBuffer:8192,windowsHide:true,shell:false});
-    if(!supportsSchema(stdout))throw fail('NO_CLI');
-    const first=await claudeAccount({file,cwd,env,signal:hooks.signal});
-    if(!first)throw fail('LOGIN');
-    const turn=async(prompt,schema,options={})=>{
-      if(await claudeAccount({file,cwd,env,signal:hooks.signal})!==first)throw fail('LOGIN');
-      return claudeSchemaTurn({file,env,spawn,cwd,prompt,schema,signal:hooks.signal,timeoutMs:options.timeoutMs,codes});
-    };
-    return features.run(spec,hooks,{turn});
+    return featureRun({spec,hooks,file,env,cwd,run:tools=>features.run(spec,hooks,tools)});
   }
-  const authorized=async a=>{const service=await office();return await service.allowed(a)&&await ownsWorkers(userData,service,a.synk_user_id);};
   const mail=mailOptions?require('./office-mail.cjs').createOfficeMail({...mailOptions,userData,current,authorized,changed}):null;
-  tasks=createOfficeTasks({userData,current,authorized,context,run,mail,changed});
-  return Object.assign(tasks,{features});
+  tasks=createOfficeTasks({userData,current,authorized,context,run,mail,changed,quota});
+  const clock=require('./office-features-due.cjs').createFeatureClock({account:current,available:authorized,tick:features.tick});
+  const close=tasks.close;
+  return Object.assign(tasks,{features,close(){clock.close();close();}});
 }
-module.exports={enabled,createTaskRuntime,employeeEnv,claudeSubscriber,native,taskDirectory,ownsWorkers,supportsPromptGuard,supportsSchema};
+module.exports={enabled,createTaskRuntime,roleWithRules,featureRun,employeeEnv,claudeSubscriber,native,taskDirectory,ownsWorkers,supportsPromptGuard,supportsSchema};
