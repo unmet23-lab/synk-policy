@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.27",
-  "releaseId": "platform-preview-0.5.27",
-  "buildId": "20261203.3",
+  "version": "0.5.28",
+  "releaseId": "platform-preview-0.5.28",
+  "buildId": "20261204.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "ffe45cb7a4dc23abaa365702cce027ff382b64cc2d607cfee4e56d11a04d29a3",
+  "sourceHash": "2f8cdb75e1862fcde7e0a4b352ac6844df041782d4c1270a627cd82935171cb9",
   "sourceFiles": [
     {
       "path": "assets/launcher/button.webp",
@@ -417,13 +417,13 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 211980,
-      "sha256": "8ddc1915ff3744b9cdd00cec78c420f28c0e2c195e449079c056e19ad9cfbb6c"
+      "bytes": 219493,
+      "sha256": "f6bbad7576e5f9b07dcebc877daac1a0fdae16719ed55be3d13474539629f22f"
     },
     {
       "path": "renderer/orb-face.css",
-      "bytes": 142514,
-      "sha256": "7ac24cfe2c17eb92abb02fd3d81616309158040675c239a66dfd435553d6d163"
+      "bytes": 150168,
+      "sha256": "ccb3634b86365ddafb154fa903fc7034183e2717cc7987fe8ee3e21a4ad098b5"
     },
     {
       "path": "renderer/orb-face.mjs",
@@ -432,8 +432,8 @@
     },
     {
       "path": "renderer/orb-rooms.mjs",
-      "bytes": 72130,
-      "sha256": "efdc43e6ed9ce53bf271035ab1bf8988059b2b08fa0a420ed99c8eef4959f9bc"
+      "bytes": 73382,
+      "sha256": "d6eb24d12bc655ecb876575986b16eee87f461ca82b62ab141284638d67ffe7c"
     },
     {
       "path": "renderer/orb-signature.mjs",
@@ -517,13 +517,13 @@
     },
     {
       "path": "renderer/solio-rooms.mjs",
-      "bytes": 131212,
-      "sha256": "58471394ee61e33de669b354096e507748343bae3bc89d61fb99cdb1ee172524"
+      "bytes": 133987,
+      "sha256": "f266908308c9fcb332e0ab4aa61e063c2adef04950de4b1c77ff7da9c8c9ee3e"
     },
     {
       "path": "renderer/solio-today.mjs",
-      "bytes": 35955,
-      "sha256": "11548e60b38d59786a515cf90e84171ae34749082776af596a8dd63f789e5caf"
+      "bytes": 36015,
+      "sha256": "f57c0d4e613033be6153990509808fe94f2cb85629182ab7fae9ab546dcb7671"
     },
     {
       "path": "renderer/solio.mjs",
