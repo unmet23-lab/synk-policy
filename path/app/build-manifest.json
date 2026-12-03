@@ -59,7 +59,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "d42b83bccf44029c41d169ec97b86b9d9876db1b7ebac548937b4acad7a5e6fa"
+      "sha256": "cbc33fe42c3fd01531d9a7b13d92dc6614af85ce5bebae4ef2b71d3b4e3a2f4f"
     },
     {
       "file": "experiences/path-app/assets/jelly-study.webp",
@@ -127,7 +127,7 @@
     },
     {
       "file": "experiences/path-app/jobs-ui.mjs",
-      "sha256": "0f99a56c9dc887322384e3d2015326b3ebdd50e9b48028853ae72d360fc10ddd"
+      "sha256": "032345b626459f997899fa4ae5d8659049344f9e730ed42fafa465d32fe684ec"
     },
     {
       "file": "experiences/path-app/match.mjs",
@@ -221,8 +221,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 788504,
-      "sha256": "bd02c03169d249379e8d946a351d73bf2bae2e443a68591f55d8644ddfd77871"
+      "bytes": 789990,
+      "sha256": "a4868b4d198be0712c21248b6aa3986d08c7788ae96e6dd98995e1212cac5e6d"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -282,7 +282,7 @@
     {
       "name": "index.html",
       "bytes": 3629,
-      "sha256": "d44d33cee6d72466ced30bf00b41139f4a6464caee5bf609311ede86b18c14b8"
+      "sha256": "2be01ae90c270ccb4b8ec40670f46490609e5efb2c918f9622c6802c1cf41bce"
     }
   ],
   "transformations": [
