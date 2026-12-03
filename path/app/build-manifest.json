@@ -5,7 +5,7 @@
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "b138aa91f1230b39852483bb97c28ef26793cf37030616d633a14fc51f55c746",
+    "sha256": "0f4414949180151bb566d580bd4e7a3e6474fb4142f3f41f10174bda92b76429",
     "esbuildVersion": "0.28.1"
   },
   "sourceFiles": [
@@ -79,7 +79,7 @@
     },
     {
       "file": "experiences/path-app/channel-data.mjs",
-      "sha256": "57351e14173e68d66d957369cd1ae56623ec48667b9e024db5fc407e471d1f21"
+      "sha256": "a178198acae6ff8d812b0402b52d9165012f61b1f5b9b32aa44063e41337c917"
     },
     {
       "file": "experiences/path-app/channel-ui.mjs",
@@ -91,7 +91,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "29c260e74b2a4b183b2e7c97d8839cd0c57b1be365338f465aa358a0d5b00d7d"
+      "sha256": "fb58dc50af06dd6669716d220cb58625ce7b7a2dc410880077f0516d596c6b7e"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -103,7 +103,7 @@
     },
     {
       "file": "experiences/path-app/docs-data.mjs",
-      "sha256": "8264aeacf6eb6b99ff451d2233a84796a831f455f23f79a848a1c1d5a665e14f"
+      "sha256": "f9092df0e49b9c762131dbd9f7f2e2fdbdbc7e7b2f309e8d5eb2fdbaefa0055d"
     },
     {
       "file": "experiences/path-app/document.mjs",
@@ -167,7 +167,7 @@
     },
     {
       "file": "experiences/path-app/study-data.mjs",
-      "sha256": "d2bdf5c08ba52d631c5120d90360df75431428a3bb7396fa9fd116897a7f2b63"
+      "sha256": "e421b4f40970d7c1e104ba570d08ed3be8f06383ded499cced6f5083deac840e"
     },
     {
       "file": "experiences/path-app/study-profile.mjs",
@@ -222,7 +222,7 @@
     {
       "name": "app.mjs",
       "bytes": 789990,
-      "sha256": "f73ecb8ffd058d1f3d98f4faaef35807a29c6e4bf0808a43687288dc99497a4d"
+      "sha256": "56cc7a39e2767508bd2cf2126be36a2555a30edc8a46ad2c4efdc6275523c4a3"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -282,7 +282,7 @@
     {
       "name": "index.html",
       "bytes": 3629,
-      "sha256": "d6b012b0914f1eda3cc39e2bd7cc06d87e1c7cc1f67a01380b4d3eeb8e04f350"
+      "sha256": "e1f8e3d5acc24453d040c98a325d0cdbc903940db18208812368f6ea4f28c149"
     }
   ],
   "transformations": [
