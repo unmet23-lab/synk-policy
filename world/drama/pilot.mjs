@@ -14,9 +14,9 @@
 //  · 겉은 장면 화면 = 시네마 자막(11-02, docs/디자인/드라마_장면/README.md): 대사는 자막, 아래 유리 카드, 녹음은 음성 구(Orbloom)를 누른다.
 //    구의 소리 세기는 녹음 스트림에서 이 창 안에서만 잰다(마이크를 따로 열지 않고, 소리를 밖으로 보내지 않는다).
 //    크롬 칩 · 불꽃은 해낸 순간(장면에서 되물은 뒤 스스로 고침 · 테이크 2 통과 · 새 상황 통과)에만.
-//  · 학습 기록(Atlas Trail, 응답 꼴 spoken, 11-02): 차례마다 보임 하나 · 테이크마다 시도 하나(atlas-learning.js). WORLD 계정 학습 호스트가
-//    있을 때만 남고, 호스트는 학습 기록 동의가 켜진 계정에서만 보낸다 — 없으면 아무것도 남지 않는다. 받아 적은 글 · 소리는 넣지 않고,
-//    「혼자 해 봄」 여부는 서버가 테이크 응답의 trail로 정한다.
+//  · 학습 기록(응답 꼴 spoken, 11-02 · 12-05 새 엔진 한 길): 차례마다 보임 하나 · 테이크마다 시도 하나(atlas-next-play.mjs). WORLD 셸의 게임 문
+//    (SYNKAtlasGame — 계정 · 손님 모두 셸이 연 새 엔진 코치, 은행 drama-pilot)이 있을 때만 남는다 — 없으면(이PC 시범 서버 · WORLD 밖) 아무것도
+//    남지 않는다. 받아 적은 글 · 소리는 넣지 않고, 「혼자 해 봄」 여부는 서버가 테이크 응답의 trail로 정한다.
 import { STR, endingFix } from './strings.mjs?v=b23122febb9b';
 import { newAttemptState, resetAttempts, beginTake, talkObservation, nextCount, settleTake, createMicSignal, planRevisit, revisitDue, learningDate, REVISIT_DAYS, NOTE_ORDER } from './takes.mjs?v=690de122eb41';
 
@@ -68,6 +68,9 @@ function startLang() {
  return deviceLang();
 }
 const firstLang = startLang();
+// 「오늘」 한 장(11-14, experiences/drama/qa/오늘한장-20261114): 주소에 ?today=1이 있을 때만 — 둘째 날부터 첫 화면 대신 오늘 할 것(today/)을 보인다.
+// 깃발이 없으면 today/를 불러오지 않고 아래 갈래(S.today)도 비어 있어 지금 흐름 그대로다. 공개 빌드는 today/를 싣지 않는다.
+const TODAY = (() => { try { return new URLSearchParams(location.search).get('today') === '1'; } catch { return false; } })();
 const savedLang = () => { try { return localStorage.getItem('synk.world.lang'); } catch { return null; } };
 const S = {
  lang: firstLang,
@@ -413,23 +416,31 @@ const analysisOn = () => analysisCapable() && S.consent === 'yes';
 // 소리가 안 들린 응답(무음·받아 적은 글 없음). 녹음은 했어도 「말해 본 시도」로 세지 않는다.
 const unheardData = (d) => d.status === 'no_speech' || (d.status === 'unclear' && !String(d.transcript || '').trim());
 
-// 학습 기록: 리허설 서버가 합성 계정을 주면(bootstrap.learning) 그 계정의 호스트를 세우고, WORLD 안이면 WORLD 호스트를 그대로 쓴다.
-// 기록이 실패해도 장면은 그대로 간다.
-function learningCall(op, { signal, ...args }) {
- return api('/api/learning', { method: 'POST', json: { op, ...args }, signal }).then((r) => {
-  // 학습 기록 서버의 거절({ok:false})은 그대로 넘겨 동기화가 판단하게 하고, 시범 서버 세션이 끝났으면 다시 열 때까지 멈춘다.
-  if (r.data?.ok === false || r.ok && r.data) return r.data;
-  throw Object.assign(new Error('learning'), { code: r.status === 401 ? 'AUTH_REQUIRED' : 'NETWORK_ERROR' });
- });
+// 학습 기록(12-05 — 새 엔진 한 길): WORLD 셸이 게임 문을 열어 두었으면 새 길 모듈(atlas-next-play.mjs)이 셸의 게임 코치로 기록한다. 문 확인은
+// play-common/atlas-gate.mjs와 글자까지 같다(시험이 견준다) — 문이 없으면 새 길 모듈을 싣지 않는다. 기록이 실패해도 장면은 그대로 간다
+// (기록기 null — 겉이 닫혀 거절해도 같다).
+function atlasGate(win) {
+  for (const up of [win?.parent, win?.top]) {
+    if (!up || up === win) continue;
+    try {
+      if (up.SYNKAtlasGame && typeof up.SYNKAtlasGame.open === 'function') return true;
+    } catch {
+      // 다른 출처 — 문이 없다
+    }
+  }
+  try {
+    if (!/^(localhost|127\.0\.0\.1|\[::1\]|.+\.localhost)$/.test(win.location.hostname)) return false;
+    if (new URLSearchParams(win.location.search).get('atlas') !== 'next') return false;
+    return !(win.parent && win.parent !== win && win.parent.SYNKLearningHost);
+  } catch {
+    return false;
+  }
 }
-function setupTrail() {
- const D = window.DramaLearning; if (!D) return null;
- const L = S.boot?.learning;
- try {
-  if (L && !window.SYNKLearningHost) D.createRehearsalHost({ accountKey: L.accountKey, revision: L.revision, connected: L.connected === true, storage: localStorage,
-   transport: { get: (a) => learningCall('get', a), post: (a) => learningCall('post', a) } });
-  return D.createRecorder();
- } catch { return null; }
+const atlasNext = atlasGate(window);
+let trailOpening = null;   // 한 번만 연다 — 첫 화면을 다시 불러도 같은 기록기
+function openTrail() {
+ trailOpening ||= !atlasNext ? Promise.resolve(null) : import('./atlas-next-play.mjs?v=cf362fe3f4b0').then((m) => m.openDrama({ win: window })).catch(() => null);
+ return trailOpening;
 }
 
 /* ───────── WORLD 통로(11-02) ─────────
@@ -443,7 +454,11 @@ const worldBuild = document.documentElement.dataset.drama === 'world';
 // C(7~10일 뒤 처음 보는 문항, 설계 §17)는 시도 상태를 따로 둔다 — 같은 창에서 1화 새 상황을 먼저 냈거나 모범을 봤어도 C의 「혼자 해 봄」은 C만 본다.
 const W = { host: null, lesson: null, attempts: newAttemptState(), delayedAttempts: newAttemptState(), counts: new Map(), off: false, limit: false };
 const isDelayed = (lineId) => !!S.boot?.lesson?.delayed && S.boot.lesson.delayed.id === lineId;
-const attemptsFor = (lineId) => (isDelayed(lineId) ? W.delayedAttempts : W.attempts);
+// 「오늘」이 여는 처음 보는 대사(B · C가 아닌 줄)는 줄마다 시도 상태를 따로 둔다 — 「혼자 해 봄」은 그 줄만 본다. 깃발이 없으면 S.today가 없다.
+const todayLine = (lineId) => !!S.today?.item && S.today.item.id === lineId && !isDelayed(lineId) && S.boot?.lesson?.transfer?.id !== lineId;
+const attemptsFor = (lineId) => (isDelayed(lineId) ? W.delayedAttempts : todayLine(lineId) ? S.today.attempts(lineId) : W.attempts);
+// 새 상황 차례의 문항: C · 「오늘」 줄 · B.
+const transferOf = (lineId) => (isDelayed(lineId) ? S.boot.lesson.delayed : todayLine(lineId) ? S.today.item : S.boot.lesson.transfer);
 const inWorld = () => !!W.host;
 // 대사마다 녹음 상한: talk는 answerSec + 5초를 넘으면 too_long — 그보다 조금 먼저 멈춘다(recordOnce의 AUTO_STOP_MARGIN). 시범 서버는 20초.
 const maxSecondsFor = (item) => (inWorld() && Number.isInteger(item?.answerSec) ? item.answerSec + 5 : 20);
@@ -505,7 +520,7 @@ async function retryWorldStatus() {
 }
 
 async function sendTake(lineId, phase, take, s) {
- if (inWorld()) return sendTakeWorld(phase === 'transfer' ? (isDelayed(lineId) ? S.boot.lesson.delayed : S.boot.lesson.transfer) : studentItems().find((x) => x.id === lineId) || { id: lineId }, phase, take, s);
+ if (inWorld()) return sendTakeWorld(phase === 'transfer' ? transferOf(lineId) : studentItems().find((x) => x.id === lineId) || { id: lineId }, phase, take, s);
  const ac = new AbortController(); S.upload = ac;
  const onAbort = () => ac.abort(); s.signal.addEventListener('abort', onAbort, { once: true });
  const epoch = S.epoch;
@@ -732,12 +747,13 @@ async function boot() {
  try {
   W.host = findDramaHost();
   if (!W.host && worldBuild) return openInWorld();
+  const trail = openTrail();   // 강의를 받는 동안 함께 연다
   let data;
   if (W.host) data = await bootWorld();
   else { const r = await api('/api/bootstrap'); if (!r.ok || !r.data?.lesson?.scene) throw new Error('boot'); data = r.data; }
   S.boot = data; S.csrf = data.csrfToken || ''; S.firstExposure = data.firstExposure !== false;
   S.maxSeconds = Math.max(5, Math.min(60, Number(data.limits?.maxSeconds) || 20));
-  if (S.trail === undefined) S.trail = setupTrail();
+  if (S.trail === undefined) S.trail = await trail;
  } catch {
   panel(h('div', { class: 'block' }, h('p', { class: 'lead' }, tx(W.host ? 'bootFailWorld' : 'bootFail')), h('button', { type: 'button', class: 'pill', on: { click: boot } }, tx('retry'))));
   return;
@@ -747,7 +763,19 @@ async function boot() {
  document.documentElement.style.setProperty('--backdrop', `url("${a.backdrop}")`);
  const firstVideo = sceneItems().find((x) => x.video); if (firstVideo) { ui.reply.src = firstVideo.video; ui.reply.preload = 'auto'; }
  updateChip();
+ if (TODAY) return startToday();
  intro();
+}
+
+// 「오늘」(깃발 뒤): today/screen.mjs가 기록을 읽어 첫 화면 대신 오늘 할 것을 보이고, 차례마다 아래 장면 함수를 그대로 부른다.
+// 못 불러오거나 첫날(오늘 전 드라마 기록 없음)이면 지금 첫 화면으로 간다.
+async function startToday() {
+ let mod = null;
+ try { if (TODAY) mod = await import('./today/screen.mjs'); } catch { mod = null; }
+ if (!mod) return intro();
+ try { return await mod.start({ S, W, ui, h, tx, anim, panel, cardIn, subs, stageMode, slate, hideSlate, hideMic, orbMode, newScope, live, sleep, choose, setPhase, pushStill, celebrate,
+  intro, runScene, runTransfer, runReview, sceneItems, studentItems, inWorld, newAttemptState, setupTrail: () => S.trail ?? null }); }
+ catch { S.today = null; return intro(); }
 }
 
 // WORLD 공개본을 게임 틀 밖에서 바로 연 경우 — 계정 · 기록 · 받아쓰기가 없으니 WORLD에서 열게 한다.
@@ -1009,7 +1037,7 @@ function micWaitPanel() {
   sub: h('span', { class: 'mic-hint' }, h('span', { class: 'fine' }, tx('micPreparingHint')), h('button', { type: 'button', class: 'link', on: { click: () => stopRecorder(true) } }, tx('cancel'))) });
 }
 async function captureAndSend(item, ctx, s) {
- S.maxSeconds = maxSecondsFor(ctx.phase === 'transfer' ? (isDelayed(item.id) ? S.boot.lesson.delayed : S.boot.lesson.transfer) : item);
+ S.maxSeconds = maxSecondsFor(ctx.phase === 'transfer' ? transferOf(item.id) : item);
  micWaitPanel();
  let tick = null;
  const out = await recordOnce(s, { onStart: () => { if (live(s)) { tick = recordingPanel(s); startHeldLoop(); } }, onTick: (sec) => tick?.(sec) });
@@ -1260,9 +1288,10 @@ async function retakeResult(item, r) {
 /* ───────── 틀린 장면 복습(설계 §18-4, 유호님 11-14) ───────── */
 // 첫 화면에서 고른 틀린 줄 하나: 표지 → 그 줄 앞 선배 대사(처음부터) → 내 차례(빈칸 카드 + 「지난번: 끝맺음」) → 판정된 첫 테이크 → 결과 + 튜터 카드.
 // 결과의 「다시 해 보기」는 같은 바퀴(같은 보임의 시도 2, 3…), 첫 화면에서 다시 고르면 새 바퀴다.
+// 「오늘」(깃발 뒤, S.today.review)이 연 복습은 같은 화면이고, 결과의 「마치기」가 「오늘」의 다음 차례로 간다. 깃발이 없으면 S.today가 없다.
 async function runReview(lineId) {
  const items = sceneItems(), idx = items.findIndex((x) => x.id === lineId), item = items[idx];
- if (!item || item.type !== 'student') return intro();
+ if (!item || item.type !== 'student') return S.today?.review ? S.today.leave() : intro();
  const again = S.review?.lineId === lineId;
  // 장면 줄 상태(빈칸 열림 · 어긋남 · 안 들림)는 복습 차례마다 비운다 — 「다시 해 보기」도 빈칸부터.
  S.lines.delete(lineId);
@@ -1270,7 +1299,14 @@ async function runReview(lineId) {
  if (!again) {
   // WORLD 줄당 테이크 상한(takes.mjs beginTake 9번)은 바퀴마다 센다.
   if (inWorld()) { W.attempts.attempts.delete(`review:${lineId}`); W.counts.delete(`review:${lineId}`); }
-  S.review = { lineId, mistake: (S.cards?.plan?.mistakes || []).find((m) => m.lineId === lineId) || null, trail: undefined, lastTakeId: null };
+  let mistake = (S.cards?.plan?.mistakes || []).find((m) => m.lineId === lineId) || null;
+  if (S.today?.review?.lineId === lineId) {
+   // 「오늘」이 연 복습: 단추를 누른 때 남긴 실수가 아니라 지금 기록의 실수를 쓴다 — 탭을 닫았다 같은 날 다시 열면 그사이 앞 시도로
+   // 닫혔거나 기준일이 옮겨졌을 수 있다(11-15 검수 P2-3). 지금 기록을 모르면 남긴 값을 쓴다.
+   const plan = inWorld() && S.trail ? cardsNow().plan : null;
+   mistake = plan ? plan.mistakes.find((m) => m.lineId === lineId) || null : S.today.review.mistake || null;
+  }
+  S.review = { lineId, mistake, trail: undefined, lastTakeId: null };
  }
  const s = newScope(); S.step = 'review'; S.render = null; S.cardKey = null;
  stageMode('still'); subs(null); hideMic(); panel(); setPhase('review', 0);
@@ -1307,7 +1343,8 @@ async function reviewResult(item, r) {
  const take = takeById(R.lastTakeId);
  const fresh = inWorld() && S.trail ? cardsNow() : null;
  if (fresh) S.cards = { ...(S.cards || {}), ...fresh };
- const others = (S.cards?.plan?.mistakes || []).filter((m) => m.lineId !== item.id && !S.reviewChain?.has(m.lineId));
+ const today = !!S.today?.review; // 「오늘」에서 연 복습 — 차례 하나만 하고 다음 차례로 간다
+ const others = today ? [] : (S.cards?.plan?.mistakes || []).filter((m) => m.lineId !== item.id && !S.reviewChain?.has(m.lineId));
  let checked = r.selfCheck || null;
  const render = () => choose(s, (go) => [stepper('review'), h('div', { class: 'director review' },
   h('p', { class: 'k' }, 'Review', h('b', {}, tx('reviewSlate'))),
@@ -1322,7 +1359,7 @@ async function reviewResult(item, r) {
   h('div', { class: 'card' }, h('p', { class: 'ko line', lang: 'ko' }, item.text), meaningOf(item) ? h('p', { class: 'mean', lang: meaningLang(item) }, meaningOf(item)) : null),
   tutor ? tutorCard(item, tutor, note) : null,
   h('div', { class: 'row aux' }, take ? mineBtn(take, s) : null, item.modelAudio ? soundBtn(tx('modelListen'), item.modelAudio, s) : null),
-  h('div', { class: 'row main' }, h('button', { type: 'button', class: 'pill', on: { click: () => go('home') } }, tx('reviewHome')),
+  h('div', { class: 'row main' }, h('button', { type: 'button', class: 'pill', on: { click: () => go('home') } }, tx(today ? 'finish' : 'reviewHome')),
    h('button', { type: 'button', class: 'ghost', data: { rec: '1' }, on: { click: () => go('again') } }, tx('mistakeRetry')),
    others.length ? h('button', { type: 'button', class: 'link', on: { click: () => go('next') } }, tx('reviewNext')) : null))]);
  for (;;) {
@@ -1334,7 +1371,7 @@ async function reviewResult(item, r) {
   leaveReview();
   if (v === 'next' && others.length) return runReview(others[0].lineId);
   S.reviewChain = null;
-  return intro();
+  return today && S.today ? S.today.finish() : intro();
  }
 }
 // 튜터 카드 「왜?」 — 규칙 한 문장(화면 언어) · 반말 → 높임 꼴 또는 핵심 말 · 근거(대본 칸 글 그대로). 생성하지 않는 저작 글이다(설계 §18-5, content.mjs TUTOR).
@@ -1354,22 +1391,24 @@ function tutorCard(item, t, note) {
 /* ───────── 새 상황 ───────── */
 // kind: 'transfer'(장면 뒤 B) · 'delayed'(첫 화면의 C) · 'held'(첫 화면의 남겨 둔 B — 마치면 첫 화면으로).
 async function runTransfer(kind = 'transfer', { rerender = false } = {}) {
- const delayed = kind === 'delayed', fromIntro = kind !== 'transfer';
+ // kind 'today'(깃발 뒤): 「오늘」이 고른 줄(S.today.item) — C면 C처럼, 아니면 그 줄의 새 상황. 마치면 「오늘」의 다음 차례로 간다.
+ const today = kind === 'today' && !!S.today?.item;
+ const delayed = kind === 'delayed' || (today && isDelayed(S.today.item.id)), fromIntro = kind !== 'transfer';
  const s = newScope(); S.step = 'transfer'; S.render = () => runTransfer(kind, { rerender: true });
  // tries: 녹음해 보낸 횟수(단추 모양용). spoke: 소리가 들린(또는 받아쓰기 없이 녹음한) 시도 수.
  // firstHinted: 첫 「말해 본 시도」가 시작될 때 모범이 공개돼 있었는지 — 첫 시도에서 한 번만 정하고 뒤 시도로 덮지 않는다.
- const slot = delayed ? 'delayedRun' : 'transfer';
+ const slot = delayed ? 'delayedRun' : today ? `today:${S.today.item.id}` : 'transfer';
  const T = S[slot] || (S[slot] = { tries: 0, spoke: 0, firstHinted: null, revealed: null, revealedBeforeFirst: false, last: null, selfCheck: null, unheard: 0 });
- T.fromIntro = fromIntro;
+ T.fromIntro = fromIntro; T.today = today;
  // C에 기록 없이 다시 들어오면 지난 안내(받아쓰기 꺼짐 · 다시 녹음 등)는 지우고 지금 상태로 새로 그린다 — 시도 수 · 모범 본 사실은 둔다(화면 검수 r2).
  // 언어 단추 · 동의 칩처럼 같은 화면을 다시 그릴 때(rerender)는 지금 안내와 「내 녹음 듣기」를 그대로 둔다.
  if (fromIntro && !rerender && !T.trail?.recorded) Object.assign(T, { last: null, lastTakeId: null, selfCheck: null, invalid: 0 });
  const markSpoken = (d) => {
   // 서버 take.hinted는 이전 실행(다시하기 전)의 모범 공개도 포함한다. 받아쓰기 없이 녹음한 경우는 이 창의 기억으로만 안다.
-  if (!T.spoke) T.firstHinted = d?.take ? (!!d.take.hinted || T.revealedBeforeFirst) : (!!T.revealed || (!delayed && S.revealedEver));
+  if (!T.spoke) T.firstHinted = d?.take ? (!!d.take.hinted || T.revealedBeforeFirst) : (!!T.revealed || (!delayed && !todayLine(tr.id) && S.revealedEver));
   T.spoke += 1;
  };
- const tr = delayed ? S.boot.lesson.delayed : S.boot.lesson.transfer;
+ const tr = today ? transferOf(S.today.item.id) : delayed ? S.boot.lesson.delayed : S.boot.lesson.transfer;
  stageMode('still'); subs(null); hideMic(); S.cardKey = null; panel();
  // 표지가 사라진 뒤에 카드가 올라온다(겹치지 않게).
  if (T.tries === 0 && !T.introShown) { T.introShown = true; slate(tx(delayed ? 'delayedTitle' : 'transferTitle'), { k: 'New situation', ms: 1200 }); await sleep(s, 1650); if (!live(s)) return; hideSlate(); }
@@ -1400,10 +1439,11 @@ async function runTransfer(kind = 'transfer', { rerender = false } = {}) {
   if (!live(s) || v == null) return;
   // C · 남겨 둔 B를 마치면 첫 화면으로 — 기록이 남았으면 카드를 거둔다(Atlas가 그 문항을 본 것으로 안다), 아니면 카드가 남는다.
   if (v === 'finish') {
+   if (today) { S.trail?.flush(); return S.today.finish(T); }
    if (fromIntro) { if (T.trail?.recorded && S.cards) S.cards = { ...S.cards, [delayed ? 'delayed' : 'held']: false }; S.trail?.flush(); return backToIntro(kind); }
    return wrap();
   }
-  if (v === 'later') return backToIntro(kind);
+  if (v === 'later') return today ? S.today.leave(T) : backToIntro(kind);
   if (v === 'held') return leaveHeld(T);
   if (v === 'hint') { await revealModel(s, T, tr); if (!live(s)) return; continue; }
   if (v === 'same' || v === 'differs') { T.selfCheck = v; if (v === 'differs') T.trail?.excludeLast(); continue; }
@@ -1447,6 +1487,7 @@ function heldPanel(s, T) {
 }
 // B를 쓰지 않고 떠난다 — 장면 뒤면 마침 화면(「남겨 뒀어요」), 첫 화면에서 왔으면 첫 화면. 첫 화면 카드는 기록으로 다시 정한다.
 function leaveHeld(T) {
+ if (T.today && S.today) return S.today.leave(T);
  T.deferred = true; if (S.cards) S.cards = { ...S.cards, held: null }; S.trail?.flush();
  return T.fromIntro ? backToIntro('held') : wrap();
 }
@@ -1479,9 +1520,9 @@ function transferPanel(s, tr, T) {
  else if (d) {
   const lines = [];
   if (T.selfCheck === 'differs') lines.push(h('p', { class: 'fine' }, tx('differsAck')));
-  else if (obs?.kind === 'pass') lines.push(h('p', { class: 'lead' }, tx('transferPass')));
+  else if (obs?.kind === 'pass') lines.push(h('p', { class: 'lead' }, (todayLine(tr.id) && S.today.text?.transferPass) || tx('transferPass')));
   // 새 상황에서는 모범을 열기 전 한국어 답 낱말을 보이지 않는다 — missing 노트는 낱말 없는 안내로.
-  else if (obs?.kind === 'note' && obs.note) { const a = obs.note.kind === 'missing' ? tx('transferMissing') : noteLines(obs.note)[0]; lines.push(h('p', { class: 'lead' }, a), h('p', { class: 'fine' }, tx('noteHedge'))); }
+  else if (obs?.kind === 'note' && obs.note) { const a = obs.note.kind === 'missing' ? (todayLine(tr.id) && S.today.text?.transferMissing) || tx('transferMissing') : noteLines(obs.note)[0]; lines.push(h('p', { class: 'lead' }, a), h('p', { class: 'fine' }, tx('noteHedge'))); }
   else lines.push(h('p', { class: 'lead' }, tx('transferPending')));
   outcome = h('div', { class: 'result' },
    d.transcript ? h('div', { class: 'heard' }, h('p', { class: 'fine' }, tx('heardAs')), h('p', { class: 'ko', lang: 'ko' }, d.transcript)) : null,
@@ -1527,7 +1568,9 @@ async function revealModel(s, T, tr = S.boot.lesson.transfer) {
  }
  const epoch = S.epoch;
  let r;
- if (inWorld()) { attemptsFor(tr.id).transferRevealed = true; r = { ok: true, data: isDelayed(tr.id) ? W.lesson.delayedReveal : W.lesson.reveal }; }
+ // 「오늘」이 연 처음 보는 대사의 모범은 그 줄의 원고 글이다(녹음 모범은 없다).
+ if (todayLine(tr.id)) { attemptsFor(tr.id).transferRevealed = true; r = { ok: true, data: { text: tr.text, modelAudio: null } }; }
+ else if (inWorld()) { attemptsFor(tr.id).transferRevealed = true; r = { ok: true, data: isDelayed(tr.id) ? W.lesson.delayedReveal : W.lesson.reveal }; }
  else { try { r = await api('/api/reveal', { method: 'POST', json: { lineId: tr.id }, signal: s.signal }); } catch { r = null; } }
  if (!live(s) || epoch !== S.epoch) return;
  if (!r?.ok || !r.data?.text) { await ask({ title: tx('apiDown'), buttons: [{ label: tx('close'), value: 'ok', primary: true }] }); return; }
@@ -1535,7 +1578,7 @@ async function revealModel(s, T, tr = S.boot.lesson.transfer) {
  T.revealed = { text: r.data.text, modelAudio: r.data.modelAudio || null };
  T.trail?.help('answer');
  if (!T.spoke) T.revealedBeforeFirst = true;
- if (!isDelayed(tr.id)) S.revealedEver = true;
+ if (!isDelayed(tr.id) && !todayLine(tr.id)) S.revealedEver = true;
 }
 
 /* ───────── 마침 ───────── */
