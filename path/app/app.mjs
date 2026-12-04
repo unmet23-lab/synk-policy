@@ -4647,6 +4647,26 @@ var RULES = Object.freeze([
   { id: "finance-topik4-waiver", kind: "finance-waiver", topik: 4, status: "announced", basis: "2026-10-07", source: MOJ_2026, checkedAt: "2026-12-04" }
 ].map(Object.freeze));
 var L2 = (ko, en) => Object.freeze({ ko, en });
+var ACCREDIT_STATUS = Object.freeze(["top", "certified", "unlisted", "restricted"]);
+var ACCREDIT_2025 = Object.freeze({
+  title: L2("교육부 · 법무부 2026-02-12 보도자료(2025년 교육국제화역량 인증 결과)", "Ministry of Education and Ministry of Justice press release, 2026-02-12 (2025 accreditation results)"),
+  url: "https://www.moj.go.kr/bbs/moj/182/603491/artclView.do"
+});
+var accredited = (status) => Object.freeze({ status, round: 2025, source: ACCREDIT_2025, checkedAt: "2026-12-04" });
+var ACCREDIT_COURSE = Object.freeze({ language: L2("어학연수과정", "language program"), undergraduate: L2("학위과정", "degree program") });
+function accreditationLine(p) {
+  const a = p && p.accreditation;
+  if (!a) return null;
+  const c = ACCREDIT_COURSE[p.level] || ACCREDIT_COURSE.undergraduate;
+  if (a.status === "top") return L2(`교육부와 법무부의 ${a.round}년 평가에서 우수 인증 대학으로 뽑혔어요(${c.ko}).`, `Top-certified by the Ministries of Education and Justice in the ${a.round} review (${c.en}).`);
+  if (a.status === "certified") return L2(`교육부와 법무부가 인증한 대학이에요(${a.round}년 평가, ${c.ko}). 우수 인증 대학은 아니에요.`, `Certified by the Ministries of Education and Justice (${a.round} review, ${c.en}). Not a top-certified university.`);
+  if (a.status === "restricted") return L2(`${a.round}년 평가에서 비자정밀 심사대학으로 정해져 1년 동안 비자 발급이 원칙적으로 막혀요.`, `Named a visa-restricted university in the ${a.round} review: as a rule, no student visas are issued for one year.`);
+  return L2(`${a.round}년 인증 대학 명단(${c.ko})에 없어요. 비자 심사에서 대학의 관리 능력과 내 학력 · 재정을 더 따져요.`, `Not on the ${a.round} certified list (${c.en}). Visa screening looks more closely at the school and at your education and finances.`);
+}
+function accreditationShort(p) {
+  const s = p && p.accreditation && p.accreditation.status;
+  return s === "top" ? L2("우수 인증", "Top-certified") : s === "certified" ? L2("인증", "Certified") : s === "restricted" ? L2("비자정밀 심사", "Visa-restricted") : s === "unlisted" ? L2("명단에 없음", "Not listed") : null;
+}
 var MONEY_PERIODS = Object.freeze(["perSemester", "perYear", "oneTime"]);
 var YEARLY_COSTS = Object.freeze({ tuition: "perYear", dorm: "perYear", living: "perYear" });
 var ENTRY_AWARDS = Object.freeze({ ...YEARLY_COSTS, won: "perSemester", tuitionRate: "perSemester" });
@@ -4693,7 +4713,7 @@ var PROGRAMS = Object.freeze([
     costs: { tuition: 64e5, dorm: 18e5, living: 6e6 },
     scholarship: [{ topik: 3, tuitionRate: 0.3 }, { topik: 4, tuitionRate: 0.5 }],
     applyOpens: "2027-01-21",
-    certified: false,
+    accreditation: null,
     source: null,
     checkedAt: null
   },
@@ -4712,7 +4732,7 @@ var PROGRAMS = Object.freeze([
     costs: { tuition: 52e5, dorm: 16e5, living: 54e5 },
     scholarship: [],
     applyOpens: "2026-12-31",
-    certified: false,
+    accreditation: null,
     source: null,
     checkedAt: null
   },
@@ -4734,7 +4754,7 @@ var PROGRAMS = Object.freeze([
     costs: { tuition: 68e5, dorm: 2e6, living: 66e5 },
     scholarship: [{ topik: 4, tuitionRate: 0.4 }, { topik: 5, tuitionRate: 0.6 }],
     applyOpens: "2027-02-04",
-    certified: false,
+    accreditation: null,
     source: null,
     checkedAt: null
   },
@@ -4778,7 +4798,7 @@ var PROGRAMS = Object.freeze([
     applyOpens: null,
     applyRounds: [["2026-09-21", "2026-10-02"], ["2026-11-09", "2026-11-20"]],
     applyNote: L2("2027년 3월 입학 접수는 2026-11-20에 끝났어요. 9월 입학 요강은 아직 나오지 않았어요.", "Applications for March 2027 closed on 2026-11-20. The guide for September entry has not been published yet."),
-    certified: false,
+    accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
     source: { title: L2("전북대학교 2027학년도 전기 학부 외국인특별전형 모집요강", "Jeonbuk National University, Spring 2027 undergraduate international admissions guide"), url: "https://ioffice.jbnu.ac.kr/bbs/ioffice/5310/401304/artclView.do" }
@@ -4814,7 +4834,7 @@ var PROGRAMS = Object.freeze([
     applyOpens: null,
     applyRounds: [["2026-11-30", "2026-12-11"], ["2026-12-12", "2026-12-25"]],
     applyNote: L2("봄학기 접수는 2026-11-30부터예요. 1차 마감은 12-11, 2차 마감은 12-25예요. 수업은 2027-03-02에 시작해요. 일정은 바뀔 수 있어요.", "Spring term applications open on 2026-11-30. The first deadline is 12-11 and the second is 12-25. Classes start on 2027-03-02. Dates may change."),
-    certified: false,
+    accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
     source: { title: L2("전북대학교 한국어학당 한국어 연수과정 안내", "Jeonbuk National University Korean Language Institute program guide"), url: "https://wz3.jbnu.ac.kr/lec_korean/10877/subview.do" }
@@ -4860,7 +4880,7 @@ var PROGRAMS = Object.freeze([
       "1차 접수(2026-11-23~11-27)는 끝났어요. 2차는 2026-12-28부터 12-31까지예요. 방문이나 우편으로 접수해요. 요강 파일 이름에 「(안)」이 붙어 있어 일정이 바뀔 수 있어요.",
       "Round 1 (2026-11-23 to 11-27) has closed. Round 2 runs 2026-12-28 to 12-31. Apply in person or by post. The guide file is marked as a draft, so dates may change."
     ),
-    certified: false,
+    accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
     source: { title: L2("원광대학교 2027학년도 1학기(3월) 외국인 학부 신(편)입학 모집요강", "Wonkwang University, Spring 2027 undergraduate international admissions guide"), url: "https://ipsi.wku.ac.kr/detail.do?menuurl=qBExJT7yxTZkr1QAFxkj1g%3D%3D&board_seq=9786" }
@@ -4903,7 +4923,7 @@ var PROGRAMS = Object.freeze([
     applyOpens: null,
     applyRounds: [["2026-12-01", "2026-12-24"]],
     applyNote: L2("봄학기 서류 접수는 2026-12-01부터 12-24까지예요. 수업은 2027-03-02에 시작해요. 일정은 바뀔 수 있어요.", "Documents for the spring term are accepted from 2026-12-01 to 12-24. Classes start on 2027-03-02. Dates may change."),
-    certified: false,
+    accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
     source: { title: L2("2026 원광대학교 한국문화교육센터 모집요강", "Wonkwang University Korean Culture Education Center admissions guide, 2026"), url: "https://ipsi.wku.ac.kr/detail.do?menuurl=8pYtphfeWm2Bb85hdKCTcQ%3D%3D&board_seq=7060" }
@@ -4946,7 +4966,7 @@ var PROGRAMS = Object.freeze([
     applyOpens: null,
     applyRounds: [["2026-10-12", "2026-10-21"], ["2026-12-01", "2026-12-11"], ["2027-01-04", "2027-01-13"]],
     applyNote: L2("1차 접수는 끝났어요. 2차는 2026-12-01부터 12-11까지, 3차는 2027-01-04부터 01-13까지예요. 서류는 기한까지 국제처에 도착해야 해요.", "Round 1 has closed. Round 2 runs 2026-12-01 to 12-11 and round 3 runs 2027-01-04 to 01-13. Documents must arrive at the international office by the deadline."),
-    certified: false,
+    accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
     source: { title: L2("2027학년도 전주대학교 전기 외국인 신 · 편입학 특별전형 모집요강", "Jeonju University, Spring 2027 international admissions guide"), url: "https://www.jj.ac.kr/global/admission/guidelines.do" }
@@ -4980,6 +5000,7 @@ var isHttps = (v) => {
   }
 };
 var isSource = (v) => isObj3(v) && isPair(v.title) && isHttps(v.url);
+var isAccreditation = (a, example) => a === null || !example && isObj3(a) && ACCREDIT_STATUS.includes(a.status) && Number.isInteger(a.round) && a.round >= 2012 && a.round <= 2100 && isSource(a.source) && isDay(a.checkedAt);
 var fail4 = (m) => {
   throw new TypeError("Invalid study data: " + m);
 };
@@ -5095,7 +5116,8 @@ function validateStudyData(rules, programs) {
       last = s.topik;
       lastAmount = amount;
     }
-    if (!(p.applyOpens === null || isDay(p.applyOpens)) || typeof p.certified !== "boolean") fail4("program dates " + p.id);
+    if (!(p.applyOpens === null || isDay(p.applyOpens))) fail4("program dates " + p.id);
+    if (!isAccreditation(p.accreditation, p.example)) fail4("program accreditation " + p.id);
     if (!(p.applyCloses === void 0 || p.applyCloses === null || isDay(p.applyCloses) && (!p.applyOpens || p.applyCloses >= p.applyOpens))) fail4("program close date " + p.id);
     if (p.applyRounds !== void 0) {
       let prev = "";
@@ -5105,9 +5127,7 @@ function validateStudyData(rules, programs) {
         prev = r[1];
       }
     }
-    if (p.example) {
-      if (p.certified) fail4("example cannot be certified " + p.id);
-    } else if (!isSource(p.source) || !isDay(p.checkedAt)) fail4("real program needs a source " + p.id);
+    if (!p.example && (!isSource(p.source) || !isDay(p.checkedAt))) fail4("real program needs a source " + p.id);
     if (!p.example && !isDay(p.postedAt)) fail4("real program needs postedAt " + p.id);
     if (p.example && p.postedAt !== void 0) fail4("example program has postedAt " + p.id);
     if (!seenFinance.has(p.visa + "/" + p.region)) fail4("no finance rule for " + p.id);
@@ -5964,17 +5984,20 @@ var JJ_UG = freeze({
 var PROGRAM_DOCS = freeze({ "jbnu-ug": JBNU_UG, "jbnu-lang": JBNU_LANG, "wku-ug": WKU_UG, "wku-lang": WKU_LANG, "jj-ug": JJ_UG });
 var SPONSOR_CHECK = L3("KVAC 누리집에 「우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 97만 원이 한 달 소득인지 다른 기준인지도 문장만으로는 확실하지 않아요. 둘 다 KVAC에 물어보세요.", "KVAC says this does not apply to top-certified universities. The text also does not make clear whether ₩970,000 is a monthly income or another measure. Ask KVAC about both.");
 var EXEMPT = L3("KVAC 누리집에 「우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내 대학이 해당되는지는 KVAC에 물어보세요.", "KVAC says this does not apply to top-certified universities. Ask KVAC whether your university counts.");
+var top = (rest = null, otherExempt = false) => freeze({ rest, otherExempt });
+var SPONSOR_REST = L3("97만 원이 한 달 소득인지 다른 기준인지 문장만으로는 확실하지 않아요. KVAC에 물어보세요.", "The text does not make clear whether ₩970,000 is a monthly income or another measure. Ask KVAC.");
+var ESSAY_REST = L3("KVAC 누리집에 전액 장학생도 내지 않는다고 적혀 있어요. 전액 장학생이면 KVAC에 물어보세요.", "KVAC says full scholarship holders do not need it either. If you have a full scholarship, ask KVAC.");
 var EXEMPT_D4 = L3("KVAC 누리집에 「* 우수인증대학 제외」라고 적혀 있어요. 내 대학이 해당되는지는 KVAC에 물어보세요.", "KVAC says this does not apply to top-certified universities. Ask KVAC whether your university counts.");
 var visaCommon = (p, src) => [
   doc(`${p}-form`, "visa", L3("사증발급신청서(비자 신청서)", "Visa application form")),
   doc(`${p}-photo`, "visa", L3("컬러사진(3.5 × 4.5cm)", "Colour photo (3.5 × 4.5 cm)"), { when: L3("최근 6개월 안에 찍은 것", "Taken within the last 6 months"), note: L3("흰색이나 황백색 배경, 정면, 선글라스 · 모자 없이 눈과 귀가 보여야 해요.", "White or off-white background, facing forward, no sunglasses or hat, eyes and ears visible.") }),
   doc(`${p}-passport`, "visa", L3("여권과 여권 사본 1매", "Passport and one copy"), { when: L3("접수일부터 6개월 이상 남아 있어야 해요.", "At least 6 months of validity from the application date.") }),
-  doc(`${p}-essay`, "visa", L3("자기소개서(KVAC 서식, 본인 서명)", "Self-introduction (KVAC form, signed by you)"), { unclear: L3("KVAC 누리집에 「전액 장학생 및 우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내가 해당되는지는 KVAC에 물어보세요.", "KVAC says this does not apply to full scholarship holders and top-certified universities. Ask KVAC whether that includes you.") }),
+  doc(`${p}-essay`, "visa", L3("자기소개서(KVAC 서식, 본인 서명)", "Self-introduction (KVAC form, signed by you)"), { unclear: L3("KVAC 누리집에 「전액 장학생 및 우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내가 해당되는지는 KVAC에 물어보세요.", "KVAC says this does not apply to full scholarship holders and top-certified universities. Ask KVAC whether that includes you."), top: top(ESSAY_REST, true) }),
   doc(`${p}-admission`, "visa", L3("표준입학허가서", "Standard certificate of admission"), { from: L3("합격한 대학이 보내 줘요.", "Sent by the university after admission."), when: L3("유효기간 3개월", "Valid for 3 months") }),
   doc(`${p}-bizreg`, "visa", L3("교육기관 사업자등록증 사본", "Copy of the school’s business registration"), { from: L3("대학에서 받아요.", "From the university."), when: L3("최근 6개월 안에 발급된 것", "Issued within the last 6 months") })
 ];
 var visaTail = (p) => [
-  doc(`${p}-sponsor`, "visa", L3("유학경비 부담능력 입증자료", "Proof that your sponsor can pay"), { note: L3("기본은 부모가 입증해요(부모가 없을 때만 형제자매). 유학경비 지원확인서, 신분증과 관계 증명, 사업자는 납세증명서(etax.mta.mn 영문)와 법인상세조회서(E-Mongolia), 직장인은 사회보험료 납부확인서와 재직증명서 원본, 그 밖에는 최근 3개월 은행거래내역서예요. KVAC 누리집에는 「재정능력 총액이 97만 원(250만 투그릭) 이상」이고 최근 6개월 사회보험료 납부내역으로 월평균 소득을 계산한다고 적혀 있어요. 입증하는 사람의 소득 조건으로 읽혀요. KVAC 누리집에서 예치증명서가 아니라 이 서류에 적힌 조건이에요.", "Usually your parents (siblings only if there are no parents): a support confirmation, IDs and proof of relationship; business owners add a tax certificate (English, etax.mta.mn) and a company record (E-Mongolia); employees add social insurance records and an original employment certificate; otherwise 3 months of bank statements. KVAC says the “total financial ability” must be at least ₩970,000 (MNT 2,500,000), with average monthly income taken from 6 months of social insurance. This reads as the sponsor’s income. It is listed separately from the deposit."), unclear: SPONSOR_CHECK }),
+  doc(`${p}-sponsor`, "visa", L3("유학경비 부담능력 입증자료", "Proof that your sponsor can pay"), { note: L3("기본은 부모가 입증해요(부모가 없을 때만 형제자매). 유학경비 지원확인서, 신분증과 관계 증명, 사업자는 납세증명서(etax.mta.mn 영문)와 법인상세조회서(E-Mongolia), 직장인은 사회보험료 납부확인서와 재직증명서 원본, 그 밖에는 최근 3개월 은행거래내역서예요. KVAC 누리집에는 「재정능력 총액이 97만 원(250만 투그릭) 이상」이고 최근 6개월 사회보험료 납부내역으로 월평균 소득을 계산한다고 적혀 있어요. 입증하는 사람의 소득 조건으로 읽혀요. KVAC 누리집에서 예치증명서가 아니라 이 서류에 적힌 조건이에요.", "Usually your parents (siblings only if there are no parents): a support confirmation, IDs and proof of relationship; business owners add a tax certificate (English, etax.mta.mn) and a company record (E-Mongolia); employees add social insurance records and an original employment certificate; otherwise 3 months of bank statements. KVAC says the “total financial ability” must be at least ₩970,000 (MNT 2,500,000), with average monthly income taken from 6 months of social insurance. This reads as the sponsor’s income. It is listed separately from the deposit."), unclear: SPONSOR_CHECK, top: top(SPONSOR_REST) }),
   doc(`${p}-civil`, "visa", L3("혼인관계증명서(만 19세 미만은 출생등록증명서)", "Marriage record (under 19: birth registration certificate)"), { from: L3("E-Mongolia에서 외국어로 발급해요.", "Issued in a foreign language from E-Mongolia.") }),
   doc(`${p}-birth`, "visa", L3("출생증명서", "Birth certificate")),
   doc(`${p}-crime`, "visa", L3("범죄경력증명서", "Criminal record certificate"), { from: L3("E-Mongolia에서 외국어로 발급해요.", "Issued in a foreign language from E-Mongolia."), only: only("만 18세 이상이고 처음 신청하는 사람만", "Only if you are 18 or older and applying for the first time") }),
@@ -5982,16 +6005,17 @@ var visaTail = (p) => [
   doc(`${p}-school`, "visa", L3("최종학교 졸업 · 성적증명서 원본(아포스티유)", "Original graduation certificate and transcript (apostille)"), { note: L3("아포스티유를 받은 학력 서류, 또는 영사확인을 받은 서류예요. KVAC 누리집에는 「한∙몽 졸업자의 경우 원본 가능」이라고도 적혀 있어요. 누구를 말하는지 문구가 분명하지 않으니 원본으로 내려면 KVAC에 먼저 물어보세요.", "Apostilled education documents, or documents with consular confirmation. The KVAC page also says 「한∙몽 졸업자의 경우 원본 가능」 (originals allowed for “Korea–Mongolia graduates”). It is unclear who this covers, so ask KVAC before submitting originals.") }),
   doc(`${p}-language`, "visa", L3("어학능력 입증서류", "Language proof"), { only: only("어학능력 요건이 있는 대학에 가는 사람만", "Only if your university has a language requirement") })
 ];
+var KVAC_ONLY_2027 = L3("2027년 1월 1일부터는 KVAC에서만 신청을 받고, 남에게 맡길 때는 대사관에 등록한 업체만 쓸 수 있어요(주몽골 한국대사관 2026-11-23 공고).", "From Jan 1, 2027, applications are accepted only at KVAC, and anyone filing for you must be an agency registered with the embassy (Korean Embassy in Mongolia notice, 2026-11-23).");
 var VISA_DOCS = freeze({
   "D-2": freeze({
     id: "docs-visa-d2",
     name: L3("유학(D-2)", "Student (D-2)"),
     source: KVAC_D22,
     checkedAt: "2026-12-04",
-    rules: [L3("몽골어 서류는 번역본 원본에 번역자 신분증 사본과 번역자 확인서를 붙여요. 신청은 비자신청센터(KVAC)나 공인대행법인에 본인이 직접 가는 것이 원칙이에요.", "Mongolian documents need an original translation with the translator’s ID copy and the translator confirmation form. You apply in person at the visa center (KVAC) or an authorized agency as a rule.")],
+    rules: [L3("몽골어 서류는 번역본 원본에 번역자 신분증 사본과 번역자 확인서를 붙여요. 신청은 비자신청센터(KVAC)나 공인대행법인에 본인이 직접 가는 것이 원칙이에요.", "Mongolian documents need an original translation with the translator’s ID copy and the translator confirmation form. You apply in person at the visa center (KVAC) or an authorized agency as a rule."), KVAC_ONLY_2027],
     docs: [
       ...visaCommon("visa-d2"),
-      doc("visa-d2-deposit", "visa", L3("예치증명서와 몽골 계좌 거래내역서", "Deposit certificate and Mongolian bank statement"), { when: L3("비자 신청일 기준 14일 안에 발급, 같은 금액을 30일 이상 유지", "Issued within 14 days of the visa application; keep the amount for at least 30 days"), note: L3("수도권 대학 2,000만 원, 비수도권 대학 1,600만 원 이상이에요. 본인이나 부모의 몽골 은행 계좌 거래내역서를 함께 내요. 대학에 내는 잔고 증명과는 명의 · 기한 · 부수가 다를 수 있어요.", "₩20,000,000 for Seoul-area universities, ₩16,000,000 elsewhere, plus the statement of your own or a parent’s Mongolian bank account. Owner, validity and copies can differ from the bank certificate the university asks for."), unclear: EXEMPT }),
+      doc("visa-d2-deposit", "visa", L3("예치증명서와 몽골 계좌 거래내역서", "Deposit certificate and Mongolian bank statement"), { when: L3("비자 신청일 기준 14일 안에 발급, 같은 금액을 30일 이상 유지", "Issued within 14 days of the visa application; keep the amount for at least 30 days"), note: L3("수도권 대학 2,000만 원, 비수도권 대학 1,600만 원 이상이에요. 본인이나 부모의 몽골 은행 계좌 거래내역서를 함께 내요. 대학에 내는 잔고 증명과는 명의 · 기한 · 부수가 다를 수 있어요.", "₩20,000,000 for Seoul-area universities, ₩16,000,000 elsewhere, plus the statement of your own or a parent’s Mongolian bank account. Owner, validity and copies can differ from the bank certificate the university asks for."), unclear: EXEMPT, top: top() }),
       ...visaTail("visa-d2")
     ]
   }),
@@ -6000,11 +6024,11 @@ var VISA_DOCS = freeze({
     name: L3("어학연수(D-4-1)", "Language trainee (D-4-1)"),
     source: KVAC_D42,
     checkedAt: "2026-12-04",
-    rules: [L3("몽골어 서류는 번역본 원본에 번역자 신분증 사본과 번역자 확인서를 붙여요. 신청은 비자신청센터(KVAC)나 공인대행법인에 본인이 직접 가는 것이 원칙이에요.", "Mongolian documents need an original translation with the translator’s ID copy and the translator confirmation form. You apply in person at the visa center (KVAC) or an authorized agency as a rule.")],
+    rules: [L3("몽골어 서류는 번역본 원본에 번역자 신분증 사본과 번역자 확인서를 붙여요. 신청은 비자신청센터(KVAC)나 공인대행법인에 본인이 직접 가는 것이 원칙이에요.", "Mongolian documents need an original translation with the translator’s ID copy and the translator confirmation form. You apply in person at the visa center (KVAC) or an authorized agency as a rule."), KVAC_ONLY_2027],
     docs: [
       ...visaCommon("visa-d4"),
       doc("visa-d4-plan", "visa", L3("연수계획서와 연수과정 운영 현황", "Training plan and program overview"), { from: L3("대학이 준비해요.", "Prepared by the university.") }),
-      doc("visa-d4-deposit", "visa", L3("예치증명서와 몽골 은행잔고증명서", "Deposit certificate and Mongolian bank balance certificate"), { when: L3("비자 신청일 기준 2주 안에 발급, 같은 금액을 30일 이상 유지", "Issued within 2 weeks of the visa application; keep the amount for at least 30 days"), note: L3("수도권 대학 1,000만 원, 비수도권 대학 800만 원 이상이에요. KVAC 누리집의 문장이 「800만원 이상(비」에서 끊겨 있어요. 대학에 내는 잔고 증명과는 명의 · 기한 · 부수가 다를 수 있어요.", "₩10,000,000 for Seoul-area universities, ₩8,000,000 elsewhere. The KVAC sentence is cut off after “₩8,000,000 or more (non-”. Owner, validity and copies can differ from the bank certificate the university asks for."), unclear: EXEMPT_D4 }),
+      doc("visa-d4-deposit", "visa", L3("예치증명서와 몽골 은행잔고증명서", "Deposit certificate and Mongolian bank balance certificate"), { when: L3("비자 신청일 기준 2주 안에 발급, 같은 금액을 30일 이상 유지", "Issued within 2 weeks of the visa application; keep the amount for at least 30 days"), note: L3("수도권 대학 1,000만 원, 비수도권 대학 800만 원 이상이에요. KVAC 누리집의 문장이 「800만원 이상(비」에서 끊겨 있어요. 대학에 내는 잔고 증명과는 명의 · 기한 · 부수가 다를 수 있어요.", "₩10,000,000 for Seoul-area universities, ₩8,000,000 elsewhere. The KVAC sentence is cut off after “₩8,000,000 or more (non-”. Owner, validity and copies can differ from the bank certificate the university asks for."), unclear: EXEMPT_D4, top: top() }),
       ...visaTail("visa-d4")
     ]
   })
@@ -6030,10 +6054,26 @@ var translateKindOf = (docId) => {
 };
 var translateKindChoice = (docId) => translateEntry(docId) === "either";
 var visaFor = (program) => program && program.level === "language" ? "D-4-1" : "D-2";
+var COURSE = freeze({ language: L3("어학연수과정", "language program"), undergraduate: L3("학위과정", "degree program") });
+function visaDocsFor(program) {
+  const vd = VISA_DOCS[visaFor(program)];
+  const a = program ? program.accreditation : null;
+  if (!a || a.status !== "top" && a.status !== "certified") return vd;
+  const isTop = a.status === "top", course = COURSE[program.level] || COURSE.undergraduate;
+  const why = (d) => isTop ? L3(`이 대학은 ${a.round}년 평가의 우수 인증 대학이라 KVAC 안내대로면 이 서류를 내지 않아요.`, `This university is top-certified in the ${a.round} review, so by the KVAC list you do not need this document.`) : d.top.otherExempt ? L3(`이 대학은 ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니라서 우수 인증 대학 예외는 받을 수 없어요.`, `This university is certified for its ${course.en} in the ${a.round} review but is not top-certified, so the top-certified exception does not apply.`) : L3(`이 대학은 ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니라서 이 서류를 내야 해요.`, `This university is certified for its ${course.en} in the ${a.round} review but is not top-certified, so you need this document.`);
+  const docs = vd.docs.map((d) => !d.top ? d : freeze({
+    ...d,
+    note: d.note ? L3(`${d.note.ko} ${why(d).ko}`, `${d.note.en} ${why(d).en}`) : why(d),
+    // 우수 인증 대학이면 서류를 내지 않으니 남는 물음(97만 원 기준, 전액 장학생 예외)도 물을 까닭이 없다.
+    unclear: isTop ? null : d.top.rest,
+    only: isTop ? d.only || only("우수 인증 대학이 아닌 대학에 가는 사람만", "Only if your university is not top-certified") : d.only
+  }));
+  return freeze({ ...vd, docs: freeze(docs) });
+}
 function docsFor(program) {
   const pd = program && PROGRAM_DOCS[program.id];
   if (!pd) return null;
-  const visa = VISA_DOCS[visaFor(program)];
+  const visa = visaDocsFor(program);
   const fits = (d) => !d.only;
   const all = [...pd.docs, ...visa.docs];
   return { program: pd, visa, all, mine: all.filter(fits), notMine: all.filter((d) => !fits(d)) };
@@ -7218,7 +7258,7 @@ function buildAdmissionPlan({
   const documentGuide = guideInfo(programDocs, asOf);
   const hasVisaGuide = visaApplicationCountry === "MN" && nationality === "MN";
   const visaType = visaFor(program);
-  const visaDocs = hasVisaGuide ? VISA_DOCS[visaType] : null;
+  const visaDocs = hasVisaGuide ? visaDocsFor(program) : null;
   const visaGuide = visaDocs ? guideInfo(visaDocs, asOf) : null;
   const docs = visaDocs ? [...programDocs.docs, ...visaDocs.docs] : programDocs.docs;
   const marked = profileDocumentMarks(profile2, docs);
@@ -8097,7 +8137,7 @@ function pathTarget(view, T2 = ctx2(view)) {
   const all = plan.checklist;
   const set = {
     program: documentGuide,
-    visa: plan.visaGuide ? VISA_DOCS[plan.visa.type] : null,
+    visa: plan.visaGuide ? visaDocsFor(program) : null,
     all,
     mine: all.filter((d) => d.requirement === "required"),
     notMine: all.filter((d) => d.requirement === "conditional")
@@ -8814,6 +8854,7 @@ function programItems(p) {
       q.topik ? L7(`필요한 한국어: TOPIK ${q.topik}급 이상.`, `Korean needed: TOPIK level ${q.topik} or higher.`) : L7("한국어 성적이 없어도 지원할 수 있어요.", "You can apply without a Korean test score."),
       q.gradePct ? L7(`고교 성적: 평균 ${q.gradePct}% 이상.`, `School grades: average of ${q.gradePct}% or higher.`) : null,
       p.requiresNote || null,
+      accreditationLine(p),
       p.partner ? null : L7("SYNK와 협약한 대학은 아니에요. 대학이 공개한 모집 요강에서 옮겼어요.", "Not a SYNK partner university. Taken from the university’s published admissions guide.")
     ])
   });
@@ -9345,7 +9386,7 @@ function renderAsk(view) {
   const T2 = tools(view), ask = view.ask || {};
   const head3 = `<header class="sx-head"><p class="sx-kicker">${esc11(T2.P(M3.kicker))}</p><h1 class="sx-title page-title" id="ask-title" tabindex="-1">${esc11(T2.P(M3.title))}</h1>${T2.both(M3.lead, "p", "sx-lead")}</header>`;
   const acct = ask.notice === "account" ? T2.both(M3.account, "p", "sx-store is-warn", ' role="status"') : "";
-  const top = `${urgentEntry(view)}${view.urgent?.open ? renderUrgentCard(view) : ""}${acct}`;
+  const top2 = `${urgentEntry(view)}${view.urgent?.open ? renderUrgentCard(view) : ""}${acct}`;
   let body2;
   if (view.off) body2 = `${T2.both(M3.offNote, "p", "sx-store is-warn", ' role="status"')}${officialEntry(view, T2)}`;
   else if (!view.signedIn) body2 = `${T2.both(M3.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${esc11(T2.P(M3.signInBtn))}</button>${officialEntry(view, T2)}`;
@@ -9355,7 +9396,7 @@ function renderAsk(view) {
   else if (!ask.consent) body2 = askConsent(view, T2);
   else body2 = chat(view, T2);
   const again = view.signedIn && ask.age && !view.off && ask.phase !== "sending" ? `<p class="sx-fine"><button type="button" class="sx-link" data-action="askAgeReset">${esc11(T2.P(M3.ageAgain))}</button></p>` : "";
-  return `<div class="sx sx-ask">${head3}${top}${body2}${again}</div>`;
+  return `<div class="sx sx-ask">${head3}${top2}${body2}${again}</div>`;
 }
 function lineEditor(T2, field2, d, i, orig, busy) {
   const id = `brief-${field2}-${i}`, changed = d.index === null ? "added" : !d.removed && d.text !== orig ? "edited" : null;
@@ -12092,8 +12133,8 @@ ${task.act === "in" ? `<button type="button" class="sd-txt sd-arr-in" id="sd-arr
 }
 function renderArrival(view) {
   const T2 = ctx4(view);
-  const top = `<button type="button" class="sd-back" id="sd-arr-back" data-action="nav" data-page="settle">${BACK9}${T2.L("내 날짜", "My dates")}</button><h1 class="sd-title page-title" id="sd-arr-title" tabindex="-1">${T2.L("입국 첫 90일", "First 90 days in Korea")}</h1>`;
-  const open = `<section class="sd sd-arr" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-arr-title">${top}`;
+  const top2 = `<button type="button" class="sd-back" id="sd-arr-back" data-action="nav" data-page="settle">${BACK9}${T2.L("내 날짜", "My dates")}</button><h1 class="sd-title page-title" id="sd-arr-title" tabindex="-1">${T2.L("입국 첫 90일", "First 90 days in Korea")}</h1>`;
+  const open = `<section class="sd sd-arr" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-arr-title">${top2}`;
   if (view.waiting) return `${open}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L("계정을 확인하는 중이에요.", "Checking your account.")}</p></div></section>`;
   const value2 = typeof T2.ui.draft === "string" ? T2.ui.draft : view.arrival.arrivalDate || "";
   return `${open}<div class="sd-arr-when"><label class="sd-lab" for="sd-arr-date">${T2.L("한국에 들어온 날", "Date you entered Korea")}</label>
@@ -12963,11 +13004,12 @@ function renderUnivDetail(view) {
   const small = (o) => o ? `<p class="sx-note is-small">${esc16(T2.pick(o))}</p>` : "";
   const missingNote = c.missing.length ? `<p class="sx-note">${T2.L(`합계에는 ${c.missing.length === 2 ? "기숙사비와 생활비가" : c.missing[0] === "dorm" ? "기숙사비가" : "생활비가"} 빠져 있어요.`, `The total does not include ${c.missing.map((k) => k === "dorm" ? "dormitory fees" : "living costs").join(" or ")}.`)}</p>` : "";
   const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc16(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc16(T2.pick(p.source.title))}${newTab5(T2)}</a> · ${T2.L("확인", "checked")} ${esc16(p.checkedAt)}</p>` : "";
+  const accLine = accreditationLine(p), acc = accLine ? `<p class="sx-note is-box" data-accreditation="${esc16(p.accreditation.status)}"><b>${T2.L("인증", "Accreditation")}</b> ${esc16(T2.pick(accLine))} <a href="${esc16(p.accreditation.source.url)}" target="_blank" rel="noopener noreferrer">${esc16(T2.pick(p.accreditation.source.title))}${newTab5(T2)}</a> · ${T2.L("확인", "checked")} ${esc16(p.accreditation.checkedAt)}</p>` : "";
   return `<div class="sx">${back}
 <div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc16(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc16(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc16(T2.pick(p.majors))}${p.term ? ` · ${esc16(T2.pick(p.term))}` : ""}</small></span></div>
 <h1 class="sx-title page-title" tabindex="-1">${esc16(T2.pick(p.name))}</h1>
 ${p.example ? `<p class="sx-lead">${T2.L("화면을 미리 보이려고 넣은 예시 과정이에요. 금액, 일정, 입학 조건은 실제 대학의 것이 아니에요.", "An example program to preview the screen. The amounts, dates and admission conditions are not from a real university.")}</p>` : `${p.partner ? "" : `<p class="sx-lead">${T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아니에요. 지원하기 전에 원문을 꼭 확인하세요.", "Taken from the university’s published admissions guide. This is not a SYNK partner university. Check the original before applying.")}</p>`}${realSource}`}
-${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc16(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
+${acc}${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc16(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
 <h2 class="sx-h">${T2.L("내 조건과 맞춰 보기", "Compare with my conditions")} ${meter(m, T2)}</h2><ul class="sx-match">${items}</ul>${note(p.requiresNote)}
 <h2 class="sx-h">${T2.L("한 해에 드는 돈", "Cost for one year")} ${exampleTag(p, T2)}</h2>
 <div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc16(schNote)}</small></div>
@@ -12985,7 +13027,10 @@ function renderUnivCompare(view) {
   const costsWord = anyMissing ? T2.L("확인된 비용의 합", "Confirmed costs") : T2.L("내가 낼 돈", "What you pay");
   return `<div class="sx sx-wide">${back}${title}
 <div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc16(p.id)}">${image(p)}<span>${esc16(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
-${row3(T2.L("지역", "Region"), (p) => esc16(T2.pick(p.place)))}${row3(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row3(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
+${row3(T2.L("지역", "Region"), (p) => esc16(T2.pick(p.place)))}${row3(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row3(T2.L("교육국제화역량 인증", "Accreditation"), (p) => {
+    const s = accreditationShort(p);
+    return s ? esc16(T2.pick(s)) : `<span class="sx-cmp-miss">${p.example ? T2.L("예시", "Example") : T2.L("확인 전", "Not checked")}</span>`;
+  })}${row3(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
 ${row3(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc16(T2.pick(p.dormLabel))}</small>` : ""}`)}
 ${row3(T2.L("지금 급수 장학금", "Scholarship at your level"), (p) => {
     const c = programCost(profile2, p);
@@ -13021,7 +13066,7 @@ function renderCondResult(view) {
     if (k > n) up = { t: t2, k };
   }
   const lead = n === null ? "" : up ? T2.allExample ? T2.L(`${up.t}급이면 예시 과정 ${up.k}개가 맞아요.`, `With level ${up.t}, ${up.k} example programs fit.`) : T2.L(`${up.t}급을 따면 ${up.k}개 과정으로 늘어요.`, `With level ${up.t} it becomes ${up.k} programs.`) : n === 0 ? T2.L("모자란 조건은 과정마다 달라요. 대학을 열어 무엇이 모자란지 확인하세요.", "What is missing differs by program. Open a school to see it.") : T2.L("과정을 열면 조건 넷을 하나씩 맞춰 볼 수 있어요.", "Open a program to check all four conditions one by one.");
-  const top = n === null ? `<section class="sx-card lapis jb-count"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO8}</button></section>` : `<section class="sx-card lapis jb-count"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc16(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc16(uncheckedNote(T2))}</p>` : ""}<p>${esc16(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO8}</button></section>`;
+  const top2 = n === null ? `<section class="sx-card lapis jb-count"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO8}</button></section>` : `<section class="sx-card lapis jb-count"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc16(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc16(uncheckedNote(T2))}</p>` : ""}<p>${esc16(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO8}</button></section>`;
   const route = (title, x, visa, body2) => {
     const st = x.status === "none" ? "" : x.status === "ok" ? `<span class="sx-tag is-ok">${T2.L("조건 맞음", "Fits")}</span>` : tag(x.status, T2);
     return `<section class="sx-card line"><div class="sx-match-top"><h3>${esc16(title)}</h3>${st}</div><p>${esc16(body2)}</p><p class="sx-src"><b>${T2.L("비자", "Visa")}</b> ${esc16(visa)}</p></section>`;
@@ -13033,7 +13078,7 @@ function renderCondResult(view) {
   const checkText = T2.L(`${T2.needWord} 넣으면 맞는 과정을 알려 줘요.`, `Enter ${T2.needWord} to see which programs fit.`);
   const directBody = r.direct.status === "none" ? none : r.direct.status === "ok" ? T2.L(`조건이 맞는 학부 과정이 ${unit(r.direct.count)} 있어요.`, `${unit(r.direct.count)} for undergraduate study ${r.direct.count === 1 ? "fits" : "fit"} your conditions.`) + openText(r.direct) : r.direct.status === "check" ? checkText : lackText(r.direct, "undergraduate");
   const langBody = r.languageFirst.status === "none" ? none : r.languageFirst.status === "ok" ? T2.L(`한국에서 한국어를 먼저 배운 뒤 학부에 들어가요. 조건이 맞는 어학 과정이 ${unit(r.languageFirst.count)} 있어요.`, `Learn Korean in Korea first, then enter an undergraduate program. ${unit(r.languageFirst.count)} for language study ${r.languageFirst.count === 1 ? "fits" : "fit"} your conditions.`) + openText(r.languageFirst) : r.languageFirst.status === "check" ? T2.L(`한국어 성적이 없어도 지원할 수 있는 과정이 많아요. ${checkText}`, `Many programs accept you without a Korean score. ${checkText}`) : lackText(r.languageFirst, "language");
-  return `${top}
+  return `${top2}
 <h2 class="sx-h">${T2.L("갈 수 있는 길", "Routes you can take")}</h2>
 ${route(T2.L("어학 과정 먼저, 그다음 학부", "Language program first, then undergraduate"), r.languageFirst, T2.L("어학연수(D-4) → 유학(D-2)", "Language training (D-4) → Study (D-2)"), langBody)}
 ${route(T2.L("바로 학부 입학", "Straight into undergraduate"), r.direct, T2.L("유학(D-2)", "Study (D-2)"), directBody)}
