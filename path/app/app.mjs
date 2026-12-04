@@ -1436,7 +1436,7 @@ function createDocumentSync({ transport, storage, onState = () => {
     if (context?.timer) clearTimeout(context.timer);
     if (context) context.timer = null;
   }
-  function schedule(context) {
+  function schedule2(context) {
     stopTimer(context);
     if (!isCurrent(context) || context.conflict || context.localChoice || context.deleting) return;
     context.timer = setTimeout(() => {
@@ -1631,7 +1631,7 @@ function createDocumentSync({ transport, storage, onState = () => {
     globalThis.addEventListener?.("storage", context.storageListener);
     return enqueue(context, async () => {
       const loaded = await load(context);
-      if (loaded && context.pending) schedule(context);
+      if (loaded && context.pending) schedule2(context);
       return loaded;
     });
   }
@@ -1650,7 +1650,7 @@ function createDocumentSync({ transport, storage, onState = () => {
     context.sequence += 1;
     persist(context);
     emit(context, context.conflict ? "conflict" : "idle");
-    schedule(context);
+    schedule2(context);
     return true;
   }
   function flush() {
@@ -1663,7 +1663,7 @@ function createDocumentSync({ transport, storage, onState = () => {
     stopTimer(context);
     return enqueue(context, async () => {
       const loaded = await load(context);
-      if (loaded && context.pending) schedule(context);
+      if (loaded && context.pending) schedule2(context);
       return loaded;
     });
   }
@@ -1712,7 +1712,7 @@ function createDocumentSync({ transport, storage, onState = () => {
       emitState(context);
       try {
         const loaded = await load(context);
-        if (loaded && context.pending) schedule(context);
+        if (loaded && context.pending) schedule2(context);
       } catch (error) {
         reportFailure(context, error);
       }
@@ -2890,6 +2890,222 @@ function validateCaseRequest(body2, now = Date.now()) {
   };
 }
 
+// experiences/path-app/study-profile.mjs
+var STUDY_KEY = "synk-path-study-v1";
+var STUDY_VERSION = 1;
+var isObj3 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var currentProfile = (raw) => isObj3(raw) && raw.v === STUDY_VERSION;
+var intIn3 = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+var cleanDate = (d) => isObj3(d) && typeof d.id === "string" && DATE_ID_RE.test(d.id) && isDay(d.start) && isDay(d.end) && d.end >= d.start ? { id: d.id, start: d.start, end: d.end } : null;
+var GUEST_OWNER = "guest";
+var OWNER_RE = /^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$/;
+var ownerOf = (v) => typeof v === "string" && OWNER_RE.test(v) ? v : null;
+function createProfile() {
+  return { v: STUDY_VERSION, topik: null, gradePct: null, fundsWon: null, education: null, compare: [], dates: [], channelsOff: [], target: null, docs: [] };
+}
+function profileTarget(raw) {
+  return currentProfile(raw) && typeof raw.target === "string" && ID_RE2.test(raw.target) ? raw.target : null;
+}
+function profileDocumentMarks(raw, checklist) {
+  const marks = /* @__PURE__ */ new Map();
+  if (!currentProfile(raw) || !Array.isArray(raw.docs) || !raw.docs.length) return marks;
+  const wanted = checklist && new Set(checklist.map((doc2) => doc2.id));
+  const oversized = raw.docs.length > MAX_DOCS;
+  for (const doc2 of raw.docs) {
+    if (!isObj3(doc2) || !oversized && wanted && !wanted.has(doc2.id) || marks.has(doc2.id)) continue;
+    if (typeof doc2.id !== "string" || !ID_RE2.test(doc2.id) || !isStamp(doc2.doneAt)) continue;
+    marks.set(doc2.id, doc2.doneAt);
+    if (marks.size === MAX_DOCS) break;
+  }
+  if (oversized && wanted) {
+    for (const id of marks.keys()) if (!wanted.has(id)) marks.delete(id);
+  }
+  return marks;
+}
+function normalizeProfile(raw) {
+  const out = createProfile();
+  if (!currentProfile(raw)) return out;
+  if (intIn3(raw.topik, 0, MAX_TOPIK)) out.topik = raw.topik;
+  if (intIn3(raw.gradePct, 0, 100)) out.gradePct = raw.gradePct;
+  if (intIn3(raw.fundsWon, 0, MAX_FUNDS_WON)) out.fundsWon = raw.fundsWon;
+  if (EDUCATION_IDS.includes(raw.education)) out.education = raw.education;
+  if (Array.isArray(raw.compare)) for (const id of raw.compare) {
+    if (typeof id === "string" && ID_RE2.test(id) && !out.compare.includes(id) && out.compare.length < MAX_COMPARE) out.compare.push(id);
+  }
+  if (Array.isArray(raw.dates)) for (const d of raw.dates) {
+    const c = cleanDate(d);
+    if (c && !out.dates.some((x) => x.id === c.id) && out.dates.length < MAX_DATES) out.dates.push(c);
+  }
+  if (Array.isArray(raw.channelsOff)) for (const id of raw.channelsOff) {
+    if (typeof id === "string" && ID_RE2.test(id) && !out.channelsOff.includes(id) && out.channelsOff.length < MAX_CHANNELS_OFF) out.channelsOff.push(id);
+  }
+  out.target = profileTarget(raw);
+  out.docs = Array.from(profileDocumentMarks(raw), ([id, doneAt]) => ({ id, doneAt }));
+  return out;
+}
+function setField(profile2, key, value2) {
+  const p = normalizeProfile(profile2);
+  if (key === "topik") {
+    if (!(value2 === null || intIn3(value2, 0, MAX_TOPIK))) throw new RangeError("topik");
+    p.topik = value2;
+  } else if (key === "gradePct") {
+    if (!(value2 === null || intIn3(value2, 0, 100))) throw new RangeError("gradePct");
+    p.gradePct = value2;
+  } else if (key === "fundsWon") {
+    if (!(value2 === null || intIn3(value2, 0, MAX_FUNDS_WON))) throw new RangeError("fundsWon");
+    p.fundsWon = value2;
+  } else if (key === "education") {
+    if (!(value2 === null || EDUCATION_IDS.includes(value2))) throw new RangeError("education");
+    p.education = value2;
+  } else throw new RangeError("field");
+  return p;
+}
+function toggleCompare(profile2, id, knownIds) {
+  const p = normalizeProfile(profile2);
+  if (typeof id !== "string" || !ID_RE2.test(id) || knownIds && !knownIds.includes(id)) return p;
+  const i = p.compare.indexOf(id);
+  if (i >= 0) p.compare.splice(i, 1);
+  else if (p.compare.length < MAX_COMPARE) p.compare.push(id);
+  return p;
+}
+function addDate(profile2, entry2) {
+  const p = normalizeProfile(profile2), c = cleanDate(entry2);
+  if (!c) throw new RangeError("date");
+  if (p.dates.some((x) => x.id === c.id)) return { profile: p, added: false, full: false };
+  if (p.dates.length >= MAX_DATES) return { profile: p, added: false, full: true };
+  p.dates.push(c);
+  return { profile: p, added: true, full: false };
+}
+function removeDate(profile2, id) {
+  const p = normalizeProfile(profile2);
+  p.dates = p.dates.filter((x) => x.id !== id);
+  return p;
+}
+function confirmDate(profile2, entry2) {
+  const p = normalizeProfile(profile2), c = cleanDate(entry2);
+  if (!c) throw new RangeError("date");
+  p.dates = p.dates.map((x) => x.id === c.id ? c : x);
+  return p;
+}
+function keepDates(profile2, keep) {
+  const p = normalizeProfile(profile2);
+  p.dates = p.dates.filter((x) => keep.includes(x.id));
+  return p;
+}
+function toggleChannel(profile2, id) {
+  const p = normalizeProfile(profile2);
+  if (typeof id !== "string" || !ID_RE2.test(id)) return p;
+  if (p.channelsOff.includes(id)) p.channelsOff = p.channelsOff.filter((x) => x !== id);
+  else if (p.channelsOff.length < MAX_CHANNELS_OFF) p.channelsOff.push(id);
+  return p;
+}
+function setTarget(profile2, id, keep = null) {
+  const p = normalizeProfile(profile2);
+  if (id === null) {
+    p.target = null;
+    return { profile: p, dropped: 0 };
+  }
+  if (typeof id !== "string" || !ID_RE2.test(id)) throw new RangeError("target");
+  let dropped = 0;
+  if (p.target !== id && Array.isArray(keep)) {
+    const before = p.docs.length;
+    p.docs = p.docs.filter((d) => keep.includes(d.id));
+    dropped = before - p.docs.length;
+  }
+  p.target = id;
+  return { profile: p, dropped };
+}
+function toggleDoc(profile2, id, now = /* @__PURE__ */ new Date()) {
+  const p = normalizeProfile(profile2);
+  if (typeof id !== "string" || !ID_RE2.test(id)) throw new RangeError("doc");
+  if (p.docs.some((d) => d.id === id)) {
+    p.docs = p.docs.filter((d) => d.id !== id);
+    return { profile: p, on: false, full: false };
+  }
+  if (p.docs.length >= MAX_DOCS) return { profile: p, on: false, full: true };
+  const at = (now instanceof Date ? now : new Date(now)).toISOString();
+  p.docs.push({ id, doneAt: at });
+  return { profile: p, on: true, full: false };
+}
+var isAppliedMark = (id) => typeof id === "string" && /-applied-\d{4}-\d{2}-\d{2}$/.test(id);
+var appliedId = (program, start) => `${program.id}-applied-${start}`;
+var roundStarts = (program) => (program.applyRounds || []).map(([start]) => start);
+function appliedRound(profile2, program) {
+  const marks = profileDocumentMarks(profile2);
+  return roundStarts(program).find((start) => marks.has(appliedId(program, start))) ?? null;
+}
+function toggleApplied(profile2, program, start, now = /* @__PURE__ */ new Date()) {
+  if (!roundStarts(program).includes(start)) throw new RangeError("round");
+  const id = appliedId(program, start), p = normalizeProfile(profile2), was = p.docs.some((d) => d.id === id);
+  p.docs = p.docs.filter((d) => !d.id.startsWith(`${program.id}-applied-`));
+  return was ? { profile: p, on: false, full: false } : toggleDoc(p, id, now);
+}
+function isEmptyProfile(profile2) {
+  const p = normalizeProfile(profile2);
+  return p.topik === null && p.gradePct === null && p.fundsWon === null && p.education === null;
+}
+function parseWhole(text2, min, max) {
+  const s = String(text2 ?? "").replace(/[\s,]/g, "");
+  if (s === "") return null;
+  if (!/^\d{1,12}$/.test(s)) return void 0;
+  const n = Number(s);
+  return n >= min && n <= max ? n : void 0;
+}
+function createProfileStore(storage) {
+  let profile2 = createProfile(), persisted = true, owner = GUEST_OWNER;
+  try {
+    const raw = storage.getItem(STUDY_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      profile2 = normalizeProfile(saved);
+      const o = saved && typeof saved === "object" ? ownerOf(saved.owner) : null;
+      if (o) owner = o;
+      else profile2 = createProfile();
+    }
+  } catch {
+    persisted = false;
+  }
+  const hasData = () => !isEmptyProfile(profile2) || profile2.compare.length > 0 || profile2.dates.length > 0 || profile2.channelsOff.length > 0 || profile2.target !== null || profile2.docs.length > 0;
+  const write = () => {
+    try {
+      const raw = JSON.stringify({ ...profile2, owner });
+      storage.setItem(STUDY_KEY, raw);
+      persisted = storage.getItem(STUDY_KEY) === raw;
+    } catch {
+      persisted = false;
+    }
+    return persisted;
+  };
+  return {
+    get: () => normalizeProfile(profile2),
+    persisted: () => persisted,
+    owner: () => owner,
+    set(next) {
+      profile2 = normalizeProfile(next);
+      write();
+      return profile2;
+    },
+    /** 주인을 바꾼다(손님이 넣은 조건을 로그인한 계정이 이어받을 때). 넣은 것이 없으면 저장소를 건드리지 않는다. */
+    setOwner(next) {
+      const o = ownerOf(next);
+      if (!o || o === owner) return;
+      owner = o;
+      if (hasData()) write();
+    },
+    clear() {
+      profile2 = createProfile();
+      owner = GUEST_OWNER;
+      try {
+        storage.removeItem(STUDY_KEY);
+        persisted = storage.getItem(STUDY_KEY) === null;
+      } catch {
+        persisted = false;
+      }
+      return persisted;
+    }
+  };
+}
+
 // experiences/path-app/ask-flow.mjs
 var WORKSPACE_ORIGIN = "https://workspace.synk.im";
 var WORKSPACE_STATUS_PATH = "/api/path-student/status";
@@ -2981,8 +3197,8 @@ function askProfile(p) {
   for (const k of ["topik", "gradePct", "fundsWon"]) if (Number.isInteger(p[k])) out[k] = p[k];
   if (typeof p.education === "string" && p.education) out.education = p.education;
   if (typeof p.target === "string" && ID_RE3.test(p.target)) out.target = p.target;
-  const docs = (p.docs || []).map((d) => typeof d === "string" ? d : d?.id).filter((d) => typeof d === "string" && ID_RE3.test(d));
-  if (docs.length) out.docs = [...new Set(docs)].slice(0, 60);
+  const docs2 = (p.docs || []).map((d) => typeof d === "string" ? d : d?.id).filter((d) => typeof d === "string" && ID_RE3.test(d) && !isAppliedMark(d));
+  if (docs2.length) out.docs = [...new Set(docs2)].slice(0, 60);
   return Object.keys(out).length ? out : null;
 }
 function askBody({ requestId, lang: lang2, question, entries, profile: profile2 = null, topic = null }) {
@@ -4287,8 +4503,8 @@ function parsePayload(p) {
     return { disabled: true, jobs: [], sources: [] };
   }
   if (p.jobs.length > 3e3 || p.sources.length > 2) throw fail3("invalid");
-  const sources = p.sources.map(normalizeSource);
-  if (new Set(sources.map((s) => s.board)).size !== sources.length) throw fail3("invalid");
+  const sources2 = p.sources.map(normalizeSource);
+  if (new Set(sources2.map((s) => s.board)).size !== sources2.length) throw fail3("invalid");
   const updatedAtByJob = {};
   const jobs = p.jobs.map((raw) => {
     const job = normalizeJob(raw);
@@ -4296,7 +4512,7 @@ function parsePayload(p) {
     return job;
   });
   if (new Set(jobs.map((j) => j.id)).size !== jobs.length) throw fail3("invalid");
-  return { jobs, sources, updatedAtByJob: Object.freeze(updatedAtByJob) };
+  return { jobs, sources: sources2, updatedAtByJob: Object.freeze(updatedAtByJob) };
 }
 var JOBS_REFRESH_MS = 15 * 6e4;
 function createJobsFeed({
@@ -4528,7 +4744,7 @@ ${savedItems ? `<h3>${esc2(t2.savedH)}</h3>${canEdit ? "" : `<p class="notice">$
     if (!src) return t2.unavailable;
     return src.status === "fresh" && src.complete ? t2.gone : t2.unconfirmed;
   };
-  const sources = st.sources.map((s) => {
+  const sources2 = st.sources.map((s) => {
     const label2 = s.status === "fresh" ? t2.fresh : s.status === "stale" ? t2.stale : t2.errorS;
     const when = s.observedAt ? ` · ${esc2(t2.fetched)} ${esc2(fmt(s.observedAt, lang2))}` : "";
     return `<li class="chip jobs-source jobs-${esc2(s.status)}">${esc2(s.company)}: ${esc2(label2)}${when}</li>`;
@@ -4555,7 +4771,7 @@ ${savedItems ? `<h3>${esc2(t2.savedH)}</h3>${canEdit ? "" : `<p class="notice">$
 <button id="job-refresh" type="button" class="secondary" data-action="refreshJobs" aria-disabled="${busy}">${esc2(busy ? t2.loading : t2.refresh)}</button></div>
 <p class="notice">${esc2(t2.note)}</p>
 <div class="jobs-health">
-${sources ? `<ul class="jobs-sources" aria-label="${esc2(t2.company)}">${sources}</ul>` : ""}
+${sources2 ? `<ul class="jobs-sources" aria-label="${esc2(t2.company)}">${sources2}</ul>` : ""}
 <div role="status" aria-live="polite" class="jobs-status">${busy ? `<p class="meta">${esc2(t2.loading)}</p>` : ""}${notices2.map((n) => `<p class="notice">${esc2(n)}</p>`).join("")}</div></div>
 <form class="jobs-filters" role="search">
 <label for="job-query">${esc2(t2.query)}</label>
@@ -4574,12 +4790,12 @@ function updateJobSections(current, replacement) {
   const status = current.querySelector(".jobs-status");
   const nextStatus = replacement.querySelector(".jobs-status");
   if (!status.isEqualNode(nextStatus)) status.innerHTML = nextStatus.innerHTML;
-  const sources = current.querySelector(".jobs-sources");
+  const sources2 = current.querySelector(".jobs-sources");
   const nextSources = replacement.querySelector(".jobs-sources");
   if (nextSources) {
-    if (!sources) status.before(nextSources);
-    else if (!sources.isEqualNode(nextSources)) sources.replaceWith(nextSources);
-  } else sources?.remove();
+    if (!sources2) status.before(nextSources);
+    else if (!sources2.isEqualNode(nextSources)) sources2.replaceWith(nextSources);
+  } else sources2?.remove();
   const results = current.querySelector(".jobs-results");
   const nextResults = replacement.querySelector(".jobs-results");
   const dates = [...results.querySelectorAll("time")];
@@ -4652,7 +4868,7 @@ var ACCREDIT_2025 = Object.freeze({
   title: L2("교육부 · 법무부 2026-02-12 보도자료(2025년 교육국제화역량 인증 결과)", "Ministry of Education and Ministry of Justice press release, 2026-02-12 (2025 accreditation results)"),
   url: "https://www.moj.go.kr/bbs/moj/182/603491/artclView.do"
 });
-var accredited = (status) => Object.freeze({ status, round: 2025, source: ACCREDIT_2025, checkedAt: "2026-12-04" });
+var accredited = (status) => Object.freeze({ id: "accreditation-2025", status, round: 2025, source: ACCREDIT_2025, checkedAt: "2026-12-04" });
 var ACCREDIT_COURSE = Object.freeze({ language: L2("어학연수과정", "language program"), undergraduate: L2("학위과정", "degree program") });
 function accreditationLine(p) {
   const a = p && p.accreditation;
@@ -4667,6 +4883,19 @@ function accreditationShort(p) {
   const s = p && p.accreditation && p.accreditation.status;
   return s === "top" ? L2("우수 인증", "Top-certified") : s === "certified" ? L2("인증", "Certified") : s === "restricted" ? L2("비자정밀 심사", "Visa-restricted") : s === "unlisted" ? L2("명단에 없음", "Not listed") : null;
 }
+var AFTER_NOTES = Object.freeze(["interview", "result", "pay", "letter", "visa", "start"]);
+var after = (starts, rounds, notes = {}, payAbout = null) => Object.freeze({
+  starts,
+  payAbout,
+  notes: Object.freeze(notes),
+  rounds: Object.freeze(rounds.map(([round, interview, result2, pay, letter = null]) => Object.freeze({
+    round,
+    interview: interview && Object.freeze(interview),
+    result: result2,
+    pay: pay && Object.freeze(pay),
+    letter
+  })))
+});
 var MONEY_PERIODS = Object.freeze(["perSemester", "perYear", "oneTime"]);
 var YEARLY_COSTS = Object.freeze({ tuition: "perYear", dorm: "perYear", living: "perYear" });
 var ENTRY_AWARDS = Object.freeze({ ...YEARLY_COSTS, won: "perSemester", tuitionRate: "perSemester" });
@@ -4798,6 +5027,16 @@ var PROGRAMS = Object.freeze([
     applyOpens: null,
     applyRounds: [["2026-09-21", "2026-10-02"], ["2026-11-09", "2026-11-20"]],
     applyNote: L2("2027년 3월 입학 접수는 2026-11-20에 끝났어요. 9월 입학 요강은 아직 나오지 않았어요.", "Applications for March 2027 closed on 2026-11-20. The guide for September entry has not been published yet."),
+    afterApply: after("2027-03-02", [
+      ["2026-09-21", ["2026-10-29", "2026-10-30"], "2026-11-13", null],
+      ["2026-11-09", ["2026-12-17", "2026-12-18"], "2027-01-06", null]
+    ], {
+      interview: L2("외국에 있으면 전화나 화상으로 봐요. 시간은 며칠 앞서 이메일과 전북대 누리집으로 알려 줘요.", "If you are abroad, it is by phone or video call. The time is announced a few days earlier by email and on the university website."),
+      result: L2("이메일과 전북대 누리집으로 알려 줘요.", "Announced by email and on the university website."),
+      pay: L2("1월 중순에 낼 예정이에요. 정확한 날짜는 대학이 12월에 알려 줘요.", "Expected in mid-January. The university announces the exact dates in December."),
+      letter: L2("등록금을 내고 원본 서류를 모두 낸 뒤에 받아요. 졸업예정자는 졸업증명서와 학력인증서를 낸 뒤에 받아요.", "You get it after paying tuition and submitting every original document. If you are about to graduate, after submitting the graduation certificate and diploma verification."),
+      visa: L2("외국에 있는 합격자는 1월에서 2월 사이에 신청해요.", "Admitted students abroad apply between January and February.")
+    }, "2027-01-20"),
     accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
@@ -4834,6 +5073,15 @@ var PROGRAMS = Object.freeze([
     applyOpens: null,
     applyRounds: [["2026-11-30", "2026-12-11"], ["2026-12-12", "2026-12-25"]],
     applyNote: L2("봄학기 접수는 2026-11-30부터예요. 1차 마감은 12-11, 2차 마감은 12-25예요. 수업은 2027-03-02에 시작해요. 일정은 바뀔 수 있어요.", "Spring term applications open on 2026-11-30. The first deadline is 12-11 and the second is 12-25. Classes start on 2027-03-02. Dates may change."),
+    afterApply: after("2027-03-02", [
+      ["2026-11-30", null, "2026-12-23", ["2026-12-23", "2026-12-30"]],
+      ["2026-12-12", null, "2027-01-06", ["2027-01-06", "2027-01-13"]]
+    ], {
+      interview: L2("면접 없이 서류로 뽑아요.", "There is no interview; places are decided on documents."),
+      result: L2("지원한 사람마다 따로 알려 줘요.", "Each applicant is told individually."),
+      letter: L2("등록금을 낸 것을 확인한 뒤에 줘요.", "Issued after your tuition payment is confirmed."),
+      visa: L2("이 비자는 나오는 데 한 달 넘게 걸려요. 여유를 두고 신청하세요.", "This visa takes a month or more, so apply early.")
+    }),
     accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
@@ -4880,6 +5128,15 @@ var PROGRAMS = Object.freeze([
       "1차 접수(2026-11-23~11-27)는 끝났어요. 2차는 2026-12-28부터 12-31까지예요. 방문이나 우편으로 접수해요. 요강 파일 이름에 「(안)」이 붙어 있어 일정이 바뀔 수 있어요.",
       "Round 1 (2026-11-23 to 11-27) has closed. Round 2 runs 2026-12-28 to 12-31. Apply in person or by post. The guide file is marked as a draft, so dates may change."
     ),
+    afterApply: after("2027-03-02", [
+      ["2026-11-23", ["2026-12-04", "2026-12-04"], "2026-12-11", ["2027-01-25", "2027-01-27"], "2027-01-29"],
+      ["2026-12-28", ["2027-01-08", "2027-01-08"], "2027-01-15", ["2027-01-25", "2027-01-27"], "2027-01-29"]
+    ], {
+      interview: L2("한국에 있으면 직접 가서, 외국에 있으면 전화나 화상으로 봐요. 시간과 장소는 따로 알려 주지 않고 원광대 누리집에 올려요.", "In person if you are in Korea, by phone or video call if you are abroad. The time and place are posted on the university website; you are not contacted individually."),
+      result: L2("따로 연락하지 않아요. 원광대 누리집(www.wku.ac.kr)에서 확인하세요.", "You are not contacted individually. Check the university website (www.wku.ac.kr)."),
+      pay: L2("이 기간에 내지 않으면 합격이 취소돼요.", "If you do not pay in this period, you lose your place."),
+      letter: L2("대학이 잔고증명서를 확인한 뒤에 줘요.", "Issued after the university checks your bank balance certificate.")
+    }),
     accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
@@ -4923,6 +5180,13 @@ var PROGRAMS = Object.freeze([
     applyOpens: null,
     applyRounds: [["2026-12-01", "2026-12-24"]],
     applyNote: L2("봄학기 서류 접수는 2026-12-01부터 12-24까지예요. 수업은 2027-03-02에 시작해요. 일정은 바뀔 수 있어요.", "Documents for the spring term are accepted from 2026-12-01 to 12-24. Classes start on 2027-03-02. Dates may change."),
+    afterApply: after("2027-03-02", [
+      ["2026-12-01", ["2026-12-28", "2026-12-31"], "2027-01-04", ["2027-01-04", "2027-01-08"]]
+    ], {
+      interview: L2("서류를 통과한 사람만 봐요. 전화나 화상으로도 보고, 부모님과 통화할 때도 있어요.", "Only for applicants who pass document review. It can be by phone or video call, and the center may also call your parents."),
+      letter: L2("등록금을 낸 뒤에 줘요.", "Issued after you pay tuition."),
+      start: L2("수업을 시작하고 14일 안에 한국에 들어오지 못하면 등록이 취소돼요.", "If you cannot enter Korea within 14 days of the first class, your registration is cancelled.")
+    }),
     accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
@@ -4966,6 +5230,16 @@ var PROGRAMS = Object.freeze([
     applyOpens: null,
     applyRounds: [["2026-10-12", "2026-10-21"], ["2026-12-01", "2026-12-11"], ["2027-01-04", "2027-01-13"]],
     applyNote: L2("1차 접수는 끝났어요. 2차는 2026-12-01부터 12-11까지, 3차는 2027-01-04부터 01-13까지예요. 서류는 기한까지 국제처에 도착해야 해요.", "Round 1 has closed. Round 2 runs 2026-12-01 to 12-11 and round 3 runs 2027-01-04 to 01-13. Documents must arrive at the international office by the deadline."),
+    afterApply: after("2027-03-02", [
+      ["2026-10-12", null, "2026-11-11", ["2026-11-16", "2026-11-20"]],
+      ["2026-12-01", null, "2027-01-06", ["2027-01-11", "2027-01-15"]],
+      ["2027-01-04", null, "2027-01-20", ["2027-01-21", "2027-01-25"]]
+    ], {
+      interview: L2("원서와 함께 올린 면접 동영상으로 봐요. 따로 나가지 않아요.", "Based on the interview video you upload with the application. There is no separate interview."),
+      result: L2("원서를 낸 사이트(oia.jj.ac.kr)에 로그인해서 확인하세요.", "Log in to the application site (oia.jj.ac.kr) to check."),
+      pay: L2("내는 방법은 같은 사이트의 공지에 올라와요.", "How to pay is posted on the same site."),
+      letter: L2("등록금과 재정 서류를 확인한 뒤 차례로 보내 줘요.", "Sent in turn after your tuition and financial documents are checked.")
+    }),
     accreditation: accredited("certified"),
     checkedAt: "2026-12-04",
     postedAt: "2026-11-21",
@@ -4984,11 +5258,11 @@ var PROGRAMS = Object.freeze([
     ...item4
   })))
 })));
-var isObj3 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isObj4 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var isText = (v) => typeof v === "string" && v.trim().length > 0 && v.length <= 200;
-var isPair = (v) => isObj3(v) && isText(v.ko) && isText(v.en);
+var isPair = (v) => isObj4(v) && isText(v.ko) && isText(v.en);
 var isLong = (v) => typeof v === "string" && v.trim().length > 0 && v.length <= 600;
-var isNote = (v) => isObj3(v) && isLong(v.ko) && isLong(v.en);
+var isNote = (v) => isObj4(v) && isLong(v.ko) && isLong(v.en);
 var isWon = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e9;
 var isLevel = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_TOPIK;
 var isHttps = (v) => {
@@ -4999,11 +5273,25 @@ var isHttps = (v) => {
     return false;
   }
 };
-var isSource = (v) => isObj3(v) && isPair(v.title) && isHttps(v.url);
-var isAccreditation = (a, example) => a === null || !example && isObj3(a) && ACCREDIT_STATUS.includes(a.status) && Number.isInteger(a.round) && a.round >= 2012 && a.round <= 2100 && isSource(a.source) && isDay(a.checkedAt);
+var isSource = (v) => isObj4(v) && isPair(v.title) && isHttps(v.url);
+var isAccreditation = (a, example) => a === null || !example && isObj4(a) && isText(a.id) && ACCREDIT_STATUS.includes(a.status) && Number.isInteger(a.round) && a.round >= 2012 && a.round <= 2100 && isSource(a.source) && isDay(a.checkedAt);
 var fail4 = (m) => {
   throw new TypeError("Invalid study data: " + m);
 };
+var isSpan = (v) => Array.isArray(v) && v.length === 2 && v.every(isDay) && v[0] <= v[1];
+function isAfterApply(a, p) {
+  if (!isObj4(a) || !isDay(a.starts) || !isObj4(a.notes) || !Array.isArray(a.rounds) || !Array.isArray(p.applyRounds)) return false;
+  if (!Object.entries(a.notes).every(([k, v]) => AFTER_NOTES.includes(k) && isNote(v))) return false;
+  if (a.rounds.length !== p.applyRounds.length) return false;
+  if (a.payAbout !== null && !(isDay(a.payAbout) && a.payAbout < a.starts && a.rounds.every((r) => r && r.pay === null && r.result < a.payAbout))) return false;
+  return a.rounds.every((r, i) => {
+    const [opens2, closes] = p.applyRounds[i];
+    if (!isObj4(r) || r.round !== opens2 || !isDay(r.result)) return false;
+    if (!(r.interview === null || isSpan(r.interview)) || !(r.pay === null || isSpan(r.pay)) || !(r.letter === null || isDay(r.letter))) return false;
+    const days = [closes, ...r.interview || [], r.result, ...r.pay || [], ...r.letter ? [r.letter] : [], a.starts];
+    return days.every((d, j) => j === 0 || days[j - 1] <= d);
+  });
+}
 function financeRule(rules, visa, region) {
   return rules.find((r) => r.kind === "finance" && r.status === "in-force" && r.visa === visa && r.region === region) || null;
 }
@@ -5015,7 +5303,7 @@ function scholarshipPeriod(program, step) {
 }
 function scholarshipAmount(program, step) {
   const { semestersPerYear, scholarshipTerms, tuitionBySemester, costs } = program;
-  if (!isObj3(step) || !isWon(costs?.tuition)) fail4("scholarship amount " + program.id);
+  if (!isObj4(step) || !isWon(costs?.tuition)) fail4("scholarship amount " + program.id);
   const fixed = step.won !== void 0;
   if (fixed) {
     if (!isWon(step.won) || step.won <= 0 || step.won > costs.tuition || step.tuitionRate !== void 0) {
@@ -5052,7 +5340,7 @@ function validateStudyData(rules, programs) {
   if (!Array.isArray(rules) || !Array.isArray(programs)) fail4("lists");
   const ruleIds = /* @__PURE__ */ new Set();
   for (const r of rules) {
-    if (!isObj3(r) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(r.id) || ruleIds.has(r.id)) fail4("rule id");
+    if (!isObj4(r) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(r.id) || ruleIds.has(r.id)) fail4("rule id");
     ruleIds.add(r.id);
     if (!RULE_STATUS.includes(r.status) || !isDay(r.basis) || !isDay(r.checkedAt) || !isSource(r.source)) fail4("rule source " + r.id);
     if (r.kind === "finance") {
@@ -5071,7 +5359,7 @@ function validateStudyData(rules, programs) {
   }
   const ids = /* @__PURE__ */ new Set();
   for (const p of programs) {
-    if (!isObj3(p) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(p.id) || ids.has(p.id)) fail4("program id");
+    if (!isObj4(p) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(p.id) || ids.has(p.id)) fail4("program id");
     ids.add(p.id);
     if (typeof p.example !== "boolean" || !isPair(p.name) || !isPair(p.place) || !isPair(p.majors)) fail4("program text " + p.id);
     if (!REGIONS.includes(p.region) || !LEVELS.includes(p.level) || !VISAS.includes(p.visa)) fail4("program kind " + p.id);
@@ -5083,20 +5371,20 @@ function validateStudyData(rules, programs) {
     if (p.scholarshipTerms !== void 0 && !(Number.isSafeInteger(p.scholarshipTerms) && p.scholarshipTerms > 0 && p.scholarshipTerms <= p.semestersPerYear)) fail4("program scholarship terms " + p.id);
     if (p.level === "language" !== (p.visa === "D-4")) fail4("program visa " + p.id);
     const q = p.requires;
-    if (!isObj3(q) || q.education !== "highschool" || !Number.isInteger(q.gradePct) || q.gradePct < 0 || q.gradePct > 100 || !isLevel(q.topik)) fail4("program requires " + p.id);
+    if (!isObj4(q) || q.education !== "highschool" || !Number.isInteger(q.gradePct) || q.gradePct < 0 || q.gradePct > 100 || !isLevel(q.topik)) fail4("program requires " + p.id);
     const c = p.costs;
     const known = (v) => isWon(v) || !p.example && v === null;
-    if (!isObj3(c) || !isWon(c.tuition) || !known(c.dorm) || !known(c.living)) fail4("program costs " + p.id);
+    if (!isObj4(c) || !isWon(c.tuition) || !known(c.dorm) || !known(c.living)) fail4("program costs " + p.id);
     if (!Array.isArray(p.oneTimeCosts)) fail4("one-time costs " + p.id);
     const chargeKinds = /* @__PURE__ */ new Set();
     for (const item4 of p.oneTimeCosts) {
-      if (!isObj3(item4) || !Object.hasOwn(ONE_TIME_LABELS, item4.kind) || chargeKinds.has(item4.kind) || !isPair(item4.label) || !isWon(item4.won) || item4.period !== "oneTime" || !isSource(item4.source) || !isDay(item4.checkedAt)) {
+      if (!isObj4(item4) || !Object.hasOwn(ONE_TIME_LABELS, item4.kind) || chargeKinds.has(item4.kind) || !isPair(item4.label) || !isWon(item4.won) || item4.period !== "oneTime" || !isSource(item4.source) || !isDay(item4.checkedAt)) {
         fail4("one-time cost " + p.id);
       }
       chargeKinds.add(item4.kind);
     }
     if (chargeKinds.has("application") && chargeKinds.has("application-and-books")) fail4("duplicate application fee " + p.id);
-    if (!isObj3(p.periods) || Object.keys(YEARLY_COSTS).some((key) => p.periods[key] !== "perYear")) fail4("annual cost period " + p.id);
+    if (!isObj4(p.periods) || Object.keys(YEARLY_COSTS).some((key) => p.periods[key] !== "perYear")) fail4("annual cost period " + p.id);
     for (const kind of ["won", "tuitionRate"]) {
       if (Object.hasOwn(p.periods, kind) && !MONEY_PERIODS.includes(p.periods[kind])) fail4("scholarship period " + p.id);
     }
@@ -5104,12 +5392,12 @@ function validateStudyData(rules, programs) {
       if (!Number.isInteger(c.tuition / p.semestersPerYear)) fail4("unequal semester tuition " + p.id);
     } else if (p.tuitionBySemester !== void 0) {
       const fees = p.tuitionBySemester;
-      if (!Array.isArray(fees) || fees.length !== p.semestersPerYear || !Array.from(fees).every(isWon) || fees.reduce((sum, fee) => sum + fee, 0) !== c.tuition) fail4("tuition schedule " + p.id);
+      if (!Array.isArray(fees) || fees.length !== p.semestersPerYear || !Array.from(fees).every(isWon) || fees.reduce((sum, fee2) => sum + fee2, 0) !== c.tuition) fail4("tuition schedule " + p.id);
     }
     if (!Array.isArray(p.scholarship)) fail4("program scholarship " + p.id);
     let last = -1, lastAmount = 0;
     for (const s of p.scholarship) {
-      if (!isObj3(s)) fail4("scholarship steps " + p.id);
+      if (!isObj4(s)) fail4("scholarship steps " + p.id);
       if (!isLevel(s.topik) || s.topik <= last || s.topik !== 0 && s.topik < q.topik) fail4("scholarship steps " + p.id);
       const amount = scholarshipAmount(p, s);
       if (!(amount > lastAmount && amount <= c.tuition)) fail4("scholarship steps " + p.id);
@@ -5127,6 +5415,7 @@ function validateStudyData(rules, programs) {
         prev = r[1];
       }
     }
+    if (p.afterApply !== void 0 && (p.example || !isAfterApply(p.afterApply, p))) fail4("program schedule after applying " + p.id);
     if (!p.example && (!isSource(p.source) || !isDay(p.checkedAt))) fail4("real program needs a source " + p.id);
     if (!p.example && !isDay(p.postedAt)) fail4("real program needs postedAt " + p.id);
     if (p.example && p.postedAt !== void 0) fail4("example program has postedAt " + p.id);
@@ -5139,7 +5428,9 @@ function staleItems(rules, programs, now = /* @__PURE__ */ new Date(), days = 90
   const old = (d) => (t2 - Date.parse(d + "T00:00:00Z")) / 864e5 > days;
   return [
     ...rules.filter((r) => old(r.checkedAt)).map((r) => ({ type: "rule", id: r.id, checkedAt: r.checkedAt })),
-    ...programs.filter((p) => !p.example && old(p.checkedAt)).map((p) => ({ type: "program", id: p.id, checkedAt: p.checkedAt }))
+    ...programs.filter((p) => !p.example && old(p.checkedAt)).map((p) => ({ type: "program", id: p.id, checkedAt: p.checkedAt })),
+    // 인증 결과는 과정의 확인일과 따로 낡는다(같은 결과를 쓰는 과정이 여럿이라 결과마다 한 줄).
+    ...new Map(programs.filter((p) => !p.example && p.accreditation && old(p.accreditation.checkedAt)).map(({ accreditation: a }) => [a.id, { type: "accreditation", id: a.id, checkedAt: a.checkedAt }])).values()
   ];
 }
 function rulesAt(rules, now = /* @__PURE__ */ new Date(), days = 90) {
@@ -5172,209 +5463,6 @@ function daysUntil(dateText2, now = /* @__PURE__ */ new Date()) {
   return d >= 0 ? d : null;
 }
 validateStudyData(RULES, PROGRAMS);
-
-// experiences/path-app/study-profile.mjs
-var STUDY_KEY = "synk-path-study-v1";
-var STUDY_VERSION = 1;
-var isObj4 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var currentProfile = (raw) => isObj4(raw) && raw.v === STUDY_VERSION;
-var intIn3 = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
-var cleanDate = (d) => isObj4(d) && typeof d.id === "string" && DATE_ID_RE.test(d.id) && isDay(d.start) && isDay(d.end) && d.end >= d.start ? { id: d.id, start: d.start, end: d.end } : null;
-var GUEST_OWNER = "guest";
-var OWNER_RE = /^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$/;
-var ownerOf = (v) => typeof v === "string" && OWNER_RE.test(v) ? v : null;
-function createProfile() {
-  return { v: STUDY_VERSION, topik: null, gradePct: null, fundsWon: null, education: null, compare: [], dates: [], channelsOff: [], target: null, docs: [] };
-}
-function profileTarget(raw) {
-  return currentProfile(raw) && typeof raw.target === "string" && ID_RE2.test(raw.target) ? raw.target : null;
-}
-function profileDocumentMarks(raw, checklist) {
-  const marks = /* @__PURE__ */ new Map();
-  if (!currentProfile(raw) || !Array.isArray(raw.docs) || !raw.docs.length) return marks;
-  const wanted = checklist && new Set(checklist.map((doc2) => doc2.id));
-  const oversized = raw.docs.length > MAX_DOCS;
-  for (const doc2 of raw.docs) {
-    if (!isObj4(doc2) || !oversized && wanted && !wanted.has(doc2.id) || marks.has(doc2.id)) continue;
-    if (typeof doc2.id !== "string" || !ID_RE2.test(doc2.id) || !isStamp(doc2.doneAt)) continue;
-    marks.set(doc2.id, doc2.doneAt);
-    if (marks.size === MAX_DOCS) break;
-  }
-  if (oversized && wanted) {
-    for (const id of marks.keys()) if (!wanted.has(id)) marks.delete(id);
-  }
-  return marks;
-}
-function normalizeProfile(raw) {
-  const out = createProfile();
-  if (!currentProfile(raw)) return out;
-  if (intIn3(raw.topik, 0, MAX_TOPIK)) out.topik = raw.topik;
-  if (intIn3(raw.gradePct, 0, 100)) out.gradePct = raw.gradePct;
-  if (intIn3(raw.fundsWon, 0, MAX_FUNDS_WON)) out.fundsWon = raw.fundsWon;
-  if (EDUCATION_IDS.includes(raw.education)) out.education = raw.education;
-  if (Array.isArray(raw.compare)) for (const id of raw.compare) {
-    if (typeof id === "string" && ID_RE2.test(id) && !out.compare.includes(id) && out.compare.length < MAX_COMPARE) out.compare.push(id);
-  }
-  if (Array.isArray(raw.dates)) for (const d of raw.dates) {
-    const c = cleanDate(d);
-    if (c && !out.dates.some((x) => x.id === c.id) && out.dates.length < MAX_DATES) out.dates.push(c);
-  }
-  if (Array.isArray(raw.channelsOff)) for (const id of raw.channelsOff) {
-    if (typeof id === "string" && ID_RE2.test(id) && !out.channelsOff.includes(id) && out.channelsOff.length < MAX_CHANNELS_OFF) out.channelsOff.push(id);
-  }
-  out.target = profileTarget(raw);
-  out.docs = Array.from(profileDocumentMarks(raw), ([id, doneAt]) => ({ id, doneAt }));
-  return out;
-}
-function setField(profile2, key, value2) {
-  const p = normalizeProfile(profile2);
-  if (key === "topik") {
-    if (!(value2 === null || intIn3(value2, 0, MAX_TOPIK))) throw new RangeError("topik");
-    p.topik = value2;
-  } else if (key === "gradePct") {
-    if (!(value2 === null || intIn3(value2, 0, 100))) throw new RangeError("gradePct");
-    p.gradePct = value2;
-  } else if (key === "fundsWon") {
-    if (!(value2 === null || intIn3(value2, 0, MAX_FUNDS_WON))) throw new RangeError("fundsWon");
-    p.fundsWon = value2;
-  } else if (key === "education") {
-    if (!(value2 === null || EDUCATION_IDS.includes(value2))) throw new RangeError("education");
-    p.education = value2;
-  } else throw new RangeError("field");
-  return p;
-}
-function toggleCompare(profile2, id, knownIds) {
-  const p = normalizeProfile(profile2);
-  if (typeof id !== "string" || !ID_RE2.test(id) || knownIds && !knownIds.includes(id)) return p;
-  const i = p.compare.indexOf(id);
-  if (i >= 0) p.compare.splice(i, 1);
-  else if (p.compare.length < MAX_COMPARE) p.compare.push(id);
-  return p;
-}
-function addDate(profile2, entry2) {
-  const p = normalizeProfile(profile2), c = cleanDate(entry2);
-  if (!c) throw new RangeError("date");
-  if (p.dates.some((x) => x.id === c.id)) return { profile: p, added: false, full: false };
-  if (p.dates.length >= MAX_DATES) return { profile: p, added: false, full: true };
-  p.dates.push(c);
-  return { profile: p, added: true, full: false };
-}
-function removeDate(profile2, id) {
-  const p = normalizeProfile(profile2);
-  p.dates = p.dates.filter((x) => x.id !== id);
-  return p;
-}
-function confirmDate(profile2, entry2) {
-  const p = normalizeProfile(profile2), c = cleanDate(entry2);
-  if (!c) throw new RangeError("date");
-  p.dates = p.dates.map((x) => x.id === c.id ? c : x);
-  return p;
-}
-function keepDates(profile2, keep) {
-  const p = normalizeProfile(profile2);
-  p.dates = p.dates.filter((x) => keep.includes(x.id));
-  return p;
-}
-function toggleChannel(profile2, id) {
-  const p = normalizeProfile(profile2);
-  if (typeof id !== "string" || !ID_RE2.test(id)) return p;
-  if (p.channelsOff.includes(id)) p.channelsOff = p.channelsOff.filter((x) => x !== id);
-  else if (p.channelsOff.length < MAX_CHANNELS_OFF) p.channelsOff.push(id);
-  return p;
-}
-function setTarget(profile2, id, keep = null) {
-  const p = normalizeProfile(profile2);
-  if (id === null) {
-    p.target = null;
-    return { profile: p, dropped: 0 };
-  }
-  if (typeof id !== "string" || !ID_RE2.test(id)) throw new RangeError("target");
-  let dropped = 0;
-  if (p.target !== id && Array.isArray(keep)) {
-    const before = p.docs.length;
-    p.docs = p.docs.filter((d) => keep.includes(d.id));
-    dropped = before - p.docs.length;
-  }
-  p.target = id;
-  return { profile: p, dropped };
-}
-function toggleDoc(profile2, id, now = /* @__PURE__ */ new Date()) {
-  const p = normalizeProfile(profile2);
-  if (typeof id !== "string" || !ID_RE2.test(id)) throw new RangeError("doc");
-  if (p.docs.some((d) => d.id === id)) {
-    p.docs = p.docs.filter((d) => d.id !== id);
-    return { profile: p, on: false, full: false };
-  }
-  if (p.docs.length >= MAX_DOCS) return { profile: p, on: false, full: true };
-  const at = (now instanceof Date ? now : new Date(now)).toISOString();
-  p.docs.push({ id, doneAt: at });
-  return { profile: p, on: true, full: false };
-}
-function isEmptyProfile(profile2) {
-  const p = normalizeProfile(profile2);
-  return p.topik === null && p.gradePct === null && p.fundsWon === null && p.education === null;
-}
-function parseWhole(text2, min, max) {
-  const s = String(text2 ?? "").replace(/[\s,]/g, "");
-  if (s === "") return null;
-  if (!/^\d{1,12}$/.test(s)) return void 0;
-  const n = Number(s);
-  return n >= min && n <= max ? n : void 0;
-}
-function createProfileStore(storage) {
-  let profile2 = createProfile(), persisted = true, owner = GUEST_OWNER;
-  try {
-    const raw = storage.getItem(STUDY_KEY);
-    if (raw) {
-      const saved = JSON.parse(raw);
-      profile2 = normalizeProfile(saved);
-      const o = saved && typeof saved === "object" ? ownerOf(saved.owner) : null;
-      if (o) owner = o;
-      else profile2 = createProfile();
-    }
-  } catch {
-    persisted = false;
-  }
-  const hasData = () => !isEmptyProfile(profile2) || profile2.compare.length > 0 || profile2.dates.length > 0 || profile2.channelsOff.length > 0 || profile2.target !== null || profile2.docs.length > 0;
-  const write = () => {
-    try {
-      const raw = JSON.stringify({ ...profile2, owner });
-      storage.setItem(STUDY_KEY, raw);
-      persisted = storage.getItem(STUDY_KEY) === raw;
-    } catch {
-      persisted = false;
-    }
-    return persisted;
-  };
-  return {
-    get: () => normalizeProfile(profile2),
-    persisted: () => persisted,
-    owner: () => owner,
-    set(next) {
-      profile2 = normalizeProfile(next);
-      write();
-      return profile2;
-    },
-    /** 주인을 바꾼다(손님이 넣은 조건을 로그인한 계정이 이어받을 때). 넣은 것이 없으면 저장소를 건드리지 않는다. */
-    setOwner(next) {
-      const o = ownerOf(next);
-      if (!o || o === owner) return;
-      owner = o;
-      if (hasData()) write();
-    },
-    clear() {
-      profile2 = createProfile();
-      owner = GUEST_OWNER;
-      try {
-        storage.removeItem(STUDY_KEY);
-        persisted = storage.getItem(STUDY_KEY) === null;
-      } catch {
-        persisted = false;
-      }
-      return persisted;
-    }
-  };
-}
 
 // experiences/path-app/study-account.mjs
 var STUDY_OPERATIONS = Object.freeze({ load: "pathLoad", save: "pathSave", delete: "pathDelete" });
@@ -5815,8 +5903,14 @@ var freeze = (o) => Object.freeze(o);
 var DOC_STAGES = Object.freeze(["apply", "admitted", "visa"]);
 var KVAC_D22 = freeze({ title: L3("KVAC 몽골 「유학(D-2-1~D-2-4)」 서류 목록", "KVAC Mongolia student visa (D-2) document list"), url: "https://www.visaforkorea.mn/ko/study-visa-d-2-1d-2-4" });
 var KVAC_D42 = freeze({ title: L3("KVAC 몽골 「한국어연수(D-4-1)」 서류 목록", "KVAC Mongolia language trainee visa (D-4-1) document list"), url: "https://www.visaforkorea.mn/ko/korean-language-trainee-d-4-1" });
-var doc = (id, stage, name, extra = {}) => freeze({ id, stage, name, from: null, when: null, note: null, unclear: null, only: null, ...extra });
+var doc = (id, stage, name, extra = {}) => freeze({ id, stage, name, from: null, when: null, note: null, unclear: null, only: null, paper: null, due: null, brief: null, ...extra });
 var only = (ko, en) => freeze({ cond: L3(ko, en) });
+var ORIGINAL = L3("원본", "Original");
+var COPY = L3("사본", "Copy");
+var BOTH = L3("원본과 사본", "Original and copy");
+var SCAN = L3("원본을 스캔", "Scan of the original");
+var APOSTILLE = L3("아포스티유는 서류를 뗀 나라의 정부가 진짜라고 확인해 주는 인증이에요.", "An apostille is the issuing country’s official proof that a document is genuine.");
+var tag = (ko, en) => freeze([L3(ko, en)]);
 var JBNU_UG = freeze({
   source: freeze({ title: L3("전북대학교 2027학년도 전기 학부 외국인특별전형 모집요강", "Jeonbuk National University, Spring 2027 undergraduate international admissions guide"), url: "https://ioffice.jbnu.ac.kr/bbs/ioffice/5310/401304/artclView.do" }),
   id: "docs-jbnu-ug",
@@ -5826,41 +5920,54 @@ var JBNU_UG = freeze({
   ask: L3("전북대 국제협력과(admissionu@jbnu.ac.kr, 요강 15쪽)", "JBNU Office of International Affairs (admissionu@jbnu.ac.kr, guide p. 15)"),
   // 공개허용: 대학이 공개 요강에 적은 입학 업무 연락처
   how: L3("UWAY에서 온라인으로 접수하고(성적증명서와 사진 파일을 올려요), 서류는 우편이나 방문으로 국제협력과에 내요. 전형료는 80,000원이에요.", "Apply online on UWAY (you upload your transcript and photo), then send the documents to the Office of International Affairs by post or in person. The application fee is ₩80,000."),
+  howShort: L3("UWAY에서 온라인으로 접수하고 서류는 우편이나 방문으로 내요.", "Apply online on UWAY, then send the documents by post or in person."),
+  mail: L3("54896 전북 전주시 덕진구 백제대로 567 JBNU 인터내셔널센터 3층 국제협력과", "Office of International Affairs, 3rd Floor, JBNU International Center, 567 Baekje-daero, Deokjin-gu, Jeonju-si, Jeollabuk-do 54896, Republic of Korea"),
   rules: [
     L3("원본을 내는 것이 원칙이에요. 원본을 다시 받을 수 없으면 발급기관의 원본대조필 사본이나 공증본 원본을 내요.", "Originals are the rule. If you cannot get another original, submit a copy certified by the issuing office or a notarized copy."),
-    L3("한국어 · 영어가 아닌 서류는 번역본이 꼭 필요해요. 공증받지 않은 번역본에는 번역자확인서와 번역자 졸업증을 더 내요.", "Documents not in Korean or English need a translation. An unnotarized translation also needs the translator confirmation form and the translator’s diploma.")
+    L3("한국어나 영어가 아닌 서류는 번역본이 꼭 필요해요. 공증받지 않은 번역본에는 번역자확인서와 번역자 졸업증을 더 내요.", "Documents not in Korean or English need a translation. An unnotarized translation also needs the translator confirmation form and the translator’s diploma.")
   ],
   unclear: [L3("번역 형식이 요강의 두 곳에서 달라요. 앞쪽은 공증 없는 번역에 번역자확인서를 붙이면 된다고 하고, 서류 표는 「번역회사의 번역본」을 말해요. 개인 번역을 받아 주는지 대학에 먼저 물어보세요.", "The guide describes translations in two ways: one part accepts an unnotarized translation with the translator form, the document table asks for a translation by a translation company. Ask the university whether a personal translation is accepted.")],
   docs: [
-    doc("jbnu-ug-forms", "apply", L3("입학지원서 · 유학경비부담서약서 · 개인정보이용동의서", "Application form, financial guarantee pledge, privacy consent"), { note: L3("온라인 접수에서 작성한 뒤 출력해 서명해요.", "Fill them in during online application, then print and sign.") }),
+    doc("jbnu-ug-forms", "apply", L3("입학지원서, 유학경비부담서약서, 개인정보이용동의서", "Application form, financial guarantee pledge, privacy consent"), { note: L3("온라인 접수에서 작성한 뒤 출력해 서명해요.", "Fill them in during online application, then print and sign.") }),
     doc("jbnu-ug-grad", "apply", L3("고등학교 졸업(예정)증명서", "High school (expected) graduation certificate"), {
+      paper: ORIGINAL,
+      brief: L3("졸업예정자는 졸업예정증명서를 먼저 내고, 졸업증명서는 2월 19일까지 내요.", "If you are about to graduate, submit the expected-graduation certificate first and the graduation certificate by Feb 19."),
       note: L3("원본이 원칙이에요. 졸업예정자는 졸업예정증명서를 먼저 내고, 졸업증명서는 2027-02-19까지 내요.", "Original as a rule. If you are about to graduate, submit the expected-graduation certificate first and the graduation certificate by 2027-02-19."),
-      unclear: L3("비고의 「아포스티유 확인서 혹은 영사확인 서류로 대체」가 졸업증명서에 아포스티유를 받으라는 뜻인지, 아래 학력인증서와 같은 서류라는 뜻인지 요강에서 갈리지 않아요.", "The note “replace with an apostille or consular confirmation” could mean the certificate itself needs an apostille, or that it is the same document as the diploma verification below. The guide does not say which.")
+      unclear: L3("졸업증명서에도 아포스티유를 받아야 하는지, 아래 학력인증서만 내면 되는지 모집요강에 없어요.", "The guide does not say whether the graduation certificate itself needs an apostille or whether the diploma verification below is enough.")
     }),
     doc("jbnu-ug-transcript", "apply", L3("고등학교 전 과정 성적증명서", "High school transcript (all years)"), {
+      paper: L3("원본과 번역본", "Original and translation"),
+      brief: L3("온라인 접수 때 파일로도 올려요. 졸업예정자는 지금까지의 성적표를 먼저 내고, 졸업한 뒤 최종본을 더 내요.", "Also upload it during online application. If you are about to graduate, submit your current transcript first and the final one after graduation."),
       note: L3("원본과 번역회사 번역본, 또는 공증받은 사본이에요. 온라인 접수 때 파일로도 올려요. 졸업예정자는 지금까지의 성적표를 내고 졸업 뒤 최종본을 더 내요.", "The original with a translation company’s translation, or a notarized copy. Also upload it during online application. If you are about to graduate, submit your current transcript and the final one after graduation."),
-      unclear: L3("성적증명서에 아포스티유가 필요한지 요강의 두 곳이 달라요. 서류 표에는 없고, 학력인증 안내는 「졸업 및 성적증명서에 대한 아포스티유」를 말해요.", "The guide differs on whether the transcript needs an apostille: the document table does not say so, but the verification section mentions an apostille for the graduation certificate and transcript.")
+      unclear: L3("성적증명서에도 아포스티유가 필요한지 모집요강의 두 곳이 달라요. 서류 표에는 없고 학력인증 안내에는 있어요.", "The guide differs on whether the transcript needs an apostille: the document table does not mention it, but the verification section does.")
     }),
     doc("jbnu-ug-verify", "apply", L3("고등학교 졸업 학력인증서(아포스티유)", "High school diploma verification (apostille)"), {
+      paper: ORIGINAL,
+      brief: L3(`${APOSTILLE.ko} 졸업예정자는 2월 19일까지 내요.`, `${APOSTILLE.en} If you are about to graduate, submit it by Feb 19.`),
       note: L3("원본을 내요. 몽골은 아포스티유 협약국이라 아포스티유 확인서를 받아요. 졸업예정자는 2027-02-19까지 내요.", "Submit the original. Mongolia is an apostille country, so you get an apostille certificate. If you are about to graduate, submit it by 2027-02-19.")
     }),
-    doc("jbnu-ug-family", "apply", L3("가족관계증명서와 부모 여권 사본", "Family relation certificate and parents’ passport copies"), { note: L3("증명서는 원본과 번역회사 번역본, 또는 공증받은 사본이에요. 부모 두 사람의 여권 사본(여권이 없으면 신분증 사본)을 내고, 본인과 부모의 이름 · 국적이 보여야 해요.", "The certificate as an original with a translation company’s translation, or a notarized copy. Add copies of both parents’ passports (or ID cards if they have no passport); names and nationalities must be visible.") }),
-    doc("jbnu-ug-language", "apply", L3("어학능력 증빙(TOPIK 성적표나 한국어학당 수료증)", "Language proof (TOPIK score report or language institute certificate)"), {
+    doc("jbnu-ug-family", "apply", L3("가족관계증명서와 부모 여권 사본", "Family relation certificate and parents’ passport copies"), { paper: L3("증명서는 원본과 번역본", "Certificate: original and translation"), brief: L3("부모 두 사람의 여권 사본을 내요. 여권이 없으면 신분증 사본을 내요. 본인과 부모의 이름과 국적이 보여야 해요.", "Copies of both parents’ passports, or ID cards if they have no passport. Your and your parents’ names and nationalities must be visible."), note: L3("증명서는 원본과 번역회사 번역본, 또는 공증받은 사본이에요. 부모 두 사람의 여권 사본(여권이 없으면 신분증 사본)을 내고, 본인과 부모의 이름과 국적이 보여야 해요.", "The certificate as an original with a translation company’s translation, or a notarized copy. Add copies of both parents’ passports (or ID cards if they have no passport); names and nationalities must be visible.") }),
+    doc("jbnu-ug-language", "apply", L3("한국어 성적 서류(TOPIK 성적표나 한국어학당 수료증)", "Language proof (TOPIK score report or language institute certificate)"), {
+      due: tag("최근 2년 안 발급", "Issued within two years"),
+      brief: L3("한국어 트랙은 TOPIK 2급 이상 같은 조건이 있어요. 시험에 접수만 했으면 접수증을 먼저 내고 성적표는 2월 19일까지 내요. 장학금은 12월 23일까지 낸 성적만 반영해요.", "The Korean track needs TOPIK level 2 or similar. If you have only registered for the test, submit the registration slip first and the score report by Feb 19. Scholarships count only scores submitted by Dec 23."),
       when: L3("원서 접수일 기준 최근 2년 안에 발급된 것", "Issued within the last two years as of the application date"),
-      note: L3("한국어 트랙은 TOPIK 2급 이상 같은 조건이 있어요. 시험에 접수만 했으면 접수증을 먼저 내요. 장학금은 2026-12-23까지 낸 성적만 반영해요.", "The Korean track needs TOPIK level 2 or similar. If you have only registered for the test, submit the registration slip first. Scholarships count only scores submitted by 2026-12-23.")
+      note: L3("한국어 트랙은 TOPIK 2급 이상 같은 조건이 있어요. 시험에 접수만 했으면 접수증을 먼저 내고 성적표는 2027-02-19까지 내요. 장학금은 2026-12-23까지 낸 성적만 반영해요.", "The Korean track needs TOPIK level 2 or similar. If you have only registered for the test, submit the registration slip first and the score report by 2027-02-19. Scholarships count only scores submitted by 2026-12-23.")
     }),
     doc("jbnu-ug-bank", "apply", L3("은행잔고증명서", "Bank balance certificate"), {
+      paper: ORIGINAL,
+      due: tag("제출 전 30일 안 발급", "Issued within 30 days"),
+      brief: L3("본인이나 부모 계좌로 1,600만 원 이상이에요. 합격한 뒤에 내도 되지만 비자를 신청하기 전에는 내야 해요.", "From your own or a parent’s account, ₩16,000,000 or more. You may submit it after admission, but before the visa application."),
       when: L3("제출일 기준 30일 안에 발급된 것", "Issued within 30 days of submission"),
       note: L3("원본이에요. 본인이나 부모 계좌로 1,600만 원(약 13,000달러) 이상이에요. 원서를 낼 때나 합격 뒤에 내도 되고, 늦어도 비자 신청 전에 내요. 비자 묶음의 예치증명서와는 명의 · 기한 · 부수가 다를 수 있어요.", "Original, from your own or a parent’s account, ₩16,000,000 (about USD 13,000) or more. You may submit it with the application or after admission, but before the visa application at the latest. Owner, validity and copies can differ from the visa deposit certificate.")
     }),
     doc("jbnu-ug-passport", "apply", L3("여권 사본", "Passport copy")),
     doc("jbnu-ug-arc", "apply", L3("외국인등록증 사본", "Alien registration card copy"), { only: only("한국에 살고 있는 사람만", "Only if you live in Korea") }),
-    doc("jbnu-ug-portfolio", "apply", L3("작품성과집(포트폴리오, USB 등)", "Portfolio (USB etc.)"), { only: only("예술대학 지원자만", "Only for College of Arts applicants") })
+    doc("jbnu-ug-portfolio", "apply", L3("작품집(포트폴리오, USB 등)", "Portfolio (USB etc.)"), { only: only("예술대학 지원자만", "Only for College of Arts applicants") })
   ],
-  // 서류 기한은 그 차수(시작 날)에 매단다: 날짜가 바뀌어도 id가 그대로라 넣어 둔 학생은 「날짜가 바뀌었어요」를 본다.
+  // 서류 기한은 그 차수(시작 날)에 매단다: 날짜가 바뀌어도 id가 그대로라 넣어 둔 학생은 「날짜가 바뀌었어요」를 본다. anyRound는 어느 차수에 냈든 같은 기한이다.
   deadlines: [
-    freeze({ round: "2026-11-09", key: "docs", start: "2026-11-27", label: L3("2차 서류 제출 마감(2차 원서를 낸 사람만)", "Round 2 document deadline (only if you applied in round 2)") }),
-    freeze({ round: "2026-11-09", key: "originals", start: "2027-02-19", label: L3("원본 · 졸업 서류 제출(사본을 냈거나 졸업예정자)", "Originals and graduation documents (if you sent copies or were about to graduate)") })
+    freeze({ round: "2026-11-09", key: "docs", start: "2026-11-27", label: L3("2차 서류 제출 마감(2차 원서를 낸 사람만)", "Round 2 document deadline (only if you applied in round 2)"), say: L3("서류를 대학에 내요.", "Submit your documents to the university.") }),
+    freeze({ round: "2026-11-09", key: "originals", anyRound: true, start: "2027-02-19", label: L3("아직 내지 않은 원본, 졸업 서류, 어학 성적표 마감", "Remaining originals, graduation documents and test scores due"), say: L3("아직 내지 않은 원본, 졸업 서류, 어학 성적표가 있으면 이날까지 내요.", "Submit any originals, graduation documents or test scores you have not sent yet.") })
   ]
 });
 var JBNU_LANG = freeze({
@@ -5870,18 +5977,21 @@ var JBNU_LANG = freeze({
   checkedAt: "2026-12-04",
   term: L3("2027 봄학기 접수 기준(학당 누리집)", "Based on the spring 2027 intake (institute pages)"),
   how: L3("온라인으로 접수하고 서류는 스캔해서 올려요. 전형료는 70,000원이에요(2027년 봄학기부터 오른 금액). 낸 서류와 전형료는 돌려주지 않아요.", "Apply online and upload scanned documents. The application fee is ₩70,000 (raised from spring 2027). Documents and the fee are not returned."),
+  howShort: L3("온라인으로 접수하고 서류는 스캔해서 올려요.", "Apply online and upload scanned documents."),
+  site: "https://wz3.jbnu.ac.kr/sites/lec_korean/index.do",
   rules: [L3("모든 서류에 국문이나 영문 번역본, 또는 공증본을 붙여요. 번역본이면 번역자 확인서를 더 내요.", "Attach a Korean or English translation, or a notarized copy, to every document. With a translation, add the translator confirmation form.")],
   unclear: [],
   docs: [
     doc("jbnu-lang-photo", "apply", L3("사진(3.5 × 4.5cm 컬러)", "Photo (3.5 × 4.5 cm, colour)")),
     doc("jbnu-lang-passport", "apply", L3("여권 사본", "Passport copy")),
-    doc("jbnu-lang-grad", "apply", L3("최종학력 학교 졸업증명서", "Graduation certificate from your last school"), {
+    doc("jbnu-lang-grad", "apply", L3("마지막으로 다닌 학교의 졸업증명서", "Graduation certificate from your last school"), {
+      paper: SCAN,
       note: L3("원본을 스캔해 올려요.", "Upload a scan of the original."),
-      unclear: L3("한국어 안내에는 이 줄에 「(중국)」 표기가 붙어 있고, 영어 안내에는 없이 모든 지원자 서류로 적혀 있어요. 졸업예정자가 무엇을 내는지도 학당 누리집에 없어요.", "The Korean page marks this line “(China)”, while the English page lists it for all applicants. The page also does not say what students who have not yet graduated submit.")
+      unclear: L3("한국어 안내에는 「(중국)」이라고 붙어 있고 영어 안내에는 모든 지원자 서류로 적혀 있어요. 졸업예정자가 무엇을 내는지도 누리집에 없어요.", "The Korean page marks this line “(China)”, while the English page lists it for all applicants. The page also does not say what students who have not yet graduated submit.")
     }),
-    doc("jbnu-lang-transcript", "apply", L3("최종학력 학교 성적증명서", "Transcript from your last school"), { note: L3("원본을 스캔해 올려요.", "Upload a scan of the original.") }),
-    doc("jbnu-lang-verify", "apply", L3("최종학력 인증서류(아포스티유)", "Diploma verification (apostille)"), { note: L3("원본이에요. 아포스티유나, 한국 영사관 · 주한 자국 공관의 영사인증을 받아요.", "Original, with an apostille or consular confirmation.") }),
-    doc("jbnu-lang-bank", "apply", L3("은행잔고증명서", "Bank balance certificate"), { when: L3("신청일 기준 30일 안에 발급된 것", "Issued within 30 days of applying"), note: L3("본인이나 부모 명의로 800만 원 이상이에요. 비자 묶음의 예치증명서와는 명의 · 기한 · 부수가 다를 수 있어요.", "In your own or a parent’s name, ₩8,000,000 or more. Owner, validity and copies can differ from the visa deposit certificate.") }),
+    doc("jbnu-lang-transcript", "apply", L3("마지막으로 다닌 학교의 성적증명서", "Transcript from your last school"), { paper: SCAN, note: L3("원본을 스캔해 올려요.", "Upload a scan of the original.") }),
+    doc("jbnu-lang-verify", "apply", L3("학력 인증 서류(아포스티유)", "Diploma verification (apostille)"), { paper: ORIGINAL, brief: L3(`${APOSTILLE.ko} 영사인증을 받아도 돼요.`, `${APOSTILLE.en} Consular confirmation is also accepted.`), note: L3("원본이에요. 아포스티유나, 한국 영사관 · 주한 자국 공관의 영사인증을 받아요.", "Original, with an apostille or consular confirmation.") }),
+    doc("jbnu-lang-bank", "apply", L3("은행잔고증명서", "Bank balance certificate"), { due: tag("신청 전 30일 안 발급", "Issued within 30 days"), brief: L3("본인이나 부모 명의로 800만 원 이상이에요.", "In your own or a parent’s name, ₩8,000,000 or more."), when: L3("신청일 기준 30일 안에 발급된 것", "Issued within 30 days of applying"), note: L3("본인이나 부모 명의로 800만 원 이상이에요. 비자 묶음의 예치증명서와는 명의 · 기한 · 부수가 다를 수 있어요.", "In your own or a parent’s name, ₩8,000,000 or more. Owner, validity and copies can differ from the visa deposit certificate.") }),
     doc("jbnu-lang-family", "apply", L3("가족관계증명서", "Family relation certificate"), { note: L3("가족 구성원이 모두 나와야 해요.", "All family members must be listed.") })
   ],
   deadlines: []
@@ -5894,28 +6004,37 @@ var WKU_UG = freeze({
   term: L3("2027학년도 1학기 요강 기준", "Based on the Spring 2027 guide"),
   ask: L3("원광대 국제교류과(063-850-5843, 요강 문의처)", "Wonkwang University Office of International Affairs (+82-63-850-5843, from the guide)"),
   how: L3("요강에 적힌 접수 방법은 국제교류과 방문과 우편이에요. 전형료는 100,000원이고 돌려주지 않아요.", "The guide lists two ways to submit: in person or by post to the Office of International Affairs. The fee is ₩100,000 and is not refunded."),
+  howShort: L3("방문이나 우편으로 내요.", "Submit in person or by post."),
+  mail: L3("54538 전북 익산시 익산대로 460 원광대학교 국제교류과", "Office of International Affairs, Wonkwang University, 460 Iksan-daero, Iksan, Jeonbuk 54538, South Korea"),
   status: L3("요강 파일 이름에 「(안)」이 붙어 있어 바뀔 수 있어요.", "The guide file is marked as a draft, so it may change."),
   rules: [L3("서류는 한국어나 영어만 받아요. 다른 언어면 번역본에 번역자 확인서와 번역자 신분증 사본을 붙여요. 요강에는 번역 공증 이야기가 없어요.", "Only Korean or English documents are accepted. Other languages need a translation with the translator confirmation form and a copy of the translator’s ID. The guide says nothing about notarizing the translation.")],
-  unclear: [],
+  unclear: [L3("우편으로 보내면 접수 마지막 날까지 도착해야 하는지, 그날까지 부치면 되는지 모집요강에 없어요. 보내기 전에 물어보세요.", "The guide does not say whether mailed documents must arrive by the last day of the application period or only be posted by then. Ask before you send them.")],
   docs: [
-    doc("wku-ug-forms", "apply", L3("입학원서 · 개인정보 수집 및 이용 동의서(대학 서식)", "Application form and privacy consent (university forms)")),
+    doc("wku-ug-forms", "apply", L3("입학원서와 개인정보 동의서", "Application form and privacy consent"), { from: L3("대학의 모집요강 쪽에서 서식을 내려받아요.", "Download the forms from the university’s guide page.") }),
     doc("wku-ug-grad", "apply", L3("고등학교 졸업(예정)증명서", "High school (expected) graduation certificate"), {
-      note: L3("원본이에요. 졸업예정자는 졸업예정증명서를 낼 수 있고, 졸업 뒤 졸업증명서와 학력인증 서류를 입학 전까지 내요.", "Original. If you are about to graduate you may submit the expected-graduation certificate, then the graduation certificate and verification before entry."),
-      unclear: L3("「졸업 후 1년이 넘었으면 표준입학허가서 발행 전에 졸업증명서를 낸다」는 문장이 졸업예정자에게도 해당하는지 요강에서 갈리지 않아요.", "The guide does not make clear whether the rule “if more than a year has passed since graduation, submit the certificate before the admission letter is issued” applies to students about to graduate.")
+      paper: ORIGINAL,
+      brief: L3("이미 졸업했으면 졸업증명서를 내요. 졸업예정자는 졸업예정증명서를 먼저 내고, 졸업증명서와 고교 학력인증은 입학 전까지 내요.", "If you have graduated, submit the graduation certificate. If you are about to, submit the expected-graduation certificate first, then the graduation certificate and diploma verification before entry."),
+      note: L3("원본이에요. 이미 졸업했으면 졸업증명서를 내요. 졸업한 지 1년이 넘었으면 표준입학허가서가 나오기 전에 꼭 내야 해요. 졸업예정자는 졸업예정증명서를 먼저 낼 수 있고, 졸업증명서와 학력인증 서류는 입학 전까지 내요.", "Original. If you have graduated, submit the graduation certificate. If that was more than 1 year ago, it must arrive before the admission letter is issued. If you are about to graduate you may submit the expected-graduation certificate first, then the graduation certificate and verification before entry.")
     }),
-    doc("wku-ug-transcript", "apply", L3("고등학교 전체 성적증명서", "High school transcript (all years)"), { note: L3("사본이에요.", "A copy.") }),
+    doc("wku-ug-transcript", "apply", L3("고등학교 전체 성적증명서", "High school transcript (all years)"), { paper: COPY, note: L3("사본이에요.", "A copy.") }),
     doc("wku-ug-verify", "apply", L3("고교 학력인증(아포스티유)", "High school diploma verification (apostille)"), {
+      paper: ORIGINAL,
+      due: tag("3개월 안 발급", "Issued within 3 months"),
+      brief: L3(`${APOSTILLE.ko} 2월 비자 발급 때는 6개월 안에 뗀 것도 인정될 수 있어요.`, `${APOSTILLE.en} At visa time (February), one issued within 6 months may be accepted.`),
       when: L3("3개월 안에 발급된 것이 원칙이에요. 비자 발급 때(2월) 6개월 안이면 인정될 수 있어요.", "Issued within 3 months as a rule; within 6 months at visa time (February) may be accepted."),
       note: L3("원본이에요.", "Original."),
-      unclear: L3("아포스티유가 졸업증명서에만 필요한지 성적증명서까지 필요한지 적혀 있지 않아요.", "The guide does not say whether the apostille is needed only for the graduation certificate or also for the transcript.")
+      unclear: L3("졸업증명서에만 받으면 되는지 성적증명서에도 받아야 하는지 모집요강에 없어요.", "The guide does not say whether the apostille is needed only for the graduation certificate or also for the transcript.")
     }),
-    doc("wku-ug-passport", "apply", L3("여권 사본", "Passport copy"), { when: L3("여권이 6개월 이상 남아 있어야 해요.", "At least 6 months of passport validity.") }),
-    doc("wku-ug-family", "apply", L3("가족관계증명서", "Family relation certificate"), { note: L3("사본이에요.", "A copy.") }),
-    doc("wku-ug-parents-id", "apply", L3("부 · 모 신분증 사본", "Copies of parents’ ID cards")),
+    doc("wku-ug-passport", "apply", L3("여권 사본", "Passport copy"), { due: tag("6개월 이상 남은 여권", "At least 6 months left"), when: L3("여권이 6개월 이상 남아 있어야 해요.", "At least 6 months of passport validity.") }),
+    doc("wku-ug-family", "apply", L3("가족관계증명서", "Family relation certificate"), { paper: COPY, note: L3("사본이에요.", "A copy.") }),
+    doc("wku-ug-parents-id", "apply", L3("부모 신분증 사본", "Copies of parents’ ID cards")),
     doc("wku-ug-translator", "apply", L3("번역자 확인서와 번역자 신분증 사본", "Translator confirmation form and translator’s ID copy"), { only: only("번역본을 내는 사람만", "Only if you submit translations") }),
     doc("wku-ug-arc", "apply", L3("외국인등록증 사본", "Alien registration card copy"), { only: only("한국에 살고 있는 사람만", "Only if you live in Korea") }),
-    doc("wku-ug-language", "apply", L3("어학(한국어 · 영어) 입증 서류", "Language proof (Korean or English)"), { only: only("한국어나 영어 성적이 있는 사람만", "Only if you have a Korean or English score"), note: L3("입학할 때는 필수가 아니에요.", "It is not required for admission.") }),
-    doc("wku-ug-bank", "admitted", L3("재정능력 입증서류", "Proof of funds"), {
+    doc("wku-ug-language", "apply", L3("한국어나 영어 성적 서류", "Language proof (Korean or English)"), { only: only("한국어나 영어 성적이 있는 사람만", "Only if you have a Korean or English score"), note: L3("입학할 때는 필수가 아니에요.", "It is not required for admission.") }),
+    doc("wku-ug-bank", "admitted", L3("재정능력 입증서류(잔고증명서)", "Proof of funds (bank balance certificate)"), {
+      paper: L3("원본 2부", "Two originals"),
+      due: tag("1개월 안 발급", "Issued within 1 month"),
+      brief: L3("합격 통보를 받고 등록 기간 안에 발급받아요. 본인 명의로 1,600만 원 이상이고, 통장 앞뒤 사본과 은행 연락처가 있는 서식이 필요해요.", "Get it after the admission notice, during registration. In your own name, ₩16,000,000 or more, with copies of both sides of the bankbook and a bank form showing the bank’s contact."),
       when: L3("발급일부터 1개월 안. 합격 통보 뒤 등록 기간 안에 발급받아요.", "Within 1 month of issue; get it after the admission notice, during registration."),
       note: L3("원본 2부(출입국 · 재외공관용과 대학용)예요. 본인 명의로 1,600만 원 이상이고, 통장 앞뒤 사본과 은행 연락처가 있는 서식이 필요해요. 비자 묶음의 예치증명서와는 명의 · 기한 · 부수가 다를 수 있어요.", "Two originals (one for immigration, one for the university), in your own name, ₩16,000,000 or more, with copies of both sides of the bankbook and a bank form showing the bank’s contact. Owner, validity and copies can differ from the visa deposit certificate.")
     })
@@ -5930,20 +6049,22 @@ var WKU_LANG = freeze({
   term: L3("2026학년도 요강의 2027 봄학기 일정", "Spring 2027 dates from the 2026 guide"),
   ask: L3("원광대 한국문화교육센터(063-850-5504, 요강 문의처)", "Wonkwang University Korean Culture Education Center (+82-63-850-5504, from the guide)"),
   how: L3("원본과 사본을 나눠 우편이나 방문으로 내요. 전형료 · 교재비는 100,000원이고 처음 입학할 때 한 번 내요.", "Submit originals and copies by post or in person. The application and textbook fee of ₩100,000 is paid once, at first entry."),
+  howShort: L3("우편이나 방문으로 내요.", "Submit by post or in person."),
+  mail: L3("54538 전북 익산시 익산대로 460 원광대학교 국제교류처 한국문화교육센터", "Center for Korean Language & Cultures, Wonkwang University, 460 Iksan-daero, Iksan, Jeonbuk 54538, South Korea"),
   status: L3("2026학년도 요강이에요. 2027 봄학기 일정은 이 요강의 일정표에서 읽었어요.", "This is the 2026 guide; the spring 2027 dates come from its schedule table."),
-  rules: [L3("한국어 · 영어가 아닌 서류는 한국어나 영어 번역본을 함께 내요.", "Documents not in Korean or English need a Korean or English translation.")],
+  rules: [L3("한국어나 영어가 아닌 서류는 한국어나 영어 번역본을 함께 내요.", "Documents not in Korean or English need a Korean or English translation.")],
   unclear: [],
   docs: [
-    doc("wku-lang-form", "apply", L3("입학지원서(사진 3.5 × 4.5cm)", "Application form (photo 3.5 × 4.5 cm)")),
+    doc("wku-lang-form", "apply", L3("입학지원서(사진 3.5 × 4.5cm)", "Application form (photo 3.5 × 4.5 cm)"), { from: L3("대학의 모집요강 쪽에서 서식을 내려받아요.", "Download the form from the university’s guide page.") }),
     doc("wku-lang-essay", "apply", L3("자기소개서(학업계획 포함)", "Self-introduction (with study plan)")),
-    doc("wku-lang-passport", "apply", L3("여권 사본", "Passport copy"), { when: L3("여권이 6개월 이상 남아 있어야 해요.", "At least 6 months of passport validity.") }),
-    doc("wku-lang-family", "apply", L3("가족관계증명서", "Family relation certificate"), { note: L3("원본과 사본이에요. 지원자와 부모(또는 배우자)가 모두 나오지 않으면 공증을 붙여요.", "Original and copy. If you and your parents (or spouse) are not all listed, attach a notarization.") }),
-    doc("wku-lang-parents-id", "apply", L3("부 · 모 신분증 사본", "Copies of parents’ ID cards")),
-    doc("wku-lang-grad", "apply", L3("최종학력 졸업증명서(고등학교 졸업 이상)", "Graduation certificate (high school or higher)"), { note: L3("원본과 사본이에요.", "Original and copy.") }),
-    doc("wku-lang-transcript", "apply", L3("최종학력 성적증명서", "Transcript from your last school"), { note: L3("원본과 사본이에요.", "Original and copy.") }),
-    doc("wku-lang-verify", "apply", L3("학력인증보고서(아포스티유)", "Diploma verification report (apostille)"), { when: L3("비자 신청일부터 3개월 안에 발급된 것", "Issued within 3 months of the visa application"), note: L3("아포스티유 원본이에요.", "Original apostille.") }),
+    doc("wku-lang-passport", "apply", L3("여권 사본", "Passport copy"), { due: tag("6개월 이상 남은 여권", "At least 6 months left"), when: L3("여권이 6개월 이상 남아 있어야 해요.", "At least 6 months of passport validity.") }),
+    doc("wku-lang-family", "apply", L3("가족관계증명서", "Family relation certificate"), { paper: BOTH, brief: L3("지원자와 부모(또는 배우자)가 모두 나오지 않으면 공증을 붙여요.", "If you and your parents (or spouse) are not all listed, attach a notarization."), note: L3("원본과 사본이에요. 지원자와 부모(또는 배우자)가 모두 나오지 않으면 공증을 붙여요.", "Original and copy. If you and your parents (or spouse) are not all listed, attach a notarization.") }),
+    doc("wku-lang-parents-id", "apply", L3("부모 신분증 사본", "Copies of parents’ ID cards")),
+    doc("wku-lang-grad", "apply", L3("마지막으로 다닌 학교의 졸업증명서(고등학교 이상)", "Graduation certificate (high school or higher)"), { paper: BOTH, note: L3("원본과 사본이에요.", "Original and copy.") }),
+    doc("wku-lang-transcript", "apply", L3("마지막으로 다닌 학교의 성적증명서", "Transcript from your last school"), { paper: BOTH, note: L3("원본과 사본이에요.", "Original and copy.") }),
+    doc("wku-lang-verify", "apply", L3("학력인증보고서(아포스티유)", "Diploma verification report (apostille)"), { paper: ORIGINAL, due: tag("비자 신청 전 3개월 안 발급", "Within 3 months of the visa application"), brief: APOSTILLE, when: L3("비자 신청일부터 3개월 안에 발급된 것", "Issued within 3 months of the visa application"), note: L3("아포스티유 원본이에요.", "Original apostille.") }),
     doc("wku-lang-translator", "apply", L3("번역자 확인서(출입국 서식)", "Translator confirmation form (immigration form)"), { only: only("번역본을 내는 사람만", "Only if you submit translations") }),
-    doc("wku-lang-bank", "admitted", L3("은행잔고증명서", "Bank balance certificate"), { when: L3("비자 신청일 기준 30일 안에 발급된 것", "Issued within 30 days of the visa application"), note: L3("원본이에요. 본인 명의로 800만 원(6,500달러) 이상이에요. 합격한 뒤에 내요. 비자 묶음의 예치증명서와는 명의 · 기한 · 부수가 다를 수 있어요.", "Original, in your own name, ₩8,000,000 (USD 6,500) or more. Submit after admission. Owner, validity and copies can differ from the visa deposit certificate.") })
+    doc("wku-lang-bank", "admitted", L3("은행잔고증명서", "Bank balance certificate"), { paper: ORIGINAL, due: tag("비자 신청 전 30일 안 발급", "Within 30 days of the visa application"), brief: L3("본인 명의로 800만 원 이상이에요.", "In your own name, ₩8,000,000 or more."), when: L3("비자 신청일 기준 30일 안에 발급된 것", "Issued within 30 days of the visa application"), note: L3("원본이에요. 본인 명의로 800만 원(6,500달러) 이상이에요. 합격한 뒤에 내요. 비자 묶음의 예치증명서와는 명의 · 기한 · 부수가 다를 수 있어요.", "Original, in your own name, ₩8,000,000 (USD 6,500) or more. Submit after admission. Owner, validity and copies can differ from the visa deposit certificate.") })
   ],
   deadlines: []
 });
@@ -5954,68 +6075,94 @@ var JJ_UG = freeze({
   checkedAt: "2026-12-04",
   term: L3("2027학년도 전기 요강 기준", "Based on the Spring 2027 guide"),
   how: L3("oia.jj.ac.kr에서 온라인 원서를 내고 서류와 면접 동영상을 올린 뒤, 서류는 기한까지 국제교육관에 도착하게 보내요. 이메일로는 받지 않아요. 전형료는 120,000원이에요.", "Apply online at oia.jj.ac.kr and upload the documents and interview video, then send the documents so they arrive at the International Education Center by the deadline. Email is not accepted. The fee is ₩120,000."),
+  howShort: L3("온라인으로 접수하고 서류는 대학으로 보내요.", "Apply online, then send the documents to the university."),
+  site: "https://oia.jj.ac.kr",
+  mail: L3("55069 전북 전주시 완산구 천잠로 303 전주대학교 국제교육관 202호", "Room 202, Global Education Center, Jeonju University, 303 Cheonjam-ro, Wansan-gu, Jeonju-si, Jeonbuk-do 55069, Republic of Korea"),
   rules: [
-    L3("입학원서를 포함한 모든 서류는 원본, 또는 번역공증과 영사인증 · 아포스티유를 받은 것으로 내요.", "All documents, including the application form, must be originals or translated, notarized and apostilled (or consular-confirmed)."),
+    L3("모든 서류는 원본을 내거나, 번역과 공증을 거쳐 영사인증이나 아포스티유를 받은 것을 내요.", "Submit originals, or documents that have been translated, notarized and apostilled (or confirmed by a consulate)."),
     L3("원서 사진은 최근 3개월 안에 찍은 3 × 4cm 컬러사진을 스캔해 올려요.", "For the photo, upload a scan of a 3 × 4 cm colour photo taken within the last 3 months.")
   ],
-  unclear: [L3("제출 방법이 요강 두 곳에서 달라요. 일정표(13쪽)는 방문 · 택배 · 우편, 지원자 유의사항(27쪽)은 방문이나 우편만이라고 적어요. 택배로 보내기 전에 국제처에 먼저 물어보세요.", "The guide gives two answers on how to send the documents. The schedule (p. 13) says in person, by courier or by post; the applicant notes (p. 27) say in person or by post only. Ask the Office of International Affairs before using a courier.")],
+  unclear: [L3("제출 방법이 요강 두 곳에서 달라요. 일정표(13쪽)는 방문, 택배, 우편을 모두 적고 지원자 유의사항(27쪽)은 방문이나 우편만 적어요. 택배로 보내기 전에 국제처에 먼저 물어보세요.", "The guide gives two answers on how to send the documents. The schedule (p. 13) says in person, by courier or by post; the applicant notes (p. 27) say in person or by post only. Ask the Office of International Affairs before using a courier.")],
   docs: [
     doc("jj-ug-form", "apply", L3("입학원서", "Application form"), { note: L3("인터넷 접수 뒤 출력해 원본 1부를 내요.", "Print after online application and submit one original.") }),
-    doc("jj-ug-passports", "apply", L3("지원자와 부모 여권 사본", "Passport copies for you and your parents"), { when: L3("입학 예정일에 유효한 여권", "Valid on the planned entry date") }),
+    doc("jj-ug-passports", "apply", L3("지원자와 부모 여권 사본", "Passport copies for you and your parents"), { due: tag("입학 예정일에 유효한 여권", "Valid on the entry date"), when: L3("입학 예정일에 유효한 여권", "Valid on the planned entry date") }),
     doc("jj-ug-family", "apply", L3("가족관계 증명서류", "Family relation documents"), {
+      paper: ORIGINAL,
+      brief: L3("부모가 이혼하거나 돌아가셨으면 정부가 발행한 증명서를 더 내요.", "If your parents are divorced or deceased, add the government certificate."),
       note: L3("원본 1부예요. 부모가 이혼하거나 돌아가셨으면 정부 발행 증명서를 더 내요.", "One original. If your parents are divorced or deceased, add the government certificate."),
-      unclear: L3("가족관계증명서 원본에 번역 · 공증이 필요한지 이 줄에는 없어요(대체 서류에만 공증이 적혀 있어요).", "This line does not say whether the original needs a translation or notarization (only substitute documents mention notarization).")
+      unclear: L3("가족관계증명서 원본에 번역과 공증이 필요한지 모집요강에 없어요. 대신 내는 서류에만 공증이 적혀 있어요.", "The guide does not say whether the original needs a translation or notarization. Only substitute documents mention notarization.")
     }),
     doc("jj-ug-grad", "apply", L3("고등학교 졸업(예정)증명서(아포스티유 또는 영사확인)", "High school (expected) graduation certificate (apostille or consular confirmation)"), {
+      paper: ORIGINAL,
+      brief: L3(`${APOSTILLE.ko} 졸업예정자는 입학 전에 졸업하고, 아포스티유를 받은 졸업증명서와 최종 성적증명서를 내야 해요.`, `${APOSTILLE.en} If you are about to graduate, you must graduate before entry and submit the apostilled certificate and final transcript.`),
       note: L3("원본 1부예요. 졸업예정자는 입학 전에 졸업하지 못하면 입학 허가가 취소돼요. 졸업 뒤 아포스티유를 받은 졸업증명서와 최종 성적증명서를 내요.", "One original. If you do not graduate before entry, admission is cancelled. After graduating, submit the apostilled graduation certificate and the final transcript."),
-      unclear: L3("몽골어 증명서에 번역공증이 필요한지 이 줄에는 없고, 요강 앞쪽의 일반 규칙으로만 알 수 있어요.", "This line does not say whether a Mongolian certificate needs a notarized translation; only the general rule at the front of the guide does.")
+      unclear: L3("몽골어 증명서에 번역공증이 필요한지 모집요강의 이 서류 줄에는 없고 앞쪽 일반 규칙에만 있어요.", "This line does not say whether a Mongolian certificate needs a notarized translation; only the general rule at the front of the guide does.")
     }),
-    doc("jj-ug-transcript", "apply", L3("고등학교 성적증명서(아포스티유 또는 영사확인, 번역공증)", "High school transcript (apostille or consular confirmation, notarized translation)"), { note: L3("원본 1부예요.", "One original.") }),
-    doc("jj-ug-language", "apply", L3("어학능력 입증서류", "Language proof"), { when: L3("원서 접수 시작일에 유효한 것", "Valid on the first day of applications"), note: L3("한국어 트랙은 TOPIK 2급 이상, 세종학당 초급2 이상(온라인 세종학당은 안 됨), 사회통합프로그램 2단계 같은 조건이에요.", "The Korean track needs TOPIK level 2 or higher, King Sejong Institute Beginner 2 or higher (not online), Social Integration Program level 2 or similar.") }),
-    doc("jj-ug-arc", "apply", L3("외국인등록증 사본(앞 · 뒷면)", "Alien registration card copy (front and back)"), { only: only("해당하는 사람만(한국에 살고 있는 사람)", "Only if it applies to you (living in Korea)") }),
+    doc("jj-ug-transcript", "apply", L3("고등학교 성적증명서(아포스티유 또는 영사확인, 번역공증)", "High school transcript (apostille or consular confirmation, notarized translation)"), { paper: ORIGINAL, note: L3("원본 1부예요.", "One original.") }),
+    doc("jj-ug-language", "apply", L3("한국어나 영어 성적 서류", "Language proof"), { due: tag("접수 시작일에 유효한 것", "Valid when applications open"), brief: L3("한국어 트랙은 TOPIK 2급 이상이나 세종학당 초급2 이상 같은 조건이 있어요. 온라인 세종학당은 안 돼요.", "The Korean track needs TOPIK level 2, King Sejong Institute Beginner 2 or similar. Online King Sejong courses do not count."), when: L3("원서 접수 시작일에 유효한 것", "Valid on the first day of applications"), note: L3("한국어 트랙은 TOPIK 2급 이상, 세종학당 초급2 이상(온라인 세종학당은 안 됨), 사회통합프로그램 2단계 같은 조건이에요.", "The Korean track needs TOPIK level 2 or higher, King Sejong Institute Beginner 2 or higher (not online), Social Integration Program level 2 or similar.") }),
+    doc("jj-ug-arc", "apply", L3("외국인등록증 앞뒤 사본", "Alien registration card copy (front and back)"), { only: only("한국에 살고 있는 사람만", "Only if you live in Korea") }),
     doc("jj-ug-video", "apply", L3("면접 동영상", "Interview video"), { note: L3("3분 안, 100MB 이하로 원서 접수 기간에 올려요. 한국어 트랙은 한국어로 답해요.", "Up to 3 minutes and 100 MB, uploaded during the application period. Korean-track applicants answer in Korean.") }),
-    doc("jj-ug-bank", "admitted", L3("재정능력 입증서류", "Proof of funds"), { when: L3("원서 접수 뒤에 발급된 것만", "Issued after you applied"), note: L3("원본 1부예요. 최종 합격자만 내요. 본인이나 부모 명의로 1,600만 원(13,000달러) 이상이에요. 기한은 대학이 따로 알려요. 영어 · 중국어가 아닌 말로 발급된 잔고증명서는 원본과 번역공증 원본을 함께 내요. 비자 묶음의 예치증명서와는 명의 · 기한 · 부수가 다를 수 있어요.", "One original, final admits only, in your own or a parent’s name, ₩16,000,000 (USD 13,000) or more. The university sets the deadline separately. A balance certificate issued in a language other than English or Chinese needs the original and a notarized translation. Owner, validity and copies can differ from the visa deposit certificate.") })
+    doc("jj-ug-bank", "admitted", L3("재정능력 입증서류(잔고증명서)", "Proof of funds (bank balance certificate)"), { paper: ORIGINAL, due: tag("원서를 낸 뒤 발급", "Issued after you applied"), brief: L3("본인이나 부모 명의로 1,600만 원 이상이에요. 영어나 중국어가 아니면 번역공증도 내요. 내는 기한은 대학이 합격자에게 따로 알려요.", "In your own or a parent’s name, ₩16,000,000 or more. If it is not in English or Chinese, add a notarized translation. The university tells admitted students the deadline."), when: L3("원서 접수 뒤에 발급된 것만", "Issued after you applied"), note: L3("원본 1부예요. 최종 합격자만 내요. 본인이나 부모 명의로 1,600만 원(13,000달러) 이상이에요. 기한은 대학이 따로 알려요. 영어 · 중국어가 아닌 말로 발급된 잔고증명서는 원본과 번역공증 원본을 함께 내요. 비자 묶음의 예치증명서와는 명의 · 기한 · 부수가 다를 수 있어요.", "One original, final admits only, in your own or a parent’s name, ₩16,000,000 (USD 13,000) or more. The university sets the deadline separately. A balance certificate issued in a language other than English or Chinese needs the original and a notarized translation. Owner, validity and copies can differ from the visa deposit certificate.") })
   ],
   deadlines: [
-    freeze({ round: "2026-12-01", key: "docs", start: "2026-12-18", label: L3("2차 서류 도착 기한(2차 원서를 낸 사람만 · 대학 도착 기준)", "Round 2 documents must arrive (round 2 applicants only, arrival at the university)") }),
-    freeze({ round: "2027-01-04", key: "docs", start: "2027-01-15", label: L3("3차 서류 도착 기한(3차 원서를 낸 사람만 · 대학 도착 기준)", "Round 3 documents must arrive (round 3 applicants only, arrival at the university)") })
+    freeze({ round: "2026-12-01", key: "docs", start: "2026-12-18", label: L3("2차 서류 도착 기한(2차 원서를 낸 사람만, 대학 도착 기준)", "Round 2 documents must arrive (round 2 applicants only, arrival at the university)"), say: L3("서류가 대학에 도착해야 해요.", "Your documents must reach the university.") }),
+    freeze({ round: "2027-01-04", key: "docs", start: "2027-01-15", label: L3("3차 서류 도착 기한(3차 원서를 낸 사람만, 대학 도착 기준)", "Round 3 documents must arrive (round 3 applicants only, arrival at the university)"), say: L3("서류가 대학에 도착해야 해요.", "Your documents must reach the university.") })
   ]
 });
 var PROGRAM_DOCS = freeze({ "jbnu-ug": JBNU_UG, "jbnu-lang": JBNU_LANG, "wku-ug": WKU_UG, "wku-lang": WKU_LANG, "jj-ug": JJ_UG });
-var SPONSOR_CHECK = L3("KVAC 누리집에 「우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 97만 원이 한 달 소득인지 다른 기준인지도 문장만으로는 확실하지 않아요. 둘 다 KVAC에 물어보세요.", "KVAC says this does not apply to top-certified universities. The text also does not make clear whether ₩970,000 is a monthly income or another measure. Ask KVAC about both.");
-var EXEMPT = L3("KVAC 누리집에 「우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내 대학이 해당되는지는 KVAC에 물어보세요.", "KVAC says this does not apply to top-certified universities. Ask KVAC whether your university counts.");
-var top = (rest = null, otherExempt = false) => freeze({ rest, otherExempt });
-var SPONSOR_REST = L3("97만 원이 한 달 소득인지 다른 기준인지 문장만으로는 확실하지 않아요. KVAC에 물어보세요.", "The text does not make clear whether ₩970,000 is a monthly income or another measure. Ask KVAC.");
-var ESSAY_REST = L3("KVAC 누리집에 전액 장학생도 내지 않는다고 적혀 있어요. 전액 장학생이면 KVAC에 물어보세요.", "KVAC says full scholarship holders do not need it either. If you have a full scholarship, ask KVAC.");
-var EXEMPT_D4 = L3("KVAC 누리집에 「* 우수인증대학 제외」라고 적혀 있어요. 내 대학이 해당되는지는 KVAC에 물어보세요.", "KVAC says this does not apply to top-certified universities. Ask KVAC whether your university counts.");
+var SPONSOR_CHECK = L3("KVAC 누리집에 「우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내 대학이 여기에 들어가는지, 97만 원이 한 달 소득인지 다른 기준인지 물어보세요.", "KVAC says this does not apply to top-certified universities. Ask whether your university counts, and whether ₩970,000 is a monthly income or another measure.");
+var EXEMPT = L3("KVAC 누리집에 「우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내 대학이 여기에 들어가는지 물어보세요.", "KVAC says this does not apply to top-certified universities. Ask whether your university counts.");
+var top = (rest = null, scholar = false) => freeze({ rest, scholar });
+var SPONSOR_REST = L3("KVAC 누리집에는 재정능력 총액이 97만 원 이상이라고만 적혀 있어요. 한 달 소득을 말하는지 물어보세요.", "KVAC only says the total must be at least ₩970,000. Ask whether that means monthly income.");
+var KVAC_FORM = L3("KVAC 누리집에서 서식을 내려받아요.", "Download the form from the KVAC website.");
+var EXEMPT_D4 = L3("KVAC 누리집에 「* 우수인증대학 제외」라고 적혀 있어요. 내 대학이 여기에 들어가는지 물어보세요.", "KVAC says this does not apply to top-certified universities. Ask whether your university counts.");
 var visaCommon = (p, src) => [
-  doc(`${p}-form`, "visa", L3("사증발급신청서(비자 신청서)", "Visa application form")),
-  doc(`${p}-photo`, "visa", L3("컬러사진(3.5 × 4.5cm)", "Colour photo (3.5 × 4.5 cm)"), { when: L3("최근 6개월 안에 찍은 것", "Taken within the last 6 months"), note: L3("흰색이나 황백색 배경, 정면, 선글라스 · 모자 없이 눈과 귀가 보여야 해요.", "White or off-white background, facing forward, no sunglasses or hat, eyes and ears visible.") }),
-  doc(`${p}-passport`, "visa", L3("여권과 여권 사본 1매", "Passport and one copy"), { when: L3("접수일부터 6개월 이상 남아 있어야 해요.", "At least 6 months of validity from the application date.") }),
-  doc(`${p}-essay`, "visa", L3("자기소개서(KVAC 서식, 본인 서명)", "Self-introduction (KVAC form, signed by you)"), { unclear: L3("KVAC 누리집에 「전액 장학생 및 우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내가 해당되는지는 KVAC에 물어보세요.", "KVAC says this does not apply to full scholarship holders and top-certified universities. Ask KVAC whether that includes you."), top: top(ESSAY_REST, true) }),
-  doc(`${p}-admission`, "visa", L3("표준입학허가서", "Standard certificate of admission"), { from: L3("합격한 대학이 보내 줘요.", "Sent by the university after admission."), when: L3("유효기간 3개월", "Valid for 3 months") }),
-  doc(`${p}-bizreg`, "visa", L3("교육기관 사업자등록증 사본", "Copy of the school’s business registration"), { from: L3("대학에서 받아요.", "From the university."), when: L3("최근 6개월 안에 발급된 것", "Issued within the last 6 months") })
+  doc(`${p}-form`, "visa", L3("사증발급신청서(비자 신청서)", "Visa application form"), { from: KVAC_FORM }),
+  doc(`${p}-photo`, "visa", L3("컬러사진(3.5 × 4.5cm)", "Colour photo (3.5 × 4.5 cm)"), { due: tag("최근 6개월 안", "Last 6 months"), brief: L3("흰색이나 황백색 배경에 정면으로 찍어요. 모자와 선글라스를 벗고 눈과 귀가 보여야 해요.", "White or off-white background, facing forward. No hat or sunglasses; eyes and ears visible."), when: L3("최근 6개월 안에 찍은 것", "Taken within the last 6 months"), note: L3("흰색이나 황백색 배경, 정면, 선글라스 · 모자 없이 눈과 귀가 보여야 해요.", "White or off-white background, facing forward, no sunglasses or hat, eyes and ears visible.") }),
+  doc(`${p}-passport`, "visa", L3("여권과 여권 사본 1장", "Passport and one copy"), { due: tag("접수일부터 6개월 이상", "6 months or more left"), when: L3("접수일부터 6개월 이상 남아 있어야 해요.", "At least 6 months of validity from the application date.") }),
+  doc(`${p}-essay`, "visa", L3("자기소개서(KVAC 서식, 본인 서명)", "Self-introduction (KVAC form, signed by you)"), { from: KVAC_FORM, unclear: L3("KVAC 누리집에 「전액 장학생 및 우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내가 여기에 들어가는지 물어보세요.", "KVAC says this does not apply to full scholarship holders and top-certified universities. Ask whether that includes you."), top: top(null, true) }),
+  doc(`${p}-admission`, "visa", L3("표준입학허가서", "Standard certificate of admission"), { due: tag("유효기간 3개월", "Valid for 3 months"), brief: L3("합격하면 대학이 보내 주는 비자용 입학 허가서예요.", "The admission letter for your visa, sent by the university after admission."), from: L3("합격한 대학이 보내 줘요.", "Sent by the university after admission."), when: L3("유효기간 3개월", "Valid for 3 months") }),
+  doc(`${p}-bizreg`, "visa", L3("교육기관 사업자등록증 사본", "Copy of the school’s business registration"), { due: tag("최근 6개월 안 발급", "Issued in the last 6 months"), brief: L3("대학에서 받아요.", "From the university."), from: L3("대학에서 받아요.", "From the university."), when: L3("최근 6개월 안에 발급된 것", "Issued within the last 6 months") })
 ];
 var visaTail = (p) => [
-  doc(`${p}-sponsor`, "visa", L3("유학경비 부담능력 입증자료", "Proof that your sponsor can pay"), { note: L3("기본은 부모가 입증해요(부모가 없을 때만 형제자매). 유학경비 지원확인서, 신분증과 관계 증명, 사업자는 납세증명서(etax.mta.mn 영문)와 법인상세조회서(E-Mongolia), 직장인은 사회보험료 납부확인서와 재직증명서 원본, 그 밖에는 최근 3개월 은행거래내역서예요. KVAC 누리집에는 「재정능력 총액이 97만 원(250만 투그릭) 이상」이고 최근 6개월 사회보험료 납부내역으로 월평균 소득을 계산한다고 적혀 있어요. 입증하는 사람의 소득 조건으로 읽혀요. KVAC 누리집에서 예치증명서가 아니라 이 서류에 적힌 조건이에요.", "Usually your parents (siblings only if there are no parents): a support confirmation, IDs and proof of relationship; business owners add a tax certificate (English, etax.mta.mn) and a company record (E-Mongolia); employees add social insurance records and an original employment certificate; otherwise 3 months of bank statements. KVAC says the “total financial ability” must be at least ₩970,000 (MNT 2,500,000), with average monthly income taken from 6 months of social insurance. This reads as the sponsor’s income. It is listed separately from the deposit."), unclear: SPONSOR_CHECK, top: top(SPONSOR_REST) }),
+  doc(`${p}-sponsor`, "visa", L3("유학경비 부담능력 입증자료", "Proof that your sponsor can pay"), { brief: L3("부모가 학비와 생활비를 댈 수 있다는 서류예요. 유학경비 지원확인서, 신분증, 관계 증명에 소득 서류를 붙여요. 직장인은 사회보험료 납부확인서와 재직증명서 원본, 사업자는 납세증명서와 법인상세조회서, 그 밖에는 최근 3개월 은행 거래내역이에요.", "Shows that your parents can pay: a support confirmation, IDs, proof of relationship and income papers. Employees: social insurance record and original employment certificate. Business owners: tax certificate and company record. Others: 3 months of bank statements."), note: L3("기본은 부모가 입증해요(부모가 없을 때만 형제자매). 유학경비 지원확인서, 신분증과 관계 증명, 사업자는 납세증명서(etax.mta.mn 영문)와 법인상세조회서(E-Mongolia), 직장인은 사회보험료 납부확인서와 재직증명서 원본, 그 밖에는 최근 3개월 은행거래내역서예요. KVAC 누리집에는 「재정능력 총액이 97만 원(250만 투그릭) 이상」이고 최근 6개월 사회보험료 납부내역으로 월평균 소득을 계산한다고 적혀 있어요. 입증하는 사람의 소득 조건으로 읽혀요. KVAC 누리집에서 예치증명서가 아니라 이 서류에 적힌 조건이에요.", "Usually your parents (siblings only if there are no parents): a support confirmation, IDs and proof of relationship; business owners add a tax certificate (English, etax.mta.mn) and a company record (E-Mongolia); employees add social insurance records and an original employment certificate; otherwise 3 months of bank statements. KVAC says the “total financial ability” must be at least ₩970,000 (MNT 2,500,000), with average monthly income taken from 6 months of social insurance. This reads as the sponsor’s income. It is listed separately from the deposit."), unclear: SPONSOR_CHECK, top: top(SPONSOR_REST) }),
   doc(`${p}-civil`, "visa", L3("혼인관계증명서(만 19세 미만은 출생등록증명서)", "Marriage record (under 19: birth registration certificate)"), { from: L3("E-Mongolia에서 외국어로 발급해요.", "Issued in a foreign language from E-Mongolia.") }),
   doc(`${p}-birth`, "visa", L3("출생증명서", "Birth certificate")),
   doc(`${p}-crime`, "visa", L3("범죄경력증명서", "Criminal record certificate"), { from: L3("E-Mongolia에서 외국어로 발급해요.", "Issued in a foreign language from E-Mongolia."), only: only("만 18세 이상이고 처음 신청하는 사람만", "Only if you are 18 or older and applying for the first time") }),
-  doc(`${p}-tb`, "visa", L3("결핵진단서", "Tuberculosis test certificate"), { note: L3("주몽골 대한민국 대사관이 지정한 병원에서 받아요. 지정병원 목록은 KVAC 누리집 「Important Notices」에 있고, 비자 신청일 전 3개월 안에 발급된 것만 받아요.", "From a clinic designated by the Korean Embassy in Mongolia. The list is under “Important Notices” on the KVAC site, and only certificates issued within 3 months before you apply are accepted.") }),
-  doc(`${p}-school`, "visa", L3("최종학교 졸업 · 성적증명서 원본(아포스티유)", "Original graduation certificate and transcript (apostille)"), { note: L3("아포스티유를 받은 학력 서류, 또는 영사확인을 받은 서류예요. KVAC 누리집에는 「한∙몽 졸업자의 경우 원본 가능」이라고도 적혀 있어요. 누구를 말하는지 문구가 분명하지 않으니 원본으로 내려면 KVAC에 먼저 물어보세요.", "Apostilled education documents, or documents with consular confirmation. The KVAC page also says 「한∙몽 졸업자의 경우 원본 가능」 (originals allowed for “Korea–Mongolia graduates”). It is unclear who this covers, so ask KVAC before submitting originals.") }),
+  doc(`${p}-tb`, "visa", L3("결핵진단서", "Tuberculosis test certificate"), { due: tag("신청 전 3개월 안", "Within 3 months before"), brief: L3("주몽골 대한민국 대사관이 지정한 병원에서 받아요. 병원 목록은 KVAC 누리집에 있어요.", "From a clinic designated by the Korean Embassy in Mongolia. The list is on the KVAC website."), note: L3("주몽골 대한민국 대사관이 지정한 병원에서 받아요. 지정병원 목록은 KVAC 누리집 「Important Notices」에 있고, 비자 신청일 전 3개월 안에 발급된 것만 받아요.", "From a clinic designated by the Korean Embassy in Mongolia. The list is under “Important Notices” on the KVAC site, and only certificates issued within 3 months before you apply are accepted.") }),
+  doc(`${p}-school`, "visa", L3("마지막으로 다닌 학교의 졸업증명서와 성적증명서", "Graduation certificate and transcript from your last school"), { paper: ORIGINAL, brief: L3("아포스티유나 영사확인을 받아요. 대학에 다니고 있거나 그만뒀으면 고등학교 졸업장, 대학 재학증명서, 전 학년 성적증명서를 내요.", "With an apostille or consular confirmation. If you are in or left university: high school diploma, university enrolment certificate and transcripts for all years."), note: L3("아포스티유나 영사확인을 받은 원본이에요. 대학에 다니고 있거나 그만둔 사람은 고등학교 졸업장, 대학 재학증명서, 전 학년 성적증명서를 내요.", "Originals with an apostille or consular confirmation. If you are in university or left before graduating, submit your high school diploma, university enrolment certificate and transcripts for all years."), unclear: L3("KVAC 누리집에 「한∙몽 졸업자의 경우 원본 가능」이라고도 적혀 있어요. 몽골에서 졸업했으면 아포스티유 없이 원본만 내도 되는지 물어보세요.", "KVAC also says originals are allowed for “Korea–Mongolia graduates” (「한∙몽 졸업자의 경우 원본 가능」). Ask whether graduates in Mongolia can submit originals without an apostille.") }),
   doc(`${p}-language`, "visa", L3("어학능력 입증서류", "Language proof"), { only: only("어학능력 요건이 있는 대학에 가는 사람만", "Only if your university has a language requirement") })
 ];
-var KVAC_ONLY_2027 = L3("2027년 1월 1일부터는 KVAC에서만 신청을 받고, 남에게 맡길 때는 대사관에 등록한 업체만 쓸 수 있어요(주몽골 한국대사관 2026-11-23 공고).", "From Jan 1, 2027, applications are accepted only at KVAC, and anyone filing for you must be an agency registered with the embassy (Korean Embassy in Mongolia notice, 2026-11-23).");
+var VISA_TRANSLATION = L3("몽골어 서류는 번역본 원본에 번역자 신분증 사본과 번역자 확인서를 붙여요.", "Mongolian documents need an original translation with the translator’s ID copy and the translator confirmation form.");
+var VISA_PLACE = freeze({
+  rule: L3(
+    "신청은 본인이 직접 가는 것이 원칙이에요. 2026년 12월 31일까지는 비자신청센터(KVAC)나 공인대행법인, 2027년 1월 1일부터는 KVAC에서만 받아요. 2027년부터 남에게 맡길 때는 KVAC나 대사관에 등록한 업체만 쓸 수 있어요(주몽골 한국대사관 2026-11-23 공고).",
+    "You apply in person as a rule. Until Dec 31, 2026 you can apply at the visa center (KVAC) or an authorized agency; from Jan 1, 2027, only at KVAC. From 2027, anyone filing for you must be an agency registered with KVAC or the embassy (Korean Embassy in Mongolia notice, 2026-11-23)."
+  ),
+  short: L3("비자신청센터(KVAC)에 직접 가서 내요", "In person at the visa center (KVAC)"),
+  say: L3(
+    "2027년 1월 1일부터 비자신청센터(KVAC)에서만 받아요. 직접 가는 것이 원칙이고, 남에게 맡길 때는 KVAC나 대사관에 등록한 업체만 쓸 수 있어요.",
+    "From Jan 1, 2027, only at the visa center (KVAC). You apply in person as a rule; anyone filing for you must be an agency registered with KVAC or the embassy."
+  )
+});
 var VISA_DOCS = freeze({
   "D-2": freeze({
     id: "docs-visa-d2",
     name: L3("유학(D-2)", "Student (D-2)"),
     source: KVAC_D22,
     checkedAt: "2026-12-04",
-    rules: [L3("몽골어 서류는 번역본 원본에 번역자 신분증 사본과 번역자 확인서를 붙여요. 신청은 비자신청센터(KVAC)나 공인대행법인에 본인이 직접 가는 것이 원칙이에요.", "Mongolian documents need an original translation with the translator’s ID copy and the translator confirmation form. You apply in person at the visa center (KVAC) or an authorized agency as a rule."), KVAC_ONLY_2027],
+    rules: [VISA_TRANSLATION, VISA_PLACE.rule],
+    place: VISA_PLACE,
     docs: [
       ...visaCommon("visa-d2"),
-      doc("visa-d2-deposit", "visa", L3("예치증명서와 몽골 계좌 거래내역서", "Deposit certificate and Mongolian bank statement"), { when: L3("비자 신청일 기준 14일 안에 발급, 같은 금액을 30일 이상 유지", "Issued within 14 days of the visa application; keep the amount for at least 30 days"), note: L3("수도권 대학 2,000만 원, 비수도권 대학 1,600만 원 이상이에요. 본인이나 부모의 몽골 은행 계좌 거래내역서를 함께 내요. 대학에 내는 잔고 증명과는 명의 · 기한 · 부수가 다를 수 있어요.", "₩20,000,000 for Seoul-area universities, ₩16,000,000 elsewhere, plus the statement of your own or a parent’s Mongolian bank account. Owner, validity and copies can differ from the bank certificate the university asks for."), unclear: EXEMPT, top: top() }),
+      doc("visa-d2-deposit", "visa", L3("예치증명서와 몽골 계좌 거래내역서", "Deposit certificate and Mongolian bank statement"), {
+        due: freeze([L3("신청일 14일 안 발급", "Issued within 14 days"), L3("30일 이상 유지", "Kept for 30 days or more")]),
+        brief: freeze({ local: L3("본인이나 부모 계좌에 1,600만 원 이상 있어야 해요(수도권 밖 대학).", "At least ₩16,000,000 in your own or a parent’s account (university outside the Seoul area)."), metro: L3("본인이나 부모 계좌에 2,000만 원 이상 있어야 해요(수도권 대학).", "At least ₩20,000,000 in your own or a parent’s account (university in the Seoul area).") }),
+        when: L3("비자 신청일 기준 14일 안에 발급, 같은 금액을 30일 이상 유지", "Issued within 14 days of the visa application; keep the amount for at least 30 days"),
+        note: L3("수도권 대학 2,000만 원, 비수도권 대학 1,600만 원 이상이에요. 본인이나 부모의 몽골 은행 계좌 거래내역서를 함께 내요. 대학에 내는 잔고 증명과는 명의 · 기한 · 부수가 다를 수 있어요.", "₩20,000,000 for Seoul-area universities, ₩16,000,000 elsewhere, plus the statement of your own or a parent’s Mongolian bank account. Owner, validity and copies can differ from the bank certificate the university asks for."),
+        unclear: EXEMPT,
+        top: top()
+      }),
       ...visaTail("visa-d2")
     ]
   }),
@@ -6024,11 +6171,19 @@ var VISA_DOCS = freeze({
     name: L3("어학연수(D-4-1)", "Language trainee (D-4-1)"),
     source: KVAC_D42,
     checkedAt: "2026-12-04",
-    rules: [L3("몽골어 서류는 번역본 원본에 번역자 신분증 사본과 번역자 확인서를 붙여요. 신청은 비자신청센터(KVAC)나 공인대행법인에 본인이 직접 가는 것이 원칙이에요.", "Mongolian documents need an original translation with the translator’s ID copy and the translator confirmation form. You apply in person at the visa center (KVAC) or an authorized agency as a rule."), KVAC_ONLY_2027],
+    rules: [VISA_TRANSLATION, VISA_PLACE.rule],
+    place: VISA_PLACE,
     docs: [
       ...visaCommon("visa-d4"),
       doc("visa-d4-plan", "visa", L3("연수계획서와 연수과정 운영 현황", "Training plan and program overview"), { from: L3("대학이 준비해요.", "Prepared by the university.") }),
-      doc("visa-d4-deposit", "visa", L3("예치증명서와 몽골 은행잔고증명서", "Deposit certificate and Mongolian bank balance certificate"), { when: L3("비자 신청일 기준 2주 안에 발급, 같은 금액을 30일 이상 유지", "Issued within 2 weeks of the visa application; keep the amount for at least 30 days"), note: L3("수도권 대학 1,000만 원, 비수도권 대학 800만 원 이상이에요. KVAC 누리집의 문장이 「800만원 이상(비」에서 끊겨 있어요. 대학에 내는 잔고 증명과는 명의 · 기한 · 부수가 다를 수 있어요.", "₩10,000,000 for Seoul-area universities, ₩8,000,000 elsewhere. The KVAC sentence is cut off after “₩8,000,000 or more (non-”. Owner, validity and copies can differ from the bank certificate the university asks for."), unclear: EXEMPT_D4, top: top() }),
+      doc("visa-d4-deposit", "visa", L3("예치증명서와 몽골 은행잔고증명서", "Deposit certificate and Mongolian bank balance certificate"), {
+        due: freeze([L3("신청일 2주 안 발급", "Issued within 2 weeks"), L3("30일 이상 유지", "Kept for 30 days or more")]),
+        brief: freeze({ local: L3("본인이나 부모 계좌에 800만 원 이상 있어야 해요(수도권 밖 대학).", "At least ₩8,000,000 in your own or a parent’s account (university outside the Seoul area)."), metro: L3("본인이나 부모 계좌에 1,000만 원 이상 있어야 해요(수도권 대학).", "At least ₩10,000,000 in your own or a parent’s account (university in the Seoul area).") }),
+        when: L3("비자 신청일 기준 2주 안에 발급, 같은 금액을 30일 이상 유지", "Issued within 2 weeks of the visa application; keep the amount for at least 30 days"),
+        note: L3("수도권 대학 1,000만 원, 비수도권 대학 800만 원 이상이에요. 본인이나 부모의 몽골 은행 잔고증명서를 함께 내요. KVAC 누리집의 문장이 「800만원 이상(비」에서 끊겨 있어요. 대학에 내는 잔고 증명과는 명의 · 기한 · 부수가 다를 수 있어요.", "₩10,000,000 for Seoul-area universities, ₩8,000,000 elsewhere, plus the balance certificate of your own or a parent’s Mongolian bank account. The KVAC sentence is cut off after “₩8,000,000 or more (non-”. Owner, validity and copies can differ from the bank certificate the university asks for."),
+        unclear: EXEMPT_D4,
+        top: top()
+      }),
       ...visaTail("visa-d4")
     ]
   })
@@ -6054,21 +6209,25 @@ var translateKindOf = (docId) => {
 };
 var translateKindChoice = (docId) => translateEntry(docId) === "either";
 var visaFor = (program) => program && program.level === "language" ? "D-4-1" : "D-2";
+var THIS_UNIV = L3("이 대학은", "This university is");
+var NOT_NEEDED = L3("우수 인증 대학이라 KVAC 안내대로면 내지 않아요.", "Top-certified university: not needed, by the KVAC list.");
+var UNLESS_SCHOLAR = L3("전액 장학생이 아니면 내야 해요.", "Required unless you have a full scholarship.");
 var COURSE = freeze({ language: L3("어학연수과정", "language program"), undergraduate: L3("학위과정", "degree program") });
-function visaDocsFor(program) {
+function visaDocsFor(program, who = THIS_UNIV) {
   const vd = VISA_DOCS[visaFor(program)];
   const a = program ? program.accreditation : null;
   if (!a || a.status !== "top" && a.status !== "certified") return vd;
   const isTop = a.status === "top", course = COURSE[program.level] || COURSE.undergraduate;
-  const why = (d) => isTop ? L3(`이 대학은 ${a.round}년 평가의 우수 인증 대학이라 KVAC 안내대로면 이 서류를 내지 않아요.`, `This university is top-certified in the ${a.round} review, so by the KVAC list you do not need this document.`) : d.top.otherExempt ? L3(`이 대학은 ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니라서 우수 인증 대학 예외는 받을 수 없어요.`, `This university is certified for its ${course.en} in the ${a.round} review but is not top-certified, so the top-certified exception does not apply.`) : L3(`이 대학은 ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니라서 이 서류를 내야 해요.`, `This university is certified for its ${course.en} in the ${a.round} review but is not top-certified, so you need this document.`);
-  const docs = vd.docs.map((d) => !d.top ? d : freeze({
+  const why = (d) => isTop ? L3(`${who.ko} ${a.round}년 평가의 우수 인증 대학이라 KVAC 안내대로면 이 서류를 내지 않아요.`, `${who.en} top-certified in the ${a.round} review, so by the KVAC list you do not need this document.`) : d.top.scholar ? L3(`${who.ko} ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니에요. 그래서 전액 장학생이 아니면 이 서류를 내야 해요.`, `${who.en} certified for its ${course.en} in the ${a.round} review but is not top-certified, so you need this document unless you have a full scholarship.`) : L3(`${who.ko} ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니라서 이 서류를 내야 해요.`, `${who.en} certified for its ${course.en} in the ${a.round} review but is not top-certified, so you need this document.`);
+  const docs2 = vd.docs.map((d) => !d.top ? d : freeze({
     ...d,
     note: d.note ? L3(`${d.note.ko} ${why(d).ko}`, `${d.note.en} ${why(d).en}`) : why(d),
-    // 우수 인증 대학이면 서류를 내지 않으니 남는 물음(97만 원 기준, 전액 장학생 예외)도 물을 까닭이 없다.
+    // 우수 인증 대학이면 서류를 내지 않으니 남는 물음(97만 원 기준)도 물을 까닭이 없다.
     unclear: isTop ? null : d.top.rest,
+    ...isTop ? { paper: null, due: null, brief: NOT_NEEDED } : d.top.scholar ? { brief: UNLESS_SCHOLAR } : {},
     only: isTop ? d.only || only("우수 인증 대학이 아닌 대학에 가는 사람만", "Only if your university is not top-certified") : d.only
   }));
-  return freeze({ ...vd, docs: freeze(docs) });
+  return freeze({ ...vd, docs: freeze(docs2) });
 }
 function docsFor(program) {
   const pd = program && PROGRAM_DOCS[program.id];
@@ -6082,7 +6241,7 @@ var isIntake = (v) => typeof v === "string" && /^\d{4}-(spring|summer|fall|winte
 function deadlineDates(programId) {
   const pd = PROGRAM_DOCS[programId];
   if (!pd) return [];
-  return pd.deadlines.map((x) => freeze({ id: `univ-${programId}-${x.round}-${x.key}`, kind: "deadline", start: x.start, label: x.label, docsDue: true }));
+  return pd.deadlines.map((x) => freeze({ id: `univ-${programId}-${x.round}-${x.key}`, kind: "deadline", start: x.start, label: x.label, docsDue: true, ...x.anyRound && { anyRound: true } }));
 }
 
 // experiences/path-app/channel-data.mjs
@@ -6873,7 +7032,7 @@ function renderWorkHours(view = {}) {
   else if (result2.kind === "blocked") heading = L9("현재 근무 가능 시간은 0시간이에요", "Currently allowed hours: 0");
   else heading = L9("확인 필요", "More information needed");
   const reason = detailsByReason[result2.reason];
-  const sources = result2.policy.sources.map((source) => {
+  const sources2 = result2.policy.sources.map((source) => {
     const title = en ? englishSources[source.title] || source.title : source.title;
     return `<li><a href="${esc4(source.url)}" target="_blank" rel="noopener noreferrer">${esc4(title)}${newTab6}</a> · ${L9("확인", "Checked")} ${esc4(source.checkedAt ?? result2.policy.checkedAt)}</li>`;
   }).join("");
@@ -6890,7 +7049,7 @@ ${reason ? `<p>${esc4(L9(...reason))}</p>` : ""}${result2.weekendUncapped ? `<p>
 ${result2.weekdayBonusHours ? `<p>${L9(`이 시간에는 주중에만 쓸 수 있는 우대 ${result2.weekdayBonusHours}시간이 포함돼요.`, `This total includes ${result2.weekdayBonusHours} bonus hours for weekdays only.`)}</p>` : ""}
 ${["limited", "uncapped"].includes(result2.kind) ? `<p>${L9("실제 근무는 개인 허가서의 일터와 시간 조건을 따르세요.", "Follow the workplace and hours on your individual permit.")}</p>` : ""}</div>
 <details data-fold="work-hours-rules"><summary>${L9("시행 중인 기준과 예외, 변경 계획", "Current rules, exceptions and announced changes")}</summary>
-<p><b>${en ? "In force" : esc4(result2.policy.label)}</b></p><ul>${sources}</ul>
+<p><b>${en ? "In force" : esc4(result2.policy.label)}</b></p><ul>${sources2}</ul>
 <ul>${result2.conditions.map((condition, i) => `<li>${esc4(en ? englishConditions[i] ?? condition : condition)}</li>`).join("")}</ul>
 <p><b>${en ? "Announced plan" : esc4(plan.label)}</b> · <a href="${esc4(plan.url)}" target="_blank" rel="noopener noreferrer">${en ? "Part-time work permit reform" : esc4(plan.title)}${newTab6}</a>
 (${esc4(plan.announcedOn)}) · ${plan.effectiveOn ? esc4(plan.effectiveOn) : L9("시행일 미정", "Start date unconfirmed")} · ${L9("확인", "Checked")} ${esc4(plan.checkedAt)}</p></details></section>`;
@@ -7031,21 +7190,21 @@ function postTag(post2, T2) {
 }
 function renderChannels(view) {
   const T2 = ctx(view), profile2 = T2.profile || {}, off = profile2.channelsOff || [];
-  const one = view.channelId ? channelOf(view.channelId) : null;
-  if (one) {
-    const list = T2.posts.filter((p) => p.channel === one.id);
+  const one2 = view.channelId ? channelOf(view.channelId) : null;
+  if (one2) {
+    const list = T2.posts.filter((p) => p.channel === one2.id);
     const rows2 = list.map((p) => {
       const n = nextDate(p, T2.now), fresh2 = isNewPost(p, T2.now);
       return `<li><button type="button" class="sx-postrow" data-action="postOpen" data-id="${esc5(p.id)}"><span class="sx-postrow-main"><b>${fresh2 ? `<span class="sx-tag is-ok">${T2.L("새 글", "New")}</span> ` : ""}${p.status === "announced" ? `<span class="sx-tag is-check">${T2.L("계획 발표", "Announced plan")}</span> ` : ""}${esc5(T2.pick(p.title))}</b><small>${T2.L("확인", "Checked")} ${esc5(p.checkedAt)}${n ? ` · ${esc5(T2.pick(n.date.label))} ${esc5(leftText(n.status, T2).shown)}` : ""}</small></span><span class="sx-go-s" aria-hidden="true">${NEXT}</span></button></li>`;
     }).join("");
     return `<div class="sx"><button type="button" class="sx-back" data-action="channelOpen" data-id="">${BACK2}${T2.L("채널", "News")}</button>
-<header class="sx-head"><p class="sx-kicker"><span class="sx-ic is-${esc5(one.tone)}">${ICON[one.id]}</span>${esc5(T2.pick(one.sub))}</p><h1 class="sx-title page-title" tabindex="-1">${esc5(T2.pick(one.name))}</h1></header>
-${showButton(one, off, T2)}
+<header class="sx-head"><p class="sx-kicker"><span class="sx-ic is-${esc5(one2.tone)}">${ICON[one2.id]}</span>${esc5(T2.pick(one2.sub))}</p><h1 class="sx-title page-title" tabindex="-1">${esc5(T2.pick(one2.name))}</h1></header>
+${showButton(one2, off, T2)}
 ${list.length ? `<ul class="sx-postlist">${rows2}</ul>` : `<p class="sx-note">${T2.L("이 채널에는 아직 글이 없어요.", "No posts in this channel yet.")}</p>`}${promise(T2)}</div>`;
   }
   const feat = featuredPost(T2.posts, T2.now);
   const featCh = feat && channelOf(feat.channel);
-  const hero2 = feat && featCh ? `<button type="button" class="sx-photo sx-feature" data-action="postOpen" data-id="${esc5(feat.id)}">${cover(featCh, T2)}<span class="sx-photo-body"><span class="sx-tag white">${esc5(T2.pick(featCh.name))}${postTag(feat, T2) ? ` · ${esc5(postTag(feat, T2))}` : ""}</span><b>${esc5(T2.pick(feat.title))}</b><small>${esc5(T2.pick(feat.points[0]))}</small></span></button>` : "";
+  const hero3 = feat && featCh ? `<button type="button" class="sx-photo sx-feature" data-action="postOpen" data-id="${esc5(feat.id)}">${cover(featCh, T2)}<span class="sx-photo-body"><span class="sx-tag white">${esc5(T2.pick(featCh.name))}${postTag(feat, T2) ? ` · ${esc5(postTag(feat, T2))}` : ""}</span><b>${esc5(T2.pick(feat.title))}</b><small>${esc5(T2.pick(feat.points[0]))}</small></span></button>` : "";
   const rows = CHANNELS.map((c) => {
     const list = T2.posts.filter((p) => p.channel === c.id);
     if (!list.length) return "";
@@ -7053,7 +7212,7 @@ ${list.length ? `<ul class="sx-postlist">${rows2}</ul>` : `<p class="sx-note">${
     return `<li class="sx-chrow"><button type="button" class="sx-ch" data-action="channelOpen" data-id="${esc5(c.id)}"><span class="sx-ic is-${esc5(c.tone)}">${ICON[c.id]}</span><span class="sx-ch-main"><b>${esc5(T2.pick(c.name))}</b><small>${esc5(T2.pick(c.sub))} · ${T2.L(`글 ${list.length}개`, `${list.length} post${list.length === 1 ? "" : "s"}`)}${fresh2 ? T2.L(` · 새 글 ${fresh2}`, ` · ${fresh2} new`) : ""}</small></span></button>${showButton(c, off, T2)}</li>`;
   }).join("");
   return `<div class="sx sx-wide"><header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("채널", "News")}</h1><p class="sx-lead">${T2.L("한국 유학 소식을 주제별로 모았어요. 모든 글에 공식 출처와 확인한 날이 붙어 있어요.", "Study-in-Korea news by topic. Every post shows its official source and the date we checked it.")}</p>${freshLine(T2.posts, T2)}</header>
-${hero2}
+${hero3}
 <h2 class="sx-h">${T2.L("채널", "Channels")}</h2><ul class="sx-chlist">${rows}</ul>
 <p class="sx-fine">${T2.L("글을 모으는 중:", "Collecting posts:")} ${COLLECTING.filter((x) => !x.channel || !T2.posts.some((p) => p.channel === x.channel)).map((x) => esc5(T2.pick(x))).join(", ")}</p></div>`;
 }
@@ -7086,9 +7245,9 @@ function renderPost(view) {
   const stale = isStalePost(p, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 날짜는 공식 안내에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the dates in the official notice.")}</p>` : "";
   const dates = datesBlock(p, T2, saved);
   const action = p.action ? `<a class="sx-cta" href="${esc5(p.action.url)}" target="_blank" rel="noopener noreferrer">${esc5(T2.pick(p.action.label))}${newTab(T2)} ${GO}</a><p class="sx-fine">${T2.L("공식 쪽으로 연결해요. 접수와 신청은 본인이 직접 해요.", "This opens the official site. You apply yourself.")}</p>` : "";
-  const tag2 = postTag(p, T2);
+  const tag4 = postTag(p, T2);
   return `<div class="sx">${back(c)}
-<div class="sx-photo is-hero sx-post-hero">${cover(c, T2)}${tag2 ? `<span class="sx-photo-body"><span class="sx-tag white">${esc5(tag2)}</span></span>` : ""}</div>
+<div class="sx-photo is-hero sx-post-hero">${cover(c, T2)}${tag4 ? `<span class="sx-photo-body"><span class="sx-tag white">${esc5(tag4)}</span></span>` : ""}</div>
 <p class="sx-kicker">${esc5(T2.pick(c.name))} · ${T2.L("올린 날", "Posted")} ${esc5(p.postedAt)}${p.status === "announced" ? ` <span class="sx-tag is-check">${T2.L("계획 발표 · 시행일 미정", "Announced plan · no start date")}</span>` : ""}</p>
 <h1 class="sx-title page-title" tabindex="-1">${esc5(T2.pick(p.title))}</h1>${stale}
 ${p.id === "jobs-parttime-d2-d4" ? renderWorkHours(view) : ""}
@@ -7191,7 +7350,7 @@ function needsDocumentRecheck(selfMarkedAt, changedAt) {
   return Date.parse(selfMarkedAt) < Date.parse(changedAt + "T00:00:00+09:00");
 }
 function planDates(events, round, asOf, prepareDaysBefore, applicationGuide, documentGuide) {
-  const official = [round, ...events.filter((d) => d.docsDue && d.id.startsWith(round.id + "-"))];
+  const official = [round, ...events.filter((d) => d.docsDue && (d.anyRound || d.id.startsWith(round.id + "-")))];
   const timeline = [];
   for (const event of official) {
     const guide = event.docsDue ? documentGuide : applicationGuide;
@@ -7260,9 +7419,9 @@ function buildAdmissionPlan({
   const visaType = visaFor(program);
   const visaDocs = hasVisaGuide ? visaDocsFor(program) : null;
   const visaGuide = visaDocs ? guideInfo(visaDocs, asOf) : null;
-  const docs = visaDocs ? [...programDocs.docs, ...visaDocs.docs] : programDocs.docs;
-  const marked = profileDocumentMarks(profile2, docs);
-  const checklist = docs.map((d) => {
+  const docs2 = visaDocs ? [...programDocs.docs, ...visaDocs.docs] : programDocs.docs;
+  const marked = profileDocumentMarks(profile2, docs2);
+  const checklist = docs2.map((d) => {
     const selfMarkedAt = marked.get(d.id) ?? null;
     const guide = d.stage === "visa" ? visaGuide : documentGuide;
     return {
@@ -7302,13 +7461,13 @@ function field(key, title, options, selected) {
   const choices = options.map(([value2, label2]) => `<option value="${esc6(value2)}"${String(selected ?? "") === String(value2) ? " selected" : ""}>${esc6(label2)}</option>`).join("");
   return `<label>${esc6(title)}<select id="admission-${key}" data-admission-field="${key}">${choices}</select></label>`;
 }
-function earlierRoundDocs(view, { program, plan }, asOf) {
-  if (plan.status !== "available" || view.admission?.roundStart) return [];
+function earlierRoundDocs({ program, plan, roundStart }, asOf) {
+  if (plan.status !== "available" || roundStart) return [];
   const earlier = plan.rounds.filter((round) => round.start < plan.round.start && round.status.state === "past");
   if (!earlier.length) return [];
-  return programDates(program).filter((d) => d.docsDue && earlier.some((round) => d.id.startsWith(round.id + "-")) && dateStatus(d, asOf).state !== "past");
+  return programDates(program).filter((d) => d.docsDue && !d.anyRound && earlier.some((round) => d.id.startsWith(round.id + "-")) && dateStatus(d, asOf).state !== "past");
 }
-function renderAdmissionControls(view, { program, plan }, T2) {
+function renderAdmissionControls(view, { program, plan, roundStart }, T2) {
   const form = view.admission || {};
   const publishedYear = Number(program.intake.slice(0, 4));
   const terms = [publishedYear, publishedYear + 1].flatMap((year) => Object.keys(seasons).map((season) => `${year}-${season}`));
@@ -7317,7 +7476,7 @@ function renderAdmissionControls(view, { program, plan }, T2) {
   const options = [field("targetTerm", T2.L("목표 입학 학기", "Target intake"), terms.map((term) => [term, termLabel(term, T2)]), plan.targetTerm)];
   if (plan.status === "available" || plan.rounds.length) {
     const rounds = plan.rounds.map((round) => [round.start, `${T2.pick(round.label)} (${T2.md(round.start)} – ${T2.md(round.end)})`]);
-    options.push(field("roundStart", T2.L("지원 차수", "Application round"), [["", T2.L("현재 또는 다음 차수", "Current or next round")], ...rounds], form.roundStart));
+    options.push(field("roundStart", T2.L("지원 차수", "Application round"), [["", T2.L("현재 또는 다음 차수", "Current or next round")], ...rounds], roundStart));
   }
   if (plan.status === "available") {
     const lead = PREPARATION_DAYS.map((n) => [n, n === 0 ? T2.L("마감 당일", "On the deadline") : T2.L(`마감 ${n}일 전`, `${n} days before the deadline`)]);
@@ -7338,9 +7497,9 @@ function renderPlanDates(view, target, T2) {
   const { plan } = target;
   const official = plan.timeline.filter((event) => event.basis === "guide");
   const personal = plan.timeline.filter((event) => event.basis === "personal");
-  const earlier = earlierRoundDocs(view, target, T2.asOf).map((event) => ({ ...event, source: plan.documentGuide.source, checkedAt: plan.documentGuide.checkedAt }));
+  const earlier = earlierRoundDocs(target, T2.asOf).map((event) => ({ ...event, source: plan.documentGuide.source, checkedAt: plan.documentGuide.checkedAt }));
   const guideSources = [...new Map([...official, ...earlier].map((event) => [event.source.url + event.checkedAt, event])).values()];
-  const sources = guideSources.map(({ source, checkedAt }) => `<p class="sx-src"><a href="${esc6(source.url)}" target="_blank" rel="noopener noreferrer">${esc6(T2.pick(source.title))}${newTab2(T2)}</a> · ${T2.L("확인", "checked")} ${esc6(checkedAt)}</p>`).join("");
+  const sources2 = guideSources.map(({ source, checkedAt }) => `<p class="sx-src"><a href="${esc6(source.url)}" target="_blank" rel="noopener noreferrer">${esc6(T2.pick(source.title))}${newTab2(T2)}</a> · ${T2.L("확인", "checked")} ${esc6(checkedAt)}</p>`).join("");
   const reminders = personal.map((event) => `<li><time datetime="${event.start}">${esc6(T2.md(event.start))}</time> · ${esc6(T2.pick(event.anchorLabel))}</li>`).join("");
   const dates = renderDates(view, { dates: official }, T2.L("선택한 차수의 공식 일정", "Official dates for your round"));
   const live = (event) => !["past", "cancelled"].includes(dateStatus(event, T2.now).state);
@@ -7350,7 +7509,7 @@ function renderPlanDates(view, target, T2) {
     T2.L("이미 앞 차수에 원서를 냈다면 남은 서류 기한", "Remaining document deadlines if you already applied in an earlier round"),
     { id: "sx-dates-earlier-h", level: 3, note: false, store: !official.some(live) }
   ) : "";
-  return `${dates}${remaining}${sources}${personal.length ? `<h3 class="sx-h">${T2.L("내가 정한 준비 시작일", "My preparation dates")}</h3><ul class="sx-rules">${reminders}</ul>` : ""}`;
+  return `${dates}${remaining}${sources2}${personal.length ? `<h3 class="sx-h">${T2.L("내가 정한 준비 시작일", "My preparation dates")}</h3><ul class="sx-rules">${reminders}</ul>` : ""}`;
 }
 
 // experiences/path-app/service-fees.mjs
@@ -7642,10 +7801,10 @@ function evaluateSubmission(rawInput) {
   const ratesBps = {};
   for (const stage of FEE_STAGES) {
     const row3 = rawInput.stages?.[stage] || emptyStageDraft();
-    const fee = parseKrwInput(row3.feeWon);
-    if (fee.state === "blank") {
+    const fee2 = parseKrwInput(row3.feeWon);
+    if (fee2.state === "blank") {
       errors.push({ code: "missing-fee", stage, field: "feeWon" });
-    } else if (fee.state === "invalid") {
+    } else if (fee2.state === "invalid") {
       errors.push({ code: "invalid-fee", stage, field: "feeWon" });
     }
     const rate = parseRatePercentToBps(row3.visaRefusalRate);
@@ -7654,8 +7813,8 @@ function evaluateSubmission(rawInput) {
     } else if (rate.state === "invalid") {
       errors.push({ code: "invalid-rate", stage, field: "visaRefusalRate" });
     }
-    if (fee.state === "ok" && rate.state === "ok") {
-      policyStages[stage] = { feeWon: fee.value, visaRefusalBps: rate.value };
+    if (fee2.state === "ok" && rate.state === "ok") {
+      policyStages[stage] = { feeWon: fee2.value, visaRefusalBps: rate.value };
       ratesBps[stage] = rate.value;
     }
   }
@@ -8085,30 +8244,35 @@ var STAGE = {
   admitted: { ko: "합격 뒤", en: "After admission", who: { ko: "대학에 내요", en: "To the university" } },
   visa: { ko: "비자", en: "Visa", who: { ko: "비자신청센터(KVAC)에 내요", en: "To the visa center (KVAC)" } }
 };
-function planSummary(plan, T2) {
+function planSummary({ plan, program }, T2) {
   if (plan.status !== "available") return { card: T2.L("이 학기 요강 확인이 필요해요.", "Check the guide for this intake.") };
   const post2 = { dates: plan.timeline.filter((d) => d.basis === "guide") };
+  if (appliedRound(T2.profile, program) === plan.round.start) {
+    const due = nextDate({ dates: post2.dates.filter((d) => d.docsDue) }, T2.now), sent = T2.L("원서를 냈어요", "You applied");
+    const tag4 = due ? `${T2.pick(due.date.label)} ${T2.md(due.due)}` : sent, next = `${sent}. ${T2.L("다음 날짜는 준비 탭에서 봐요", "See your next date in Prepare")}`;
+    return { tag: tag4, card: due ? `${sent}. ${tag4}` : next, message: `${next}.`, applied: true };
+  }
   const apply = nextDate(post2, T2.now, { skipDocs: true });
   if (apply) {
     const st = apply.status.state, md = T2.md(apply.due);
     const when = st === "before" ? T2.L(`${md} 시작`, `opens ${md}`) : st === "open" ? T2.L(`${md} 마감`, `closes ${md}`) : md;
-    const tag2 = `${T2.pick(apply.date.label)} · ${when}`;
-    return { tag: tag2, card: T2.L(`다음: ${tag2}`, `Next: ${tag2}`) };
+    const tag4 = `${T2.pick(apply.date.label)} · ${when}`;
+    return { tag: tag4, card: T2.L(`다음: ${tag4}`, `Next: ${tag4}`) };
   }
   const hasOpenOrFutureRound = plan.rounds.some((round) => round.status.state !== "past");
-  const docs = nextDate(post2, T2.now);
-  if (docs) {
-    const tag2 = `${T2.pick(docs.date.label)} ${T2.md(docs.due)}`;
+  const docs2 = nextDate(post2, T2.now);
+  if (docs2) {
+    const tag4 = `${T2.pick(docs2.date.label)} ${T2.md(docs2.due)}`;
     const closed = hasOpenOrFutureRound ? "" : T2.L("이번 원서 접수는 끝났어요. ", "Applications for this intake have closed. ");
     return {
-      tag: tag2,
-      message: closed + T2.L(`이 차수에 원서를 냈다면 다음 기한을 챙겨 주세요. ${tag2}`, `If you applied in this round, your next deadline is ${tag2}.`),
-      card: T2.L(`이미 원서를 냈다면 · ${tag2}`, `If you applied · ${tag2}`)
+      tag: tag4,
+      message: closed + T2.L(`이 차수에 원서를 냈다면 다음 기한을 챙겨 주세요. ${tag4}`, `If you applied in this round, your next deadline is ${tag4}.`),
+      card: T2.L(`이미 원서를 냈다면 · ${tag4}`, `If you applied · ${tag4}`)
     };
   }
   if (hasOpenOrFutureRound) {
-    const tag2 = T2.L("선택한 차수 접수 끝남", "Selected round closed");
-    return { tag: tag2, card: tag2, message: T2.L("선택한 차수의 원서 접수가 끝났어요. 다른 차수의 접수 기간도 살펴보세요.", "Your selected round has closed. Check the other rounds for this intake.") };
+    const tag4 = T2.L("선택한 차수 접수 끝남", "Selected round closed");
+    return { tag: tag4, card: tag4, message: T2.L("선택한 차수의 원서 접수가 끝났어요. 다른 차수의 접수 기간도 살펴보세요.", "Your selected round has closed. Check the other rounds for this intake.") };
   }
   return {
     tag: T2.L("이번 원서 접수 끝남", "Applications closed"),
@@ -8116,7 +8280,7 @@ function planSummary(plan, T2) {
     message: T2.L("이번 원서 접수는 끝났어요. 다음 요강을 기다려요.", "Applications for this intake have closed. Wait for the next guide.")
   };
 }
-function pathTarget(view, T2 = ctx2(view)) {
+function pathTarget(view, T2 = ctx2(view), markFirst = false) {
   const id = T2.profile.target;
   const program = id ? programById(T2.programs, id) : null;
   const documentGuide = program && !program.example ? PROGRAM_DOCS[program.id] : null;
@@ -8124,12 +8288,15 @@ function pathTarget(view, T2 = ctx2(view)) {
   const form = view.admission || {};
   const targetTerm = form.targetTerm || program.intake;
   const lead = PREPARATION_DAYS.find((n) => String(n) === String(form.prepareDaysBefore));
+  const picked = form.roundStart, marked = appliedRound(T2.profile, program);
+  const open = (start) => (program.applyRounds || []).some(([from, to]) => from === start && to >= T2.asOf);
+  const roundStart = (markFirst ? marked ?? (open(picked) ? picked : "") : picked ?? marked) ?? "";
   const plan = buildAdmissionPlan({
     programId: id,
     targetTerm,
     asOf: T2.asOf,
     profile: T2.profile,
-    roundStart: form.roundStart || null,
+    roundStart: roundStart || null,
     prepareDaysBefore: lead ?? null,
     visaApplicationCountry: form.visaApplicationCountry || null,
     nationality: form.nationality || null
@@ -8142,7 +8309,7 @@ function pathTarget(view, T2 = ctx2(view)) {
     mine: all.filter((d) => d.requirement === "required"),
     notMine: all.filter((d) => d.requirement === "conditional")
   };
-  return { program, plan, set };
+  return { program, plan, set, roundStart };
 }
 var doneIds = (set) => new Set(set.all.filter((d) => d.selfMarkedAt).map((d) => d.id));
 function stageCounts(set, profile2) {
@@ -8154,35 +8321,41 @@ function stageCounts(set, profile2) {
   }
   return out;
 }
+var askLabel = (visa, T2) => visa ? T2.L("KVAC에 물어볼 것", "Ask KVAC") : T2.L("대학에 물어볼 것", "Ask the university");
+var PATH_TEXT = Object.freeze({
+  mark: ["「준비했어요」는 내가 표시한 것이에요. 대학이나 비자신청센터(KVAC)가 확인한 것이 아니에요.", "“Ready” is your own mark. It is not a check by the university or the visa center (KVAC)."],
+  full: ["표시가 예순 개라 더 넣을 수 없어요. 다른 과정의 표시를 뺀 뒤 넣어 주세요.", "You already have 60 marks. Remove some from another program first."],
+  recheck: ["준비 표시 뒤에 서류 요건이 바뀌었어요. 다시 확인해 주세요.", "The document requirements changed after you marked it ready. Check them again."]
+});
 function docRow(d, T2, done) {
   const on = done.has(d.id);
   const line = (label2, o) => o ? `<p class="sx-doc-line"><b>${label2}</b> ${esc8(T2.pick(o))}</p>` : "";
   const visa = d.stage === "visa";
-  const recheck = d.needsRecheck ? `<p class="sx-note is-box">${T2.L("준비 표시 뒤에 서류 요건이 바뀌었어요. 다시 확인해 주세요.", "The document requirements changed after you marked it ready. Check them again.")}</p>` : "";
-  const unclear = recheck + (!d.unclear ? "" : visa ? `<div class="sx-unclear"><p><b>${T2.L("KVAC에 확인할 것", "Check with KVAC")}</b> ${esc8(T2.pick(d.unclear))}</p></div>` : `<div class="sx-unclear"><p><b>${T2.L("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b> ${esc8(T2.pick(d.unclear))}</p><p>${T2.L("대학에 먼저 물어보세요.", "Ask the university first.")}</p></div>`);
+  const recheck = d.needsRecheck ? `<p class="sx-note is-box">${T2.L(...PATH_TEXT.recheck)}</p>` : "";
+  const unclear = recheck + (d.unclear ? `<div class="sx-unclear"><p><b>${askLabel(visa, T2)}</b> ${esc8(T2.pick(d.unclear))}</p></div>` : "");
   const acts = (visa ? "" : `<button type="button" class="sx-link sx-trlink" data-action="dcOpen" data-id="${esc8(d.id)}">${T2.L("서류 점검", "Check this document")}<span class="sr-only"> · ${esc8(T2.pick(d.name))}</span>${GO2}</button>`) + (translateKindOf(d.id) ? `<button type="button" class="sx-link sx-trlink is-tr" data-action="trOpen" data-id="${esc8(d.id)}">${T2.L("몽골어 서류의 번역 초안 만들기", "Make a translation draft of the Mongolian document")}<span class="sr-only"> · ${esc8(T2.pick(d.name))}</span>${GO2}</button>` : "");
   return `<li class="sx-docrow jb-doc${on ? " is-on" : ""}"><div class="jb-doc-h"><span class="jb-sheet" aria-hidden="true"></span><div class="sx-doc-main"><b class="sx-doc-name">${esc8(T2.pick(d.name))}</b>${T2.en ? `<small class="sx-doc-ko" lang="ko">${esc8(d.name.ko)}</small>` : ""}</div><button type="button" class="sx-btn2 sm sx-docbtn" aria-pressed="${on}" data-action="docToggle" data-id="${esc8(d.id)}"><span class="sx-on">${ON3}</span>${T2.L("준비했어요", "Ready")}<span class="sr-only"> ${esc8(T2.pick(d.name))}</span></button></div><div class="jb-doc-body">${d.only ? `<p class="sx-doc-line"><b>${T2.L("해당자", "Who")}</b> ${esc8(T2.pick(d.only.cond))}</p>` : ""}${line(T2.L("구하는 곳", "Where to get it"), d.from)}${line(T2.L("날짜 조건", "Date rule"), d.when)}${d.note ? `<p class="sx-doc-note">${esc8(T2.pick(d.note))}</p>` : ""}${unclear}${acts ? `<div class="jb-acts">${acts}</div>` : ""}</div></li>`;
 }
 function stageBlock(stage, t2, T2, done, counts) {
-  const docs = t2.set.mine.filter((d) => d.stage === stage), folds = t2.set.notMine.filter((d) => d.stage === stage);
-  if (!docs.length && !folds.length) return "";
+  const docs2 = t2.set.mine.filter((d) => d.stage === stage), folds = t2.set.notMine.filter((d) => d.stage === stage);
+  if (!docs2.length && !folds.length) return "";
   const src = stage === "visa" ? t2.set.visa : t2.set.program;
   const c = counts[stage];
   const label2 = stage === "visa" ? `${T2.pick(STAGE.visa)} · ${T2.pick(t2.set.visa.name)}` : T2.pick(STAGE[stage]);
   const head3 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}">${esc8(label2)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
   const meta = `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc8(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(src.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc8(src.checkedAt)}${stage !== "visa" && t2.set.program.term ? ` · ${esc8(T2.pick(t2.set.program.term))}` : ""}</p>`;
   const stale = isStalePost({ checkedAt: src.checkedAt }, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : "";
-  const rules = stage !== "admitted" && ((src.rules || []).length || (src.unclear || []).length) ? `<ul class="sx-rules">${(src.rules || []).map((r) => `<li>${esc8(T2.pick(r))}</li>`).join("")}${(src.unclear || []).map((r) => `<li class="is-unclear"><b>${T2.L("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b> ${esc8(T2.pick(r))}</li>`).join("")}</ul>` : "";
+  const rules = stage !== "admitted" && ((src.rules || []).length || (src.unclear || []).length) ? `<ul class="sx-rules">${(src.rules || []).map((r) => `<li>${esc8(T2.pick(r))}</li>`).join("")}${(src.unclear || []).map((r) => `<li class="is-unclear"><b>${askLabel(stage === "visa", T2)}</b> ${esc8(T2.pick(r))}</li>`).join("")}</ul>` : "";
   const progress = `<div class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-labelledby="sx-stage-${stage} sx-prog-${stage}"></progress><span class="sx-prog-text" id="sx-prog-${stage}">${T2.L(`${c.n}/${c.total} 표시`, `${c.n} of ${c.total} marked`)}</span></div>`;
   let doneMsg = "";
   if (stage === "apply" && c.total > 0 && c.n === c.total) {
-    const folded = folds.length, unclear = docs.filter((d) => d.unclear).length + (t2.set.program.unclear || []).length;
-    const extra = [folded ? T2.L(`해당하는 사람만 내는 서류 ${folded}개`, `${folded} document${folded === 1 ? "" : "s"} only some applicants submit`) : "", unclear ? T2.L(`요강이 두 가지로 읽히는 곳 ${unclear}개`, `${unclear} place${unclear === 1 ? "" : "s"} where the guide reads two ways`) : ""].filter(Boolean);
+    const folded = folds.length, unclear = docs2.filter((d) => d.unclear).length + (t2.set.program.unclear || []).length;
+    const extra = [folded ? T2.L(`해당하는 사람만 내는 서류 ${folded}개`, `${folded} document${folded === 1 ? "" : "s"} only some applicants submit`) : "", unclear ? T2.L(`대학에 물어볼 것 ${unclear}가지`, `${unclear} question${unclear === 1 ? "" : "s"} for the university`) : ""].filter(Boolean);
     doneMsg = `<p class="sx-note is-box sx-done">${T2.L("원서 서류를 다 표시했어요.", "You have marked all application documents.")}${extra.length ? ` ${T2.L(`${extra.join(", ")}는 따로 확인하세요.`, `Check separately: ${extra.join("; ")}.`)}` : ""} ${T2.L("접수 방법은 요강에서 확인하세요.", "Check how to apply in the guide.")} <a href="${esc8(t2.set.program.source.url)}" target="_blank" rel="noopener noreferrer">${T2.L("요강 보기", "Open the guide")}${newTab3(T2)}</a></p>`;
   }
   const marked = folds.filter((d) => done.has(d.id)).length;
   const foldedList = folds.length ? `<details class="sx-past sx-folded" data-fold="docs-${stage}"><summary>${T2.L(`해당하는 사람만 내는 서류 ${folds.length}개`, `${folds.length} document${folds.length === 1 ? "" : "s"} only some applicants submit`)}${marked ? T2.L(` · ${marked}개 표시`, ` · ${marked} marked`) : ""}</summary><ul class="sx-docs">${folds.map((d) => docRow(d, T2, done)).join("")}</ul></details>` : "";
-  return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}">${head3}${meta}${stale}${docs.length ? progress : ""}${rules}${docs.length ? `<ul class="sx-docs">${docs.map((d) => docRow(d, T2, done)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
+  return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}">${head3}${meta}${stale}${docs2.length ? progress : ""}${rules}${docs2.length ? `<ul class="sx-docs">${docs2.map((d) => docRow(d, T2, done)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
 }
 function storeNote(T2) {
   if ((T2.store === "blocked" || T2.store === "wait") && T2.storeNote) return `<p class="sx-fine">${esc8(T2.storeNote)}</p>`;
@@ -8202,17 +8375,17 @@ function renderPath(view) {
   const { program, plan, set } = t2, done = doneIds(set), counts = stageCounts(set, T2.profile);
   const controls = renderAdmissionControls(view, t2, T2);
   if (plan.status !== "available") return `<div class="sx jb">${back}<header class="jb-dh"><h1 class="sx-title page-title" tabindex="-1">${esc8(T2.pick(program.name))}</h1></header>${controls}${renderServiceFeesPanel(view)}<button class="sx-btn2 line" data-action="pathPick" data-id="${esc8(program.id)}">${T2.L("준비 그만하기", "Stop preparing")}</button></div>`;
-  const { tag: tag2, message } = planSummary(plan, T2);
-  const closed = message ? `<p class="sx-note is-box">${esc8(message)}</p>` : "";
+  const { tag: tag4, message, applied } = planSummary(t2, T2);
+  const closed = (message ? `<p class="sx-note is-box">${esc8(message)}</p>` : "") + (applied ? `<button type="button" class="jb-more" data-action="nav" data-page="prepare"><span>${T2.L("준비 탭 열기", "Open Prepare")}</span>${GO2}</button>` : "");
   const status = set.program.status ? `<p class="sx-note is-box">${esc8(T2.pick(set.program.status))}</p>` : "";
-  const ask = set.program.ask ? `<p class="sx-fine"><b>${T2.L("물을 곳", "Ask")}</b> ${esc8(T2.pick(set.program.ask))}</p>` : "";
+  const ask = [[T2.L("서류 보낼 곳", "Send documents to"), set.program.mail], [T2.L("물을 곳", "Ask"), set.program.ask]].map(([label2, o]) => o ? `<p class="sx-fine"><b>${label2}</b> ${esc8(T2.pick(o))}</p>` : "").join("");
   const stages = ["apply", "admitted", "visa"], total = stages.reduce((a, s) => a + counts[s].total, 0), doneN = stages.reduce((a, s) => a + counts[s].n, 0);
   const segs = stages.map((s) => Array.from({ length: counts[s].total }, (_, i) => {
     const c = [i < counts[s].n ? "is-on" : "", i === 0 && s !== "apply" ? "is-gap" : ""].filter(Boolean).join(" ");
     return c ? `<i class="${c}"></i>` : "<i></i>";
   }).join("")).join("");
   const stageName = (s) => s === "visa" ? T2.pick(STAGE.visa) : T2.pick(STAGE[s]);
-  const sum = `<section class="jb-card jb-sum" aria-labelledby="jb-sum-h"><div class="jb-dnum"><p class="jb-n" id="jb-sum-h"><span aria-hidden="true"><b>${doneN}</b><small>/${total}</small><em>${T2.L("준비했어요", "ready")}</em></span><span class="sr-only">${T2.L(`꼭 내는 서류 ${total}개 가운데 ${doneN}개를 준비했어요`, `${doneN} of ${total} required documents ready`)}</span></p><span class="jb-due">${esc8(tag2)}</span></div>
+  const sum = `<section class="jb-card jb-sum" aria-labelledby="jb-sum-h"><div class="jb-dnum"><p class="jb-n" id="jb-sum-h"><span aria-hidden="true"><b>${doneN}</b><small>/${total}</small><em>${T2.L("준비했어요", "ready")}</em></span><span class="sr-only">${T2.L(`꼭 내는 서류 ${total}개 가운데 ${doneN}개를 준비했어요`, `${doneN} of ${total} required documents ready`)}</span></p><span class="jb-due">${esc8(tag4)}</span></div>
 <div class="jb-segs" aria-hidden="true">${segs}</div><ul class="jb-stg">${stages.filter((s) => counts[s].total).map((s) => `<li>${esc8(stageName(s))} <b>${counts[s].n}/${counts[s].total}</b></li>`).join("")}</ul></section>`;
   return `<div class="sx jb jb-docs">${back}
 <header class="jb-dh"><p class="sx-kicker">${T2.L("준비 중인 과정", "Preparing for")} · ${esc8(T2.pick(program.place))}</p>
@@ -8220,8 +8393,8 @@ function renderPath(view) {
 <p class="jb-dsub">${set.program.term ? `${esc8(T2.pick(set.program.term))} · ` : ""}${T2.L("요강 확인", "guide checked")} ${esc8(set.program.checkedAt)}</p></header>
 ${sum}${controls}
 <p class="sx-lead">${esc8(T2.pick(set.program.how))}</p>${closed}${status}${ask}
-<p class="sx-note">${T2.L("「준비했어요」는 내가 표시한 것이에요. 대학이나 비자신청센터(KVAC)가 확인한 것이 아니에요.", "“Ready” is your own mark. It is not a check by the university or the visa center (KVAC).")}</p>
-${storeNote(T2)}${view.docFull ? `<p class="sx-store is-warn">${T2.L("표시가 예순 개라 더 넣을 수 없어요. 다른 과정의 표시를 뺀 뒤 넣어 주세요.", "You already have 60 marks. Remove some from another program first.")}</p>` : ""}
+<p class="sx-note">${T2.L(...PATH_TEXT.mark)}</p>
+${storeNote(T2)}${view.docFull ? `<p class="sx-store is-warn">${T2.L(...PATH_TEXT.full)}</p>` : ""}
 ${renderPlanDates(view, t2, T2)}
 ${interviewCard(program, T2)}
 ${["apply", "admitted", "visa"].map((s) => stageBlock(s, t2, T2, done, counts)).join("")}
@@ -8234,9 +8407,9 @@ function pathPlanSay(view) {
   if (!t2) return "";
   const { plan } = t2;
   const end = (s) => /[.!?]$/.test(s) ? s : `${s}.`;
-  const parts2 = [end(planSummary(plan, T2).card)];
+  const parts2 = [end(planSummary(t2, T2).card)];
   if (plan.status === "available") {
-    const earlier = earlierRoundDocs(view, t2, T2.asOf).length;
+    const earlier = earlierRoundDocs(t2, T2.asOf).length;
     if (earlier) parts2.push(T2.L(`앞 차수에 원서를 냈다면 챙길 서류 기한 ${earlier}개도 함께 보여요.`, `${earlier} remaining document deadline${earlier === 1 ? "" : "s"} for earlier rounds ${earlier === 1 ? "is" : "are"} also shown.`));
     const personal = plan.timeline.filter((d) => d.basis === "personal").length;
     if (personal) parts2.push(T2.L(`내가 정한 준비 시작일 ${personal}개가 보여요.`, `${personal} preparation date${personal === 1 ? "" : "s"} shown.`));
@@ -8248,9 +8421,9 @@ function renderPathCard(view) {
   const T2 = ctx2(view), t2 = pathTarget(view, T2);
   if (!t2) return "";
   const c = stageCounts(t2.set, T2.profile).apply;
-  const next = planSummary(t2.plan, T2).card;
-  const progress = c.total ? `<span class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-hidden="true"></progress><span>${T2.L(`원서 서류 ${c.n}/${c.total} 표시`, `Application documents ${c.n} of ${c.total} marked`)}</span></span>` : "";
-  return `<section class="sx sx-today" aria-labelledby="sx-path-h"><h2 class="sx-h" id="sx-path-h">${T2.L("내 길", "My path")}</h2><button type="button" class="sx-pathcard" data-action="nav" data-page="path"><span class="sx-pathcard-main"><small>${T2.L("준비 중인 과정", "Preparing for")}</small><b>${esc8(T2.pick(t2.program.name))}${t2.program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</b>${progress}<small>${esc8(next)}</small></span><span class="sx-go" aria-hidden="true">${GO2}</span></button></section>`;
+  const { card: next, applied } = planSummary(t2, T2);
+  const progress = c.total && !applied ? `<span class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-hidden="true"></progress><span>${T2.L(`원서 서류 ${c.n}/${c.total} 표시`, `Application documents ${c.n} of ${c.total} marked`)}</span></span>` : "";
+  return `<section class="sx sx-today" aria-labelledby="sx-path-h"><h2 class="sx-h" id="sx-path-h">${T2.L("내 길", "My path")}</h2><button type="button" class="sx-pathcard" data-action="nav" data-page="${applied ? "prepare" : "path"}"><span class="sx-pathcard-main"><small>${T2.L("준비 중인 과정", "Preparing for")}</small><b>${esc8(T2.pick(t2.program.name))}${t2.program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</b>${progress}<small>${esc8(next)}</small></span><span class="sx-go" aria-hidden="true">${GO2}</span></button></section>`;
 }
 function renderPathPick(view, program) {
   const T2 = ctx2(view);
@@ -8258,14 +8431,198 @@ function renderPathPick(view, program) {
   if (!Object.hasOwn(PROGRAM_DOCS, program.id)) return "";
   const on = T2.profile.target === program.id;
   const visa = visaFor(program) === "D-2" ? T2.L("유학(D-2)", "student (D-2)") : T2.L("어학연수(D-4-1)", "language trainee (D-4-1)");
-  return `<section class="sx-card butter sx-pathpick"><p class="sx-k">${T2.L("내 길", "My path")}</p><h2>${T2.L(`이 과정의 원서 · 합격 뒤 서류와 ${visa} 비자 서류를 한곳에서 챙겨요.`, `Keep this program’s application and post-admission documents and the ${visa} visa documents in one place.`)}</h2><div class="sx-row2"><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="pathPick" data-id="${esc8(program.id)}"><span class="sx-on">${ON3}</span>${T2.L("이 과정으로 준비하기", "Prepare for this program")}</button>${on ? `<button type="button" class="sx-link" data-action="nav" data-page="path">${T2.L("내 길 열기", "Open my path")}${GO2}</button>` : ""}</div></section>`;
+  return `<section class="sx-card butter sx-pathpick"><p class="sx-k">${T2.L("준비", "Prepare")}</p><h2>${T2.L(`이 과정의 원서부터 ${visa} 비자와 입학까지 한곳에서 챙겨요.`, `Follow this program from application to your ${visa} visa and first class in one place.`)}</h2><div class="sx-row2"><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="pathPick" data-id="${esc8(program.id)}"><span class="sx-on">${ON3}</span>${T2.L("이 과정으로 준비하기", "Prepare for this program")}</button>${on ? `<button type="button" class="sx-link" data-action="nav" data-page="prepare">${T2.L("준비 탭 열기", "Open Prepare")}${GO2}</button>` : ""}</div></section>`;
+}
+
+// experiences/path-app/prep-ui.mjs
+var esc9 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg4 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var GO3 = svg4('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
+var DOWN = svg4('<path d="m5.5 8 4.5 4.5L14.5 8"/>');
+var ON4 = svg4('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
+var one = (d) => d ? [d, d] : null;
+var sameMonth = ([a, b]) => a.slice(0, 7) === b.slice(0, 7);
+var endText = (span, T2) => sameMonth(span) ? T2.L(`${Number(span[1].slice(8))}일`, String(Number(span[1].slice(8)))) : monthDay(span[1], T2.en);
+function short(span, T2) {
+  const first = monthDay(span[0], T2.en);
+  return span[0] === span[1] ? first : T2.L(`${sameMonth(span) ? first.slice(0, -1) : first}~${endText(span, T2)}`, `${first}–${endText(span, T2)}`);
+}
+function during(span, T2) {
+  const first = monthDay(span[0], T2.en);
+  return span[0] === span[1] ? T2.L(`${first}에`, `on ${first}`) : T2.L(`${first}부터 ${endText(span, T2)}까지`, short(span, T2));
+}
+function schedule({ program, plan, set }) {
+  const a = program.afterApply, r = a?.rounds.find((x) => x.round === plan.round.start);
+  const due = (key) => set.program.deadlines.find((x) => (x.anyRound || x.round === plan.round.start) && x.key === key) ?? null;
+  return { interview: r?.interview ?? null, result: one(r?.result), pay: r?.pay ?? null, payAbout: a?.payAbout ?? null, letter: one(r?.letter), start: one(a?.starts), notes: a?.notes ?? {}, docs: due("docs"), originals: due("originals") };
+}
+function nextStop(t2, T2) {
+  const s = schedule(t2), { round } = t2.plan, applied = appliedRound(T2.profile, t2.program) === round.start;
+  const spans = applied ? { docs: one(s.docs?.start), interview: s.interview, result: s.result, pay: s.pay, letter: s.letter, originals: one(s.originals?.start), start: s.start } : { apply: [round.start, round.end] };
+  const [next] = Object.entries(spans).filter(([, span2]) => span2 && daysUntil(span2[1], T2.now) !== null).sort(([, a], [, b]) => a[1].localeCompare(b[1]));
+  if (!next) return { kind: applied || s.start && daysUntil(s.start[0], T2.now) === null ? "over" : "closed", applied };
+  const [kind, span] = next, to = daysUntil(span[0], T2.now), left = daysUntil(span[1], T2.now);
+  return { kind, span, applied, ...to > 0 ? { phase: "before", days: to } : left > 0 ? { phase: "during", days: left } : { phase: "today", days: 0 } };
+}
+function stepNow(stop2, t2, T2) {
+  const s = schedule(t2), payBy = s.pay ? s.pay[1] : s.payAbout;
+  if (stop2.kind === "originals" || stop2.kind === "start" && stop2.phase !== "today") return payBy && payBy < T2.asOf ? "visa" : "enroll";
+  return { interview: "result", result: "result", pay: "enroll", letter: "enroll", start: "start", over: "start" }[stop2.kind] ?? "apply";
+}
+function heroText(stop2, t2, T2) {
+  const { L: L9 } = T2, s = schedule(t2), name = T2.pick(t2.plan.round.label), on = stop2.span && during(stop2.span, T2), by = stop2.span && monthDay(stop2.span[1], T2.en);
+  const more = (o) => o ? T2.pick(o) : "";
+  if (stop2.kind === "over") return [L9("이번 입학 일정이 끝났어요", "This intake is over"), L9("다음 모집요강이 나오면 새 날짜를 보여 드려요.", "New dates will appear when the next guide is out.")];
+  if (stop2.kind === "closed") return [L9("원서 접수가 끝났어요", "Applications have closed"), L9("원서를 냈다면 아래에 표시해 주세요. 다음 날짜를 세어 드려요.", "If you applied, mark it below to see your next date.")];
+  return {
+    apply: {
+      before: [L9(`${name}가 열리기까지`, `${name} open in`), L9(`${on} 받아요.`, `Accepted ${on}.`)],
+      during: [L9(`${name} 마감까지`, `${name} close in`), L9(`${by}까지 받아요.`, `Open until ${by}.`)],
+      today: [L9(`${name}가 오늘 끝나요`, `${name} close today`), T2.pick(t2.set.program.howShort)]
+    },
+    docs: { before: [L9("서류 마감까지", "Documents are due in"), L9(`${by}까지예요.`, `Due ${by}.`)], today: [L9("서류 마감이 오늘이에요", "Documents are due today"), more(s.docs?.say)] },
+    interview: {
+      before: [L9("면접까지", "Your interview is in"), L9(`${on} 봐요.`, `Held ${on}.`)],
+      during: [L9("지금은 면접 기간이에요", "Interviews are on now"), L9(`${by}까지 봐요.`, `Until ${by}.`)],
+      today: [L9("면접이 오늘이에요", "Your interview is today"), more(s.notes.interview)]
+    },
+    result: { before: [L9("합격 발표까지", "Results are out in"), L9(`${on} 나와요.`, `Announced ${on}.`)], today: [L9("합격 발표가 오늘이에요", "Results are out today"), more(s.notes.result)] },
+    pay: {
+      before: [L9("등록금 내는 날까지", "Tuition payment opens in"), L9(`합격했다면 ${on} 내요.`, `If admitted, pay ${on}.`)],
+      during: [L9("등록금 마감까지", "Tuition is due in"), L9(`합격했다면 ${by}까지 내요.`, `If admitted, pay by ${by}.`)],
+      today: [L9("등록금 마감이 오늘이에요", "Tuition is due today"), L9("합격했다면 오늘까지 내요.", "If admitted, pay today.")]
+    },
+    letter: { before: [L9("입학허가서가 나오기까지", "Admission letters come in"), L9(`합격했다면 ${on} 나와요.`, `If admitted, issued ${on}.`)], today: [L9("입학허가서가 오늘 나와요", "Admission letters come out today"), more(s.notes.letter)] },
+    originals: { before: [L9("원본 서류 마감까지", "Originals are due in"), L9(`아직 내지 않은 서류가 있으면 ${by}까지 내요.`, `Send any missing ones by ${by}.`)], today: [L9("원본 서류 마감이 오늘이에요", "Originals are due today"), more(s.originals?.say)] },
+    start: { before: [L9("수업 시작까지", "Classes start in"), L9(`합격했다면 ${on} 시작해요.`, `If admitted, you start ${on}.`)], today: [L9("수업이 오늘 시작돼요", "Classes start today"), more(s.notes.start)] }
+  }[stop2.kind][stop2.phase];
+}
+function hero(program, [title, text2], days, T2) {
+  const who = `${esc9(T2.pick(program.name))}${program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}`;
+  const line = text2.replace(/(\d월|[A-Z][a-z]{2}) (?=\d)/g, "$1 ");
+  const count = days ? `<p class="jb-num"><b aria-hidden="true">${days}</b><span><span aria-hidden="true">${T2.L("일 남았어요.", days === 1 ? "day." : "days.")} </span>${esc9(line)}</span></p>` : line ? `<p class="jb-hero-lead">${esc9(line)}</p>` : "";
+  return `<section class="jb-hero" aria-labelledby="pv-title"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${who}${program.term ? ` <span class="sx-tag wait">${esc9(T2.pick(program.term))}</span>` : ""}</p><h1 class="sx-title page-title jb-h1" id="pv-title" tabindex="-1">${esc9(title)}${days ? `<span class="sr-only"> ${T2.L(`${days}일 남았어요`, `${days} day${days === 1 ? "" : "s"}`)}</span>` : ""}</h1>${count}</div></section>`;
+}
+var tag2 = (cls, text2) => `<span class="${cls}">${esc9(text2)}</span>`;
+function fact(T2, span, title, ...notes) {
+  const past = span && daysUntil(span[1], T2.now) === null;
+  const text2 = notes.filter(Boolean).map((o) => esc9(typeof o === "string" ? o : T2.pick(o))).join(" ");
+  return title || text2 ? `<li>${span ? `${tag2(`pv-date${past ? " is-past" : ""}`, short(span, T2))}${past ? `<span class="sr-only"> ${T2.L("지남", "passed")}</span>` : ""} ` : ""}<span>${title ? `<b>${esc9(title)}</b> ` : ""}${text2}</span></li>` : "";
+}
+var facts = (...rows) => `<ul class="pv-facts">${rows.join("")}</ul>`;
+function docRow2(d, program, T2) {
+  const name = esc9(T2.pick(d.name)), brief = d.brief && (d.brief.ko ? d.brief : d.brief[program.region]);
+  const meta = [d.only?.cond, d.paper].filter(Boolean).map((o) => tag2("pv-kind", T2.pick(o))).concat((d.due || []).map((o) => tag2("pv-date", T2.pick(o)))).join(" ");
+  const say2 = (d.paper || d.due || d.brief ? [brief] : [d.from, d.when, d.note]).filter(Boolean).map((o) => `<p>${esc9(T2.pick(o))}</p>`).join("");
+  const ask = (d.needsRecheck ? `<p class="pv-ask">${T2.L(...PATH_TEXT.recheck)}</p>` : "") + (d.unclear ? `<p class="pv-ask"><b>${askLabel(d.stage === "visa", T2)}</b> ${esc9(T2.pick(d.unclear))}</p>` : "");
+  return `<li class="pv-doc"><div class="pv-doc-t"><b>${name}</b>${T2.en ? `<small class="sx-doc-ko" lang="ko">${esc9(d.name.ko)}</small>` : ""}${meta ? `<span class="pv-meta">${meta}</span>` : ""}</div><button type="button" class="sx-btn2 sm sx-docbtn" aria-pressed="${!!d.selfMarkedAt}" data-action="docToggle" data-id="${esc9(d.id)}"><span class="sx-on">${ON4}</span>${T2.L("준비했어요", "Ready")}<span class="sr-only"> ${name}</span></button>${say2 || ask ? `<div class="pv-doc-x">${say2}${ask}</div>` : ""}</li>`;
+}
+var docs = (list, program, T2) => list.length ? `<ul class="pv-docs">${list.map((d) => docRow2(d, program, T2)).join("")}</ul>` : "";
+var fold2 = (key, label2, body2) => `<details class="pv-fold" data-fold="prep-${key}"><summary class="jb-more">${esc9(label2)}${DOWN}</summary>${body2}</details>`;
+var onlyLabel = (n, T2) => T2.L(`해당하는 사람만 내는 서류 ${n}개`, `${n} document${n === 1 ? "" : "s"} only some applicants submit`);
+var unmarked = (only2) => only2.some((d) => !d.selfMarkedAt);
+var allReady = (only2, T2) => `<p>${T2.L("꼭 내는 서류를 모두 준비했어요.", "All required documents are ready.")}${unmarked(only2) ? ` ${T2.L("해당하는 사람만 내는 서류도 살펴보세요.", "Also check the documents only some applicants submit.")}` : ""}</p>`;
+var bar = ({ n, total }, T2) => `<div class="pv-bar"><progress class="sx-prog" value="${n}" max="${total}" aria-label="${T2.L(`꼭 내는 서류 ${total}개 가운데 ${n}개를 준비했어요`, `${n} of ${total} required documents ready`)}"></progress><span aria-hidden="true">${n}/${total}</span></div>`;
+var FEE = { application: ["전형료", "application fee"], "application-and-books": ["전형료와 교재비", "application and textbook fee"] };
+function fee(program, T2) {
+  const item4 = (program.oneTimeCosts || []).find((c) => Object.hasOwn(FEE, c.kind));
+  return item4 ? T2.L(`${FEE[item4.kind][0]} ${item4.won / 1e4}만 원`.replaceAll(" ", " "), `₩${item4.won.toLocaleString("en-US")} ${FEE[item4.kind][1]}`) : "";
+}
+var roundNo = (t2, start) => t2.plan.rounds.findIndex((r) => r.start === start) + 1;
+var appliedText = (t2, start, T2) => t2.plan.rounds.length > 1 ? T2.L(`${roundNo(t2, start)}차에 냈어요`, `Applied in round ${roundNo(t2, start)}`) : T2.L("원서를 냈어요", "I applied");
+function applyBody(t2, stop2, c, T2) {
+  const { program, plan, set } = t2, s = schedule(t2), left = c.total - c.n;
+  const mark2 = appliedRound(T2.profile, program), rounds = plan.rounds.filter((r) => r.status.state !== "before" || r.start === mark2);
+  const sent = rounds.length ? `<div class="pv-sent"><p>${T2.L("원서를 냈나요?", "Have you applied?")}</p><div>${rounds.map((r) => `<button type="button" class="sx-btn2 sm sx-docbtn" aria-pressed="${r.start === mark2}" data-action="prepApplied" data-id="${r.start}"><span class="sx-on">${ON4}</span>${appliedText(t2, r.start, T2)}</button>`).join("")}</div></div>` : "";
+  const only2 = set.notMine.filter((d) => d.stage === "apply"), info = set.program;
+  const line = !left ? allReady(only2, T2) : stop2.kind === "apply" ? `<p>${T2.L(`남은 서류 ${left}개를 모으면 원서를 낼 수 있어요.`, `Collect the remaining ${left} document${left === 1 ? "" : "s"} to apply.`)}</p>` : "";
+  const site = info.site && stop2.kind === "apply" && stop2.phase !== "before" ? `<a class="jb-more" href="${esc9(info.site)}" target="_blank" rel="noopener noreferrer"><span>${T2.L("온라인 접수 사이트 열기", "Open the application site")}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></span>${GO3}</a>` : "";
+  const rules = facts(...(info.rules || []).map((r) => fact(T2, null, "", r)), ...(info.unclear || []).map((r) => `<li class="pv-ask"><b>${askLabel(false, T2)}</b> ${esc9(T2.pick(r))}</li>`), ...[[T2.L("서류 보낼 곳", "Send documents to"), info.mail], [T2.L("물어볼 곳", "Who to ask"), info.ask]].map(([label2, o]) => o ? fact(T2, null, label2, o) : ""));
+  const other = stop2.kind === "closed" ? `<button type="button" class="jb-more" data-action="nav" data-page="univ"><span>${T2.L("지금 지원할 수 있는 과정 보기", "See programs open now")}</span>${GO3}</button>` : "";
+  return `${bar(c, T2)}${line}${site}${sent}${other}${s.docs ? facts(fact(T2, one(s.docs.start), T2.L("서류 마감", "Document deadline"), s.docs.say)) : ""}${docs(set.mine.filter((d) => d.stage === "apply"), program, T2)}${only2.length ? fold2("apply", onlyLabel(only2.length, T2), docs(only2, program, T2)) : ""}${rules}`;
+}
+function visaBody(t2, isNow, c, T2) {
+  const { program, plan, set } = t2, s = schedule(t2);
+  if (!plan.visaGuide) return `<p>${T2.L("비자 서류는 신청하는 나라의 한국 대사관이나 비자신청센터에서 확인해 주세요.", "Check the visa documents with the Korean embassy or visa center where you will apply.")}</p>`;
+  const { place, rules } = set.visa;
+  const mine = set.mine.filter((d) => d.stage === "visa"), only2 = set.notMine.filter((d) => d.stage === "visa");
+  const list = docs(mine, program, T2), rest = only2.length ? onlyLabel(only2.length, T2) : "";
+  return `<p>${T2.L("몽골에서 신청하는 몽골 학생에게 맞는 안내예요.", "For Mongolian students who apply in Mongolia.")}</p>${facts(
+    fact(T2, null, T2.L("신청하는 때", "When"), T2.L("표준입학허가서를 받으면 신청해요.", "Apply once you have the standard certificate of admission."), s.notes.visa),
+    fact(T2, null, T2.L("신청하는 곳", "Where"), place.say),
+    ...rules.filter((r) => r !== place.rule).map((r) => fact(T2, null, T2.L("번역", "Translation"), r))
+  )}${isNow ? `${bar(c, T2)}${c.n === c.total ? allReady(only2, T2) : ""}${list}${rest ? fold2("visa", rest, docs(only2, program, T2)) : ""}` : fold2("visa", T2.L(`비자 서류 ${mine.length}개`, `${mine.length} visa documents`), `${list}${rest ? `<p class="pv-sub">${rest}</p>${docs(only2, program, T2)}` : ""}`)}`;
+}
+function steps(t2, stop2, now, T2) {
+  const { program, plan, set } = t2, s = schedule(t2), c = stageCounts(set, T2.profile), { L: L9 } = T2;
+  const unset = L9("날짜는 대학이 알려 줘요", "The university sets the date");
+  const practice = Object.hasOwn(INTERVIEW_PROGRAMS, program.id) && (s.interview ? daysUntil(s.interview[1], T2.now) !== null : plan.round.status.state !== "past");
+  const visaDone = c.visa.total > 0 && c.visa.n === c.visa.total, visaOnly = set.notMine.filter((d) => d.stage === "visa");
+  const originals = s.originals ? fact(T2, one(s.originals.start), L9("원본 서류", "Originals"), s.originals.say) : "";
+  return [
+    { id: "apply", title: L9("원서 내기", "Apply"), done: stop2.applied, sub: stop2.applied ? appliedText(t2, plan.round.start, T2) : [T2.pick(set.program.howShort), fee(program, T2)].filter(Boolean).join(" "), body: () => applyBody(t2, stop2, c.apply, T2) },
+    {
+      id: "result",
+      title: L9("합격 발표", "Admission result"),
+      sub: [s.interview && L9(`${short(s.interview, T2)} 면접`, `Interview ${short(s.interview, T2)}`), s.result && L9(`${short(s.result, T2)} 발표`, `${s.interview ? "result" : "Result"} ${short(s.result, T2)}`)].filter(Boolean).join(", ") || unset,
+      body: () => `${facts(s.interview || s.notes.interview ? fact(T2, s.interview, L9("면접", "Interview"), s.notes.interview) : "", fact(T2, s.result, L9("합격 발표", "Result"), s.notes.result || (s.result ? "" : unset)))}${practice ? `<button type="button" class="jb-more" data-action="interviewOpen" data-id="${esc9(program.id)}"><span>${L9("면접을 한국어로 연습하기", "Practice the interview in Korean")}</span>${GO3}</button>` : ""}`
+    },
+    {
+      id: "enroll",
+      title: L9("등록과 입학허가서", "Tuition and admission letter"),
+      sub: s.pay ? L9(`등록금 ${short(s.pay, T2)}`, `Tuition ${short(s.pay, T2)}`) : unset,
+      body: () => `${facts(
+        fact(T2, s.pay, L9("등록금", "Tuition"), s.notes.pay || (s.pay ? L9("합격하면 이 기간에 내요.", "Pay in this period if you are admitted.") : unset)),
+        fact(T2, s.letter, L9("표준입학허가서", "Standard certificate of admission"), L9("비자를 신청할 때 내는 입학 허가서예요.", "The admission letter you submit for your visa."), s.notes.letter),
+        originals
+      )}${docs(set.all.filter((d) => d.stage === "admitted"), program, T2)}`
+    },
+    {
+      id: "visa",
+      title: L9(`비자 신청(${plan.visa.type})`, `Visa application (${plan.visa.type})`),
+      done: visaDone,
+      sub: !plan.visaGuide ? L9("신청하는 나라에서 확인해요", "Check where you will apply") : !visaDone ? T2.pick(set.visa.place.short) : unmarked(visaOnly) ? L9("해당하는 사람만 내는 서류도 살펴보세요", "Also check the documents only some applicants submit") : L9("꼭 내는 서류를 모두 준비했어요", "All required documents are ready"),
+      body: () => `${stop2.kind === "originals" && now === "visa" ? facts(originals) : ""}${visaBody(t2, now === "visa", c.visa, T2)}`
+    },
+    {
+      id: "start",
+      title: L9("입학", "Start of classes"),
+      sub: [s.start ? monthDay(s.start[0], T2.en, 0) : T2.pick(program.term), T2.pick(program.place)].filter(Boolean).join(", "),
+      body: () => facts(fact(T2, s.start, L9("수업 시작", "Classes start"), s.notes.start || T2.pick(program.name)))
+    }
+  ];
+}
+function sources(view, { program, set }, T2) {
+  const embassy = set.visa && (view.posts || []).find((p) => p.id === "visa-kvac-only-2027");
+  const list = new Map([program, set.program, set.visa, embassy].filter(Boolean).map((x) => [x.source.url, x]));
+  return `<ul class="pv-src" aria-label="${T2.L("출처", "Sources")}">${[...list.values()].map(({ source, checkedAt }) => `<li><a href="${esc9(source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(source.title))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a> ${T2.L(`${T2.md(checkedAt)} 확인`, `checked ${T2.md(checkedAt)}`)}</li>`).join("")}</ul>`;
+}
+function renderPrep(view) {
+  const T2 = ctx2(view), t2 = pathTarget(view, T2, true);
+  if (!t2) return "";
+  const row3 = (text2) => `<button type="button" class="jb-more" data-action="nav" data-page="path"><span>${text2}</span>${GO3}</button>`;
+  const top2 = `<p class="pv-k">${T2.L("고른 과정", "Your program")}</p>`;
+  if (t2.plan.status !== "available") return `<div class="sx jb pv">${top2}${hero(t2.program, [T2.L("이 학기 모집요강은 아직 확인하지 못했어요", "The guide for this intake is not confirmed yet"), ""], 0, T2)}${row3(T2.L("내 길에서 학기 바꾸기", "Change the intake in My path"))}</div>`;
+  const stop2 = nextStop(t2, T2), now = stepNow(stop2, t2, T2), open = view.step ?? now, { plan } = t2;
+  const stale = [plan.applicationGuide, plan.documentGuide, plan.visaGuide].some((g) => g?.stale);
+  const list = steps(t2, stop2, now, T2).map((s) => `<li class="pv-step${s.id === now ? " is-now" : s.done ? " is-done" : ""}"${s.id === now ? ' aria-current="step"' : ""}><span class="pv-pin" aria-hidden="true"></span><h3><button type="button" class="pv-btn" id="pv-${s.id}" aria-expanded="${s.id === open}" aria-controls="pv-${s.id}-b" data-action="prepStep" data-id="${s.id}"><span>${esc9(s.title)}${s.id === now ? ` <em>${T2.L("지금", "Now")}</em>` : ""}<small>${esc9(s.sub)}</small></span>${DOWN}</button></h3><div class="pv-body" id="pv-${s.id}-b"${s.id === open ? "" : " hidden"}>${s.id === open ? s.body() : ""}</div></li>`).join("");
+  return `<div class="sx jb pv">${top2}${hero(t2.program, heroText(stop2, t2, T2), stop2.kind === "interview" && stop2.phase === "during" ? 0 : stop2.days, T2)}
+${stale ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지난 안내가 있어요. 날짜와 서류는 아래 원문에서 다시 확인하세요.", "Some guides were checked more than 90 days ago. Check dates and documents in the originals below.")}</p>` : ""}${view.docFull ? `<p class="sx-store is-warn">${T2.L(...PATH_TEXT.full)}</p>` : ""}
+<section class="jb-card" aria-labelledby="pv-steps-h"><div class="jb-ch"><h2 id="pv-steps-h">${T2.L("입학까지 다섯 단계", "Five steps to your first class")}</h2></div><ol class="pv-steps">${list}</ol></section>
+${row3(T2.L("서류 점검과 번역 초안은 내 길에서 해요", "Check documents and draft translations in My path"))}
+<p class="sx-fine">${T2.L("「냈어요」와 「준비했어요」는 내가 표시한 것이에요. 대학이나 비자신청센터(KVAC)가 확인한 것이 아니에요.", "“Applied” and “Ready” are your own marks, not a check by the university or the visa center (KVAC).")}</p>${storeNote(T2)}${t2.set.program.status ? `<p class="sx-fine">${esc9(T2.pick(t2.set.program.status))}</p>` : ""}
+${sources(view, t2, T2)}</div>`;
+}
+function renderPrepStart(view) {
+  const T2 = ctx2(view);
+  return `<section class="sx sx-entry" aria-label="${T2.L("대학 고르기", "Pick a school")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="univ"><span><b>${T2.L("대학을 고르면 입학까지 챙겨 드려요", "Pick a school and follow every step to your first class")}</b><small>${T2.L("원서 서류, 합격 발표, 비자, 입학 날짜를 여기에서 한 번에 봐요.", "See application documents, results, visa and start dates in one place.")}</small></span><span class="sx-go" aria-hidden="true">${GO3}</span></button></section>`;
 }
 
 // experiences/path-app/translate-ui.mjs
-var esc9 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg4 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var BACK4 = svg4('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var ON4 = svg4('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
+var esc10 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg5 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var BACK4 = svg5('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var ON5 = svg5('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
 var PRIVACY_URL2 = "https://synk.im/privacy/#path-translate";
 var PRIVACY_URL_EN = "https://synk.im/privacy/#synk-id-en";
 var M = {
@@ -8361,41 +8718,41 @@ var ERROR_TEXT = {
 };
 var CONSENT_TEXT = Object.freeze(Object.fromEntries(["how1", "how2", "consentTitle", "what", "whatText", "who", "keep", "no", "ask", "age", "adult", "teen", "under14", "under14Note", "guardian", "agree"].map((k) => [k, M[k]])));
 var pick3 = (en, a) => en ? a[1] : a[0];
-var mnLine = (a) => `<span class="sx-mn" lang="mn">${esc9(a[2])}</span>`;
-var both = (en, a, tag2 = "p", cls = "") => `<${tag2}${cls ? ` class="${cls}"` : ""}><span>${esc9(pick3(en, a))}</span>${mnLine(a)}</${tag2}>`;
+var mnLine = (a) => `<span class="sx-mn" lang="mn">${esc10(a[2])}</span>`;
+var both = (en, a, tag4 = "p", cls = "") => `<${tag4}${cls ? ` class="${cls}"` : ""}><span>${esc10(pick3(en, a))}</span>${mnLine(a)}</${tag4}>`;
 var reasonKeys = (row3) => row3.reasons.flatMap((r) => r === "differs" ? [row3.reason === "term" ? "changed" : row3.reason === "missing" || row3.reason === "added" ? row3.reason : "meaning"] : [r]);
 function renderTranslate(view) {
   const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, P = (a) => pick3(en, a);
   const tr = view.tr || {};
   const back = `<button type="button" class="sx-back" data-action="trLeave">${BACK4}${L9("내 길", "My path")}</button>`;
-  const head3 = `<header class="sx-head"><p class="sx-kicker">${esc9(P(M.kicker))}</p><h1 class="sx-title page-title" id="tr-title" tabindex="-1">${esc9(en ? view.docName?.en : view.docName?.ko)}</h1>${both(en, M.lead, "p", "sx-lead")}</header>`;
+  const head3 = `<header class="sx-head"><p class="sx-kicker">${esc10(P(M.kicker))}</p><h1 class="sx-title page-title" id="tr-title" tabindex="-1">${esc10(en ? view.docName?.en : view.docName?.ko)}</h1>${both(en, M.lead, "p", "sx-lead")}</header>`;
   if (!view.signedIn) {
     return `<div class="sx sx-tr">${back}${head3}${both(en, M.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L9("SYNK ID로 로그인", "Sign in with SYNK ID")}</button></div>`;
   }
   const busy = tr.phase === "sending";
-  const notice = tr.notice ? `<p class="sx-store is-warn" role="status"><span>${esc9(P(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable)}</p>` : "";
-  const rules = (view.rules || []).length ? `<section class="sx-tr-rules" aria-labelledby="sx-tr-rules-h"><h2 class="sx-h" id="sx-tr-rules-h">${esc9(P(M.rules))}</h2><ul class="sx-rules">${view.rules.map((r) => `<li>${esc9(en ? r.en : r.ko)}</li>`).join("")}</ul></section>` : "";
+  const notice = tr.notice ? `<p class="sx-store is-warn" role="status"><span>${esc10(P(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable)}</p>` : "";
+  const rules = (view.rules || []).length ? `<section class="sx-tr-rules" aria-labelledby="sx-tr-rules-h"><h2 class="sx-h" id="sx-tr-rules-h">${esc10(P(M.rules))}</h2><ul class="sx-rules">${view.rules.map((r) => `<li>${esc10(en ? r.en : r.ko)}</li>`).join("")}</ul></section>` : "";
   if (tr.phase === "draft" && Array.isArray(tr.rows)) return `<div class="sx sx-tr">${back}${head3}${notice}${renderDraft(tr, en, rules)}${both(en, M.fine, "p", "sx-fine")}</div>`;
-  const err = tr.error ? `<p class="sx-err" id="tr-err" role="alert"><span>${esc9(P(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable)}</p>` : "";
-  const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="tr-age-${a}" name="tr-age" value="${a}" data-action="trAge"${tr.age === a ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc9(P(M[a]))}<span class="sx-mn" lang="mn">${esc9(M[a][2])}</span></span></label>`).join("");
-  const item4 = (k, t2) => `<div class="sx-tr-item"><dt>${esc9(P(M[k]))}</dt><dd><span>${esc9(P(M[t2]))}</span>${mnLine(M[t2])}</dd></div>`;
+  const err = tr.error ? `<p class="sx-err" id="tr-err" role="alert"><span>${esc10(P(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable)}</p>` : "";
+  const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="tr-age-${a}" name="tr-age" value="${a}" data-action="trAge"${tr.age === a ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc10(P(M[a]))}<span class="sx-mn" lang="mn">${esc10(M[a][2])}</span></span></label>`).join("");
+  const item4 = (k, t2) => `<div class="sx-tr-item"><dt>${esc10(P(M[k]))}</dt><dd><span>${esc10(P(M[t2]))}</span>${mnLine(M[t2])}</dd></div>`;
   const ready = tr.age === "adult" || tr.age === "teen" && tr.guardian;
   const canSend = !busy && ready && tr.agree === true && String(tr.text || "").trim().length > 0;
-  const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-tr-consent-h"><h2 class="sx-h" id="sx-tr-consent-h">${esc9(P(M.consentTitle))}<span class="sx-mn" lang="mn">${esc9(M.consentTitle[2])}</span></h2>
-<dl class="sx-tr-items">${item4("what", "whatText")}${item4("who", "whoText")}${item4("keep", "keepText")}${item4("no", "noText")}<div class="sx-tr-item"><dt>${esc9(P(M.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL2}" target="_blank" rel="noopener noreferrer">${L9("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
-<fieldset class="sx-tr-age"><legend>${esc9(P(M.age))}</legend>${ages}</fieldset>
+  const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-tr-consent-h"><h2 class="sx-h" id="sx-tr-consent-h">${esc10(P(M.consentTitle))}<span class="sx-mn" lang="mn">${esc10(M.consentTitle[2])}</span></h2>
+<dl class="sx-tr-items">${item4("what", "whatText")}${item4("who", "whoText")}${item4("keep", "keepText")}${item4("no", "noText")}<div class="sx-tr-item"><dt>${esc10(P(M.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL2}" target="_blank" rel="noopener noreferrer">${L9("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
+<fieldset class="sx-tr-age"><legend>${esc10(P(M.age))}</legend>${ages}</fieldset>
 ${tr.age === "under14" ? both(en, M.under14Note, "p", "sx-store is-warn") : ""}
-${tr.age === "teen" ? `<label class="sx-check"><input type="checkbox" id="tr-guardian" data-action="trGuardian"${tr.guardian ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc9(P(M.guardian))}</span>${mnLine(M.guardian)}</span></label>` : ""}
-${tr.age && tr.age !== "under14" ? `<label class="sx-check"><input type="checkbox" id="tr-agree" data-action="trAgree"${tr.agree ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc9(P(M.agree))}</span>${mnLine(M.agree)}</span></label>` : ""}</section>`;
-  const kinds = view.kindChoice ? `<fieldset class="sx-tr-kind"><legend>${esc9(P(M.kind))}</legend>${["grad", "transcript"].map((k) => `<label class="sx-choice"><input type="radio" id="tr-kind-${k}" name="tr-kind" value="${k}" data-action="trKind"${tr.kind === k ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc9(P(M[k]))}<span class="sx-mn" lang="mn">${esc9(M[k][2])}</span></span></label>`).join("")}</fieldset>` : "";
+${tr.age === "teen" ? `<label class="sx-check"><input type="checkbox" id="tr-guardian" data-action="trGuardian"${tr.guardian ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc10(P(M.guardian))}</span>${mnLine(M.guardian)}</span></label>` : ""}
+${tr.age && tr.age !== "under14" ? `<label class="sx-check"><input type="checkbox" id="tr-agree" data-action="trAgree"${tr.agree ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc10(P(M.agree))}</span>${mnLine(M.agree)}</span></label>` : ""}</section>`;
+  const kinds = view.kindChoice ? `<fieldset class="sx-tr-kind"><legend>${esc10(P(M.kind))}</legend>${["grad", "transcript"].map((k) => `<label class="sx-choice"><input type="radio" id="tr-kind-${k}" name="tr-kind" value="${k}" data-action="trKind"${tr.kind === k ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc10(P(M[k]))}<span class="sx-mn" lang="mn">${esc10(M[k][2])}</span></span></label>`).join("")}</fieldset>` : "";
   return `<div class="sx sx-tr">${back}${head3}
 ${rules}
-<section class="sx-tr-how" aria-labelledby="sx-tr-how-h"><h2 class="sx-h" id="sx-tr-how-h">${esc9(P(M.howTitle))}</h2>${both(en, M.how1, "p", "sx-fine")}${both(en, M.how2, "p", "sx-fine")}</section>
+<section class="sx-tr-how" aria-labelledby="sx-tr-how-h"><h2 class="sx-h" id="sx-tr-how-h">${esc10(P(M.howTitle))}</h2>${both(en, M.how1, "p", "sx-fine")}${both(en, M.how2, "p", "sx-fine")}</section>
 ${kinds}
-<div class="sx-field"><label for="tr-text">${esc9(P(M.textLabel))}</label><textarea id="tr-text" class="sx-tr-text" lang="mn" rows="10" spellcheck="false" autocomplete="off" data-action="trText"${tr.error ? ' aria-invalid="true" aria-describedby="tr-err tr-count"' : ' aria-describedby="tr-count"'}${busy ? " readonly" : ""}>${esc9(tr.text || "")}</textarea><p class="sx-fine" id="tr-count">${esc9(countText(tr.text, en))}</p>${err}</div>
+<div class="sx-field"><label for="tr-text">${esc10(P(M.textLabel))}</label><textarea id="tr-text" class="sx-tr-text" lang="mn" rows="10" spellcheck="false" autocomplete="off" data-action="trText"${tr.error ? ' aria-invalid="true" aria-describedby="tr-err tr-count"' : ' aria-describedby="tr-count"'}${busy ? " readonly" : ""}>${esc10(tr.text || "")}</textarea><p class="sx-fine" id="tr-count">${esc10(countText(tr.text, en))}</p>${err}</div>
 ${consent}
-<button type="button" class="sx-cta" data-action="trSend"${canSend ? "" : " disabled"}>${esc9(P(M.send))}</button>
-${busy ? `<p class="sx-note is-box" role="status"><span>${esc9(P(M.waiting))}</span>${mnLine(M.waiting)}</p>` : notice}
+<button type="button" class="sx-cta" data-action="trSend"${canSend ? "" : " disabled"}>${esc10(P(M.send))}</button>
+${busy ? `<p class="sx-note is-box" role="status"><span>${esc10(P(M.waiting))}</span>${mnLine(M.waiting)}</p>` : notice}
 ${both(en, M.quota, "p", "sx-fine")}${leftLine(tr, en)}
 ${both(en, M.fine, "p", "sx-fine")}</div>`;
 }
@@ -8409,26 +8766,26 @@ function renderDraft(tr, en, rules) {
   const rows = tr.rows;
   const flagged = rows.filter((r) => reasonKeys(r).length).length;
   const meaning = rows.filter((r) => r.verdict === "differs" || r.verdict === "unsure").length;
-  const band = `<div class="sx-tr-band" role="note"><b>${esc9(P(M.band))}</b><span class="sx-mn" lang="mn">${esc9(M.band[2])}</span></div>`;
-  const notices2 = `<ul class="sx-tr-notices">${[M.notice1, M.notice3].map((a) => `<li><span>${esc9(P(a))}</span>${mnLine(a)}</li>`).join("")}</ul>`;
+  const band = `<div class="sx-tr-band" role="note"><b>${esc10(P(M.band))}</b><span class="sx-mn" lang="mn">${esc10(M.band[2])}</span></div>`;
+  const notices2 = `<ul class="sx-tr-notices">${[M.notice1, M.notice3].map((a) => `<li><span>${esc10(P(a))}</span>${mnLine(a)}</li>`).join("")}</ul>`;
   let checkLine = "";
-  if (tr.check === "checking") checkLine = `<p class="sx-note" role="status"><span>${esc9(P(M.checking))}</span>${mnLine(M.checking)}</p>`;
-  else if (tr.check === "failed") checkLine = `<div class="sx-note is-box" role="status">${both(en, M.noBack)}<button type="button" class="sx-btn2 sm line" data-action="trRecheck">${esc9(P(M.recheck))}</button></div>`;
+  if (tr.check === "checking") checkLine = `<p class="sx-note" role="status"><span>${esc10(P(M.checking))}</span>${mnLine(M.checking)}</p>`;
+  else if (tr.check === "failed") checkLine = `<div class="sx-note is-box" role="status">${both(en, M.noBack)}<button type="button" class="sx-btn2 sm line" data-action="trRecheck">${esc10(P(M.recheck))}</button></div>`;
   else if (tr.check === "done") {
     const summary2 = meaning ? [`뜻이 달라 보이는 줄 ${meaning}곳`, `${meaning} line${meaning === 1 ? "" : "s"} may differ in meaning`, `Утга нь өөр байж болзошгүй ${meaning} мөр байна`] : M.noDiff;
-    checkLine = `<div class="sx-note" role="status">${tr.compared ? `<p><b>${esc9(P(summary2))}</b></p>${mnLine(summary2)}` : both(en, M.notCompared)}${both(en, M.checkNote)}</div>`;
+    checkLine = `<div class="sx-note" role="status">${tr.compared ? `<p><b>${esc10(P(summary2))}</b></p>${mnLine(summary2)}` : both(en, M.notCompared)}${both(en, M.checkNote)}</div>`;
   }
   const only2 = tr.onlyFlagged === true && flagged > 0;
   const list = rows.filter((r) => !only2 || reasonKeys(r).length).map((r) => {
     const keys = reasonKeys(r);
-    const reasons = keys.length ? `<ul class="sx-tr-why">${keys.map((k) => `<li><span>${esc9(P(REASON_TEXT[k]))}</span>${mnLine(REASON_TEXT[k])}</li>`).join("")}</ul>` : "";
-    return `<li class="sx-tr-row${keys.length ? " is-flag" : ""}"><p class="sx-tr-n">${r.i + 1}</p><dl><div><dt>${esc9(P(M.source))}</dt><dd lang="mn">${esc9(r.source)}</dd></div><div><dt>${esc9(P(M.draft))}</dt><dd lang="ko">${esc9(r.ko)}</dd></div>${r.back !== null ? `<div><dt>${esc9(P(M.back))}</dt><dd lang="mn">${esc9(r.back)}</dd></div>` : ""}</dl>${reasons}</li>`;
+    const reasons = keys.length ? `<ul class="sx-tr-why">${keys.map((k) => `<li><span>${esc10(P(REASON_TEXT[k]))}</span>${mnLine(REASON_TEXT[k])}</li>`).join("")}</ul>` : "";
+    return `<li class="sx-tr-row${keys.length ? " is-flag" : ""}"><p class="sx-tr-n">${r.i + 1}</p><dl><div><dt>${esc10(P(M.source))}</dt><dd lang="mn">${esc10(r.source)}</dd></div><div><dt>${esc10(P(M.draft))}</dt><dd lang="ko">${esc10(r.ko)}</dd></div>${r.back !== null ? `<div><dt>${esc10(P(M.back))}</dt><dd lang="mn">${esc10(r.back)}</dd></div>` : ""}</dl>${reasons}</li>`;
   }).join("");
-  const tools2 = `<div class="sx-row2"><button type="button" class="sx-btn2" data-action="trCopy">${esc9(P(M.copy))}</button><button type="button" class="sx-btn2" data-action="trDownload">${esc9(P(M.download))}</button></div>
-<div class="sx-row2"><button type="button" class="sx-btn2 line" data-action="trEdit">${esc9(P(M.edit))}</button><button type="button" class="sx-btn2 line" data-action="trFresh">${esc9(P(M.fresh))}</button></div>`;
-  const toggle = flagged === 0 ? "" : `<button type="button" class="sx-btn2 sm" aria-pressed="${only2}" data-action="trFlagged"><span class="sx-on">${ON4}</span>${esc9(P(M.onlyFlagged))} (${flagged})</button>`;
-  return `<section class="sx-tr-draft" aria-labelledby="sx-tr-draft-h"><h2 class="sx-h sr-only" id="sx-tr-draft-h">${esc9(P(M.draft))}</h2>${band}${notices2}${rules}${checkLine}${toggle}
-<ol class="sx-tr-rows">${list}</ol>${tools2}${tr.copied === "copied" || tr.copied === "copyFail" ? `<p class="sx-note" role="status"><span>${esc9(P(M[tr.copied]))}</span>${mnLine(M[tr.copied])}</p>` : ""}${leftLine(tr, en)}</section>`;
+  const tools2 = `<div class="sx-row2"><button type="button" class="sx-btn2" data-action="trCopy">${esc10(P(M.copy))}</button><button type="button" class="sx-btn2" data-action="trDownload">${esc10(P(M.download))}</button></div>
+<div class="sx-row2"><button type="button" class="sx-btn2 line" data-action="trEdit">${esc10(P(M.edit))}</button><button type="button" class="sx-btn2 line" data-action="trFresh">${esc10(P(M.fresh))}</button></div>`;
+  const toggle = flagged === 0 ? "" : `<button type="button" class="sx-btn2 sm" aria-pressed="${only2}" data-action="trFlagged"><span class="sx-on">${ON5}</span>${esc10(P(M.onlyFlagged))} (${flagged})</button>`;
+  return `<section class="sx-tr-draft" aria-labelledby="sx-tr-draft-h"><h2 class="sx-h sr-only" id="sx-tr-draft-h">${esc10(P(M.draft))}</h2>${band}${notices2}${rules}${checkLine}${toggle}
+<ol class="sx-tr-rows">${list}</ol>${tools2}${tr.copied === "copied" || tr.copied === "copyFail" ? `<p class="sx-note" role="status"><span>${esc10(P(M[tr.copied]))}</span>${mnLine(M[tr.copied])}</p>` : ""}${leftLine(tr, en)}</section>`;
 }
 function draftText(rows, docName) {
   const head3 = ["[번역 초안 — 번역본이 아닙니다. 번역자가 원문과 대조해 고쳐야 합니다.]", "[Орчуулгын ноорог — албан ёсны орчуулга биш. Орчуулагч эх хувьтай тулгаж засах ёстой.]"];
@@ -8535,7 +8892,7 @@ function docCheckRows(docId, found, shownLines) {
 }
 
 // experiences/path-app/doc-check-ui.mjs
-var esc10 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var esc11 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var BACK5 = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>';
 var PRIVACY_URL3 = "https://synk.im/privacy/#path-assist";
 var M2 = {
@@ -8597,54 +8954,54 @@ var DC_ERROR_TEXT = {
   account: ["계정이 바뀌어 붙여 넣은 글을 지웠어요.", "Your account changed, so the pasted text was cleared.", "Бүртгэл солигдсон тул буулгасан бичвэр устгагдлаа."]
 };
 var pick32 = (en, a) => en ? a[1] : a[0];
-var mnLine2 = (t2) => `<span class="sx-mn" lang="mn">${esc10(t2)}</span>`;
-var both2 = (en, a, tag2 = "p", cls = "") => `<${tag2}${cls ? ` class="${cls}"` : ""}><span>${esc10(pick32(en, a))}</span>${mnLine2(a[2])}</${tag2}>`;
+var mnLine2 = (t2) => `<span class="sx-mn" lang="mn">${esc11(t2)}</span>`;
+var both2 = (en, a, tag4 = "p", cls = "") => `<${tag4}${cls ? ` class="${cls}"` : ""}><span>${esc11(pick32(en, a))}</span>${mnLine2(a[2])}</${tag4}>`;
 var dcMarkKey = (lang2, i) => `${lang2 === "en" ? "en" : "ko"}:${i}`;
 var dcCanSend = (dc) => dc.phase !== "sending" && (dc.age === "adult" || dc.age === "teen" && dc.guardian === true) && dc.agree === true && String(dc.text || "").trim().length > 0;
 function renderDocCheck(view) {
   const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, P = (a) => pick32(en, a), pick2 = (o) => o ? en ? o.en : o.ko : "";
   const { doc: doc2, src } = view, dc = view.dc || {};
-  const line = (label2, o) => o ? `<p class="sx-doc-line"><b>${label2}</b> ${esc10(pick2(o))}</p>` : "";
+  const line = (label2, o) => o ? `<p class="sx-doc-line"><b>${label2}</b> ${esc11(pick2(o))}</p>` : "";
   const head3 = `<button type="button" class="sx-back" data-action="dcLeave">${BACK5}${L9("내 길", "My path")}</button>
-<header class="sx-head"><p class="sx-kicker">${esc10(P(M2.kicker))} · ${esc10(pick2(view.programName))}</p><h1 class="sx-title page-title" id="dc-title" tabindex="-1">${esc10(pick2(doc2.name))}</h1>${both2(en, M2.lead, "p", "sx-lead")}${doc2.only ? line(L9("해당자", "Who"), doc2.only.cond) : ""}${line(L9("구하는 곳", "Where to get it"), doc2.from)}</header>`;
-  const band = `<div class="sx-tr-band" role="note"><b>${esc10(P(M2.band))}</b>${mnLine2(M2.band[2])}</div>`;
-  const source = `<p class="sx-src"><b>${L9("출처", "Source")}</b> <a href="${esc10(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc10(pick2(src.source.title))}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a> · ${L9("확인", "checked")} ${esc10(src.checkedAt)}${src.term ? ` · ${esc10(pick2(src.term))}` : ""}</p>
-${src.status ? `<p class="sx-note is-box">${esc10(pick2(src.status))}</p>` : ""}${isStalePost({ checkedAt: src.checkedAt }, view.now) ? `<p class="sx-note is-box">${L9("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : ""}${line(L9("물을 곳", "Ask"), src.ask)}`;
+<header class="sx-head"><p class="sx-kicker">${esc11(P(M2.kicker))} · ${esc11(pick2(view.programName))}</p><h1 class="sx-title page-title" id="dc-title" tabindex="-1">${esc11(pick2(doc2.name))}</h1>${both2(en, M2.lead, "p", "sx-lead")}${doc2.only ? line(L9("해당자", "Who"), doc2.only.cond) : ""}${line(L9("구하는 곳", "Where to get it"), doc2.from)}</header>`;
+  const band = `<div class="sx-tr-band" role="note"><b>${esc11(P(M2.band))}</b>${mnLine2(M2.band[2])}</div>`;
+  const source = `<p class="sx-src"><b>${L9("출처", "Source")}</b> <a href="${esc11(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc11(pick2(src.source.title))}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a> · ${L9("확인", "checked")} ${esc11(src.checkedAt)}${src.term ? ` · ${esc11(pick2(src.term))}` : ""}</p>
+${src.status ? `<p class="sx-note is-box">${esc11(pick2(src.status))}</p>` : ""}${isStalePost({ checkedAt: src.checkedAt }, view.now) ? `<p class="sx-note is-box">${L9("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : ""}${line(L9("물을 곳", "Ask"), src.ask)}`;
   const { own, rules } = selfChecks(doc2, src.rules, pick2);
   const marked = (i) => dc.marks?.has?.(dcMarkKey(view.lang, i)) === true;
-  const markLine = (text2, i) => `<li><label class="sx-check"><input type="checkbox" id="dc-m-${i}" data-action="dcMark" data-value="${i}"${marked(i) ? " checked" : ""}><span>${esc10(text2)}</span></label></li>`;
-  const list = (title, items, from, id) => items.length ? `<section aria-labelledby="${id}"><h2 class="sx-h" id="${id}">${esc10(P(title))}</h2><ul class="sx-dc-list">${items.map((t2, i) => markLine(t2, from + i)).join("")}</ul></section>` : "";
+  const markLine = (text2, i) => `<li><label class="sx-check"><input type="checkbox" id="dc-m-${i}" data-action="dcMark" data-value="${i}"${marked(i) ? " checked" : ""}><span>${esc11(text2)}</span></label></li>`;
+  const list = (title, items, from, id) => items.length ? `<section aria-labelledby="${id}"><h2 class="sx-h" id="${id}">${esc11(P(title))}</h2><ul class="sx-dc-list">${items.map((t2, i) => markLine(t2, from + i)).join("")}</ul></section>` : "";
   const checks = own.length || rules.length ? `${both2(en, M2.marks, "p", "sx-fine")}${list(M2.own, own, 0, "sx-dc-own")}${list(M2.rules, rules, own.length, "sx-dc-rules")}` : "";
   const unclear = [doc2.unclear, ...src.unclear || []].filter(Boolean);
-  const unclearBox = unclear.length ? `<div class="sx-unclear"><p><b>${L9("요강에서 두 가지로 읽혀요", "The guide can be read two ways")}</b></p>${unclear.map((u) => `<p>${esc10(pick2(u))}</p>`).join("")}<p>${L9("대학에 먼저 물어보세요.", "Ask the university first.")}</p></div>` : "";
+  const unclearBox = unclear.length ? `<div class="sx-unclear"><p><b>${L9("대학에 물어볼 것", "Ask the university")}</b></p>${unclear.map((u) => `<p>${esc11(pick2(u))}</p>`).join("")}</div>` : "";
   return `<div class="sx sx-tr sx-dc">${head3}${band}${source}${checks}${unclearBox}${docCheckItems(doc2.id) ? renderFind(view, dc, { en, L: L9, P, pick: pick2, band }) : ""}</div>`;
 }
 function renderFind(view, dc, { en, L: L9, P, pick: pick2, band }) {
   const id = view.doc.id, items = docCheckItems(id);
   const left = Number.isInteger(dc.remaining) && dc.remaining > 0 ? both2(en, [`오늘 ${dc.remaining}번 더 찾을 수 있어요.`, `${dc.remaining} left today.`, `Өнөөдөр дахиад ${dc.remaining} удаа хайж болно.`], "p", "sx-fine") : "";
   if (view.signedIn && dc.phase === "done" && Array.isArray(dc.rows)) {
-    const rows = dc.rows.map((r) => `<li class="sx-dc-row"><p class="sx-dc-label">${esc10(pick2(r.label))}</p>${mnLine2(itemMn(id, r.key))}${r.lines.length ? `${both2(en, M2.found, "p", "sx-fine")}<ul class="sx-dc-quote">${r.lines.map((t2) => `<li>${esc10(t2)}</li>`).join("")}</ul>` : both2(en, M2.missing, "p", "sx-fine")}</li>`).join("");
-    return `<section class="sx-dc-find" aria-labelledby="dc-result"><h2 class="sx-h" id="dc-result" tabindex="-1">${esc10(P(M2.resultTitle))}</h2>${band}${both2(en, M2.resultNote, "p", "sx-fine")}<ul class="sx-dc-rows">${rows}</ul><div class="sx-row2"><button type="button" class="sx-btn2" data-action="dcEdit">${esc10(P(M2.edit))}</button><button type="button" class="sx-btn2 line" data-action="dcFresh">${esc10(P(M2.fresh))}</button></div>${left}</section>`;
+    const rows = dc.rows.map((r) => `<li class="sx-dc-row"><p class="sx-dc-label">${esc11(pick2(r.label))}</p>${mnLine2(itemMn(id, r.key))}${r.lines.length ? `${both2(en, M2.found, "p", "sx-fine")}<ul class="sx-dc-quote">${r.lines.map((t2) => `<li>${esc11(t2)}</li>`).join("")}</ul>` : both2(en, M2.missing, "p", "sx-fine")}</li>`).join("");
+    return `<section class="sx-dc-find" aria-labelledby="dc-result"><h2 class="sx-h" id="dc-result" tabindex="-1">${esc11(P(M2.resultTitle))}</h2>${band}${both2(en, M2.resultNote, "p", "sx-fine")}<ul class="sx-dc-rows">${rows}</ul><div class="sx-row2"><button type="button" class="sx-btn2" data-action="dcEdit">${esc11(P(M2.edit))}</button><button type="button" class="sx-btn2 line" data-action="dcFresh">${esc11(P(M2.fresh))}</button></div>${left}</section>`;
   }
-  const what = `<ul class="sx-rules">${items.map((it) => `<li><span>${esc10(pick2(it.label))}</span>${mnLine2(itemMn(id, it.key))}</li>`).join("")}</ul>`;
-  const wrap = (body2) => `<section class="sx-dc-find" aria-labelledby="sx-dc-find"><h2 class="sx-h" id="sx-dc-find">${esc10(P(M2.findTitle))}</h2>${both2(en, M2.findLead, "p", "sx-lead")}${what}${body2}</section>`;
+  const what = `<ul class="sx-rules">${items.map((it) => `<li><span>${esc11(pick2(it.label))}</span>${mnLine2(itemMn(id, it.key))}</li>`).join("")}</ul>`;
+  const wrap = (body2) => `<section class="sx-dc-find" aria-labelledby="sx-dc-find"><h2 class="sx-h" id="sx-dc-find">${esc11(P(M2.findTitle))}</h2>${both2(en, M2.findLead, "p", "sx-lead")}${what}${body2}</section>`;
   if (!view.signedIn) return wrap(`${both2(en, M2.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L9("SYNK ID로 로그인", "Sign in with SYNK ID")}</button>`);
   const busy = dc.phase === "sending", dis = busy ? " disabled" : "";
   const errText2 = (k) => DC_ERROR_TEXT[k] || DC_ERROR_TEXT.unavailable;
-  const err = dc.error ? `<p class="sx-err" id="dc-err" role="alert"><span>${esc10(P(errText2(dc.error)))}</span>${mnLine2(errText2(dc.error)[2])}</p>` : "";
-  const notice = dc.notice ? `<p class="sx-store is-warn" role="status"><span>${esc10(P(errText2(dc.notice)))}</span>${mnLine2(errText2(dc.notice)[2])}</p>` : "";
-  const item4 = (k, t2) => `<div class="sx-tr-item"><dt>${esc10(P(CONSENT_TEXT[k]))}</dt><dd><span>${esc10(P(t2))}</span>${mnLine2(t2[2])}</dd></div>`;
-  const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="dc-age-${a}" name="dc-age" value="${a}" data-action="dcAge"${dc.age === a ? " checked" : ""}${dis}><span>${esc10(P(CONSENT_TEXT[a]))}${mnLine2(CONSENT_TEXT[a][2])}</span></label>`).join("");
-  const check2 = (elId, action, on, t2) => `<label class="sx-check"><input type="checkbox" id="${elId}" data-action="${action}"${on ? " checked" : ""}${dis}><span><span>${esc10(P(t2))}</span>${mnLine2(t2[2])}</span></label>`;
-  const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-dc-consent-h"><h3 class="sx-h" id="sx-dc-consent-h">${esc10(P(CONSENT_TEXT.consentTitle))}${mnLine2(CONSENT_TEXT.consentTitle[2])}</h3>
-<dl class="sx-tr-items">${item4("what", CONSENT_TEXT.whatText)}${item4("who", M2.whoText)}${item4("keep", M2.keepText)}${item4("no", M2.noText)}<div class="sx-tr-item"><dt>${esc10(P(CONSENT_TEXT.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL3}" target="_blank" rel="noopener noreferrer">${L9("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
-<fieldset class="sx-tr-age"><legend>${esc10(P(CONSENT_TEXT.age))}</legend>${ages}</fieldset>
+  const err = dc.error ? `<p class="sx-err" id="dc-err" role="alert"><span>${esc11(P(errText2(dc.error)))}</span>${mnLine2(errText2(dc.error)[2])}</p>` : "";
+  const notice = dc.notice ? `<p class="sx-store is-warn" role="status"><span>${esc11(P(errText2(dc.notice)))}</span>${mnLine2(errText2(dc.notice)[2])}</p>` : "";
+  const item4 = (k, t2) => `<div class="sx-tr-item"><dt>${esc11(P(CONSENT_TEXT[k]))}</dt><dd><span>${esc11(P(t2))}</span>${mnLine2(t2[2])}</dd></div>`;
+  const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="dc-age-${a}" name="dc-age" value="${a}" data-action="dcAge"${dc.age === a ? " checked" : ""}${dis}><span>${esc11(P(CONSENT_TEXT[a]))}${mnLine2(CONSENT_TEXT[a][2])}</span></label>`).join("");
+  const check2 = (elId, action, on, t2) => `<label class="sx-check"><input type="checkbox" id="${elId}" data-action="${action}"${on ? " checked" : ""}${dis}><span><span>${esc11(P(t2))}</span>${mnLine2(t2[2])}</span></label>`;
+  const consent = `<section class="sx-card sx-tr-consent" aria-labelledby="sx-dc-consent-h"><h3 class="sx-h" id="sx-dc-consent-h">${esc11(P(CONSENT_TEXT.consentTitle))}${mnLine2(CONSENT_TEXT.consentTitle[2])}</h3>
+<dl class="sx-tr-items">${item4("what", CONSENT_TEXT.whatText)}${item4("who", M2.whoText)}${item4("keep", M2.keepText)}${item4("no", M2.noText)}<div class="sx-tr-item"><dt>${esc11(P(CONSENT_TEXT.ask))}</dt><dd>SYNK · hello@synk.im · <a href="${en ? PRIVACY_URL_EN : PRIVACY_URL3}" target="_blank" rel="noopener noreferrer">${L9("개인정보 처리방침", "Privacy policy")}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a></dd></div></dl>
+<fieldset class="sx-tr-age"><legend>${esc11(P(CONSENT_TEXT.age))}</legend>${ages}</fieldset>
 ${dc.age === "under14" ? both2(en, CONSENT_TEXT.under14Note, "p", "sx-store is-warn") : ""}${dc.age === "teen" ? check2("dc-guardian", "dcGuardian", dc.guardian, CONSENT_TEXT.guardian) : ""}${dc.age && dc.age !== "under14" ? check2("dc-agree", "dcAgree", dc.agree, CONSENT_TEXT.agree) : ""}</section>`;
   return wrap(`<div class="sx-tr-how">${both2(en, CONSENT_TEXT.how1, "p", "sx-fine")}${both2(en, CONSENT_TEXT.how2, "p", "sx-fine")}</div>
-<div class="sx-field"><label for="dc-text">${esc10(P(M2.textLabel))}</label><textarea id="dc-text" class="sx-tr-text" rows="8" spellcheck="false" autocomplete="off" data-action="dcText"${dc.error ? ' aria-invalid="true" aria-describedby="dc-err dc-count"' : ' aria-describedby="dc-count"'}${busy ? " readonly" : ""}>${esc10(dc.text || "")}</textarea><p class="sx-fine" id="dc-count">${esc10(countText(dc.text, en))}</p>${err}</div>
+<div class="sx-field"><label for="dc-text">${esc11(P(M2.textLabel))}</label><textarea id="dc-text" class="sx-tr-text" rows="8" spellcheck="false" autocomplete="off" data-action="dcText"${dc.error ? ' aria-invalid="true" aria-describedby="dc-err dc-count"' : ' aria-describedby="dc-count"'}${busy ? " readonly" : ""}>${esc11(dc.text || "")}</textarea><p class="sx-fine" id="dc-count">${esc11(countText(dc.text, en))}</p>${err}</div>
 ${consent}
-<button type="button" class="sx-cta" data-action="dcSend"${dcCanSend(dc) ? "" : " disabled"}>${esc10(P(M2.send))}</button>
-${busy ? `<p class="sx-note is-box" id="dc-wait" tabindex="-1" role="status"><span>${esc10(P(M2.waiting))}</span>${mnLine2(M2.waiting[2])}</p>` : notice}
+<button type="button" class="sx-cta" data-action="dcSend"${dcCanSend(dc) ? "" : " disabled"}>${esc11(P(M2.send))}</button>
+${busy ? `<p class="sx-note is-box" id="dc-wait" tabindex="-1" role="status"><span>${esc11(P(M2.waiting))}</span>${mnLine2(M2.waiting[2])}</p>` : notice}
 ${both2(en, M2.quota, "p", "sx-fine")}${left}`);
 }
 
@@ -8837,8 +9194,36 @@ function scholarshipLine(program, step) {
     `For ${who.en}, the calculated first-year scholarship is ${wonEn(firstYear)}. ${basis.en}`
   );
 }
+var AFTER_LABEL = {
+  interview: L7("면접", "Interview"),
+  result: L7("합격 발표", "Results"),
+  pay: L7("등록금", "Tuition"),
+  letter: L7("표준입학허가서", "Admission letter"),
+  visa: L7("비자 신청", "Visa application"),
+  start: L7("입학", "Entry")
+};
+function afterLines(p) {
+  const a = p.afterApply;
+  if (!a) return [];
+  const span = ([from, to]) => from === to ? L7(from, from) : L7(`${from}부터 ${to}까지`, `${from} to ${to}`);
+  const rounds = a.rounds.map((r, i) => {
+    const parts2 = [
+      r.interview && ["면접", "interview", span(r.interview)],
+      ["합격 발표", "results", L7(r.result, r.result)],
+      r.pay && ["등록금", "tuition", span(r.pay)],
+      r.letter && ["표준입학허가서", "admission letter", L7(r.letter, r.letter)]
+    ].filter(Boolean);
+    const head3 = a.rounds.length > 1 ? L7(`${i + 1}차에 원서를 낸 뒤`, `After applying in round ${i + 1}`) : L7("원서를 낸 뒤", "After applying");
+    return L7(`${head3.ko}: ${parts2.map(([ko, , d]) => `${ko} ${d.ko}`).join(", ")}.`, `${head3.en}: ${parts2.map(([, en, d]) => `${en} ${d.en}`).join(", ")}.`);
+  });
+  return [
+    ...rounds,
+    L7(`수업 시작: ${a.starts}.`, `Classes start: ${a.starts}.`),
+    ...Object.entries(a.notes).map(([k, n]) => L7(`${AFTER_LABEL[k].ko}: ${n.ko}`, `${AFTER_LABEL[k].en}: ${n.en}`))
+  ];
+}
 function programItems(p) {
-  const n = fullName(p), docs = PROGRAM_DOCS[p.id] || null, ask = docs && docs.ask ? docs.ask : null;
+  const n = fullName(p), docs2 = PROGRAM_DOCS[p.id] || null, ask = docs2 && docs2.ask ? docs2.ask : null;
   const base = { kind: "program", program: p.id, source: p.source.url, checked: p.checkedAt, screen: "univDetail/" + p.id, ask };
   const q = p.requires, v = VISA_NAME[p.visa], g = REGION[p.region];
   const lang2 = p.level === "language";
@@ -8870,12 +9255,12 @@ function programItems(p) {
       p.costsNote || null
     ])
   });
-  const steps = p.scholarship.map((step) => scholarshipLine(p, step));
+  const steps2 = p.scholarship.map((step) => scholarshipLine(p, step));
   const scholarship = entry({
     ...base,
     id: "prog-" + p.id + "-scholarship",
     title: L7(`${n.ko} · 장학금`, `${n.en}: scholarships`),
-    ...split([...steps, steps.length ? null : L7("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship."), p.scholarshipNote || null])
+    ...split([...steps2, steps2.length ? null : L7("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship."), p.scholarshipNote || null])
   });
   const rounds = Array.isArray(p.applyRounds) ? p.applyRounds : [[p.applyOpens ?? null, p.applyCloses ?? null]];
   const many = rounds.length > 1;
@@ -8891,8 +9276,8 @@ function programItems(p) {
   const apply = entry({
     ...base,
     id: "prog-" + p.id + "-apply",
-    title: L7(`${n.ko} · 원서 접수 일정`, `${n.en}: application dates`),
-    ...split([...roundLines.length ? roundLines : [L7("원서 접수 날짜는 아직 확인하지 못했어요.", "Application dates have not been confirmed yet.")], p.applyNote || null]),
+    title: L7(`${n.ko} · 원서 접수와 그 뒤 일정`, `${n.en}: application dates and what follows`),
+    ...split([...roundLines.length ? roundLines : [L7("원서 접수 날짜는 아직 확인하지 못했어요.", "Application dates have not been confirmed yet.")], p.applyNote || null, ...afterLines(p)]),
     dates
   });
   return [overview, costs, scholarship, apply];
@@ -8905,8 +9290,8 @@ function docLines(d) {
     d.from ? L7(`구하는 곳: ${d.from.ko}`, `Where to get it: ${d.from.en}`) : null,
     d.when ? L7(`날짜 조건: ${d.when.ko}`, `Date rule: ${d.when.en}`) : null,
     d.note || null,
-    // 화면(path-ui)과 같은 머리: 비자 서류는 「KVAC에 확인할 것」, 대학 서류는 「요강에서 두 가지로 읽혀요」와 「대학에 먼저 물어보세요」.
-    !d.unclear ? null : d.stage === "visa" ? L7(`KVAC에 확인할 것: ${d.unclear.ko}`, `Check with KVAC: ${d.unclear.en}`) : L7(`요강에서 두 가지로 읽혀요: ${d.unclear.ko} 대학에 먼저 물어보세요.`, `The guide can be read two ways: ${d.unclear.en} Ask the university first.`)
+    // 화면(path-ui · prep-ui)과 같은 머리.
+    !d.unclear ? null : d.stage === "visa" ? L7(`KVAC에 물어볼 것: ${d.unclear.ko}`, `Ask KVAC: ${d.unclear.en}`) : L7(`대학에 물어볼 것: ${d.unclear.ko}`, `Ask the university: ${d.unclear.en}`)
   ]);
 }
 function programDocItems(p) {
@@ -8923,8 +9308,9 @@ function programDocItems(p) {
       L7(`${pd.term.ko}.`, `${pd.term.en}.`),
       pd.status || null,
       pd.how,
+      pd.mail ? L7(`서류 보낼 곳: ${pd.mail.ko}.`, `Send documents to: ${pd.mail.en}.`) : null,
       ...pd.rules || [],
-      ...(pd.unclear || []).map((u) => L7(`요강에서 두 가지로 읽혀요: ${u.ko}`, `The guide can be read two ways: ${u.en}`)),
+      ...(pd.unclear || []).map((u) => L7(`대학에 물어볼 것: ${u.ko}`, `Ask the university: ${u.en}`)),
       ...pd.deadlines.map((x) => L7(`${x.label.ko}: ${x.start}.`, `${x.label.en}: ${x.start}.`)),
       ask ? L7(`요강 문의처: ${ask.ko}.`, `Contact in the guide: ${ask.en}.`) : null
     ]),
@@ -8939,9 +9325,15 @@ function programDocItems(p) {
   }));
   return [set, ...rows];
 }
-function visaDocItems(visas2) {
-  return visas2.flatMap((key) => {
-    const vd = VISA_DOCS[key];
+var ALL_FOR_VISA = L7("PATH에서 이 비자로 가는 대학은 모두", "Every university in PATH for this visa is");
+function visaSet(key, programs) {
+  const own = programs.filter((p) => visaFor(p) === key);
+  const same2 = new Set(own.map((p) => JSON.stringify([p.accreditation?.status ?? null, p.accreditation?.round ?? null]))).size === 1;
+  return same2 ? visaDocsFor(own[0], ALL_FOR_VISA) : VISA_DOCS[key];
+}
+function visaDocItems(programs) {
+  return [...new Set(programs.map(visaFor))].sort().flatMap((key) => {
+    const vd = visaSet(key, programs);
     const base = {
       kind: "doc",
       program: null,
@@ -8993,12 +9385,11 @@ function helpItems(help2) {
 }
 function allAskSources() {
   const programs = programsFor(PROGRAMS, true);
-  const visas2 = [...new Set(programs.map((p) => p.level === "language" ? "D-4-1" : "D-2"))].sort();
   return [
     ...ruleItems(RULES),
     ...programs.flatMap(programItems),
     ...programs.flatMap(programDocItems),
-    ...visaDocItems(visas2),
+    ...visaDocItems(programs),
     ...postItems(POSTS),
     ...helpItems(ASK_HELP),
     programListItem(programs)
@@ -9049,11 +9440,11 @@ var ASK_MN_REVIEWED = false;
 var ASK_PRIVACY_URL = "https://synk.im/privacy/#path-ask";
 var CASE_PRIVACY_URL = "https://synk.im/privacy/#path-cases";
 var PRIVACY_URL_EN2 = "https://synk.im/privacy/#synk-id-en";
-var esc11 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg5 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var BACK6 = svg5('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var PHONE = svg5('<path d="M6.2 3.5h-2a1 1 0 0 0-1 1.1c.5 6.3 5.9 11.7 12.2 12.2a1 1 0 0 0 1.1-1v-2a1 1 0 0 0-.8-1l-2.6-.6a1 1 0 0 0-1 .3l-1 1a9.5 9.5 0 0 1-4.2-4.2l1-1a1 1 0 0 0 .3-1l-.6-2.6a1 1 0 0 0-1-.8z"/>');
-var GO3 = svg5('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
+var esc12 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg6 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var BACK6 = svg6('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var PHONE = svg6('<path d="M6.2 3.5h-2a1 1 0 0 0-1 1.1c.5 6.3 5.9 11.7 12.2 12.2a1 1 0 0 0 1.1-1v-2a1 1 0 0 0-.8-1l-2.6-.6a1 1 0 0 0-1 .3l-1 1a9.5 9.5 0 0 1-4.2-4.2l1-1a1 1 0 0 0 .3-1l-.6-2.6a1 1 0 0 0-1-.8z"/>');
+var GO4 = svg6('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
 var M3 = {
   kicker: ["물어보기", "Ask", "Асуух"],
   title: ["PATH에 물어보세요", "Ask PATH", "Асуултаа PATH дээр асуугаарай"],
@@ -9252,15 +9643,15 @@ var PROFILE_LABEL = { topik: ["TOPIK", "TOPIK"], gradePct: ["고교 성적", "Sc
 function tools(view) {
   const en = view.lang === "en", mn = view.mn ?? ASK_MN_REVIEWED;
   const P = (a) => en ? a[1] : a[0];
-  const mnLine3 = (a) => mn && a[2] ? `<span class="sx-mn" lang="mn">${esc11(a[2])}</span>` : "";
-  const both3 = (a, tag2 = "p", cls = "", attrs = "") => `<${tag2}${cls ? ` class="${cls}"` : ""}${attrs}><span>${esc11(P(a))}</span>${mnLine3(a)}</${tag2}>`;
+  const mnLine3 = (a) => mn && a[2] ? `<span class="sx-mn" lang="mn">${esc12(a[2])}</span>` : "";
+  const both3 = (a, tag4 = "p", cls = "", attrs = "") => `<${tag4}${cls ? ` class="${cls}"` : ""}${attrs}><span>${esc12(P(a))}</span>${mnLine3(a)}</${tag4}>`;
   const L9 = (ko, e) => en ? e : ko;
   const pickT = (o) => o ? (en ? o.en : o.ko) ?? o.ko : "";
   return { en, mn, P, mnLine: mnLine3, both: both3, L: L9, pickT };
 }
-var ext = (url, label2, L9) => `<a href="${esc11(url)}" target="_blank" rel="noopener noreferrer">${esc11(label2)}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a>`;
+var ext = (url, label2, L9) => `<a href="${esc12(url)}" target="_blank" rel="noopener noreferrer">${esc12(label2)}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a>`;
 var mail = `<a href="mailto:${HELP_MAIL}">${HELP_MAIL}</a>`;
-var lines2 = (s) => esc11(s).replace(/\n/g, "<br>");
+var lines2 = (s) => esc12(s).replace(/\n/g, "<br>");
 var cardLang = (askLang) => askLang === "mn" ? MN_REVIEWED ? "mn" : "en" : askLang === "en" ? "en" : "ko";
 var cardTools = (view) => {
   const cl = cardLang(view.askLang || view.lang);
@@ -9269,7 +9660,7 @@ var cardTools = (view) => {
 function urgentEntry(view) {
   const { T: T2 } = cardTools(view);
   const open = view.urgent?.open === true;
-  return `<button type="button" class="sx-sos-entry" data-action="askUrgent" aria-expanded="${open}" aria-controls="ask-urgent"><span class="sx-sos-ic">${PHONE}</span><span><b>${esc11(T2.P(M3.danger))}</b>${T2.mnLine(M3.danger)}<small>${esc11(T2.P(M3.dangerSub))}</small></span></button>`;
+  return `<button type="button" class="sx-sos-entry" data-action="askUrgent" aria-expanded="${open}" aria-controls="ask-urgent"><span class="sx-sos-ic">${PHONE}</span><span><b>${esc12(T2.P(M3.danger))}</b>${T2.mnLine(M3.danger)}<small>${esc12(T2.P(M3.dangerSub))}</small></span></button>`;
 }
 function renderUrgentCard(view) {
   const { T: T2, cl } = cardTools(view), u = view.urgent || {};
@@ -9277,184 +9668,184 @@ function renderUrgentCard(view) {
   const hours = (c) => c.hours === "24h" ? cl === "ko" ? "24시간" : "24 hours" : "";
   const group = (country, title) => {
     const list = CONTACTS.filter((c) => c.country === country);
-    return `<h3 class="sx-sos-h">${esc11(cl === "ko" ? title[0] : title[1])}</h3><ul class="sx-sos-list">${list.map((c) => `<li><a class="sx-sos" href="tel:${esc11(c.number)}"><b>${esc11(c.number)}</b><span><span class="sx-sos-name">${esc11(label2(c))}</span><small>${esc11(what(c))}${hours(c) ? ` · ${esc11(hours(c))}` : ""}</small></span></a></li>`).join("")}</ul>`;
+    return `<h3 class="sx-sos-h">${esc12(cl === "ko" ? title[0] : title[1])}</h3><ul class="sx-sos-list">${list.map((c) => `<li><a class="sx-sos" href="tel:${esc12(c.number)}"><b>${esc12(c.number)}</b><span><span class="sx-sos-name">${esc12(label2(c))}</span><small>${esc12(what(c))}${hours(c) ? ` · ${esc12(hours(c))}` : ""}</small></span></a></li>`).join("")}</ul>`;
   };
-  const sources = [...new Set(CONTACTS.map((c) => c.source))];
-  const srcFold = `<details class="sx-past" data-fold="sos-src"><summary>${esc11(cl === "ko" ? M3.sosSources[0] : M3.sosSources[1])}</summary><ul class="sx-sos-src">${sources.map((s) => `<li>${ext(s, new URL(s).hostname, T2.L)}</li>`).join("")}</ul></details>`;
+  const sources2 = [...new Set(CONTACTS.map((c) => c.source))];
+  const srcFold = `<details class="sx-past" data-fold="sos-src"><summary>${esc12(cl === "ko" ? M3.sosSources[0] : M3.sosSources[1])}</summary><ul class="sx-sos-src">${sources2.map((s) => `<li>${ext(s, new URL(s).hostname, T2.L)}</li>`).join("")}</ul></details>`;
   return `<section class="sx-sos-card" id="ask-urgent" aria-labelledby="ask-urgent-h">
-<div class="sx-h-row"><h2 class="sx-sos-title" id="ask-urgent-h" tabindex="-1" lang="${cl}">${esc11(cl === "ko" ? M3.urgentTitle[0] : M3.urgentTitle[1])}</h2><button type="button" class="sx-btn2 line" data-action="askUrgent">${esc11(T2.P(M3.close))}</button></div>
-<p class="sx-sos-text" lang="${cl}">${esc11(urgentText(view.askLang || view.lang))}</p>
+<div class="sx-h-row"><h2 class="sx-sos-title" id="ask-urgent-h" tabindex="-1" lang="${cl}">${esc12(cl === "ko" ? M3.urgentTitle[0] : M3.urgentTitle[1])}</h2><button type="button" class="sx-btn2 line" data-action="askUrgent">${esc12(T2.P(M3.close))}</button></div>
+<p class="sx-sos-text" lang="${cl}">${esc12(urgentText(view.askLang || view.lang))}</p>
 ${group("MN", M3.inMN)}${group("KR", M3.inKR)}
-<p class="sx-src">${esc11(cl === "ko" ? M3.sosChecked[0] : M3.sosChecked[1])} ${esc11(EMERGENCY_CHECKED)}</p>${srcFold}
+<p class="sx-src">${esc12(cl === "ko" ? M3.sosChecked[0] : M3.sosChecked[1])} ${esc12(EMERGENCY_CHECKED)}</p>${srcFold}
 ${urgentConnect(view, T2, u)}</section>`;
 }
 function urgentConnect(view, T2, u) {
-  const mailLine = `<p class="sx-note is-box"><span>${esc11(T2.P(M3.urgentMail)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.urgentMail)}</p>`;
+  const mailLine = `<p class="sx-note is-box"><span>${esc12(T2.P(M3.urgentMail)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.urgentMail)}</p>`;
   if (u.phase === "sent") return T2.both(M3.urgentSent, "p", "sx-store", ' role="status" id="urgent-sent" tabindex="-1"');
   const age = view.ask?.age ?? null;
   if (!view.signedIn || age === "under14" || view.open !== true) return mailLine;
   if (age === null) return `${T2.both(M3.urgentAge, "p", "sx-fine")}${ageChoices(view, T2, "urgent-age")}${mailLine}`;
   const busy = u.phase === "sending", dis = busy ? " disabled" : "";
-  const check2 = (id, action, on, a) => `<label class="sx-check"><input type="checkbox" id="${id}" data-action="${action}"${on ? " checked" : ""}${dis}><span><span>${esc11(T2.P(a))}</span>${T2.mnLine(a)}</span></label>`;
+  const check2 = (id, action, on, a) => `<label class="sx-check"><input type="checkbox" id="${id}" data-action="${action}"${on ? " checked" : ""}${dis}><span><span>${esc12(T2.P(a))}</span>${T2.mnLine(a)}</span></label>`;
   const ready = u.agree === true && (age !== "teen" || u.guardian === true) && !busy;
   return `<div class="sx-sos-connect">${check2("urgent-agree", "urgentAgree", u.agree, M3.urgentAgree)}${age === "teen" ? check2("urgent-guardian", "urgentGuardian", u.guardian, M3.urgentGuardian) : ""}${view.lastStudent ? check2("urgent-last", "urgentLast", u.last, M3.urgentLast) : ""}
-<button type="button" class="sx-cta coral" data-action="urgentSend"${ready ? "" : " disabled"}>${esc11(T2.P(M3.connectNow))}</button>
-${busy ? T2.both(M3.urgentSending, "p", "sx-fine", ' role="status"') : u.phase === "failed" ? `<p class="sx-err" role="alert"><span>${esc11(T2.P(M3.urgentFail)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.urgentFail)}</p>` : ""}</div>`;
+<button type="button" class="sx-cta coral" data-action="urgentSend"${ready ? "" : " disabled"}>${esc12(T2.P(M3.connectNow))}</button>
+${busy ? T2.both(M3.urgentSending, "p", "sx-fine", ' role="status"') : u.phase === "failed" ? `<p class="sx-err" role="alert"><span>${esc12(T2.P(M3.urgentFail)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.urgentFail)}</p>` : ""}</div>`;
 }
 function ageChoices(view, T2, idp) {
   const age = view.ask?.age ?? null;
-  return `<fieldset class="sx-tr-age"><legend>${esc11(T2.P(M3.ageLegend))}${T2.mnLine(M3.ageLegend)}</legend>${["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="${idp}-${a}" name="${idp}" value="${a}" data-action="askAge"${age === a ? " checked" : ""}><span>${esc11(T2.P(M3[a]))}${T2.mnLine(M3[a])}</span></label>`).join("")}</fieldset>`;
+  return `<fieldset class="sx-tr-age"><legend>${esc12(T2.P(M3.ageLegend))}${T2.mnLine(M3.ageLegend)}</legend>${["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="${idp}-${a}" name="${idp}" value="${a}" data-action="askAge"${age === a ? " checked" : ""}><span>${esc12(T2.P(M3[a]))}${T2.mnLine(M3[a])}</span></label>`).join("")}</fieldset>`;
 }
 function officialEntry(view, T2) {
-  return `<section class="sx-card line" aria-labelledby="ask-official-h"><h2 id="ask-official-h">${esc11(T2.P(M3.officialTitle))}${T2.mnLine(M3.officialTitle)}</h2>${T2.both(M3.officialLead)}
-<button type="button" class="sx-btn2" data-action="nav" data-page="help">${esc11(T2.P(M3.officialBtn))}${GO3}</button></section>${view.officialHtml || ""}`;
+  return `<section class="sx-card line" aria-labelledby="ask-official-h"><h2 id="ask-official-h">${esc12(T2.P(M3.officialTitle))}${T2.mnLine(M3.officialTitle)}</h2>${T2.both(M3.officialLead)}
+<button type="button" class="sx-btn2" data-action="nav" data-page="help">${esc12(T2.P(M3.officialBtn))}${GO4}</button></section>${view.officialHtml || ""}`;
 }
 function consentItems(T2, items) {
-  return `<dl class="sx-tr-items">${items.map(([k, t2]) => `<div class="sx-tr-item"><dt>${esc11(T2.P(k))}</dt><dd><span>${esc11(T2.P(t2))}</span>${T2.mnLine(t2)}</dd></div>`).join("")}</dl>`;
+  return `<dl class="sx-tr-items">${items.map(([k, t2]) => `<div class="sx-tr-item"><dt>${esc12(T2.P(k))}</dt><dd><span>${esc12(T2.P(t2))}</span>${T2.mnLine(t2)}</dd></div>`).join("")}</dl>`;
 }
-var contactItem = (T2, url) => `<div class="sx-tr-item"><dt>${esc11(T2.P(M3.contact))}</dt><dd>SYNK · ${mail} · ${ext(T2.en ? PRIVACY_URL_EN2 : url, T2.P(M3.privacy), T2.L)}</dd></div>`;
+var contactItem = (T2, url) => `<div class="sx-tr-item"><dt>${esc12(T2.P(M3.contact))}</dt><dd>SYNK · ${mail} · ${ext(T2.en ? PRIVACY_URL_EN2 : url, T2.P(M3.privacy), T2.L)}</dd></div>`;
 function askConsent(view, T2) {
   const ask = view.ask;
-  return `<section class="sx-card line sx-tr-consent" aria-labelledby="ask-consent-h"><h2 class="sx-h" id="ask-consent-h">${esc11(T2.P(M3.consentTitle))}${T2.mnLine(M3.consentTitle)}</h2>
+  return `<section class="sx-card line sx-tr-consent" aria-labelledby="ask-consent-h"><h2 class="sx-h" id="ask-consent-h">${esc12(T2.P(M3.consentTitle))}${T2.mnLine(M3.consentTitle)}</h2>
 ${consentItems(T2, [[M3.what, M3.whatText], [M3.who, M3.whoText], [M3.keep, M3.keepText], [M3.dont, M3.dontText], [M3.promise, M3.promiseText]]).replace("</dl>", contactItem(T2, ASK_PRIVACY_URL) + "</dl>")}
-<label class="sx-check"><input type="checkbox" id="ask-agree" data-action="askAgree"${ask.agree ? " checked" : ""}><span><span>${esc11(T2.P(M3.agree))}</span>${T2.mnLine(M3.agree)}</span></label>
-<button type="button" class="sx-cta" data-action="askStart"${ask.agree ? "" : " disabled"}>${esc11(T2.P(M3.start))}</button></section>`;
+<label class="sx-check"><input type="checkbox" id="ask-agree" data-action="askAgree"${ask.agree ? " checked" : ""}><span><span>${esc12(T2.P(M3.agree))}</span>${T2.mnLine(M3.agree)}</span></label>
+<button type="button" class="sx-cta" data-action="askStart"${ask.agree ? "" : " disabled"}>${esc12(T2.P(M3.start))}</button></section>`;
 }
 function caseConsent(T2, idp, on) {
-  return `<section class="sx-tr-consent" aria-labelledby="${idp}-consent-h"><h3 class="sx-h" id="${idp}-consent-h">${esc11(T2.P(M3.beforeSend))}${T2.mnLine(M3.beforeSend)}</h3>
+  return `<section class="sx-tr-consent" aria-labelledby="${idp}-consent-h"><h3 class="sx-h" id="${idp}-consent-h">${esc12(T2.P(M3.beforeSend))}${T2.mnLine(M3.beforeSend)}</h3>
 ${consentItems(T2, [[M3.what, idp === "teen" ? M3.cWhatTeen : M3.cWhatText], [M3.cWho, M3.cWhoText], [M3.cWhere, M3.cWhereText], [M3.keep, M3.cKeepText], [M3.cTr, M3.cTrText], [M3.cDanger, M3.cDangerText], [M3.promise, M3.cPromiseText]]).replace("</dl>", contactItem(T2, CASE_PRIVACY_URL) + "</dl>")}
-<label class="sx-check"><input type="checkbox" id="${idp}-agree" data-action="${idp === "teen" ? "teenAgree" : "briefAgree"}"${on ? " checked" : ""}><span><span>${esc11(T2.P(M3.cAgree))}</span>${T2.mnLine(M3.cAgree)}</span></label></section>`;
+<label class="sx-check"><input type="checkbox" id="${idp}-agree" data-action="${idp === "teen" ? "teenAgree" : "briefAgree"}"${on ? " checked" : ""}><span><span>${esc12(T2.P(M3.cAgree))}</span>${T2.mnLine(M3.cAgree)}</span></label></section>`;
 }
 function jelly(label2, action, options, current, from = null) {
   const at = Math.max(0, options.findIndex(([v]) => v === current));
   const prev = from === null ? at : Math.max(0, options.findIndex(([v]) => v === from));
-  return `<div class="sx-jelly" role="group" aria-label="${esc11(label2)}" data-n="${options.length}" data-at="${prev}" data-to="${at}"><span class="sx-jelly-pill" aria-hidden="true"></span>${options.map(([v, l, langAttr]) => `<button type="button" data-action="${action}" data-id="${esc11(v)}" aria-pressed="${v === current}"${langAttr ? ` lang="${langAttr}"` : ""}>${esc11(l)}</button>`).join("")}</div>`;
+  return `<div class="sx-jelly" role="group" aria-label="${esc12(label2)}" data-n="${options.length}" data-at="${prev}" data-to="${at}"><span class="sx-jelly-pill" aria-hidden="true"></span>${options.map(([v, l, langAttr]) => `<button type="button" data-action="${action}" data-id="${esc12(v)}" aria-pressed="${v === current}"${langAttr ? ` lang="${langAttr}"` : ""}>${esc12(l)}</button>`).join("")}</div>`;
 }
 function sourceRows(view, T2, cites) {
   const items = cites.map((id) => view.sources?.get(id)).filter(Boolean);
   if (!items.length) return "";
-  return `<div class="sx-ask-src"><p class="sx-ask-src-h">${esc11(T2.P(M3.sources))}</p><ul>${items.map((it) => {
-    const screen = screenTarget(it.screen) && view.canOpen?.(it.screen) ? `<button type="button" class="sx-link" data-action="askScreen" data-id="${esc11(it.id)}">${esc11(T2.P(M3.inPath))}${GO3}</button>` : "";
+  return `<div class="sx-ask-src"><p class="sx-ask-src-h">${esc12(T2.P(M3.sources))}</p><ul>${items.map((it) => {
+    const screen = screenTarget(it.screen) && view.canOpen?.(it.screen) ? `<button type="button" class="sx-link" data-action="askScreen" data-id="${esc12(it.id)}">${esc12(T2.P(M3.inPath))}${GO4}</button>` : "";
     const off = it.source ? ext(it.source, T2.P(M3.official), T2.L) : "";
-    return `<li><b>${esc11(T2.pickT(it.title))}</b><span class="sx-ask-src-a">${screen}${off}${it.checked ? `<span class="sx-ask-src-d">${esc11(T2.P(M3.checked))} ${esc11(it.checked)}</span>` : ""}</span></li>`;
+    return `<li><b>${esc12(T2.pickT(it.title))}</b><span class="sx-ask-src-a">${screen}${off}${it.checked ? `<span class="sx-ask-src-d">${esc12(T2.P(M3.checked))} ${esc12(it.checked)}</span>` : ""}</span></li>`;
   }).join("")}</ul></div>`;
 }
 function handoffBox(view, T2, e, i) {
   if (!["act", "synk", "stuck"].includes(e.kind)) return "";
   const say2 = M3[KIND_TEXT[e.kind]];
-  if (view.open !== true) return `<div class="sx-ask-hand">${T2.both(say2, "p", "sx-ask-hand-t")}<p class="sx-fine"><span>${esc11(T2.P(M3.closedMail)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.closedMail)}</p></div>`;
-  return `<div class="sx-ask-hand">${T2.both(say2, "p", "sx-ask-hand-t")}<button type="button" class="sx-cta" data-action="askHandoff" data-id="${i}">${esc11(T2.P(e.kind === "stuck" ? M3.connectStuck : M3.connect))}</button>${T2.both(M3.connectHow, "p", "sx-fine")}</div>`;
+  if (view.open !== true) return `<div class="sx-ask-hand">${T2.both(say2, "p", "sx-ask-hand-t")}<p class="sx-fine"><span>${esc12(T2.P(M3.closedMail)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.closedMail)}</p></div>`;
+  return `<div class="sx-ask-hand">${T2.both(say2, "p", "sx-ask-hand-t")}<button type="button" class="sx-cta" data-action="askHandoff" data-id="${i}">${esc12(T2.P(e.kind === "stuck" ? M3.connectStuck : M3.connect))}</button>${T2.both(M3.connectHow, "p", "sx-fine")}</div>`;
 }
 function aiEntry(view, T2, e, i) {
   const t2 = e.turn, where = t2.ask_where ? view.sources?.get(t2.ask_where) : null;
-  const refer = where?.ask ? `<p class="sx-ask-where"><b>${esc11(T2.P(M3.askWhere))}</b> ${esc11(T2.pickT(where.ask))}</p>` : "";
-  return `<li class="sx-ask-ai"><p class="sx-ask-who">${esc11(T2.P(M3.ai))}</p><div class="sx-ask-text">${lines2(t2.text)}</div>${t2.rechecking ? T2.both(M3.rechecking, "p", "sx-note is-box") : ""}${refer}${sourceRows(view, T2, e.cites || [])}
-<p class="sx-ask-band" role="note"><span>${esc11(T2.P(M3.band))}</span>${T2.mnLine(M3.band)}</p>${handoffBox(view, T2, e, i)}</li>`;
+  const refer = where?.ask ? `<p class="sx-ask-where"><b>${esc12(T2.P(M3.askWhere))}</b> ${esc12(T2.pickT(where.ask))}</p>` : "";
+  return `<li class="sx-ask-ai"><p class="sx-ask-who">${esc12(T2.P(M3.ai))}</p><div class="sx-ask-text">${lines2(t2.text)}</div>${t2.rechecking ? T2.both(M3.rechecking, "p", "sx-note is-box") : ""}${refer}${sourceRows(view, T2, e.cites || [])}
+<p class="sx-ask-band" role="note"><span>${esc12(T2.P(M3.band))}</span>${T2.mnLine(M3.band)}</p>${handoffBox(view, T2, e, i)}</li>`;
 }
 function chat(view, T2) {
   const ask = view.ask, busy = ask.phase === "sending";
   const langs = [["ko", "한국어", "ko"], ["en", "English", "en"], ["mn", "Монгол", "mn"]];
-  const topic = view.topicName ? `<p class="sx-ask-topic"><span><b>${esc11(T2.P(M3.topic))}</b> ${esc11(T2.pickT(view.topicName))}</span><button type="button" class="sx-link" data-action="askTopicOff">${esc11(T2.P(M3.topicOff))}</button></p>` : "";
-  const sends = view.profileFields?.length ? `<small>${esc11(T2.P(M3.profileSends))}: ${esc11(view.profileFields.map((k) => T2.en ? PROFILE_LABEL[k][1] : PROFILE_LABEL[k][0]).join(", "))}</small>` : `<small>${esc11(T2.P(M3.profileNone))}</small>`;
-  const profile2 = `<label class="sx-check sx-ask-switch"><input type="checkbox" role="switch" id="ask-profile" data-action="askProfile"${ask.withProfile ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc11(T2.P(M3.withProfile))}</span>${T2.mnLine(M3.withProfile)}<small>${esc11(T2.P(M3.withProfileSub))}</small>${ask.withProfile ? sends : ""}</span></label>`;
-  const log = ask.turns.length ? `<ol class="sx-ask-log" aria-label="${esc11(T2.L("대화", "Conversation"))}">${ask.turns.map((e, i) => e.role === "student" ? `<li class="sx-ask-me"><p class="sx-ask-who">${esc11(T2.P(M3.me))}</p><div class="sx-ask-text">${lines2(e.text).replaceAll(MASK_TOKEN, esc11(T2.L("[가린 번호]", "[hidden number]")))}</div></li>` : aiEntry(view, T2, e, i)).join("")}</ol>` : T2.both(M3.example, "p", "sx-fine");
+  const topic = view.topicName ? `<p class="sx-ask-topic"><span><b>${esc12(T2.P(M3.topic))}</b> ${esc12(T2.pickT(view.topicName))}</span><button type="button" class="sx-link" data-action="askTopicOff">${esc12(T2.P(M3.topicOff))}</button></p>` : "";
+  const sends = view.profileFields?.length ? `<small>${esc12(T2.P(M3.profileSends))}: ${esc12(view.profileFields.map((k) => T2.en ? PROFILE_LABEL[k][1] : PROFILE_LABEL[k][0]).join(", "))}</small>` : `<small>${esc12(T2.P(M3.profileNone))}</small>`;
+  const profile2 = `<label class="sx-check sx-ask-switch"><input type="checkbox" role="switch" id="ask-profile" data-action="askProfile"${ask.withProfile ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc12(T2.P(M3.withProfile))}</span>${T2.mnLine(M3.withProfile)}<small>${esc12(T2.P(M3.withProfileSub))}</small>${ask.withProfile ? sends : ""}</span></label>`;
+  const log = ask.turns.length ? `<ol class="sx-ask-log" aria-label="${esc12(T2.L("대화", "Conversation"))}">${ask.turns.map((e, i) => e.role === "student" ? `<li class="sx-ask-me"><p class="sx-ask-who">${esc12(T2.P(M3.me))}</p><div class="sx-ask-text">${lines2(e.text).replaceAll(MASK_TOKEN, esc12(T2.L("[가린 번호]", "[hidden number]")))}</div></li>` : aiEntry(view, T2, e, i)).join("")}</ol>` : T2.both(M3.example, "p", "sx-fine");
   const hint = ask.notice && !["cleared", "paused"].includes(ask.notice);
-  const notice = ask.notice && ask.notice !== "account" && M3[ask.notice] ? `<p class="${["cleared"].includes(ask.notice) ? "sx-store" : "sx-store is-warn"}" id="ask-notice" role="status" tabindex="-1"><span>${esc11(T2.P(M3[ask.notice]))}${hint ? " " + esc11(T2.P(M3.urgentHint)) : ""}</span>${T2.mnLine(hint ? ["", "", [M3[ask.notice][2], M3.urgentHint[2]].filter(Boolean).join(" ")] : M3[ask.notice])}</p>` : "";
-  const err = ask.error && M3[ask.error] ? `<p class="sx-err" id="ask-err" role="alert"><span>${esc11(T2.P(M3[ask.error]))}</span>${T2.mnLine(M3[ask.error])}</p>` : "";
+  const notice = ask.notice && ask.notice !== "account" && M3[ask.notice] ? `<p class="${["cleared"].includes(ask.notice) ? "sx-store" : "sx-store is-warn"}" id="ask-notice" role="status" tabindex="-1"><span>${esc12(T2.P(M3[ask.notice]))}${hint ? " " + esc12(T2.P(M3.urgentHint)) : ""}</span>${T2.mnLine(hint ? ["", "", [M3[ask.notice][2], M3.urgentHint[2]].filter(Boolean).join(" ")] : M3[ask.notice])}</p>` : "";
+  const err = ask.error && M3[ask.error] ? `<p class="sx-err" id="ask-err" role="alert"><span>${esc12(T2.P(M3[ask.error]))}</span>${T2.mnLine(M3[ask.error])}</p>` : "";
   const left = Number.isInteger(ask.remaining) ? T2.both([`오늘 ${ask.remaining}번 더 물어볼 수 있어요.`, `${ask.remaining} left today.`, `Өнөөдөр дахиад ${ask.remaining} удаа асууж болно.`], "p", "sx-fine") : T2.both(M3.quota, "p", "sx-fine");
   const count = `${[...String(ask.text || "")].length.toLocaleString("en-US")} / ${MAX_QUESTION_CHARS.toLocaleString("en-US")}${T2.en ? "" : "자"}`;
   return `<div class="sx-ask-tools">${jelly(T2.P(M3.langLabel), "askLang", langs, ask.lang, view.langFrom ?? null)}${topic}${profile2}</div>
 ${log}${notice}
-<div class="sx-field sx-ask-compose"><label for="ask-text">${esc11(T2.P(M3.qLabel))}</label><textarea id="ask-text" class="sx-tr-text sx-ask-input" rows="3" maxlength="${MAX_QUESTION_CHARS + 200}" data-action="askText"${err ? ' aria-invalid="true" aria-describedby="ask-err ask-count"' : ' aria-describedby="ask-count"'}${busy ? " readonly" : ""}>${esc11(ask.text || "")}</textarea><p class="sx-fine" id="ask-count">${esc11(count)}</p>${err}</div>
-<div class="sx-row2 sx-ask-acts"><button type="button" class="sx-cta" data-action="askSend"${busy || !String(ask.text || "").trim() ? " disabled" : ""}>${esc11(T2.P(M3.send))}</button>${ask.turns.length ? `<button type="button" class="sx-btn2 line" data-action="askClear"${busy ? " disabled" : ""}>${esc11(T2.P(M3.clear))}</button>` : ""}</div>
+<div class="sx-field sx-ask-compose"><label for="ask-text">${esc12(T2.P(M3.qLabel))}</label><textarea id="ask-text" class="sx-tr-text sx-ask-input" rows="3" maxlength="${MAX_QUESTION_CHARS + 200}" data-action="askText"${err ? ' aria-invalid="true" aria-describedby="ask-err ask-count"' : ' aria-describedby="ask-count"'}${busy ? " readonly" : ""}>${esc12(ask.text || "")}</textarea><p class="sx-fine" id="ask-count">${esc12(count)}</p>${err}</div>
+<div class="sx-row2 sx-ask-acts"><button type="button" class="sx-cta" data-action="askSend"${busy || !String(ask.text || "").trim() ? " disabled" : ""}>${esc12(T2.P(M3.send))}</button>${ask.turns.length ? `<button type="button" class="sx-btn2 line" data-action="askClear"${busy ? " disabled" : ""}>${esc12(T2.P(M3.clear))}</button>` : ""}</div>
 ${busy ? T2.both(M3.waiting, "p", "sx-note is-box", ' id="ask-wait" role="status" tabindex="-1"') : ""}${left}`;
 }
 function teenForm(view, T2) {
   const t2 = view.teen || {};
-  if (view.open !== true) return `<section class="sx-card" aria-labelledby="teen-h"><h2 id="teen-h">${esc11(T2.P(M3.tTitle))}</h2><p><span>${esc11(T2.P(M3.closedMail)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.closedMail)}</p></section>`;
-  if (t2.phase === "sent") return `<section class="sx-card meadow" aria-labelledby="teen-h"><h2 id="teen-h" tabindex="-1">${esc11(T2.P(M3.tTitle))}</h2>${T2.both(M3.cSent, "p", "", ' role="status"')}</section>`;
+  if (view.open !== true) return `<section class="sx-card" aria-labelledby="teen-h"><h2 id="teen-h">${esc12(T2.P(M3.tTitle))}</h2><p><span>${esc12(T2.P(M3.closedMail)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.closedMail)}</p></section>`;
+  if (t2.phase === "sent") return `<section class="sx-card meadow" aria-labelledby="teen-h"><h2 id="teen-h" tabindex="-1">${esc12(T2.P(M3.tTitle))}</h2>${T2.both(M3.cSent, "p", "", ' role="status"')}</section>`;
   const busy = t2.phase === "sending", dis = busy ? " disabled" : "";
-  const err = t2.error && M3[t2.error] ? `<p class="sx-err" role="alert"><span>${esc11(T2.P(M3[t2.error])).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3[t2.error])}</p>` : "";
-  return `<section class="sx-card line" aria-labelledby="teen-h"><h2 id="teen-h">${esc11(T2.P(M3.tTitle))}${T2.mnLine(M3.tTitle)}</h2>
-<div class="sx-field"><p class="sx-label">${esc11(T2.P(M3.tKind))}</p>${jelly(T2.P(M3.tKind), "teenKind", [["act", T2.P(M3.tAct)], ["synk", T2.P(M3.tSynk)]], t2.kind || null, view.teenFrom ?? null).replace('class="sx-jelly"', `class="sx-jelly is-tall${t2.kind ? "" : " is-empty"}"`)}${T2.mn ? `<p class="sx-fine"><span class="sx-mn" lang="mn">${esc11(M3.tAct[2])} · ${esc11(M3.tSynk[2])}</span></p>` : ""}</div>
-<div class="sx-field"><label for="teen-note">${esc11(T2.P(M3.tNote))}</label><textarea id="teen-note" class="sx-tr-text sx-ask-input" rows="4" maxlength="${MAX_NOTE_CHARS}" data-action="teenNote"${busy ? " readonly" : ""}>${esc11(t2.note || "")}</textarea></div>
-<label class="sx-check"><input type="checkbox" id="teen-guardian" data-action="teenGuardian"${t2.guardian ? " checked" : ""}${dis}><span><span>${esc11(T2.P(M3.urgentGuardian))}</span>${T2.mnLine(M3.urgentGuardian)}</span></label>
+  const err = t2.error && M3[t2.error] ? `<p class="sx-err" role="alert"><span>${esc12(T2.P(M3[t2.error])).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3[t2.error])}</p>` : "";
+  return `<section class="sx-card line" aria-labelledby="teen-h"><h2 id="teen-h">${esc12(T2.P(M3.tTitle))}${T2.mnLine(M3.tTitle)}</h2>
+<div class="sx-field"><p class="sx-label">${esc12(T2.P(M3.tKind))}</p>${jelly(T2.P(M3.tKind), "teenKind", [["act", T2.P(M3.tAct)], ["synk", T2.P(M3.tSynk)]], t2.kind || null, view.teenFrom ?? null).replace('class="sx-jelly"', `class="sx-jelly is-tall${t2.kind ? "" : " is-empty"}"`)}${T2.mn ? `<p class="sx-fine"><span class="sx-mn" lang="mn">${esc12(M3.tAct[2])} · ${esc12(M3.tSynk[2])}</span></p>` : ""}</div>
+<div class="sx-field"><label for="teen-note">${esc12(T2.P(M3.tNote))}</label><textarea id="teen-note" class="sx-tr-text sx-ask-input" rows="4" maxlength="${MAX_NOTE_CHARS}" data-action="teenNote"${busy ? " readonly" : ""}>${esc12(t2.note || "")}</textarea></div>
+<label class="sx-check"><input type="checkbox" id="teen-guardian" data-action="teenGuardian"${t2.guardian ? " checked" : ""}${dis}><span><span>${esc12(T2.P(M3.urgentGuardian))}</span>${T2.mnLine(M3.urgentGuardian)}</span></label>
 ${caseConsent(T2, "teen", t2.agree)}
-<button type="button" class="sx-cta" data-action="teenSend"${teenReady(t2) ? "" : " disabled"}>${esc11(T2.P(M3.cSend))}</button>${busy ? T2.both(M3.cSending, "p", "sx-fine", ' role="status"') : err}</section>`;
+<button type="button" class="sx-cta" data-action="teenSend"${teenReady(t2) ? "" : " disabled"}>${esc12(T2.P(M3.cSend))}</button>${busy ? T2.both(M3.cSending, "p", "sx-fine", ' role="status"') : err}</section>`;
 }
 function renderAsk(view) {
   const T2 = tools(view), ask = view.ask || {};
-  const head3 = `<header class="sx-head"><p class="sx-kicker">${esc11(T2.P(M3.kicker))}</p><h1 class="sx-title page-title" id="ask-title" tabindex="-1">${esc11(T2.P(M3.title))}</h1>${T2.both(M3.lead, "p", "sx-lead")}</header>`;
+  const head3 = `<header class="sx-head"><p class="sx-kicker">${esc12(T2.P(M3.kicker))}</p><h1 class="sx-title page-title" id="ask-title" tabindex="-1">${esc12(T2.P(M3.title))}</h1>${T2.both(M3.lead, "p", "sx-lead")}</header>`;
   const acct = ask.notice === "account" ? T2.both(M3.account, "p", "sx-store is-warn", ' role="status"') : "";
   const top2 = `${urgentEntry(view)}${view.urgent?.open ? renderUrgentCard(view) : ""}${acct}`;
   let body2;
   if (view.off) body2 = `${T2.both(M3.offNote, "p", "sx-store is-warn", ' role="status"')}${officialEntry(view, T2)}`;
-  else if (!view.signedIn) body2 = `${T2.both(M3.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${esc11(T2.P(M3.signInBtn))}</button>${officialEntry(view, T2)}`;
-  else if (!ask.age) body2 = `<section class="sx-card line" aria-labelledby="ask-age-h"><h2 id="ask-age-h">${esc11(T2.P(M3.ageLegend))}</h2>${T2.both(M3.ageWhy)}${ageChoices(view, T2, "ask-age")}</section>`;
-  else if (ask.age === "under14") body2 = `<p class="sx-note is-box"><span>${esc11(T2.P(M3.under14Note)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.under14Note)}</p>${officialEntry(view, T2)}`;
+  else if (!view.signedIn) body2 = `${T2.both(M3.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${esc12(T2.P(M3.signInBtn))}</button>${officialEntry(view, T2)}`;
+  else if (!ask.age) body2 = `<section class="sx-card line" aria-labelledby="ask-age-h"><h2 id="ask-age-h">${esc12(T2.P(M3.ageLegend))}</h2>${T2.both(M3.ageWhy)}${ageChoices(view, T2, "ask-age")}</section>`;
+  else if (ask.age === "under14") body2 = `<p class="sx-note is-box"><span>${esc12(T2.P(M3.under14Note)).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3.under14Note)}</p>${officialEntry(view, T2)}`;
   else if (ask.age === "teen") body2 = `${T2.both(M3.teenNote, "p", "sx-note is-box")}${officialEntry(view, T2)}${teenForm(view, T2)}`;
   else if (!ask.consent) body2 = askConsent(view, T2);
   else body2 = chat(view, T2);
-  const again = view.signedIn && ask.age && !view.off && ask.phase !== "sending" ? `<p class="sx-fine"><button type="button" class="sx-link" data-action="askAgeReset">${esc11(T2.P(M3.ageAgain))}</button></p>` : "";
+  const again = view.signedIn && ask.age && !view.off && ask.phase !== "sending" ? `<p class="sx-fine"><button type="button" class="sx-link" data-action="askAgeReset">${esc12(T2.P(M3.ageAgain))}</button></p>` : "";
   return `<div class="sx sx-ask">${head3}${top2}${body2}${again}</div>`;
 }
 function lineEditor(T2, field2, d, i, orig, busy) {
   const id = `brief-${field2}-${i}`, changed = d.index === null ? "added" : !d.removed && d.text !== orig ? "edited" : null;
-  const tag2 = changed ? `<span class="sx-tag is-check">${esc11(T2.P(M3[changed]))}</span>` : "";
-  if (d.removed) return `<li class="sx-brief-line is-removed"><p class="sx-brief-old">${esc11(orig)}</p>${T2.both(M3.removed, "p", "sx-fine")}<button type="button" class="sx-link" data-action="briefRestore" data-id="${field2}" data-value="${i}"${busy ? " disabled" : ""}>${esc11(T2.P(M3.restore))}</button></li>`;
-  return `<li class="sx-brief-line"><div class="sx-brief-row"><label class="sr-only" for="${id}">${esc11(T2.P(M3[field2 === "task" ? "tasks" : field2 === "open" ? "openQ" : field2]))} ${i + 1}</label><textarea id="${id}" class="sx-tr-text sx-brief-input" rows="2" maxlength="300" data-action="briefLine" data-id="${field2}" data-value="${i}"${busy ? " readonly" : ""}>${esc11(d.text)}</textarea>${tag2}</div>
-<button type="button" class="sx-link" data-action="briefRemove" data-id="${field2}" data-value="${i}"${busy ? " disabled" : ""}>${esc11(T2.P(M3.remove))}</button></li>`;
+  const tag4 = changed ? `<span class="sx-tag is-check">${esc12(T2.P(M3[changed]))}</span>` : "";
+  if (d.removed) return `<li class="sx-brief-line is-removed"><p class="sx-brief-old">${esc12(orig)}</p>${T2.both(M3.removed, "p", "sx-fine")}<button type="button" class="sx-link" data-action="briefRestore" data-id="${field2}" data-value="${i}"${busy ? " disabled" : ""}>${esc12(T2.P(M3.restore))}</button></li>`;
+  return `<li class="sx-brief-line"><div class="sx-brief-row"><label class="sr-only" for="${id}">${esc12(T2.P(M3[field2 === "task" ? "tasks" : field2 === "open" ? "openQ" : field2]))} ${i + 1}</label><textarea id="${id}" class="sx-tr-text sx-brief-input" rows="2" maxlength="300" data-action="briefLine" data-id="${field2}" data-value="${i}"${busy ? " readonly" : ""}>${esc12(d.text)}</textarea>${tag4}</div>
+<button type="button" class="sx-link" data-action="briefRemove" data-id="${field2}" data-value="${i}"${busy ? " disabled" : ""}>${esc12(T2.P(M3.remove))}</button></li>`;
 }
 function renderBrief(view) {
   const T2 = tools(view), b = view.brief || {};
-  const head3 = `<button type="button" class="sx-back" data-action="askBriefLeave">${BACK6}${esc11(T2.P(M3.bBack))}</button>
-<header class="sx-head"><p class="sx-kicker">${esc11(T2.P(M3.bKicker))}</p><h1 class="sx-title page-title" id="brief-title" tabindex="-1">${esc11(T2.P(M3.bTitle))}</h1>${T2.both(M3.bLead, "p", "sx-lead")}</header>`;
-  const noteBox = (k) => k && M3[k] ? `<p class="sx-store is-warn" id="brief-notice" role="status" tabindex="-1"><span>${esc11(T2.P(M3[k])).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3[k])}</p>` : "";
+  const head3 = `<button type="button" class="sx-back" data-action="askBriefLeave">${BACK6}${esc12(T2.P(M3.bBack))}</button>
+<header class="sx-head"><p class="sx-kicker">${esc12(T2.P(M3.bKicker))}</p><h1 class="sx-title page-title" id="brief-title" tabindex="-1">${esc12(T2.P(M3.bTitle))}</h1>${T2.both(M3.bLead, "p", "sx-lead")}</header>`;
+  const noteBox = (k) => k && M3[k] ? `<p class="sx-store is-warn" id="brief-notice" role="status" tabindex="-1"><span>${esc12(T2.P(M3[k])).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3[k])}</p>` : "";
   if (b.phase === "loading") return `<div class="sx sx-ask sx-brief">${head3}${T2.both(M3.bLoading, "p", "sx-note is-box", ' id="brief-wait" role="status" tabindex="-1"')}</div>`;
-  if (b.phase === "sent") return `<div class="sx sx-ask sx-brief">${head3}<section class="sx-card meadow"><h2 id="brief-sent" tabindex="-1">${esc11(T2.P(M3.cSent))}</h2>${T2.mnLine(M3.cSent)}<button type="button" class="sx-btn2" data-action="nav" data-page="today">${esc11(T2.P(M3.toToday))}${GO3}</button></section></div>`;
-  if (!b.got) return `<div class="sx sx-ask sx-brief">${head3}${noteBox(b.notice || "lost")}<div class="sx-row2"><button type="button" class="sx-cta" data-action="askBriefRetry">${esc11(T2.P(M3.refetch))}</button></div></div>`;
+  if (b.phase === "sent") return `<div class="sx sx-ask sx-brief">${head3}<section class="sx-card meadow"><h2 id="brief-sent" tabindex="-1">${esc12(T2.P(M3.cSent))}</h2>${T2.mnLine(M3.cSent)}<button type="button" class="sx-btn2" data-action="nav" data-page="today">${esc12(T2.P(M3.toToday))}${GO4}</button></section></div>`;
+  if (!b.got) return `<div class="sx sx-ask sx-brief">${head3}${noteBox(b.notice || "lost")}<div class="sx-row2"><button type="button" class="sx-cta" data-action="askBriefRetry">${esc12(T2.P(M3.refetch))}</button></div></div>`;
   if (view.open !== true) return `<div class="sx sx-ask sx-brief">${head3}${noteBox("closed")}</div>`;
   const expired = briefExpired(b.got, view.now);
   const s = b.got.brief.student, d = b.draft, busy = b.phase === "sending";
   const kindName = T2.P(M3["k_" + b.got.brief.kind]);
-  const fixed = `<dl class="sx-brief-fixed"><div><dt>${esc11(T2.P(M3.bKind))}</dt><dd>${esc11(kindName)}</dd></div><div><dt>${esc11(T2.P(M3.bDeadline))}</dt><dd>${b.got.brief.deadline ? esc11(b.got.brief.deadline) : esc11(T2.P(M3.bNoDeadline))}</dd></div></dl>${T2.both(M3.bFixed, "p", "sx-fine")}`;
-  const single = (f) => `<section aria-labelledby="brief-${f}-h"><h2 class="sx-h" id="brief-${f}-h">${esc11(T2.P(M3[f]))}${T2.mnLine(M3[f])}</h2><ul class="sx-brief-list">${lineEditor(T2, f, { ...d[f], index: 0 }, 0, s[f], busy)}</ul></section>`;
-  const multi = (f, title, origs, extra = () => "") => `<section aria-labelledby="brief-${f}-h"><h2 class="sx-h" id="brief-${f}-h">${esc11(T2.P(title))}${T2.mnLine(title)}</h2><ul class="sx-brief-list">${d[f].map((x, i) => lineEditor(T2, f, x, i, x.index === null ? "" : origs[x.index], busy).replace("</li>", `${x.index === null ? "" : extra(x.index)}</li>`)).join("")}</ul><button type="button" class="sx-btn2" data-action="briefAdd" data-id="${f}"${busy ? " disabled" : ""}>${esc11(T2.P(M3.addLine))}</button></section>`;
+  const fixed = `<dl class="sx-brief-fixed"><div><dt>${esc12(T2.P(M3.bKind))}</dt><dd>${esc12(kindName)}</dd></div><div><dt>${esc12(T2.P(M3.bDeadline))}</dt><dd>${b.got.brief.deadline ? esc12(b.got.brief.deadline) : esc12(T2.P(M3.bNoDeadline))}</dd></div></dl>${T2.both(M3.bFixed, "p", "sx-fine")}`;
+  const single = (f) => `<section aria-labelledby="brief-${f}-h"><h2 class="sx-h" id="brief-${f}-h">${esc12(T2.P(M3[f]))}${T2.mnLine(M3[f])}</h2><ul class="sx-brief-list">${lineEditor(T2, f, { ...d[f], index: 0 }, 0, s[f], busy)}</ul></section>`;
+  const multi = (f, title, origs, extra = () => "") => `<section aria-labelledby="brief-${f}-h"><h2 class="sx-h" id="brief-${f}-h">${esc12(T2.P(title))}${T2.mnLine(title)}</h2><ul class="sx-brief-list">${d[f].map((x, i) => lineEditor(T2, f, x, i, x.index === null ? "" : origs[x.index], busy).replace("</li>", `${x.index === null ? "" : extra(x.index)}</li>`)).join("")}</ul><button type="button" class="sx-btn2" data-action="briefAdd" data-id="${f}"${busy ? " disabled" : ""}>${esc12(T2.P(M3.addLine))}</button></section>`;
   const taskExtra = (i) => {
     const t2 = s.tasks[i];
-    return `<p class="sx-fine"><b>${esc11(T2.P(M3.why))}</b> ${esc11(t2.why)}${t2.by ? ` · <b>${esc11(T2.P(M3.by))}</b> ${esc11(t2.by)}` : ""}</p>`;
+    return `<p class="sx-fine"><b>${esc12(T2.P(M3.why))}</b> ${esc12(t2.why)}${t2.by ? ` · <b>${esc12(T2.P(M3.by))}</b> ${esc12(t2.by)}` : ""}</p>`;
   };
-  const aiDone = s.ai_done.length ? `<section aria-labelledby="brief-done-h"><h2 class="sx-h" id="brief-done-h">${esc11(T2.P(M3.aiDone))}${T2.mnLine(M3.aiDone)}</h2><ul class="sx-brief-done">${s.ai_done.map((x) => `<li>${esc11(x.text)}</li>`).join("")}</ul>${T2.both(M3.bFixed, "p", "sx-fine")}</section>` : "";
+  const aiDone = s.ai_done.length ? `<section aria-labelledby="brief-done-h"><h2 class="sx-h" id="brief-done-h">${esc12(T2.P(M3.aiDone))}${T2.mnLine(M3.aiDone)}</h2><ul class="sx-brief-done">${s.ai_done.map((x) => `<li>${esc12(x.text)}</li>`).join("")}</ul>${T2.both(M3.bFixed, "p", "sx-fine")}</section>` : "";
   const w = b.with || {}, dis = busy ? " disabled" : "";
-  const opt = (id, on, a, sub = "") => `<label class="sx-check"><input type="checkbox" id="brief-with-${id}" data-action="briefWith" data-id="${id}"${on ? " checked" : ""}${dis}><span><span>${esc11(T2.P(a))}</span>${T2.mnLine(a)}${sub}</span></label>`;
-  const withBox = `<section aria-labelledby="brief-with-h"><h2 class="sx-h" id="brief-with-h">${esc11(T2.P(M3.withTitle))}</h2>${opt("conversation", w.conversation, M3.withConv, `<small>${esc11(T2.P(M3.withConvSub))}</small>`)}${view.hasProfile ? opt("profile", w.profile, M3.withMine) : ""}${view.programName ? opt("program", w.program, M3.withProgram, `<small>${esc11(T2.pickT(view.programName))}</small>`) : ""}</section>`;
-  const note = `<div class="sx-field"><label for="brief-note">${esc11(T2.P(M3.note))}</label><textarea id="brief-note" class="sx-tr-text sx-ask-input" rows="3" maxlength="${MAX_NOTE_CHARS}" data-action="briefNote"${busy ? " readonly" : ""}>${esc11(b.note || "")}</textarea></div>`;
-  const send = expired ? `${noteBox("expired")}<button type="button" class="sx-cta" data-action="askBriefRetry">${esc11(T2.P(M3.refetch))}</button>` : `${noteBox(b.notice)}<button type="button" class="sx-cta" data-action="briefSend"${b.agree && !busy ? "" : " disabled"}>${esc11(T2.P(M3.cSend))}</button>${busy ? T2.both(M3.cSending, "p", "sx-fine", ' id="brief-wait" role="status" tabindex="-1"') : ""}`;
+  const opt = (id, on, a, sub = "") => `<label class="sx-check"><input type="checkbox" id="brief-with-${id}" data-action="briefWith" data-id="${id}"${on ? " checked" : ""}${dis}><span><span>${esc12(T2.P(a))}</span>${T2.mnLine(a)}${sub}</span></label>`;
+  const withBox = `<section aria-labelledby="brief-with-h"><h2 class="sx-h" id="brief-with-h">${esc12(T2.P(M3.withTitle))}</h2>${opt("conversation", w.conversation, M3.withConv, `<small>${esc12(T2.P(M3.withConvSub))}</small>`)}${view.hasProfile ? opt("profile", w.profile, M3.withMine) : ""}${view.programName ? opt("program", w.program, M3.withProgram, `<small>${esc12(T2.pickT(view.programName))}</small>`) : ""}</section>`;
+  const note = `<div class="sx-field"><label for="brief-note">${esc12(T2.P(M3.note))}</label><textarea id="brief-note" class="sx-tr-text sx-ask-input" rows="3" maxlength="${MAX_NOTE_CHARS}" data-action="briefNote"${busy ? " readonly" : ""}>${esc12(b.note || "")}</textarea></div>`;
+  const send = expired ? `${noteBox("expired")}<button type="button" class="sx-cta" data-action="askBriefRetry">${esc12(T2.P(M3.refetch))}</button>` : `${noteBox(b.notice)}<button type="button" class="sx-cta" data-action="briefSend"${b.agree && !busy ? "" : " disabled"}>${esc12(T2.P(M3.cSend))}</button>${busy ? T2.both(M3.cSending, "p", "sx-fine", ' id="brief-wait" role="status" tabindex="-1"') : ""}`;
   return `<div class="sx sx-ask sx-brief">${head3}${fixed}${single("situation")}${single("wants")}${aiDone}${multi("open", M3.openQ, s.open)}${multi("task", M3.tasks, s.tasks.map((t2) => t2.do), taskExtra)}${withBox}${note}${caseConsent(T2, "brief", b.agree)}${send}</div>`;
 }
 function renderCases(view) {
   const T2 = tools(view), c = view.cases;
   if (!c) return "";
-  const wrap = (body2) => `<section class="sx sx-entry sx-cases" aria-labelledby="cases-h"><div class="sx-card line"><h2 id="cases-h">${esc11(T2.P(M3.cases))}${T2.mnLine(M3.cases)}</h2>${body2}</div></section>`;
-  const note = c.note && M3[c.note] ? `<p class="sx-store${["deleted"].includes(c.note) ? "" : " is-warn"}" role="status">${esc11(T2.P(M3[c.note]))}</p>` : "";
-  if (c.phase === "error") return view.known ? wrap(`${T2.both(M3.loadFail, "p", "sx-store is-warn", ' role="status"')}<button type="button" class="sx-btn2" data-action="casesLoad">${esc11(T2.P(M3.reload))}</button>`) : "";
+  const wrap = (body2) => `<section class="sx sx-entry sx-cases" aria-labelledby="cases-h"><div class="sx-card line"><h2 id="cases-h">${esc12(T2.P(M3.cases))}${T2.mnLine(M3.cases)}</h2>${body2}</div></section>`;
+  const note = c.note && M3[c.note] ? `<p class="sx-store${["deleted"].includes(c.note) ? "" : " is-warn"}" role="status">${esc12(T2.P(M3[c.note]))}</p>` : "";
+  if (c.phase === "error") return view.known ? wrap(`${T2.both(M3.loadFail, "p", "sx-store is-warn", ' role="status"')}<button type="button" class="sx-btn2" data-action="casesLoad">${esc12(T2.P(M3.reload))}</button>`) : "";
   if (c.phase === "loading") return view.known ? wrap(T2.both(M3.loading, "p", "sx-fine", ' role="status"')) : "";
   const list = c.list || [];
   if (!list.length) return note ? wrap(note) : "";
-  const one = (k) => {
-    const msgs = k.messages.map((m) => `<li class="${m.from === "staff" ? "sx-ask-ai" : "sx-ask-me"}"><p class="sx-ask-who">${esc11(T2.P(m.from === "staff" ? M3.staff : M3.me))}${m.at ? ` · ${esc11(m.at.slice(0, 10))}` : ""}</p><div class="sx-ask-text">${lines2(m.text).replaceAll(MASK_TOKEN, esc11(T2.L("[가린 번호]", "[hidden number]")))}</div></li>`).join("");
+  const one2 = (k) => {
+    const msgs = k.messages.map((m) => `<li class="${m.from === "staff" ? "sx-ask-ai" : "sx-ask-me"}"><p class="sx-ask-who">${esc12(T2.P(m.from === "staff" ? M3.staff : M3.me))}${m.at ? ` · ${esc12(m.at.slice(0, 10))}` : ""}</p><div class="sx-ask-text">${lines2(m.text).replaceAll(MASK_TOKEN, esc12(T2.L("[가린 번호]", "[hidden number]")))}</div></li>`).join("");
     const id = k.id, done = k.status === "closed";
-    return `<article class="sx-case" aria-labelledby="case-${id}-h"><div class="sx-case-top"><h3 id="case-${id}-h">${esc11(T2.P(M3["k_" + k.kind]))}${k.created_at ? ` · ${esc11(k.created_at.slice(0, 10))}` : ""}</h3><span class="sx-tag ${k.status === "answered" ? "is-ok" : k.status === "closed" ? "wait" : "is-check"}">${esc11(T2.P(M3["st_" + k.status]))}</span></div>
-${k.wants ? `<p class="sx-case-wants">${esc11(k.wants)}</p>` : ""}${k.delete_soon ? `<p class="sx-store is-warn" role="status"><span>${esc11(T2.P(M3.deleteSoon))}${k.delete_at ? ` (${esc11(k.delete_at.slice(0, 10))})` : ""}</span>${T2.mnLine(M3.deleteSoon)}</p>` : ""}${k.earlier ? `<p class="sx-fine">${esc11(T2.L(`앞의 글 ${k.earlier}개는 여기 보이지 않아요. 담당자는 모두 봐요.`, `${k.earlier} earlier messages are not shown here. The staff member sees them all.`))}</p>` : ""}${msgs ? `<ol class="sx-ask-log">${msgs}</ol>` : ""}
-${k.unread ? `<div class="sx-row2"><p class="sx-tag is-ok">${esc11(T2.P(M3.unread))}</p><button type="button" class="sx-btn2" data-action="caseRead" data-id="${id}">${esc11(T2.P(M3.readBtn))}</button></div>` : ""}
-${done ? "" : `<div class="sx-field"><label for="case-text-${id}">${esc11(T2.P(M3.more))}</label>${T2.both(M3.moreNote, "p", "sx-fine")}<textarea id="case-text-${id}" class="sx-tr-text sx-ask-input" rows="2" maxlength="${MAX_NOTE_CHARS}" data-action="caseText" data-id="${id}">${esc11(c.text?.[id] || "")}</textarea><button type="button" class="sx-btn2" data-action="caseSend" data-id="${id}"${String(c.text?.[id] || "").trim() ? "" : " disabled"}>${esc11(T2.P(M3.moreSend))}</button></div>`}
-<details class="sx-past" data-fold="case-del-${id}"><summary>${esc11(T2.P(M3.del))}</summary>${T2.both(M3.delNote, "p", "sx-fine")}<button type="button" class="sx-btn2 line danger" data-action="caseDelete" data-id="${id}">${esc11(T2.P(M3.del))}</button></details></article>`;
+    return `<article class="sx-case" aria-labelledby="case-${id}-h"><div class="sx-case-top"><h3 id="case-${id}-h">${esc12(T2.P(M3["k_" + k.kind]))}${k.created_at ? ` · ${esc12(k.created_at.slice(0, 10))}` : ""}</h3><span class="sx-tag ${k.status === "answered" ? "is-ok" : k.status === "closed" ? "wait" : "is-check"}">${esc12(T2.P(M3["st_" + k.status]))}</span></div>
+${k.wants ? `<p class="sx-case-wants">${esc12(k.wants)}</p>` : ""}${k.delete_soon ? `<p class="sx-store is-warn" role="status"><span>${esc12(T2.P(M3.deleteSoon))}${k.delete_at ? ` (${esc12(k.delete_at.slice(0, 10))})` : ""}</span>${T2.mnLine(M3.deleteSoon)}</p>` : ""}${k.earlier ? `<p class="sx-fine">${esc12(T2.L(`앞의 글 ${k.earlier}개는 여기 보이지 않아요. 담당자는 모두 봐요.`, `${k.earlier} earlier messages are not shown here. The staff member sees them all.`))}</p>` : ""}${msgs ? `<ol class="sx-ask-log">${msgs}</ol>` : ""}
+${k.unread ? `<div class="sx-row2"><p class="sx-tag is-ok">${esc12(T2.P(M3.unread))}</p><button type="button" class="sx-btn2" data-action="caseRead" data-id="${id}">${esc12(T2.P(M3.readBtn))}</button></div>` : ""}
+${done ? "" : `<div class="sx-field"><label for="case-text-${id}">${esc12(T2.P(M3.more))}</label>${T2.both(M3.moreNote, "p", "sx-fine")}<textarea id="case-text-${id}" class="sx-tr-text sx-ask-input" rows="2" maxlength="${MAX_NOTE_CHARS}" data-action="caseText" data-id="${id}">${esc12(c.text?.[id] || "")}</textarea><button type="button" class="sx-btn2" data-action="caseSend" data-id="${id}"${String(c.text?.[id] || "").trim() ? "" : " disabled"}>${esc12(T2.P(M3.moreSend))}</button></div>`}
+<details class="sx-past" data-fold="case-del-${id}"><summary>${esc12(T2.P(M3.del))}</summary>${T2.both(M3.delNote, "p", "sx-fine")}<button type="button" class="sx-btn2 line danger" data-action="caseDelete" data-id="${id}">${esc12(T2.P(M3.del))}</button></details></article>`;
   };
-  return wrap(`${note}${list.map(one).join("")}`);
+  return wrap(`${note}${list.map(one2).join("")}`);
 }
 function renderCaseMarker(view) {
   const T2 = tools(view);
-  return `<section class="sx-card lapis sx-case-marker"><p class="sx-k">${esc11(T2.P(M3.cases))}</p>${T2.both(M3.marker)}<button type="button" class="sx-btn2" data-action="nav" data-page="today">${esc11(T2.P(M3.markerBtn))}${GO3}</button></section>`;
+  return `<section class="sx-card lapis sx-case-marker"><p class="sx-k">${esc12(T2.P(M3.cases))}</p>${T2.both(M3.marker)}<button type="button" class="sx-btn2" data-action="nav" data-page="today">${esc12(T2.P(M3.markerBtn))}${GO4}</button></section>`;
 }
 
 // experiences/path-app/ask-app.mjs
@@ -9473,8 +9864,8 @@ function caseErrorKey(err) {
 function createAskController(d) {
   const store = createAskStore(d.storage);
   let ask = null, urgent = freshUrgent(), teen = null, brief = null, cases = null, wsOpen = null, wsAsking = false, off = false, langFrom = null, teenFrom = null;
-  let sources = null;
-  const index = () => sources ||= askSourceIndex(allAskSources());
+  let sources2 = null;
+  const index = () => sources2 ||= askSourceIndex(allAskSources());
   const owner = () => {
     const st = d.session.status();
     return st.signedIn && st.accountId ? st.accountId : null;
@@ -10390,7 +10781,7 @@ function taskList(settle, today2) {
   return s.tasks.map((t2, i) => ({ ...t2, overdue: group(t2) === 0, isToday: t2.day === today2, thisWeek: !!t2.day && t2.day >= week && t2.day <= weekEnd, g: group(t2), i })).sort((a, b) => a.g - b.g || (a.day && b.day ? a.day < b.day ? -1 : a.day > b.day ? 1 : 0 : 0) || a.i - b.i).map(({ g, i, ...t2 }) => t2);
 }
 var icsEscape2 = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-function fold2(line) {
+function fold3(line) {
   const enc = new TextEncoder(), out = [];
   let cur = "", bytes = 0;
   for (const ch of line) {
@@ -10442,7 +10833,7 @@ function settleIcs(key, day, lang2, stamp2 = /* @__PURE__ */ new Date(), url = n
     ...ahead > seoulDay(at) ? event(`settle-${key}-${compact(day)}-ahead`, ahead, aheadTitle, true) : [],
     ...event(`settle-${key}-${compact(day)}`, day, title, true),
     "END:VCALENDAR"
-  ].map(fold2).join("\r\n") + "\r\n";
+  ].map(fold3).join("\r\n") + "\r\n";
 }
 function createSettleStore(storage) {
   let settle = createSettle(), persisted = true, owner = GUEST_OWNER2;
@@ -10501,15 +10892,15 @@ function createSettleStore(storage) {
 }
 
 // experiences/path-app/settle-ui.mjs
-var esc12 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg6 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var GO4 = svg6('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
-var BACK7 = svg6('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var X = svg6('<path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/>');
+var esc13 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg7 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var GO5 = svg7('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
+var BACK7 = svg7('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var X = svg7('<path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/>');
 var GLYPH = {
-  topikEnd: svg6('<path d="M5.5 3.5h9v9.5h-9z"/><path d="M8 7h4M8 9.5h4"/><path d="m8.5 13 1.5 3.5 1.5-3.5"/>'),
-  stayEnd: svg6('<path d="M4 5.5h12v10.5H4z"/><path d="M4 8.75h12M7.5 3.5v3M12.5 3.5v3"/>'),
-  work: svg6('<path d="M10 5v5l3.2 2.2"/><path d="M10 2.8v.9M17.2 10h-.9M10 17.2v-.9M2.8 10h.9"/>')
+  topikEnd: svg7('<path d="M5.5 3.5h9v9.5h-9z"/><path d="M8 7h4M8 9.5h4"/><path d="m8.5 13 1.5 3.5 1.5-3.5"/>'),
+  stayEnd: svg7('<path d="M4 5.5h12v10.5H4z"/><path d="M4 8.75h12M7.5 3.5v3M12.5 3.5v3"/>'),
+  work: svg7('<path d="M10 5v5l3.2 2.2"/><path d="M10 2.8v.9M17.2 10h-.9M10 17.2v-.9M2.8 10h.9"/>')
 };
 var MON2 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var WD = { ko: ["일", "월", "화", "수", "목", "금", "토"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
@@ -10529,19 +10920,19 @@ function ctx3(view) {
     const [y, m, day] = parts(d);
     return en ? `${MON2[m - 1]} ${day}, ${y}` : `${y}년 ${m}월 ${day}일`;
   };
-  const short = (d) => {
+  const short2 = (d) => {
     const [y, m, day] = parts(d);
     return `${y}.${p2(m)}.${p2(day)}`;
   };
   const when = (d) => {
     const [y, m, day] = parts(d), w = WD[en ? "en" : "ko"][(/* @__PURE__ */ new Date(d + "T00:00:00Z")).getUTCDay()];
-    if (y !== year) return short(d);
+    if (y !== year) return short2(d);
     return en ? `${w} ${m}/${day}` : `${w} ${p2(m)}.${p2(day)}`;
   };
   const settle = normalizeSettle(view.settle);
   const ui = view.ui || {};
   const links = Array.isArray(view.links) ? view.links.filter((l) => l && typeof l.url === "string" && l.url.startsWith("https://")) : [];
-  return { en, L: L9, today: today2, full, short, when, settle, ui, links, waiting: view.waiting === true, persisted: view.persisted !== false, rows: settleRows(settle, today2) };
+  return { en, L: L9, today: today2, full, short: short2, when, settle, ui, links, waiting: view.waiting === true, persisted: view.persisted !== false, rows: settleRows(settle, today2) };
 }
 var LABEL = {
   // 줄에서 한 줄에 들어가게 짧게 쓴다(어느 서류의 어느 날인지는 칸의 이름표가 말한다).
@@ -10595,26 +10986,26 @@ function heroKey(view) {
   const T2 = ctx3(view), picked = T2.rows.find((r) => r.key === T2.ui.hero && r.set);
   return picked ? picked.key : nearestKey(T2.settle, T2.today);
 }
-function hero(T2, key) {
+function hero2(T2, key) {
   const r = T2.rows.find((x) => x.key === key);
   if (!r) {
     return `<div class="sd-hero" data-tone="none"><span class="sd-obj is-big" data-obj="stayEnd" aria-hidden="true">${GLYPH.stayEnd}</span>
 <p class="sd-hero-k">${T2.L("아직 넣은 날짜가 없어요", "No dates yet")}</p><p class="sd-hero-e">${T2.L("체류 기간과 TOPIK 유효기간을 넣어 보세요.", "Add your period of stay and TOPIK validity.")}</p>
 <p class="sd-hero-s">${T2.L("넣은 날짜까지 남은 날을 세어 드려요.", "We count the days left until the dates you enter.")}</p>
-<div class="sd-hero-act"><button type="button" class="sd-go" id="sd-hero-go" data-action="settleEdit" data-id="stayEnd" data-open="1">${T2.L("날짜 넣기", "Add a date")} ${GO4}</button></div></div>`;
+<div class="sd-hero-act"><button type="button" class="sd-go" id="sd-hero-go" data-action="settleEdit" data-id="stayEnd" data-open="1">${T2.L("날짜 넣기", "Add a date")} ${GO5}</button></div></div>`;
   }
   const lt = r.kind === "date" ? leftText2(T2, r.left) : null;
-  const big = lt ? `<span aria-hidden="true">${esc12(lt.big)}${lt.small ? `<small>${esc12(lt.small)}</small>` : ""}</span><span class="sr-only">${esc12(lt.say)}</span>` : `${esc12(hoursText(r.halves))}<small>${r.cap === null ? T2.L("시간", " h") : T2.L(` / ${r.cap}시간`, ` / ${r.cap} h`)}</small>`;
-  const act = r.kind === "work" ? `<button type="button" class="sd-go" id="sd-hero-go" data-action="settleWork" data-value="2">${T2.L("+1시간", "+1 hour")}</button>` : r.left < 0 ? `<button type="button" class="sd-go" id="sd-hero-go" data-action="settleEdit" data-id="${r.key}" data-open="1">${T2.L("날짜 고치기", "Edit the date")} ${GO4}</button>` : `<button type="button" class="sd-go" id="sd-hero-go" data-action="settleIcs" data-id="${r.key}">${T2.L("달력에 넣기", "Add to calendar")} ${GO4}</button>`;
+  const big = lt ? `<span aria-hidden="true">${esc13(lt.big)}${lt.small ? `<small>${esc13(lt.small)}</small>` : ""}</span><span class="sr-only">${esc13(lt.say)}</span>` : `${esc13(hoursText(r.halves))}<small>${r.cap === null ? T2.L("시간", " h") : T2.L(` / ${r.cap}시간`, ` / ${r.cap} h`)}</small>`;
+  const act = r.kind === "work" ? `<button type="button" class="sd-go" id="sd-hero-go" data-action="settleWork" data-value="2">${T2.L("+1시간", "+1 hour")}</button>` : r.left < 0 ? `<button type="button" class="sd-go" id="sd-hero-go" data-action="settleEdit" data-id="${r.key}" data-open="1">${T2.L("날짜 고치기", "Edit the date")} ${GO5}</button>` : `<button type="button" class="sd-go" id="sd-hero-go" data-action="settleIcs" data-id="${r.key}">${T2.L("달력에 넣기", "Add to calendar")} ${GO5}</button>`;
   const note = T2.ui.icsNote === r.key ? `<p class="sd-hero-note" role="status">${T2.L("달력 파일 내려받기를 시작했어요. 파일을 열어 달력에 넣고, 일정이 들어갔는지 확인하세요. 안 되면 날짜를 직접 적어 두세요.", "The calendar file download has started. Open it to add the date, then check that it is in your calendar. If it does not work, write the date down yourself.")}</p>` : T2.ui.icsNote === "fail" ? `<p class="sd-hero-note" role="alert">${T2.L("이 브라우저에서는 달력 파일을 내려받지 못했어요. 날짜를 직접 적어 두세요.", "This browser could not download the calendar file. Please write the date down yourself.")}</p>` : "";
   return `<div class="sd-hero" data-tone="${r.tone}"${T2.ui.pop ? " data-pop" : ""}><span class="sd-obj is-big" data-obj="${r.key}" aria-hidden="true">${GLYPH[r.key]}</span>
-<p class="sd-hero-k">${esc12(label(T2, r.key))}</p><p class="sd-hero-n">${big}</p><p class="sd-hero-s">${esc12(heroSub(T2, r))}</p>
+<p class="sd-hero-k">${esc13(label(T2, r.key))}</p><p class="sd-hero-n">${big}</p><p class="sd-hero-s">${esc13(heroSub(T2, r))}</p>
 <div class="sd-hero-act">${act}</div>${note}</div>`;
 }
 function editor(T2, r) {
   const key = r.key, err = errText(T2, T2.ui.errors?.[key]);
   const errAttr = err ? ` aria-invalid="true" aria-describedby="sd-err-${key}"` : "";
-  const errP = err ? `<p class="sd-err" id="sd-err-${key}" role="alert">${esc12(err)}</p>` : "";
+  const errP = err ? `<p class="sd-err" id="sd-err-${key}" role="alert">${esc13(err)}</p>` : "";
   const draft = T2.ui.draft?.[key];
   const close = `<button type="button" class="sd-txt" id="sd-close-${key}" data-action="settleEdit" data-id="${key}">${T2.L("닫기", "Close")}</button>`;
   const unset = r.set ? `<button type="button" class="sd-txt" id="sd-unset-${key}" data-action="settleUnset" data-id="${key}">${T2.L("지우기", "Remove")}</button>` : "";
@@ -10622,15 +11013,15 @@ function editor(T2, r) {
   if (r.kind === "date") {
     const value3 = typeof draft === "string" ? draft : r.day || "";
     return `<div class="sd-ed" id="sd-ed-${key}">${lab}
-<input class="sd-in" type="date" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc12(value3)}" min="${addDays(T2.today, -PAST_DAYS)}" max="${addDays(T2.today, FUTURE_DAYS)}"${errAttr}>${errP}
+<input class="sd-in" type="date" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc13(value3)}" min="${addDays(T2.today, -PAST_DAYS)}" max="${addDays(T2.today, FUTURE_DAYS)}"${errAttr}>${errP}
 <div class="sd-ed-acts"><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button>${unset}${close}</div>
 <p class="sd-fine">${T2.L("이 탭에만 있어요. 저장한 뒤 「달력에 넣기」로 휴대폰 달력에 남길 수 있어요.", "Kept in this tab only. After saving, use “Add to calendar” to keep it on your phone.")}</p></div>`;
   }
   const value2 = typeof draft === "string" ? draft : r.cap === null ? "" : String(r.cap);
   const h = hoursText(r.halves);
   return `<div class="sd-ed" id="sd-ed-${key}">${lab}
-<div class="sd-inrow"><input class="sd-in" type="number" inputmode="numeric" min="1" max="${MAX_CAP}" step="1" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc12(value2)}"${errAttr}><span class="sd-unit">${T2.L("시간", "hours")}</span><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button></div>${errP}
-<p class="sd-lab" id="sd-work-h">${T2.L("내가 적은 이번 주(월~일) 시간", "Hours I logged this week (Mon–Sun)")} <b>${esc12(hoursUnit(T2, h))}</b></p>
+<div class="sd-inrow"><input class="sd-in" type="number" inputmode="numeric" min="1" max="${MAX_CAP}" step="1" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc13(value2)}"${errAttr}><span class="sd-unit">${T2.L("시간", "hours")}</span><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button></div>${errP}
+<p class="sd-lab" id="sd-work-h">${T2.L("내가 적은 이번 주(월~일) 시간", "Hours I logged this week (Mon–Sun)")} <b>${esc13(hoursUnit(T2, h))}</b></p>
 <div class="sd-steps" role="group" aria-labelledby="sd-work-h"><button type="button" class="sd-step" id="sd-work-m1" data-action="settleWork" data-value="-1"${r.halves === 0 ? " disabled" : ""}>${T2.L("-30분", "-30 min")}</button><button type="button" class="sd-step" id="sd-work-p1" data-action="settleWork" data-value="1">${T2.L("+30분", "+30 min")}</button><button type="button" class="sd-step" id="sd-work-p2" data-action="settleWork" data-value="2">${T2.L("+1시간", "+1 hour")}</button></div>
 <p class="sd-fine">${T2.L(`월요일이 되면 0부터 다시 세요. 이 칸은 내가 적는 메모이고 이 탭에만 있어요. ${WORK_CHECK.ko}`, `It starts again from 0 on Monday. This is my own note, kept in this tab only. ${WORK_CHECK.en}`)}</p>
 <div class="sd-ed-acts">${unset}${close}</div></div>`;
@@ -10638,34 +11029,34 @@ function editor(T2, r) {
 function row(T2, r, on) {
   const open = T2.ui.edit === r.key;
   const obj = `<span class="sd-obj" data-obj="${r.key}" aria-hidden="true">${GLYPH[r.key]}</span>`;
-  const editBtn = (text2, fill) => `<button type="button" class="sd-mini${fill ? " is-fill" : ""}" id="sd-edit-${r.key}" data-action="settleEdit" data-id="${r.key}" aria-expanded="${open}"${open ? ` aria-controls="sd-ed-${r.key}"` : ""}>${text2}<span class="sr-only"> · ${esc12(label(T2, r.key))}</span></button>`;
+  const editBtn = (text2, fill) => `<button type="button" class="sd-mini${fill ? " is-fill" : ""}" id="sd-edit-${r.key}" data-action="settleEdit" data-id="${r.key}" aria-expanded="${open}"${open ? ` aria-controls="sd-ed-${r.key}"` : ""}>${text2}<span class="sr-only"> · ${esc13(label(T2, r.key))}</span></button>`;
   if (!r.set) {
-    return `<li class="sd-row is-empty"><div class="sd-pick is-static">${obj}<span class="sd-row-main"><span class="sd-row-k">${esc12(label(T2, r.key))}</span><span class="sd-row-d">${T2.L("아직 안 넣었어요", "Not entered yet")}</span></span></div>${editBtn(T2.L("넣기", "Add"), true)}${open ? editor(T2, r) : ""}</li>`;
+    return `<li class="sd-row is-empty"><div class="sd-pick is-static">${obj}<span class="sd-row-main"><span class="sd-row-k">${esc13(label(T2, r.key))}</span><span class="sd-row-d">${T2.L("아직 안 넣었어요", "Not entered yet")}</span></span></div>${editBtn(T2.L("넣기", "Add"), true)}${open ? editor(T2, r) : ""}</li>`;
   }
   const sub = r.kind === "date" ? T2.short(r.day) : r.over ? T2.L(`내가 넣은 ${r.cap}시간보다 많아요`, `More than the ${r.cap} h you entered`) : T2.L("이번 주(월~일)", "This week (Mon–Sun)");
   const max = r.kind === "date" ? BAR_DAYS : Math.max(1, (r.cap ?? 0) * 2);
-  const bar = r.kind === "date" || r.cap !== null ? `<progress class="sd-bar" max="${max}" value="${r.bar}" aria-hidden="true"></progress>` : "";
+  const bar2 = r.kind === "date" || r.cap !== null ? `<progress class="sd-bar" max="${max}" value="${r.bar}" aria-hidden="true"></progress>` : "";
   const v = rowValue(T2, r);
-  const value2 = v.show === v.say ? `<b class="sd-row-v">${esc12(v.show)}</b>` : `<b class="sd-row-v"><span aria-hidden="true">${esc12(v.show)}</span><span class="sr-only">${esc12(v.say)}</span></b>`;
-  return `<li class="sd-row" data-tone="${r.tone}"><button type="button" class="sd-pick" id="sd-pick-${r.key}" data-action="settlePick" data-id="${r.key}" aria-pressed="${on}">${obj}<span class="sd-row-top"><span class="sd-row-main"><span class="sd-row-k">${esc12(label(T2, r.key))}</span><span class="sd-row-d">${esc12(sub)}</span></span>${value2}</span>${bar}</button>${editBtn(T2.L("고치기", "Edit"), false)}${open ? editor(T2, r) : ""}</li>`;
+  const value2 = v.show === v.say ? `<b class="sd-row-v">${esc13(v.show)}</b>` : `<b class="sd-row-v"><span aria-hidden="true">${esc13(v.show)}</span><span class="sr-only">${esc13(v.say)}</span></b>`;
+  return `<li class="sd-row" data-tone="${r.tone}"><button type="button" class="sd-pick" id="sd-pick-${r.key}" data-action="settlePick" data-id="${r.key}" aria-pressed="${on}">${obj}<span class="sd-row-top"><span class="sd-row-main"><span class="sd-row-k">${esc13(label(T2, r.key))}</span><span class="sd-row-d">${esc13(sub)}</span></span>${value2}</span>${bar2}</button>${editBtn(T2.L("고치기", "Edit"), false)}${open ? editor(T2, r) : ""}</li>`;
 }
 function tasks(T2) {
   const list = taskList(T2.settle, T2.today), left = list.filter((t2) => !t2.done).length;
   const count = list.length ? T2.L(`${list.length}개 가운데 ${list.length - left}개 끝냄`, `${list.length - left} of ${list.length} done`) : "";
   const items = list.map((t2) => {
     const when = t2.overdue ? T2.L(`지남 · ${T2.when(t2.day)}`, `Past · ${T2.when(t2.day)}`) : t2.isToday ? T2.L("오늘", "Today") : t2.day ? T2.when(t2.day) : T2.L("날짜 없음", "No date");
-    return `<li class="sd-task${t2.done ? " is-done" : ""}${t2.overdue ? " is-overdue" : ""}"><label class="sd-chk"><input type="checkbox" id="sd-chk-${t2.id}" data-action="settleTaskToggle" data-id="${t2.id}"${t2.done ? " checked" : ""}><span class="sd-box" aria-hidden="true"></span><span class="sd-task-when">${esc12(when)}</span><span class="sd-task-t">${esc12(t2.text)}</span></label><button type="button" class="sd-x" id="sd-x-${t2.id}" data-action="settleTaskRemove" data-id="${t2.id}" aria-label="${esc12(T2.L(`「${t2.text}」 지우기`, `Remove “${t2.text}”`))}">${X}</button></li>`;
+    return `<li class="sd-task${t2.done ? " is-done" : ""}${t2.overdue ? " is-overdue" : ""}"><label class="sd-chk"><input type="checkbox" id="sd-chk-${t2.id}" data-action="settleTaskToggle" data-id="${t2.id}"${t2.done ? " checked" : ""}><span class="sd-box" aria-hidden="true"></span><span class="sd-task-when">${esc13(when)}</span><span class="sd-task-t">${esc13(t2.text)}</span></label><button type="button" class="sd-x" id="sd-x-${t2.id}" data-action="settleTaskRemove" data-id="${t2.id}" aria-label="${esc13(T2.L(`「${t2.text}」 지우기`, `Remove “${t2.text}”`))}">${X}</button></li>`;
   }).join("");
   const have = new Set(T2.settle.tasks.map((t2) => t2.text));
-  const quick = QUICK_TASKS.map((q, i) => ({ text: T2.L(q.ko, q.en), i, had: have.has(q.ko) || have.has(q.en) })).filter((q) => !q.had).map((q) => `<button type="button" class="sd-quick-btn" id="sd-quick-${q.i}" data-action="settleQuick" data-value="${q.i}"><span aria-hidden="true">+</span> ${esc12(q.text)}</button>`).join("");
+  const quick = QUICK_TASKS.map((q, i) => ({ text: T2.L(q.ko, q.en), i, had: have.has(q.ko) || have.has(q.en) })).filter((q) => !q.had).map((q) => `<button type="button" class="sd-quick-btn" id="sd-quick-${q.i}" data-action="settleQuick" data-value="${q.i}"><span aria-hidden="true">+</span> ${esc13(q.text)}</button>`).join("");
   const err = errText(T2, T2.ui.taskError);
   const bad = ' aria-invalid="true" aria-describedby="sd-task-err"';
   const errAttr = T2.ui.taskError === "needText" ? bad : "", dayAttr = T2.ui.taskError === "badDay" ? bad : "";
-  return `<section class="sd-sec" aria-labelledby="sd-tasks-h"><h2 class="sd-h" id="sd-tasks-h">${T2.L("할 일", "To do")}${count ? ` <small>${esc12(count)}</small>` : ""}</h2>
+  return `<section class="sd-sec" aria-labelledby="sd-tasks-h"><h2 class="sd-h" id="sd-tasks-h">${T2.L("할 일", "To do")}${count ? ` <small>${esc13(count)}</small>` : ""}</h2>
 ${list.length ? `<ul class="sd-tasks">${items}</ul>` : `<p class="sd-empty">${T2.L("이번 주에 할 일을 적어 두면 끝낸 것을 표시할 수 있어요.", "Write what to do this week and tick it off when done.")}</p>`}
-<div class="sd-add"><label class="sr-only" for="sd-task-text">${T2.L("할 일", "Task")}</label><input class="sd-in" type="text" id="sd-task-text" data-action="settleTaskText" maxlength="${MAX_TASK_TEXT}" autocomplete="off" enterkeyhint="done" placeholder="${T2.L("할 일을 적어요", "Write a task")}" value="${esc12(T2.ui.taskText || "")}"${errAttr}>
-<label class="sd-lab sd-add-lab" for="sd-task-day">${T2.L("날짜(안 넣어도 돼요)", "Date (optional)")}</label><input class="sd-in sd-in-day" type="date" id="sd-task-day" data-action="settleTaskDay" value="${esc12(T2.ui.taskDay || "")}" min="${addDays(T2.today, -PAST_DAYS)}" max="${addDays(T2.today, FUTURE_DAYS)}"${dayAttr}>
-<button type="button" class="sd-btn" id="sd-task-add" data-action="settleTaskAdd">${T2.L("넣기", "Add")}</button></div>${err ? `<p class="sd-err" id="sd-task-err" role="alert">${esc12(err)}</p>` : ""}
+<div class="sd-add"><label class="sr-only" for="sd-task-text">${T2.L("할 일", "Task")}</label><input class="sd-in" type="text" id="sd-task-text" data-action="settleTaskText" maxlength="${MAX_TASK_TEXT}" autocomplete="off" enterkeyhint="done" placeholder="${T2.L("할 일을 적어요", "Write a task")}" value="${esc13(T2.ui.taskText || "")}"${errAttr}>
+<label class="sd-lab sd-add-lab" for="sd-task-day">${T2.L("날짜(안 넣어도 돼요)", "Date (optional)")}</label><input class="sd-in sd-in-day" type="date" id="sd-task-day" data-action="settleTaskDay" value="${esc13(T2.ui.taskDay || "")}" min="${addDays(T2.today, -PAST_DAYS)}" max="${addDays(T2.today, FUTURE_DAYS)}"${dayAttr}>
+<button type="button" class="sd-btn" id="sd-task-add" data-action="settleTaskAdd">${T2.L("넣기", "Add")}</button></div>${err ? `<p class="sd-err" id="sd-task-err" role="alert">${esc13(err)}</p>` : ""}
 ${quick ? `<div class="sd-quick" role="group" aria-label="${T2.L("자주 넣는 일", "Common tasks")}">${quick}</div>` : ""}</section>`;
 }
 function renderSettle(view) {
@@ -10675,9 +11066,9 @@ function renderSettle(view) {
   if (T2.waiting) return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head3}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L(WAITING.ko, WAITING.en)}</p></div></section>`;
   const store = T2.persisted ? T2.L("넣은 값은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요. 서버로 보내지 않아요.", "What you enter stays in this tab only. It disappears when you close the tab or sign out. Nothing is sent to a server.") : T2.L("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store it, so it is kept on this screen only. It disappears if you reload.");
   const carried = T2.ui.inherited && !empty ? `<div class="sd-carry" role="status"><p>${T2.L("로그인하기 전에 이 탭에서 넣은 날짜와 할 일을 이어받았어요. 내 것이 아니면 지워 주세요.", "We carried over the dates and tasks entered in this tab before you signed in. Remove them if they are not yours.")}</p><div class="sd-ed-acts"><button type="button" class="sd-btn" id="sd-carry-ok" data-action="settleCarryOk">${T2.L("내 것이에요", "They are mine")}</button><button type="button" class="sd-txt" id="sd-carry-clear" data-action="settleClear">${T2.L("모두 지우기", "Remove all")}</button></div></div>` : "";
-  const links = T2.links.map((l) => `<li><a href="${esc12(l.url)}" target="_blank" rel="noopener noreferrer">${esc12(T2.L(l.title?.ko, l.title?.en))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a></li>`).join("");
+  const links = T2.links.map((l) => `<li><a href="${esc13(l.url)}" target="_blank" rel="noopener noreferrer">${esc13(T2.L(l.title?.ko, l.title?.en))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a></li>`).join("");
   return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head3}
-${carried}${hero(T2, key)}
+${carried}${hero2(T2, key)}
 <ul class="sd-rows" aria-label="${T2.L("내 날짜 줄", "My date rows")}">${T2.rows.map((r) => row(T2, r, r.key === key)).join("")}</ul>
 <p class="sd-fine sd-tone-note">${T2.L(`${URGENT_DAYS}일 안으로 다가온 날과 지난 날은 색이 바뀌어요. 앱의 표시일 뿐 규칙이 아니에요. 색이 그대로라고 미뤄도 된다는 뜻이 아니에요.`, `Dates within ${URGENT_DAYS} days and past dates change color. This is only how the app shows them, not a rule. No color change does not mean you can wait.`)}</p>
 ${tasks(T2)}
@@ -10706,7 +11097,7 @@ function renderSettleEntry(view) {
   }
   const tone = !T2.waiting && r && r.tone ? ` data-tone="${r.tone}"` : "";
   const obj = !T2.waiting && r ? r.key : "stayEnd";
-  return `<section class="sd-entry" aria-label="${T2.L("내 날짜", "My dates")}"><button type="button" class="sd-entry-btn" id="sd-entry" data-action="settleOpen"${tone}><span class="sd-obj" data-obj="${obj}" aria-hidden="true">${GLYPH[obj]}</span><span class="sd-entry-t"><small>${T2.L("내 날짜 · 내가 직접 넣은 날", "My dates · entered by me")}</small><b>${esc12(title)}</b><span>${esc12(sub)}</span></span><span class="sd-entry-go" aria-hidden="true">${GO4}</span></button></section>`;
+  return `<section class="sd-entry" aria-label="${T2.L("내 날짜", "My dates")}"><button type="button" class="sd-entry-btn" id="sd-entry" data-action="settleOpen"${tone}><span class="sd-obj" data-obj="${obj}" aria-hidden="true">${GLYPH[obj]}</span><span class="sd-entry-t"><small>${T2.L("내 날짜 · 내가 직접 넣은 날", "My dates · entered by me")}</small><b>${esc13(title)}</b><span>${esc13(sub)}</span></span><span class="sd-entry-go" aria-hidden="true">${GO5}</span></button></section>`;
 }
 
 // experiences/path-app/settle-app.mjs
@@ -11179,12 +11570,12 @@ function careErrorKind(error) {
 }
 
 // experiences/path-app/care-ui.mjs
-var esc13 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg7 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var BACK8 = svg7('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var GO5 = svg7('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
-var ON5 = svg7('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
-var HEART = svg7('<path d="M10 16s-5.5-3.3-5.5-7.2A3 3 0 0 1 10 7a3 3 0 0 1 5.5 1.8C15.5 12.7 10 16 10 16Z"/>');
+var esc14 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg8 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var BACK8 = svg8('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var GO6 = svg8('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
+var ON6 = svg8('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
+var HEART = svg8('<path d="M10 16s-5.5-3.3-5.5-7.2A3 3 0 0 1 10 7a3 3 0 0 1 5.5 1.8C15.5 12.7 10 16 10 16Z"/>');
 var PRIVACY_URL4 = "https://synk.im/privacy/#synk-id";
 var ROW_LABEL = Object.freeze({ study: ["수업", "Classes"], money: ["생활비", "Living costs"], mind: ["몸과 마음", "Body and mind"] });
 var VALUE_LABEL = Object.freeze({ good: ["괜찮아요", "Doing fine"], mid: ["그저 그래요", "So-so"], hard: ["힘들어요", "Having a hard time"] });
@@ -11203,7 +11594,7 @@ var monthDay2 = (day) => {
   const [, m, d] = day.split("-").map(Number);
   return `${m}월 ${d}일`;
 };
-var errLine = (ui) => ui.error ? `<p class="sd-err" id="cr-error" role="alert" tabindex="-1">${esc13(ui.error)}</p>` : "";
+var errLine = (ui) => ui.error ? `<p class="sd-err" id="cr-error" role="alert" tabindex="-1">${esc14(ui.error)}</p>` : "";
 function head(v) {
   const t2 = L8(v);
   return `<button type="button" class="sd-back" id="cr-back" data-action="nav" data-page="today">${BACK8}${t2("오늘", "Today")}</button>
@@ -11212,13 +11603,13 @@ function head(v) {
 function classPick(v) {
   if (!Array.isArray(v.classes) || v.classes.length < 2) return "";
   const t2 = L8(v);
-  return `<label class="cr-class"><span>${t2("반", "Class")}</span><select id="cr-class" class="sd-in" data-action="careClass">${v.classes.map((c) => `<option value="${esc13(c.id)}"${c.id === v.classId ? " selected" : ""}>${esc13(c.name || c.id)}</option>`).join("")}</select></label>
+  return `<label class="cr-class"><span>${t2("반", "Class")}</span><select id="cr-class" class="sd-in" data-action="careClass">${v.classes.map((c) => `<option value="${esc14(c.id)}"${c.id === v.classId ? " selected" : ""}>${esc14(c.name || c.id)}</option>`).join("")}</select></label>
 <p class="sd-fine">${t2("안부는 반마다 따로예요. 그 반의 선생님만 봐요.", "Check-ins are separate for each class. Only that class’s staff see them.")}</p>`;
 }
 function emergency(v) {
   const t2 = L8(v), kr = CONTACTS.filter((c) => c.country === "KR");
-  const rows = kr.map((c) => `<li><a href="tel:${esc13(c.number)}"><b>${esc13(c.number)}</b> ${esc13(v.lang === "en" ? c.label.en : c.label.ko)}</a><small>${esc13(v.lang === "en" ? c.what.en : c.what.ko)}</small></li>`).join("");
-  return `<details class="cr-sos" id="cr-sos" data-fold="cr-sos"><summary><span>${t2("지금 도움이 필요하면", "If you need help now")}</span><span class="cr-sos-ic" aria-hidden="true">${GO5}</span></summary>
+  const rows = kr.map((c) => `<li><a href="tel:${esc14(c.number)}"><b>${esc14(c.number)}</b> ${esc14(v.lang === "en" ? c.label.en : c.label.ko)}</a><small>${esc14(v.lang === "en" ? c.what.en : c.what.ko)}</small></li>`).join("");
+  return `<details class="cr-sos" id="cr-sos" data-fold="cr-sos"><summary><span>${t2("지금 도움이 필요하면", "If you need help now")}</span><span class="cr-sos-ic" aria-hidden="true">${GO6}</span></summary>
 <p class="sd-fine">${t2("한국의 긴급 연락처예요. 누르면 전화를 걸어요.", "Emergency numbers in Korea. Tap to call.")}</p>
 <ul class="cr-sos-list">${rows}</ul>
 <p class="sd-fine">${t2(`번호는 ${EMERGENCY_CHECKED}에 공식 안내에서 확인했어요.`, `Numbers checked against official sources on ${EMERGENCY_CHECKED}.`)}</p></details>`;
@@ -11230,9 +11621,9 @@ function consentForm(v) {
   const age = ui.age || null, needGuardian = age === "teen" || (wasMinor || ui.guardianNeeded === true) && age !== "under14";
   const ready = age && age !== "under14" && (!needGuardian || ui.guardian === true) && ui.agree === true && !ui.sending;
   const why = !age ? t2("나이를 고르면 시작할 수 있어요.", "Choose your age to start.") : age === "under14" ? t2("만 14세 미만은 주간 안부를 쓸 수 없어요.", "Weekly check-ins are not available under 14.") : needGuardian && ui.guardian !== true ? t2("보호자 확인을 누르면 시작할 수 있어요.", "Tick the guardian check to start.") : ui.agree !== true ? t2("동의 칸을 누르면 시작할 수 있어요.", "Tick the consent box to start.") : "";
-  const items = CARE_CONSENT_ITEMS.map(([hk, he, tk, te]) => `<div class="cr-consent-row"><dt>${esc13(t2(hk, he))}</dt><dd>${esc13(t2(tk, te))}</dd></div>`).join("");
-  const ageOpt = (id, ko, en) => `<label class="cr-opt"><input type="radio" name="cr-age" id="cr-age-${id}" value="${id}" data-action="careAge"${age === id ? " checked" : ""}><span>${ON5}${esc13(t2(ko, en))}</span></label>`;
-  const box = (id, action, checked, ko, en) => `<label class="cr-check"><input type="checkbox" id="${id}" data-action="${action}"${checked ? " checked" : ""}><span>${ON5}</span><span>${esc13(t2(ko, en))}</span></label>`;
+  const items = CARE_CONSENT_ITEMS.map(([hk, he, tk, te]) => `<div class="cr-consent-row"><dt>${esc14(t2(hk, he))}</dt><dd>${esc14(t2(tk, te))}</dd></div>`).join("");
+  const ageOpt = (id, ko, en) => `<label class="cr-opt"><input type="radio" name="cr-age" id="cr-age-${id}" value="${id}" data-action="careAge"${age === id ? " checked" : ""}><span>${ON6}${esc14(t2(ko, en))}</span></label>`;
+  const box = (id, action, checked, ko, en) => `<label class="cr-check"><input type="checkbox" id="${id}" data-action="${action}"${checked ? " checked" : ""}><span>${ON6}</span><span>${esc14(t2(ko, en))}</span></label>`;
   const guardianNote = wasMinor ? `<p class="sd-fine">${t2("예전에 만 18세 미만으로 동의했어요. 계정을 지울 때까지 보호자와 함께 동의해야 해요.", "You agreed as under 18 before. Until you delete your account, a guardian must agree with you.")}</p>` : "";
   return `<section class="cr-sec" aria-labelledby="cr-consent-h">
 <h2 class="sd-h" id="cr-consent-h" tabindex="-1">${startMind ? t2("몸과 마음 안부도 할까요?", "Add body and mind?") : t2("주간 안부를 시작할까요?", "Start weekly check-ins?")}</h2>
@@ -11244,8 +11635,8 @@ ${guardianNote}
 ${needGuardian ? box("cr-guardian", "careGuardian", ui.guardian === true, "보호자가 이 내용을 함께 읽고 동의했어요", "A parent or guardian read this with me and agreed") : ""}
 ${startMind ? "" : box("cr-mind-on", "careMindOn", ui.mind === true, "몸과 마음 안부도 해요(따로 동의, 안 해도 돼요)", "Also check in on body and mind (separate consent, optional)")}
 ${box("cr-agree", "careAgree", ui.agree === true, "위 내용을 읽고 동의해요", "I have read the above and agree")}
-${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc13(ui.note)}</p>` : ""}
-${why ? `<p class="sd-fine cr-why" id="cr-why">${esc13(why)}</p>` : ""}
+${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc14(ui.note)}</p>` : ""}
+${why ? `<p class="sd-fine cr-why" id="cr-why">${esc14(why)}</p>` : ""}
 <div class="sd-hero-act"><button type="button" class="sd-go" id="cr-consent-go" data-action="careConsent"${why ? ' aria-describedby="cr-why"' : ""}${ready ? "" : ' disabled aria-disabled="true"'}>${ui.sending ? t2("보내는 중…", "Sending…") : startMind ? t2("동의하고 켜기", "Agree and turn on") : t2("동의하고 시작", "Agree and start")}</button>${startMind ? `<button type="button" class="sd-txt" id="cr-mind-cancel" data-action="careMindCancel">${t2("그만두기", "Not now")}</button>` : ""}</div>
 </section>`;
 }
@@ -11254,31 +11645,31 @@ function checkinForm(v) {
   const rows = ["study", "money", ...consentCurrent(care.consent.mind) ? ["mind"] : []];
   const pick2 = ui.pick || {};
   if (!editing) {
-    const said = rows.map((r) => `<li><span>${esc13(pair(v, ROW_LABEL[r]))}</span><b>${a[r] ? esc13(pair(v, VALUE_LABEL[a[r]])) : t2("고르지 않음", "Not chosen")}</b></li>`).join("");
+    const said = rows.map((r) => `<li><span>${esc14(pair(v, ROW_LABEL[r]))}</span><b>${a[r] ? esc14(pair(v, VALUE_LABEL[a[r]])) : t2("고르지 않음", "Not chosen")}</b></li>`).join("");
     return `<section class="cr-sec" aria-labelledby="cr-week-h"><h2 class="sd-h" id="cr-week-h" tabindex="-1">${t2("이번 주 안부를 보냈어요", "This week’s check-in is sent")}</h2>
 <ul class="cr-said">${said}</ul>
-${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc13(ui.note)}</p>` : ""}
-<p class="sd-fine">${esc13(pair(v, SEEN))}</p>
+${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc14(ui.note)}</p>` : ""}
+<p class="sd-fine">${esc14(pair(v, SEEN))}</p>
 <button type="button" class="sd-txt" id="cr-edit" data-action="careEdit">${t2("고치기", "Edit")}</button></section>`;
   }
-  const row3 = (r) => `<fieldset class="cr-row"><legend>${esc13(pair(v, ROW_LABEL[r]))}${r === "mind" ? `<small>${t2(" · 비워 둬도 돼요", " · optional")}</small>` : ""}</legend><div class="cr-opts">${CARE_VALUES.map((val) => `<label class="cr-opt"><input type="radio" name="cr-${r}" id="cr-${r}-${val}" value="${val}" data-action="carePick" data-row="${r}"${pick2[r] === val ? " checked" : ""}${ui.sending ? " disabled" : ""}><span>${ON5}${esc13(pair(v, VALUE_LABEL[val]))}</span></label>`).join("")}</div></fieldset>`;
+  const row3 = (r) => `<fieldset class="cr-row"><legend>${esc14(pair(v, ROW_LABEL[r]))}${r === "mind" ? `<small>${t2(" · 비워 둬도 돼요", " · optional")}</small>` : ""}</legend><div class="cr-opts">${CARE_VALUES.map((val) => `<label class="cr-opt"><input type="radio" name="cr-${r}" id="cr-${r}-${val}" value="${val}" data-action="carePick" data-row="${r}"${pick2[r] === val ? " checked" : ""}${ui.sending ? " disabled" : ""}><span>${ON6}${esc14(pair(v, VALUE_LABEL[val]))}</span></label>`).join("")}</div></fieldset>`;
   const ready = pick2.study && pick2.money && !ui.sending;
   const why = !pick2.study || !pick2.money ? t2("수업과 생활비를 고르면 보낼 수 있어요.", "Choose classes and living costs to send.") : "";
   return `<section class="cr-sec" aria-labelledby="cr-week-h"><h2 class="sd-h" id="cr-week-h" tabindex="-1">${t2("이번 주는 어때요?", "How is this week?")}</h2>
 <p class="sd-fine">${t2(`${monthDay2(care.week)}에 시작한 주예요.`, `Week starting ${care.week}.`)}</p>
 ${rows.map(row3).join("")}
 ${rows.includes("mind") && pick2.mind && !ui.sending ? `<button type="button" class="sd-txt" id="cr-mind-clear" data-action="careMindClear">${t2("몸과 마음 칸 비우기", "Clear body and mind")}</button>` : ""}
-<p class="sd-fine">${esc13(pair(v, SEEN))}</p>
-${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc13(ui.note)}</p>` : ""}
-${why ? `<p class="sd-fine cr-why" id="cr-why">${esc13(why)}</p>` : ""}
-<div class="sd-hero-act"><button type="button" class="sd-go" id="cr-send" data-action="careSend"${why ? ' aria-describedby="cr-why"' : ""}${ready ? "" : ' disabled aria-disabled="true"'}>${ui.sending ? t2("보내는 중…", "Sending…") : ui.retry ? t2("다시 보내기", "Send again") : t2("보내기", "Send")} ${GO5}</button>${a ? `<button type="button" class="sd-txt" id="cr-edit-cancel" data-action="careEditCancel">${t2("그대로 두기", "Keep as sent")}</button>` : ""}</div></section>`;
+<p class="sd-fine">${esc14(pair(v, SEEN))}</p>
+${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc14(ui.note)}</p>` : ""}
+${why ? `<p class="sd-fine cr-why" id="cr-why">${esc14(why)}</p>` : ""}
+<div class="sd-hero-act"><button type="button" class="sd-go" id="cr-send" data-action="careSend"${why ? ' aria-describedby="cr-why"' : ""}${ready ? "" : ' disabled aria-disabled="true"'}>${ui.sending ? t2("보내는 중…", "Sending…") : ui.retry ? t2("다시 보내기", "Send again") : t2("보내기", "Send")} ${GO6}</button>${a ? `<button type="button" class="sd-txt" id="cr-edit-cancel" data-action="careEditCancel">${t2("그대로 두기", "Keep as sent")}</button>` : ""}</div></section>`;
 }
 function history(v) {
   const h = v.care.history;
   if (!h.length) return "";
   const t2 = L8(v), rows = ["study", "money", ...consentCurrent(v.care.consent.mind) ? ["mind"] : []];
   return `<section class="cr-sec" aria-labelledby="cr-past-h"><h2 class="sd-h" id="cr-past-h">${t2("지난 안부", "Past check-ins")}</h2>
-<ul class="cr-past">${h.map((x) => `<li><span class="cr-past-w">${esc13(t2(`${monthDay2(x.week)} 주`, `Week of ${x.week}`))}</span><span>${rows.map((r) => `${esc13(pair(v, ROW_LABEL[r]))} ${x[r] ? esc13(pair(v, VALUE_LABEL[x[r]])) : "—"}`).join(" · ")}</span></li>`).join("")}</ul></section>`;
+<ul class="cr-past">${h.map((x) => `<li><span class="cr-past-w">${esc14(t2(`${monthDay2(x.week)} 주`, `Week of ${x.week}`))}</span><span>${rows.map((r) => `${esc14(pair(v, ROW_LABEL[r]))} ${x[r] ? esc14(pair(v, VALUE_LABEL[x[r]])) : "—"}`).join(" · ")}</span></li>`).join("")}</ul></section>`;
 }
 function stop(v) {
   const t2 = L8(v), c = v.care.consent;
@@ -11294,7 +11685,7 @@ function renderCare(view) {
     const ui2 = view.ui || {};
     const msg = view.phase === "loading" ? t2("안부를 불러오는 중이에요", "Loading your check-in") : view.phase === "closed" && ui2.note ? ui2.note : t2("지금은 안부를 불러오지 못했어요. 잠시 뒤 다시 들어와 주세요.", "Your check-in could not be loaded right now. Please come back a little later.");
     const again = view.phase === "error" ? `<div class="sd-hero-act"><button type="button" class="sd-go" id="cr-reload" data-action="careReload">${t2("다시 읽기", "Try again")}</button></div>` : "";
-    return `<section class="sd cr" data-lang="${view.lang === "en" ? "en" : "ko"}" aria-labelledby="cr-title">${head(view)}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${esc13(msg)}</p>${again}</div>${classPick(view)}${emergency(view)}</section>`;
+    return `<section class="sd cr" data-lang="${view.lang === "en" ? "en" : "ko"}" aria-labelledby="cr-title">${head(view)}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${esc14(msg)}</p>${again}</div>${classPick(view)}${emergency(view)}</section>`;
   }
   const care = view.care, ui = view.ui || {};
   const needConsent = !consentCurrent(care.consent.checkin) || ui.mindStart === true;
@@ -11310,7 +11701,7 @@ function renderCareEntry(view) {
   const t2 = L8(view), care = view.care;
   const title = !consentCurrent(care.consent.checkin) ? t2("주간 안부를 시작해요", "Start weekly check-ins") : care.answer ? t2("이번 주 안부를 보냈어요", "This week’s check-in is sent") : t2("이번 주 안부를 보내 주세요", "Send this week’s check-in");
   const sub = !consentCurrent(care.consent.checkin) ? t2("한 주에 한 번, 수업과 생활비가 어떤지 골라요.", "Once a week, pick how classes and living costs are going.") : t2("담당 선생님이 봐요. 고칠 수도 있어요.", "Your teacher sees it. You can edit it.");
-  return `<section class="sd-entry" aria-label="${t2("주간 안부", "Weekly check-in")}"><button type="button" class="sd-entry-btn" id="cr-entry" data-action="careOpen"><span class="sd-obj" data-obj="care" aria-hidden="true">${HEART}</span><span class="sd-entry-t"><small>${t2("주간 안부", "Weekly check-in")}</small><b>${esc13(title)}</b><span>${esc13(sub)}</span></span><span class="sd-entry-go" aria-hidden="true">${GO5}</span></button></section>`;
+  return `<section class="sd-entry" aria-label="${t2("주간 안부", "Weekly check-in")}"><button type="button" class="sd-entry-btn" id="cr-entry" data-action="careOpen"><span class="sd-obj" data-obj="care" aria-hidden="true">${HEART}</span><span class="sd-entry-t"><small>${t2("주간 안부", "Weekly check-in")}</small><b>${esc14(title)}</b><span>${esc14(sub)}</span></span><span class="sd-entry-go" aria-hidden="true">${GO6}</span></button></section>`;
 }
 
 // experiences/path-app/care-app.mjs
@@ -12095,11 +12486,11 @@ function createArrivalChecklistStore(storage) {
 }
 
 // experiences/path-app/settle-90d-ui.mjs
-var esc14 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg8 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var GO6 = svg8('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
-var BACK9 = svg8('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var PLANE = svg8('<path d="M3.5 11.5 16.5 4l-3 12-3.8-4z"/><path d="m9.7 12 6.8-8"/>');
+var esc15 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg9 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var GO7 = svg9('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
+var BACK9 = svg9('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var PLANE = svg9('<path d="M3.5 11.5 16.5 4l-3 12-3.8-4z"/><path d="m9.7 12 6.8-8"/>');
 var QUICK = Object.freeze([{ id: "today", day: (t2) => t2, ko: "오늘 입국", en: "Today" }, { id: "weeks2", day: (t2) => addDays(t2, -14), ko: "2주 전", en: "2 weeks ago" }, { id: "month1", day: (t2) => subCalendarMonths(t2, 1), ko: "한 달 전", en: "A month ago" }]);
 var KIND = { legal: { ko: "법정 기한", en: "Legal deadline" }, advice: { ko: "권장", en: "Suggested" }, check: { ko: "확인", en: "Check" }, event: { ko: "이사했을 때", en: "If you move" } };
 var ARRIVAL_NOTICE = Object.freeze({ ko: "법정 기한과 예외는 출입국·기관 공고에 따라 달라질 수 있으니 실제 신청 전 하이코리아와 학교 국제처에서 확인하세요.", en: "Deadlines and exceptions can change with official notices. Before you apply, check HiKorea and your school’s international office." });
@@ -12114,22 +12505,22 @@ function leftText3(T2, n) {
 }
 function summary(T2) {
   const n = T2.plan.nextLegal;
-  const next = n ? `<p class="sd-hero-k">${T2.L("입국일 기준 90일 기한 (장기 체류 입국 시)", "90-day deadline from arrival (long-term entry)")}</p><p class="sd-arr-next"><b>${esc14(T2.P(n.title))}</b><span>${leftText3(T2, n.daysLeft)} <time datetime="${n.dueDate}">${dateText(n.dueDate)}</time></span></p><p class="sd-fine">${T2.L("입국 뒤 체류자격 변경·부여 허가로 90일을 넘겨 머문다면 허가를 받는 날 바로 등록해요.", "If you change or obtain a long-term status after entry, register when permission is granted.")}</p>` : T2.plan.items.find((i) => i.id === "arc-apply").done ? `<p class="sd-arr-ok">${T2.L("외국인등록 신청을 마쳤어요", "Residence card application marked done")}</p><p class="sd-hero-k">${T2.L("이사하면 체류지 변경은 따로 신고하세요.", "If you move, report your new address separately.")}</p>` : `<p class="sd-hero-k">${T2.L("입국일을 넣으면 날짜를 세어 드려요", "Enter your arrival date to see each deadline")}</p>`;
+  const next = n ? `<p class="sd-hero-k">${T2.L("입국일 기준 90일 기한 (장기 체류 입국 시)", "90-day deadline from arrival (long-term entry)")}</p><p class="sd-arr-next"><b>${esc15(T2.P(n.title))}</b><span>${leftText3(T2, n.daysLeft)} <time datetime="${n.dueDate}">${dateText(n.dueDate)}</time></span></p><p class="sd-fine">${T2.L("입국 뒤 체류자격 변경·부여 허가로 90일을 넘겨 머문다면 허가를 받는 날 바로 등록해요.", "If you change or obtain a long-term status after entry, register when permission is granted.")}</p>` : T2.plan.items.find((i) => i.id === "arc-apply").done ? `<p class="sd-arr-ok">${T2.L("외국인등록 신청을 마쳤어요", "Residence card application marked done")}</p><p class="sd-hero-k">${T2.L("이사하면 체류지 변경은 따로 신고하세요.", "If you move, report your new address separately.")}</p>` : `<p class="sd-hero-k">${T2.L("입국일을 넣으면 날짜를 세어 드려요", "Enter your arrival date to see each deadline")}</p>`;
   return `<div class="sd-hero sd-arr-sum" data-tone="${n && ["overdue", "urgent"].includes(n.status) ? "soon" : "none"}">${next}
 <p class="sd-arr-count"><span>${T2.L("전체 할 일", "All steps")}</span> ${T2.L(`${T2.plan.doneCount} / ${T2.plan.totalCount} 완료`, `${T2.plan.doneCount} of ${T2.plan.totalCount} done`)}</p>
 <progress class="sd-bar" max="${T2.plan.totalCount}" value="${T2.plan.doneCount}" aria-label="${T2.L("완료한 절차", "Steps done")}"></progress></div>`;
 }
 function item3(T2, m, workPost) {
-  const when = m.dueDate ? `${m.done ? "" : `<b class="sd-arr-left">${leftText3(T2, m.daysLeft)}</b> `}<time datetime="${m.dueDate}">${dateText(m.dueDate)}</time>` : m.refDate ? `${T2.L("참고일(입국 6개월 뒤)", "Reference: 6 months after entry")} <time datetime="${m.refDate}">${dateText(m.refDate)}</time>` : m.when ? esc14(T2.P(m.when)) : m.offset === null ? T2.L("날짜 정해지지 않음", "No fixed date") : T2.L("입국일을 넣어 주세요", "Enter your arrival date");
-  const task = arrivalTaskState(m, T2.tasks), name = `<span class="sr-only"> · ${esc14(T2.P(m.title))}</span>`;
-  const calc = m.id === "part-time-permit" && workPost ? `<button type="button" class="sd-txt" id="sd-arr-work" data-action="postOpen" data-id="${esc14(workPost)}">${T2.L("내 아르바이트 가능 시간 보기", "Check my part-time hours")}</button>` : "";
+  const when = m.dueDate ? `${m.done ? "" : `<b class="sd-arr-left">${leftText3(T2, m.daysLeft)}</b> `}<time datetime="${m.dueDate}">${dateText(m.dueDate)}</time>` : m.refDate ? `${T2.L("참고일(입국 6개월 뒤)", "Reference: 6 months after entry")} <time datetime="${m.refDate}">${dateText(m.refDate)}</time>` : m.when ? esc15(T2.P(m.when)) : m.offset === null ? T2.L("날짜 정해지지 않음", "No fixed date") : T2.L("입국일을 넣어 주세요", "Enter your arrival date");
+  const task = arrivalTaskState(m, T2.tasks), name = `<span class="sr-only"> · ${esc15(T2.P(m.title))}</span>`;
+  const calc = m.id === "part-time-permit" && workPost ? `<button type="button" class="sd-txt" id="sd-arr-work" data-action="postOpen" data-id="${esc15(workPost)}">${T2.L("내 아르바이트 가능 시간 보기", "Check my part-time hours")}</button>` : "";
   return `<li class="sd-arr-item" data-status="${m.status}"${m.status === "overdue" || m.status === "urgent" ? ' data-tone="soon"' : ""}>
-<p class="sd-arr-top"><span>${esc14(T2.P(KIND[m.kind]))}</span><span class="sd-arr-due">${when}</span></p><h3>${esc14(T2.P(m.title))}</h3>
-<p class="sd-arr-prep"><b>${T2.L("준비물", "Bring")}</b> ${esc14(T2.P(m.prep))}</p><p class="sd-fine">${esc14(T2.P(m.note))}</p>
+<p class="sd-arr-top"><span>${esc15(T2.P(KIND[m.kind]))}</span><span class="sd-arr-due">${when}</span></p><h3>${esc15(T2.P(m.title))}</h3>
+<p class="sd-arr-prep"><b>${T2.L("준비물", "Bring")}</b> ${esc15(T2.P(m.prep))}</p><p class="sd-fine">${esc15(T2.P(m.note))}</p>
 ${task.clash ? `<p class="sd-fine sd-arr-clash">${task.task.day ? T2.L("내 날짜에 다른 날짜 일정이 있어요", "My dates has this on another date") : T2.L("내 날짜에 날짜 없는 같은 일정이 있어요", "My dates has this without a date")}</p>` : ""}
 <div class="sd-ed-acts"><button type="button" class="sd-btn sd-arr-done" id="sd-arr-done-${m.id}" data-action="arrivalToggle" data-id="${m.id}" aria-pressed="${m.done}">${m.done ? T2.L("완료함", "Done") : T2.L("완료로 표시", "Mark as done")}${name}</button>
 ${task.act === "in" ? `<button type="button" class="sd-txt sd-arr-in" id="sd-arr-add-${m.id}" data-action="arrivalAdd" data-id="${m.id}" aria-disabled="true">${T2.L("내 날짜에 있음", "In My dates")}${name}</button>` : `<button type="button" class="sd-txt" id="sd-arr-add-${m.id}" data-action="arrivalAdd" data-id="${m.id}"${m.offset !== null && (!m.dueDate || T2.ui.error) ? " disabled" : ""}>${task.act === "update" ? T2.L("내 날짜 기한 맞추기", "Update date in My dates") : task.clash ? T2.L("이 기한도 새로 넣기", "Add this deadline too") : T2.L("내 날짜 할 일에 넣기", "Add to My dates tasks")}${name}</button>`}${calc}
-<a class="sd-arr-src" href="${esc14(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc14(T2.P(m.source))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a></div></li>`;
+<a class="sd-arr-src" href="${esc15(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc15(T2.P(m.source))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a></div></li>`;
 }
 function renderArrival(view) {
   const T2 = ctx4(view);
@@ -12138,7 +12529,7 @@ function renderArrival(view) {
   if (view.waiting) return `${open}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L("계정을 확인하는 중이에요.", "Checking your account.")}</p></div></section>`;
   const value2 = typeof T2.ui.draft === "string" ? T2.ui.draft : view.arrival.arrivalDate || "";
   return `${open}<div class="sd-arr-when"><label class="sd-lab" for="sd-arr-date">${T2.L("한국에 들어온 날", "Date you entered Korea")}</label>
-<input class="sd-in" type="date" id="sd-arr-date" data-action="arrivalDate" value="${esc14(value2)}" min="${addDays(T2.today, -ARRIVAL_PAST_DAYS)}" max="${addDays(T2.today, ARRIVAL_FUTURE_DAYS)}"${T2.ui.error ? ' aria-invalid="true" aria-describedby="s90-err"' : ""}></div>
+<input class="sd-in" type="date" id="sd-arr-date" data-action="arrivalDate" value="${esc15(value2)}" min="${addDays(T2.today, -ARRIVAL_PAST_DAYS)}" max="${addDays(T2.today, ARRIVAL_FUTURE_DAYS)}"${T2.ui.error ? ' aria-invalid="true" aria-describedby="s90-err"' : ""}></div>
 <div id="sd-arr-body">${body(T2, view)}</div></section>`;
 }
 function body(T2, view) {
@@ -12148,7 +12539,7 @@ function body(T2, view) {
   return `${err}<div class="sd-quick" role="group" aria-label="${T2.L("빠른 설정", "Quick set")}">${quick}</div>
 ${summary(T2)}${add ? `<p class="sd-arr-note" role="status">${T2.L(add[0], add[1])}</p>` : ""}
 <p class="sd-fine sd-arr-guide">${T2.L("「내 날짜」는 체류 만료일과 할 일을 한곳에 모아 보는 화면이에요. 필요한 항목만 넣어 두세요.", "“My dates” keeps your stay expiry date and tasks in one place. Add only the items you need.")}</p>
-${ARRIVAL_GROUPS.map((g) => `<section class="sd-arr-group" data-group="${g.id}" aria-labelledby="sd-arr-g-${g.id}"><h2 class="sd-arr-gh" id="sd-arr-g-${g.id}">${esc14(T2.P(g))}</h2><ol class="sd-arr-list">${g.ids.map((id) => item3(T2, T2.plan.items.find((m) => m.id === id), view.workPost)).join("")}</ol></section>`).join("")}
+${ARRIVAL_GROUPS.map((g) => `<section class="sd-arr-group" data-group="${g.id}" aria-labelledby="sd-arr-g-${g.id}"><h2 class="sd-arr-gh" id="sd-arr-g-${g.id}">${esc15(T2.P(g))}</h2><ol class="sd-arr-list">${g.ids.map((id) => item3(T2, T2.plan.items.find((m) => m.id === id), view.workPost)).join("")}</ol></section>`).join("")}
 <p class="sd-fine">${T2.P(ARRIVAL_NOTICE)}</p><p class="sd-fine">${T2.L("공식 안내 확인일", "Official guidance checked")} ${dateText(ARRIVAL_CHECKED)}</p>
 <p class="sd-fine"${view.persisted ? "" : ' role="status"'}>${view.persisted ? T2.L("넣은 값은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "Kept in this tab only. It disappears when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요.", "This browser cannot store it, so it is kept on this screen only.")}</p>
 ${isEmptyArrival(view.arrival) ? "" : `<button type="button" class="sd-txt sd-clear" id="sd-arr-clear" data-action="arrivalClear">${T2.L("입국일과 완료 표시 지우기", "Remove date and checks")}</button>`}`;
@@ -12157,7 +12548,7 @@ function renderArrivalEntry(view) {
   const T2 = ctx4(view), n = T2.plan.nextLegal;
   const title = view.waiting ? T2.L("계정을 확인하는 중이에요", "Checking your account") : !T2.plan.valid ? T2.L("입국일을 넣고 할 일을 확인하세요", "Enter your arrival date to see what to do") : n ? `${T2.P(n.title)} ${leftText3(T2, n.daysLeft)}` : T2.L("할 일을 이어서 확인하세요", "Continue your checklist");
   const sub = view.waiting ? "" : T2.L(`${T2.plan.doneCount} / ${T2.plan.totalCount} 완료`, `${T2.plan.doneCount} of ${T2.plan.totalCount} done`);
-  return `<section class="sd-entry sd-arr-entry" aria-label="${T2.L("입국 첫 90일", "First 90 days")}"><button type="button" class="sd-entry-btn" id="sd-arr-entry" data-action="arrivalOpen"${!view.waiting && n && n.status !== "upcoming" ? ' data-tone="soon"' : ""}><span class="sd-obj" data-obj="arrival" aria-hidden="true">${PLANE}</span><span class="sd-entry-t"><small>${T2.L("입국 첫 90일", "First 90 days in Korea")}</small><b>${esc14(title)}</b><span>${esc14(sub)}</span></span><span class="sd-entry-go" aria-hidden="true">${GO6}</span></button></section>`;
+  return `<section class="sd-entry sd-arr-entry" aria-label="${T2.L("입국 첫 90일", "First 90 days")}"><button type="button" class="sd-entry-btn" id="sd-arr-entry" data-action="arrivalOpen"${!view.waiting && n && n.status !== "upcoming" ? ' data-tone="soon"' : ""}><span class="sd-obj" data-obj="arrival" aria-hidden="true">${PLANE}</span><span class="sd-entry-t"><small>${T2.L("입국 첫 90일", "First 90 days in Korea")}</small><b>${esc15(title)}</b><span>${esc15(sub)}</span></span><span class="sd-entry-go" aria-hidden="true">${GO7}</span></button></section>`;
 }
 function createArrivalController(d) {
   const store = createArrivalChecklistStore(d.storage);
@@ -12587,22 +12978,22 @@ function buildCareerOnePager(record2, selectedKeys, lang2 = "ko") {
 }
 
 // experiences/path-app/career-ladder-ui.mjs
-var esc15 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg9 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var GO7 = svg9('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
-var BACK10 = svg9('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var CHECK = svg9('<path d="m4.5 10.5 3.6 3.6 7.4-8"/>');
+var esc16 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg10 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var GO8 = svg10('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
+var BACK10 = svg10('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var CHECK = svg10('<path d="m4.5 10.5 3.6 3.6 7.4-8"/>');
 var FREE2 = { name: "text", nationality: "text", certificates: "text", region: "text", practiceNote: "area" };
 var lang = (view) => ({ en: view.lang === "en", L: (ko, en) => view.lang === "en" ? en : ko, P: (o) => view.lang === "en" ? o.en : o.ko });
 function renderLadderEntry(view) {
   const { L: L9 } = lang(view);
-  return `<section class="sx sx-l-entry" aria-label="${L9("일자리까지 남은 칸", "Path to working in Korea")}"><button type="button" class="sx-l-entry-btn" id="cl-entry" data-action="ladderOpen"><span><b>${L9("일자리까지 남은 칸 · 내 기록 한 장", "Path to working in Korea · My one-page record")}</b><small>${L9("로그인 없이 남은 칸을 보고 회사에 보일 한 장을 만들어요.", "See what is left and make a page for employers. No sign-in needed.")}</small></span><span class="sx-go" aria-hidden="true">${GO7}</span></button></section>`;
+  return `<section class="sx sx-l-entry" aria-label="${L9("일자리까지 남은 칸", "Path to working in Korea")}"><button type="button" class="sx-l-entry-btn" id="cl-entry" data-action="ladderOpen"><span><b>${L9("일자리까지 남은 칸 · 내 기록 한 장", "Path to working in Korea · My one-page record")}</b><small>${L9("로그인 없이 남은 칸을 보고 회사에 보일 한 장을 만들어요.", "See what is left and make a page for employers. No sign-in needed.")}</small></span><span class="sx-go" aria-hidden="true">${GO8}</span></button></section>`;
 }
 var newTab4 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
 function seg(T2, key, label2, list, value2, hint = "", sub = "") {
-  return `<fieldset class="sx-l-pick"><legend>${esc15(label2)}</legend>${sub ? `<p class="sx-l-sub">${esc15(sub)}</p>` : ""}<div class="sx-l-seg">${list.map((o) => `<button type="button" id="cl-${key}-${o.id}" data-action="ladderSet" data-key="${key}" data-value="${esc15(o.id)}" aria-pressed="${String(value2) === String(o.id)}"${o.short ? ` aria-label="${esc15(T2.P(o))}"` : ""}>${esc15(T2.P(o.short || o))}</button>`).join("")}</div>${hint ? `<p class="sx-l-hint">${esc15(hint)}</p>` : ""}</fieldset>`;
+  return `<fieldset class="sx-l-pick"><legend>${esc16(label2)}</legend>${sub ? `<p class="sx-l-sub">${esc16(sub)}</p>` : ""}<div class="sx-l-seg">${list.map((o) => `<button type="button" id="cl-${key}-${o.id}" data-action="ladderSet" data-key="${key}" data-value="${esc16(o.id)}" aria-pressed="${String(value2) === String(o.id)}"${o.short ? ` aria-label="${esc16(T2.P(o))}"` : ""}>${esc16(T2.P(o.short || o))}</button>`).join("")}</div>${hint ? `<p class="sx-l-hint">${esc16(hint)}</p>` : ""}</fieldset>`;
 }
-var stagePick = (T2, value2) => `<div class="sx-l-pick"><label class="sx-l-lab" for="cl-stage">${T2.L("현재 상태", "Current status")}</label><select class="sx-l-select" id="cl-stage" data-action="ladderStage"><option value="">${T2.L("선택하세요", "Select")}</option>${STAGES.map((o) => `<option value="${o.id}"${o.id === value2 ? " selected" : ""}>${esc15(T2.P(o))}</option>`).join("")}</select></div>`;
+var stagePick = (T2, value2) => `<div class="sx-l-pick"><label class="sx-l-lab" for="cl-stage">${T2.L("현재 상태", "Current status")}</label><select class="sx-l-select" id="cl-stage" data-action="ladderStage"><option value="">${T2.L("선택하세요", "Select")}</option>${STAGES.map((o) => `<option value="${o.id}"${o.id === value2 ? " selected" : ""}>${esc16(T2.P(o))}</option>`).join("")}</select></div>`;
 var LIST = {
   topik: [0, 1, 2, 3, 4, 5, 6].map((n) => n ? { id: n, ko: `${n}급`, en: `Level ${n}`, short: { ko: `${n}급`, en: String(n) } } : { id: 0, ko: "없음", en: "None" }),
   kiip: [0, 1, 2, 3, 4, 5].map((n) => n ? { id: n, ko: `${n}단계`, en: `Level ${n}`, short: { ko: `${n}단계`, en: String(n) } } : { id: 0, ko: "없음", en: "None" })
@@ -12611,38 +13002,38 @@ function result(T2, dx) {
   const s = dx.selected, t2 = s.track, empty = isLadderEmpty(dx.input);
   const num2 = (x) => T2.en ? x.toLocaleString("en-US") : `${(x / 1e4).toLocaleString("ko-KR", { maximumFractionDigits: 2 })}만`;
   const metric = [
-    t2.shortage ? `<div><dt>${esc15(T2.P(t2.shortage))}</dt><dd><b>${num2(t2.shortage.value)}</b>${T2.L("명 이상", " or more")}</dd><dd class="sx-src">${esc15(T2.P(t2.shortage.source))}</dd></div>` : "",
-    t2.wage ? `<div><dt>${T2.L("2026년 참고 임금 요건", "2026 reference wage")}</dt><dd>${T2.L("연 ", "")}<b>${T2.en ? `KRW ${(t2.wage.manwon / 100).toFixed(2)}M` : `${t2.wage.manwon.toLocaleString("ko-KR")}만`}</b>${T2.L(" 원 이상", " or more a year")}</dd><dd class="sx-src">${esc15(T2.P(t2.wage.source))}</dd></div>` : ""
+    t2.shortage ? `<div><dt>${esc16(T2.P(t2.shortage))}</dt><dd><b>${num2(t2.shortage.value)}</b>${T2.L("명 이상", " or more")}</dd><dd class="sx-src">${esc16(T2.P(t2.shortage.source))}</dd></div>` : "",
+    t2.wage ? `<div><dt>${T2.L("2026년 참고 임금 요건", "2026 reference wage")}</dt><dd>${T2.L("연 ", "")}<b>${T2.en ? `KRW ${(t2.wage.manwon / 100).toFixed(2)}M` : `${t2.wage.manwon.toLocaleString("ko-KR")}만`}</b>${T2.L(" 원 이상", " or more a year")}</dd><dd class="sx-src">${esc16(T2.P(t2.wage.source))}</dd></div>` : ""
   ].join("");
-  const li = (r) => `<li class="is-${r.status}">${r.status === "met" || r.filled ? CHECK : ""}<span>${esc15(T2.P(r))}</span>${empty ? "" : r.status === "bonus" && r.filled ? `<em>${T2.L("채움", "Filled")}</em>` : r.status === "check" ? `<em>${T2.L("확인할 칸", "To check")}</em>` : r.status === "need" ? `<em>${T2.L("채울 칸", "To fill")}</em>` : ""}</li>`;
-  const n = s.next, next = n.page ? `<button type="button" class="sx-cta" id="cl-next" data-action="nav" data-page="${esc15(n.page)}">${esc15(T2.P(n))} ${GO7}</button>` : `<a class="sx-cta" id="cl-next" href="${esc15(n.url)}" target="_blank" rel="noopener noreferrer">${esc15(T2.P(n))}${newTab4(T2)} ${GO7}</a>`;
-  return `<section class="sx-l-result" aria-labelledby="cl-result-h"><h2 class="sx-l-tabs-h" id="cl-tabs-h">${T2.L("다섯 가지 비자 길", "Five visa paths")}</h2><div class="sx-l-tabs" role="group" aria-labelledby="cl-tabs-h">${dx.tracks.map((x) => `<button type="button" id="cl-trackId-${x.id}" data-action="ladderSet" data-key="trackId" data-value="${x.id}" aria-pressed="${x.id === s.id}"><b>${esc15(T2.P(x.track))}</b><span class="sx-l-visa"><span>${x.track.visa}</span> ${esc15(T2.P(x.track.visaName))}</span>${empty ? "" : `<small>${T2.L(`${x.metCount} / ${x.totalCount}칸`, `${x.metCount} of ${x.totalCount}`)}</small>`}</button>`).join("")}</div>
-<div class="sx-l-body"><h2 class="sx-l-h" id="cl-result-h">${esc15(T2.P(t2))} <small>${t2.visa} ${esc15(T2.P(t2.visaName))}</small></h2>
+  const li = (r) => `<li class="is-${r.status}">${r.status === "met" || r.filled ? CHECK : ""}<span>${esc16(T2.P(r))}</span>${empty ? "" : r.status === "bonus" && r.filled ? `<em>${T2.L("채움", "Filled")}</em>` : r.status === "check" ? `<em>${T2.L("확인할 칸", "To check")}</em>` : r.status === "need" ? `<em>${T2.L("채울 칸", "To fill")}</em>` : ""}</li>`;
+  const n = s.next, next = n.page ? `<button type="button" class="sx-cta" id="cl-next" data-action="nav" data-page="${esc16(n.page)}">${esc16(T2.P(n))} ${GO8}</button>` : `<a class="sx-cta" id="cl-next" href="${esc16(n.url)}" target="_blank" rel="noopener noreferrer">${esc16(T2.P(n))}${newTab4(T2)} ${GO8}</a>`;
+  return `<section class="sx-l-result" aria-labelledby="cl-result-h"><h2 class="sx-l-tabs-h" id="cl-tabs-h">${T2.L("다섯 가지 비자 길", "Five visa paths")}</h2><div class="sx-l-tabs" role="group" aria-labelledby="cl-tabs-h">${dx.tracks.map((x) => `<button type="button" id="cl-trackId-${x.id}" data-action="ladderSet" data-key="trackId" data-value="${x.id}" aria-pressed="${x.id === s.id}"><b>${esc16(T2.P(x.track))}</b><span class="sx-l-visa"><span>${x.track.visa}</span> ${esc16(T2.P(x.track.visaName))}</span>${empty ? "" : `<small>${T2.L(`${x.metCount} / ${x.totalCount}칸`, `${x.metCount} of ${x.totalCount}`)}</small>`}</button>`).join("")}</div>
+<div class="sx-l-body"><h2 class="sx-l-h" id="cl-result-h">${esc16(T2.P(t2))} <small>${t2.visa} ${esc16(T2.P(t2.visaName))}</small></h2>
 ${empty ? `<p class="sx-l-start">${T2.L("위에서 현재 상태와 한국어 급수를 고르면 다섯 길의 남은 칸을 바로 계산해요.", "Choose your status and Korean level above to see the remaining steps on all five paths.")}</p>` : `<p class="sx-big"><b>${s.gaps.length}</b><span>${T2.L(`칸 남았어요. ${s.totalCount}칸 가운데 ${s.metCount}칸을 채웠어요.`, `left. ${s.metCount} of ${s.totalCount} filled.`)}</span></p>`}
 <div class="sx-l-cols${s.met.length ? "" : " is-one"}">${s.met.length ? `<div><h3>${T2.L("채운 칸", "Filled")}</h3><ul class="sx-l-list">${s.met.map(li).join("")}</ul></div>` : ""}
 <div><h3>${empty ? T2.L("이 길에서 확인할 조건", "Conditions on this path") : s.met.length ? T2.L("남은 칸", "Left to do") : T2.L("남은 칸 · 확인할 칸", "Left to do or check")}</h3>${s.gaps.length ? `<ul class="sx-l-list">${s.gaps.map(li).join("")}</ul>` : `<p class="sx-note">${T2.L("고른 값으로는 남은 칸이 없어요. 공식 조건을 확인하세요.", "Nothing left from your choices. Check official conditions.")}</p>`}</div></div>
 ${empty ? "" : `<div class="sx-l-next"><h3>${T2.L("다음 한 걸음", "Next step")}</h3>${next}</div>`}
 ${s.bonus.length ? `<h3>${T2.L("권장 사항 (칸 수에 넣지 않아요)", "Suggested (not counted in your steps)")}</h3><ul class="sx-l-list">${s.bonus.map(li).join("")}</ul>` : ""}
-<section class="sx-l-ref" aria-labelledby="cl-ref-h"><h3 id="cl-ref-h">${T2.L("참고할 숫자와 조건", "Figures and conditions for reference")}</h3>${metric ? `<dl class="sx-l-metric">${metric}</dl>` : ""}${t2.facts.map((f) => `<p class="sx-note">${esc15(T2.P(f))}</p>`).join("")}
-<p class="sx-note">${T2.L("내 TOPIK으로 배정되는 KIIP", "KIIP from your TOPIK")}: <b>${esc15(T2.P(dx.kiip))}</b>. ${T2.L("TOPIK으로 배정받는 단계는 수업 배치 참고용이며 KIIP 이수 점수와 별개예요.", "A placement from TOPIK is for class placement only and is separate from KIIP completion points.")}</p></section>
-<p class="sx-l-links">${t2.links.map((x) => `<a href="${esc15(x.url)}" target="_blank" rel="noopener noreferrer">${esc15(T2.P(x))}${newTab4(T2)}</a>`).join("")}</p>
-<p class="sx-fine">${esc15(T2.P(dx.notice))} ${T2.L("확인일", "Checked")} ${LADDER_CHECKED}</p></div></section>`;
+<section class="sx-l-ref" aria-labelledby="cl-ref-h"><h3 id="cl-ref-h">${T2.L("참고할 숫자와 조건", "Figures and conditions for reference")}</h3>${metric ? `<dl class="sx-l-metric">${metric}</dl>` : ""}${t2.facts.map((f) => `<p class="sx-note">${esc16(T2.P(f))}</p>`).join("")}
+<p class="sx-note">${T2.L("내 TOPIK으로 배정되는 KIIP", "KIIP from your TOPIK")}: <b>${esc16(T2.P(dx.kiip))}</b>. ${T2.L("TOPIK으로 배정받는 단계는 수업 배치 참고용이며 KIIP 이수 점수와 별개예요.", "A placement from TOPIK is for class placement only and is separate from KIIP completion points.")}</p></section>
+<p class="sx-l-links">${t2.links.map((x) => `<a href="${esc16(x.url)}" target="_blank" rel="noopener noreferrer">${esc16(T2.P(x))}${newTab4(T2)}</a>`).join("")}</p>
+<p class="sx-fine">${esc16(T2.P(dx.notice))} ${T2.L("확인일", "Checked")} ${LADDER_CHECKED}</p></div></section>`;
 }
 function renderPaper(view) {
   const { L: L9 } = lang(view), p = buildCareerOnePager(view.record, view.keys, view.lang);
-  return `<header><span class="sx-l-brand">PATH</span><span class="sx-l-code">${esc15(p.code)}</span></header><h3>${esc15(p.title)}</h3>
-${p.rows.length ? `<dl>${p.rows.map((r) => `<div><dt>${esc15(r.label)}</dt><dd>${esc15(r.value)}</dd></div>`).join("")}</dl>` : `<p class="sx-l-none">${L9("보여 줄 항목을 고르고 내용을 채워 주세요.", "Choose what to show and fill it in.")}</p>`}
-<footer><p>${esc15(p.note)}</p></footer>`;
+  return `<header><span class="sx-l-brand">PATH</span><span class="sx-l-code">${esc16(p.code)}</span></header><h3>${esc16(p.title)}</h3>
+${p.rows.length ? `<dl>${p.rows.map((r) => `<div><dt>${esc16(r.label)}</dt><dd>${esc16(r.value)}</dd></div>`).join("")}</dl>` : `<p class="sx-l-none">${L9("보여 줄 항목을 고르고 내용을 채워 주세요.", "Choose what to show and fill it in.")}</p>`}
+<footer><p>${esc16(p.note)}</p></footer>`;
 }
 function record(T2, view) {
   const shown = buildCareerOnePager(view.record, view.keys, view.lang).rows.map((r) => r.key);
   const missing = (f) => !FREE2[f.key] && view.keys.includes(f.key) && !shown.includes(f.key);
   const fields = RECORD_FIELDS.map((f) => {
-    const tog = `<label class="sx-l-tog"><input type="checkbox" id="cl-key-${f.key}" data-action="ladderKey" data-key="${f.key}"${view.keys.includes(f.key) ? " checked" : ""}><span>${esc15(T2.P(f))}${missing(f) ? ` <small>${f.key === "targetTrack" ? T2.L("(분야를 고르면 표시돼요)", "(Choose a field to show it)") : T2.L("(위에서 고르면 표시돼요)", "(Choose it above to show it)")}</small>` : ""}</span></label>`;
-    if (f.key === "targetTrack") return `<div class="sx-l-field">${tog}<select class="sx-l-target" id="cl-target" data-action="ladderTarget" aria-label="${esc15(T2.P(f))}"><option value="">${T2.L("선택 안 함", "Not selected")}</option>${CAREER_TRACKS.map((t2) => `<option value="${t2.id}"${view.record.targetTrack === t2.id ? " selected" : ""}>${esc15(T2.P(t2))} (${t2.visa})</option>`).join("")}</select></div>`;
+    const tog = `<label class="sx-l-tog"><input type="checkbox" id="cl-key-${f.key}" data-action="ladderKey" data-key="${f.key}"${view.keys.includes(f.key) ? " checked" : ""}><span>${esc16(T2.P(f))}${missing(f) ? ` <small>${f.key === "targetTrack" ? T2.L("(분야를 고르면 표시돼요)", "(Choose a field to show it)") : T2.L("(위에서 고르면 표시돼요)", "(Choose it above to show it)")}</small>` : ""}</span></label>`;
+    if (f.key === "targetTrack") return `<div class="sx-l-field">${tog}<select class="sx-l-target" id="cl-target" data-action="ladderTarget" aria-label="${esc16(T2.P(f))}"><option value="">${T2.L("선택 안 함", "Not selected")}</option>${CAREER_TRACKS.map((t2) => `<option value="${t2.id}"${view.record.targetTrack === t2.id ? " selected" : ""}>${esc16(T2.P(t2))} (${t2.visa})</option>`).join("")}</select></div>`;
     if (!FREE2[f.key]) return `<div class="sx-l-field">${tog}</div>`;
-    const attr = `id="cl-in-${f.key}" data-action="ladderText" data-key="${f.key}" maxlength="${f.max}" autocomplete="off" aria-label="${esc15(T2.P(f))}"`;
-    return `<div class="sx-l-field">${tog}${FREE2[f.key] === "area" ? `<textarea ${attr} rows="3">${esc15(view.record[f.key] || "")}</textarea>` : `<input type="text" ${attr} value="${esc15(view.record[f.key] || "")}">`}</div>`;
+    const attr = `id="cl-in-${f.key}" data-action="ladderText" data-key="${f.key}" maxlength="${f.max}" autocomplete="off" aria-label="${esc16(T2.P(f))}"`;
+    return `<div class="sx-l-field">${tog}${FREE2[f.key] === "area" ? `<textarea ${attr} rows="3">${esc16(view.record[f.key] || "")}</textarea>` : `<input type="text" ${attr} value="${esc16(view.record[f.key] || "")}">`}</div>`;
   }).join("");
   const msg = { copied: T2.L("복사했어요.", "Copied."), copyFail: T2.L("복사하지 못했어요. 아래 글을 직접 골라 복사하세요.", "Copy failed. Select the text below and copy it."), printFail: T2.L("이 브라우저에서는 인쇄를 열지 못했어요.", "This browser could not open printing.") }[view.note] || "";
   return `<section class="sx-l-record" aria-labelledby="cl-record-h"><div class="sx-l-form"><h2 class="sx-l-h" id="cl-record-h">${T2.L("내 기록 한 장", "My record")}</h2>
@@ -12650,7 +13041,7 @@ function record(T2, view) {
 <p class="sx-fine">${T2.L("연락처와 신분증 번호는 적지 마세요. 글에 섞이면 가려요. 적은 내용은 저장하거나 보내지 않아요. 화면을 새로 고치면 사라져요.", "Do not enter contact details or ID numbers. We mask them if they appear. Nothing is saved or sent, and it disappears on reload.")}</p></div>
 <div class="sx-l-sheet"><article class="sx-l-paper" id="cl-paper" aria-label="${T2.L("내 기록 한 장 미리보기", "My record preview")}">${renderPaper(view)}</article>
 <div class="sx-row2"><button type="button" class="sx-btn2" id="cl-copy" data-action="ladderCopy">${T2.L("텍스트 복사", "Copy text")}</button><button type="button" class="sx-btn2" id="cl-print" data-action="ladderPrint">${T2.L("인쇄 · PDF 저장", "Print or save PDF")}</button></div>
-${msg ? `<p class="sx-note" id="cl-msg" role="status">${msg}</p>` : ""}${view.note === "copyFail" ? `<textarea class="sx-l-fallback" id="cl-plain" readonly rows="6" aria-label="${T2.L("복사할 글", "Text to copy")}">${esc15(buildCareerOnePager(view.record, view.keys, view.lang).plainText)}</textarea>` : ""}</div></section>`;
+${msg ? `<p class="sx-note" id="cl-msg" role="status">${msg}</p>` : ""}${view.note === "copyFail" ? `<textarea class="sx-l-fallback" id="cl-plain" readonly rows="6" aria-label="${T2.L("복사할 글", "Text to copy")}">${esc16(buildCareerOnePager(view.record, view.keys, view.lang).plainText)}</textarea>` : ""}</div></section>`;
 }
 var FROM = { today: { ko: "오늘", en: "Today" }, explore: { ko: "찾기", en: "Explore" }, prepare: { ko: "준비", en: "Prepare" } };
 function renderLadder(view) {
@@ -12805,11 +13196,11 @@ function createLadderController(d) {
 var STUDY_FILTERS = Object.freeze(["all", "fit", "language", "undergraduate"]);
 var GRADE_MAX = 100;
 var FUNDS_MAX_MAN = 2e4;
-var esc16 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var svg10 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
-var GO8 = svg10('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
-var BACK11 = svg10('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
-var NEXT2 = svg10('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
+var esc17 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var svg11 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var GO9 = svg11('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
+var BACK11 = svg11('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
+var NEXT2 = svg11('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
 var STATUS = { ok: ["맞음", "Met"], lack: ["부족", "Short"], check: ["확인 필요", "To check"] };
 var KEY_NAME = { education: ["학력", "Education"], grade: ["성적", "Grades"], topik: ["한국어", "Korean"], finance: ["재정", "Funds"] };
 var EDU = { graduated: ["고등학교 졸업", "Finished high school"], expected: ["졸업 예정", "Graduating soon"], none: ["아직 아님", "Not yet"] };
@@ -12837,12 +13228,12 @@ function ctx5(view) {
   };
   return { now, en, L: L9, pick: pick2, pair: pair2, won: won2, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
 }
-var tag = (status, T2) => `<span class="sx-tag is-${status}">${T2.pair(STATUS[status])}</span>`;
-var meter = (match, T2) => `<span class="sx-meter" role="img" aria-label="${esc16(match.items.map((i) => `${T2.pair(KEY_NAME[i.key])} ${T2.pair(STATUS[i.status])}`).join(", "))}">${match.items.map((i) => `<i class="is-${i.status}"></i>`).join("")}</span>`;
+var tag3 = (status, T2) => `<span class="sx-tag is-${status}">${T2.pair(STATUS[status])}</span>`;
+var meter = (match, T2) => `<span class="sx-meter" role="img" aria-label="${esc17(match.items.map((i) => `${T2.pair(KEY_NAME[i.key])} ${T2.pair(STATUS[i.status])}`).join(", "))}">${match.items.map((i) => `<i class="is-${i.status}"></i>`).join("")}</span>`;
 var exampleTag = (p, T2) => p.example ? `<span class="sx-tag wait">${T2.L("예시", "Example")}</span>` : "";
-var image = (p) => p.image ? `<img class="sx-img" src="./assets/${esc16(p.image)}.webp" alt="" width="960" height="640">` : `<span class="sx-cover is-${esc16(p.tone || "lapis")}" aria-hidden="true"><span>${esc16(p.place.en.split(",")[0].toUpperCase())}</span></span>`;
+var image = (p) => p.image ? `<img class="sx-img" src="./assets/${esc17(p.image)}.webp" alt="" width="960" height="640">` : `<span class="sx-cover is-${esc17(p.tone || "lapis")}" aria-hidden="true"><span>${esc17(p.place.en.split(",")[0].toUpperCase())}</span></span>`;
 var newTab5 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
-var sourceLine = (rule, T2) => `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc16(rule.source.url)}" target="_blank" rel="noopener noreferrer">${esc16(T2.pick(rule.source.title))}${newTab5(T2)}</a> · ${T2.L(`${rule.basis} 시행 · 확인 ${rule.checkedAt}`, `in force from ${rule.basis} · checked ${rule.checkedAt}`)}</p>`;
+var sourceLine = (rule, T2) => `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc17(rule.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(rule.source.title))}${newTab5(T2)}</a> · ${T2.L(`${rule.basis} 시행 · 확인 ${rule.checkedAt}`, `in force from ${rule.basis} · checked ${rule.checkedAt}`)}</p>`;
 var promise2 = (T2) => `<p class="sx-fine">${T2.L("이 결과는 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This comparison does not promise admission or a visa. The university and immigration office make the final decision.")}</p>`;
 var inRound = (w, T2) => (ko, en) => w.round ? T2.L(`${w.round}차 ${ko}`, `Round ${w.round} ${en[0].toLowerCase()}${en.slice(1)}`) : T2.L(ko, en);
 var opens = (p, T2) => {
@@ -12854,7 +13245,7 @@ var opens = (p, T2) => {
 };
 var opensLong = (p, T2) => {
   const w = applyWindow(p, T2.now), R = inRound(w, T2);
-  const E = (long, short) => w.round ? short : long;
+  const E = (long, short2) => w.round ? short2 : long;
   const next = w.state === "open" && w.nextOpens ? T2.L(` · ${w.round + 1}차 ${T2.md(w.nextOpens)}부터`, ` · round ${w.round + 1} from ${T2.md(w.nextOpens)}`) : "";
   if (w.state === "before") return R(`접수 시작 D-${w.days}`, E(`Applications open in ${w.days}d`, `Opens in ${w.days}d`));
   if (w.state === "open") return (w.days === null ? R("지금 접수 중", E("Applications open now", "Open now")) : w.days === 0 ? R("오늘 접수 마감", E("Applications close today", "Closes today")) : R(`접수 마감 D-${w.days}`, E(`Applications close in ${w.days}d`, `Closes in ${w.days}d`))) + next;
@@ -12898,7 +13289,7 @@ function renderStudyEntry(view) {
   const T2 = ctx5(view), empty = isEmptyProfile(T2.profile), n = countFit(T2.profile, T2.programs, T2.rules);
   const title = T2.allExample ? T2.L("예시 과정으로 내 조건 맞춰 보기", "Try your conditions on example programs") : n === null ? T2.L("내 조건으로 갈 수 있는 대학을 알아봐요", "See which schools fit your conditions") : T2.L(`지금 조건에 맞는 과정 ${n}개`, `${n} program${n === 1 ? " fits" : "s fit"} your conditions`);
   const sub = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 한국어, 성적, 준비한 돈을 넣어 미리 맞춰 볼 수 있어요.", "Partner universities are being prepared. Enter your Korean level, grades and funds to try it in advance.") : n === null ? T2.L("한국어, 성적, 준비한 돈을 넣으면 맞는 과정과 모자란 것을 알려 줘요.", "Enter your Korean level, grades and funds to see what fits and what is missing.") : uncheckedNote(T2) || T2.L("조건을 바꾸면 바로 다시 계산해요.", "Change a condition and it recalculates right away.");
-  return `<section class="sx sx-entry" aria-label="${T2.L("대학", "Schools")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="${empty ? "cond" : "univ"}"><span><b>${esc16(title)}</b><small>${esc16(sub)}</small></span><span class="sx-go" aria-hidden="true">${GO8}</span></button></section>`;
+  return `<section class="sx sx-entry" aria-label="${T2.L("대학", "Schools")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="${empty ? "cond" : "univ"}"><span><b>${esc17(title)}</b><small>${esc17(sub)}</small></span><span class="sx-go" aria-hidden="true">${GO9}</span></button></section>`;
 }
 var mark = (d) => `<svg class="jb-mk" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="8" fill="currentColor"/>${d}</svg>`;
 var MARK = {
@@ -12909,30 +13300,30 @@ var MARK = {
 function findHero(T2, n, kicker) {
   const title = T2.L("<span>내 조건으로</span> <span>갈 수 있는 대학</span>", "<span>Schools that fit</span> <span>your conditions</span>");
   const note = n === null ? "" : uncheckedNote(T2);
-  const body2 = n === null ? `<p class="jb-hero-lead">${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</p>` : `<p class="jb-num"><b>${n}</b><span>${esc16(T2.fitText(n))}</span></p>`;
-  return `<section class="jb-hero" aria-labelledby="jb-find-h"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body2}${note ? `<p class="jb-hero-note">${esc16(note)}</p>` : ""}</div></section>`;
+  const body2 = n === null ? `<p class="jb-hero-lead">${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</p>` : `<p class="jb-num"><b>${n}</b><span>${esc17(T2.fitText(n))}</span></p>`;
+  return `<section class="jb-hero" aria-labelledby="jb-find-h"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body2}${note ? `<p class="jb-hero-note">${esc17(note)}</p>` : ""}</div></section>`;
 }
 function condCard(T2) {
   const p = T2.profile, none = T2.L("아직 안 넣음", "Not entered");
   const levels = [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])];
-  const seg2 = `<div class="sx-seg is-many" role="group" aria-label="${esc16(T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}">${levels.map(([v, l]) => `<button type="button" aria-pressed="${p.topik === v}" data-action="studySet" data-key="topik" data-id="${v}">${esc16(l)}</button>`).join("")}</div>`;
-  const cell = (dt, dd) => `<div><dt>${dt}</dt><dd>${esc16(dd)}</dd></div>`;
+  const seg2 = `<div class="sx-seg is-many" role="group" aria-label="${esc17(T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}">${levels.map(([v, l]) => `<button type="button" aria-pressed="${p.topik === v}" data-action="studySet" data-key="topik" data-id="${v}">${esc17(l)}</button>`).join("")}</div>`;
+  const cell = (dt, dd) => `<div><dt>${dt}</dt><dd>${esc17(dd)}</dd></div>`;
   const allSet = p.gradePct !== null && p.education && p.fundsWon !== null;
   return `<section class="jb-card jb-cond" aria-labelledby="jb-cond-h"><div class="jb-ch"><h2 id="jb-cond-h">${T2.L("내 조건", "My conditions")}</h2><span>${T2.L("바꾸면 바로 다시 걸러요", "Change one and the list updates")}</span></div>
-<p class="jb-lab"><span>${T2.L("한국어 급수", "Korean level")}</span><b>${esc16(T2.topik(p.topik))}</b></p>${seg2}
+<p class="jb-lab"><span>${T2.L("한국어 급수", "Korean level")}</span><b>${esc17(T2.topik(p.topik))}</b></p>${seg2}
 <dl class="jb-mine">${cell(T2.L("고교 성적", "Grades"), p.gradePct === null ? none : `${p.gradePct}%`)}${cell(T2.L("학력", "Education"), p.education ? T2.pair(EDU[p.education]) : none)}${cell(T2.L("준비한 돈", "Funds"), p.fundsWon === null ? none : T2.L("넣었어요", "Entered"))}</dl>
 <button type="button" class="jb-more" data-action="nav" data-page="cond"><span>${allSet ? T2.L("성적 · 학력 · 준비한 돈 바꾸기", "Change grades, education, funds") : T2.L("성적 · 학력 · 준비한 돈 넣기", "Enter grades, education, funds")}</span>${NEXT2}</button></section>`;
 }
 function freshLine2(items, T2) {
   const f = freshText(items, T2.now);
-  return f ? `<p class="sx-fine sx-fresh">${esc16(T2.pick(f))}</p>` : "";
+  return f ? `<p class="sx-fine sx-fresh">${esc17(T2.pick(f))}</p>` : "";
 }
 function renderUniv(view) {
   const T2 = ctx5(view), profile2 = T2.profile, empty = isEmptyProfile(profile2);
   const f = STUDY_FILTERS.includes(view.filter) ? view.filter : "all";
   const rank = { open: 0, before: 1, unknown: 2, closed: 3 };
   const list = filterPrograms(profile2, f, T2.programs, T2.rules).map((p, i) => [rank[applyWindow(p, T2.now).state], i, p]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]);
-  const chip = (id, label2) => `<button type="button" class="sx-chip" aria-pressed="${f === id}" data-action="studyFilter" data-id="${id}">${esc16(label2)}</button>`;
+  const chip = (id, label2) => `<button type="button" class="sx-chip" aria-pressed="${f === id}" data-action="studyFilter" data-id="${id}">${esc17(label2)}</button>`;
   const openGuide = !T2.allExample && !T2.anyPartner && T2.programs.length > 0;
   const kicker = openGuide ? `${T2.L("대학 공개 모집 요강", "Published admissions guides")} <span class="sx-tag wait">${T2.L("협력 대학 준비 중", "Partners coming soon")}</span>` : T2.anyPartner ? T2.L("협력 대학", "Partner universities") : `${T2.L("협력 대학", "Partner universities")} <span class="sx-tag wait">${T2.L("준비 중", "Coming soon")}</span>`;
   const leadText = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 지금 보이는 과정은 화면을 미리 보이려고 넣은 예시이고, 실제 대학이 아니에요.", "Partner universities are being prepared. The programs below are examples to preview the screen, not real universities.") : openGuide ? T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아직 없어요. 지원하기 전에 대학 원문을 꼭 확인하세요.", "This information is taken from each university’s published admissions guide. SYNK has no partner universities yet. Always check the university’s original guide before applying.") : "";
@@ -12945,7 +13336,7 @@ function renderUniv(view) {
   const card2 = (p) => {
     const m = matchProgram(profile2, p, T2.rules), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
     const conds = empty ? `<span class="jb-wait">${T2.L("내 조건을 넣으면 맞춰 봐요", "Enter your conditions to compare")}</span>` : `<span class="jb-conds">${m.items.map((i) => `<span class="jb-c is-${i.status}">${MARK[i.status]}${T2.pair(KEY_NAME[i.key])}<span class="sr-only"> ${T2.pair(STATUS[i.status])},</span></span>`).join(" ")} <span class="sr-only">${T2.L(`내 조건 4개 중 ${m.okCount}개 맞음.`, `${m.okCount} of 4 conditions met.`)}</span></span>`;
-    return `<li class="jb-pg${empty ? "" : m.fits ? " is-ok" : " is-short"}"><button type="button" class="jb-pg-main" data-action="univOpen" data-id="${esc16(p.id)}"><span class="jb-tx"><b class="jb-nm">${esc16(T2.pick(p.name))}</b> <small>${exampleTag(p, T2)}${esc16(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])}${p.term ? ` · ${esc16(T2.pick(p.term))}` : ""}</small> ${conds} <span class="jb-facts"><span>${T2.L("원서", "Apply")} <b>${esc16(opens(p, T2))}</b><span class="sr-only">,</span></span> <span>${T2.L("필요한 한국어", "Korean needed")} <b>${needKorean(p, T2)}</b></span></span></span></button><button type="button" class="jb-cmp" aria-pressed="${on}" data-action="studyCompare" data-id="${esc16(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교", "Compare")}<span class="sr-only"> ${esc16(T2.pick(p.name))}</span></button></li>`;
+    return `<li class="jb-pg${empty ? "" : m.fits ? " is-ok" : " is-short"}"><button type="button" class="jb-pg-main" data-action="univOpen" data-id="${esc17(p.id)}"><span class="jb-tx"><b class="jb-nm">${esc17(T2.pick(p.name))}</b> <small>${exampleTag(p, T2)}${esc17(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])}${p.term ? ` · ${esc17(T2.pick(p.term))}` : ""}</small> ${conds} <span class="jb-facts"><span>${T2.L("원서", "Apply")} <b>${esc17(opens(p, T2))}</b><span class="sr-only">,</span></span> <span>${T2.L("필요한 한국어", "Korean needed")} <b>${needKorean(p, T2)}</b></span></span></span></button><button type="button" class="jb-cmp" aria-pressed="${on}" data-action="studyCompare" data-id="${esc17(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교", "Compare")}<span class="sr-only"> ${esc17(T2.pick(p.name))}</span></button></li>`;
   };
   const group = (cls, title, items, hint = "") => `<h2 class="jb-sec"><span class="${cls}">${title}</span> <b>${T2.L(`${items.length}개`, String(items.length))}</b>${hint ? ` ${hint}` : ""}</h2><ul class="jb-list">${items.map(card2).join("")}</ul>`;
   let body2;
@@ -12964,12 +13355,12 @@ function renderUniv(view) {
     const unchecked = ok.some((p) => matchProgram(profile2, p, T2.rules).items.some((i) => i.status === "check"));
     body2 = (ok.length ? group("is-ok", unchecked ? T2.L("넣은 조건에는 맞아요", "Fits what you entered") : T2.L("조건이 맞아요", "Fits your conditions"), ok) : "") + (lack.length ? group("is-short", T2.L("모자란 것이 있어요", "Something is missing"), lack, hint) : "");
   }
-  const bar = profile2.compare.length >= 2 ? `<div class="sx-cmpbar"><button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO8}</button></div>` : profile2.compare.length === 1 ? `<p class="sx-fine">${T2.L("한 곳을 더 담으면 나란히 볼 수 있어요.", "Add one more to compare side by side.")}</p>` : "";
+  const bar2 = profile2.compare.length >= 2 ? `<div class="sx-cmpbar"><button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO9}</button></div>` : profile2.compare.length === 1 ? `<p class="sx-fine">${T2.L("한 곳을 더 담으면 나란히 볼 수 있어요.", "Add one more to compare side by side.")}</p>` : "";
   return `<div class="sx sx-wide jb jb-find">${findHero(T2, n, kicker)}
 ${leadText ? `<p class="jb-lead">${leadText}</p>` : ""}${fresh2}
 ${condCard(T2)}
 <div class="sx-chips" role="group" aria-label="${T2.L("거르기", "Filter")}">${chip("all", T2.L(`전체 ${T2.programs.length}`, `All ${T2.programs.length}`))}${chip("fit", T2.L("맞는 과정", "Fits me"))}${chip("language", T2.L("어학 과정", "Language"))}${chip("undergraduate", T2.L("학부", "Undergrad"))}</div>
-${body2}${bar}${promise2(T2)}</div>`;
+${body2}${bar2}${promise2(T2)}</div>`;
 }
 function financeMore(i, T2, visa) {
   const waiver = announcedRules(T2.rules, "finance-waiver")[0];
@@ -12978,9 +13369,9 @@ function financeMore(i, T2, visa) {
   if (i.rule && !i.firm) {
     note = `<p class="sx-note">${i.rule.stale ? T2.L("이 금액을 확인한 지 오래돼 다시 확인하고 있어요. 그래서 맞는지 판정하지 않았어요.", "This amount was checked a while ago and is being re-checked, so it is not judged here.") : T2.L(`이 금액은 ${i.rule.basis}에 시행된 기준이에요. 지금 쓰는 안내에서도 같은지 확인하고 있어서 맞는지 판정하지 않았어요.`, `This amount took effect on ${i.rule.basis}. We are confirming it against the current guide, so it is not judged here.`)}${i.mine !== null && i.gap > 0 ? ` ${T2.L(`이 기준으로는 ${T2.won(i.gap)}이 더 필요해요.`, `By this figure, ${T2.won(i.gap)} more would be needed.`)}` : ""}</p>`;
   } else if (i.status === "lack") note = `<p class="sx-note">${T2.L(`${T2.won(i.gap)}이 더 필요해요.`, `${T2.won(i.gap)} more is needed.`)}</p>`;
-  const plan = waiver ? `<p class="sx-note plan"><b>${T2.L("계획 발표", "Announced plan")}</b> ${T2.L(`TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시작하는 날은 아직 정해지지 않았어요.`, `A plan to waive this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set.`)} <a href="${esc16(waiver.source.url)}" target="_blank" rel="noopener noreferrer">${esc16(T2.pick(waiver.source.title))}${newTab5(T2)}</a></p>` : "";
+  const plan = waiver ? `<p class="sx-note plan"><b>${T2.L("계획 발표", "Announced plan")}</b> ${T2.L(`TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시작하는 날은 아직 정해지지 않았어요.`, `A plan to waive this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set.`)} <a href="${esc17(waiver.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(waiver.source.title))}${newTab5(T2)}</a></p>` : "";
   const proof = proofRule(T2.rules, visa);
-  const how = proof ? `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc16(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc16(T2.pick(proof.source.title))}${newTab5(T2)}</a></p>` : "";
+  const how = proof ? `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc17(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(proof.source.title))}${newTab5(T2)}</a></p>` : "";
   return enter + note + (i.rule ? sourceLine(i.rule, T2) : "") + how + plan;
 }
 function renderUnivDetail(view) {
@@ -12994,61 +13385,61 @@ function renderUnivDetail(view) {
     else if (i.status === "check") more = `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건에 넣기", "Enter it in my conditions")}${NEXT2}</button>`;
     else if (i.key === "topik" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}급을 더 올리면 맞아요.`, `${i.gap} more level${i.gap === 1 ? "" : "s"} to meet this.`)}</p>`;
     else if (i.key === "grade" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}%가 모자라요.`, `${i.gap}% short.`)}</p>`;
-    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc16(needText(i, T2))}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc16(mineText(i, T2))}</dd></div></dl>${more}</li>`;
+    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag3(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc17(needText(i, T2))}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc17(mineText(i, T2))}</dd></div></dl>${more}</li>`;
   }).join("");
   const pct = Math.round(c.rate * 100);
   const schNote = c.scholarship ? c.stepTopik === 0 ? T2.L(`신입생 모두에게 주는 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship every freshman receives.`) : c.rate === null ? T2.L(`한국어 ${c.stepTopik}급 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship for TOPIK level ${c.stepTopik}.`) : T2.L(`한국어 ${c.stepTopik}급 장학금 ${pct}%를 뺀 값이에요.`, `After the ${pct}% scholarship for TOPIK level ${c.stepTopik}.`) : !p.scholarship.length ? T2.L("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship.") : profile2.topik === null ? T2.L("한국어 급수를 넣으면 장학금을 빼서 보여 줘요.", "Enter your Korean level to subtract the scholarship.") : p.scholarshipNote ? T2.L("지금 급수로 정해진 장학금은 없어요. 아래 장학금 안내를 확인하세요.", "No fixed scholarship at your current level. See the scholarship note below.") : T2.L("지금 급수로는 장학금이 없어요.", "No scholarship at your current level.");
   const next = c.nextLevel ? `<section class="sx-card meadow"><p class="sx-k">${T2.L("급수를 올리면", "If you raise your level")}</p><h2>${T2.L(`${c.nextLevel.topik}급이면 ${c.missing.length ? "확인된 비용의 합이" : "내가 낼 돈이"} ${T2.won(c.nextLevel.total)}으로 줄어요.`, `At level ${c.nextLevel.topik}, ${c.missing.length ? "the confirmed costs drop" : "what you pay drops"} to ${T2.won(c.nextLevel.total)}.`)}</h2></section>` : "";
   const unknownCost = (key) => key === "dorm" ? T2.L("합계에 없음 · 아래 안내", "Not in total · see note") : T2.L("대학이 안내하지 않음", "Not stated by the university");
-  const note = (o) => o ? `<p class="sx-note">${esc16(T2.pick(o))}</p>` : "";
-  const small = (o) => o ? `<p class="sx-note is-small">${esc16(T2.pick(o))}</p>` : "";
+  const note = (o) => o ? `<p class="sx-note">${esc17(T2.pick(o))}</p>` : "";
+  const small = (o) => o ? `<p class="sx-note is-small">${esc17(T2.pick(o))}</p>` : "";
   const missingNote = c.missing.length ? `<p class="sx-note">${T2.L(`합계에는 ${c.missing.length === 2 ? "기숙사비와 생활비가" : c.missing[0] === "dorm" ? "기숙사비가" : "생활비가"} 빠져 있어요.`, `The total does not include ${c.missing.map((k) => k === "dorm" ? "dormitory fees" : "living costs").join(" or ")}.`)}</p>` : "";
-  const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc16(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc16(T2.pick(p.source.title))}${newTab5(T2)}</a> · ${T2.L("확인", "checked")} ${esc16(p.checkedAt)}</p>` : "";
-  const accLine = accreditationLine(p), acc = accLine ? `<p class="sx-note is-box" data-accreditation="${esc16(p.accreditation.status)}"><b>${T2.L("인증", "Accreditation")}</b> ${esc16(T2.pick(accLine))} <a href="${esc16(p.accreditation.source.url)}" target="_blank" rel="noopener noreferrer">${esc16(T2.pick(p.accreditation.source.title))}${newTab5(T2)}</a> · ${T2.L("확인", "checked")} ${esc16(p.accreditation.checkedAt)}</p>` : "";
+  const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc17(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(p.source.title))}${newTab5(T2)}</a> · ${T2.L("확인", "checked")} ${esc17(p.checkedAt)}</p>` : "";
+  const accLine = accreditationLine(p), acc = accLine ? `<p class="sx-note is-box" data-accreditation="${esc17(p.accreditation.status)}"><b>${T2.L("인증", "Accreditation")}</b> ${esc17(T2.pick(accLine))} <a href="${esc17(p.accreditation.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(p.accreditation.source.title))}${newTab5(T2)}</a> · ${T2.L("확인", "checked")} ${esc17(p.accreditation.checkedAt)}</p>` : "";
   return `<div class="sx">${back}
-<div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc16(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc16(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc16(T2.pick(p.majors))}${p.term ? ` · ${esc16(T2.pick(p.term))}` : ""}</small></span></div>
-<h1 class="sx-title page-title" tabindex="-1">${esc16(T2.pick(p.name))}</h1>
+<div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc17(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc17(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc17(T2.pick(p.majors))}${p.term ? ` · ${esc17(T2.pick(p.term))}` : ""}</small></span></div>
+<h1 class="sx-title page-title" tabindex="-1">${esc17(T2.pick(p.name))}</h1>
 ${p.example ? `<p class="sx-lead">${T2.L("화면을 미리 보이려고 넣은 예시 과정이에요. 금액, 일정, 입학 조건은 실제 대학의 것이 아니에요.", "An example program to preview the screen. The amounts, dates and admission conditions are not from a real university.")}</p>` : `${p.partner ? "" : `<p class="sx-lead">${T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아니에요. 지원하기 전에 원문을 꼭 확인하세요.", "Taken from the university’s published admissions guide. This is not a SYNK partner university. Check the original before applying.")}</p>`}${realSource}`}
-${acc}${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc16(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
+${acc}${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc17(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
 <h2 class="sx-h">${T2.L("내 조건과 맞춰 보기", "Compare with my conditions")} ${meter(m, T2)}</h2><ul class="sx-match">${items}</ul>${note(p.requiresNote)}
 <h2 class="sx-h">${T2.L("한 해에 드는 돈", "Cost for one year")} ${exampleTag(p, T2)}</h2>
-<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc16(schNote)}</small></div>
-<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc16(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${next}
-<div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="studyCompare" data-id="${esc16(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교에 담기", "Add to compare")}</button></div>
-${profile2.compare.length >= 2 ? `<button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO8}</button>` : ""}${promise2(T2)}</div>`;
+<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc17(schNote)}</small></div>
+<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc17(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${next}
+<div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="studyCompare" data-id="${esc17(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교에 담기", "Add to compare")}</button></div>
+${profile2.compare.length >= 2 ? `<button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO9}</button>` : ""}${promise2(T2)}</div>`;
 }
 function renderUnivCompare(view) {
   const T2 = ctx5(view), profile2 = T2.profile, list = profile2.compare.map((id) => programById(T2.programs, id)).filter(Boolean);
   const back = `<button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK11}${T2.L("대학", "Schools")}</button>`;
   const title = `<h1 class="sx-title page-title" tabindex="-1">${T2.L("나란히 보기", "Side by side")}</h1>`;
-  if (list.length < 2) return `<div class="sx">${back}${title}<section class="sx-card"><h2>${T2.L("두 곳 이상 담으면 나란히 볼 수 있어요.", "Add at least two programs to compare.")}</h2><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO8}</button></section></div>`;
+  if (list.length < 2) return `<div class="sx">${back}${title}<section class="sx-card"><h2>${T2.L("두 곳 이상 담으면 나란히 볼 수 있어요.", "Add at least two programs to compare.")}</h2><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO9}</button></section></div>`;
   const row3 = (h, fn) => `<tr><th scope="row">${h}</th>${list.map((p) => `<td>${fn(p)}</td>`).join("")}</tr>`;
   const anyMissing = list.some((p) => programCost(profile2, p).missing.length);
   const costsWord = anyMissing ? T2.L("확인된 비용의 합", "Confirmed costs") : T2.L("내가 낼 돈", "What you pay");
   return `<div class="sx sx-wide">${back}${title}
-<div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc16(p.id)}">${image(p)}<span>${esc16(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
-${row3(T2.L("지역", "Region"), (p) => esc16(T2.pick(p.place)))}${row3(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row3(T2.L("교육국제화역량 인증", "Accreditation"), (p) => {
+<div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc17(p.id)}">${image(p)}<span>${esc17(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
+${row3(T2.L("지역", "Region"), (p) => esc17(T2.pick(p.place)))}${row3(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row3(T2.L("교육국제화역량 인증", "Accreditation"), (p) => {
     const s = accreditationShort(p);
-    return s ? esc16(T2.pick(s)) : `<span class="sx-cmp-miss">${p.example ? T2.L("예시", "Example") : T2.L("확인 전", "Not checked")}</span>`;
+    return s ? esc17(T2.pick(s)) : `<span class="sx-cmp-miss">${p.example ? T2.L("예시", "Example") : T2.L("확인 전", "Not checked")}</span>`;
   })}${row3(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
-${row3(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc16(T2.pick(p.dormLabel))}</small>` : ""}`)}
+${row3(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc17(T2.pick(p.dormLabel))}</small>` : ""}`)}
 ${row3(T2.L("지금 급수 장학금", "Scholarship at your level"), (p) => {
     const c = programCost(profile2, p);
     return c.scholarship ? `− ${T2.won(c.scholarship)}` : T2.L("없음", "None");
   })}
 ${row3(costsWord, (p) => {
     const c = programCost(profile2, p);
-    return `<b>${T2.won(c.total)}</b>${c.missing.length ? `<small>${esc16(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
+    return `<b>${T2.won(c.total)}</b>${c.missing.length ? `<small>${esc17(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
   })}${row3(T2.L("필요한 한국어", "Korean needed"), (p) => needKorean(p, T2))}
 ${row3(T2.L("필요한 성적", "Grades needed"), (p) => p.requires.gradePct ? `${p.requires.gradePct}%` : T2.L("조건 없음", "None"))}${row3(T2.L("잔고 증명", "Proof of funds"), (p) => {
     const i = matchProgram(profile2, p, T2.rules).items[3];
     return i.need === null ? T2.L("확인 필요", "To check") : T2.won(i.need);
   })}
-${row3(T2.L("원서 접수", "Applications"), (p) => esc16(opens(p, T2)))}${row3(T2.L("내 조건", "My conditions"), (p) => {
+${row3(T2.L("원서 접수", "Applications"), (p) => esc17(opens(p, T2)))}${row3(T2.L("내 조건", "My conditions"), (p) => {
     const m = matchProgram(profile2, p, T2.rules);
     return `${m.okCount} / 4${meter(m, T2)}`;
   })}
-${row3(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare")}</span>`, (p) => `<button type="button" class="sx-link" data-action="studyCompare" data-id="${esc16(p.id)}">${T2.L("빼기", "Remove")}<span class="sr-only"> ${esc16(T2.pick(p.name))}</span></button>`)}</tbody></table></div>
+${row3(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare")}</span>`, (p) => `<button type="button" class="sx-link" data-action="studyCompare" data-id="${esc17(p.id)}">${T2.L("빼기", "Remove")}<span class="sr-only"> ${esc17(T2.pick(p.name))}</span></button>`)}</tbody></table></div>
 <p class="sx-fine">${anyMissing ? T2.L("「확인된 비용의 합」은 한 해 금액을 알 수 있는 비용만 더하고 지금 급수의 장학금을 뺀 값이에요. 빠진 비용이 과정마다 달라서, 합계만 보지 말고 칸마다 견주어 보세요.", "“Confirmed costs” adds only the yearly costs that are known and subtracts the scholarship at your current level. Missing costs differ by program, so compare row by row rather than by the total alone.") : T2.L("「내가 낼 돈」은 지금 내 한국어 급수의 장학금을 뺀 값이에요.", "“What you pay” subtracts the scholarship for your current Korean level.")}${list.some((p) => p.example) ? ` ${T2.L("예시 과정의 금액은 실제 대학의 것이 아니에요.", "Amounts for example programs are not from a real university.")}` : ""}</p>${promise2(T2)}</div>`;
 }
 function condHint(lang2, key, error) {
@@ -13066,10 +13457,10 @@ function renderCondResult(view) {
     if (k > n) up = { t: t2, k };
   }
   const lead = n === null ? "" : up ? T2.allExample ? T2.L(`${up.t}급이면 예시 과정 ${up.k}개가 맞아요.`, `With level ${up.t}, ${up.k} example programs fit.`) : T2.L(`${up.t}급을 따면 ${up.k}개 과정으로 늘어요.`, `With level ${up.t} it becomes ${up.k} programs.`) : n === 0 ? T2.L("모자란 조건은 과정마다 달라요. 대학을 열어 무엇이 모자란지 확인하세요.", "What is missing differs by program. Open a school to see it.") : T2.L("과정을 열면 조건 넷을 하나씩 맞춰 볼 수 있어요.", "Open a program to check all four conditions one by one.");
-  const top2 = n === null ? `<section class="sx-card lapis jb-count"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO8}</button></section>` : `<section class="sx-card lapis jb-count"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc16(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc16(uncheckedNote(T2))}</p>` : ""}<p>${esc16(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO8}</button></section>`;
+  const top2 = n === null ? `<section class="sx-card lapis jb-count"><h2>${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</h2>${T2.needs.length === 2 ? `<p>${T2.L("둘 중 하나라도 비어 있으면 세지 않아요.", "Nothing is counted while either one is empty.")}</p>` : ""}<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO9}</button></section>` : `<section class="sx-card lapis jb-count"><p class="sx-k">${T2.L("지금 조건으로", "With your conditions now")}</p><p class="sx-big"><b>${n}</b><span>${esc17(T2.fitText(n))}</span></p>${uncheckedNote(T2) ? `<p>${esc17(uncheckedNote(T2))}</p>` : ""}<p>${esc17(lead)}</p><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO9}</button></section>`;
   const route = (title, x, visa, body2) => {
-    const st = x.status === "none" ? "" : x.status === "ok" ? `<span class="sx-tag is-ok">${T2.L("조건 맞음", "Fits")}</span>` : tag(x.status, T2);
-    return `<section class="sx-card line"><div class="sx-match-top"><h3>${esc16(title)}</h3>${st}</div><p>${esc16(body2)}</p><p class="sx-src"><b>${T2.L("비자", "Visa")}</b> ${esc16(visa)}</p></section>`;
+    const st = x.status === "none" ? "" : x.status === "ok" ? `<span class="sx-tag is-ok">${T2.L("조건 맞음", "Fits")}</span>` : tag3(x.status, T2);
+    return `<section class="sx-card line"><div class="sx-match-top"><h3>${esc17(title)}</h3>${st}</div><p>${esc17(body2)}</p><p class="sx-src"><b>${T2.L("비자", "Visa")}</b> ${esc17(visa)}</p></section>`;
   };
   const unit = (c) => T2.allExample ? T2.L(`${c}개(예시)`, `${c} example program${c === 1 ? "" : "s"}`) : T2.L(`${c}개`, `${c} program${c === 1 ? "" : "s"}`);
   const none = T2.L("준비된 과정이 아직 없어요.", "No programs are ready yet.");
@@ -13086,15 +13477,15 @@ ${isEmptyProfile(profile2) ? "" : `<p class="sx-fine"><button type="button" clas
 }
 function renderCond(view) {
   const T2 = ctx5(view), profile2 = T2.profile, { persisted = true, text: text2 = {}, errors = {}, store = "tab", storeNote: storeNote2 = "" } = view;
-  const seg2 = (key, options, label2) => `<div class="sx-seg${options.length > 4 ? " is-many" : ""}" role="group" aria-label="${esc16(label2)}">${options.map(([v, l]) => `<button type="button" aria-pressed="${profile2[key] === v}" data-action="studySet" data-key="${key}" data-id="${esc16(v)}">${esc16(l)}</button>`).join("")}</div>`;
-  const field2 = (id, key, label2, unit, value2) => `<div class="sx-field"><label for="${id}">${esc16(label2)}</label><div class="sx-input"><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-action="studyInput" data-key="${key}" value="${esc16(value2)}" aria-describedby="${id}-hint"${errors[key] ? ' aria-invalid="true"' : ""}><span aria-hidden="true">${esc16(unit)}</span></div><p class="sx-hint${errors[key] ? " is-error" : ""}" id="${id}-hint">${esc16(condHint(view.lang, key, !!errors[key]))}</p></div>`;
+  const seg2 = (key, options, label2) => `<div class="sx-seg${options.length > 4 ? " is-many" : ""}" role="group" aria-label="${esc17(label2)}">${options.map(([v, l]) => `<button type="button" aria-pressed="${profile2[key] === v}" data-action="studySet" data-key="${key}" data-id="${esc17(v)}">${esc17(l)}</button>`).join("")}</div>`;
+  const field2 = (id, key, label2, unit, value2) => `<div class="sx-field"><label for="${id}">${esc17(label2)}</label><div class="sx-input"><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="7" data-action="studyInput" data-key="${key}" value="${esc17(value2)}" aria-describedby="${id}-hint"${errors[key] ? ' aria-invalid="true"' : ""}><span aria-hidden="true">${esc17(unit)}</span></div><p class="sx-hint${errors[key] ? " is-error" : ""}" id="${id}-hint">${esc17(condHint(view.lang, key, !!errors[key]))}</p></div>`;
   const gradeText = text2.gradePct ?? (profile2.gradePct === null ? "" : String(profile2.gradePct));
   const fundsText = text2.fundsWon ?? (profile2.fundsWon === null ? "" : String(Math.round(profile2.fundsWon / 1e4)));
   return `<div class="sx jb jb-condpage"><button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK11}${T2.L("대학", "Schools")}</button>
 <header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건", "My conditions")}</h1><p class="sx-lead">${T2.L("넣거나 바꾸면 갈 수 있는 길과 맞는 과정이 바로 따라 바뀌어요.", "Enter or change a value and the routes and matches update right away.")}</p></header>
-${(store === "blocked" || store === "wait") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc16(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
-<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc16(T2.topik(profile2.topik))}</b></span>${seg2("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
-<div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc16(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg2("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
+${(store === "blocked" || store === "wait") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc17(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
+<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc17(T2.topik(profile2.topik))}</b></span>${seg2("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
+<div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc17(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg2("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
 ${field2("sx-grade", "gradePct", T2.L("고등학교 성적 평균", "High school grade average"), "%", gradeText)}
 ${field2("sx-funds", "fundsWon", T2.L("준비한 돈", "Funds prepared"), T2.L("만 원", "× ₩10,000"), fundsText)}
 <p class="sx-fine">${T2.L("누른 칸을 한 번 더 누르면 「아직 안 넣음」으로 돌아가요.", "Press a selected option again to clear it.")}</p>
@@ -13256,7 +13647,7 @@ var DICT = {
 };
 var t = (k) => (DICT[k] || [k, k])[state.lang === "en" ? 1 : 0];
 var pick = (o) => o ? o[state.lang] ?? o.ko : "";
-var esc17 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var esc18 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var goalById = (id) => GOALS.find((g) => g.id === id);
 var oppById = (id) => {
   const demo = OPPORTUNITIES.find((o) => o.id === id);
@@ -13481,12 +13872,12 @@ var STUDY_SCALARS = ["topik", "gradePct", "fundsWon", "education", "target"];
 var STUDY_LISTS = { compare: (x) => x, channelsOff: (x) => x, dates: (x) => x.id, docs: (x) => x.id };
 var hasStudyData = (p) => STUDY_SCALARS.some((k) => p[k] !== null && p[k] !== void 0) || Object.keys(STUDY_LISTS).some((k) => (p[k] || []).length > 0);
 var sameStudy = (a, b) => JSON.stringify(normalizeProfile({ ...a, v: 1 })) === JSON.stringify(normalizeProfile({ ...b, v: 1 }));
-function studyDiff(before, after) {
+function studyDiff(before, after2) {
   return (base) => {
     const out = { ...base };
-    for (const k of STUDY_SCALARS) if (before[k] !== after[k]) out[k] = after[k];
+    for (const k of STUDY_SCALARS) if (before[k] !== after2[k]) out[k] = after2[k];
     for (const [k, id] of Object.entries(STUDY_LISTS)) {
-      const b = new Map((before[k] || []).map((x) => [id(x), x])), a = new Map((after[k] || []).map((x) => [id(x), x]));
+      const b = new Map((before[k] || []).map((x) => [id(x), x])), a = new Map((after2[k] || []).map((x) => [id(x), x]));
       let list = (base[k] || []).filter((x) => !(b.has(id(x)) && !a.has(id(x))));
       for (const [key, v] of a) if (!b.has(key) || JSON.stringify(b.get(key)) !== JSON.stringify(v)) {
         const i = list.findIndex((y) => id(y) === key);
@@ -13512,7 +13903,7 @@ function studyStore() {
   return "tab";
 }
 var studyLocked = () => ["blocked", "wait"].includes(studyStore());
-var STUDY_WRITE_ACTS = /* @__PURE__ */ new Set(["channelShow", "dateToggle", "dateConfirm", "datesClean", "studySet", "studyClear", "pathPick", "docToggle", "studyCompare"]);
+var STUDY_WRITE_ACTS = /* @__PURE__ */ new Set(["channelShow", "dateToggle", "dateConfirm", "datesClean", "studySet", "studyClear", "pathPick", "docToggle", "prepApplied", "studyCompare"]);
 function studyStoreNote() {
   const where = studyStore();
   if (where === "wait") return accL("계정에 저장한 조건을 불러오는 중이에요.", "Loading the conditions saved to your account.");
@@ -13547,12 +13938,12 @@ function studyWrite(next) {
       study.setOwner(studyAcctId);
       S.studyChoice = false;
     }
-    const before = studyProfile(), after = normalizeProfile({ ...next, v: 1 });
+    const before = studyProfile(), after2 = normalizeProfile({ ...next, v: 1 });
     try {
-      studyAcct.write(after, studyDiff(before, after));
+      studyAcct.write(after2, studyDiff(before, after2));
     } catch {
     }
-    return after;
+    return after2;
   }
   if (study.owner() !== studyOwnerNow()) {
     study.clear();
@@ -13569,7 +13960,7 @@ function studyProfile() {
   if (!p) return createProfile();
   return { ...p, compare: p.compare.filter((id) => STUDY_IDS.includes(id)) };
 }
-var STUDY_PAGES = ["today", "path", "univ", "univDetail", "univCompare", "cond", "channels", "post"];
+var STUDY_PAGES = ["today", "prepare", "path", "univ", "univDetail", "univCompare", "cond", "channels", "post"];
 function studyNoticesHtml() {
   if (!STUDY_ON || !studyAcctId || !STUDY_PAGES.includes(S.page)) return "";
   const sn = studyAcct.snapshot();
@@ -13603,7 +13994,7 @@ function commit(next) {
   if (!session.status().canEdit) {
     const err = session.status().error;
     const m = err ? getAccountErrorMessage(err, state.lang) : state.lang === "en" ? "You can't change data right now. Please check the save status in Profile." : "현재는 자료를 바꿀 수 없어요. 내 정보에서 저장 상태를 확인해 주세요.";
-    S.flash = esc17(m);
+    S.flash = esc18(m);
     say(m);
     return false;
   }
@@ -13615,7 +14006,7 @@ function commit(next) {
   } catch (e) {
     state = session.document()?.state || state;
     const m = getAccountErrorMessage(e, state.lang);
-    S.flash = esc17(m);
+    S.flash = esc18(m);
     say(m);
     return false;
   } finally {
@@ -13625,26 +14016,26 @@ function commit(next) {
 function newDraft() {
   return { primaryGoal: state.primaryGoal, interests: [...state.interests || []], secondaryGoals: [...state.secondaryGoals || []], location: state.location || "unknown" };
 }
-var svg11 = (box, sw, p) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+var svg12 = (box, sw, p) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
 var ICON2 = {
-  arrow: svg11(20, 1.7, '<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>'),
-  back: svg11(20, 1.7, '<path d="M16 10H4.5M9 5.5 4.5 10 9 14.5"/>'),
-  out: svg11(20, 1.7, '<path d="M6 14 14 6M7.5 6H14v6.5"/>'),
-  check: svg11(20, 2.4, '<path d="m5 10.4 3.2 3.1L15 6.6"/>')
+  arrow: svg12(20, 1.7, '<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>'),
+  back: svg12(20, 1.7, '<path d="M16 10H4.5M9 5.5 4.5 10 9 14.5"/>'),
+  out: svg12(20, 1.7, '<path d="M6 14 14 6M7.5 6H14v6.5"/>'),
+  check: svg12(20, 2.4, '<path d="m5 10.4 3.2 3.1L15 6.6"/>')
 };
 var TAB_ICON = {
-  today: svg11(24, 1.6, '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.2h16M8.5 3.5v4M15.5 3.5v4"/><path d="M11.9 14.9h.2" stroke-width="2.6"/>'),
-  explore: svg11(24, 1.6, '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'),
-  prepare: svg11(24, 1.6, '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
-  channels: svg11(24, 1.6, '<rect x="4" y="5" width="13" height="14.5" rx="2"/><path d="M17 9h3v8.5a2 2 0 0 1-2 2H6"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>'),
-  univ: svg11(24, 1.6, '<path d="M3.5 9.6 12 4.6l8.5 5"/><path d="M6 11v7.5M10 11v7.5M14 11v7.5M18 11v7.5M3.5 19.5h17"/>'),
-  help: svg11(24, 1.6, '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M10.4 8.9a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1M12 13.4v.1"/>'),
-  profile: svg11(24, 1.6, '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/>')
+  today: svg12(24, 1.6, '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.2h16M8.5 3.5v4M15.5 3.5v4"/><path d="M11.9 14.9h.2" stroke-width="2.6"/>'),
+  explore: svg12(24, 1.6, '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'),
+  prepare: svg12(24, 1.6, '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  channels: svg12(24, 1.6, '<rect x="4" y="5" width="13" height="14.5" rx="2"/><path d="M17 9h3v8.5a2 2 0 0 1-2 2H6"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>'),
+  univ: svg12(24, 1.6, '<path d="M3.5 9.6 12 4.6l8.5 5"/><path d="M6 11v7.5M10 11v7.5M14 11v7.5M18 11v7.5M3.5 19.5h17"/>'),
+  help: svg12(24, 1.6, '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M10.4 8.9a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1M12 13.4v.1"/>'),
+  profile: svg12(24, 1.6, '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/>')
 };
 var SYMBOL = {
-  study: svg11(48, 1.6, '<rect x="11" y="3.5" width="26" height="41" rx="13"/><rect x="15.5" y="8" width="17" height="32" rx="8.5"/><path d="M15.6 16.8h16.8"/><path d="M24 16.8v2.6"/><path d="M16 32.4c4.6-3 11.2-4.6 16.2-2.9"/><circle cx="27.6" cy="24.2" r="1.7"/>'),
-  student: svg11(48, 1.6, '<path d="M24 14.2c-4.7-3.3-11.1-4-17.2-2.7v24.4c6.1-1.3 12.5-.6 17.2 2.7 4.7-3.3 11.1-4 17.2-2.7V11.5c-6.1-1.3-12.5-.6-17.2 2.7z"/><path d="M24 14.2v24.4"/><path d="M11.2 18.6c3-.4 6.1 0 8.6 1M11.2 23.6c3-.4 6.1 0 8.6 1M28.2 19.6c2.5-1 5.6-1.4 8.6-1"/>'),
-  job: svg11(48, 1.6, '<rect x="6.5" y="15.5" width="35" height="25" rx="3.6"/><path d="M18 15.5v-3.4a2.6 2.6 0 0 1 2.6-2.6h6.8a2.6 2.6 0 0 1 2.6 2.6v3.4"/><path d="M6.5 26.5h13.5M28 26.5h13.5"/><rect x="20" y="23.6" width="8" height="6" rx="1.4"/>')
+  study: svg12(48, 1.6, '<rect x="11" y="3.5" width="26" height="41" rx="13"/><rect x="15.5" y="8" width="17" height="32" rx="8.5"/><path d="M15.6 16.8h16.8"/><path d="M24 16.8v2.6"/><path d="M16 32.4c4.6-3 11.2-4.6 16.2-2.9"/><circle cx="27.6" cy="24.2" r="1.7"/>'),
+  student: svg12(48, 1.6, '<path d="M24 14.2c-4.7-3.3-11.1-4-17.2-2.7v24.4c6.1-1.3 12.5-.6 17.2 2.7 4.7-3.3 11.1-4 17.2-2.7V11.5c-6.1-1.3-12.5-.6-17.2 2.7z"/><path d="M24 14.2v24.4"/><path d="M11.2 18.6c3-.4 6.1 0 8.6 1M11.2 23.6c3-.4 6.1 0 8.6 1M28.2 19.6c2.5-1 5.6-1.4 8.6-1"/>'),
+  job: svg12(48, 1.6, '<rect x="6.5" y="15.5" width="35" height="25" rx="3.6"/><path d="M18 15.5v-3.4a2.6 2.6 0 0 1 2.6-2.6h6.8a2.6 2.6 0 0 1 2.6 2.6v3.4"/><path d="M6.5 26.5h13.5M28 26.5h13.5"/><rect x="20" y="23.6" width="8" height="6" rx="1.4"/>')
 };
 var CARD_NO = { study: "01", student: "02", job: "03" };
 var CLIP = '<svg class="clip" viewBox="0 0 22 38" aria-hidden="true" focusable="false"><path d="M5.5 0h11v6.6a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="url(#metal)"/><path d="M7.4 2.2h7.2" stroke="rgba(0,0,0,.18)" stroke-width=".8"/><circle cx="11" cy="12.6" r="3.8" fill="none" stroke="url(#metal)" stroke-width="2"/><rect x="9" y="16.1" width="4" height="4.6" rx="1.2" fill="url(#metal)"/><path d="M11 20.6v6.1a4.6 4.6 0 1 0 4.6-4.6" fill="none" stroke="url(#metal)" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -13655,9 +14046,9 @@ function seal(n = 0) {
 function hang(goal, { i = 0, slot = "mid", radio = false, on = false, action = "", kicker = "", name = "", desc = null, mode = "goal" } = {}) {
   const g = goalById(goal);
   const nm = name || pick(g.label), ds = desc ?? pick(g.description);
-  const bottom = `${kicker ? `<span class="pass-kicker">${esc17(kicker)}</span>` : ""}<span class="pass-name">${esc17(nm)}</span>${ds ? `<span class="pass-desc">${esc17(ds)}</span>` : ""}`;
+  const bottom = `${kicker ? `<span class="pass-kicker">${esc18(kicker)}</span>` : ""}<span class="pass-name">${esc18(nm)}</span>${ds ? `<span class="pass-desc">${esc18(ds)}</span>` : ""}`;
   const face = `<span class="pass-band" aria-hidden="true"></span><span class="pass-face" aria-hidden="true"><span class="pass-top"><span class="pass-brand">PATH</span><span class="pass-no">No.${CARD_NO[goal]}</span></span><span class="pass-symbol">${SYMBOL[goal]}</span><span class="pass-bottom">${bottom}</span></span><span class="pick-mark" aria-hidden="true">${ICON2.check}</span>`;
-  const card2 = radio ? `<button type="button" class="pass goal-choice" role="radio" aria-checked="${on}" tabindex="${on || !S.draft?.primaryGoal && i === 0 ? 0 : -1}" data-action="pickGoal" data-id="${goal}" data-mode="${mode}" aria-label="${esc17(`${pick(g.label)} — ${pick(g.description)}`)}">${face}</button>` : action ? `<button type="button" class="pass" data-action="${action}" data-id="${goal}" data-mode="${mode}" aria-label="${esc17(ds ? `${nm} — ${ds}` : nm)}">${face}</button>` : `<div class="pass" data-mode="${mode}" role="img" aria-label="${esc17(ds ? `${nm} — ${ds}` : nm)}">${face}</div>`;
+  const card2 = radio ? `<button type="button" class="pass goal-choice" role="radio" aria-checked="${on}" tabindex="${on || !S.draft?.primaryGoal && i === 0 ? 0 : -1}" data-action="pickGoal" data-id="${goal}" data-mode="${mode}" aria-label="${esc18(`${pick(g.label)} — ${pick(g.description)}`)}">${face}</button>` : action ? `<button type="button" class="pass" data-action="${action}" data-id="${goal}" data-mode="${mode}" aria-label="${esc18(ds ? `${nm} — ${ds}` : nm)}">${face}</button>` : `<div class="pass" data-mode="${mode}" role="img" aria-label="${esc18(ds ? `${nm} — ${ds}` : nm)}">${face}</div>`;
   return `<div class="hang${S.drop ? " is-drop" : ""}${on ? " is-on" : ""}" data-goal="${goal}" data-i="${i}" data-slot="${slot}"><div class="strap" aria-hidden="true"><span class="strap-print">PATH PATH PATH PATH PATH PATH PATH PATH</span></div>${CLIP}<div class="card-wrap"><span class="card-shadow" aria-hidden="true"></span>${card2}</div></div>`;
 }
 var sec = (title, sub, body2, cls = "") => `<section class="sec${cls ? ` ${cls}` : ""}"><div class="sec-h"><h2>${title}</h2>${sub ? `<span>${sub}</span>` : ""}</div>${body2}</section>`;
@@ -13666,9 +14057,9 @@ function demoBadge(o) {
   if (o?.source === "live") return `<span class="badge">${state.lang === "en" ? "Official job posting" : "공식 채용 공고"}</span>`;
   return `<span class="badge">${t("demo")}</span>`;
 }
-var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc17(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
+var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc18(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
 var findJobEntry = (id) => (jobsFeed.snapshot().jobs || []).find((j) => j.id === id) || (session.document()?.savedJobs || []).find((j) => j.id === id);
-var oppRow = (o) => `<li><button type="button" class="row" data-action="detail" data-id="${esc17(o.id)}"><span><b>${demoBadge(o)}${esc17(pick(o.title))}</b><small>${esc17(pick(o.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
+var oppRow = (o) => `<li><button type="button" class="row" data-action="detail" data-id="${esc18(o.id)}"><span><b>${demoBadge(o)}${esc18(pick(o.title))}</b><small>${esc18(pick(o.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
 var TABS = ["today", "channels", "univ", "explore", "prepare", "help", "profile"].filter((p) => (p !== "univ" || STUDY_ON) && (p !== "channels" || CHANNEL_ON));
 var UNIV_PAGES = ["cond", "univDetail", "univCompare"];
 function shell(main) {
@@ -13677,12 +14068,12 @@ function shell(main) {
   const acct = acctSt.signedIn ? `<button type="button" class="account" data-action="nav" data-page="profile"${S.page === "profile" ? ' aria-current="page"' : ""}>${t("myAccount")}</button>` : `<button type="button" class="account" data-action="accountSignIn">${t("signIn")}</button>`;
   const cur = (p) => navActive(p) ? ' aria-current="page"' : "";
   const tabs = TABS.map((p) => `<button type="button" data-action="nav" data-page="${p}"${cur(p)}>${t(p)}</button>`).join("");
-  const bar = TABS.map((p) => `<button type="button" data-action="nav" data-page="${p}"${cur(p)}>${TAB_ICON[p]}<span>${t(p)}</span></button>`).join("");
+  const bar2 = TABS.map((p) => `<button type="button" data-action="nav" data-page="${p}"${cur(p)}>${TAB_ICON[p]}<span>${t(p)}</span></button>`).join("");
   const lang2 = `<div class="lang" role="group" aria-label="${t("langLabel")}"><button type="button" data-action="setLang" data-id="ko" aria-pressed="${state.lang !== "en"}" lang="ko">한국어</button><span class="lang-sep" aria-hidden="true"></span><button type="button" data-action="setLang" data-id="en" aria-pressed="${state.lang === "en"}" lang="en">English</button></div>`;
   return `<div class="app-shell${nav ? " has-nav" : ""}" data-page="${S.page}"><header class="bar">
 <button type="button" class="logo" data-action="${nav || S.page !== "onboard" ? "nav" : "noop"}" data-page="${nav ? "today" : "onboard"}" aria-label="PATH"><span class="logo-mark" aria-hidden="true"></span>PATH</button>
 ${nav ? `<nav class="tabs" aria-label="${t("navLabel")}">${tabs}</nav>` : ""}<div class="bar-right"><button type="button" class="ask-open" data-action="askOpen"${S.page === "ask" || S.page === "askBrief" ? ' aria-current="page"' : ""}>${t("ask")}</button>${lang2}${acct}</div></header>
-${main}${nav ? `<nav class="tabbar" aria-label="${t("navLabel")}">${bar}</nav>` : ""}</div>`;
+${main}${nav ? `<nav class="tabbar" aria-label="${t("navLabel")}">${bar2}</nav>` : ""}</div>`;
 }
 function navActive(p) {
   return S.page === p || p === "explore" && S.page === "detail" || p === "prepare" && S.page === "editor" || p === "univ" && UNIV_PAGES.includes(S.page) || p === "channels" && S.page === "post" || S.page === "ladder" && p === S.ladderFrom || p === "today" && ["path", "settle", "care", "arrival"].includes(S.page);
@@ -13707,13 +14098,13 @@ function onboard() {
     const cards = GOALS.map((g3, i) => hang(g3.id, { i, slot: ["left", "mid", "right"][i], radio: true, on: d.primaryGoal === g3.id })).join("");
     const g2 = goalById(d.primaryGoal);
     return `<main class="ob" id="main"><div class="ob-title">${notices(true)}<h1 class="title page-title" id="q1" tabindex="-1"><span>${t("obT1")}</span> <span class="title-2">${t("obT2")}</span></h1></div>
-<div class="ob-lead"><p class="lead" id="ob-lead" aria-live="polite">${g2 ? `<b class="lead-pick">${esc17(pick(g2.label))}</b>${esc17(pick(g2.note))}` : t("obLead")}</p></div>
+<div class="ob-lead"><p class="lead" id="ob-lead" aria-live="polite">${g2 ? `<b class="lead-pick">${esc18(pick(g2.label))}</b>${esc18(pick(g2.note))}` : t("obLead")}</p></div>
 <div class="stage ob-stage${d.primaryGoal ? " has-pick" : ""}" role="radiogroup" aria-label="${t("q1")}"><div class="rod" aria-hidden="true"></div>${cards}</div>
 <div class="ob-actions"><button type="button" class="btn" data-action="finish"${d.primaryGoal ? "" : " disabled"}>${t("startCard")} ${ICON2.arrow}</button><button type="button" class="link" data-action="skip">${t("browse")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div>
 <p class="fine ob-fine">${t("obFine")}${d.primaryGoal ? ` <button type="button" class="link link-sm" data-action="step2">${t("fineTune")}</button>` : ""}</p></main>`;
   }
   const g = goalById(d.primaryGoal);
-  const chips = (list, key) => list.map((x) => `<button type="button" class="chip" aria-pressed="${d[key].includes(x.id)}" data-action="toggle" data-key="${key}" data-id="${x.id}">${esc17(pick(x.label))}</button>`).join("");
+  const chips = (list, key) => list.map((x) => `<button type="button" class="chip" aria-pressed="${d[key].includes(x.id)}" data-action="toggle" data-key="${key}" data-id="${x.id}">${esc18(pick(x.label))}</button>`).join("");
   const locs = ["abroad", "korea", "unknown"].map((l) => `<option value="${l}"${d.location === l ? " selected" : ""}>${t(l)}</option>`).join("");
   return `<main class="ob2" id="main"><div class="ob2-card">${hang(g.id, { slot: "mid" })}</div><div class="ob2-main">${notices(true)}<p class="eyebrow">${t("step2")}</p><h1 class="title page-title" tabindex="-1"><span>${t("q2")}</span> <span class="title-2">${t("q2lead")}</span></h1>
 <fieldset class="field"><legend>${t("interests")}</legend><div class="chips">${chips(g.interests, "interests")}</div></fieldset>
@@ -13723,7 +14114,7 @@ function onboard() {
 }
 function stamps(states, descs) {
   const names = ["j1", "j2", "j3"];
-  return `<ol class="stamps" aria-label="${t("stampsLabel")}">${states.map((s, i) => `<li class="stamp is-${s}"${s === "now" ? ' aria-current="step"' : ""}><span class="slot" aria-hidden="true">${s === "done" ? seal(i) : s === "now" ? t("sNow") : `<span class="slot-num">${i + 1}</span>`}</span><h3>${t(names[i])} <span class="stamp-state">${t(s === "done" ? "sDone" : s === "now" ? "sNow" : "sNext")}</span></h3><p>${esc17(descs[i])}</p></li>`).join("")}</ol>`;
+  return `<ol class="stamps" aria-label="${t("stampsLabel")}">${states.map((s, i) => `<li class="stamp is-${s}"${s === "now" ? ' aria-current="step"' : ""}><span class="slot" aria-hidden="true">${s === "done" ? seal(i) : s === "now" ? t("sNow") : `<span class="slot-num">${i + 1}</span>`}</span><h3>${t(names[i])} <span class="stamp-state">${t(s === "done" ? "sDone" : s === "now" ? "sNow" : "sNext")}</span></h3><p>${esc18(descs[i])}</p></li>`).join("")}</ol>`;
 }
 function today() {
   const g = goalById(state.primaryGoal);
@@ -13731,7 +14122,7 @@ function today() {
     const cards = GOALS.map((x, i) => hang(x.id, { i, slot: ["left", "mid", "right"][i], action: "exploreGoal" })).join("");
     return `<main class="home" id="main"><aside class="stage home-stage is-three" aria-label="${t("pickCard")}"><div class="rod" aria-hidden="true"></div>${cards}<div class="home-cap"><span></span><button type="button" class="link" data-action="changeGoal">${t("pickCard")}</button></div></aside>
 <div class="home-main">${notices()}<p class="eyebrow">${t("today")}</p><h1 class="title page-title" tabindex="-1"><span>${t("nT1")}</span> <span class="title-2">${t("nT2")}</span></h1>
-<ul class="goal-list">${GOALS.map((x) => `<li><button type="button" class="goal-row" data-action="exploreGoal" data-id="${x.id}"><span class="goal-sym" data-goal="${x.id}">${SYMBOL[x.id]}</span><span class="goal-txt"><b>${esc17(pick(x.label))}</b><small>${esc17(pick(x.description))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`).join("")}</ul>
+<ul class="goal-list">${GOALS.map((x) => `<li><button type="button" class="goal-row" data-action="exploreGoal" data-id="${x.id}"><span class="goal-sym" data-goal="${x.id}">${SYMBOL[x.id]}</span><span class="goal-txt"><b>${esc18(pick(x.label))}</b><small>${esc18(pick(x.description))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`).join("")}</ul>
 ${pathHtml()}${askCtl.casesHtml()}${upcomingHtml()}${newsHtml()}<div class="home-grid">${sec(t("official"), t("offSub"), officialList("all"))}${sec(t("tools"), "", toolRows())}</div></div></main>`;
   }
   const mine = state.tasks.filter((x) => x.goal === g.id);
@@ -13743,11 +14134,11 @@ ${pathHtml()}${askCtl.casesHtml()}${upcomingHtml()}${newsHtml()}<div class="home
   let card2;
   if (task) {
     const so = oppById(task.sourceId);
-    card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc17(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn" data-action="openTask" data-id="${esc17(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
+    card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc18(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn" data-action="openTask" data-id="${esc18(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
   } else if (allDone) {
     card2 = `<section class="resume is-done"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${t("doneNext")}</span></div><div class="resume-acts"><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${t("exploreMore")} ${ICON2.arrow}</button><button type="button" class="link" data-action="nav" data-page="prepare">${t("viewPrep")}</button></div></section>`;
   } else {
-    card2 = `<section class="resume is-start"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${esc17(pick(g.homeTitle))}</span><span class="resume-s">${esc17(pick(g.steps[0]))}</span></div><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${esc17(pick(g.homeAction))} ${ICON2.arrow}</button></section>`;
+    card2 = `<section class="resume is-start"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${esc18(pick(g.homeTitle))}</span><span class="resume-s">${esc18(pick(g.steps[0]))}</span></div><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${esc18(pick(g.homeAction))} ${ICON2.arrow}</button></section>`;
   }
   const opps = OPPORTUNITIES.filter((o) => o.goal === g.id).slice(0, 2);
   const off = g.id === "job" && jobsFeed.snapshot().status === "disabled" ? `<p class="off"><i aria-hidden="true"></i>${t("jobsOff")}</p>` : "";
@@ -13758,16 +14149,16 @@ ${stamps(st, g.steps.map(pick))}${card2}${g.id === "student" || g.id === "job" ?
 }
 function officialList(goal) {
   const list = OFFICIAL_LINKS.filter((l) => goal === "all" || l.goal === goal || l.goal === null);
-  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc17(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc17(pick(l.title))}</b><small>${esc17(pick(l.summary))} · ${t("checked")} ${esc17(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
+  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc18(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc18(pick(l.title))}</b><small>${esc18(pick(l.summary))} · ${t("checked")} ${esc18(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
 }
 function freshHome(items) {
   const f = freshText(items, /* @__PURE__ */ new Date());
-  return f ? `<p class="fresh">${esc17(pick(f))}</p>` : "";
+  return f ? `<p class="fresh">${esc18(pick(f))}</p>` : "";
 }
-var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc17(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc17(pick(x.title))}</b><small>${esc17(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
+var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc18(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc18(pick(x.title))}</b><small>${esc18(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
 function explore() {
   const f = S.filter;
-  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc17(pick(goalById(id).description))}</button>`).join("");
+  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc18(pick(goalById(id).description))}</button>`).join("");
   const list = OPPORTUNITIES.filter((o) => f === "all" || o.goal === f);
   const full = S.compare.length >= 3;
   let h = head2(t("exploreTitle"), t("explore"), "", t("exploreT2")) + ladderCtl.cardHtml();
@@ -13776,11 +14167,11 @@ function explore() {
   h += `<details class="practice"${S.practiceOpen ? " open" : ""}><summary><span>${t("practice")}</span><small>${t("demoSub")}</small></summary><p class="meta">${t("demoNote")}</p>`;
   h += `<ul class="rows opp-rows">${list.map((o) => {
     const on = S.compare.includes(o.id);
-    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc17(pick(o.title))}</b><small>${esc17(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
+    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc18(pick(o.title))}</b><small>${esc18(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
   }).join("")}</ul>`;
   if (full) h += `<p class="meta">${t("compareMax")}</p>`;
   if (S.compare.length) {
-    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc17(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc17(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
+    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc18(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc18(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
   }
   h += "</details>";
   h += sec(t("official"), t("offSub"), officialList(f));
@@ -13789,24 +14180,30 @@ function explore() {
 function detail() {
   const o = oppById(S.oppId);
   if (!o) return head2(t("missing")) + `<button type="button" class="btn-line" data-action="nav" data-page="explore">${t("backList")}</button>`;
-  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc17(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc17(pick(o.title))}</span></h1><p class="lead">${esc17(pick(o.summary))}</p>${liveLink(o)}
-<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc17(pick(r))}</li>`).join("")}</ol>
-<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc17(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
+  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc18(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc18(pick(o.title))}</span></h1><p class="lead">${esc18(pick(o.summary))}</p>${liveLink(o)}
+<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc18(pick(r))}</li>`).join("")}</ol>
+<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc18(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
 ${sec(t("official"), t("offSub"), officialList(o.goal))}`;
 }
 var statusHtml = (task) => `<span class="status" data-state="${task.confirmedAt ? "done" : "draft"}">${task.confirmedAt ? t("done") : t("draft")}</span>`;
-function prepare() {
-  let h = head2(t("prepareTitle"), t("prepare"), "", t("prepareT2")) + ladderCtl.cardHtml();
-  if (!state.tasks.length) return h + `<p class="empty">${t("noTasks")}</p><div class="actions"><button type="button" class="btn" data-action="nav" data-page="explore">${t("exploreTitle")} ${ICON2.arrow}</button></div>`;
+function tasksHtml() {
+  let h = "";
   for (const g of GOALS) {
     const ts = state.tasks.filter((x) => x.goal === g.id);
     if (!ts.length) continue;
-    h += sec(esc17(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
+    h += sec(esc18(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
       const so = oppById(x.sourceId);
-      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc17(x.id)}"><span><b>${demoBadge(so)}${so ? esc17(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
+      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc18(x.id)}"><span><b>${demoBadge(so)}${so ? esc18(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
     }).join("")}</ul>`);
   }
   return h;
+}
+function prepare() {
+  const journey = STUDY_ON ? renderPrep(prepView()) : "";
+  if (journey) return `${journey}<div class="pv-rest">${tasksHtml()}${ladderCtl.cardHtml()}</div>`;
+  const start = STUDY_ON && !studyLocked() && [null, "study"].includes(state.primaryGoal) ? renderPrepStart(prepView()) : "";
+  const rest = tasksHtml() || (start ? "" : `<p class="empty">${t("noTasks")}</p><div class="actions"><button type="button" class="btn" data-action="nav" data-page="explore">${t("exploreTitle")} ${ICON2.arrow}</button></div>`);
+  return head2(t("prepareTitle"), t("prepare"), "", t("prepareT2")) + start + ladderCtl.cardHtml() + rest;
 }
 var countText2 = (v) => `${String(v || "").length.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")} / 6,000${state.lang === "en" ? "" : "자"}`;
 function editor2() {
@@ -13817,12 +14214,12 @@ function editor2() {
   const st = session.status(), signed = st.signedIn;
   const savedOk = st.canEdit && !st.error;
   let h = `<main class="ed" id="main"><aside class="stage ed-stage" aria-label="${t("source")}"><div class="rod" aria-hidden="true"></div>${hang(goal, { kicker: t("srcK"), name: pick(o.title), desc: "", mode: "source" })}
-<div class="ed-src"><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc17(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc17(o.id)}">${t("reopen")}</button></div></aside>
+<div class="ed-src"><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc18(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc18(o.id)}">${t("reopen")}</button></div></aside>
 <div class="ed-main">${notices(false, true)}<button type="button" class="back" data-action="nav" data-page="prepare">${ICON2.back}${t("backPrep")}</button>
-<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc17(pick(o.prompt))}</span></h1>
-<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc17(pick(r))}</li>`).join("")}</ol>
+<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc18(pick(o.prompt))}</span></h1>
+<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc18(pick(r))}</li>`).join("")}</ol>
 <section class="editor"><div class="field"><label for="body" class="field-label">${t("body")}</label>
-<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc17(task.body)}</textarea>
+<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc18(task.body)}</textarea>
 <div class="field-meta" id="body-hint"><span class="count" id="count">${countText2(task.body)}</span>${savedOk ? `<span class="saved">${ICON2.check}${signed ? t("savedAccount") : t("savedGuest")}</span>` : ""}</div></div>
 <p id="task-status" class="task-status">${statusHtml(task)}</p>
 <label class="check"><input type="checkbox" id="ack"${task.confirmedAt ? " checked" : ""}><span class="box" aria-hidden="true">${ICON2.check}</span><span>${t("confirmCheck")}</span></label>
@@ -13831,8 +14228,8 @@ function editor2() {
 ${S.flash ? `<div id="flash" class="notice flash-inline" role="status">${S.flash}</div>` : ""}<p class="fine">${t("confirmNote")}</p></section>`;
   if (task.confirmedAt) {
     const nx = getNextTask(state);
-    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc17(task.body)}</div>
-<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc17(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
+    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc18(task.body)}</div>
+<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc18(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
   }
   return h + "</div></main>";
 }
@@ -13858,10 +14255,10 @@ Thank you.` : `안녕하세요.
 감사합니다.`;
 }
 function help() {
-  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc17(l)}</option>`).join("");
+  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc18(l)}</option>`).join("");
   return head2(t("helpTitle"), t("help"), t("helpLead"), t("helpT2")) + `<div class="field field-inline"><label for="topic" class="field-label">${t("topic")}</label><select id="topic" class="select" data-action="topic">${opts}</select></div>
 <section class="sec"><div class="sec-h"><h2>${t("template")}</h2><button type="button" class="btn-line" data-action="copy">${t("copy")}</button></div>
-${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc17(helpTemplate(S.help))}</pre></section>
+${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc18(helpTemplate(S.help))}</pre></section>
 ${sec(t("official"), t("offSub"), officialList(S.help === "general" ? "none" : S.help))}
 ${sec(t("tools"), t("offSub"), `<p class="meta">${t("toolsLead")}</p>${toolRows()}`)}`;
 }
@@ -13869,7 +14266,7 @@ function profile() {
   const g = goalById(state.primaryGoal);
   const accSt = session.status();
   return head2(t("profileTitle"), t("profile"), "", t("profileT2")) + renderAccountPanel(accSt, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
-<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc17(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
+<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc18(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
 <section class="settings-group"><h2>${t("location")}</h2><p>${t(state.location || "unknown")}</p></section>
 <section class="settings-group"><h2>${t("lang")}</h2><p>${state.lang === "en" ? "English" : "한국어"}</p></section>
 <section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t("studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t("settleStore")}</p>` : ""}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}</div>`;
@@ -13894,6 +14291,7 @@ var univDetail = () => {
 function resetPathDraft(target) {
   S.admission = {};
   S.serviceFees = {};
+  S.prepStep = null;
   S.pathDraftTarget = target;
 }
 function pathView() {
@@ -13901,6 +14299,7 @@ function pathView() {
   if (S.pathDraftTarget !== view.profile.target) resetPathDraft(view.profile.target);
   return { ...view, admission: S.admission, serviceFees: S.serviceFees, docFull: S.docFull };
 }
+var prepView = () => ({ ...pathView(), step: S.prepStep, admission: { ...S.admission, nationality: S.admission.nationality || "MN", visaApplicationCountry: S.admission.visaApplicationCountry || "MN" } });
 var path = () => renderPath(pathView()) + askCtl.markerHtml();
 var pathHtml = () => STUDY_ON ? renderPathCard(pathView()) : "";
 var univCompare = () => renderUnivCompare(studyView());
@@ -14190,7 +14589,7 @@ function render(focus = true) {
     const sameAccount = ownerAccount(S.tr.owner) !== "" && ownerAccount(S.tr.owner) === ownerAccount(ownerKey());
     if (had) {
       S.tr = null;
-      if (S.page === "translate") S.flash = esc17(trMsg("account"));
+      if (S.page === "translate") S.flash = esc18(trMsg("account"));
     } else S.tr = { ...newTr(S.tr.docId), ...S.tr.loginReturn && sameAccount ? { loginReturn: true } : {} };
   }
   if (S.page === "translate" && (!S.tr || !trDoc())) {
@@ -14201,7 +14600,7 @@ function render(focus = true) {
     const had = S.dc.phase !== "edit" || S.dc.text;
     if (had) {
       S.dc = null;
-      if (S.page === "doccheck") S.flash = esc17(dcMsg("account"));
+      if (S.page === "doccheck") S.flash = esc18(dcMsg("account"));
     } else S.dc = newDc(S.dc.docId);
   }
   if (S.page === "doccheck" && (!S.dc || !dcDoc())) {
@@ -14282,6 +14681,7 @@ function go(page) {
     trReturnClear();
   } else if (!TR_WAIT_PAGES.includes(page)) trReturnClear();
   if (S.page === "path" && page !== "path") S.serviceFees = {};
+  S.prepStep = null;
   S.drop = MOTION && page !== S.page && (page === "onboard" || page === "today");
   S.page = page;
   S.flash = null;
@@ -14571,8 +14971,8 @@ var ACT = {
     if (!hit) return;
     studyWrite(confirmDate(studyProfile(), { id: hit.date.id, start: hit.date.start, end: endDay(hit.date) }));
     render(false);
-    const row3 = root.querySelector(`.sx-dayrow-btn[data-date="${hit.date.id}"]`), fold3 = row3 && row3.closest("details");
-    if (fold3) fold3.open = true;
+    const row3 = root.querySelector(`.sx-dayrow-btn[data-date="${hit.date.id}"]`), fold4 = row3 && row3.closest("details");
+    if (fold4) fold4.open = true;
     (row3 || root.querySelector("#sx-up-h"))?.focus();
     say(accL("바뀐 날짜를 확인했어요.", "Changed date confirmed."));
   },
@@ -14639,11 +15039,11 @@ var ACT = {
       studyWrite(setTarget(cur, null).profile);
       msg = accL("이 과정 준비를 그만했어요. 서류 표시는 남겨 둬요.", "Stopped preparing for this program. Your marks are kept.");
     } else {
-      const set = docsFor(program, cur), keep = set ? set.all.map((d) => d.id) : [];
+      const set = docsFor(program, cur), keep = [...(set ? set.all : []).map((d) => d.id), ...cur.docs.map((d) => d.id).filter(isAppliedMark)];
       const drop = cur.docs.filter((d) => !keep.includes(d.id)).length;
       if (drop && !confirm(accL(`앞 과정에서 표시한 서류 ${drop}개를 지우고 이 과정으로 바꿀까요?`, `Remove ${drop} mark${drop === 1 ? "" : "s"} from the previous program and switch to this one?`))) return;
       studyWrite(setTarget(cur, id, keep).profile);
-      msg = drop ? accL(`이 과정으로 준비해요. 앞 과정의 표시 ${drop}개를 지웠어요.`, `Now preparing for this program. Removed ${drop} earlier mark${drop === 1 ? "" : "s"}.`) : accL("이 과정으로 준비해요. 오늘 화면의 「내 길」에서 서류를 챙길 수 있어요.", "Now preparing for this program. Track the documents in “My path” on Today.");
+      msg = drop ? accL(`이 과정으로 준비해요. 앞 과정의 표시 ${drop}개를 지웠어요.`, `Now preparing for this program. Removed ${drop} earlier mark${drop === 1 ? "" : "s"}.`) : accL("이 과정으로 준비해요. 준비 탭에서 원서부터 입학까지 볼 수 있어요.", "Now preparing for this program. The Prepare tab shows every step from application to your first class.");
     }
     resetPathDraft(studyProfile().target);
     render(false);
@@ -14762,18 +15162,42 @@ var ACT = {
       S.docFull = true;
       render(false);
       root.querySelector(`[data-action="docToggle"][data-id="${id}"]`)?.focus();
-      say(accL("표시가 예순 개라 더 넣을 수 없어요. 다른 과정의 표시를 뺀 뒤 넣어 주세요.", "You already have 60 marks. Remove some from another program first."));
+      say(accL(...PATH_TEXT.full));
       return;
     }
     S.docFull = false;
-    const next = studyWrite(r.profile), t2 = pathTarget({ ...pathView(), profile: next });
+    const next = studyWrite(r.profile), t2 = pathTarget({ ...S.page === "prepare" ? prepView() : pathView(), profile: next });
     render(false);
-    const btn2 = root.querySelector(`[data-action="docToggle"][data-id="${id}"]`), fold3 = btn2 && btn2.closest("details");
-    if (fold3) fold3.open = true;
+    const btn2 = root.querySelector(`[data-action="docToggle"][data-id="${id}"]`), fold4 = btn2 && btn2.closest("details");
+    if (fold4) fold4.open = true;
     btn2?.focus();
     const doc2 = t2 && t2.set.mine.find((d) => d.id === id), c = doc2 ? stageCounts(t2.set, next)[doc2.stage] : null;
     const count = c ? accL(` 이 묶음 ${c.n}/${c.total}.`, ` ${c.n} of ${c.total} in this group.`) : "";
     say((r.on ? accL("준비했어요로 표시했어요.", "Marked as ready.") : accL("표시를 뺐어요.", "Mark removed.")) + count);
+  },
+  // 준비 탭의 단계를 펴고 접는다. 위 단계가 접혀도 누른 단추가 손 밑에 남게 화면을 함께 옮긴다.
+  prepStep(el) {
+    const id = el.dataset.id, top2 = el.getBoundingClientRect?.().top;
+    S.prepStep = el.getAttribute("aria-expanded") === "true" ? "" : id;
+    render(false);
+    const btn2 = root.querySelector(`#pv-${id}`), moved = btn2?.getBoundingClientRect?.().top - top2;
+    btn2?.focus({ preventScroll: true });
+    if (moved) scrollBy(0, moved);
+  },
+  // 원서를 낸 차수를 표시하면 다음 날짜와 다음 단계로 넘어간다.
+  prepApplied(el) {
+    const id = el.dataset.id, cur = studyProfile(), program = STUDY_PROGRAMS.find((p) => p.id === cur.target);
+    if (!program) return;
+    const r = toggleApplied(cur, program, id, /* @__PURE__ */ new Date());
+    S.docFull = r.full;
+    if (!r.full) {
+      studyWrite(r.profile);
+      delete S.admission.roundStart;
+      S.prepStep = null;
+    }
+    render(false);
+    (root.querySelector(`[data-action="prepApplied"][data-id="${id}"]`) || root.querySelector('.pv-btn[aria-expanded="true"]'))?.focus();
+    say(r.full ? accL(...PATH_TEXT.full) : `${r.on ? accL("원서를 냈어요로 표시했어요.", "Marked as applied.") : accL("표시를 뺐어요.", "Mark removed.")} ${root.querySelector("h1").textContent}`);
   },
   studyCompare(el) {
     const id = el.dataset.id, cur = studyProfile(), before = cur.compare.length;
@@ -15354,14 +15778,14 @@ root.addEventListener("click", (e) => {
   if (!el || el.disabled || !ACT[el.dataset.action]) return;
   if (STUDY_WRITE_ACTS.has(el.dataset.action) && studyLocked()) {
     const m = studyStoreNote();
-    S.flash = esc17(m);
+    S.flash = esc18(m);
     render(false);
     say(m);
     return;
   }
   const fail5 = (err) => {
     const m = getAccountErrorMessage(err, state.lang);
-    S.flash = esc17(m);
+    S.flash = esc18(m);
     render(false);
     say(m);
   };
@@ -15456,7 +15880,7 @@ root.addEventListener("input", (e) => {
       studyInput(e.target);
     } catch (err) {
       const m = getAccountErrorMessage(err, state.lang);
-      S.flash = esc17(m);
+      S.flash = esc18(m);
       render(false);
       say(m);
     }
@@ -15593,7 +16017,7 @@ S.draft = newDraft();
 render(false);
 void session.init().catch((err) => {
   const m = getAccountErrorMessage(err, state.lang);
-  S.flash = esc17(m);
+  S.flash = esc18(m);
   render(false);
   say(m);
 }).finally(() => {

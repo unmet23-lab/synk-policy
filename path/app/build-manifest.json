@@ -51,15 +51,15 @@
     },
     {
       "file": "experiences/path-app/admission-plan-ui.mjs",
-      "sha256": "c9b8745e8cd4ac7dc5ad68086f08ed8d6a8f0bcf0e314145887d3729bb18174c"
+      "sha256": "54b24b59279d6a370d79f0a1d59153ac5ec888fe2006a504816f286f7eaaab4f"
     },
     {
       "file": "experiences/path-app/admission-plan.mjs",
-      "sha256": "5b52e6579e6f1925e02c3fc5c1a04ffd68f0fcde9772612302f82f92d3974837"
+      "sha256": "12b5f1a0a9becd913c08b91f710277d363cc2b815254f0c3099435f6fe675f1a"
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "890d13be1c9545535b9379cc043a870a251a5e29209be0bd99d10df348621be7"
+      "sha256": "80ca6dabd5d69ed2ade7e4ccbe4a11118b0b1fabf53cb8055a5a97070fb2b71e"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -67,7 +67,7 @@
     },
     {
       "file": "experiences/path-app/ask-flow.mjs",
-      "sha256": "e6f7030e5f067d4263b4d242a30c4ef1b1f5b5e1b475951a0687b682f3b79c7d"
+      "sha256": "6f8531a9587e8730901efb02d9caeafb1209db8eba927fa8f82ea500e0ad1905"
     },
     {
       "file": "experiences/path-app/ask-help.mjs",
@@ -79,7 +79,7 @@
     },
     {
       "file": "experiences/path-app/ask-sources.mjs",
-      "sha256": "bd9b78e492bdf585cc2a3261a7f0e1de5f1901d1015f4d346c6b5ac3434d8b53"
+      "sha256": "8d4c4303aba8b90627ae80ec4a2d7b94d558888d2a4252887a71c55743151186"
     },
     {
       "file": "experiences/path-app/ask-ui.mjs",
@@ -131,7 +131,7 @@
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
-      "sha256": "fe01d54a33486bb6c2309e34c7f6bbc59ff067108ed74be995c1083ed0105fc1"
+      "sha256": "75250ca15ac16569bd710627b7f2b9f6bee2419c79507f19434beaf251b31da4"
     },
     {
       "file": "experiences/path-app/doc-check.mjs",
@@ -139,7 +139,7 @@
     },
     {
       "file": "experiences/path-app/docs-data.mjs",
-      "sha256": "64422027bc4ac8402c09f25e33fffc5a5afb9a5deed26d2954836ccd6300ae5e"
+      "sha256": "3b70bcb0b94bb9307a0528e5308ef74f48a4b23f17c24687f8ffd890d2c24114"
     },
     {
       "file": "experiences/path-app/document.mjs",
@@ -171,7 +171,11 @@
     },
     {
       "file": "experiences/path-app/path-ui.mjs",
-      "sha256": "19845bd906d127370017c7ac6d41f101926cdbc8b1a22eb46648997eb5ff9aae"
+      "sha256": "170d7d0fdc500ca8ffa97fee878cd127040655ee3ee5e0e64d606e6f49e71330"
+    },
+    {
+      "file": "experiences/path-app/prep-ui.mjs",
+      "sha256": "76e45e0eaacef525f0fdeb294f0dab3f84d269f6fb71d185ef3de72723ef2ee4"
     },
     {
       "file": "experiences/path-app/service-fees-ui.mjs",
@@ -211,11 +215,11 @@
     },
     {
       "file": "experiences/path-app/study-data.mjs",
-      "sha256": "33a79c748ee80206e9d9158ccdc33a05b2afff9c5100a1c0d15f02a1d17b68f4"
+      "sha256": "9b20d7e81259e73c43f2b224090c2d5247a0c930d51b06dafd1a58bddbdc2fc0"
     },
     {
       "file": "experiences/path-app/study-profile.mjs",
-      "sha256": "ac0762e2a127c77ea6155003d1a8dab979ab068971ac7918d5c82c501a498f7f"
+      "sha256": "8c37cbcdaf92e470fa6b96da6ab1579ba816abdb6c790ca51d46363f527a0114"
     },
     {
       "file": "experiences/path-app/study-shape.mjs",
@@ -227,7 +231,7 @@
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "0f8a3281c694e7d678de3492fe741246cecc3c2b3ba2cf9178afa46726dd7a96"
+      "sha256": "4e095a0284c3ff8cdfcc58bcec5efca8a15f72c8af766c1d350a56d117b5c998"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -265,8 +269,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1044403,
-      "sha256": "d0c182204dd5781accc3590be1176280843995f05f481bd2be5f5f38a7d705c7"
+      "bytes": 1091600,
+      "sha256": "e8b87eb72353313e998a0e9e2c48929a0cdf4fd92d12b2d65f04914970aa3066"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -315,8 +319,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 120658,
-      "sha256": "57b8f53761d5d7fe9165de8ddd29e43e5cb85104c0384921a4a5cf4e4ac1f638"
+      "bytes": 125682,
+      "sha256": "abc39df3d65a276bc298fb75681e4533c47bfc7dece59509f44fee19060e4397"
     },
     {
       "name": "config.json",
@@ -326,7 +330,7 @@
     {
       "name": "index.html",
       "bytes": 3655,
-      "sha256": "d8685a66c94e4f281de49c792a243e537e25826db3737cd4cfb40ea7fd71d2a3"
+      "sha256": "b24fc51a5fcf002414b142ab9bc2ab954a362c2f57cc713729bfa319b4b89528"
     }
   ],
   "transformations": [
