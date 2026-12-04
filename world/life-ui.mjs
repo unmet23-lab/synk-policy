@@ -118,30 +118,23 @@ export function createLifeExperience({home,getProgress,show=(title,html,options)
  // 거울 부품(learning.life = worldLearning.life, life-trail.mjs)은 계정 묶음이 넘긴다 — 이 화면 모듈은 브라우저가 묶지 않고 바로 읽으므로
  // Strata(CJS) · 검수 판정(JSON)을 직접 부르지 않는다. 부품이 없으면 거울 없이 레슨만 간다.
  const life=learning?.life&&typeof learning.life.createLifeTrail==='function'?learning.life:null;
- // 새 길(atlasNext — 4-2, 단계 4 §19-1 ①): 셸이 learning.next를 넘긴 문서는 새 판 겉(world-life-next.mjs)이 새 코치(은행 world-life)로 적는다.
- // 판이 바뀌어 코치가 닫히면 이 화면도 안내 한 줄과 함께 닫는다. 입구가 있어도 판은 문서 동안 바뀐다(엔진 · 확인 중 · 지금 판 — 서버 스위치가
- // 꺼진 계정 · 엔진을 못 받은 연습은 지금 판) — 레슨 · 복습 · 안내 연습을 열 때마다 그때의 판으로 이번 시도의 기록부를 고른다: 새 길 · 확인 중이면
- // 새 판 겉(확인 중에는 쌓아 두었다가 코치가 서면 흘려보낸다), 지금 판이면 옛 거울과 옛 코치 준비(합친 끝 판 GB2 · B1). 한 시도의
- // 보임 · 답은 한 기록부에만 간다(한 답을 두 기록부에 쓰지 않는다).
+ // 새 길(4-2, 단계 4 §19-1 ①): 셸이 learning.next를 넘긴 문서(WORLD)는 새 판 겉(world-life-next.mjs)이 새 코치(은행 world-life)로 적는다.
+ // 코치가 아직이면 쌓아 두었다가 서면 흘려보내고, 끝내 열지 못하면 그 시도의 기록만 버린다 — 레슨은 그대로 간다. 판이 바뀌어 코치가 닫히면 이
+ // 화면도 안내 한 줄과 함께 닫는다. 셸 없이 여는 생활 묶음(brand-opening/content/life-standalone.mjs)에는 learning.next가 없어 배움의 거울로 적는다.
  const nextPath=learning?.next&&typeof life?.createLifeNext==='function'?learning.next:null;
- const pathNow=()=>{if(!nextPath)return 'old';let value=null;try{value=nextPath.state?.()??null;}catch{value=null;}return value==='engine'?'engine':value==='old'||value==='disposed'?'old':'checking';};
- const oldTrail=life?life.createLifeTrail({coach:()=>{try{return learning?.coach?.()||null;}catch{return null;}},snapshot:()=>getProgress().exportSnapshot()}):NO_TRAIL;
- const newTrail=nextPath?life.createLifeNext({coach:()=>nextPath.coach(),watch:(made,fn)=>nextPath.retired(made,fn),snapshot:()=>getProgress().exportSnapshot(),note:(axis,detail)=>nextPath.note?.(axis,detail),onRetired:()=>retiredClose()}):null;
- let attemptTrail=null; // 이번 시도의 기록부 — 시도를 열 때(beginAttempt) 정한다. 열기 전의 일은 그때의 판으로.
- const pickTrail=()=>newTrail&&pathNow()!=='old'?newTrail:oldTrail;
- const via=()=>attemptTrail??pickTrail();
- const trail=newTrail?Object.freeze({shown:(...a)=>via().shown(...a),help:(...a)=>via().help(...a),delivery:(...a)=>via().delivery(...a),answer:(...a)=>via().answer(...a),guided:(...a)=>via().guided(...a),release:(...a)=>via().release(...a),
-  metrics:()=>({...via().metrics(),path:pathNow(),record:via()===newTrail?'next':'old'}),dispose(){newTrail.dispose();oldTrail.dispose();}}):oldTrail;
+ const pathNow=()=>{let value=null;try{value=nextPath.state?.()??null;}catch{value=null;}return value==='engine'||value==='failed'?value:'checking';};
+ // 새 길을 열지 못해 복습 판정이 서지 않는 문서의 안내 글 — PC 앱 창이면 셸의 글(휴대폰 · 브라우저로 이끈다), 그 밖에는 잠시 뒤 다시 열어 달라고
+ // 한다. 확인 중이거나 열렸으면 null이다.
+ const closedText=()=>{if(!nextPath||pathNow()!=='failed')return null;let shut=null;try{shut=nextPath.closed?.()??null;}catch{shut=null;}return shut?.pc?`${shut.title}. ${shut.body}`:t('life.reviewFailed');};
+ const book=nextPath?life.createLifeNext({coach:()=>nextPath.coach(),watch:(made,fn)=>nextPath.retired(made,fn),snapshot:()=>getProgress().exportSnapshot(),note:(axis,detail)=>nextPath.note?.(axis,detail),onRetired:()=>retiredClose()})
+  :life?life.createLifeTrail({coach:()=>{try{return learning?.coach?.()||null;}catch{return null;}},snapshot:()=>getProgress().exportSnapshot()}):NO_TRAIL;
+ const trail=nextPath?Object.freeze({...book,metrics:()=>({...book.metrics(),path:pathNow()})}):book;
  const lessonSlot=(attempt,id)=>life?life.lessonSlot(attempt,id):null,reviewSlot=(run,id)=>life?life.reviewSlot(run,id):null;
- // 진도가 앞선 때의 도움 표시를 걷었으면 그 문항의 칸을 두 기록부(옛 거울 · 새 판 겉) 모두에서 놓는다 — 표시는 두 판이 함께 쓰는 진도에 있어, 지금 쓰는
- // 기록부만 놓으면 판을 오간 뒤 다른 기록부가 어제 도움이 붙은 칸을 다시 썼다(지금 판 23:22 해설 → 새 길 → 다음 날 새 길에서 걷음 → 지금 판 답 2판 다시 검수 GA1).
- const releaseReview=key=>{for(const each of new Set([oldTrail,newTrail]))if(each)try{each.release(key);}catch{/* 다음 보임이 새 칸을 연다 */}};
- // 시도를 연다 — 그때의 판으로 기록부를 정한다(위). keep: 시도 가운데(레슨 · 카페 · 복습 문항이 열린 동안)의 안내 연습은 그 시도의 기록부를
- // 그대로 쓴다 — 레슨 도중 판이 바뀌어 다시 고르면 본문항 보임은 앞 기록부에, 답은 뒤 기록부에 가 슬롯을 못 찾고 버려졌다(처리 판 GA1).
- // 그 시도가 옛 거울이면 옛 코치를 준비하고(새 판 겉이면 하지 않는다 — 생활 코치는 셸이 문서 시작 때 연다, §19-1 ⑤ M7) 입구에 판을 다시
- // 묻는다(§19-3 7 — 열 때마다 묻는다, 새 길이 되면 다음 시도부터). 입구가 없는 지금 판(라이브)은 늘 옛 거울 · 옛 코치 준비 — 4-2 앞과 같다.
- // 새 판 겉이면 그 자리에서 코치를 청해 판 바뀜을 듣게 한다 — 첫 문항 전(소개 · 이야기 · 카페 인사)에 판이 내려가도 화면이 닫힌다(합친 끝 판 F7).
- const prepareLearning=({keep=false}={})=>{if(!(keep&&attemptTrail))attemptTrail=newTrail&&pathNow()!=='old'?newTrail:oldTrail;if(attemptTrail!==oldTrail){try{attemptTrail.prepare?.();}catch{/* 판 겉이 첫 일에 다시 청한다 */}return;}try{void learning?.prepare?.();}catch{/* the mirror retries when the coach appears */}if(nextPath)try{void Promise.resolve(nextPath.coach()).catch(()=>{});}catch{/* 다음 시도에 다시 묻는다 */}};
+ // 진도가 앞선 때의 도움 표시를 걷었으면 그 문항의 칸을 놓는다 — 놓지 않으면 어제 도움이 붙은 칸을 다시 쓴다(2판 다시 검수 GA1).
+ const releaseReview=key=>{try{trail.release(key);}catch{/* 다음 보임이 새 칸을 연다 */}};
+ // 시도를 연다 — 새 판 겉이면 그 자리에서 코치를 청해 판 바뀜을 듣게 한다(첫 문항 전 — 소개 · 이야기 · 카페 인사 — 에 판이 바뀌어도 화면이 닫힌다,
+ // 합친 끝 판 F7). 열지 못한 판이면 이 물음이 판을 다시 정한다(§19-3 7). 생활 묶음이면 배움의 거울이 쓸 코치를 준비한다.
+ const prepareLearning=()=>{if(nextPath){try{trail.prepare?.();}catch{/* 판 겉이 첫 일에 다시 청한다 */}return;}try{void learning?.prepare?.();}catch{/* the mirror retries when the coach appears */}};
  // 판이 바뀌어 생활 코치가 닫혔다(새 길) — 열린 레슨 · 복습 화면이면 안내 한 줄과 함께 닫는다(진도는 남아 다시 열면 이어진다, §19-1 ①).
  function retiredClose(){if(ended||!shown)return;try{void getProgress().flush().catch(()=>{});}catch{}home.closePanel();updateHome();home.toast(t('life.next.changed'));}
  const engineItem=(lesson,question,review=false)=>life?life.lifeItem({lesson,question,review}):null;
@@ -155,7 +148,7 @@ export function createLifeExperience({home,getProgress,show=(title,html,options)
   return attempt&&q?lessonSlot(attempt,q.id):null;
  }
  // 튜터 「이 표현 같이 연습」이 복습 원고를 미리 보인다 — 그 복습 문항을 「보임 + 도움」으로.
- function guideTransfer(questionId){prepareLearning({keep:Boolean(context)});const lesson=lessonOfQuestion(questionId),q=lesson?.questions.find(x=>x.id===questionId);if(q)trail.guided(engineItem(lesson,q,true));}
+ function guideTransfer(questionId){prepareLearning();const lesson=lessonOfQuestion(questionId),q=lesson?.questions.find(x=>x.id===questionId);if(q)trail.guided(engineItem(lesson,q,true));}
  // 제품이 새 첫 답으로 저장했을 때만(duplicate:false — 두 번째 탭 · 묵은 화면의 답은 남기지 않는다) 저장된 답 그대로 거울에 적는다.
  // 저장이 던지면 이 줄에 오지 않는다(레슨은 그 오류를 알린다).
  function mirrorAnswer(slot,saved,stored,correctId){
@@ -186,11 +179,11 @@ export function createLifeExperience({home,getProgress,show=(title,html,options)
  // 복습 첫 화면이 열려 있으면 그린 때의 판정 표지(확인 중 · 엔진 · 수 · 목록 · 다음 때) — 판정이 바뀌면 그 화면을 다시 그린다. 진도가 바뀌면
  // 셸이 홈만 새로 그려, 확인 중에 연 복습 화면이 엔진이 서도 「확인 중」으로 남던 것(합친 끝 판 GB1). 새 길 입구가 있는 문서에서만 —
  // 지금 판(입구 없음 · 라이브)은 12/10까지 그대로라, 15초마다 홈을 새로 해도 열린 복습 화면은 다시 그리지 않는다.
- const reviewSign=s=>[s.dueState??'',s.dueCount,(s.dueIds||[]).join(','),s.nextReviewAt??'',new Date().toDateString()].join('|');
+ const reviewSign=s=>[s.dueState==='checking'&&closedText()?'closed':s.dueState??'',s.dueCount,(s.dueIds||[]).join(','),s.nextReviewAt??'',new Date().toDateString()].join('|');
  // 다시 그리기는 튜터의 「표현 도움」 · 「연습하기」 창이 열려 있으면 미룬다(다시 그리면 튜터를 새로 세워 그 창이 닫혔다 — 다음 새로 하기에 다시 본다).
  // 허브 · 팩 화면은 확인 중으로 그린 뒤 판정이 엔진으로 서는 때 한 번만 다시 그린다(복습 줄 · 「복습 보기」 단추 — 합친 끝 판 넘친 #6).
  const tutorBusy=()=>{try{const m=companion?.metrics?.();return !!(m?.guideOpen||m?.practice);}catch{return false;}};
- function updateHome(){if(ended)return;try{const value=summary();if(nextPath&&shown&&!rendering&&reviewMark!==reviewSign(value)&&!tutorBusy()){if(screenView==='review'){review({again:true});return;}if(String(reviewMark).startsWith('checking|')&&value.dueState==='engine'){if(screenView==='packs'){packs({again:true});return;}if(String(screenView).startsWith('pack:')){pack(screenView.slice(5),{again:true});return;}}}home.updateLearning?.(value,{snapshot:getProgress().exportSnapshot(),lessons:LESSONS,preparePractice:prepareHomePractice,completePractice:completeTutorPractice,finishDay:finishTutorDay});onSummary(value);}catch{noteHomeFailure();}}
+ function updateHome(){if(ended)return;try{const value=summary();if(nextPath&&shown&&!rendering&&reviewMark!==reviewSign(value)&&!tutorBusy()){if(screenView==='review'){review({again:true});return;}if(/^(?:checking|closed)\|/.test(String(reviewMark))&&value.dueState==='engine'){if(screenView==='packs'){packs({again:true});return;}if(String(screenView).startsWith('pack:')){pack(screenView.slice(5),{again:true});return;}}}home.updateLearning?.(value,{snapshot:getProgress().exportSnapshot(),lessons:LESSONS,preparePractice:prepareHomePractice,completePractice:completeTutorPractice,finishDay:finishTutorDay});onSummary(value);}catch{noteHomeFailure();}}
  // 홈 그리기가 던지면(요약 읽기 · 홈 갱신) 홈은 앞 그림 그대로이고 계기에 한 줄 센다 — 다시 세운 직후 summary()가 던져 빈 요약이 다음 refresh까지
  // 남는 일을 셀 수 있게(B 전 묶음 13 ② · A 첫날 관찰 ④). 계기는 새 길에만 있다. 코드만 세는 줄(save의 딸린 줄)이라 엔진 꺼짐 판정에 들지 않는다.
  function noteHomeFailure(){try{nextPath?.note?.('save',{ok:false,code:'LIFE_HOME_UPDATE',dependent:true});}catch{}}
@@ -432,7 +425,8 @@ export function createLifeExperience({home,getProgress,show=(title,html,options)
    :`<div class="life-heading life-pack-head" tabindex="-1"><section class="life-poster life-pack-poster">${print(id)}<small class="life-poster-label">PACK ${pad(index+1)} · ${label}</small><strong class="life-poster-word" lang="ko" style="--len:${[...word].length}">${escape(word)}</strong><span class="life-poster-sub life-pack-description">${escape(packTitle(value))} · ${escape(packSub(value))}</span>${meter(done,value.lessons.length)}</section></div>`;
   const nowId=id==='cafe'?null:nowIn(lessons);
   reviewMark=reviewSign(s);paint(packTitle(value),`${cafe}${heading}<div class="life-lesson-list">${lessons.map((l,i)=>lessonRow(l,i+1,{nowId})).join('')}</div><div class="life-library-footer"><button class="quiet-button" data-life-packs>${t('life.toPacks')}</button>${hasReviews?`<button class="quiet-button" data-life-review>${t('life.seeReviews')}</button>`:''}</div>`,{screen:`pack:${id}`,...(again?{keepScroll:true,focus:null,keepFocus:focusedKey()}:{})});}
- function next(){if(!ensureReadable())return;if(onNext)return onNext();const s=summary();if(s.nextLesson)return start(s.nextLesson.id);if(s.dueCount)return review();packs();}
+ // 다음에 할 것은 새 길이 고른다(onNext — 홈의 단추와 같다). 새 길을 열지 못한 문서에서는 고를 수 없으니 다음 레슨을 바로 연다.
+ function next(){if(!ensureReadable())return;if(onNext&&!closedText())return onNext();const s=summary();if(s.nextLesson)return start(s.nextLesson.id);if(s.dueCount)return review();packs();}
  function start(id){if(!ensureReadable())return;const lesson=lessonById(id);if(!lesson)return;place=lesson.packId==='cafe'?'cafe':'life';
   speech.stop();prepareLearning();
   const p=getProgress();p.summary(PACKS,LESSONS);const previous=p.lessonState(id),state=p.startLesson(lesson,{replay:previous.status==='completed'&&previous.cursor===previous.total});
@@ -652,7 +646,9 @@ export function createLifeExperience({home,getProgress,show=(title,html,options)
   return [ago(at),placeAt(record.packId)].filter(Boolean).join(' · ');
  }
  // again: 판정이 바뀌어 열린 화면을 다시 그린다(자리 · 초점은 그대로).
- function review({again=false}={}){if(!ensureReadable())return;place='life';context=null;lastFeedback=null;helped=false;helpBy=null;reviewRun=null;const s=summary();reviewMark=reviewSign(s);const future=Number.isFinite(s.nextReviewAt)?whenOf(s,s.nextReviewAt):'',snapshot=getProgress().exportSnapshot(),checking=s.dueState==='checking',resume=!s.dueCount&&!!s.dueState&&resumableReview();
+ function review({again=false}={}){if(!ensureReadable())return;place='life';context=null;lastFeedback=null;helped=false;helpBy=null;reviewRun=null;const s=summary();reviewMark=reviewSign(s);const future=Number.isFinite(s.nextReviewAt)?whenOf(s,s.nextReviewAt):'',snapshot=getProgress().exportSnapshot(),checking=s.dueState==='checking',shut=checking?closedText():null,resume=!s.dueCount&&!!s.dueState&&resumableReview();
+  // 열지 못한 판은 이 화면을 열 때 한 번 다시 묻는다 — 열리면 판정이 바뀌어 화면을 다시 그린다.
+  if(shut&&!again)try{void nextPath.coach?.();}catch{/* 다음에 열 때 다시 묻는다 */}
   const items=reviewRowsByExpression(s.dueReviews.map(r=>{const l=lessonById(r.lessonId),q=l?.questions.find(x=>x.id===r.questionId);return {korean:expressionOf(l,q).korean,origin:reviewOrigin(r,snapshot)};}));
   const backList=reviewListShape(items);
   // 아직 열린 복습이 없으면 곧 돌아올 표현과 그때를 보인다 — 포스터 한 장만 남은 빈 화면이 「잊을 때쯤 다시」를 가렸다(11-08 프론트 검수).
@@ -677,7 +673,7 @@ export function createLifeExperience({home,getProgress,show=(title,html,options)
     if(upcoming.length>=6)break;
    }
   }
-  paint(t('life.reviewTitle'),`<div class="life-review-summary life-heading" tabindex="-1"><section class="life-poster life-review-poster">${print('review')}<small class="life-poster-label">REVIEW${s.dueCount?` · ${pad(backCount(s))}`:''}</small><h3 class="life-poster-word">${s.dueCount?t('life.reviewWordCount',{n:backCount(s)}):t(future||checking?'life.reviewWordNext':'life.reviewWordNone')}</h3><p class="life-poster-sub">${s.dueCount?s.dueCount>s.dueReviews.length?t('life.reviewSubFirst',{n:s.dueReviews.length}):t('life.reviewSubScenes',{n:s.dueCount}):checking?t('life.reviewChecking'):future?t('life.reviewSubOpens',{date:escape(future)}):t('life.reviewSubNone')}</p></section>${items.length?`<section class="life-review-list" aria-label="${t('life.backWord')}"><p class="life-section-label${listHead()}">${t(s.dueCount>s.dueReviews.length?'life.reviewFirstList':'life.backWord')}</p>${backList.origin?`<p class="life-review-origin">${escape(backList.origin)}</p>`:''}<ul>${backList.rows.map(i=>{const note=[i.origin,i.scenes>1?t('life.reviewScenes',{n:i.scenes}):''].filter(Boolean).join(' · ');return `<li><strong lang="ko">${escape(i.korean)}</strong>${note?`<small>${escape(note)}</small>`:''}</li>`;}).join('')}</ul></section>`:''}${upcoming.length?`<section class="life-review-list" data-upcoming aria-label="${t('life.comingBack')}"><p class="life-section-label${listHead()}">${t('life.comingBack')}</p><ul>${upcoming.map(i=>`<li><strong lang="ko">${escape(i.korean)}</strong><small>${escape(i.when)}</small></li>`).join('')}</ul></section>`:''}${restLine('review')}</div><div class="life-actions">${s.dueCount||resume?`<button class="felt-button" data-life-review-start>${t(resume?'life.continue':'life.reviewStart')} <span aria-hidden="true">→</span></button><button class="quiet-button" data-life-next>${t('life.doNextLesson')}</button>`:`<button class="felt-button" data-life-next>${t('life.doNextLesson')} <span aria-hidden="true">→</span></button><button class="quiet-button" data-life-home>${t('life.toTown')}</button>`}</div>`,{type:'life-review',tutorPhase:s.dueCount?'reviewDue':checking?null:future?'reviewNext':'reviewEmpty',screen:'review',...(again?{keepScroll:true,focus:null,keepFocus:focusedKey()}:{})});
+  paint(t('life.reviewTitle'),`<div class="life-review-summary life-heading" tabindex="-1"><section class="life-poster life-review-poster">${print('review')}<small class="life-poster-label">REVIEW${s.dueCount?` · ${pad(backCount(s))}`:''}</small><h3 class="life-poster-word">${s.dueCount?t('life.reviewWordCount',{n:backCount(s)}):t(future||checking?'life.reviewWordNext':'life.reviewWordNone')}</h3><p class="life-poster-sub">${s.dueCount?s.dueCount>s.dueReviews.length?t('life.reviewSubFirst',{n:s.dueReviews.length}):t('life.reviewSubScenes',{n:s.dueCount}):shut?escape(shut):checking?t('life.reviewChecking'):future?t('life.reviewSubOpens',{date:escape(future)}):t('life.reviewSubNone')}</p></section>${items.length?`<section class="life-review-list" aria-label="${t('life.backWord')}"><p class="life-section-label${listHead()}">${t(s.dueCount>s.dueReviews.length?'life.reviewFirstList':'life.backWord')}</p>${backList.origin?`<p class="life-review-origin">${escape(backList.origin)}</p>`:''}<ul>${backList.rows.map(i=>{const note=[i.origin,i.scenes>1?t('life.reviewScenes',{n:i.scenes}):''].filter(Boolean).join(' · ');return `<li><strong lang="ko">${escape(i.korean)}</strong>${note?`<small>${escape(note)}</small>`:''}</li>`;}).join('')}</ul></section>`:''}${upcoming.length?`<section class="life-review-list" data-upcoming aria-label="${t('life.comingBack')}"><p class="life-section-label${listHead()}">${t('life.comingBack')}</p><ul>${upcoming.map(i=>`<li><strong lang="ko">${escape(i.korean)}</strong><small>${escape(i.when)}</small></li>`).join('')}</ul></section>`:''}${restLine('review')}</div><div class="life-actions">${s.dueCount||resume?`<button class="felt-button" data-life-review-start>${t(resume?'life.continue':'life.reviewStart')} <span aria-hidden="true">→</span></button><button class="quiet-button" data-life-next>${t('life.doNextLesson')}</button>`:`<button class="felt-button" data-life-next>${t('life.doNextLesson')} <span aria-hidden="true">→</span></button><button class="quiet-button" data-life-home>${t('life.toTown')}</button>`}</div>`,{type:'life-review',tutorPhase:s.dueCount?'reviewDue':checking?null:future?'reviewNext':'reviewEmpty',screen:'review',...(again?{keepScroll:true,focus:null,keepFocus:focusedKey()}:{})});
  }
  // 새 길: 그 복습의 생활 단위가 하루 안에 다시 돌아오는가(엔진의 다음 돌아올 때 — 모르면 아니다, §19-1 ④ M4). 지금 판은 늘 아니다(글 그대로).
  const backSoon=id=>{if(!nextPath)return false;let at=null;try{at=nextPath.nextAt?.(id)??null;}catch{at=null;}return Number.isFinite(at)&&at<=Date.now()+86400000;};

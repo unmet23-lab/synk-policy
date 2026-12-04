@@ -200,8 +200,6 @@
     "accountApiUrl": "https://qiwxeddwwnzkwalpsuty.supabase.co"
   },
   "features": {
-    "worldFeedback": true,
-    "atlasNext": true,
-    "atlasNextGuest": true
+    "worldFeedback": true
   }
 }
