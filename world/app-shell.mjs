@@ -34,7 +34,7 @@ const operating=connection.mode==='account';
 // 학습자 응답(WORLD 학습자 응답 설계 §6): 설정값 worldFeedback이 켜졌을 때만 연습 끝 화면의 「이번 연습 어땠어요?」와 「내 계정」의 응답 목록이 있다(기본 꺼짐).
 const responsesOn=connection.features?.worldFeedback===true;
 // Atlas 새 길(재설계 단계 4, 기능 atlasNext — 공개 설정에도 넘긴다, operating-mode.mjs): 켜졌을 때만 새 길 입구(world-atlas-next.mjs)를 처음 쓸 때 받는다.
-// 깃발은 입구를 받는 첫 문이다. 입구는 이 기기가 그 계정의 켜짐 답을 받은 적이 있거나 주소가 청한 문서에만 준다(atlasEntryFor). 계정마다 켜짐은 서버 목록(SYNK_ATLAS_TRAIL)이 정하고 입구가 그 스위치 답으로 판을 정한다 — 깃발만으로 계정이 새 길이라고 보지 않는다.
+// 깃발은 입구를 받는 첫 문이다. 깃발이 켜지면 입구는 모든 계정에 준다(atlasEntryFor — 신판 한 길 3단계, 유호님 12-04). 켜짐은 서버 스위치(SYNK_ATLAS_TRAIL)가 정하고 입구가 그 스위치 답으로 판을 정한다 — 깃발만으로 계정이 새 길이라고 보지 않는다.
 // 꺼지면 이 입구도 엔진(/atlas/loader.mjs)도 받지 않는다(단계4_계획 §6).
 const atlasNextOn=connection.features?.atlasNext===true;
 // 손님 깃발(atlasNextGuest — operating-mode.mjs): 꺼져 있으면 손님 주인에게는 새 길 입구를 주지 않는다(손님은 지금 판 — 계정만 새 길).
@@ -53,20 +53,24 @@ const frontNewEngine=owner=>{
  const mark=read(`synk.atlas.next.${owner}`);
  return mark?.went===true&&mark?.off!==true;
 };
-// 새 길 입구를 이 주인에게 줄까. 깃발 문이 먼저이고, 손님은 손님 깃발을 따른다. 계정은 이 기기가 그 계정의 켜짐 답을 받은 적이 있을 때(입구의
-// SWITCH_MARK 표 on이 참이거나 NEXT_MARK 표지의 went가 참 — went인 기기는 꺼진 뒤에도 입구를 받아, 입구가 꺼짐을 읽고 지금 판으로 돌린다) 또는
-// 이 문서의 주소가 청할 때(?atlasnext=1 — 문서를 열 때 한 번 읽고 적지 않는다)만 참이다. 켜짐 답을 받은 적 없는 기기의 계정은 입구 · 새 길 화면
-// 파일 · 엔진 · 스위치 물음을 받지 않는다(지금 판 그대로). 표 이름과 읽기는 frontNewEngine과 같고, 저장소를 못 읽으면 거짓이다. 입구 세우기
-// (mountLifeLearning)와 게임 문이 읽는다. 앞면 판정(frontNewEngine)은 주소를 보지 않는다 — 「입구를 받을까」와 「지금 새 길인가」는 다른 물음이다.
-const atlasEntryAsked=(()=>{try{return new URLSearchParams(location.search).get('atlasnext')==='1';}catch{return false;}})();
+// 새 길 입구를 이 주인에게 줄까(신판 한 길 3단계 — 유호님 12-04). 깃발 문이 먼저이고, 손님은 손님 깃발을 따른다. 계정은 깃발만 보고 늘 받는다 —
+// 켜짐은 입구가 서버 스위치에 물어 정하고, 답을 받기 전의 연습은 지금 판이다(입구의 판 정하기). 저장소와 주소는 읽지 않는다. 입구 세우기
+// (mountLifeLearning) · 게임 문 · 미리 받기가 읽는다. 앞면 판정(frontNewEngine)은 입구의 판 정하기와 같은 표를 읽는다 — 입구가 켜짐 답을
+// 적기 전에는 앞면이 그대로라, 앞면이 새 길로 보냈는데 입구가 지금 판을 고르는 엇갈림이 없다.
 const atlasEntryFor=owner=>{
  if(!atlasNextOn)return false;
  if(owner==='guest')return atlasNextGuestOn;
- if(atlasEntryAsked)return true;
- let store=null;try{store=globalThis.localStorage??null;}catch{}
- const read=key=>{try{return JSON.parse(store?.getItem(key)??'null');}catch{return null;}};
- return read(`synk.atlas.switch.${owner}`)?.on===true||read(`synk.atlas.next.${owner}`)?.went===true;
+ return true;
 };
+// 새 길 입구와 엔진을 미리 받는다(B 전 묶음 15 뿌리 · 22 방향 1). 전에는 복원 뒤 생활 기록을 세울 때(mountLifeLearning → lazyAtlasNext) 처음 받아,
+// 첫 화면의 「기록 확인 중」과 시작 단추가 이 받기까지 기다렸다. 같은 주소의 import라 lazyAtlasNext와 입구의 entry()가 같은 모듈을 쓰고, 엔진은 로더의
+// SynkAtlas.load()가 한 약속으로 묶는다(입구의 warmEngine — 못 받으면 다음에 다시). 한 문서에 한 번만 받고, 실패는 여기서 삼킨다(쓰는 곳이 제 받기에서
+// 알린다). 입구 모듈을 부르는 곳은 atlasEntryModule 하나다(꺼진 판 증명 — atlas-next-off 시험).
+// 받는 때는 첫 복원이 끝나 주인을 안 바로 뒤다(생활 기록을 세우는 계정 읽기 · 놀이 준비와 나란히). 그 주인에게 입구를 줄 때만(atlasEntryFor) 받는다 —
+// 입구를 받지 않는 꺼진 판과 손님 깃발이 꺼진 손님은 /atlas/를 받지 않는다.
+const atlasEntryModule=()=>import('./world-atlas-next.mjs');
+let atlasWarm=null;
+const warmAtlas=()=>{atlasWarm??=atlasEntryModule().then(module=>module.warmEngine?.()).catch(()=>{});};
 // 받기는 한 번(동시에 불러도 같은 약속), 받는 사이에 닫히면 받은 것을 바로 닫는다 — 주인이 바뀌어 생활 기록을 버릴 때(keep) 떠난 주인의
 // 새 길 코치 · 호스트가 남지 않게(11-12 화면 검수 A6). 받기가 실패하면 다음에 다시 받는다. 첫 실패는 계기에 한 번 남긴다(load · ENTRY_IMPORT —
 // 깃발이 잘못 켜져 입구가 없을 때(404)도 부르는 곳은 지금 판으로 가고, 브라우저는 실패한 모듈을 문서 안에서 다시 받지 않는다. 설계 주인 11-23 조건 1).
@@ -83,7 +87,7 @@ function lazyAtlasNext(owner){
  // 호스트)과 옛 손님 기록(옛 손님 코치를 열어 쓰기 임대 안에서 다시 판단해 비운다 — 4-5 코드 검수 GA1). 입구가 비우기에서만 부른다. 새 길이 꺼진
  // 셸은 입구 모듈을 받지 않으므로 이 문도 받지 않는다.
  const oldDoorsOf=m=>m.oldEngineDoors?.({openGame:()=>worldLearning.engine.createGame({gameId:'world-home',storage:window.localStorage}),host:()=>window.SYNKLearningHost||null});
- const load=()=>loading??=import('./world-atlas-next.mjs').then(m=>{made=m.createAtlasNext({owner,lang:currentLang,label:id=>{if(String(id).startsWith('sit-'))return situationName(id);const key=`position.skill.${id}`;return hasString(key)?t(key):null;},presentation:()=>life.education?.presentation?.()??null,trail:trailOf(m),oldEngine:oldDoorsOf(m)});made.reopened?.(detail=>{for(const fn of [...reopeners])try{fn(detail);}catch{}});if(disposed){made.dispose();return made;}for(const [kind,outcome] of early.splice(0))try{made.note(kind,outcome);}catch{}if(gaveOld){gaveOld=false;for(const fn of [...reopeners])try{fn({reason:'loaded'});}catch{}}return made;},error=>{loading=null;gaveOld=true;if(!entryFailed&&!disposed){entryFailed=true;early.push(['load',{ok:false,code:'ENTRY_IMPORT'}]);}throw error;});
+ const load=()=>loading??=atlasEntryModule().then(m=>{made=m.createAtlasNext({owner,lang:currentLang,label:id=>{if(String(id).startsWith('sit-'))return situationName(id);const key=`position.skill.${id}`;return hasString(key)?t(key):null;},presentation:()=>life.education?.presentation?.()??null,trail:trailOf(m),oldEngine:oldDoorsOf(m)});made.reopened?.(detail=>{for(const fn of [...reopeners])try{fn(detail);}catch{}});if(disposed){made.dispose();return made;}for(const [kind,outcome] of early.splice(0))try{made.note(kind,outcome);}catch{}if(gaveOld){gaveOld=false;for(const fn of [...reopeners])try{fn({reason:'loaded'});}catch{}}return made;},error=>{loading=null;gaveOld=true;if(!entryFailed&&!disposed){entryFailed=true;early.push(['load',{ok:false,code:'ENTRY_IMPORT'}]);}throw error;});
  return {async practiceCoach(pool){if(disposed)return null;const entry=await load();return disposed?null:entry.practiceCoach(pool);},createPracticeNextSession:(...args)=>made.createPracticeNextSession(...args),
   listeningOf:item=>made.listeningOf(item),
   // 생활 화면의 코치(4-2 — 은행 world-life, 단계4_계획 §19-1 ①). 지금 판이면 null.
@@ -143,6 +147,7 @@ client=new WorldClient({onChange:()=>{if(shellOpen)onClientChange();else shellMi
 window.addEventListener('pagehide',()=>{if(shellOpen)return;shellHidden=true;authBoundary++;account?.stop();});
 // 결과·오류를 그 자리에서 받아 둔다(미처리 거절 없음). 판단은 시도한 인증 경계로 한다(restoreCurrent).
 const initialRestore=attemptRestore();
+initialRestore.then(()=>{if(atlasEntryFor(client.snapshot?.accountId||'guest'))warmAtlas();});
 const home=window.__synkHome||(await import(worldUrl('brand-opening/home.mjs'))).home;
 // 계정 기록이 서기 전에 고른 화면 언어 — 고른 때의 주인과 함께 두고, 그 주인의 계정 복원이 한 번만 존중하고 비운다
 // (손님 때 고른 것은 처음 서는 계정 기록이 쓴다, display-language-sync.mjs restoreDisplayLanguage choice).
@@ -220,6 +225,10 @@ function restoreCurrent(attempt){
 }
 // 계정 수명(E01): 지금 주인(계정 id·손님)·세대의 생활 자원은 이 세션이 세우고 버린다. 앱 셸은 무엇을 만들지만 넘기고,
 // WorldClient가 바뀔 때마다 onClientChange가 맞춘다(life.sync). 그리기(renderStatus)는 자원을 만들거나 버리지 않는다.
+// 홈에 마지막으로 그린 생활 요약(life-ui의 onSummary). 같은 주인을 다시 세울 때(창으로 돌아옴 · 게임 뒤 · 다시 잇기) 이 요약을 두고 상태만 바꿔 단다 —
+// 레슨 수 · 지도가 0으로 떨어지지 않게(B 전 묶음 13 ③ · 23). 주인이 바뀌면 버리고 빈 요약으로 비운다(앞 주인의 수가 보이지 않게).
+let homeLife=null;
+const lifeHomeSummary=(owner,status)=>homeLife?.owner===owner?{...homeLife,status}:{owner,completed:0,total:LESSONS.length,packs:PACKS,nextLesson:null,resume:false,dueCount:0,status};
 const life=createLifeSession({
  identity:()=>({owner:client.snapshot?.accountId||'guest',generation:client.generation}),
  openPort:({owner,guard,onStatus})=>operating?account.prepareLifeProgress({storage:localStorage,onStatus})
@@ -229,12 +238,15 @@ const life=createLifeSession({
  prepareHost:({owner,guard})=>owner==='guest'?null:operating?account.prepareGame({target:window}).then(()=>null,()=>null):createLocalWorldLearningHost({owner,guard,target:window,storage:localStorage}),
  readAnswers:({owner})=>operating&&owner!=='guest'?account.topicAnswers?.():null,
  mountView:mountLifeLearning,
- // 새 기록마다 2단(world-push)에 지금 주인을 알린다(같은 주인이면 아무것도 하지 않는다).
- onLoading:({owner})=>{worldPush?.setAccount(owner==='guest'?null:owner);home.updateLearning?.({owner,completed:0,total:LESSONS.length,packs:PACKS,nextLesson:null,resume:false,dueCount:0,status:{phase:'loading'}});},
+ // 새 기록마다 2단(world-push)에 지금 주인을 알린다(같은 주인이면 아무것도 하지 않는다). 홈은 확인 중이다 — 같은 주인이면 앞 요약 그대로, 주인이
+ // 바뀌었으면 빈 요약이다(시작 단추는 확인 중이라 막힌다 — 15).
+ onLoading:({owner})=>{worldPush?.setAccount(owner==='guest'?null:owner);if(homeLife?.owner!==owner)homeLife=null;home.updateLearning?.(lifeHomeSummary(owner,{phase:'loading'}));},
  onStatus:status=>{refreshLife();if(status.phase==='conflict'&&!life.recoveryShown&&home.openPanel().startsWith('life-'))showLifeRecovery();},
  onReady:()=>{restoreTutor();refreshLife();openReminderLink();},
  onAnswers:()=>life.education?.refresh(),
- onError:error=>home.toast(error.message||'생활 진도를 확인하지 못했어요.'),
+ // 세우기가 실패하면 확인 중을 거두고 읽지 못한 상태로 둔다(튜터는 「내 계정」으로 안내한다 — B 전 묶음 13 ③ · 23). 다음 학습을 누르면 다시 세운다(openLife).
+ // 기록을 이미 세운 뒤(onReady 안)의 실패는 알림만 띄운다 — 선 기록 위에 읽지 못한 그림을 덧칠하면 openLife가 다시 세우지 않아 다음 새로 고침까지 남는다.
+ onError:error=>{home.toast(error.message||'생활 진도를 확인하지 못했어요.');const owner=life.owner;if(owner&&!life.mounted)home.updateLearning?.(lifeHomeSummary(owner,{phase:'unreadable'}));},
 });
 // 학습 알림 2단 · 앱을 닫아도 받기(world-push.mjs, 설계 qa/push-reminders-20261022): 설정값 worldPush가 켜졌을 때(기본 꺼짐), 계정 모드의 웹에서만
 // (PC 앱 창은 푸시 서비스가 없다). 꺼져 있으면 2단의 줄·안내·상태 읽기가 모두 없다. 서비스 워커는 WORLD 뿌리(/world/world-push-sw.js, 범위 /world/)다.
@@ -468,7 +480,7 @@ function mountLifeLearning({owner,progress,keep}){
  let education=null,reminders=null;
  // Atlas 새 길(기능 atlasNext — 4-2 생활, 단계4_계획 §19-1 ① · ⑤): 입구를 생활 화면보다 먼저 세운다. 문서 시작 때 생활 코치를 열어(M7 — 홈의 첫 그림을
  // 막지 않는다) 진도에 「돌아온 복습」 판정을 넣고(world-life-next watchLifeDue — 홈 칩 · 튜터 · 홈 후보 · 알림이 같은 목록을 읽는다), 생활 화면은 옛 거울 대신
- // 새 판 겉으로 적는다(learning.next). 꺼진 판과 켜짐 답을 받은 적 없는 기기의 계정은 입구 · 엔진을 받지 않는다(지금 판 그대로 — atlasEntryFor).
+ // 새 판 겉으로 적는다(learning.next). 꺼진 판(깃발 없음)과 손님 깃발이 꺼진 손님은 입구 · 엔진을 받지 않는다(지금 판 그대로 — atlasEntryFor).
  const atlasNext=atlasEntryFor(owner)?keep('atlasNext',lazyAtlasNext(owner)):null;
  const lifeDue=atlasNext&&progress&&typeof worldLearning.life.watchLifeDue==='function'?keep('lifeDue',worldLearning.life.watchLifeDue({open:()=>atlasNext.lifeCoach(),retired:(coach,fn)=>atlasNext.retired(coach,fn),reopened:fn=>atlasNext.reopened(fn),progress,lessons:LESSONS,note:(kind,outcome)=>atlasNext.note(kind,outcome)})):null;
  const lifeNext=lifeDue?{coach:()=>lifeDue.coach(),retired:(coach,fn)=>atlasNext.retired(coach,fn),note:(kind,outcome)=>atlasNext.note(kind,outcome),nextAt:id=>lifeDue.nextAt(id),state:()=>lifeDue.state()}:null;
@@ -478,7 +490,7 @@ function mountLifeLearning({owner,progress,keep}){
   judge:(snapshot,now)=>lifeDue.judge(snapshot,now),answers:()=>life.answers,openGames:()=>operating&&!client.snapshot?guestGames():null,
   // 줄이 없는 날(다 한 날 · 상한 날)의 「다음 연습」은 생활 팩으로 · 홈 계획을 새로 그린 뒤 보고 있는 허브 포스터를 맞춘다(§20-8).
   packs:()=>life.ui?.packs?.(),painted:()=>life.ui?.syncToday?.()}:null;
- const ui=keep('ui',createLifeExperience({home,getProgress:()=>life.progress,asset:path=>worldUrl('brand-opening/assets/'+path),show:(title,html,options)=>show(title,html,options.type,{eyebrow:options.eyebrow,nav:options.nav}),onSummary:()=>{education?.refresh();queueMicrotask(repaintWritingRow);},onNext:()=>education?.next(),presentation:()=>education?.presentation(),
+ const ui=keep('ui',createLifeExperience({home,getProgress:()=>life.progress,asset:path=>worldUrl('brand-opening/assets/'+path),show:(title,html,options)=>show(title,html,options.type,{eyebrow:options.eyebrow,nav:options.nav}),onSummary:value=>{if(value?.owner===owner)homeLife=value;education?.refresh();queueMicrotask(repaintWritingRow);},onNext:()=>education?.next(),presentation:()=>education?.presentation(),
   // TOPIK II를 목표로 저장한 학생(이번 주 계획이 TOPIK II)은 쓰기 연습 줄이 생활 팩 위에 온다(10-22 — 첫 연락 메일·신청 페이지가 약속하는 무료 연습). 그 밖에는 아래 줄 그대로.
   leadRows:print=>education?.examType?.()==='topik2'?writingRow(print):'',
   moreRows:print=>[education?.planRow?.(print),education?.examType?.()==='topik2'?'':writingRow(print),speakingModule?.speakingRow?.(print),reminders?.askMarkup()].filter(Boolean).join(''),positionTotal:()=>education?.positionTotal?.(),
@@ -697,7 +709,9 @@ function openSpeaking(button){
 // 생활 진도 통로가 저장 충돌·거절 상태면 그 확인 창부터(openLife·openExamLink).
 const lifeBlocked=()=>{const status=life.port?.status();return !!status&&(status.phase==='conflict'||!!status.rejected);};
 async function openLife(method,...args){
- const ready=life.ensure(),epoch=life.epoch;await ready;
+ let ready=life.ensure(),epoch=life.epoch;await ready;
+ // 지금 기록을 세우지 못했으면(onError — 홈은 읽지 못한 상태) 한 번 다시 세운다. 그 사이 기록이 바뀌었으면 열지 않는다.
+ if(epoch===life.epoch&&!life.mounted&&!life.closed){ready=life.reload();epoch=life.epoch;await ready;}
  const ui=life.ui;
  if(epoch!==life.epoch||!ui)return;
  if(lifeBlocked()){showLifeRecovery();return;}

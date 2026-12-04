@@ -201,6 +201,7 @@
   },
   "features": {
     "worldFeedback": true,
-    "atlasNext": true
+    "atlasNext": true,
+    "atlasNextGuest": true
   }
 }
