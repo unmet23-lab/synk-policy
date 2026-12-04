@@ -1,0 +1,163 @@
+{
+  "edition": "0.1.1",
+  "version": "0.1.1",
+  "release": true,
+  "commit": "36012b2940bd37c257555be74dea216c5b143281",
+  "dirty": false,
+  "builder": {
+    "esbuild": "0.28.1"
+  },
+  "files": {
+    "atlas.mjs": {
+      "bytes": 226053,
+      "sha256": "7040e6a475053bc15ad407e9f9b9b159a49178cd2261216ef71ed0fec4936d07",
+      "gzipBytes": 80599
+    },
+    "LICENSES.txt": {
+      "bytes": 1100,
+      "sha256": "b55141fabbedb46adc897701786a9a64dacd15ec6d2f72515c6fcb3e528173cf",
+      "gzipBytes": 679
+    }
+  },
+  "entry": {
+    "loader.js": {
+      "bytes": 4965,
+      "sha256": "64eb7ee915bbecfea0dd59ea3360690aefe55f255e0ed218ccc7ac1b295d3c03",
+      "gzipBytes": 1960
+    },
+    "loader.mjs": {
+      "bytes": 404,
+      "sha256": "2d06b86832552907d4843f372bd47bde0fb31d7ba03028cdba59551ec136a403",
+      "gzipBytes": 304
+    }
+  },
+  "thirdParty": [
+    {
+      "name": "ts-fsrs",
+      "version": "5.4.2",
+      "license": "MIT"
+    }
+  ],
+  "map": {
+    "edition": 8,
+    "skillsEdition": 1,
+    "hash": "4cb904f38c230871",
+    "files": {
+      "index.json": {
+        "bytes": 528174,
+        "sha256": "83983fe4f5aa5334f16e189608fcdf4c59b87fa025250d9c54c9ab57a0133395",
+        "gzipBytes": 73162
+      },
+      "units.json": {
+        "bytes": 13569,
+        "sha256": "61931594143c904ae8f3ef59f913441bd3baed9a1bdf343f40055919be160dfc",
+        "gzipBytes": 2832
+      },
+      "words.json": {
+        "bytes": 63220,
+        "sha256": "da2540f0dc1ba4c15c550f44f905c2ed7756009ac8ffa597214f10f505c6dfec",
+        "gzipBytes": 16255
+      },
+      "items/blank-slice.json": {
+        "bytes": 6331,
+        "sha256": "8ea1f6931591c911b29e0839233ca413521b6d11da7945e8c32292307e2f1406",
+        "gzipBytes": 1423
+      },
+      "items/drama-pilot.json": {
+        "bytes": 772,
+        "sha256": "c04b0a77d83fa4eb9047c4393d24f02c2c23ebcb3858c2fe2b21ec8b8011674f",
+        "gzipBytes": 360
+      },
+      "items/entry-check.json": {
+        "bytes": 8683,
+        "sha256": "93d23e9af09e48698b32998a4455c9cd3174aab2ad2916ce3e802522322c4636",
+        "gzipBytes": 1562
+      },
+      "items/hangul-stage.json": {
+        "bytes": 30599,
+        "sha256": "022e4a0445d5e9ab8b9e9a3ac1adb6be7631d1b83b63857d416e088031faabe0",
+        "gzipBytes": 3630
+      },
+      "items/korean-racing.json": {
+        "bytes": 308627,
+        "sha256": "b7f60fd23922e6dbc4e244ff92b88769283193a9eda506eda589f8abfda17844",
+        "gzipBytes": 41793
+      },
+      "items/korean-rhythm.json": {
+        "bytes": 16256,
+        "sha256": "5fd5e77a97738597383129166048fa54a8714ad7a1c186d3c85ecce63cac89a8",
+        "gzipBytes": 2644
+      },
+      "items/korean-runner.json": {
+        "bytes": 5719,
+        "sha256": "2702d81b766fbd2e8df10ca8436f440e5057dda22801c1733eff7045b085cf90",
+        "gzipBytes": 1228
+      },
+      "items/order-rush.json": {
+        "bytes": 5037,
+        "sha256": "2120d95c6f55954bbeefe13d89844641b338592ae780326a182168a7cae614c6",
+        "gzipBytes": 1240
+      },
+      "items/order-rush-beginner.json": {
+        "bytes": 2555,
+        "sha256": "3b750f6cc554661e30d89621085d7810dadb7264a77babe63fc38169bfbb6b2b",
+        "gzipBytes": 681
+      },
+      "items/snap-words.json": {
+        "bytes": 13258,
+        "sha256": "a932decb63e85db6f731eae4b9ea8b81f79b34c494362ed296a66167ae4470ee",
+        "gzipBytes": 2316
+      },
+      "items/story-classroom.json": {
+        "bytes": 2614,
+        "sha256": "a296da11ca89bafbc8e21b51c4cdd9b5d35e81918d11b1ce7b3c0cd4f607aa09",
+        "gzipBytes": 774
+      },
+      "items/subway-rush.json": {
+        "bytes": 10874,
+        "sha256": "316b676700b0929f18b21aedc70f712dc3fefbec501ae1e40d6f2932d4ee97c9",
+        "gzipBytes": 1876
+      },
+      "items/synk-town-reading.json": {
+        "bytes": 7267,
+        "sha256": "a3f5787d6e2140e3f87fba913b72e98dcab89176758dc1e02d7e463881919e11",
+        "gzipBytes": 1481
+      },
+      "items/talk-rally.json": {
+        "bytes": 9182,
+        "sha256": "21adcf865b1a8c825210a8bc331bc42168289113cee990aa05be38689252bbc3",
+        "gzipBytes": 2061
+      },
+      "items/topik-items.json": {
+        "bytes": 98650,
+        "sha256": "917f53ce6259559cda8c9885ad7f55e5e7145a08eefda1f871bd9fdcd5d934c2",
+        "gzipBytes": 15529
+      },
+      "items/word-magic.json": {
+        "bytes": 1506,
+        "sha256": "3feda7b1682267e3b8bd9a3a312137a48becf7b550d8c13f5f4ad203eba0a859",
+        "gzipBytes": 605
+      },
+      "items/world-life.json": {
+        "bytes": 52213,
+        "sha256": "9f767b300febe94ac058a4202ba98b05c2efb71cca29ee73f75c5396f11de15f",
+        "gzipBytes": 7438
+      },
+      "items/world-speaking.json": {
+        "bytes": 1990,
+        "sha256": "384cbaed3b63c115c616d1932708d32bb9b26c5963ba86af35de10b260a2d2ba",
+        "gzipBytes": 808
+      },
+      "items/world-writing.json": {
+        "bytes": 3207,
+        "sha256": "848802b7bd44ec90a1aff7992e9df05d9c14bb79764bd87230ff6af5387e13ad",
+        "gzipBytes": 804
+      },
+      "items/korean-racing-diagnostic.json": {
+        "bytes": 2766,
+        "sha256": "9925633388b4f6d930ce33c29c4e161184297c00fb063a5a22f16cc6cc8e8927",
+        "gzipBytes": 800
+      }
+    }
+  }
+}

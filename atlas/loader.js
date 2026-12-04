@@ -2,7 +2,7 @@
    const coach = SynkAtlas.coach(options); await coach.ready; — 계약은 packages/atlas/README.md */
 (() => {
   'use strict';
-  const EDITION = '0.1.0';
+  const EDITION = '0.1.1';
   const METHODS = [
     'recommend',
     'present',
