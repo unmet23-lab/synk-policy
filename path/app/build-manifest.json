@@ -59,7 +59,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "80ca6dabd5d69ed2ade7e4ccbe4a11118b0b1fabf53cb8055a5a97070fb2b71e"
+      "sha256": "40719f269d80282100eff4b477c161055bd341bad56ac261b7a759f6e0a569ea"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -127,7 +127,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "d065d8841d731ef459893e988766e6243b2b94dbfe8f675367ff645b49e2d029"
+      "sha256": "21d6812232b39ac5ee03151342e071331eecd63eb2a9191abbe8e0bf534fe959"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -139,7 +139,7 @@
     },
     {
       "file": "experiences/path-app/docs-data.mjs",
-      "sha256": "b9f24161b7c5b8176e7d65bc5645c1f6f39a5d5c4c55440ef99c89418575b2e4"
+      "sha256": "4b345cfcea53fcb6064dc736b760fcffda3a56fb32e0f48b48c96bf0fb5ab3d0"
     },
     {
       "file": "experiences/path-app/document.mjs",
@@ -171,7 +171,7 @@
     },
     {
       "file": "experiences/path-app/path-ui.mjs",
-      "sha256": "170d7d0fdc500ca8ffa97fee878cd127040655ee3ee5e0e64d606e6f49e71330"
+      "sha256": "226bfcc8bd45331c3ff793d3b87882371cef511f94125c137c7edd6b4a6e0eaf"
     },
     {
       "file": "experiences/path-app/prep-ui.mjs",
@@ -215,7 +215,7 @@
     },
     {
       "file": "experiences/path-app/study-data.mjs",
-      "sha256": "7344fb6671820e6fd7f6bcec07eebb126205ec0723f28beddc6731ea0a0f468d"
+      "sha256": "a1d2283745b5e4d416024c29dc5475874dbf915e8fbbbaed56a30a08c62c343c"
     },
     {
       "file": "experiences/path-app/study-profile.mjs",
@@ -227,11 +227,11 @@
     },
     {
       "file": "experiences/path-app/study-ui.mjs",
-      "sha256": "0d7fe331ea32b668afe5104e388eb79c99b60869250a75321935abb3a9ad6909"
+      "sha256": "665c06ca84154a59998eb7b5192a4700c75a3ee5fd93cba8d39469cdfc388b57"
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "4e095a0284c3ff8cdfcc58bcec5efca8a15f72c8af766c1d350a56d117b5c998"
+      "sha256": "33a67d4500c6f67e29180283817f1fb7e38289c8f2c8263943a60dfdaad6778b"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -269,8 +269,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1091600,
-      "sha256": "420c9828d4669af9e062b4f533d394f68bfb77f56f364167efcbe60ed11308aa"
+      "bytes": 1095886,
+      "sha256": "7df6e109d00ae452dc623352881113f48183ea471711988d7079b8865e470807"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -319,8 +319,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 125682,
-      "sha256": "abc39df3d65a276bc298fb75681e4533c47bfc7dece59509f44fee19060e4397"
+      "bytes": 125983,
+      "sha256": "08e155df10c5a075d4972676d6d65bb9ffd1426374a431fb4e1e616bced98779"
     },
     {
       "name": "config.json",
@@ -330,7 +330,7 @@
     {
       "name": "index.html",
       "bytes": 3655,
-      "sha256": "2feb3218706458cc5f79cc57d404b2018568b6b60a41892ea1bbce7bad9a677e"
+      "sha256": "3a81165258c635e37930de8b1f3e94d3230fae6494c4cde34acec5a74c2493e5"
     }
   ],
   "transformations": [

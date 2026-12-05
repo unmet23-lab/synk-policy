@@ -235,9 +235,9 @@ var GOALS = [
     homeTitle: { ko: "과정을 비교하고 지원 자료를 준비해요", en: "Compare programs and prepare your application" },
     note: { ko: "학교와 과정을 비교하고, 지원 서류와 물어볼 질문을 정리하는 화면으로 시작해요.", en: "Start by comparing schools and programs, then organize documents and questions." },
     steps: [
-      { ko: "학교 · 과정 예시를 둘러보고 비교해요.", en: "Browse and compare school and program examples." },
-      { ko: "지원 이유와 학업 경험을 내 말로 적어 두어요.", en: "Write your reasons and study background in your own words." },
-      { ko: "내가 확인하고, 실제 지원은 학교의 공식 창구로 해요.", en: "Review it yourself; apply through the school’s official channel." }
+      { ko: "대학이 공개한 요강으로 과정을 비교해요.", en: "Compare programs using the guides universities publish." },
+      { ko: "고른 과정에 내는 원서 서류를 하나씩 챙겨요.", en: "Gather the application documents your program asks for, one by one." },
+      { ko: "접수와 발표, 다음 날짜는 학교 공식 창구에서 직접 확인해요.", en: "Check applications, results and next dates on the school’s official channels yourself." }
     ],
     homeAction: { ko: "과정 비교하기", en: "Compare programs" },
     defaultLocation: "abroad",
@@ -4923,6 +4923,17 @@ function annualizeWon(won2, period, { semestersPerYear, paidSemesters } = {}) {
   }
   return won2 * count;
 }
+var MNT_RATE = Object.freeze({ perWon: 2.73, rateDate: "2026-12-05", source: Object.freeze({ title: L2("몽골은행 공식 환율", "Bank of Mongolia official exchange rate"), url: "https://www.mongolbank.mn/en/currency-rates" }) });
+var MNT_STALE_DAYS = 14;
+var MNT_PER_WON_RANGE = Object.freeze([1, 6]);
+function mntRateAt(rate, now = /* @__PURE__ */ new Date()) {
+  if (!rate || typeof rate !== "object" || typeof rate.perWon !== "number" || !(rate.perWon >= MNT_PER_WON_RANGE[0] && rate.perWon <= MNT_PER_WON_RANGE[1])) return null;
+  if (!isDay(rate.rateDate) || !rate.source || !rate.source.url || !rate.source.title) return null;
+  const t2 = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  const age = Math.floor((t2 + 9 * 36e5) / 864e5) - Date.parse(rate.rateDate + "T00:00:00Z") / 864e5;
+  return age >= -1 && age <= MNT_STALE_DAYS ? rate : null;
+}
+var wonToMnt = (won2, rate) => rate && Number.isFinite(won2) ? Math.round(won2 * rate.perWon) : null;
 var PROGRAMS = Object.freeze([
   {
     id: "example-a-ug",
@@ -5169,8 +5180,8 @@ var PROGRAMS = Object.freeze([
       { kind: "insurance", won: 1e5, period: "oneTime" }
     ],
     costsNote: L2(
-      "수강료는 한 학기 1,100,000원이고 한 해 네 학기예요. 처음 한 번 전형료 · 교재비 100,000원과 보험료 100,000원을 더 내요(요강의 한 해 합계 4,600,000원). 기숙사 2인실 관리비는 대학 정규 학기(방학 제외) 한 학기에 809,000원이고 식비는 따로예요. 연수는 방학에도 이어져 한 해 기숙사비를 알 수 없어서 합계에 넣지 않았어요.",
-      "Tuition is ₩1,100,000 per term, four terms a year. You also pay a one-time ₩100,000 for application and textbooks and ₩100,000 for insurance (the guide’s yearly total is ₩4,600,000). The double-room dormitory fee is ₩809,000 per regular university semester (excluding vacations), with meals extra. Language terms continue through vacations, so the yearly dormitory cost is unknown and not included in the total."
+      "수강료는 한 학기 1,100,000원이고 한 해 네 학기예요. 처음 한 번 전형료 · 교재비 100,000원과 보험료 100,000원을 더 내요(요강의 한 해 합계 4,600,000원). 기숙사 2인실 관리비는 대학 정규 학기(방학 제외) 한 학기에 833,000원이고 식비는 따로예요(한 학기 하루 한 끼 491,000원, 세 끼 1,170,000원). 연수는 방학에도 이어져 한 해 기숙사비를 알 수 없어서 합계에 넣지 않았어요.",
+      "Tuition is ₩1,100,000 per term, four terms a year. You also pay a one-time ₩100,000 for application and textbooks and ₩100,000 for insurance (the guide’s yearly total is ₩4,600,000). The double-room dormitory fee is ₩833,000 per regular university semester (excluding vacations), with meals extra (₩491,000 per semester for one meal a day, ₩1,170,000 for three). Language terms continue through vacations, so the yearly dormitory cost is unknown and not included in the total."
     ),
     scholarship: [],
     scholarshipNote: L2(
@@ -5178,19 +5189,22 @@ var PROGRAMS = Object.freeze([
       "The guide lists no scholarship for the language program itself. If you complete two or more terms and enter Wonkwang University as an undergraduate, the first semester’s tuition is fully waived."
     ),
     applyOpens: null,
-    applyRounds: [["2026-12-01", "2026-12-24"]],
-    applyNote: L2("봄학기 서류 접수는 2026-12-01부터 12-24까지예요. 수업은 2027-03-02에 시작해요. 일정은 바뀔 수 있어요.", "Documents for the spring term are accepted from 2026-12-01 to 12-24. Classes start on 2027-03-02. Dates may change."),
+    applyRounds: [["2026-12-01", "2026-12-28"]],
+    applyNote: L2(
+      "봄학기 서류 접수는 2026-12-01부터 12-28까지예요. 수업은 2027-03-02에 시작해요. 이번 접수를 놓치면 여름학기(2027-06-02 개강) 접수가 2027-03-02부터 03-30까지예요. 일정은 바뀔 수 있어요.",
+      "Documents for the spring term are accepted from 2026-12-01 to 12-28. Classes start on 2027-03-02. If you miss it, the summer term (classes from 2027-06-02) takes applications from 2027-03-02 to 03-30. Dates may change."
+    ),
     afterApply: after("2027-03-02", [
-      ["2026-12-01", ["2026-12-28", "2026-12-31"], "2027-01-04", ["2027-01-04", "2027-01-08"]]
+      ["2026-12-01", ["2026-12-30", "2026-12-31"], "2027-01-05", ["2027-01-05", "2027-01-10"]]
     ], {
-      interview: L2("서류를 통과한 사람만 봐요. 전화나 화상으로도 보고, 부모님과 통화할 때도 있어요.", "Only for applicants who pass document review. It can be by phone or video call, and the center may also call your parents."),
+      interview: L2("서류평가(12-28~12-29) 다음에 봐요. 본인이 직접 봐야 하고, 대리 면접이나 유학원과 함께 본 것이 드러나면 합격이 취소돼요.", "Held after document review (12-28 to 12-29). You must take it yourself; a stand-in or an agency sitting in cancels the admission."),
       letter: L2("등록금을 낸 뒤에 줘요.", "Issued after you pay tuition."),
-      start: L2("수업을 시작하고 14일 안에 한국에 들어오지 못하면 등록이 취소돼요.", "If you cannot enter Korea within 14 days of the first class, your registration is cancelled.")
+      start: L2("개강하고 7일 안에 한국에 들어오지 못하면 등록이 취소돼요(전쟁 같은 특별한 경우는 빼고).", "If you cannot enter Korea within 7 days of the first class, your registration is cancelled (except in special cases such as war).")
     }),
     accreditation: accredited("certified"),
     checkedAt: "2026-12-05",
     postedAt: "2026-11-21",
-    source: { title: L2("2026 원광대학교 한국문화교육센터 모집요강", "Wonkwang University Korean Culture Education Center admissions guide, 2026"), url: "https://ipsi.wku.ac.kr/detail.do?menuurl=8pYtphfeWm2Bb85hdKCTcQ%3D%3D&board_seq=7060" }
+    source: { title: L2("2027학년도 원광대학교 한국문화교육센터 모집요강", "Wonkwang University Korean Culture Education Center admissions guide, 2027"), url: "https://kocult.wku.ac.kr/?page_id=842" }
   },
   {
     id: "jj-ug",
@@ -6042,20 +6056,20 @@ var WKU_UG = freeze({
   deadlines: []
 });
 var WKU_LANG = freeze({
-  source: freeze({ title: L3("2026 원광대학교 한국문화교육센터 모집요강", "Wonkwang University Korean Culture Education Center admissions guide, 2026"), url: "https://ipsi.wku.ac.kr/detail.do?menuurl=8pYtphfeWm2Bb85hdKCTcQ%3D%3D&board_seq=7060" }),
+  source: freeze({ title: L3("2027학년도 원광대학교 한국문화교육센터 모집요강", "Wonkwang University Korean Culture Education Center admissions guide, 2027"), url: "https://kocult.wku.ac.kr/?page_id=842" }),
   id: "docs-wku-lang",
   intake: "2027-spring",
   checkedAt: "2026-12-05",
-  term: L3("2026학년도 요강의 2027 봄학기 일정", "Spring 2027 dates from the 2026 guide"),
+  term: L3("2027학년도 요강의 봄학기 일정", "Spring term dates from the 2027 guide"),
   ask: L3("원광대 한국문화교육센터(063-850-5504, 요강 문의처)", "Wonkwang University Korean Culture Education Center (+82-63-850-5504, from the guide)"),
   how: L3("원본과 사본을 나눠 우편이나 방문으로 내요. 전형료 · 교재비는 100,000원이고 처음 입학할 때 한 번 내요.", "Submit originals and copies by post or in person. The application and textbook fee of ₩100,000 is paid once, at first entry."),
   howShort: L3("우편이나 방문으로 내요.", "Submit by post or in person."),
   mail: L3("54538 전북 익산시 익산대로 460 원광대학교 국제교류처 한국문화교육센터", "Center for Korean Language & Cultures, Wonkwang University, 460 Iksan-daero, Iksan, Jeonbuk 54538, South Korea"),
-  status: L3("2026학년도 요강이에요. 2027 봄학기 일정은 이 요강의 일정표에서 읽었어요.", "This is the 2026 guide; the spring 2027 dates come from its schedule table."),
+  status: L3("2027학년도 요강이에요. 원문은 센터 누리집에 그림으로 올라와 있어요.", "This is the 2027 guide. The original is posted as images on the center’s website."),
   rules: [L3("한국어나 영어가 아닌 서류는 한국어나 영어 번역본을 함께 내요.", "Documents not in Korean or English need a Korean or English translation.")],
   unclear: [],
   docs: [
-    doc("wku-lang-form", "apply", L3("입학지원서(사진 3.5 × 4.5cm)", "Application form (photo 3.5 × 4.5 cm)"), { from: L3("대학의 모집요강 쪽에서 서식을 내려받아요.", "Download the form from the university’s guide page.") }),
+    doc("wku-lang-form", "apply", L3("입학지원서(사진 3.5 × 4.5cm)", "Application form (photo 3.5 × 4.5 cm)"), { from: L3("한국문화교육센터 누리집의 「지원 서류」에서 서식을 내려받아요.", "Download the form from “Application Documents” on the center’s website.") }),
     doc("wku-lang-essay", "apply", L3("자기소개서(학업계획 포함)", "Self-introduction (with study plan)")),
     doc("wku-lang-passport", "apply", L3("여권 사본", "Passport copy"), { due: tag("6개월 이상 남은 여권", "At least 6 months left"), when: L3("여권이 6개월 이상 남아 있어야 해요.", "At least 6 months of passport validity.") }),
     doc("wku-lang-family", "apply", L3("가족관계증명서", "Family relation certificate"), { paper: BOTH, brief: L3("지원자와 부모(또는 배우자)가 모두 나오지 않으면 공증을 붙여요.", "If you and your parents (or spouse) are not all listed, attach a notarization."), note: L3("원본과 사본이에요. 지원자와 부모(또는 배우자)가 모두 나오지 않으면 공증을 붙여요.", "Original and copy. If you and your parents (or spouse) are not all listed, attach a notarization.") }),
@@ -6063,7 +6077,6 @@ var WKU_LANG = freeze({
     doc("wku-lang-grad", "apply", L3("마지막으로 다닌 학교의 졸업증명서(고등학교 이상)", "Graduation certificate (high school or higher)"), { paper: BOTH, note: L3("원본과 사본이에요.", "Original and copy.") }),
     doc("wku-lang-transcript", "apply", L3("마지막으로 다닌 학교의 성적증명서", "Transcript from your last school"), { paper: BOTH, note: L3("원본과 사본이에요.", "Original and copy.") }),
     doc("wku-lang-verify", "apply", L3("학력인증보고서(아포스티유)", "Diploma verification report (apostille)"), { paper: ORIGINAL, due: tag("비자 신청 전 3개월 안 발급", "Within 3 months of the visa application"), brief: APOSTILLE, when: L3("비자 신청일부터 3개월 안에 발급된 것", "Issued within 3 months of the visa application"), note: L3("아포스티유 원본이에요.", "Original apostille.") }),
-    doc("wku-lang-translator", "apply", L3("번역자 확인서(출입국 서식)", "Translator confirmation form (immigration form)"), { only: only("번역본을 내는 사람만", "Only if you submit translations") }),
     doc("wku-lang-bank", "admitted", L3("은행잔고증명서", "Bank balance certificate"), { paper: ORIGINAL, due: tag("비자 신청 전 30일 안 발급", "Within 30 days of the visa application"), brief: L3("본인 명의로 800만 원 이상이에요.", "In your own name, ₩8,000,000 or more."), when: L3("비자 신청일 기준 30일 안에 발급된 것", "Issued within 30 days of the visa application"), note: L3("원본이에요. 본인 명의로 800만 원(6,500달러) 이상이에요. 합격한 뒤에 내요. 비자 묶음의 예치증명서와는 명의 · 기한 · 부수가 다를 수 있어요.", "Original, in your own name, ₩8,000,000 (USD 6,500) or more. Submit after admission. Owner, validity and copies can differ from the visa deposit certificate.") })
   ],
   deadlines: []
@@ -8424,6 +8437,11 @@ function renderPathCard(view) {
   const { card: next, applied } = planSummary(t2, T2);
   const progress = c.total && !applied ? `<span class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-hidden="true"></progress><span>${T2.L(`원서 서류 ${c.n}/${c.total} 표시`, `Application documents ${c.n} of ${c.total} marked`)}</span></span>` : "";
   return `<section class="sx sx-today" aria-labelledby="sx-path-h"><h2 class="sx-h" id="sx-path-h">${T2.L("내 길", "My path")}</h2><button type="button" class="sx-pathcard" data-action="nav" data-page="${applied ? "prepare" : "path"}"><span class="sx-pathcard-main"><small>${T2.L("준비 중인 과정", "Preparing for")}</small><b>${esc8(T2.pick(t2.program.name))}${t2.program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</b>${progress}<small>${esc8(next)}</small></span><span class="sx-go" aria-hidden="true">${GO2}</span></button></section>`;
+}
+function pathCardStage(view) {
+  const T2 = ctx2(view), t2 = pathTarget(view, T2);
+  if (!t2) return null;
+  return planSummary(t2, T2).applied ? "applied" : "picked";
 }
 function renderPathPick(view, program) {
   const T2 = ctx2(view);
@@ -13212,6 +13230,13 @@ function ctx5(view) {
   const pick2 = (o) => o ? en ? o.en : o.ko : "";
   const pair2 = (a) => en ? a[1] : a[0];
   const won2 = (n) => en ? `₩${n.toLocaleString("en-US")}` : n < 1e4 ? `${n.toLocaleString("ko-KR")}원` : n % 1e4 === 0 ? `${(n / 1e4).toLocaleString("ko-KR")}만 원` : `${Math.floor(n / 1e4).toLocaleString("ko-KR")}만 ${(n % 1e4).toLocaleString("ko-KR")}원`;
+  const rate = mntRateAt(view.mntRate === void 0 ? MNT_RATE : view.mntRate, now);
+  const mnt = (n) => {
+    const v = wonToMnt(n, rate);
+    if (!v || v < 0) return "";
+    const man = Math.round(v / 1e4);
+    return en ? `≈ ₮${(man * 1e4).toLocaleString("en-US")}` : `약 ${man.toLocaleString("ko-KR")}만 투그릭`;
+  };
   const topik = (n) => n === null || n === void 0 ? L9("아직 안 넣음", "Not entered") : n === 0 ? L9("성적 없음", "No score yet") : L9(`TOPIK ${n}급`, `TOPIK level ${n}`);
   const programs = view.programs || PROGRAMS;
   const rules = view.rules || rulesAt(RULES, now);
@@ -13226,8 +13251,9 @@ function ctx5(view) {
     const [, m, day] = d.split("-").map(Number);
     return L9(`${m}월 ${day}일`, `${MON3[m - 1]} ${day}`);
   };
-  return { now, en, L: L9, pick: pick2, pair: pair2, won: won2, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
+  return { now, en, L: L9, pick: pick2, pair: pair2, won: won2, rate, mnt, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
 }
+var mntNote = (T2) => T2.rate ? `<p class="sx-fine" data-mnt-rate="${esc17(T2.rate.rateDate)}">${T2.L(`투그릭은 몽골은행 공식 환율(${T2.md(T2.rate.rateDate)}, 1원에 ${T2.rate.perWon.toFixed(2)}투그릭)로 셈한 대략의 금액이에요. 환율은 날마다 바뀌니, 잔고를 준비할 때는 은행에 그날 금액을 물어보세요.`, `Tugrik amounts are approximate, using the Bank of Mongolia official rate (${T2.md(T2.rate.rateDate)}, ₮${T2.rate.perWon.toFixed(2)} per won). Rates change every day, so ask your bank for that day’s amount when you prepare your balance.`)} <a href="${esc17(T2.rate.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(T2.rate.source.title))}${newTab5(T2)}</a></p>` : "";
 var tag3 = (status, T2) => `<span class="sx-tag is-${status}">${T2.pair(STATUS[status])}</span>`;
 var meter = (match, T2) => `<span class="sx-meter" role="img" aria-label="${esc17(match.items.map((i) => `${T2.pair(KEY_NAME[i.key])} ${T2.pair(STATUS[i.status])}`).join(", "))}">${match.items.map((i) => `<i class="is-${i.status}"></i>`).join("")}</span>`;
 var exampleTag = (p, T2) => p.example ? `<span class="sx-tag wait">${T2.L("예시", "Example")}</span>` : "";
@@ -13385,7 +13411,7 @@ function renderUnivDetail(view) {
     else if (i.status === "check") more = `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건에 넣기", "Enter it in my conditions")}${NEXT2}</button>`;
     else if (i.key === "topik" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}급을 더 올리면 맞아요.`, `${i.gap} more level${i.gap === 1 ? "" : "s"} to meet this.`)}</p>`;
     else if (i.key === "grade" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}%가 모자라요.`, `${i.gap}% short.`)}</p>`;
-    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag3(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc17(needText(i, T2))}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc17(mineText(i, T2))}</dd></div></dl>${more}</li>`;
+    return `<li><div class="sx-match-top"><b>${T2.pair(KEY_NAME[i.key])}</b>${tag3(i.status, T2)}</div><dl class="sx-match-grid"><div><dt>${T2.L("필요한 것", "Needed")}</dt><dd>${esc17(needText(i, T2))}${i.key === "finance" && i.need !== null && T2.mnt(i.need) ? `<small>${T2.mnt(i.need)}</small>` : ""}</dd></div><div><dt>${T2.L("내 것", "Mine")}</dt><dd>${esc17(mineText(i, T2))}</dd></div></dl>${more}</li>`;
   }).join("");
   const pct = Math.round(c.rate * 100);
   const schNote = c.scholarship ? c.stepTopik === 0 ? T2.L(`신입생 모두에게 주는 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship every freshman receives.`) : c.rate === null ? T2.L(`한국어 ${c.stepTopik}급 장학금 ${T2.won(c.scholarship)}을 뺀 값이에요.`, `After the ${T2.won(c.scholarship)} scholarship for TOPIK level ${c.stepTopik}.`) : T2.L(`한국어 ${c.stepTopik}급 장학금 ${pct}%를 뺀 값이에요.`, `After the ${pct}% scholarship for TOPIK level ${c.stepTopik}.`) : !p.scholarship.length ? T2.L("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship.") : profile2.topik === null ? T2.L("한국어 급수를 넣으면 장학금을 빼서 보여 줘요.", "Enter your Korean level to subtract the scholarship.") : p.scholarshipNote ? T2.L("지금 급수로 정해진 장학금은 없어요. 아래 장학금 안내를 확인하세요.", "No fixed scholarship at your current level. See the scholarship note below.") : T2.L("지금 급수로는 장학금이 없어요.", "No scholarship at your current level.");
@@ -13403,8 +13429,8 @@ ${p.example ? `<p class="sx-lead">${T2.L("화면을 미리 보이려고 넣은 �
 ${acc}${p.applyNote ? `<p class="sx-note is-box"><b>${T2.L("원서 접수", "Applications")}</b> ${esc17(T2.pick(p.applyNote))}</p>` : ""}${view.pathPick || ""}
 <h2 class="sx-h">${T2.L("내 조건과 맞춰 보기", "Compare with my conditions")} ${meter(m, T2)}</h2><ul class="sx-match">${items}</ul>${note(p.requiresNote)}
 <h2 class="sx-h">${T2.L("한 해에 드는 돈", "Cost for one year")} ${exampleTag(p, T2)}</h2>
-<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b><small>${esc17(schNote)}</small></div>
-<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc17(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${next}
+<div class="sx-hero-num"><small>${costLabel(c, T2)}</small><b>${T2.won(c.total)}</b>${T2.mnt(c.total) ? `<small class="sx-mnt">${T2.mnt(c.total)}</small>` : ""}<small>${esc17(schNote)}</small></div>
+<ul class="sx-money"><li><span>${p.level === "language" ? T2.L("수업료", "Tuition") : T2.L("등록금", "Tuition")}</span><span>${T2.won(c.tuition)}</span></li><li${c.dorm === null ? ' class="is-unknown"' : ""}><span>${T2.L("기숙사", "Dormitory")}${p.dormLabel && c.dorm !== null ? `<small>${esc17(T2.pick(p.dormLabel))}</small>` : ""}</span><span>${c.dorm === null ? unknownCost("dorm") : T2.won(c.dorm)}</span></li><li${c.living === null ? ' class="is-unknown"' : ""}><span>${T2.L("생활비", "Living costs")}</span><span>${c.living === null ? unknownCost("living") : T2.won(c.living)}</span></li>${c.scholarship ? `<li class="minus"><span>${T2.L("장학금", "Scholarship")}</span><span>− ${T2.won(c.scholarship)}</span></li>` : ""}</ul>${missingNote}${small(p.costsNote)}${small(p.scholarshipNote)}${mntNote(T2)}${next}
 <div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 바꿔 보기", "Change my conditions")}</button><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="studyCompare" data-id="${esc17(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교에 담기", "Add to compare")}</button></div>
 ${profile2.compare.length >= 2 ? `<button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO9}</button>` : ""}${promise2(T2)}</div>`;
 }
@@ -13429,18 +13455,18 @@ ${row3(T2.L("지금 급수 장학금", "Scholarship at your level"), (p) => {
   })}
 ${row3(costsWord, (p) => {
     const c = programCost(profile2, p);
-    return `<b>${T2.won(c.total)}</b>${c.missing.length ? `<small>${esc17(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
+    return `<b>${T2.won(c.total)}</b>${T2.mnt(c.total) ? `<small>${T2.mnt(c.total)}</small>` : ""}${c.missing.length ? `<small>${esc17(T2.L(`${c.missing.length === 2 ? "기숙사 · 생활비" : c.missing[0] === "dorm" ? "기숙사비" : "생활비"} 빠짐`, `excludes ${c.missing.map((k) => k === "dorm" ? "dormitory" : "living costs").join(" and ")}`))}</small>` : ""}`;
   })}${row3(T2.L("필요한 한국어", "Korean needed"), (p) => needKorean(p, T2))}
 ${row3(T2.L("필요한 성적", "Grades needed"), (p) => p.requires.gradePct ? `${p.requires.gradePct}%` : T2.L("조건 없음", "None"))}${row3(T2.L("잔고 증명", "Proof of funds"), (p) => {
     const i = matchProgram(profile2, p, T2.rules).items[3];
-    return i.need === null ? T2.L("확인 필요", "To check") : T2.won(i.need);
+    return i.need === null ? T2.L("확인 필요", "To check") : `${T2.won(i.need)}${T2.mnt(i.need) ? `<small>${T2.mnt(i.need)}</small>` : ""}`;
   })}
 ${row3(T2.L("원서 접수", "Applications"), (p) => esc17(opens(p, T2)))}${row3(T2.L("내 조건", "My conditions"), (p) => {
     const m = matchProgram(profile2, p, T2.rules);
     return `${m.okCount} / 4${meter(m, T2)}`;
   })}
 ${row3(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare")}</span>`, (p) => `<button type="button" class="sx-link" data-action="studyCompare" data-id="${esc17(p.id)}">${T2.L("빼기", "Remove")}<span class="sr-only"> ${esc17(T2.pick(p.name))}</span></button>`)}</tbody></table></div>
-<p class="sx-fine">${anyMissing ? T2.L("「확인된 비용의 합」은 한 해 금액을 알 수 있는 비용만 더하고 지금 급수의 장학금을 뺀 값이에요. 빠진 비용이 과정마다 달라서, 합계만 보지 말고 칸마다 견주어 보세요.", "“Confirmed costs” adds only the yearly costs that are known and subtracts the scholarship at your current level. Missing costs differ by program, so compare row by row rather than by the total alone.") : T2.L("「내가 낼 돈」은 지금 내 한국어 급수의 장학금을 뺀 값이에요.", "“What you pay” subtracts the scholarship for your current Korean level.")}${list.some((p) => p.example) ? ` ${T2.L("예시 과정의 금액은 실제 대학의 것이 아니에요.", "Amounts for example programs are not from a real university.")}` : ""}</p>${promise2(T2)}</div>`;
+<p class="sx-fine">${anyMissing ? T2.L("「확인된 비용의 합」은 한 해 금액을 알 수 있는 비용만 더하고 지금 급수의 장학금을 뺀 값이에요. 빠진 비용이 과정마다 달라서, 합계만 보지 말고 칸마다 견주어 보세요.", "“Confirmed costs” adds only the yearly costs that are known and subtracts the scholarship at your current level. Missing costs differ by program, so compare row by row rather than by the total alone.") : T2.L("「내가 낼 돈」은 지금 내 한국어 급수의 장학금을 뺀 값이에요.", "“What you pay” subtracts the scholarship for your current Korean level.")}${list.some((p) => p.example) ? ` ${T2.L("예시 과정의 금액은 실제 대학의 것이 아니에요.", "Amounts for example programs are not from a real university.")}` : ""}</p>${mntNote(T2)}${promise2(T2)}</div>`;
 }
 function condHint(lang2, key, error) {
   const en = lang2 === "en", max = key === "gradePct" ? GRADE_MAX : FUNDS_MAX_MAN;
@@ -13541,13 +13567,18 @@ var DICT = {
   nextStep: ["다음 한 걸음", "Next step"],
   hNone1: ["오늘은 여기부터예요.", "Start here today."],
   hNone2: ["기회를 둘러보고 하나를 골라요.", "Browse and pick one to prepare."],
+  hNone2Study: ["대학을 둘러보고 과정 하나를 골라요.", "Browse universities and pick a program."],
+  hPick1: ["과정을 골랐어요.", "You picked a program."],
+  hPick2: ["이제 원서 서류를 챙길 차례예요.", "Now it’s time to gather your application documents."],
+  hSent1: ["원서를 냈어요.", "Your application is in."],
+  hSent2: ["이제 발표와 다음 날짜를 직접 확인해요.", "Now check the results and next dates yourself."],
   hDraft1: ["첫 도장을 받았어요.", "You got your first stamp."],
   hDraft2: ["이제 자료를 준비할 차례예요.", "Now it’s time to prepare your materials."],
   hDone1: ["도장 세 개를 모두 받았어요.", "All three stamps collected."],
   hDone2: ["이제 공식 창구에 낼 차례예요.", "Now it’s time to submit through the official channel."],
   doneNext: ["다른 기회도 하나 더 준비해 볼까요?", "Prepare for one more opportunity?"],
   nT1: ["어디서부터 시작할까요?", "Where would you like to start?"],
-  nT2: ["하나를 고르면 맞는 예시가 열려요.", "Pick one to open matching examples."],
+  nT2: ["하나를 고르면 그 준비에 맞는 화면이 열려요.", "Pick one to open the screen for that goal."],
   stampsLabel: ["준비의 세 칸", "Three steps"],
   sDone: ["마침", "Done"],
   sNow: ["지금", "Now"],
@@ -13574,6 +13605,7 @@ var DICT = {
   openNew: ["새 탭에서 열기", "opens in new tab"],
   exploreTitle: ["기회 둘러보기", "Explore opportunities"],
   exploreT2: ["공고와 연습 예시를 구분해서 봐요.", "Real postings and practice examples, kept apart."],
+  exploreT2Study: ["대학이 공개한 요강으로 과정을 비교해요.", "Compare programs using the guides universities publish."],
   all: ["전체", "All"],
   filter: ["목표로 거르기", "Filter by goal"],
   practice: ["연습 예시", "Practice examples"],
@@ -14129,10 +14161,15 @@ ${pathHtml()}${askCtl.casesHtml()}${upcomingHtml()}${newsHtml()}<div class="home
   const nt = getNextTask(state);
   const task = nt && nt.goal === g.id && !nt.confirmedAt ? nt : null;
   const allDone = !task && mine.length > 0 && mine.every((x) => x.confirmedAt);
-  const st = task ? ["done", "now", "next"] : allDone ? ["done", "done", "done"] : ["now", "next", "next"];
-  const [h1a, h1b] = task ? [t("hDraft1"), t("hDraft2")] : allDone ? [t("hDone1"), t("hDone2")] : [t("hNone1"), t("hNone2")];
+  const studyReal = g.id === "study" && STUDY_ON;
+  const stage = studyReal ? pathCardStage(pathView()) : null;
+  const picked = stage !== null, sent = stage === "applied";
+  const st = picked ? sent ? ["done", "done", "now"] : ["done", "now", "next"] : task ? ["done", "now", "next"] : allDone ? ["done", "done", "done"] : ["now", "next", "next"];
+  const [h1a, h1b] = picked ? sent ? [t("hSent1"), t("hSent2")] : [t("hPick1"), t("hPick2")] : task ? [t("hDraft1"), t("hDraft2")] : allDone ? [t("hDone1"), t("hDone2")] : [t("hNone1"), t(studyReal ? "hNone2Study" : "hNone2")];
   let card2;
-  if (task) {
+  if (picked) {
+    card2 = pathHtml();
+  } else if (task) {
     const so = oppById(task.sourceId);
     card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc18(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn" data-action="openTask" data-id="${esc18(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
   } else if (allDone) {
@@ -14144,8 +14181,8 @@ ${pathHtml()}${askCtl.casesHtml()}${upcomingHtml()}${newsHtml()}<div class="home
   const off = g.id === "job" && jobsFeed.snapshot().status === "disabled" ? `<p class="off"><i aria-hidden="true"></i>${t("jobsOff")}</p>` : "";
   return `<main class="home" id="main"><aside class="stage home-stage" aria-label="${t("myCard")}"><div class="rod" aria-hidden="true"></div>${hang(g.id, { kicker: t("myCard"), mode: "next" })}<div class="home-cap"><span></span><button type="button" class="link" data-action="changeGoal">${t("changeCard")}</button></div></aside>
 <div class="home-main">${notices()}<p class="eyebrow">${t("today")}</p><h1 class="title page-title" tabindex="-1"><span>${h1a}</span> <span class="title-2">${h1b}</span></h1>
-${stamps(st, g.steps.map(pick))}${card2}${g.id === "student" || g.id === "job" ? ladderCtl.cardHtml() : ""}${g.id === "study" && STUDY_ON ? renderStudyEntry(studyView()) : ""}${g.id === "student" ? settleCtl.cardHtml() + arrivalCtl.cardHtml() + careCtl.cardHtml() : ""}${pathHtml()}${askCtl.casesHtml()}${upcomingHtml()}${newsHtml()}
-<div class="home-grid">${sec(t("homeOpps"), t("demoSub"), `<ul class="rows">${opps.map(oppRow).join("")}</ul>`)}${sec(t("official"), t("offSub"), officialList(g.id) + off)}</div></div></main>`;
+${stamps(st, g.steps.map(pick))}${card2}${g.id === "student" || g.id === "job" ? ladderCtl.cardHtml() : ""}${g.id === "study" && STUDY_ON ? renderStudyEntry(studyView()) : ""}${g.id === "student" ? settleCtl.cardHtml() + arrivalCtl.cardHtml() + careCtl.cardHtml() : ""}${picked ? "" : pathHtml()}${askCtl.casesHtml()}${upcomingHtml()}${newsHtml()}
+<div class="home-grid${studyReal ? " is-one" : ""}">${studyReal ? "" : sec(t("homeOpps"), t("demoSub"), `<ul class="rows">${opps.map(oppRow).join("")}</ul>`)}${sec(t("official"), t("offSub"), officialList(g.id) + off)}</div></div></main>`;
 }
 function officialList(goal) {
   const list = OFFICIAL_LINKS.filter((l) => goal === "all" || l.goal === goal || l.goal === null);
@@ -14159,11 +14196,13 @@ var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class
 function explore() {
   const f = S.filter;
   const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc18(pick(goalById(id).description))}</button>`).join("");
-  const list = OPPORTUNITIES.filter((o) => f === "all" || o.goal === f);
+  const list = OPPORTUNITIES.filter((o) => (f === "all" || o.goal === f) && !(STUDY_ON && o.goal === "study"));
   const full = S.compare.length >= 3;
-  let h = head2(t("exploreTitle"), t("explore"), "", t("exploreT2")) + ladderCtl.cardHtml();
+  let h = head2(t("exploreTitle"), t("explore"), "", t(STUDY_ON && f === "study" ? "exploreT2Study" : "exploreT2")) + ladderCtl.cardHtml();
   h += `<div role="group" aria-label="${t("filter")}" class="chips filters">${filt}</div>`;
   if (["all", "job", "student"].includes(f)) h += jobsHtml(jobsFeed.snapshot());
+  if (STUDY_ON && ["all", "study"].includes(f)) h += renderStudyEntry(studyView());
+  if (!list.length) return h + sec(t("official"), t("offSub"), officialList(f));
   h += `<details class="practice"${S.practiceOpen ? " open" : ""}><summary><span>${t("practice")}</span><small>${t("demoSub")}</small></summary><p class="meta">${t("demoNote")}</p>`;
   h += `<ul class="rows opp-rows">${list.map((o) => {
     const on = S.compare.includes(o.id);
@@ -15284,6 +15323,10 @@ var ACT = {
     go("today");
   },
   exploreGoal(el) {
+    if (el.dataset.id === "study" && STUDY_ON) {
+      go("univ");
+      return;
+    }
     S.filter = el.dataset.id;
     S.practiceOpen = true;
     go("explore");
