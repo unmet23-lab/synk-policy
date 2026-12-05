@@ -50,6 +50,9 @@ jobs:
         run: node unified/tools/build-platform-release.cjs --release=unified --out=unified-out/${{ matrix.arch }} --builder=. --arch=${{ matrix.arch }} --platform=darwin --background=unified/mac-dmg/background.png
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          SYNK_MAIL_SEND_GOOGLE_CLIENT_ID: ${{ secrets.SYNK_MAIL_SEND_GOOGLE_CLIENT_ID }}
+          SYNK_MAIL_SEND_GOOGLE_CLIENT_SECRET: ${{ secrets.SYNK_MAIL_SEND_GOOGLE_CLIENT_SECRET }}
+          SYNK_MAIL_SEND_MICROSOFT_CLIENT_ID: ${{ secrets.SYNK_MAIL_SEND_MICROSOFT_CLIENT_ID }}
       - name: Verify the mounted installer and native application
         run: node qa/run-macos-qa.cjs --arch=${{ matrix.arch }} --scope=platform --manifest=unified-out/${{ matrix.arch }}/mac-package-${{ matrix.arch }}.json
         env:
@@ -168,6 +171,9 @@ jobs:
         run: node unified/tools/build-platform-release.cjs --release=unified --out=unified-out/win32-x64 --builder=. --arch=x64 --platform=win32 --signal=unified/installer --powershell=pwsh
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          SYNK_MAIL_SEND_GOOGLE_CLIENT_ID: ${{ secrets.SYNK_MAIL_SEND_GOOGLE_CLIENT_ID }}
+          SYNK_MAIL_SEND_GOOGLE_CLIENT_SECRET: ${{ secrets.SYNK_MAIL_SEND_GOOGLE_CLIENT_SECRET }}
+          SYNK_MAIL_SEND_MICROSOFT_CLIENT_ID: ${{ secrets.SYNK_MAIL_SEND_MICROSOFT_CLIENT_ID }}
       - name: Verify the exact packaged Windows app with an isolated profile
         run: |
           $definition = Get-Content -LiteralPath 'unified/release-input.json' -Raw | ConvertFrom-Json

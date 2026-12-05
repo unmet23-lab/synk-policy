@@ -29,6 +29,22 @@ function removeRetiredAuthClients(auth){
   if(result.clients)for(const id of ['rehearsal','family-album'])delete result.clients[id];
   return result;
 }
+// 발송 전용 메일 OAuth 앱(office-auto-reply-mail-send.cjs readSendClients의 셋째 차례)을 빌드 환경 변수에서만 읽어 runtime.json에 싣는다.
+// 값은 stage/runtime.json 밖(release-input · build-report · 로그 · git 추적 파일)에 남기지 않고, 오류 글에도 값을 넣지 않는다. 변수가 없으면 null(옛 빌드와 같다)
+const MAIL_SEND_GOOGLE_ID=/^[0-9]+-[a-zA-Z0-9_-]+.apps.googleusercontent.com$/,MAIL_SEND_MS_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function mailSendFromEnv(env=process.env){
+  const blank=v=>v==null||v==='';
+  const gid=env.SYNK_MAIL_SEND_GOOGLE_CLIENT_ID,gsecret=env.SYNK_MAIL_SEND_GOOGLE_CLIENT_SECRET,mid=env.SYNK_MAIL_SEND_MICROSOFT_CLIENT_ID;
+  if(blank(gid)&&blank(gsecret)&&blank(mid))return null;
+  const result={};
+  if(!blank(gid)||!blank(gsecret)){
+    assert(typeof gid==='string'&&MAIL_SEND_GOOGLE_ID.test(gid),'SYNK_MAIL_SEND_GOOGLE_CLIENT_ID has an invalid format');
+    assert(blank(gsecret)||(typeof gsecret==='string'&&gsecret.length<=512&&!/[\x00-\x20\x7f]/.test(gsecret)),'SYNK_MAIL_SEND_GOOGLE_CLIENT_SECRET has an invalid format');
+    result.gmail=blank(gsecret)?{clientId:gid}:{clientId:gid,clientSecret:gsecret};
+  }
+  if(!blank(mid)){assert(typeof mid==='string'&&MAIL_SEND_MS_ID.test(mid),'SYNK_MAIL_SEND_MICROSOFT_CLIENT_ID has an invalid format');result.outlook={clientId:mid};}
+  return result;
+}
 function command(exe,args,options={}){const result=cp.spawnSync(exe,args,{encoding:'utf8',windowsHide:true,maxBuffer:16<<20,timeout:600000,...options});assert(result.status===0,'Command failed: '+exe+' '+(result.error?.message||result.stderr||result.stdout));return result.stdout;}
 function validateSnapshot(root){const spec=JSON.parse(fs.readFileSync(path.join(root,'release-input.json'))),source=path.join(root,'source');assert(spec.schemaVersion===1&&spec.product==='platform'&&spec.channel==='preview','Unsupported release');assert(spec.releaseId==='platform-preview-'+spec.version&&/^\d+\.\d+\.\d+$/.test(spec.version)&&/^\d{8}\.\d+$/.test(spec.buildId),'Invalid release identity');assert(JSON.stringify(inventory(source))===JSON.stringify(spec.sourceFiles),'Frozen source changed');audit(source,spec.sourceFiles);assert(sourceHash(source)===spec.sourceHash,'Frozen source hash changed');return spec;}
 
@@ -83,6 +99,7 @@ async function buildTarget(options){
   }
   runtime.update={manifestUrl:spec.manifestUrl,channel:spec.channel,releaseId:spec.releaseId,buildId:spec.buildId};
   runtime.auth=removeRetiredAuthClients(runtime.auth);
+  {const mailSend=mailSendFromEnv(process.env);delete runtime.mailSend;if(mailSend)runtime.mailSend=mailSend;}
   require(path.join(stage,'src/auth-config.cjs')).configuration(runtime.auth,runtime.clientId,runtime.mode);
   json(path.join(stage,'runtime.json'),runtime);json(path.join(stage,'package.json'),{name:'synk-platform-preview',version:spec.version,description:'SYNK Platform desktop client',author:'SYNK',main:'src/main.cjs'});
   const metadata={clientId:'platform',mode:'development',appId:'im.synk.platform.preview',version:spec.version,arch,platform,sourceHash:spec.sourceHash,releaseId:spec.releaseId,buildId:spec.buildId,channel:spec.channel};json(path.join(stage,'synk-install.json'),metadata);
@@ -135,4 +152,4 @@ async function buildTarget(options){
   const report={ok:true,schemaVersion:1,product:'platform',channel:spec.channel,version:spec.version,releaseId:spec.releaseId,buildId:spec.buildId,builtAt:new Date().toISOString(),sourceHash:spec.sourceHash,artifact:descriptor,artifactFile:artifact,memberCount,bundled:children.map(child=>({id:child.id,version:child.version,platform:child.platform,arch:child.arch,installer:child.installer,asarSHA256:child.asarSHA256})),metadata,unsignedPreview:platform==='win32',adHocSigned:platform==='darwin',notarized:false,installedStateTouched:false,published:false};json(path.join(out,'build-report.json'),report);json(path.join(out,'artifact.json'),descriptor);fs.writeFileSync(path.join(out,'SHA256SUMS.txt'),descriptor.sha256+'  '+path.basename(artifact)+'\n');validateSnapshot(root);return report;
 }
 if(require.main===module){const options={};for(const arg of process.argv.slice(2)){const match=/^--([a-z-]+)=(.+)$/.exec(arg);assert(match,'Unsupported argument');options[match[1].replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())]=match[2];}buildTarget(options).then(report=>console.log(JSON.stringify(report))).catch(error=>{console.error(error.stack);process.exitCode=1;});}
-module.exports={buildTarget,validateSnapshot,verifyArchive,verifySignalPackage,removeRetiredAuthClients,selectBundledChildren,BUNDLED_CHILDREN,sha,command};
+module.exports={buildTarget,mailSendFromEnv,validateSnapshot,verifyArchive,verifySignalPackage,removeRetiredAuthClients,selectBundledChildren,BUNDLED_CHILDREN,sha,command};
