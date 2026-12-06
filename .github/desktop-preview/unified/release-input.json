@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "933294dbe08dad27007c41a297a33145172fcec7ff4f004d2c5e9721a81d1659",
+  "sourceHash": "99bc475db8b3efee862cef19d61325007e78d47b2103c66c49e8277be7ddc1c6",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -532,13 +532,13 @@
     },
     {
       "path": "renderer/office-employee-rules-room.mjs",
-      "bytes": 24792,
-      "sha256": "6bf5465737cad8273390646e278e0be28127108d81a995ad983f503e1f723fa7"
+      "bytes": 33045,
+      "sha256": "f3cb4a68f7158fab333ba0ca6fb55e97dbf41fae0c6504331cfc1f7d12f3a011"
     },
     {
       "path": "renderer/office-employee-rules-view.mjs",
-      "bytes": 18495,
-      "sha256": "485dbcef44769c92c398b7881ddd3f1deacd585dbb412f37032eed41b66f314f"
+      "bytes": 18523,
+      "sha256": "7aa742209191598a2d0a6750525ba23470ef29daf4c7a3e56b933f37e12f67f0"
     },
     {
       "path": "renderer/office-employee-rules.css",
@@ -697,8 +697,8 @@
     },
     {
       "path": "renderer/office-room.mjs",
-      "bytes": 87797,
-      "sha256": "8dd12d703be94960818f06a7bf1999b9166e3327345ce0ffe976ca98c2dcc19a"
+      "bytes": 89297,
+      "sha256": "e812de4302e7ecc8210c7941d49834805ee457120a3b5e63dec3aea3e5e0c226"
     },
     {
       "path": "renderer/office-task-room.mjs",
@@ -712,8 +712,8 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 283587,
-      "sha256": "8a087716b43e20bc508697de84c96a0fd8878dab612dc062055e39b357177a6d"
+      "bytes": 285728,
+      "sha256": "bbe1f5906d1eec14dabae3d665ba9a450323237f4c19ddd37de028ef7a6eb37e"
     },
     {
       "path": "renderer/orb-face.css",
@@ -722,8 +722,8 @@
     },
     {
       "path": "renderer/orb-face.mjs",
-      "bytes": 277187,
-      "sha256": "34d514d943bbf5c05f95cb0216b7c1ba5c7dd9256a60727c1f0702d7d59cef15"
+      "bytes": 280736,
+      "sha256": "e89189314c436d0a92767cc1d7d4ce4415ab4973889efbf16281e3a84f6c7976"
     },
     {
       "path": "renderer/orb-rooms.mjs",
@@ -841,9 +841,14 @@
       "sha256": "c373cd9c855ddf7e34b47a26ee2ec5831f3c7b7e27ef3ebe8c5365e8cb10992f"
     },
     {
+      "path": "renderer/solio-community-import.mjs",
+      "bytes": 18233,
+      "sha256": "e3b9ac9f2643ec44b4b83692f1571b2c1ae7b4375e6c7a0ea1982b870b2228ae"
+    },
+    {
       "path": "renderer/solio-community-room.mjs",
-      "bytes": 34822,
-      "sha256": "4aa3bdccc8f6410decf99a92772580f81abe6d4c8a072655c72efdc823a6f5bc"
+      "bytes": 50564,
+      "sha256": "1acdf7281bf2c8d1b83e8ed40af1ab42366c34b57077fda6b882a52895bcf48d"
     },
     {
       "path": "renderer/solio-community-scanner.mjs",
@@ -852,13 +857,13 @@
     },
     {
       "path": "renderer/solio-community-view.mjs",
-      "bytes": 21307,
-      "sha256": "c1693887f23edc979d871e435ce4baafdd581a591fe7043caeb05c386977a663"
+      "bytes": 28637,
+      "sha256": "29e9fed70157b973d2d34b26cf7d26279abb734c3661b26f550fc30258c3ee26"
     },
     {
       "path": "renderer/solio-community.css",
-      "bytes": 12037,
-      "sha256": "2452d8ef68ff7fa1e132ebd59effa6c5538180265e2a37732a7f178e6a0de52c"
+      "bytes": 13388,
+      "sha256": "ab26941d819dd5682829e78e10960bd8b4dc3317aa2627b32b990a49dca16fbd"
     },
     {
       "path": "renderer/solio-export-model.mjs",
@@ -1542,8 +1547,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 176753,
-      "sha256": "d04d2fcfe1b88e6b380c70ec7708c516310875eb11ff88d2d1877de03b8fc61e"
+      "bytes": 176804,
+      "sha256": "cefb26030820b2dc4e9ba79cb33e6bfd14892814e3e05b996cb18bf6e94405d1"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -1692,8 +1697,8 @@
     },
     {
       "path": "src/office-employee-rules.cjs",
-      "bytes": 19947,
-      "sha256": "5cda40469b8423ecde8b1ba08b8c2554783e1e042a37f9fbe4ea9f465523e469"
+      "bytes": 21017,
+      "sha256": "4d26451a181b937c9eb2037bb92507ebe42b918e69c7c33e3a21775819880d49"
     },
     {
       "path": "src/office-feature-auto-reply.cjs",
@@ -1912,8 +1917,8 @@
     },
     {
       "path": "src/office-store.cjs",
-      "bytes": 36401,
-      "sha256": "714d3e5ee4d4bd8978d74ce8a4c23b0db34ad07800878f597c149bfa7ec2e5ac"
+      "bytes": 36517,
+      "sha256": "242604ec152cb78a73b2f1610fdca6ee1f60b429c8312bd54f8674c2fc883413"
     },
     {
       "path": "src/office-task-claude-hook.cjs",
@@ -1952,8 +1957,8 @@
     },
     {
       "path": "src/office.cjs",
-      "bytes": 29164,
-      "sha256": "c07a0b081ab64f963d0658380894127c696d3ca528e42589a7ff2d7e59c8a50a"
+      "bytes": 29257,
+      "sha256": "49f40771a7e3a3a692c5f8b090382d25c0d8b534e0432b85e18e4b69124395b1"
     },
     {
       "path": "src/oss-collect.cjs",
@@ -2057,8 +2062,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 73992,
-      "sha256": "5097909099af97be32b01809a347f01b6a685a20f9ab482ec8d7df13f1c56ef7"
+      "bytes": 74263,
+      "sha256": "7d37afdca9162d1ad222eaa7dcb5e5d8d58074e675f8daefcea2063b5983047d"
     },
     {
       "path": "src/product-main.cjs",
