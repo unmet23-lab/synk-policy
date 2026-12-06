@@ -22,7 +22,8 @@
     "/korean/idioms/",
     "/shift/ai-one-task/",
     "/studio/fit/",
-    "/study-abroad/check/"
+    "/study-abroad/check/",
+    "/ai/manual/"
   ],
   "excluded": [
     "/ub/",
