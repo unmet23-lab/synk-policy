@@ -1,5 +1,5 @@
 // 강의 고르기, 추천, 문의 초안, 미니 수업 채점. 화면과 저장소를 쓰지 않는 순수 함수만 둔다.
-import { AUDIENCES, DURATIONS, GOALS, MONTHS, NAME_LABEL, PILOT, TRAP, COMPARE_JOBS } from './data.mjs?v=1';
+import { AUDIENCES, DURATIONS, GOALS, MONTHS, NAME_LABEL, PILOT, TRAP, COMPARE_JOBS } from './data.mjs?v=5a63af591316';
 
 export const MAX_PEOPLE = 500;
 const labelOf = (list, id, key = 'label') => list.find((x) => x.id === id)?.[key] ?? '';
@@ -191,7 +191,7 @@ export function buildInquiryDraft(input = {}) {
   const people = parsePeople(input.headcount);
   const name = cleanLine(input.orgName, 40);
   const notes = cleanLine(input.notes, 300);
-  const month = MONTHS.find((m) => m.id && m.id === input.preferredMonth)?.label ?? '2027년 1월 이후로 협의하고 싶습니다';
+  const month = MONTHS.find((m) => m.id && m.id === input.preferredMonth)?.label ?? '2027년 2월 이후로 협의하고 싶습니다';
   const lines = [
     `제목: ${name ? `[${name}] ` : ''}AI 강의 출강 문의`,
     '',

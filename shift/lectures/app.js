@@ -1,5 +1,5 @@
-import { AUDIENCES, DURATIONS, GOALS, MONTHS, LECTURES, PILOT, SLOTS, COMPARE_JOBS, SAMPLES, TRAP } from './data.mjs?v=1';
-import { filterLectures, recommendLectures, buildInquiryDraft, checklistFor, fitNotes, evaluateTrapQuiz, parsePeople, nameOf, detailFor, audienceFor, durationFor } from './core.mjs?v=1';
+import { AUDIENCES, DURATIONS, GOALS, MONTHS, LECTURES, PILOT, SLOTS, COMPARE_JOBS, SAMPLES, TRAP } from './data.mjs?v=5a63af591316';
+import { filterLectures, recommendLectures, buildInquiryDraft, checklistFor, fitNotes, evaluateTrapQuiz, parsePeople, nameOf, detailFor, audienceFor, durationFor } from './core.mjs?v=3f687a45290e';
 
 const $ = (id) => document.getElementById(id);
 
