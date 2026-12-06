@@ -4879,6 +4879,12 @@ function accreditationLine(p) {
   if (a.status === "restricted") return L2(`${a.round}년 평가에서 비자정밀 심사대학으로 정해져 1년 동안 비자 발급이 원칙적으로 막혀요.`, `Named a visa-restricted university in the ${a.round} review: as a rule, no student visas are issued for one year.`);
   return L2(`${a.round}년 인증 대학 명단(${c.ko})에 없어요. 비자 심사에서 대학의 관리 능력과 내 학력 · 재정을 더 따져요.`, `Not on the ${a.round} certified list (${c.en}). Visa screening looks more closely at the school and at your education and finances.`);
 }
+var ACCREDIT_STALE_DAYS = 90;
+function accreditationStale(a, now = /* @__PURE__ */ new Date(), days = ACCREDIT_STALE_DAYS) {
+  if (!a || typeof a.checkedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(a.checkedAt)) return false;
+  const t2 = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  return Math.floor((t2 + 9 * 36e5) / 864e5) - Date.parse(a.checkedAt + "T00:00:00Z") / 864e5 > days;
+}
 function accreditationShort(p) {
   const s = p && p.accreditation && p.accreditation.status;
   return s === "top" ? L2("우수 인증", "Top-certified") : s === "certified" ? L2("인증", "Certified") : s === "restricted" ? L2("비자정밀 심사", "Visa-restricted") : s === "unlisted" ? L2("명단에 없음", "Not listed") : null;
@@ -5439,12 +5445,12 @@ function validateStudyData(rules, programs) {
 }
 function staleItems(rules, programs, now = /* @__PURE__ */ new Date(), days = 90) {
   const t2 = now instanceof Date ? now.getTime() : new Date(now).getTime();
-  const old = (d) => (t2 - Date.parse(d + "T00:00:00Z")) / 864e5 > days;
+  const old = (d) => accreditationStale({ checkedAt: d }, t2, days);
   return [
     ...rules.filter((r) => old(r.checkedAt)).map((r) => ({ type: "rule", id: r.id, checkedAt: r.checkedAt })),
     ...programs.filter((p) => !p.example && old(p.checkedAt)).map((p) => ({ type: "program", id: p.id, checkedAt: p.checkedAt })),
-    // 인증 결과는 과정의 확인일과 따로 낡는다(같은 결과를 쓰는 과정이 여럿이라 결과마다 한 줄).
-    ...new Map(programs.filter((p) => !p.example && p.accreditation && old(p.accreditation.checkedAt)).map(({ accreditation: a }) => [a.id, { type: "accreditation", id: a.id, checkedAt: a.checkedAt }])).values()
+    // 인증 결과는 과정의 확인일과 따로 낡는다(같은 결과를 쓰는 과정이 여럿이라 결과마다 한 줄). 화면과 같은 셈(accreditationStale, 한국 날짜)이다.
+    ...new Map(programs.filter((p) => !p.example && p.accreditation && accreditationStale(p.accreditation, t2, days)).map(({ accreditation: a }) => [a.id, { type: "accreditation", id: a.id, checkedAt: a.checkedAt }])).values()
   ];
 }
 function rulesAt(rules, now = /* @__PURE__ */ new Date(), days = 90) {
@@ -6149,8 +6155,8 @@ var visaTail = (p) => [
 var VISA_TRANSLATION = L3("몽골어 서류는 번역본 원본에 번역자 신분증 사본과 번역자 확인서를 붙여요.", "Mongolian documents need an original translation with the translator’s ID copy and the translator confirmation form.");
 var VISA_PLACE = freeze({
   rule: L3(
-    "신청은 본인이 직접 가는 것이 원칙이에요. 2026년 12월 31일까지는 비자신청센터(KVAC)나 공인대행법인, 2027년 1월 1일부터는 KVAC에서만 받아요. 2027년부터 남에게 맡길 때는 KVAC나 대사관에 등록한 업체만 쓸 수 있어요(주몽골 한국대사관 2026-11-23 공고).",
-    "You apply in person as a rule. Until Dec 31, 2026 you can apply at the visa center (KVAC) or an authorized agency; from Jan 1, 2027, only at KVAC. From 2027, anyone filing for you must be an agency registered with KVAC or the embassy (Korean Embassy in Mongolia notice, 2026-11-23)."
+    "신청은 본인이 직접 가는 것이 원칙이에요. 2026년 12월 31일까지는 비자신청센터(KVAC)나 공인대행법인이 받고, 2027년 1월 1일부터는 KVAC에서만 받아요. 그때부터 남에게 맡길 때는 KVAC나 대사관에 등록한 업체만 쓸 수 있어요(주몽골 한국대사관 2026-11-23 공고).",
+    "You apply in person as a rule. Until Dec 31, 2026 the visa center (KVAC) or an authorized agency takes applications; from Jan 1, 2027, only KVAC does. From then on, anyone filing for you must be an agency registered with KVAC or the embassy (Korean Embassy in Mongolia notice, 2026-11-23)."
   ),
   short: L3("비자신청센터(KVAC)에 직접 가서 내요", "In person at the visa center (KVAC)"),
   say: L3(
@@ -6164,7 +6170,7 @@ var VISA_DOCS = freeze({
     name: L3("유학(D-2)", "Student (D-2)"),
     source: KVAC_D22,
     checkedAt: "2026-12-05",
-    rules: [VISA_TRANSLATION, VISA_PLACE.rule],
+    rules: [VISA_PLACE.rule, VISA_TRANSLATION],
     place: VISA_PLACE,
     docs: [
       ...visaCommon("visa-d2"),
@@ -6184,7 +6190,7 @@ var VISA_DOCS = freeze({
     name: L3("어학연수(D-4-1)", "Language trainee (D-4-1)"),
     source: KVAC_D42,
     checkedAt: "2026-12-05",
-    rules: [VISA_TRANSLATION, VISA_PLACE.rule],
+    rules: [VISA_PLACE.rule, VISA_TRANSLATION],
     place: VISA_PLACE,
     docs: [
       ...visaCommon("visa-d4"),
@@ -6231,7 +6237,7 @@ function visaDocsFor(program, who = THIS_UNIV) {
   const a = program ? program.accreditation : null;
   if (!a || a.status !== "top" && a.status !== "certified") return vd;
   const isTop = a.status === "top", course = COURSE[program.level] || COURSE.undergraduate;
-  const why = (d) => isTop ? L3(`${who.ko} ${a.round}년 평가의 우수 인증 대학이라 KVAC 안내대로면 이 서류를 내지 않아요.`, `${who.en} top-certified in the ${a.round} review, so by the KVAC list you do not need this document.`) : d.top.scholar ? L3(`${who.ko} ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니에요. 그래서 전액 장학생이 아니면 이 서류를 내야 해요.`, `${who.en} certified for its ${course.en} in the ${a.round} review but is not top-certified, so you need this document unless you have a full scholarship.`) : L3(`${who.ko} ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니라서 이 서류를 내야 해요.`, `${who.en} certified for its ${course.en} in the ${a.round} review but is not top-certified, so you need this document.`);
+  const why = (d) => isTop ? L3(`${who.ko} ${a.round}년 평가의 우수 인증 대학이라 KVAC 안내대로면 이 서류를 내지 않아요.`, `${who.en} top-certified in the ${a.round} review, so by the KVAC list you do not need this document.`) : d.top.scholar ? L3(`${who.ko} ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니라서, 전액 장학생이 아니면 이 서류를 내야 해요.`, `${who.en} certified for its ${course.en} in the ${a.round} review but is not top-certified, so you need this document unless you have a full scholarship.`) : L3(`${who.ko} ${a.round}년 평가에서 ${course.ko} 인증 대학이지만 우수 인증 대학은 아니라서 이 서류를 내야 해요.`, `${who.en} certified for its ${course.en} in the ${a.round} review but is not top-certified, so you need this document.`);
   const docs2 = vd.docs.map((d) => !d.top ? d : freeze({
     ...d,
     note: d.note ? L3(`${d.note.ko} ${why(d).ko}`, `${d.note.en} ${why(d).en}`) : why(d),
@@ -6240,7 +6246,7 @@ function visaDocsFor(program, who = THIS_UNIV) {
     ...isTop ? { paper: null, due: null, brief: NOT_NEEDED } : d.top.scholar ? { brief: UNLESS_SCHOLAR } : {},
     only: isTop ? d.only || only("우수 인증 대학이 아닌 대학에 가는 사람만", "Only if your university is not top-certified") : d.only
   }));
-  return freeze({ ...vd, docs: freeze(docs2) });
+  return freeze({ ...vd, docs: freeze(docs2), accreditation: a });
 }
 function docsFor(program) {
   const pd = program && PROGRAM_DOCS[program.id];
@@ -6396,7 +6402,7 @@ var POSTS = Object.freeze([
     title: L4("2027년 1월부터 몽골에서 한국 비자는 KVAC에서만 접수해요", "From January 2027, Korean visas in Mongolia are filed only at KVAC"),
     points: [
       L4("주몽골 한국대사관은 2027년 1월 1일부터 한국 비자 신청서를 KVAC 한 곳에서만 받는다고 공고했어요(2026-11-23). 원칙적으로 본인이 KVAC에 직접 가서 신청해요.", "The Korean Embassy in Mongolia announced on 2026-11-23 that from Jan 1, 2027, Korean visa applications will be accepted only at KVAC. In principle, you apply in person at KVAC."),
-      L4("다른 사람에게 맡기려면 대사관에 등록한 업체를 통해야 해요. 유학원도 등록할 수 있어요. 업체에 맡기는 일은 본인이나 대사관이 지정한 사람만 할 수 있어요. F 계열 비자는 대리신청이 안 돼요. 사증발급인정서로 신청하는 비자도 대리신청이 안 되고 KVAC에 직접 가야 해요.", "Anyone applying for you must be an agency registered with the embassy; study agencies can register. Only you or someone the embassy designates may hire the agency. F-series visas cannot be filed by an agency, nor can visas applied for with a visa issuance certificate: go to KVAC yourself."),
+      L4("다른 사람에게 맡기려면 KVAC나 대사관에 등록한 업체를 통해야 해요. 유학원도 등록할 수 있어요. 업체에 맡기는 일은 본인이나 대사관이 지정한 사람만 할 수 있어요. F 계열 비자는 대리신청이 안 돼요. 사증발급인정서로 신청하는 비자도 대리신청이 안 되고 KVAC에 직접 가야 해요.", "Anyone applying for you must be an agency registered with KVAC or the embassy; study agencies can register. Only you or someone the embassy designates may hire the agency. F-series visas cannot be filed by an agency, nor can visas applied for with a visa issuance certificate: go to KVAC yourself."),
       L4("대사관은 등록 업체 명단을 2026년 12월 16일에 누리집에 발표할 예정이에요. 등록 업체는 대사관이 정한 표준 수수료를 지키고 수수료를 공개해야 해요. KVAC 수수료는 따로 내요.", "The embassy plans to post the list of registered agencies on its website on Dec 16, 2026. Registered agencies must keep to the embassy’s standard fees and publish their fees. KVAC fees are paid separately.")
     ],
     note: L4("업체가 등록하려면 몽골 법인으로 3년 이상, 한국 비자 관련 실적 3년 이상, 한국어 능통 직원(TOPIK 4급 이상 등) 1명 이상 같은 요건을 갖춰야 해요. 허위 · 위조 서류를 내면 업무가 정지되거나 등록이 취소돼요. 등록 업체는 과장 광고를 할 수 없어요.", "To register, an agency needs, among other things, 3 or more years as a Mongolian company, 3 or more years of Korean visa work, and at least one staff member fluent in Korean (such as TOPIK level 4). Agencies that submit false or forged documents can be suspended or removed. Registered agencies may not use exaggerated advertising."),
@@ -7345,11 +7351,12 @@ function daysBefore(day, days) {
   if (!Number.isFinite(date.getTime()) || date.getUTCFullYear() < 0) throw new RangeError("prepareDaysBefore");
   return date.toISOString().slice(0, 10);
 }
-function guideInfo(data, asOf) {
+function guideInfo(data, asOf, { accreditation = false } = {}) {
   return {
     source: data.source,
     checkedAt: data.checkedAt,
     stale: isStalePost(data, asOf),
+    accreditationStale: accreditation ? accreditationStale(data.accreditation, asOf) : false,
     term: data.term ?? null,
     note: data.status ?? null,
     rules: data.rules ?? [],
@@ -7393,7 +7400,9 @@ function buildAdmissionPlan({
   prepareDaysBefore = null,
   visaApplicationCountry = null,
   nationality = null,
-  profile: profile2 = null
+  profile: profile2 = null,
+  // 화면이 이미 고른 과정 목록(path-ui pathTarget은 그 화면의 programs를 넘긴다). 주지 않으면 공개 자료 PROGRAMS.
+  programs = PROGRAMS
 } = {}) {
   if (!isDay(asOf)) throw new RangeError("asOf");
   if (roundStart !== null && !isDay(roundStart)) throw new RangeError("roundStart");
@@ -7414,7 +7423,7 @@ function buildAdmissionPlan({
     visaGuide: null,
     visa: null
   };
-  const program = programById(PROGRAMS, id);
+  const program = programById(programs, id);
   if (!program || program.example) return { ...empty, reason: "no-published-program" };
   if (!targetTerm) return { ...empty, reason: "target-term-required" };
   if (!isIntake(targetTerm)) throw new RangeError("targetTerm");
@@ -7431,7 +7440,7 @@ function buildAdmissionPlan({
   const hasVisaGuide = visaApplicationCountry === "MN" && nationality === "MN";
   const visaType = visaFor(program);
   const visaDocs = hasVisaGuide ? visaDocsFor(program) : null;
-  const visaGuide = visaDocs ? guideInfo(visaDocs, asOf) : null;
+  const visaGuide = visaDocs ? guideInfo(visaDocs, asOf, { accreditation: true }) : null;
   const docs2 = visaDocs ? [...programDocs.docs, ...visaDocs.docs] : programDocs.docs;
   const marked = profileDocumentMarks(profile2, docs2);
   const checklist = docs2.map((d) => {
@@ -8309,6 +8318,7 @@ function pathTarget(view, T2 = ctx2(view), markFirst = false) {
     targetTerm,
     asOf: T2.asOf,
     profile: T2.profile,
+    programs: T2.programs,
     roundStart: roundStart || null,
     prepareDaysBefore: lead ?? null,
     visaApplicationCountry: form.visaApplicationCountry || null,
@@ -8357,7 +8367,7 @@ function stageBlock(stage, t2, T2, done, counts) {
   const label2 = stage === "visa" ? `${T2.pick(STAGE.visa)} · ${T2.pick(t2.set.visa.name)}` : T2.pick(STAGE[stage]);
   const head3 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}">${esc8(label2)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
   const meta = `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc8(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(src.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc8(src.checkedAt)}${stage !== "visa" && t2.set.program.term ? ` · ${esc8(T2.pick(t2.set.program.term))}` : ""}</p>`;
-  const stale = isStalePost({ checkedAt: src.checkedAt }, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : "";
+  const stale = (isStalePost({ checkedAt: src.checkedAt }, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : "") + (stage === "visa" && accreditationStale(src.accreditation, T2.now) ? `<p class="sx-note is-box" data-stale="accreditation">${T2.L(`이 대학의 교육국제화역량 인증 결과는 ${src.accreditation.checkedAt}에 확인한 뒤 90일이 지났어요. 그사이 새 결과가 나왔을 수 있으니, 아래에서 인증 결과로 낸 결론은 KVAC에 다시 물어보세요.`, `This university’s accreditation result was last checked on ${src.accreditation.checkedAt}, more than 90 days ago. A newer result may be out, so confirm with KVAC any conclusion below that is based on it.`)}</p>` : "");
   const rules = stage !== "admitted" && ((src.rules || []).length || (src.unclear || []).length) ? `<ul class="sx-rules">${(src.rules || []).map((r) => `<li>${esc8(T2.pick(r))}</li>`).join("")}${(src.unclear || []).map((r) => `<li class="is-unclear"><b>${askLabel(stage === "visa", T2)}</b> ${esc8(T2.pick(r))}</li>`).join("")}</ul>` : "";
   const progress = `<div class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-labelledby="sx-stage-${stage} sx-prog-${stage}"></progress><span class="sx-prog-text" id="sx-prog-${stage}">${T2.L(`${c.n}/${c.total} 표시`, `${c.n} of ${c.total} marked`)}</span></div>`;
   let doneMsg = "";
@@ -8612,7 +8622,7 @@ function steps(t2, stop2, now, T2) {
 }
 function sources(view, { program, set }, T2) {
   const embassy = set.visa && (view.posts || []).find((p) => p.id === "visa-kvac-only-2027");
-  const list = new Map([program, set.program, set.visa, embassy].filter(Boolean).map((x) => [x.source.url, x]));
+  const list = new Map([program, set.program, set.visa, set.visa && set.visa.accreditation, embassy].filter(Boolean).map((x) => [x.source.url, x]));
   return `<ul class="pv-src" aria-label="${T2.L("출처", "Sources")}">${[...list.values()].map(({ source, checkedAt }) => `<li><a href="${esc9(source.url)}" target="_blank" rel="noopener noreferrer">${esc9(T2.pick(source.title))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a> ${T2.L(`${T2.md(checkedAt)} 확인`, `checked ${T2.md(checkedAt)}`)}</li>`).join("")}</ul>`;
 }
 function renderPrep(view) {
@@ -8622,10 +8632,14 @@ function renderPrep(view) {
   const top2 = `<p class="pv-k">${T2.L("고른 과정", "Your program")}</p>`;
   if (t2.plan.status !== "available") return `<div class="sx jb pv">${top2}${hero(t2.program, [T2.L("이 학기 모집요강은 아직 확인하지 못했어요", "The guide for this intake is not confirmed yet"), ""], 0, T2)}${row3(T2.L("내 길에서 학기 바꾸기", "Change the intake in My path"))}</div>`;
   const stop2 = nextStop(t2, T2), now = stepNow(stop2, t2, T2), open = view.step ?? now, { plan } = t2;
-  const stale = [plan.applicationGuide, plan.documentGuide, plan.visaGuide].some((g) => g?.stale);
+  const stale = [plan.applicationGuide, plan.documentGuide, plan.visaGuide].some((g) => g?.stale), accOld = plan.visaGuide?.accreditationStale === true;
+  const staleNote = [
+    stale && T2.L("확인한 지 90일이 지난 안내가 있어요. 날짜와 서류는 아래 원문에서 다시 확인하세요.", "Some guides were checked more than 90 days ago. Check dates and documents in the originals below."),
+    accOld && (stale ? T2.L("대학 인증 결과도 그사이 새로 나왔을 수 있어서, 인증 결과로 낸 비자 서류의 결론은 KVAC에 다시 물어보세요.", "A newer university accreditation result may also be out, so confirm with KVAC the visa document conclusions based on it.") : T2.L("대학 인증 결과를 확인한 지 90일이 지났어요. 그사이 새 결과가 나왔을 수 있어서, 인증 결과로 낸 비자 서류의 결론은 KVAC에 다시 물어보세요.", "The university accreditation result was checked more than 90 days ago. A newer result may be out, so confirm with KVAC the visa document conclusions based on it."))
+  ].filter(Boolean).join(" ");
   const list = steps(t2, stop2, now, T2).map((s) => `<li class="pv-step${s.id === now ? " is-now" : s.done ? " is-done" : ""}"${s.id === now ? ' aria-current="step"' : ""}><span class="pv-pin" aria-hidden="true"></span><h3><button type="button" class="pv-btn" id="pv-${s.id}" aria-expanded="${s.id === open}" aria-controls="pv-${s.id}-b" data-action="prepStep" data-id="${s.id}"><span>${esc9(s.title)}${s.id === now ? ` <em>${T2.L("지금", "Now")}</em>` : ""}<small>${esc9(s.sub)}</small></span>${DOWN}</button></h3><div class="pv-body" id="pv-${s.id}-b"${s.id === open ? "" : " hidden"}>${s.id === open ? s.body() : ""}</div></li>`).join("");
   return `<div class="sx jb pv">${top2}${hero(t2.program, heroText(stop2, t2, T2), stop2.kind === "interview" && stop2.phase === "during" ? 0 : stop2.days, T2)}
-${stale ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지난 안내가 있어요. 날짜와 서류는 아래 원문에서 다시 확인하세요.", "Some guides were checked more than 90 days ago. Check dates and documents in the originals below.")}</p>` : ""}${view.docFull ? `<p class="sx-store is-warn">${T2.L(...PATH_TEXT.full)}</p>` : ""}
+${staleNote ? `<p class="sx-note is-box">${staleNote}</p>` : ""}${view.docFull ? `<p class="sx-store is-warn">${T2.L(...PATH_TEXT.full)}</p>` : ""}
 <section class="jb-card" aria-labelledby="pv-steps-h"><div class="jb-ch"><h2 id="pv-steps-h">${T2.L("입학까지 다섯 단계", "Five steps to your first class")}</h2></div><ol class="pv-steps">${list}</ol></section>
 ${row3(T2.L("서류 점검과 번역 초안은 내 길에서 해요", "Check documents and draft translations in My path"))}
 <p class="sx-fine">${T2.L("「냈어요」와 「준비했어요」는 내가 표시한 것이에요. 대학이나 비자신청센터(KVAC)가 확인한 것이 아니에요.", "“Applied” and “Ready” are your own marks, not a check by the university or the visa center (KVAC).")}</p>${storeNote(T2)}${t2.set.program.status ? `<p class="sx-fine">${esc9(T2.pick(t2.set.program.status))}</p>` : ""}
@@ -9139,8 +9153,9 @@ var STAGE2 = {
   admitted: L7("합격 뒤 대학에 내요.", "Submitted to the university after admission."),
   visa: L7("비자를 신청할 때 비자신청센터(KVAC)에 내요.", "Submitted to the visa center (KVAC) when applying for the visa.")
 };
+var EXPIRES = /* @__PURE__ */ new WeakMap();
 function entry(o) {
-  return {
+  const it = {
     id: o.id,
     kind: o.kind,
     title: L7(o.title.ko, o.title.en),
@@ -9154,6 +9169,10 @@ function entry(o) {
     ask: o.ask ? L7(o.ask.ko, o.ask.en) : null,
     unclear: o.unclear === true
   };
+  const ex = o.expires;
+  if (!ex) throw new TypeError("expires missing for " + it.id);
+  EXPIRES.set(it, { utc: (ex.utc || []).filter(Boolean), kst: (ex.kst || []).filter(Boolean) });
+  return it;
 }
 var split = (pairs) => ({ ko: pairs.filter(Boolean).map((p) => p.ko), en: pairs.filter(Boolean).map((p) => p.en) });
 function ruleItems(rules) {
@@ -9182,7 +9201,7 @@ function ruleItems(rules) {
       ko = [`법무부가 ${r.basis}에 TOPIK ${r.topik}급이 있으면 잔고 증명을 면제하는 계획을 발표했어요.`, "시행일은 정해지지 않았어요. 지금은 잔고 증명이 필요해요."];
       en = [`On ${r.basis} the Ministry of Justice announced a plan to waive the proof of funds for TOPIK level ${r.topik}.`, "No start date has been set. For now the proof is required."];
     } else throw new TypeError("Unknown rule kind " + r.kind);
-    return entry({ id: "rule-" + r.id, kind: "rule", title, ko, en, source: r.source.url, checked: r.checkedAt, screen: "post/visa-funds-proof" });
+    return entry({ id: "rule-" + r.id, kind: "rule", title, ko, en, source: r.source.url, checked: r.checkedAt, expires: { kst: [r.checkedAt] }, screen: "post/visa-funds-proof" });
   });
 }
 var fullName = (p) => L7(`${p.name.ko}${p.level !== "language" ? " 학부" : ""}`, `${p.name.en}${p.level !== "language" ? " (undergraduate)" : ""}`);
@@ -9242,7 +9261,7 @@ function afterLines(p) {
 }
 function programItems(p) {
   const n = fullName(p), docs2 = PROGRAM_DOCS[p.id] || null, ask = docs2 && docs2.ask ? docs2.ask : null;
-  const base = { kind: "program", program: p.id, source: p.source.url, checked: p.checkedAt, screen: "univDetail/" + p.id, ask };
+  const base = { kind: "program", program: p.id, source: p.source.url, checked: p.checkedAt, expires: { kst: [p.checkedAt] }, screen: "univDetail/" + p.id, ask };
   const q = p.requires, v = VISA_NAME[p.visa], g = REGION[p.region];
   const lang2 = p.level === "language";
   const overview = entry({
@@ -9257,7 +9276,6 @@ function programItems(p) {
       q.topik ? L7(`필요한 한국어: TOPIK ${q.topik}급 이상.`, `Korean needed: TOPIK level ${q.topik} or higher.`) : L7("한국어 성적이 없어도 지원할 수 있어요.", "You can apply without a Korean test score."),
       q.gradePct ? L7(`고교 성적: 평균 ${q.gradePct}% 이상.`, `School grades: average of ${q.gradePct}% or higher.`) : null,
       p.requiresNote || null,
-      accreditationLine(p),
       p.partner ? null : L7("SYNK와 협약한 대학은 아니에요. 대학이 공개한 모집 요강에서 옮겼어요.", "Not a SYNK partner university. Taken from the university’s published admissions guide.")
     ])
   });
@@ -9298,7 +9316,17 @@ function programItems(p) {
     ...split([...roundLines.length ? roundLines : [L7("원서 접수 날짜는 아직 확인하지 못했어요.", "Application dates have not been confirmed yet.")], p.applyNote || null, ...afterLines(p)]),
     dates
   });
-  return [overview, costs, scholarship, apply];
+  const accLine = accreditationLine(p);
+  const accreditation = accLine && entry({
+    ...base,
+    id: "prog-" + p.id + "-accreditation",
+    title: L7(`${n.ko} · 교육국제화역량 인증`, `${n.en}: accreditation`),
+    source: p.accreditation.source.url,
+    checked: p.accreditation.checkedAt,
+    expires: { kst: [p.accreditation.checkedAt] },
+    ...split([accLine])
+  });
+  return [overview, ...accreditation ? [accreditation] : [], costs, scholarship, apply];
 }
 function docLines(d) {
   return split([
@@ -9316,7 +9344,7 @@ function programDocItems(p) {
   const pd = PROGRAM_DOCS[p.id];
   if (!pd) return [];
   const n = fullName(p), ask = pd.ask || null;
-  const base = { kind: "doc", program: p.id, source: pd.source.url, checked: pd.checkedAt, screen: "path/" + p.id, ask };
+  const base = { kind: "doc", program: p.id, source: pd.source.url, checked: pd.checkedAt, expires: { kst: [pd.checkedAt] }, screen: "path/" + p.id, ask };
   const set = entry({
     ...base,
     id: pd.id,
@@ -9344,19 +9372,34 @@ function programDocItems(p) {
   return [set, ...rows];
 }
 var ALL_FOR_VISA = L7("PATH에서 이 비자로 가는 대학은 모두", "Every university in PATH for this visa is");
-function visaSet(key, programs) {
+function subjectOf(p) {
+  const ko = p.name.ko, last = ko.charCodeAt(ko.length - 1);
+  const batchim = last >= 44032 && last <= 55203 && (last - 44032) % 28 !== 0;
+  return L7(`${ko}${batchim ? "은" : "는"}`, `${p.name.en} is`);
+}
+var accKey = (p) => JSON.stringify([p.accreditation?.status ?? null, p.accreditation?.round ?? null]);
+var resolved = (vd, d, programs) => {
+  if (!d.top || !vd.accreditation) return { checked: vd.checkedAt, expires: { kst: [vd.checkedAt] } };
+  const acc = programs.map((p) => p.accreditation?.checkedAt).filter(Boolean);
+  return { checked: [vd.checkedAt, ...acc].sort()[0], expires: { kst: [vd.checkedAt, ...acc] } };
+};
+function visaSets(key, programs) {
   const own = programs.filter((p) => visaFor(p) === key);
-  const same2 = new Set(own.map((p) => JSON.stringify([p.accreditation?.status ?? null, p.accreditation?.round ?? null]))).size === 1;
-  return same2 ? visaDocsFor(own[0], ALL_FOR_VISA) : VISA_DOCS[key];
+  if (!own.length) return { common: VISA_DOCS[key], own, perProgram: [] };
+  if (new Set(own.map(accKey)).size === 1) return { common: visaDocsFor(own[0], own.length === 1 ? subjectOf(own[0]) : ALL_FOR_VISA), own, perProgram: [] };
+  const common = visaDocsFor({ level: own[0].level, accreditation: null });
+  const perProgram = own.map((p) => ({ p, vd: visaDocsFor(p, subjectOf(p)) })).filter((x) => x.vd !== common);
+  return { common, own, perProgram };
 }
 function visaDocItems(programs) {
   return [...new Set(programs.map(visaFor))].sort().flatMap((key) => {
-    const vd = visaSet(key, programs);
+    const { common: vd, own, perProgram } = visaSets(key, programs);
     const base = {
       kind: "doc",
       program: null,
       source: vd.source.url,
       checked: vd.checkedAt,
+      expires: { kst: [vd.checkedAt] },
       screen: "path",
       ask: L7(`KVAC 몽골(한국 비자 신청 센터) — ${vd.source.url}`, `KVAC Mongolia (Korea Visa Application Center) — ${vd.source.url}`)
     };
@@ -9369,11 +9412,22 @@ function visaDocItems(programs) {
     const rows = vd.docs.map((d) => entry({
       ...base,
       id: "doc-" + d.id,
+      ...resolved(vd, d, own),
       title: L7(`${vd.name.ko} 비자 · ${d.name.ko}`, `${vd.name.en} visa: ${d.name.en}`),
       unclear: !!d.unclear,
       ...docLines(d)
     }));
-    return [set, ...rows];
+    const mine = perProgram.flatMap(({ p, vd: pv }) => pv.docs.filter((d) => d.top).map((d) => entry({
+      ...base,
+      id: "doc-" + d.id + "-" + p.id,
+      program: p.id,
+      screen: "path/" + p.id,
+      ...resolved(pv, d, [p]),
+      title: L7(`${fullName(p).ko} · ${pv.name.ko} 비자 · ${d.name.ko}`, `${fullName(p).en}: ${pv.name.en} visa: ${d.name.en}`),
+      unclear: !!d.unclear,
+      ...docLines(d)
+    })));
+    return [set, ...rows, ...mine];
   });
 }
 function postItems(posts) {
@@ -9385,6 +9439,7 @@ function postItems(posts) {
       title: p.title,
       source: p.source.url,
       checked: p.checkedAt,
+      expires: { kst: [p.checkedAt] },
       screen: "post/" + p.id,
       ...split([
         p.title,
@@ -9399,7 +9454,7 @@ function postItems(posts) {
   });
 }
 function helpItems(help2) {
-  return help2.map((h) => entry({ id: h.id, kind: "help", title: h.title, ko: [...h.lines.ko], en: [...h.lines.en], checked: h.checked, screen: h.source }));
+  return help2.map((h) => entry({ id: h.id, kind: "help", title: h.title, ko: [...h.lines.ko], en: [...h.lines.en], checked: h.checked, expires: { kst: [h.checked] }, screen: h.source }));
 }
 function allAskSources() {
   const programs = programsFor(PROGRAMS, true);
@@ -9419,8 +9474,9 @@ function programListItem(programs) {
     id: "help-programs",
     kind: "help",
     title: L7("PATH가 다루는 과정", "Programs PATH covers"),
-    // 과정 자료와 함께 낡는다: 가장 이른 확인한 날을 단다.
+    // 과정 자료와 함께 낡는다: 가장 이른 확인한 날을 달고, 준비 탭 · 대학 소식 글(isStalePost)과 같은 한국 날짜 셈을 따른다.
     checked: programs.map((p) => p.checkedAt).filter(Boolean).sort()[0] ?? null,
+    expires: { kst: programs.map((p) => p.checkedAt) },
     screen: "univDetail/" + programs[0].id,
     ko: [`PATH 앱이 지금 자료를 갖춘 과정은 ${names.map((n) => n.ko).join(", ")}이에요.`, "이 밖의 대학 · 과정은 아직 PATH 자료에 없어요. 그 대학의 공식 모집 요강을 보거나 대학에 물어보세요."],
     en: [`The programs PATH has data for right now are: ${names.map((n) => n.en).join(", ")}.`, "Other universities and programs are not in PATH yet. Check that university’s official admissions guide or ask the university."]
@@ -13421,7 +13477,8 @@ function renderUnivDetail(view) {
   const small = (o) => o ? `<p class="sx-note is-small">${esc17(T2.pick(o))}</p>` : "";
   const missingNote = c.missing.length ? `<p class="sx-note">${T2.L(`합계에는 ${c.missing.length === 2 ? "기숙사비와 생활비가" : c.missing[0] === "dorm" ? "기숙사비가" : "생활비가"} 빠져 있어요.`, `The total does not include ${c.missing.map((k) => k === "dorm" ? "dormitory fees" : "living costs").join(" or ")}.`)}</p>` : "";
   const realSource = !p.example && p.source ? `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc17(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(p.source.title))}${newTab5(T2)}</a> · ${T2.L("확인", "checked")} ${esc17(p.checkedAt)}</p>` : "";
-  const accLine = accreditationLine(p), acc = accLine ? `<p class="sx-note is-box" data-accreditation="${esc17(p.accreditation.status)}"><b>${T2.L("인증", "Accreditation")}</b> ${esc17(T2.pick(accLine))} <a href="${esc17(p.accreditation.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(p.accreditation.source.title))}${newTab5(T2)}</a> · ${T2.L("확인", "checked")} ${esc17(p.accreditation.checkedAt)}</p>` : "";
+  const accOld = accreditationStale(p.accreditation, T2.now) ? ` <span class="sx-stale" data-stale="accreditation">${T2.L("확인한 지 90일이 지났어요. 그사이 새 결과가 나왔을 수 있으니 교육부와 법무부의 최근 발표에서 다시 확인하세요.", "Checked more than 90 days ago. A newer result may be out, so check the latest announcement from the Ministries.")}</span>` : "";
+  const accLine = accreditationLine(p), acc = accLine ? `<p class="sx-note is-box" data-accreditation="${esc17(p.accreditation.status)}"><b>${T2.L("인증", "Accreditation")}</b> ${esc17(T2.pick(accLine))} <a href="${esc17(p.accreditation.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(p.accreditation.source.title))}${newTab5(T2)}</a> · ${T2.L("확인", "checked")} ${esc17(p.accreditation.checkedAt)}${accOld}</p>` : "";
   return `<div class="sx">${back}
 <div class="sx-photo is-hero">${image(p)}<span class="sx-photo-top">${exampleTag(p, T2)}<span class="sx-tag white">${esc17(opensLong(p, T2))}</span></span><span class="sx-photo-body"><small>${esc17(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])} · ${esc17(T2.pick(p.majors))}${p.term ? ` · ${esc17(T2.pick(p.term))}` : ""}</small></span></div>
 <h1 class="sx-title page-title" tabindex="-1">${esc17(T2.pick(p.name))}</h1>
@@ -13446,7 +13503,7 @@ function renderUnivCompare(view) {
 <div class="sx-cmp-wrap" role="region" tabindex="0" aria-label="${T2.L("나란히 보기 표", "Comparison table")}"><table class="sx-cmp" data-cols="${list.length}"><thead><tr><td></td>${list.map((p) => `<th scope="col"><button type="button" class="sx-cmp-head" data-action="univOpen" data-id="${esc17(p.id)}">${image(p)}<span>${esc17(T2.pick(p.name))}</span></button></th>`).join("")}</tr></thead><tbody>
 ${row3(T2.L("지역", "Region"), (p) => esc17(T2.pick(p.place)))}${row3(T2.L("과정", "Program"), (p) => T2.pair(LEVEL[p.level]))}${row3(T2.L("교육국제화역량 인증", "Accreditation"), (p) => {
     const s = accreditationShort(p);
-    return s ? esc17(T2.pick(s)) : `<span class="sx-cmp-miss">${p.example ? T2.L("예시", "Example") : T2.L("확인 전", "Not checked")}</span>`;
+    return s ? `${esc17(T2.pick(s))}${accreditationStale(p.accreditation, T2.now) ? ` <span class="sx-cmp-miss" data-stale="accreditation">${T2.L("다시 확인 필요", "Needs rechecking")}</span>` : ""}` : `<span class="sx-cmp-miss">${p.example ? T2.L("예시", "Example") : T2.L("확인 전", "Not checked")}</span>`;
   })}${row3(T2.L("한 해 등록금 · 수업료", "Tuition per year"), (p) => T2.won(p.costs.tuition))}
 ${row3(T2.L("한 해 기숙사", "Dormitory per year"), (p) => p.costs.dorm === null ? `<span class="sx-cmp-miss">${T2.L("합계에 없음", "Not in total")}</span>` : `${T2.won(p.costs.dorm)}${p.dormLabel ? `<small>${esc17(T2.pick(p.dormLabel))}</small>` : ""}`)}
 ${row3(T2.L("지금 급수 장학금", "Scholarship at your level"), (p) => {
