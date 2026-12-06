@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.35",
-  "releaseId": "platform-preview-0.5.35",
-  "buildId": "20261206.3",
+  "version": "0.5.36",
+  "releaseId": "platform-preview-0.5.36",
+  "buildId": "20261207.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "6308d433318da1cc218921d9a7396c07493fc9f8fcdabf1b22c29e5f7fc45289",
+  "sourceHash": "933294dbe08dad27007c41a297a33145172fcec7ff4f004d2c5e9721a81d1659",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -682,8 +682,8 @@
     },
     {
       "path": "renderer/office-oss-room.mjs",
-      "bytes": 17470,
-      "sha256": "73741ddab71e46e051ebfb1841e65c6df481822be1bc7dc4c23f7e32101b1b95"
+      "bytes": 17811,
+      "sha256": "b350264df580d6fe0259a2ce136f2527197d0a641129e6ef05543b6720000c5d"
     },
     {
       "path": "renderer/office-oss-view.mjs",
@@ -697,8 +697,8 @@
     },
     {
       "path": "renderer/office-room.mjs",
-      "bytes": 87530,
-      "sha256": "d2a23ef4e8a32c1f36bea0ee0bb33d8fc1cf22430bf89a86bfe4de2e3a7ad3a3"
+      "bytes": 87797,
+      "sha256": "8dd12d703be94960818f06a7bf1999b9166e3327345ce0ffe976ca98c2dcc19a"
     },
     {
       "path": "renderer/office-task-room.mjs",
@@ -712,18 +712,18 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 283588,
-      "sha256": "8061b67bde04bd72b8df4c6aaba3f6410a6f0ddc302c52a29ad8d3a000d381af"
+      "bytes": 283587,
+      "sha256": "8a087716b43e20bc508697de84c96a0fd8878dab612dc062055e39b357177a6d"
     },
     {
       "path": "renderer/orb-face.css",
-      "bytes": 211107,
-      "sha256": "d05365620545dfceb33475d66f6ecd2d09fc55cd8ece3d45117710aa1990c564"
+      "bytes": 211698,
+      "sha256": "383cfb31cfdf74d9ed62705d0994a38f8bc74682c0dd0a64a1cd2e04cb969397"
     },
     {
       "path": "renderer/orb-face.mjs",
-      "bytes": 276832,
-      "sha256": "0c39e86afa13d4f12a4008a67836f08c03fcbf1e8fb960c4fa94936a5530fe31"
+      "bytes": 277187,
+      "sha256": "34d514d943bbf5c05f95cb0216b7c1ba5c7dd9256a60727c1f0702d7d59cef15"
     },
     {
       "path": "renderer/orb-rooms.mjs",
@@ -822,8 +822,8 @@
     },
     {
       "path": "renderer/solio-bizplan-view.mjs",
-      "bytes": 20720,
-      "sha256": "bc4dfdd63576fd6449210241d65888bdd7405c11f34b8ec08f4525cca152aa11"
+      "bytes": 20995,
+      "sha256": "49c69d1aa3940958fffaa49e3094e3b0dda69b8f6ad4e48d622e46ec0e37fb5b"
     },
     {
       "path": "renderer/solio-bizplan.css",
@@ -1472,8 +1472,8 @@
     },
     {
       "path": "src/harness-clean-verify-command.cjs",
-      "bytes": 14331,
-      "sha256": "f83bdb79a1873a21c662fe994b367f117d43b937f0f2f09a92a6170f5eb26dd8"
+      "bytes": 16837,
+      "sha256": "0e8462d46ee8933c98b47a4a9765e885f9b98122e3b43be8c376020e916ac26b"
     },
     {
       "path": "src/harness-clean-verify.cjs",
