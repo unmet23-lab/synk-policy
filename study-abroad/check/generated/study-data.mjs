@@ -31,15 +31,15 @@ const KVAC_D4 = Object.freeze({
 });
 
 export const RULES = Object.freeze([
-  { id: 'finance-d2-local', kind: 'finance', visa: 'D-2', region: 'local', won: 16000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-05' },
-  { id: 'finance-d2-metro', kind: 'finance', visa: 'D-2', region: 'metro', won: 20000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-05' },
-  { id: 'finance-d4-local', kind: 'finance', visa: 'D-4', region: 'local', won: 8000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-05' },
-  { id: 'finance-d4-metro', kind: 'finance', visa: 'D-4', region: 'metro', won: 10000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-05' },
+  { id: 'finance-d2-local', kind: 'finance', visa: 'D-2', region: 'local', won: 16000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-06' },
+  { id: 'finance-d2-metro', kind: 'finance', visa: 'D-2', region: 'metro', won: 20000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-06' },
+  { id: 'finance-d4-local', kind: 'finance', visa: 'D-4', region: 'local', won: 8000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-06' },
+  { id: 'finance-d4-metro', kind: 'finance', visa: 'D-4', region: 'metro', won: 10000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-06' },
   // 몽골에서 신청할 때 잔고 증명서를 내는 방법. 대조에는 쓰지 않고 재정 칸 아래 안내로 보인다.
-  { id: 'finance-proof-mn-d2', kind: 'finance-proof', visa: 'D-2', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D2, checkedAt: '2026-12-05' },
-  { id: 'finance-proof-mn-d4', kind: 'finance-proof', visa: 'D-4', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D4, checkedAt: '2026-12-05' },
+  { id: 'finance-proof-mn-d2', kind: 'finance-proof', visa: 'D-2', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D2, checkedAt: '2026-12-06' },
+  { id: 'finance-proof-mn-d4', kind: 'finance-proof', visa: 'D-4', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D4, checkedAt: '2026-12-06' },
   // 계획 발표: 대조에는 쓰지 않고 안내 글로만 보인다. 시행일이 정해지면 in-force 규칙으로 바꾼다.
-  { id: 'finance-topik4-waiver', kind: 'finance-waiver', topik: 4, status: 'announced', basis: '2026-10-07', source: MOJ_2026, checkedAt: '2026-12-05' }
+  { id: 'finance-topik4-waiver', kind: 'finance-waiver', topik: 4, status: 'announced', basis: '2026-10-07', source: MOJ_2026, checkedAt: '2026-12-06' }
 ].map(Object.freeze));
 
 const L = (ko, en) => Object.freeze({ ko, en });
@@ -56,7 +56,7 @@ const ACCREDIT_2025 = Object.freeze({
   url: 'https://www.moj.go.kr/bbs/moj/182/603491/artclView.do'
 });
 // 이 확인일은 「2025년 결과가 아직 가장 새 결과인가」를 본 날이다. 다음 결과는 새 보도자료로 나와서 요강 대조가 이 날을 올리지 않는다.
-// 오래되면 tools/path유학자료만료.mjs가 알린다(id로 찾는다). 새 결과가 나오면 id · round · 과정마다의 status를 함께 고친다.
+// 오래되면 tools/path유학자료만료.mjs가 알리고, 90일이 넘으면 앱이 인증 줄과 인증으로 푼 비자 서류 문장에 다시 확인하라고 띄운다(accreditationStale). 새 결과가 나오면 id · round · 과정마다의 status를 함께 고친다.
 const accredited = (status) => Object.freeze({ id: 'accreditation-2025', status, round: 2025, source: ACCREDIT_2025, checkedAt: '2026-12-04' });
 const ACCREDIT_COURSE = Object.freeze({ language: L('어학연수과정', 'language program'), undergraduate: L('학위과정', 'degree program') });
 
@@ -69,6 +69,18 @@ export function accreditationLine(p) {
   if (a.status === 'certified') return L(`교육부와 법무부가 인증한 대학이에요(${a.round}년 평가, ${c.ko}). 우수 인증 대학은 아니에요.`, `Certified by the Ministries of Education and Justice (${a.round} review, ${c.en}). Not a top-certified university.`);
   if (a.status === 'restricted') return L(`${a.round}년 평가에서 비자정밀 심사대학으로 정해져 1년 동안 비자 발급이 원칙적으로 막혀요.`, `Named a visa-restricted university in the ${a.round} review: as a rule, no student visas are issued for one year.`);
   return L(`${a.round}년 인증 대학 명단(${c.ko})에 없어요. 비자 심사에서 대학의 관리 능력과 내 학력 · 재정을 더 따져요.`, `Not on the ${a.round} certified list (${c.en}). Visa screening looks more closely at the school and at your education and finances.`);
+}
+
+/**
+ * 인증 결과를 확인한 지 days일이 넘었는가(한국 날짜로 센다. 글과 서류의 isStalePost와 같은 셈이라 확인일 + 90일째까지는 새것이다).
+ * 인증 결과는 요강 대조가 확인일을 올리지 않으니, 넘으면 대학 화면 · 내 길 · 준비 탭 · 물어보기가 그 결과로 푼 문장을 믿지 않게 알린다.
+ * 인증 값이 없으면 false.
+ */
+export const ACCREDIT_STALE_DAYS = 90;
+export function accreditationStale(a, now = new Date(), days = ACCREDIT_STALE_DAYS) {
+  if (!a || typeof a.checkedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a.checkedAt)) return false;
+  const t = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  return Math.floor((t + 9 * 3600000) / 86400000) - Date.parse(a.checkedAt + 'T00:00:00Z') / 86400000 > days;
 }
 
 /** 나란히 보기 칸에 쓰는 짧은 말. 인증 값이 없으면 null. */
@@ -128,7 +140,7 @@ export function annualizeWon(won, period, { semestersPerYear, paidSemesters } = 
 // 투그릭 환산(대조표 다.5, 12-05). 몽골은행 공식 환율에서 1원이 몇 투그릭인지(perWon)와 그 환율이 쓰이는 날(rateDate)이다.
 // 자료 회차가 하루 두 번 고친다: tools/path자료/원문대조.mjs 받기가 환율을 받고, 확정이 아래 한 줄의 두 값만 바꾼다.
 // 이 줄의 꼴을 바꾸면 그 도구의 환율고친글도 함께 고친다. 환율이 MNT_STALE_DAYS보다 오래되면 화면은 투그릭을 감춘다.
-export const MNT_RATE = Object.freeze({ perWon: 2.73, rateDate: '2026-12-05', source: Object.freeze({ title: L('몽골은행 공식 환율', 'Bank of Mongolia official exchange rate'), url: 'https://www.mongolbank.mn/en/currency-rates' }) });
+export const MNT_RATE = Object.freeze({ perWon: 2.73, rateDate: '2026-12-06', source: Object.freeze({ title: L('몽골은행 공식 환율', 'Bank of Mongolia official exchange rate'), url: 'https://www.mongolbank.mn/en/currency-rates' }) });
 export const MNT_STALE_DAYS = 14;
 /** 원화 1원의 투그릭 값으로 받아들이는 범위. 벗어나면 화면도 도구도 그 값을 쓰지 않는다. */
 export const MNT_PER_WON_RANGE = Object.freeze([1, 6]);
@@ -202,7 +214,7 @@ export const PROGRAMS = Object.freeze([
       letter: L('등록금을 내고 원본 서류를 모두 낸 뒤에 받아요. 졸업예정자는 졸업증명서와 학력인증서를 낸 뒤에 받아요.', 'You get it after paying tuition and submitting every original document. If you are about to graduate, after submitting the graduation certificate and diploma verification.'),
       visa: L('외국에 있는 합격자는 1월에서 2월 사이에 신청해요.', 'Admitted students abroad apply between January and February.')
     }, '2027-01-20'),
-    accreditation: accredited('certified'), checkedAt: '2026-12-05', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-06', postedAt: '2026-11-21',
     source: { title: L('전북대학교 2027학년도 전기 학부 외국인특별전형 모집요강', 'Jeonbuk National University, Spring 2027 undergraduate international admissions guide'), url: 'https://ioffice.jbnu.ac.kr/bbs/ioffice/5310/401304/artclView.do' }
   },
   {
@@ -229,7 +241,7 @@ export const PROGRAMS = Object.freeze([
       letter: L('등록금을 낸 것을 확인한 뒤에 줘요.', 'Issued after your tuition payment is confirmed.'),
       visa: L('이 비자는 나오는 데 한 달 넘게 걸려요. 여유를 두고 신청하세요.', 'This visa takes a month or more, so apply early.')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-05', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-06', postedAt: '2026-11-21',
     source: { title: L('전북대학교 한국어학당 한국어 연수과정 안내', 'Jeonbuk National University Korean Language Institute program guide'), url: 'https://wz3.jbnu.ac.kr/lec_korean/10877/subview.do' }
   },
   {
@@ -259,7 +271,7 @@ export const PROGRAMS = Object.freeze([
       pay: L('이 기간에 내지 않으면 합격이 취소돼요.', 'If you do not pay in this period, you lose your place.'),
       letter: L('대학이 잔고증명서를 확인한 뒤에 줘요.', 'Issued after the university checks your bank balance certificate.')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-05', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-06', postedAt: '2026-11-21',
     source: { title: L('원광대학교 2027학년도 1학기(3월) 외국인 학부 신(편)입학 모집요강', 'Wonkwang University, Spring 2027 undergraduate international admissions guide'), url: 'https://ipsi.wku.ac.kr/detail.do?menuurl=qBExJT7yxTZkr1QAFxkj1g%3D%3D&board_seq=9786' }
   },
   {
@@ -290,7 +302,7 @@ export const PROGRAMS = Object.freeze([
       letter: L('등록금을 낸 뒤에 줘요.', 'Issued after you pay tuition.'),
       start: L('개강하고 7일 안에 한국에 들어오지 못하면 등록이 취소돼요(전쟁 같은 특별한 경우는 빼고).', 'If you cannot enter Korea within 7 days of the first class, your registration is cancelled (except in special cases such as war).')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-05', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-06', postedAt: '2026-11-21',
     source: { title: L('2027학년도 원광대학교 한국문화교육센터 모집요강', 'Wonkwang University Korean Culture Education Center admissions guide, 2027'), url: 'https://kocult.wku.ac.kr/?page_id=842' }
   },
   {
@@ -320,7 +332,7 @@ export const PROGRAMS = Object.freeze([
       pay: L('내는 방법은 같은 사이트의 공지에 올라와요.', 'How to pay is posted on the same site.'),
       letter: L('등록금과 재정 서류를 확인한 뒤 차례로 보내 줘요.', 'Sent in turn after your tuition and financial documents are checked.')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-05', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-06', postedAt: '2026-11-21',
     source: { title: L('2027학년도 전주대학교 전기 외국인 신 · 편입학 특별전형 모집요강', 'Jeonju University, Spring 2027 international admissions guide'), url: 'https://www.jj.ac.kr/global/admission/guidelines.do' }
   }
 ].map(p => Object.freeze({
@@ -496,15 +508,15 @@ export function validateStudyData(rules, programs) {
   return true;
 }
 
-/** 확인한 날이 days보다 오래된 규칙과 실제 과정. 예시 과정은 세지 않는다. */
+/** 확인한 날이 한국 날짜로 days보다 오래된 규칙, 실제 과정과 그 과정의 인증 결과. 예시 과정은 세지 않는다(글 · 서류 · 인증의 한국 날짜 셈과 같다). */
 export function staleItems(rules, programs, now = new Date(), days = 90) {
   const t = now instanceof Date ? now.getTime() : new Date(now).getTime();
-  const old = (d) => (t - Date.parse(d + 'T00:00:00Z')) / 86400000 > days;
+  const old = (d) => accreditationStale({ checkedAt: d }, t, days);
   return [
     ...rules.filter((r) => old(r.checkedAt)).map((r) => ({ type: 'rule', id: r.id, checkedAt: r.checkedAt })),
     ...programs.filter((p) => !p.example && old(p.checkedAt)).map((p) => ({ type: 'program', id: p.id, checkedAt: p.checkedAt })),
-    // 인증 결과는 과정의 확인일과 따로 낡는다(같은 결과를 쓰는 과정이 여럿이라 결과마다 한 줄).
-    ...new Map(programs.filter((p) => !p.example && p.accreditation && old(p.accreditation.checkedAt))
+    // 인증 결과는 과정의 확인일과 따로 낡는다(같은 결과를 쓰는 과정이 여럿이라 결과마다 한 줄). 화면과 같은 셈(accreditationStale, 한국 날짜)이다.
+    ...new Map(programs.filter((p) => !p.example && p.accreditation && accreditationStale(p.accreditation, t, days))
       .map(({ accreditation: a }) => [a.id, { type: 'accreditation', id: a.id, checkedAt: a.checkedAt }])).values()
   ];
 }
