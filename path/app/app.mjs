@@ -399,6 +399,12 @@ var OFFICIAL_LINKS = [
 var SEPARATE = { ko: "별도 페이지에서 열립니다. 이 앱의 저장 내용과 분리됩니다.", en: "Opens as a separate page. Kept apart from this app’s saved data." };
 var EXISTING_TOOLS = [
   {
+    id: "vr-hub",
+    title: { ko: "일터 실사 VR 로비와 표현 수첩", en: "Live VR workplace lobby and phrasebook" },
+    summary: { ko: "다섯 실사 일터와 요양보호사 면접 연습, 체험 장면 음성 표현 수첩을 한곳에서 엽니다.", en: "Open all five live-action workplaces, care interview practice and the scene-voiced phrasebook in one lobby." },
+    url: "https://synk.im/path/vr/"
+  },
+  {
     id: "workday-vr",
     title: { ko: "호텔 프런트 실사 VR", en: "Hotel front desk live VR" },
     summary: { ko: "5성급 서울 호텔 로비에서 손님 세 분을 직접 말로 응대합니다.", en: "Greet three guests by voice in the lobby of a five-star Seoul hotel." },
@@ -409,6 +415,24 @@ var EXISTING_TOOLS = [
     title: { ko: "해외영업과 무역 실사 VR", en: "Overseas sales and trade live VR" },
     summary: { ko: "서울 강남 무역 사무실에서 바이어 응대와 발주 상황을 체험합니다.", en: "Handle buyers and purchase orders in a trading office in Gangnam, Seoul." },
     url: "https://synk.im/path/trade/"
+  },
+  {
+    id: "medical-vr",
+    title: { ko: "의료 코디네이터 실사 VR", en: "Medical coordinator live VR" },
+    summary: { ko: "서울 강남 국제진료실에서 외국인 환자 접수와 차트 확인, 통역 연결을 체험합니다.", en: "Check in international patients, confirm charts and coordinate interpretation at a Gangnam clinic." },
+    url: "https://synk.im/path/medical/"
+  },
+  {
+    id: "kbeauty-vr",
+    title: { ko: "K-뷰티 어드바이저 실사 VR", en: "K-Beauty advisor live VR" },
+    summary: { ko: "서울 성수 플래그십 스토어에서 피부 성분 상담과 면세 처리를 직접 말로 응대합니다.", en: "Consult on skincare ingredients and handle tax-free checkout in a Seongsu flagship store." },
+    url: "https://synk.im/path/kbeauty/"
+  },
+  {
+    id: "cafe-vr",
+    title: { ko: "카페 바리스타 실사 VR", en: "Cafe barista live VR" },
+    summary: { ko: "서울 연남동 스페셜티 로스터리에서 알레르기 확인과 원두 주문을 말로 응대합니다.", en: "Handle milk allergy swaps, missing order recovery and coffee bean orders at a Yeonnam-dong roastery." },
+    url: "https://synk.im/path/cafe/"
   },
   {
     id: "interview-study",
@@ -444,6 +468,9 @@ var EXISTING_TOOLS = [
 var PATH_SCENES = [
   {
     id: "hotel",
+    stampId: "hotel",
+    langParam: true,
+    hero: true,
     img: "./assets/hotel-vr.webp",
     w: 1920,
     h: 1080,
@@ -457,6 +484,9 @@ var PATH_SCENES = [
   },
   {
     id: "trade",
+    stampId: "trade",
+    langParam: true,
+    hero: true,
     img: "./assets/trade-vr.webp",
     w: 1920,
     h: 1080,
@@ -469,7 +499,58 @@ var PATH_SCENES = [
     cta: { ko: "해외영업 무역 실사 VR 체험", en: "Try overseas sales and trade VR" }
   },
   {
+    id: "medical",
+    stampId: "medical",
+    langParam: true,
+    hero: false,
+    img: "./assets/medical-vr.webp",
+    w: 1920,
+    h: 1080,
+    url: "https://synk.im/path/medical/",
+    card: true,
+    title: { ko: "의료 코디네이터 실사 VR", en: "Medical coordinator live VR" },
+    place: { ko: "강남 국제진료실", en: "Gangnam international clinic" },
+    desc: { ko: "서울 강남 국제진료실에서 외국인 환자 접수와 차트 확인, 통역 연결을 체험합니다.", en: "Verify charts, calm upset patients and arrange interpretation at a Gangnam clinic." },
+    tags: [{ ko: "실사 16편", en: "16 live clips" }, { ko: "음성 발화", en: "Voice" }],
+    cta: { ko: "의료 코디네이터 실사 VR 체험", en: "Try medical coordinator VR" }
+  },
+  {
+    id: "kbeauty",
+    stampId: "kbeauty",
+    langParam: true,
+    hero: false,
+    img: "./assets/kbeauty-vr.webp",
+    w: 1920,
+    h: 1080,
+    url: "https://synk.im/path/kbeauty/",
+    card: true,
+    title: { ko: "K-뷰티 어드바이저 실사 VR", en: "K-Beauty advisor live VR" },
+    place: { ko: "성수 플래그십 스토어", en: "Seongsu flagship store" },
+    desc: { ko: "서울 성수 플래그십 스토어에서 민감성 피부 상담과 면세 처리를 직접 말로 응대합니다.", en: "Handle sensitive-skin ingredient checks and tax-free checkout in Seongsu." },
+    tags: [{ ko: "실사 16편", en: "16 live clips" }, { ko: "음성 발화", en: "Voice" }],
+    cta: { ko: "K-뷰티 어드바이저 실사 VR 체험", en: "Try K-Beauty advisor VR" }
+  },
+  {
+    id: "cafe",
+    stampId: "cafe",
+    langParam: true,
+    hero: false,
+    img: "./assets/cafe-vr.webp",
+    w: 1920,
+    h: 1080,
+    url: "https://synk.im/path/cafe/",
+    card: true,
+    title: { ko: "카페 바리스타 실사 VR", en: "Cafe barista live VR" },
+    place: { ko: "연남동 스페셜티 로스터리", en: "Yeonnam specialty roastery" },
+    desc: { ko: "서울 연남동 카페에서 우유 알레르기 변경과 누락 주문 대처, 원두 포장을 체험합니다.", en: "Handle oat-milk allergy swaps, missing orders and bean pickups at a Seoul roastery." },
+    tags: [{ ko: "실사 16편", en: "16 live clips" }, { ko: "음성 발화", en: "Voice" }],
+    cta: { ko: "카페 바리스타 실사 VR 체험", en: "Try cafe barista VR" }
+  },
+  {
     id: "interview",
+    stampId: null,
+    langParam: false,
+    hero: true,
     img: "./assets/interview-study.webp",
     w: 1280,
     h: 960,
@@ -483,6 +564,9 @@ var PATH_SCENES = [
   },
   {
     id: "campus",
+    stampId: null,
+    langParam: false,
+    hero: true,
     img: "./assets/campus-hero.webp",
     w: 960,
     h: 640,
@@ -503,6 +587,8 @@ var TRACK_TEXT = {
 };
 var RESERVE_URL = "https://synk.im/reserve/path/";
 var STUDY_CHECK_URL = "https://synk.im/study-abroad/check/";
+var VR_HUB_URL = "https://synk.im/path/vr/";
+var VR_PHRASEBOOK_URL = "https://synk.im/path/vr/#phrasebook";
 
 // experiences/synk-account/src/platform-entry.mjs
 var PARAM = "synk-platform-account";
@@ -13854,9 +13940,14 @@ var DICT = {
   vrTitle: ["지금 바로 체험하는 한국 일터와 면접", "Korean workplaces and interviews to try now"],
   reserve: ["사전예약", "Pre-register"],
   statVr: ["실사 VR", "Live VR"],
-  statVrV: ["2곳", "2 sites"],
+  statVrV: ["5곳", "5 sites"],
   statProg: ["공개 과정", "Programs"],
   statJobs: ["실시간 공고", "Live jobs"],
+  vrDoneBadge: ["완주함", "Completed"],
+  vrProgress: ["이 브라우저 실사 일터 완주 {n} / 5", "Completed live VR workplaces in this browser: {n} / 5"],
+  vrProgressNote: ["도장은 이 브라우저에만 저장되며 계정으로 전송되지 않습니다", "Stamps stay only in this browser and are never sent to servers"],
+  vrLobbyBtn: ["일터 실사 VR 로비 열기", "Open live VR workplace lobby"],
+  vrPhraseBtn: ["일터 표현 수첩 음성 듣기", "Listen to workplace phrasebook"],
   statJobsOff: ["공식 공고 안내", "Official postings"],
   basis: ["대학 공개 모집 요강 기준", "Based on published university admissions guides"],
   verified: ["2026년 12월 7일 공식 원문 대조 완료", "Checked against official sources on 7 December 2026"],
@@ -14221,6 +14312,27 @@ var TAB_ICON = {
   profile: svg12(24, 1.6, '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/>')
 };
 var doneMark = () => `<span class="done-mark" aria-hidden="true">${ICON2.check}</span>`;
+var VR_STAMP_KEY = "synk-path-vr-stamps";
+var VR_WORKPLACE_IDS = ["hotel", "trade", "medical", "kbeauty", "cafe"];
+function readVrStamps() {
+  try {
+    const store = globalThis.localStorage;
+    if (!store) return {};
+    const raw = store.getItem(VR_STAMP_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+var vrUrl = (base, addLang = true) => {
+  if (!addLang || state.lang !== "en") return base;
+  const hashIdx = base.indexOf("#");
+  const head3 = hashIdx >= 0 ? base.slice(0, hashIdx) : base;
+  const hash = hashIdx >= 0 ? base.slice(hashIdx) : "";
+  return `${head3}${head3.includes("?") ? "&" : "?"}lang=en${hash}`;
+};
 var sceneById = (id) => PATH_SCENES.find((x) => x.id === id);
 function sceneNow(goal) {
   if (S.scene && sceneById(S.scene)) return sceneById(S.scene);
@@ -14235,7 +14347,8 @@ var heroSub2 = () => {
   return n ? t("heroSubN").replace("{n}", n.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")) : t("heroSub0");
 };
 function stageHtml(sc, { strip = true } = {}) {
-  const items = PATH_SCENES.map((x) => `<button type="button" class="strip-item" data-action="scene" data-id="${x.id}" aria-pressed="${x.id === sc.id}"><img class="strip-thumb is-${x.id}" src="${x.img}" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"><span>${esc18(pick(x.title))}</span></button>`).join("");
+  const heroScenes = PATH_SCENES.filter((x) => x.hero);
+  const items = heroScenes.map((x) => `<button type="button" class="strip-item" data-action="scene" data-id="${x.id}" aria-pressed="${x.id === sc.id}"><img class="strip-thumb is-${x.id}" src="${x.img}" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"><span>${esc18(pick(x.title))}</span></button>`).join("");
   return `<div class="cine-stage"><figure class="cine-frame"><img class="cine-img is-${sc.id}" src="${sc.img}" alt="${esc18(pick(sc.title))}" width="${sc.w}" height="${sc.h}" fetchpriority="high" decoding="async"><figcaption class="cine-cap"><span class="cine-place">${esc18(pick(sc.place))}</span><span class="cine-name">${esc18(pick(sc.title))}</span></figcaption></figure>${strip ? `<div class="cine-strip" role="group" aria-label="${t("sceneMenu")}">${items}</div>` : ""}</div>`;
 }
 var extBtn = (url, label2, cls) => `<a class="${cls}" href="${esc18(url)}" target="_blank" rel="noopener noreferrer">${esc18(label2)}${ICON2.out}<span class="sr-only"> (${t("openNew")})</span></a>`;
@@ -14251,8 +14364,15 @@ function trackSeg(cur, action) {
   }).join("")}</div>`;
 }
 function vrStripHtml() {
-  const cards = PATH_SCENES.filter((x) => x.card).map((x) => `<li class="vr-card"><img class="vr-img is-${x.id}" src="${x.img}" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"><div class="vr-body"><h3>${esc18(pick(x.title))}</h3><p>${esc18(pick(x.desc))}</p><p class="vr-tags">${x.tags.map((g) => `<span>${esc18(pick(g))}</span>`).join("")}</p>${extBtn(x.url, pick(x.cta), "btn-line vr-go")}</div></li>`).join("");
-  return `<section class="vr-sec" aria-labelledby="vr-h"><div class="sec-h"><h2 id="vr-h">${t("vrTitle")}</h2><span>${t("offSub")}</span></div><ul class="vr-grid">${cards}</ul><div class="vr-more">${extBtn(STUDY_CHECK_URL, pick(sceneById("campus").cta), "btn-line")}${extBtn(RESERVE_URL, state.lang === "en" ? "Pre-register for the February 2027 launch" : "2027년 2월 정식 출시 사전예약", "btn-quiet")}</div></section>`;
+  const stamps2 = readVrStamps();
+  const doneCount = VR_WORKPLACE_IDS.filter((id) => Boolean(stamps2[id]?.doneAt)).length;
+  const cards = PATH_SCENES.filter((x) => x.card).map((x) => {
+    const done = Boolean(x.stampId && stamps2[x.stampId]?.doneAt);
+    const donePill = done ? `<span class="vr-done">${ICON2.check}${t("vrDoneBadge")}</span>` : "";
+    return `<li class="vr-card${done ? " is-done" : ""}"><img class="vr-img is-${x.id}" src="${x.img}" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"><div class="vr-body"><div class="vr-head"><h3>${esc18(pick(x.title))}</h3>${donePill}</div><p>${esc18(pick(x.desc))}</p><p class="vr-tags">${x.tags.map((g) => `<span>${esc18(pick(g))}</span>`).join("")}</p>${extBtn(vrUrl(x.url, x.langParam), pick(x.cta), "btn-line vr-go")}</div></li>`;
+  }).join("");
+  const progressBar = `<div class="vr-progress"><span class="vr-progress-count">${esc18(t("vrProgress").replace("{n}", String(doneCount)))}</span><span class="vr-progress-note">${esc18(t("vrProgressNote"))}</span></div>`;
+  return `<section class="vr-sec" aria-labelledby="vr-h"><div class="sec-h"><h2 id="vr-h">${t("vrTitle")}</h2><span>${t("offSub")}</span></div>${progressBar}<ul class="vr-grid">${cards}</ul><div class="vr-more">${extBtn(vrUrl(VR_HUB_URL), t("vrLobbyBtn"), "btn-line")}${extBtn(vrUrl(VR_PHRASEBOOK_URL), t("vrPhraseBtn"), "btn-line")}${extBtn(STUDY_CHECK_URL, pick(sceneById("campus").cta), "btn-quiet")}${extBtn(RESERVE_URL, state.lang === "en" ? "Pre-register for the February 2027 launch" : "2027년 2월 정식 출시 사전예약", "btn-quiet")}</div></section>`;
 }
 var basisHtml = () => `<p class="basis"><span>${t("basis")}</span><span>${t("verified")}</span><span>${t("disclaimer")}</span></p>`;
 var sec = (title, sub, body2, cls = "") => `<section class="sec${cls ? ` ${cls}` : ""}"><div class="sec-h"><h2>${title}</h2>${sub ? `<span>${sub}</span>` : ""}</div>${body2}</section>`;
@@ -14306,7 +14426,7 @@ function onboard() {
 <div class="cine-panel"><p class="launch">${t("launch")}</p><h1 class="title page-title cine-title" id="q1" tabindex="-1">${t("heroTitle")}</h1><p class="cine-sub">${esc18(heroSub2())}</p>
 ${trackSeg(d.primaryGoal, "pickGoal")}<p class="track-sub" id="ob-lead" aria-live="polite">${g ? esc18(pick(TRACK_TEXT[g.id].sub)) : t("trackPick")}</p>
 <div class="cine-acts"><button type="button" class="btn btn-gold" data-action="finish"${d.primaryGoal ? "" : " disabled"}>${t("startCard")} ${ICON2.arrow}</button><button type="button" class="link" data-action="skip">${t("browse")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div>
-<p class="fine ob-fine">${t("obFine")}${d.primaryGoal ? ` <button type="button" class="link link-sm" data-action="step2">${t("fineTune")}</button>` : ""} ${extBtn(sc.url, pick(sc.cta), "link link-sm")}</p>
+<p class="fine ob-fine">${t("obFine")}${d.primaryGoal ? ` <button type="button" class="link link-sm" data-action="step2">${t("fineTune")}</button>` : ""} ${extBtn(vrUrl(sc.url, sc.langParam), pick(sc.cta), "link link-sm")}</p>
 ${statsHtml()}</div></section>${basisHtml()}</main>`;
   }
   const chips = (list, key) => list.map((x) => `<button type="button" class="chip" aria-pressed="${d[key].includes(x.id)}" data-action="toggle" data-key="${key}" data-id="${x.id}">${esc18(pick(x.label))}</button>`).join("");
@@ -14333,7 +14453,7 @@ function today() {
     return `<main class="cine-page home" id="main">${notices()}<section class="cine" aria-labelledby="home-h">${stageHtml(sc)}
 <div class="cine-panel"><p class="launch">${t("launch")}</p><h1 class="title page-title" id="home-h" tabindex="-1"><span>${t("nT1")}</span> <span class="title-2">${t("nT2")}</span></h1>
 ${trackSeg(null, "setGoal")}<p class="track-sub">${t("trackPick")}</p>
-<div class="cine-acts">${extBtn(sc.url, pick(sc.cta), "btn btn-gold")}</div>${statsHtml()}</div></section>
+<div class="cine-acts">${extBtn(vrUrl(sc.url, sc.langParam), pick(sc.cta), "btn btn-gold")}</div>${statsHtml()}</div></section>
 ${vrStripHtml()}${widgets([pathHtml(), askCtl.casesHtml(), upcomingHtml(), newsHtml()])}<div class="home-grid">${sec(t("official"), t("offSub"), officialList("all"))}${sec(t("tools"), "", toolRows())}</div>${basisHtml()}</main>`;
   }
   const mine = state.tasks.filter((x) => x.goal === g.id);

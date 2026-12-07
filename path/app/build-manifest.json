@@ -5,7 +5,7 @@
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "7328f8dc9dd98c4d50689dc2ce66d3b8dee22e81b1a89fc3f7b85296c6d513ec",
+    "sha256": "52c7d2bdd7eae5d7562c94786296545175e67211bcf2070e2577726c2a184074",
     "esbuildVersion": "0.28.2"
   },
   "sourceFiles": [
@@ -59,7 +59,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "1f15a80b9101c3de7e876b6ba43599bc1214ce3d0fbb4254c647e6caff6d3a77"
+      "sha256": "38f8f7b85374dc1e032451a4826fe91af8b7f8e7a7d3df40be134da159042eb1"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -86,6 +86,10 @@
       "sha256": "562f77dc73f40221e9f0cd9f3ac0a04f6f661fe9a47621ccb942ccd1b8eee8da"
     },
     {
+      "file": "experiences/path-app/assets/cafe-vr.webp",
+      "sha256": "afe480d6633bb00a1c732202fe18109c27cfaed42a9ba3e06a434afbc1b3011c"
+    },
+    {
       "file": "experiences/path-app/assets/campus-hero.webp",
       "sha256": "6b11a56885e8d87d4aeb0541152bde87afb4b937d516153180ffbbc427a3cd66"
     },
@@ -96,6 +100,14 @@
     {
       "file": "experiences/path-app/assets/interview-study.webp",
       "sha256": "fb728475228afb9bf7c346bd2d75a8719537bc349e03ae8a136f67e908368095"
+    },
+    {
+      "file": "experiences/path-app/assets/kbeauty-vr.webp",
+      "sha256": "de7477d9c506439b23fbc2ad7ce0be0c6d018546e75d0c7d051190178e2f0fc5"
+    },
+    {
+      "file": "experiences/path-app/assets/medical-vr.webp",
+      "sha256": "31c3b22dd23d4ffe048c391fa323ea1e80b3a4a620b7caad7967dec24e617cce"
     },
     {
       "file": "experiences/path-app/assets/trade-vr.webp",
@@ -139,7 +151,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "437a3e409104a0c6aae11ca5dde4a9c1287817e30a25e989a2c2ebc9032da617"
+      "sha256": "9ed3e6f8115cd38a4fc6b8e51b8302b32514b610906d1e26b4ac7a7b5498e021"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -243,7 +255,7 @@
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "32ef041d7550039b965d9e8b81be36701e48615451a20884dcba6a0d81fba72a"
+      "sha256": "28d5475edc44cda1eba92ac0061e128b9179515af20f477f45c826232e80825c"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -281,8 +293,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1110509,
-      "sha256": "6fa793a7901695e31c7bce6c79fff0054adbc79919699f1f94b8970d0cfda208"
+      "bytes": 1116951,
+      "sha256": "829c9593e9132277062329187a9c4c8675ba26d550daa2590b3ded1896a91134"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -325,6 +337,11 @@
       "sha256": "2bada5ea45c3c63b7f1ea1f88ce9672c9e4f0c42b2c3b7378949084fe55a3066"
     },
     {
+      "name": "assets/cafe-vr.webp",
+      "bytes": 186324,
+      "sha256": "afe480d6633bb00a1c732202fe18109c27cfaed42a9ba3e06a434afbc1b3011c"
+    },
+    {
       "name": "assets/campus-hero.webp",
       "bytes": 146698,
       "sha256": "6b11a56885e8d87d4aeb0541152bde87afb4b937d516153180ffbbc427a3cd66"
@@ -340,14 +357,24 @@
       "sha256": "fb728475228afb9bf7c346bd2d75a8719537bc349e03ae8a136f67e908368095"
     },
     {
+      "name": "assets/kbeauty-vr.webp",
+      "bytes": 163516,
+      "sha256": "de7477d9c506439b23fbc2ad7ce0be0c6d018546e75d0c7d051190178e2f0fc5"
+    },
+    {
+      "name": "assets/medical-vr.webp",
+      "bytes": 147662,
+      "sha256": "31c3b22dd23d4ffe048c391fa323ea1e80b3a4a620b7caad7967dec24e617cce"
+    },
+    {
       "name": "assets/trade-vr.webp",
       "bytes": 131202,
       "sha256": "d97e85812ed2ce6e8f897b83c39a88f666494f846cc44fa923d8394da482aae0"
     },
     {
       "name": "styles.css",
-      "bytes": 125167,
-      "sha256": "b43a23e0074d58824b964d6eef0926588e4c84d060bab79ea5e6c06dd33fd7e9"
+      "bytes": 125913,
+      "sha256": "7e05372d374010373788e67abbbf2f1a7e132c26c6bf09629e586140543dc633"
     },
     {
       "name": "config.json",
@@ -357,21 +384,21 @@
     {
       "name": "index.html",
       "bytes": 1818,
-      "sha256": "e0a74aa4190b95e9c80d360e4676d8e12d6ec435976b5adab8e3cb78e954cffd"
+      "sha256": "13df61e4e09be4754a7b1c409a1bbdd1e484369668fa41a79f268cc08957b93a"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "6fa793a7901695e31c7bce6c79fff0054adbc79919699f1f94b8970d0cfda208"
+      "sha256": "829c9593e9132277062329187a9c4c8675ba26d550daa2590b3ded1896a91134"
     },
     {
       "file": "index.html",
-      "sha256": "e0a74aa4190b95e9c80d360e4676d8e12d6ec435976b5adab8e3cb78e954cffd"
+      "sha256": "13df61e4e09be4754a7b1c409a1bbdd1e484369668fa41a79f268cc08957b93a"
     },
     {
       "file": "styles.css",
-      "sha256": "b43a23e0074d58824b964d6eef0926588e4c84d060bab79ea5e6c06dd33fd7e9"
+      "sha256": "7e05372d374010373788e67abbbf2f1a7e132c26c6bf09629e586140543dc633"
     }
   ],
   "transformations": [
