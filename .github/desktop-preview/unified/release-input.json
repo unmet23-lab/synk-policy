@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.40",
-  "releaseId": "platform-preview-0.5.40",
-  "buildId": "20261208.1",
+  "version": "0.5.41",
+  "releaseId": "platform-preview-0.5.41",
+  "buildId": "20261208.2",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,7 +63,7 @@
     }
   ],
   "electronVersion": "44.10.0",
-  "sourceHash": "5527b96f249e7a375245f29e144b391e22a2b40732df4be72d0ebcd2a56f7197",
+  "sourceHash": "64439da6077a56a356768df4f03d930a7fe447cd99efb578b2e365c7b34e65c2",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -377,8 +377,8 @@
     },
     {
       "path": "renderer/index.html",
-      "bytes": 6712,
-      "sha256": "7375ffc11e0d0abeeb409c4ae7920dcb04d4aec16e7ba42ac7ed0bd733c8dc67"
+      "bytes": 6770,
+      "sha256": "59487b9cdb3ab0c6478edc3fd6680fe26536e638ed8cbf2bf2bd5b6fea4e63a8"
     },
     {
       "path": "renderer/launcher.css",
@@ -707,8 +707,8 @@
     },
     {
       "path": "renderer/office-room.mjs",
-      "bytes": 89297,
-      "sha256": "e812de4302e7ecc8210c7941d49834805ee457120a3b5e63dec3aea3e5e0c226"
+      "bytes": 89576,
+      "sha256": "bffaaffa15838532e461818268dce14e9ad48d28f2a724e626cefa3c0cb10f3f"
     },
     {
       "path": "renderer/office-task-room.mjs",
@@ -722,8 +722,8 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 292447,
-      "sha256": "f2f976a2ec1864dd69c87002bc81014aa87f9743cd7608b101c37b321f5a0e52"
+      "bytes": 294290,
+      "sha256": "e7897ab9e9ceefe92254af267def1c34b48dae90e07f9bc6703e872b26262802"
     },
     {
       "path": "renderer/orb-face.css",
@@ -732,8 +732,8 @@
     },
     {
       "path": "renderer/orb-face.mjs",
-      "bytes": 326615,
-      "sha256": "e8b28b24f9ea3a0a99e7449811a6bce1509a38c18daf4817c333d118cb3b2830"
+      "bytes": 343017,
+      "sha256": "ccca16790103622a6d6f53360f661e52186ab05c1860b741c73fe6ae50102868"
     },
     {
       "path": "renderer/orb-rooms.mjs",
@@ -891,6 +891,21 @@
       "sha256": "ab26941d819dd5682829e78e10960bd8b4dc3317aa2627b32b990a49dca16fbd"
     },
     {
+      "path": "renderer/solio-custom-menu-view.mjs",
+      "bytes": 21340,
+      "sha256": "42676790f8877bab334fb5bdf925fcdf880038393efa316b2d0dbd5a5757b4b3"
+    },
+    {
+      "path": "renderer/solio-custom-menu.css",
+      "bytes": 18647,
+      "sha256": "33a46a9b783800a1aca21be81555686450fa0662703128950796beed1225c8de"
+    },
+    {
+      "path": "renderer/solio-custom-menu.mjs",
+      "bytes": 18895,
+      "sha256": "e29043db71d329572c1a2ff92e4cd1d5b010ede3c12631eda9dc421c10761bc0"
+    },
+    {
       "path": "renderer/solio-export-model.mjs",
       "bytes": 4866,
       "sha256": "6c575d143fff476dc46eb64cfe75aa6778b962ace4c3c9a84fb2af72139d0e7e"
@@ -1017,13 +1032,13 @@
     },
     {
       "path": "renderer/solio-oneclick-hub.css",
-      "bytes": 37888,
-      "sha256": "cac04d87a702a0b1f12ca6c8e6a9d1c426c017e244aa786df7eaa890c6f7fd4c"
+      "bytes": 39207,
+      "sha256": "5d41c0d0cdadf82ab2e6e52b25fce8f90f135cb84ca028817a0adfd4d1fc1a80"
     },
     {
       "path": "renderer/solio-oneclick-hub.mjs",
-      "bytes": 101270,
-      "sha256": "371e92b26bd2f1144e616acca993afc328ad4f4697a7f4bcce96f5c0dbaf5b71"
+      "bytes": 101665,
+      "sha256": "9e5849a87ae65cef141868839ac27db34f338971d077f7ae8c78956639740f14"
     },
     {
       "path": "renderer/solio-queue.mjs",
@@ -2162,8 +2177,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 84122,
-      "sha256": "f66107181df63e0e391165cc6cb40e70bb27d4a383e7f76ada678db7bfe07bd5"
+      "bytes": 84999,
+      "sha256": "bffa33135549eb9f63b43fdeba2e799dc30ae58b922d2dbeb0c6e0669f92102c"
     },
     {
       "path": "src/product-main.cjs",
@@ -2367,8 +2382,8 @@
     },
     {
       "path": "src/solio-user-prefs.cjs",
-      "bytes": 11978,
-      "sha256": "ad53f17cebd78133f5ac49b7e290099e67b61ce3e37e2b0eb59a1a75475979f7"
+      "bytes": 13962,
+      "sha256": "5fed6f02ba15ceb4a7b185dc75269b3fc1d96fed382ec2649de8fdbb11aaa2a5"
     },
     {
       "path": "src/solio-workflow-config.cjs",
