@@ -2,11 +2,11 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI lectures — Taught by people who run a company on AI · SYNK</title>
-<meta name="description" content="Since June 2026 we have run our company on AI, and we teach only the methods that held up. You put them to work as soon as class ends.">
+<title>AI Lectures | SYNK</title>
+<meta name="description" content="Tailored on-site AI lectures for companies, public institutions, schools, and small businesses. Skip theory and finish ready-to-use work deliverables in class.">
 <link rel="canonical" href="https://synk.im/en/ai/">
 <link rel="alternate" hreflang="ko" href="https://synk.im/ai/"><link rel="alternate" hreflang="en" href="https://synk.im/en/ai/"><link rel="alternate" hreflang="x-default" href="https://synk.im/ai/">
-<meta property="og:type" content="website"><meta property="og:url" content="https://synk.im/en/ai/"><meta property="og:title" content="AI lectures — Taught by people who run a company on AI · SYNK"><meta property="og:description" content="Since June 2026 we have run our company on AI, and we teach only the methods that held up. You put them to work as soon as class ends.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://synk.im/en/ai/"><meta property="og:title" content="AI Lectures | SYNK"><meta property="og:description" content="Tailored on-site AI lectures for companies, public institutions, schools, and small businesses. Skip theory and finish ready-to-use work deliverables in class.">
 <meta property="og:image" content="https://synk.im/assets/v11/og/ai-en.jpg?v=c8728491d3b4"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="First screen of the SYNK “AI lectures” page — A dark lecture hall. An instructor stands in front of a large screen, with the audience seen from behind, laptops open. A 3D illustration."><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-synk-20260919-16.png"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-synk-20260919-32.png"><link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-synk-20260919-48.png">
 <link rel="preload" href="/assets/v11/synk-sans-v11.woff2" as="font" type="font/woff2" crossorigin>
@@ -60,6 +60,92 @@
 </style>
 <link rel="stylesheet" href="/assets/v11/detail.css?v=4388ce1eb4fd">
 <link rel="stylesheet" href="/assets/v11/en-fix.css?v=f6b218aa8dd1">
+<style id="shift-ai-graft-style">
+#formats .lines li{align-items:start}
+#formats .lines h3 small{display:block;margin-top:12px;font:var(--t-cap);letter-spacing:0;color:var(--cap)}
+.fmt-say{display:grid;gap:var(--g2);justify-items:start;min-width:0}
+.fmt-who{display:flex;flex-wrap:wrap;gap:4px 12px;font:var(--t-cap);color:var(--cap)}
+.fmt-who dt{font-weight:800;color:var(--ink)}
+#curriculum .cur-tabs{margin-bottom:var(--g3)}
+.cur{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:var(--g4) var(--split-gap);align-items:start}
+.cur-list{border-top:1px solid var(--hair)}
+.cur-list li[hidden]{display:none}
+.cur-row{display:grid;grid-template-columns:clamp(44px,4.2vw,58px) minmax(0,1fr) auto;align-items:baseline;gap:6px 16px;width:100%;padding:20px 16px 20px 18px;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:inset 3px 0 0 transparent;transition:background-color .25s var(--ease),box-shadow .25s var(--ease)}
+.cur-row:hover{background:var(--mist)}
+.cur-row[aria-pressed="true"]{background:var(--mist);box-shadow:inset 3px 0 0 var(--acc)}
+.cur-row:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.cur-row .no{font:var(--t-cap);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cur-row b{font:var(--t-h4);letter-spacing:-.02em}
+.cur-row small{font:var(--t-cap);color:var(--cap);white-space:nowrap}
+.cur-stage{display:grid;gap:var(--g3);align-content:start;min-width:0;background:var(--mist);border-radius:var(--r-lg);padding:var(--pad-s)}
+.cur-meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font:var(--t-cap);color:var(--cap)}
+.cur-meta .cur-no{font-weight:800;color:#C2402F;font-variant-numeric:tabular-nums}
+.cur-stage h3{font:var(--t-h3);letter-spacing:-.03em;margin-top:calc(var(--g2) - var(--g3))}
+.cur-worry{font:var(--t-lead)}
+.cur-spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.cur-spec div{display:grid;gap:6px;align-content:start;padding:16px 16px 16px 0;min-width:0}
+.cur-spec div+div{padding-left:16px;border-left:1px solid var(--hair)}
+.cur-spec dt{font:var(--t-cap);color:var(--cap)}
+.cur-spec dd{font:var(--t-body);font-weight:700}
+.cur-out h4{font:var(--t-h4);letter-spacing:-.02em}
+.cur-out ul{display:grid;gap:10px;margin-top:14px}
+.cur-out li{position:relative;padding-left:20px;font:var(--t-body)}
+.cur-out li::before{content:"";position:absolute;left:2px;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.cur-more{border-top:1px solid var(--hair)}
+.cur-more summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0 0;font:var(--t-body);font-weight:700;cursor:pointer;list-style:none}
+.cur-more summary::-webkit-details-marker{display:none}
+.cur-more summary::after{content:"+";font:var(--t-h4);line-height:1;transition:transform .3s var(--ease)}
+.cur-more[open] summary::after{transform:rotate(45deg)}
+.cur-more summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.cur-steps{counter-reset:step;margin-top:14px;border-top:1px solid var(--hair)}
+.cur-steps li{counter-increment:step;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hair);font:var(--t-cap);color:var(--ink)}
+.cur-steps li::before{content:counter(step);font-weight:800;color:var(--cap);font-variant-numeric:tabular-nums}
+.cur-steps.no-min li{grid-template-columns:28px minmax(0,1fr)}
+.cur-min{color:var(--cap);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cur-prep{display:grid;gap:6px;margin-top:16px;font:var(--t-cap);color:var(--cap)}
+.cur-prep b{color:var(--ink);font-weight:800}
+.cur-go{justify-self:start}
+.awards{margin-top:var(--g4)}
+.awards-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;padding-bottom:var(--g2)}
+.awards-head h3{font:var(--t-h4);letter-spacing:-.02em}
+.awards-head span{font:var(--t-cap);color:var(--cap)}
+.awards-list{border-top:1px solid var(--hair)}
+.awards-list li{display:grid;grid-template-columns:clamp(52px,5.6vw,80px) minmax(0,1fr) minmax(0,.34fr);gap:6px var(--g3);align-items:baseline;padding:20px 0;border-bottom:1px solid var(--hair)}
+.aw-m{font:var(--t-body);font-weight:800;font-variant-numeric:tabular-nums}
+.aw-say{display:grid;gap:4px;min-width:0}
+.aw-say b{font:var(--t-h4);letter-spacing:-.02em}
+.aw-say span{font:var(--t-body);color:var(--cap)}
+.aw-org{font:var(--t-cap);color:var(--cap);text-align:right}
+#ask:focus{outline:none}
+#ask .ask-arms{padding-top:0}
+.mail-ctx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:var(--g4);padding:14px 18px 14px 22px;border-radius:var(--r-md);background:var(--paper);box-shadow:inset 3px 0 0 var(--acc);font:var(--t-body);font-weight:700}
+.mail-ctx[hidden]{display:none}
+.mail-ctx button{padding:4px 0;border:0;background:transparent;color:var(--cap);font:var(--t-cap);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mail-ctx button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.mail-hero{display:inline-block;max-width:100%;margin-top:var(--g4);font:700 clamp(32px,6.8vw,96px)/1.04 var(--sans);letter-spacing:-.045em;color:var(--ink);overflow-wrap:anywhere;transition:color .25s var(--ease)}
+.mail-ctx:not([hidden])+.mail-hero{margin-top:var(--g3)}
+.mail-hero:hover{color:var(--acc)}
+.mail-hero:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:var(--r-md)}
+.mail-guide{margin-top:var(--g3);font:var(--t-lead);max-width:34em}
+.mail-privacy{margin-top:var(--g2);font:var(--t-cap);color:var(--cap);max-width:60em}
+.mail-privacy a{text-decoration:underline;text-underline-offset:3px}
+.ask-act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:var(--g3)}
+button.pill{border:0;cursor:pointer;font:600 17px/1 var(--sans)}
+.pill.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+@media (max-width:900px){
+  .fmt-say{grid-column:2}
+  .cur{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .cur-row{padding:18px 12px 18px 14px;gap:6px 12px}
+  .cur-spec{grid-template-columns:1fr}
+  .cur-spec div{padding:12px 0}
+  .cur-spec div+div{padding-left:0;border-left:0;border-top:1px solid var(--hair)}
+  .awards-list li{grid-template-columns:44px minmax(0,1fr)}
+  .aw-org{grid-column:2;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.cur-row,.cur-more summary::after,.mail-hero{transition:none}}
+</style>
 <style>.ask-go{margin-top:clamp(28px,3vw,44px);scroll-margin-top:clamp(120px,42vh,440px)}.ask-note a,.cv dd a{text-decoration:underline;text-underline-offset:3px}</style>
 <script>(function(c,l,a,r,i,t,y){if(c.location.hostname!=="synk.im"||c.navigator.webdriver)return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","z67ez8kfp3");</script>
 </head>
@@ -72,24 +158,103 @@
 <main>
 <article id="ai" data-title="AI lectures">
   <header class="hero dark" data-tone="dark">
-    <img class="hero-bg" src="/assets/v11/hall.webp" style="object-position:70% 50%" alt="A dark lecture hall. An instructor stands in front of a large screen, with the audience seen from behind, laptops open. A 3D illustration.">
+    <img class="hero-bg" src="/assets/v11/hall-front.webp" style="object-position:66% 28%" alt="An instructor presenting on a dark auditorium stage to an audience with open laptops. A 3D illustration.">
     <div class="hero-say">
-      <span class="hero-n">AI lectures</span>
-      <h1>Taught by people who run<br>a company on&nbsp;AI</h1>
-      <p class="hero-lead">Since June 2026 we have run our company on AI, and we teach only the methods that held up. You put them to work as soon as class ends.</p>
-      <div class="hero-go"><a class="pill light" href="#ask">Request a lecture <span class="arr" aria-hidden="true">→</span></a><span>Hands-on AI lecture · AI career lectures for schools · Finding an instructor</span></div>
+      <span class="hero-n">On-site practical AI lectures</span>
+      <h1>Instructors who run a company with AI<br>teach practical skills you can use today</h1>
+      <p class="hero-lead">Instead of feature walkthroughs, participants finish ready-to-use work deliverables through hands-on practice. We run on-site sessions for companies, public institutions, schools, and small businesses starting February 2027.</p>
+      <div class="hero-go"><a class="pill light" href="#ask">Inquire about lectures <span class="arr" aria-hidden="true">→</span></a><a class="text-link" href="/shift/ai-one-task/">Finish one task with AI in 3 min (Korean) <span class="arr" aria-hidden="true">→</span></a><a class="text-link" href="/ai/files/shift-instructor-intro.pdf" download="SYNK_SHIFT_Yuho_Yang_AI_Instructor_Profile_KR.pdf">Instructor profile PDF (Korean) <span class="arr" aria-hidden="true">↓</span></a><span>Single lecture, 4-hour workshop, 7-hour full day, custom 4-week institutional program</span></div>
     </div>
   </header>
 
   <section class="edge" data-tone="light">
-    <ul class="arms" aria-label="This page’s three strengths">
-      <li><b>3,000 hours</b><span>and 50 million won of trial and error, gone through first by us</span></li>
-      <li><b>New to computers?</b><span>Start using AI right away, without losing time or money to trial and error</span></li>
-      <li><b>Two weeks of email</b><span>to ask us anything after class</span></li>
+    <ul class="arms" aria-label="Key strengths">
+      <li><b>KRW 50M, 3,000 hours</b><span>After real trial and error, we kept only the methods that work on the job</span></li>
+      <li><b>Even if you're new to computers</b><span>Apply every step right in the room without getting stuck on your own</span></li>
+      <li><b>Up to 2 weeks after class</b><span>We directly answer email questions that come up as you apply it at work</span></li>
     </ul>
     <ol>
       <li class="e first"><div class="e-say"><span class="e-no">Proof</span><h2 class="e-claim">What we teach<br><mark>runs our company.</mark></h2><p class="e-proof">We use AI for study-abroad paperwork, ad films and daily social posts. More than 60 jobs run on schedule without anyone at the keyboard.</p></div><figure class="e-fig live"><p><i aria-hidden="true"></i>Seoul, now</p><b id="live-now">00:00</b><dl><dt>Last run</dt><dd id="live-prev"></dd><dt>Next run</dt><dd id="live-next"></dd></dl><figcaption>Part of SYNK’s actual schedule</figcaption></figure></li>
     </ol>
+  </section>
+
+  <section class="sec warm" id="formats" aria-labelledby="formats-title">
+    <div class="sec-head">
+      <p class="tag">Lecture formats</p>
+      <h2 id="formats-title">Four lecture formats tailored<br>to your schedule and goals</h2>
+      <p>From single lectures to full-day intensives and 4-week courses, we structure each program around your on-site conditions.</p>
+    </div>
+    <ol class="lines fmt">
+      <li><span class="no">01</span><h3>Single Special Lecture<small>90 min to 2 hr</small></h3><div class="fmt-say"><p>Learn practical AI methods for immediate use through live work demos and core hands-on exercises. Sessions led directly by the author of SYNK's practical AI book are also available.</p><dl class="fmt-who"><dt>Audience</dt><dd>Companies, public institutions, universities, faculty and staff</dd></dl><a class="text-link fmt-go" href="?askKind=format&amp;askLabel=Single%20Special%20Lecture#ask" data-ask-kind="format" data-ask-label="Single Special Lecture" aria-label="Inquire: Single Special Lecture">Inquire <span class="arr" aria-hidden="true">→</span></a></div></li>
+      <li><span class="no">02</span><h3>Hands-On Intensive Workshop<small>4 hours</small></h3><div class="fmt-say"><p>Choose one priority task from document drafting, automation, web tools, ad video, or marketing, and complete it on-site.</p><dl class="fmt-who"><dt>Audience</dt><dd>Working teams, planners, marketers, founders, small business owners</dd></dl><a class="text-link fmt-go" href="?askKind=format&amp;askLabel=Hands-On%20Intensive%20Workshop#ask" data-ask-kind="format" data-ask-label="Hands-On Intensive Workshop" aria-label="Inquire: Hands-On Intensive Workshop">Inquire <span class="arr" aria-hidden="true">→</span></a></div></li>
+      <li><span class="no">03</span><h3>One-Day Master Course<small>1 day (7 hours)</small></h3><div class="fmt-say"><p>Cover practical document design in the morning, then complete task automation and web tool building in the afternoon, all in one day.</p><dl class="fmt-who"><dt>Audience</dt><dd>Office staff, civil servants, team leads, non-developers, founders</dd></dl><a class="text-link fmt-go" href="?askKind=format&amp;askLabel=One-Day%20Master%20Course#ask" data-ask-kind="format" data-ask-label="One-Day Master Course" aria-label="Inquire: One-Day Master Course">Inquire <span class="arr" aria-hidden="true">→</span></a></div></li>
+      <li><span class="no">04</span><h3>Custom Institutional &amp; 4-Week Course<small>2 sessions to 4 weeks</small></h3><div class="fmt-say"><p>From regular school classes and public-sector training to 4-week corporate cohorts, we design the curriculum around your goals and skill level.</p><dl class="fmt-who"><dt>Audience</dt><dd>Middle and high school students, parents, faculty and staff, civil servants, corporate teams</dd></dl><a class="text-link fmt-go" href="?askKind=format&amp;askLabel=Custom%20Institutional%20%26%204-Week%20Course#ask" data-ask-kind="format" data-ask-label="Custom Institutional &amp; 4-Week Course" aria-label="Inquire: Custom Institutional &amp; 4-Week Course">Inquire <span class="arr" aria-hidden="true">→</span></a></div></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="curriculum" aria-labelledby="curriculum-title">
+    <div class="sec-head">
+      <p class="tag">Curriculum</p>
+      <h2 id="curriculum-title">Seven core courses tailored<br>to your audience and role</h2>
+      <p>Hands-on exercises are adjusted to match participants' skill levels and actual day-to-day work.</p>
+    </div>
+    <div class="tour-tabs cur-tabs" role="tablist" aria-label="Audience"><span class="jelly" aria-hidden="true"></span><button type="button" role="tab" id="cur-t-all" data-aud="" aria-controls="curPanel" aria-selected="true">All</button><button type="button" role="tab" id="cur-t-company" data-aud="company" aria-controls="curPanel" aria-selected="false" tabindex="-1">Companies</button><button type="button" role="tab" id="cur-t-public" data-aud="public" aria-controls="curPanel" aria-selected="false" tabindex="-1">Public sector</button><button type="button" role="tab" id="cur-t-school" data-aud="school" aria-controls="curPanel" aria-selected="false" tabindex="-1">Schools</button><button type="button" role="tab" id="cur-t-shop" data-aud="shop" aria-controls="curPanel" aria-selected="false" tabindex="-1">Small business</button></div>
+    <div class="cur" id="curPanel" role="tabpanel" aria-labelledby="cur-t-all">
+      <ol class="cur-list" id="curList">
+        <li><button type="button" class="cur-row" data-id="talk" aria-pressed="true" aria-controls="curStage"><span class="no">01</span><b>Practical AI at Work for Non-Developers</b><small>2 hours</small></button></li>
+        <li><button type="button" class="cur-row" data-id="report" aria-pressed="false" aria-controls="curStage"><span class="no">02</span><b>AI Documents and Reports</b><small>2-4 hours</small></button></li>
+        <li><button type="button" class="cur-row" data-id="automation" aria-pressed="false" aria-controls="curStage"><span class="no">03</span><b>Intro to AI Work Automation</b><small>4 hours</small></button></li>
+        <li><button type="button" class="cur-row" data-id="maker" aria-pressed="false" aria-controls="curStage"><span class="no">04</span><b>Build Your Own Tools Without Coding</b><small>4 hours</small></button></li>
+        <li><button type="button" class="cur-row" data-id="video" aria-pressed="false" aria-controls="curStage"><span class="no">05</span><b>AI Brand Video Ad Production</b><small>4 hours</small></button></li>
+        <li><button type="button" class="cur-row" data-id="promo" aria-pressed="false" aria-controls="curStage"><span class="no">06</span><b>Small Business AI Marketing Content</b><small>2 hours</small></button></li>
+        <li><button type="button" class="cur-row" data-id="literacy" aria-pressed="false" aria-controls="curStage"><span class="no">07</span><b>AI Literacy and Career Paths</b><small>2 sessions / 2 hours</small></button></li>
+        <li><button type="button" class="cur-row" data-id="pilot" aria-pressed="false" aria-controls="curStage"><span class="no">Pilot</span><b>Middle &amp; High School AI Creative Workshop</b><small>4 class periods</small></button></li>
+      </ol>
+      <div class="cur-stage" id="curStage" aria-live="polite"><p class="cur-meta"><span class="cur-no">01</span><span>AI Lecture</span></p><h3 id="curStageTitle">Practical AI at Work for Non-Developers</h3><p class="cur-worry">When you've tried AI, but your actual work time hasn't dropped</p><dl class="cur-spec"><div><dt>Audience</dt><dd>All staff at companies and institutions</dd></div><div><dt>Duration</dt><dd>2 hours</dd></div><div><dt>Recommended size</dt><dd>Up to 30 people</dd></div></dl><div class="cur-out"><h4>Hands-on deliverables</h4><ul><li>One finished task of your own: email, meeting minutes, or document summary</li><li>Prompt templates ready for immediate use at work</li></ul></div><details class="cur-more"><summary>Detailed agenda and preparation</summary><ol class="cur-steps"><li><span>Live demo of handling real office tasks with AI</span><span class="cur-min">15 min</span></li><li><span>Testing the same task across AI tools to compare their strengths</span><span class="cur-min">20 min</span></li><li><span>Reviewing security rules, then running and refining one task of your own</span><span class="cur-min">45 min</span></li><li><span>Fact-checking practice to catch wrong numbers and false information</span><span class="cur-min">20 min</span></li><li><span>Organizing tasks to apply immediately at work, followed by Q&amp;A</span><span class="cur-min">20 min</span></li></ol><p class="cur-prep"><b>Preparation</b><span>One free AI account and a laptop or smartphone. Groups of 31 or more focus primarily on instructor demonstrations.</span></p></details><a class="text-link cur-go" href="?askKind=course&amp;askLabel=Practical%20AI%20at%20Work%20for%20Non-Developers#ask" data-ask-kind="course" data-ask-label="Practical AI at Work for Non-Developers">Inquire about this course <span class="arr" aria-hidden="true">→</span></a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="teachers" aria-labelledby="teachers-title">
+    <div class="sec-head">
+      <p class="tag">Instructors</p>
+      <h2 id="teachers-title">We build and run our own services<br>and teach only proven methods</h2>
+      <p>From web services and an AI video studio to Korean-language education channels, we run daily operations across the company directly with AI.</p>
+    </div>
+    <div class="teachers">
+    <div class="teacher">
+      <div class="teacher-pic"><img src="/assets/v11/d/t-yuho.webp" alt="Yuho Yang. A 3D illustration." loading="lazy"></div>
+      <div class="teacher-say">
+        <h3><small>AI automation, solo business &amp; practical vibe coding</small>Yuho Yang</h3>
+        <dl class="cv">
+          <dt>Topics</dt><dd>AI work automation, solo business operations, building tools with vibe coding, AI ad video, school career lectures</dd>
+          <dt>Operations</dt><dd>CEO of SYNK, directly running 60+ automated daily tasks, in-house web services, and an AI ad studio</dd>
+          <dt>Past lectures</dt><dd data-qa="talk-history">Incheon Foreign Language High School, Bundang Daejin High School, Suseong High School, Korea Childcare Center, and others</dd>
+          <dt>Channels</dt><dd><a href="https://www.instagram.com/synk.mn/" target="_blank" rel="noopener">Instagram (@synk.mn)</a><br><a href="https://www.facebook.com/synkworld" target="_blank" rel="noopener">Facebook (SYNK)</a></dd>
+        </dl>
+        <a class="text-link" href="/en/founder/">View full company profile <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="teacher">
+      <div class="teacher-pic"><img src="/assets/v11/d/t-jaeheon.webp" alt="Jaeheon Kim. A 3D illustration." loading="lazy"></div>
+      <div class="teacher-say">
+        <h3><small>Practical AI instructor</small>Jaeheon Kim</h3>
+        <dl class="cv">
+          <dt>About</dt><dd>Runs real day-to-day operations through AI automation and shares practical on-the-job implementation on his channel</dd>
+          <dt>Channels</dt><dd><a href="https://www.facebook.com/profile.php?id=61596436391833" target="_blank" rel="noopener">Facebook (Korea with Zeo)</a></dd>
+        </dl>
+      </div>
+    </div>
+    </div>
+    <div class="awards" aria-labelledby="awards-title">
+      <div class="awards-head"><h3 id="awards-title">Recent awards and official selections by SYNK instructors</h3><span>As of 2026</span></div>
+      <ol class="awards-list">
+        <li><span class="aw-m">Dec</span><span class="aw-say"><b>Seoul Yongsan AI Smart City Award Winner</b><span>Excellence Award, Yongsan International Business District Idea Contest, &quot;The First 100 Days Together&quot;</span></span><span class="aw-org">Seoul Metropolitan Government</span></li>
+        <li><span class="aw-m">Nov</span><span class="aw-say"><b>Seoullo Media Canvas Official Exhibition</b><span>Short Animation Open Call Winner, &quot;What the Bridge Remembers,&quot; public media screening</span></span><span class="aw-org">Seoul Metropolitan Government</span></li>
+        <li><span class="aw-m">Nov</span><span class="aw-say"><b>Uiwang Startup Idea Competition Finalist</b><span>Advanced to the Youth e-Room final round</span></span><span class="aw-org">Uiwang City</span></li>
+        <li><span class="aw-m">Oct</span><span class="aw-say"><b>MSS Startup for All Official Selection</b><span>Round 1, AI Korean-language education track</span></span><span class="aw-org">Ministry of SMEs and Startups</span></li>
+        <li><span class="aw-m">Sep</span><span class="aw-say"><b>Social Venture Prep School, Cohort 14 Selection</b><span>Startup incubation program</span></span><span class="aw-org">U1 Univ. Chungnam Anchor Center</span></li>
+      </ol>
+    </div>
   </section>
 
   <section class="sec app-sec" id="solio" aria-labelledby="solio-title">
@@ -146,48 +311,100 @@ const edge=()=>{const m=bar.scrollWidth-bar.clientWidth;bar.classList.toggle('mo
 bar.classList.add('on');place(now(),false);edge();bar.addEventListener('scroll',edge,{passive:true});
 const fit=()=>{place(now(),false);edge();};addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);window.ResizeObserver&&new ResizeObserver(fit).observe(tabs[tabs.length-1]);})();</script>
 
-  <section class="sec">
+  <section class="sec warm" id="ask" tabindex="-1" aria-labelledby="ask-title">
     <div class="sec-head">
-      <p class="tag">Instructors</p>
-      <h2>Taught by people who use it</h2>
-      <p>The people at the front run their own work on AI and share the process openly on their channels.</p>
+      <p class="tag">Lecture inquiry</p>
+      <h2 id="ask-title">Send us an inquiry email<br>and we will share dates and a quote</h2>
+      <p>We tailor every program to your audience and on-site schedule across companies, public institutions, schools, and small businesses.</p>
     </div>
-    <div class="teachers">
-    <div class="teacher">
-      <div class="teacher-pic"><img src="/assets/v11/d/t-yuho.webp" alt="Yuho Yang. A figure drawn in 3D." loading="lazy"></div>
-      <div class="teacher-say">
-        <h3><small>Instructor for one-person businesses</small>Yuho Yang</h3>
-        <dl class="cv">
-          <dt>Lectures</dt><dd>Hands-on AI lecture · Intro to work automation · Vibe coding · AI video</dd>
-          <dt>Main channel</dt><dd><a href="https://www.instagram.com/synk.mn/" target="_blank" rel="noopener">Instagram synk.mn</a></dd>
-        </dl>
-        <a class="text-link" href="/en/founder/">See the full company profile <span class="arr" aria-hidden="true">→</span></a>
-      </div>
-    </div>
-    <div class="teacher">
-      <div class="teacher-pic"><img src="/assets/v11/d/t-jaeheon.webp" alt="Jaeheon Kim. A figure drawn in 3D." loading="lazy"></div>
-      <div class="teacher-say">
-        <h3><small>Instructor</small>Jaeheon Kim</h3>
-        <dl class="cv">
-          <dt>Main channel</dt><dd><a href="https://www.facebook.com/profile.php?id=61596436391833" target="_blank" rel="noopener">Facebook Korea with Zeo</a></dd>
-        </dl>
-      </div>
-    </div>
-    </div>
-    <p class="more-teachers">More instructors will be added here as they are confirmed.</p>
+    <ul class="arms ask-arms" aria-label="Lecture scope">
+      <li><b>Who can inquire</b><span>Companies, public institutions, schools, small businesses</span></li>
+      <li><b>Available durations</b><span>90 min to 2 hr lecture, 4 hr workshop, 7 hr full day, 2 sessions to 4 weeks custom</span></li>
+      <li><b>Schedule &amp; quote</b><span>Available from February 2027, custom quote</span></li>
+    </ul>
+    <p class="mail-ctx" id="mailCtx" hidden><span id="mailCtxText"></span><button type="button" id="mailCtxClear">Clear selection</button></p>
+    <a class="mail-hero" id="mailHero" data-qa="inq-mail" href="mailto:hello@synk.im?subject=AI%20Lecture%20Inquiry&amp;body=Audience%3A%0D%0APreferred%20duration%3A%0D%0AEstimated%20group%20size%3A%0D%0APreferred%20date%3A%0D%0A">hello@synk.im <span aria-hidden="true">↗</span></a>
+    <p class="mail-guide">Share your audience, preferred duration, estimated group size, and target dates for a quick reply.</p>
+    <p class="mail-privacy">Please exclude any personal information of students or employees. <a href="https://synk.im/privacy/#website-questions">Privacy notice for inquiries</a></p>
+    <div class="ask-act"><a class="pill" id="mailBtn" href="mailto:hello@synk.im?subject=AI%20Lecture%20Inquiry&amp;body=Audience%3A%0D%0APreferred%20duration%3A%0D%0AEstimated%20group%20size%3A%0D%0APreferred%20date%3A%0D%0A">Write an email</a><button type="button" class="pill line" id="copyBtn" aria-live="polite">Copy email address</button><a class="text-link" id="pdfBtn" href="/ai/files/shift-instructor-intro.pdf" download="SYNK_SHIFT_Yuho_Yang_AI_Instructor_Profile_KR.pdf">Instructor profile PDF (Korean)</a></div>
   </section>
-
-  <section class="sec warm">
-    <div class="sec-head"><p class="tag">What we do</p><h2>We teach first,<br>then find the right instructor</h2></div>
-    <ol class="lines">
-      <li><span class="no">01</span><h3>Hands-on AI lecture</h3><p>A hands-on lecture where staff <b>make one finished piece to take away</b>, using their own work.</p></li>
-      <li><span class="no">02</span><h3>AI career lectures for schools</h3><p>A career lecture where students pick a task in a field they care about and <b>try it together with AI.</b></p></li>
-      <li><span class="no">03</span><h3>Finding an instructor</h3><p>We find and send an AI instructor who fits your topic and audience. For now this is by enquiry.</p></li>
-    </ol>
-    <p class="note">Prices are quoted per request, depending on the audience and the length.</p>
-    <div class="hero-go ask-go" id="ask"><a class="pill" href="https://docs.google.com/forms/d/e/1FAIpQLSc4Z1BdhPxMi0bWP7enSganI4xCIsTcCxRJ8EpxiWRxyVfsIg/viewform?usp=pp_url&amp;entry.1425474537=SHIFT%20%C2%B7%20%ED%95%99%EA%B5%90%C2%B7%EA%B8%B0%EC%97%85%C2%B7%EA%B8%B0%EA%B4%80%20AI%20%EA%B0%95%EC%9D%98&amp;entry.1372278933=Hello.%20I%20saw%20the%20AI%20lectures%20and%20instructors%20on%20the%20SYNK%20website%20and%20would%20like%20to%20ask%20about%20them.%0A%0ALecture%3A%20Hands-on%20AI%20lecture%0A%0A%5BFill%20in%20only%20what%20you%20know%5D%0AOrganization%20%28school%2C%20company%20or%20institution%29%3A%20%0ALearning%20goal%20%28one%20line%29%3A%20%0AAudience%20%28year%20group%20or%20role%20%2F%20number%20of%20people%20%2F%20how%20much%20they%20have%20used%20AI%29%3A%20%0ADate%20%C2%B7%20time%20%28or%20not%20decided%29%20%C2%B7%20sessions%20%C2%B7%20venue%20%28area%29%3A%20%0ADevices%20%C2%B7%20internet%20%C2%B7%20AI%20services%20available%3A%20%0AMaterial%20that%20must%20not%20be%20used%20in%20the%20exercises%3A%20%0AWhat%20should%20stay%20after%20the%20lecture%3A%20%0ABudget%20range%20%28if%20set%29%3A%20" target="_blank" rel="noopener">Ask about the hands-on AI lecture <span class="arr" aria-hidden="true">↗</span></a><a class="text-link" href="https://docs.google.com/forms/d/e/1FAIpQLSc4Z1BdhPxMi0bWP7enSganI4xCIsTcCxRJ8EpxiWRxyVfsIg/viewform?usp=pp_url&amp;entry.1425474537=SHIFT%20%C2%B7%20%ED%95%99%EA%B5%90%C2%B7%EA%B8%B0%EC%97%85%C2%B7%EA%B8%B0%EA%B4%80%20AI%20%EA%B0%95%EC%9D%98&amp;entry.1372278933=Hello.%20I%20saw%20the%20AI%20lectures%20and%20instructors%20on%20the%20SYNK%20website%20and%20would%20like%20to%20ask%20about%20them.%0A%0ALecture%3A%20AI%20career%20lectures%20for%20schools%0A%0A%5BFill%20in%20only%20what%20you%20know%5D%0AOrganization%20%28school%2C%20company%20or%20institution%29%3A%20%0ALearning%20goal%20%28one%20line%29%3A%20%0AAudience%20%28year%20group%20or%20role%20%2F%20number%20of%20people%20%2F%20how%20much%20they%20have%20used%20AI%29%3A%20%0ADate%20%C2%B7%20time%20%28or%20not%20decided%29%20%C2%B7%20sessions%20%C2%B7%20venue%20%28area%29%3A%20%0ADevices%20%C2%B7%20internet%20%C2%B7%20AI%20services%20available%3A%20%0AMaterial%20that%20must%20not%20be%20used%20in%20the%20exercises%3A%20%0AWhat%20should%20stay%20after%20the%20lecture%3A%20%0ABudget%20range%20%28if%20set%29%3A%20" target="_blank" rel="noopener">Ask about the school AI career lecture <span class="arr" aria-hidden="true">↗</span></a><a class="text-link" href="https://docs.google.com/forms/d/e/1FAIpQLSc4Z1BdhPxMi0bWP7enSganI4xCIsTcCxRJ8EpxiWRxyVfsIg/viewform?usp=pp_url&amp;entry.1425474537=SHIFT%20%C2%B7%20AI%20%EA%B0%95%EC%82%AC%C2%B7%EC%A7%84%EB%A1%9C%20%EA%B0%95%EC%82%AC%20%EC%97%90%EC%9D%B4%EC%A0%84%EC%8B%9C&amp;entry.1372278933=Hello.%20I%20saw%20the%20AI%20lectures%20and%20instructors%20on%20the%20SYNK%20website%20and%20would%20like%20to%20ask%20about%20them.%0A%0AInstructor%3A%20Please%20recommend%20an%20instructor%20who%20fits%0A%0A%5BFill%20in%20only%20what%20you%20know%5D%0AOrganization%20%28school%2C%20company%20or%20institution%29%3A%20%0ALearning%20goal%20%28one%20line%29%3A%20%0AAudience%20%28year%20group%20or%20role%20%2F%20number%20of%20people%20%2F%20how%20much%20they%20have%20used%20AI%29%3A%20%0ADate%20%C2%B7%20time%20%28or%20not%20decided%29%20%C2%B7%20sessions%20%C2%B7%20venue%20%28area%29%3A%20%0ADevices%20%C2%B7%20internet%20%C2%B7%20AI%20services%20available%3A%20%0AMaterial%20that%20must%20not%20be%20used%20in%20the%20exercises%3A%20%0AWhat%20should%20stay%20after%20the%20lecture%3A%20%0ABudget%20range%20%28if%20set%29%3A%20" target="_blank" rel="noopener">Ask us to recommend an instructor <span class="arr" aria-hidden="true">↗</span></a></div>
-    <p class="note ask-note">One form takes every request. It is in Korean, and email in English is fine. We reply with whether we can do it, dates and a quote. No student or staff personal details, please. <a href="https://synk.im/privacy/#website-questions">Privacy when you contact us</a></p>
-  </section>
+<script id="shift-ai-graft-script">(()=>{
+const C=[{"id":"talk","no":"01","cat":"AI Lecture","aud":["company","public"],"title":"Practical AI at Work for Non-Developers","worry":"When you've tried AI, but your actual work time hasn't dropped","who":"All staff at companies and institutions","time":"2 hours","cap":"Up to 30 people","out":["One finished task of your own: email, meeting minutes, or document summary","Prompt templates ready for immediate use at work"],"steps":[[15,"Live demo of handling real office tasks with AI"],[20,"Testing the same task across AI tools to compare their strengths"],[45,"Reviewing security rules, then running and refining one task of your own"],[20,"Fact-checking practice to catch wrong numbers and false information"],[20,"Organizing tasks to apply immediately at work, followed by Q&A"]],"prep":"One free AI account and a laptop or smartphone. Groups of 31 or more focus primarily on instructor demonstrations."},{"id":"report","no":"02","cat":"Document Lab","aud":["company","public"],"title":"AI Documents and Reports","worry":"When drafting reports and official correspondence takes too long every time","who":"Office staff and public officials who write reports, official correspondence, and work emails every week","time":"2-4 hours","cap":"Up to 20 people","out":["A 1-page report draft formatted to your organization's template","Ready-to-use prompt templates for each document type","A document review checklist to catch numerical and factual errors"],"steps":[[15,"Comparing report phrasing and structure before and after editing"],[25,"Building a report outline and structure from notes and meeting minutes"],[35,"Completing a draft matched to your organization's template and tone"],[25,"Cross-checking numbers, dates, and proper nouns against source materials"],[20,"Converting the finished report into a short summary and an email to share it"]],"prep":"One free AI account and a blank report template. Practice runs safely on instructor-prepared sample materials instead of internal data."},{"id":"automation","no":"03","cat":"Automation Workshop","aud":["company","shop"],"title":"Intro to AI Work Automation","worry":"When you want to cut routine tasks that repeat the same way every week","who":"Staff and team leads with heavy repetitive work, solo founders, and small business owners","time":"4 hours","cap":"Up to 12 people","out":["A dedicated prompt for a task you repeat every week","A work automation blueprint designed to run on a schedule","Error stop criteria and a review manual for the task owner"],"steps":[[35,"Reviewing real automation cases and choosing one recurring task of your own"],[45,"Running the task manually with AI first, then locking in the output format"],[45,"Defining automation rules, stop conditions, and prohibited actions"],[35,"Connecting a recurring run schedule or repeat reminders"],[45,"Testing stop behavior with faulty data and writing the operating manual"],[15,"Sharing finished automation flows and planning how to apply them at work"]],"prep":"One free AI account and a list of tasks you repeat every week. Recommended for participants with basic AI experience."},{"id":"maker","no":"04","cat":"Vibe Coding","aud":["company","shop"],"title":"Build Your Own Tools Without Coding","worry":"When you need a custom work tool right away, without a developer","who":"Office staff, planners, solo founders, and small business owners with no coding experience","time":"4 hours","cap":"Up to 12 people","out":["One practical web tool ready to open via a shareable link or HTML file","A prompt guide for fixing errors and adding features","A design prompt for building new tools on your own"],"steps":[[20,"Comparing outputs from brief requests versus detailed feature descriptions"],[35,"Defining your tool's core features and a checklist to verify it works"],[25,"Building a first working version in the browser with nothing to install"],[60,"Three rounds of fixing runtime errors and making the tool easier to use"],[10,"Creating a shareable link and saving the HTML file"],[50,"Testing each other's tools and fixing sticking points on the spot"],[20,"Organizing your design prompt and ways to apply it to other tasks"]],"prep":"A laptop and one free AI account. You build a single-screen tool for immediate use, without login or payment integration."},{"id":"video","no":"05","cat":"Video Workshop","aud":["shop"],"title":"AI Brand Video Ad Production","worry":"When AI videos look too awkward to use in real promotions","who":"Ages 18+: small business owners, solo marketers, aspiring founders, and beginners","time":"4 hours","cap":"6-8 participants","out":["One 15-second vertical brand video ad (4 shots)","Pre-publish video quality checklist"],"steps":[[null,"Plan 4 shots for a 15-second vertical ad highlighting your brand's appeal"],[null,"Create 4 shots matched in color and mood using web image tools"],[null,"Add natural motion to each scene using web video tools"],[null,"Join the shots and place captions to complete your 15-second vertical ad"],[null,"Review together, then remake the single most awkward shot to fix it"]],"prep":"Prepare free web image and video tool accounts plus materials for the product you want to promote. We follow copyright rules and disclosure standards for virtual AI presenters."},{"id":"promo","no":"06","cat":"Small Business Hands-On","aud":["shop","public"],"title":"Small Business AI Marketing Content","worry":"When writing store promos and replying to customer reviews alone gets overwhelming","who":"Small business owners, solo operators, local governments, and small business support agencies","time":"2 hours","cap":"Up to 20 participants","out":["Store and brand profile copy for search portals","3 ready-to-post social media promo posts","1 promotional image built from your product photo","Situation-based review reply templates and prompt set"],"steps":[[20,"Summarize your store's core strength in one sentence and review existing copy"],[10,"Review AI disclosure standards and customer privacy protection rules"],[25,"Draft your search portal store profile and polish it into a natural tone"],[15,"Write 3 social media promo posts based on your completed profile"],[20,"Edit product photos and check that results do not exaggerate the actual item"],[12,"Create tailored reply templates for positive and critical reviews"],[8,"Save your custom prompts and set next week's promo posting schedule"]],"prep":"Bring a smartphone, 5 product photos, and your signature menu and price list. Also offered as a training program for local governments and small business support agencies."},{"id":"literacy","no":"07","cat":"Schools & Institutions","aud":["school","public"],"title":"AI Literacy and Career Paths","worry":"When you need student career guidance or safe AI use standards for your institution","who":"Middle and high school students, parents, school faculty and staff, and all staff at public institutions","time":"2 sessions / 2 hours","cap":"One class or full auditorium","out":["School track: Individual career planning worksheet for the AI era","Institution track: Workplace AI security rules and fact-checking standards"],"steps":[[null,"Analyze real cases where AI gives plausible but incorrect answers"],[null,"Apply 3-step fact-checking: identify sources, check originals, and cross-verify"],[null,"Clarify rules for personal data protection, copyright, and AI output disclosure"],[null,"Complete the student career planning worksheet or institutional security standards"]],"prep":"Runs via instructor demonstrations and worksheets, with no individual accounts required. Auditorium lectures for the entire student body or all staff are also available."},{"id":"pilot","no":"Pilot","cat":"School Pilot Class","aud":["school"],"title":"Middle & High School AI Creative Workshop","worry":"When you need a hands-on class where students plan and finish their own creative work","who":"Middle and high school students (school-level pilot program)","time":"4 class periods","cap":"Classroom group","out":["3 progressive creative pieces built by making questions more specific"],"steps":[[null,"Choose a topic and create a first piece with an initial question"],[null,"Address weak points in the first result to create a second piece"],[null,"Refine mood and composition for the final piece, then compare and present"]],"prep":"Run as a small-scale pilot class using school-managed accounts or free accounts that meet age requirements."}];
+const F=["Single Special Lecture","Hands-On Intensive Workshop","One-Day Master Course","Custom Institutional & 4-Week Course"];
+const U={"specWho":"Audience","specTime":"Duration","specCap":"Recommended size","outTitle":"Hands-on deliverables","moreSummary":"Detailed agenda and preparation","prepLabel":"Preparation","courseCta":"Inquire about this course","minUnit":"min"};
+const A={"mailSubjectBase":"AI Lecture Inquiry","mailSubjectPrefix":"AI Lecture Inquiry: ","mailBodyLines":["Audience:","Preferred duration:","Estimated group size:","Preferred date:"],"selectedFormatPrefix":"Selected format: ","selectedCoursePrefix":"Selected course: "};
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+}
+const mailHref=function mailHrefEn(sel) {
+  const base = A.mailBodyLines.join('\r\n') + '\r\n';
+  const subject = sel ? A.mailSubjectPrefix + sel.label : A.mailSubjectBase;
+  const body = sel ? (sel.kind === 'format' ? A.selectedFormatPrefix : A.selectedCoursePrefix) + sel.label + '\r\n\r\n' + base : base;
+  return 'mailto:hello@synk.im?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+};
+function askHref(kind, label) {
+  return '?askKind=' + encodeURIComponent(kind) + '&askLabel=' + encodeURIComponent(label) + '#ask';
+}
+const stageHTML=function stageHTMLEn(c) {
+  const hasMin = c.steps.some(s => s[0] != null);
+  return '<p class="cur-meta"><span class="cur-no">' + esc(c.no) + '</span><span>' + esc(c.cat) + '</span></p>'
+    + '<h3 id="curStageTitle">' + esc(c.title) + '</h3>'
+    + '<p class="cur-worry">' + esc(c.worry) + '</p>'
+    + '<dl class="cur-spec">'
+    + '<div><dt>' + esc(U.specWho) + '</dt><dd>' + esc(c.who) + '</dd></div>'
+    + '<div><dt>' + esc(U.specTime) + '</dt><dd>' + esc(c.time) + '</dd></div>'
+    + '<div><dt>' + esc(U.specCap) + '</dt><dd>' + esc(c.cap) + '</dd></div>'
+    + '</dl>'
+    + '<div class="cur-out"><h4>' + esc(U.outTitle) + '</h4><ul>' + c.out.map(o => '<li>' + esc(o) + '</li>').join('') + '</ul></div>'
+    + '<details class="cur-more"><summary>' + esc(U.moreSummary) + '</summary>'
+    + '<ol class="cur-steps' + (hasMin ? '' : ' no-min') + '">'
+    + c.steps.map(s => '<li><span>' + esc(s[1]) + '</span>' + (s[0] != null ? '<span class="cur-min">' + s[0] + ' ' + esc(U.minUnit) + '</span>' : '') + '</li>').join('')
+    + '</ol>'
+    + '<p class="cur-prep"><b>' + esc(U.prepLabel) + '</b><span>' + esc(c.prep) + '</span></p>'
+    + '</details>'
+    + '<a class="text-link cur-go" href="' + esc(askHref('course', c.title)) + '" data-ask-kind="course" data-ask-label="' + esc(c.title) + '">' + esc(U.courseCta) + ' <span class="arr" aria-hidden="true">→</span></a>';
+};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ctx=$('#mailCtx'),ctxTxt=$('#mailCtxText'),hero=$('#mailHero'),mbtn=$('#mailBtn'),askEl=$('#ask');
+const validAsk=(k,l)=>(k==='format'&&F.includes(l))||(k==='course'&&C.some(c=>c.title===l));
+const setCtx=sel=>{const h=mailHref(sel);if(hero)hero.href=h;if(mbtn)mbtn.href=h;if(!ctx)return;if(sel){ctxTxt.textContent=(sel.kind==='format'?A.selectedFormatPrefix:A.selectedCoursePrefix)+sel.label;ctx.hidden=false;}else{ctxTxt.textContent='';ctx.hidden=true;}};
+const syncFromUrl=()=>{const p=new URLSearchParams(location.search);if(validAsk(p.get('askKind'),p.get('askLabel')))setCtx({kind:p.get('askKind'),label:p.get('askLabel')});else setCtx(null);};
+syncFromUrl();
+addEventListener('popstate',syncFromUrl);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-ask-label]');if(!a)return;
+if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+e.preventDefault();setCtx({kind:a.dataset.askKind,label:a.dataset.askLabel});
+const nextHref=a.getAttribute('href');if(nextHref&&location.search+location.hash!==nextHref){try{history.pushState(null,'',nextHref);}catch(_){}}
+if(askEl){askEl.scrollIntoView({block:'start',behavior:still?'auto':'smooth'});askEl.focus({preventScroll:true});}});
+const clr=$('#mailCtxClear');if(clr)clr.addEventListener('click',()=>{setCtx(null);if(location.search){try{history.pushState(null,'',location.pathname+'#ask');}catch(_){}}});
+const copy=$('#copyBtn');if(copy){const idle=copy.textContent;let t=0;copy.addEventListener('click',async()=>{let ok=false;
+try{await navigator.clipboard.writeText('hello@synk.im');ok=true;}catch(_){const ta=document.createElement('textarea');ta.value='hello@synk.im';ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();try{ok=document.execCommand('copy');}catch(__){}ta.remove();}
+copy.textContent=ok?"Copied":"Copy manually: hello@synk.im";clearTimeout(t);t=setTimeout(()=>{copy.textContent=idle;},ok?2200:3200);});}
+const sec=$('#curriculum');if(!sec)return;
+const bar=$('.tour-tabs',sec),jelly=$('.jelly',bar),tabs=$$('[role=tab]',bar),rows=$$('.cur-row',sec),stage=$('#curStage',sec),panel=$('#curPanel',sec);
+let at=null,sel=(rows.find(r=>r.getAttribute('aria-pressed')==='true')||rows[0]).dataset.id;
+const place=(b,move)=>{const to={x:b.offsetLeft,w:b.offsetWidth};
+if(move&&at&&!still&&jelly.animate&&(at.x!==to.x||at.w!==to.w)){const r=to.x>at.x,L=(a,c,k)=>a+(c-a)*k;
+const l=r?L(at.x,to.x,.22):L(at.x,to.x,.78),rr=r?L(at.x+at.w,to.x+to.w,.78):L(at.x+at.w,to.x+to.w,.22);
+jelly.animate([{transform:'translateX('+at.x+'px) scaleY(1)',width:at.w+'px'},{transform:'translateX('+l+'px) scaleY(.88)',width:(rr-l)+'px',offset:.45},
+{transform:'translateX('+to.x+'px) scaleY(1.05)',width:to.w+'px',offset:.78},{transform:'translateX('+to.x+'px) scaleY(1)',width:to.w+'px'}],{duration:480,easing:'cubic-bezier(.3,.7,.25,1)'});}
+jelly.style.transform='translateX('+to.x+'px)';jelly.style.width=to.w+'px';at=to;};
+const show=id=>{const c=C.find(x=>x.id===id);if(!c)return;sel=id;rows.forEach(r=>r.setAttribute('aria-pressed',String(r.dataset.id===id)));stage.innerHTML=stageHTML(c);};
+const pick=(b,focus)=>{const aud=b.dataset.aud;tabs.forEach(t=>{const on=t===b;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;});
+if(panel)panel.setAttribute('aria-labelledby',b.id);
+rows.forEach(r=>{const c=C.find(x=>x.id===r.dataset.id);r.parentNode.hidden=!!aud&&!c.aud.includes(aud);});
+const vis=rows.filter(r=>!r.parentNode.hidden);if(vis.length&&!vis.some(r=>r.dataset.id===sel))show(vis[0].dataset.id);
+place(b,true);if(focus)b.focus();};
+tabs.forEach((b,i)=>{b.addEventListener('click',()=>pick(b));b.addEventListener('keydown',e=>{const k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+if(e.key==='Home'||e.key==='End'){e.preventDefault();pick(tabs[e.key==='Home'?0:tabs.length-1],true);return;}
+if(k){e.preventDefault();pick(tabs[(i+k+tabs.length)%tabs.length],true);}});});
+rows.forEach(r=>r.addEventListener('click',()=>{show(r.dataset.id);if(innerWidth<=900)stage.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'});}));
+const now=()=>tabs.find(t=>t.getAttribute('aria-selected')==='true')||tabs[0];
+const edge=()=>{const m=bar.scrollWidth-bar.clientWidth;bar.classList.toggle('more-l',m>2&&bar.scrollLeft>2);bar.classList.toggle('more-r',m>2&&bar.scrollLeft<m-2);};
+bar.classList.add('on');place(now(),false);edge();bar.addEventListener('scroll',edge,{passive:true});
+const fit=()=>{place(now(),false);edge();};addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);window.ResizeObserver&&new ResizeObserver(fit).observe(tabs[tabs.length-1]);
+})();</script>
 
   <a class="next" href="/en/studio/"><img src="/assets/v11/door-pulse.webp" style="object-position:50% 48%" alt="" loading="lazy"><span class="next-say"><span><small>Next</small><b>Ads</b></span><span class="arr" aria-hidden="true">→</span></span></a>
 </article>
@@ -349,11 +566,11 @@ const fit=()=>{place(now(),false);edge();};addEventListener('resize',fit);docume
   });
   const liveNow = $('#live-now', art);
   if (liveNow) {
-    const S = [['05:00', 'Researching public content that did well'], ['05:30', 'Company server · encrypted database backup'], ['07:00', 'Making today’s video'], ['12:30', 'Backing up original media'], ['14:00', 'Self-review of today’s social posts → post to all accounts'], ['15:00', 'Making today’s video'], ['19:30', 'Finding tomorrow’s topic'], ['20:52', 'Posting to Threads']];
+    const S = [['05:00', 'Researching public content that did well'], ['05:30', 'Company server, encrypted database backup'], ['07:00', 'Making today’s video'], ['12:30', 'Backing up original media'], ['14:00', 'Self-review of today’s social posts → post to all accounts'], ['15:00', 'Making today’s video'], ['19:30', 'Finding tomorrow’s topic'], ['20:52', 'Posting to Threads']];
     const tick = () => {
       const now = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
       const prev = [...S].reverse().find(s => s[0] <= now) || S[S.length - 1], next = S.find(s => s[0] > now) || S[0];
-      liveNow.textContent = now; $('#live-prev', art).textContent = `${prev[0]} · ${prev[1]}`; $('#live-next', art).textContent = `${next[0]} · ${next[1]}`;
+      liveNow.textContent = now; $('#live-prev', art).textContent = `${prev[0]}, ${prev[1]}`; $('#live-next', art).textContent = `${next[0]}, ${next[1]}`;
     };
     tick(); setInterval(tick, 20000);
   }

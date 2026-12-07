@@ -2,7 +2,7 @@ import { ROLES, TASKS, PAIR, TRIED_ON } from './data.mjs?v=3';
 import {
   localDateKey, roleById, tasksFor, examplesFor, fillPrompt, parseMinutes, compare, formatMinutes,
   addRun, totals, streak, lastRunOf, setDraft, minutesSince, makeStore, lectureLink, pickFromSearch, openTaskState,
-} from './core.mjs?v=d8d1a2b155d9';
+} from './core.mjs?v=b76bf4ed0d5f';
 
 const app = document.getElementById('app');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
