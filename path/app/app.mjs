@@ -396,7 +396,38 @@ var OFFICIAL_LINKS = [
     summaryOnly: true
   }
 ];
+var SEPARATE = { ko: "별도 페이지에서 열립니다. 이 앱의 저장 내용과 분리됩니다.", en: "Opens as a separate page. Kept apart from this app’s saved data." };
 var EXISTING_TOOLS = [
+  {
+    id: "workday-vr",
+    title: { ko: "호텔 프런트 실사 VR", en: "Hotel front desk live VR" },
+    summary: { ko: "5성급 서울 호텔 로비에서 손님 세 분을 직접 말로 응대합니다.", en: "Greet three guests by voice in the lobby of a five-star Seoul hotel." },
+    url: "https://synk.im/path/workday/"
+  },
+  {
+    id: "trade-vr",
+    title: { ko: "해외영업과 무역 실사 VR", en: "Overseas sales and trade live VR" },
+    summary: { ko: "서울 강남 무역 사무실에서 바이어 응대와 발주 상황을 체험합니다.", en: "Handle buyers and purchase orders in a trading office in Gangnam, Seoul." },
+    url: "https://synk.im/path/trade/"
+  },
+  {
+    id: "interview-study",
+    title: { ko: "대학 입학 면접 연습", en: "University admission interview practice" },
+    summary: { ko: "실제 입학 면접 질문 여섯 가지를 면접관 앞에서 미리 연습합니다.", en: "Rehearse six real admission interview questions in front of interviewers." },
+    url: "https://synk.im/path/interview/study/"
+  },
+  {
+    id: "study-check",
+    title: { ko: "60초 유학 자격과 비용 확인", en: "Check eligibility and costs in 60 seconds" },
+    summary: SEPARATE,
+    url: "https://synk.im/study-abroad/check/"
+  },
+  {
+    id: "reserve",
+    title: { ko: "2027년 2월 정식 출시 사전예약", en: "Pre-register for the February 2027 launch" },
+    summary: SEPARATE,
+    url: "https://synk.im/reserve/path/"
+  },
   {
     id: "travel",
     title: { ko: "SYNK 여행 체험", en: "SYNK travel experience" },
@@ -410,6 +441,68 @@ var EXISTING_TOOLS = [
     url: "https://synk.im/path/interview/film/rehearsal.html"
   }
 ];
+var PATH_SCENES = [
+  {
+    id: "hotel",
+    img: "./assets/hotel-vr.webp",
+    w: 1920,
+    h: 1080,
+    url: "https://synk.im/path/workday/",
+    card: true,
+    title: { ko: "호텔 프런트 실사 VR", en: "Hotel front desk live VR" },
+    place: { ko: "서울 호텔 로비", en: "Seoul hotel lobby" },
+    desc: { ko: "5성급 서울 호텔 로비에서 손님 세 분을 직접 말로 응대합니다.", en: "Greet three guests by voice in the lobby of a five-star Seoul hotel." },
+    tags: [{ ko: "실사 16편", en: "16 live clips" }, { ko: "음성 발화", en: "Voice" }],
+    cta: { ko: "호텔 프런트 실사 VR 체험", en: "Try hotel front desk VR" }
+  },
+  {
+    id: "trade",
+    img: "./assets/trade-vr.webp",
+    w: 1920,
+    h: 1080,
+    url: "https://synk.im/path/trade/",
+    card: true,
+    title: { ko: "해외영업과 무역 실사 VR", en: "Overseas sales and trade live VR" },
+    place: { ko: "강남 무역 사무실", en: "Gangnam trading office" },
+    desc: { ko: "서울 강남 무역 사무실에서 바이어 응대와 발주 상황을 체험합니다.", en: "Handle buyers and purchase orders in a trading office in Gangnam, Seoul." },
+    tags: [{ ko: "실사 16편", en: "16 live clips" }, { ko: "음성 발화", en: "Voice" }],
+    cta: { ko: "해외영업 무역 실사 VR 체험", en: "Try overseas sales and trade VR" }
+  },
+  {
+    id: "interview",
+    img: "./assets/interview-study.webp",
+    w: 1280,
+    h: 960,
+    url: "https://synk.im/path/interview/study/",
+    card: true,
+    title: { ko: "대학 입학 면접 연습", en: "University admission interview practice" },
+    place: { ko: "대학 면접실", en: "University interview room" },
+    desc: { ko: "실제 입학 면접 질문 여섯 가지를 면접관 앞에서 미리 연습합니다.", en: "Rehearse six real admission interview questions in front of interviewers." },
+    tags: [{ ko: "학부 면접", en: "Undergraduate" }, { ko: "바로 시작", en: "Start now" }],
+    cta: { ko: "대학 입학 면접 연습", en: "Practice a university interview" }
+  },
+  {
+    id: "campus",
+    img: "./assets/campus-hero.webp",
+    w: 960,
+    h: 640,
+    url: "https://synk.im/study-abroad/check/",
+    card: false,
+    title: { ko: "한국 캠퍼스", en: "Korean campus" },
+    place: { ko: "한국 유학 준비", en: "Preparing to study in Korea" },
+    desc: { ko: "", en: "" },
+    tags: [],
+    cta: { ko: "60초 유학 자격과 비용 확인", en: "Check eligibility and costs in 60 seconds" }
+  }
+];
+var GOAL_SCENES = { study: ["campus", "interview"], student: ["interview", "campus"], job: ["hotel", "trade"] };
+var TRACK_TEXT = {
+  study: { name: { ko: "한국 유학 준비", en: "Preparing to study in Korea" }, sub: { ko: "대학 비교, 원서 서류, 입학 면접", en: "University comparison, application documents, admission interview" } },
+  student: { name: { ko: "한국 유학 생활", en: "Student life in Korea" }, sub: { ko: "입국 90일 정착, 체류 일정, 시간제 취업", en: "First 90 days, stay schedule, part-time work" } },
+  job: { name: { ko: "한국 취업 준비", en: "Preparing to work in Korea" }, sub: { ko: "실사 일터 체험, 실시간 공고, 비자 조건", en: "Live workplace VR, live postings, visa requirements" } }
+};
+var RESERVE_URL = "https://synk.im/reserve/path/";
+var STUDY_CHECK_URL = "https://synk.im/study-abroad/check/";
 
 // experiences/synk-account/src/platform-entry.mjs
 var PARAM = "synk-platform-account";
@@ -8529,7 +8622,7 @@ function hero(program, [title, text2], days, T2) {
   const who = `${esc9(T2.pick(program.name))}${program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}`;
   const line = text2.replace(/(\d월|[A-Z][a-z]{2}) (?=\d)/g, "$1 ");
   const count = days ? `<p class="jb-num"><b aria-hidden="true">${days}</b><span><span aria-hidden="true">${T2.L("일 남았어요.", days === 1 ? "day." : "days.")} </span>${esc9(line)}</span></p>` : line ? `<p class="jb-hero-lead">${esc9(line)}</p>` : "";
-  return `<section class="jb-hero" aria-labelledby="pv-title"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${who}${program.term ? ` <span class="sx-tag wait">${esc9(T2.pick(program.term))}</span>` : ""}</p><h1 class="sx-title page-title jb-h1" id="pv-title" tabindex="-1">${esc9(title)}${days ? `<span class="sr-only"> ${T2.L(`${days}일 남았어요`, `${days} day${days === 1 ? "" : "s"}`)}</span>` : ""}</h1>${count}</div></section>`;
+  return `<section class="jb-hero" aria-labelledby="pv-title"><div class="jb-hero-in"><p class="jb-hero-k">${who}${program.term ? ` <span class="sx-tag wait">${esc9(T2.pick(program.term))}</span>` : ""}</p><h1 class="sx-title page-title jb-h1" id="pv-title" tabindex="-1">${esc9(title)}${days ? `<span class="sr-only"> ${T2.L(`${days}일 남았어요`, `${days} day${days === 1 ? "" : "s"}`)}</span>` : ""}</h1>${count}</div></section>`;
 }
 var tag2 = (cls, text2) => `<span class="${cls}">${esc9(text2)}</span>`;
 function fact(T2, span, title, ...notes) {
@@ -8645,9 +8738,29 @@ ${row3(T2.L("서류 점검과 번역 초안은 내 길에서 해요", "Check doc
 <p class="sx-fine">${T2.L("「냈어요」와 「준비했어요」는 내가 표시한 것이에요. 대학이나 비자신청센터(KVAC)가 확인한 것이 아니에요.", "“Applied” and “Ready” are your own marks, not a check by the university or the visa center (KVAC).")}</p>${storeNote(T2)}${t2.set.program.status ? `<p class="sx-fine">${esc9(T2.pick(t2.set.program.status))}</p>` : ""}
 ${sources(view, t2, T2)}</div>`;
 }
+var QUICK_START = Object.freeze(["wku-ug", "jj-ug", "jbnu-ug"]);
+var FIVE_STEPS = [["원서 접수", "Application"], ["합격 발표", "Results"], ["등록과 입학허가서", "Tuition and admission letter"], ["비자 신청", "Visa application"], ["입학", "Enrollment"]];
+var STUDY_CHECK = "https://synk.im/study-abroad/check/";
+function nextRound(program, asOf) {
+  if (program.applyRounds?.length) {
+    const r = program.applyRounds.find(([, end]) => end >= asOf);
+    return r ? { open: r[0] <= asOf, span: r } : null;
+  }
+  if (program.applyOpens) return { open: program.applyOpens <= asOf, single: program.applyOpens };
+  return null;
+}
 function renderPrepStart(view) {
   const T2 = ctx2(view);
-  return `<section class="sx sx-entry" aria-label="${T2.L("대학 고르기", "Pick a school")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="univ"><span><b>${T2.L("대학을 고르면 입학까지 챙겨 드려요", "Pick a school and follow every step to your first class")}</b><small>${T2.L("원서 서류, 합격 발표, 비자, 입학 날짜를 여기에서 한 번에 봐요.", "See application documents, results, visa and start dates in one place.")}</small></span><span class="sx-go" aria-hidden="true">${GO3}</span></button></section>`;
+  const entry2 = `<section class="sx sx-entry" aria-label="${T2.L("대학 고르기", "Pick a school")}"><button type="button" class="sx-entry-btn" data-action="nav" data-page="univ"><span><b>${T2.L("대학을 고르면 입학까지 챙겨 드려요", "Pick a school and follow every step to your first class")}</b><small>${T2.L("원서 서류, 합격 발표, 비자, 입학 날짜를 여기에서 한 번에 봐요.", "See application documents, results, visa and start dates in one place.")}</small></span><span class="sx-go" aria-hidden="true">${GO3}</span></button></section>`;
+  const picks = QUICK_START.map((id) => T2.programs.find((p) => p.id === id && !p.example)).filter(Boolean);
+  const cards = picks.map((p) => {
+    const r = nextRound(p, T2.asOf);
+    const when = r ? r.single ? `${r.open ? T2.L("접수 시작", "Opened") : T2.L("접수 예정", "Opens")} ${T2.md(r.single)}` : `${r.open ? T2.L("접수 중", "Open now") : T2.L("접수 예정", "Opens")} ${T2.md(r.span[0])}~${T2.md(r.span[1])}` : T2.L("요강 확인", "See guide");
+    return `<li><button type="button" class="pq-card${r?.open ? " is-open" : ""}" data-action="pathPick" data-id="${esc9(p.id)}"><span class="pq-name">${esc9(T2.pick(p.name))}${p.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</span><span class="pq-meta">${esc9(T2.pick(p.place))}</span><span class="pq-when">${esc9(when)}</span><span class="pq-go">${T2.L("이 과정으로 준비 시작", "Start with this program")}${GO3}</span></button></li>`;
+  }).join("");
+  const steps2 = FIVE_STEPS.map(([ko, en], i) => `<li><span class="pq-no">${i + 1}</span><span>${T2.L(ko, en)}</span></li>`).join("");
+  const quick = picks.length ? `<section class="pq" aria-labelledby="pq-h"><div class="sec-h"><h2 id="pq-h">${T2.L("원서 접수부터 입학까지 5단계 수속", "Five steps from application to enrollment")}</h2><span>${T2.L("대학 공개 모집 요강 기준", "Based on published university admissions guides")}</span></div><ul class="pq-grid">${cards}</ul><ol class="pq-steps">${steps2}</ol><p class="pq-note">${T2.L("서류 점검과 몽골어 번역 초안 작성은 각 서류 항목에서 바로 실행합니다.", "Document checks and Mongolian draft translations run from each document item.")}</p><p class="pq-links"><a class="btn-line" href="${STUDY_CHECK}" target="_blank" rel="noopener noreferrer">${T2.L("60초 유학 자격과 비용 확인", "Check eligibility and costs in 60 seconds")}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a></p></section>` : "";
+  return entry2 + quick;
 }
 
 // experiences/path-app/translate-ui.mjs
@@ -13383,7 +13496,7 @@ function findHero(T2, n, kicker) {
   const title = T2.L("<span>내 조건으로</span> <span>갈 수 있는 대학</span>", "<span>Schools that fit</span> <span>your conditions</span>");
   const note = n === null ? "" : uncheckedNote(T2);
   const body2 = n === null ? `<p class="jb-hero-lead">${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</p>` : `<p class="jb-num"><b>${n}</b><span>${esc17(T2.fitText(n))}</span></p>`;
-  return `<section class="jb-hero" aria-labelledby="jb-find-h"><img class="jb-jelly" src="./assets/jelly-study.webp" alt="" width="472" height="598" decoding="async"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body2}${note ? `<p class="jb-hero-note">${esc17(note)}</p>` : ""}</div></section>`;
+  return `<section class="jb-hero" aria-labelledby="jb-find-h"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body2}${note ? `<p class="jb-hero-note">${esc17(note)}</p>` : ""}</div></section>`;
 }
 function condCard(T2) {
   const p = T2.profile, none = T2.L("아직 안 넣음", "Not entered");
@@ -13589,16 +13702,16 @@ var DICT = {
   prepare: ["준비", "Prepare"],
   help: ["도움", "Help"],
   profile: ["나", "Me"],
-  signIn: ["가입 · 로그인", "Sign in"],
+  signIn: ["로그인", "Sign in"],
   myAccount: ["내 계정", "My account"],
   ask: ["물어보기", "Ask"],
   q1: ["지금, 어떤 준비를 하고 있나요?", "What are you preparing for right now?"],
   obT1: ["한국에서 쓸", "Pick the first card"],
   obT2: ["첫 카드를 고르세요.", "you’ll carry in Korea."],
   obLead: ["지금, 어떤 준비를 하고 있나요? 맞는 카드를 고르면 첫 화면이 그 준비에 맞춰져요.", "What are you preparing for right now? Pick a card and your first screen will match it."],
-  startCard: ["이 카드로 시작", "Start with this card"],
-  browse: ["둘러보기만 할게요", "Just browse for now"],
-  obFine: ["고른 카드는 나중에 바꿀 수 있어요.", "You can change your card later."],
+  startCard: ["시작하기", "Start"],
+  browse: ["둘러보기", "Browse first"],
+  obFine: ["목표는 나중에 바꿀 수 있습니다.", "You can change your goal later."],
   fineTune: ["조금 더 맞추기", "Fine-tune"],
   obHint: ["카드를 누르면 앞으로 나와요.", "Tap a card to bring it forward."],
   picked: ["고른 카드", "Your card"],
@@ -13607,20 +13720,20 @@ var DICT = {
   skip: ["건너뛰기", "Skip"],
   back: ["이전", "Back"],
   cancel: ["취소", "Cancel"],
-  start: ["이 카드로 시작", "Start with this card"],
+  start: ["시작하기", "Start"],
   save: ["저장", "Save"],
   q2: ["조금 더 알려 주세요.", "Tell us a little more."],
-  q2lead: ["모두 선택 사항이에요.", "Everything here is optional."],
+  q2lead: ["모두 선택 사항입니다.", "Everything here is optional."],
   interests: ["관심 있는 것", "Interests"],
   secondary: ["함께 보고 싶은 목표", "Other goals to follow"],
   location: ["지금 있는 곳", "Where you are now"],
-  locHint: ["카드에 맞춰 미리 골라 두었어요. 바꿀 수 있어요.", "Pre-selected from your card. You can change it."],
+  locHint: ["목표에 맞춰 미리 골라 두었습니다. 바꿀 수 있습니다.", "Pre-selected from your goal. You can change it."],
   abroad: ["해외", "Abroad"],
   korea: ["한국", "Korea"],
   unknown: ["정하지 않음", "Not decided"],
-  myCard: ["내 카드", "Your card"],
-  changeCard: ["카드 바꾸기", "Change card"],
-  pickCard: ["카드 고르기", "Pick a card"],
+  myCard: ["내 목표", "Your goal"],
+  changeCard: ["목표 바꾸기", "Change goal"],
+  pickCard: ["목표 고르기", "Pick a goal"],
   nextStep: ["다음 한 걸음", "Next step"],
   hNone1: ["오늘은 여기부터예요.", "Start here today."],
   hNone2: ["기회를 둘러보고 하나를 골라요.", "Browse and pick one to prepare."],
@@ -13629,10 +13742,10 @@ var DICT = {
   hPick2: ["이제 원서 서류를 챙길 차례예요.", "Now it’s time to gather your application documents."],
   hSent1: ["원서를 냈어요.", "Your application is in."],
   hSent2: ["이제 발표와 다음 날짜를 직접 확인해요.", "Now check the results and next dates yourself."],
-  hDraft1: ["첫 도장을 받았어요.", "You got your first stamp."],
-  hDraft2: ["이제 자료를 준비할 차례예요.", "Now it’s time to prepare your materials."],
-  hDone1: ["도장 세 개를 모두 받았어요.", "All three stamps collected."],
-  hDone2: ["이제 공식 창구에 낼 차례예요.", "Now it’s time to submit through the official channel."],
+  hDraft1: ["첫 단계를 마쳤습니다.", "You finished the first step."],
+  hDraft2: ["이제 자료를 준비할 차례입니다.", "Now it’s time to prepare your materials."],
+  hDone1: ["세 단계를 모두 마쳤습니다.", "All three steps completed."],
+  hDone2: ["이제 공식 창구에 낼 차례입니다.", "Now it’s time to submit through the official channel."],
   doneNext: ["다른 기회도 하나 더 준비해 볼까요?", "Prepare for one more opportunity?"],
   nT1: ["어디서부터 시작할까요?", "Where would you like to start?"],
   nT2: ["하나를 고르면 그 준비에 맞는 화면이 열려요.", "Pick one to open the screen for that goal."],
@@ -13713,11 +13826,11 @@ var DICT = {
   copied: ["복사했어요.", "Copied."],
   copyFail: ["복사하지 못했어요. 아래 글을 직접 선택해 복사하세요.", "Copy failed. Select the text below and copy it manually."],
   profileTitle: ["내 정보", "Profile"],
-  profileT2: ["계정 · 카드 · 언어 · 저장", "Account, card, language and storage"],
-  goal: ["내 카드", "Your card"],
+  profileT2: ["계정, 목표, 언어, 저장", "Account, goal, language and storage"],
+  goal: ["내 목표", "Your goal"],
   none: ["고르지 않음", "Not selected"],
   lang: ["언어", "Language"],
-  changeGoal: ["카드 바꾸기", "Change card"],
+  changeGoal: ["목표 바꾸기", "Change goal"],
   storage: ["저장 방식", "Storage"],
   storageText: ["로그인하지 않으면 작성 내용은 이 탭에만 저장돼요. 로그인하면 이 탭의 자료를 계정으로 가져올지, 계정에 저장된 자료를 쓸지 고를 수 있어요. 공용 기기라면 사용 후 데이터를 지워 주세요.", "Without signing in, drafts are saved only in this tab. When you sign in, you can choose to import this tab’s data into your account or use the data saved in your account. On a shared device, clear the data when you are done."],
   deleteFail: ["저장된 데이터를 지우지 못했어요. 지금 상태는 그대로 두었어요.", "Could not delete saved data. Your current state was kept as is."],
@@ -13732,7 +13845,26 @@ var DICT = {
   datesStore: ["「다가오는 날」은 계정에 저장되지 않고 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "“Coming up” dates are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
   studyStore: ["「내 조건」(한국어 · 성적 · 준비한 돈)과 「다가오는 날」은 계정에 저장되지 않고 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "“My conditions” (Korean level, grades, funds) and “Coming up” dates are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
   settleStore: ["「내 날짜」(체류 기간 · TOPIK 유효기간 · 시간제 취업 시간 · 할 일)는 계정에 저장되지 않고 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요. 「입국 첫 90일」의 입국일과 완료 표시도 같아요.", "“My dates” (period of stay, TOPIK validity, part-time hours, tasks) are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out. The same goes for your arrival date and checks in “First 90 days”."],
-  toolsLead: ["공식 안내와 별개인 SYNK 페이지예요. 새 탭에서 열리고 PATH 저장 내용과 분리돼요.", "Separate SYNK pages, not official sources. They open in a new tab, apart from PATH data."]
+  toolsLead: ["공식 안내와 별개인 SYNK 페이지예요. 새 탭에서 열리고 PATH 저장 내용과 분리돼요.", "Separate SYNK pages, not official sources. They open in a new tab, apart from PATH data."],
+  // 시안 A 확정 문구표(docs/디자인/PATH_전면리디자인_20261208/README.md 4절)
+  launch: ["2027년 2월 정식 출시 예정", "Official launch planned for February 2027"],
+  heroTitle: ["한국 유학부터 첫 출근까지 한 화면에서 준비합니다", "Prepare from studying in Korea to your first day at work, on one screen"],
+  heroSubN: ["실제 대학 모집 요강 비교, 한국 일터 실사 VR 체험, {n}건의 실시간 한국 근무 공고를 지금 바로 이용할 수 있습니다.", "Compare real admissions guides, try live-action VR of Korean workplaces and browse {n} live job postings in Korea right now."],
+  heroSub0: ["실제 대학 모집 요강 비교, 한국 일터 실사 VR 체험, 공식 채용 안내를 한 화면에서 확인할 수 있습니다.", "Compare real admissions guides, try live-action VR of Korean workplaces and check official job links on one screen."],
+  vrTitle: ["지금 바로 체험하는 한국 일터와 면접", "Korean workplaces and interviews to try now"],
+  reserve: ["사전예약", "Pre-register"],
+  statVr: ["실사 VR", "Live VR"],
+  statVrV: ["2곳", "2 sites"],
+  statProg: ["공개 과정", "Programs"],
+  statJobs: ["실시간 공고", "Live jobs"],
+  statJobsOff: ["공식 공고 안내", "Official postings"],
+  basis: ["대학 공개 모집 요강 기준", "Based on published university admissions guides"],
+  verified: ["2026년 12월 7일 공식 원문 대조 완료", "Checked against official sources on 7 December 2026"],
+  disclaimer: ["입학과 비자, 채용 결과를 보장하지 않으며 공식 출처 확인을 돕습니다.", "We do not guarantee admission, visas or hiring. We help you check official sources."],
+  // 확정 문구표에 없는 보조 문구(완료 보고에 따로 적는다)
+  sceneMenu: ["장면 전환", "Switch scene"],
+  trackPick: ["목표를 고르면 첫 화면이 그 준비에 맞춰집니다.", "Pick a goal and your first screen will match it."],
+  homeMore: ["내 준비 한눈에", "My preparation at a glance"]
 };
 var t = (k) => (DICT[k] || [k, k])[state.lang === "en" ? 1 : 0];
 var pick = (o) => o ? o[state.lang] ?? o.ko : "";
@@ -13749,39 +13881,6 @@ var say = (m) => {
   setTimeout(() => {
     announcer.textContent = m;
   }, 30);
-};
-var RM = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
-var MOTION = typeof requestAnimationFrame === "function" && !(RM && RM.matches);
-var bodies = /* @__PURE__ */ new Map();
-var raf = 0;
-var lastTs = 0;
-function sway() {
-  if (!MOTION) return;
-  for (const el of [...bodies.keys()]) if (!root.contains(el)) bodies.delete(el);
-  root.querySelectorAll(".hang").forEach((el) => {
-    if (!bodies.has(el)) bodies.set(el, { a: (Math.random() - 0.5) * 4, v: 0, amp: 0.8, ph: Math.random() * 6.283 });
-  });
-  if (bodies.size && !raf) {
-    lastTs = 0;
-    raf = requestAnimationFrame(tick);
-  }
-}
-function tick(ts) {
-  const dt = Math.min(0.034, lastTs ? (ts - lastTs) / 1e3 : 0.016);
-  lastTs = ts;
-  for (const [el, b] of bodies) {
-    const target = b.amp * Math.sin(ts / 1e3 * 1.3 + b.ph);
-    b.v += (-36 * (b.a - target) - 2.4 * b.v) * dt;
-    b.a += b.v * dt;
-    el.style.setProperty("--a", `${b.a.toFixed(3)}deg`);
-    el.style.setProperty("--shx", `${(12 + b.a * 1.8).toFixed(1)}px`);
-  }
-  raf = bodies.size ? requestAnimationFrame(tick) : 0;
-}
-var kick = (goal, v) => {
-  if (MOTION) {
-    for (const [el, b] of bodies) if (el.dataset.goal === goal) b.v += v;
-  }
 };
 var state;
 var blocked = false;
@@ -14073,7 +14172,7 @@ var session = createPathSession({
 });
 state = session.document()?.state || createInitialState("ko");
 hadDoc = !!session.document()?.state;
-var S = { consentAsk: false, consentRefused: false, consentMinor: null, consentGuardian: false, consentBusy: false, consentError: "", consentReturn: null, studyChoice: false, page: state.onboarded ? "today" : "onboard", step: 1, draft: null, filter: state.primaryGoal || "all", compare: [], oppId: null, taskId: null, help: state.primaryGoal || "study", flash: null, copyMsg: null, error: null, drop: MOTION, practiceOpen: false, univId: null, univFilter: "all", studyText: {}, studyErrors: {}, channelId: null, postId: null, dateNote: null, docFull: false, ladderFrom: "today" };
+var S = { consentAsk: false, consentRefused: false, consentMinor: null, consentGuardian: false, consentBusy: false, consentError: "", consentReturn: null, studyChoice: false, page: state.onboarded ? "today" : "onboard", step: 1, draft: null, filter: state.primaryGoal || "all", compare: [], oppId: null, taskId: null, help: state.primaryGoal || "study", flash: null, copyMsg: null, error: null, scene: null, practiceOpen: false, univId: null, univFilter: "all", studyText: {}, studyErrors: {}, channelId: null, postId: null, dateNote: null, docFull: false, ladderFrom: "today" };
 activeOwner = ownerKey();
 wasOnboarded = !!state.onboarded;
 S.workHours = {};
@@ -14121,25 +14220,41 @@ var TAB_ICON = {
   help: svg12(24, 1.6, '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M10.4 8.9a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1M12 13.4v.1"/>'),
   profile: svg12(24, 1.6, '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/>')
 };
-var SYMBOL = {
-  study: svg12(48, 1.6, '<rect x="11" y="3.5" width="26" height="41" rx="13"/><rect x="15.5" y="8" width="17" height="32" rx="8.5"/><path d="M15.6 16.8h16.8"/><path d="M24 16.8v2.6"/><path d="M16 32.4c4.6-3 11.2-4.6 16.2-2.9"/><circle cx="27.6" cy="24.2" r="1.7"/>'),
-  student: svg12(48, 1.6, '<path d="M24 14.2c-4.7-3.3-11.1-4-17.2-2.7v24.4c6.1-1.3 12.5-.6 17.2 2.7 4.7-3.3 11.1-4 17.2-2.7V11.5c-6.1-1.3-12.5-.6-17.2 2.7z"/><path d="M24 14.2v24.4"/><path d="M11.2 18.6c3-.4 6.1 0 8.6 1M11.2 23.6c3-.4 6.1 0 8.6 1M28.2 19.6c2.5-1 5.6-1.4 8.6-1"/>'),
-  job: svg12(48, 1.6, '<rect x="6.5" y="15.5" width="35" height="25" rx="3.6"/><path d="M18 15.5v-3.4a2.6 2.6 0 0 1 2.6-2.6h6.8a2.6 2.6 0 0 1 2.6 2.6v3.4"/><path d="M6.5 26.5h13.5M28 26.5h13.5"/><rect x="20" y="23.6" width="8" height="6" rx="1.4"/>')
+var doneMark = () => `<span class="done-mark" aria-hidden="true">${ICON2.check}</span>`;
+var sceneById = (id) => PATH_SCENES.find((x) => x.id === id);
+function sceneNow(goal) {
+  if (S.scene && sceneById(S.scene)) return sceneById(S.scene);
+  return sceneById((GOAL_SCENES[goal] || ["hotel"])[0]);
+}
+var jobsCount = () => {
+  const f = jobsFeed.snapshot();
+  return f.status === "ready" && f.jobs.length ? f.jobs.length : 0;
 };
-var CARD_NO = { study: "01", student: "02", job: "03" };
-var CLIP = '<svg class="clip" viewBox="0 0 22 38" aria-hidden="true" focusable="false"><path d="M5.5 0h11v6.6a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="url(#metal)"/><path d="M7.4 2.2h7.2" stroke="rgba(0,0,0,.18)" stroke-width=".8"/><circle cx="11" cy="12.6" r="3.8" fill="none" stroke="url(#metal)" stroke-width="2"/><rect x="9" y="16.1" width="4" height="4.6" rx="1.2" fill="url(#metal)"/><path d="M11 20.6v6.1a4.6 4.6 0 1 0 4.6-4.6" fill="none" stroke="url(#metal)" stroke-width="2.2" stroke-linecap="round"/></svg>';
-function seal(n = 0) {
-  const txt = state.lang === "en" ? '<text x="60" y="69" text-anchor="middle" font-family="Inter Tight, SUIT Variable, sans-serif" font-weight="800" font-size="25" letter-spacing="1" fill="#c43a2b">DONE</text>' : '<text x="60" y="56" text-anchor="middle" font-family="SUIT Variable, sans-serif" font-weight="800" font-size="27" fill="#c43a2b">완</text><text x="60" y="86" text-anchor="middle" font-family="SUIT Variable, sans-serif" font-weight="800" font-size="27" fill="#c43a2b">료</text>';
-  return `<svg class="seal" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g filter="url(#ink${n % 3 ? n % 3 + 1 : ""})"><circle cx="60" cy="60" r="52.5" fill="none" stroke="#c43a2b" stroke-width="5.6"/><circle cx="60" cy="60" r="45" fill="none" stroke="#c43a2b" stroke-width="1.4"/>${txt}</g></svg>`;
+var heroSub2 = () => {
+  const n = jobsCount();
+  return n ? t("heroSubN").replace("{n}", n.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")) : t("heroSub0");
+};
+function stageHtml(sc, { strip = true } = {}) {
+  const items = PATH_SCENES.map((x) => `<button type="button" class="strip-item" data-action="scene" data-id="${x.id}" aria-pressed="${x.id === sc.id}"><img class="strip-thumb is-${x.id}" src="${x.img}" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"><span>${esc18(pick(x.title))}</span></button>`).join("");
+  return `<div class="cine-stage"><figure class="cine-frame"><img class="cine-img is-${sc.id}" src="${sc.img}" alt="${esc18(pick(sc.title))}" width="${sc.w}" height="${sc.h}" fetchpriority="high" decoding="async"><figcaption class="cine-cap"><span class="cine-place">${esc18(pick(sc.place))}</span><span class="cine-name">${esc18(pick(sc.title))}</span></figcaption></figure>${strip ? `<div class="cine-strip" role="group" aria-label="${t("sceneMenu")}">${items}</div>` : ""}</div>`;
 }
-function hang(goal, { i = 0, slot = "mid", radio = false, on = false, action = "", kicker = "", name = "", desc = null, mode = "goal" } = {}) {
-  const g = goalById(goal);
-  const nm = name || pick(g.label), ds = desc ?? pick(g.description);
-  const bottom = `${kicker ? `<span class="pass-kicker">${esc18(kicker)}</span>` : ""}<span class="pass-name">${esc18(nm)}</span>${ds ? `<span class="pass-desc">${esc18(ds)}</span>` : ""}`;
-  const face = `<span class="pass-band" aria-hidden="true"></span><span class="pass-face" aria-hidden="true"><span class="pass-top"><span class="pass-brand">PATH</span><span class="pass-no">No.${CARD_NO[goal]}</span></span><span class="pass-symbol">${SYMBOL[goal]}</span><span class="pass-bottom">${bottom}</span></span><span class="pick-mark" aria-hidden="true">${ICON2.check}</span>`;
-  const card2 = radio ? `<button type="button" class="pass goal-choice" role="radio" aria-checked="${on}" tabindex="${on || !S.draft?.primaryGoal && i === 0 ? 0 : -1}" data-action="pickGoal" data-id="${goal}" data-mode="${mode}" aria-label="${esc18(`${pick(g.label)} — ${pick(g.description)}`)}">${face}</button>` : action ? `<button type="button" class="pass" data-action="${action}" data-id="${goal}" data-mode="${mode}" aria-label="${esc18(ds ? `${nm} — ${ds}` : nm)}">${face}</button>` : `<div class="pass" data-mode="${mode}" role="img" aria-label="${esc18(ds ? `${nm} — ${ds}` : nm)}">${face}</div>`;
-  return `<div class="hang${S.drop ? " is-drop" : ""}${on ? " is-on" : ""}" data-goal="${goal}" data-i="${i}" data-slot="${slot}"><div class="strap" aria-hidden="true"><span class="strap-print">PATH PATH PATH PATH PATH PATH PATH PATH</span></div>${CLIP}<div class="card-wrap"><span class="card-shadow" aria-hidden="true"></span>${card2}</div></div>`;
+var extBtn = (url, label2, cls) => `<a class="${cls}" href="${esc18(url)}" target="_blank" rel="noopener noreferrer">${esc18(label2)}${ICON2.out}<span class="sr-only"> (${t("openNew")})</span></a>`;
+function statsHtml() {
+  const n = jobsCount();
+  return `<dl class="cine-stats"><div><dt>${t("statVr")}</dt><dd>${t("statVrV")}</dd></div><div><dt>${t("statProg")}</dt><dd>${STUDY_PROGRAMS.length.toLocaleString()}${state.lang === "en" ? "" : "개"}</dd></div><div><dt>${t("statJobs")}</dt><dd id="hero-jobs"${n ? "" : ' class="is-quiet"'}>${n ? `${n.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")}${state.lang === "en" ? "" : "건"}` : t("statJobsOff")}</dd></div></dl>`;
 }
+function trackSeg(cur, action) {
+  return `<div class="jelly" role="radiogroup" aria-label="${t("q1")}">${GOALS.map((g, i) => {
+    const on = cur === g.id, tab = on || !cur && i === 0 ? 0 : -1;
+    const tt = TRACK_TEXT[g.id];
+    return `<button type="button" class="jelly-btn goal-choice" role="radio" aria-checked="${on}" tabindex="${tab}" data-action="${action}" data-id="${g.id}" aria-label="${esc18(`${pick(tt.name)}, ${pick(tt.sub)}`)}">${esc18(pick(tt.name))}</button>`;
+  }).join("")}</div>`;
+}
+function vrStripHtml() {
+  const cards = PATH_SCENES.filter((x) => x.card).map((x) => `<li class="vr-card"><img class="vr-img is-${x.id}" src="${x.img}" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"><div class="vr-body"><h3>${esc18(pick(x.title))}</h3><p>${esc18(pick(x.desc))}</p><p class="vr-tags">${x.tags.map((g) => `<span>${esc18(pick(g))}</span>`).join("")}</p>${extBtn(x.url, pick(x.cta), "btn-line vr-go")}</div></li>`).join("");
+  return `<section class="vr-sec" aria-labelledby="vr-h"><div class="sec-h"><h2 id="vr-h">${t("vrTitle")}</h2><span>${t("offSub")}</span></div><ul class="vr-grid">${cards}</ul><div class="vr-more">${extBtn(STUDY_CHECK_URL, pick(sceneById("campus").cta), "btn-line")}${extBtn(RESERVE_URL, state.lang === "en" ? "Pre-register for the February 2027 launch" : "2027년 2월 정식 출시 사전예약", "btn-quiet")}</div></section>`;
+}
+var basisHtml = () => `<p class="basis"><span>${t("basis")}</span><span>${t("verified")}</span><span>${t("disclaimer")}</span></p>`;
 var sec = (title, sub, body2, cls = "") => `<section class="sec${cls ? ` ${cls}` : ""}"><div class="sec-h"><h2>${title}</h2>${sub ? `<span>${sub}</span>` : ""}</div>${body2}</section>`;
 var head2 = (title, eyebrow, lead, title2) => `<header class="page-head">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1 class="title page-title" tabindex="-1"><span>${title}</span>${title2 ? ` <span class="title-2">${title2}</span>` : ""}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</header>`;
 function demoBadge(o) {
@@ -14158,10 +14273,11 @@ function shell(main) {
   const cur = (p) => navActive(p) ? ' aria-current="page"' : "";
   const tabs = TABS.map((p) => `<button type="button" data-action="nav" data-page="${p}"${cur(p)}>${t(p)}</button>`).join("");
   const bar2 = TABS.map((p) => `<button type="button" data-action="nav" data-page="${p}"${cur(p)}>${TAB_ICON[p]}<span>${t(p)}</span></button>`).join("");
-  const lang2 = `<div class="lang" role="group" aria-label="${t("langLabel")}"><button type="button" data-action="setLang" data-id="ko" aria-pressed="${state.lang !== "en"}" lang="ko">한국어</button><span class="lang-sep" aria-hidden="true"></span><button type="button" data-action="setLang" data-id="en" aria-pressed="${state.lang === "en"}" lang="en">English</button></div>`;
+  const lang2 = `<div class="lang" role="group" aria-label="${t("langLabel")}"><button type="button" data-action="setLang" data-id="ko" aria-pressed="${state.lang !== "en"}" lang="ko">한국어</button><button type="button" data-action="setLang" data-id="en" aria-pressed="${state.lang === "en"}" lang="en">English</button></div>`;
+  const reserve = `<a class="reserve" href="${RESERVE_URL}" target="_blank" rel="noopener noreferrer">${t("reserve")}<span class="sr-only"> (${t("openNew")})</span></a>`;
   return `<div class="app-shell${nav ? " has-nav" : ""}" data-page="${S.page}"><header class="bar">
-<button type="button" class="logo" data-action="${nav || S.page !== "onboard" ? "nav" : "noop"}" data-page="${nav ? "today" : "onboard"}" aria-label="PATH"><span class="logo-mark" aria-hidden="true"></span>PATH</button>
-${nav ? `<nav class="tabs" aria-label="${t("navLabel")}">${tabs}</nav>` : ""}<div class="bar-right"><button type="button" class="ask-open" data-action="askOpen"${S.page === "ask" || S.page === "askBrief" ? ' aria-current="page"' : ""}>${t("ask")}</button>${lang2}${acct}</div></header>
+<button type="button" class="logo" data-action="${nav || S.page !== "onboard" ? "nav" : "noop"}" data-page="${nav ? "today" : "onboard"}" aria-label="SYNK PATH"><span class="logo-mark" aria-hidden="true">PATH</span><span class="logo-full" aria-hidden="true">SYNK PATH</span></button>
+${nav ? `<nav class="tabs" aria-label="${t("navLabel")}">${tabs}</nav>` : ""}<div class="bar-right"><button type="button" class="ask-open" data-action="askOpen"${S.page === "ask" || S.page === "askBrief" ? ' aria-current="page"' : ""}>${t("ask")}</button>${lang2}${acct}${reserve}</div></header>
 ${main}${nav ? `<nav class="tabbar" aria-label="${t("navLabel")}">${bar2}</nav>` : ""}</div>`;
 }
 function navActive(p) {
@@ -14183,36 +14299,42 @@ function notices(quiet = false, noFlash = false) {
 }
 function onboard() {
   const d = S.draft;
-  if (S.step === 1) {
-    const cards = GOALS.map((g3, i) => hang(g3.id, { i, slot: ["left", "mid", "right"][i], radio: true, on: d.primaryGoal === g3.id })).join("");
-    const g2 = goalById(d.primaryGoal);
-    return `<main class="ob" id="main"><div class="ob-title">${notices(true)}<h1 class="title page-title" id="q1" tabindex="-1"><span>${t("obT1")}</span> <span class="title-2">${t("obT2")}</span></h1></div>
-<div class="ob-lead"><p class="lead" id="ob-lead" aria-live="polite">${g2 ? `<b class="lead-pick">${esc18(pick(g2.label))}</b>${esc18(pick(g2.note))}` : t("obLead")}</p></div>
-<div class="stage ob-stage${d.primaryGoal ? " has-pick" : ""}" role="radiogroup" aria-label="${t("q1")}"><div class="rod" aria-hidden="true"></div>${cards}</div>
-<div class="ob-actions"><button type="button" class="btn" data-action="finish"${d.primaryGoal ? "" : " disabled"}>${t("startCard")} ${ICON2.arrow}</button><button type="button" class="link" data-action="skip">${t("browse")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div>
-<p class="fine ob-fine">${t("obFine")}${d.primaryGoal ? ` <button type="button" class="link link-sm" data-action="step2">${t("fineTune")}</button>` : ""}</p></main>`;
-  }
   const g = goalById(d.primaryGoal);
+  const sc = sceneNow(d.primaryGoal);
+  if (S.step === 1) {
+    return `<main class="cine-page ob" id="main">${notices(true)}<section class="cine" aria-labelledby="q1">${stageHtml(sc)}
+<div class="cine-panel"><p class="launch">${t("launch")}</p><h1 class="title page-title cine-title" id="q1" tabindex="-1">${t("heroTitle")}</h1><p class="cine-sub">${esc18(heroSub2())}</p>
+${trackSeg(d.primaryGoal, "pickGoal")}<p class="track-sub" id="ob-lead" aria-live="polite">${g ? esc18(pick(TRACK_TEXT[g.id].sub)) : t("trackPick")}</p>
+<div class="cine-acts"><button type="button" class="btn btn-gold" data-action="finish"${d.primaryGoal ? "" : " disabled"}>${t("startCard")} ${ICON2.arrow}</button><button type="button" class="link" data-action="skip">${t("browse")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div>
+<p class="fine ob-fine">${t("obFine")}${d.primaryGoal ? ` <button type="button" class="link link-sm" data-action="step2">${t("fineTune")}</button>` : ""} ${extBtn(sc.url, pick(sc.cta), "link link-sm")}</p>
+${statsHtml()}</div></section>${basisHtml()}</main>`;
+  }
   const chips = (list, key) => list.map((x) => `<button type="button" class="chip" aria-pressed="${d[key].includes(x.id)}" data-action="toggle" data-key="${key}" data-id="${x.id}">${esc18(pick(x.label))}</button>`).join("");
   const locs = ["abroad", "korea", "unknown"].map((l) => `<option value="${l}"${d.location === l ? " selected" : ""}>${t(l)}</option>`).join("");
-  return `<main class="ob2" id="main"><div class="ob2-card">${hang(g.id, { slot: "mid" })}</div><div class="ob2-main">${notices(true)}<p class="eyebrow">${t("step2")}</p><h1 class="title page-title" tabindex="-1"><span>${t("q2")}</span> <span class="title-2">${t("q2lead")}</span></h1>
+  return `<main class="cine-page ob2" id="main"><section class="cine">${stageHtml(sc, { strip: false })}<div class="cine-panel ob2-main">${notices(true)}<p class="launch">${t("step2")}</p><h1 class="title page-title" tabindex="-1"><span>${t("q2")}</span> <span class="title-2">${t("q2lead")}</span></h1>
+<p class="track-sub"><b>${esc18(pick(TRACK_TEXT[g.id].name))}</b> ${esc18(pick(TRACK_TEXT[g.id].sub))}</p>
 <fieldset class="field"><legend>${t("interests")}</legend><div class="chips">${chips(g.interests, "interests")}</div></fieldset>
-<fieldset class="field"><legend>${t("secondary")}</legend><div class="chips">${chips(GOALS.filter((x) => x.id !== g.id), "secondaryGoals")}</div></fieldset>
+<fieldset class="field"><legend>${t("secondary")}</legend><div class="chips">${GOALS.filter((x) => x.id !== g.id).map((x) => `<button type="button" class="chip" aria-pressed="${d.secondaryGoals.includes(x.id)}" data-action="toggle" data-key="secondaryGoals" data-id="${x.id}">${esc18(pick(TRACK_TEXT[x.id].name))}</button>`).join("")}</div></fieldset>
 <div class="field"><label for="loc">${t("location")}</label><span class="hint" id="loc-hint">${t("locHint")}</span><select id="loc" class="select" aria-describedby="loc-hint" data-action="loc">${locs}</select></div>
-<div class="actions"><button type="button" class="btn" data-action="finish">${t("start")} ${ICON2.arrow}</button><button type="button" class="link" data-action="step1">${t("back")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div></div></main>`;
+<div class="actions"><button type="button" class="btn btn-gold" data-action="finish">${t("start")} ${ICON2.arrow}</button><button type="button" class="link" data-action="step1">${t("back")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div></div></section></main>`;
 }
 function stamps(states, descs) {
   const names = ["j1", "j2", "j3"];
-  return `<ol class="stamps" aria-label="${t("stampsLabel")}">${states.map((s, i) => `<li class="stamp is-${s}"${s === "now" ? ' aria-current="step"' : ""}><span class="slot" aria-hidden="true">${s === "done" ? seal(i) : s === "now" ? t("sNow") : `<span class="slot-num">${i + 1}</span>`}</span><h3>${t(names[i])} <span class="stamp-state">${t(s === "done" ? "sDone" : s === "now" ? "sNow" : "sNext")}</span></h3><p>${esc18(descs[i])}</p></li>`).join("")}</ol>`;
+  return `<ol class="stamps" aria-label="${t("stampsLabel")}">${states.map((s, i) => `<li class="stamp is-${s}"${s === "now" ? ' aria-current="step"' : ""}><span class="slot" aria-hidden="true">${s === "done" ? doneMark() : `<span class="slot-num">${i + 1}</span>`}</span><h3>${t(names[i])} <span class="stamp-state">${t(s === "done" ? "sDone" : s === "now" ? "sNow" : "sNext")}</span></h3><p>${esc18(descs[i])}</p></li>`).join("")}</ol>`;
 }
+var widgets = (list) => {
+  const on = list.filter(Boolean);
+  return on.length ? `<div class="home-widgets">${on.map((h) => `<div class="hw">${h}</div>`).join("")}</div>` : "";
+};
 function today() {
   const g = goalById(state.primaryGoal);
+  const sc = sceneNow(state.primaryGoal);
   if (!g) {
-    const cards = GOALS.map((x, i) => hang(x.id, { i, slot: ["left", "mid", "right"][i], action: "exploreGoal" })).join("");
-    return `<main class="home" id="main"><aside class="stage home-stage is-three" aria-label="${t("pickCard")}"><div class="rod" aria-hidden="true"></div>${cards}<div class="home-cap"><span></span><button type="button" class="link" data-action="changeGoal">${t("pickCard")}</button></div></aside>
-<div class="home-main">${notices()}<p class="eyebrow">${t("today")}</p><h1 class="title page-title" tabindex="-1"><span>${t("nT1")}</span> <span class="title-2">${t("nT2")}</span></h1>
-<ul class="goal-list">${GOALS.map((x) => `<li><button type="button" class="goal-row" data-action="exploreGoal" data-id="${x.id}"><span class="goal-sym" data-goal="${x.id}">${SYMBOL[x.id]}</span><span class="goal-txt"><b>${esc18(pick(x.label))}</b><small>${esc18(pick(x.description))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`).join("")}</ul>
-${pathHtml()}${askCtl.casesHtml()}${upcomingHtml()}${newsHtml()}<div class="home-grid">${sec(t("official"), t("offSub"), officialList("all"))}${sec(t("tools"), "", toolRows())}</div></div></main>`;
+    return `<main class="cine-page home" id="main">${notices()}<section class="cine" aria-labelledby="home-h">${stageHtml(sc)}
+<div class="cine-panel"><p class="launch">${t("launch")}</p><h1 class="title page-title" id="home-h" tabindex="-1"><span>${t("nT1")}</span> <span class="title-2">${t("nT2")}</span></h1>
+${trackSeg(null, "setGoal")}<p class="track-sub">${t("trackPick")}</p>
+<div class="cine-acts">${extBtn(sc.url, pick(sc.cta), "btn btn-gold")}</div>${statsHtml()}</div></section>
+${vrStripHtml()}${widgets([pathHtml(), askCtl.casesHtml(), upcomingHtml(), newsHtml()])}<div class="home-grid">${sec(t("official"), t("offSub"), officialList("all"))}${sec(t("tools"), "", toolRows())}</div>${basisHtml()}</main>`;
   }
   const mine = state.tasks.filter((x) => x.goal === g.id);
   const nt = getNextTask(state);
@@ -14228,18 +14350,30 @@ ${pathHtml()}${askCtl.casesHtml()}${upcomingHtml()}${newsHtml()}<div class="home
     card2 = pathHtml();
   } else if (task) {
     const so = oppById(task.sourceId);
-    card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc18(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn" data-action="openTask" data-id="${esc18(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
+    card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc18(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn btn-gold" data-action="openTask" data-id="${esc18(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
   } else if (allDone) {
-    card2 = `<section class="resume is-done"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${t("doneNext")}</span></div><div class="resume-acts"><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${t("exploreMore")} ${ICON2.arrow}</button><button type="button" class="link" data-action="nav" data-page="prepare">${t("viewPrep")}</button></div></section>`;
+    card2 = `<section class="resume is-done"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${t("doneNext")}</span></div><div class="resume-acts"><button type="button" class="btn btn-gold" data-action="exploreGoal" data-id="${g.id}">${t("exploreMore")} ${ICON2.arrow}</button><button type="button" class="link" data-action="nav" data-page="prepare">${t("viewPrep")}</button></div></section>`;
   } else {
-    card2 = `<section class="resume is-start"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${esc18(pick(g.homeTitle))}</span><span class="resume-s">${esc18(pick(g.steps[0]))}</span></div><button type="button" class="btn" data-action="exploreGoal" data-id="${g.id}">${esc18(pick(g.homeAction))} ${ICON2.arrow}</button></section>`;
+    card2 = `<section class="resume is-start"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${esc18(pick(g.homeTitle))}</span><span class="resume-s">${esc18(pick(g.steps[0]))}</span></div><button type="button" class="btn btn-gold" data-action="exploreGoal" data-id="${g.id}">${esc18(pick(g.homeAction))} ${ICON2.arrow}</button></section>`;
   }
   const opps = OPPORTUNITIES.filter((o) => o.goal === g.id).slice(0, 2);
   const off = g.id === "job" && jobsFeed.snapshot().status === "disabled" ? `<p class="off"><i aria-hidden="true"></i>${t("jobsOff")}</p>` : "";
-  return `<main class="home" id="main"><aside class="stage home-stage" aria-label="${t("myCard")}"><div class="rod" aria-hidden="true"></div>${hang(g.id, { kicker: t("myCard"), mode: "next" })}<div class="home-cap"><span></span><button type="button" class="link" data-action="changeGoal">${t("changeCard")}</button></div></aside>
-<div class="home-main">${notices()}<p class="eyebrow">${t("today")}</p><h1 class="title page-title" tabindex="-1"><span>${h1a}</span> <span class="title-2">${h1b}</span></h1>
-${stamps(st, g.steps.map(pick))}${card2}${g.id === "student" || g.id === "job" ? ladderCtl.cardHtml() : ""}${g.id === "study" && STUDY_ON ? renderStudyEntry(studyView()) : ""}${g.id === "student" ? settleCtl.cardHtml() + arrivalCtl.cardHtml() + careCtl.cardHtml() : ""}${picked ? "" : pathHtml()}${askCtl.casesHtml()}${upcomingHtml()}${newsHtml()}
-<div class="home-grid${studyReal ? " is-one" : ""}">${studyReal ? "" : sec(t("homeOpps"), t("demoSub"), `<ul class="rows">${opps.map(oppRow).join("")}</ul>`)}${sec(t("official"), t("offSub"), officialList(g.id) + off)}</div></div></main>`;
+  const list = [
+    g.id === "student" || g.id === "job" ? ladderCtl.cardHtml() : "",
+    g.id === "study" && STUDY_ON ? renderStudyEntry(studyView()) : "",
+    g.id === "student" ? settleCtl.cardHtml() : "",
+    g.id === "student" ? arrivalCtl.cardHtml() : "",
+    g.id === "student" ? careCtl.cardHtml() : "",
+    picked ? "" : pathHtml(),
+    askCtl.casesHtml(),
+    upcomingHtml(),
+    newsHtml()
+  ];
+  return `<main class="cine-page home" id="main">${notices()}<section class="cine" aria-labelledby="home-h">${stageHtml(sc)}
+<div class="cine-panel"><p class="launch">${t("launch")}</p><h1 class="title page-title" id="home-h" tabindex="-1"><span>${h1a}</span> <span class="title-2">${h1b}</span></h1>
+${trackSeg(g.id, "setGoal")}${stamps(st, g.steps.map(pick))}${card2}<p class="cine-also">${extBtn(sc.url, pick(sc.cta), "link link-sm")}</p></div></section>
+${vrStripHtml()}${widgets(list)}
+<div class="home-grid${studyReal ? " is-one" : ""}">${studyReal ? "" : sec(t("homeOpps"), t("demoSub"), `<ul class="rows">${opps.map(oppRow).join("")}</ul>`)}${sec(t("official"), t("offSub"), officialList(g.id) + off)}</div>${basisHtml()}</main>`;
 }
 function officialList(goal) {
   const list = OFFICIAL_LINKS.filter((l) => goal === "all" || l.goal === goal || l.goal === null);
@@ -14309,8 +14443,8 @@ function editor2() {
   const goal = goalById(task.goal) ? task.goal : "job";
   const st = session.status(), signed = st.signedIn;
   const savedOk = st.canEdit && !st.error;
-  let h = `<main class="ed" id="main"><aside class="stage ed-stage" aria-label="${t("source")}"><div class="rod" aria-hidden="true"></div>${hang(goal, { kicker: t("srcK"), name: pick(o.title), desc: "", mode: "source" })}
-<div class="ed-src"><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc18(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc18(o.id)}">${t("reopen")}</button></div></aside>
+  let h = `<main class="ed" id="main"><aside class="ed-stage" aria-label="${t("source")}" data-goal="${goal}">
+<div class="ed-src"><span class="launch">${t("srcK")}</span><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc18(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc18(o.id)}">${t("reopen")}</button></div></aside>
 <div class="ed-main">${notices(false, true)}<button type="button" class="back" data-action="nav" data-page="prepare">${ICON2.back}${t("backPrep")}</button>
 <p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc18(pick(o.prompt))}</span></h1>
 <ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc18(pick(r))}</li>`).join("")}</ol>
@@ -14320,7 +14454,7 @@ function editor2() {
 <p id="task-status" class="task-status">${statusHtml(task)}</p>
 <label class="check"><input type="checkbox" id="ack"${task.confirmedAt ? " checked" : ""}><span class="box" aria-hidden="true">${ICON2.check}</span><span>${t("confirmCheck")}</span></label>
 <p id="edit-err" class="err" role="alert">${S.error ? t(S.error) : ""}</p>
-<div class="confirm-row"><button type="button" class="btn" data-action="confirm">${t("confirm")}</button><span class="slot slot-sm${task.confirmedAt ? " is-sealed" : ""}" id="seal-slot" aria-hidden="true">${task.confirmedAt ? seal() : t("sealSlot")}</span></div>
+<div class="confirm-row"><button type="button" class="btn" data-action="confirm">${t("confirm")}</button><span class="slot slot-sm${task.confirmedAt ? " is-sealed" : ""}" id="seal-slot" aria-hidden="true">${task.confirmedAt ? doneMark() : t("sealSlot")}</span></div>
 ${S.flash ? `<div id="flash" class="notice flash-inline" role="status">${S.flash}</div>` : ""}<p class="fine">${t("confirmNote")}</p></section>`;
   if (task.confirmedAt) {
     const nx = getNextTask(state);
@@ -14661,7 +14795,7 @@ async function trRunCheck(tr) {
   say(reply.compared ? accL(`견주기를 마쳤어요. 뜻이 달라 보이는 줄 ${n}곳.`, `Check finished. ${n} line(s) may differ in meaning.`) : accL("자동 대조를 하지 못했어요. 원문과 다시 옮긴 몽골어를 직접 견줘 보세요.", "The automatic check did not run. Compare the original and the back-translation yourself."));
 }
 var PAGES = { today, path, channels, post, univ, univDetail, univCompare, cond, explore, detail, prepare, editor: editor2, help, profile, studyConsent, translate, doccheck, ask: () => askCtl.page(), askBrief: () => askCtl.briefPage(), settle: () => settleCtl.page() + arrivalCtl.cardHtml(), arrival: () => arrivalCtl.page(), ladder: () => ladderCtl.page(), care: () => careCtl.page() };
-var LOCKED_ACTIONS = ["pickGoal", "step2", "toggle", "finish", "skip", "prepareThis", "confirm", "body", "loc", "setLang", "changeGoal", "prepareJob", "saveJob", "removeJob"];
+var LOCKED_ACTIONS = ["pickGoal", "setGoal", "step2", "toggle", "finish", "skip", "prepareThis", "confirm", "body", "loc", "setLang", "changeGoal", "prepareJob", "saveJob", "removeJob"];
 function render(focus = true) {
   if (composingEl && root.contains(composingEl) && document.activeElement === composingEl) {
     deferredRender = true;
@@ -14729,7 +14863,6 @@ function render(focus = true) {
     const d = root.querySelector(`[data-fold="${f}"]`);
     if (d) d.open = true;
   }
-  S.drop = false;
   if (!accSt.canEdit) {
     root.querySelectorAll("[data-action]").forEach((c) => {
       if (LOCKED_ACTIONS.includes(c.dataset.action) && "disabled" in c) c.disabled = true;
@@ -14756,7 +14889,6 @@ function render(focus = true) {
     h1.focus();
     say(h1Text);
   }
-  sway();
 }
 var toTop = () => {
   try {
@@ -14778,7 +14910,6 @@ function go(page) {
   } else if (!TR_WAIT_PAGES.includes(page)) trReturnClear();
   if (S.page === "path" && page !== "path") S.serviceFees = {};
   S.prepStep = null;
-  S.drop = MOTION && page !== S.page && (page === "onboard" || page === "today");
   S.page = page;
   S.flash = null;
   S.dateNote = null;
@@ -14814,6 +14945,14 @@ var jobsFeed = createJobsFeed({
   configUrl: "./config.json",
   autoRefresh: true,
   onChange(feed) {
+    const heroJobs = root.querySelector("#hero-jobs");
+    if (heroJobs && (S.page === "onboard" || S.page === "today")) {
+      const n = feed.status === "ready" ? feed.jobs.length : 0;
+      heroJobs.textContent = n ? `${n.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")}${state.lang === "en" ? "" : "건"}` : t("statJobsOff");
+      heroJobs.classList?.toggle("is-quiet", !n);
+      const sub = root.querySelector(".cine-sub");
+      if (sub) sub.textContent = n ? t("heroSubN").replace("{n}", n.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")) : t("heroSub0");
+    }
     const homeNoticeChanged = S.page === "today" && state.primaryGoal === "job" && Boolean(root.querySelector("p.off")) !== (feed.status === "disabled");
     const jobs = root.querySelector("section.jobs");
     if (homeNoticeChanged) return render(false);
@@ -15327,10 +15466,10 @@ var ACT = {
     S.draft.location = g.defaultLocation;
     S.draft.interests = S.draft.interests.filter((i) => g.interests.some((x) => x.id === i));
     S.draft.secondaryGoals = S.draft.secondaryGoals.filter((x) => x !== g.id);
+    S.scene = GOAL_SCENES[g.id][0];
     render(false);
     root.querySelector(`[data-action="pickGoal"][data-id="${g.id}"]`)?.focus();
-    say(pick(g.label));
-    kick(g.id, 70);
+    say(pick(TRACK_TEXT[g.id].name));
   },
   step2() {
     if (S.draft.primaryGoal) {
@@ -15350,11 +15489,13 @@ var ACT = {
       render(false);
       return;
     }
+    S.scene = null;
     S.filter = "all";
     go("today");
   },
   cancelOnboard() {
     S.draft = newDraft();
+    S.scene = null;
     if (state.onboarded) go("profile");
     else {
       S.step = 1;
@@ -15448,7 +15589,6 @@ var ACT = {
     S.flash = t("confirmed");
     render();
     say(t("confirmed"));
-    kick(state.tasks.find((x) => x.id === S.taskId)?.goal, 90);
   },
   copy() {
     const txt = helpTemplate(S.help);
@@ -15463,8 +15603,32 @@ var ACT = {
   changeGoal() {
     if (!session.status().canEdit) return;
     S.draft = newDraft();
+    S.scene = null;
     S.step = 1;
     go("onboard");
+  },
+  // 장면 전환 줄: 고른 장면만 큰 무대로 올린다(저장하지 않는 화면 상태)
+  scene(el) {
+    if (!sceneById(el.dataset.id)) return;
+    S.scene = el.dataset.id;
+    render(false);
+    root.querySelector(`[data-action="scene"][data-id="${el.dataset.id}"]`)?.focus();
+    say(pick(sceneById(el.dataset.id).title));
+  },
+  // 오늘 화면의 목표 트랙 세그먼트: 고른 트랙으로 바로 바꾸고 그 트랙 장면을 세운다
+  setGoal(el) {
+    const g = goalById(el.dataset.id);
+    if (!g || !session.status().canEdit) return;
+    if (state.primaryGoal !== g.id && !commit(updateProfile(state, { primaryGoal: g.id }))) {
+      render(false);
+      return;
+    }
+    S.scene = GOAL_SCENES[g.id][0];
+    S.filter = g.id;
+    S.help = g.id;
+    render(false);
+    root.querySelector(`[data-action="setGoal"][data-id="${g.id}"]`)?.focus();
+    say(pick(TRACK_TEXT[g.id].name));
   },
   clear() {
     return ACT.clearGuest();
@@ -16082,17 +16246,6 @@ root.addEventListener("change", (e) => {
     if (id) root.querySelector("#" + id)?.focus();
   }
 });
-root.addEventListener("pointerover", (e) => {
-  if (!MOTION || e.pointerType !== "mouse") return;
-  const h = e.target.closest?.(".hang"), b = h && bodies.get(h);
-  if (b && !b.hot) {
-    b.v += (e.movementX >= 0 ? -1 : 1) * 22;
-    b.hot = true;
-    setTimeout(() => {
-      b.hot = false;
-    }, 600);
-  }
-});
 root.addEventListener("submit", (e) => {
   if (feeEvent(e)) return;
   if (!e.target.classList?.contains("jobs-filters")) return;
@@ -16111,7 +16264,8 @@ root.addEventListener("keydown", (e) => {
   e.preventDefault();
   const all = [...root.querySelectorAll(".goal-choice")], i = all.indexOf(el);
   const n = all[(i + (e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
-  ACT.pickGoal(n);
+  if (n.disabled) return;
+  (n.dataset.action === "setGoal" ? ACT.setGoal : ACT.pickGoal)(n);
 });
 S.draft = newDraft();
 render(false);
