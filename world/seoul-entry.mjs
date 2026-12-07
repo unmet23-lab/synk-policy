@@ -2,7 +2,7 @@
 // 판별이 실패하거나 틀을 못 불러오면 조용히 물러나 지금의 입장 관문으로 넘긴다 — 서울행이 앱 입구를 막으면 안 된다.
 import {readArrival} from './seoul-record.mjs';
 import {watchEpisode,EPISODE} from './seoul-watch.mjs';
-import {currentLang,hasChosenLang,setLang,suggestedLang,onLang} from './brand-opening/world-lang.mjs';
+import {currentLang,hasChosenLang,setLang,suggestedLang,onLang,t as worldText} from './brand-opening/world-lang.mjs';
 import {openLangPicker} from './brand-opening/lang-picker.mjs';
 
 // 스위치: 참이면 새 학생에게 저절로 연다. 거짓이면 ?seoul=1과 이 기기에서 시작한 손님만 열린다 — 로그인한 채 시작한 학생은 우리 동네의 「내 길」 문으로 돌아온다(설계 11절 공개 순서).
@@ -112,7 +112,7 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
  function mountFrame(){
   if(session?.dialog)return session;
   const dialog=document.createElement('dialog');dialog.id='seoul-layer';dialog.className='seoul-layer';
-  const frame=document.createElement('iframe');frame.title='SYNK WORLD';frame.setAttribute('allow','autoplay; fullscreen');frame.className='seoul-frame';frame.src=worldUrl('seoul-arrival/');
+  const frame=document.createElement('iframe');frame.title=worldText('app.name');frame.setAttribute('allow','autoplay; fullscreen');frame.className='seoul-frame';frame.src=worldUrl('seoul-arrival/');
   dialog.append(frame);document.body.append(dialog);dialog.inert=true;dialog.classList.add('is-waiting');dialog.show();
   const s=session||{};Object.assign(s,{dialog,frame,api:null,closing:false,tapped:false,begun:false,owner:owner(),pending:{}});session=s;
   s.ready=new Promise(res=>{s.markReady=res;});
@@ -135,7 +135,7 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
  function reveal(d){d.inert=false;d.classList.remove('is-waiting');}
  function raise(){const d=session?.dialog;if(!d)return;session.raised=true;reveal(d);try{if(d.open)d.close();d.showModal();}catch{/* 이미 모달 */}}
  const insets=()=>{const probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.append(probe);const c=getComputedStyle(probe),out={sat:parseFloat(c.paddingTop)||0,sab:parseFloat(c.paddingBottom)||0};probe.remove();return out;};
- onLang(code=>{try{session?.api?.setLang(code);}catch{}const door=document.querySelector('#my-road-button');if(door)door.textContent=seoulText('road',code);const band=document.querySelector('#panel-content>.seoul-cta');if(band){band.remove();showBand(code);}});
+ onLang(code=>{try{session?.api?.setLang(code);}catch{}if(session?.frame)session.frame.title=worldText('app.name',undefined,code);const door=document.querySelector('#my-road-button');if(door)door.textContent=seoulText('road',code);const band=document.querySelector('#panel-content>.seoul-cta');if(band){band.remove();showBand(code);}});
 
  /* ── 부모 통로 ── 틀(같은 출처)이 부른다. 저장은 그때의 주인에게만 쓴다. 다시 보기 중에는 틀이 부르지 않는다(app.mjs save · state.replayOf) */
  function save(patch){
