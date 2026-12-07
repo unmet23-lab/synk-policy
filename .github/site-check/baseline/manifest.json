@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-02T21:14:58.309Z",
- "commit": "c988a885115b965a0c3ce8f2c0805d579809280f",
- "run": 46967751123,
+ "createdAt": "2026-12-07T20:54:33.333Z",
+ "commit": "b8abf5a689c2d3605e5e155db94ebc316f5d5227",
+ "run": 47911457316,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -332,15 +332,15 @@
   "/en/studio/": {
    "desktop": {
     "file": "desktop/en~studio.jpg",
-    "sha256": "1f95b862541427f395ac6ed65c06cc618dbf4ff032c38041ceeaa718f91ea9c4",
-    "cssHeight": 9253,
-    "run": 44872214436
+    "sha256": "f3e7035765b322f3d456ff4ffd2dfbca3a8c87f2f106f7a764a02378ab19659b",
+    "cssHeight": 7063,
+    "run": 47911457316
    },
    "mobile": {
     "file": "mobile/en~studio.jpg",
-    "sha256": "18d26c5b39b43691b764afaaddc5a81e1a60634ca141023185ce7c20ce8bb44b",
-    "cssHeight": 7755,
-    "run": 44872214436
+    "sha256": "7b371f51e88d9629513545f53200e50a6772f6babb26f040f20488e2fd516d5a",
+    "cssHeight": 8266,
+    "run": 47911457316
    }
   },
   "/en/study-abroad/": {
@@ -612,15 +612,15 @@
   "/pulse/casting/": {
    "desktop": {
     "file": "desktop/pulse~casting.jpg",
-    "sha256": "c5ea8efc1a3aa901e10e21871d39df34bdd0623fbf67f2d3722328d1a39fbbcb",
-    "cssHeight": 4689,
-    "run": 42376261951
+    "sha256": "13ad41e979af62486735df7953dfe1ce0c95a28fc61762fff3075c187ff6aad3",
+    "cssHeight": 4146,
+    "run": 47911457316
    },
    "mobile": {
     "file": "mobile/pulse~casting.jpg",
-    "sha256": "2e4e5ef791827a129a5dabded12b0cb3e3d5306af431809d5f846c85d84a8ccc",
-    "cssHeight": 6391,
-    "run": 42376261951
+    "sha256": "687d3b840d12380035f1f91ce0f7ce7fca6537806cf11e05aee13f926fbc458a",
+    "cssHeight": 2278,
+    "run": 47911457316
    }
   },
   "/rl/": {
@@ -654,15 +654,15 @@
   "/studio/": {
    "desktop": {
     "file": "desktop/studio.jpg",
-    "sha256": "afebcab25afaa686ac837db475705417d17df332d3ce8d3c7d6824a771b790f4",
-    "cssHeight": 9038,
-    "run": 44872214436
+    "sha256": "9f742a4e829a6243b02bbe055bc365a79cdc4410a828e0f69d23fafd09217f41",
+    "cssHeight": 6885,
+    "run": 47911457316
    },
    "mobile": {
     "file": "mobile/studio.jpg",
-    "sha256": "60fb8844b67b66248f3f74ea3ed5597d388b7a685ac847d756067a6d35396784",
-    "cssHeight": 7340,
-    "run": 44872214436
+    "sha256": "14ae849a5bc1f1e3e0bad9af458ed07f2ca8da042a711ae30600fc5735f12e4b",
+    "cssHeight": 7883,
+    "run": 47911457316
    }
   },
   "/study-abroad/": {
