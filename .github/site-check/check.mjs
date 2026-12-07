@@ -100,7 +100,8 @@ console.log('2. 제작 도구 이름');
   const skipDir = /(^|\/)(vendor|node_modules)\//;
   const skipPage = /^(en\/)?(privacy|terms|data-deletion|brief|ai\/manual)\//;
   // 질문창 엔진은 “그림 만드는 AI는 뭘 써요?” 같은 질문을 알아듣는 단어 목록을 코드로 갖고 있다(표기가 아니다).
-  const skipFile = /(^|\/)knowledge-engine\.js$/;
+  // 솔리오 AI 컨시어지 위젯 로더(concierge-widget.js)는 공식 상담 위젯 스크립트 주소를 불러오는 코드로 제작 도구 표기가 아니다(2026-12-08).
+  const skipFile = /(^|\/)(knowledge-engine|concierge-widget)\.js$/;
   const listOf = b64 => new RegExp(Buffer.from(b64, 'base64').toString('utf8'), 'i');
   // 다른 낱말 속에 든 꼴에 걸리지 않게 몇 이름은 앞 글자 조건을 붙였다(2026-10-20). 작업을 검수하는 AI 이름은 2026-10-23에 더했다(영문은 낱말 경계로).
   const words = listOf('c3Vub3xoaWdnc2ZpZWxkfG5hbm8gYmFuYW5hfG1pZGpvdXJuZXl8Z3B0Wy0gXWltYWdlfGVkZ2VbLV8gXXR0c3xlbGV2ZW5sYWJzfHR5cGVjYXN0fGdlbWluaS1bMC05XVtcdy4tXSp0dHN8a28tS1ItW0EtWmEtel0rTmV1cmFsfG1hZGUgd2l0aCAoc3Vub3x1ZGlvKXxncHRbLSBdP+ydtOuvuOyngHzsp4DtlLzti7B8Y29kZXh8c2VlZGFuY2V8XGJrbGluZ3xkZW11Y3N87YOA7J6F7LqQ7Iqk7Yq4fO2eieyKpO2VhOuTnHzrgpjrhbggP+uwlOuCmOuCmHxzeW5rLXZlbmRvcnwoPzwhW1x3Li1dKVwudG1wW1xcL118KD88IVvqsIAt7Z6jXSkoPzrtgbTroZzrk5x87KCc66+464KY7J20fOyImOuFuHztjpjsnbTruJR87JWE66W06rOkfOyVhOyKpO2KuOudvCl8XGIoPzpmYWJsZXxhcmdvbilcYg==');
