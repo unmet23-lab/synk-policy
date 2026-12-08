@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: https://storage.googleapis.com/synk-path-media/path/; font-src 'self'; connect-src 'self' blob: https://storage.googleapis.com/synk-path-media/path/ https://cdn.synk.im/site/v1/path-models/; object-src 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="synk-visit-scope" content="excluded">
@@ -18,7 +18,19 @@
 <script src="/assets/launch-notice.js" defer></script>
 </head>
 <body>
-  <header class="bar"><div class="bar-in"><a class="brand" href="/study-abroad/" aria-label="SYNK PATH 홈"><img src="../../assets/logo-path-320.webp" alt="SYNK PATH" width="320" height="108"></a><a id="btn-back-lobby" class="bar-lobby" href="/path/vr/">일터 로비</a><div id="lang-switch" class="lang-switch" role="group" aria-label="언어 선택"><button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" lang="ko">KO</button><button type="button" class="lang-btn" data-lang="mn" aria-pressed="false" lang="mn">MN</button><button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en">EN</button><button type="button" class="lang-btn" data-lang="vi" aria-pressed="false" lang="vi">VI</button></div><span class="bar-title">면접 연습</span></div></header>
+  <header class="bar"><div class="bar-in">
+    <a class="brand" href="/study-abroad/" aria-label="SYNK PATH 홈"><img src="../../assets/logo-path-320.webp" alt="SYNK PATH" width="320" height="108"></a>
+    <a id="btn-back-lobby" class="bar-lobby" href="/path/vr/">일터 로비</a>
+    <div id="lang-switch" class="lang-switch" role="group" aria-label="언어 선택">
+      <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" lang="ko">KO</button>
+      <button type="button" class="lang-btn" data-lang="mn" aria-pressed="false" lang="mn">MN</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false" lang="vi">VI</button>
+      <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false" lang="zh-Hans">ZH</button>
+      <button type="button" class="lang-btn" data-lang="uz" aria-pressed="false" lang="uz">UZ</button>
+    </div>
+    <span class="bar-title">면접 연습</span>
+  </div></header>
   <main class="room">
     <section class="studio interview" aria-label="면접 연습">
       <div class="stage">
@@ -106,8 +118,8 @@
     </section>
     <div id="vr-stage" aria-hidden="true"></div>
   </main>
-  <footer><span>SYNK PATH · 면접 연습 · 면접관과 방은 생성 영상이에요.</span><a href="/study-abroad/">SYNK PATH 홈</a></footer>
+  <footer><span>SYNK PATH | 면접 연습 | 면접관과 방은 생성 영상이에요.</span><a href="/study-abroad/">SYNK PATH 홈</a></footer>
   <script type="module" src="./rehearsal.mjs?v=2"></script>
-  <script type="module" src="./rehearsal-companion.mjs?v=3"></script>
+  <script type="module" src="./rehearsal-companion.mjs?v=6"></script>
 </body>
 </html>
