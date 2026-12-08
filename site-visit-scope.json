@@ -23,7 +23,20 @@
     "/shift/ai-one-task/",
     "/studio/fit/",
     "/study-abroad/check/",
-    "/ai/manual/"
+    "/ai/manual/",
+    "/entertainment/",
+    "/entertainment/artist/",
+    "/entertainment/contents/",
+    "/entertainment/academy/",
+    "/entertainment/life/",
+    "/entertainment/marketing/",
+    "/shift/",
+    "/shift/solio/",
+    "/shift/shortform/",
+    "/shift/motif/",
+    "/en/entertainment/",
+    "/en/shift/",
+    "/diagnosis/"
   ],
   "excluded": [
     "/ub/",
@@ -60,10 +73,6 @@
       "until": "2026-11-30T07:50:51.000Z"
     },
     {
-      "path": "/shift/",
-      "until": "2026-11-30T07:50:51.000Z"
-    },
-    {
       "path": "/pulse/",
       "until": "2026-11-30T07:50:51.000Z"
     },
@@ -77,10 +86,6 @@
     },
     {
       "path": "/en/lab/",
-      "until": "2026-11-30T07:50:51.000Z"
-    },
-    {
-      "path": "/en/shift/",
       "until": "2026-11-30T07:50:51.000Z"
     },
     {
