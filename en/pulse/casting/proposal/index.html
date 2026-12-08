@@ -10,294 +10,339 @@
 <link rel="icon" href="/pulse/casting/assets/favicon-32.png">
 <style>
 @font-face{font-family:'SUIT Variable';font-weight:100 900;font-display:swap;src:url(/pulse/casting/assets/fonts/SUIT-Variable.woff2) format('woff2');}
-@font-face{font-family:'SYNK Latin';font-weight:400 700;font-display:swap;src:url(/pulse/casting/assets/fonts/SYNKLatin-Regular.woff2) format('woff2');}
+@font-face{font-family:'SYNK Latin';font-weight:400;font-display:swap;src:url(/pulse/casting/assets/fonts/SYNKLatin-Regular.woff2) format('woff2');}
+@font-face{font-family:'SYNK Latin';font-weight:600;font-display:swap;src:url(/pulse/casting/assets/fonts/SYNKLatin-SemiBold.woff2) format('woff2');}
+@font-face{font-family:'SYNK Latin';font-weight:700;font-display:swap;src:url(/pulse/casting/assets/fonts/SYNKLatin-Bold.woff2) format('woff2');}
+/* 새 홈 두 줄기 리디자인(나 판 검정 무대 + 라 판 흰 지면)의 순수 흑백 에디토리얼 결 */
 :root{
-  --ink:#0D0E12;
-  --ink-2:#3C3E44;
-  --ink-3:#5E616B;
-  --paper:#FFFFFF;
-  --desk:#EAEAE4;
-  --surface:#F5F5F1;
-  --hair:#DFDFD9;
-  --hair-strong:#1A1C22;
-  --accent:#B8324F;
-  --sans:'SUIT Variable','SYNK Latin',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --lat:'SYNK Latin','SUIT Variable',sans-serif;
+  --ink:#0a0a0a;
+  --stage:#0b0b0b;
+  --paper:#ffffff;
+  --line:rgba(10,10,10,.14);
+  --line-dark:rgba(255,255,255,.14);
+  --soft:#6b6b6b;
+  --muted-dark:#a8a8a8;
+  --kr:'SUIT Variable','SYNK Latin',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --lat:'SYNK Latin','Inter Tight','SUIT Variable',sans-serif;
+  --sans:var(--kr);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-text-size-adjust:100%}
 body{
   font-family:var(--sans);
   color:var(--ink);
-  background:var(--desk);
+  background:#f2f2f2;
   line-height:1.45;
   -webkit-font-smoothing:antialiased;
   
 }
 a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+ul,ol{list-style:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* 화면 도구 막대: 새 홈 .stack .go 결의 흑백 단추 */
 .screen-bar{
-  position:sticky;top:0;z-index:20;
+  position:sticky;top:12px;z-index:20;
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
-  max-width:210mm;margin:14px auto 12px;padding:10px 16px;
-  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
-  border:1px solid #D5D5CE;box-shadow:0 4px 18px rgba(13,14,18,.06);
+  max-width:210mm;margin:16px auto 14px;padding:8px 8px 8px 14px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:12px;
 }
-.sb-left,.sb-right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.sb-link{font-size:13px;font-weight:600;color:var(--ink-2);padding:4px 6px}
-.sb-link:hover{color:var(--ink);text-decoration:underline}
+.sb-left,.sb-right{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sb-link{font-size:13px;font-weight:600;letter-spacing:-.01em;color:var(--ink);padding:6px 8px;border-radius:8px;transition:opacity .2s}
+.sb-link:hover{opacity:.55}
 .sb-lang{
   display:inline-flex;align-items:center;justify-content:center;
-  min-width:34px;height:32px;padding:0 8px;
-  border:1px solid var(--hair);font-size:12px;font-weight:700;letter-spacing:.06em;
+  min-width:38px;height:36px;padding:0 10px;border-radius:8px;
+  font:700 12px/1 var(--lat);letter-spacing:.06em;color:var(--ink);
+  transition:opacity .2s;
 }
-.sb-lang:hover{border-color:var(--ink)}
+.sb-lang:hover{opacity:.55}
 .sb-btn{
   display:inline-flex;align-items:center;justify-content:center;
-  height:34px;padding:0 14px;border:1px solid var(--ink);
-  font:600 12.5px/1 var(--sans);cursor:pointer;background:transparent;color:var(--ink);
+  height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);
+  font:700 13px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;
+  background:transparent;color:var(--ink);transition:background .25s,color .25s;
 }
-.sb-btn.ink{background:var(--ink);color:#FFFFFF}
-.sb-btn.ink:hover{background:#23252E}
-.sb-btn.line:hover{background:var(--surface)}
+.sb-btn.ink{background:var(--stage);border-color:var(--stage);color:#fff}
+.sb-btn.ink:hover{background:#2a2a2a;border-color:#2a2a2a}
+.sb-btn.line:hover{background:var(--ink);color:#fff}
 
+/* 한 장 */
 .sheet{
+  position:relative;
   width:210mm;
   min-height:297mm;
-  margin:0 auto 36px;
+  margin:0 auto 40px;
   background:var(--paper);
-  box-shadow:0 14px 44px rgba(13,14,18,.12);
+  box-shadow:0 18px 50px rgba(10,10,10,.10);
   display:flex;
   flex-direction:column;
   overflow:hidden;
 }
 
-/* Masthead */
+/* 검정 무대(홈 나 판 .say) */
 .mast{
-  background:var(--ink);
-  color:#FFFFFF;
-  padding:6mm 10mm 5.2mm;
+  background:var(--stage);
+  color:#fff;
+  padding:5mm 10mm 0;
+  text-align:center;
 }
 .mast-top{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin-bottom:3mm;
+  text-align:left;
 }
-.brand-logo{height:15px;width:auto;display:block}
+.brand-logo{height:13px;width:auto;display:block}
 .mast-meta{
-  font:600 8px/1.2 var(--lat);
-  letter-spacing:.14em;
-  color:#B7B9C0;
+  font:600 6.6pt/1 var(--lat);
+  letter-spacing:.16em;
+  color:var(--muted-dark);
   text-transform:uppercase;
 }
 .mast h1{
-  font-size:15.2pt;
-  font-weight:700;
-  line-height:1.25;
-  letter-spacing:-0.03em;
-  white-space:pre-line;
-  margin-bottom:2mm;
+  margin-top:5.2mm;
+  font-size:18.4pt;
+  line-height:1.16;
+  letter-spacing:-0.045em;
+  color:#fff;
 }
+.mast h1>span{display:block}
+.mast h1 .l1{font-weight:300}
+.mast h1 .l2{font-weight:700;letter-spacing:-0.045em}
 .mast-sub{
-  font-size:8pt;
-  line-height:1.46;
-  color:#D2D4DA;
-  max-width:186mm;
-}
-.trust-row{
-  display:flex;flex-wrap:wrap;gap:4px 14px;
-  margin-top:3mm;padding-top:2.4mm;
-  border-top:1px solid rgba(255,255,255,.16);
-  list-style:none;
-}
-.trust-row li{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:7.6pt;font-weight:600;color:#F2F2EE;
-}
-.trust-row li::before{
-  content:"";width:4.5px;height:4.5px;background:#E65C78;flex:none;
+  max-width:172mm;
+  margin:2.6mm auto 0;
+  font-size:7.9pt;
+  font-weight:400;
+  line-height:1.5;
+  letter-spacing:-0.01em;
+  color:var(--muted-dark);
+  text-wrap:balance;
 }
 
-/* Body container */
-.body{
-  padding:4.8mm 10mm 5mm;
-  display:flex;
-  flex-direction:column;
-  gap:3.6mm;
-  flex:1;
+/* 세 가지 전속 제작 방식: 홈 .reel 둥근 사진 띠 */
+.reel-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:6mm;
+  margin-top:4.2mm;
+  text-align:left;
 }
-.sec-k{
-  font:700 6.9pt/1.15 var(--lat);
-  letter-spacing:.13em;
-  color:var(--ink-3);
-  margin-bottom:.8mm;
+.reel-head .k{
+  font:600 6.4pt/1.2 var(--lat);letter-spacing:.14em;color:var(--muted-dark);white-space:nowrap;
 }
-.sec-h{
-  font-size:10pt;
-  font-weight:700;
-  letter-spacing:-0.02em;
-  color:var(--ink);
-  margin-bottom:2mm;
+.reel-head h2{
+  font-size:8.4pt;font-weight:600;letter-spacing:-0.02em;color:#fff;text-align:right;
 }
-
-/* 01 Tracks */
-.tracks{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:2.8mm;
-}
-.track{
-  border:1px solid var(--hair);
-  background:var(--paper);
-  display:flex;
-  flex-direction:column;
-}
-.track-pic{
-  width:100%;
-  aspect-ratio:2 / 1;
-  overflow:hidden;
-  background:#141519;
-}
-.track-pic img{
-  width:100%;height:100%;object-fit:cover;display:block;
-}
-.track-body{
-  padding:2mm 2.5mm 2.2mm;
-}
-.track-no{
-  font:700 7pt/1 var(--lat);
-  letter-spacing:.1em;
-  color:var(--accent);
-  margin-bottom:.7mm;
-}
-.track-body h3{
-  font-size:8.6pt;font-weight:700;letter-spacing:-0.02em;margin-bottom:.8mm;
-}
-.track-body p{
-  font-size:7.2pt;line-height:1.38;color:var(--ink-2);
-}
-
-/* 02 Core Asset Handover */
-.handover-box{
-  background:var(--surface);
-  border:1px solid var(--hair);
-  border-left:3px solid var(--ink);
-  padding:2.8mm 3.8mm 3mm;
-}
-.handover-box .sec-h{
-  margin-bottom:1.8mm;
-  font-size:9.5pt;
-}
-.ho-grid{
+.reel{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:3mm;
+  margin-top:2mm;
+  text-align:left;
 }
-.ho-item{
-  display:flex;align-items:flex-start;gap:2mm;
+.track-pic{
+  aspect-ratio:16 / 9;
+  border-radius:6px;
+  outline:1px solid rgba(255,255,255,.12);
+  outline-offset:-1px;
+  overflow:hidden;
+  background:#161616;
 }
-.ho-code{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:16px;height:16px;flex:none;
-  background:var(--ink);color:#FFFFFF;
-  font:700 7.4pt/1 var(--lat);
-  margin-top:1px;
+.track-pic img{width:100%;height:100%;object-fit:cover}
+.track figcaption{padding-top:1.8mm}
+.track-no{
+  display:block;
+  font:600 6.4pt/1 var(--lat);letter-spacing:.1em;color:var(--muted-dark);
+  margin-bottom:.9mm;
 }
-.ho-item h3{
-  font-size:8.1pt;font-weight:700;letter-spacing:-0.02em;margin-bottom:.6mm;
+.track h3{
+  font-size:8.7pt;font-weight:700;line-height:1.25;letter-spacing:-0.025em;color:#fff;
+  margin-bottom:.9mm;
 }
-.ho-item p{
-  font-size:7.1pt;line-height:1.35;color:var(--ink-2);
+.track p{
+  font-size:7pt;line-height:1.44;color:var(--muted-dark);
+  word-break:keep-all;
 }
 
-/* 03 10 Perks */
+.trust-row{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  margin-top:3.4mm;padding:2.5mm 0 2.7mm;
+  border-top:1px solid var(--line-dark);
+}
+.trust-row li{
+  font-size:7.2pt;font-weight:500;letter-spacing:-0.01em;color:#f2f2f2;
+  padding:0 4.2mm;
+}
+.trust-row li+li{border-left:1px solid rgba(255,255,255,.22)}
+
+/* 흰 지면(엔터테인먼트 라 판) */
+.body{
+  padding:4.2mm 10mm 0;
+  display:flex;
+  flex-direction:column;
+  gap:3.4mm;
+  flex:1;
+}
+.sec-k{
+  font:600 6.4pt/1.2 var(--lat);
+  letter-spacing:.14em;
+  color:var(--soft);
+  margin-bottom:.8mm;
+}
+.sec-h{
+  font-size:10.2pt;
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:-0.03em;
+  color:var(--ink);
+  margin-bottom:1.9mm;
+}
+
+/* 02 원본 자산 인도: ent.html .row.on 반전 검정 띠 */
+.handover{
+  background:var(--ink);
+  color:#fff;
+  padding:3.2mm 5mm 3.4mm;
+}
+.handover .sec-k{color:var(--muted-dark)}
+.handover .sec-h{color:#fff;font-size:9.6pt;margin-bottom:2.4mm}
+.ho-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5mm;
+  border-top:1px solid var(--line-dark);
+  padding-top:2.4mm;
+}
+.ho-code{
+  display:block;
+  font:700 11.5pt/1 var(--lat);
+  letter-spacing:-0.02em;
+  color:#fff;
+  margin-bottom:1.2mm;
+}
+.ho-item h3{
+  font-size:8.4pt;font-weight:700;letter-spacing:-0.025em;color:#fff;margin-bottom:.9mm;
+}
+.ho-item p{
+  font-size:6.95pt;line-height:1.42;color:#b8b8b8;
+}
+
+/* 03 10가지 브랜드 팩: 스위스 헤어라인 2열 */
 .perks-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:.8mm 3.6mm;
+  column-gap:7mm;
+  border-bottom:1px solid var(--line);
 }
 .perk{
-  display:flex;align-items:flex-start;gap:2mm;
-  padding:1.15mm 0;
-  border-bottom:1px solid #EAEAE4;
+  display:flex;align-items:baseline;gap:2.4mm;
+  padding:.9mm 0 .95mm;
+  border-top:1px solid var(--line);
 }
 .perk-no{
-  font:700 7.2pt/1.3 var(--lat);
-  color:var(--ink-3);
-  min-width:15px;
+  flex:none;width:6mm;
+  font:700 7.6pt/1.2 var(--lat);
+  letter-spacing:-0.01em;
+  color:var(--ink);
 }
 .perk-t{min-width:0}
 .perk-t b{
   display:block;
-  font-size:8pt;font-weight:700;letter-spacing:-0.015em;color:var(--ink);
-  margin-bottom:.25mm;
+  font-size:8.2pt;font-weight:700;line-height:1.3;letter-spacing:-0.025em;color:var(--ink);
 }
 .perk-t span{
   display:block;
-  font-size:7.05pt;line-height:1.32;color:var(--ink-2);
+  margin-top:0;
+  font-size:6.85pt;line-height:1.38;color:#555555;
 }
 
-/* 04 Process */
+/* 04 진행 절차 */
 .steps{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:2.4mm;
-  list-style:none;
+  gap:4mm;
+  margin-top:.6mm;
 }
 .steps li{
   border-top:1.5px solid var(--ink);
-  padding-top:1.4mm;
+  padding-top:1.6mm;
 }
 .st-no{
-  display:inline-block;
-  font:700 7pt/1 var(--lat);
-  color:var(--accent);
-  letter-spacing:.08em;
-  margin-bottom:.5mm;
+  display:block;
+  font:700 9pt/1 var(--lat);
+  letter-spacing:-0.01em;
+  color:var(--ink);
+  margin-bottom:1mm;
 }
 .steps b{
   display:block;
-  font-size:8pt;font-weight:700;letter-spacing:-0.02em;margin-bottom:.4mm;
+  font-size:8.2pt;font-weight:700;line-height:1.3;letter-spacing:-0.025em;margin-bottom:.6mm;
 }
 .steps span{
   display:block;
-  font-size:6.9pt;line-height:1.32;color:var(--ink-2);
+  font-size:6.85pt;line-height:1.42;color:#555555;
 }
 
-/* Footer + QR */
+/* 바닥: base.css .foot 결 */
 .foot{
   margin-top:auto;
-  padding-top:2.8mm;
-  border-top:1.5px solid var(--ink);
+  padding-top:3.4mm;
+  border-top:1px solid var(--line);
   display:flex;
-  align-items:center;
+  align-items:flex-start;
   justify-content:space-between;
-  gap:5mm;
+  gap:8mm;
 }
 .foot-l{min-width:0;flex:1}
-.foot-h{
-  font-size:9.4pt;font-weight:700;letter-spacing:-0.02em;margin-bottom:.8mm;
+.foot .ask{
+  font-size:12.5pt;font-weight:700;line-height:1.25;letter-spacing:-0.02em;color:var(--ink);
 }
+.foot .ask a{font-weight:500;margin-left:2.4mm}
 .foot-sub{
-  font-size:7.4pt;color:var(--ink-2);margin-bottom:2mm;
+  margin-top:1.2mm;
+  font-size:7.3pt;line-height:1.45;color:#444444;
 }
 .foot-links{
-  display:flex;flex-wrap:wrap;gap:4px 12px;
-  font-size:7.7pt;font-weight:600;color:var(--ink);
+  display:flex;flex-wrap:wrap;gap:1mm 5mm;
+  margin-top:1.6mm;
+  font-size:7.3pt;font-weight:600;color:var(--ink);
 }
-.foot-links a{border-bottom:1px solid #C8C8C0;padding-bottom:1px}
+.foot-links a{border-bottom:1px solid var(--line);padding-bottom:.3mm;transition:border-color .2s}
 .foot-links a:hover{border-bottom-color:var(--ink)}
+.foot-copy{
+  margin-top:1.6mm;
+  font:500 6.6pt/1.2 var(--lat);letter-spacing:.02em;color:var(--soft);
+}
 .qr-card{
-  display:flex;align-items:center;gap:2.4mm;flex:none;
-  padding:1.6mm 2.4mm 1.6mm 1.6mm;
-  border:1px solid var(--hair);
-  background:var(--surface);
+  display:flex;align-items:center;gap:3mm;flex:none;
+  padding:1.6mm 3.2mm 1.6mm 1.6mm;
+  border:1px solid var(--line);
+  background:var(--paper);
 }
-.qr-card svg{
-  width:18mm;height:18mm;display:block;flex:none;
-  border:1px solid #E2E2DC;
-}
+.qr-card svg{width:17mm;height:17mm;display:block;flex:none}
 .qr-cap{
-  font-size:7pt;font-weight:700;line-height:1.34;color:var(--ink);
-  white-space:pre-line;max-width:26mm;
+  font-size:7pt;font-weight:600;line-height:1.45;letter-spacing:-0.01em;color:var(--ink);
+  white-space:pre-line;max-width:30mm;
+}
+
+/* 시그니처 크롭 워드마크: base.css .foot .word를 A4 바닥에 걸친다 */
+.word-crop{
+  position:relative;
+  height:18mm;
+  margin:2.4mm 10mm 0;
+  overflow:hidden;
+  flex:none;
+}
+.word{
+  position:absolute;left:-1.2mm;top:0;
+  margin-top:-0.08em;
+  font-family:var(--lat);
+  font-weight:700;
+  font-size:44mm;
+  line-height:1;
+  letter-spacing:-0.05em;
+  white-space:nowrap;
+  color:var(--ink);
 }
 
 @page{
@@ -305,7 +350,7 @@ a{color:inherit;text-decoration:none}
   margin:0;
 }
 @media print{
-  html,body{background:#FFFFFF!important}
+  html,body{background:#ffffff!important}
   .screen-bar{display:none!important}
   .sheet{
     width:210mm;
@@ -317,13 +362,36 @@ a{color:inherit;text-decoration:none}
   }
 }
 @media screen and (max-width:780px){
-  body{background:#FFFFFF}
-  .screen-bar{margin:0;border-left:0;border-right:0;border-top:0;box-shadow:none}
+  body{background:var(--paper)}
+  .screen-bar{top:0;margin:0;border-radius:0;border-left:0;border-right:0;border-top:0}
   .sheet{width:100%;min-height:auto;margin:0;box-shadow:none}
-  .mast{padding:24px 18px 20px}
-  .body{padding:20px 18px 24px;gap:22px}
-  .tracks,.ho-grid,.perks-grid,.steps{grid-template-columns:1fr;gap:12px}
-  .foot{flex-direction:column;align-items:flex-start}
+  .mast{padding:24px 20px 0}
+  .mast h1{margin-top:44px;font-size:clamp(22px,6.6vw,34px)}
+  .mast-sub{font-size:14px;margin-top:18px}
+  .reel-head{flex-direction:column;align-items:flex-start;gap:6px;margin-top:40px}
+  .reel-head h2{text-align:left;font-size:15px}
+  .reel{grid-template-columns:1fr;gap:24px;margin-top:16px}
+  .track h3{font-size:16px}
+  .track p{font-size:13.5px}
+  .trust-row{flex-direction:column;align-items:flex-start;gap:8px;margin-top:32px;padding:18px 0 22px}
+  .trust-row li{padding:0;font-size:13px}
+  .trust-row li+li{border-left:0}
+  .body{padding:32px 20px 0;gap:36px}
+  .sec-h{font-size:18px}
+  .handover{margin:0 -20px;padding:28px 20px}
+  .handover .sec-h{font-size:17px}
+  .ho-grid,.perks-grid,.steps{grid-template-columns:1fr;gap:18px}
+  .perks-grid{gap:0}
+  .perk{padding:12px 0}
+  .perk-no{width:28px;font-size:13px}
+  .perk-t b,.steps b,.ho-item h3{font-size:15px}
+  .perk-t span,.steps span,.ho-item p{font-size:13px}
+  .foot{flex-direction:column;gap:20px;padding-top:28px}
+  .foot .ask{font-size:19px}
+  .foot .ask a{display:block;margin:6px 0 0}
+  .foot-sub,.foot-links{font-size:13px}
+  .word-crop{height:21vw;margin-top:32px}
+  .word{font-size:84vw;left:-1.4vw}
 }
 </style>
 </head>
@@ -348,162 +416,163 @@ a{color:inherit;text-decoration:none}
   <path d="M186.169921875 89.60623931884766Q174.1270751953125 89.60623931884766 165.17923736572266 86.29333877563477Q156.2313995361328 82.98043823242188 151.25994873046875 76.20695495605469Q146.2884979248047 69.4334716796875 146.1428985595703 59.085716247558594H168.64492797851562Q168.94126892089844 63.22006607055664 171.08333587646484 66.04895973205566Q173.22540283203125 68.87785339355469 176.9897003173828 70.31222534179688Q180.75399780273438 71.74659729003906 185.8480224609375 71.74659729003906Q190.3876495361328 71.74659729003906 193.59115600585938 70.64037322998047Q196.79466247558594 69.53414916992188 198.4922103881836 67.5595932006836Q200.18975830078125 65.58503723144531 200.18975830078125 62.995262145996094Q200.18975830078125 60.628135681152344 198.60716247558594 58.94184112548828Q197.02456665039062 57.25554656982422 193.70606231689453 55.950090408325195Q190.38755798339844 54.64463424682617 185.12744140625 53.6016731262207L175.22042846679688 51.53920364379883Q162.8633575439453 49.00328063964844 155.7370376586914 43.13100242614746Q148.6107177734375 37.258724212646484 148.6107177734375 27.229778289794922Q148.6107177734375 19.068817138671875 153.43142700195312 12.950435638427734Q158.25213623046875 6.832054138183594 166.7018051147461 3.416027069091797Q175.15147399902344 0.0 186.09837341308594 0.0Q197.28030395507812 0.0 205.47960662841797 3.460559844970703Q213.6789093017578 6.921119689941406 218.18921661376953 13.14029312133789Q222.69952392578125 19.359466552734375 222.79403686523438 27.595458984375H200.17958068847656Q199.7785186767578 22.971298217773438 196.23140716552734 20.406097412109375Q192.68429565429688 17.840896606445312 186.0370635986328 17.840896606445312Q181.70948791503906 17.840896606445312 178.8074188232422 18.854541778564453Q175.9053497314453 19.868186950683594 174.46710205078125 21.67282485961914Q173.0288543701172 23.477462768554688 173.0288543701172 25.776622772216797Q173.0288543701172 28.23983383178711 174.6293182373047 29.998783111572266Q176.2297821044922 31.757732391357422 179.3068618774414 32.970611572265625Q182.38394165039062 34.18349075317383 186.70138549804688 35.07176971435547L194.77926635742188 36.745182037353516Q201.97080993652344 38.174888610839844 207.44937133789062 40.5444450378418Q212.9279327392578 42.91400146484375 216.6385955810547 46.17534637451172Q220.34925842285156 49.43669128417969 222.21031951904297 53.65075492858887Q224.07138061523438 57.86481857299805 224.07138061523438 63.03275680541992Q224.07138061523438 71.39295196533203 219.53807067871094 77.35194396972656Q215.0047607421875 83.3109359741211 206.53594970703125 86.45858764648438Q198.067138671875 89.60623931884766 186.169921875 89.60623931884766ZM224.28488159179688 1.171875H250.63946533203125L270.4278564453125 37.52329635620117H271.2555847167969L291.1308288574219 1.171875H317.3985595703125L282.58837890625 59.68616485595703V88.4765625H259.18194580078125V59.68616485595703ZM405.2330627441406 1.171875V88.4765625H385.3879699707031L348.2483825683594 39.01935958862305H347.54840087890625V88.4765625H324.0346984863281V1.171875H344.2680969238281L380.9324951171875 50.54938507080078H381.7193298339844V1.171875ZM421.2041015625 88.4765625V1.171875H441.53424072265625V88.4765625ZM448.6468200683594 62.12740707397461V36.232513427734375L478.25543212890625 1.171875H505.9690856933594L472.5539855957031 40.153114318847656L506.6128845214844 88.4765625H478.41888427734375L455.2073059082031 54.525211334228516L448.6468200683594 62.12740707397461Z" fill="#FFFFFF" fill-rule="nonzero"/>
   <path d="M540.6128540039062 88.29843139648438V0.9937477111816406H571.3947143554688Q581.8106689453125 0.9937477111816406 588.5366821289062 4.696876525878906Q595.2626953125 8.400005340576172 598.5641784667969 14.72579574584961Q601.8656616210938 21.051586151123047 601.8656616210938 28.912555694580078Q601.8656616210938 36.724300384521484 598.5845031738281 43.09227752685547Q595.3033447265625 49.46025466918945 588.5605773925781 53.18095779418945Q581.8178100585938 56.90166091918945 571.437744140625 56.90166091918945H552.44189453125V88.29843139648438ZM552.44189453125 46.80463409423828H570.7156372070312Q577.6580200195312 46.80463409423828 581.9156799316406 44.47496223449707Q586.17333984375 42.14529037475586 588.1169128417969 38.07539367675781Q590.0604858398438 34.005496978759766 590.0604858398438 28.912555694580078Q590.0604858398438 23.756328582763672 588.1169128417969 19.74268341064453Q586.17333984375 15.72903823852539 581.88818359375 13.433349609375Q577.60302734375 11.13766098022461 570.605712890625 11.13766098022461H552.44189453125V46.80463409423828ZM678.7807006835938 0.9937477111816406H690.6098022460938V58.61715316772461Q690.6098022460938 67.66169738769531 686.2911071777344 74.68709564208984Q681.972412109375 81.71249389648438 674.1311645507812 85.74842834472656Q666.2899169921875 89.78436279296875 655.7496337890625 89.78436279296875Q645.2093505859375 89.78436279296875 637.3429565429688 85.74842834472656Q629.4765625 81.71249389648438 625.1328125 74.68709564208984Q620.7890625 67.66169738769531 620.7890625 58.61715316772461V0.9937477111816406H632.6181030273438V57.70307159423828Q632.6181030273438 63.90694046020508 635.4055480957031 68.73971748352051Q638.1929931640625 73.57249450683594 643.3973388671875 76.32990264892578Q648.6016845703125 79.08731079101562 655.7496337890625 79.08731079101562Q662.9022827148438 79.08731079101562 668.0540466308594 76.32990264892578Q673.205810546875 73.57249450683594 675.9932556152344 68.73971748352051Q678.7807006835938 63.90694046020508 678.7807006835938 57.70307159423828ZM716.0355224609375 88.29843139648438V0.9937477111816406H727.8645629882812V78.1451416015625H768.9019775390625V88.29843139648438ZM817.2970581054688 89.78436279296875Q807.5719604492188 89.78436279296875 800.4478759765625 86.73865509033203Q793.3237915039062 83.69294738769531 789.2848205566406 78.14408874511719Q785.245849609375 72.59523010253906 784.7462158203125 65.14204406738281H796.8095092773438Q797.2684936523438 69.98890686035156 800.1360168457031 73.17405700683594Q803.0035400390625 76.35920715332031 807.502685546875 77.92716979980469Q812.0018310546875 79.49513244628906 817.2683715820312 79.49513244628906Q823.2424926757812 79.49513244628906 827.9890441894531 77.58733367919922Q832.735595703125 75.67953491210938 835.4823913574219 72.25769805908203Q838.2291870117188 68.83586120605469 838.2291870117188 64.24215698242188Q838.2291870117188 60.093753814697266 835.8170776367188 57.49455642700195Q833.4049682617188 54.89535903930664 829.4592590332031 53.2336483001709Q825.5135498046875 51.571937561035156 820.77294921875 50.30631637573242L810.0486450195312 47.353214263916016Q799.4844360351562 44.46103286743164 793.36083984375 38.94500923156738Q787.2372436523438 33.428985595703125 787.2372436523438 24.468807220458984Q787.2372436523438 17.064884185791016 791.3168640136719 11.52541732788086Q795.396484375 5.985950469970703 802.3950500488281 2.903911590576172Q809.3936157226562 -0.17812728881835938 818.0477294921875 -0.17812728881835938Q826.8308715820312 -0.17812728881835938 833.6178894042969 2.8816490173339844Q840.4049072265625 5.941425323486328 844.375732421875 11.22542953491211Q848.3465576171875 16.50943374633789 848.5712890625 23.231342315673828H837.0386962890625Q836.2999877929688 16.95950698852539 830.9820861816406 13.481399536132812Q825.6641845703125 10.003292083740234 817.7178344726562 10.003292083740234Q812.032958984375 10.003292083740234 807.7728881835938 11.796245574951172Q803.5128173828125 13.58919906616211 801.1676330566406 16.729793548583984Q798.8224487304688 19.87038803100586 798.8224487304688 23.90628433227539Q798.8224487304688 28.328899383544922 801.6146850585938 31.067548751831055Q804.4069213867188 33.80619812011719 808.3310852050781 35.353065490722656Q812.2552490234375 36.899932861328125 815.6141357421875 37.83274459838867L824.445068359375 40.218666076660156Q828.2222900390625 41.20305252075195 832.5768432617188 42.86009979248047Q836.931396484375 44.517147064208984 840.8579711914062 47.26637649536133Q844.7845458984375 50.01560592651367 847.2755737304688 54.2074031829834Q849.7666015625 58.399200439453125 849.7666015625 64.45777893066406Q849.7666015625 71.61561584472656 845.9559326171875 77.35194396972656Q842.145263671875 83.08827209472656 834.9016723632812 86.43631744384766Q827.6580810546875 89.78436279296875 817.2970581054688 89.78436279296875ZM871.44140625 88.29843139648438V0.9937477111816406H926.0625610351562V11.147037506103516H883.2704467773438V39.17335510253906H923.1555786132812V49.28913879394531H883.2704467773438V78.1451416015625H926.59326171875V88.29843139648438Z" fill="#FFFFFF" fill-rule="nonzero"/>
 </svg>
-      <p class="mast-meta">BESPOKE EXCLUSIVE PRODUCTION ONE-SHEET</p>
+      <p class="mast-meta">SYNK ENTERTAINMENT / PULSE</p>
     </div>
-    <h1>An exclusive face and mascot built only for your brand,
-with full asset ownership included</h1>
+    <h1><span class="l1">An exclusive face and mascot for your brand,</span> <span class="l2">with full asset ownership included.</span></h1>
     <p class="mast-sub">Directed beat by beat by an actor from Netflix and tvN productions, preserving every letter on your product label. Alongside your campaign films, we hand over your trained LoRA file, character sheet, and practical usage guidebook as your own brand asset.</p>
+
+    <section aria-labelledby="sec-tracks">
+      <div class="reel-head">
+        <p class="k">01 / THREE BESPOKE TRACKS</p>
+        <h2 id="sec-tracks">Three ways to build an exclusive brand identity</h2>
+      </div>
+      <div class="reel">
+        <figure class="track">
+          <div class="track-pic"><img src="/pulse/casting/img/bespoke/brand-1.webp" alt="Brand-exclusive AI model editorial sample" style="object-position:50% 18%"></div>
+          <figcaption>
+            <span class="track-no">01</span>
+            <h3>Brand-Exclusive AI Model</h3>
+            <p>A bespoke face created from scratch and reserved solely for your brand, composited cleanly with your real packaging.</p>
+          </figcaption>
+        </figure>
+        <figure class="track">
+          <div class="track-pic"><img src="/pulse/casting/media/ip-hero.webp" alt="3D original brand mascot showcase sample" style="object-position:50% 45%"></div>
+          <figcaption>
+            <span class="track-no">02</span>
+            <h3>3D Original IP &amp; Mascot</h3>
+            <p>A tactile brand character built to stay consistent across short-form films, product pages, packaging, and physical goods.</p>
+          </figcaption>
+        </figure>
+        <figure class="track">
+          <div class="track-pic"><img src="/pulse/casting/img/bespoke/founder-1.webp" alt="Founder digital twin editorial sample" style="object-position:50% 18%"></div>
+          <figcaption>
+            <span class="track-no">03</span>
+            <h3>Founder &amp; Team Digital Twin</h3>
+            <p>Consent-verified digital twin delivering natural Korean, English, and Japanese announcements without repeat shoots.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
     <ul class="trust-row">
       <li>Directed by a Seoul screen actor</li><li>Still-cut approval first (100% pre-video refund)</li><li>Real labels &amp; logos preserved intact</li>
     </ul>
   </header>
 
   <div class="body">
-    <section aria-labelledby="sec-tracks">
-      <p class="sec-k">01 / THREE BESPOKE TRACKS</p>
-      <h2 class="sec-h" id="sec-tracks">Three ways to build an exclusive brand identity</h2>
-      <div class="tracks">
-      <article class="track">
-        <div class="track-pic"><img src="/pulse/casting/img/bespoke/brand-1.webp" alt="Brand-exclusive AI model editorial sample" style="object-position:50% 18%"></div>
-        <div class="track-body">
-          <p class="track-no">01</p>
-          <h3>Brand-Exclusive AI Model</h3>
-          <p>A bespoke face created from scratch and reserved solely for your brand, composited cleanly with your real packaging.</p>
-        </div>
-      </article>
-      <article class="track">
-        <div class="track-pic"><img src="/pulse/casting/media/ip-hero.webp" alt="3D original brand mascot showcase sample" style="object-position:50% 45%"></div>
-        <div class="track-body">
-          <p class="track-no">02</p>
-          <h3>3D Original IP &amp; Mascot</h3>
-          <p>A tactile brand character built to stay consistent across short-form films, product pages, packaging, and physical goods.</p>
-        </div>
-      </article>
-      <article class="track">
-        <div class="track-pic"><img src="/pulse/casting/img/bespoke/founder-1.webp" alt="Founder digital twin editorial sample" style="object-position:50% 18%"></div>
-        <div class="track-body">
-          <p class="track-no">03</p>
-          <h3>Founder &amp; Team Digital Twin</h3>
-          <p>Consent-verified digital twin delivering natural Korean, English, and Japanese announcements without repeat shoots.</p>
-        </div>
-      </article></div>
-    </section>
-
-    <section class="handover-box" aria-labelledby="sec-handover">
+    <section class="handover" aria-labelledby="sec-handover">
       <p class="sec-k">02 / CORE ASSET HANDOVER</p>
       <h2 class="sec-h" id="sec-handover">Not a one-off campaign. You receive three core reusable brand assets.</h2>
       <div class="ho-grid">
-      <div class="ho-item">
-        <span class="ho-code">A</span>
-        <div>
+        <div class="ho-item">
+          <span class="ho-code">A</span>
           <h3>Trained Exclusive LoRA File</h3>
           <p>Take ownership of your approved custom LoRA model file so future product launches keep the exact same face.</p>
         </div>
-      </div>
-      <div class="ho-item">
-        <span class="ho-code">B</span>
-        <div>
+        <div class="ho-item">
+          <span class="ho-code">B</span>
           <h3>Precision Character Sheet</h3>
           <p>Front, side, and back turnarounds plus core expression sheets so internal designers and partners stay on-model.</p>
         </div>
-      </div>
-      <div class="ho-item">
-        <span class="ho-code">C</span>
-        <div>
+        <div class="ho-item">
+          <span class="ho-code">C</span>
           <h3>Hands-On Usage Guidebook</h3>
           <p>Clear prompt rules, lighting formulas, and practical examples so any team member can create fresh cuts right away.</p>
         </div>
-      </div></div>
+      </div>
     </section>
 
     <section aria-labelledby="sec-perks">
       <p class="sec-k">03 / 10 EXCLUSIVE COMMERCIAL PERKS</p>
       <h2 class="sec-h" id="sec-perks">Ten practical brand assets delivered alongside your exclusive model</h2>
-      <div class="perks-grid">
-      <div class="perk">
-        <span class="perk-no">01</span>
-        <div class="perk-t"><b>10 One-Click Shoot Presets</b><span>Ready-to-use lighting and studio setups for seasonal and product drops.</span></div>
-      </div>
-      <div class="perk">
-        <span class="perk-no">02</span>
-        <div class="perk-t"><b>3-Second A/B Hook Pack</b><span>Three distinct opening hooks engineered for immediate paid-ad testing.</span></div>
-      </div>
-      <div class="perk">
-        <span class="perk-no">03</span>
-        <div class="perk-t"><b>Exclusive IP Safety Certificate</b><span>Clear commercial exclusivity and clearance sheet for legal sign-off.</span></div>
-      </div>
-      <div class="perk">
-        <span class="perk-no">04</span>
-        <div class="perk-t"><b>Brand Sonic Identity Kit</b><span>Signature audio jingle and cues that anchor recall across short-form.</span></div>
-      </div>
-      <div class="perk">
-        <span class="perk-no">05</span>
-        <div class="perk-t"><b>Packaging QR Ambassador</b><span>Scan-to-play interactive product intro hosted by your exclusive model.</span></div>
-      </div>
-      <div class="perk">
-        <span class="perk-no">06</span>
-        <div class="perk-t"><b>Print-Ready 300DPI Goods Kit</b><span>High-res artwork with cutlines ready for boxes, banners, and merch.</span></div>
-      </div>
-      <div class="perk">
-        <span class="perk-no">07</span>
-        <div class="perk-t"><b>16 Customer-Care Stickers</b><span>Daily reply graphics for order confirmations, shipping, and reviews.</span></div>
-      </div>
-      <div class="perk">
-        <span class="perk-no">08</span>
-        <div class="perk-t"><b>Platform AI Compliance Kit</b><span>End-card badges formatted for Meta, YouTube, Amazon, and TikTok.</span></div>
-      </div>
-      <div class="perk">
-        <span class="perk-no">09</span>
-        <div class="perk-t"><b>Global Store Pack (EN/JP/ZH)</b><span>Localized store banners and voice scripts for overseas market entry.</span></div>
-      </div>
-      <div class="perk">
-        <span class="perk-no">10</span>
-        <div class="perk-t"><b>30-Day Rulebook &amp; Tuning</b><span>Brand guardrails for agencies plus 30 days of post-delivery refinement.</span></div>
-      </div></div>
+      <ul class="perks-grid">
+        <li class="perk">
+          <span class="perk-no">01</span>
+          <div class="perk-t"><b>10 One-Click Shoot Presets</b><span>Ready-to-use lighting and studio setups for seasonal and product drops.</span></div>
+        </li>
+        <li class="perk">
+          <span class="perk-no">02</span>
+          <div class="perk-t"><b>3-Second A/B Hook Pack</b><span>Three distinct opening hooks engineered for immediate paid-ad testing.</span></div>
+        </li>
+        <li class="perk">
+          <span class="perk-no">03</span>
+          <div class="perk-t"><b>Exclusive IP Safety Certificate</b><span>Clear commercial exclusivity and clearance sheet for legal sign-off.</span></div>
+        </li>
+        <li class="perk">
+          <span class="perk-no">04</span>
+          <div class="perk-t"><b>Brand Sonic Identity Kit</b><span>Signature audio jingle and cues that anchor recall across short-form.</span></div>
+        </li>
+        <li class="perk">
+          <span class="perk-no">05</span>
+          <div class="perk-t"><b>Packaging QR Ambassador</b><span>Scan-to-play interactive product intro hosted by your exclusive model.</span></div>
+        </li>
+        <li class="perk">
+          <span class="perk-no">06</span>
+          <div class="perk-t"><b>Print-Ready 300DPI Goods Kit</b><span>High-res artwork with cutlines ready for boxes, banners, and merch.</span></div>
+        </li>
+        <li class="perk">
+          <span class="perk-no">07</span>
+          <div class="perk-t"><b>16 Customer-Care Stickers</b><span>Daily reply graphics for order confirmations, shipping, and reviews.</span></div>
+        </li>
+        <li class="perk">
+          <span class="perk-no">08</span>
+          <div class="perk-t"><b>Platform AI Compliance Kit</b><span>End-card badges formatted for Meta, YouTube, Amazon, and TikTok.</span></div>
+        </li>
+        <li class="perk">
+          <span class="perk-no">09</span>
+          <div class="perk-t"><b>Global Store Pack (EN/JP/ZH)</b><span>Localized store banners and voice scripts for overseas market entry.</span></div>
+        </li>
+        <li class="perk">
+          <span class="perk-no">10</span>
+          <div class="perk-t"><b>30-Day Rulebook &amp; Tuning</b><span>Brand guardrails for agencies plus 30 days of post-delivery refinement.</span></div>
+        </li>
+      </ul>
     </section>
 
     <section aria-labelledby="sec-steps">
-      <p class="sec-k">04 / PROCESS</p>
-      <ol class="steps" id="sec-steps">
-      <li>
-        <span class="st-no">01</span>
-        <b>Send 1 Product Photo</b>
-        <span>Share a product photo and where the campaign runs</span>
-      </li>
-      <li>
-        <span class="st-no">02</span>
-        <b>Approve Still Cuts First</b>
-        <span>Review every frame as a still image before animation</span>
-      </li>
-      <li>
-        <span class="st-no">03</span>
-        <b>Direction &amp; Compositing</b>
-        <span>Produce motion with real labels and logos intact</span>
-      </li>
-      <li>
-        <span class="st-no">04</span>
-        <b>Full Asset Handover</b>
-        <span>Deliver films, LoRA, character sheet, guidebook, and 10 perks</span>
-      </li></ol>
+      <p class="sec-k" id="sec-steps">04 / PROCESS</p>
+      <ol class="steps">
+        <li>
+          <span class="st-no">01</span>
+          <b>Send 1 Product Photo</b>
+          <span>Share a product photo and where the campaign runs</span>
+        </li>
+        <li>
+          <span class="st-no">02</span>
+          <b>Approve Still Cuts First</b>
+          <span>Review every frame as a still image before animation</span>
+        </li>
+        <li>
+          <span class="st-no">03</span>
+          <b>Direction &amp; Compositing</b>
+          <span>Produce motion with real labels and logos intact</span>
+        </li>
+        <li>
+          <span class="st-no">04</span>
+          <b>Full Asset Handover</b>
+          <span>Deliver films, LoRA, character sheet, guidebook, and 10 perks</span>
+        </li>
+      </ol>
     </section>
 
     <footer class="foot">
       <div class="foot-l">
-        <p class="foot-h">One product photo and your target channel is all it takes to start</p>
+        <p class="ask"><strong>Ask anything ›</strong><a href="mailto:hello@synk.im">hello@synk.im</a></p>
         <p class="foot-sub">Try all 10 interactive commercial perks live or reach out directly by email.</p>
         <div class="foot-links">
-          <a href="mailto:hello@synk.im">hello@synk.im</a>
           <a href="https://synk.im/en/pulse/casting/#bespoke-extras">synk.im/en/pulse/casting/#bespoke-extras</a>
           <a href="https://synk.im/en/studio/">synk.im/en/studio/</a>
         </div>
+        <p class="foot-copy">© 2026 SYNK PULSE</p>
       </div>
       <div class="qr-card">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" width="120" height="120" role="img" aria-label="QR code for SYNK PULSE 10 exclusive perks interactive demo"><rect width="41" height="41" fill="#FFFFFF"/><path fill="#0D0E12" d="M4 4h7v1h-7zM12 4h1v1h-1zM14 4h4v1h-4zM20 4h6v1h-6zM27 4h1v1h-1zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h4v1h-4zM22 5h1v1h-1zM26 5h2v1h-2zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h2v1h-2zM21 6h1v1h-1zM23 6h2v1h-2zM26 6h3v1h-3zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h4v1h-4zM18 7h3v1h-3zM24 7h1v1h-1zM26 7h2v1h-2zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h1v1h-1zM17 8h2v1h-2zM24 8h3v1h-3zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM16 9h2v1h-2zM22 9h3v1h-3zM26 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM12 11h1v1h-1zM14 11h2v1h-2zM21 11h1v1h-1zM24 11h1v1h-1zM26 11h2v1h-2zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h3v1h-3zM15 12h2v1h-2zM18 12h1v1h-1zM21 12h5v1h-5zM27 12h1v1h-1zM30 12h1v1h-1zM33 12h1v1h-1zM35 12h2v1h-2zM4 13h1v1h-1zM6 13h2v1h-2zM9 13h1v1h-1zM11 13h1v1h-1zM15 13h1v1h-1zM20 13h1v1h-1zM23 13h3v1h-3zM27 13h2v1h-2zM30 13h2v1h-2zM33 13h2v1h-2zM36 13h1v1h-1zM4 14h5v1h-5zM10 14h1v1h-1zM12 14h5v1h-5zM18 14h1v1h-1zM20 14h2v1h-2zM24 14h2v1h-2zM27 14h3v1h-3zM31 14h3v1h-3zM36 14h1v1h-1zM4 15h2v1h-2zM7 15h2v1h-2zM11 15h2v1h-2zM16 15h5v1h-5zM22 15h2v1h-2zM26 15h2v1h-2zM30 15h2v1h-2zM33 15h1v1h-1zM36 15h1v1h-1zM7 16h4v1h-4zM12 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM22 16h1v1h-1zM26 16h2v1h-2zM29 16h1v1h-1zM31 16h3v1h-3zM35 16h2v1h-2zM4 17h1v1h-1zM6 17h1v1h-1zM8 17h2v1h-2zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h3v1h-3zM20 17h3v1h-3zM25 17h1v1h-1zM28 17h1v1h-1zM31 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM7 18h7v1h-7zM15 18h1v1h-1zM18 18h4v1h-4zM28 18h1v1h-1zM30 18h1v1h-1zM32 18h3v1h-3zM5 19h1v1h-1zM7 19h2v1h-2zM11 19h1v1h-1zM15 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h4v1h-4zM29 19h3v1h-3zM33 19h2v1h-2zM5 20h1v1h-1zM8 20h3v1h-3zM13 20h1v1h-1zM16 20h1v1h-1zM18 20h3v1h-3zM22 20h2v1h-2zM25 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM32 20h3v1h-3zM5 21h1v1h-1zM7 21h2v1h-2zM11 21h1v1h-1zM15 21h2v1h-2zM19 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM26 21h3v1h-3zM30 21h1v1h-1zM32 21h2v1h-2zM35 21h2v1h-2zM4 22h2v1h-2zM7 22h1v1h-1zM9 22h2v1h-2zM13 22h3v1h-3zM18 22h4v1h-4zM24 22h2v1h-2zM28 22h1v1h-1zM30 22h3v1h-3zM34 22h1v1h-1zM4 23h1v1h-1zM6 23h2v1h-2zM11 23h1v1h-1zM23 23h1v1h-1zM26 23h1v1h-1zM28 23h2v1h-2zM32 23h1v1h-1zM35 23h1v1h-1zM6 24h1v1h-1zM8 24h3v1h-3zM12 24h1v1h-1zM15 24h2v1h-2zM18 24h1v1h-1zM22 24h1v1h-1zM24 24h2v1h-2zM27 24h1v1h-1zM31 24h1v1h-1zM33 24h2v1h-2zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM11 25h2v1h-2zM14 25h2v1h-2zM18 25h2v1h-2zM22 25h1v1h-1zM26 25h2v1h-2zM30 25h1v1h-1zM34 25h1v1h-1zM36 25h1v1h-1zM7 26h4v1h-4zM13 26h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM20 26h3v1h-3zM25 26h4v1h-4zM30 26h7v1h-7zM5 27h1v1h-1zM8 27h2v1h-2zM11 27h1v1h-1zM16 27h3v1h-3zM20 27h1v1h-1zM22 27h2v1h-2zM28 27h1v1h-1zM30 27h1v1h-1zM32 27h2v1h-2zM35 27h1v1h-1zM4 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM15 28h2v1h-2zM18 28h2v1h-2zM21 28h2v1h-2zM26 28h7v1h-7zM12 29h1v1h-1zM15 29h1v1h-1zM18 29h4v1h-4zM23 29h2v1h-2zM27 29h2v1h-2zM32 29h2v1h-2zM4 30h7v1h-7zM12 30h3v1h-3zM17 30h1v1h-1zM23 30h1v1h-1zM25 30h4v1h-4zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h2v1h-2zM15 31h3v1h-3zM23 31h6v1h-6zM32 31h3v1h-3zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM21 32h1v1h-1zM23 32h2v1h-2zM27 32h6v1h-6zM34 32h2v1h-2zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h1v1h-1zM17 33h2v1h-2zM21 33h4v1h-4zM26 33h2v1h-2zM31 33h1v1h-1zM33 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM16 34h2v1h-2zM21 34h1v1h-1zM23 34h1v1h-1zM25 34h2v1h-2zM29 34h3v1h-3zM33 34h2v1h-2zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM17 35h1v1h-1zM19 35h5v1h-5zM26 35h7v1h-7zM36 35h1v1h-1zM4 36h7v1h-7zM12 36h2v1h-2zM16 36h1v1h-1zM18 36h5v1h-5zM25 36h1v1h-1zM32 36h3v1h-3z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" width="120" height="120" role="img" aria-label="QR code for SYNK PULSE 10 exclusive perks interactive demo"><rect width="41" height="41" fill="#ffffff"/><path fill="#0a0a0a" d="M4 4h7v1h-7zM12 4h1v1h-1zM14 4h4v1h-4zM20 4h6v1h-6zM27 4h1v1h-1zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h4v1h-4zM22 5h1v1h-1zM26 5h2v1h-2zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h2v1h-2zM21 6h1v1h-1zM23 6h2v1h-2zM26 6h3v1h-3zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h4v1h-4zM18 7h3v1h-3zM24 7h1v1h-1zM26 7h2v1h-2zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h1v1h-1zM17 8h2v1h-2zM24 8h3v1h-3zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM16 9h2v1h-2zM22 9h3v1h-3zM26 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM12 11h1v1h-1zM14 11h2v1h-2zM21 11h1v1h-1zM24 11h1v1h-1zM26 11h2v1h-2zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h3v1h-3zM15 12h2v1h-2zM18 12h1v1h-1zM21 12h5v1h-5zM27 12h1v1h-1zM30 12h1v1h-1zM33 12h1v1h-1zM35 12h2v1h-2zM4 13h1v1h-1zM6 13h2v1h-2zM9 13h1v1h-1zM11 13h1v1h-1zM15 13h1v1h-1zM20 13h1v1h-1zM23 13h3v1h-3zM27 13h2v1h-2zM30 13h2v1h-2zM33 13h2v1h-2zM36 13h1v1h-1zM4 14h5v1h-5zM10 14h1v1h-1zM12 14h5v1h-5zM18 14h1v1h-1zM20 14h2v1h-2zM24 14h2v1h-2zM27 14h3v1h-3zM31 14h3v1h-3zM36 14h1v1h-1zM4 15h2v1h-2zM7 15h2v1h-2zM11 15h2v1h-2zM16 15h5v1h-5zM22 15h2v1h-2zM26 15h2v1h-2zM30 15h2v1h-2zM33 15h1v1h-1zM36 15h1v1h-1zM7 16h4v1h-4zM12 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM22 16h1v1h-1zM26 16h2v1h-2zM29 16h1v1h-1zM31 16h3v1h-3zM35 16h2v1h-2zM4 17h1v1h-1zM6 17h1v1h-1zM8 17h2v1h-2zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h3v1h-3zM20 17h3v1h-3zM25 17h1v1h-1zM28 17h1v1h-1zM31 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM7 18h7v1h-7zM15 18h1v1h-1zM18 18h4v1h-4zM28 18h1v1h-1zM30 18h1v1h-1zM32 18h3v1h-3zM5 19h1v1h-1zM7 19h2v1h-2zM11 19h1v1h-1zM15 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h4v1h-4zM29 19h3v1h-3zM33 19h2v1h-2zM5 20h1v1h-1zM8 20h3v1h-3zM13 20h1v1h-1zM16 20h1v1h-1zM18 20h3v1h-3zM22 20h2v1h-2zM25 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM32 20h3v1h-3zM5 21h1v1h-1zM7 21h2v1h-2zM11 21h1v1h-1zM15 21h2v1h-2zM19 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM26 21h3v1h-3zM30 21h1v1h-1zM32 21h2v1h-2zM35 21h2v1h-2zM4 22h2v1h-2zM7 22h1v1h-1zM9 22h2v1h-2zM13 22h3v1h-3zM18 22h4v1h-4zM24 22h2v1h-2zM28 22h1v1h-1zM30 22h3v1h-3zM34 22h1v1h-1zM4 23h1v1h-1zM6 23h2v1h-2zM11 23h1v1h-1zM23 23h1v1h-1zM26 23h1v1h-1zM28 23h2v1h-2zM32 23h1v1h-1zM35 23h1v1h-1zM6 24h1v1h-1zM8 24h3v1h-3zM12 24h1v1h-1zM15 24h2v1h-2zM18 24h1v1h-1zM22 24h1v1h-1zM24 24h2v1h-2zM27 24h1v1h-1zM31 24h1v1h-1zM33 24h2v1h-2zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM11 25h2v1h-2zM14 25h2v1h-2zM18 25h2v1h-2zM22 25h1v1h-1zM26 25h2v1h-2zM30 25h1v1h-1zM34 25h1v1h-1zM36 25h1v1h-1zM7 26h4v1h-4zM13 26h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM20 26h3v1h-3zM25 26h4v1h-4zM30 26h7v1h-7zM5 27h1v1h-1zM8 27h2v1h-2zM11 27h1v1h-1zM16 27h3v1h-3zM20 27h1v1h-1zM22 27h2v1h-2zM28 27h1v1h-1zM30 27h1v1h-1zM32 27h2v1h-2zM35 27h1v1h-1zM4 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM15 28h2v1h-2zM18 28h2v1h-2zM21 28h2v1h-2zM26 28h7v1h-7zM12 29h1v1h-1zM15 29h1v1h-1zM18 29h4v1h-4zM23 29h2v1h-2zM27 29h2v1h-2zM32 29h2v1h-2zM4 30h7v1h-7zM12 30h3v1h-3zM17 30h1v1h-1zM23 30h1v1h-1zM25 30h4v1h-4zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h2v1h-2zM15 31h3v1h-3zM23 31h6v1h-6zM32 31h3v1h-3zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM21 32h1v1h-1zM23 32h2v1h-2zM27 32h6v1h-6zM34 32h2v1h-2zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h1v1h-1zM17 33h2v1h-2zM21 33h4v1h-4zM26 33h2v1h-2zM31 33h1v1h-1zM33 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM16 34h2v1h-2zM21 34h1v1h-1zM23 34h1v1h-1zM25 34h2v1h-2zM29 34h3v1h-3zM33 34h2v1h-2zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM17 35h1v1h-1zM19 35h5v1h-5zM26 35h7v1h-7zM36 35h1v1h-1zM4 36h7v1h-7zM12 36h2v1h-2zM16 36h1v1h-1zM18 36h5v1h-5zM25 36h1v1h-1zM32 36h3v1h-3z"/></svg>
         <p class="qr-cap">Scan to try all 10
 interactive perks live</p>
       </div>
     </footer>
   </div>
+  <div class="word-crop" aria-hidden="true"><div class="word">synk</div></div>
 </main>
 <script>document.getElementById('btn-print')?.addEventListener('click',()=>window.print());</script>
 </body>
