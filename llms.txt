@@ -1,4 +1,4 @@
-# SYNK
+﻿# SYNK
 
 > 사람마다 막히는 곳이 다릅니다. 그 한 곳부터 풀어 주는 AI를 만듭니다. 한 사람이 실제로 해 본 것을 읽고 다음 할 일을 고르는 엔진, 아틀라스를 만듭니다. SYNK가 지금 하는 일은 셋입니다. 한국어와 유학, AI 강의, 광고입니다.
 
@@ -66,7 +66,7 @@ SYNK WORLD의 연습·게임은 지금 이용할 수 있습니다. K드라마 �
 
 제품 광고, 브랜드필름, 룩북을 AI로 만들고, 영상 전에 모든 컷을 장면 이미지로 먼저 보여 드립니다. 브랜드 전용 AI 모델과 3D 마스코트를 처음부터 제작할 때는 완성 영상과 함께 전용 학습 LoRA 파일, 캐릭터 시트, 활용 가이드북과 10가지 실전 특전을 브랜드 자산으로 인도합니다. 몽글, 솔리오, 노야, 유주, 비토 등 오리지널 캐릭터의 음악과 이야기도 직접 만듭니다.
 
-- 버추얼 아이돌 4팀 16명(RIVET, NOCTIN, OPALIN, SWELL)과 오리지널 캐릭터 5종의 한영 캐스팅북 (https://synk.im/pulse/casting/ , https://synk.im/en/pulse/casting/)
+- 대표 버추얼 아이돌 2팀 8명(RIVET, NOCTIN), 전속 솔로 모델 3인(윤슬, 노아, 시우), 오리지널 캐릭터 5종의 한영 캐스팅북 (https://synk.im/pulse/casting/ , https://synk.im/en/pulse/casting/)
 - 브랜드 맞춤 전속 모델과 3D 마스코트 제작, 전용 학습 LoRA 파일 인도 및 10가지 실전 특전 한 장 제안서 (https://synk.im/pulse/casting/proposal/)
 - 60초 광고 견적 진단 (https://synk.im/studio/fit/)과 작품 이용, 공동 제작 협업
 
@@ -138,7 +138,7 @@ Everyone gets stuck somewhere different. We build AI that starts right there. We
 
 - SYNK LAB — Say it, and the scene moves on. You are the student in a K-drama. Someone speaks first, and the next scene opens only when you answer aloud in Korean. SYNK WORLD practice and games are available now. The K-drama speaking pilot and Synapse textbooks are in preparation. SYNK officially launches in February 2027; pre-registration is open at https://synk.im/reserve/.
 - SYNK SHIFT — When the AI lecture ends, you keep one thing you made. Not a tour of tool names. Each person makes one piece of work from their own job and learns to do it again alone. After the lecture, we can automate one of your company’s repetitive tasks. Hands-on AI lectures for companies and institutions, where staff practise on their own work, and AI career lectures for schools on the careers and skills the AI era calls for. We find and assign instructors who fit each request, and automate repetitive work with AI for companies that took a lecture.
-- SYNK PULSE — AI models can look real. We make them act. Our founder, who has appeared on Netflix and tvN and starred in a web drama with 10 million views on Facebook, directs the glance, the hand holding the product, and the timing of a smile. A first conversation needs just one product photo and where the ad will run. Browse 4 virtual idol groups (16 artists led by RIVET and NOCTIN) and 5 original characters in the English casting book (https://synk.im/en/pulse/casting/), or commission an exclusive brand model or 3D mascot with trained LoRA file delivery, character sheets, usage guidebook, and 10 commercial perks (one-page proposal: https://synk.im/en/pulse/casting/proposal/). Every shot is approved as a still image before video production.
+- SYNK PULSE — AI models can look real. We make them act. Our founder, who has appeared on Netflix and tvN and starred in a web drama with 10 million views on Facebook, directs the glance, the hand holding the product, and the timing of a smile. A first conversation needs just one product photo and where the ad will run. Browse 2 virtual idol groups (8 artists across RIVET and NOCTIN), 3 exclusive solo models (Yunseul, Noah, and Siwoo), and 5 original characters in the English casting book (https://synk.im/en/pulse/casting/), or commission an exclusive brand model or 3D mascot with trained LoRA file delivery, character sheets, usage guidebook, and 10 commercial perks (one-page proposal: https://synk.im/en/pulse/casting/proposal/). Every shot is approved as a still image before video production.
 - SYNK PATH — Before you come to Korea, try it first. Rehearse your first interview and plan a day in Seoul. Prepare to study in the PATH app (https://synk.im/path/app/); job preparation opens next. The PATH app, “A day in Seoul” and caregiver interview practice are available now; finding out job requirements and settling into life in Korea are in preparation. We do not guarantee admission, visas, jobs or residence.
 
 Atlas: It reads what one person actually did, picks what comes next, and checks whether it helped. It runs in SYNK WORLD today.
@@ -155,3 +155,4 @@ Most programs are offered in Korean. What is live and what is still in preparati
 ## Contact
 
 hello@synk.im
+
