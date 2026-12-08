@@ -200,9 +200,13 @@ body[data-view="model"] .hd-cta:hover,body[data-view="pkg"] .hd-cta:hover{backgr
 .char-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(32px,3.6vw,48px) clamp(20px,2.4vw,32px)}
 .char-fig{display:flex;flex-direction:column;min-width:0;grid-column:span 2}
 .char-fig[data-char="mongle"],.char-fig[data-char="solio"]{grid-column:span 3}
-.char-shot{display:block;width:100%;cursor:zoom-in}
+.char-shot{position:relative;overflow:hidden;display:block;width:100%;cursor:zoom-in}
 .char-shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:55% 45%;background:var(--surface)}
 .char-shot:focus-visible{outline-offset:4px}
+.char-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 45%;opacity:0;pointer-events:none;transition:opacity .24s var(--ease);background:transparent}
+.char-shot.playing .char-vid{opacity:1}
+.char-motion-tag{position:absolute;left:12px;top:12px;z-index:2;padding:3px 8px;background:rgba(22,22,20,.64);color:#fff;font:600 10.5px/1.2 var(--mono,var(--lat));letter-spacing:.12em;pointer-events:none;transition:opacity .2s var(--ease)}
+.char-shot.playing .char-motion-tag{opacity:0}
 .char-fig figcaption{display:flex;flex-direction:column;flex:1;margin-top:16px;padding-top:16px;border-top:1px solid var(--hair)}
 .char-name{font:600 18px/1.3 var(--sans)}
 .char-name .lat{margin-left:8px;font-size:12.5px;font-weight:600;letter-spacing:.14em;color:var(--ink-3)}
@@ -425,6 +429,7 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:0}
 .lb-top .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
 .lb-body{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:16px}
 .lb-body img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.lb-body video{width:min(1280px,100%,calc((100vh - 104px) * 16 / 9));width:min(1280px,100%,calc((100dvh - 104px) * 16 / 9));max-width:100%;max-height:100%;aspect-ratio:16/9;height:auto;object-fit:cover;background:#F5F4F0}
 .toast{position:fixed;z-index:95;left:50%;bottom:24px;width:max-content;max-width:calc(100vw - 32px);padding:13px 18px;background:var(--ink);color:#fff;font:500 14px/1.45 var(--sans);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -520,6 +525,7 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:0}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}
+  .char-vid,.char-motion-tag{transition:none}
 }
 </style>
 <!-- Font licenses (assets/fonts)
@@ -897,7 +903,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
         <div class="char-grid">
           <figure class="char-fig" data-char="mongle">
-            <button type="button" class="char-shot" data-act="char-open" data-i="0" aria-label="몽글 화보 크게 보기"><img src="img/mongle-studio-169.webp" alt="자연광 스튜디오 받침 위에 놓인 산호색 양모 펠트 캐릭터 몽글" width="1400" height="788" loading="lazy"></button>
+            <button type="button" class="char-shot" data-act="char-open" data-i="0" data-video="video/char-mongle.mp4" aria-label="몽글 모션과 화보 크게 보기"><span class="char-motion-tag" aria-hidden="true">MOTION</span><img src="img/mongle-studio-169.webp" alt="자연광 스튜디오 받침 위에 놓인 산호색 양모 펠트 캐릭터 몽글" width="1400" height="788" loading="lazy"></button>
             <figcaption>
               <p class="char-name">몽글 <span class="lat">MONGLE</span></p>
               <p class="char-desc">손으로 만질 듯한 산호색 양모 펠트 감성과 친근한 표정으로 사랑받는 SYNK의 대표 캐릭터입니다. 교육, 리빙, 식음료, 굿즈 협업에 잘 어울립니다.</p>
@@ -905,15 +911,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </figcaption>
           </figure>
           <figure class="char-fig" data-char="solio">
-            <button type="button" class="char-shot" data-act="char-open" data-i="1" aria-label="솔리오 화보 크게 보기"><img src="img/solio-studio-169.webp" alt="자연광 스튜디오 받침 위로 떠 있는 새틴 매트 블랙 구체 솔리오" width="1400" height="788" loading="lazy"></button>
+            <button type="button" class="char-shot" data-act="char-open" data-i="1" data-video="video/char-solio.mp4" aria-label="솔리오 모션과 화보 크게 보기"><span class="char-motion-tag" aria-hidden="true">MOTION</span><img src="img/solio-studio-169.webp" alt="자연광 스튜디오 받침 위로 떠 있는 새틴 매트 블랙 구체 솔리오" width="1400" height="788" loading="lazy"></button>
             <figcaption>
               <p class="char-name">솔리오 <span class="lat">SOLIO</span></p>
-              <p class="char-desc">고요하게 떠 있는 새틴 매트 블랙 구체에 따뜻한 두 점 눈을 품은 SYNK의 AI 대표 오브제입니다. AI, 소프트웨어, B2B, 비즈니스 캠페인에 어울립니다.</p>
+              <p class="char-desc">고요하게 떠 있는 새틴 매트 블랙 구체에 11도트 LED 눈빛을 품은 SYNK의 AI 대표 오브제입니다. AI, 소프트웨어, B2B, 비즈니스 캠페인에 어울립니다.</p>
               <button type="button" class="btn line" data-inq="solio">솔리오 협업 문의 <span aria-hidden="true">→</span></button>
             </figcaption>
           </figure>
           <figure class="char-fig" data-char="nero">
-            <button type="button" class="char-shot" data-act="char-open" data-i="2" aria-label="네로 화보 크게 보기"><img src="img/nero-studio-169.webp" alt="자연광 스튜디오 받침 위의 미드나이트 인디고 벨벳 고양이 정령 네로" width="1400" height="788" loading="lazy"></button>
+            <button type="button" class="char-shot" data-act="char-open" data-i="2" data-video="video/char-nero.mp4" aria-label="네로 모션과 화보 크게 보기"><span class="char-motion-tag" aria-hidden="true">MOTION</span><img src="img/nero-studio-169.webp" alt="자연광 스튜디오 받침 위의 미드나이트 인디고 벨벳 고양이 정령 네로" width="1400" height="788" loading="lazy"></button>
             <figcaption>
               <p class="char-name">네로 <span class="lat">NERO</span></p>
               <p class="char-desc">시큰둥하게 반쯤 내리뜬 호박 눈빛과 크림 꼬리 끝이 매력적인 미드나이트 인디고 벨벳 고양이 정령입니다. 카페, 디저트, 테크 리뷰, 숏폼 밈에 잘 맞습니다.</p>
@@ -921,15 +927,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </figcaption>
           </figure>
           <figure class="char-fig" data-char="yuzu">
-            <button type="button" class="char-shot" data-act="char-open" data-i="3" aria-label="유주 화보 크게 보기"><img src="img/yuzu-studio-169.webp" alt="자연광 스튜디오 받침 위의 유자빛 골지 니트 후드 요정 유주" width="1400" height="788" loading="lazy"></button>
+            <button type="button" class="char-shot" data-act="char-open" data-i="3" data-video="video/char-yuzu.mp4" aria-label="유주 모션과 화보 크게 보기"><span class="char-motion-tag" aria-hidden="true">MOTION</span><img src="img/yuzu-studio-169.webp" alt="자연광 스튜디오 받침 위의 유자빛 골지 니트 후드 요정 유주" width="1400" height="788" loading="lazy"></button>
             <figcaption>
               <p class="char-name">유주 <span class="lat">YUZU</span></p>
-              <p class="char-desc">따뜻한 유자빛 골지 니트 후드 속에서 눈이 반짝이는 포근한 힐링 요정입니다. 웰니스, 침구, 티와 음료, 감성 굿즈 캠페인에 어울립니다.</p>
+              <p class="char-desc">따뜻한 유자빛 골지 니트 후드 속에서 꿀빛 초승달 눈으로 웃는 포근한 힐링 요정입니다. 웰니스, 침구, 티와 음료, 감성 굿즈 캠페인에 어울립니다.</p>
               <button type="button" class="btn line" data-inq="yuzu">유주 협업 문의 <span aria-hidden="true">→</span></button>
             </figcaption>
           </figure>
           <figure class="char-fig" data-char="bito">
-            <button type="button" class="char-shot" data-act="char-open" data-i="4" aria-label="비토 화보 크게 보기"><img src="img/bito-studio-169.webp" alt="자연광 스튜디오 받침 위의 스틸 블루 꼬마 우주비행사 캐릭터 비토" width="1400" height="788" loading="lazy"></button>
+            <button type="button" class="char-shot" data-act="char-open" data-i="4" data-video="video/char-bito.mp4" aria-label="비토 모션과 화보 크게 보기"><span class="char-motion-tag" aria-hidden="true">MOTION</span><img src="img/bito-studio-169.webp" alt="자연광 스튜디오 받침 위의 스틸 블루 꼬마 우주비행사 캐릭터 비토" width="1400" height="788" loading="lazy"></button>
             <figcaption>
               <p class="char-name">비토 <span class="lat">BITO</span></p>
               <p class="char-desc">스틸 블루 우주복을 입고 산호빛 백팩을 멘 호기심 가득한 테크 탐험가입니다. IT, 앱, 가전, 금융, 테크 콘텐츠에 생동감을 더합니다.</p>
@@ -1290,12 +1296,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const BES_TYPES = ['브랜드 전용 AI 모델', '가게 전용 마스코트', '대표 또는 직원 전용 모델'];
   const BES_OLD = { '대표 직원 디지털 모델': '대표 또는 직원 전용 모델' };
   // 02 오리지널 캐릭터 5종(12-08 확정 정본 화보). 차례는 원고(template.html)의 data-i와 같고, 화보 라이트박스와 캐릭터 협업 문의 글이 함께 쓴다.
+  // video는 스튜디오 모션 루프다. 공개 후보 모음이 index.html에서 큰따옴표 경로를 잡으므로 큰따옴표로 적는다.
   const ORIG_CHARS = [
-    { id: 'mongle', name: '몽글', en: 'MONGLE', src: 'img/mongle-studio-169.webp', label: '자연광 스튜디오 받침 위에 놓인 산호색 양모 펠트 캐릭터 몽글' },
-    { id: 'solio', name: '솔리오', en: 'SOLIO', src: 'img/solio-studio-169.webp', label: '자연광 스튜디오 받침 위로 떠 있는 새틴 매트 블랙 구체 솔리오' },
-    { id: 'nero', name: '네로', en: 'NERO', src: 'img/nero-studio-169.webp', label: '자연광 스튜디오 받침 위의 미드나이트 인디고 벨벳 고양이 정령 네로' },
-    { id: 'yuzu', name: '유주', en: 'YUZU', src: 'img/yuzu-studio-169.webp', label: '자연광 스튜디오 받침 위의 유자빛 골지 니트 후드 요정 유주' },
-    { id: 'bito', name: '비토', en: 'BITO', src: 'img/bito-studio-169.webp', label: '자연광 스튜디오 받침 위의 스틸 블루 꼬마 우주비행사 캐릭터 비토' },
+    { id: 'mongle', name: '몽글', en: 'MONGLE', src: 'img/mongle-studio-169.webp', video: "video/char-mongle.mp4", label: '자연광 스튜디오 받침 위에 놓인 산호색 양모 펠트 캐릭터 몽글' },
+    { id: 'solio', name: '솔리오', en: 'SOLIO', src: 'img/solio-studio-169.webp', video: "video/char-solio.mp4", label: '자연광 스튜디오 받침 위로 떠 있는 새틴 매트 블랙 구체 솔리오' },
+    { id: 'nero', name: '네로', en: 'NERO', src: 'img/nero-studio-169.webp', video: "video/char-nero.mp4", label: '자연광 스튜디오 받침 위의 미드나이트 인디고 벨벳 고양이 정령 네로' },
+    { id: 'yuzu', name: '유주', en: 'YUZU', src: 'img/yuzu-studio-169.webp', video: "video/char-yuzu.mp4", label: '자연광 스튜디오 받침 위의 유자빛 골지 니트 후드 요정 유주' },
+    { id: 'bito', name: '비토', en: 'BITO', src: 'img/bito-studio-169.webp', video: "video/char-bito.mp4", label: '자연광 스튜디오 받침 위의 스틸 블루 꼬마 우주비행사 캐릭터 비토' },
   ];
   const charOf = (id) => ORIG_CHARS.find((c) => c.id === id);
   // 11-03 견본 목소리를 뺐다 — 모델 북의 목소리 자리는 안내 한 줄만
@@ -2101,7 +2108,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   /* ═════════ 라이트박스 ═════════ */
   const lb = { list: [], i: 0, title: '' };
+  const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function openLb(list, i, title) {
+    stopCharMotion();
     Object.assign(lb, { list, i, title });
     drawLb();
     const d = $('#lightbox');
@@ -2112,15 +2121,82 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const title = `${lb.title} ${noDot(s.label)}`, count = `${pad2(lb.i + 1)} / ${pad2(lb.list.length)}`;
     if (!$('.lb-top', d)) {
       d.innerHTML = `<div class="lb-top"><span class="t"></span><button type="button" class="vw-arrow" data-act="lb-prev" aria-label="이전">←</button><span class="vw-count num"></span><button type="button" class="vw-arrow" data-act="lb-next" aria-label="다음">→</button><button type="button" class="btn line sm" data-act="lb-close">닫기</button></div>
-        <div class="lb-body"><img></div>`;
+        <div class="lb-body"><img><video class="lb-vid" controls muted loop playsinline preload="metadata" hidden></video></div>`;
     }
     $('.lb-top .t', d).textContent = title;
     $('.lb-top .vw-count', d).textContent = count;
-    const img = $('.lb-body img', d);
-    img.src = P(s.l); img.alt = title;
+    const img = $('.lb-body img', d), vid = $('.lb-body video', d);
+    const showImg = () => { vid.hidden = true; img.hidden = false; img.src = P(s.l); img.alt = title; };
+    if (s.video) {
+      const want = P(s.video);
+      // 영상을 못 받으면 같은 항목의 화보로 돌아간다(다른 항목으로 넘어간 뒤 늦게 온 오류는 무시).
+      vid.onerror = () => { if (lb.list[lb.i] === s) showImg(); };
+      img.hidden = true;
+      vid.hidden = false; vid.poster = P(s.l);
+      vid.setAttribute('aria-label', title);
+      if (vid.getAttribute('src') !== want) vid.src = want;
+      try { vid.currentTime = 0; } catch { /* 아직 메타데이터 전 */ }
+      if (!reducedMotion()) vid.play().catch(() => {});
+    } else {
+      vid.onerror = null;
+      resetLbVid(vid);
+      showImg();
+    }
+  }
+  function resetLbVid(vid) {
+    if (!vid) return;
+    vid.pause(); vid.removeAttribute('src'); vid.load(); vid.hidden = true;
   }
   const lbStep = (k) => { lb.i = (lb.i + k + lb.list.length) % lb.list.length; drawLb(); };
-  const closeLb = () => { const d = $('#lightbox'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } };
+  const closeLb = () => { const d = $('#lightbox'); resetLbVid($('.lb-body video', d)); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } };
+
+  /* ═════════ 오리지널 캐릭터 카드 모션 ═════════ */
+  // 영상은 처음 올려 두거나 초점이 닿을 때에야 만든다(첫 화면에서 받는 영상 0바이트).
+  function charMotionOn(btn) {
+    if (reducedMotion() || !btn.dataset.video || $('#lightbox').open) return;
+    btn._motionWant = true;
+    let vid = $('.char-vid', btn);
+    if (!vid) {
+      vid = document.createElement('video');
+      vid.className = 'char-vid';
+      vid.muted = true; vid.loop = true; vid.playsInline = true;
+      vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.setAttribute('aria-hidden', 'true');
+      vid.preload = 'none';
+      vid.onplaying = () => { if (btn._motionWant) btn.classList.add('playing'); else vid.pause(); };
+      vid.onerror = () => {
+        btn._motionWant = false;
+        btn.classList.remove('playing');
+        delete btn.dataset.video;
+        const tag = $('.char-motion-tag', btn);
+        if (tag) tag.hidden = true;
+        const name = btn.closest('.char-card')?.querySelector('.char-name')?.textContent.trim();
+        if (name) btn.setAttribute('aria-label', name + ' 화보 크게 보기');
+        vid.remove();
+      };
+      const img = $('img', btn);
+      if (img) img.after(vid); else btn.appendChild(vid);
+      vid.src = P(btn.dataset.video);
+    }
+    vid.play().catch(() => {});
+  }
+  function charMotionOff(btn) {
+    btn._motionWant = false;
+    btn.classList.remove('playing');
+    const vid = $('.char-vid', btn);
+    if (vid && !vid.paused) vid.pause();
+  }
+  const isCharFocusVisible = (btn) => { try { return btn.matches(':focus-visible'); } catch { return document.activeElement === btn; } };
+  function stopCharMotion() { document.querySelectorAll('#character .char-shot[data-video]').forEach(charMotionOff); }
+  function bindCharMotion() {
+    document.querySelectorAll('#character .char-shot[data-video]').forEach((btn) => {
+      if (btn.dataset.motionBound) return;
+      btn.dataset.motionBound = '1';
+      btn.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') charMotionOn(btn); });
+      btn.addEventListener('focusin', () => { if (isCharFocusVisible(btn)) charMotionOn(btn); });
+      btn.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && !isCharFocusVisible(btn)) charMotionOff(btn); });
+      btn.addEventListener('focusout', () => { if (!btn.matches(':hover')) charMotionOff(btn); });
+    });
+  }
 
   /* ═════════ 라우팅 ═════════ */
   const VIEWS = ['roster', 'all', 'model', 'lineup', 'pkg'];
@@ -2131,6 +2207,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const prev = document.body.dataset.view;
     if (prev && prev !== view && view === 'model' && (prev === 'roster' || prev === 'all' || prev === 'lineup')) savedScroll[prev] = scrollY;
     if (view !== 'pkg') { shared = null; sharedCode = ''; sharedRaw = ''; sharedMissing = []; sharedLead = ''; lastPkgKey = ''; } // 받은 조합은 그 화면에서만
+    if (view !== 'roster') stopCharMotion();
     VIEWS.forEach((k) => { $('#view-' + k).hidden = k !== view; });
     document.body.dataset.view = view;
     const navKey = view === 'roster' && opt.anchor === 'guide' ? 'guide' : view;
@@ -2239,7 +2316,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         case 'vw-pick': vw.i = Number(t.dataset.i); vw.mode = 'one'; renderViewer(); break;
         case 'vw-mode': vw.mode = vw.mode === 'one' ? 'grid' : 'one'; renderViewer(); break;
         case 'vw-open': { const m = byCode(vw.code); const idx = t.dataset.i !== undefined ? Number(t.dataset.i) : vw.i; openLb(shotsOf(m, vw.tab), idx, m.name); break; }
-        case 'char-open': { const idx = Math.max(0, Math.min(Number(t.dataset.i) || 0, ORIG_CHARS.length - 1)); openLb(ORIG_CHARS.map((c) => ({ l: c.src, label: c.en })), idx, '오리지널 캐릭터'); break; }
+        case 'char-open': { const idx = Math.max(0, Math.min(Number(t.dataset.i) || 0, ORIG_CHARS.length - 1)); openLb(ORIG_CHARS.map((c) => ({ l: c.src, video: c.video, label: c.en })), idx, '오리지널 캐릭터'); break; }
         case 'hair': {
           selOf(vw.code).hair = Number(t.dataset.i); save();
           $$('.hair-opt').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
@@ -2289,6 +2366,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       e.preventDefault(); vwGo(vw.i + (e.key === 'ArrowRight' ? 1 : -1));
     });
     $('#lightbox').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLb(); });
+    $('#lightbox').addEventListener('close', () => resetLbVid($('#lightbox .lb-body video')));
+    bindCharMotion();
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { stopCharMotion(); const lv = $('#lightbox .lb-body video'); if (lv && !lv.paused) lv.pause(); } });
     addEventListener('hashchange', route);
     addEventListener('storage', (e) => {
       if (e.key !== KEY || !e.newValue) return;
@@ -2306,5 +2386,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   route();
 })();
 </script>
-<script type="module" src="/assets/v12/concierge-widget.js?v=20261208-solio"></script>
 </body></html>
