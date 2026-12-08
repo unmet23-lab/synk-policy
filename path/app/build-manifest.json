@@ -6,7 +6,7 @@
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
     "sha256": "52c7d2bdd7eae5d7562c94786296545175e67211bcf2070e2577726c2a184074",
-    "esbuildVersion": "0.28.2"
+    "esbuildVersion": "0.28.1"
   },
   "sourceFiles": [
     {
@@ -139,7 +139,7 @@
     },
     {
       "file": "experiences/path-app/channel-data.mjs",
-      "sha256": "4d93bac6debaf38e297facda8c6f1f05abf4350b046678a54eecfc242ae07cfc"
+      "sha256": "ee86a979ca69f0a1ff40ede59b5581d4ecc6bd719fb189816f70fdcbb018345d"
     },
     {
       "file": "experiences/path-app/channel-ui.mjs",
@@ -151,7 +151,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "9ed3e6f8115cd38a4fc6b8e51b8302b32514b610906d1e26b4ac7a7b5498e021"
+      "sha256": "04bae8e0785ecf545d32bb0e2d10b289d5b86b6ace62bb3c5b429f3008081a06"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -163,7 +163,7 @@
     },
     {
       "file": "experiences/path-app/docs-data.mjs",
-      "sha256": "cea58c60619bcc8249b019c365dcaf05225b8ad9802ad5601e8d346dda548119"
+      "sha256": "fe7958faee3e85613a34ba77ca0df97804c6349a6698a191c1b9955028bb1566"
     },
     {
       "file": "experiences/path-app/document.mjs",
@@ -239,7 +239,7 @@
     },
     {
       "file": "experiences/path-app/study-data.mjs",
-      "sha256": "f272760134a94b1324b567f8e2aba80370849e7b175f2992399ebb4e7b58ee84"
+      "sha256": "c1e2ed9622cee31fbf9527ee2bd1aa82e1242672cbcfaafe5209710549944bca"
     },
     {
       "file": "experiences/path-app/study-profile.mjs",
@@ -294,7 +294,7 @@
     {
       "name": "app.mjs",
       "bytes": 1116951,
-      "sha256": "829c9593e9132277062329187a9c4c8675ba26d550daa2590b3ded1896a91134"
+      "sha256": "d1c852085f71952d8afeddec0405059c42cddd8eb503c0e3dc9c810f1c73b820"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -384,17 +384,17 @@
     {
       "name": "index.html",
       "bytes": 1818,
-      "sha256": "13df61e4e09be4754a7b1c409a1bbdd1e484369668fa41a79f268cc08957b93a"
+      "sha256": "2c24fe788cb5ab5ec5b8237e15a094c7d067c3b2f142e6a6199fdaa30a77acc5"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "829c9593e9132277062329187a9c4c8675ba26d550daa2590b3ded1896a91134"
+      "sha256": "d1c852085f71952d8afeddec0405059c42cddd8eb503c0e3dc9c810f1c73b820"
     },
     {
       "file": "index.html",
-      "sha256": "13df61e4e09be4754a7b1c409a1bbdd1e484369668fa41a79f268cc08957b93a"
+      "sha256": "2c24fe788cb5ab5ec5b8237e15a094c7d067c3b2f142e6a6199fdaa30a77acc5"
     },
     {
       "file": "styles.css",
