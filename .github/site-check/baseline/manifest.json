@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-07T20:54:33.333Z",
- "commit": "b8abf5a689c2d3605e5e155db94ebc316f5d5227",
- "run": 47911457316,
+ "createdAt": "2026-12-08T10:49:42.656Z",
+ "commit": "45c1418e780ddf3089cd0eb1dfa7ffd9582e1b47",
+ "run": 48039339724,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -334,13 +334,13 @@
     "file": "desktop/en~studio.jpg",
     "sha256": "f3e7035765b322f3d456ff4ffd2dfbca3a8c87f2f106f7a764a02378ab19659b",
     "cssHeight": 7063,
-    "run": 47911457316
+    "run": 48039339724
    },
    "mobile": {
     "file": "mobile/en~studio.jpg",
-    "sha256": "7b371f51e88d9629513545f53200e50a6772f6babb26f040f20488e2fd516d5a",
+    "sha256": "8e6e09b63c1c9d61e9d286c8fd1c1ecb784327b9879f1e30865bc494d1e170da",
     "cssHeight": 8266,
-    "run": 47911457316
+    "run": 48039339724
    }
   },
   "/en/study-abroad/": {
@@ -612,15 +612,15 @@
   "/pulse/casting/": {
    "desktop": {
     "file": "desktop/pulse~casting.jpg",
-    "sha256": "13ad41e979af62486735df7953dfe1ce0c95a28fc61762fff3075c187ff6aad3",
+    "sha256": "cdccaed06db4fa0d7b7656b1075849f5239e1accd32877cf2b0864c9f9aa867a",
     "cssHeight": 4146,
-    "run": 47911457316
+    "run": 48039339724
    },
    "mobile": {
     "file": "mobile/pulse~casting.jpg",
     "sha256": "687d3b840d12380035f1f91ce0f7ce7fca6537806cf11e05aee13f926fbc458a",
     "cssHeight": 2278,
-    "run": 47911457316
+    "run": 48039339724
    }
   },
   "/rl/": {
@@ -656,13 +656,13 @@
     "file": "desktop/studio.jpg",
     "sha256": "9f742a4e829a6243b02bbe055bc365a79cdc4410a828e0f69d23fafd09217f41",
     "cssHeight": 6885,
-    "run": 47911457316
+    "run": 48039339724
    },
    "mobile": {
     "file": "mobile/studio.jpg",
-    "sha256": "14ae849a5bc1f1e3e0bad9af458ed07f2ca8da042a711ae30600fc5735f12e4b",
+    "sha256": "1e471e9dbac5f362f325cf8ba6ec15122ccb8b7e9809e7a66cbe026ddc7ceb2c",
     "cssHeight": 7883,
-    "run": 47911457316
+    "run": 48039339724
    }
   },
   "/study-abroad/": {
