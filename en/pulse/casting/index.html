@@ -1102,6 +1102,8 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:0}
 
 /* WCAG AA 대비 보정: --surface(#F4F4F1) 위 보조 글자(--ink-3)를 5.8:1 이상으로 유지 */
 .bes-bridge,.bes-sim,.vs-a,.pf-matrix,.io-chip,.twin-con,.bx-spec,.bx-glb,.bx-check,.bx-amb,.bx-ratios,.bx-stk-board,.bx-chat{--ink-3:#57574F}
+.bes-go-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+.bes-go-row .bes-go{margin-top:0}
 </style>
 <!-- Font licenses (assets/fonts)
 Copyright (c) 2022, SUNN (http://sun.fo/suit),
@@ -2366,7 +2368,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <li><span class="num">03</span><b>Real Product Compositing &amp; Film</b><p>Deliver label-intact editorials, 3D product CG, brand films, and localized multilingual clips.</p></li>
           <li><span class="num">04</span><b>LoRA, Sheet &amp; Guidebook Handover</b><p>Receive your trained LoRA file, character sheet, practical guidebook, and isolated client vault registration for future seasons.</p></li>
         </ol>
-        <button type="button" class="btn ink bes-go" data-inq="bespoke">Start a bespoke production inquiry <span aria-hidden="true">→</span></button>
+        <div class="bes-go-row">
+          <button type="button" class="btn ink bes-go" data-inq="bespoke">Start a bespoke production inquiry <span aria-hidden="true">→</span></button>
+          <a class="btn line bes-prop" href="/en/pulse/casting/proposal/">View 1-Page Proposal (PDF) <span aria-hidden="true">→</span></a>
+        </div>
       </section>
 
       <!-- Guide -->

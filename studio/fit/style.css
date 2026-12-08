@@ -2,7 +2,7 @@
    고르는 줄은 회색 홈 하나 안에 고른 칸만 흰 알약이 뜬다. 테두리 알약 나열, 밑줄, 형광펜, 점 무늬, 큰 움직임은 쓰지 않는다. */
 @font-face {
   font-family: "SYNK Studio Fit Sans";
-  src: url(./assets/suit-studio-fit.woff2?v=9949f27a1ea1) format("woff2");
+  src: url(./assets/suit-studio-fit.woff2?v=5a03dee6837d) format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -377,3 +377,22 @@ header.top { display: flex; align-items: center; justify-content: space-between;
   .pick-layout { grid-template-columns: 384px minmax(0, 620px); }
   .pick-intro h1 { font-size: 34px; line-height: 1.24; letter-spacing: -.04em; }
 }
+
+/* 60초 통합 진단으로 돌아가는 조용한 글 링크 한 줄 */
+.diag-back { margin: 14px 0 0; font: 600 13px/1.6 var(--sans); }
+.diag-back a { color: var(--ink); border-bottom: 1px solid var(--hair); padding-bottom: 1px; }
+.diag-back a:hover { border-bottom-color: var(--ink); }
+.diag-back p { margin: 0; }
+.diag-back .diag-note { margin: 0 0 6px; font-weight: 500; color: var(--ink); }
+
+/* 브랜드 맞춤 전속 제작 및 10대 특전 안내 카드 */
+.bespoke-fit { margin: 22px 0 0; padding: 20px 22px; border: 1px solid var(--hair); border-radius: 16px; background: rgba(255, 255, 255, .84); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.bespoke-fit-copy { flex: 1 1 320px; min-width: 0; }
+.bespoke-fit-k { margin: 0 0 6px; font: 700 11.5px/1.3 var(--sans); letter-spacing: .04em; color: #1d4f91; }
+.bespoke-fit h2 { margin: 0 0 6px; font: 700 16.5px/1.4 var(--sans); color: var(--ink); letter-spacing: -.02em; }
+.bespoke-fit-p { margin: 0; font: 400 13.5px/1.6 var(--sans); color: rgba(11, 27, 48, .78); text-wrap: pretty; }
+.bespoke-fit-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bespoke-fit-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 15px; border-radius: 999px; border: 1px solid rgba(11, 27, 48, .22); background: #fff; color: var(--ink); font: 600 13px/1.2 var(--sans); text-decoration: none; transition: border-color .15s var(--ease), background-color .15s var(--ease); }
+.bespoke-fit-btn:hover { border-color: var(--ink); background: #f4f7fb; }
+.bespoke-fit-btn.primary-fit { background: var(--ink); border-color: var(--ink); color: #fff; }
+.bespoke-fit-btn.primary-fit:hover { background: #162e4f; border-color: #162e4f; }

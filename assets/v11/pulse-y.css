@@ -1,8 +1,8 @@
 /* synk.im 광고(/studio/) 노란 판 — 2026-11-27. 겉은 솔리오 노랑(워크스페이스 시안 3 「사원증」 · PULSE 의뢰서 1막)을 잇는다.
    글자: 제목 · 문장 · 카드 글 = 명조 300 / 본문 · 단추 = SYNK Sans / 끝에 나오는 이름만 SYNK Sans 800(창업자 노란 시안과 같은 역할)
    색: 노랑 = 바탕 · 먹 면에 노란 글자 = 지금 누를 단추 하나 · 흰 종이 = 카드 · 작품 색 = 카드 머리의 작은 칩 하나 */
-@font-face{font-family:'SYNK Sans Y';src:url(/assets/v11/pulse-y-sans.woff2?v=812da4bb0f6c) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:'SYNK Serif Y';src:url(/assets/v11/pulse-y-serif.woff2?v=86bf6cc7391d) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'SYNK Sans Y';src:url(/assets/v11/pulse-y-sans.woff2?v=4ad8e7a37e7e) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'SYNK Serif Y';src:url(/assets/v11/pulse-y-serif.woff2?v=688c808c66b1) format('woff2');font-weight:300;font-display:swap}
 body.y{--groove:rgba(20,20,20,.08);--sans:'SYNK Sans','SYNK Sans Y','SUIT','Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;--y:#FED027;--ink:#141414;--mute:rgba(20,20,20,.64);--paper:#FFFCF3;--hair-y:rgba(20,20,20,.16);
   --serif:'SYNK Serif Y','Noto Serif KR','Nanum Myeongjo',serif;
   --lift:0 0 0 .5px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.05),0 10px 24px -12px rgba(90,64,0,.32),0 36px 64px -36px rgba(90,64,0,.5);
