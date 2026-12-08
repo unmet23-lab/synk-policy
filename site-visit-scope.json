@@ -30,6 +30,7 @@
     "/reserve/",
     "/reserve/play/",
     "/reserve/path/",
+    "/reserve/solio/",
     "/path/workday/",
     "/path/trade/",
     "/path/medical/",
@@ -44,7 +45,8 @@
     "/privacy/",
     "/terms/",
     "/data-deletion/",
-    "/id/"
+    "/id/",
+    "/account/platform.html"
   ],
   "retiredMeasured": [
     {
