@@ -401,7 +401,7 @@ var EXISTING_TOOLS = [
   {
     id: "vr-hub",
     title: { ko: "일터 실사 VR 로비와 표현 수첩", en: "Live VR workplace lobby and phrasebook" },
-    summary: { ko: "다섯 실사 일터와 요양보호사 면접 연습, 체험 장면 음성 표현 수첩을 한곳에서 엽니다.", en: "Open all five live-action workplaces, care interview practice and the scene-voiced phrasebook in one lobby." },
+    summary: { ko: "여섯 실사 일터와 요양보호사 면접 연습, 체험 장면 음성 표현 수첩을 한곳에서 엽니다.", en: "Open all six live-action workplaces, care interview practice and the scene-voiced phrasebook in one lobby." },
     url: "https://synk.im/path/vr/"
   },
   {
@@ -433,6 +433,12 @@ var EXISTING_TOOLS = [
     title: { ko: "카페 바리스타 실사 VR", en: "Cafe barista live VR" },
     summary: { ko: "서울 연남동 스페셜티 로스터리에서 알레르기 확인과 원두 주문을 말로 응대합니다.", en: "Handle milk allergy swaps, missing order recovery and coffee bean orders at a Yeonnam-dong roastery." },
     url: "https://synk.im/path/cafe/"
+  },
+  {
+    id: "startup-vr",
+    title: { ko: "IT 스타트업 오피스 실사 VR", en: "IT startup office live VR" },
+    summary: { ko: "서울 성수 프로덕트 스튜디오에서 스탠드업 확인과 배포 직전 오류 대응, 시연 준비를 말로 협업합니다.", en: "Coordinate standup specs, pre-release bug holds and partner demo prep at a Seongsu tech studio." },
+    url: "https://synk.im/path/startup/"
   },
   {
     id: "interview-study",
@@ -545,6 +551,22 @@ var PATH_SCENES = [
     desc: { ko: "서울 연남동 카페에서 우유 알레르기 변경과 누락 주문 대처, 원두 포장을 체험합니다.", en: "Handle oat-milk allergy swaps, missing orders and bean pickups at a Seoul roastery." },
     tags: [{ ko: "실사 16편", en: "16 live clips" }, { ko: "음성 발화", en: "Voice" }],
     cta: { ko: "카페 바리스타 실사 VR 체험", en: "Try cafe barista VR" }
+  },
+  {
+    id: "startup",
+    stampId: "startup",
+    langParam: true,
+    hero: false,
+    img: "./assets/startup-vr.webp",
+    w: 1920,
+    h: 1080,
+    url: "https://synk.im/path/startup/",
+    card: true,
+    title: { ko: "IT 스타트업 오피스 실사 VR", en: "IT startup office live VR" },
+    place: { ko: "성수 프로덕트 스튜디오", en: "Seongsu product studio" },
+    desc: { ko: "서울 성수 스타트업에서 스탠드업 스펙 확인과 배포 직전 오류 대응, 시연 준비를 체험합니다.", en: "Handle standup spec checks, pre-release bug fixes and demo prep at a Seongsu studio." },
+    tags: [{ ko: "실사 16편", en: "16 live clips" }, { ko: "음성 발화", en: "Voice" }],
+    cta: { ko: "IT 스타트업 오피스 VR 체험", en: "Try IT startup office VR" }
   },
   {
     id: "interview",
@@ -13940,11 +13962,11 @@ var DICT = {
   vrTitle: ["지금 바로 체험하는 한국 일터와 면접", "Korean workplaces and interviews to try now"],
   reserve: ["사전예약", "Pre-register"],
   statVr: ["실사 VR", "Live VR"],
-  statVrV: ["5곳", "5 sites"],
+  statVrV: ["6곳", "6 sites"],
   statProg: ["공개 과정", "Programs"],
   statJobs: ["실시간 공고", "Live jobs"],
   vrDoneBadge: ["완주함", "Completed"],
-  vrProgress: ["이 브라우저 실사 일터 완주 {n} / 5", "Completed live VR workplaces in this browser: {n} / 5"],
+  vrProgress: ["이 브라우저 실사 일터 완주 {n} / 6", "Completed live VR workplaces in this browser: {n} / 6"],
   vrProgressNote: ["도장은 이 브라우저에만 저장되며 계정으로 전송되지 않습니다", "Stamps stay only in this browser and are never sent to servers"],
   vrLobbyBtn: ["일터 실사 VR 로비 열기", "Open live VR workplace lobby"],
   vrPhraseBtn: ["일터 표현 수첩 음성 듣기", "Listen to workplace phrasebook"],
@@ -14313,7 +14335,7 @@ var TAB_ICON = {
 };
 var doneMark = () => `<span class="done-mark" aria-hidden="true">${ICON2.check}</span>`;
 var VR_STAMP_KEY = "synk-path-vr-stamps";
-var VR_WORKPLACE_IDS = ["hotel", "trade", "medical", "kbeauty", "cafe"];
+var VR_WORKPLACE_IDS = ["hotel", "trade", "medical", "kbeauty", "cafe", "startup"];
 function readVrStamps() {
   try {
     const store = globalThis.localStorage;

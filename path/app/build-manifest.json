@@ -5,8 +5,8 @@
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "52c7d2bdd7eae5d7562c94786296545175e67211bcf2070e2577726c2a184074",
-    "esbuildVersion": "0.28.1"
+    "sha256": "87ac7acce1cd892b6c65df9bc9dfa633742068f903f0e3924dec4ed6e25ec0be",
+    "esbuildVersion": "0.28.2"
   },
   "sourceFiles": [
     {
@@ -59,7 +59,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "38f8f7b85374dc1e032451a4826fe91af8b7f8e7a7d3df40be134da159042eb1"
+      "sha256": "8bca477d0a9c2910486cb4409fbf88ce64f4055b4a599c73f78b1f0d38662aca"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -110,6 +110,10 @@
       "sha256": "31c3b22dd23d4ffe048c391fa323ea1e80b3a4a620b7caad7967dec24e617cce"
     },
     {
+      "file": "experiences/path-app/assets/startup-vr.webp",
+      "sha256": "da48eb7923dc6a32987975c4f50969b7e985fdbc001613b31c88eaaeba9d05d2"
+    },
+    {
       "file": "experiences/path-app/assets/trade-vr.webp",
       "sha256": "d97e85812ed2ce6e8f897b83c39a88f666494f846cc44fa923d8394da482aae0"
     },
@@ -151,7 +155,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "04bae8e0785ecf545d32bb0e2d10b289d5b86b6ace62bb3c5b429f3008081a06"
+      "sha256": "3faa026aa54b0b718274186cc4d587949aa5197296922efa96331ad3b03ae975"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -293,8 +297,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1116951,
-      "sha256": "d1c852085f71952d8afeddec0405059c42cddd8eb503c0e3dc9c810f1c73b820"
+      "bytes": 1118198,
+      "sha256": "84cf8eb34dc939bacfba3127cc560bff46bb99343323e60a3f4825e141d63d14"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -367,6 +371,11 @@
       "sha256": "31c3b22dd23d4ffe048c391fa323ea1e80b3a4a620b7caad7967dec24e617cce"
     },
     {
+      "name": "assets/startup-vr.webp",
+      "bytes": 52798,
+      "sha256": "da48eb7923dc6a32987975c4f50969b7e985fdbc001613b31c88eaaeba9d05d2"
+    },
+    {
       "name": "assets/trade-vr.webp",
       "bytes": 131202,
       "sha256": "d97e85812ed2ce6e8f897b83c39a88f666494f846cc44fa923d8394da482aae0"
@@ -384,17 +393,17 @@
     {
       "name": "index.html",
       "bytes": 1818,
-      "sha256": "2c24fe788cb5ab5ec5b8237e15a094c7d067c3b2f142e6a6199fdaa30a77acc5"
+      "sha256": "268c510d6f4dd07106089cca2b7cf9bec5792c53533b7f74c73d7337d2c18c64"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "d1c852085f71952d8afeddec0405059c42cddd8eb503c0e3dc9c810f1c73b820"
+      "sha256": "84cf8eb34dc939bacfba3127cc560bff46bb99343323e60a3f4825e141d63d14"
     },
     {
       "file": "index.html",
-      "sha256": "2c24fe788cb5ab5ec5b8237e15a094c7d067c3b2f142e6a6199fdaa30a77acc5"
+      "sha256": "268c510d6f4dd07106089cca2b7cf9bec5792c53533b7f74c73d7337d2c18c64"
     },
     {
       "file": "styles.css",
