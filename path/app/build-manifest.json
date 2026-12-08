@@ -5,7 +5,7 @@
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "87ac7acce1cd892b6c65df9bc9dfa633742068f903f0e3924dec4ed6e25ec0be",
+    "sha256": "e6302a139c70cf1f9b2ad3c3d33aa75ce009ef56d901d1d86a5df76bf7e7584b",
     "esbuildVersion": "0.28.2"
   },
   "sourceFiles": [
@@ -59,7 +59,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "8bca477d0a9c2910486cb4409fbf88ce64f4055b4a599c73f78b1f0d38662aca"
+      "sha256": "57d9ebadc4f015d86c195256eef3967064acf2b95fb676cbf269e2f84ee62837"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -84,6 +84,10 @@
     {
       "file": "experiences/path-app/ask-ui.mjs",
       "sha256": "562f77dc73f40221e9f0cd9f3ac0a04f6f661fe9a47621ccb942ccd1b8eee8da"
+    },
+    {
+      "file": "experiences/path-app/assets/airport-vr.webp",
+      "sha256": "0bf38627ae86ff373ebb4dc320e6ded1e7dd01017e7331b49ddba781c147fd03"
     },
     {
       "file": "experiences/path-app/assets/cafe-vr.webp",
@@ -155,7 +159,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "3faa026aa54b0b718274186cc4d587949aa5197296922efa96331ad3b03ae975"
+      "sha256": "93e9af47172c0e91fe2cfdb5d748bccef73cfd0e3add5d598d3f369f3672be71"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -297,8 +301,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1118198,
-      "sha256": "84cf8eb34dc939bacfba3127cc560bff46bb99343323e60a3f4825e141d63d14"
+      "bytes": 1119479,
+      "sha256": "502512c1e082d371b4686346f7b0a3a126042a1059572d3a009aafbd2406329e"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -339,6 +343,11 @@
       "name": "assets/DMMono-LICENSE.txt",
       "bytes": 4484,
       "sha256": "2bada5ea45c3c63b7f1ea1f88ce9672c9e4f0c42b2c3b7378949084fe55a3066"
+    },
+    {
+      "name": "assets/airport-vr.webp",
+      "bytes": 59932,
+      "sha256": "0bf38627ae86ff373ebb4dc320e6ded1e7dd01017e7331b49ddba781c147fd03"
     },
     {
       "name": "assets/cafe-vr.webp",
@@ -393,17 +402,17 @@
     {
       "name": "index.html",
       "bytes": 1818,
-      "sha256": "268c510d6f4dd07106089cca2b7cf9bec5792c53533b7f74c73d7337d2c18c64"
+      "sha256": "219ed86d70a2f1ff2775a03c01d19dfe3d49e5d2e9110d400777bcea06762798"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "84cf8eb34dc939bacfba3127cc560bff46bb99343323e60a3f4825e141d63d14"
+      "sha256": "502512c1e082d371b4686346f7b0a3a126042a1059572d3a009aafbd2406329e"
     },
     {
       "file": "index.html",
-      "sha256": "268c510d6f4dd07106089cca2b7cf9bec5792c53533b7f74c73d7337d2c18c64"
+      "sha256": "219ed86d70a2f1ff2775a03c01d19dfe3d49e5d2e9110d400777bcea06762798"
     },
     {
       "file": "styles.css",

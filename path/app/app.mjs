@@ -401,7 +401,7 @@ var EXISTING_TOOLS = [
   {
     id: "vr-hub",
     title: { ko: "일터 실사 VR 로비와 표현 수첩", en: "Live VR workplace lobby and phrasebook" },
-    summary: { ko: "여섯 실사 일터와 요양보호사 면접 연습, 체험 장면 음성 표현 수첩을 한곳에서 엽니다.", en: "Open all six live-action workplaces, care interview practice and the scene-voiced phrasebook in one lobby." },
+    summary: { ko: "일곱 실사 일터와 요양보호사 면접 연습, 체험 장면 음성 표현 수첩을 한곳에서 엽니다.", en: "Open all seven live-action workplaces, care interview practice and the scene-voiced phrasebook in one lobby." },
     url: "https://synk.im/path/vr/"
   },
   {
@@ -439,6 +439,12 @@ var EXISTING_TOOLS = [
     title: { ko: "IT 스타트업 오피스 실사 VR", en: "IT startup office live VR" },
     summary: { ko: "서울 성수 프로덕트 스튜디오에서 스탠드업 확인과 배포 직전 오류 대응, 시연 준비를 말로 협업합니다.", en: "Coordinate standup specs, pre-release bug holds and partner demo prep at a Seongsu tech studio." },
     url: "https://synk.im/path/startup/"
+  },
+  {
+    id: "airport-vr",
+    title: { ko: "인천공항 체크인 실사 VR", en: "Incheon Airport check-in live VR" },
+    summary: { ko: "인천공항 제2여객터미널 카운터에서 보조배터리 안전 확인과 환승 누락 수습, VIP 탑승 수속을 말로 응대합니다.", en: "Handle power-bank safety checks, urgent transfer fixes and VIP lounge requests at Incheon Terminal 2." },
+    url: "https://synk.im/path/airport/"
   },
   {
     id: "interview-study",
@@ -567,6 +573,22 @@ var PATH_SCENES = [
     desc: { ko: "서울 성수 스타트업에서 스탠드업 스펙 확인과 배포 직전 오류 대응, 시연 준비를 체험합니다.", en: "Handle standup spec checks, pre-release bug fixes and demo prep at a Seongsu studio." },
     tags: [{ ko: "실사 16편", en: "16 live clips" }, { ko: "음성 발화", en: "Voice" }],
     cta: { ko: "IT 스타트업 오피스 VR 체험", en: "Try IT startup office VR" }
+  },
+  {
+    id: "airport",
+    stampId: "airport",
+    langParam: true,
+    hero: false,
+    img: "./assets/airport-vr.webp",
+    w: 1920,
+    h: 1080,
+    url: "https://synk.im/path/airport/",
+    card: true,
+    title: { ko: "인천공항 체크인 실사 VR", en: "Incheon Airport check-in live VR" },
+    place: { ko: "인천공항 제2여객터미널", en: "Incheon Airport Terminal 2" },
+    desc: { ko: "인천공항 체크인 카운터에서 보조배터리 분리 안내, 환승 누락 클레임 수습, VIP 수속을 체험합니다.", en: "Handle power-bank checks, urgent transfer fixes and VIP boarding at Incheon Airport." },
+    tags: [{ ko: "실사 16편", en: "16 live clips" }, { ko: "음성 발화", en: "Voice" }],
+    cta: { ko: "인천공항 체크인 VR 체험", en: "Try Incheon check-in VR" }
   },
   {
     id: "interview",
@@ -13962,11 +13984,11 @@ var DICT = {
   vrTitle: ["지금 바로 체험하는 한국 일터와 면접", "Korean workplaces and interviews to try now"],
   reserve: ["사전예약", "Pre-register"],
   statVr: ["실사 VR", "Live VR"],
-  statVrV: ["6곳", "6 sites"],
+  statVrV: ["7곳", "7 sites"],
   statProg: ["공개 과정", "Programs"],
   statJobs: ["실시간 공고", "Live jobs"],
   vrDoneBadge: ["완주함", "Completed"],
-  vrProgress: ["이 브라우저 실사 일터 완주 {n} / 6", "Completed live VR workplaces in this browser: {n} / 6"],
+  vrProgress: ["이 브라우저 실사 일터 완주 {n} / 7", "Completed live VR workplaces in this browser: {n} / 7"],
   vrProgressNote: ["도장은 이 브라우저에만 저장되며 계정으로 전송되지 않습니다", "Stamps stay only in this browser and are never sent to servers"],
   vrLobbyBtn: ["일터 실사 VR 로비 열기", "Open live VR workplace lobby"],
   vrPhraseBtn: ["일터 표현 수첩 음성 듣기", "Listen to workplace phrasebook"],
@@ -14335,7 +14357,7 @@ var TAB_ICON = {
 };
 var doneMark = () => `<span class="done-mark" aria-hidden="true">${ICON2.check}</span>`;
 var VR_STAMP_KEY = "synk-path-vr-stamps";
-var VR_WORKPLACE_IDS = ["hotel", "trade", "medical", "kbeauty", "cafe", "startup"];
+var VR_WORKPLACE_IDS = ["hotel", "trade", "medical", "kbeauty", "cafe", "startup", "airport"];
 function readVrStamps() {
   try {
     const store = globalThis.localStorage;
