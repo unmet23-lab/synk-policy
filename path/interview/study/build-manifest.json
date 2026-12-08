@@ -10,33 +10,33 @@
     "../film/rehearsal-session.mjs"
   ],
   "sources": {
-    "experiences/path-app/document.mjs": "224241afa4ada2ceb5030e396751b2f2fcaf5fe25e30f7a3ddf81cbd5f5061d6",
-    "experiences/path-app/interview-shape.mjs": "6663f0cc54902439d9db8097774cc9821ea947b9f6439817e048caa7e4c1c00b",
-    "experiences/path-app/state.mjs": "38899f3af262cf7c7ef323a05031855d43c10e78aea3159a254127c2f1242b68",
-    "experiences/path-vr/interview/study/account.mjs": "80ccb2586dfda9c034da1633973f63c0511a843bdd298ff2b167f115e863a27c",
-    "experiences/path-vr/interview/study/app.mjs": "93e0e0995b4909ba1d1a665be0ab6d573839298fd6120d9926e8a022b58ce62e",
-    "experiences/path-vr/interview/study/consent-mn.mjs": "b3744e434d50ace03a6d635038d18c5c1900c29b58b229534f421d427d56c681",
-    "experiences/path-vr/interview/study/index.html": "cc1003ce93c9c2b980d8299602b8e9c9f689b6eb7643f2e160e8414cc117047e",
+    "experiences/path-app/document.mjs": "2fe10316bbfe549fb0cfa408c9135610d982cf213106193eb873b894bc4de16d",
+    "experiences/path-app/interview-shape.mjs": "8873bf0b5e3c00ca25741a14b8cbbcebf7c694b1475be22748533eca8e54e4b8",
+    "experiences/path-app/state.mjs": "7c1d5f16e6a020a63cddac0244da34ded7a78b127c08f2b817ee44eccd11f5a7",
+    "experiences/path-vr/interview/study/account.mjs": "30ae922b970bd6d1852c298c3bc353fc60df86a2c24269822e2733882861c86e",
+    "experiences/path-vr/interview/study/app.mjs": "2c8c87d3140ab2c88be4482e3f9ac2f1431942bd731c3bb62229ef9957d1e56d",
+    "experiences/path-vr/interview/study/consent-mn.mjs": "428308f160119585bb9d8832cfad399005ec7a2caef9a12397ca8ec98d6c2a6e",
+    "experiences/path-vr/interview/study/index.html": "99f990166f444ccea4c67b3c40cf17e5a4d947c34ff755e072d487ec43ba3944",
     "experiences/path-vr/interview/study/interviewers-1280.webp": "fb728475228afb9bf7c346bd2d75a8719537bc349e03ae8a136f67e908368095",
     "experiences/path-vr/interview/study/interviewers-720.webp": "0aea498915e8a9e5657eb2b35fd1a6415dcb7e0dba186d39203e5a4845aa234b",
-    "experiences/path-vr/interview/study/session.mjs": "d259a736d4dbde885b1bc49b2c4c99ba722335cbd00eb641d028e0fc3fd398d0",
-    "experiences/path-vr/interview/study/study.css": "2df8dbdd00178e9b3c133cc3b50c444ecd22f4b116fdfe141f518faa90996d69",
-    "experiences/synk-account/src/core.mjs": "1c5a21fdac47d349a8d8b2ca8f67cd9b87944aadd5d9b845fbd1eba61cc926c7",
-    "experiences/synk-account/src/platform-entry.mjs": "c4497682d26c4f31607a38278a009521ed42bfac10fdf84f70c6887fe67b90ff",
-    "experiences/synk-account/src/product-account.mjs": "13eac14330be2f8eb769d26086c1bebe616721bc66ad38a866cdc5f84e244919"
+    "experiences/path-vr/interview/study/session.mjs": "51c94ea4ae2dab805ad8868f0330fe499f83022af8d8073f7f869d8ef2a2e8d4",
+    "experiences/path-vr/interview/study/study.css": "d8c0e753ecf9585fa9617ad379094a13decfdebab893f8426f937ffb6fbeab28",
+    "experiences/synk-account/src/core.mjs": "fa34a9fb4c8715282f481c17c33428ae0d8bfe12ecb9d6d7d0a8d725c7a094b8",
+    "experiences/synk-account/src/platform-entry.mjs": "48f39e2c57949005c5abe197b546e3518b8f3421e11b2b7b8786033b2e2712ac",
+    "experiences/synk-account/src/product-account.mjs": "38111ca4a4f7c5f2161a0503d0797d235569cefd1492c77cacf979ae4b40ee5d"
   },
   "files": {
     "index.html": {
-      "bytes": 11988,
-      "sha256": "ade8245973d4174ffa02b8ea1346078d5480570e2c4c88a81a6bf282ba9fbf94"
+      "bytes": 12444,
+      "sha256": "ebdc9ccab0c3077cc5ce11478eba3b9cf8164f5b80f2742c436cb8743ab995fd"
     },
     "app.mjs": {
-      "bytes": 104178,
-      "sha256": "9bbed15c9371ceb59e46844975613b446d1ab64aa4bd0dd1bbbcbcddedf0d0db"
+      "bytes": 111275,
+      "sha256": "54f8018eb3a75da46556e07969922011768c903a740e0614e8faa0c7400350af"
     },
     "study.css": {
-      "bytes": 26321,
-      "sha256": "2df8dbdd00178e9b3c133cc3b50c444ecd22f4b116fdfe141f518faa90996d69"
+      "bytes": 24175,
+      "sha256": "d8c0e753ecf9585fa9617ad379094a13decfdebab893f8426f937ffb6fbeab28"
     },
     "interviewers-720.webp": {
       "bytes": 40864,

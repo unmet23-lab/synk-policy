@@ -1,6 +1,6 @@
 // 1080x1350 "My Korea First-Day Card" PNG generator for the 30-second workplace explorer.
 // Pure browser Canvas 2D, zero network calls, embeds a scannable live QR code.
-import { COPY, pickLang } from './copy.mjs?v=9fd5589cb287';
+import { COPY, pickLang } from './copy.mjs?v=ef227ce6c333';
 import { EXPLORER_COPY, EXPLORER_QUESTIONS, matchWorkplaces } from './explorer_data.mjs?v=5';
 import { drawQrToCanvas } from './qr_svg.mjs?v=5';
 import { wrapLines } from './canvas_text.mjs?v=5';

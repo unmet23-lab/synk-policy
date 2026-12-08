@@ -59,7 +59,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "57d9ebadc4f015d86c195256eef3967064acf2b95fb676cbf269e2f84ee62837"
+      "sha256": "e33749fdca02fc6d59d00e5e656c2804a8e91708819383214707ac6b7a8ad226"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -159,7 +159,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "93e9af47172c0e91fe2cfdb5d748bccef73cfd0e3add5d598d3f369f3672be71"
+      "sha256": "e944d421a8fc7615d44e0dbf82d5cfeedc29a846eae62485a10a35ee6d312dc2"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -187,7 +187,7 @@
     },
     {
       "file": "experiences/path-app/index.html",
-      "sha256": "0d4e1ad2241a40be669708970faac071fb83313f00ec8c1e88803e64bd8481e2"
+      "sha256": "775ea098091ed93e858980703418efc23d3b5ff4c70d19909ab10e150671886c"
     },
     {
       "file": "experiences/path-app/interview-shape.mjs",
@@ -263,7 +263,7 @@
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "7b70e17c1cfc13033243153d489baa9280b5cf5026541c1a23e3ab63b66d67a2"
+      "sha256": "8afc3c2b375915b9b6ee7ac3e0cfb6405392a7d924ed11364a42a68aa0ec8656"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -301,8 +301,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1119479,
-      "sha256": "502512c1e082d371b4686346f7b0a3a126042a1059572d3a009aafbd2406329e"
+      "bytes": 1119522,
+      "sha256": "498fea12162e327ddf2360701cecabaa25655eede4e224aeb5d111dd0064cbc1"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -391,8 +391,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 125183,
-      "sha256": "64fabf58b4a8508b5359e006ce0697d81c4f43972c377d1a678d509e50f756f4"
+      "bytes": 126742,
+      "sha256": "0f047d39995188d8b35b59a7031c0e4693df66adabaf772116367d8de2ce3646"
     },
     {
       "name": "config.json",
@@ -401,22 +401,22 @@
     },
     {
       "name": "index.html",
-      "bytes": 3295,
-      "sha256": "8b6bd45000da2026bdcdaea93701be232ef593669967dc0e5cec000c37e970bf"
+      "bytes": 3281,
+      "sha256": "2572b550e79c189d3fa14def7a2d9fa83042e4bfe9c2eddc051b7c45cb78df6f"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "502512c1e082d371b4686346f7b0a3a126042a1059572d3a009aafbd2406329e"
+      "sha256": "498fea12162e327ddf2360701cecabaa25655eede4e224aeb5d111dd0064cbc1"
     },
     {
       "file": "index.html",
-      "sha256": "8b6bd45000da2026bdcdaea93701be232ef593669967dc0e5cec000c37e970bf"
+      "sha256": "2572b550e79c189d3fa14def7a2d9fa83042e4bfe9c2eddc051b7c45cb78df6f"
     },
     {
       "file": "styles.css",
-      "sha256": "64fabf58b4a8508b5359e006ce0697d81c4f43972c377d1a678d509e50f756f4"
+      "sha256": "0f047d39995188d8b35b59a7031c0e4693df66adabaf772116367d8de2ce3646"
     }
   ],
   "transformations": [

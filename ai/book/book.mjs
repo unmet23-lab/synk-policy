@@ -5,7 +5,7 @@
 // - 한 벌의 스크립트가 세 언어판(ko /ai/book/ · en /ai/book/en/ · mn /ai/book/mn/)을 맡는다. 브라우저에서는 <html lang>에 맞는
 //   문구 묶음(copy_en.mjs · copy_mn.mjs)을 불러 useLocale로 바꾸고, node(시험 · 빌드)는 useLocale을 직접 부른다. 기본은 한국어판.
 // 서버 계약: workspace.synk.im /api/store/* (docs/마케팅/온라인마케팅지도/engagement/company/book-store-routes.mjs)
-import * as KO from './copy.mjs?v=c039cee497';
+import * as KO from './copy.mjs?v=274a8c1e53';
 
 /** 지금 언어판의 문구 · 설정(live binding). useLocale만 바꾼다. */
 export let COPY, UI, KEEP, LOCALE, BOOK_ID;

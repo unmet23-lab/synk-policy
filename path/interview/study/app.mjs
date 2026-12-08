@@ -612,7 +612,18 @@ var PUBLIC = Object.freeze({ world: "https://synk.im/world/", care: "https://syn
 
 // experiences/synk-account/src/product-account.mjs
 var AUTH_ERRORS = /* @__PURE__ */ new Set(["AUTH_REQUIRED", "AUTH_SESSION_MISSING", "SESSION_REVOKED"]);
-var PATH_AI_WAIT_MS = Object.freeze({ translate: 125e3, check: 125e3, doc_check: 6e4, interview_turn: 3e4, interview_review: 3e4 });
+var PATH_AI_WAIT_MS = Object.freeze({ translate: 125e3, check: 125e3, doc_check: 6e4, interview_turn: 3e4, interview_review: 3e4, ask: 6e4, handoff_brief: 9e4, brief_edit: 45e3 });
+var PATH_AI_MAX_BYTES = Object.freeze({ handoff_brief: 96 * 1024 });
+var WORKSPACE_ROUTES = Object.freeze([
+  [/^\/api\/path-student\/cases$/, ["GET", "POST"]],
+  [/^\/api\/path-student\/cases\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, ["DELETE"]],
+  [/^\/api\/path-student\/cases\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(?:messages|read)$/, ["POST"]]
+]);
+var WORKSPACE_MAX_BYTES = 192 * 1024;
+var CLASSROOM_ROUTES = Object.freeze({ classes: ["GET"], care: ["GET", "POST"] });
+var CLASSROOM_ACTIONS = Object.freeze(["consent", "withdraw", "checkin"]);
+var CLASSROOM_MAX_BYTES = 4096;
+var CLASS_ID = /^[A-Za-z0-9_-]{1,64}$/;
 var fault2 = (code, message, extra = {}) => Object.assign(new Error(message), { code, ...extra });
 var missingAsset = (error) => ["ASSET_NOT_FOUND", "ASSET_NOT_CONFIRMED"].includes(error?.code) && typeof error?.assetId === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(error.assetId) ? { assetId: error.assetId } : {};
 var publicError = (error) => ({ code: error.code || "ACCOUNT_UNAVAILABLE", message: error.message || "계정 연결을 확인하지 못했어요.", retryable: error.retryable === true, ...error.status ? { status: error.status } : {}, ...missingAsset(error) });
@@ -636,10 +647,13 @@ function createProductAccount({
   navigate = (url) => globalThis.location.assign(url),
   loadCore = () => Promise.resolve().then(() => (init_core(), core_exports)),
   now = Date.now,
-  cryptoAPI
+  cryptoAPI,
+  // PATH 앱만: Workspace 「PATH 상담」의 출처(https 출처 하나). 앱이 정한 상수를 넘긴다.
+  workspaceOrigin = null
 } = {}) {
   const pathApp = clientKey === "path-app" || endpoint === "synk-path";
   if (typeof validateState !== "function" || (pathApp ? clientKey !== "path-app" || endpoint !== "synk-path" || scope !== "synk-path" || resource !== "path-app" : !["care", "path", "path-travel"].includes(clientKey) || !["synk-care", "synk-personal"].includes(endpoint))) throw new TypeError("앱 계정 설정 형식이 맞지 않아요.");
+  if (workspaceOrigin !== null && (!pathApp || typeof workspaceOrigin !== "string" || !/^https:\/\/[a-z0-9.-]+(?::\d{2,5})?$/.test(workspaceOrigin))) throw new TypeError("Workspace 출처 형식이 맞지 않아요.");
   const EXTRA = extraResources === null ? {} : extraResources;
   if (extraResources !== null && (!pathApp || typeof extraResources !== "object" || Array.isArray(extraResources) || Object.keys(EXTRA).join(",") !== "path-study" || typeof EXTRA["path-study"] !== "function")) throw new TypeError("PATH 둘째 자원은 path-study 하나만 받아요.");
   const validatorFor = (name) => name === resource ? validateState : Object.hasOwn(EXTRA, name) ? EXTRA[name] : null;
@@ -1109,7 +1123,7 @@ function createProductAccount({
     if (!pathApp || native) throw fault2("TRANSLATE_UNSUPPORTED", "이 기능은 PATH 웹에서만 쓸 수 있어요.");
     if (!snapshot.signedIn || !snapshot.accountId) throw fault2("AUTH_REQUIRED", "SYNK ID로 로그인한 뒤 다시 눌러 주세요.");
     if (!body || typeof body !== "object" || Array.isArray(body) || !Object.hasOwn(PATH_AI_WAIT_MS, body.action)) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
-    if (new TextEncoder().encode(JSON.stringify(body)).byteLength > 65536) throw fault2("INVALID_REQUEST", "보낼 글이 너무 길어요.");
+    if (new TextEncoder().encode(JSON.stringify(body)).byteLength > (PATH_AI_MAX_BYTES[body.action] || 65536)) throw fault2("INVALID_REQUEST", "보낼 글이 너무 길어요.");
     const expected = epoch2, ownerId = snapshot.accountId, wait2 = { timeoutMs: PATH_AI_WAIT_MS[body.action] };
     try {
       guard(expected);
@@ -1136,6 +1150,88 @@ function createProductAccount({
       throw error;
     }
   }
+  async function requestWorkspace(method, path, body) {
+    if (!pathApp || native || !workspaceOrigin) throw fault2("WORKSPACE_UNSUPPORTED", "이 기능은 PATH 웹에서만 쓸 수 있어요.");
+    if (!snapshot.signedIn || !snapshot.accountId) throw fault2("AUTH_REQUIRED", "SYNK ID로 로그인한 뒤 다시 눌러 주세요.");
+    const route = WORKSPACE_ROUTES.find(([re]) => typeof path === "string" && re.test(path));
+    if (!route || !route[1].includes(method)) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    const hasBody = method === "POST";
+    if (hasBody ? !body || typeof body !== "object" || Array.isArray(body) : body !== void 0) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    const text2 = hasBody ? JSON.stringify(body) : void 0;
+    if (hasBody && new TextEncoder().encode(text2).byteLength > WORKSPACE_MAX_BYTES) throw fault2("INVALID_REQUEST", "보낼 글이 너무 길어요.");
+    const expected = epoch2, url = workspaceOrigin + path;
+    const sendTo = async (token2) => {
+      const abort = new AbortController(), timer2 = setTimeout(() => abort.abort(), 2e4);
+      controllers.add(abort);
+      try {
+        const response = await fetcher(url, {
+          method,
+          signal: abort.signal,
+          credentials: "omit",
+          cache: "no-store",
+          redirect: "error",
+          headers: { Authorization: `Bearer ${token2}`, ...hasBody ? { "Content-Type": "application/json" } : {} },
+          ...hasBody ? { body: text2 } : {}
+        });
+        return { response, data: await responseJson(response) };
+      } catch (error) {
+        if (typeof error?.code === "string") throw error;
+        throw fault2("NETWORK", "Workspace에 연결하지 못했어요.", { retryable: true });
+      } finally {
+        clearTimeout(timer2);
+        controllers.delete(abort);
+      }
+    };
+    guard(expected);
+    let token = session2?.access_token;
+    if (!token) throw fault2("AUTH_REQUIRED", "SYNK ID로 다시 로그인해 주세요.");
+    if (session2.expires_at <= now() + 3e4) token = await refresh(expected);
+    guard(expected);
+    let result = await sendTo(token);
+    guard(expected);
+    if (result.response.status === 401 && session2?.refresh_token) {
+      token = session2.access_token !== token ? session2.access_token : await refresh(expected);
+      guard(expected);
+      result = await sendTo(token);
+      guard(expected);
+    }
+    const data = result.data, status2 = result.response.status;
+    if (!result.response.ok || data?.ok !== true) throw fault2(typeof data?.error?.code === "string" ? data.error.code : status2 === 401 || status2 === 403 ? "WORKSPACE_AUTH" : "WORKSPACE_UNAVAILABLE", "요청을 처리하지 못했어요.", { status: status2, retryable: status2 === 429 || status2 >= 500 });
+    return data;
+  }
+  async function requestClassroom(method, route, { classId = null, body } = {}) {
+    if (!pathApp || native) throw fault2("CLASSROOM_UNSUPPORTED", "이 기능은 PATH 웹에서만 쓸 수 있어요.");
+    if (!snapshot.signedIn || !snapshot.accountId) throw fault2("AUTH_REQUIRED", "SYNK ID로 로그인한 뒤 다시 눌러 주세요.");
+    if (typeof route !== "string" || !Object.hasOwn(CLASSROOM_ROUTES, route) || !CLASSROOM_ROUTES[route].includes(method)) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    if (route === "care" ? typeof classId !== "string" || !CLASS_ID.test(classId) : classId !== null) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    const hasBody = method === "POST";
+    if (hasBody ? !body || typeof body !== "object" || Array.isArray(body) : body !== void 0) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    const text2 = hasBody ? JSON.stringify(body) : void 0;
+    if (hasBody && new TextEncoder().encode(text2).byteLength > CLASSROOM_MAX_BYTES) throw fault2("INVALID_REQUEST", "보낼 내용이 너무 커요.");
+    const payload = hasBody ? JSON.parse(text2) : void 0;
+    if (hasBody && (!payload || typeof payload !== "object" || Array.isArray(payload) || !CLASSROOM_ACTIONS.includes(payload.action))) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    const base = new URL(config.accountApiUrl);
+    const url = new URL(`/functions/v1/synk-classroom/api/${route === "care" ? "learner/care" : "classes"}`, base.origin);
+    if (route === "care") url.searchParams.set("classId", classId);
+    const expected = epoch2, ownerId = snapshot.accountId;
+    guard(expected);
+    let token = session2?.access_token;
+    if (!token) throw fault2("AUTH_REQUIRED", "SYNK ID로 다시 로그인해 주세요.");
+    if (session2.expires_at <= now() + 3e4) token = await refresh(expected);
+    guard(expected);
+    let result = await send(url.href, token, payload, { timeoutMs: 15e3 });
+    guard(expected);
+    if (result.response.status === 401 && session2?.refresh_token) {
+      token = session2.access_token !== token ? session2.access_token : await refresh(expected);
+      guard(expected);
+      result = await send(url.href, token, payload, { timeoutMs: 15e3 });
+      guard(expected);
+    }
+    const data = result.data, status2 = result.response.status;
+    if (!result.response.ok || data?.ok !== true) throw fault2(typeof data?.error?.code === "string" ? data.error.code : status2 === 401 || status2 === 403 ? "CLASSROOM_AUTH" : "CLASSROOM_UNAVAILABLE", "요청을 처리하지 못했어요.", { status: status2, retryable: status2 === 429 || status2 >= 500 });
+    if (Object.hasOwn(data, "accountId") && data.accountId !== ownerId) throw fault2("ACCOUNT_CHANGED", "계정이 바뀌어 결과를 보이지 않았어요.");
+    return data;
+  }
   function dispose() {
     disposed2 = true;
     epoch2++;
@@ -1146,7 +1242,7 @@ function createProductAccount({
     unsubscribe?.();
     stopRequests();
   }
-  return Object.freeze({ start: start2, status, signIn, signOut, request, requestPush, requestTranslate, dispose });
+  return Object.freeze({ start: start2, status, signIn, signOut, request, requestPush, requestTranslate, requestWorkspace, requestClassroom, dispose });
 }
 
 // experiences/path-app/state.mjs
@@ -1407,7 +1503,7 @@ var filmLoading = null;
 var speechToken = 0;
 var ACTIVE = ["question", "followup", "listening", "confirming", "reviewing"];
 var report = (error) => {
-  if (error?.name !== "AbortError" && !disposed) ui.status.textContent = error?.message || "문제가 생겼어요. 다시 눌러 주세요.";
+  if (error?.name !== "AbortError" && !disposed) ui.status.textContent = error?.message || "문제가 발생했습니다. 다시 시도하세요.";
 };
 var aiAllowed = () => kind === "ai" && account.signedIn() && ui.adult.checked && ui.agree.checked;
 function localVoice() {
@@ -1418,7 +1514,7 @@ function localVoice() {
   }
 }
 function renderSpeechNote() {
-  ui["speech-note"].textContent = localVoice() ? "질문은 이 기기에 있는 한국어 목소리로도 읽어요." : "이 기기에는 기기 안의 한국어 목소리가 없어 질문을 글로만 보여요.";
+  ui["speech-note"].textContent = localVoice() ? "질문은 기기 내 한국어 음성으로도 재생됩니다." : "이 기기에는 내장 한국어 음성이 없어 질문을 텍스트로만 표시합니다.";
 }
 function stopSpeaking() {
   speechToken++;
@@ -1462,17 +1558,17 @@ function getState() {
     transcript: s.phase === "confirming" ? s.draft : partial,
     reviewPages: transcriptReviewPages(s.draft),
     reviewPage,
-    reviewPrompt: "들린 말이 맞으면 첫째 단추를, 다르면 「다시 말하기」를 누르세요.",
+    reviewPrompt: "인식된 답변이 맞으면 첫째 단추를, 다르면 「다시 말하기」를 누르세요.",
     partialReview: false,
     branch: null,
     repair: null,
-    clarificationPrompt: s.phase === "listening" && micError && !micActive ? "마이크를 켜지 못했어요. 「답변 완료」를 누르면 다시 켜 봐요. 안 되면 「나가기」를 누르세요." : null,
+    clarificationPrompt: s.phase === "listening" && micError && !micActive ? "마이크를 켜지 못했습니다. 「답변 완료」를 눌러 다시 시도하거나, 계속 안 되면 「나가기」를 누르세요." : null,
     canStart: !busy && (s.phase === "idle" || s.phase === "complete") && (kind === "fixed" || aiAllowed()) && (mode !== "voice" || voiceReady),
     canSubmit: !busy && !s.paused && s.phase === "listening",
     canConfirm: !busy && !s.paused && s.phase === "confirming"
   };
 }
-var PHASE = { idle: "면접 시작 전", question: "질문", followup: "꼬리 질문", listening: "답변 중", confirming: "들린 말 확인", reviewing: "답을 듣는 중", complete: "면접 완료" };
+var PHASE = { idle: "시작 전", question: "질문", followup: "꼬리 질문", listening: "답변 중", confirming: "인식 결과 확인", reviewing: "답변 분석 중", complete: "면접 완료" };
 function render() {
   if (disposed) return;
   const s = getState(), active = ACTIVE.includes(s.phase);
@@ -1483,7 +1579,7 @@ function render() {
     else li.removeAttribute("aria-current");
   });
   Object.assign(document.body.dataset, { phase: s.paused ? "paused" : s.phase, step, mode, mic: micActive ? "on" : "off", urgent: mode === "voice" && s.phase === "listening" && !s.paused && s.remainingSeconds <= 10 ? "on" : "off" });
-  ui["phase-label"].textContent = s.paused ? "일시 정지" : PHASE[s.phase] || "";
+  ui["phase-label"].textContent = s.paused ? "일시정지" : PHASE[s.phase] || "";
   ui["turn-label"].textContent = active ? `${s.turn} / ${s.total}` : "";
   ui.timer.textContent = mode === "voice" && s.phase === "listening" && !s.paused ? `${s.remainingSeconds}초` : "";
   ui.film.hidden = !filmReady || !active;
@@ -1500,8 +1596,8 @@ function render() {
   ui.program.disabled = ui.topik.disabled = ui.adult.disabled = ui.agree.disabled = !waiting;
   ui["answer-area"].hidden = !["listening", "confirming"].includes(s.phase);
   ui.answer.disabled = s.paused || busy || mode === "voice" && s.phase === "listening";
-  ui["answer-label"].textContent = s.phase === "confirming" ? "들린 말(틀리면 고쳐 쓰세요)" : `질문 · ${s.question}`;
-  ui.answer.placeholder = mode === "voice" ? "말한 내용은 아래에 글로 나와요." : "질문에 답을 써 주세요.";
+  ui["answer-label"].textContent = s.phase === "confirming" ? "인식된 답변(오타가 있으면 수정하세요)" : `질문: ${s.question}`;
+  ui.answer.placeholder = mode === "voice" ? "음성이 아래에 텍스트로 표시됩니다." : "한국어로 답변을 입력하세요.";
   ui.partial.textContent = s.phase === "listening" && mode === "voice" ? partial : "";
   ui.partial.hidden = !ui.partial.textContent;
   ui.start.hidden = active;
@@ -1534,18 +1630,18 @@ function render() {
   ui["room-preview"].disabled = busy || preparingVoice || checkingMic || !!vr?.active;
   ui.vr.disabled = !vrSupported || !s.voiceReady || mode !== "voice" || busy || !!vr?.active || !s.canStart && !active;
   ui.vr.textContent = "Quest 면접실 입장";
-  const note = s.note === "empty" ? "답을 한 줄 써 주세요." : s.note === "not-heard" ? "말이 들리지 않았어요. 다시 말하거나 「직접 입력」으로 답해 주세요." : "";
-  const micNote = mode === "voice" && !micActive && micError ? `${micError} 「질문 다시 보기」로 다시 하거나 「직접 입력」으로 답해 주세요.` : "";
+  const note = s.note === "empty" ? "답변을 한 줄 이상 입력하세요." : s.note === "not-heard" ? "음성이 인식되지 않았습니다. 다시 말하거나 「직접 입력」으로 답하세요." : "";
+  const micNote = mode === "voice" && !micActive && micError ? `${micError} 「질문 다시 보기」로 재시도하거나 「직접 입력」으로 전환하세요.` : "";
   const status = {
-    idle: notice ? notice : kind === "ai" && !account.signedIn() ? "AI 질문을 쓰려면 먼저 PATH 앱에서 로그인해 주세요." : kind === "ai" && !aiAllowed() ? "나이와 동의를 확인하면 시작할 수 있어요." : mode === "voice" && !s.voiceReady ? "「한국어 음성 준비」와 「마이크 확인」을 마치면 시작할 수 있어요. 글로 답하려면 「직접 입력」을 고르세요." : "준비되면 「면접 시작」을 누르세요.",
-    question: "질문을 읽거나 들은 뒤 「답하기」를 누르세요.",
-    followup: "내 답을 들은 면접관이 이어서 물어요. 「답하기」를 누르세요.",
-    listening: micNote || note || (mode === "voice" ? micActive ? "말해 주세요. 다 말하면 「답변 완료」를 누르거나 잠깐 기다리세요." : "마이크를 켜고 있어요." : "답을 쓰고 「답변 완료」를 누르세요."),
-    confirming: note || "들린 말이 맞는지 봐 주세요.",
-    reviewing: s.reviewState === "waiting" ? "답을 모아 보고 있어요." : "면접관이 답을 듣고 있어요.",
-    complete: aiNote || reviewNote || "면접을 마쳤어요. 다른 답으로 다시 해 볼 수 있어요."
+    idle: notice ? notice : kind === "ai" && !account.signedIn() ? "AI 꼬리 질문을 쓰려면 먼저 PATH 앱에서 로그인하세요." : kind === "ai" && !aiAllowed() ? "연령과 동의 항목을 체크하면 시작할 수 있습니다." : mode === "voice" && !s.voiceReady ? "「한국어 음성 준비」와 「마이크 확인」을 마치면 시작할 수 있습니다. 텍스트 답변은 「직접 입력」을 선택하세요." : "준비가 되면 「면접 시작」을 누르세요.",
+    question: "질문을 확인한 뒤 「답변하기」를 누르세요.",
+    followup: "앞선 답변에 이어지는 꼬리 질문입니다. 「답변하기」를 누르세요.",
+    listening: micNote || note || (mode === "voice" ? micActive ? "지금 답변하세요. 말을 마치면 「답변 완료」를 누르거나 잠시 기다리세요." : "마이크를 준비하고 있습니다." : "답변을 입력하고 「답변 완료」를 누르세요."),
+    confirming: note || "인식된 답변이 맞는지 확인하세요.",
+    reviewing: s.reviewState === "waiting" ? "전체 답변을 정리하고 있습니다." : "면접관이 답변을 검토하고 있습니다.",
+    complete: aiNote || reviewNote || "면접 연습을 마쳤습니다. 다시 시작해 다른 답변을 연습할 수 있습니다."
   };
-  ui.status.textContent = s.paused ? "잠시 멈췄어요. 「이어서 진행」을 누르면 이어져요." : status[s.phase] || "";
+  ui.status.textContent = s.paused ? "일시 정지되었습니다. 「이어서 진행」을 누르면 재개합니다." : status[s.phase] || "";
   renderResult(s);
 }
 function renderResult(s) {
@@ -1562,7 +1658,7 @@ function renderResult(s) {
   ui["review-good"].textContent = s.review?.good || "";
   ui["review-next"].textContent = s.review?.next || "";
   ui["review-none"].hidden = !!s.review;
-  ui["review-none"].textContent = kind === "ai" ? "이번에는 AI 평가를 받지 못했어요. 아래 답을 소리 내어 다시 읽어 보세요." : "아래 답을 소리 내어 다시 읽어 보세요. 짧은 답에는 까닭이나 예를 하나 더해 보세요.";
+  ui["review-none"].textContent = kind === "ai" ? "AI 피드백을 불러오지 못했습니다. 아래 답변을 소리 내어 읽으며 스스로 점검하세요." : "작성한 답변을 소리 내어 읽으며 점검하세요. 짧은 답변에는 구체적인 이유나 사례를 더하면 좋습니다.";
   const key = JSON.stringify([s.asked, s.answers, s.sources]);
   if (ui.transcript.dataset.key === key) return;
   ui.transcript.dataset.key = key;

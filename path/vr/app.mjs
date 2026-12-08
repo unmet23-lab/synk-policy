@@ -3,7 +3,7 @@
 // with commute auto-play & blind listening drill, mobile one-tap sharing, offline expo print kit,
 // booth QR modal, expo booth kiosk mode (?booth=1), today's 5-minute shift mission with a 7-day
 // streak card, and a classroom pack (big-screen presentation and A4 worksheets) in six languages.
-import { COPY, CARDS, LANGS, pickLang, withLang, reserveHref, lobbySearch } from './copy.mjs?v=9fd5589cb287';
+import { COPY, CARDS, LANGS, pickLang, withLang, reserveHref, lobbySearch } from './copy.mjs?v=ef227ce6c333';
 import {
   readStamps,
   passportSummary,
@@ -12,9 +12,9 @@ import {
   buildPassportCardModel,
   renderPassportCardBlob,
   downloadPassportCard,
-} from './passport_card.mjs?v=0e6dc55f2145';
+} from './passport_card.mjs?v=e336e0521e3b';
 import { PHRASES, PHRASE_WORKPLACES, PHRASEBOOK_COPY } from './phrases_data.mjs?v=5';
-import { buildPhraseSheetModel, renderPhraseSheetBlob, renderQrPosterBlob } from './phrase_card.mjs?v=240cc072adbd';
+import { buildPhraseSheetModel, renderPhraseSheetBlob, renderQrPosterBlob } from './phrase_card.mjs?v=296fad1aba7e';
 import { renderQrSvg } from './qr_svg.mjs?v=5';
 import { sharePngOrLink, copyTextSafe, triggerBlobDownload, SHARE_LABELS } from './share_kit.mjs?v=5';
 import {
@@ -24,9 +24,9 @@ import {
   createShadowRecorder,
 } from './shadow_recorder.mjs?v=5';
 import { EXPLORER_QUESTIONS, EXPLORER_COPY, matchWorkplaces } from './explorer_data.mjs?v=5';
-import { buildExplorerCardModel, renderExplorerCardBlob } from './explorer_card.mjs?v=cf9ae4716e16';
-import { BOOTH_SLIDES, BOOTH_COPY, parseBoothConfig, resetBoothStorage, withBoothParams } from './booth_mode.mjs?v=b687e6c4710b';
-import { AUTOPLAY_GAP_MS, QUIZ_COPY, buildQuizRound, evaluateQuizPick } from './phrase_quiz.mjs?v=20a0924ca4c2';
+import { buildExplorerCardModel, renderExplorerCardBlob } from './explorer_card.mjs?v=5dc5e66c2b78';
+import { BOOTH_SLIDES, BOOTH_COPY, parseBoothConfig, resetBoothStorage, withBoothParams } from './booth_mode.mjs?v=7d274e906181';
+import { AUTOPLAY_GAP_MS, QUIZ_COPY, buildQuizRound, evaluateQuizPick } from './phrase_quiz.mjs?v=50bb1d0eeda4';
 import {
   KIT_COPY,
   KIT_IDLE_PRESETS,
@@ -35,7 +35,7 @@ import {
   renderA4PosterBlob,
   buildMiniCardModel,
   renderMiniCardBlob,
-} from './expo_kit.mjs?v=47550b7a9fdb';
+} from './expo_kit.mjs?v=9c18b24f0ef2';
 import {
   DAILY_COPY,
   syncDailyAuto,
@@ -44,7 +44,7 @@ import {
   buildDailyCardModel,
   renderDailyCardBlob,
   dailyLobbyUrl,
-} from './daily_mission.mjs?v=1a81f7471cc2';
+} from './daily_mission.mjs?v=e7681bd93914';
 import {
   CLASSROOM_COPY,
   pickWeek,
@@ -52,7 +52,7 @@ import {
   buildWeekWorksheetModel,
   renderWeekWorksheetBlob,
   partnersHref,
-} from './classroom_kit.mjs?v=4f29e3b5a059';
+} from './classroom_kit.mjs?v=94ad5fa31838';
 
 const ALL_PHRASE_IDS = PHRASES.map((p) => p.id);
 

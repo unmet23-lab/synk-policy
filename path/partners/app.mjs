@@ -1,7 +1,7 @@
 // SYNK PATH partners page: language switch, link language carry-over, sample audio
 // with a 0.8x toggle, offline SVG QR codes and the A4 print button.
 // Nothing here sends data anywhere; the page only reads its own files.
-import { COPY, LANGS, SLOW_RATE, pickLang, pageLinks, qrTargets, copyAt, sampleAria, cardAria } from './copy.mjs?v=4e08c66d0f7c';
+import { COPY, LANGS, SLOW_RATE, pickLang, pageLinks, qrTargets, copyAt, sampleAria, cardAria } from './copy.mjs?v=9c6fdd4ca36c';
 import { renderQrSvg } from './qr_svg.mjs?v=1';
 
 const LANG_ATTR = { ko: 'ko', mn: 'mn', en: 'en', vi: 'vi', zh: 'zh-Hans', uz: 'uz' };

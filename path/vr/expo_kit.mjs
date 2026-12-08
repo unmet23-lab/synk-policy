@@ -1,7 +1,7 @@
 // Offline Expo & Language School Print Kit (A4 Stand Poster + Pocket Mini QR Card)
 // and Booth Kiosk Staff Configurator. Pure browser Canvas 2D, zero server calls.
-import { COPY, pickLang } from './copy.mjs?v=9fd5589cb287';
-import { DEFAULT_BOOTH_IDLE_SEC, MIN_BOOTH_IDLE_SEC, MAX_BOOTH_IDLE_SEC } from './booth_mode.mjs?v=b687e6c4710b';
+import { COPY, pickLang } from './copy.mjs?v=ef227ce6c333';
+import { DEFAULT_BOOTH_IDLE_SEC, MIN_BOOTH_IDLE_SEC, MAX_BOOTH_IDLE_SEC } from './booth_mode.mjs?v=7d274e906181';
 import { drawQrToCanvas } from './qr_svg.mjs?v=5';
 import { wrapLines, fitWrappedLines } from './canvas_text.mjs?v=5';
 

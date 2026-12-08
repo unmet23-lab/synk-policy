@@ -1,7 +1,7 @@
 // 1080x1350 PNG generators for the Workplace Phrasebook summary sheet and Offline Booth QR poster.
 // Pure browser Canvas 2D, zero network calls, zero external dependencies.
 import { PHRASES, PHRASEBOOK_COPY } from './phrases_data.mjs?v=5';
-import { COPY, pickLang } from './copy.mjs?v=9fd5589cb287';
+import { COPY, pickLang } from './copy.mjs?v=ef227ce6c333';
 import { drawQrToCanvas } from './qr_svg.mjs?v=5';
 import { wrapLines } from './canvas_text.mjs?v=5';
 

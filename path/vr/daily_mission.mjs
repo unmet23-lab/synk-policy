@@ -2,7 +2,7 @@
 // One live workplace rotates every day; three short steps (shadow 3 phrases, 3 blind listening
 // questions, one live shift) fill a browser-local streak calendar. Nothing is sent to any server:
 // the record lives only in localStorage on this device and the 1080x1350 card is drawn locally.
-import { COPY, pickLang, withLang, CARDS } from './copy.mjs?v=9fd5589cb287';
+import { COPY, pickLang, withLang, CARDS } from './copy.mjs?v=ef227ce6c333';
 import { PHRASES } from './phrases_data.mjs?v=5';
 import { drawQrToCanvas } from './qr_svg.mjs?v=5';
 import { roundRect, fitFont, fitWrappedLines, isoStamp, canvasToPngBlob } from './canvas_text.mjs?v=5';
