@@ -2169,8 +2169,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         delete btn.dataset.video;
         const tag = $('.char-motion-tag', btn);
         if (tag) tag.hidden = true;
-        const name = btn.closest('.char-card')?.querySelector('.char-name')?.textContent.trim();
-        if (name) btn.setAttribute('aria-label', name + ' 화보 크게 보기');
+        const lbl = btn.getAttribute('aria-label');
+        if (lbl) btn.setAttribute('aria-label', lbl.replace(' 모션과 화보', ' 화보'));
         vid.remove();
       };
       const img = $('img', btn);
