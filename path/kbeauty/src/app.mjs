@@ -6,7 +6,7 @@ import { createKbeautyStage } from './kbeauty_stage.mjs';
 import { createVoiceMic } from './voice_mic.mjs';
 import { createVrSfx } from './sfx_vr.mjs';
 import { LANGS, LANG_LABELS, LANG_STORAGE_KEY, captionJoined, dockHint, hintUi, initialLang, normalizeLang } from './hint_lang.mjs?v=2';
-import { recordCardSpec, saveRecordCard, shareRecordCard } from './record_card.mjs?v=3';
+import { recordCardSpec, saveRecordCard, shareRecordCard } from './record_card.mjs?v=e39593314e17';
 import {
   PULSE_AT,
   VOICE_STUCK,

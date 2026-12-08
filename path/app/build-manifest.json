@@ -187,7 +187,7 @@
     },
     {
       "file": "experiences/path-app/index.html",
-      "sha256": "a3a394e28eda2afc7019c17e7c30b785e751a5dd4b9c530d47004507360235f1"
+      "sha256": "0d4e1ad2241a40be669708970faac071fb83313f00ec8c1e88803e64bd8481e2"
     },
     {
       "file": "experiences/path-app/interview-shape.mjs",
@@ -263,7 +263,7 @@
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "28d5475edc44cda1eba92ac0061e128b9179515af20f477f45c826232e80825c"
+      "sha256": "7b70e17c1cfc13033243153d489baa9280b5cf5026541c1a23e3ab63b66d67a2"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -391,8 +391,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 125913,
-      "sha256": "7e05372d374010373788e67abbbf2f1a7e132c26c6bf09629e586140543dc633"
+      "bytes": 125183,
+      "sha256": "64fabf58b4a8508b5359e006ce0697d81c4f43972c377d1a678d509e50f756f4"
     },
     {
       "name": "config.json",
@@ -401,8 +401,8 @@
     },
     {
       "name": "index.html",
-      "bytes": 1818,
-      "sha256": "219ed86d70a2f1ff2775a03c01d19dfe3d49e5d2e9110d400777bcea06762798"
+      "bytes": 3295,
+      "sha256": "8b6bd45000da2026bdcdaea93701be232ef593669967dc0e5cec000c37e970bf"
     }
   ],
   "outputFiles": [
@@ -412,11 +412,11 @@
     },
     {
       "file": "index.html",
-      "sha256": "219ed86d70a2f1ff2775a03c01d19dfe3d49e5d2e9110d400777bcea06762798"
+      "sha256": "8b6bd45000da2026bdcdaea93701be232ef593669967dc0e5cec000c37e970bf"
     },
     {
       "file": "styles.css",
-      "sha256": "7e05372d374010373788e67abbbf2f1a7e132c26c6bf09629e586140543dc633"
+      "sha256": "64fabf58b4a8508b5359e006ce0697d81c4f43972c377d1a678d509e50f756f4"
     }
   ],
   "transformations": [
