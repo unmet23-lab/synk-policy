@@ -42,7 +42,12 @@
     "/en/entertainment/contents/",
     "/en/entertainment/academy/",
     "/en/entertainment/life/",
-    "/en/entertainment/marketing/"
+    "/en/entertainment/marketing/",
+    "/guides/",
+    "/guides/ai-video-ad-cost/",
+    "/guides/company-ai-training/",
+    "/guides/solo-ai-automation/",
+    "/guides/korea-study-cost-checklist/"
   ],
   "excluded": [
     "/ub/",
@@ -75,7 +80,11 @@
     "/ai/book/",
     "/ai/book/en/",
     "/ai/book/mn/",
-    "/path/app/"
+    "/path/app/",
+    "/solio/community/",
+    "/prompts/",
+    "/brief/skills/",
+    "/builds/"
   ],
   "retiredMeasured": [
     {

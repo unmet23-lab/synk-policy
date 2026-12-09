@@ -48,11 +48,11 @@
 
 ### 04 라이프 (Life)
 
-입국 전 설렘이 한국에서의 안전한 정착으로 이어지도록 돕습니다. 유학 자격과 첫 해 비용 확인, 도착 첫 72시간 4단계 체크리스트와 90일 정착 동행, 7개 실사 일터 VR(호텔 프런트, 무역 오피스, 병원 코디네이터, K뷰티 숍, 스페셜티 카페, IT 스타트업, 인천공항 체크인, 6개국어 지원), 대학과 어학당용 기관 도입 안내를 운영합니다. 입학, 비자, 취업, 체류 결과를 보장하지 않으며 여권번호나 외국인등록번호 같은 민감 서류는 수집하지 않습니다.
+입국 전 설렘이 한국에서의 안전한 정착으로 이어지도록 돕습니다. 유학 자격과 첫해 비용 확인, 도착 첫 72시간 4단계 체크리스트와 90일 정착 동행, 7개 실사 일터 VR(호텔 프런트, 무역 오피스, 병원 코디네이터, K뷰티 숍, 스페셜티 카페, IT 스타트업, 인천공항 체크인, 6개국어 지원), 대학과 어학당용 기관 도입 안내를 운영합니다. 입학, 비자, 취업, 체류 결과를 보장하지 않으며 여권번호나 외국인등록번호 같은 민감 서류는 수집하지 않습니다.
 
 - [라이프 부서 소개](https://synk.im/entertainment/life/) | [English](https://synk.im/en/entertainment/life/)
 - [유학 안내](https://synk.im/study-abroad/) | [English](https://synk.im/en/study-abroad/)
-- [60초 유학 자격과 첫 해 비용 확인](https://synk.im/study-abroad/check/)
+- [60초 유학 자격과 첫해 비용 확인](https://synk.im/study-abroad/check/)
 - [SYNK PATH 정착 앱](https://synk.im/path/app/)
 - [도착 첫 72시간 체크리스트](https://synk.im/path/app/#arrival72)
 - [7개 일터 실사 VR 로비](https://synk.im/path/vr/)
@@ -126,3 +126,36 @@ Everyone gets stuck somewhere different. SYNK builds AI that starts right there.
 ## Contact
 
 hello@synk.im
+
+## 실무 가이드 (SYNK Guides)
+
+- 실무 가이드 허브: https://synk.im/guides/
+- AI 모델 광고 영상 제작 비용과 진행 절차: https://synk.im/guides/ai-video-ad-cost/
+- 기업과 기관 AI 실무 출강 커리큘럼과 강사 섭외 기준: https://synk.im/guides/company-ai-training/
+- 1인 사장님 AI 업무 자동화 시작 순서와 솔리오 활용법: https://synk.im/guides/solo-ai-automation/
+- 한국 유학 첫해 비용과 도착 후 첫 72시간 정착 체크리스트: https://synk.im/guides/korea-study-cost-checklist/
+
+## In English (Summary)
+
+SYNK operates two branches under one company: SYNK Entertainment (five departments: Artist, Contents, Academy, Life, and Marketing) and SYNK SHIFT (three practical AI products and engines: SOLIO desktop AI office app, One-Click Shortform Studio, and SYNK Motif personalization engine).
+
+- **SYNK Entertainment**:
+  - **Artist & PULSE Advertising Studio** (https://synk.im/en/studio/ , https://synk.im/en/pulse/casting/ , https://synk.im/en/pulse/casting/proposal/): Actor-directed AI commercial video production led by founder Yuho Yang. Roster includes 2 virtual idol groups (8 members: RIVET and NOCTIN), 3 exclusive solo models (Yunseul, Noah, Siwoo), and 5 original characters (Mongle, Solio, Noya, Yuzu, Bito), plus bespoke brand models with trained LoRA file delivery and 10 commercial perks. Fixed pricing starts at KRW 99,000 for 5 product photos, KRW 290,000 for a 15s vertical ad, KRW 590,000 for a 30s ad with edits, KRW 1,490,000 for a 60s brand film, and KRW 2,500,000 for a corporate film. Original product and logo files are preserved without redrawing, and every scene image is approved before video production.
+  - **Academy** (https://synk.im/en/ai/ , https://synk.im/en/korean/): Practical hands-on AI lectures (four formats from 90-minute talks to 4-week cohorts starting February 2027), SYNK Book No.01 "Practical AI & Vibe Coding Manual" (https://synk.im/ai/book/en/), and Korean language programs including SYNK WORLD (https://synk.im/world/).
+  - **Life / SYNK PATH** (https://synk.im/en/study-abroad/ , https://synk.im/path/app/ , https://synk.im/path/vr/): Study-in-Korea eligibility and first-year cost check, 7 live-action workplace VR experiences, and first-72-hours arrival checklist. Does not guarantee admission, visas, jobs, or residence.
+- **SYNK SHIFT** (https://synk.im/en/shift/):
+  - **SOLIO**: Free member preview AI office desktop app for Windows 64-bit and macOS 13 or later (official launch February 2027), helping solo founders manage daily priorities, quote reply drafts, business plan reviews, brand packs, backups, and AI subscriptions.
+  - **Shortform Studio**: One-line 15-second vertical promo video pipeline with client-owned store mascots and platform AI disclosure compliance.
+  - **SYNK Motif & Atlas**: Context-carrying personalization engine across everyday AI tools and adaptive memory scheduling for Korean learning.
+
+## 공식 채널 (Official Channels)
+
+- LinkedIn 회사: https://www.linkedin.com/company/synk-im/
+- LinkedIn 창업자: https://www.linkedin.com/in/yuhobuilds/
+- PULSE: YouTube https://www.youtube.com/@synkpulse , Instagram https://www.instagram.com/synkpulse/ , TikTok https://www.tiktok.com/@synkpulse , X https://x.com/synk_pulse , Facebook https://www.facebook.com/synkpulse
+- 아티스트 공식 YouTube: SYNK Originals https://www.youtube.com/@synkoriginals , RIVET https://www.youtube.com/@rivet_synk , NOCTIN https://www.youtube.com/@noctin_synk
+- SYNK SHIFT: YouTube https://www.youtube.com/@synkshift , YouTube KR https://www.youtube.com/@synkshift_kr , Instagram https://www.instagram.com/synkshift_ai/ , TikTok https://www.tiktok.com/@synkshift_ai , Threads https://www.threads.com/@synkshift , X https://x.com/synkshift
+- AI 브리핑 및 교육: YouTube https://www.youtube.com/@synkbrief , Instagram https://www.instagram.com/synkbrief/ , TikTok https://www.tiktok.com/@synkbrief , Naver Blog https://blog.naver.com/synkshift , Substack https://synklab.substack.com/ , KakaoTalk https://pf.kakao.com/_kvlrX , Pinterest https://www.pinterest.com/synkshift/
+- 한국어 교육 (아카데미): YouTube https://www.youtube.com/@synkkorean , Instagram https://www.instagram.com/synk.mn/ , TikTok https://www.tiktok.com/@synk.mn , Facebook https://www.facebook.com/synkworld
+- 창업자 양유호: YouTube https://www.youtube.com/@yuhobuilds , Instagram https://www.instagram.com/yuhobuilds/ , Threads https://www.threads.com/@yuhobuilds , Tistory https://yuhobuilds.tistory.com/ , Behance https://www.behance.net/yuhobuilds
+- GitHub: https://github.com/unmet23-lab
