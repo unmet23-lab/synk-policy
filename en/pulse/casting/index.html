@@ -223,14 +223,14 @@ body[data-view="model"] .hd-cta:hover,body[data-view="pkg"] .hd-cta:hover{backgr
 .char-desc{margin-top:8px;margin-bottom:18px;max-width:620px;font-size:15px;line-height:1.68;color:var(--ink-2)}
 .char-fig .btn{margin-top:auto;align-self:flex-start}
 
-/* 오리지널 5종 공식 쇼츠: 캐릭터 격자 아래 글자만의 2열 판 (1px 헤어라인, 0px, 바깥 그림 없음) */
+/* 오리지널 5종 공식 쇼츠: 캐릭터 격자 아래 글자만의 3열 판 (1px 헤어라인, 0px, 바깥 그림 없음) */
 .shorts{margin-top:clamp(40px,4.4vw,60px);padding-top:clamp(20px,2.2vw,28px);border-top:1px solid var(--hair-strong)}
 .sh-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px clamp(24px,3vw,48px)}
 .sh-txt{min-width:0;flex:1 1 360px}
 .sh-k{font:600 11.5px/1.2 var(--lat);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .sh-h{margin-top:10px;font:300 clamp(22px,2.2vw,28px)/1.28 var(--serif);letter-spacing:-.025em}
 .sh-lede{margin-top:8px;max-width:600px;font-size:14.5px;line-height:1.65;color:var(--ink-2)}
-.sh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(20px,2.4vw,28px);border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
+.sh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(20px,2.4vw,28px);border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
 .sh-card{display:flex;flex-direction:column;min-width:0;padding:clamp(18px,2vw,26px);background:var(--paper);border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 .sh-meta{font:500 12px/1.2 var(--mono);letter-spacing:.06em;color:var(--ink-3)}
 .sh-t{margin-top:12px;font:600 18px/1.4 var(--sans);color:var(--ink)}
@@ -238,6 +238,9 @@ body[data-view="model"] .hd-cta:hover,body[data-view="pkg"] .hd-cta:hover{backgr
 .sh-link{margin-top:auto;align-self:flex-start}
 .sh-ch span[aria-hidden],.sh-link span[aria-hidden]{transform:none}
 .sh-ch:hover span[aria-hidden],.sh-link:hover span[aria-hidden]{transform:translate(2px,-2px)}
+@media (max-width:960px){
+  .sh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:640px){
   .sh-grid{grid-template-columns:minmax(0,1fr)}
   .sh-ch{white-space:normal}
@@ -1571,16 +1574,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <div class="sh-txt">
               <p class="sh-k">OFFICIAL SHORTS</p>
               <h3 class="sh-h" id="sh-h">SYNK Original 5 Shorts</h3>
-              <p class="sh-lede">Unbroken 60fps 3D stop-motion shorts starring all five workshop characters together.</p>
+              <p class="sh-lede">All six Season 1 unbroken 60fps 3D stop-motion shorts starring all five workshop characters together.</p>
             </div>
-            <a class="btn line sm sh-ch" href="https://www.youtube.com/@synkoriginals" target="_blank" rel="noopener noreferrer">Visit SYNK Originals on YouTube <span aria-hidden="true">↗</span></a>
+            <a class="btn line sm sh-ch" href="https://www.youtube.com/@synkpulse" target="_blank" rel="noopener noreferrer">Visit SYNK PULSE on YouTube <span aria-hidden="true">↗</span></a>
           </div>
           <ul class="sh-grid">
+            <li class="sh-card">
+              <p class="sh-meta">EP.01 / 30s</p>
+              <h4 class="sh-t" id="sh-ep01">When You Press the Biggest Button First</h4>
+              <p class="sh-p">A shiny new espresso machine arrives at the workshop, Bito skips the instructions, steam flies, and Solio quietly rescues the morning brew.</p>
+              <a class="btn line sm sh-link" href="https://www.youtube.com/shorts/vrYPMvltpPY" target="_blank" rel="noopener noreferrer" aria-describedby="sh-ep01">Watch Official Short <span aria-hidden="true">↗</span></a>
+            </li>
+            <li class="sh-card">
+              <p class="sh-meta">EP.02 / 25s</p>
+              <h4 class="sh-t" id="sh-ep02">When You Skip the Manual and Spawn 9 Pop-Ups</h4>
+              <p class="sh-p">Bito vows to beat Solio without reading a single page of the manual, and one tap later nine floating alerts fill the workshop.</p>
+              <a class="btn line sm sh-link" href="https://www.youtube.com/shorts/2oJo5yFe7-c" target="_blank" rel="noopener noreferrer" aria-describedby="sh-ep02">Watch Official Short <span aria-hidden="true">↗</span></a>
+            </li>
+            <li class="sh-card">
+              <p class="sh-meta">EP.03 / 20s</p>
+              <h4 class="sh-t" id="sh-ep03">4:00 PM: When the Coolest Cat Gets Caught Being Kind</h4>
+              <p class="sh-p">Noya insists she never makes a fuss, until the camera catches what she quietly fixes first while Yuzu naps in the 4:00 PM sunbeam.</p>
+              <a class="btn line sm sh-link" href="https://www.youtube.com/shorts/MV331sLDp5I" target="_blank" rel="noopener noreferrer" aria-describedby="sh-ep03">Watch Official Short <span aria-hidden="true">↗</span></a>
+            </li>
             <li class="sh-card">
               <p class="sh-meta">EP.04 / 30s</p>
               <h4 class="sh-t" id="sh-ep04">When the Coldest One Keeps Every Memory</h4>
               <p class="sh-p">Solio insists he deletes everything inefficient until Mongle spots the one glowing folder he locked forever.</p>
               <a class="btn line sm sh-link" href="https://www.youtube.com/shorts/-5XWBU77yD4" target="_blank" rel="noopener noreferrer" aria-describedby="sh-ep04">Watch Official Short <span aria-hidden="true">↗</span></a>
+            </li>
+            <li class="sh-card">
+              <p class="sh-meta">EP.05 / 20s</p>
+              <h4 class="sh-t" id="sh-ep05">Mongle's 10-Second Spicy Ramen Dare</h4>
+              <p class="sh-p">Mongle thinks glowing red ramen looks as pretty as a sunset, until one bite freezes him in place and Yuzu slides in with warm milk.</p>
+              <a class="btn line sm sh-link" href="https://www.youtube.com/shorts/WF_rmV5OmtY" target="_blank" rel="noopener noreferrer" aria-describedby="sh-ep05">Watch Official Short <span aria-hidden="true">↗</span></a>
             </li>
             <li class="sh-card">
               <p class="sh-meta">EP.06 / 37s</p>
