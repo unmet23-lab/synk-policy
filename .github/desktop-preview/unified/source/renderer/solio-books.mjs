@@ -118,6 +118,8 @@ const NOTICES = Object.freeze({
   // 12-09 서재 고도화(네온 확정 문구)
   READER_CLAIMED: '서재에 연결했습니다. 작업 폴더 11종 바로 설치와 독자 특전 30일이 열렸습니다.',
   READER_CLAIMED_PLAIN: '서재에 연결했습니다. 작업 폴더 11종 바로 설치와 주간 업데이트를 바로 쓸 수 있습니다.',
+  READER_SWITCHED: '같은 독자 코드는 한 판본에만 연결됩니다. 선택한 판본으로 바꿨습니다. 남은 기간과 독자 특전은 그대로 유지됩니다.',
+  READER_SWITCHED_PLAIN: '같은 독자 코드는 한 판본에만 연결됩니다. 선택한 판본으로 바꿨으며 남은 업데이트 기간은 그대로 유지됩니다.',
   READER_CODE: '독자 코드를 확인해 주세요. 책 부록 2에 적힌 코드를 그대로 입력해 주세요.',
   READER_USED: '이미 다른 계정에 연결된 독자 코드입니다. hello@synk.im으로 알려 주세요.',
   INSTALLED: '작업 폴더 11종을 설치했습니다. 바로 열어 확인해 보세요.',
@@ -126,7 +128,7 @@ const NOTICES = Object.freeze({
   INSTALL_WRITE: '선택한 폴더에 파일을 만들지 못했습니다. 쓰기 권한이 있는 다른 폴더를 골라 주세요.',
   RECIPE_SENT: 'AI 직원 입력칸에 이번 주 레시피를 채워 두었습니다.',
   RECIPE_SENT_PAST: 'AI 직원 입력칸에 선택한 주 레시피를 채워 두었습니다.',
-  RECIPE_FALLBACK: '아직 AI 직원 사무실이 열려 있지 않아 요청문을 클립보드에 복사해 두었습니다.',
+  RECIPE_FALLBACK: '아직 AI 직원 사무실이 열려 있지 않아 프롬프트를 클립보드에 복사해 두었습니다.',
   RECIPE_COPIED: '이번 주 레시피를 복사했습니다.',
   RECIPE_COPIED_PAST: '선택한 주 레시피를 복사했습니다.',
   UPDATES_LOADING: '이번 주 업데이트를 불러오고 있습니다.',
@@ -137,7 +139,7 @@ const NOTICES = Object.freeze({
   BOOK_REQUIRED: '이 계정 서재에서 책을 확인하지 못했습니다. 창을 닫고 다시 열어 주세요.',
   UPDATES_EXPIRED: '주간 업데이트 열람 기간이 끝났습니다.',
   KIT_MISSING: '앱 안의 작업 폴더 파일을 찾지 못했습니다. 앱을 다시 설치한 뒤 시도해 주세요.',
-  RECIPE_COPY_FAILED: '복사하지 못했습니다. 요청문을 직접 골라 복사해 주세요.',
+  RECIPE_COPY_FAILED: '복사하지 못했습니다. 프롬프트를 직접 골라 복사해 주세요.',
   FOLDER_OPEN_FAILED: '폴더를 열지 못했습니다. 설치한 위치를 직접 열어 주세요.',
 });
 const NOTICES_EN = Object.freeze({
@@ -166,6 +168,8 @@ const NOTICES_EN = Object.freeze({
   NOT_PAID_YET: 'Payment is not confirmed yet. Finish checkout in your browser, then check again.',
   READER_CLAIMED: 'Linked to your library. 11-file Workspace Kit install and your 30-day Solio Reader Pass are unlocked.',
   READER_CLAIMED_PLAIN: 'Linked to your library. 11-file Workspace Kit install and weekly updates are ready.',
+  READER_SWITCHED: 'Each reader code links to one edition at a time. Switched to the English Edition while keeping your remaining updates and Solio Reader Pass.',
+  READER_SWITCHED_PLAIN: 'Each reader code links to one edition at a time. Switched to the English Edition while keeping your remaining updates.',
   READER_CODE: 'Please check your reader code. Enter the 12-character code from Appendix 2 of the book.',
   READER_USED: 'This reader code is already linked to another account. Contact hello@synk.im for help.',
   INSTALLED: '11-file Workspace Kit installed. Open the folder to get started.',
@@ -187,7 +191,7 @@ const NOTICES_EN = Object.freeze({
   RECIPE_COPY_FAILED: 'Could not copy automatically. Please select and copy the prompt manually.',
   FOLDER_OPEN_FAILED: 'Could not open the folder. Please open the installed location directly.',
 });
-const QUIET = Object.freeze(['COPIED', 'CHECKOUT_OPENED', 'CLAIMED', 'PAID_DONE', 'READER_CLAIMED', 'READER_CLAIMED_PLAIN', 'INSTALLED', 'INSTALL_CANCELLED', 'RECIPE_SENT', 'RECIPE_SENT_PAST', 'RECIPE_FALLBACK', 'RECIPE_COPIED', 'RECIPE_COPIED_PAST']);
+const QUIET = Object.freeze(['COPIED', 'CHECKOUT_OPENED', 'CLAIMED', 'PAID_DONE', 'READER_CLAIMED', 'READER_CLAIMED_PLAIN', 'READER_SWITCHED', 'READER_SWITCHED_PLAIN', 'INSTALLED', 'INSTALL_CANCELLED', 'RECIPE_SENT', 'RECIPE_SENT_PAST', 'RECIPE_FALLBACK', 'RECIPE_COPIED', 'RECIPE_COPIED_PAST']);
 const CODES = Object.freeze({ SIGN_IN_REQUIRED: 'LOGIN', LAUNCHER_ONLY: 'CLOSED', CONFLICT_INSTALL: 'INSTALL_CONFLICT' });
 export const booksNotice = (code, lang) => {
   const key = CODES[code] || code;
@@ -214,7 +218,7 @@ export function booksWeekTitle(week, lang) {
   if (lang === 'en') return EN_MONTHS[Number(m[2]) - 1] ? `${EN_MONTHS[Number(m[2]) - 1]} Week ${Math.ceil(Number(m[3]) / 7)} Update` : '';
   return `${Number(m[2])}월 ${Math.ceil(Number(m[3]) / 7)}주차 업데이트`;
 }
-/* 독자 특전 배지: 비활성(active === false) 특전은 보이지 않는다. 만료일이 있으면 ~YYYY.MM.DD, 없으면 30일 적용. lang 'en'이면 Reader Pass */
+/* 독자 특전 배지: 비활성(active === false) 특전은 보이지 않는다. 만료일이 있으면 ~YYYY.MM.DD, 없으면 30일 적용. lang 'en'이면 Reader Pass(만료일은 until Mon D, YYYY) */
 export function booksPerkLabel(perk, lang) {
   if (!perk || typeof perk !== 'object' || perk.active === false) return '';
   const en = lang === 'en';
@@ -223,7 +227,7 @@ export function booksPerkLabel(perk, lang) {
     if (t < Date.now()) return '';
     const d = new Date(t), p = n => String(n).padStart(2, '0');
     const day = `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
-    return en ? `Reader Pass ~${day}` : `독자 특전 ~${day}`;
+    return en ? `Reader Pass until ${EN_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : `독자 특전 ~${day}`;
   }
   if (perk.active !== true) return '';
   const days = Number.isSafeInteger(perk.days) && perk.days > 0 ? perk.days : 30;
@@ -431,7 +435,7 @@ function updatesScene(u, { needsConfirm = false, en = false } = {}) {
       key: w.week, title: booksWeekTitle(w.week), light: w.verdict.light, lightLabel: BOOKS_LIGHTS[w.verdict.light] || '', headline: w.verdict.headline, body: w.verdict.body || '',
       waste: w.waste ? { label: '헛돈 경보', name: w.waste.name, why: w.waste.why || '', instead: w.waste.instead || '' } : null,
       recipe: w.recipe ? { label: past ? '해당 주 레시피' : '이번 주 레시피', title: w.recipe.title || '', when: w.recipe.when || '', prompt: w.recipe.prompt,
-        run: { id: 'recipe-run', label: 'AI 직원에게 바로 실행' }, copy: { id: 'recipe-copy', label: '요청문 복사' } } : null,
+        run: { id: 'recipe-run', label: 'AI 직원에게 바로 실행' }, copy: { id: 'recipe-copy', label: '프롬프트 복사' } } : null,
     },
   };
 }
@@ -676,12 +680,15 @@ export function createSolioBooks({ api = null, copy = null, uuid = () => globalT
           const row = isDirect
             ? { ...res.owned, source: 'direct', channel: res.owned.channel || 'direct', updatesActivated: res.owned.updatesActivated === true }
             : { ...res.owned, source: 'reader_code', channel: res.owned.channel || channel, updatesActivated: true };
+          // 같은 독자 코드(orderId)를 다른 판본으로 옮겨 연결하면 판본 교체 안내를 띄운다. 같은 판본 재연결은 기존 안내를 유지한다
+          const prevSame = booksOwned(s.snap).find(o => o.orderId === row.orderId);
+          const switched = !isDirect && !!prevSame && prevSame.bookId !== row.bookId;
           const owned = [row, ...booksOwned(s.snap).filter(o => o.orderId !== row.orderId)];
-          const hasPerk = Boolean(res.perk && typeof res.perk === 'object' && res.perk.active !== false), gotPerk = res.perk && typeof res.perk === 'object';
+          const hasPerk = Boolean(booksPerkLabel(res.perk)), gotPerk = res.perk && typeof res.perk === 'object';
           // 연결한 판본으로 서재를 연다. 판본이 바뀌면 업데이트를 비우고 그 판본 것을 새로 부른다
           const same = booksEditions(s.snap).length > 0 && activeOf(s) === row.bookId;
           if (!same) updTurn += 1;
-          set({ phase: 'ready', view: 'shelf', snap: { ...s.snap, owned }, activeBookId: row.bookId, perk: gotPerk ? res.perk : s.perk, perkBookId: gotPerk ? row.bookId : s.perkBookId, readerCode: '', notice: isDirect ? 'CLAIMED' : (hasPerk ? 'READER_CLAIMED' : 'READER_CLAIMED_PLAIN'),
+          set({ phase: 'ready', view: 'shelf', snap: { ...s.snap, owned }, activeBookId: row.bookId, perk: gotPerk ? res.perk : s.perk, perkBookId: gotPerk ? row.bookId : s.perkBookId, readerCode: '', notice: isDirect ? 'CLAIMED' : switched ? (hasPerk ? 'READER_SWITCHED' : 'READER_SWITCHED_PLAIN') : (hasPerk ? 'READER_CLAIMED' : 'READER_CLAIMED_PLAIN'),
             updates: same && s.updates.phase === 'ready' ? s.updates : { phase: 'idle', weeks: [], index: 0, source: null, code: '' } });
           void loadUpdates();
           return true;
