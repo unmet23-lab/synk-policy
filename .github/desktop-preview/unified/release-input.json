@@ -62,6 +62,9 @@
       "asarSHA256": "dfb167708db8cbe60ccfc532fc4192e14c0c3ad8c13c3c12b0c98718245b1d1a"
     }
   ],
+  "refreshBundledClients": {
+    "version": "0.5.45"
+  },
   "electronVersion": "44.10.0",
   "sourceHash": "dd7cff6b55c2f74f4592c05d4fb1b154f064ddbf23d82bbfe6b1ba4b9e3abb3e",
   "sourceFiles": [
