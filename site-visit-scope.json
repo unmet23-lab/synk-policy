@@ -47,7 +47,12 @@
     "/guides/ai-video-ad-cost/",
     "/guides/company-ai-training/",
     "/guides/solo-ai-automation/",
-    "/guides/korea-study-cost-checklist/"
+    "/guides/korea-study-cost-checklist/",
+    "/en/guides/",
+    "/en/guides/ai-video-ad-cost/",
+    "/en/guides/company-ai-training/",
+    "/en/guides/solo-ai-automation/",
+    "/en/guides/korea-study-cost-checklist/"
   ],
   "excluded": [
     "/ub/",
@@ -64,6 +69,7 @@
     "/path/airport/",
     "/path/partners/",
     "/path/vr/",
+    "/path/app/",
     "/pulse/casting/",
     "/en/pulse/casting/",
     "/pulse/casting/proposal/",
@@ -75,13 +81,12 @@
     "/privacy/",
     "/terms/",
     "/data-deletion/",
+    "/solio/community/",
     "/id/",
     "/account/platform.html",
     "/ai/book/",
     "/ai/book/en/",
     "/ai/book/mn/",
-    "/path/app/",
-    "/solio/community/",
     "/prompts/",
     "/brief/skills/",
     "/builds/"
