@@ -59,7 +59,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "e33749fdca02fc6d59d00e5e656c2804a8e91708819383214707ac6b7a8ad226"
+      "sha256": "72a37d72efd9786beec9c451fb427fe42f7cb2207be61639efbc7aec3c3b70b5"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -83,7 +83,7 @@
     },
     {
       "file": "experiences/path-app/ask-ui.mjs",
-      "sha256": "562f77dc73f40221e9f0cd9f3ac0a04f6f661fe9a47621ccb942ccd1b8eee8da"
+      "sha256": "ded5e0a4225337b979e2ac476ee9c729b9f8495eea4465411b5a63388bf08385"
     },
     {
       "file": "experiences/path-app/assets/airport-vr.webp",
@@ -259,7 +259,7 @@
     },
     {
       "file": "experiences/path-app/study-ui.mjs",
-      "sha256": "95db164894bbfbf6d680b8fba1eb061b3cc6eafd1b2e1c35e2aebed3640e5f8b"
+      "sha256": "edb76e7e00193495dc54247ba3f9c0ddae40650452b5a47e4786ea7f47d01295"
     },
     {
       "file": "experiences/path-app/styles.css",
@@ -271,7 +271,7 @@
     },
     {
       "file": "experiences/path-app/translate-ui.mjs",
-      "sha256": "73610d7f4c766cbb96c40e746f2d9d59f9968e64d33c39005e78e51197407007"
+      "sha256": "93cdb32d5b511ce6453fcf8b184215e8dbdeb949dba3dd56cc93e40531cd4fe2"
     },
     {
       "file": "experiences/path-app/work-hours-ui.mjs",
@@ -301,8 +301,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1119522,
-      "sha256": "498fea12162e327ddf2360701cecabaa25655eede4e224aeb5d111dd0064cbc1"
+      "bytes": 1119584,
+      "sha256": "5632d9d62880a410bfd585d0aa299c828b86f0cd091c1a75bab1fae707f41e1f"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -402,17 +402,17 @@
     {
       "name": "index.html",
       "bytes": 3281,
-      "sha256": "2572b550e79c189d3fa14def7a2d9fa83042e4bfe9c2eddc051b7c45cb78df6f"
+      "sha256": "2fe55df270e03f641a19d95c15655fea8dd764b10823e9c87c3abb8a9fd3ec9b"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "498fea12162e327ddf2360701cecabaa25655eede4e224aeb5d111dd0064cbc1"
+      "sha256": "5632d9d62880a410bfd585d0aa299c828b86f0cd091c1a75bab1fae707f41e1f"
     },
     {
       "file": "index.html",
-      "sha256": "2572b550e79c189d3fa14def7a2d9fa83042e4bfe9c2eddc051b7c45cb78df6f"
+      "sha256": "2fe55df270e03f641a19d95c15655fea8dd764b10823e9c87c3abb8a9fd3ec9b"
     },
     {
       "file": "styles.css",

@@ -1,5 +1,22 @@
 import { createPlatformEntry } from './platform-entry.mjs';
 const AUTH_ERRORS = new Set(['AUTH_REQUIRED', 'AUTH_SESSION_MISSING', 'SESSION_REVOKED']);
+// PATH의 AI 요청과 앱이 기다리는 시간. 서버 마감보다 조금 길다.
+const PATH_AI_WAIT_MS = Object.freeze({ translate: 125000, check: 125000, doc_check: 60000, interview_turn: 30000, interview_review: 30000, ask: 60000, handoff_brief: 90000, brief_edit: 45000 });
+// 요청 몸의 바이트 한도. 넘김 요약은 서명된 대화 전체(20,000자)를 실어 ask-shape의 MAX_REQUEST_BYTES(96KB)까지 받는다.
+const PATH_AI_MAX_BYTES = Object.freeze({ handoff_brief: 96 * 1024 });
+// Workspace 「PATH 상담」 학생 경로. 건(/cases), 한 건(/cases/:id), 글 더하기(/messages), 읽음(/read)만 부른다.
+const WORKSPACE_ROUTES = Object.freeze([
+  [/^\/api\/path-student\/cases$/, ['GET', 'POST']],
+  [/^\/api\/path-student\/cases\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, ['DELETE']],
+  [/^\/api\/path-student\/cases\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/(?:messages|read)$/, ['POST']]
+]);
+const WORKSPACE_MAX_BYTES = 192 * 1024;
+// PATH 「주간 안부」: 중앙 synk-classroom의 학생 경로. 반 목록 읽기와 그 반의 안부 읽기 · 쓰기만 부른다(약속 v1.4, SYNK-talk docs/SYNK_CLASSROOM.md).
+// 쓰기는 동의 · 거두기 · 안부 셋만 보낸다. 근무 시간(work)은 그 동의 글과 함께 연다.
+const CLASSROOM_ROUTES = Object.freeze({ classes: ['GET'], care: ['GET', 'POST'] });
+const CLASSROOM_ACTIONS = Object.freeze(['consent', 'withdraw', 'checkin']);
+const CLASSROOM_MAX_BYTES = 4096;
+const CLASS_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const fault = (code, message, extra = {}) => Object.assign(new Error(message), { code, ...extra });
 const missingAsset = error => ['ASSET_NOT_FOUND','ASSET_NOT_CONFIRMED'].includes(error?.code) && typeof error?.assetId === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(error.assetId) ? { assetId:error.assetId } : {};
 const publicError = error => ({ code: error.code || 'ACCOUNT_UNAVAILABLE', message: error.message || '계정 연결을 확인하지 못했어요.', retryable: error.retryable === true, ...(error.status ? { status: error.status } : {}), ...missingAsset(error) });
@@ -11,6 +28,8 @@ const publicError = error => ({ code: error.code || 'ACCOUNT_UNAVAILABLE', messa
  */
 export function createProductAccount({
   clientKey, endpoint, scope, validateState, resource = null,
+  // PATH 앱만: 같은 로그인 세션으로 여는 둘째 자원(유학 준비 문서 path-study)과 그 검사기. 요청마다 request(op, values, { resource })로 고른다.
+  extraResources = null,
   operations = { load: 'careLoad', save: 'careSave', delete: 'careDelete' },
   onStatus = () => {}, bridge,
   fetcher = globalThis.fetch, storage = globalThis.sessionStorage,
@@ -19,9 +38,17 @@ export function createProductAccount({
   replaceUrl = url => globalThis.history.replaceState(null, '', url),
   navigate = url => globalThis.location.assign(url),
   loadCore = () => import('./core.mjs'), now = Date.now, cryptoAPI,
+  // PATH 앱만: Workspace 「PATH 상담」의 출처(https 출처 하나). 앱이 정한 상수를 넘긴다.
+  workspaceOrigin = null,
 } = {}) {
-  if (!['care', 'path', 'path-travel', 'rehearsal', 'family-album'].includes(clientKey) || !['synk-care', 'synk-personal'].includes(endpoint) || typeof validateState !== 'function') throw new TypeError('앱 계정 설정 형식이 맞지 않아요.');
-  const LIMIT = (resource === 'family-album' ? 32 : 4) * 1024 * 1024 + 32768;
+  const pathApp = clientKey === 'path-app' || endpoint === 'synk-path';
+  if (typeof validateState !== 'function' || (pathApp ? clientKey !== 'path-app' || endpoint !== 'synk-path' || scope !== 'synk-path' || resource !== 'path-app' : !['care', 'path', 'path-travel'].includes(clientKey) || !['synk-care', 'synk-personal'].includes(endpoint))) throw new TypeError('앱 계정 설정 형식이 맞지 않아요.');
+  if (workspaceOrigin !== null && (!pathApp || typeof workspaceOrigin !== 'string' || !/^https:\/\/[a-z0-9.-]+(?::\d{2,5})?$/.test(workspaceOrigin))) throw new TypeError('Workspace 출처 형식이 맞지 않아요.');
+  const EXTRA = extraResources === null ? {} : extraResources;
+  if (extraResources !== null && (!pathApp || typeof extraResources !== 'object' || Array.isArray(extraResources)
+    || Object.keys(EXTRA).join(',') !== 'path-study' || typeof EXTRA['path-study'] !== 'function')) throw new TypeError('PATH 둘째 자원은 path-study 하나만 받아요.');
+  const validatorFor = name => (name === resource ? validateState : Object.hasOwn(EXTRA, name) ? EXTRA[name] : null);
+  const LIMIT = 4 * 1024 * 1024 + 32768;
   const SESSION_KEY = `synk.oauth.session.${clientKey}`;
   const OPERATIONS = new Set(Object.values(operations));
   const bridgeRequest = bridge?.accountRequest || bridge?.request;
@@ -60,8 +87,8 @@ export function createProductAccount({
       try { return JSON.parse(text); } catch { return null; }
     } finally { reader.releaseLock(); }
   }
-  async function send(url, token, body, { logout = false } = {}) {
-    const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 12000); controllers.add(abort);
+  async function send(url, token, body, { logout = false, timeoutMs = 12000 } = {}) {
+    const abort = new AbortController(), timer = setTimeout(() => abort.abort(), timeoutMs); controllers.add(abort);
     try {
       const response = await fetcher(url, { method: body === undefined ? 'GET' : 'POST', signal: abort.signal, credentials: 'omit', cache: 'no-store', redirect: 'error',
         headers: { apikey: config.supabasePublishableKey, Authorization: `Bearer ${token}`, 'X-SYNK-Product': 'platform', 'X-SYNK-Contract': '1', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
@@ -82,7 +109,7 @@ export function createProductAccount({
     refreshing = promise;
     try { return await promise; } finally { if (refreshing === promise) refreshing = null; }
   }
-  function requestBody(operation, values = {}) {
+  function requestBody(operation, values = {}, validate = validateState) {
     if (!OPERATIONS.has(operation) || !values || typeof values !== 'object' || Array.isArray(values)) throw fault('INVALID_REQUEST', '제품 계정 요청을 확인해 주세요.');
     const careLibrarySave = clientKey === 'care' && endpoint === 'synk-care' && resource === null && operation === operations.save;
     const allowed = operation === operations.load ? [] : operation === operations.save ? ['expected_revision', 'state', ...(careLibrarySave ? ['messageLibraryVersion', 'checkinPreferenceVersion'] : [])] : ['expected_revision'];
@@ -91,17 +118,20 @@ export function createProductAccount({
     if (Object.hasOwn(values, 'checkinPreferenceVersion') && (!careLibrarySave || values.checkinPreferenceVersion !== 1)) throw fault('INVALID_REQUEST', '안부 설정 자료 형식이 맞지 않아요.');
     if (operation === operations.load) return undefined;
     if (!Number.isSafeInteger(values.expected_revision) || values.expected_revision < 0) throw fault('INVALID_REQUEST', '저장할 자료의 버전을 확인해 주세요.');
-    return { action: operation === operations.save ? 'save' : 'delete', expected_revision: values.expected_revision, ...(operation === operations.save ? { state: validateState(values.state) } : {}), ...(Object.hasOwn(values, 'messageLibraryVersion') ? { messageLibraryVersion: 1 } : {}), ...(Object.hasOwn(values, 'checkinPreferenceVersion') ? { checkinPreferenceVersion: 1 } : {}) };
+    return { action: operation === operations.save ? 'save' : 'delete', expected_revision: values.expected_revision, ...(operation === operations.save ? { state: validate(values.state) } : {}), ...(Object.hasOwn(values, 'messageLibraryVersion') ? { messageLibraryVersion: 1 } : {}), ...(Object.hasOwn(values, 'checkinPreferenceVersion') ? { checkinPreferenceVersion: 1 } : {}) };
   }
-  function validateResponse(data, ownerId) {
+  function validateResponse(data, ownerId, res = resource, validate = validateState) {
     if (data?.ok !== true) throw fault(data?.error?.code || 'ACCOUNT_UNAVAILABLE', data?.error?.message || '계정 자료를 확인하지 못했어요.', { retryable: data?.error?.retryable === true, status: data?.error?.status, revision: data?.revision, ...missingAsset(data?.error) });
-    if (data.scope !== scope || resource && data.resource !== resource || typeof data.accountId !== 'string' || !data.accountId || data.accountId.length > 100 || !Number.isSafeInteger(data.revision) || data.revision < 0 || !Object.hasOwn(data, 'state')) throw fault('INVALID_RESPONSE', '계정 자료의 형식을 확인하지 못했어요. 현재 자료를 유지해 주세요.');
+    if (data.scope !== scope || res && data.resource !== res || typeof data.accountId !== 'string' || !data.accountId || data.accountId.length > 100 || !Number.isSafeInteger(data.revision) || data.revision < 0 || !Object.hasOwn(data, 'state')) throw fault('INVALID_RESPONSE', '계정 자료의 형식을 확인하지 못했어요. 현재 자료를 유지해 주세요.');
     if (ownerId && data.accountId !== ownerId) throw fault('ACCOUNT_CHANGED', '다른 계정의 응답이 도착해 자료를 적용하지 않았어요.');
-    return { ok: true, scope, ...(resource ? { resource } : {}), accountId: data.accountId, revision: data.revision, updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null, state: data.state === null ? null : validateState(data.state) };
+    return { ok: true, scope, ...(res ? { resource: res } : {}), accountId: data.accountId, revision: data.revision, updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null, state: data.state === null ? null : validate(data.state) };
   }
-  async function dispatch(operation, values, expected, ownerId) {
-    const body = requestBody(operation, values); guard(expected);
+  async function dispatch(operation, values, expected, ownerId, res = resource) {
+    const validate = validatorFor(res);
+    if (!validate) throw fault('INVALID_REQUEST', '제품 계정 요청을 확인해 주세요.');
+    const body = requestBody(operation, values, validate); guard(expected);
     let data;
+    if (native && res !== resource) throw fault('INVALID_REQUEST', '이 자료는 웹에서만 열 수 있어요.');
     if (native) {
       const params = operation === operations.load ? {} : operation === operations.save ? { expected_revision: body.expected_revision, state: body.state, ...(Object.hasOwn(body, 'messageLibraryVersion') ? { messageLibraryVersion: body.messageLibraryVersion } : {}), ...(Object.hasOwn(body, 'checkinPreferenceVersion') ? { checkinPreferenceVersion: body.checkinPreferenceVersion } : {}) } : { expected_revision: body.expected_revision };
       data = await bridgeRequest.call(bridge, operation, params); guard(expected);
@@ -110,11 +140,11 @@ export function createProductAccount({
       let token = session.access_token;
       if (session.expires_at <= now() + 30000) token = await refresh(expected);
       guard(expected);
-      const url = `${config.accountApiUrl.replace(/\/$/, '')}/functions/v1/${endpoint}${resource && body === undefined ? `?resource=${encodeURIComponent(resource)}` : ''}`;
-      let result = await send(url, token, body === undefined || !resource ? body : { ...body, resource }); guard(expected);
+      const url = `${config.accountApiUrl.replace(/\/$/, '')}/functions/v1/${endpoint}${res && body === undefined ? `?resource=${encodeURIComponent(res)}` : ''}`;
+      let result = await send(url, token, body === undefined || !res ? body : { ...body, resource: res }); guard(expected);
       if (result.response.status === 401 && session?.refresh_token) {
         token = session.access_token !== token ? session.access_token : await refresh(expected); guard(expected);
-        result = await send(url, token, body === undefined || !resource ? body : { ...body, resource }); guard(expected);
+        result = await send(url, token, body === undefined || !res ? body : { ...body, resource: res }); guard(expected);
       }
       if (!result.response.ok || result.data?.ok !== true) {
         const code = result.data?.error?.code || (result.response.status === 401 ? 'AUTH_REQUIRED' : 'ACCOUNT_UNAVAILABLE');
@@ -122,31 +152,7 @@ export function createProductAccount({
       }
       data = result.data;
     }
-    guard(expected); return validateResponse(data, ownerId);
-  }
-  async function mediaRequest(operation, values, expected, ownerId) {
-    if (resource !== 'family-album' || endpoint !== 'synk-personal') throw fault('INVALID_REQUEST', '이 제품에는 원본 파일을 보관할 수 없어요.');
-    const media = await import('./personal-media.mjs'); guard(expected);
-    if (native) {
-      media.validateMediaRequest(operation, values);
-      const result = await bridgeRequest.call(bridge, operation, values); guard(expected);
-      return media.validateMediaResponse(result, { operation, values, ownerId });
-    }
-    const api = async body => {
-      guard(expected);
-      let token = session.access_token;
-      if (session.expires_at <= now() + 30000) token = await refresh(expected);
-      guard(expected);
-      const url = `${config.accountApiUrl.replace(/\/$/, '')}/functions/v1/synk-personal`;
-      let result = await send(url, token, { ...body, resource }); guard(expected);
-      if (result.response.status === 401 && session?.refresh_token) {
-        token = session.access_token !== token ? session.access_token : await refresh(expected); guard(expected);
-        result = await send(url, token, { ...body, resource }); guard(expected);
-      }
-      if (!result.response.ok) throw fault(result.data?.error?.code || 'MEDIA_TRANSFER_FAILED', '원본 파일을 계정에 보관하지 못했어요.', { status: result.response.status, ...missingAsset(result.data?.error) });
-      return result.data;
-    };
-    return media.requestPersonalMedia({ operation, values, ownerId, api, fetcher, guard: () => guard(expected), cryptoAPI: cryptoAPI || globalThis.crypto, controllers, origin: config.supabaseUrl });
+    guard(expected); return validateResponse(data, ownerId, res, validate);
   }
   async function nativeStatus(source) {
     if (disposed) return status();
@@ -325,10 +331,11 @@ export function createProductAccount({
     }
     return { ok: !snapshot.error, status: status(), serverRevoked: serverSessionRevoked && refreshRevoked, serverSessionRevoked, refreshRevoked };
   }
-  async function request(operation, values = {}) {
+  async function request(operation, values = {}, { resource: res = resource } = {}) {
     if (!snapshot.signedIn || !snapshot.accountId) throw fault('AUTH_REQUIRED', 'SYNK ID로 로그인한 뒤 계정 자료를 확인해 주세요.');
+    if (!validatorFor(res)) throw fault('INVALID_REQUEST', '제품 계정 요청을 확인해 주세요.');
     const expected = epoch, ownerId = snapshot.accountId;
-    try { return await (operation.startsWith('asset') ? mediaRequest(operation, values, expected, ownerId) : dispatch(operation, values, expected, ownerId)); }
+    try { return await dispatch(operation, values, expected, ownerId, res); }
     catch (error) { if (expected === epoch && (AUTH_ERRORS.has(error.code) || error.code === 'ACCOUNT_CHANGED')) clearSession(error); throw error; }
   }
   // A fixed Care-only capability. The browser never receives credentials or chooses an API URL.
@@ -362,6 +369,103 @@ export function createProductAccount({
       return { ok: true, scope: data.scope, accountId: ownerId, enabled: data.enabled, hour: data.hour, minute: data.minute, timeZone: data.timeZone, publicKey: data.publicKey, ...(typeof data.deviceId === 'string' ? { deviceId: data.deviceId } : {}) };
     } catch (error) { if (expected === epoch && (AUTH_ERRORS.has(error.code) || error.code === 'ACCOUNT_CHANGED')) clearSession(error); throw error; }
   }
+  // PATH의 AI 요청(서류 번역 초안 · 서류 점검 · 면접 연습) — 웹 PATH 화면만 여는 고정 요청이다. 서버가 모델을 부르느라 번역은 1분 가까이 걸려
+  // 125초를 기다리고(서버 마감 110초 뒤), 점검은 60초, 면접은 30초를 기다린다. 다시 보내기는 401 토큰 갱신 한 번뿐이고 같은 몸(같은 request_id)이다.
+  async function requestTranslate(body) {
+    if (!pathApp || native) throw fault('TRANSLATE_UNSUPPORTED', '이 기능은 PATH 웹에서만 쓸 수 있어요.');
+    if (!snapshot.signedIn || !snapshot.accountId) throw fault('AUTH_REQUIRED', 'SYNK ID로 로그인한 뒤 다시 눌러 주세요.');
+    if (!body || typeof body !== 'object' || Array.isArray(body) || !Object.hasOwn(PATH_AI_WAIT_MS, body.action)) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
+    if (new TextEncoder().encode(JSON.stringify(body)).byteLength > (PATH_AI_MAX_BYTES[body.action] || 65536)) throw fault('INVALID_REQUEST', '보낼 글이 너무 길어요.');
+    const expected = epoch, ownerId = snapshot.accountId, wait = { timeoutMs: PATH_AI_WAIT_MS[body.action] };
+    try {
+      guard(expected);
+      let token = session?.access_token;
+      if (!token) throw fault('AUTH_REQUIRED', 'SYNK ID로 다시 로그인해 주세요.');
+      if (session.expires_at <= now() + 30000) token = await refresh(expected);
+      guard(expected);
+      const url = `${config.accountApiUrl.replace(/\/$/, '')}/functions/v1/synk-path`;
+      let result = await send(url, token, body, wait); guard(expected);
+      if (result.response.status === 401 && session?.refresh_token) {
+        token = session.access_token !== token ? session.access_token : await refresh(expected); guard(expected);
+        result = await send(url, token, body, wait); guard(expected);
+      }
+      const data = result.data;
+      if (!result.response.ok || data?.ok !== true) throw fault(data?.error?.code || (result.response.status === 401 ? 'AUTH_REQUIRED' : 'TRANSLATE_UNAVAILABLE'), '요청을 처리하지 못했어요.', { status: result.response.status, retryable: false });
+      if (data.accountId !== ownerId) throw fault('ACCOUNT_CHANGED', '계정이 바뀌어 결과를 보이지 않았어요.');
+      if (data.scope !== 'synk-path' || data.action !== body.action) throw fault('INVALID_RESPONSE', '결과의 형식을 확인하지 못했어요.');
+      return data;
+    } catch (error) { if (expected === epoch && (AUTH_ERRORS.has(error.code) || error.code === 'ACCOUNT_CHANGED')) clearSession(error); throw error; }
+  }
+  // PATH 「사람 연결」: Workspace 회사 서버의 학생 경로. 같은 PATH 로그인 토큰을 Bearer로만 보낸다(apikey · 제품 머리말 없음, 쿠키 없음).
+  // Workspace의 거절(401 · 403)은 중앙 로그인을 끊지 않는다. 다시 보내기는 401 토큰 갱신 한 번뿐이고 같은 몸이다.
+  async function requestWorkspace(method, path, body) {
+    if (!pathApp || native || !workspaceOrigin) throw fault('WORKSPACE_UNSUPPORTED', '이 기능은 PATH 웹에서만 쓸 수 있어요.');
+    if (!snapshot.signedIn || !snapshot.accountId) throw fault('AUTH_REQUIRED', 'SYNK ID로 로그인한 뒤 다시 눌러 주세요.');
+    const route = WORKSPACE_ROUTES.find(([re]) => typeof path === 'string' && re.test(path));
+    if (!route || !route[1].includes(method)) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
+    const hasBody = method === 'POST';
+    if (hasBody ? !body || typeof body !== 'object' || Array.isArray(body) : body !== undefined) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
+    const text = hasBody ? JSON.stringify(body) : undefined;
+    if (hasBody && new TextEncoder().encode(text).byteLength > WORKSPACE_MAX_BYTES) throw fault('INVALID_REQUEST', '보낼 글이 너무 길어요.');
+    const expected = epoch, url = workspaceOrigin + path;
+    const sendTo = async (token) => {
+      const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 20000); controllers.add(abort);
+      try {
+        const response = await fetcher(url, { method, signal: abort.signal, credentials: 'omit', cache: 'no-store', redirect: 'error',
+          headers: { Authorization: `Bearer ${token}`, ...(hasBody ? { 'Content-Type': 'application/json' } : {}) }, ...(hasBody ? { body: text } : {}) });
+        return { response, data: await responseJson(response) };
+      } catch (error) { if (typeof error?.code === 'string') throw error; throw fault('NETWORK', 'Workspace에 연결하지 못했어요.', { retryable: true }); }
+      finally { clearTimeout(timer); controllers.delete(abort); }
+    };
+    guard(expected);
+    let token = session?.access_token;
+    if (!token) throw fault('AUTH_REQUIRED', 'SYNK ID로 다시 로그인해 주세요.');
+    if (session.expires_at <= now() + 30000) token = await refresh(expected);
+    guard(expected);
+    let result = await sendTo(token); guard(expected);
+    if (result.response.status === 401 && session?.refresh_token) {
+      token = session.access_token !== token ? session.access_token : await refresh(expected); guard(expected);
+      result = await sendTo(token); guard(expected);
+    }
+    const data = result.data, status = result.response.status;
+    if (!result.response.ok || data?.ok !== true) throw fault(typeof data?.error?.code === 'string' ? data.error.code : status === 401 || status === 403 ? 'WORKSPACE_AUTH' : 'WORKSPACE_UNAVAILABLE', '요청을 처리하지 못했어요.', { status, retryable: status === 429 || status >= 500 });
+    return data;
+  }
+  // PATH 「주간 안부」: 중앙 synk-classroom. 같은 PATH 로그인 토큰과 send()의 머리말(apikey · Bearer · X-SYNK-Product: platform · X-SYNK-Contract: 1)을 쓴다.
+  // 중앙 수업의 거절은 어떤 코드든 PATH 로그인을 끊지 않는다(Workspace와 같다). 401이 오면 토큰 갱신 뒤 한 번만 다시 보내고, 그래도 거절이면 오류로 돌려준다.
+  // 주소는 accountApiUrl 출처의 /functions/v1/synk-classroom 아래 고정 경로뿐이고 classId는 쿼리 하나로만 붙인다.
+  async function requestClassroom(method, route, { classId = null, body } = {}) {
+    if (!pathApp || native) throw fault('CLASSROOM_UNSUPPORTED', '이 기능은 PATH 웹에서만 쓸 수 있어요.');
+    if (!snapshot.signedIn || !snapshot.accountId) throw fault('AUTH_REQUIRED', 'SYNK ID로 로그인한 뒤 다시 눌러 주세요.');
+    if (typeof route !== 'string' || !Object.hasOwn(CLASSROOM_ROUTES, route) || !CLASSROOM_ROUTES[route].includes(method)) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
+    if (route === 'care' ? typeof classId !== 'string' || !CLASS_ID.test(classId) : classId !== null) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
+    const hasBody = method === 'POST';
+    if (hasBody ? !body || typeof body !== 'object' || Array.isArray(body) : body !== undefined) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
+    // 검증한 몸을 글로 굳혀 그 사본만 보낸다(토큰 갱신을 기다리는 동안이나 401 다시 보내기에서 부른 쪽이 몸을 바꿔도 같은 몸이 나간다).
+    const text = hasBody ? JSON.stringify(body) : undefined;
+    if (hasBody && new TextEncoder().encode(text).byteLength > CLASSROOM_MAX_BYTES) throw fault('INVALID_REQUEST', '보낼 내용이 너무 커요.');
+    const payload = hasBody ? JSON.parse(text) : undefined;
+    if (hasBody && (!payload || typeof payload !== 'object' || Array.isArray(payload) || !CLASSROOM_ACTIONS.includes(payload.action))) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
+    const base = new URL(config.accountApiUrl);
+    const url = new URL(`/functions/v1/synk-classroom/api/${route === 'care' ? 'learner/care' : 'classes'}`, base.origin);
+    if (route === 'care') url.searchParams.set('classId', classId);
+    const expected = epoch, ownerId = snapshot.accountId;
+    guard(expected);
+    let token = session?.access_token;
+    if (!token) throw fault('AUTH_REQUIRED', 'SYNK ID로 다시 로그인해 주세요.');
+    if (session.expires_at <= now() + 30000) token = await refresh(expected);
+    guard(expected);
+    let result = await send(url.href, token, payload, { timeoutMs: 15000 }); guard(expected);
+    if (result.response.status === 401 && session?.refresh_token) {
+      token = session.access_token !== token ? session.access_token : await refresh(expected); guard(expected);
+      result = await send(url.href, token, payload, { timeoutMs: 15000 }); guard(expected);
+    }
+    const data = result.data, status = result.response.status;
+    if (!result.response.ok || data?.ok !== true) throw fault(typeof data?.error?.code === 'string' ? data.error.code : status === 401 || status === 403 ? 'CLASSROOM_AUTH' : 'CLASSROOM_UNAVAILABLE', '요청을 처리하지 못했어요.', { status, retryable: status === 429 || status >= 500 });
+    // 응답에 계정 표시가 있으면 지금 계정과 대조한다(중앙이 accountId를 싣는 판부터). 다르면 결과를 쓰지 않는다.
+    if (Object.hasOwn(data, 'accountId') && data.accountId !== ownerId) throw fault('ACCOUNT_CHANGED', '계정이 바뀌어 결과를 보이지 않았어요.');
+    return data;
+  }
   function dispose() { disposed = true; epoch++; loginIntent++; session = null; pendingExchange = null; nativeIdentity = null; unsubscribe?.(); stopRequests(); }
-  return Object.freeze({ start, status, signIn, signOut, request, requestPush, dispose });
+  return Object.freeze({ start, status, signIn, signOut, request, requestPush, requestTranslate, requestWorkspace, requestClassroom, dispose });
 }

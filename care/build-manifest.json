@@ -4,24 +4,344 @@
   "targetUrl": "https://synk.im/care/",
   "sourceFiles": [
     {
+      "file": "experiences/relationship-care/index.html",
+      "sha256": "8e48856c2a68499cd5676ed3e5c26b4a3db3ae3ebee73eb8a21015fbb673944f"
+    },
+    {
+      "file": "experiences/relationship-care/style.css",
+      "sha256": "dac2f92e6a1754a38bf91d30d9a8ab909de3fbbb8864c78a9fe94f23e972dd98"
+    },
+    {
       "file": "experiences/relationship-care/app.mjs",
       "sha256": "6262056b2d06292cd8433b1dc2ebf86c978e16c8f31e7fbeae9c30e0544d8283"
     },
     {
+      "file": "experiences/relationship-care/model.mjs",
+      "sha256": "74b9a631a9803de6966b76cdc01a7cc365214bd4de9a990e740e4d85e921dc2d"
+    },
+    {
+      "file": "experiences/relationship-care/lunar.mjs",
+      "sha256": "901582dbf1de09c9003d6d73966c3d7ad017bcb6f569ac6369f38aa027fe8ba2"
+    },
+    {
+      "file": "experiences/relationship-care/care-features.mjs",
+      "sha256": "f493b01ff79218c4784fac37e4640068163601a7be7189c69fe7e34acb9ec06a"
+    },
+    {
+      "file": "experiences/relationship-care/care-sync.mjs",
+      "sha256": "d7249609e9b9409a9da0ddc200ee32d99ec551a4c878feefad6ee2a1c8335d23"
+    },
+    {
+      "file": "experiences/relationship-care/account.mjs",
+      "sha256": "431f31c77db137cfb704da1c4ce2cdc7d2d024465a32521dd2be2ed04c3d8084"
+    },
+    {
+      "file": "experiences/relationship-care/care-account-view.mjs",
+      "sha256": "703dbc8408be5a1de3a9994c397eab6976ce32118e7ab98d0833efbf53ea6fdf"
+    },
+    {
+      "file": "experiences/relationship-care/care-focus.mjs",
+      "sha256": "46925af7dec27bb5e3897ec116a5dbc04b66346f14e2c7f8864d453ff3a58fbb"
+    },
+    {
+      "file": "experiences/relationship-care/care-context.mjs",
+      "sha256": "6686fd69244bbefc7bc67e0696a3f60777796384443ec8596f8175ca22b58cb4"
+    },
+    {
+      "file": "experiences/relationship-care/care-push.mjs",
+      "sha256": "65c56c538c5f331983e8508686f0fedac454630b9d697dbd1850dd409a13d4e2"
+    },
+    {
+      "file": "experiences/relationship-care/care-sw.js",
+      "sha256": "545c6dcf565d1ea2beabfa10af5b97c2923b6c500a6d54159789028d43bfdd81"
+    },
+    {
+      "file": "experiences/relationship-care/manifest.webmanifest",
+      "sha256": "ad8120283e9116e58791dbdbbe57114017c880667928ae54498390e8bc194603"
+    },
+    {
+      "file": "experiences/relationship-care/care-planner.mjs",
+      "sha256": "f0e272b7d3ec91295d9aea1428fa01112e96d9ce4a85c4975c5667c707e0d892"
+    },
+    {
+      "file": "experiences/relationship-care/care-personalization.mjs",
+      "sha256": "e89818afc40224f0a1138f385d2b41956b9188053de37f22942a7b1aa0d9a7ed"
+    },
+    {
+      "file": "experiences/relationship-care/care-support.mjs",
+      "sha256": "5f4754b9e72d79a6be6ac5c895c93b9a74fff58a2092788392e27c409dd1aa6f"
+    },
+    {
+      "file": "experiences/relationship-care/care-followup.js",
+      "sha256": "67a1a7ab846f8f442f81f6e4c5d3eb850150e1de8f144fabdc5171d70ebad864"
+    },
+    {
+      "file": "experiences/relationship-care/care-outcomes.mjs",
+      "sha256": "5206d7826c5277a71e0abc9b26e16de53f5fa26f91027a3f55355d8b3b22ea69"
+    },
+    {
+      "file": "experiences/relationship-care/memory-card.mjs",
+      "sha256": "bb49f5040ad923a8e779e3b4afbf8f8e0e663ab99b8d3206c53c4250bcd7133b"
+    },
+    {
+      "file": "experiences/relationship-care/memory-theme.mjs",
+      "sha256": "e1796bc47147001e61f3bdd1e19d12659c11158fd657efc1d6aa8feb6b1150f8"
+    },
+    {
+      "file": "experiences/relationship-care/care-contact-import.mjs",
+      "sha256": "abe5849951f85c8d56ddf6cd6760d0c1406274fc5d2b5a204bad2c7f0b68e893"
+    },
+    {
+      "file": "experiences/relationship-care/care-signal-view.mjs",
+      "sha256": "0ac3b587c4713590590fe12d77c8a92226aeb199f5243a34a58f5e19a5fc8b31"
+    },
+    {
       "file": "experiences/relationship-care/care-transient-session.mjs",
-      "sha256": "83ec1ef8abc07bcab04d8c1c3ac982b7daff786e09aeed627e6164e68bcdaf20"
+      "sha256": "583ff4b6b4b98f0e9127c713e93efe34c0a0da8d1a623d363d1e93d238bba064"
+    },
+    {
+      "file": "experiences/relationship-care/care-upcoming.mjs",
+      "sha256": "b313e1706efefb2f9981f1672e6291421f1fa640f646f6de2499f273f8eaf9af"
+    },
+    {
+      "file": "experiences/relationship-care/care-today.mjs",
+      "sha256": "8bb2bdf53e5ec6c2dfe65e22916840aaea251e02fcf615ce2e553b6fe87ffb18"
+    },
+    {
+      "file": "experiences/relationship-care/care-ledger.mjs",
+      "sha256": "8f770200b7fea4148af040410e4cfe1a754b5b2a6152038361997c98c334ce27"
+    },
+    {
+      "file": "experiences/relationship-care/care-amount.mjs",
+      "sha256": "46ce9393b8de2e83e1d269c4d89c14ae412005bfa5dac22a0181af7e2b84f39a"
+    },
+    {
+      "file": "experiences/relationship-care/care-memorial.mjs",
+      "sha256": "afcdf2c5b6ecb6b7bb0c0468f836ed2b028391e75696bcb5a448afc20c3f9fc5"
+    },
+    {
+      "file": "experiences/relationship-care/care-gift.mjs",
+      "sha256": "311ba469e05bd4916937e64f25391fa1ffd27f9ad6166b9704cca4929492cdd7"
+    },
+    {
+      "file": "experiences/relationship-care/assets/icon192.png",
+      "sha256": "2f109a2b463ba8402d9c86aa1cc3f7c97c26ac214c39a80400b1710d1d74a2d2"
+    },
+    {
+      "file": "experiences/relationship-care/assets/icon512.png",
+      "sha256": "2b741257987f1a193fd616648084d83a8f4096c324670792a970aac37b382309"
+    },
+    {
+      "file": "experiences/relationship-care/assets/apple-touch-icon180.png",
+      "sha256": "798397a679c978d276fa976d0bb60be89eae5d744ec30ea1138dfaa203cfcac0"
+    },
+    {
+      "file": "experiences/relationship-care/assets/badge-check.webp",
+      "sha256": "9cf54368ec871bc8f1b645ca2dfda0ff88d6dd565c3d27b1dd9b98dc5e2bb645"
+    },
+    {
+      "file": "experiences/relationship-care/assets/badge-cream.webp",
+      "sha256": "5336c1eca815b403ad0348bfde1573dda2367fab4996ea099c2daf03015f15be"
+    },
+    {
+      "file": "experiences/relationship-care/assets/InterTight-Bold.ttf",
+      "sha256": "1ba0c5d0bfd19b5e1171fcbb4e83235331093fb5060bd556ceb1b10c74e4b4ca"
+    },
+    {
+      "file": "experiences/relationship-care/assets/InterTight-LICENSE.txt",
+      "sha256": "50240ab035cf1b6b3307940235481d515c4b6de3ab1fa843dbe59e7892cb9d58"
+    },
+    {
+      "file": "experiences/relationship-care/assets/slab-blush-long.webp",
+      "sha256": "8249fb7023fd51806045e8db93999c0ae24ae9ba09d2f57e9f6712d632b9a899"
+    },
+    {
+      "file": "experiences/relationship-care/assets/slab-coral-long.webp",
+      "sha256": "d58a4c8912eba6972ef1a38a7f701b7d841970a164524d41f267984949686849"
+    },
+    {
+      "file": "experiences/relationship-care/assets/slab-cream-long.webp",
+      "sha256": "84569abd7fed8e954281cd109f19def8288321c41c8bbbe3f8804208fe43f6ac"
+    },
+    {
+      "file": "experiences/relationship-care/assets/sticker-check.webp",
+      "sha256": "255e2696f9c008a1d6e220d0452b03b7fe5aaf649c78095ec0c6ef738f6620b0"
+    },
+    {
+      "file": "experiences/relationship-care/assets/sticker-envelope.webp",
+      "sha256": "e157638a16caacb08a98131c50c6aa7024192f1b2d058b64d10e7c252504cf7f"
+    },
+    {
+      "file": "experiences/relationship-care/assets/sticker-person.webp",
+      "sha256": "b26e20a40385723a37d61c9b6632f686a7fa6cc1f71dfcc2c3000b1255b9d2ae"
+    },
+    {
+      "file": "experiences/relationship-care/assets/sticker-time.webp",
+      "sha256": "c8b0931c96f1bf654e9f05136a768ea75b96687421e701f826625db3a9906c22"
+    },
+    {
+      "file": "experiences/relationship-care/assets/SUIT-LICENSE.txt",
+      "sha256": "30d101ee3c35ef629d622d933d261a27b2f60223e0a3b0f36791e569c2b9daa9"
+    },
+    {
+      "file": "experiences/relationship-care/assets/SUIT-Variable.woff2",
+      "sha256": "aa894a204d5a6fbae259dac6868d350cbd373a390caee0313f92946af741df23"
+    },
+    {
+      "file": "experiences/relationship-care/assets/synk-logo.svg",
+      "sha256": "cd4950d57eab280fe14b26d58cb78f416eaf5c1ae1f0fa130986dde9567f61f6"
+    },
+    {
+      "file": "experiences/relationship-care/assets/thread-shift.webp",
+      "sha256": "123cc5ccf392346e5beffc2f195c3b0315fddcfb24881b33fefdba110061d483"
+    },
+    {
+      "file": "experiences/relationship-care/assets/art/letter.webp",
+      "sha256": "040c6fa8de4fde844477b91d4fc303b1514957165c18fd0d4635ad931958cc2e"
+    },
+    {
+      "file": "experiences/relationship-care/assets/art/calendar.webp",
+      "sha256": "1dedecdaf9091f4443dc4544b6ec86d1fad1f5404d3067c59a362315d20bf1d0"
+    },
+    {
+      "file": "experiences/relationship-care/assets/art/piggy.webp",
+      "sha256": "51bfa8db77b5d635a3a8024b9f63c72c0de66a4f148f24e2140f2c880c554076"
+    },
+    {
+      "file": "experiences/relationship-care/assets/art/person.webp",
+      "sha256": "aa3aa5e9e159cd64915d4fe0272cc50d117c056d7e355dc0b166d1f53c07e510"
+    },
+    {
+      "file": "experiences/relationship-care/assets/art/bell.webp",
+      "sha256": "31174d7fa753fe3d1f8f821a2d6d01458988c03691e2a9825e587a3dab3c96e6"
+    },
+    {
+      "file": "experiences/relationship-care/assets/art/flower.webp",
+      "sha256": "67d9a6abc842df050feac46ade6c4048181918309219d9b960ab119355447587"
+    },
+    {
+      "file": "experiences/relationship-care/assets/art/bubble.webp",
+      "sha256": "994ff57a257d35621001cd37b417539b84eaae95a00afebf7662bba48597cda5"
+    },
+    {
+      "file": "experiences/relationship-care/assets/art/ribbon.webp",
+      "sha256": "711d2a96b937c130d77dfa8755197c84772b85cff8073a798a7cd393206d8690"
+    },
+    {
+      "file": "experiences/relationship-care/assets/art/care-note.webp",
+      "sha256": "4f1f9e4f4798d246674ffd2ef3f65346e08140aeae2994783a0d670d06ab5c78"
+    },
+    {
+      "file": "atlas/domain.js",
+      "sha256": "950ae931d129fe5c4aebc4900aad20cf491012d4f997146e27626634fc8fe64f"
+    },
+    {
+      "file": "atlas/ask.js",
+      "sha256": "dcca08349b9f01b4273571bbe973d38dbeb1ec73556aef96c2e2f8f984e48908"
+    },
+    {
+      "file": "atlas/vellum-expression.js",
+      "sha256": "a677829210a20b521aa341e0268cce4221f29ef495238e8f7ee5915a5779a237"
+    },
+    {
+      "file": "atlas/temper-outcomes.js",
+      "sha256": "a6ab147b062455c9f0df7fae662d91360d28840312d556f776fcc337c375d763"
+    },
+    {
+      "file": "experiences/synk-account/src/core.mjs",
+      "sha256": "fa34a9fb4c8715282f481c17c33428ae0d8bfe12ecb9d6d7d0a8d725c7a094b8"
+    },
+    {
+      "file": "experiences/synk-account/src/platform-entry.mjs",
+      "sha256": "48f39e2c57949005c5abe197b546e3518b8f3421e11b2b7b8786033b2e2712ac"
+    },
+    {
+      "file": "experiences/synk-account/src/product-account.mjs",
+      "sha256": "38111ca4a4f7c5f2161a0503d0797d235569cefd1492c77cacf979ae4b40ee5d"
+    },
+    {
+      "file": "experiences/synk-account/src/document-sync.mjs",
+      "sha256": "0da24831486febacd16b89b59c27df7d2b4f5ccb42f62d854f0344aba52407fb"
+    },
+    {
+      "file": "experiences/member-signal/signal.css",
+      "sha256": "6fc1f3c2944581e411eaac7dc11474f181254968237232feb068416ee6cd21ea"
+    },
+    {
+      "file": "experiences/member-signal/theme.js",
+      "sha256": "1cc7dc09c7a27f8b95ebacb5bb079c4c3ec1976866fde518d7589fcf6d9f82ab"
+    },
+    {
+      "file": "experiences/member-signal/assets/SUIT-Variable.woff2",
+      "sha256": "aa894a204d5a6fbae259dac6868d350cbd373a390caee0313f92946af741df23"
+    },
+    {
+      "file": "experiences/member-signal/assets/InterTight-Regular.woff2",
+      "sha256": "141691dedbf7ae404140c4666a7f654c5c9dceb3d9e7f1a3ba5aef84a6b093d5"
+    },
+    {
+      "file": "experiences/member-signal/assets/InterTight-Medium.woff2",
+      "sha256": "3f79a810283d78922a31ce5167f2875d40ae19ba8f7688110de0e63cfe359494"
+    },
+    {
+      "file": "experiences/member-signal/assets/InterTight-700.woff2",
+      "sha256": "e50c43780f95750d53a434731f49ed14251fd1038a757deabdcb9982b566566e"
+    },
+    {
+      "file": "experiences/member-signal/assets/DMMono-Medium.woff2",
+      "sha256": "69108e2080a3ffb271187d6d913a51b6faa4faf895d8cf15fc64879f8906cd8e"
+    },
+    {
+      "file": "experiences/member-signal/assets/SYNKArrow.woff2",
+      "sha256": "ab06bd2346b2632f508ee1c3baac448565f09ef5dde13b711ba16844ae3ba256"
+    },
+    {
+      "file": "experiences/member-signal/assets/synk-logo.svg",
+      "sha256": "cd4950d57eab280fe14b26d58cb78f416eaf5c1ae1f0fa130986dde9567f61f6"
+    },
+    {
+      "file": "experiences/member-signal/assets/synk-master-white.svg",
+      "sha256": "93fda4452fe066e2c6f5860a762ebbca53f1cddb883eb954a7b8422ed8490c22"
+    },
+    {
+      "file": "experiences/member-signal/assets/synk-master-dark.svg",
+      "sha256": "a6bb83e830fde79013ed1017cf53abfb9978a49157cea56acca3f8f9ffb439d1"
+    },
+    {
+      "file": "experiences/member-signal/assets/favicon.svg",
+      "sha256": "97ba5bb6e0c7036515a819ca5c71bae24b41a09eecf24fc66ded64abdf66bedf"
+    },
+    {
+      "file": "experiences/member-signal/assets/grain.svg",
+      "sha256": "8818b4a926e16a9501b0afb112caa2d4c3bfc36d1f953ac7f2b18e23d4a63dcb"
+    },
+    {
+      "file": "experiences/member-signal/assets/SUIT-OFL.txt",
+      "sha256": "30d101ee3c35ef629d622d933d261a27b2f60223e0a3b0f36791e569c2b9daa9"
+    },
+    {
+      "file": "experiences/member-signal/assets/InterTight-OFL.txt",
+      "sha256": "50240ab035cf1b6b3307940235481d515c4b6de3ab1fa843dbe59e7892cb9d58"
+    },
+    {
+      "file": "experiences/member-signal/assets/DMMono-OFL.txt",
+      "sha256": "2bada5ea45c3c63b7f1ea1f88ce9672c9e4f0c42b2c3b7378949084fe55a3066"
+    },
+    {
+      "file": "experiences/member-signal/signal.mjs",
+      "sha256": "90ea9ccc80a839e2583aba76bd7e4bf6606da0285b6fa486b94100b73b82be9a"
     }
   ],
   "files": [
     {
       "name": "index.html",
-      "bytes": 56593,
-      "sha256": "8525560b1011aa5a28ebb6e9d3c3999788823f651e77b9bbec3d1a177dd24c60"
+      "bytes": 57090,
+      "sha256": "3f870765caae2852afb99946b83401293fa622ce9a06e93991869c3135f659b5"
     },
     {
       "name": "style.css",
-      "bytes": 29687,
-      "sha256": "84a1027a3203d01f6147ab03140d76e6ea45fdf4c5b3bdb2086948864b642e13"
+      "bytes": 30292,
+      "sha256": "dac2f92e6a1754a38bf91d30d9a8ab909de3fbbb8864c78a9fe94f23e972dd98"
     },
     {
       "name": "app.mjs",
@@ -30,8 +350,8 @@
     },
     {
       "name": "model.mjs",
-      "bytes": 74526,
-      "sha256": "64ec1105baa6bcf7b30a2a5d6301e79c0032dfefe5b1d0d850893c7ffdb68b33"
+      "bytes": 75443,
+      "sha256": "74b9a631a9803de6966b76cdc01a7cc365214bd4de9a990e740e4d85e921dc2d"
     },
     {
       "name": "lunar.mjs",
@@ -40,13 +360,13 @@
     },
     {
       "name": "care-features.mjs",
-      "bytes": 13433,
-      "sha256": "71fe8c6d249e2be43be307fb5e6580a075aa03d3b71ab4c70e8f08548ef56aa2"
+      "bytes": 13439,
+      "sha256": "f493b01ff79218c4784fac37e4640068163601a7be7189c69fe7e34acb9ec06a"
     },
     {
       "name": "care-sync.mjs",
-      "bytes": 958,
-      "sha256": "1124e20c62bb6f3c02bcf079787954d0d52783651843903644da275530cfabb6"
+      "bytes": 949,
+      "sha256": "5bd43008806e714f6dd757020183a6f32068e97c61e01458df9ed0562ef07086"
     },
     {
       "name": "account.mjs",
@@ -60,8 +380,8 @@
     },
     {
       "name": "care-focus.mjs",
-      "bytes": 8888,
-      "sha256": "90aa7e7ff0fc89f9b57eeebef90b6410bea6edb708a0d6b59245116d4ed3ab69"
+      "bytes": 8991,
+      "sha256": "b6d50199908e28097356c0c2d14b0c495167f3a7ad9ef37e20b40604335007c8"
     },
     {
       "name": "care-context.mjs",
@@ -80,8 +400,8 @@
     },
     {
       "name": "manifest.webmanifest",
-      "bytes": 512,
-      "sha256": "44f56419df7229929689f6799f5b8f65188f3bcda01ada6a226fb3a065efdee0"
+      "bytes": 496,
+      "sha256": "ad8120283e9116e58791dbdbbe57114017c880667928ae54498390e8bc194603"
     },
     {
       "name": "care-planner.mjs",
@@ -100,13 +420,13 @@
     },
     {
       "name": "care-followup.js",
-      "bytes": 3254,
-      "sha256": "08c9c10efb3915baa71f74519756f9af373a5914d811c5656dd286a43f4e3c41"
+      "bytes": 3213,
+      "sha256": "67a1a7ab846f8f442f81f6e4c5d3eb850150e1de8f144fabdc5171d70ebad864"
     },
     {
       "name": "care-outcomes.mjs",
-      "bytes": 1191,
-      "sha256": "ade2d80668f90bf916c25109be379271d007fcd5c2de10727e8a1d5d8b8bfbe8"
+      "bytes": 1176,
+      "sha256": "8036a7ce71bb42f4c6e929b40a109a4fcc46fd29f40251591f4f72375a13d747"
     },
     {
       "name": "memory-card.mjs",
@@ -115,8 +435,8 @@
     },
     {
       "name": "memory-theme.mjs",
-      "bytes": 403,
-      "sha256": "655ca74bfe2cb6b0cef057c2565f19657fa5f301e089d4d804984b3a1978f815"
+      "bytes": 383,
+      "sha256": "e1796bc47147001e61f3bdd1e19d12659c11158fd657efc1d6aa8feb6b1150f8"
     },
     {
       "name": "care-contact-import.mjs",
@@ -125,38 +445,43 @@
     },
     {
       "name": "care-signal-view.mjs",
-      "bytes": 24547,
-      "sha256": "3b5bf5423edf47fc99104ca9fcec471e3ba94c27c7e98a85b6462dc21e1fc023"
+      "bytes": 24751,
+      "sha256": "0ac3b587c4713590590fe12d77c8a92226aeb199f5243a34a58f5e19a5fc8b31"
+    },
+    {
+      "name": "care-transient-session.mjs",
+      "bytes": 9390,
+      "sha256": "583ff4b6b4b98f0e9127c713e93efe34c0a0da8d1a623d363d1e93d238bba064"
     },
     {
       "name": "care-upcoming.mjs",
-      "bytes": 11531,
-      "sha256": "edd4f3749c058260245dd240e69b3434e4bcfb4c2cbb3f101a8c1902434ee110"
+      "bytes": 11687,
+      "sha256": "b313e1706efefb2f9981f1672e6291421f1fa640f646f6de2499f273f8eaf9af"
     },
     {
       "name": "care-today.mjs",
-      "bytes": 13239,
-      "sha256": "8f5fc9e02d4e858f2a0d2ec02c8dd693f5cd4ca8cc5161fbf7679dcb19eda702"
+      "bytes": 13415,
+      "sha256": "8bb2bdf53e5ec6c2dfe65e22916840aaea251e02fcf615ce2e553b6fe87ffb18"
     },
     {
       "name": "care-ledger.mjs",
-      "bytes": 25155,
-      "sha256": "635abcdf4044472a708edcc42bc832478537039055611e93d36651d05c64c1c3"
+      "bytes": 25478,
+      "sha256": "8f770200b7fea4148af040410e4cfe1a754b5b2a6152038361997c98c334ce27"
     },
     {
       "name": "care-amount.mjs",
-      "bytes": 9432,
-      "sha256": "da76ead5627f741bba0c45ecc74dbcb2ec9df871a501dc69f6985a4ef102f7a7"
+      "bytes": 9538,
+      "sha256": "46ce9393b8de2e83e1d269c4d89c14ae412005bfa5dac22a0181af7e2b84f39a"
     },
     {
       "name": "care-memorial.mjs",
-      "bytes": 12950,
-      "sha256": "9f3da195457a73306ef4046658f941cc9390d24c08f17c3d5adecf774400372f"
+      "bytes": 13127,
+      "sha256": "afcdf2c5b6ecb6b7bb0c0468f836ed2b028391e75696bcb5a448afc20c3f9fc5"
     },
     {
       "name": "care-gift.mjs",
-      "bytes": 8222,
-      "sha256": "023568e5c42357bc71645dc479c5bacc3e9b71379e5fae08ebafb1ec09824a47"
+      "bytes": 8332,
+      "sha256": "311ba469e05bd4916937e64f25391fa1ffd27f9ad6166b9704cca4929492cdd7"
     },
     {
       "name": "assets/icon192.png",
@@ -190,8 +515,8 @@
     },
     {
       "name": "assets/InterTight-LICENSE.txt",
-      "bytes": 4476,
-      "sha256": "7bb9fbf670a56dcfbb1889314d248fa21c92acf2548ae42c08a67788ea50336c"
+      "bytes": 4383,
+      "sha256": "50240ab035cf1b6b3307940235481d515c4b6de3ab1fa843dbe59e7892cb9d58"
     },
     {
       "name": "assets/slab-blush-long.webp",
@@ -230,8 +555,8 @@
     },
     {
       "name": "assets/SUIT-LICENSE.txt",
-      "bytes": 4473,
-      "sha256": "6d13f474c0732e3e2269bd2cc66df5ce0cbaba0b0e8836b0acfaf85309af72e9"
+      "bytes": 4380,
+      "sha256": "30d101ee3c35ef629d622d933d261a27b2f60223e0a3b0f36791e569c2b9daa9"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -240,8 +565,8 @@
     },
     {
       "name": "assets/synk-logo.svg",
-      "bytes": 10465,
-      "sha256": "66456831e788db171e0ee0df4df96e9b4a9efa6a313af246b799be08d8e56f36"
+      "bytes": 10353,
+      "sha256": "cd4950d57eab280fe14b26d58cb78f416eaf5c1ae1f0fa130986dde9567f61f6"
     },
     {
       "name": "assets/thread-shift.webp",
@@ -300,43 +625,43 @@
     },
     {
       "name": "vendor/atlas/ask.js",
-      "bytes": 12169,
-      "sha256": "a0a3241fa6ddb219e371cc87c84dceff27bbf35222d9f3c96ccf35b5e27d6f93"
+      "bytes": 13332,
+      "sha256": "dcca08349b9f01b4273571bbe973d38dbeb1ec73556aef96c2e2f8f984e48908"
     },
     {
       "name": "vendor/atlas/vellum-expression.js",
-      "bytes": 6568,
-      "sha256": "0481ef1aaf675f1d1b83eba161b165baad0072e6f926ee18d44a714fdbc77c2f"
+      "bytes": 6493,
+      "sha256": "a677829210a20b521aa341e0268cce4221f29ef495238e8f7ee5915a5779a237"
     },
     {
       "name": "vendor/atlas/temper-outcomes.js",
-      "bytes": 19550,
-      "sha256": "ad19fc96aeb68e4ebce6f4cdc39b3c3a68ef439c5c836804760c00ea9764c3e1"
+      "bytes": 19440,
+      "sha256": "a6ab147b062455c9f0df7fae662d91360d28840312d556f776fcc337c375d763"
     },
     {
       "name": "vendor/account/core.mjs",
-      "bytes": 11757,
-      "sha256": "d6b15c88872dcf80d48fb2303a35487c21be0ee4428aa469195ae088bfca20e2"
+      "bytes": 12763,
+      "sha256": "fa34a9fb4c8715282f481c17c33428ae0d8bfe12ecb9d6d7d0a8d725c7a094b8"
     },
     {
       "name": "vendor/account/platform-entry.mjs",
-      "bytes": 6178,
-      "sha256": "9ff73f44f6b33f13ba393f324e4b97c3a335fec8a8347d46d2239f845eed5288"
+      "bytes": 6137,
+      "sha256": "48f39e2c57949005c5abe197b546e3518b8f3421e11b2b7b8786033b2e2712ac"
     },
     {
       "name": "vendor/account/product-account.mjs",
-      "bytes": 31786,
-      "sha256": "0ea2f58d9c91a3cfbbc90c1ac6c4dd3f79c0f222fa2fd6762108b43768559602"
+      "bytes": 42772,
+      "sha256": "38111ca4a4f7c5f2161a0503d0797d235569cefd1492c77cacf979ae4b40ee5d"
     },
     {
       "name": "vendor/account/document-sync.mjs",
-      "bytes": 28731,
-      "sha256": "eaeb54219bac337e5d64ab81e724b973587c68a188156c8ad75024f32417b119"
+      "bytes": 28694,
+      "sha256": "0da24831486febacd16b89b59c27df7d2b4f5ccb42f62d854f0344aba52407fb"
     },
     {
       "name": "signal/signal.css",
-      "bytes": 34959,
-      "sha256": "8447909dd1433f42aaeded1f569457534af6a72db8a75d6aadc404115df496c6"
+      "bytes": 34194,
+      "sha256": "6fc1f3c2944581e411eaac7dc11474f181254968237232feb068416ee6cd21ea"
     },
     {
       "name": "signal/theme.js",
@@ -379,6 +704,21 @@
       "sha256": "cd4950d57eab280fe14b26d58cb78f416eaf5c1ae1f0fa130986dde9567f61f6"
     },
     {
+      "name": "signal/assets/synk-master-white.svg",
+      "bytes": 39762,
+      "sha256": "93fda4452fe066e2c6f5860a762ebbca53f1cddb883eb954a7b8422ed8490c22"
+    },
+    {
+      "name": "signal/assets/synk-master-dark.svg",
+      "bytes": 39762,
+      "sha256": "a6bb83e830fde79013ed1017cf53abfb9978a49157cea56acca3f8f9ffb439d1"
+    },
+    {
+      "name": "signal/assets/favicon.svg",
+      "bytes": 36634,
+      "sha256": "97ba5bb6e0c7036515a819ca5c71bae24b41a09eecf24fc66ded64abdf66bedf"
+    },
+    {
       "name": "signal/assets/grain.svg",
       "bytes": 304,
       "sha256": "8818b4a926e16a9501b0afb112caa2d4c3bfc36d1f953ac7f2b18e23d4a63dcb"
@@ -395,8 +735,8 @@
     },
     {
       "name": "signal/assets/DMMono-OFL.txt",
-      "bytes": 4391,
-      "sha256": "febfd2b42308d5327ade2884aed777da3d2decd2c53d574c43e603443d70c5b2"
+      "bytes": 4484,
+      "sha256": "2bada5ea45c3c63b7f1ea1f88ce9672c9e4f0c42b2c3b7378949084fe55a3066"
     },
     {
       "name": "signal/signal.mjs",
@@ -407,50 +747,11 @@
       "name": "config.json",
       "bytes": 598,
       "sha256": "fe7beff798ad4b4d4c03d0c9c66b67c8d2bd9f173e209d3bd87d6c5a035a9ca8"
-    },
-    {
-      "name": "care-transient-session.mjs",
-      "bytes": 9212,
-      "sha256": "83ec1ef8abc07bcab04d8c1c3ac982b7daff786e09aeed627e6164e68bcdaf20"
     }
   ],
   "limitations": {
     "transcription": "PC local app only",
     "pushWhenClosed": "Requires deployed push service, account opt-in, browser permission and supported device",
     "realLoginVerified": false
-  },
-  "composition": {
-    "kind": "selective-public-overlay",
-    "base": {
-      "repository": "synk-policy",
-      "commit": "16a107568af698fd2adb3eed195d2a9efbe48856",
-      "prefix": "care/",
-      "inheritedManifestSha256": "9b89e8fd236e8e479c7be169bfe4bc1a11be9d0f47025f12f0fb37286e685212",
-      "sourceFilesInInheritedManifest": "Historical receipt only; not asserted as inputs to this composition."
-    },
-    "retainedPayloadFiles": 77,
-    "sourceOutputs": [
-      {
-        "source": "experiences/relationship-care/app.mjs",
-        "output": "app.mjs",
-        "transform": "Official prepare-care-public: '/member-signal/signal.mjs' to './signal/signal.mjs'."
-      },
-      {
-        "source": "experiences/relationship-care/care-transient-session.mjs",
-        "output": "care-transient-session.mjs",
-        "transform": "Byte-for-byte copy."
-      }
-    ],
-    "entry": {
-      "output": "index.html",
-      "transform": "Official versionPublicEntry on pinned HTML; original CSP and config retained.",
-      "versionFunctionSha256": "eacabc37e30d66fe45844485e953245d1c84545374b0022bfc930135bddb4479"
-    },
-    "builder": {
-      "path": "tools/prepare-care-public.mjs",
-      "sha256": "5211e4e358b42033e00d4b669b1a81826dc8e608e7b89fe9213f040f2b21b0d5"
-    },
-    "receiptSemantics": "files describes all 80 shipped payloads. sourceFiles describes only the two new authored inputs; the remaining payloads come from the exact pinned public artifact, not current canonical source.",
-    "recipeSha256": "df006d4212c50961bcab23cb9cbc843943c73f153928c0a1dca1794a75ebfda2"
   }
 }

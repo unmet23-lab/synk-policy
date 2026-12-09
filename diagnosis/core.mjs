@@ -5,7 +5,7 @@ import {
   ACADEMY_DAYS, ACADEMY_METRICS, ACADEMY_PROMPT_TASKS, SHIFT_TARGETS, SHIFT_VOICE, SHIFT_SETUP, SHIFT_MASCOT_BRIEF,
   PRODUCTS, BUDGET_NOTES, MARKETING_MATERIALS, MARKETING_FUNNEL, MARKETING_14_DAYS, FIT_CAT, FIT_PLACE, FIT_BUDGET, FIT_BUDGET_BY_ROLE,
   SOURCE_SERVICE, CONSENT_VERSION, HANDOFF_DAYS,
-} from './data.mjs?v=1';
+} from './data.mjs?v=32ed12b6bd50';
 
 export const KEYS = QUESTIONS.map((q) => q.key);
 const listOf = (key) => QUESTIONS.find((q) => q.key === key)?.list || [];
@@ -139,7 +139,7 @@ function academySections(pick) {
   return [
     { heading: '1일차~7일차 적용 체크리스트', items: ACADEMY_DAYS[pick.bottleneck].map((x, i) => `${i + 1}일차: ${x}`), checklist: true },
     { heading: '측정 지표', items: ACADEMY_METRICS },
-    { heading: '바로 붙여 쓰는 첫 자동화 요청문', items: prompt, block: true },
+    { heading: '바로 붙여 쓰는 첫 자동화 프롬프트', items: prompt, block: true },
   ];
 }
 

@@ -4,7 +4,7 @@ import {
   PRODUCTS, DIRECTIONS, DISPLAY_DIRECTIONS, PHOTO_DIRECTIONS, MATERIALS, WARNINGS, NOTICES, REASONS, CAT_REASONS,
   BUDGET_SHORT_TARGETS, BUDGET_SHORT_TAILS, PRICE_NOTE, LEGACY_BUDGETS,
 } from './data.mjs?v=4b3b0ba120f1';
-import { auditText } from './audit.mjs?v=2';
+import { auditText } from './audit.mjs?v=5416d942ac15';
 
 const ids = (list) => list.map((x) => x.id);
 const labelOf = (list, id) => list.find((x) => x.id === id)?.label || '';

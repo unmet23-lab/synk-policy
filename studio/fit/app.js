@@ -1,15 +1,15 @@
 import { STORE_KEY, REQUEST_URL, CATEGORIES, INDUSTRIES, PLACES, BUDGETS, FEELS, NOTICES } from './data.mjs?v=4b3b0ba120f1';
 import {
   cleanPick, isComplete, isDimBudget, resultOf, memoOf, makeStore, whatLabel, labelOf, auditRequestText, requestUrlOf,
-} from './core.mjs?v=875351f7e3fc';
+} from './core.mjs?v=840efafcd454';
 import {
   AUDIT_URL, AUDIT_TIMEOUT_MS, AUDIT_LIMITS, HOOK_LABELS, AUDIT_UNCHECKED_LINE, AUDIT_NONE_LINE, AUDIT_MAIL_FAILED,
   checkAuditForm, auditRequestBody, normalizeServerAudit, settleAudit, freshAuditState, auditAfterPick, auditText,
-} from './audit.mjs?v=2';
+} from './audit.mjs?v=5416d942ac15';
 import {
   HANDOFF_REDEEM_URL, HANDOFF_REVOKED_KEY, EMPTY_STATUSES, parseDiagnosisHandoff, redeemDiagnosisHandoff, applyDiagnosisHandoff,
   cleanHandoffUrl, handoffRevoked, revokedStore,
-} from './handoff.mjs?v=50104340abab';
+} from './handoff.mjs?v=0785c70b8281';
 
 const app = document.getElementById('app');
 

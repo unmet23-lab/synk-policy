@@ -1,12 +1,12 @@
 /* 60초 AI·마케팅 진단 화면: 네 물음 → 1순위 경로 · 사다리 · 실물 준비서 1장 · 동의 기반 이어받기 */
-import { COPY, QUESTIONS, PATHS, STORE_KEY, HANDOFF_SESSION_KEY, STUDIO_FIT_STORE_KEY } from './data.mjs?v=1';
+import { COPY, QUESTIONS, PATHS, STORE_KEY, HANDOFF_SESSION_KEY, STUDIO_FIT_STORE_KEY } from './data.mjs?v=32ed12b6bd50';
 import {
   cleanPick, isComplete, recommendLadder, buildDeliverable, buildHandoffPayload, makeStore, freshState, firstOpenStep,
   idempotencyKeyOf, nextUrlOf, newNonce, withdrawnState, addOrphan, dropOrphan, expiresAtOf,
-} from './core.mjs?v=1';
+} from './core.mjs?v=2877270b5b18';
 import {
   requestHandoff, withdrawHandoff, handoffRequestBody, writeSessionRecord, markRevoked,
-} from './handoff-client.mjs?v=1';
+} from './handoff-client.mjs?v=3a08919aa4ea';
 
 const app = document.getElementById('app');
 

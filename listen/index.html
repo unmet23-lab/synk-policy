@@ -1,39 +1,88 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SYNK Radio — 방송을 마쳤어요</title>
-<meta name="description" content="해 질 녘 마당의 SYNK Radio는 2026년 10월에 방송을 마쳤어요. 그동안 함께 들어 주셔서 고마워요.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SYNK Radio 방송 종료 안내 | SYNK PULSE</title>
+<meta name="description" content="SYNK Radio는 2026년 10월을 끝으로 24시간 방송을 종료했습니다. 그동안 함께해 주셔서 감사합니다.">
 <meta name="robots" content="noindex">
+<meta name="synk-visit-scope" content="excluded">
 <link rel="canonical" href="https://synk.im/listen/">
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SYNK PULSE">
-<meta property="og:title" content="SYNK Radio — 방송을 마쳤어요">
-<meta property="og:description" content="해 질 녘 마당의 SYNK Radio는 2026년 10월에 방송을 마쳤어요. 그동안 함께 들어 주셔서 고마워요.">
+<meta property="og:title" content="SYNK Radio — 방송 종료 안내">
+<meta property="og:description" content="SYNK Radio는 2026년 10월을 끝으로 24시간 방송을 종료했습니다.">
 <meta property="og:url" content="https://synk.im/listen/">
 <meta property="og:image" content="https://synk.im/assets/pulse-radio-courtyard-20260919.webp">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="해 질 녘 한옥 마당의 평상에서 나란히 쉬는 마린, 몽글, 까몽과 하늘의 작은 연">
+<meta property="og:image:alt" content="SYNK PULSE 라디오 마당 일러스트">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="/assets/synk-precision.svg">
 <link rel="preload" href="/assets/suit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/brand-tokens.css?v=8cc3110a0dec"><link rel="stylesheet" href="/assets/loom.css?v=c1fd8f40888f">
-<link rel="stylesheet" href="/style.css?v=29441fe899c2"><link rel="stylesheet" href="/listen/listen.css?v=c82306035387">
-<link rel="stylesheet" href="/detail-finish.css?v=c1695402b931">
-<link rel="stylesheet" href="/micro-finish.css?v=b5bba46eda28">
-<link rel="stylesheet" href="/presence.css?v=93ed36da1772">
+<style>
+  @font-face{font-family:'SUIT Variable';src:url('/assets/suit.woff2') format('woff2');font-weight:100 900;font-display:swap}
+  @font-face{font-family:'Inter Tight';src:url('/assets/inter-tight.ttf') format('truetype');font-weight:400;font-display:swap}
+  @font-face{font-family:'Inter Tight';src:url('/assets/inter-tight-bold.ttf') format('truetype');font-weight:600 900;font-display:swap}
+  :root{--bg:#0A0A0A;--panel:#121212;--ink:#FFFFFF;--muted:#A3A3A3;--line:rgba(255,255,255,.12);--accent:#FED027}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 16px/1.68 'Inter Tight','SUIT Variable',system-ui,-apple-system,sans-serif;letter-spacing:-.015em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  .skip{position:absolute;left:-9999px}
+  .skip:focus{left:16px;top:16px;z-index:20;padding:10px 14px;background:#FFFFFF;color:#0A0A0A;border-radius:6px;text-decoration:none;font-weight:700}
+  .shell{width:100%;max-width:960px;margin:0 auto;padding:0 24px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-bottom:1px solid var(--line)}
+  .brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+  .brand img{display:block;height:20px;width:auto}
+  .brand span{font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--muted)}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500}
+  .back:hover{color:#FFFFFF}
+  main{flex:1;padding:64px 0}
+  .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center}
+  .eyebrow{display:inline-block;margin:0 0 14px;font-size:12px;font-weight:600;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+  h1{margin:0 0 18px;font-size:clamp(34px,5.5vw,56px);font-weight:780;line-height:1.1;letter-spacing:-.04em}
+  .lead{margin:0 0 28px;font-size:17px;color:#D4D4D4;font-weight:360;max-width:34em}
+  .cta{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:6px;background:#FFFFFF;color:#0A0A0A;text-decoration:none;font-size:15px;font-weight:700;border:1px solid #FFFFFF;transition:background .15s,border-color .15s}
+  .cta:hover{background:var(--accent);border-color:var(--accent)}
+  .caption{margin:20px 0 0;font-size:14px;color:var(--muted)}
+  .frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .frame img{display:block;width:100%;height:auto}
+  .band{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:15px;color:#D4D4D4}
+  .band a{color:#FFFFFF;font-weight:600;text-underline-offset:4px}
+  .band a:hover{color:var(--accent)}
+  footer{padding:24px 0 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:#FFFFFF}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr;gap:32px}main{padding:40px 0}}
+</style>
 </head>
 <body data-page="listen">
 <a class="skip" href="#listen-main">본문으로 바로 가기</a>
-<header class="listen-header shell"><a href="/studio/" class="listen-back"><span aria-hidden="true">←</span> PULSE로 돌아가기</a><img src="/assets/brand-pulse.webp?v=20260910-story" alt="SYNK PULSE" width="1359" height="360"></header>
+<header class="shell">
+  <a class="brand" href="/" aria-label="SYNK 홈"><img src="/assets/brand/synk-master-white.svg" alt="SYNK"><span>PULSE / RADIO</span></a>
+  <a href="/studio/" class="back"><span aria-hidden="true">←</span> PULSE로 돌아가기</a>
+</header>
 <main id="listen-main" class="shell" tabindex="-1">
-  <section class="listen-intro" aria-labelledby="listen-title">
-    <div class="listen-art"><img src="/assets/pulse-object.webp" alt="부드러운 코랄 펠트 헤드폰" width="832" height="1000"><span class="eyebrow">THANK YOU FOR LISTENING.</span></div>
-    <div class="listen-copy"><span class="eyebrow">SYNK PULSE / RADIO</span><h1 id="listen-title">방송을<br>마쳤어요</h1><p>해 질 녘 마당의 SYNK Radio는<br>2026년 10월에 24시간 방송을 마쳤어요.<br>그동안 함께 들어 주셔서 고마워요.</p><a class="primary-link" href="/studio/">PULSE 작품 보기 <span aria-hidden="true">↗</span></a><p class="listen-caption">몽글·까몽·마린의 음악과 이야기는 PULSE가 계속 만들어요.</p></div>
+  <section class="grid" aria-labelledby="listen-title">
+    <div>
+      <span class="eyebrow">THANK YOU FOR LISTENING</span>
+      <h1 id="listen-title">SYNK Radio 방송을<br>마쳤습니다.</h1>
+      <p class="lead">24시간 스트리밍을 이어 온 SYNK Radio는 2026년 10월을 끝으로 방송을 종료했습니다. 그동안 함께 들어 주셔서 진심으로 감사합니다.</p>
+      <a class="cta" href="/studio/">PULSE 작품 보러 가기 <span aria-hidden="true">↗</span></a>
+      <p class="caption">음악과 오리지널 콘텐츠는 SYNK PULSE에서 계속 이어집니다.</p>
+    </div>
+    <div class="frame">
+      <img src="/assets/pulse-radio-courtyard-20260919.webp" alt="SYNK PULSE 라디오 마당 일러스트" width="1280" height="720">
+    </div>
   </section>
-  <div class="listen-footer"><p>일상에서 편하게 듣는 음악과 이야기를 만듭니다</p><a class="line-link" href="/studio/">제작 협업·작품 이용·광고 문의 <span aria-hidden="true">↗</span></a></div>
+  <div class="band">
+    <span>브랜드 캠페인, 오리지널 콘텐츠, 제작 협업을 함께 만듭니다.</span>
+    <a href="/studio/">제작 협업 및 광고 문의 <span aria-hidden="true">↗</span></a>
+  </div>
 </main>
-<footer class="listen-copyright shell"><span>© 2026 SYNK PULSE</span><a href="/studio/">PULSE 홈페이지 <span aria-hidden="true">↗</span></a></footer>
+<footer class="shell">
+  <span>© 2026 SYNK PULSE</span>
+  <a href="/studio/">PULSE 홈페이지 <span aria-hidden="true">↗</span></a>
+</footer>
 </body>
 </html>
