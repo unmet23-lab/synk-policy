@@ -2,7 +2,7 @@
 <html lang="en" data-asset-base="/pulse/casting/"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="canonical" href="https://synk.im/en/pulse/casting/"><link rel="alternate" hreflang="ko" href="https://synk.im/pulse/casting/"><link rel="alternate" hreflang="en" href="https://synk.im/en/pulse/casting/"><link rel="alternate" hreflang="x-default" href="https://synk.im/pulse/casting/"><meta property="og:type" content="website"><meta property="og:url" content="https://synk.im/en/pulse/casting/"><meta property="og:title" content="SYNK PULSE Casting Book"><meta property="og:description" content="Explore SYNK PULSE's 2 virtual idol groups (8 artists), 3 exclusive solo models, 5 original characters, and bespoke brand-exclusive production with trained LoRA delivery, character sheets, and 10 interactive commercial perks."><meta property="og:image" content="https://synk.im/pulse/casting/assets/og.jpg?v=d3a7e4c99e67"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="/pulse/casting/assets/fonts/SYNKLatin-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/pulse/casting/assets/fonts/NotoSerifKR-300.woff2" as="font" type="font/woff2" crossorigin>
 <title>SYNK PULSE Casting Book</title>
 <meta name="description" content="Explore SYNK PULSE's 2 virtual idol groups (8 artists), 3 exclusive solo models, 5 original characters, and bespoke brand-exclusive production with trained LoRA delivery, character sheets, and 10 interactive commercial perks.">
-<link rel="icon" href="/pulse/casting/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/pulse/casting/assets/favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="/assets/v13/img/favicon.svg">
 <style>@font-face{font-family:'SUIT Variable';font-weight:100 900;font-display:swap;src:url(/pulse/casting/assets/fonts/SUIT-Variable.woff2) format('woff2');}@font-face{font-family:'SYNK Latin';font-style:normal;font-weight:100 549;font-display:swap;unicode-range:U+0020-007E,U+00A0-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2010-2024,U+2026-2027,U+2030-203A,U+20A9,U+20AC,U+2122,U+2212;src:url(/pulse/casting/assets/fonts/SYNKLatin-Regular.woff2) format('woff2');}@font-face{font-family:'SYNK Latin';font-style:normal;font-weight:550 649;font-display:swap;unicode-range:U+0020-007E,U+00A0-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2010-2024,U+2026-2027,U+2030-203A,U+20A9,U+20AC,U+2122,U+2212;src:url(/pulse/casting/assets/fonts/SYNKLatin-SemiBold.woff2) format('woff2');}@font-face{font-family:'SYNK Latin';font-style:normal;font-weight:650 1000;font-display:swap;unicode-range:U+0020-007E,U+00A0-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2010-2024,U+2026-2027,U+2030-203A,U+20A9,U+20AC,U+2122,U+2212;src:url(/pulse/casting/assets/fonts/SYNKLatin-Bold.woff2) format('woff2');}@font-face{font-family:'DM Mono';font-style:normal;font-weight:400 600;font-display:swap;unicode-range:U+0021-007E,U+00A0-00FF,U+2010-2027;src:url(/pulse/casting/assets/fonts/DMMono.ttf) format('truetype');}@font-face{font-family:'SYNK Serif';font-style:normal;font-weight:300;font-display:swap;src:url(/pulse/casting/assets/fonts/NotoSerifKR-300.woff2) format('woff2');}
 /* SYNK PULSE 캐스팅북 리디자인 — 2026-12-08 (승인 시안 docs/디자인/PULSE_캐스팅북_리디자인_20261208/style.css 이식)
@@ -222,6 +222,26 @@ body[data-view="model"] .hd-cta:hover,body[data-view="pkg"] .hd-cta:hover{backgr
 .char-name .lat{margin-left:8px;font-size:12.5px;font-weight:600;letter-spacing:.14em;color:var(--ink-3)}
 .char-desc{margin-top:8px;margin-bottom:18px;max-width:620px;font-size:15px;line-height:1.68;color:var(--ink-2)}
 .char-fig .btn{margin-top:auto;align-self:flex-start}
+
+/* 오리지널 5종 공식 쇼츠: 캐릭터 격자 아래 글자만의 2열 판 (1px 헤어라인, 0px, 바깥 그림 없음) */
+.shorts{margin-top:clamp(40px,4.4vw,60px);padding-top:clamp(20px,2.2vw,28px);border-top:1px solid var(--hair-strong)}
+.sh-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px clamp(24px,3vw,48px)}
+.sh-txt{min-width:0;flex:1 1 360px}
+.sh-k{font:600 11.5px/1.2 var(--lat);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.sh-h{margin-top:10px;font:300 clamp(22px,2.2vw,28px)/1.28 var(--serif);letter-spacing:-.025em}
+.sh-lede{margin-top:8px;max-width:600px;font-size:14.5px;line-height:1.65;color:var(--ink-2)}
+.sh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(20px,2.4vw,28px);border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
+.sh-card{display:flex;flex-direction:column;min-width:0;padding:clamp(18px,2vw,26px);background:var(--paper);border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.sh-meta{font:500 12px/1.2 var(--mono);letter-spacing:.06em;color:var(--ink-3)}
+.sh-t{margin-top:12px;font:600 18px/1.4 var(--sans);color:var(--ink)}
+.sh-p{margin-top:8px;margin-bottom:18px;font-size:14.5px;line-height:1.65;color:var(--ink-2)}
+.sh-link{margin-top:auto;align-self:flex-start}
+.sh-ch span[aria-hidden],.sh-link span[aria-hidden]{transform:none}
+.sh-ch:hover span[aria-hidden],.sh-link:hover span[aria-hidden]{transform:translate(2px,-2px)}
+@media (max-width:640px){
+  .sh-grid{grid-template-columns:minmax(0,1fr)}
+  .sh-ch{white-space:normal}
+}
 
 /* 길목 배너: 목록 끝에서 맞춤 제작으로 잇는 한 줄 판 (스톤 바탕, 헤어라인, 0px) */
 .bes-bridge{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"txt th" "act th";align-items:center;gap:18px clamp(24px,3vw,48px);margin-top:clamp(32px,3.4vw,48px);padding:clamp(20px,2.4vw,28px) clamp(20px,2.6vw,32px);background:var(--surface);border-top:1px solid var(--hair-strong);border-bottom:1px solid var(--hair)}
@@ -1545,6 +1565,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <button type="button" class="btn line" data-inq="bito">Inquire for Bito <span aria-hidden="true">→</span></button>
             </figcaption>
           </figure>
+        </div>
+        <div class="shorts" role="region" aria-labelledby="sh-h">
+          <div class="sh-head">
+            <div class="sh-txt">
+              <p class="sh-k">OFFICIAL SHORTS</p>
+              <h3 class="sh-h" id="sh-h">SYNK Original 5 Shorts</h3>
+              <p class="sh-lede">Unbroken 60fps 3D stop-motion shorts starring all five workshop characters together.</p>
+            </div>
+            <a class="btn line sm sh-ch" href="https://www.youtube.com/@synkoriginals" target="_blank" rel="noopener noreferrer">Visit SYNK Originals on YouTube <span aria-hidden="true">↗</span></a>
+          </div>
+          <ul class="sh-grid">
+            <li class="sh-card">
+              <p class="sh-meta">EP.04 / 30s</p>
+              <h4 class="sh-t" id="sh-ep04">When the Coldest One Keeps Every Memory</h4>
+              <p class="sh-p">Solio insists he deletes everything inefficient until Mongle spots the one glowing folder he locked forever.</p>
+              <a class="btn line sm sh-link" href="https://www.youtube.com/shorts/-5XWBU77yD4" target="_blank" rel="noopener noreferrer" aria-describedby="sh-ep04">Watch Official Short <span aria-hidden="true">↗</span></a>
+            </li>
+            <li class="sh-card">
+              <p class="sh-meta">EP.06 / 37s</p>
+              <h4 class="sh-t" id="sh-ep06">11:00 PM: When the Sweetest One Runs the House</h4>
+              <p class="sh-p">At 11:00 PM sharp, Yuzu smiles and flips the studio switch, sending even a tiny astronaut at 7% battery straight to sleep.</p>
+              <a class="btn line sm sh-link" href="https://www.youtube.com/shorts/EcYpbgw2nTo" target="_blank" rel="noopener noreferrer" aria-describedby="sh-ep06">Watch Official Short <span aria-hidden="true">↗</span></a>
+            </li>
+          </ul>
         </div>
         <div class="bes-bridge" role="region" aria-labelledby="bb-char-h">
           <div class="bb-txt">
