@@ -2,10 +2,11 @@
 const {app,BrowserWindow,WebContentsView,ipcMain,session,protocol,Menu,Tray,shell,dialog,safeStorage,screen,globalShortcut,clipboard,Notification,systemPreferences,desktopCapturer}=require('electron');
 const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
 
+// 아래 대형 기능 모듈은 실제로 부를 때 처음 require한다(기동 시 동기 로딩을 줄인다). 두 번째부터는 require.cache가 같은 모듈을 돌려준다
 // The separately named, local QA package starts from its own entry (tools/solio-byok-qa-entry.cjs),
 // so this normal entry carries no QA code and a packaged start still reads only runtime.json.
-const {createSolioByokApp}=require('./solio-byok-app.cjs');
-const {createSolioByokProviders,createSolioByokDesignProviders}=require('./solio-byok-providers.cjs');
+const createSolioByokApp=(...args)=>require('./solio-byok-app.cjs').createSolioByokApp(...args);
+const createSolioByokProviders=(...args)=>require('./solio-byok-providers.cjs').createSolioByokProviders(...args),createSolioByokDesignProviders=(...args)=>require('./solio-byok-providers.cjs').createSolioByokDesignProviders(...args);
 
 const {CLIENTS,DEV_URLS,PLATFORM_ENTRY,identity,sourceScope}=require('./catalog.cjs');
 const {safeEntry,assertSender,trustedEntry,worldNotificationAllowed,preferences,allowedNavigation,externalDestination,contentSecurityPolicy,nativeContentSecurityPolicy}=require('./security.cjs');
@@ -26,7 +27,7 @@ const {suiteKey,suiteDevice,createSuiteStore,createSuitePublisher,createSuiteFol
 const {createCompanyRequests}=require('./company-requests.cjs');
 const {createTeacherPreview}=require('./teacher-preview.cjs');
 const {createMessengerTeacherService,bindMessengerTeacherIPC,sendMessengerTeacherAuth,messengerViewEntry}=require('./messenger-teacher.cjs');
-const {createProductPreviews}=require('./product-preview.cjs');
+const createProductPreviews=(...args)=>require('./product-preview.cjs').createProductPreviews(...args);
 const {createPublicApps}=require('./public-apps.cjs');
 const {createPortalNavigation}=require('./portal-navigation.cjs');
 const {createDownloadHandler}=require('./downloads.cjs');
@@ -39,9 +40,9 @@ const {shouldNotify:careReminderDue}=require('./care-notification-model.cjs');
 const {createWindowPlacement}=require('./window-placement.cjs');
 const {createDraftRecovery}=require('./draft-recovery.cjs');
 const {createDraftRecoveryRequests}=require('./draft-recovery-ipc.cjs');
-const {copyDiagnostics}=require('./diagnostics-clipboard.cjs');
+const copyDiagnostics=(...args)=>require('./diagnostics-clipboard.cjs').copyDiagnostics(...args);
 const {createPulseApp,pulseInviteRefusal}=require('./pulse-app.cjs');
-const {createSpaceViewHost}=require('./space-view.cjs');
+const createSpaceViewHost=(...args)=>require('./space-view.cjs').createSpaceViewHost(...args);
 const {createWorkspaceApp,workspaceAccessToken,WORKSPACE_ENTRY}=require('./workspace-app.cjs');
 const {createWorkspaceTeacher}=require('./workspace-teacher.cjs');
 const {createCompanyEntryManager,createCompanyEntryPartitions,companyAnswerFromPulse,entryRefusal,bindingFromAuth}=require('./company-entry.cjs');
@@ -52,34 +53,34 @@ const {createStartupUpdateWindow}=require('./platform-startup-window.cjs');
 const {launchWindowsUpdate,writeHandoffNote,removeHandoffNote,launchCurtain,consumeArrivalNote,curtainEventName,windowHandle}=require('./platform-update-handoff.cjs');
 const {createUpdateRecovery}=require('./platform-update-recovery.cjs');
 const {yieldToUpdatingInstaller}=require('./platform-update-marker.cjs');
-const {createSiteVisits}=require('./site-visits.cjs');
-const {siteVisitsWithOutcomes}=require('./site-visit-outcomes.cjs');
+const createSiteVisits=(...args)=>require('./site-visits.cjs').createSiteVisits(...args);
+const siteVisitsWithOutcomes=(...args)=>require('./site-visit-outcomes.cjs').siteVisitsWithOutcomes(...args);
 const {createSnsHealth}=require('./sns-health.cjs');
 const {createRsiHealth,sameLoginCall:rsiSameLoginCall}=require('./rsi-health.cjs');
-const {createSolioBackup}=require('./solio-backup.cjs');
+const createSolioBackup=(...args)=>require('./solio-backup.cjs').createSolioBackup(...args);
 // 업무 백업 한 몸(11-26, experiences/solo-backup-rust/SOLIO_ONE_CLIENT.md): 방 안의 엔진 화면 자리, synk-solio: 주소, 원격 디버깅 거절
-const {createWorkbackupDoor}=require('./workbackup-view.cjs');
+const createWorkbackupDoor=(...args)=>require('./workbackup-view.cjs').createWorkbackupDoor(...args);
 // 솔리오 「워크플로우」(12-02): tools/workflow-board/ 계기판을 방 안의 격리된 자리에 연다(workflow-board.cjs · workflow-board-view.cjs)
-const {createWorkflowBoard}=require('./workflow-board.cjs');
-const {createWorkflowBoardDoor}=require('./workflow-board-view.cjs');
+const createWorkflowBoard=(...args)=>require('./workflow-board.cjs').createWorkflowBoard(...args);
+const createWorkflowBoardDoor=(...args)=>require('./workflow-board-view.cjs').createWorkflowBoardDoor(...args);
 const {solioTopic,debugSwitch,SOLIO_SCHEME}=require('./solio-launch.cjs');
-const {createPcProfile}=require('./pc-profile.cjs');
+const createPcProfile=(...args)=>require('./pc-profile.cjs').createPcProfile(...args);
 const {createMacApplicationLocationGate}=require('./mac-application-location.cjs');
-const {createAiSubscriptions}=require('./ai-subscriptions.cjs');
-const {createCardReconciliation}=require('./card-reconciliation-service.cjs');
-const {createEstimateWindow}=require('./estimate-window.cjs');
-const {createCalmWindow}=require('./calm-window.cjs');
+const createAiSubscriptions=(...args)=>require('./ai-subscriptions.cjs').createAiSubscriptions(...args);
+const createCardReconciliation=(...args)=>require('./card-reconciliation-service.cjs').createCardReconciliation(...args);
+const createEstimateWindow=(...args)=>require('./estimate-window.cjs').createEstimateWindow(...args);
+const createCalmWindow=(...args)=>require('./calm-window.cjs').createCalmWindow(...args);
 const {createLocalServerGate}=require('./local-server-owner.cjs');
 const {createOffice,loadOfficeModel}=require('./office.cjs');
-const {enabled:officeTasksEnabled,createTaskRuntime}=require('./office-task-runtime.cjs');
-const {createMarketDemandReader}=require('./office-market-demand-reader.cjs');
-const {createSolioBizplan}=require('./solio-bizplan.cjs');
-const {createSolioFeedback}=require('./solio-feedback.cjs');
+const officeTasksEnabled=(...args)=>require('./office-task-runtime.cjs').enabled(...args),createTaskRuntime=(...args)=>require('./office-task-runtime.cjs').createTaskRuntime(...args);
+const createMarketDemandReader=(...args)=>require('./office-market-demand-reader.cjs').createMarketDemandReader(...args);
+const createSolioBizplan=(...args)=>require('./solio-bizplan.cjs').createSolioBizplan(...args);
+const createSolioFeedback=(...args)=>require('./solio-feedback.cjs').createSolioFeedback(...args);
 const {createSolioBooks}=require('./solio-books.cjs');
-const {createDesignCatalog}=require('./solio-design-catalog.cjs');
-const {createSolioCommunity}=require('./solio-community.cjs');
-const {quoteMailto}=require('./quote-mailto.cjs');
-const {createChatGPTConnection}=require('./chatgpt-connection.cjs');
+const createDesignCatalog=(...args)=>require('./solio-design-catalog.cjs').createDesignCatalog(...args);
+const createSolioCommunity=(...args)=>require('./solio-community.cjs').createSolioCommunity(...args);
+const quoteMailto=(...args)=>require('./quote-mailto.cjs').quoteMailto(...args);
+const createChatGPTConnection=(...args)=>require('./chatgpt-connection.cjs').createChatGPTConnection(...args);
 app.enableSandbox();
 // workbackup-ui는 백업 방 안 엔진 화면의 파일이다. 처리기는 그 자리의 세션(persist:workbackup-ui)에만 단다(workbackup-view.cjs, 2.2 F12)
 // workflow-board-ui는 워크플로우 방 안 계기판의 파일이다. 처리기는 그 자리의 세션(persist:workflow-board)에만 단다(workflow-board-view.cjs)
@@ -133,6 +134,9 @@ let curtain=null,handoffCover=null,arrivalShow=null,arrivalBoot=null,handoffGen=
 let handoffVisibility=null,autostartHidden=process.argv.includes('--synk-autostart'),placementControl=null;
 // 시작 창이 그리는 업데이트 뒤의 첫 장면 길이(renderer/startup-update.mjs의 ARRIVE_SCENE_MS). 이 시간이 지난 뒤 앱 창으로 넘긴다
 const ARRIVE_SCENE_MS=4130;
+// 창 포커스마다 설치된 앱 목록(실행 파일 · app.asar 해시)을 다시 읽지 않도록 최소 10초 간격을 둔다. 연결 복구는 매 포커스마다 그대로 돈다
+const FOCUS_CLIENTS_COOLDOWN_MS=10000;
+let lastFocusClientsCheckAt=0;
 let waitingForFirstWindow=false,openBeforeStartupGate=false;
 let startupGate,startupWindow,updateRecovery,suiteStore,suitePublisher,suiteDeviceId=null,pendingDesktopAction,mainInitialized=false,mainWindowReady=false,quittingRequested=false;
 let companyEntry,companyPartitions,companyDestinations;
@@ -643,7 +647,10 @@ function solioFeedback(){if(!solioFeedbackService)solioFeedbackService=createSol
 function solioFeedbackCall(work){return runtime.clientId!=='platform'||smoke?{ok:false,code:'LAUNCHER_ONLY'}:work(solioFeedback());}
 // 솔리오 「SYNK 서재」(12-07): 1호 도서 자체결제와 서재 연동. 계정은 본체가 로그인에서 읽고, 화면이 건넨 값은 solio-books.cjs가 다시 거른다. 주소는 synk.im · workspace.synk.im의 https만 연다
 let solioBooksService=null;
+// 12-09: 독자 코드 연결 · 주간 업데이트 · 작업 폴더 11종 설치. 설치 폴더는 사람이 고르고(chooseInstallFolder), 여는 폴더는 이 서비스가 설치한 곳뿐이다(solio-books.cjs)
 function solioBooks(){if(!solioBooksService)solioBooksService=createSolioBooks({getAccessToken:()=>auth.getAccessToken(),
+  fetcher:typeof globalThis.fetch==='function'?globalThis.fetch.bind(globalThis):null,openExternal:url=>shell.openExternal(url),
+  assetsDir:path.join(app.getAppPath(),'assets','books'),chooseFolder:chooseInstallFolder,openFolder:async dir=>(await shell.openPath(dir))==='',
   current:()=>{const status=accountStatus(),id=status?.signedIn===true?status.account?.synk_user_id:null;return typeof id==='string'&&id?{id,generation:status.sessionGeneration}:null;}});return solioBooksService;}
 // 솔리오 디자인부 공동 템플릿 카탈로그(설계_솔리오_디자인부_공동템플릿_20261208.md 7.2절). 회원별 캐시는 userData/Solio/Office/<회원>/에 두고, 토큰과 계정 세대 확인은 solio-design-catalog.cjs가 맡는다.
 // 뒤에서 읽은 카탈로그가 바뀌면 열린 홈페이지 방에 알리고(화면이 snapshot을 다시 읽는다), 서버가 로그인 · 이용권을 거두면 그 회원의 대기 공동 템플릿 생성을 바로 끝낸다
@@ -654,6 +661,7 @@ function designCatalog(){if(!designCatalogService)designCatalogService=createDes
   onUpdated:member=>{if(officeLoginOf(accountStatus())?.synk_user_id===member)sendDesktop('synk:office-homepage-catalog');},
   // LOGIN 철회는 철회한 그 세션(세대)이 아직 지금 로그인일 때만 대기 업무를 거둔다. 그사이 다시 로그인한 새 세션의 업무는 건드리지 않는다(GE1)
   onAuthRevoked:async(member,code,info)=>{const a=officeLoginOf(accountStatus());if(a?.synk_user_id!==member)return;if(code==='LOGIN'&&info&&info.generation!==undefined&&a.sessionGeneration!==info.generation)return;await officeTasks()?.features?.revokeTemplateJobs?.(a,code,{at:info?.at});sendDesktop('synk:office-changed');}});return designCatalogService;}
+async function chooseInstallFolder(){if(!window||window.isDestroyed())return null;const r=await dialog.showOpenDialog(window,{properties:['openDirectory','createDirectory'],title:'AI 작업 폴더를 설치할 위치 선택'});const f=r&&!r.canceled&&Array.isArray(r.filePaths)?r.filePaths[0]:null;return typeof f==='string'&&path.isAbsolute(f)?f:null;}
 function solioBooksCall(work){return runtime.clientId!=='platform'||smoke?{ok:false,code:'LAUNCHER_ONLY'}:work(solioBooks());}
 // 솔리오 「커뮤니티」(12-05, 설계 커뮤니티_사람멘토_설계.md 1.5): 읽기는 손님도, 쓰기는 지금 로그인한 SYNK ID로만 한다. 토큰과 계정 세대 확인은 solio-community.cjs가 맡는다
 let solioCommunityService=null;
@@ -704,6 +712,12 @@ function solioExport(){return solioExportService??=require('./solio-export-deskt
 // 2단계(12-07): 칸별 기기 암호화(safeStorage) · 서버 동기화(SYNK ID 토큰) · 동봉 Node 런타임(서명된 runtime.json 핀)
 function solioMotif(){return solioMotifService??=require('./solio-motif-desktop.cjs').createDesktopSolioMotif({userData:app.getPath('userData'),getAuthState:accountStatus,packaged,onChanged:()=>sendDesktop('synk:solio-motif-changed'),
   safeStorage,getAccessToken:()=>auth.getAccessToken(),fetcher:typeof globalThis.fetch==='function'?globalThis.fetch.bind(globalThis):null,resourcesPath:process.resourcesPath,motifNodeSha256:runtime.motifNodeSha256||null});}
+// Solio Pick 1단계(WaveA_정밀계약_20261209.md 1절): 회원 · 칸 · self/client_<id> 스코프별 블라인드 비교와 취향 기준표. 모티프는 공개 API 넷만 await 없이 동기 화살표로 넘겨 같은 틱의 로그인 상태를 본다(solio-pick-motif-bridge.cjs)
+let solioPickService=null,solioPickAuthKey='';
+const solioPickKeyOf=s=>{const id=s?.signedIn===true?s.account?.synk_user_id:renewingAccount();return typeof id==='string'&&id?`${id}:${s?.sessionGeneration}`:'';};
+function solioPick(){if(!solioPickService){solioPickAuthKey=solioPickKeyOf(accountStatus());solioPickService=require('./solio-pick-engine.cjs').createSolioPickHost({userData:app.getPath('userData'),getAuthState:accountStatus,
+  motif:{snapshot:i=>solioMotif().snapshot(i),upsertOverlay:i=>solioMotif().upsertOverlay(i),deleteOverlay:i=>solioMotif().deleteOverlay(i),feedbackTone:i=>solioMotif().feedbackTone(i)}});}return solioPickService;}
+const SOLIO_PICK_CHANNELS=Object.freeze({snapshot:'snapshot',startSession:'start-session',recordVote:'record-vote',applyRubricRule:'apply-rubric-rule',unlinkMotifRule:'unlink-motif-rule',toggleRubricPin:'toggle-rubric-pin',deleteRubricRule:'delete-rubric-rule',clearHistory:'clear-history'});
 const SOLIO_MOTIF_ACTIONS=new Set(['setCompartment','selectCategory','applyDirectText','cancelCategorySwitch','declareCore','upsertOverlay','deleteOverlay','updatePersonaAxis','feedbackTone','setHonorific','confirmWeeklyCard','rollbackWeeklyCard','answerExplore','approveQuarantine','rejectQuarantine','deleteEvent','unblockTopic','updateConsent','confirmUnder14','dismissUnder14','requestWipe','cancelWipe','finalizeWipe','setCompanySync','previewBrief','bindMcp','unbindMcp','rotateToken','recordCopiedCard','generateCatalyst','acceptCatalyst','editCatalystDraft','markCatalystUsed','dismissCatalyst','setCloudSync','syncNow','rotateEncryptionKey','enableE2eSync','disableE2eSync','unlockE2eSync','manageRemoteMcp']);
 // 솔리오 사업계획서 정본과 디자인실(설계 2026-12-08): 개발판이 아니어도 돈다. 시안은 이 PC의 구독 도구가 먼저, 없으면 회원의 API 키로 만든다(solio-design-llm.cjs).
 // 디자인실 본체는 로그인한 동안 로컬 소켓을 열어 외부 코딩 도구(MCP)의 요청을 받는다. 렌더러에는 경로를 보내지 않는다(solio-design-desktop.cjs)
@@ -734,6 +748,139 @@ function solioDesign(){if(!solioDesignService){solioDesignService=require('./sol
 function solioDesignAccountChanged(state){if(runtime.clientId!=='platform'||smoke)return;try{(solioDesignService??(state?.signedIn===true?solioDesign():null))?.accountChanged();}catch{}}
 app.on('will-quit',()=>{void solioDesignService?.close().catch(()=>{});});
 const solioActInput=input=>input===undefined||input===null?{}:input&&typeof input==='object'&&!Array.isArray(input)?input:null;
+// 솔리오 치프 1단계(12-08): 목표 한 줄로 부서 실무 기능(snapshot · act)을 묶어 돌린다. 하위 기능 · 부서 · 개인화 요청은 이 본체가 넣어 준 것만 쓴다
+let solioChiefService=null;
+const solioChiefFail=code=>Object.assign(new Error(code),{code});
+const SOLIO_CHIEF_NA={ok:false,code:'NOT_AVAILABLE'};
+// 칸에 속한 부서만. 사무실 부서는 회사 공간 것이고, 개인 공간에는 개인 공간으로 표시한 부서만 준다
+async function solioChiefDepts(a,compartment){const s=await (await office()).snapshot(a);const list=s?.available&&Array.isArray(s.departments)?s.departments:[];if(compartment==='personal')return list.filter(d=>d?.compartment==='personal');if(compartment==='company')return list.filter(d=>d?.compartment!=='personal');return [];}
+const solioChiefDeptOk=async(a,departmentId,compartment)=>{try{return (await solioChiefDepts(a,compartment)).some(d=>d?.id===departmentId);}catch{return false;}};
+// 계획 · 초안 검수 차례: 손님 PC의 로컬 CLI로 도구 없는 구조화 답 한 번. 회원 · 칸별 일회용 빈 폴더에서, 허용 목록의 환경변수만 건넨다.
+// prompt는 글자이거나 고른 CLI(provider)를 받아 글자를 돌려주는 함수다(그 CLI에 동의한 개인화만 넣을 때)
+async function solioChiefSchemaTurn({account,nodeId,prompt,schema,compartment,timeoutMs=45000}){
+  const same=()=>officeSameLogin(account);
+  if(!same())throw solioChiefFail('AUTH_CHANGED');
+  if(compartment!=='personal'&&compartment!=='company')throw solioChiefFail('VALUE');
+  if(!officeTasks())throw solioChiefFail('NO_CLI');
+  const rt=require('./office-task-runtime.cjs');
+  // 사무실 출구 정책: 사무실을 쓸 수 있는 회원이고 이 PC의 직원 실행기를 가진 회원이며, 저장된 실행 권한을 읽을 수 있을 때만
+  const svc=await office();
+  if(!await svc.allowed(account)||!await rt.ownsWorkers(app.getPath('userData'),svc,account.synk_user_id))throw solioChiefFail('NOT_ALLOWED');
+  let policy=null;try{policy=await solioUserPrefs().executionPolicy(account);}catch{policy={ok:false,code:'STORAGE'};}
+  if(policy?.ok===false)throw solioChiefFail('STORAGE');
+  if(!same())throw solioChiefFail('AUTH_CHANGED');
+  const wf=require('./solio-workflow-config.cjs'),chiefStore=require('./solio-chief-store.cjs');
+  const env=chiefStore.buildWhitelistedEnv(process.env);
+  const assigned=n=>solioWorkflow().assignedModel(account,n);
+  const picks=[];
+  for(const p of ['claude','codex'])picks.push({p,o:await wf.resolveWorkflowTurnOptions(assigned,nodeId,p,{})});
+  // 손님이 그 자리에 고른 회사가 먼저, 고르지 않았으면 설치된 claude, 그다음 codex
+  const order=[...picks.filter(x=>Object.keys(x.o).length),...picks.filter(x=>!Object.keys(x.o).length)];
+  let provider=null,file=null,opts={};
+  for(const x of order){try{file=await rt.native(x.p,env);provider=x.p;opts=x.o;break;}catch{}}
+  if(!file)throw solioChiefFail('NO_CLI');
+  if(!same())throw solioChiefFail('AUTH_CHANGED');
+  const text=typeof prompt==='function'?await prompt(provider,policy):prompt;
+  if(typeof text!=='string'||!same())throw solioChiefFail('AUTH_CHANGED');
+  // 부를 때마다 새로 만드는 회원 · 칸 전용 폴더(링크 · 정션 검사를 지난다). 끝나면 지운다
+  let cwd;
+  try{cwd=await solioChief().store.ensureTempRunDir(chiefStore.memberHashOf(account.synk_user_id),compartment);}catch{throw solioChiefFail('FOLDER');}
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),timeoutMs);timer.unref?.();
+  try{
+    const out=await rt.featureRun({spec:{id:require('node:crypto').randomUUID(),feature:'solio-chief',provider,alsoProviders:[]},hooks:{signal:ac.signal},file,env,cwd,
+      run:tools=>tools.turn(text,schema,{...opts,timeoutMs,signal:ac.signal,allow:same})});
+    if(!same())throw solioChiefFail('AUTH_CHANGED');
+    return typeof out==='string'?JSON.parse(out):out;
+  }finally{clearTimeout(timer);await fs.promises.rm(cwd,{recursive:true,force:true}).catch(()=>{});}
+}
+// strict 구조화 답(OpenAI strict · Claude --json-schema)이 함께 받도록 args의 열쇠를 모두 적고 모두 필수로 두되 null을 허용한다(null 열쇠는 계획기에 넘기기 전에 뺀다)
+const SOLIO_CHIEF_ARG_KEYS=['channel','source','provider','requestId','draftId','to','rootId','paths','checks','pageId','sender','subject','incomingText'];
+const SOLIO_CHIEF_ARGS_SCHEMA={type:'object',additionalProperties:false,required:SOLIO_CHIEF_ARG_KEYS,
+  properties:Object.fromEntries(SOLIO_CHIEF_ARG_KEYS.map(k=>[k,['paths','checks'].includes(k)?{type:['array','null'],items:{type:'string'}}:{type:['string','null']}]))};
+const SOLIO_CHIEF_PLAN_SCHEMA={type:'object',additionalProperties:false,required:['steps'],properties:{steps:{type:'array',minItems:1,maxItems:5,items:{type:'object',additionalProperties:false,
+  required:['stepId','capability','method','action','dependsOn','departmentId','args'],properties:{stepId:{type:'string'},capability:{type:'string'},method:{type:'string',enum:['snapshot','act']},
+  action:{type:['string','null']},dependsOn:{type:'array',items:{type:'string'}},departmentId:{type:['string','null']},args:SOLIO_CHIEF_ARGS_SCHEMA}}}}};
+const SOLIO_CHIEF_REVIEW_SCHEMA={type:'object',additionalProperties:false,required:['ok','reason'],properties:{ok:{type:'boolean'},reason:{type:'string'}}};
+// 개인화는 계획기가 받은 카드 복사용(card_copy) 브리프를 쓰지 않는다. 고른 CLI에 손님이 동의한 목적지(claude_cli · codex)로 다시 받아 그 항목만 넣는다
+// 고위험 차단은 계획을 멈추고, 주의 모드는 계획기에 올려 제한을 강화한다. 첫 개인화가 3초를 넘겼으면 다시 기다리지 않고, 이 조회도 3초까지만 기다린다
+async function solioChiefConsentItems(input,provider){
+  if(!officeSameLogin(input?.account))throw solioChiefFail('AUTH_CHANGED');
+  if(input?.motifTimedOut===true)return {items:[],caution:false};
+  let r,timer;
+  try{
+    r=await Promise.race([solioMotif().previewBrief({intentEnum:input.compartment==='personal'?'routine_life':'work_biz',taskSummary:input.taskSummary,compartmentId:input.compartment,destinationId:provider==='codex'?'codex':'claude_cli'}),
+      new Promise(res=>{timer=setTimeout(()=>res({__timeout:true}),3000);timer.unref?.();})]);
+  }catch{return {items:[],caution:false};}finally{clearTimeout(timer);}
+  if(r?.__timeout)return {items:[],caution:false};
+  const b=r?.brief&&typeof r.brief==='object'?r.brief:{};
+  if(b.blocked_high_risk===true)throw solioChiefFail('MOTIF_BLOCKED_HIGH_RISK');
+  const caution=b.caution_mode===true;
+  if(caution&&typeof input?.onCaution==='function')input.onCaution();
+  if(input?.motifDegraded===true||r?.ok===false||b.degraded_no_brief===true||!Array.isArray(b.items))return {items:[],caution};
+  return {items:b.items.slice(0,20),caution};
+}
+async function solioChiefPlannerTurn(input){
+  let caution=false;
+  const prompt=async(provider,policy)=>{
+    const consent=await solioChiefConsentItems(input,provider);
+    if(consent.caution)caution=true;
+    const userGuidance=typeof policy?.guidance==='string'&&policy.guidance.trim()?require('./solio-chief-planner.cjs').maskGoal(policy.guidance.trim(),1000):'';
+    return ['솔리오 치프의 실행 계획을 만듭니다. 아래 기능 표에 있는 조합만 최대 5단계로 고르고, 결제와 충전과 SNS 게시는 넣지 않습니다.',
+      '부서 금지 사항(guidance)과 사용자 보고 지침(userGuidance)에 걸리는 일은 넣지 않습니다. 부서를 고를 수 없으면 departmentId는 null로 둡니다. 답장 초안 쓰기(draft-create)는 args에 channel과 incomingText를 꼭 넣습니다.',
+      'JSON만 답합니다.',JSON.stringify({goal:input.taskSummary,compartment:input.compartment,personalization:consent.items,capabilities:input.capabilities,departments:input.departments,guidance:input.guidance,userGuidance,limits:input.limits})].join('\n');
+  };
+  const r=await solioChiefSchemaTurn({account:input.account,nodeId:'writer',prompt,schema:SOLIO_CHIEF_PLAN_SCHEMA,compartment:input.compartment});
+  if(!Array.isArray(r?.steps))throw solioChiefFail('PLAN');
+  const dropNull=a=>a&&typeof a==='object'&&!Array.isArray(a)?Object.fromEntries(Object.entries(a).filter(([,v])=>v!==null)):a;
+  return {steps:r.steps.map(s=>s&&typeof s==='object'?{...s,args:dropNull(s.args)}:s),caution};
+}
+async function solioChiefReviewTurn(input){
+  const prompt=['솔리오 치프가 부서 기능으로 만든 초안 결과 요약을 검수합니다. 초안만 만들었고(보내거나 지우거나 게시하지 않았고), 비밀값이 없고, 요청한 기능과 맞으면 ok는 true입니다.',
+    'JSON만 답합니다.',JSON.stringify({capability:input.capability,action:input.action,summary:input.summary,structure:input.structure||{}})].join('\n');
+  const r=await solioChiefSchemaTurn({account:input.account,nodeId:'reviewFinal',prompt,schema:SOLIO_CHIEF_REVIEW_SCHEMA,compartment:input.compartment});
+  return {ok:r?.ok===true,reason:typeof r?.reason==='string'?r.reason.slice(0,200):''};
+}
+function solioChief(){return solioChiefService??=require('./solio-chief-host.cjs').createSolioChiefHost({userData:app.getPath('userData'),getAuthState:accountStatus,appRoot:app.getAppPath(),
+  office:{
+    snapshot:async(a,input,scope)=>{const f=officeTasks()?.features;if(!f)return SOLIO_CHIEF_NA;if(!await solioChiefDeptOk(a,input?.departmentId,scope?.compartment))return {ok:false,code:'NOT_ALLOWED'};return (await f.snapshot(a,input))??SOLIO_CHIEF_NA;},
+    // 하위 act()의 빈 답은 그대로 돌려준다(되돌릴 수 없는 행동의 빈 답은 결과 미확정으로 보존한다)
+    act:async(a,input,current,scope)=>{const f=officeTasks()?.features;if(!f||typeof f.act!=='function')return SOLIO_CHIEF_NA;if(!await solioChiefDeptOk(a,input?.departmentId,scope?.compartment))return {ok:false,code:'NOT_ALLOWED'};
+      // 부서 조회를 기다리는 동안 로그아웃 · 계정 전환 · 지우기가 있었으면 act()에 들어가지 않는다
+      if(typeof current==='function'&&!current())return {ok:false,code:'AUTH_CHANGED'};return await f.act(a,input,current);}},
+  departments:(a,compartment)=>solioChiefDepts(a,compartment),
+  attached:dept=>{try{return require('./office-features.cjs').attached(dept).map(f=>f.id);}catch{return null;}},
+  motifBrief:async input=>{if(!officeSameLogin(input?.account))return {ok:false,code:'AUTH_CHANGED'};return solioMotif().previewBrief({intentEnum:input.intentEnum,taskSummary:input.taskSummary,compartmentId:input.compartment,destinationId:'card_copy'});},
+  plannerTurn:solioChiefPlannerTurn,reviewTurn:solioChiefReviewTurn,
+  workflowModel:(a,nodeId)=>solioWorkflow().assignedModel(a,nodeId),
+  onProgress:p=>sendDesktop('synk:solio-chief-progress',p)});}
+const SOLIO_CHIEF_CHANNELS=['snapshot','plan','approvePlan','decideGate','acknowledgeOutcome','cancel','recordReviewMetrics','exportBenchmarkDraft','wipe'];
+// 가게 숏폼 제작 1단계(12-08): 회원이 허용받은 회사 부서만 가게로 받는다. 파일 경로는 본체의 네이티브 대화상자에서만 얻고 화면에는 돌려주지 않는다.
+// FFmpeg · ffprobe는 앱에 묶은 고정 자리(shortform-ffmpeg)의 바이너리와 pin.json의 SHA-256 고정값만 쓴다(OS PATH를 찾지 않는다)
+let solioShortformService=null,solioShortformQuitDone=false;
+// 설치본은 서명된 runtime.json의 shortformFfmpeg 핀만 믿는다(바이너리 옆 pin.json은 서명 밖이라 보지 않는다). 개발본은 build/shortform-ffmpeg/pin.json을 읽되 라이선스가 비면 빈 목록을 넘겨 검증이 거절하게 둔다
+function solioShortformFfmpeg(){const base=app.isPackaged?path.join(process.resourcesPath,'shortform-ffmpeg'):path.join(app.getAppPath(),'build','shortform-ffmpeg');const exe=process.platform==='win32'?'.exe':'';let pins=null,licenses=[];
+  if(app.isPackaged){let sealed=null;try{sealed=JSON.parse(fs.readFileSync(path.join(app.getAppPath(),'runtime.json'),'utf8'))?.shortformFfmpeg;}catch{sealed=null;}if(sealed&&typeof sealed==='object'){pins={ffmpeg:sealed.ffmpegSha256,ffprobe:sealed.ffprobeSha256};licenses=Array.isArray(sealed.licenses)?sealed.licenses:[];}}
+  else{let pin=null;try{pin=JSON.parse(fs.readFileSync(path.join(base,'pin.json'),'utf8'));}catch{pin=null;}if(pin&&typeof pin==='object'){pins={ffmpeg:pin.ffmpeg,ffprobe:pin.ffprobe};licenses=Array.isArray(pin.licenses)?pin.licenses:[];}}
+  return {ffmpegPath:path.join(base,'ffmpeg'+exe),ffprobePath:path.join(base,'ffprobe'+exe),pins,licenses:licenses.filter(x=>x==='LGPL'||x==='GPL'),systemRoot:process.env.SystemRoot||null};}
+const SOLIO_SHORTFORM_COPY_SCHEMA={type:'object',additionalProperties:false,required:['captions'],properties:{captions:{type:'array',maxItems:6,items:{type:'string'}}}};
+/* 선택형 AI 문구 다듬기: 가게 글(소개 · 가게명 · 사실)만 writer 차례로 보낸다. 그림은 보내지 않는다 */
+async function solioShortformAiCopy(account,{brief,brandName,facts,preset,count}){
+  const lines=[`가게 이름: ${brandName}`,`한 줄 소개: ${brief}`,...Object.entries(facts||{}).map(([k,v])=>`${k}: ${v}`)];
+  const prompt=`아래 가게 정보로 15초 세로 홍보 영상 자막 ${count}줄을 한국어로 쓴다. 홍보 틀은 ${preset}이다. 각 줄은 24글자 이하이고, 아래에 없는 숫자나 가격은 절대 쓰지 않는다. 메뉴 이름과 가격 줄은 적힌 글자를 그대로 넣는다.\n${lines.join('\n')}`;
+  const r=await solioChiefSchemaTurn({account,nodeId:'writer',prompt,schema:SOLIO_SHORTFORM_COPY_SCHEMA,compartment:'company'});
+  return Array.isArray(r?.captions)?r.captions.filter(x=>typeof x==='string').slice(0,count):null;}
+function solioShortform(){return solioShortformService??=require('./solio-shortform-host.cjs').createSolioShortformHost({userData:app.getPath('userData'),getAuthState:accountStatus,appRoot:app.getAppPath(),repoRoot:app.isPackaged?null:path.dirname(app.getAppPath()),
+  departments:a=>solioChiefDepts(a,'company'),
+  brandSnapshot:async(a,input)=>{const f=officeTasks()?.features;if(!f||typeof f.snapshot!=='function')return null;return f.snapshot(a,input);},
+  aiCopy:solioShortformAiCopy,
+  dialog:{
+    open:async({filters})=>{if(!window||window.isDestroyed())return null;const r=await dialog.showOpenDialog(window,{properties:['openFile'],filters});const f=r&&!r.canceled&&Array.isArray(r.filePaths)?r.filePaths[0]:null;return typeof f==='string'&&path.isAbsolute(f)?f:null;},
+    save:async({defaultName,kind})=>{if(!window||window.isDestroyed())return null;const r=await dialog.showSaveDialog(window,{defaultPath:defaultName,filters:kind==='draft'?[{name:'JSON',extensions:['json']}]:[{name:'MP4',extensions:['mp4']}]});return r&&!r.canceled&&typeof r.filePath==='string'&&path.isAbsolute(r.filePath)?r.filePath:null;}},
+  ffmpeg:solioShortformFfmpeg(),
+  onProgress:p=>sendDesktop('synk:solio-shortform-progress',p)});}
+const SOLIO_SHORTFORM_CHANNELS=['snapshot','saveAsset','deleteAsset','plan','render','reviseText','confirmPlatformAiDisclosure','exportVideo','exportBenchmarkDraft','cancel','wipe'];
+// 끝낼 때 렌더 · 내보내기 · FFmpeg 정리가 끝나길 기다린 뒤 한 번만 다시 끝낸다
+app.on('will-quit',e=>{if(!solioShortformService||solioShortformQuitDone)return;e.preventDefault();solioShortformQuitDone=true;void solioShortformService.dispose().catch(()=>{}).finally(()=>app.quit());});
 function pcAudit(){return pcAuditService??=require('./pc-audit-desktop.cjs').createDesktopPcAudit({getAuthState:accountStatus,shell,platform:process.platform,onChanged:()=>sendDesktop('synk:pc-audit-changed')});}
 // 솔리오 점검실 · 사무실 원클릭(12-07): AI 도구 연결 · PC 위생 점검, 사무실 최신화, 사이트 생존 점검. 회원은 각 서비스가 getAuthState(accountStatus)에서 시작과 끝에 다시 읽는다
 let oneclickInspectorService=null,siteProbeService=null;
@@ -824,7 +971,7 @@ async function officeHandoffInto(view,account){
 }
 function solioHostCall(make,work){if(runtime.clientId!=='platform'||smoke)return {ok:false,code:'LAUNCHER_ONLY'};const status=accountStatus();if(status?.signedIn!==true||!status.account)return {ok:false,code:'SIGN_IN_REQUIRED'};return Promise.resolve().then(()=>work(make())).catch(()=>({ok:false,code:'NOT_AVAILABLE'}));}
 // 워크플로우 지도는 화면을 한 번도 열지 않았어도 만들어 알린다. 외부 CLI에 주는 메모리 상태(Live IPC)를 로그아웃 · 계정 전환 즉시 비활성으로 바꾸고, 콜드 스타트에서 로그인 회원의 배정을 올린다
-function solioHostsAccountChanged(state){designCatalogService?.accountChanged();solioExportService?.accountChanged();pcAuditService?.accountChanged();oneclickInspectorService?.accountChanged();siteProbeService?.accountChanged();solioUserPrefsService?.accountChanged();(solioWorkflowService??(runtime.clientId==='platform'&&!smoke?solioWorkflow():null))?.accountChanged();try{(solioMotifService??(runtime.clientId==='platform'&&!smoke?solioMotif():null))?.accountChanged();}catch{}officeRulesService?.accountChanged();officeHandoffService?.accountChanged(officeLoginOf(state));try{require('./office-feature-harness-clean-host.cjs').keepOnly(officeLoginOf(state)?.synk_user_id??null);}catch{}}
+function solioHostsAccountChanged(state){designCatalogService?.accountChanged();solioExportService?.accountChanged();pcAuditService?.accountChanged();oneclickInspectorService?.accountChanged();siteProbeService?.accountChanged();solioUserPrefsService?.accountChanged();(solioWorkflowService??(runtime.clientId==='platform'&&!smoke?solioWorkflow():null))?.accountChanged();try{(solioMotifService??(runtime.clientId==='platform'&&!smoke?solioMotif():null))?.accountChanged();}catch{}officeRulesService?.accountChanged();const pickKey=solioPickKeyOf(state??accountStatus());if(pickKey!==solioPickAuthKey){solioPickAuthKey=pickKey;solioPickService?.accountChanged();}if(solioChiefService){solioChiefService.accountChanged();sendDesktop('synk:solio-chief-progress',{compartment:null,runId:null,status:'auth_changed',stepId:null});}if(solioShortformService){let changed=true;try{changed=solioShortformService.accountChanged(state)?.changed!==false;}catch{changed=true;}if(changed)sendDesktop('synk:solio-shortform-progress',{storeId:null,runId:null,status:'auth_changed'});}officeHandoffService?.accountChanged(officeLoginOf(state));try{require('./office-feature-harness-clean-host.cjs').keepOnly(officeLoginOf(state)?.synk_user_id??null);}catch{}}
 const SOLIO_BIZPLAN_ACTIONS=new Set(['pick','drop','consent','cancel','dismiss','stop','revoke','save','choose','reveal','open','rescore','refresh']);
 function solioBizplanArgs(action,args){
   if(!SOLIO_BIZPLAN_ACTIONS.has(action))return null;
@@ -1454,7 +1601,7 @@ function createWindow(){
     },
     onDenied(reason){if(smoke||!window||window.isDestroyed())return;dialog.showMessageBox(window,{type:'info',title:'SYNK 기록 저장',message:reason==='session'?'회사 계정으로 로그인한 뒤 다시 저장해 주세요.':'이 파일은 앱에서 저장할 수 없어요.',detail:runtime.clientId==='messenger'?'작업실의 AI 업무 연습 기록(TXT)만 64KB까지 저장할 수 있어요.':'JSON 기록은 32MB까지만 저장할 수 있어요. 더 큰 기록은 웹에서 내보내 주세요.'});},
   }));
-  if(!protocolRegistered){const nativeContent=createNativeContent({appRoot:app.getAppPath()}),connectionContent=createConnectionContent({appRoot:app.getAppPath(),clientId:runtime.clientId,mode:runtime.mode,entry,messengerCloudPreview:runtime.messengerCloudPreview,worldCloudPreview:runtime.worldCloudPreview,productName:current.productName});ownSession.protocol.handle('synk-desktop',request=>request.url.startsWith('synk-desktop://platform/')&&runtime.clientId==='platform'?nativeContent(request):connectionContent(request));}
+  if(!protocolRegistered){const nativeContent=createNativeContent({appRoot:app.getAppPath(),packaged}),connectionContent=createConnectionContent({appRoot:app.getAppPath(),clientId:runtime.clientId,mode:runtime.mode,entry,messengerCloudPreview:runtime.messengerCloudPreview,worldCloudPreview:runtime.worldCloudPreview,productName:current.productName});ownSession.protocol.handle('synk-desktop',request=>request.url.startsWith('synk-desktop://platform/')&&runtime.clientId==='platform'?nativeContent(request):connectionContent(request));}
   protocolRegistered=true;
   const isPlatform=runtime.clientId==='platform';
   // 시작 창에서 넘어올 때는 시작 창이 있던 자리 그대로 만든다(사람이 시작 창을 옮겼어도 따라간다)
@@ -1515,7 +1662,41 @@ function createWindow(){
   // 창이 보이거나 초점을 받을 때 지금 주 프레임에 화면이 없으면 첫 화면을 싣는다. 화면 프로세스의 종료 알림을 받지 못했어도 같다(2026-11-19 설계 검토).
   // 이미 보이고 초점이 있는 창은 트레이 열기와 다시 실행이 showPlatformMain(Workspace는 second-instance)에서 본다
   window.on('show',()=>{connectionRecovery?.recoverIfGone?.();});
-  window.on('focus',async()=>{connectionRecovery?.recoverIfGone?.();try{send('synk:clients-changed',await installations.getClients());}catch{}});
+  let focusClientsTimer=null,focusClientsPending=false,focusClientsInFlight=false;
+  const runFocusClientsCheck=async()=>{
+    if(focusClientsInFlight){focusClientsPending=true;return;}
+    focusClientsInFlight=true;
+    focusClientsPending=false;
+    let ok=false;
+    try{
+      const list=await installations.getClients();
+      lastFocusClientsCheckAt=Date.now();
+      ok=true;
+      send('synk:clients-changed',list);
+    }catch{}finally{
+      focusClientsInFlight=false;
+      if(!ok)focusClientsPending=false;
+      else if(focusClientsPending&&window&&!window.isDestroyed())scheduleFocusClientsCheck();
+    }
+  };
+  const scheduleFocusClientsCheck=()=>{
+    if(focusClientsInFlight){focusClientsPending=true;return;}
+    const at=Date.now(),elapsed=at-lastFocusClientsCheckAt;
+    if(elapsed<0||elapsed>=FOCUS_CLIENTS_COOLDOWN_MS){
+      if(focusClientsTimer){clearTimeout(focusClientsTimer);focusClientsTimer=null;}
+      void runFocusClientsCheck();
+      return;
+    }
+    focusClientsPending=true;
+    if(focusClientsTimer)return;
+    focusClientsTimer=setTimeout(()=>{
+      focusClientsTimer=null;
+      if(focusClientsPending&&window&&!window.isDestroyed())void runFocusClientsCheck();
+    },Math.max(10,FOCUS_CLIENTS_COOLDOWN_MS-elapsed));
+    focusClientsTimer.unref?.();
+  };
+  window.on('closed',()=>{if(focusClientsTimer){clearTimeout(focusClientsTimer);focusClientsTimer=null;}focusClientsPending=false;});
+  window.on('focus',()=>{connectionRecovery?.recoverIfGone?.();scheduleFocusClientsCheck();});
   // 창이 보이거나 초점을 받으면 트레이의 앱 줄도 다시 본다. 설치 생명주기는 설치 · 삭제를 알리지 않는다(PC 0.5.0 설계 검토 D2)
   if(isPlatform)for(const event of ['show','focus'])window.on(event,()=>void syncTrayApps());
   // 최소화한 채 되돌려 켠 앱의 미룬 실패는 사람이 작업 표시줄에서 창을 되살릴 때 보인다(0.4.97 엔진 검수 GA2)
@@ -1665,6 +1846,10 @@ function createWindow(){
     'synk:solio-books-order':input=>solioBooksCall(service=>service.createOrder(input)),
     'synk:solio-books-claim':input=>solioBooksCall(service=>service.claimOrder(input)),
     'synk:solio-books-open':(kind,url)=>solioBooksCall(service=>service.openLink(kind,url)),
+    'synk:solio-books-claim-reader':input=>solioBooksCall(service=>service.claimReaderCode(input)),
+    'synk:solio-books-updates':input=>solioBooksCall(service=>service.readUpdates(input)),
+    'synk:solio-books-install-kit':input=>solioBooksCall(service=>service.installKit(input)),
+    'synk:solio-books-open-folder':(dir,input)=>solioBooksCall(service=>service.openInstalledFolder(dir,input)),
     // 솔리오 「커뮤니티」(12-05): 정해진 낱말 열두 개만 건너간다. 값은 본체가 다시 거르고 비밀값은 보내기 전에 막는다
     'synk:solio-community':(action,input)=>solioCommunityCall(action,input),
     // 솔리오 기능 배선(12-03): 회원은 본체가 로그인에서 정하고, 화면이 건넨 값은 각 서비스가 다시 거른다. 절대 경로는 화면으로 돌아가지 않는다
@@ -1677,6 +1862,29 @@ function createWindow(){
     'synk:solio-design-act':(action,input)=>{const value=solioActInput(input);if(typeof action!=='string'||!SOLIO_DESIGN_ACTIONS.has(action)||!value)return {ok:false,code:'VALUE'};return solioHostCall(solioDesign,service=>{if(SOLIO_DESIGN_MUTATING.has(action)){const C=require('./solio-design-common.cjs');const cur=C.sessionStampOf(C.loginOf(accountStatus));if(!cur||value.sessionStamp!==cur)return {ok:false,code:'AUTH_CHANGED'};const {sessionStamp:_st,...rest}=value;return service[action](rest);}return service[action](value);});},
     'synk:solio-motif-snapshot':input=>solioHostCall(solioMotif,service=>service.snapshot(input)),
     'synk:solio-motif-act':(action,input)=>typeof action==='string'&&SOLIO_MOTIF_ACTIONS.has(action)?solioHostCall(solioMotif,service=>service[action](input)):{ok:false,code:'VALUE'},
+    // Solio Pick 8종: 모든 호출은 { compartmentId, scopeKind, projectId? }를 싣고, 값은 본체 호스트가 닫힌 꼴로 다시 거른다
+    ...Object.fromEntries(Object.entries(SOLIO_PICK_CHANNELS).map(([action,name])=>['synk:solio-pick-'+name,input=>solioHostCall(solioPick,service=>service[action](input))])),
+    'synk:solio-chief-snapshot':input=>solioHostCall(solioChief,service=>service.snapshot(input)),
+    'synk:solio-chief-plan':input=>solioHostCall(solioChief,service=>service.plan(input)),
+    'synk:solio-chief-approve-plan':input=>solioHostCall(solioChief,service=>service.approvePlan(input)),
+    'synk:solio-chief-decide-gate':input=>solioHostCall(solioChief,service=>service.decideGate(input)),
+    'synk:solio-chief-acknowledge-outcome':input=>solioHostCall(solioChief,service=>service.acknowledgeOutcome(input)),
+    'synk:solio-chief-cancel':input=>solioHostCall(solioChief,service=>service.cancel(input)),
+    'synk:solio-chief-record-review-metrics':input=>solioHostCall(solioChief,service=>service.recordReviewMetrics(input)),
+    'synk:solio-chief-export-benchmark-draft':input=>solioHostCall(solioChief,service=>service.exportBenchmarkDraft(input)),
+    'synk:solio-chief-wipe':input=>solioHostCall(solioChief,service=>service.wipe(input)),
+    'synk:solio-shortform-snapshot':input=>solioHostCall(solioShortform,service=>service.snapshot(input)),
+    'synk:solio-shortform-save-asset':input=>solioHostCall(solioShortform,service=>service.saveAsset(input)),
+    'synk:solio-shortform-delete-asset':input=>solioHostCall(solioShortform,service=>service.deleteAsset(input)),
+    'synk:solio-shortform-plan':input=>solioHostCall(solioShortform,service=>service.plan(input)),
+    'synk:solio-shortform-render':input=>solioHostCall(solioShortform,service=>service.render(input)),
+    'synk:solio-shortform-revise-text':input=>solioHostCall(solioShortform,service=>service.reviseText(input)),
+    'synk:solio-shortform-confirm-platform-ai-disclosure':input=>solioHostCall(solioShortform,service=>service.confirmPlatformAiDisclosure(input)),
+    'synk:solio-shortform-export-video':input=>solioHostCall(solioShortform,service=>service.exportVideo(input)),
+    'synk:solio-shortform-export-benchmark-draft':input=>solioHostCall(solioShortform,service=>service.exportBenchmarkDraft(input)),
+    'synk:solio-shortform-cancel':input=>solioHostCall(solioShortform,service=>service.cancel(input)),
+    'synk:solio-shortform-wipe':input=>solioHostCall(solioShortform,service=>service.wipe(input)),
+    'synk:solio-shortform-media':input=>solioHostCall(solioShortform,service=>service.media(input)),
     'synk:pc-audit-snapshot':()=>solioHostCall(pcAudit,service=>service.snapshot()),
     'synk:pc-audit-run':input=>solioHostCall(pcAudit,service=>service.run(input)),
     'synk:pc-audit-open-setting':key=>solioHostCall(pcAudit,service=>service.openSetting(key)),

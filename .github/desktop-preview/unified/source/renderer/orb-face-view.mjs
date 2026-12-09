@@ -35,6 +35,10 @@ import { mountSolioBooks } from './solio-books-view.mjs';
 import { mountPcAudit } from './pc-audit-view.mjs';
 import { mountSolioExport } from './solio-export-view.mjs';
 import { mountSolioMotif } from './solio-motif-view.mjs';
+import { mountPickRoom } from './solio-pick-arena.mjs';
+import { SOLIO_PICK_MENU_ITEM } from './solio-custom-menu.mjs';
+import { mountSolioChief } from './solio-chief-view.mjs';
+import { mountSolioShortform } from './solio-shortform-view.mjs';
 import { THEME_EVENT, DARK_QUERY, applyTheme, readResolvedTheme, toggledTheme } from './solio-theme.mjs';
 import { createCommandPaletteView } from './solio-oneclick-hub-view.mjs';
 import { createOneclickCockpitView } from './solio-oneclick-cockpit-view.mjs';
@@ -137,7 +141,7 @@ function markup() {
       <div class="lanyard" aria-hidden="true"><i></i><i></i></div>
       <div class="badge rise" style="--i:1">
         <span class="clip" aria-hidden="true"></span>
-        <div class="badge-h"><img class="badge-logo" src="/assets/launcher/synk.svg" alt="SYNK" width="57" height="40"><span class="badge-k">SOLIO</span></div>
+        <div class="badge-h"><img class="badge-logo" src="/assets/launcher/synk.svg" alt="SYNK" width="88" height="22"><span class="badge-k">SOLIO</span></div>
         <div class="badge-id"><span class="badge-face" aria-hidden="true"></span><p class="badge-nm">아직 출근 전입니다<span>로그인하면 솔리오 사무실로 들어갑니다.</span></p></div>
         <p class="ask-unconf" data-ask-unconf hidden></p>
         <div class="ask-ways"><button class="way way-main" type="button" data-orb-act="signin" data-portal-action="signin">로그인</button></div>
@@ -618,10 +622,16 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
   const setBtn = $('[data-settings-btn]');
   let ocRoom = null, pkShown = false, pkWidth = '', setWidth = '';
   const pkView = createCommandPaletteView(pkEl, { doc,
-    model: () => ({ hub: ocRoom?.oneclick || null, seg: ocRoom?.seg || null, checkupSubnav: ocRoom?.checkupSubnav || null, officeSubnav: ocRoom?.officeSubnav || null, designSubnav: ocRoom?.designSubnav || null, communityOn: cmShown, theme: lobbyTheme(), motifable: ocRoom?.motifable === true, calmOn: ocRoom?.calmOn === true, subsOn: ocRoom?.subsOn === true }),
+    model: () => ({ hub: pickHub(ocRoom?.oneclick || null, ocRoom?.pickOn === true), seg: ocRoom?.seg || null, checkupSubnav: ocRoom?.checkupSubnav || null, officeSubnav: ocRoom?.officeSubnav || null, designSubnav: ocRoom?.designSubnav || null, communityOn: cmShown, theme: lobbyTheme(), motifable: ocRoom?.motifable === true, calmOn: ocRoom?.calmOn === true, subsOn: ocRoom?.subsOn === true }),
     run: r => onAction('oneclick-run', r) === true,
     // 팔레트가 열린 동안 네이티브 화면(워크플로우 계기판, 백업 엔진)을 내리고, 닫히면 곧바로 되돌린다(GPT 검수 GA3)
     onToggle: open => { if (!disposed) onAction('native-cover', open); } });
+  /* Ctrl+K 찾기에 「Solio Pick」을 원클릭 도구 한 줄로 더한다(본체 다리가 있을 때만) */
+  function pickHub(hub, on) {
+    if (!on) return hub;
+    const it = SOLIO_PICK_MENU_ITEM;
+    return { ...(hub || {}), groups: [...(Array.isArray(hub?.groups) ? hub.groups : []), { key: 'pick', items: [{ key: it.key, name: it.label, desc: it.desc, status: '', run: { ...it.run }, keywords: [...it.keywords] }] }] };
+  }
   function openPalette() {
     if (disposed || !pkShown || cmRoom.isImportBusy()) return false;
     if ('inbox' in stageEl.dataset) onAction('inbox', 'close');
@@ -732,11 +742,35 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
     if (!mtView) mtView = mountSolioMotif({ doc, api: options.solioMotif, onClose: () => onAction('feedback-closed') });
     return mtView.open();
   }
+  /* 「Solio Pick」 창(solio-pick-arena.mjs mountPickRoom). 여닫는 차례는 모티프 창과 같다 */
+  let pkRoom = null;
+  function openPick() {
+    const api = desktopBridge('solioPick');
+    if (disposed || !api) return false;
+    // 로그인 계정이 바뀌어 닫히면 솔리오 상태 줄과 보이는 알림 줄에 닫힘 문구를 남긴다
+    if (!pkRoom) pkRoom = mountPickRoom({ doc, api, onClose: () => onAction('feedback-closed'), onAuthClosed: msg => { if (msg) { setText(app.solioStatus, msg); if (ask?.note) setText(ask.note, msg); } } });
+    return pkRoom.open();
+  }
+  /* 「솔리오 치프」 창(solio-chief-view.mjs). 여닫는 차례는 모티프 창과 같다. 산출물 방 이동은 컨트롤러가 맡는다 */
+  let chView = null;
+  function openChief() {
+    if (disposed || !options.solioChief) return false;
+    if (!chView) chView = mountSolioChief({ doc, api: options.solioChief, onClose: () => onAction('feedback-closed'), onNavigateFeature: nav => onAction('chief-navigate', nav) });
+    return chView.open();
+  }
+  /* 「가게 숏폼 제작」 창(solio-shortform-view.mjs). 여닫는 차례는 치프 창과 같다 */
+  let sfView = null;
+  function openShortform() {
+    if (disposed || !options.solioShortform) return false;
+    if (!sfView) sfView = mountSolioShortform({ doc, api: options.solioShortform, onClose: () => onAction('feedback-closed') });
+    return sfView.open();
+  }
   /* 「SYNK 서재」 창(solio-books-view.mjs). 여닫는 차례는 피드백 창과 같다 */
   let sbView = null;
   function openBooks() {
     if (disposed || !options.solioBooks) return false;
-    if (!sbView) sbView = mountSolioBooks({ doc, api: options.solioBooks, onClose: () => onAction('feedback-closed') });
+    // 「AI 직원에게 바로 실행」은 컨트롤러(orb-face.mjs booksRunRecipe)가 사무실로 옮긴다. 못 옮기면 서재 창이 요청문을 클립보드에 넣는다
+    if (!sbView) sbView = mountSolioBooks({ doc, api: options.solioBooks, onClose: () => onAction('feedback-closed'), onRunRecipe: recipe => onAction('books-run-recipe', recipe) });
     return sbView.open();
   }
   const frView = mountSolioFirstrun(frEl, { doc, onDrop: files => onAction('firstrun-drop', files), reduced: () => reduced() });
@@ -787,6 +821,20 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
     if (doc?.documentElement?.dataset?.motion === 'reduced') return true;
     try { return win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true; } catch { return false; }
   };
+  /* 손이 움직일 때마다 무대 · 구 단추 · 이름 단추 · 오브제 줄 · 펼침의 자리를 다시 재면 한 번 움직일 때 레이아웃을 네댓 번 강제로 계산한다.
+     잰 값을 잠깐(RECT_TTL) 들고 있다가 크기가 바뀌거나(ResizeObserver · 창 크기) 장면 · 오브제 줄 · 펼침이 바뀌면 버린다.
+     ResizeObserver가 없는 곳(시험의 가짜 창)이나 폭이 0인 값(숨은 단추)은 들고 있지 않고 그때그때 잰다 */
+  const RECT_TTL = 300;
+  const rectCache = new Map();
+  let sizeGen = 0;
+  function invalidateRectCache() { rectCache.clear(); }
+  function rectOf(key, el) {
+    const t = clock(), hit = rectCache.get(key);
+    if (hit && hit.el === el && t - hit.t < RECT_TTL) return hit.r;
+    const r = el.getBoundingClientRect();
+    if (typeof win.ResizeObserver === 'function' && r && r.width > 0) rectCache.set(key, { el, r, t }); else rectCache.delete(key);
+    return r;
+  }
   const homePoint = () => {
     const b = app.orbBtn.getBoundingClientRect(), s = stageEl.getBoundingClientRect();
     return { x: b.left - s.left + b.width / 2, y: b.top - s.top + b.height / 2 };
@@ -1737,9 +1785,11 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
   /* 포인터가 오브제 줄 가까이 오면 이름이 차례로 펼쳐진다. 펼쳐지기 시작한 때를 적어 둔다 */
   function updateNear(x, y) {
     if (app.rail.hidden || scene?.layer !== 'app') { app.rail.classList.remove('near'); return; }
-    const r = app.rail.getBoundingClientRect();
+    const r = rectOf('rail', app.rail);
     const near = x > r.left - NEAR.pad && x < r.right + NEAR.pad && y > r.top - NEAR.pad && y < r.bottom + NEAR.pad;
     if (near === app.rail.classList.contains('near')) return;
+    // 이름이 펼쳐지거나 접히면 줄의 폭이 바뀐다
+    rectCache.delete('rail');
     app.rail.classList.toggle('near', near);
     if (near) railSince = clock();
   }
@@ -2646,15 +2696,29 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
   }
   /* 끌기 띠의 끌기 칸이 왼쪽 위 묶음 뒤에서 시작하게 그 폭을 뿌리에 적는다. 오브제 이름이 펼쳐질 자리(약 260px)까지 비운다(설계 검토 1차 3나).
      옛 화면에서는 오브제 줄이 없고 「돌아가기」까지가 그 묶음이다(OS 마우스 확인 11-19) */
+  let dragGapKey = '';
   function syncDragGap(legacy = false) {
-    const r = root.getBoundingClientRect?.(), h = root.querySelector('.here')?.getBoundingClientRect?.();
-    if (!r || !h || !r.width) return;
+    // 창 폭 · 갈래 · 오브제 줄 · 닫기 단추 · 젤리 홈 표시 상태 · 머리 글이 지난번과 같고 그사이 크기가 바뀌지 않았으면 다시 재지 않는다
+    const hereEl = root.querySelector('.here');
+    const segVis = app.segBtns.map(b => (b.hidden ? '0' : '1')).join('');
+    const key = [
+      sizeGen, win.innerWidth, legacy, app.rail.hidden,
+      app.seg.hidden, segVis,
+      Boolean(app.bandClose?.hidden), Boolean(app.legacyBack?.hidden),
+      stageEl.dataset.band || '',
+      hereEl?.textContent || '',
+    ].join('|');
+    if (key === dragGapKey) return;
+    const r = root.getBoundingClientRect?.(), h = hereEl?.getBoundingClientRect?.();
+    if (!r || !h || !r.width || !h.width) return;
+    dragGapKey = key;
     const gap = Math.max(0, Math.min(r.width - 220, Math.round(h.right - r.left + (legacy || app.rail.hidden ? 0 : 260) - 8)));
     const v = gap + 'px';
     if (root.style.getPropertyValue('--orb-here-w') !== v) root.style.setProperty('--orb-here-w', v);
   }
   /* 펼침의 자리는 앱이 실제로 그리는 작은 구(반지름 13)의 왼쪽 위에서 잡는다. 시안의 16을 옮기지 않는다(설계 검토 1차 ①) */
   function layoutFan() {
+    rectCache.delete('fan');
     const s = stageEl.getBoundingClientRect(), hp = homePoint(), W = s.width || 1, H = s.height || 1, fr = fanR(H);
     const ox = hp.x - HOME_R, oy = hp.y - HOME_R, side = W >= 560;
     const top = Math.round(side ? oy + 2 : oy + fr * 2 + 16);
@@ -2664,11 +2728,11 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
     app.fan.style.maxHeight = Math.max(72, H - top - 8) + 'px';
   }
   const nearBox = (r, x, y, pad) => x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
-  function nearOrb(x, y) { return nearBox(app.orbBtn.getBoundingClientRect(), x, y, NEAR.orb) || nearBox(app.nameBtn.getBoundingClientRect(), x, y, NEAR.name); }
+  function nearOrb(x, y) { return nearBox(rectOf('orb', app.orbBtn), x, y, NEAR.orb) || nearBox(rectOf('name', app.nameBtn), x, y, NEAR.name); }
   /* 펼친 뒤에 머물 수 있는 넓이: 자란 구와 펼침, 그리고 둘레 */
   function fanZone(x, y) {
-    const st = stage.state(), s = stageEl.getBoundingClientRect();
-    return Math.hypot(x - s.left - st.cx, y - s.top - (st.top + st.r)) < st.r + NEAR.zone || nearBox(app.fan.getBoundingClientRect(), x, y, NEAR.zone);
+    const st = stage.state(), s = rectOf('stage', stageEl);
+    return Math.hypot(x - s.left - st.cx, y - s.top - (st.top + st.r)) < st.r + NEAR.zone || nearBox(rectOf('fan', app.fan), x, y, NEAR.zone);
   }
   /* 다가가 머물면 열고(빠르게 다가오면 조금 더 기다린다), 다가가서 연 것은 구역을 벗어나 머물면 닫는다. 옛 화면이 열린 동안은 다가가서 열지 않는다(설계 검토 1차 2) */
   /* 머묾이 다 차도 구가 아직 움직이는 중(접히며 돌아오는 중)이면 버리지 않고 움직임이 끝날 때까지 조금씩 미룬다. 손이 그대로 있는데 열리지 않는 일이 없게 한다 */
@@ -2697,8 +2761,8 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
     // 앞 움직임과 0.2초 넘게 떨어졌으면 멈췄다 다시 움직인 것이라 속도를 0으로 둔다. 예전 값이 남아 0.26초를 기다리지 않게 한다(최종 검수 F6, 시안 nearStep)
     ptrPx.v = ptrPx.t && dt > 0 && dt < 200 ? Math.hypot(event.clientX - ptrPx.x, event.clientY - ptrPx.y) / dt : 0;
     ptrPx.x = event.clientX; ptrPx.y = event.clientY; ptrPx.t = t;
-    const r = stageEl.getBoundingClientRect();
-    if (r.width && r.height && !reduced() && !(isNode(event.target) && stageEl.contains(event.target))) stage.setPointer((event.clientX - r.left) / r.width, (event.clientY - r.top) / r.height);
+    const r = rectOf('stage', stageEl);
+    if (r.width && r.height && !reduced() && !(isNode(event.target) && stageEl.contains(event.target))) stagePointer((event.clientX - r.left) / r.width, (event.clientY - r.top) / r.height);
     if (event.pointerType !== 'touch') fanStep(event.clientX, event.clientY);
   };
   const onRootLeave = () => { ptrPx.x = ptrPx.y = -1e4; ptrPx.t = 0; fanStep(-1e4, -1e4); };
@@ -3247,6 +3311,8 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
   function render(next) {
     if (disposed) return;
     scene = next;
+    // 장면이 바뀌면 단추와 줄이 옮겨질 수 있다. 잰 자리를 버린다
+    invalidateRectCache();
     const s = next;
     const billingRoomOpen = s.mode === 'app' && s.layer === 'app' && s.space === 'solio' &&
       s.room?.prog === 'subs' && !s.aside && !s.room.todo?.open;
@@ -3327,6 +3393,7 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
     renderApp(s);
     renderFan(s);
     if ((s.mode === 'app' || s.mode === 'legacy') && layer === 'app') syncDragGap(s.mode === 'legacy');
+    stage.refreshHome();
     setText(heading, headingFor(s));
     applyFocus(s);
     // 키보드로 안내를 마치면 사라진 안내 제목 대신 진단 판의 제목으로 초점을 옮긴다
@@ -3615,10 +3682,20 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
     onAction('invite-submit');
   };
   const onInput = event => { if (event.target === ask.input) onAction('invite-input'); };
+  /* 구에 넘기는 손의 자리는 한 장에 한 번만 넘긴다(1초에 120번 오는 움직임을 화면 장 수로 묶는다). 가리킴 · 커서 판정은 잰 값으로 바로 한다 */
+  let ptrRaf = 0, ptrWant = null;
+  function flushPointer() { ptrRaf = 0; const p = ptrWant; ptrWant = null; if (p && !disposed) stage.setPointer(p[0], p[1]); }
+  function stagePointer(x, y) {
+    ptrWant = [x, y];
+    if (ptrRaf) return;
+    if (typeof win.requestAnimationFrame !== 'function') { flushPointer(); return; }
+    ptrRaf = win.requestAnimationFrame(flushPointer);
+  }
+  function dropPointer() { if (ptrRaf) { try { win.cancelAnimationFrame?.(ptrRaf); } catch { /* 무시 */ } ptrRaf = 0; } ptrWant = null; }
   const onPointerMove = event => {
-    const r = stageEl.getBoundingClientRect();
+    const r = rectOf('stage', stageEl);
     if (!r.width || !r.height) return;
-    if (!reduced()) stage.setPointer((event.clientX - r.left) / r.width, (event.clientY - r.top) / r.height);
+    if (!reduced()) stagePointer((event.clientX - r.left) / r.width, (event.clientY - r.top) / r.height);
     if (scene?.layer === 'app') updateNear(event.clientX, event.clientY);
     if (scene?.layer === 'switch' && !event.target?.closest?.('.sw,.back,.sw-foot,.sw-top')) {
       const place = stage.placeUnder(event.clientX - r.left, event.clientY - r.top);
@@ -3630,7 +3707,7 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
   /* 무대를 떠나 끌기 띠(뿌리 안) 위로 간 것이면 손의 자리를 가운데로 되돌리지 않는다(뿌리가 계속 듣는다) */
   const onPointerLeave = event => {
     if (event?.relatedTarget && root.contains(event.relatedTarget)) { app.rail.classList.remove('near'); clearTimeout(progTimer); return; }
-    stage.setPointer(0.5, 0.5); app.rail.classList.remove('near'); clearTimeout(progTimer);
+    dropPointer(); stage.setPointer(0.5, 0.5); app.rail.classList.remove('near'); clearTimeout(progTimer);
   };
   const onNameHover = event => {
     if (scene?.layer !== 'switch') return;
@@ -3797,6 +3874,9 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
   const onPageShow = event => { onAction('pageshow', event?.persisted === true); };
   const onPageHide = () => { if (ask.input) ask.input.value = ''; stage.pause(); };
   const onQaGuest = () => { onAction('qa-guest'); };
+  // 크기가 바뀌면 잰 자리를 버리고 작은 구를 단추의 새 자리로 옮긴다
+  const onWinResize = () => { sizeGen++; dragGapKey = ''; invalidateRectCache(); stage.refreshHome(); if (scene?.mode === 'app' || scene?.mode === 'legacy') syncDragGap(scene.mode === 'legacy'); };
+  const rectWatch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(onWinResize) : null;
   const resizeObserver = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { if (!app.seg.hidden && segOn != null) placeJelly(false); if (!app.backup.hidden) placeHelper(board.at); placeTodoBar(); if (app.workflows && !app.workflows.hidden) onAction('workflow-board-place'); if (app.bakDoor && !app.backup.hidden && !app.bakDoor.hidden) onAction('backup-door-place'); placeWfTabs(); if (scene?.layer === 'switch') layoutSwitch(); if (fanShown()) layoutFan(); if (scene?.mode === 'app' || scene?.mode === 'legacy') syncDragGap(scene.mode === 'legacy'); }) : null;
 
   root.addEventListener('click', onClick);
@@ -3862,6 +3942,8 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
   if (options.managePageShow !== true) win.addEventListener?.('pageshow', onPageShow);
   win.addEventListener?.('pagehide', onPageHide);
   resizeObserver?.observe(stageEl);
+  for (const el of [stageEl, app.here, app.orbBtn, app.nameBtn, app.rail, app.fan]) if (el) rectWatch?.observe(el);
+  win.addEventListener?.('resize', onWinResize);
   // 백업 방 길이 처음 서거나 높이가 바뀌면 엔진 화면 자리를 다시 잰다
   if (app.bakDoor) resizeObserver?.observe(app.bakDoor);
 
@@ -3895,6 +3977,12 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
     closeExport() { exView?.close(); },
     openMotif,
     closeMotif() { mtView?.close(); },
+    openPick,
+    closePick() { pkRoom?.close(); },
+    openChief,
+    closeChief() { chView?.close(); },
+    openShortform,
+    closeShortform() { sfView?.close(); },
     openBooks,
     closeBooks() { sbView?.close(); },
     /* 워크플로우 방 안 계기판 자리의 높이(솔리오 머리 줄 아래)와 아래 여백(창 아래로 내려간 「다음 일」 줄) */
@@ -3947,6 +4035,7 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
       fbView?.dispose();
       exView?.dispose();
       mtView?.dispose();
+      chView?.dispose();
       sbView?.dispose();
       tourView.dispose();
       wfMapView.dispose();
@@ -3984,6 +4073,9 @@ export function createOrbFaceView(root, { options = {}, look = {}, onAction = ()
       try { darkQuery?.removeEventListener?.('change', onThemeChange); } catch { /* 이미 떨어졌다 */ }
       doc.removeEventListener?.(THEME_EVENT, onThemeChange);
       resizeObserver?.disconnect();
+      rectWatch?.disconnect();
+      win.removeEventListener?.('resize', onWinResize);
+      dropPointer();
       sig.stop();
       stage.dispose();
       sound.dispose(); soundPref.dispose();

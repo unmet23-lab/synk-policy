@@ -223,7 +223,14 @@ export const QUESTION_BANK = Object.freeze([
 
 function isUnderTopicPath(candidatePath, blockedPath) {
   if (!candidatePath || !blockedPath) return false;
-  return candidatePath === blockedPath || candidatePath.startsWith(`${blockedPath}>`);
+  if (candidatePath === blockedPath || candidatePath.startsWith(`${blockedPath}>`)) return true;
+  // GB2 · GD11 · GB3: 음성 영구 차단('user>운동', 'user>마감')은 3단 주제 나무 각 세그먼트와 대조하되, 복합 주제('user>출근 시간')는 모든 낱말이 일치해야 차단한다
+  if (blockedPath.startsWith('user>')) {
+    const tokens = blockedPath.slice(5).normalize('NFKC').toLowerCase().split(/\s+/u).filter(t => [...t].length >= 1);
+    const segments = String(candidatePath).normalize('NFKC').toLowerCase().split('>').map(s => s.trim()).filter(Boolean);
+    if (tokens.length > 0 && tokens.every(tok => segments.some(seg => ([...tok].length >= 2 ? seg.includes(tok) : seg === tok)))) return true;
+  }
+  return false;
 }
 
 function isTopicBlockedOrCooling(topicPath, state, nowMs) {
@@ -277,7 +284,8 @@ export function selectNextExploration({
   now = new Date().toISOString(),
   bank = QUESTION_BANK,
 } = {}) {
-  if (!state || state.pending_wipe || state.access_quarantined || state.storage_frozen_under_14) {
+  // B2: 만 14세 미만 확인 대기(pending_under_14_confirm) 중에는 탐색 문항을 출제하지 않는다(fail-closed)
+  if (!state || state.pending_wipe || state.access_quarantined || state.storage_frozen_under_14 || state.pending_under_14_confirm) {
     return { selected: null, reason: 'STATE_UNAVAILABLE' };
   }
   const budget = checkExploreBudget(recentTurns);
@@ -290,10 +298,12 @@ export function selectNextExploration({
     ? state.persona.active_chat_category_id
     : 'neutral_default';
   const answeredIds = new Set((state.explore_history || []).map(h => h.question_id));
+  // GC22: 이미 예측 선기록으로 물어본 문항은 같은 질문으로 반복 출제하지 않는다
+  const predictedIds = new Set(Object.keys(state.explore_predictions || {}));
 
   let best = null;
   for (const q of bank) {
-    if (!q || answeredIds.has(q.id)) continue;
+    if (!q || answeredIds.has(q.id) || predictedIds.has(q.id)) continue;
     if (q.layer === 'category_overlay' && q.guide_domain === 'relation_values' && state.compartment_id === 'company') continue;
 
     // 6키 중 현재 활성 카테고리 프레이밍 선택(없으면 neutral_default)
@@ -308,7 +318,9 @@ export function selectNextExploration({
     // EVI 점수: 카테고리 적합도 + 공통 필수 누락 방지 하한 보정
     const missingCoreBonus = q.layer === 'universal_core' && q.core_slot_key && !state.universal_core?.[q.core_slot_key] ? 1.5 : 0.4;
     const categoryFit = q.categories?.includes(activeCat) ? 1.2 : 0.8;
-    const acceptProb = Math.max(0.2, Math.min(0.95, 0.55 + (Number(sessionEnergy) || 0.5) * 0.35));
+    // B5: sessionEnergy가 0일 때 falsy로 0.5가 되지 않게 유한 숫자로 정확히 판정한다
+    const energy = sessionEnergy !== null && sessionEnergy !== '' && Number.isFinite(Number(sessionEnergy)) ? Number(sessionEnergy) : 0.5;
+    const acceptProb = Math.max(0.2, Math.min(0.95, 0.55 + energy * 0.35));
     const evi = Math.round((acceptProb * missingCoreBonus * categoryFit) * 1000) / 1000;
 
     if (!best || evi > best.evi) {

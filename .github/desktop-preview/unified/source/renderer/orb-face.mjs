@@ -13,6 +13,7 @@ import {
 } from './portal-entry-state.mjs';
 import { solioToday, solioTodayNeedsReread, joinNames } from './solio-today.mjs';
 import { solioBrief } from './solio-brief.mjs';
+import { booksNotice } from './solio-books.mjs';
 import { siteVisitsView, SITE_VISITS_NAME } from './site-visits-model.mjs';
 import { snsHealthView, SNS_HEALTH_NAME } from './sns-health-model.mjs';
 import { workflowBoardView, WORKFLOW_BOARD_NAME } from './workflow-board-model.mjs';
@@ -595,6 +596,13 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
   /* 「솔리오 없이 이어 하기」와 「내 모티프」도 피드백과 같은 자리에 서는 창이다. 한 번에 하나만 연다(talkAs) */
   function exportable(state) { return typeof options.solioExport?.preview === 'function' && windowable(state); }
   function motifable(state) { return typeof options.solioMotif?.snapshot === 'function' && windowable(state); }
+  /* 「솔리오 치프」(12-08)도 같은 자리에 서는 창이다. 본체 다리(9개 채널)가 있는 앱에서만 연다 */
+  function chiefable(state) { return typeof options.solioChief?.snapshot === 'function' && windowable(state); }
+  /* 「Solio Pick」(12-09) 자유 비교실과 취향 기준표도 같은 자리에 서는 창이다. 본체 다리(8개 채널)가 있는 앱에서만 연다 */
+  function pickApi() { return options.solioPick || globalThis.window?.synkDesktop?.solioPick || null; }
+  function pickable(state) { return typeof pickApi()?.snapshot === 'function' && windowable(state); }
+  /* 「가게 숏폼 제작」(12-08)도 같은 자리에 서는 창이다. 본체 다리(11개 채널)가 있는 앱에서만 연다 */
+  function shortformable(state) { return typeof options.solioShortform?.snapshot === 'function' && windowable(state); }
   /* 「SYNK 서재」(1호 도서 자체결제 · 서재 연동)도 같은 자리에 서는 창이다 */
   function shelfable(state) { return typeof options.solioBooks?.snapshot === 'function' && windowable(state); }
   function windowable(state) {
@@ -603,7 +611,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
   /* 펼침과 알림함을 먼저 닫고 창을 연다. 뒤의 방은 그대로다 */
   function openTalk(kind = 'feedback', { checked = false } = {}) {
     const state = machine.read();
-    const okKind = kind === 'export' ? exportable(state) : kind === 'motif' ? motifable(state) : kind === 'books' ? shelfable(state) : talkable(state);
+    const okKind = kind === 'export' ? exportable(state) : kind === 'motif' ? motifable(state) : kind === 'books' ? shelfable(state) : kind === 'chief' ? chiefable(state) : kind === 'pick' ? pickable(state) : kind === 'shortform' ? shortformable(state) : talkable(state);
     if (talkAs || !okKind) return;
     // 「작업 지침 내보내기」를 처음 여는 회원에게는 안내 한 장이 먼저 선다(solio-feature-tour.mjs). 「이해하고 시작하기」가 저장되면 이어서 연다
     // 회원 설정을 아직 모르면 다 읽은 뒤에 정한다. 그사이 계정이 바뀌거나 취소하면 아무것도 열지 않는다
@@ -625,9 +633,29 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     inboxShut();
     talkAs = state.accountKey;
     if (switchOpen) closeSwitch({ focusHere: true }); else render();
-    if ((kind === 'export' ? view.openExport?.() : kind === 'motif' ? view.openMotif?.() : kind === 'books' ? view.openBooks?.() : view.openFeedback?.()) !== true) talkShut();
+    if ((kind === 'export' ? view.openExport?.() : kind === 'motif' ? view.openMotif?.() : kind === 'books' ? view.openBooks?.() : kind === 'chief' ? view.openChief?.() : kind === 'pick' ? view.openPick?.() : kind === 'shortform' ? view.openShortform?.() : view.openFeedback?.()) !== true) talkShut();
   }
   function talkShut() { if (!talkAs) return false; talkAs = ''; render(); return true; }
+  /* SYNK 서재 → AI 직원. 지금 계정의 사무실 판이 일 맡기기를 켠 채 읽혀 있을 때만 옮긴다.
+     못 옮기면 아무것도 닫지 않고 OFFICE_UNAVAILABLE을 돌려준다(서재 창이 요청문을 클립보드에 넣고 안내한다) */
+  function booksRunRecipe(recipe) {
+    const unavailable = { ok: false, code: 'OFFICE_UNAVAILABLE' };
+    const prompt = typeof recipe?.prompt === 'string' ? recipe.prompt.trim().slice(0, 8000) : '';
+    if (!prompt) return { ok: false, code: 'VALUE' };
+    const state = machine.read();
+    if (disposed || clientMode() !== 'app' || space !== 'solio' || !memberShown(state) || !state.accountKey || busyAction !== null) return unavailable;
+    if (reads.office.account !== state.accountKey || !Array.isArray(reads.office.result?.tasking?.tasks)) return unavailable;
+    if (!programsFor(state, readScenes(state)).some(p => p.key === 'office')) return unavailable;
+    if (office.canOpenTaskDraft?.() === false) return unavailable;
+    // 사무실로 먼저 옮겨 본다. 못 옮기면 서재 창을 연 채로 두어 클립보드 안내가 보이게 한다
+    if (!roomGo('office', { keepFocus: true, strict: true })) return unavailable;
+    talkShut();
+    view.closeBooks?.();
+    const note = booksNotice(recipe?.past ? 'RECIPE_SENT_PAST' : 'RECIPE_SENT');
+    if (!office.openTaskDraft(prompt, { note, strict: true })) return unavailable;
+    render();
+    return { ok: true, mode: 'office' };
+  }
 
   /* 「누구로 보이나」의 기준이다. 들어온 회원이 토큰을 갱신하거나 재시도할 수 있는 연결 오류를 겪는 동안에도,
    * 같은 계정이 남아 있으면 회원으로 본다. 그렇지 않으면 솔리오 첫 화면이 손님 문장으로 바뀌고 줄이 사라진다(최종 검수).
@@ -1353,7 +1381,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
      카드에서 다른 방으로 가면 머리 줄에 「다음 일」이 남는다(그 방을 볼 수 없는 계정이면 false) */
   function roomGo(key, opts) {
     // 설정 · 내 계정 · 커뮤니티 · 창(모티프 · 내보내기 · 서재)은 지금 방 위에 뜨는 덮개라 커스텀 축을 풀지 않는다
-    if (['settings', 'account', 'community', 'motif', 'export', 'books'].includes(key)) return roomGoHere(key, opts);
+    if (['settings', 'account', 'community', 'motif', 'export', 'books', 'chief', 'shortform'].includes(key)) return roomGoHere(key, opts);
     return outsideCustom(() => roomGoHere(key, opts));
   }
   function roomGoHere(key, { keepFocus = false, strict = false, checkup = false } = {}) {
@@ -1375,6 +1403,12 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     if (key === 'design') return openDesign(designLast, { keepFocus });
     if (DESIGN_AXIS_PROGS.includes(key)) return openDesign(key, { keepFocus });
     if (key === 'motif') { if (!motifable(state)) return false; openTalk('motif'); return true; }
+    // 「솔리오 치프」: 사무실 하위 탭과 커스텀 목록이 같은 창을 연다
+    if (key === 'chief') { if (!chiefable(state)) return false; openTalk('chief'); return true; }
+    // 「Solio Pick」: 커스텀 목록의 실무 도구와 Ctrl+K가 같은 창을 연다
+    if (key === 'pick') { if (!pickable(state)) return false; openTalk('pick'); return true; }
+    // 「가게 숏폼 제작」: 사무실 하위 탭과 커스텀 목록이 같은 창을 연다
+    if (key === 'shortform') { if (!shortformable(state)) return false; openTalk('shortform'); return true; }
     if (key === 'export') { if (!exportable(state)) return false; openTalk('export'); return true; }
     // 「SYNK 서재」: 펼침의 서재와 같은 창이다(커스텀 목록이 연다)
     if (key === 'books') { if (!shelfable(state)) return false; openTalk('books'); return true; }
@@ -1623,7 +1657,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     let ok = false, active = key;
     customNav = true;
     try {
-      if (run.kind === 'room' && ['motif', 'export', 'books'].includes(run.key)) {
+      if (run.kind === 'room' && ['motif', 'export', 'books', 'chief', 'shortform'].includes(run.key)) {
         // 창(모달)은 커스텀 목록 위에 연다. 닫으면 목록 그대로다
         if (aside) { aside = null; rooms.close(); asideBack = null; asideParent = null; }
         customHome();
@@ -2420,7 +2454,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       const checkItems = member && state.accountKey ? CHECKUP_AXIS_PROGS.filter(k => k === 'oneclick' || k === 'subs' || (k === 'pc' ? !!pcBridge : hasProg(k)))
         .map(k => ({ key: k, label: SUBNAV_LABEL[k], alert: false })) : [];
       // 사무실 하위 탭: 사무실 원클릭 · 일감 확인 · 사업계획서는 회원이면 늘, 방문자와 사이트는 생존 점검 다리가 있으면 늘, 나머지는 이 계정에 열린 방만
-      const offItems = member && state.accountKey ? OFFICE_AXIS_PROGS.filter(k => ['office-oneclick', 'todo', 'bizplan'].includes(k) || (k === 'visits' ? visitsOpen : hasProg(k)))
+      const offItems = member && state.accountKey ? OFFICE_AXIS_PROGS.filter(k => ['office-oneclick', 'todo', 'bizplan'].includes(k) || (k === 'chief' ? chiefable(state) : k === 'shortform' ? shortformable(state) : k === 'visits' ? visitsOpen : hasProg(k)))
         .map(k => ({ key: k, label: SUBNAV_LABEL[k], alert: k === 'office' ? !!officeOn?.alert : k === 'todo' ? (t?.count || 0) > 0 || due : false })) : [];
       const checkupSubnav = checkItems.length ? { axis: 'oneclick', items: checkItems, on: segOn === 'oneclick' ? checkupSub : null } : null;
       const officeSubnav = offItems.length ? { axis: 'office', items: offItems, on: segOn === 'office' ? officeSub : null } : null;
@@ -2458,7 +2492,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       const officeCockpit = member && state.accountKey ? officeCockpitOf(state, { scenes, programs, t, due, otherRunning: runningOf('checkup') ? 'checkup' : null }) : null;
       // 커스텀 목록: 이미 지은 두 콕핏 · 원클릭 허브 · 사무실 방 줄 · 사업계획서 판만 읽는다(새로 묻지 않는다)
       const customCan = { pc: !!pcBridge, backup: hasProg('backup'), workflows: hasProg('workflows'), office: hasProg('office'), health: hasProg('health'), visits: visitsOpen, rsi: hasProg('rsi'),
-        officeTasking: !!oneclick?.officeOn, idea: !!oneclick?.officeOn && ideaOn(), motif: motifable(state), export: exportable(state), books: shelfable(state), community: communityOn(state), account: !!rooms.hasAccount?.(), calm: calmOn() };
+        officeTasking: !!oneclick?.officeOn, idea: !!oneclick?.officeOn && ideaOn(), motif: motifable(state), export: exportable(state), books: shelfable(state), community: communityOn(state), account: !!rooms.hasAccount?.(), calm: calmOn(), chief: chiefable(state), shortform: shortformable(state) };
       const custom = member && state.accountKey ? buildCustomMenuScene({ keys: customList, can: customCan, cockpit, officeCockpit, oneclick, officeOn, bizplan: mineRes('bizplan'), todo: t,
         departments: scenes.office?.departments, selectedDeptId: ocDept, edit: customMenuEdit, error: customMenuError }) : null;
       customVisible = new Set(custom ? custom.items.map(it => it.key) : []);
@@ -2474,7 +2508,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       const side = solioSideRail({ member: memberShown(state), office: scenes.office, subs: sol.account === state.accountKey ? sol.snapshot : null,
         subsOpenable: subsOn, tasks: Array.isArray(offRes?.tasking?.tasks) ? offRes.tasking.tasks : null,
         backup: programs.some(p => p.key === 'backup'), pc: !!pcBridge, exportable: exportable(state), exclude: mainBizplan ? ['bizplan'] : [], now: now() });
-      return { space, account: member && state.accountKey ? state.accountKey : null, solio: solioScene(state), prog: at, programs, ...scenes, todo: t, seg, checkupSubnav, officeSubnav, designSubnav, customSubnav, subnav, custom, design, oneclick, cockpit, officeCockpit, runtimeBar, siteProbe, subsOn, motifable: motifable(state), communityOn: communityOn(state), calmOn: calmOn(), bizplan, side, inbox: inboxOf(state, scenes, programs, at, t),
+      return { space, account: member && state.accountKey ? state.accountKey : null, solio: solioScene(state), prog: at, programs, ...scenes, todo: t, seg, checkupSubnav, officeSubnav, designSubnav, customSubnav, subnav, custom, design, oneclick, cockpit, officeCockpit, runtimeBar, siteProbe, subsOn, motifable: motifable(state), pickOn: pickable(state), communityOn: communityOn(state), calmOn: calmOn(), bizplan, side, inbox: inboxOf(state, scenes, programs, at, t),
         canOpenEstimate: memberShown(state) && typeof options.onOpenEstimate === 'function', estimateError };
     }
     // 다른 공간으로 가면 알림함과 사업계획서 방을 닫는다(솔리오 안의 방이다)
@@ -2727,7 +2761,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     }
     ensureOrb(state);
     // 로그아웃하거나 계정 · 공간이 바뀌면 「피드백 · 문의」 창을 닫는다(적던 글은 그 계정의 자리에 남는다)
-    if (talkAs && (talkAs !== state.accountKey || !windowable(state))) { talkAs = ''; view.closeFeedback?.(); view.closeExport?.(); view.closeMotif?.(); view.closeBooks?.(); }
+    if (talkAs && (talkAs !== state.accountKey || !windowable(state))) { talkAs = ''; view.closeFeedback?.(); view.closeExport?.(); view.closeMotif?.(); view.closeBooks?.(); view.closeChief?.(); view.closePick?.(); view.closeShortform?.(); }
     const scene = buildScene();
     view.render(scene);
     const announced = `${scene.active}|${scene.phase}|${scene.mode}`;
@@ -4560,6 +4594,17 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       case 'todo-start': return todoStart();
       case 'bizplan-back': return bizplanBack();
       case 'feedback-closed': return talkShut();
+      // SYNK 서재의 「AI 직원에게 바로 실행」: 사무실을 쓸 수 있으면 서재를 닫고 「사무실」 입력칸에 레시피를 채운다
+      case 'books-run-recipe': return booksRunRecipe(payload);
+      // 솔리오 치프의 결과 한 장에서 산출물 방으로 간다: 창을 닫고 그 부서의 기능 방을 연다
+      case 'chief-navigate': {
+        const cap = payload && typeof payload.capability === 'string' ? payload.capability : '';
+        const dept = payload && typeof payload.departmentId === 'string' ? payload.departmentId : '';
+        if (!/^[a-z][a-z0-9-]{1,31}$/.test(cap) || !dept) return false;
+        talkShut();
+        view.closeChief?.();
+        return oneclickRun({ kind: 'office-feature', feature: cap, deptId: dept });
+      }
       case 'todo-act': return todoAct(typeof payload === 'string' ? payload : '');
       case 'todo-skip': return todoSkip();
       case 'todo-later': return todoLater();
