@@ -6,7 +6,7 @@
 // 설계 정본: docs/오리진/SYNK_모티프_3단계_확장설계.md 2절 · 5-1절 · 5-3절
 
 import { COMPANY_ALLOWED_INTENTS, PACKET_INTENTS, humanSlotLabel } from './constants.mjs';
-import { HEALTH_SENSITIVE_RAW_RE, runDeterministicGate } from './gate.mjs';
+import { FAMILY_PRIVATE_SENSITIVE_RE, HEALTH_SENSITIVE_RAW_RE, runDeterministicGate } from './gate.mjs';
 
 export const CATALYST_WEEKLY_CAP = 2;
 export const CATALYST_DRAFT_MAX_CHARS = 4000;
@@ -378,8 +378,10 @@ const FORBID_STOPWORDS = new Set([
 ]);
 // B4: 한국어 접속·복합 보조사(이나/나/에는/에도/와는/과는)까지 벗겨 금지선 핵심어 누락을 막는다
 const PARTICLE_TAIL_RE = /(?:으로는|에서는|에게는|이라도|까지는|에는|에도|와는|과는|으로|에서|에게|한테|까지|부터|처럼|보다|이랑|이나|은|는|이|가|을|를|에|도|만|의|로|와|과|랑|나)$/u;
-// srv5 GB4 · B1: 3글자 이상 차단 주제 잎('고양이', '이야기' 등)의 끝 글자 '이/가' 훼손을 막는 보수적 조사 패턴
-const TOPIC_LEAF_LONG_PARTICLE_RE = /(?:으로는|에서는|에게는|이라도|까지는|에는|에도|와는|과는|으로|에서|에게|한테|까지|부터|처럼|보다|이랑)$/u;
+// srv5 GB4 · B1 · srv6-r2 CA3/GA10: 3글자 이상 차단 주제 잎('고양이', '이야기')의 끝 '이/가'를 보존하면서 복합 보조사('이나' 포함)를 정확히 벗긴다
+const TOPIC_LEAF_LONG_PARTICLE_RE = /(?:으로는|에서는|에게는|이라도|까지는|에는|에도|와는|과는|으로|에서|에게|한테|까지|부터|처럼|보다|이랑|이나)$/u;
+// srv6-r2 CA8/GA11: 대문자 약어 예외는 일반 영문 불용어/축약어(DON, TALK, TO, ME, ABOUT)를 배제하고 명시적 2글자 기술·업무 약어만 대소문자 구분 보존한다
+const EXPLICIT_UPPER_ACRONYMS = new Set(['IT', 'AI', 'HR', 'PR', 'QA', 'UI', 'UX', 'VR', 'AR', 'DB', 'OS', 'IP', 'ML', 'DL', 'BI', 'PM', 'CS', 'IR']);
 const SINGLE_CHAR_PARTICLE_TAIL = '(?:으로는|에서는|에게는|이라도|까지는|에는|에도|와는|과는|으로|에서|에게|한테|까지|부터|처럼|보다|이랑|이나|은|는|이|가|을|를|에|도|만|의|로|와|과|랑|나)?';
 // srv6 GB2: 끝 글자가 '이/가/리/기' 등인 3글자 이상 보통명사는 조사 탈락 대상에서 보호한다('고양이' -> '고양' 오훼손 차단)
 const LONG_PRESERVE_NOUNS = new Set([
@@ -424,13 +426,20 @@ export function extractForbiddenKeywords(state) {
   const analyzeToken = (rawTok, { preserveTopicLeaf = false, isUpperAcronym = false } = {}) => {
     const kw = [];
     const sk = [];
-    const tok = String(rawTok || '').toLowerCase();
-    if (!tok || (!isUpperAcronym && FORBID_STOPWORDS.has(tok))) return { kw, sk };
+    const rawStr = String(rawTok || '');
+    const explicitAcronym = isUpperAcronym && EXPLICIT_UPPER_ACRONYMS.has(rawStr);
+    const tok = rawStr.toLowerCase();
+    if (!tok) return { kw, sk };
+    if (explicitAcronym) {
+      kw.push(rawStr);
+      return { kw, sk };
+    }
+    if (FORBID_STOPWORDS.has(tok)) return { kw, sk };
     const chars = [...tok];
     let word = tok;
     if (chars.length === 2) {
-      // CB1 · srv3 GB4 · srv5 CB3 · srv6 CB2/GB4: 대문자 약어(IT 등)와 TWO_CHAR_PRESERVE_NOUNS는 불용어+조사 판정보다 먼저 보존한다
-      if (!isUpperAcronym && !TWO_CHAR_PRESERVE_NOUNS.has(tok)) {
+      // CB1 · srv3 GB4 · srv5 CB3 · srv6 CB2/GB4: TWO_CHAR_PRESERVE_NOUNS는 불용어+조사 판정보다 먼저 보존한다
+      if (!TWO_CHAR_PRESERVE_NOUNS.has(tok)) {
         const prev = chars[0];
         const last = chars[1];
         if (isHangul(prev)) {
@@ -485,18 +494,19 @@ export function extractForbiddenKeywords(state) {
         }
       }
       if ([...stem].length >= 1) {
-        if (!isUpperAcronym && FORBID_STOPWORDS.has(stem)) return { kw, sk };
+        if (FORBID_STOPWORDS.has(stem)) return { kw, sk };
         word = stem;
       }
     }
-    if (!isUpperAcronym && FORBID_STOPWORDS.has(word)) return { kw, sk };
+    if (FORBID_STOPWORDS.has(word)) return { kw, sk };
     if ([...word].length >= 2) kw.push(word);
     else if ([...word].length === 1 && /\p{L}/u.test(word)) sk.push(word);
     return { kw, sk };
   };
-  // srv6 B2 · GB3 · GB4 · CB1: 영문 축약형·소유격('don\'t', 'Valentine\'s')의 1글자 잔여 조각을 제거하고 대문자 약어('IT')의 원표기를 보존한다
+  // srv6 B2 · GB3 · GB4 · CB1 · srv6-r2 GA11: 영문 부정 축약형('DON\'T', 'can\'t')은 아예 소문자 합체('dont')로 정규화해 불용어 처리하고, 소유격 잔여 조각을 제거한다
   const splitRawTokens = line => String(line)
     .normalize('NFKC')
+    .replace(/\b([A-Za-z]+)n['’]t\b/giu, (_, base) => `${base.toLowerCase()}nt`)
     .replace(/(?<=[A-Za-z])['’](?:s|t|m|d|ll|re|ve)(?![A-Za-z])/giu, '')
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
@@ -563,20 +573,30 @@ function templateCorpus(t) {
 
 const ASCII_WORD_RE = /^[a-z0-9]+$/i;
 const hitsForbidden = (text, forbid) => {
-  const norm = String(text ?? '').normalize('NFKC').toLowerCase();
+  const rawNorm = String(text ?? '').normalize('NFKC');
+  const norm = rawNorm.toLowerCase();
   if (!norm) return false;
-  // GB3 · CB2 · GD10 · GE7 · GB8 · srv3 GB5 · srv5 CB4: 한 글자 금지 주제('돈', '술', '살', '빚')는 경계+조사, 영문 키워드는 영숫자 단어 경계로 매칭한다
+  // GB3 · CB2 · GD10 · GE7 · GB8 · srv3 GB5 · srv5 CB4 · srv6-r2 CA8: 한 글자 금지 주제는 경계+조사, 대문자 전용 약어('IT')는 대문자 단어 경계, 일반 영문 키워드는 영숫자 단어 경계로 매칭한다
   const hitSingle = ch => {
     const escaped = String(ch).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(?:^|[\\s,.!?("'\\u201C\\u201D\\u2018\\u2019·•\\[<「『/:-])${escaped}${SINGLE_CHAR_PARTICLE_TAIL}(?=$|[\\s,.!?)"'\\u201C\\u201D\\u2018\\u2019·•\\]>」』/:-])`, 'iu').test(norm);
   };
   const hitWord = tok => {
-    const t = String(tok ?? '').normalize('NFKC').toLowerCase();
-    if (!t) return false;
+    const rawTok = String(tok ?? '').normalize('NFKC');
+    if (!rawTok) return false;
+    if (EXPLICIT_UPPER_ACRONYMS.has(rawTok)) {
+      const esc = rawTok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?<![A-Za-z0-9])${esc}(?![A-Za-z0-9])`).test(rawNorm);
+    }
+    const t = rawTok.toLowerCase();
     if ([...t].length === 1) return hitSingle(t);
     if (ASCII_WORD_RE.test(t)) {
       const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       return new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, 'i').test(norm);
+    }
+    if (/^[가-힣]+$/u.test(t)) {
+      const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?<![가-힣])${esc}`, 'u').test(norm);
     }
     return norm.includes(t);
   };
@@ -588,7 +608,7 @@ const hitsForbidden = (text, forbid) => {
     Array.isArray(group) && group.length > 0 && group.every(hitPhraseItem))) {
     return true;
   }
-  return forbid.raw_lines.some(r => r.length >= 2 && (ASCII_WORD_RE.test(r) ? hitWord(r) : norm.includes(r.toLowerCase())));
+  return forbid.raw_lines.some(r => r.length >= 2 && (ASCII_WORD_RE.test(r) || /^[가-힣]+$/u.test(r) ? hitWord(r) : norm.includes(r.toLowerCase())));
 };
 
 function collectEvidence(state) {
@@ -785,8 +805,8 @@ const RULE_MATCHERS = Object.freeze({
   ],
 });
 
-// GB16 · GB4 · B9 · CB2 · srv3 GB6 · CB5 · srv4 GB7 · srv5 GB6 · srv6 GB5: RULE_MATCHERS 어간 전체('장단점 비교/선택지 비교/설명형/상세/구체' 및 '원하지 않/싫어/별로' 포함)의 부정 구절을 걷어내고 긍정 선호는 지킨다
-const NEGATED_PREF_CLAUSE_RE = /(?:(?:짧|간결하|길|단정하|빠르|신속하|신중하|부드럽|확실하|분명하|자세하|상세하)지\s*(?:않게|않도록|마세요|말고|마)|안\s*(?:짧게|길게|단정)|(?:짧(?:게|은|아|으)?|간결(?:하게|한|히)?|핵심만|요약|한\s*줄|단답|자세(?:히|하게|한)?|상세(?:하게|히|한)?|구체(?:적으로|적)?|차근차근|설명형|이유와\s*(?:실천\s*)?팁|장단점\s*비교|선택지\s*비교|근거와\s*(?:장단점|선택지)|길(?:게|고)?|긴|풀어(?:서)?|결론\s*(?:을|은)?\s*(?:먼저|부터|우선|앞|나중|마지막|끝)|두괄(?:식)?|미괄(?:식)?|목록|번호|단계(?:별)?|글머리|항목|불릿|표로|문단|줄글|단정|확실(?:히|하게|한)?|분명(?:히|하게|한)?|명확|딱\s*잘라|빠르(?:게|고)?|빠른|즉시|바로|빨리|신속(?:하게|히|한)?|신중(?:하게|히|한)?|부드럽(?:게|고)?|부드러운|여지|완곡|열어\s*두)[^,.!?]{0,16}?(?:(?:하지|쓰지|적지|넣지|말하지|답하지|정리하지|설명하지|표현하지|만들지|나누지|풀지|줄이지|늘리지|압축하지|나열하지|짓지|강요하지)\s*(?:말고|말아|마세요|마라|마요|마|않게|않도록)|원하지\s*않|원치\s*않|싫어|별로|안\s*좋아|(?<!지\s*)(?:말고|말아|아니라)))/gu;
+// GB16 · GB4 · B9 · CB2 · srv3~srv7: RULE_MATCHERS 어간 전체('목록 없이'·'빼고'·'제외하고' 포함)의 부정 구절을 걷어내고 긍정 선호는 지킨다
+const NEGATED_PREF_CLAUSE_RE = /(?:(?:짧|간결하|길|단정하|빠르|신속하|신중하|부드럽|확실하|분명하|자세하|상세하)지\s*(?:않게|않도록|마세요|말고|마)|안\s*(?:짧게|길게|단정)|(?:짧(?:게|은|아|으)?|간결(?:하게|한|히)?|핵심만|요약|한\s*줄|단답|자세(?:히|하게|한)?|상세(?:하게|히|한)?|구체(?:적으로|적)?|차근차근|설명형|이유와\s*(?:실천\s*)?팁|장단점\s*비교|선택지\s*비교|근거와\s*(?:장단점|선택지)|길(?:게|고)?|긴|풀어(?:서)?|결론\s*(?:을|은)?\s*(?:먼저|부터|우선|앞|나중|마지막|끝)|두괄(?:식)?|미괄(?:식)?|목록|번호|단계(?:별)?|글머리|항목|불릿|표로|문단|줄글|단정|확실(?:히|하게|한)?|분명(?:히|하게|한)?|명확|딱\s*잘라|빠르(?:게|고)?|빠른|즉시|바로|빨리|신속(?:하게|히|한)?|신중(?:하게|히|한)?|부드럽(?:게|고)?|부드러운|여지|완곡|열어\s*두)[^,.!?]{0,16}?(?:(?:하지|쓰지|적지|넣지|말하지|답하지|정리하지|설명하지|표현하지|만들지|나누지|풀지|줄이지|늘리지|압축하지|나열하지|짓지|강요하지)\s*(?:말고|말아|마세요|마라|마요|마|않게|않도록)|원하지\s*않|원치\s*않|싫어|별로|안\s*좋아|없이|빼고|제외하고|(?<!지\s*)(?:말고|말아|아니라)))/gu;
 
 function resolveRuleModes(state) {
   const core = state?.universal_core || {};
@@ -885,18 +905,20 @@ export function buildPrebuiltDraft({ proposal, branchId, state, now = new Date()
 
   // 금지선 원문 · 핵심어가 섞인 줄은 통째로 뺀다(사람 직접 실행 고지는 고정 문구라 유지)
   let safeLines = lines.filter(line => line === CATALYST_TEXT.catalystHumanNotice || !line || !hitsForbidden(line, forbidNow));
-  // srv5 GB5: 여러 줄에 걸쳐 다단어 금지선 구절(phrase_groups, 예: '답장 순서')이 완성되는 경우도 전체 초안 기준으로 차단·정리해 isTextBlockedByForbid와 일치시킨다
+  // srv5 GB5 · srv7 Carbon B3: 여러 줄에 걸쳐 다단어 금지선 구절이 완성되는 경우 반환될 draftTitle과 핵심 초안 줄 보존까지 함께 검증한다
   const draftTitle = `${t.title} (${b.label})`;
+  const coreDraftLines = b.draft.map(d => (modes.answer_structure === 'numbered' ? `- ${d}` : d));
   const userTextOf = arr => arr.filter(l => l !== CATALYST_TEXT.catalystHumanNotice).join('\n').trim();
+  const combinedWithTitle = arr => `${draftTitle}\n${userTextOf(arr)}`.trim();
   if (hitsForbidden(draftTitle, forbidNow)) {
     return { ok: false, code: 'FORBIDDEN_TOPIC_BLOCKED' };
   }
-  if (Array.isArray(forbidNow.phrase_groups) && forbidNow.phrase_groups.length && hitsForbidden(userTextOf(safeLines), forbidNow)) {
+  if (Array.isArray(forbidNow.phrase_groups) && forbidNow.phrase_groups.length && hitsForbidden(combinedWithTitle(safeLines), forbidNow)) {
     for (const group of forbidNow.phrase_groups) {
       if (!Array.isArray(group) || !group.length) continue;
       const singleForbid = { keywords: [], single_keywords: [], phrase_groups: [group], raw_lines: [] };
-      if (!hitsForbidden(userTextOf(safeLines), singleForbid)) continue;
-      // 마지막 구절 항목을 담은 줄을 제거해 교차 줄 매칭을 해소한다
+      if (!hitsForbidden(combinedWithTitle(safeLines), singleForbid)) continue;
+      // 마지막 구절 항목을 담은 줄을 제거해 교차 줄 매칭을 해소한다(제목이 포함되면 제목이 살아 있으므로 아래 재검사에서 차단)
       const lastItem = group[group.length - 1];
       const itemTerms = Array.isArray(lastItem) ? lastItem : [lastItem];
       const itemForbid = {
@@ -907,7 +929,8 @@ export function buildPrebuiltDraft({ proposal, branchId, state, now = new Date()
       };
       safeLines = safeLines.filter(line => line === CATALYST_TEXT.catalystHumanNotice || !line || !hitsForbidden(line, itemForbid));
     }
-    if (hitsForbidden(userTextOf(safeLines), forbidNow) || !userTextOf(safeLines)) {
+    const hasCoreDraft = coreDraftLines.some(line => safeLines.includes(line));
+    if (safeLines[0] !== draftTitle || !hasCoreDraft || hitsForbidden(combinedWithTitle(safeLines), forbidNow) || !userTextOf(safeLines)) {
       return { ok: false, code: 'FORBIDDEN_TOPIC_BLOCKED' };
     }
   }
@@ -982,9 +1005,12 @@ export function computeDraftEditMetrics(originalText, editedText) {
 export function validateCatalystDraftEdit({ editedText, trialTier = 'T1', ageStatus = 'unknown' } = {}) {
   const text = typeof editedText === 'string' ? editedText : String(editedText ?? '');
   if ([...text].length > CATALYST_DRAFT_MAX_CHARS) return { ok: false, code: 'DRAFT_TOO_LONG' };
-  // GA3: NFD로 자모를 풀어 쓴 우회 입력도 같은 글자로 보고 검사한다
+  // GA3 · srv7 GB3: NFD 정규화 후 고위험 및 T1 건강·경미 컨디션·가족 민감 원문(sensitive_raw) 모두 차단한다
   const probe = text.normalize('NFKC');
-  if (runDeterministicGate({ text: probe, channel: 'in_app', ageStatus }).blocked_high_risk === true) return { ok: false, code: 'HIGH_RISK_BLOCKED' };
-  if (trialTier !== 'T2' && HEALTH_SENSITIVE_RAW_RE.test(probe)) return { ok: false, code: 'SENSITIVE_RAW_BLOCKED_T1' };
+  const gateRes = runDeterministicGate({ text: probe, channel: 'in_app', ageStatus });
+  if (gateRes.blocked_high_risk === true) return { ok: false, code: 'HIGH_RISK_BLOCKED' };
+  if (trialTier !== 'T2' && (gateRes.sensitivity_tag === 'sensitive_raw' || HEALTH_SENSITIVE_RAW_RE.test(probe) || FAMILY_PRIVATE_SENSITIVE_RE.test(probe))) {
+    return { ok: false, code: 'SENSITIVE_RAW_BLOCKED_T1' };
+  }
   return { ok: true, text };
 }

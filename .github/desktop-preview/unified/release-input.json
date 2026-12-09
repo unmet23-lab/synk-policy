@@ -62,11 +62,8 @@
       "asarSHA256": "dfb167708db8cbe60ccfc532fc4192e14c0c3ad8c13c3c12b0c98718245b1d1a"
     }
   ],
-  "refreshBundledClients": {
-    "version": "0.5.45"
-  },
   "electronVersion": "44.10.0",
-  "sourceHash": "dd7cff6b55c2f74f4592c05d4fb1b154f064ddbf23d82bbfe6b1ba4b9e3abb3e",
+  "sourceHash": "5f517d9b60329d732662b5f1c58c001f24b6fdffcb154d151af4510017a8a5a0",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -124,69 +121,134 @@
       "sha256": "6e91114ab6e85064413a2fdae0d9d2cebae3a6f12235f1453ddeafb0cb1bd767"
     },
     {
+      "path": "assets/book_obsidian_en.webp",
+      "bytes": 48538,
+      "sha256": "96c4816141b73408dcfdca698e7a1b9c4ceec320e5d58f2af6a52e469a59cdff"
+    },
+    {
       "path": "assets/book_obsidian.webp",
       "bytes": 43330,
       "sha256": "89a4f354ac23f417676b4b00fb1d56914d9fcacbb3d0cac745c5859c22dcb258"
     },
     {
+      "path": "assets/books/patchnotes.en.json",
+      "bytes": 4583,
+      "sha256": "a41dc49fc922c123b140aaecf7741da1e4d8aac03c4ce6c474f32f5b2c1f6bff"
+    },
+    {
       "path": "assets/books/patchnotes.json",
-      "bytes": 4901,
-      "sha256": "f5fc0d2796c63abb810670f9a6709cfd18db8b2f4bfae32ce3d1e7788d6d556f"
+      "bytes": 4843,
+      "sha256": "481f3a29bbe2837dd3ae37d5ca75039853062c599b73f91a9c3b50c46d180f9b"
     },
     {
       "path": "assets/books/starter-kit/.gitignore.tmpl",
-      "bytes": 641,
-      "sha256": "7e80d42d4f97f0d5e6b23417cd3dd4cc82cc0990ddf21eb38c122a8b9164e3f2"
+      "bytes": 616,
+      "sha256": "68a22d846a71fca1fe7616a81849b6ffe0b905daa68aa1a6ed53773d8eb79c65"
     },
     {
       "path": "assets/books/starter-kit/01_brand/brand_voice.md",
-      "bytes": 1220,
-      "sha256": "071eed7a8ca915fdcc0a251722c51a1398751e4079d6f9bf5b7d134cd0cb2a76"
+      "bytes": 1196,
+      "sha256": "1a4fe15df2ca07d38d26b1a0a7244ffc24accc7802b85cf0cfd8cf9b21089056"
     },
     {
       "path": "assets/books/starter-kit/02_rules/anti_patterns.md",
-      "bytes": 1808,
-      "sha256": "360c912e92c9717c307b9dc4fe2317d9e74c9d3f3dfef83259c5310366162b57"
+      "bytes": 1780,
+      "sha256": "42bf344520faf9fc32af887684d1ff783b885057b81407572289ff73c9e92177"
     },
     {
       "path": "assets/books/starter-kit/02_rules/workflow_rules.md",
-      "bytes": 1858,
-      "sha256": "75bf0e040a5b71e4e424ad6865c7c79b9e270af2dc82624313af3c7c8763c143"
+      "bytes": 1822,
+      "sha256": "3134058aced025b964bd9006bf536b9e63c8320e35d712003eba563b61c372ce"
     },
     {
       "path": "assets/books/starter-kit/03_references/reference_guide.md",
-      "bytes": 756,
-      "sha256": "f5c06d090f21d70f887b0216e6efe316798b14193858300b7f1a81cd7ef4ed7d"
+      "bytes": 737,
+      "sha256": "6711e22fd962674a4c3d6061503f1204ba346e184b3ac61bba469a27bf2c55d0"
     },
     {
       "path": "assets/books/starter-kit/04_memory/current_status.md",
-      "bytes": 498,
-      "sha256": "ac209dd36edf46bb1d802794eec5195c264bd7c7c50b716e021e9955993f89f9"
+      "bytes": 489,
+      "sha256": "60c9a5f235257f1f01bba7fd93699ec9b51bbed7992d799fe9d3b948ed8329a2"
     },
     {
       "path": "assets/books/starter-kit/AGENTS.md.tmpl",
-      "bytes": 560,
-      "sha256": "c67350e9cf57692adec0df364f69ababf0ae53feccb1f535385ae6db6fd01c69"
+      "bytes": 547,
+      "sha256": "b3c8a794b220c02edbca5908f15615ec296791c20693de311eec4719d06e6ffe"
     },
     {
       "path": "assets/books/starter-kit/CLAUDE.md.tmpl",
-      "bytes": 2341,
-      "sha256": "1db09828c69401817b7344d14a0991904b70b909d29fe3c7e99d0a8ff6748e75"
+      "bytes": 2301,
+      "sha256": "9994234fc6562971303ca8ad1c2c0e56321d3c4e686c23802fcd969d2b205901"
     },
     {
       "path": "assets/books/starter-kit/GEMINI.md.tmpl",
-      "bytes": 655,
-      "sha256": "5e4450494669cf57a6a167ae403d6fcf7ab67daca96de625baff70e1db7a72df"
+      "bytes": 642,
+      "sha256": "659a8f1372903b03f73f9fec3be87567730a85e213ee60205277d492b42f74c9"
     },
     {
       "path": "assets/books/starter-kit/작업실안내.md",
-      "bytes": 5481,
-      "sha256": "1db43488f8ac3231df9457f05b20e927c921a6281a3ff3539c98abd62a9489a7"
+      "bytes": 5421,
+      "sha256": "de8520e85271863f685470d26c88ba4233a3a4a1d209cf517f023cb0c416cd4e"
     },
     {
       "path": "assets/books/starter-kit/점검표.md",
-      "bytes": 2245,
-      "sha256": "76e882438cdd6c53bd0803cb36faeeb506813a17a2f9f29d1b4830a9a3827580"
+      "bytes": 2210,
+      "sha256": "c3dc5db96da44b3897dcca60cf1dd66d4ac063c94cee6b2bac01d17d14eca043"
+    },
+    {
+      "path": "assets/books/starter-kit-en/.gitignore.tmpl",
+      "bytes": 519,
+      "sha256": "b1aef9a2669cdee6aba58c2ee49d38737aa040db832083baebbea7e2868bd876"
+    },
+    {
+      "path": "assets/books/starter-kit-en/01_brand/brand_voice.md",
+      "bytes": 1248,
+      "sha256": "dcbba6f86ea59ca45eaf52329afc6eff7d28241e080da13f2c3b6215c40e56b6"
+    },
+    {
+      "path": "assets/books/starter-kit-en/02_rules/anti_patterns.md",
+      "bytes": 1685,
+      "sha256": "df2a33d8c51fff4a8a8e3af6c491e1a84320d9b116029f2bb1f9b186dfac6325"
+    },
+    {
+      "path": "assets/books/starter-kit-en/02_rules/workflow_rules.md",
+      "bytes": 1763,
+      "sha256": "2fc34e8c0c6f4b1bbebca25972b250d1117eb53a8d70de841654b7d716a40144"
+    },
+    {
+      "path": "assets/books/starter-kit-en/03_references/reference_guide.md",
+      "bytes": 656,
+      "sha256": "0a95928c1a7e3026c78a44e4ad56b1252fa5c0cb5e1f67c7837421c7b997a653"
+    },
+    {
+      "path": "assets/books/starter-kit-en/04_memory/current_status.md",
+      "bytes": 424,
+      "sha256": "82c0c189313744a4ef1481a5dc5a9af7283daab0a903700c48759da6f68a1052"
+    },
+    {
+      "path": "assets/books/starter-kit-en/AGENTS.md.tmpl",
+      "bytes": 513,
+      "sha256": "399c89861086c77bbe4fd75c7c7fccb2b87ca4038d06477faa387e93919fb508"
+    },
+    {
+      "path": "assets/books/starter-kit-en/CHECKLIST.md",
+      "bytes": 2074,
+      "sha256": "3192315b44b6f12d408ccea1824bf720ae5b940c08e8953fe7b59be6e08ffde5"
+    },
+    {
+      "path": "assets/books/starter-kit-en/CLAUDE.md.tmpl",
+      "bytes": 2120,
+      "sha256": "57353e9d1386c702b7aff0b6f784f7ecaa4349eb7993d8d592893fd1b187fd86"
+    },
+    {
+      "path": "assets/books/starter-kit-en/GEMINI.md.tmpl",
+      "bytes": 552,
+      "sha256": "3151b6cbda8bf0e96d0eba4bf8768474fd15125b409407f95edd28b04127092f"
+    },
+    {
+      "path": "assets/books/starter-kit-en/WORKSPACE_GUIDE.md",
+      "bytes": 4725,
+      "sha256": "9556e27b41853b9b865331d0d73eb3088f6962c434d41901355c858d648aa1e6"
     },
     {
       "path": "assets/launcher/button.webp",
@@ -795,13 +857,13 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 303129,
-      "sha256": "a751c9fe3402d5d5733a46137424d30d0553e847756f13b18556a5f2bc19b373"
+      "bytes": 304440,
+      "sha256": "7e411a3e3d408e66d086776304b0fa3c9cbc353e21cc312b5e01fcbb2374990e"
     },
     {
       "path": "renderer/orb-face.css",
-      "bytes": 211698,
-      "sha256": "383cfb31cfdf74d9ed62705d0994a38f8bc74682c0dd0a64a1cd2e04cb969397"
+      "bytes": 215525,
+      "sha256": "9fa278ead3876f2390d96f8449cf81bf07bebcf180866ec2839d9bef816713e8"
     },
     {
       "path": "renderer/orb-face.mjs",
@@ -915,18 +977,18 @@
     },
     {
       "path": "renderer/solio-books-view.mjs",
-      "bytes": 21456,
-      "sha256": "3ff0e04cd8d52e36d37f6beaa41d00cf52e71a4bab89ff354bccd87e6ac65304"
+      "bytes": 23462,
+      "sha256": "8282b1f69e95f9986cac9d83f76e95d02446cc54f9af24ebc9580b1bdbdb1a7e"
     },
     {
       "path": "renderer/solio-books.css",
-      "bytes": 17784,
-      "sha256": "9fa4f1ac257961528c45755a10bc679ad00ced223746f4ef9bd8a6a2839d8f12"
+      "bytes": 18603,
+      "sha256": "92ca00351c4e79c504456111d706772d26db1d5c4a1ffb382e7171eb76618145"
     },
     {
       "path": "renderer/solio-books.mjs",
-      "bytes": 47735,
-      "sha256": "5d177899e2133a987ad99952d3c63d91d7b4ed460a4e0777c989fbfd5b1d148c"
+      "bytes": 63059,
+      "sha256": "c93faf24d0052a9b0877cbce8ba67af3a6b1aeba67bcb23df53bfc0053f75412"
     },
     {
       "path": "renderer/solio-brief.mjs",
@@ -960,8 +1022,8 @@
     },
     {
       "path": "renderer/solio-community-room.mjs",
-      "bytes": 50564,
-      "sha256": "1acdf7281bf2c8d1b83e8ed40af1ab42366c34b57077fda6b882a52895bcf48d"
+      "bytes": 103893,
+      "sha256": "9d57669c34c968125748bb047d2e8013cbd1591ca6f3d7a7721c6c15f20dd6bc"
     },
     {
       "path": "renderer/solio-community-scanner.mjs",
@@ -970,13 +1032,13 @@
     },
     {
       "path": "renderer/solio-community-view.mjs",
-      "bytes": 28637,
-      "sha256": "29e9fed70157b973d2d34b26cf7d26279abb734c3661b26f550fc30258c3ee26"
+      "bytes": 48444,
+      "sha256": "3e4d5062063a1ea0eba05f071be1324dddd0d7264fc642dcc8b9c4d58adf5594"
     },
     {
       "path": "renderer/solio-community.css",
-      "bytes": 13388,
-      "sha256": "ab26941d819dd5682829e78e10960bd8b4dc3317aa2627b32b990a49dca16fbd"
+      "bytes": 19560,
+      "sha256": "a5111e3a59ad95c1659b0eb6d6109711654522ce3c64c31a278c40a3f8b9d849"
     },
     {
       "path": "renderer/solio-custom-menu-view.mjs",
@@ -1155,8 +1217,8 @@
     },
     {
       "path": "renderer/solio-pick.css",
-      "bytes": 7090,
-      "sha256": "52dd2c54be6558ecd89886784b8224534f34df822cf47c32e5f11f34a9a3f3af"
+      "bytes": 8476,
+      "sha256": "c63157824d702894fc06b37654404a1d09afdb90f669295c3f725fd3e0515130"
     },
     {
       "path": "renderer/solio-queue.mjs",
@@ -1750,8 +1812,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 216346,
-      "sha256": "6ad582bd11aff4d9ffcfecaefb4e443e487a35ef077aff398b7b3122903bc667"
+      "bytes": 219614,
+      "sha256": "10df7340bfe20df69934a7d4fdbca3c0490adca8cffcaac4877d7a96e4f0300c"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -1760,8 +1822,8 @@
     },
     {
       "path": "src/motif-core/catalyst.mjs",
-      "bytes": 61913,
-      "sha256": "db0832a3609598edac1541ec087841c5664117672d6db1ef060715936d87d3cc"
+      "bytes": 63580,
+      "sha256": "4a37ca2322dd1379dbec50fd9b27fee687b95c28fe60b9934712b31ddd112f93"
     },
     {
       "path": "src/motif-core/compiler.mjs",
@@ -1790,8 +1852,8 @@
     },
     {
       "path": "src/motif-core/gate.mjs",
-      "bytes": 55262,
-      "sha256": "f14a9c45c956ca676aa3f5338b839b3570c87141bb00511a9ae9684637f45508"
+      "bytes": 64199,
+      "sha256": "6bd3b546d991f554064d1123d5da4f0f7b8b7ab8f50ef591128cf6a936bd5d9f"
     },
     {
       "path": "src/motif-core/index.mjs",
@@ -1800,8 +1862,8 @@
     },
     {
       "path": "src/motif-core/ledger.mjs",
-      "bytes": 110572,
-      "sha256": "98cbbc3557e56172bdcbac52b49a478c333387d01369a470be69efc5c3ae76d9"
+      "bytes": 125460,
+      "sha256": "ddfa5207fe821a61fd4f158c168d177ce335c45e0c70fa3846ef5e20982c8e31"
     },
     {
       "path": "src/motif-core/mcp-handler.mjs",
@@ -1810,8 +1872,8 @@
     },
     {
       "path": "src/motif-core/persona.mjs",
-      "bytes": 71788,
-      "sha256": "0efb62f8b49d5b628e970038f119cc72af2d1c69731ab3f3902df378322cde73"
+      "bytes": 72586,
+      "sha256": "85873b19d38c5d988e1f61fb7d8aca0ed1559e767baa5350af8ed760735f92bf"
     },
     {
       "path": "src/motif-core/sync.mjs",
@@ -1820,8 +1882,8 @@
     },
     {
       "path": "src/motif-core/voice-vessel.mjs",
-      "bytes": 58758,
-      "sha256": "07c03c25cbfbb4a3e272f60ee282ec44e6c818458271d7d40e5bf0b60dca19ec"
+      "bytes": 61424,
+      "sha256": "f1174a53521c50fa8ac818689616578f6d297dd3fb31e2d9bbc14e507c1ec679"
     },
     {
       "path": "src/motif-node-pins.cjs",
@@ -2360,8 +2422,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 123826,
-      "sha256": "6720a03b08b04d9bfc424d549d9c2fdc4553f217070a29772f875a76bd0b2080"
+      "bytes": 130423,
+      "sha256": "0f5d75f03de1dd0d42732aac9dd84366cd92ebbf5f15577e1967db087f433954"
     },
     {
       "path": "src/product-main.cjs",
@@ -2424,6 +2486,11 @@
       "sha256": "0f9a74ee568ec53a093cc04c1e2df807aebb8f8718dccc6ba1a682b4ca5abd2c"
     },
     {
+      "path": "src/shortform-ffmpeg-pins.cjs",
+      "bytes": 2673,
+      "sha256": "4efcbf437aa21da9013abe78bdd232478c1fd7e6555ced8c00d4fbc5a66eefba"
+    },
+    {
       "path": "src/sign-in-return.cjs",
       "bytes": 2653,
       "sha256": "2a937541210eef91a61591b27587a4db29b7b7e18b4d571112eaa970b68e03ae"
@@ -2470,8 +2537,8 @@
     },
     {
       "path": "src/solio-books.cjs",
-      "bytes": 34600,
-      "sha256": "d6f032c719a9d616868dbac7dc57ea4803d9dee1aa8510bcb7bf28f619dd2ffe"
+      "bytes": 37981,
+      "sha256": "c382aee1c47ddd5f6d04168c679ba71f45c6036504e84ac99f4dd9ee2b27ef25"
     },
     {
       "path": "src/solio-byok-app.cjs",
@@ -2519,14 +2586,19 @@
       "sha256": "393a82a0fe6a9b5b9abefc6e73f6af5b8a5faed4f717a3e6619a13b2635f5f25"
     },
     {
+      "path": "src/solio-community-diagnose.cjs",
+      "bytes": 38079,
+      "sha256": "f988e8f747ee7989f67f01ff69418abd6481a3e947c65c44b3bc116965d4519f"
+    },
+    {
       "path": "src/solio-community-scanner.cjs",
       "bytes": 21363,
       "sha256": "a53f99a0135aaca8d974aa808285e0feeeb40ec70c1ff6b47eef2dd961801b38"
     },
     {
       "path": "src/solio-community.cjs",
-      "bytes": 17086,
-      "sha256": "47468710fd139a328fa45336b1b21710ee88aa7a687c90f0c6c3bc29c6e36b80"
+      "bytes": 26643,
+      "sha256": "ea2abf512c7572ad7616e4cb068a2ba0f71e50ab6cd0c71d6c3d9a8c3df4f090"
     },
     {
       "path": "src/solio-design-binder.cjs",
@@ -2565,8 +2637,8 @@
     },
     {
       "path": "src/solio-design-llm.cjs",
-      "bytes": 20408,
-      "sha256": "ac33eda0b2b13ded5603b6df01e72083618fce1fcf854af6c06afa53b1a77273"
+      "bytes": 26930,
+      "sha256": "62960fa35cddf3df773e90299db64855ea307a68a433add9cf420e426d03de4e"
     },
     {
       "path": "src/solio-design-mcp-server.cjs",
