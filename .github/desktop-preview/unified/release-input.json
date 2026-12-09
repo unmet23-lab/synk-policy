@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.45",
-  "releaseId": "platform-preview-0.5.45",
-  "buildId": "20261209.2",
+  "version": "0.5.46",
+  "releaseId": "platform-preview-0.5.46",
+  "buildId": "20261209.3",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
