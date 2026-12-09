@@ -1,158 +1,128 @@
-﻿# SYNK
+# SYNK
 
-> 사람마다 막히는 곳이 다릅니다. 그 한 곳부터 풀어 주는 AI를 만듭니다. 한 사람이 실제로 해 본 것을 읽고 다음 할 일을 고르는 엔진, 아틀라스를 만듭니다. SYNK가 지금 하는 일은 셋입니다. 한국어와 유학, AI 강의, 광고입니다.
+> 사람마다 막히는 곳이 다릅니다. 그 한 곳부터 풀어 주는 AI를 만듭니다. SYNK는 하나의 회사 아래 두 줄기로 움직입니다. SYNK 엔터테인먼트(아티스트, 콘텐츠, 아카데미, 라이프, 마케팅 5개 부서)와 SYNK SHIFT(솔리오, 가게 마스코트 숏폼 자동 제작, SYNK 모티프)입니다.
 
-지금 쓸 수 있는 것과 준비 중인 것을 나눠 적었습니다. 홈페이지의 질문창은 공개한 안내 안에서 답을 찾아 보여 주며, 문의 접수·결제·계약 확정이나 성과 보장을 하지 않습니다.
+지금 쓸 수 있는 것과 준비 중인 것을 나눠 적었습니다. 홈페이지의 질문창은 공개한 안내 안에서 답을 찾아 보여 주며, 문의 접수나 결제, 계약 확정, 입학, 비자, 취업, 광고 성과 보장을 하지 않습니다.
 
-## SYNK 플랫폼
+## 60초 맞춤 진단
 
-SYNK 플랫폼은 SYNK의 앱과 회원 혜택을 한곳에서 쓰는 입구입니다. 웹에서 바로 열거나 PC 앱으로 받아 쓰고, 로그인하면 진도 같은 기록이 SYNK ID에 남습니다.
+회원가입 없이 네 가지 질문에 답하면 지금 사업에 가장 맞는 실행 경로(배우기, 직접 하기, 맡기기)와 바로 쓸 수 있는 실물 준비서 1장을 60초 안에 받습니다. 원하면 일회용 코드로 다음 화면에 조건을 그대로 이어받을 수 있습니다.
 
-### SYNK WORLD · 웹 · PC 앱 — 한국어 게임과 TOPIK 연습
+- [60초 맞춤 진단 (한국어)](https://synk.im/diagnosis/)
+- [60s Diagnosis (English)](https://synk.im/en/diagnosis/)
 
-TOPIK 짧은 진단으로 내 위치를 보고, 듣기·읽기 연습과 TOPIK II 쓰기 연습을 합니다. 내 연습 기록에 맞춰 다음 연습을 골라 줍니다.
+## SYNK 엔터테인먼트 (5개 부서)
 
-- TOPIK I 짧은 진단으로 내 위치와 이번 주 연습 계획
-- TOPIK I·II 듣기·읽기 연습, TOPIK II 쓰기 51~54번 첨삭(로그인, 하루 세 번)
-- 말하기 시험 형식 연습과 카페 역할극 — 점수 없이
-- 우리 동네 장소마다 생활 한국어와 한국어 게임 — 11월에 환승 러시 · 찰칵 낱말 · 게시판 해독을 더함
-- 화면은 한국어·영어·몽골어로, 배우는 내용은 한국어로
+[SYNK 엔터테인먼트 안내](https://synk.im/entertainment/) | [English](https://synk.im/en/entertainment/)
 
-급수를 환산하거나 합격을 약속하지 않습니다.
+### 01 아티스트 (Artist)
 
-[SYNK WORLD 열기](https://synk.im/world/)
+다시 찾아오고 곁에 두고 싶은 인물을 만듭니다. 버추얼 아이돌 두 팀 8명(걸그룹 RIVET 4명, 보이그룹 NOCTIN 4명), 전속 솔로 모델 3인(윤슬, 노아, 시우), 오리지널 캐릭터 5종(몽글, 솔리오, 노야, 유주, 비토)을 운영합니다. SYNK 자체 채널은 소속 아티스트와 오리지널 캐릭터만 쓰며, 고객사 전용 가게 마스코트는 별도 고객 자산으로 분리합니다.
 
-Windows 64비트와 Mac(Apple Silicon·Intel, macOS 13 이상)용 Preview 0.5.47입니다. 아직 정식 코드 서명·Apple 공증 전인 미리보기판이라 설치할 때 보안 알림이 나올 수 있습니다.
+- [아티스트 부서 소개](https://synk.im/entertainment/artist/) | [English](https://synk.im/en/entertainment/artist/)
+- [PULSE 캐스팅북](https://synk.im/pulse/casting/) | [English](https://synk.im/en/pulse/casting/)
+- [브랜드 전속 모델과 3D 마스코트 제안서](https://synk.im/pulse/casting/proposal/) | [English](https://synk.im/en/pulse/casting/proposal/)
 
-[SYNK 플랫폼 열기](https://synk.im/account/platform.html#home)
+### 02 콘텐츠 (Contents)
 
-[Windows용 다운로드](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.47/SYNK-Platform-Preview-0.5.47-Signal-win-x64.exe)
+보는 재미가 다음 회차와 실제 배움으로 이어지는 이야기를 매일 제작합니다. 한국어 이야기 숏폼(몽골어, 영어, 중국어, 미얀마어 자막), 버추얼 아이돌 데뷔 티저와 시리즈, 웹드라마, AI 브리핑 라디오와 유튜브 라이브를 제3자 원본 음원이나 타인 영상을 쓰지 않고 자체 제작 음원과 영상으로 만들며, 투명한 AI 표시를 지켜 발행합니다.
 
-[Mac용 · Apple Silicon](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.47/SYNK-Platform-Preview-0.5.47-Signal-mac-arm64.dmg)
+- [콘텐츠 부서 소개](https://synk.im/entertainment/contents/) | [English](https://synk.im/en/entertainment/contents/)
 
-[Mac용 · Intel](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.47/SYNK-Platform-Preview-0.5.47-Signal-mac-x64.dmg)
+### 03 아카데미 (Academy)
 
-## 네 사업
+끝까지 하게 만드는 한국어 교육과 얕은 입문을 버린 전문 AI 실무 교육을 운영합니다.
 
-### SYNK LAB — 말해야 장면이 넘어갑니다
+- 한국어 교육: 한글 기초부터 TOPIK 4급까지 이어지는 몽글 앱, 생활 한국어와 TOPIK I, II 듣기, 읽기, 쓰기 첨삭을 제공하는 SYNK WORLD(지금 이용), 로그인 없이 원어민 소리를 듣고 따라 말하며 3일 복습과 결과 카드 저장까지 지원하는 오늘의 관용구 세 문제(지금 이용), 울란바토르 교실과 자체 교재 시냅스 8권(준비 중).
+- AI 전문 교육: 기업, 공공기관, 학교, 소상공인 대상 4가지 출강 과정(단일 특강 2시간, 4시간 집중 워크숍, 하루 7시간 마스터, 4주 기관 맞춤)과 7개 대표 커리큘럼, 3분 업무 체험(내 일 하나 AI로 줄여 보기, 지금 이용), SYNK 1호 실전 도서 실전 AI와 바이브 코딩 매뉴얼(84쪽 전자책 PDF, 바로 쓰는 작업 폴더 11종, 매주 월요일 갱신 웹북, 솔리오 PC 앱 서재 연동, 12주 39,000원, 24주 59,000원, 지금 구매 가능).
 
-K드라마 속 유학생이 되어, 한국어로 대답합니다. 상대가 먼저 말을 걸고, 소리 내어 대답해야 다음 장면이 열립니다.
+- [아카데미 부서 소개](https://synk.im/entertainment/academy/) | [English](https://synk.im/en/entertainment/academy/)
+- [AI 전문 교육과 출강](https://synk.im/ai/) | [English](https://synk.im/en/ai/)
+- [실전 AI 도서 상점 (한국어)](https://synk.im/ai/book/) | [English](https://synk.im/ai/book/en/) | [Mongolian](https://synk.im/ai/book/mn/)
+- [독자 전용 매주 업데이트 웹북](https://synk.im/ai/manual/)
+- [내 일 하나 AI로 줄여 보기 (3분 체험)](https://synk.im/shift/ai-one-task/)
+- [한국어 교육](https://synk.im/korean/) | [English](https://synk.im/en/korean/)
+- [오늘의 관용구 세 문제](https://synk.im/korean/idioms/)
+- [SYNK WORLD 열기](https://synk.im/world/)
+- [울란바토르 교실](https://synk.im/classroom/) | [English](https://synk.im/en/classroom/)
 
-SYNK WORLD의 연습·게임은 지금 이용할 수 있습니다. K드라마 상황극 말하기 시범판과 교재 「시냅스」는 준비 중입니다. SYNK는 2027년 2월에 정식 출시하고, 지금은 사전예약(https://synk.im/reserve/)을 받습니다.
+### 04 라이프 (Life)
 
-- K드라마 상황극 — 말하기 시범판 준비 중
-- SYNK WORLD — TOPIK 연습과 한국어 게임(지금 이용 · 미리보기)
-- SYNK 사전예약 — 2027년 2월 출시 안내(https://synk.im/reserve/)
-- TOPIK 4급 목표 정규 1년 과정(준비 중 · 개원 준비)
-- 교재 「시냅스」 8권(준비 중 · 원고 완성)
+입국 전 설렘이 한국에서의 안전한 정착으로 이어지도록 돕습니다. 유학 자격과 첫 해 비용 확인, 도착 첫 72시간 4단계 체크리스트와 90일 정착 동행, 7개 실사 일터 VR(호텔 프런트, 무역 오피스, 병원 코디네이터, K뷰티 숍, 스페셜티 카페, IT 스타트업, 인천공항 체크인, 6개국어 지원), 대학과 어학당용 기관 도입 안내를 운영합니다. 입학, 비자, 취업, 체류 결과를 보장하지 않으며 여권번호나 외국인등록번호 같은 민감 서류는 수집하지 않습니다.
 
-[한국어 쪽 보기](https://synk.im/korean/)
+- [라이프 부서 소개](https://synk.im/entertainment/life/) | [English](https://synk.im/en/entertainment/life/)
+- [유학 안내](https://synk.im/study-abroad/) | [English](https://synk.im/en/study-abroad/)
+- [60초 유학 자격과 첫 해 비용 확인](https://synk.im/study-abroad/check/)
+- [SYNK PATH 정착 앱](https://synk.im/path/app/)
+- [도착 첫 72시간 체크리스트](https://synk.im/path/app/#arrival72)
+- [7개 일터 실사 VR 로비](https://synk.im/path/vr/)
+- [대학, 어학당, 유학원 기관 도입 안내](https://synk.im/path/partners/)
+- [서울 하루 여행 체험](https://synk.im/try/travel/)
+- [한국 취업 준비](https://synk.im/job/) | [English](https://synk.im/en/job/)
+- [모임과 정착 커뮤니티](https://synk.im/community/) | [English](https://synk.im/en/community/)
 
-### SYNK SHIFT — AI 강의가 끝나면, 결과물 하나가 남습니다
+### 05 마케팅 (Marketing)
 
-도구 이름을 훑는 강의가 아닙니다. 듣는 사람이 자기 일에서 결과물 하나를 직접 만들고, 혼자 다시 하는 법까지 가져갑니다. 원하면 강의 뒤에 회사의 반복 업무 하나를 자동으로 돌려 드립니다.
+예쁜 광고를 넘어 실제 문의와 주문 전환을 만드는 브랜드 캠페인과 버추얼 모델 광고 스튜디오(SYNK PULSE)를 운영합니다. 영상 제작 전에 모든 컷을 완성 화질 장면 이미지로 먼저 확정하고, 제품과 로고와 패키지 글자는 원본 파일을 그대로 얹습니다. 시작가 안내(제품 사진 5장 9만 9천 원부터, 15초 세로형 광고 29만 원부터, 30초 광고 59만 원부터, 60초 브랜드 필름이나 시리즈 3편 149만 원부터, 기업 캠페인 250만 원부터)와 업종 4종 전후 비교 쇼케이스, 60초 광고 견적 무료 진단을 제공합니다.
 
-기업·기관에는 자기 업무로 실습하는 AI 특강을, 학교에는 AI 시대의 진로와 준비할 소양을 다루는 AI 진로 강의를 합니다. 의뢰에 맞는 강사를 찾아 배정하고, 강의를 들은 회사의 반복 업무는 AI로 자동화합니다.
+- [마케팅 부서 소개](https://synk.im/entertainment/marketing/) | [English](https://synk.im/en/entertainment/marketing/)
+- [광고 스튜디오 PULSE](https://synk.im/studio/) | [English](https://synk.im/en/studio/)
+- [60초 광고 방향과 견적 무료 진단](https://synk.im/studio/fit/)
 
-- AI 특강과 강사 배정
-- 학교 AI 진로 강의
-- 반나절 진단부터 시작하는 업무 자동화
+## SYNK SHIFT (AI 도구와 개인화 엔진)
 
-[AI 강의 쪽 보기](https://synk.im/ai/)
+사람이 아이디어와 큰 틀의 관리만 맡고, 나머지 반복 실행과 맥락 정리는 도구가 대신 처리하도록 만듭니다. 별도 전용 하드웨어는 만들지 않고, 지금 쓰는 PC와 스마트폰에서 바로 동작하는 소프트웨어에 집중합니다.
 
-### SYNK PULSE — 카메라 앞에서 10년, 배우가 AI 모델을 연출합니다
+- 솔리오(Solio) PC 앱: 1인 사업자와 실무자를 위한 AI 사무실 앱입니다. 할 일 한 번에 처리, 구독 한도 관리, 서재(실전 AI 매뉴얼 연동), 업무실 방과 솔리오 치프 지휘 체계를 한곳에 담았습니다.
+- 가게 마스코트 숏폼 자동 제작: 한 줄 브리프와 고객 전용 가게 마스코트로 자막, 편집, 플랫폼 AI 표시 기준까지 맞춘 홍보 숏폼을 만드는 파이프라인입니다.
+- SYNK 모티프(Motif): 사용자가 실제로 해 본 선택과 맥락을 기억해 여러 AI 도구와 휴대폰, PC 음성 입력에 이어 주는 개인화 엔진입니다.
 
-넷플릭스와 tvN에 출연하고 웹드라마 주연(페이스북 1,000만 회)을 맡은 대표가 시선, 제품을 쥔 손, 웃음이 나오는 타이밍까지 직접 연출합니다. 상담은 제품 사진 한 장과 올릴 곳만으로 시작합니다.
+- [SYNK SHIFT 안내](https://synk.im/shift/) | [English](https://synk.im/en/shift/)
+- [솔리오 PC 앱 안내](https://synk.im/shift/solio/)
+- [가게 마스코트 숏폼 자동 제작](https://synk.im/shift/shortform/)
+- [SYNK 모티프 개인화 엔진](https://synk.im/shift/motif/)
 
-제품 광고, 브랜드필름, 룩북을 AI로 만들고, 영상 전에 모든 컷을 장면 이미지로 먼저 보여 드립니다. 브랜드 전용 AI 모델과 3D 마스코트를 처음부터 제작할 때는 완성 영상과 함께 전용 학습 LoRA 파일, 캐릭터 시트, 활용 가이드북과 10가지 실전 특전을 브랜드 자산으로 인도합니다. 몽글, 솔리오, 노야, 유주, 비토 등 오리지널 캐릭터의 음악과 이야기도 직접 만듭니다.
+## SYNK 플랫폼 내려받기
 
-- 대표 버추얼 아이돌 2팀 8명(RIVET, NOCTIN), 전속 솔로 모델 3인(윤슬, 노아, 시우), 오리지널 캐릭터 5종의 한영 캐스팅북 (https://synk.im/pulse/casting/ , https://synk.im/en/pulse/casting/)
-- 브랜드 맞춤 전속 모델과 3D 마스코트 제작, 전용 학습 LoRA 파일 인도 및 10가지 실전 특전 한 장 제안서 (https://synk.im/pulse/casting/proposal/)
-- 60초 광고 견적 진단 (https://synk.im/studio/fit/)과 작품 이용, 공동 제작 협업
+Windows 64비트와 Mac(Apple Silicon, Intel, macOS 13 이상)용 Preview 0.5.47입니다. 아직 정식 코드 서명과 Apple 공증 전인 미리보기판이라 설치할 때 보안 알림이 나올 수 있습니다.
 
-[광고 쪽 보기](https://synk.im/studio/)
+- [SYNK 플랫폼 열기](https://synk.im/account/platform.html#home)
+- [Windows용 다운로드](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.47/SYNK-Platform-Preview-0.5.47-Signal-win-x64.exe)
+- [Mac용 Apple Silicon](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.47/SYNK-Platform-Preview-0.5.47-Signal-mac-arm64.dmg)
+- [Mac용 Intel](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.47/SYNK-Platform-Preview-0.5.47-Signal-mac-x64.dmg)
 
-### SYNK PATH — 한국에 오기 전에, 먼저 해 봅니다
+## 아틀라스와 일하는 방식
 
-처음 마주할 면접을 미리 치러 보고, 서울에서 보낼 하루를 미리 짜 봅니다. 유학 준비는 PATH 앱에서 합니다. 일자리 준비는 이어서 엽니다.
+아틀라스(Atlas)는 한 사람이 실제로 해 본 기록을 읽고 다음 할 일을 고른 뒤 도움이 됐는지 확인하는 학습 엔진으로, SYNK WORLD에서 돌아가고 있습니다. SYNK는 나이, 성별, 국적으로 넘겨짚지 않고 직접 고르고 해 본 기록만 보며, 지금 되는 것과 준비 중인 것을 투명하게 구분합니다.
 
-PATH 앱(대학 비교 · 서류 준비 · 입학 면접 연습), 서울 하루 일정, 요양보호사 면접 연습은 지금 써 볼 수 있고, 일자리 조건 알아보기와 한국 생활 정착을 준비하고 있습니다. 입학·비자·취업·체류를 보장하지 않습니다.
-
-- PATH 앱 · 대학 비교, 서류 준비, 입학 면접 연습(https://synk.im/path/app/)
-- 서울 하루 일정 · 무료, 가입 없이(https://synk.im/try/travel/)
-- 요양보호사 면접 연습 · 영상 속 면접관 앞에서 말이나 글로 답하는 60~90초 면접(https://synk.im/path/interview/film/rehearsal.html)
-- 일자리 조건 알아보기(준비 중)
-- 한국 생활 정착(준비 중)
-
-[유학 쪽 보기](https://synk.im/study-abroad/)
-
-## 아틀라스
-
-한 사람이 실제로 해 본 것을 읽고, 다음에 할 일을 고르고, 그게 도움이 됐는지 확인합니다. 지금 SYNK WORLD에서 돌아가고 있습니다.
-
-- Core — 지금 무엇이 필요한지 판단. 무엇을 하려는지, 어디에서 막히는지 살펴 다음에 할 일과 필요한 도움을 정합니다. 권하는 것과 빼는 것의 이유도 함께 남깁니다.
-- Strata — 배울 내용과 순서의 지도. 문법·표현·어휘를 난이도와 먼저 배울 순서에 따라 잇습니다. 틀린 부분을 어떤 기초부터 다시 연습할지 정하는 기준입니다. (준비 중)
-- Trail — 해 본 과정과 변화 기록. 어떤 과제를 했고 어디에서 도움을 받았는지 기록합니다. 이전의 답과 최근의 답을 비교해 달라진 점을 봅니다.
-- Loom — 손길에 반응하는 화면. 펠트 재질에 빛과 움직임을 더해 화면과 캐릭터를 표현합니다. 사용자의 행동에 자연스럽게 반응하는 장면을 만듭니다.
-- Vellum — 이해할 수 있는 설명. 지금 하는 과제와 본인의 답에 맞춰 설명과 힌트를 건넵니다. 왜 이 연습을 하는지, 막혔을 때 무엇을 볼지 알려 줍니다.
-- Reed — 장면에 맞는 음악과 소리. 작품과 학습 장면에 맞는 음악과 소리를 다룹니다. 집중해야 할 때는 소리를 줄이는 식으로 소리를 쓰는 때를 조절합니다.
-- Prism — 여러 결과에서 반복되는 것 찾기. 여러 사람의 결과에서 반복되는 어려움과 차이를 찾아, 어떤 내용과 설명을 더 손봐야 하는지 알려 줍니다.
-- Temper — 도움이 됐는지 확인. 힌트나 연습을 준 뒤 혼자서도 해낼 수 있게 됐는지 확인합니다. 그 결과로 과제와 도움 방식을 고칩니다.
-
-아틀라스는 계속 개발하고 있습니다. 소개에는 아직 개발 중인 기능도 들어 있으며, 실제로 쓰이는 범위는 각 서비스에서 확인할 수 있습니다.
-
-
-## 일하는 방식
-
-- 나이로 짐작하지 않습니다 — 나이 · 성별 · 국적으로 넘겨짚지 않습니다. 본인이 고른 것과 실제로 해 본 것만 봅니다.
-- 내가 한 것과 AI의 짐작을 섞지 않습니다 — 직접 쓴 답과 한 행동은 그대로 두고, AI가 짐작한 것은 따로 표시합니다. 틀렸으면 본인이 고칩니다.
-- 되는 것만 된다고 말합니다 — 지금 되는 것과 준비하는 것을 나눠 적습니다. 재 보지 않은 효과는 말하지 않습니다.
-
-## 창업자
-
-양유호 · SYNK 창업자. 몽골의 학원에서 일할 때, 학생마다 필요한 도움이 다르다는 걸 알면서도 한 명씩 맞춰 줄 시간이 없었습니다. 그 일을 기술로 해 보려고 SYNK를 시작했습니다.
-
-[창업자 이야기](https://synk.im/founder/)
-
-## Pages
-
-- [SYNK](https://synk.im/) · [English](https://synk.im/en/)
-- [한국어 · Korean](https://synk.im/korean/) · [English](https://synk.im/en/korean/)
-- [교실 · Classroom](https://synk.im/classroom/) · [English](https://synk.im/en/classroom/)
-- [유학 · Study in Korea](https://synk.im/study-abroad/) · [English](https://synk.im/en/study-abroad/)
-- [취업 · Jobs](https://synk.im/job/) · [English](https://synk.im/en/job/)
-- [모임 · Community](https://synk.im/community/) · [English](https://synk.im/en/community/)
-- [AI 강의 · AI lectures](https://synk.im/ai/) · [English](https://synk.im/en/ai/)
-- [광고 · Ads](https://synk.im/studio/) · [English](https://synk.im/en/studio/)
-- [PULSE 캐스팅북 · PULSE Casting Book](https://synk.im/pulse/casting/) · [English](https://synk.im/en/pulse/casting/)
-- [PULSE 브랜드 전속 제안서 · Bespoke Proposal](https://synk.im/pulse/casting/proposal/) · [English](https://synk.im/en/pulse/casting/proposal/)
-- [Founder](https://synk.im/founder/) · [English](https://synk.im/en/founder/)
-- [SYNK in Mongolian — Улаанбаатараас Солонгост суралцах бэлтгэл](https://synk.im/ub/?lang=mn)
-- [Privacy policy](https://synk.im/privacy/)
-- [Terms](https://synk.im/terms/)
-- [Data deletion](https://synk.im/data-deletion/)
+- [회사 소개와 창업자 이야기](https://synk.im/founder/) | [English](https://synk.im/en/founder/)
+- [사전예약 (2027년 2월 정식 출시)](https://synk.im/reserve/)
+- [울란바토르 유학, 한국어 사전안내 (몽골어)](https://synk.im/ub/?lang=mn)
+- [개인정보처리방침](https://synk.im/privacy/)
+- [이용약관](https://synk.im/terms/)
+- [데이터 삭제 안내](https://synk.im/data-deletion/)
 
 ## In English
 
-Everyone gets stuck somewhere different. We build AI that starts right there. We build Atlas, an engine that reads what one person has actually done and picks what they do next. Today SYNK does three things: Korean and study in Korea, AI lectures, and ads.
+Everyone gets stuck somewhere different. SYNK builds AI that starts right there. Under one company, SYNK runs two pillars: SYNK Entertainment (five connected departments: Artist, Contents, Academy, Life, and Marketing) and SYNK SHIFT (practical AI tools and personalization software including Solio desktop app, Store Mascot Shortform automation, and SYNK Motif).
 
-- SYNK LAB — Say it, and the scene moves on. You are the student in a K-drama. Someone speaks first, and the next scene opens only when you answer aloud in Korean. SYNK WORLD practice and games are available now. The K-drama speaking pilot and Synapse textbooks are in preparation. SYNK officially launches in February 2027; pre-registration is open at https://synk.im/reserve/.
-- SYNK SHIFT — When the AI lecture ends, you keep one thing you made. Not a tour of tool names. Each person makes one piece of work from their own job and learns to do it again alone. After the lecture, we can automate one of your company’s repetitive tasks. Hands-on AI lectures for companies and institutions, where staff practise on their own work, and AI career lectures for schools on the careers and skills the AI era calls for. We find and assign instructors who fit each request, and automate repetitive work with AI for companies that took a lecture.
-- SYNK PULSE — AI models can look real. We make them act. Our founder, who has appeared on Netflix and tvN and starred in a web drama with 10 million views on Facebook, directs the glance, the hand holding the product, and the timing of a smile. A first conversation needs just one product photo and where the ad will run. Browse 2 virtual idol groups (8 artists across RIVET and NOCTIN), 3 exclusive solo models (Yunseul, Noah, and Siwoo), and 5 original characters in the English casting book (https://synk.im/en/pulse/casting/), or commission an exclusive brand model or 3D mascot with trained LoRA file delivery, character sheets, usage guidebook, and 10 commercial perks (one-page proposal: https://synk.im/en/pulse/casting/proposal/). Every shot is approved as a still image before video production.
-- SYNK PATH — Before you come to Korea, try it first. Rehearse your first interview and plan a day in Seoul. Prepare to study in the PATH app (https://synk.im/path/app/); job preparation opens next. The PATH app, “A day in Seoul” and caregiver interview practice are available now; finding out job requirements and settling into life in Korea are in preparation. We do not guarantee admission, visas, jobs or residence.
+- 60-Second Diagnosis: Answer four questions without signing in to find whether to learn (Academy), build yourself (SHIFT), or delegate (Marketing), plus receive a one-page action brief and a shareable result card (https://synk.im/en/diagnosis/ , Korean: https://synk.im/diagnosis/).
+- Artist (https://synk.im/en/entertainment/artist/): Two 4-member virtual idol groups (8 members total: RIVET and NOCTIN), three exclusive solo models (Yunseul, Noah, Siwoo), and five original characters (Mongle, Solio, Noya, Yuzu, Bito). Browse the English casting book at https://synk.im/en/pulse/casting/ and bespoke brand model proposal at https://synk.im/en/pulse/casting/proposal/.
+- Contents (https://synk.im/en/entertainment/contents/): Daily multilingual Korean short-form stories, virtual idol debut teasers and series, web dramas, AI briefing radio, and live streams produced with in-house original audio and visuals (without third-party tracks or clips) and transparent AI disclosure.
+- Academy (https://synk.im/en/entertainment/academy/): Korean programs from Hangul to TOPIK Level 4 (SYNK WORLD at https://synk.im/world/, daily 3-question idioms with voice shadowing and 3-day review at https://synk.im/korean/idioms/, Ulaanbaatar classroom at https://synk.im/en/classroom/) and practical AI training (https://synk.im/en/ai/, 3-minute AI one-task workshop at https://synk.im/shift/ai-one-task/, Practical AI and Vibe Coding Manual book store at https://synk.im/ai/book/en/).
+- Life (https://synk.im/en/entertainment/life/): Study in Korea eligibility and first-year cost check in 60 seconds (https://synk.im/study-abroad/check/), PATH settlement app with first 72 hours checklist and 90-day roadmap (https://synk.im/path/app/#arrival72), live-action VR across seven Korean workplaces in six languages (https://synk.im/path/vr/), institutional guide for universities and agencies (https://synk.im/path/partners/), and A Day in Seoul (https://synk.im/try/travel/). SYNK does not guarantee admission, visas, jobs, or residence and does not collect passport or alien registration numbers.
+- Marketing (https://synk.im/en/entertainment/marketing/): SYNK PULSE ad film studio (https://synk.im/en/studio/) with before-and-after showcases, 60-second ad quote check (https://synk.im/studio/fit/), still-image approval before video production, original product and logo overlay without distortion, and starting price guide (5 product photos from KRW 99,000, 15s vertical ad from KRW 290,000, 30s ad from KRW 590,000, 60s brand film or 3-part series from KRW 1,490,000, enterprise campaign from KRW 2,500,000).
+- SYNK SHIFT (https://synk.im/en/shift/): SYNK Platform desktop app (SOLIO, https://synk.im/shift/solio/, Preview 0.5.47 for Windows and Mac), Store Mascot Shortform pipeline (https://synk.im/shift/shortform/), and SYNK Motif personalization engine (https://synk.im/shift/motif/). Hardware devices are not planned; SYNK focuses on desktop and mobile software.
 
-Atlas: It reads what one person actually did, picks what comes next, and checks whether it helped. It runs in SYNK WORLD today.
+## Official Channels
 
-Most programs are offered in Korean. What is live and what is still in preparation is labelled on every page, and no effect is promised that has not been measured.
-
-## 채널
-
-- LAB — [YouTube](https://www.youtube.com/@synkkorean) · [Instagram](https://www.instagram.com/synk.mn/) · [Facebook](https://www.facebook.com/synkworld)
-- SHIFT — [YouTube](https://www.youtube.com/@synkbrief) · [Instagram](https://www.instagram.com/synkbrief/)
-- PULSE — [YouTube](https://www.youtube.com/@synkpulse) · [Instagram](https://www.instagram.com/synkpulse/) · [Facebook](https://www.facebook.com/synkpulse)
-- 창업자 — [YouTube](https://www.youtube.com/@yuhobuilds) · [Instagram](https://www.instagram.com/yuhobuilds/)
+- SYNK SHIFT Global: [YouTube @synkshift](https://www.youtube.com/@synkshift) | [Instagram @synkshift_ai](https://www.instagram.com/synkshift_ai/) | [TikTok @synkshift_ai](https://www.tiktok.com/@synkshift_ai) | [Threads @synkshift](https://www.threads.net/@synkshift) | [Facebook synkshift](https://www.facebook.com/synkshift)
+- SYNK SHIFT Korea: [YouTube @synkshift_kr](https://www.youtube.com/@synkshift_kr) | [Facebook synkshift.kr](https://www.facebook.com/synkshift.kr)
+- SYNK PULSE: [YouTube @synkpulse](https://www.youtube.com/@synkpulse) | [Instagram @synkpulse](https://www.instagram.com/synkpulse/) | [TikTok @synkpulse](https://www.tiktok.com/@synkpulse) | [X @synk_pulse](https://x.com/synk_pulse) | [Facebook synkpulse](https://www.facebook.com/synkpulse)
+- SYNK Korean and Life: [YouTube @synkkorean](https://www.youtube.com/@synkkorean) | [Instagram @synk.mn](https://www.instagram.com/synk.mn/) | [Facebook synkworld](https://www.facebook.com/synkworld)
+- AI Briefing: [YouTube @synkbrief](https://www.youtube.com/@synkbrief) | [Instagram @synkbrief](https://www.instagram.com/synkbrief/)
+- Founder: [YouTube @yuhobuilds](https://www.youtube.com/@yuhobuilds) | [Instagram @yuhobuilds](https://www.instagram.com/yuhobuilds/)
 
 ## Contact
 
 hello@synk.im
-
