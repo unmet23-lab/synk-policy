@@ -2919,9 +2919,9 @@ function checkTurn(t2) {
   if (t2.role !== "ai" || !goodText(t2.text, MAX_ANSWER_CHARS) || typeof t2.sig !== "string" || !SIG_RE.test(t2.sig) || !intIn2(t2.at, 0, 864e13) || !ANSWER_TYPES.includes(t2.type) || typeof t2.found !== "boolean" || !(t2.ask_where === null || typeof t2.ask_where === "string" && t2.ask_where.length <= 120) || typeof t2.rechecking !== "boolean" || !KINDS.includes(t2.kind)) throw fault3("ASK_BAD_HISTORY");
   return { role: "ai", text: t2.text, sig: t2.sig, at: t2.at, type: t2.type, found: t2.found, ask_where: t2.ask_where, rechecking: t2.rechecking, kind: t2.kind };
 }
-function checkHistory(history2, maxTurns, maxChars) {
-  if (!Array.isArray(history2) || history2.length > maxTurns * 2) throw fault3("ASK_BAD_HISTORY");
-  const out = history2.map(checkTurn);
+function checkHistory(history3, maxTurns, maxChars) {
+  if (!Array.isArray(history3) || history3.length > maxTurns * 2) throw fault3("ASK_BAD_HISTORY");
+  const out = history3.map(checkTurn);
   if (out.reduce((n, t2) => n + chars2(t2.text), 0) > maxChars) throw fault3("ASK_BAD_HISTORY");
   return out;
 }
@@ -2933,8 +2933,8 @@ function validateAskRequest(body2) {
   if (body2.consent !== ASK_CONSENT_VERSION) throw fault3("ASK_CONSENT");
   if (!goodText(body2.question, MAX_QUESTION_CHARS)) throw fault3("ASK_BAD_QUESTION");
   if (hasIdNumber(body2.question)) throw fault3("ASK_UNMASKED");
-  const history2 = checkHistory(body2.history, HISTORY_TURNS, MAX_HISTORY_CHARS);
-  if (history2.some((t2) => t2.role === "student" && hasIdNumber(t2.text))) throw fault3("ASK_UNMASKED");
+  const history3 = checkHistory(body2.history, HISTORY_TURNS, MAX_HISTORY_CHARS);
+  if (history3.some((t2) => t2.role === "student" && hasIdNumber(t2.text))) throw fault3("ASK_UNMASKED");
   const topic = body2.topic ?? null;
   if (!(topic === null || typeof topic === "string" && ID_RE2.test(topic))) throw fault3("ASK_BAD_REQUEST");
   return {
@@ -2943,7 +2943,7 @@ function validateAskRequest(body2) {
     age: "adult",
     consent: body2.consent,
     question: body2.question,
-    history: history2,
+    history: history3,
     profile: checkProfile(body2.profile ?? null),
     topic
   };
@@ -3034,12 +3034,12 @@ function checkBriefOutput(out, ctx6) {
 function validateBriefRequest(body2) {
   if (!someKeys(body2, ["request_id", "lang", "age", "consent", "kind", "history"], ["profile", "topic"])) throw fault3("BRIEF_BAD_REQUEST");
   if (typeof body2.request_id !== "string" || !UUID_RE2.test(body2.request_id) || !ASK_LANGS.includes(body2.lang) || body2.age !== "adult" || body2.consent !== ASK_CONSENT_VERSION || !HANDOFF_KINDS.includes(body2.kind)) throw fault3("BRIEF_BAD_REQUEST");
-  const history2 = checkHistory(body2.history, BRIEF_TURNS, MAX_BRIEF_CHARS);
-  if (history2.some((t2) => t2.role === "student" && hasIdNumber(t2.text))) throw fault3("BRIEF_BAD_REQUEST");
-  if (!history2.some((t2) => t2.role === "ai" && t2.kind === body2.kind)) throw fault3("BRIEF_NOT_OFFERED");
+  const history3 = checkHistory(body2.history, BRIEF_TURNS, MAX_BRIEF_CHARS);
+  if (history3.some((t2) => t2.role === "student" && hasIdNumber(t2.text))) throw fault3("BRIEF_BAD_REQUEST");
+  if (!history3.some((t2) => t2.role === "ai" && t2.kind === body2.kind)) throw fault3("BRIEF_NOT_OFFERED");
   const topic = body2.topic ?? null;
   if (!(topic === null || typeof topic === "string" && ID_RE2.test(topic))) throw fault3("BRIEF_BAD_REQUEST");
-  return { request_id: body2.request_id.toLowerCase(), lang: body2.lang, age: "adult", consent: body2.consent, kind: body2.kind, history: history2, profile: checkProfile(body2.profile ?? null), topic };
+  return { request_id: body2.request_id.toLowerCase(), lang: body2.lang, age: "adult", consent: body2.consent, kind: body2.kind, history: history3, profile: checkProfile(body2.profile ?? null), topic };
 }
 var EDIT_FIELDS = Object.freeze(["situation", "wants", "open", "task"]);
 function checkEdits(edits) {
@@ -11836,8 +11836,8 @@ function readCare(data, classId) {
   if (isObj6(a) && a.week === data.week && value(a.study) && value(a.money) && Number.isSafeInteger(a.revision) && a.revision >= 1) {
     answer = { week: a.week, study: a.study, money: a.money, mind: mind ? value(a.mind) : null, revision: a.revision };
   }
-  const history2 = (Array.isArray(data.history) ? data.history : []).filter((h) => isObj6(h) && isMonday(h.week) && h.week < data.week && value(h.study) && value(h.money)).map((h) => ({ week: h.week, study: h.study, money: h.money, mind: value(h.mind) })).sort((x, y) => x.week < y.week ? 1 : x.week > y.week ? -1 : 0).filter((h, i, list) => i === 0 || list[i - 1].week !== h.week).slice(0, HISTORY_MAX);
-  return { classId, week: data.week, textVersions, consentRevision: data.consentRevision, consent: { checkin, mind }, answer, history: history2 };
+  const history3 = (Array.isArray(data.history) ? data.history : []).filter((h) => isObj6(h) && isMonday(h.week) && h.week < data.week && value(h.study) && value(h.money)).map((h) => ({ week: h.week, study: h.study, money: h.money, mind: value(h.mind) })).sort((x, y) => x.week < y.week ? 1 : x.week > y.week ? -1 : 0).filter((h, i, list) => i === 0 || list[i - 1].week !== h.week).slice(0, HISTORY_MAX);
+  return { classId, week: data.week, textVersions, consentRevision: data.consentRevision, consent: { checkin, mind }, answer, history: history3 };
 }
 var knowsText = (care) => !!care && care.textVersions.includes(CARE_TEXT_VERSION);
 var consentCurrent = (c) => !!c && c.version === CARE_TEXT_VERSION;
@@ -11981,7 +11981,7 @@ ${errLine(ui)}${ui.note ? `<p class="sd-fine" role="status">${esc14(ui.note)}</p
 ${why ? `<p class="sd-fine cr-why" id="cr-why">${esc14(why)}</p>` : ""}
 <div class="sd-hero-act"><button type="button" class="sd-go" id="cr-send" data-action="careSend"${why ? ' aria-describedby="cr-why"' : ""}${ready ? "" : ' disabled aria-disabled="true"'}>${ui.sending ? t2("보내는 중…", "Sending…") : ui.retry ? t2("다시 보내기", "Send again") : t2("보내기", "Send")} ${GO6}</button>${a ? `<button type="button" class="sd-txt" id="cr-edit-cancel" data-action="careEditCancel">${t2("그대로 두기", "Keep as sent")}</button>` : ""}</div></section>`;
 }
-function history(v) {
+function history2(v) {
   const h = v.care.history;
   if (!h.length) return "";
   const t2 = L8(v), rows = ["study", "money", ...consentCurrent(v.care.consent.mind) ? ["mind"] : []];
@@ -12006,7 +12006,7 @@ function renderCare(view) {
   }
   const care = view.care, ui = view.ui || {};
   const needConsent = !consentCurrent(care.consent.checkin) || ui.mindStart === true;
-  const body2 = needConsent ? consentForm(view) : `${checkinForm(view)}${history(view)}${stop(view)}`;
+  const body2 = needConsent ? consentForm(view) : `${checkinForm(view)}${history2(view)}${stop(view)}`;
   return `<section class="sd cr" data-lang="${view.lang === "en" ? "en" : "ko"}" aria-labelledby="cr-title">${head(view)}
 <div class="sd-hero cr-hero" data-tone="none"><span class="sd-obj is-big" data-obj="care" aria-hidden="true">${HEART}</span><p class="sd-hero-k">${t2("주간 안부", "Weekly check-in")}</p><p class="sd-hero-e">${needConsent ? t2("한 주에 한 번, 어떤지 골라요", "Once a week, pick how it is going") : care.answer ? t2("이번 주 안부를 보냈어요", "This week’s check-in is sent") : t2("이번 주 안부를 보내 주세요", "Send this week’s check-in")}</p></div>
 ${classPick(view)}
@@ -12604,7 +12604,8 @@ function createCareController(d) {
 // experiences/path-app/settle-90d.mjs
 var ARRIVAL_KEY = "synk-path-arrival-v1";
 var ARRIVAL_VERSION = 1;
-var ARRIVAL_CHECKED = "2026-12-04";
+var ARRIVAL_CHECKED = "2026-12-09";
+var FIRST72_IDS = Object.freeze(["arr-airport-sim", "arr-emergency-stay", "arr-school-checkin", "arr-hikorea-book"]);
 var ARRIVAL_URGENT_DAYS = 14;
 var ARRIVAL_PAST_DAYS = 365 * 2;
 var ARRIVAL_FUTURE_DAYS = 365;
@@ -12612,6 +12613,44 @@ var HIKOREA = { ko: "하이코리아", en: "HiKorea", url: "https://www.hikorea.
 var STUDY = { ko: "Study in Korea", en: "Study in Korea", url: "https://www.studyinkorea.go.kr/" };
 var NHIS = { ko: "국민건강보험공단", en: "National Health Insurance Service", url: "https://www.nhis.or.kr/" };
 var TOPIK = { ko: "한국어능력시험(TOPIK)", en: "TOPIK (Test of Proficiency in Korean)", url: "https://www.topik.go.kr/" };
+var FIRST72 = [
+  {
+    id: "arr-airport-sim",
+    kind: "advice",
+    offset: 1,
+    title: { ko: "공항 유심(eSIM) 개통과 교통카드 준비하기", en: "Get an airport SIM (eSIM) and transit card" },
+    prep: { ko: "여권, 소액 현금이나 해외 결제 카드", en: "Passport and cash or an international card" },
+    note: { ko: "도착 첫날 통신과 교통을 먼저 열어 두면 학교와 숙소 이동이 한결 수월해요.", en: "Setting up mobile data and a transit card on day one makes getting to your housing and campus much easier." },
+    source: STUDY
+  },
+  {
+    id: "arr-emergency-stay",
+    kind: "advice",
+    offset: 1,
+    title: { ko: "숙소 확인서 챙기고 긴급번호(112, 119, 1345) 저장하기", en: "Keep proof of stay and save 112, 119, 1345" },
+    prep: { ko: "숙소 주소, 기숙사 배정서나 임대차 계약서", en: "Housing address and dorm confirmation or lease" },
+    note: { ko: "경찰 112, 응급 119, 외국인종합안내센터 1345를 연락처에 저장해 두고 사는 곳 확인서를 따로 보관하세요.", en: "Save 112 (police), 119 (emergency) and 1345 (immigration contact center), and keep your proof of stay handy." },
+    source: HIKOREA
+  },
+  {
+    id: "arr-school-checkin",
+    kind: "advice",
+    offset: 3,
+    title: { ko: "학교 국제처 방문과 재학증명서 발급일 확인하기", en: "Check in with your international office" },
+    prep: { ko: "여권, 표준입학허가서", en: "Passport and Certificate of Admission" },
+    note: { ko: "재학증명서는 은행 계좌와 외국인등록 신청에 필요하므로 오리엔테이션과 발급 가능 날짜를 먼저 확인하세요.", en: "You will need an enrollment certificate for banking and residence registration, so confirm orientation and issue dates early." },
+    source: STUDY
+  },
+  {
+    id: "arr-hikorea-book",
+    kind: "advice",
+    offset: 3,
+    title: { ko: "하이코리아 방문예약 빈자리 먼저 확인하기", en: "Check HiKorea visit reservation slots early" },
+    prep: { ko: "여권, 체류지 주소", en: "Passport and Korean address" },
+    note: { ko: "학기 초에는 출입국 방문예약 자리가 빨리 차요. 90일 넘게 머물 계획이라면 첫 72시간 안에 예약 가능한 날짜를 먼저 보세요.", en: "Immigration visit slots fill quickly at the start of term. If you plan to stay over 90 days, check available dates within your first 72 hours." },
+    source: HIKOREA
+  }
+].map((m) => ({ ...m, checkedAt: "2026-12-09" }));
 var deepFreeze = (v) => {
   if (v && typeof v === "object") {
     Object.values(v).forEach(deepFreeze);
@@ -12619,7 +12658,7 @@ var deepFreeze = (v) => {
   }
   return v;
 };
-var ARRIVAL_MILESTONES = deepFreeze([
+var ARRIVAL_MILESTONES = deepFreeze([...FIRST72, ...[
   {
     id: "sim-bank-prep",
     kind: "advice",
@@ -12685,9 +12724,10 @@ var ARRIVAL_MILESTONES = deepFreeze([
     note: { ko: "성적은 발표일부터 2년 동안 유효해요. 졸업과 비자에 쓸 때까지 남는지 보세요.", en: "Scores are valid for two years from the result date. Check that yours lasts until graduation or your visa application." },
     source: TOPIK
   }
-].map((m) => ({ ...m, checkedAt: "2026-12-04" })));
+].map((m) => ({ ...m, checkedAt: "2026-12-04" }))]);
 var IDS = ARRIVAL_MILESTONES.map((m) => m.id);
 var ARRIVAL_GROUPS = deepFreeze([
+  { id: "first72", ids: ["arr-airport-sim", "arr-emergency-stay", "arr-school-checkin", "arr-hikorea-book"], ko: "도착 첫 72시간 (1~3일)", en: "First 72 hours (Days 1 to 3)" },
   { id: "legal", ids: ["arc-apply", "address-report"], ko: "법정 기한과 신고", en: "Legal deadlines and reports" },
   { id: "life", ids: ["sim-bank-prep", "bank-account", "nhis-check"], ko: "도착 뒤 생활 준비", en: "Settling in" },
   { id: "study", ids: ["part-time-permit", "topik-validity"], ko: "학업과 취업 확인", en: "Study and work checks" }
@@ -12747,6 +12787,17 @@ function arrivalTaskState(item4, tasks2) {
   const user = arrivalTaskUser(item4, tasks2);
   if (!user) return { act: "add", task: null, clash: false };
   return item4.dueDate && user.day !== item4.dueDate ? { act: "add", task: user, clash: true } : { act: "in", task: user, clash: false };
+}
+function first72Summary(plan, tasks2) {
+  const list = Array.isArray(tasks2) ? tasks2 : [], pendingIds = [], updateIds = [];
+  let inMyDates = 0;
+  for (const id of FIRST72_IDS) {
+    const m = plan.items.find((i) => i.id === id), act = arrivalTaskState(m, list).act;
+    if (act === "in") inMyDates++;
+    else if (act === "update") updateIds.push(id);
+    else pendingIds.push(id);
+  }
+  return { total: FIRST72_IDS.length, inMyDates, pendingIds, updateIds, allSynced: !!plan.valid && pendingIds.length + updateIds.length === 0 };
 }
 function createArrivalChecklistStore(storage) {
   let value2 = createArrival(), persisted = true, owner = GUEST_OWNER2;
@@ -12839,6 +12890,20 @@ ${task.clash ? `<p class="sd-fine sd-arr-clash">${task.task.day ? T2.L("내 날�
 ${task.act === "in" ? `<button type="button" class="sd-txt sd-arr-in" id="sd-arr-add-${m.id}" data-action="arrivalAdd" data-id="${m.id}" aria-disabled="true">${T2.L("내 날짜에 있음", "In My dates")}${name}</button>` : `<button type="button" class="sd-txt" id="sd-arr-add-${m.id}" data-action="arrivalAdd" data-id="${m.id}"${m.offset !== null && (!m.dueDate || T2.ui.error) ? " disabled" : ""}>${task.act === "update" ? T2.L("내 날짜 기한 맞추기", "Update date in My dates") : task.clash ? T2.L("이 기한도 새로 넣기", "Add this deadline too") : T2.L("내 날짜 할 일에 넣기", "Add to My dates tasks")}${name}</button>`}${calc}
 <a class="sd-arr-src" href="${esc15(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc15(T2.P(m.source))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a></div></li>`;
 }
+function batch(T2) {
+  const f = first72Summary(T2.plan, T2.tasks);
+  if (!T2.plan.valid) return `<div class="sd-arr-batch"><button type="button" class="sd-btn" id="sd-arr-add72" data-action="arrivalAdd72" disabled aria-describedby="sd-arr-add72-hint">${T2.L("첫 72시간 4가지 한 번에 내 날짜에 넣기", "Add all 4 first-72h steps to My dates")}</button>
+<p class="sd-fine sd-arr-batch-hint" id="sd-arr-add72-hint">${T2.L("위에서 입국일(또는 오늘 입국)을 고르면 첫 72시간 4가지를 날짜와 함께 한 번에 넣을 수 있어요.", "Pick your arrival date (or Today) above to add all 4 first-72h steps with dates at once.")}</p></div>`;
+  if (f.allSynced) return `<div class="sd-arr-batch" data-state="synced"><button type="button" class="sd-txt sd-arr-in" id="sd-arr-add72" data-action="arrivalAdd72" aria-disabled="true">${T2.L("첫 72시간 4가지 모두 내 날짜에 있음", "All 4 first-72h steps are in My dates")}</button></div>`;
+  return `<div class="sd-arr-batch"><button type="button" class="sd-btn" id="sd-arr-add72" data-action="arrivalAdd72">${T2.L("첫 72시간 4가지 한 번에 내 날짜에 넣기", "Add all 4 first-72h steps to My dates")}</button></div>`;
+}
+function batchNote(T2, b) {
+  const n = b.added + b.updated;
+  if (b.stop === "full") return n ? T2.L(`할 일이 가득 차서 ${n}가지만 넣었어요. 내 날짜에서 끝낸 일을 지운 뒤 다시 눌러 주세요.`, `Your list is full, so only ${n} were added. Remove finished tasks in My dates, then try again.`) : T2.L("할 일이 가득 찼어요. 내 날짜에서 끝낸 일을 지워 주세요.", "Your list is full. Remove finished tasks in My dates.");
+  if (b.stop === "fail") return n ? T2.L(`${n}가지를 넣은 뒤 멈췄어요. 잠시 뒤 다시 눌러 주세요.`, `Stopped after adding ${n}. Please try again shortly.`) : T2.L("지금은 넣지 못했어요. 잠시 뒤 다시 해 주세요.", "Could not add it right now. Please try again shortly.");
+  if (!n) return T2.L("이미 내 날짜 할 일에 있어요.", "Already in My dates.");
+  return b.updated ? T2.L(`첫 72시간 할 일을 내 날짜에 맞췄어요. 새로 넣은 것 ${b.added}가지, 날짜를 맞춘 것 ${b.updated}가지예요.`, `First-72h steps are in My dates: ${b.added} added, ${b.updated} dates updated.`) : T2.L(`첫 72시간 ${b.added}가지를 내 날짜 할 일에 넣었어요.`, `Added ${b.added} first-72h steps to My dates tasks.`);
+}
 function renderArrival(view) {
   const T2 = ctx4(view);
   const top2 = `<button type="button" class="sd-back" id="sd-arr-back" data-action="nav" data-page="settle">${BACK9}${T2.L("내 날짜", "My dates")}</button><h1 class="sd-title page-title" id="sd-arr-title" tabindex="-1">${T2.L("입국 첫 90일", "First 90 days in Korea")}</h1>`;
@@ -12853,10 +12918,11 @@ function body(T2, view) {
   const err = T2.ui.error ? `<p class="sd-err" id="s90-err" role="alert">${T2.L("입국일을 다시 확인해 주세요. 2년 전부터 1년 뒤까지 넣을 수 있어요.", "Please check the date. You can enter from 2 years ago to 1 year ahead.")}</p>` : "";
   const quick = QUICK.map((q, i) => `<button type="button" class="sd-quick-btn" id="sd-arr-q${i}" data-action="arrivalQuick" data-value="${q.id}" aria-pressed="${view.arrival.arrivalDate === q.day(T2.today)}">${T2.P(q)}</button>`).join("");
   const add = { added: ["내 날짜 할 일에 넣었어요.", "Added to My dates tasks."], dup: ["이미 내 날짜 할 일에 있어요.", "Already in My dates."], updated: ["내 날짜 할 일의 날짜를 맞췄어요.", "Updated the date in My dates."], full: ["할 일이 가득 찼어요. 내 날짜에서 끝낸 일을 지워 주세요.", "Your list is full. Remove finished tasks in My dates."], fail: ["지금은 넣지 못했어요. 잠시 뒤 다시 해 주세요.", "Could not add it right now. Please try again shortly."] }[T2.ui.note];
+  const note = T2.ui.note === "batch" && T2.ui.batch ? batchNote(T2, T2.ui.batch) : add ? T2.L(add[0], add[1]) : "";
   return `${err}<div class="sd-quick" role="group" aria-label="${T2.L("빠른 설정", "Quick set")}">${quick}</div>
-${summary(T2)}${add ? `<p class="sd-arr-note" role="status">${T2.L(add[0], add[1])}</p>` : ""}
+${summary(T2)}${note ? `<p class="sd-arr-note" role="status">${esc15(note)}</p>` : ""}
 <p class="sd-fine sd-arr-guide">${T2.L("「내 날짜」는 체류 만료일과 할 일을 한곳에 모아 보는 화면이에요. 필요한 항목만 넣어 두세요.", "“My dates” keeps your stay expiry date and tasks in one place. Add only the items you need.")}</p>
-${ARRIVAL_GROUPS.map((g) => `<section class="sd-arr-group" data-group="${g.id}" aria-labelledby="sd-arr-g-${g.id}"><h2 class="sd-arr-gh" id="sd-arr-g-${g.id}">${esc15(T2.P(g))}</h2><ol class="sd-arr-list">${g.ids.map((id) => item3(T2, T2.plan.items.find((m) => m.id === id), view.workPost)).join("")}</ol></section>`).join("")}
+${ARRIVAL_GROUPS.map((g) => `<section class="sd-arr-group" data-group="${g.id}" aria-labelledby="sd-arr-g-${g.id}"><h2 class="sd-arr-gh" id="sd-arr-g-${g.id}"${g.id === "first72" ? ' tabindex="-1"' : ""}>${esc15(T2.P(g))}</h2>${g.id === "first72" ? batch(T2) : ""}<ol class="sd-arr-list">${g.ids.map((id) => item3(T2, T2.plan.items.find((m) => m.id === id), view.workPost)).join("")}</ol></section>`).join("")}
 <p class="sd-fine">${T2.P(ARRIVAL_NOTICE)}</p><p class="sd-fine">${T2.L("공식 안내 확인일", "Official guidance checked")} ${dateText(ARRIVAL_CHECKED)}</p>
 <p class="sd-fine"${view.persisted ? "" : ' role="status"'}>${view.persisted ? T2.L("넣은 값은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "Kept in this tab only. It disappears when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요.", "This browser cannot store it, so it is kept on this screen only.")}</p>
 ${isEmptyArrival(view.arrival) ? "" : `<button type="button" class="sd-txt sd-clear" id="sd-arr-clear" data-action="arrivalClear">${T2.L("입국일과 완료 표시 지우기", "Remove date and checks")}</button>`}`;
@@ -12962,6 +13028,31 @@ function createArrivalController(d) {
       focus(el.id);
       const note = d.root.querySelector(".sd-arr-note");
       if (note) d.say(note.textContent);
+    },
+    // 첫 72시간 네 가지를 한 번에: 없으면 넣고, 이 화면이 넣은 것은 날짜를 맞춘다. 할 일이 가득 차거나 실패하면 거기서 멈추고 넣은 수를 그대로 알린다.
+    arrivalAdd72() {
+      const a = mine(), plan = createArrivalPlan({ arrivalDate: a.arrivalDate, completedIds: a.done, today: today2() });
+      if (waiting() || !plan.valid) return;
+      if (ui.error) {
+        focus("sd-arr-date");
+        return;
+      }
+      const b = { added: 0, updated: 0, stop: null };
+      for (const id of FIRST72_IDS) {
+        const m = plan.items.find((i) => i.id === id), s = arrivalTaskState(m, d.tasks());
+        if (s.act === "in") continue;
+        const r = s.act === "update" ? d.updateTaskDay({ id: s.task.id, day: m.dueDate }) : d.addTask({ text: L9(m.title.ko, m.title.en), day: m.dueDate, origin: ARRIVAL_ORIGIN, itemId: m.id });
+        if (r === "added") b.added++;
+        else if (r === "updated") b.updated++;
+        else {
+          b.stop = r === "full" ? "full" : "fail";
+          break;
+        }
+      }
+      ui = { note: "batch", batch: b };
+      d.render(false);
+      focus("sd-arr-add72");
+      d.say(batchNote({ L: L9 }, b));
     },
     arrivalClear() {
       if (waiting() || !d.confirm(L9("입국일과 완료 표시를 지울까요?", "Remove your arrival date and checks?"))) return;
@@ -14299,6 +14390,7 @@ var session = createPathSession({
     hadDoc = ready;
     wasOnboarded = onb;
     if (changed) resetForDoc(doc2);
+    if (ready && studySettled && flushPendingArrivalHash()) return;
     if (!localMutation) render(false);
   },
   onStatus() {
@@ -15241,6 +15333,71 @@ var careCtl = createCareController({
   now: () => Date.now(),
   eligible: () => settleOn() && studySettled
 });
+var ARRIVAL_HASHES = ["#arrival72", "#arrival"];
+var arrivalHashPending = null;
+function arrivalGoalOn() {
+  if (state.primaryGoal !== "student" || !state.onboarded) {
+    if (!commit(updateProfile(state, { primaryGoal: "student", onboarded: true }))) return false;
+  }
+  S.filter = "student";
+  S.help = "student";
+  S.step = 1;
+  S.draft = newDraft();
+  return true;
+}
+function consumeArrivalHash() {
+  let hash = "";
+  try {
+    hash = String(location.hash || "");
+  } catch {
+    return null;
+  }
+  if (!ARRIVAL_HASHES.includes(hash)) return null;
+  try {
+    history.replaceState(null, "", location.pathname + location.search);
+  } catch {
+  }
+  return hash;
+}
+function applyArrivalHash() {
+  const hash = consumeArrivalHash();
+  if (!hash) return null;
+  if (!arrivalGoalOn()) return null;
+  return hash;
+}
+function flushPendingArrivalHash() {
+  if (!arrivalHashPending) return false;
+  const st = session.status();
+  if (!st.loaded) return false;
+  const hash = arrivalHashPending;
+  arrivalHashPending = null;
+  if (S.page === "profile" || st.canImportGuest) return false;
+  if (!arrivalGoalOn()) return false;
+  settleCtl.sync();
+  S.page = "arrival";
+  render(false);
+  if (hash === "#arrival72") focusFirst72();
+  return true;
+}
+function focusFirst72() {
+  const h = root.querySelector("#sd-arr-g-first72");
+  if (!h) return;
+  h.focus();
+  try {
+    h.scrollIntoView?.({ block: "start" });
+  } catch {
+  }
+  say(h.textContent);
+}
+try {
+  globalThis.addEventListener?.("hashchange", () => {
+    const hash = applyArrivalHash();
+    if (!hash) return;
+    go("arrival");
+    if (hash === "#arrival72" && S.page === "arrival") focusFirst72();
+  });
+} catch {
+}
 try {
   const settleAgain = () => {
     if (!document.hidden && settleCtl.dayChanged() | careCtl.weekChanged()) render(false);
@@ -16432,6 +16589,7 @@ root.addEventListener("keydown", (e) => {
   (n.dataset.action === "setGoal" ? ACT.setGoal : ACT.pickGoal)(n);
 });
 S.draft = newDraft();
+arrivalHashPending = consumeArrivalHash();
 render(false);
 void session.init().catch((err) => {
   const m = getAccountErrorMessage(err, state.lang);
@@ -16443,6 +16601,7 @@ void session.init().catch((err) => {
   if (["signed-out", "unconfigured"].includes(session.status().accountStatus)) trReturnClear();
   const studyCleared = syncStudyOwner(), settleShown = settleOn() && ["today", "settle", "arrival"].includes(S.page);
   const arrivalCleared = arrivalCtl.sync(), ladderCleared = ladderCtl.sync();
+  if (flushPendingArrivalHash()) return;
   if (ladderCleared || settleCtl.sync() || arrivalCleared || studyCleared || settleShown) render(false);
 });
 void jobsFeed.load();

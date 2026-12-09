@@ -5,7 +5,7 @@
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "e6302a139c70cf1f9b2ad3c3d33aa75ce009ef56d901d1d86a5df76bf7e7584b",
+    "sha256": "1c9e0284b0db1ee917cb23d9998dbfd35bc3192eedb0d40ef687707d9a54a318",
     "esbuildVersion": "0.28.1"
   },
   "sourceFiles": [
@@ -31,11 +31,11 @@
     },
     {
       "file": "docs/브랜드_폰트/InterTight/OFL.txt",
-      "sha256": "50240ab035cf1b6b3307940235481d515c4b6de3ab1fa843dbe59e7892cb9d58"
+      "sha256": "7bb9fbf670a56dcfbb1889314d248fa21c92acf2548ae42c08a67788ea50336c"
     },
     {
       "file": "docs/브랜드_폰트/SUIT/LICENSE_OFL.txt",
-      "sha256": "30d101ee3c35ef629d622d933d261a27b2f60223e0a3b0f36791e569c2b9daa9"
+      "sha256": "6d13f474c0732e3e2269bd2cc66df5ce0cbaba0b0e8836b0acfaf85309af72e9"
     },
     {
       "file": "docs/브랜드_폰트/SUIT/SUIT-Variable.woff2",
@@ -59,7 +59,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "72a37d72efd9786beec9c451fb427fe42f7cb2207be61639efbc7aec3c3b70b5"
+      "sha256": "fe21dfdd80a30420f1c959dc12f47b7b026aedf2a553d64788935c8bab4ad64a"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -187,7 +187,7 @@
     },
     {
       "file": "experiences/path-app/index.html",
-      "sha256": "775ea098091ed93e858980703418efc23d3b5ff4c70d19909ab10e150671886c"
+      "sha256": "ee9796595304ed35bec676948ee9c7821106f2145e2a162381b6d92720857ae1"
     },
     {
       "file": "experiences/path-app/interview-shape.mjs",
@@ -219,11 +219,11 @@
     },
     {
       "file": "experiences/path-app/settle-90d-ui.mjs",
-      "sha256": "a7560fb8c8fabf1dafee2d9032b2f083c0ce4eeef0fd45dadcb45a72c0fc3fc8"
+      "sha256": "053eabeefb0b6c3e36da540e5f4e2b05431ff9417d1b04886f0d15a9db441e81"
     },
     {
       "file": "experiences/path-app/settle-90d.mjs",
-      "sha256": "e09186a58b126245776a6d1a8c20c46153b6b791fdac2f3dc0124179ed668e03"
+      "sha256": "e983bb0af665c7b572cd3d42961716be0a380311623e48d76f51dc6ce14527f4"
     },
     {
       "file": "experiences/path-app/settle-app.mjs",
@@ -263,7 +263,7 @@
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "8afc3c2b375915b9b6ee7ac3e0cfb6405392a7d924ed11364a42a68aa0ec8656"
+      "sha256": "72af3352effc30def1b791c9f70760f5bb92d0aba6fd6882a7124940711dc59d"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -301,8 +301,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1119584,
-      "sha256": "f3517e4eff5d5c634f20193b52bdf0827f99a21c0e09d0a7999d97f8fd644ac5"
+      "bytes": 1128679,
+      "sha256": "b685f966c78acc9f79e051746065fe7be0ec002eb78286336d33b2c684a91b4e"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -316,13 +316,13 @@
     },
     {
       "name": "assets/SUIT-LICENSE.txt",
-      "bytes": 4380,
-      "sha256": "30d101ee3c35ef629d622d933d261a27b2f60223e0a3b0f36791e569c2b9daa9"
+      "bytes": 4473,
+      "sha256": "6d13f474c0732e3e2269bd2cc66df5ce0cbaba0b0e8836b0acfaf85309af72e9"
     },
     {
       "name": "assets/InterTight-LICENSE.txt",
-      "bytes": 4383,
-      "sha256": "50240ab035cf1b6b3307940235481d515c4b6de3ab1fa843dbe59e7892cb9d58"
+      "bytes": 4476,
+      "sha256": "7bb9fbf670a56dcfbb1889314d248fa21c92acf2548ae42c08a67788ea50336c"
     },
     {
       "name": "assets/InterTight-Medium.woff2",
@@ -391,8 +391,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 126742,
-      "sha256": "0f047d39995188d8b35b59a7031c0e4693df66adabaf772116367d8de2ce3646"
+      "bytes": 127466,
+      "sha256": "c8699d8df6bb5b35a52715ae8287569c5cc4ddedcc4eba6d49ff8d54416969d8"
     },
     {
       "name": "config.json",
@@ -401,22 +401,22 @@
     },
     {
       "name": "index.html",
-      "bytes": 3281,
-      "sha256": "b435886cc74b3abf624af5eda109aa3af6e496307de229508d50df674c881c80"
+      "bytes": 2388,
+      "sha256": "b7d46a6a2e01510875079c3f23561c8d8e09e358d39c8f82e1eaba65bcc8c12b"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "f3517e4eff5d5c634f20193b52bdf0827f99a21c0e09d0a7999d97f8fd644ac5"
+      "sha256": "b685f966c78acc9f79e051746065fe7be0ec002eb78286336d33b2c684a91b4e"
     },
     {
       "file": "index.html",
-      "sha256": "b435886cc74b3abf624af5eda109aa3af6e496307de229508d50df674c881c80"
+      "sha256": "b7d46a6a2e01510875079c3f23561c8d8e09e358d39c8f82e1eaba65bcc8c12b"
     },
     {
       "file": "styles.css",
-      "sha256": "0f047d39995188d8b35b59a7031c0e4693df66adabaf772116367d8de2ce3646"
+      "sha256": "c8699d8df6bb5b35a52715ae8287569c5cc4ddedcc4eba6d49ff8d54416969d8"
     }
   ],
   "transformations": [
