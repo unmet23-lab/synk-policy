@@ -61,12 +61,12 @@
 
 ## SYNK 플랫폼 내려받기
 
-Windows 64비트와 Mac(Apple Silicon, Intel, macOS 13 이상)용 Preview 0.5.49입니다. 아직 정식 코드 서명과 Apple 공증 전인 미리보기판이라 설치할 때 보안 알림이 나올 수 있습니다.
+Windows 64비트와 Mac(Apple Silicon, Intel, macOS 13 이상)용 Preview 0.5.50입니다. 아직 정식 코드 서명과 Apple 공증 전인 미리보기판이라 설치할 때 보안 알림이 나올 수 있습니다.
 
 - [SYNK 플랫폼 열기](https://synk.im/account/platform.html#home)
-- [Windows용 다운로드](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.49/SYNK-Platform-Preview-0.5.49-Signal-win-x64.exe)
-- [Mac용 Apple Silicon](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.49/SYNK-Platform-Preview-0.5.49-Signal-mac-arm64.dmg)
-- [Mac용 Intel](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.49/SYNK-Platform-Preview-0.5.49-Signal-mac-x64.dmg)
+- [Windows용 다운로드](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.50/SYNK-Platform-Preview-0.5.50-Signal-win-x64.exe)
+- [Mac용 Apple Silicon](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.50/SYNK-Platform-Preview-0.5.50-Signal-mac-arm64.dmg)
+- [Mac용 Intel](https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.5.50/SYNK-Platform-Preview-0.5.50-Signal-mac-x64.dmg)
 
 ## 아틀라스와 일하는 방식
 
@@ -133,7 +133,7 @@ Everyone gets stuck somewhere different. SYNK builds AI that starts right there.
   - **Life / SYNK PATH** (https://synk.im/en/entertainment/life/ , https://synk.im/en/study-abroad/ , https://synk.im/path/app/ , https://synk.im/path/vr/): Study-in-Korea eligibility and first-year cost check in 60 seconds (https://synk.im/study-abroad/check/), PATH settlement app with first-72-hours arrival checklist and 90-day roadmap (https://synk.im/path/app/#arrival72), 7 live-action workplace VR experiences in six languages, institutional guide for universities and agencies (https://synk.im/path/partners/), and A Day in Seoul (https://synk.im/try/travel/). Does not guarantee admission, visas, jobs, or residence, and does not collect passport or alien registration numbers.
   - **Marketing** (https://synk.im/en/entertainment/marketing/ , https://synk.im/en/studio/): SYNK PULSE ad film studio with before-and-after showcases, 60-second ad quote check (https://synk.im/studio/fit/), still-image approval before video production, original product and logo overlay without distortion, and starting price guide (5 product photos from KRW 99,000, 15s vertical ad from KRW 290,000, 30s ad from KRW 590,000, 60s brand film or 3-part series from KRW 1,490,000, enterprise campaign from KRW 2,500,000).
 - **SYNK SHIFT** (https://synk.im/en/shift/):
-  - **SOLIO** (https://synk.im/shift/solio/): Free member preview AI office desktop app (SYNK Platform Preview 0.5.49) for Windows 64-bit and macOS 13 or later (official launch February 2027), helping solo founders manage daily priorities, quote reply drafts, business plan reviews, brand packs, backups, and AI subscriptions.
+  - **SOLIO** (https://synk.im/shift/solio/): Free member preview AI office desktop app (SYNK Platform Preview 0.5.50) for Windows 64-bit and macOS 13 or later (official launch February 2027), helping solo founders manage daily priorities, quote reply drafts, business plan reviews, brand packs, backups, and AI subscriptions.
   - **Shortform Studio** (https://synk.im/shift/shortform/): One-line 15-second vertical promo video pipeline with client-owned store mascots and platform AI disclosure compliance.
   - **SYNK Motif & Atlas** (https://synk.im/shift/motif/): Context-carrying personalization engine across everyday AI tools and adaptive memory scheduling for Korean learning. Hardware devices are not planned; SYNK focuses on desktop and mobile software.
 - **Practical Guides (English)** (https://synk.im/en/guides/):
