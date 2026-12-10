@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.47",
-  "releaseId": "platform-preview-0.5.47",
-  "buildId": "20261209.4",
+  "version": "0.5.48",
+  "releaseId": "platform-preview-0.5.48",
+  "buildId": "20261210.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.47"
+    "version": "0.5.48"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "acddee921aa2776b3bc84424e3b9f8daeffb3583756ed46833677929c0a5a874",
+  "sourceHash": "a88aca22772ecaf0bd858f1baa5c71b10ed8cca27007704580d164cfe2c79bc0",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -875,8 +875,8 @@
     },
     {
       "path": "renderer/orb-rooms.mjs",
-      "bytes": 110399,
-      "sha256": "12cfb66a1763483ef6ed5318367e80bf0d3be4c8644d4727277da90cc4dacc10"
+      "bytes": 111835,
+      "sha256": "69bcbb77813bade03b6531859d595d7dbcf37afe7be47df1dd34ba30e0215f99"
     },
     {
       "path": "renderer/orb-signature.mjs",
@@ -1230,8 +1230,8 @@
     },
     {
       "path": "renderer/solio-rooms.mjs",
-      "bytes": 159203,
-      "sha256": "1fe19c83f81c3190766e0e18b850e78215f52ab654d611e5e3e994ea963e71c0"
+      "bytes": 159583,
+      "sha256": "d2ef29032d74c6e32e83765aac93693949b8fb2e3692150945edb2043917aaa6"
     },
     {
       "path": "renderer/solio-shortform-model.mjs",
@@ -1815,8 +1815,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 219727,
-      "sha256": "030f281cd54197926798385b4723aa3f1ab3fc37fef51240ab6c66b79ff192df"
+      "bytes": 219803,
+      "sha256": "d2f65b99af9bae123f149da8ae3e04db1bb151afd1ba90144c4386b8c12237e3"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -1825,8 +1825,8 @@
     },
     {
       "path": "src/motif-core/catalyst.mjs",
-      "bytes": 63580,
-      "sha256": "4a37ca2322dd1379dbec50fd9b27fee687b95c28fe60b9934712b31ddd112f93"
+      "bytes": 71578,
+      "sha256": "187fdc22e61ecc3da120b95189e6eaf5c5d6bb9f52088afe62db83f3d234029d"
     },
     {
       "path": "src/motif-core/compiler.mjs",
@@ -1850,13 +1850,13 @@
     },
     {
       "path": "src/motif-core/explore.mjs",
-      "bytes": 26387,
-      "sha256": "2b5388d975446f99923f4110463b7f805f3065f2a0af4b6247a3c4f3198d48d0"
+      "bytes": 26484,
+      "sha256": "8aaa9364807b4cff6c9bb1ee6288d73d933cfb42ff14baa107b7c98bec584440"
     },
     {
       "path": "src/motif-core/gate.mjs",
-      "bytes": 64199,
-      "sha256": "6bd3b546d991f554064d1123d5da4f0f7b8b7ab8f50ef591128cf6a936bd5d9f"
+      "bytes": 87399,
+      "sha256": "6940da0d1f4d08742c7020f8b51452ff0041ffa4bce2b4ada01abf725af4393e"
     },
     {
       "path": "src/motif-core/index.mjs",
@@ -1865,8 +1865,8 @@
     },
     {
       "path": "src/motif-core/ledger.mjs",
-      "bytes": 125460,
-      "sha256": "ddfa5207fe821a61fd4f158c168d177ce335c45e0c70fa3846ef5e20982c8e31"
+      "bytes": 174989,
+      "sha256": "604680e676e1aeb7c15bc6b8ac761a9ca3045a0957d7696294148f4136790c8a"
     },
     {
       "path": "src/motif-core/mcp-handler.mjs",
@@ -1875,8 +1875,8 @@
     },
     {
       "path": "src/motif-core/persona.mjs",
-      "bytes": 72586,
-      "sha256": "85873b19d38c5d988e1f61fb7d8aca0ed1559e767baa5350af8ed760735f92bf"
+      "bytes": 88070,
+      "sha256": "78247cd9f62b61fddd942f48ae916b4ac12caf075e36a2cfca865a239d1bfc55"
     },
     {
       "path": "src/motif-core/sync.mjs",
@@ -1885,8 +1885,8 @@
     },
     {
       "path": "src/motif-core/voice-vessel.mjs",
-      "bytes": 61424,
-      "sha256": "f1174a53521c50fa8ac818689616578f6d297dd3fb31e2d9bbc14e507c1ec679"
+      "bytes": 73682,
+      "sha256": "93db1ab15499499c4e4e711107c53fb95d96631ea4f6f16f6fb2ea9a487b0f51"
     },
     {
       "path": "src/motif-node-pins.cjs",
@@ -2425,8 +2425,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 130423,
-      "sha256": "0f5d75f03de1dd0d42732aac9dd84366cd92ebbf5f15577e1967db087f433954"
+      "bytes": 130499,
+      "sha256": "12c4398a67d962dae4744ecb03bd5d113ed7ae8df56c39d15f570c4c3ffe037e"
     },
     {
       "path": "src/product-main.cjs",
@@ -2835,8 +2835,8 @@
     },
     {
       "path": "src/subscription-login.cjs",
-      "bytes": 19932,
-      "sha256": "7e8064ab72d9e972cc9248e5801f41ddb60da7d71df1849a71da93c9a799bbb9"
+      "bytes": 29624,
+      "sha256": "467103972338887a7c269f5bbdc475b11ad00297560f0f5e7b1d77769910653d"
     },
     {
       "path": "src/subscription-providers.cjs",
