@@ -15,7 +15,8 @@ const COPY = {
     errBody: '네트워크나 차단 확장 프로그램 영향일 수 있습니다. 아래에서 바로 문의하실 수 있습니다.',
     retry: '다시 시도',
     email: 'hello@synk.im 메일 문의',
-    fit: '60초 광고 방향·견적 진단',
+    fit: '60초 광고 방향과 견적 진단',
+    fitHref: '/studio/fit/',
     close: '닫기',
   },
   en: {
@@ -27,6 +28,7 @@ const COPY = {
     retry: 'Try again',
     email: 'Email hello@synk.im',
     fit: '60-sec free ad diagnosis',
+    fitHref: '/en/studio/fit/',
     close: 'Close',
   },
   mn: {
@@ -38,6 +40,7 @@ const COPY = {
     retry: 'Дахин оролдох',
     email: 'hello@synk.im имэйл',
     fit: '60 секундийн үнэгүй шалгалт',
+    fitHref: '/en/studio/fit/',
     close: 'Хаах',
   },
 };
@@ -432,7 +435,7 @@ function renderLauncher(lang, t, dockOffset) {
 
     const aFit = document.createElement('a');
     aFit.className = 'fb-btn';
-    aFit.href = '/studio/fit/';
+    aFit.href = t.fitHref || '/studio/fit/';
     aFit.textContent = t.fit;
 
     links.append(retry, aEmail, aFit);
