@@ -11,24 +11,8 @@
  "/builds/|mobile": {},
  "/care/|desktop": {},
  "/care/|mobile": {},
- "/classroom/|desktop": {
-  "color-contrast": {
-   "impact": "serious",
-   "count": 1,
-   "targets": [
-    ".hot > i"
-   ]
-  }
- },
- "/classroom/|mobile": {
-  "color-contrast": {
-   "impact": "serious",
-   "count": 1,
-   "targets": [
-    ".hot > i"
-   ]
-  }
- },
+ "/classroom/|desktop": {},
+ "/classroom/|mobile": {},
  "/community/|desktop": {},
  "/community/|mobile": {},
  "/data-deletion/|desktop": {},
@@ -37,29 +21,36 @@
  "/en/ai/|mobile": {},
  "/en/atlas/|desktop": {},
  "/en/atlas/|mobile": {},
- "/en/classroom/|desktop": {
-  "color-contrast": {
-   "impact": "serious",
-   "count": 1,
-   "targets": [
-    ".hot > i"
-   ]
-  }
- },
- "/en/classroom/|mobile": {
-  "color-contrast": {
-   "impact": "serious",
-   "count": 2,
-   "targets": [
-    ".hot > b > small",
-    ".hot > i"
-   ]
-  }
- },
+ "/en/classroom/|desktop": {},
+ "/en/classroom/|mobile": {},
  "/en/community/|desktop": {},
  "/en/community/|mobile": {},
+ "/en/entertainment/academy/|desktop": {},
+ "/en/entertainment/academy/|mobile": {},
+ "/en/entertainment/artist/|desktop": {},
+ "/en/entertainment/artist/|mobile": {},
+ "/en/entertainment/contents/|desktop": {},
+ "/en/entertainment/contents/|mobile": {},
+ "/en/entertainment/life/|desktop": {},
+ "/en/entertainment/life/|mobile": {},
+ "/en/entertainment/marketing/|desktop": {},
+ "/en/entertainment/marketing/|mobile": {},
+ "/en/entertainment/|desktop": {},
+ "/en/entertainment/|mobile": {},
  "/en/founder/|desktop": {},
  "/en/founder/|mobile": {},
+ "/en/guides/ai-video-ad-cost/|desktop": {},
+ "/en/guides/ai-video-ad-cost/|mobile": {},
+ "/en/guides/company-ai-training/|desktop": {},
+ "/en/guides/company-ai-training/|mobile": {},
+ "/en/guides/korea-study-cost-checklist/|desktop": {},
+ "/en/guides/korea-study-cost-checklist/|mobile": {},
+ "/en/guides/solo-ai-automation/|desktop": {},
+ "/en/guides/solo-ai-automation/|mobile": {},
+ "/en/guides/topik-4-study-roadmap/|desktop": {},
+ "/en/guides/topik-4-study-roadmap/|mobile": {},
+ "/en/guides/|desktop": {},
+ "/en/guides/|mobile": {},
  "/en/job/|desktop": {},
  "/en/job/|mobile": {},
  "/en/korean/|desktop": {},
@@ -80,12 +71,36 @@
  "/en/study-abroad/|mobile": {},
  "/en/|desktop": {},
  "/en/|mobile": {},
+ "/entertainment/academy/|desktop": {},
+ "/entertainment/academy/|mobile": {},
+ "/entertainment/artist/|desktop": {},
+ "/entertainment/artist/|mobile": {},
+ "/entertainment/contents/|desktop": {},
+ "/entertainment/contents/|mobile": {},
+ "/entertainment/life/|desktop": {},
+ "/entertainment/life/|mobile": {},
+ "/entertainment/marketing/|desktop": {},
+ "/entertainment/marketing/|mobile": {},
+ "/entertainment/|desktop": {},
+ "/entertainment/|mobile": {},
  "/fortune/|desktop": {},
  "/fortune/|mobile": {},
  "/founder/|desktop": {},
  "/founder/|mobile": {},
  "/genie/|desktop": {},
  "/genie/|mobile": {},
+ "/guides/ai-video-ad-cost/|desktop": {},
+ "/guides/ai-video-ad-cost/|mobile": {},
+ "/guides/company-ai-training/|desktop": {},
+ "/guides/company-ai-training/|mobile": {},
+ "/guides/korea-study-cost-checklist/|desktop": {},
+ "/guides/korea-study-cost-checklist/|mobile": {},
+ "/guides/solo-ai-automation/|desktop": {},
+ "/guides/solo-ai-automation/|mobile": {},
+ "/guides/topik-4-study-roadmap/|desktop": {},
+ "/guides/topik-4-study-roadmap/|mobile": {},
+ "/guides/|desktop": {},
+ "/guides/|mobile": {},
  "/job/|desktop": {},
  "/job/|mobile": {},
  "/korean/|desktop": {},
@@ -120,6 +135,12 @@
  "/pulse/|mobile": {},
  "/rl/|desktop": {},
  "/rl/|mobile": {},
+ "/shift/motif/|desktop": {},
+ "/shift/motif/|mobile": {},
+ "/shift/shortform/|desktop": {},
+ "/shift/shortform/|mobile": {},
+ "/shift/solio/|desktop": {},
+ "/shift/solio/|mobile": {},
  "/shift/|desktop": {},
  "/shift/|mobile": {},
  "/studio/|desktop": {},
