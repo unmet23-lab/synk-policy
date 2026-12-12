@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.53",
-  "releaseId": "platform-preview-0.5.53",
-  "buildId": "20261212.2",
+  "version": "0.5.54",
+  "releaseId": "platform-preview-0.5.54",
+  "buildId": "20261213.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.53"
+    "version": "0.5.54"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "c46c551d37a27d4d67d5a47c55c960d3ad0b63adc8eb579b2cd53b808b812dc7",
+  "sourceHash": "759ae56323cd5731f18ff1651bc760233d34234fc2b09cf4b9663f527a7da6c2",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -860,13 +860,13 @@
     },
     {
       "path": "renderer/orb-face-view.mjs",
-      "bytes": 306694,
-      "sha256": "67a7f80b7e24917d8faecee020174ce977c6f01af53093b409343d6076afeb70"
+      "bytes": 308433,
+      "sha256": "6faeb7dba6e5a5adb4e0439a7b9c4270b873c96b869826d02bc49cff142270ce"
     },
     {
       "path": "renderer/orb-face.css",
-      "bytes": 215525,
-      "sha256": "9fa278ead3876f2390d96f8449cf81bf07bebcf180866ec2839d9bef816713e8"
+      "bytes": 219141,
+      "sha256": "bc34e49940a8629b92b83aacb1d10791623ccb1faddcb1afb351fdd34aa9debc"
     },
     {
       "path": "renderer/orb-face.mjs",
@@ -1015,8 +1015,8 @@
     },
     {
       "path": "renderer/solio-brief.mjs",
-      "bytes": 79423,
-      "sha256": "09c22d1ccfc52268b1964b8a5faf32d72183946fccd6cd092e0197e24f41abb9"
+      "bytes": 82936,
+      "sha256": "d9b6160cea49f6df540456f9fe0ecebc8452938af6d7558b14e23b533dc8665e"
     },
     {
       "path": "renderer/solio-byok.mjs",
@@ -1250,8 +1250,8 @@
     },
     {
       "path": "renderer/solio-rooms.mjs",
-      "bytes": 161076,
-      "sha256": "ff1e38ae4bc9606298f529cab2cae2cfde56e72a0c314ee2491df3ffd957d12e"
+      "bytes": 162103,
+      "sha256": "adfb4edabc738a2392f40e225f8b94b3b3a3324329147446cf48ac400aedd483"
     },
     {
       "path": "renderer/solio-shortform-model.mjs",
@@ -1295,8 +1295,8 @@
     },
     {
       "path": "renderer/solio-workflow-map-model.mjs",
-      "bytes": 14719,
-      "sha256": "9e2914bd3df4aa3247356ca9c7f5960d63b65d632550932a0ad414c65cbedfdc"
+      "bytes": 14730,
+      "sha256": "c4927381b1ab89733c3230640dd1bd072ce9daa08f7f0805bf29dcf5df303828"
     },
     {
       "path": "renderer/solio-workflow-map-view.mjs",
@@ -1335,8 +1335,8 @@
     },
     {
       "path": "renderer/subscriptions-model.mjs",
-      "bytes": 79882,
-      "sha256": "4f0ef52e3685c604f91aead5020e76dd63f510e116a665319df9717d35b4dff4"
+      "bytes": 80542,
+      "sha256": "c0b7d8ad6b80783ecea5e7cecaff561ca59894b787739ff3651082d199b60ff8"
     },
     {
       "path": "renderer/subscriptions-tokens.mjs",
@@ -1380,8 +1380,8 @@
     },
     {
       "path": "src/ai-subscriptions.cjs",
-      "bytes": 48054,
-      "sha256": "fda18ce32c3c4a343ff91439a82fe382bd8d7c1c5dc98ca0270e71539fc0eb7f"
+      "bytes": 48895,
+      "sha256": "f8bfdf475235baad66f9e6d13ec26e4f0d6d8efa53fdadd26cb518d6b0b9aa36"
     },
     {
       "path": "src/ai-tokens.cjs",
@@ -1617,6 +1617,11 @@
       "path": "src/classroom-requests.cjs",
       "bytes": 4070,
       "sha256": "1a6a575b26c54402928179ba3464a74173328b107d462863ed42f2bbcd0bdf48"
+    },
+    {
+      "path": "src/claude-auth-lock.cjs",
+      "bytes": 20513,
+      "sha256": "db47f4e75523052ae091bf7bca4a8966ab8138fed911d896cf1871f245b8efdd"
     },
     {
       "path": "src/client-lifecycle.cjs",
@@ -2125,13 +2130,13 @@
     },
     {
       "path": "src/office-feature-competitors.cjs",
-      "bytes": 21646,
-      "sha256": "21155c5cf64fc11450f4b36bfea948d5665eea068bdad5f50bb0e2df3d928baa"
+      "bytes": 21649,
+      "sha256": "f880447e205adc089601629296e3f7cc3c0210032d33d7fdfcf5dcb737d13cf8"
     },
     {
       "path": "src/office-feature-contests.cjs",
-      "bytes": 56725,
-      "sha256": "fde1ef4c805fe42c83d7ad2341d409cea7a6dedd3f99117f0f9ade02bd9e6c98"
+      "bytes": 56728,
+      "sha256": "0b8562ef33880a7ebb90e7fbcb9272b1c5bdeb58a092f3a90aad37f9c32cfb9b"
     },
     {
       "path": "src/office-feature-files.cjs",
@@ -2340,8 +2345,8 @@
     },
     {
       "path": "src/office-task-claude.cjs",
-      "bytes": 25982,
-      "sha256": "f74c02ce9ea55b83422ea3a1f06d0c4c09a7570870bd1ef0ab0216f6774b568b"
+      "bytes": 28548,
+      "sha256": "4865e443022c7b3a4c1c0f0e08814202e99cd5186a39f7a8a2c5cae09589826a"
     },
     {
       "path": "src/office-task-codex.cjs",
@@ -2485,8 +2490,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 132639,
-      "sha256": "7c18765a62cbf2ab2fa6ddca5b3381b7d3a223fa67ce5350d57ca9c3283a80d9"
+      "bytes": 132643,
+      "sha256": "d52d63861b160370cc9343ee5bcc951fd1b11b966dbe0a556d1a0eafcde7b0d2"
     },
     {
       "path": "src/product-main.cjs",
@@ -2860,8 +2865,8 @@
     },
     {
       "path": "src/solio-workflow-config.cjs",
-      "bytes": 40866,
-      "sha256": "444ad6a91b3e534243e7910bcd1074cbc949ed7f9750a2078430e5d54d69fbff"
+      "bytes": 42452,
+      "sha256": "213f5c86e3d5d66d579863b65ce300ad176ca35639adf786bc2a4ec07066bdaa"
     },
     {
       "path": "src/space-view.cjs",
@@ -2880,8 +2885,8 @@
     },
     {
       "path": "src/subscription-adapters/claude.cjs",
-      "bytes": 7911,
-      "sha256": "3243e62dcdf5c6e6a829fe26760ca3a76b858e360e1a7ab01fcea6249f538e9d"
+      "bytes": 18332,
+      "sha256": "44d55d4c5f42eae81a704273e8da569848cb047dde5de6ba78c9a3512e2b596f"
     },
     {
       "path": "src/subscription-adapters/gemini.cjs",
@@ -2910,8 +2915,8 @@
     },
     {
       "path": "src/subscription-common.cjs",
-      "bytes": 15838,
-      "sha256": "ce34bad4258836c89471612d3dd158886a48b9631384ec47847cda442f7dd2ec"
+      "bytes": 19016,
+      "sha256": "e015b70304a6a1c8fb4ca606890a773e12f73c20c858c429b34c67bd1294adcd"
     },
     {
       "path": "src/subscription-credit-checks.cjs",
@@ -2925,8 +2930,8 @@
     },
     {
       "path": "src/subscription-login.cjs",
-      "bytes": 29624,
-      "sha256": "467103972338887a7c269f5bbdc475b11ad00297560f0f5e7b1d77769910653d"
+      "bytes": 31569,
+      "sha256": "dcf068fcc4f5a566ae59ccdb85b5a3953f82441abec4a5f20b7f2c3c9ab2b925"
     },
     {
       "path": "src/subscription-providers.cjs",
