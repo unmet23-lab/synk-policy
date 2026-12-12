@@ -6,14 +6,12 @@
     "/en/",
     "/en/founder/",
     "/korean/",
-    "/classroom/",
     "/study-abroad/",
     "/job/",
     "/community/",
     "/ai/",
     "/studio/",
     "/en/korean/",
-    "/en/classroom/",
     "/en/study-abroad/",
     "/en/job/",
     "/en/community/",
@@ -27,7 +25,6 @@
     "/entertainment/",
     "/entertainment/artist/",
     "/entertainment/contents/",
-    "/entertainment/academy/",
     "/entertainment/life/",
     "/entertainment/marketing/",
     "/shift/",
@@ -41,7 +38,6 @@
     "/en/studio/fit/",
     "/en/entertainment/artist/",
     "/en/entertainment/contents/",
-    "/en/entertainment/academy/",
     "/en/entertainment/life/",
     "/en/entertainment/marketing/",
     "/guides/",
@@ -93,7 +89,11 @@
     "/ai/book/mn/",
     "/prompts/",
     "/brief/skills/",
-    "/builds/"
+    "/builds/",
+    "/classroom/",
+    "/en/classroom/",
+    "/entertainment/academy/",
+    "/en/entertainment/academy/"
   ],
   "retiredMeasured": [
     {
@@ -131,6 +131,22 @@
     {
       "path": "/mn/",
       "until": "2026-11-30T07:50:51.000Z"
+    },
+    {
+      "path": "/classroom/",
+      "until": "2026-12-12T10:03:44.000Z"
+    },
+    {
+      "path": "/en/classroom/",
+      "until": "2026-12-12T10:03:44.000Z"
+    },
+    {
+      "path": "/entertainment/academy/",
+      "until": "2026-12-12T15:02:18.000Z"
+    },
+    {
+      "path": "/en/entertainment/academy/",
+      "until": "2026-12-12T15:02:18.000Z"
     }
   ]
 }
