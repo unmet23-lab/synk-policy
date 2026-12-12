@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.52",
-  "releaseId": "platform-preview-0.5.52",
-  "buildId": "20261212.1",
+  "version": "0.5.53",
+  "releaseId": "platform-preview-0.5.53",
+  "buildId": "20261212.2",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.52"
+    "version": "0.5.53"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "00d615b451337a69db9a06ecaea08d0f8cbe4234f2c4a78dbf842f6a9e819ad5",
+  "sourceHash": "c46c551d37a27d4d67d5a47c55c960d3ad0b63adc8eb579b2cd53b808b812dc7",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -1296,7 +1296,7 @@
     {
       "path": "renderer/solio-workflow-map-model.mjs",
       "bytes": 14719,
-      "sha256": "dda584c9ea746d2ed1935f36815ecc8a6c6e477d0ca60bed7efdc1603a3967aa"
+      "sha256": "9e2914bd3df4aa3247356ca9c7f5960d63b65d632550932a0ad414c65cbedfdc"
     },
     {
       "path": "renderer/solio-workflow-map-view.mjs",
@@ -2486,7 +2486,7 @@
     {
       "path": "src/preload.cjs",
       "bytes": 132639,
-      "sha256": "abcf6ec0c4705cf17f21e9700a4be7c85c162a1914b28811e55900f26a4bf368"
+      "sha256": "7c18765a62cbf2ab2fa6ddca5b3381b7d3a223fa67ce5350d57ca9c3283a80d9"
     },
     {
       "path": "src/product-main.cjs",
@@ -2860,8 +2860,8 @@
     },
     {
       "path": "src/solio-workflow-config.cjs",
-      "bytes": 40433,
-      "sha256": "946a3d90f8873becdb0923a174ed31e589e0e07d9f08a15e8469f027c2014ff2"
+      "bytes": 40866,
+      "sha256": "444ad6a91b3e534243e7910bcd1074cbc949ed7f9750a2078430e5d54d69fbff"
     },
     {
       "path": "src/space-view.cjs",
@@ -2910,8 +2910,8 @@
     },
     {
       "path": "src/subscription-common.cjs",
-      "bytes": 15488,
-      "sha256": "b8cbb749c92f28e6a0240f1adecaf1598bbf843fd1891d1a382619af4afdc1e2"
+      "bytes": 15838,
+      "sha256": "ce34bad4258836c89471612d3dd158886a48b9631384ec47847cda442f7dd2ec"
     },
     {
       "path": "src/subscription-credit-checks.cjs",
