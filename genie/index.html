@@ -1,64 +1,102 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://qiwxeddwwnzkwalpsuty.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="referrer" content="no-referrer">
-  <meta name="synk-visit-scope" content="excluded">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="genie-token" content="">
-  <meta name="genie-mode" content="demo">
-  <meta name="genie-host" content="static">
-  <meta name="genie-account-origin" content="https://qiwxeddwwnzkwalpsuty.supabase.co">
-  <script src="./assets/supabase.js?v=59d39487c358"></script>
-  <title>SYNK 지니</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg">
-  <link rel="preload" href="./assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./genie.css?v=003ec1557519">
-  <script type="module" src="./app.js?v=53cb35ce1c2b"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYNK 모티프</title>
+<meta name="robots" content="noindex">
+<meta name="synk-visit-scope" content="excluded">
+<link rel="canonical" href="https://synk.im/shift/motif/">
+<meta http-equiv="refresh" content="1; url=/shift/motif/">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-synk-20260919-32.png">
+<script>
+(function () {
+  var STORAGE_KEY = 'synk-genie:v1';
+  var guestClaim = 'synk-genie:guest-claim:v1';
+  var legacyMarker = JSON.stringify({events:[],rev:Number.MAX_SAFE_INTEGER,migrated:'indexeddb'});
+  var legacyImportMarker = JSON.stringify({migrated:'indexeddb'});
+  function clean(store) {
+    var raw = store.getItem(STORAGE_KEY);
+    if (!raw) return;
+    if (raw !== legacyMarker) {
+      var old = JSON.parse(raw);
+      if (!(old && old.rev === Number.MAX_SAFE_INTEGER + 1 && old.format === 'synk-genie-ledger' &&
+          old.schemaVersion === 1 && Array.isArray(old.events))) return;
+      if (store.getItem(STORAGE_KEY) !== raw) return;
+      store.setItem(STORAGE_KEY, legacyMarker);
+    }
+    var claim = store.getItem(guestClaim);
+    if (!claim || claim === legacyImportMarker) return;
+    var reserved = JSON.parse(claim);
+    if (!reserved || reserved.guest_rev !== Number.MAX_SAFE_INTEGER + 1) return;
+    if (store.getItem(guestClaim) !== claim) return;
+    store.setItem(guestClaim, legacyImportMarker);
+  }
+  function go() {
+    var dest = "/shift/motif/";
+    location.replace(dest + (location.search || '') + (location.hash || ''));
+  }
+  var done = false;
+  var timer = null;
+  function finish() {
+    if (done) return;
+    done = true;
+    if (timer) clearTimeout(timer);
+    go();
+  }
+  function runClean() {
+    if (done) return;
+    try { clean(window.localStorage); } catch (e) {}
+  }
+  var locks = null;
+  try { locks = typeof navigator !== 'undefined' && navigator && navigator.locks; } catch (e) { locks = null; }
+  if (!locks || typeof locks.request !== 'function') locks = null;
+  var idb = null;
+  try { idb = typeof indexedDB !== 'undefined' && indexedDB && typeof indexedDB.open === 'function' ? indexedDB : null; } catch (e) { idb = null; }
+  // 두 잠금 중 하나라도 쓸 수 없으면 정리하지 않고 바로 이동한다(잠금 밖 쓰기 0회)
+  if (!locks || !idb) { finish(); return; }
+  if (typeof setTimeout === 'function') timer = setTimeout(finish, 150);
+  try {
+    Promise.resolve(locks.request(guestClaim, function () {
+      if (done) return;
+      return new Promise(function (resolve) {
+        var settled = false;
+        var doneStep = function (db) {
+          if (db) { try { db.close(); } catch (e) {} }
+          if (settled) return;
+          settled = true;
+          resolve();
+          finish();
+        };
+        try {
+          var req = idb.open('synk-genie', 1);
+          req.onupgradeneeded = function () { if (!req.result.objectStoreNames.contains('snapshots')) req.result.createObjectStore('snapshots'); };
+          req.onerror = req.onblocked = function () { doneStep(null); };
+          req.onsuccess = function () {
+            var db = req.result;
+            if (done || settled) { doneStep(db); return; }
+            try {
+              if (!db.objectStoreNames.contains('snapshots')) { doneStep(db); return; }
+              var tx = db.transaction('snapshots', 'readwrite');
+              tx.oncomplete = tx.onerror = tx.onabort = function () { doneStep(db); };
+              // 트랜잭션을 만든 것만으로는 'snapshots' 배타 잠금을 얻지 못한다. 요청이 실제로 실행될 때(다른 탭의 readwrite가 끝난 뒤)에만 정리한다.
+              var getReq = tx.objectStore('snapshots').get(STORAGE_KEY);
+              getReq.onsuccess = function () { runClean(); };
+              getReq.onerror = function () {};
+            } catch (e) { doneStep(db); }
+          };
+        } catch (e) { doneStep(null); }
+      });
+    })).then(finish, finish);
+  } catch (e) { finish(); }
+})();
+</script>
+<style>body{margin:0;padding:48px 24px;font:500 17px/1.6 system-ui,-apple-system,sans-serif;color:#1d1d1f;background:#ffffff}main{max-width:520px;margin:0 auto}h1{font-size:22px;margin:0 0 12px}a{color:#1d1d1f;font-weight:700}</style>
 </head>
 <body>
-  <a class="skip" href="#main">본문으로 건너뛰기</a>
-  <header class="top">
-    <div class="top-row">
-      <p class="brand"><img src="./assets/brand/synk-master-dark.svg" alt="SYNK" width="76" height="20"><span>지니</span></p>
-      <div class="top-actions">
-        <button type="button" class="mode-badge" id="mode-badge" aria-expanded="false" aria-controls="mode-detail">연결 확인 중</button>
-        <button type="button" class="pill line small" id="open-drawer">내 지니 기억</button>
-      </div>
-    </div>
-    <p class="mode-detail" id="mode-detail" hidden></p>
-    <ol class="steps" id="steps" aria-label="진행 단계">
-      <li data-step="1"><span class="step-name">1 지금 할 일</span><span class="step-bar" aria-hidden="true"></span></li>
-      <li data-step="2"><span class="step-name">2 내 결 찾기</span><span class="step-bar" aria-hidden="true"></span></li>
-      <li data-step="3"><span class="step-name">3 기준 세우기</span><span class="step-bar" aria-hidden="true"></span></li>
-      <li data-step="4"><span class="step-name">4 비교와 복사</span><span class="step-bar" aria-hidden="true"></span></li>
-    </ol>
-    <div class="banner" id="fallback-banner" role="alert" hidden></div>
-  </header>
-
-  <div class="layout">
-    <aside class="genie" aria-label="지니">
-      <figure class="genie-figure">
-        <img id="genie-face" src="./scenes/mongle-welcome.webp" alt="몽글이 열린 수첩과 선택 카드 두 장 옆에서 고개를 기울이고 있어요." width="160" height="160">
-        <figcaption>
-          <span class="genie-name" id="genie-name">몽글</span>
-          <span class="genie-mode" id="genie-mode">친구처럼 듣는 중</span>
-        </figcaption>
-      </figure>
-      <p class="speech" id="genie-speech" aria-live="polite">반가워!</p>
-    </aside>
-    <main id="main" class="stage" tabindex="-1"></main>
-  </div>
-
-  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <section class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
-    <div class="drawer-head">
-      <h2 id="drawer-title">내 지니 기억</h2>
-      <button type="button" class="pill line small" id="close-drawer">닫기</button>
-    </div>
-    <div class="drawer-body" id="drawer-body"></div>
-  </section>
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<main>
+<h1>SYNK 모티프</h1>
+<p><a href="/shift/motif/">모티프 페이지로 이동 →</a></p>
+</main>
 </body>
 </html>
