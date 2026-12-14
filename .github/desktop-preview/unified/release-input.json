@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.66",
-  "releaseId": "platform-preview-0.5.66",
-  "buildId": "20261215.7",
+  "version": "0.5.67",
+  "releaseId": "platform-preview-0.5.67",
+  "buildId": "20261215.8",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.66"
+    "version": "0.5.67"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "b01dfbf6bd1a6d8a66043a80170401af7407c60bb147fe7bd6c274801b12dc86",
+  "sourceHash": "b6ef8a613758f347269fc4d1feffa1f5aa062957e835f9a1ae962011e0ee7130",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -1790,8 +1790,8 @@
     },
     {
       "path": "src/estimate-gmail.cjs",
-      "bytes": 25467,
-      "sha256": "9d419640e2c54834389c151154d421f8a5c7118440770a12a6784a6001668475"
+      "bytes": 27169,
+      "sha256": "01fa018459fb2c9acec52a390d3d2acfce15536331d4f263dd6ef530c9f5c242"
     },
     {
       "path": "src/estimate-html5.cjs",
@@ -1820,8 +1820,8 @@
     },
     {
       "path": "src/estimate-service.cjs",
-      "bytes": 16741,
-      "sha256": "0fd7f3fcdeec87c8244dfbbe77767e7020ebb632587a8b197e0c41dc724cb1b9"
+      "bytes": 16757,
+      "sha256": "b52ef6e2cc6c918d35cb1709b4169964daca08840441b7e2dd5e5a4957249acf"
     },
     {
       "path": "src/estimate-store.cjs",
