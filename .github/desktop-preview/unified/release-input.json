@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.57",
-  "releaseId": "platform-preview-0.5.57",
-  "buildId": "20261214.3",
+  "version": "0.5.58",
+  "releaseId": "platform-preview-0.5.58",
+  "buildId": "20261214.4",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.57"
+    "version": "0.5.58"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "49f491763ebafbaa3ab82b3c9123349b3c4ebb46010a134c2cbbac47609e1343",
+  "sourceHash": "7e1bf0564606d7e1844f420af2e0946cded7e3a9d08c888c03c2f3b6c35dea5c",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -410,8 +410,8 @@
     },
     {
       "path": "renderer/billing-assistant-view.mjs",
-      "bytes": 18351,
-      "sha256": "4515e47a3727d3112d7e0d6c624fca744192f585a71fbb60e7de48fc54d53c23"
+      "bytes": 19528,
+      "sha256": "9107e383ead64b1681c74cdb6ecbd8040fd9e120da22061303a0522ba1236194"
     },
     {
       "path": "renderer/card-reconciliation.mjs",
@@ -515,8 +515,8 @@
     },
     {
       "path": "renderer/index.html",
-      "bytes": 6992,
-      "sha256": "486ec560e50f62ddf1d59e21943048f4d55f5228357d2f038fb1137affb9167c"
+      "bytes": 7040,
+      "sha256": "2a3202e99ff0f0835ea34604661f2c879715c6eedbf2f116b958fefc1fd4ac9c"
     },
     {
       "path": "renderer/launcher.css",
@@ -962,6 +962,16 @@
       "path": "renderer/relay-ui.mjs",
       "bytes": 6474,
       "sha256": "b488ca5e309dc7ffe41cc6625b6b212308d7a927e1ef5802829c2031271bbfbd"
+    },
+    {
+      "path": "renderer/revenue-view.mjs",
+      "bytes": 105148,
+      "sha256": "3fe9e2022d7ea443959b17a84ed774bf940253505d92cb4babcff8c982df718e"
+    },
+    {
+      "path": "renderer/revenue.css",
+      "bytes": 27203,
+      "sha256": "5c0a741e9e316fe6b46afaefcac161335336d7d66def61d4c777233fe2bbbdb1"
     },
     {
       "path": "renderer/room-registry.mjs",
@@ -1620,8 +1630,8 @@
     },
     {
       "path": "src/channel-owners.json",
-      "bytes": 11762,
-      "sha256": "7fc973d7d7418478c95fb046a2ad3189c54301fad7a5d68d57b9e330709d0fb7"
+      "bytes": 11807,
+      "sha256": "f98baf8456d57023bf9c0f49977977678843e7d600b6ef4a860dee28a911f803"
     },
     {
       "path": "src/chatgpt-connection.cjs",
@@ -1700,8 +1710,8 @@
     },
     {
       "path": "src/data-wipe-desktop.cjs",
-      "bytes": 17484,
-      "sha256": "1fc16a2767a7652619e3ca9b469d65b7a8a94a2eefc6755efecf64b3adb92aec"
+      "bytes": 17570,
+      "sha256": "07797e28828619918bc9aba89f5b8092a88bebec7c0e3617cc03fabf042606a4"
     },
     {
       "path": "src/data-wipe.cjs",
@@ -1905,8 +1915,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 239568,
-      "sha256": "c1441eefce6c63d2efed6980e4d99093c81eec598e316ea1f56587af00eaaa18"
+      "bytes": 240472,
+      "sha256": "e27f37dc95cd6a7df9f02a2c469d5e173fe64a224bf932c6d3c88682027653c2"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -2535,8 +2545,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 135799,
-      "sha256": "e4ce5edee1959a36ee5624234fe0308ae21ca94afb68e266aeab8a6aa43e29d1"
+      "bytes": 135910,
+      "sha256": "5302049c5c616be09ffaee92c42ea6d7b66aa3d5f6db842ccba146e5df857576"
     },
     {
       "path": "src/product-main.cjs",
@@ -2602,6 +2612,26 @@
       "path": "src/release-catalog.cjs",
       "bytes": 2078,
       "sha256": "b8de47c21adc42863cd7dc489d3a0921a346515355ee7c668bb2618c1fee28cc"
+    },
+    {
+      "path": "src/revenue-desktop.cjs",
+      "bytes": 2636,
+      "sha256": "e27f52ab504e14e9f00532be27edb31b29f87d0bb6aadaad94245a5d7d4010f9"
+    },
+    {
+      "path": "src/revenue-domain.cjs",
+      "bytes": 9899,
+      "sha256": "566bbb74c5c1a960f7539b3732d38bb449bd7bc339b41b5567e5dc5a3569d319"
+    },
+    {
+      "path": "src/revenue-flow.cjs",
+      "bytes": 8756,
+      "sha256": "c3c26db3eb966d262302b8c402ea31ff7439c98e39fa9a0f57c41a533472ecef"
+    },
+    {
+      "path": "src/revenue-ledger.cjs",
+      "bytes": 10703,
+      "sha256": "9df9f1ec688905cdf092e300ae99316df72b60d69fab754b3c4a33c51936e303"
     },
     {
       "path": "src/rsi-health.cjs",
