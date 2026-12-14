@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.58",
-  "releaseId": "platform-preview-0.5.58",
-  "buildId": "20261214.4",
+  "version": "0.5.59",
+  "releaseId": "platform-preview-0.5.59",
+  "buildId": "20261214.5",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.58"
+    "version": "0.5.59"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "7e1bf0564606d7e1844f420af2e0946cded7e3a9d08c888c03c2f3b6c35dea5c",
+  "sourceHash": "3ec0a8f98e37ee2a737d674a653351b1fd651e3439d0784dc5a4197aa48b82a3",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -580,13 +580,13 @@
     },
     {
       "path": "renderer/office-auto-reply-room.mjs",
-      "bytes": 52128,
-      "sha256": "978b8a1634a299456d392a614a4fdd40641a37c8378ad3cd2c9f894b45e5e6a9"
+      "bytes": 61004,
+      "sha256": "e1f142264d05da360e6245f077727dacd092a2ecf871355ebaf435df9edbb7e7"
     },
     {
       "path": "renderer/office-auto-reply-view.mjs",
-      "bytes": 24425,
-      "sha256": "39cf66e2d2db5515423b7b5b183fba3c34b51c232fbc8119ab5637992492901a"
+      "bytes": 24671,
+      "sha256": "a4cb7d7a645a7933e6c322c2b3a61f6fedd12a048b38e398ea4eb95426764fb0"
     },
     {
       "path": "renderer/office-auto-reply.css",
@@ -770,8 +770,8 @@
     },
     {
       "path": "renderer/office-mail-brief-view.mjs",
-      "bytes": 21750,
-      "sha256": "9ec7fe3e3b3e08fe89f93c07445c3ec8207993df5f017b38347fa953d18a69ef"
+      "bytes": 27100,
+      "sha256": "474a98433dd03c61cd1427eac06d51444d9b302c636838a623535c8d81729080"
     },
     {
       "path": "renderer/office-mail-model.mjs",
@@ -850,8 +850,8 @@
     },
     {
       "path": "renderer/office-room.mjs",
-      "bytes": 90436,
-      "sha256": "564ab8ee30c47eb4cb37f839fdac49bccac921fd5969dfee1ca749c2050f633a"
+      "bytes": 92241,
+      "sha256": "77859676835630ab70c85fb4892c74662ae5ceba30e08a401667aadf932860a9"
     },
     {
       "path": "renderer/office-task-room.mjs",
@@ -1915,8 +1915,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 240472,
-      "sha256": "e27f37dc95cd6a7df9f02a2c469d5e173fe64a224bf932c6d3c88682027653c2"
+      "bytes": 241517,
+      "sha256": "067d4043cd447e7b6775ed2eea3a2fd0cba82d32779b286d43c3873408b622b2"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -2160,8 +2160,8 @@
     },
     {
       "path": "src/office-feature-auto-reply.cjs",
-      "bytes": 68791,
-      "sha256": "69b29bfce935c2b84ac7699191ba586b69e49730d18ae41cad5cb9bd6fc8eacf"
+      "bytes": 68799,
+      "sha256": "7e33f8227b18fc649c0776b0878f860b27bcd93e51fc6ebfd5ffddb35787eeaf"
     },
     {
       "path": "src/office-feature-bizplan.cjs",
@@ -2235,8 +2235,8 @@
     },
     {
       "path": "src/office-mail-api.cjs",
-      "bytes": 77516,
-      "sha256": "2971169354349a2f813e0cbbc33c7b78d1fccf0e2f546a94c9d798274616c1c3"
+      "bytes": 77758,
+      "sha256": "33a707bf5d138195c55ae76cab096ef4d86be1bfe0af191dcff50e6fc6955305"
     },
     {
       "path": "src/office-mail-brief-service.cjs",
@@ -2245,8 +2245,8 @@
     },
     {
       "path": "src/office-mail-brief.cjs",
-      "bytes": 12575,
-      "sha256": "4b8db4af55d6dff1b5309deaa0b1eb21a695b489918e9b3f3e3dfcd62c9cb407"
+      "bytes": 34985,
+      "sha256": "83981dac0c2e5aa6001f251bbd1f8464a242fa23b11cf683ded048ac669064b1"
     },
     {
       "path": "src/office-mail-calendar.cjs",
@@ -2322,6 +2322,11 @@
       "path": "src/office-ooxml.cjs",
       "bytes": 23934,
       "sha256": "9dde8caf5d385a0820a0db29382bcee91fa8a153bb9db9a1f9a675847469969f"
+    },
+    {
+      "path": "src/office-packaged-mail.cjs",
+      "bytes": 4495,
+      "sha256": "5cf7c9679ff5550451eea4ebb0b2dcabe8fb156e89b81ae1ce134af475e1dd43"
     },
     {
       "path": "src/office-page-extract.cjs",
@@ -2719,6 +2724,11 @@
       "sha256": "70998565e8e0ae26804f6ad26f2a66804bf02a6a773edc469b9b50dd81353e82"
     },
     {
+      "path": "src/solio-cake-inquiry.cjs",
+      "bytes": 10439,
+      "sha256": "1bdfb4b95800f6ec8ab9ea4aa6d617fb4b963e3bba20318fc4f38a9eba6b707c"
+    },
+    {
       "path": "src/solio-canon.cjs",
       "bytes": 94593,
       "sha256": "58f398cf33b5080a27c1ad31693d9bbed652130564ddfa0e77beed28bb950d88"
@@ -2945,8 +2955,8 @@
     },
     {
       "path": "src/solio-ops-sales.cjs",
-      "bytes": 28481,
-      "sha256": "12ddeca74eb036fa5f5ff940dd9f96b5ae7595e4f1915fc3b5542ce222774460"
+      "bytes": 31435,
+      "sha256": "2e017bd5dccc556b5696ff88d7f8d8d826aacd79018730ccefcc622f05d136e4"
     },
     {
       "path": "src/solio-ops-shop-faq.cjs",
