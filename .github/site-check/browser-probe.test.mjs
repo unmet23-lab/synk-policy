@@ -235,3 +235,45 @@ test('other pages are still measured at their own URL', async t => {
   await openCheckedPage(page, site, '/other/', 10000);
   assert.equal(page.url(), site + '/other/');
 });
+
+// Intercept the actual QR document's absolute refresh URL without leaving the fixture.
+const qrEntry = readFileSync(new URL('../../tea5286/index.html', import.meta.url), 'utf8');
+const qrTarget = 'https://synk.im/ai/r/d0279a3339a348/';
+const library = '<header><h1 id="doc-title">AI 실무 자료실</h1></header><main></main>';
+async function qrPage(t, {entry = qrEntry, sourceStatus = 200, status = 200, landing = library, javaScriptEnabled = true} = {}) {
+  const page = await browser.newPage({javaScriptEnabled});
+  t.after(() => page.close());
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === site && url.pathname === '/tea5286/')
+      return route.fulfill({status: sourceStatus, contentType: 'text/html; charset=utf-8', body: entry});
+    if (url.href === qrTarget)
+      return route.fulfill({status, contentType: 'text/html; charset=utf-8', body: landing});
+    return route.fulfill({status: 200, contentType: 'text/html', body: '<h1>Unexpected</h1>'});
+  });
+  return page;
+}
+
+test('course QR waits for the fixed destination with JavaScript enabled or disabled', async t => {
+  for (const javaScriptEnabled of [true, false]) {
+    const page = await qrPage(t, {javaScriptEnabled});
+    const result = await openCheckedPage(page, site, '/tea5286/?from=print', 10000);
+    assert.equal(result.url(), qrTarget);
+    assert.equal(page.url(), qrTarget);
+    assert.equal(await page.locator('#doc-title').innerText(), 'AI 실무 자료실');
+  }
+});
+
+test('course QR rejects a broken entry, a wrong or absent redirect, a bad response and a missing title', async t => {
+  for (const [options, error] of [
+    [{sourceStatus: 404, entry: 'missing'}, /HTTP 404/],
+    [{entry: '<meta http-equiv="refresh" content="0;url=/other/">'}, {name:'TimeoutError'}],
+    [{entry: library}, {name:'TimeoutError'}],
+    [{status: 404}, /HTTP 404/],
+    [{landing: '<h1 id="doc-title" hidden>AI 실무 자료실</h1>'}, /visible AI course/],
+    [{landing: '<h1 id="doc-title">Wrong</h1>'}, /visible AI course/],
+  ]) {
+    const page = await qrPage(t, options);
+    await assert.rejects(openCheckedPage(page, site, '/tea5286/', error.name ? 1500 : 10000), error);
+  }
+});
