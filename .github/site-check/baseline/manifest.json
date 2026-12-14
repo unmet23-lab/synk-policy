@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-14T15:31:25.223Z",
- "commit": "16a25485da5ce5a0f44a0c086d6c88a2f99a903b",
- "run": 49315373133,
+ "createdAt": "2026-12-14T16:12:26.282Z",
+ "commit": "28f7517d538e234bb73f7c84d3c66421bfdfb7df",
+ "run": 49324896089,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -33,6 +33,34 @@
     "sha256": "aae9188f6ebc6aac30ba7687681d528673bc1b70b2cfe0cb41e65086c3d22e19",
     "cssHeight": 14432,
     "run": 48773915002
+   }
+  },
+  "/ai/owners/": {
+   "desktop": {
+    "file": "desktop/ai~owners.jpg",
+    "sha256": "bef9967cf83558320783aa61296b95f2697a3cd639de92639514dd6ec86f74ac",
+    "cssHeight": 1451,
+    "run": 49324896089
+   },
+   "mobile": {
+    "file": "mobile/ai~owners.jpg",
+    "sha256": "d2cf16dfa43d72a6abfbe7b7771cadc71d5a6d4d60652106d32487e69d1994e3",
+    "cssHeight": 2384,
+    "run": 49324896089
+   }
+  },
+  "/ai/owners/desk/": {
+   "desktop": {
+    "file": "desktop/ai~owners~desk.jpg",
+    "sha256": "1e852eabab322e0178c924c7a9f2d5c17a44ba761f5ea74fd03c28a1596b1090",
+    "cssHeight": 900,
+    "run": 49324896089
+   },
+   "mobile": {
+    "file": "mobile/ai~owners~desk.jpg",
+    "sha256": "a9221a083f85d2461a34b144e203225bab3b830798a6471f2a1be24d87a914d7",
+    "cssHeight": 844,
+    "run": 49324896089
    }
   },
   "/atlas/": {

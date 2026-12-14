@@ -1,4 +1,8 @@
 {
+ "/ai/owners/desk/|desktop": {},
+ "/ai/owners/desk/|mobile": {},
+ "/ai/owners/|desktop": {},
+ "/ai/owners/|mobile": {},
  "/ai/|desktop": {},
  "/ai/|mobile": {},
  "/atlas/|desktop": {},
