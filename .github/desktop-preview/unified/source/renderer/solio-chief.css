@@ -16,7 +16,8 @@ dialog.sc::backdrop{background:#000}
 section.sc.sc-room{display:flex;width:100%;min-height:100%;border:0}
 .sc *{box-sizing:border-box}
 .sc [hidden]{display:none !important}
-.sc .sc-shell{flex:1;min-width:0;max-height:inherit;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding:28px clamp(16px,4vw,36px) 0;font:400 14px/1.55 var(--orb-sans)}
+/* 아래에 붙은 줄(기록 지우기)이 초점 받은 알림과 그 아래 단추를 가리지 않게 굴림 여백을 둔다 */
+.sc .sc-shell{flex:1;min-width:0;max-height:inherit;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable;scroll-padding-bottom:132px;padding:28px clamp(16px,4vw,36px) 0;font:400 14px/1.55 var(--orb-sans)}
 .sc .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
 .sc .oss{display:flex;flex-direction:column;gap:18px;outline:none}
 .sc button{font:500 13px/1.1 var(--orb-sans);color:inherit;cursor:pointer;max-width:100%}
@@ -24,8 +25,10 @@ section.sc.sc-room{display:flex;width:100%;min-height:100%;border:0}
 .sc button:focus-visible,.sc textarea:focus-visible,.sc [tabindex]:focus-visible{outline:1px solid rgba(243,241,236,.55);outline-offset:2px}
 .sc a{color:inherit;text-decoration:none}
 
-.sc .sc-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px}
-.sc .sc-head-left{min-width:0;flex:1 1 260px}
+/* 「닫기」는 화면 너비나 스크롤 막대와 상관없이 늘 오른쪽 위다 */
+.sc .sc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 20px}
+.sc .sc-head-left{min-width:0;flex:1 1 0}
+.sc .sc-head>.sc-ghost{flex:none}
 .sc .oss-say{margin:0;font:300 clamp(22px,3vw,28px)/1.3 var(--orb-sans);letter-spacing:-.018em;outline:none}
 .sc .oss-then{display:block;margin-top:6px;font:400 14px/1.5 var(--orb-sans);color:var(--soft)}
 .sc .sc-area{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
@@ -75,6 +78,14 @@ section.sc.sc-room{display:flex;width:100%;min-height:100%;border:0}
 .sc .sc-files li{padding:6px 0;border-bottom:1px solid var(--hair)}
 .sc .sc-card-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding-top:4px}
 
+/* 맡을 부서 고르기: 빠른 시작 바로 아래 1px 선 상자. 기능 이름과 부서 젤리 줄을 한 줄에 나란히 둔다 */
+.sc .sc-choice{display:flex;flex-direction:column;gap:12px;margin-top:4px;padding:16px;border:1px solid var(--hair-strong);border-radius:14px}
+.sc .sc-choice-top{display:flex;align-items:flex-start;gap:12px}
+.sc .sc-choice-h{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 0}
+.sc .sc-choice-top>.sc-ghost{flex:none}
+.sc .sc-choice-row{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:8px 14px;padding-top:12px;border-top:1px solid var(--hair)}
+.sc .sc-choice-k{font:600 13.5px/1.4 var(--orb-sans);color:var(--paper);overflow-wrap:anywhere}
+
 .sc .sc-conclusion{margin:0;font:400 16px/1.6 var(--orb-sans);color:var(--paper);overflow-wrap:anywhere}
 .sc .sc-links,.sc .sc-check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--hair)}
 .sc .sc-links li,.sc .sc-check li{padding:9px 0;border-bottom:1px solid var(--hair);font-size:13.5px}
@@ -108,6 +119,7 @@ section.sc.sc-room{display:flex;width:100%;min-height:100%;border:0}
   dialog.sc{width:calc(100vw - 12px);max-height:calc(100dvh - 24px);border-radius:14px}
   .sc .sc-shell{padding:22px 14px 0}
   .sc .sc-dl-row dt{flex:1 1 100%}
+  .sc .sc-choice-row{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){
   .sc *,.sc *::before,.sc *::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
