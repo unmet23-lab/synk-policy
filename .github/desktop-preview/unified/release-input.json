@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.62",
-  "releaseId": "platform-preview-0.5.62",
-  "buildId": "20261215.3",
+  "version": "0.5.63",
+  "releaseId": "platform-preview-0.5.63",
+  "buildId": "20261215.4",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -66,7 +66,7 @@
     "version": "0.5.62"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "4aacd1f09df85d69e513fb2250027820704c3c32b02c2472fe343704731db002",
+  "sourceHash": "85edec29e1b197acd46f30681d2e0f1d5d85f103f7e90ea8b1e17ac3be81ff36",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -429,6 +429,16 @@
       "sha256": "7395e735ff8947900e9b6d40b6236d1a9b050c742637793c95a4d6c91f36f530"
     },
     {
+      "path": "renderer/estimate/estimate-chat.css",
+      "bytes": 4865,
+      "sha256": "726e504a1beb5f22df4c7207356e58aa287ddff7aa74359cebf49d05df2edb9d"
+    },
+    {
+      "path": "renderer/estimate/estimate-chat.js",
+      "bytes": 33826,
+      "sha256": "03cb71337423e88699c202631873fb7755e03c083b913f0387f16f4d9620ac8f"
+    },
+    {
       "path": "renderer/estimate/estimate-demo.js",
       "bytes": 94,
       "sha256": "718da1dad0beeef93d90fa4f0fdf08d9efe92ea170b68d5e6b4ed1c248cc59ba"
@@ -445,8 +455,8 @@
     },
     {
       "path": "renderer/estimate/index.html",
-      "bytes": 399,
-      "sha256": "823416049c4d8e8df88094c640d46dd0d38bad7b2ce2edcdf1d7757ba50b9588"
+      "bytes": 485,
+      "sha256": "a1d22b8e6471bd003cc71f375ad36866705838e92467f22cb8154218fe070285"
     },
     {
       "path": "renderer/fonts/InterTight-Light-latin.woff2",
@@ -1759,6 +1769,21 @@
       "sha256": "af4e6b1bac7832d39fd7107a7ab62cad9ebb02845d9e78107c1a539b7e065f40"
     },
     {
+      "path": "src/estimate-chat-ocr.cjs",
+      "bytes": 7659,
+      "sha256": "d151f3093a960ac87c466d9b526ad05c9f80808750b043c2f3eac4d3d364182d"
+    },
+    {
+      "path": "src/estimate-chat-rules.cjs",
+      "bytes": 5588,
+      "sha256": "bb6cc34d26643d740ae266eba02829c557fe979dc2445c6cbdfa71eb2f34923a"
+    },
+    {
+      "path": "src/estimate-chat.cjs",
+      "bytes": 7451,
+      "sha256": "708f69b0c9d93c26ccc2f76cf6f88199db6365535b7ec7399d92cb8c9a26edb4"
+    },
+    {
       "path": "src/estimate-domain.cjs",
       "bytes": 77185,
       "sha256": "860743af408912f31c6ee38d0bf37e2e41a246c95b1e1c48e86cce8485dd1d17"
@@ -1805,8 +1830,8 @@
     },
     {
       "path": "src/estimate-window.cjs",
-      "bytes": 11471,
-      "sha256": "672964024ea470314c52f9ad7f0d8a0d4360cd72a190fd9fbb4442339048afeb"
+      "bytes": 12523,
+      "sha256": "ee9c54f46db4c27de645f521d98b0ed051f3159e5a9ed9b3ab1628f8cadb7f43"
     },
     {
       "path": "src/hand-wired-scopes.cjs",
@@ -2730,8 +2755,8 @@
     },
     {
       "path": "src/solio-cake-inquiry.cjs",
-      "bytes": 12132,
-      "sha256": "dac5d708e8d47a0546ff0bceca37005ef2af22d5c0c126658395f733a30be2dd"
+      "bytes": 11968,
+      "sha256": "2418e72135734ba509f8e12ca08242690535e6afff6aec4475264dc6fc5983b8"
     },
     {
       "path": "src/solio-canon.cjs",
@@ -2995,8 +3020,8 @@
     },
     {
       "path": "src/solio-order-desk.cjs",
-      "bytes": 17064,
-      "sha256": "8669c52f49c30d4a3647c50696f3d85fae027ef633714b831d3daf36a689a8ba"
+      "bytes": 16952,
+      "sha256": "73a8d3c75537b74aac4810cdaa801de1097d676b2cf7fcffb05351265f172eff"
     },
     {
       "path": "src/solio-order-growth.cjs",
@@ -3015,8 +3040,8 @@
     },
     {
       "path": "src/solio-order-shop.cjs",
-      "bytes": 8548,
-      "sha256": "81d807ead1edc6aa09e5305e5b6117230279067964e86d81ebbf32860c79bf62"
+      "bytes": 10010,
+      "sha256": "86cf4857ded167c20606c8ea5e85e852d882ff7c14f153cc94fa976a8a4d5ecd"
     },
     {
       "path": "src/solio-pick-engine.cjs",
