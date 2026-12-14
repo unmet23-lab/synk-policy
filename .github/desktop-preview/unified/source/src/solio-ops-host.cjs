@@ -5,6 +5,9 @@ const {fsp,createLogin,memberBase,readMemberJson,writeAtomic,createLine}=require
 const {load,stamp,publish,error,templates}=require('./solio-ops-files.cjs');
 const {hash,fromApp,addMail,addStatements,localDay,mobileSites}=require('./solio-ops-sources.cjs');
 const outputFolders=Object.freeze({lead:'고객 연락',balance:'변경 견적과 잔금',shop:'가게 점검',delivery:'납품',tax:'정산',wait:'빈자리 안내',faq:'반복 질문',work:'업종별 업무'});
+const {reconcile}=require('./solio-order-mail.cjs');
+const {desk}=require('./solio-order-desk.cjs');
+const {growth}=require('./solio-order-growth.cjs');
 const kinds=Object.keys(outputFolders);
 const commands=new Set(['setup','connect','open','disconnect','month','export','choose','saveRecipe','runRecipe','removeRecipe']);
 const validKinds=ks=>Array.isArray(ks)&&ks.length>0&&ks.length<=kinds.length&&new Set(ks).size===ks.length&&ks.every(k=>kinds.includes(k));
@@ -12,6 +15,7 @@ const validMonth=m=>typeof m==='string'&&/^(?:19|20)\d\d-(?:0[1-9]|1[0-2])$/.tes
 const validName=s=>typeof s==='string'&&s.trim()&&s.length<=32&&!/[\x00-\x1f]/.test(s);
 const stale=()=>error('STALE','자료가 바뀌었습니다. 다시 읽고 내용을 확인해 주세요.');
 const cancel=()=>error('CANCELLED','취소했습니다.');
+const mailStamp=app=>hash(JSON.stringify([app.canon,app.boxes.map(({id,label,phase})=>[id,label,phase]),app.inbox,app.watch]));
 const invalid=()=>error('VALUE','선택한 항목을 다시 확인해 주세요.');
 function validate(input){
   const {action,id,revision,choice}=input||{};
@@ -41,7 +45,7 @@ function suggest(doc,available,canon){
     /제작|디자인|영상|개발/.test(canon.industry)?['balance','delivery','lead']:['work','lead','shop','faq'];
   return order.filter(k=>available.has(k));
 }
-function createOps({userData,getAuthState,pick,open,readApp,now=()=>new Date(),checkSites=mobileSites,domains}){
+function createOps({userData,getAuthState,pick,open,readApp,setWatch,now=()=>new Date(),checkSites=mobileSites,domains}){
   const login=createLogin(getAuthState), queue=createLine(), base=memberBase(fsp,userData,'SolioOps');
   const modules=domains||[require('./solio-ops-sales.cjs'),require('./solio-ops-pack.cjs'),require('./solio-ops-shop.cjs'),require('./solio-ops-work.cjs')];
   const schemas=Object.assign({},...modules.map(d=>d.schemas)), guide=Object.assign({},...modules.map(d=>d.guide));
@@ -72,11 +76,18 @@ function createOps({userData,getAuthState,pick,open,readApp,now=()=>new Date(),c
           const clock=now(), today=localDay(clock), month=doc.month||today.slice(0,7);
           const notices=[], excluded=new Set();
           function exclude(name,reason){
+            if(name==='카카오톡'||name==='인스타그램'){
+              (ctx.chatErrors||=new Set()).add(name);return;
+            }
+            if(name==='솔리오주문'){
+              ctx.statementError=true;notices.push('주문 파일을 읽지 못했습니다. '+reason);return;
+            }
             const blocked={카드:['tax'],증빙:['tax'],가게:['shop','faq'],메일:['lead','faq','tax'],원본:['delivery'],납품:['delivery','work-3']}[name];
             for(const k of blocked)excluded.add(k);
             notices.push(name+' 자료가 필요한 업무는 보류했습니다. '+reason);
           }
           const app=fromApp(await readApp(),notices);guard();
+          const mailKey=mailStamp(app);
           const ctx={today,month,nowHHmm:clock.toTimeString().slice(0,5),tables:{},files:[],state:doc.state,signal,
             canon:app.canon,sites:app.sites};
           let digest='',unavailable=false;
@@ -94,6 +105,7 @@ function createOps({userData,getAuthState,pick,open,readApp,now=()=>new Date(),c
               notices.push(e.ops?e.message:'폴더를 읽지 못했습니다. 연결 상태와 접근 권한을 확인해 주세요.');
             }
           }else notices.push('업무 폴더를 연결하면 문의와 예약, 견적, 납품, 정산 자료를 함께 확인합니다.');
+          reconcile(ctx,app,cards,notices);
           if(!unavailable){
             // A button should use the same public page and OCR evidence the owner just saw.
             // Snapshot, another account, another folder or changed inputs always start a new read.
@@ -128,17 +140,36 @@ function createOps({userData,getAuthState,pick,open,readApp,now=()=>new Date(),c
           const primary={lead:['문의','후속'],wait:['취소자리','대기자'],balance:['견적','입금','추가요청'],delivery:['납품'],tax:['카드거래','영수증'],faq:['문의']};
           for(let i=cards.length-1;i>=0;i--){
             const c=cards[i];
-            const unused=c.blocked&&primary[c.kind]&&!primary[c.kind].some(k=>ctx.tables[k]?.length)&&!(c.kind==='faq'&&ctx.tables.문의&&emptyInput);
+            const unused=c.blocked&&!c.id.startsWith('inbox-')&&primary[c.kind]&&!primary[c.kind].some(k=>ctx.tables[k]?.length)&&!(c.kind==='faq'&&(ctx.faqRows.length||ctx.tables.문의&&emptyInput));
             if(unused||c.id==='shop-audit'&&c.blocked||excluded.has(c.id)||excluded.has(c.kind))cards.splice(i,1);
           }
-          if(doc.folder&&!unavailable&&emptyInput)notices.push('사업자료.xlsx에서 필요한 시트에 입력한 뒤 저장하고 다시 점검해 주세요.');
+          if(doc.folder&&!unavailable&&emptyInput&&!ctx.faqRows.length)notices.push('사업자료.xlsx에서 필요한 시트에 입력한 뒤 저장하고 다시 점검해 주세요.');
+          if(!unavailable&&!domains){
+            require('./solio-order-import.cjs').imports(ctx,cards,notices);
+            if(!excluded.has('메일')&&!excluded.has('가게'))desk(ctx,cards,notices);
+            growth(ctx,cards,app);
+            for(let i=cards.length-1;i>=0;i--){
+              if(excluded.has(cards[i].kind)||excluded.has(cards[i].id))cards.splice(i,1);
+            }
+          }
+          if(setWatch&&app.watch?.key&&(app.watch.enabled||!unavailable&&require('./solio-cake-inquiry.cjs').cakeShop(app.canon)&&
+            app.boxes.every(b=>b.phase==='complete'))){
+            const active=app.watch.enabled;
+            const details=app.boxes.map(b=>b.label+'  '+(b.checked?new Date(b.checked).toLocaleString('ko-KR'):'확인 전')+
+              (b.phase==='complete'?'':'  '+(b.detail||'연결 확인 필요')));
+            cards.push({id:'order-watch',kind:'work',title:'5분마다 새 메일 확인  '+(active?'켜짐':'꺼짐'),
+              detail:['현재 로그인 동안에만 유지되며, 케이크 견적 비서 창을 닫아도 연결한 메일함 전체에서 5분마다 새 메일을 확인합니다.',...details].join('\n'),
+              choices:[{id:active?'stop':'start',label:active?'5분마다 새 메일 확인 중지':'5분마다 새 메일 확인 시작',scope:app.watch.key}]});
+          }
           if(new Set(cards.map(c=>c.id)).size!==cards.length)throw error('DUPLICATE','중복된 업무 번호를 확인해 주세요.');
           const rows=cards.map(view);
           if(unavailable)for(const row of rows)row.canExport=false;
-          const revision=hash(JSON.stringify([held.id,held.generation,doc,today,digest,app.canon,rows,notices,ctx.sites.map(({text,...item})=>item)]));
+          // A scan timestamp is display-only. Consent, mailbox IDs, connection state and messages are in mailKey.
+          const stableRows=rows.map(row=>row.id==='order-watch'?{...row,detail:undefined}:row);
+          const revision=hash(JSON.stringify([held.id,held.generation,doc,today,digest,mailKey,stableRows,notices,ctx.sites.map(({text,...item})=>item)]));
           const unique=[...new Set(notices)].slice(0,15);
           if(notices.length>15)unique.push('자료 확인 안내가 더 있습니다. 표시된 내용을 먼저 확인해 주세요.');
-          return {cards,digest,unavailable,data:{revision,asOf:today,month,source:doc.folder?path.basename(doc.folder.path):'',
+          return {cards,digest,mailKey,unavailable,data:{revision,asOf:today,month,source:doc.folder?path.basename(doc.folder.path):'',
             cards:rows,notices:unique,recipes:doc.recipes,suggestion:suggest(doc,new Set(rows.filter(r=>r.canExport).map(r=>r.kind)),ctx.canon),message:''}};
         }
         const current=await inspect();
@@ -148,6 +179,10 @@ function createOps({userData,getAuthState,pick,open,readApp,now=()=>new Date(),c
             if(latest.digest!==current.digest)throw stale();
           }
           guard();
+          if(selected.some(c=>c.orderStamp||c.id.startsWith('inbox-')||c.id.startsWith('order-')||c.kind==='faq')){
+            const latest=fromApp(await readApp(),[]);guard();
+            if(mailStamp(latest)!==current.mailKey)throw stale();
+          }
           const date=now();
           const clock=localDay(date)+' '+date.toTimeString().slice(0,5);
           if(current.data.asOf!==localDay(date)||selected.some(c=>c.validUntil&&c.validUntil<=clock))throw stale();
@@ -155,6 +190,10 @@ function createOps({userData,getAuthState,pick,open,readApp,now=()=>new Date(),c
         const result=(snapshot,message='')=>{guard();return {ok:true,data:{...snapshot.data,message}};};
         if(input===undefined)return result(current);
         const {action,id,choice}=input;
+        if(action==='choose'&&id==='order-watch'&&choice==='stop'&&setWatch){
+          if(await setWatch(false)!==true)throw stale();
+          return result(await inspect(),'창을 닫은 뒤에는 메일을 확인하지 않습니다.');
+        }
         if(input.revision!==current.data.revision)throw stale();
         let message='';
         if(action==='connect'||action==='setup'){
@@ -189,6 +228,11 @@ function createOps({userData,getAuthState,pick,open,readApp,now=()=>new Date(),c
         }else if(action==='choose'){
           const card=current.cards.find(c=>c.id===id&&!c.blocked);
           const selected=card?.choices?.find(c=>c.id===choice);
+          if(id==='order-watch'&&choice==='start'&&selected?.scope&&setWatch&&!current.unavailable){
+            await verifySource([card]);guard();
+            if(await setWatch(true,selected.scope)!==true)throw stale();
+            return result(await inspect(),'견적 비서를 닫아도 새 메일을 확인합니다.');
+          }
           if(!selected?.key||current.unavailable)throw invalid();
           await verifySource([card]);
           if(selected.value===null)delete doc.state[selected.key];else doc.state[selected.key]=selected.value;
