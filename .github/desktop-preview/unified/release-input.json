@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.65",
-  "releaseId": "platform-preview-0.5.65",
-  "buildId": "20261215.6",
+  "version": "0.5.66",
+  "releaseId": "platform-preview-0.5.66",
+  "buildId": "20261215.7",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.65"
+    "version": "0.5.66"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "0f3e0fcec67bc5b6b01e273b1357b28b83ab752a8059989b68271c5d5577dcb7",
+  "sourceHash": "b01dfbf6bd1a6d8a66043a80170401af7407c60bb147fe7bd6c274801b12dc86",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -1800,8 +1800,8 @@
     },
     {
       "path": "src/estimate-naver.cjs",
-      "bytes": 67064,
-      "sha256": "6f5909038b68e08524070d0be3e2b53d83a34aa06b5f4bbb5ff736b5dd2a4c49"
+      "bytes": 67111,
+      "sha256": "e2eee1e538f39a48ca36b94f6f9fe6f11fa172232eaf272909dc933cbadc4127"
     },
     {
       "path": "src/estimate-outlook.cjs",
@@ -2260,8 +2260,8 @@
     },
     {
       "path": "src/office-mail-actions.cjs",
-      "bytes": 20602,
-      "sha256": "49a112d096c403a7e6cd593dd5ed83f00abedaec223cec4f20436bcefaaaa0a8"
+      "bytes": 21240,
+      "sha256": "7b41f9a618448628e7a2c2073e65312c6aff0005975863f906f841babdd4a5af"
     },
     {
       "path": "src/office-mail-api.cjs",
@@ -2295,8 +2295,8 @@
     },
     {
       "path": "src/office-mail-original.cjs",
-      "bytes": 9269,
-      "sha256": "213d35cdebe026bafe18fcbb77e44cfe7b6b85743e65cf2506d6c8a28fddec8b"
+      "bytes": 9537,
+      "sha256": "d8d5caf04313c2d246ca4240c326b356384383db53e541b60c46406a2c333f66"
     },
     {
       "path": "src/office-mail-pages.cjs",
