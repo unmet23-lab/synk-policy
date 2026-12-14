@@ -220,15 +220,15 @@
   "/en/entertainment/": {
    "desktop": {
     "file": "desktop/en~entertainment.jpg",
-    "sha256": "1cccc04844af439f0c93ba81ed44c6ae093697f29336a6ceef37e530abcf46da",
-    "cssHeight": 4387,
-    "run": 48773915002
+    "sha256": "fd32c3527718c0ba1621fd21dc196cbe0a7edfa773cf287d65ab2245ba694de9",
+    "cssHeight": 1980,
+    "run": 49315373133
    },
    "mobile": {
     "file": "mobile/en~entertainment.jpg",
-    "sha256": "b6da48aa74bd2c8d53fc716b312a93fea26617814f09809a117778849e2c9f13",
-    "cssHeight": 6726,
-    "run": 48773915002
+    "sha256": "d5068b10c292218a375f7c784b0eba8a2cb0c65b3d31ede910fbe8d1dcc38078",
+    "cssHeight": 2062,
+    "run": 49315373133
    }
   },
   "/en/entertainment/academy/": {
@@ -304,15 +304,15 @@
   "/en/founder/": {
    "desktop": {
     "file": "desktop/en~founder.jpg",
-    "sha256": "944f3c816ab991066e8ddb07e34d6f1c1c064c6a176c29ab82d9a2ae604312eb",
-    "cssHeight": 5098,
-    "run": 48773915002
+    "sha256": "852e0edbe4949e512c38938b3885ca4d0698c95e9b1f00a5f75fd55d5890c114",
+    "cssHeight": 3897,
+    "run": 49315373133
    },
    "mobile": {
     "file": "mobile/en~founder.jpg",
-    "sha256": "7db1ac966c2a043e0413cb486e100e346d612ecd9959ca605d1baeed450586e6",
-    "cssHeight": 5655,
-    "run": 48773915002
+    "sha256": "6f2bf26b49a94426a044ff8dad46be4a0292a291af9e8942dc999800d964bb18",
+    "cssHeight": 4685,
+    "run": 49315373133
    }
   },
   "/en/guides/": {
@@ -486,15 +486,15 @@
   "/en/shift/": {
    "desktop": {
     "file": "desktop/en~shift.jpg",
-    "sha256": "9d3d1b0f7cad6f60402364549515ba105b41e79335892b455f641e9e3df25bfb",
-    "cssHeight": 4237,
-    "run": 49282266807
+    "sha256": "5cd5a647a7d05285f0e65b86d9ae06b389a405be90e99cd96ed07a7567976f4c",
+    "cssHeight": 4276,
+    "run": 49315373133
    },
    "mobile": {
     "file": "mobile/en~shift.jpg",
-    "sha256": "7699bf5bfb1972f47bab0d1b287769bb86dd814cc3383abfd11e84279af21979",
-    "cssHeight": 4882,
-    "run": 49282266807
+    "sha256": "88a5fd7cb8b851c91567dafe9afcebb24d68451be19dc8ee36c5cce16fd70003",
+    "cssHeight": 4948,
+    "run": 49315373133
    }
   },
   "/en/studio/": {
@@ -528,15 +528,15 @@
   "/entertainment/": {
    "desktop": {
     "file": "desktop/entertainment.jpg",
-    "sha256": "b8189d918fd5ed3deb148211e7039f7d97843daf0db02753d6cf3845cc8da0be",
-    "cssHeight": 4486,
-    "run": 48773915002
+    "sha256": "2d09cf0a7aab8fc84bc6abc08b4a627faf4147f2dbba3d1773fe66b540bf5695",
+    "cssHeight": 1980,
+    "run": 49315373133
    },
    "mobile": {
     "file": "mobile/entertainment.jpg",
-    "sha256": "df8f4768cf34bf2edc391bd96b3b338e0e27df9830c101e4a84ca2d959a551de",
-    "cssHeight": 6910,
-    "run": 48773915002
+    "sha256": "9264d7594d8e576f7f37a170b503a0ebc437e1ec6ca8b0c969cd2204e24ffe54",
+    "cssHeight": 1908,
+    "run": 49315373133
    }
   },
   "/entertainment/academy/": {
@@ -626,15 +626,15 @@
   "/founder/": {
    "desktop": {
     "file": "desktop/founder.jpg",
-    "sha256": "b4a3de6ac1fd51e04d398b7dc22191872455ed9cb1cfeed02c64cab366c447a6",
-    "cssHeight": 7491,
-    "run": 48773915002
+    "sha256": "1daed81369e18deee6eaf5de44701454d321def5895e8a8562eb5c42c2cc9d7d",
+    "cssHeight": 3723,
+    "run": 49315373133
    },
    "mobile": {
     "file": "mobile/founder.jpg",
-    "sha256": "c0bd906d88d1588f086da77930cf15005745cff13b8088a0bb761ab9de3119c1",
-    "cssHeight": 9591,
-    "run": 48773915002
+    "sha256": "a71debb002ae11585f72a884e0ea20af1210ad968fbf22ae29374cccb37b57de",
+    "cssHeight": 4377,
+    "run": 49315373133
    }
   },
   "/genie/": {
@@ -976,15 +976,15 @@
   "/shift/": {
    "desktop": {
     "file": "desktop/shift.jpg",
-    "sha256": "ba93f4efe0d32dedc08a719f3fc450023cd4ba033fb336f5a4c8d98ba67803c4",
-    "cssHeight": 6316,
-    "run": 48773915002
+    "sha256": "0b7f4eb445d7eea9e01977bccf1d8ac410ceb109eb957ad08417090f74e9e572",
+    "cssHeight": 2076,
+    "run": 49315373133
    },
    "mobile": {
     "file": "mobile/shift.jpg",
-    "sha256": "72c537da52f39aeff472faf70d8ea59c51467b88740ba27bea2ca16a14a61be4",
-    "cssHeight": 6947,
-    "run": 48773915002
+    "sha256": "fc2b79df7e3ab234c6faea333758242f7b93e909c85160fd26acc3e4754758f1",
+    "cssHeight": 2207,
+    "run": 49315373133
    }
   },
   "/shift/motif/": {
