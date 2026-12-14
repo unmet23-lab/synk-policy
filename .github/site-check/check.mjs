@@ -24,7 +24,7 @@ import {pathToFileURL} from 'node:url';
 import {createBrowserProbe} from './browser-probe.mjs';
 import {runScenarioCheck} from './scenario-recovery.mjs';
 import {runVisualCheck, summaryLines, IMPACT_NAME, deviceName} from './visual.mjs';
-import {splitPageRoutes, checkRedirectContract, REDIRECT_CASES} from './redirect-contract.mjs';
+import {openCheckedPage, splitPageRoutes, checkRedirectContract, REDIRECT_CASES} from './redirect-contract.mjs';
 
 const base = (process.env.SITE_BASE || 'https://synk.im').replace(/\/$/, '');
 const ci = process.env.CI === 'true';
@@ -139,7 +139,7 @@ const shot = async (page, name) => {
 };
 async function open(device, route, readOnly = false) {
   const probe = await createBrowserProbe({browser, base, device, staticPaths, readOnly});
-  try { await probe.page.goto(base + route, {waitUntil: 'load', timeout: 90000}); }
+  try { await openCheckedPage(probe.page, base, route); }
   catch (error) { error.probe = probe; throw error; }
   return probe;
 }

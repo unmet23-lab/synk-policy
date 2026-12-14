@@ -1,4 +1,40 @@
-// Public compatibility URLs have their own contract. Their destination application
+// The retired Genie URL is an internal redirect. Keep both the alias and the
+// actual destination in the page and visual checks. The alias can fire load
+// while its asynchronous cleanup is still scheduling location.replace().
+export async function openCheckedPage(page, base, route, timeout = 90000) {
+  const source = new URL(base + route);
+  if (source.pathname !== '/genie/') {
+    return page.goto(source.href, {waitUntil: 'load', timeout});
+  }
+
+  const target = new URL('/shift/motif/', source);
+  target.search = source.search;
+  target.hash = source.hash;
+  let arrival;
+  const observe = response => {
+    const request = response.request();
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) arrival = response;
+  };
+  page.on('response', observe);
+  try {
+    const first = await page.goto(source.href, {waitUntil: 'commit', timeout});
+    if (first?.status() !== 200) throw new Error(`/genie/ HTTP ${first?.status() ?? 'missing'}`);
+    // Do not inspect either document until the expected top-level page has loaded.
+    await page.waitForURL(target.href, {waitUntil: 'load', timeout});
+    if (arrival?.status() !== 200 || arrival.url() !== target.origin + target.pathname + target.search) {
+      throw new Error(`/shift/motif/ HTTP ${arrival?.status() ?? 'missing'} at ${arrival?.url()}`);
+    }
+    const heading = page.locator('main h1').first();
+    if (page.url() !== target.href || !await heading.isVisible() || !(await heading.innerText({timeout})).trim()) {
+      throw new Error('Expected the visible Motif heading at /shift/motif/');
+    }
+    return arrival;
+  } finally {
+    page.off('response', observe);
+  }
+}
+
+// External compatibility URLs have their own contract. Their destination application
 // is not a static synk.im page and must not be booted by this anonymous site check.
 export const REDIRECT_CONTRACTS = Object.freeze([
   Object.freeze({path: '/pulse-app/', destination: 'https://workspace.synk.im/pulse-app/', script: '/assets/v10/pulse-redirect.js'}),

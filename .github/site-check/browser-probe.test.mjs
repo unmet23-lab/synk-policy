@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import {readFileSync} from 'node:fs';
+import {openCheckedPage} from './redirect-contract.mjs';
 import {after, before, test} from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {createBrowserProbe} from './browser-probe.mjs';
@@ -180,4 +182,56 @@ test('an untracked JavaScript URL with 503 is not eligible for retry', async t =
   assert.equal(result.attempts.length, 1);
   assert.equal(counts.starts, 1);
   assert.equal(result.attempts[0].httpFailures[0].staticFile, false);
+});
+
+// Exercise the shipping alias, including its asynchronous redirect, in a fresh
+// context. Only the landing page and explicit failure cases are synthetic.
+const genie = readFileSync(new URL('../../genie/index.html', import.meta.url), 'utf8');
+const site = 'https://synk.test';
+async function aliasPage(t, {javaScriptEnabled = true, entry = genie, status = 200,
+  landing = '<main><h1>Motif</h1></main>'} = {}) {
+  const page = await browser.newPage({javaScriptEnabled});
+  t.after(() => page.close());
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== site) return route.abort();
+    if (url.pathname === '/genie/') return route.fulfill({contentType: 'text/html', body: entry});
+    if (url.pathname === '/shift/motif/') return route.fulfill({status, contentType: 'text/html', body: landing});
+    return route.fulfill({status: 200, contentType: 'text/html', body: '<main><h1>Other</h1></main>'});
+  });
+  return page;
+}
+
+test('Genie waits through load and preserves the original query and fragment', async t => {
+  const page = await aliasPage(t);
+  const suffix = '?from=old#example';
+  await openCheckedPage(page, site, '/genie/' + suffix, 10000);
+  assert.equal(page.url(), site + '/shift/motif/' + suffix);
+  assert.equal(await page.evaluate(() => document.querySelector('h1').textContent), 'Motif');
+});
+
+test('Genie also reaches Motif via meta refresh without JavaScript', async t => {
+  const page = await aliasPage(t, {javaScriptEnabled: false});
+  await openCheckedPage(page, site, '/genie/', 10000);
+  assert.equal(page.url(), site + '/shift/motif/');
+});
+
+test('a wrong destination or a missing redirect cannot pass as a normal page', async t => {
+  for (const entry of ['<script>location.replace("/other/")</script>', '<main><h1>Not redirected</h1></main>']) {
+    const page = await aliasPage(t, {entry});
+    await assert.rejects(openCheckedPage(page, site, '/genie/', 1200), {name: 'TimeoutError'});
+  }
+});
+
+test('Genie rejects an HTTP error and a 200 response with no visible content', async t => {
+  const missing = await aliasPage(t, {status: 404});
+  await assert.rejects(openCheckedPage(missing, site, '/genie/', 10000), /HTTP 404/);
+  const blank = await aliasPage(t, {landing: '<main><h1 hidden>Motif</h1></main>'});
+  await assert.rejects(openCheckedPage(blank, site, '/genie/', 10000), /visible Motif heading/);
+});
+
+test('other pages are still measured at their own URL', async t => {
+  const page = await aliasPage(t);
+  await openCheckedPage(page, site, '/other/', 10000);
+  assert.equal(page.url(), site + '/other/');
 });

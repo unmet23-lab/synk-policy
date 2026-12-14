@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {openCheckedPage} from './redirect-contract.mjs';
 
 export const VISUAL_DEVICES = [
   {key: 'desktop', name: '컴퓨터', options: {viewport: {width: 1440, height: 900}, deviceScaleFactor: 0.5}},
@@ -164,7 +165,7 @@ export async function capturePage({browser, base, route, device, shotsDir, axeSo
   try {
     await context.clock.setFixedTime(new Date(FIXED_TIME));
     const page = await context.newPage();
-    await page.goto(base + route, {waitUntil: 'load', timeout: 90000});
+    await openCheckedPage(page, base, route);
     await settle(page);
     await hideVideos(page);
     const height = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0));
