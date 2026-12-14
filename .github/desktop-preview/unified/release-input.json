@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.60",
-  "releaseId": "platform-preview-0.5.60",
-  "buildId": "20261215.1",
+  "version": "0.5.61",
+  "releaseId": "platform-preview-0.5.61",
+  "buildId": "20261215.2",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.60"
+    "version": "0.5.61"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "b27a41dbe939a3e780d521dfa8700cea2bf6ec4723cfd76212614476f38ce47c",
+  "sourceHash": "162ed6fd6f2b14a58f09dd23a6f847f30544bfe5fa08613d539b82b128d9295c",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -965,13 +965,13 @@
     },
     {
       "path": "renderer/revenue-view.mjs",
-      "bytes": 105148,
-      "sha256": "3fe9e2022d7ea443959b17a84ed774bf940253505d92cb4babcff8c982df718e"
+      "bytes": 167010,
+      "sha256": "d4b1069f0203dd52221186c5bc427278783efbb7579d50c95ec8b4168b69b857"
     },
     {
       "path": "renderer/revenue.css",
-      "bytes": 27203,
-      "sha256": "5c0a741e9e316fe6b46afaefcac161335336d7d66def61d4c777233fe2bbbdb1"
+      "bytes": 39637,
+      "sha256": "080d5d44b82eb85c0459201f2c12b08ce53e5152a3ccbb09625a73ffcf8cac9b"
     },
     {
       "path": "renderer/room-registry.mjs",
@@ -2625,18 +2625,23 @@
     },
     {
       "path": "src/revenue-domain.cjs",
-      "bytes": 9899,
-      "sha256": "566bbb74c5c1a960f7539b3732d38bb449bd7bc339b41b5567e5dc5a3569d319"
+      "bytes": 9995,
+      "sha256": "352cc72c254e1e5b5b1b80aef94863eb7ee8479e0f963d5d5924fe82f9b7223d"
     },
     {
       "path": "src/revenue-flow.cjs",
-      "bytes": 8756,
-      "sha256": "c3c26db3eb966d262302b8c402ea31ff7439c98e39fa9a0f57c41a533472ecef"
+      "bytes": 11531,
+      "sha256": "6ee6503390d7f4325921ebb420eb7b4828cf8b01b4cf5ad701ab2c185e137ab9"
     },
     {
       "path": "src/revenue-ledger.cjs",
-      "bytes": 10703,
-      "sha256": "9df9f1ec688905cdf092e300ae99316df72b60d69fab754b3c4a33c51936e303"
+      "bytes": 10862,
+      "sha256": "6f156ad6880a1a0474da1efd76a5e6f7387c8dd8797be812856bed7b591654ea"
+    },
+    {
+      "path": "src/revenue-management.cjs",
+      "bytes": 7358,
+      "sha256": "4b7110f40289472276eebc6918d56be4c8d2077a4ad2ed84ec93c9695ff5c7b5"
     },
     {
       "path": "src/rsi-health.cjs",
