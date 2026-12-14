@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-14T03:27:46.298Z",
- "commit": "864ed7407068943e1d524056caaacb8ca269c550",
- "run": 49201104585,
+ "createdAt": "2026-12-14T12:40:35.880Z",
+ "commit": "cbbde8c4471660f5a01a279102b4d466a5ee912a",
+ "run": 49282266807,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -486,15 +486,15 @@
   "/en/shift/": {
    "desktop": {
     "file": "desktop/en~shift.jpg",
-    "sha256": "e7ab2d294ce851199a0aa4708ea15c48abd41258792bcaef01d7d25d0138cf2f",
-    "cssHeight": 4159,
-    "run": 49201104585
+    "sha256": "9d3d1b0f7cad6f60402364549515ba105b41e79335892b455f641e9e3df25bfb",
+    "cssHeight": 4237,
+    "run": 49282266807
    },
    "mobile": {
     "file": "mobile/en~shift.jpg",
-    "sha256": "148567c7d673070c4a0a0874d9e89f6cc69b84bab1c22d0118742432014f037e",
-    "cssHeight": 4814,
-    "run": 49201104585
+    "sha256": "7699bf5bfb1972f47bab0d1b287769bb86dd814cc3383abfd11e84279af21979",
+    "cssHeight": 4882,
+    "run": 49282266807
    }
   },
   "/en/studio/": {
@@ -1018,15 +1018,15 @@
   "/shift/solio/": {
    "desktop": {
     "file": "desktop/shift~solio.jpg",
-    "sha256": "b531d53dde60f652ee951fadc35a9bbef70c916c2077d69eeb69970b38fc5650",
-    "cssHeight": 3975,
-    "run": 49201104585
+    "sha256": "a801cfaa35d4eca132072829ee49a19f4b5553f5abafbc9e02e2fcaff71a9bff",
+    "cssHeight": 4053,
+    "run": 49282266807
    },
    "mobile": {
     "file": "mobile/shift~solio.jpg",
-    "sha256": "fb1e3076c394fbc8b419d26dc6884fad7067e96519b717bfdd3d2de1140182aa",
-    "cssHeight": 3947,
-    "run": 49201104585
+    "sha256": "6e9963830f9997e08ceec92ea8a86b3cf846e921b76031d7ab7beeb6dfb8bcef",
+    "cssHeight": 4015,
+    "run": 49282266807
    }
   },
   "/studio/": {
