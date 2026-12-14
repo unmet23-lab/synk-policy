@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.61",
-  "releaseId": "platform-preview-0.5.61",
-  "buildId": "20261215.2",
+  "version": "0.5.62",
+  "releaseId": "platform-preview-0.5.62",
+  "buildId": "20261215.3",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.61"
+    "version": "0.5.62"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "162ed6fd6f2b14a58f09dd23a6f847f30544bfe5fa08613d539b82b128d9295c",
+  "sourceHash": "4aacd1f09df85d69e513fb2250027820704c3c32b02c2472fe343704731db002",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -2245,8 +2245,8 @@
     },
     {
       "path": "src/office-mail-brief.cjs",
-      "bytes": 34985,
-      "sha256": "83981dac0c2e5aa6001f251bbd1f8464a242fa23b11cf683ded048ac669064b1"
+      "bytes": 35580,
+      "sha256": "0c6e3eaf4b2adc0197d6c2d6eedf6e6a07f9eebba22f87832f819c4c15b90a23"
     },
     {
       "path": "src/office-mail-calendar.cjs",
