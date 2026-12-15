@@ -108,15 +108,15 @@
   "/ai/owners/": {
    "desktop": {
     "file": "desktop/ai~owners.jpg",
-    "sha256": "daa723f794072d1a4db7c925b5b784513ab86a92538c370611c5235604373912",
-    "cssHeight": 2208,
-    "run": 49436664582
+    "sha256": "af7ff19c9ee6455131ee0f9f240e0814b385f8b3163058fc0aa62a70d55f1367",
+    "cssHeight": 2244,
+    "run": 49534496011
    },
    "mobile": {
     "file": "mobile/ai~owners.jpg",
-    "sha256": "7793b495ce4d0436934ff1542897f5376824ad33496fe81c2dfd5cc020113ce9",
-    "cssHeight": 3331,
-    "run": 49436664582
+    "sha256": "8be961098867c4d4b157d7585fd701efebe3286cca58c7714fa0dad985178657",
+    "cssHeight": 3396,
+    "run": 49534496011
    }
   },
   "/ai/owners/desk/": {
@@ -136,15 +136,15 @@
   "/ai/owners/first/": {
    "desktop": {
     "file": "desktop/ai~owners~first.jpg",
-    "sha256": "54621093862f96a0507a19a9b22e4a9b5309f38934c0ba222ceb530b142a600d",
-    "cssHeight": 3082,
-    "run": 49436664582
+    "sha256": "1b4bc39da36d52e11f39ed5e8401c631638b0f6a925cb39ed58d0930dea4a363",
+    "cssHeight": 5831,
+    "run": 49534496011
    },
    "mobile": {
     "file": "mobile/ai~owners~first.jpg",
-    "sha256": "9287469255f569f9ce2943da87bd9fac57f447f46e19cb11386ae3f393393c88",
-    "cssHeight": 6881,
-    "run": 49436664582
+    "sha256": "23347fd07da41a31b8e278c3886328b61d69f6cc3065ba9ccaab58f40c468ce8",
+    "cssHeight": 10215,
+    "run": 49534496011
    }
   },
   "/ai/r/d0279a3339a348/": {
@@ -682,15 +682,15 @@
   "/en/pulse/casting/": {
    "desktop": {
     "file": "desktop/en~pulse~casting.jpg",
-    "sha256": "eed8a3ae18ddb8724758e27f41b36f9133ad27949e4ab99fe462e14569ab549f",
+    "sha256": "a133fd5624356777aad0580863559d6d107f1a3b80b4b534484dbe39420b0ce2",
     "cssHeight": 10460,
-    "run": 49436664582
+    "run": 49534496011
    },
    "mobile": {
     "file": "mobile/en~pulse~casting.jpg",
-    "sha256": "3c806c9eb17a1b5e19d11fa32a58a411a9cf5806215476a1726e5ad498c46c14",
-    "cssHeight": 3804,
-    "run": 49436664582
+    "sha256": "07498a5f8a17e694dfc9c66311597f5caf5902be5d7f5fd2eb3017fd46b5d7b7",
+    "cssHeight": 3514,
+    "run": 49534496011
    }
   },
   "/en/shift/": {
@@ -1130,29 +1130,29 @@
   "/name/": {
    "desktop": {
     "file": "desktop/name.jpg",
-    "sha256": "e1f9a8c2b6c255141877e759fd20843587fb47097da11279d12b438a4c9ac4d5",
-    "cssHeight": 1872,
-    "run": 49436664582
+    "sha256": "8bc27f2c1ad6655d53f0f5b2669c0674ea80333463db4855428f0f6698c474aa",
+    "cssHeight": 1930,
+    "run": 49534496011
    },
    "mobile": {
     "file": "mobile/name.jpg",
-    "sha256": "a09db61f6192d41128550462f8295e33035c84f9478db69b4079a5a8c903de49",
-    "cssHeight": 2340,
-    "run": 49436664582
+    "sha256": "8004181e9e993f36dbac9c5c020f74d0d6d8303a38caad04f2266cafe5580ea3",
+    "cssHeight": 2426,
+    "run": 49534496011
    }
   },
   "/name/family/": {
    "desktop": {
     "file": "desktop/name~family.jpg",
-    "sha256": "49bfc76f605888a9700d2fe0687c2e2eb4e6a40ecf6559fdebd0ef9b786329a0",
-    "cssHeight": 1719,
-    "run": 49436664582
+    "sha256": "198fc43026098f56c4d0d58f760ee84cc4a92d5cff02c2ddc1c6873d2a100d18",
+    "cssHeight": 1850,
+    "run": 49534496011
    },
    "mobile": {
     "file": "mobile/name~family.jpg",
-    "sha256": "306cd303ee9db122745f19613206019da63689e99e05e44bf6d113db70bd7b82",
-    "cssHeight": 1982,
-    "run": 49436664582
+    "sha256": "d4a67df6a4e18182b8d4aecb4722711cc2bdd65e481876239c6e134836e8c213",
+    "cssHeight": 2055,
+    "run": 49534496011
    }
   },
   "/nombre/": {
@@ -1186,29 +1186,29 @@
   "/path/airport/": {
    "desktop": {
     "file": "desktop/path~airport.jpg",
-    "sha256": "1191555cd1783495a86a61b6d6210b748e896d1cc64676c9d710fd80012ced61",
+    "sha256": "1392325d11ddb6c7059d4e5b6705bf2ca18f860ebb22661042af6a88bd41f41f",
     "cssHeight": 900,
-    "run": 49436664582
+    "run": 49534496011
    },
    "mobile": {
     "file": "mobile/path~airport.jpg",
-    "sha256": "73a87673a50b524804c8d18c2a2a15b98ac78d42cdd9283ddd41fb6d442f3ec7",
+    "sha256": "6bc7447243ffb8eefc4e2afd04b1774dd3270bb3218fd3a7efd33d012c29a014",
     "cssHeight": 844,
-    "run": 49436664582
+    "run": 49534496011
    }
   },
   "/path/app/": {
    "desktop": {
     "file": "desktop/path~app.jpg",
-    "sha256": "c189a071c9cee0bf835ef0114906454df574d54b9c3d9020837de871ca35f245",
+    "sha256": "03e4f2efe121a7210aa555ecedd53d47d5d6515c9f5e4ec18a419daaa7689f05",
     "cssHeight": 900,
-    "run": 49451176260
+    "run": 49534496011
    },
    "mobile": {
     "file": "mobile/path~app.jpg",
-    "sha256": "54e2661fe3f2dc3c1bb6db83eb5460ff9b8aa6c75ac29f0847557b726f16b710",
+    "sha256": "d9865a01eb9c1e0d0b0f79fd31053c056c0facc7dd4f6adc4883efcc9e891845",
     "cssHeight": 1122,
-    "run": 49451176260
+    "run": 49534496011
    }
   },
   "/path/cafe/": {
@@ -1368,15 +1368,15 @@
   "/prompts/": {
    "desktop": {
     "file": "desktop/prompts.jpg",
-    "sha256": "03ac815664919fe64ab2985fa2c2a34487c29080e252d60e7f175fee8e07b507",
-    "cssHeight": 60152,
-    "run": 49436664582
+    "sha256": "874693f739aa66dae77d91a204740199f8ff9a4d913962d7d5add55fdae21e25",
+    "cssHeight": 60825,
+    "run": 49534496011
    },
    "mobile": {
     "file": "mobile/prompts.jpg",
-    "sha256": "03e02fc5e7bef3cae221c6996ef19d248112151f2f3cbba1d4a4469d3ca4da74",
-    "cssHeight": 90699,
-    "run": 49436664582
+    "sha256": "49220e5c5569e534930ed000433a3b4e2f88cf52ee1e7684c7a6a767628edab4",
+    "cssHeight": 91888,
+    "run": 49534496011
    }
   },
   "/pulse/": {
@@ -1396,15 +1396,15 @@
   "/pulse/casting/": {
    "desktop": {
     "file": "desktop/pulse~casting.jpg",
-    "sha256": "e9094150f52f218f85a46e4273cd3c612685379817d0bcaf0d83638ec20b9c21",
-    "cssHeight": 10007,
-    "run": 49436664582
+    "sha256": "111be0bec8ea543ce72bb2e859c9f1b20d160c0d141ac85453e9174af01818e7",
+    "cssHeight": 10032,
+    "run": 49534496011
    },
    "mobile": {
     "file": "mobile/pulse~casting.jpg",
-    "sha256": "380ff64296bde42f41572a1fd254490342db0058b750c16d1422557aed358c7c",
-    "cssHeight": 3636,
-    "run": 49436664582
+    "sha256": "0620723820ee0baa6ee54218f3278afa163fbaf6cddeed6bae7022df891e3c9b",
+    "cssHeight": 3321,
+    "run": 49534496011
    }
   },
   "/pulse/casting/proposal/": {
