@@ -63,7 +63,7 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.74"
+    "version": "0.5.75"
   },
   "electronVersion": "44.10.0",
   "sourceHash": "1a8c5e04fe200be5aa9510a75e848e75c7b461987d627de788f0a616e10c08d5",
