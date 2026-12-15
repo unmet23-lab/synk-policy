@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-15T04:40:12.699Z",
- "commit": "adb18309db7d9c4e9da20c0f4de08204e8f5281a",
- "run": 49459278820,
+ "createdAt": "2026-12-15T10:42:28.295Z",
+ "commit": "8ff9325b1d9a04d067be3193e79ed7c991a550c9",
+ "run": 49514462307,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -1559,6 +1559,20 @@
     "sha256": "ffc038ea3b796ea9c800868545fe8b42f15da949f7b641bcf412d11e73f4ca61",
     "cssHeight": 6542,
     "run": 49436664582
+   }
+  },
+  "/shift/solio/checkout/": {
+   "desktop": {
+    "file": "desktop/shift~solio~checkout.jpg",
+    "sha256": "714ca743e243f97a2ba60d1f66bd87a785afd0dd1eceadb7e0ed96572521a2e6",
+    "cssHeight": 1111,
+    "run": 49514462307
+   },
+   "mobile": {
+    "file": "mobile/shift~solio~checkout.jpg",
+    "sha256": "a73e24eceedf7dc2334671c09586373518c384edbcbe94ddbd5cab3c5b27eec6",
+    "cssHeight": 1412,
+    "run": 49514462307
    }
   },
   "/solio/community/": {
