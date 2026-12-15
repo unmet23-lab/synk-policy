@@ -273,6 +273,55 @@ test('거의 같음(11-21): 색값 몇만 다른 작은 칸이 계속 움직이�
   assert.deepEqual([moving.unstable, moving.near, moving.shots], [true, false, 6], '큰 상자가 움직이면 odiff로도 흔들림');
 });
 
+test('촬영은 인라인 스타일 금지를 지키고 axe는 CSS 파일 기준으로 가져온 상대 주소를 다시 읽는다', async t => {
+  if (!browser || !axeSource) return t.skip('플레이라이트나 axe가 없다');
+  const requested = [];
+  const server = http.createServer((req, res) => {
+    requested.push([req.url, req.headers['sec-fetch-dest']]);
+    if (req.url === '/path/airport/' || req.url === '/world/') {
+      const airport = req.url === '/path/airport/';
+      if (airport) res.setHeader('Content-Security-Policy', "style-src 'self'");
+      res.writeHead(200, {'Content-Type': 'text/html'});
+      return res.end('<!doctype html><html lang="ko"><title>Test</title><link rel="icon" href="data:,">' +
+        (airport ? '<link rel="stylesheet" href="/skin/theme.css">' : '<link rel="stylesheet" href="/skin/home.css">') +
+        '<canvas id="stage"></canvas><button></button></html>');
+    }
+    res.writeHead(['/skin/home.css', '/skin/theme.css'].includes(req.url) ? 200 : 404,
+      {'Content-Type': 'text/css', 'Cache-Control': 'no-store'});
+    res.end(req.url === '/skin/home.css' ? '@import url("theme.css");' : 'canvas{background:green}');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(r => server.close(r)));
+  const shotsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-css-'));
+  t.after(() => fs.rmSync(shotsDir, {recursive: true, force: true}));
+  for (const route of ['/path/airport/', '/world/']) {
+    requested.length = 0;
+    const result = await capturePage({browser, base: 'http://127.0.0.1:' + server.address().port, route,
+      device: VISUAL_DEVICES[0], shotsDir, axeSource:
+        'if (getComputedStyle(document.querySelector("canvas")).visibility !== "visible") throw Error("canvas hidden");\n' + axeSource});
+    assert.equal(result.axeError, null);
+    assert.ok(result.axe.some(v => v.id === 'button-name'));
+    // 외부 CSS를 처음 읽는 style과 axe가 다시 읽는 XHR(empty)을 구분한다.
+    const reads = requested.filter(([url]) => url === '/skin/theme.css').map(([, dest]) => dest);
+    assert.deepEqual(reads, route === '/world/' ? ['style', 'empty'] : ['style']);
+    assert.ok(!requested.some(([url]) => url === route + 'theme.css'));
+    assert.deepEqual(result.network.bad, []);
+    if (route === '/path/airport/') {
+      const view = await browser.newPage();
+      t.after(() => view.context().close());
+      const pixel = await view.evaluate(async data => {
+        const img = new Image();
+        img.src = 'data:image/jpeg;base64,' + data;
+        await img.decode();
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        return [...ctx.getImageData(40, 40, 1, 1).data].slice(0, 3);
+      }, fs.readFileSync(path.join(shotsDir, result.shot.file)).toString('base64'));
+      assert.ok(pixel.every(value => value > 243), '촬영 중 초록 캔버스 자리에는 흰 배경이 보여야 한다: ' + pixel);
+    }
+  }
+});
+
 test('배경 위의 단추와 서울행 본문은 찍되 보조 캔버스와 별도 프레임은 가린다', async t => {
   if (!browser) return t.skip('플레이라이트가 없다');
   let wrongFrame = false;

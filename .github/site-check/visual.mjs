@@ -156,8 +156,29 @@ export async function stitchJpeg(page, tiles, quality = JPEG_QUALITY) {
 /** axe 위반: CSP가 인라인 스크립트를 막는 쪽(/care/·/fortune/)이 있어 script 태그가 아니라 evaluate로 넣는다(10-21). */
 export async function runAxe(page, axeSource) {
   await page.evaluate(axeSource);
-  return page.evaluate(async () => (await window.axe.run(document, {resultTypes: ['violations']})).violations
-    .map(v => ({id: v.id, impact: v.impact || 'minor', count: v.nodes.length, targets: v.nodes.slice(0, 3).map(n => String(n.target?.[0] ?? '').slice(0, 120))})));
+  return page.evaluate(async () => {
+    // axe는 외부 CSS 안의 @import 상대 주소를 문서 기준으로 다시 요청한다.
+    // 검사 중에만 해당 규칙에서 브라우저가 읽은 같은 출처의 CSS 주소를 돌려준다.
+    const adjusted = [];
+    try {
+      for (const sheet of document.styleSheets) {
+        if (!sheet.href || new URL(sheet.href).origin !== location.origin) continue;
+        let rules;
+        try { rules = sheet.cssRules; } catch { continue; }
+        for (const rule of rules) {
+          if (!(rule instanceof CSSImportRule) || !rule.styleSheet?.href || Object.hasOwn(rule, 'href')) continue;
+          const css = new URL(rule.styleSheet.href);
+          if (css.origin !== location.origin || new URL(rule.href, document.baseURI).href === css.href) continue;
+          Object.defineProperty(rule, 'href', {value: css.href, configurable: true});
+          adjusted.push(rule);
+        }
+      }
+      const {violations} = await window.axe.run(document, {resultTypes: ['violations']});
+      return violations.map(v => ({id: v.id, impact: v.impact || 'minor', count: v.nodes.length, targets: v.nodes.slice(0, 3).map(n => String(n.target?.[0] ?? '').slice(0, 120))}));
+    } finally {
+      for (const rule of adjusted) delete rule.href;
+    }
+  });
 }
 
 // Playwright의 mask는 해당 요소 위에 있는 글과 단추도 덮는다. 배경 캔버스는 촬영 순간에만 숨겨
@@ -205,7 +226,7 @@ async function captureLayers(page, route) {
   }
   return {
     layerError,
-    ...(backdrop && {style: `canvas${backdrop} { visibility: hidden !important; }`}),
+    backdrop,
     mask: [page.locator(`${canvas}, ${frame}`), ...innerMasks], maskColor: '#FF00FF',
   };
 }
@@ -221,7 +242,7 @@ export async function capturePage({browser, base, route, device, shotsDir, axeSo
     await openCheckedPage(page, base, route);
     await settle(page);
     await hideVideos(page);
-    const {layerError, ...layers} = await captureLayers(page, route);
+    const {layerError, backdrop, ...layers} = await captureLayers(page, route);
     const height = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0));
     const clipHeight = Math.min(height, MAX_HEIGHT);
     const width = device.options.viewport.width;
@@ -230,7 +251,23 @@ export async function capturePage({browser, base, route, device, shotsDir, axeSo
     const shoot = tiles.length === 1
       ? () => page.screenshot({type: 'jpeg', quality: JPEG_QUALITY, ...common, clip: {x: 0, y: 0, width, height: clipHeight}})
       : async () => { const parts = []; for (const t of tiles) parts.push(await page.screenshot({type: 'png', ...common, clip: {x: 0, y: t.y, width, height: t.height}})); return parts; };
-    let {image, unstable, near, shots} = await stableShot(page, shoot, {near: nearShot(odiff, nearDir)});
+    // style 태그를 허용하지 않는 페이지에서도 배경만 가린 뒤 axe 시작 전에 원상복구한다.
+    const cover = backdrop && await page.evaluateHandle(selector => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(`canvas${selector} { visibility: hidden !important; }`);
+      document.adoptedStyleSheets.push(sheet);
+      return sheet;
+    }, backdrop);
+    let captured;
+    try {
+      captured = await stableShot(page, shoot, {near: nearShot(odiff, nearDir)});
+    } finally {
+      if (cover) {
+        await cover.evaluate(sheet => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== sheet); });
+        await cover.dispose();
+      }
+    }
+    let {image, unstable, near, shots} = captured;
     if (tiles.length > 1) await replayResize(page);
     let axe = null, axeError = null;
     if (axeSource) { try { axe = await runAxe(page, axeSource); } catch (error) { axeError = String(error).split('\n')[0].slice(0, 200); } }
