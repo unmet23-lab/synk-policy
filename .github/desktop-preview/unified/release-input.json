@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.81",
-  "releaseId": "platform-preview-0.5.81",
-  "buildId": "20261215.25",
+  "version": "0.5.82",
+  "releaseId": "platform-preview-0.5.82",
+  "buildId": "20261215.26",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.81"
+    "version": "0.5.82"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "ce098ea51b15c47793add05851fb1b691ad62aee6587fc771dfb97e906ebf366",
+  "sourceHash": "196bc40fdb026a9f8455c1f946200d6a4fe6d145ebf270333442750f8fbc5383",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -430,13 +430,13 @@
     },
     {
       "path": "renderer/estimate/estimate-chat.css",
-      "bytes": 23544,
-      "sha256": "cb325df1d1acf657a3bb87937950bd2d2852990e7ac43e6caf774fe94b8c7b18"
+      "bytes": 31415,
+      "sha256": "041cd268ea3ccea6c48aba36c0de834ce90086734332c9041b2b123298a6a222"
     },
     {
       "path": "renderer/estimate/estimate-chat.js",
-      "bytes": 215347,
-      "sha256": "d848ff75bd2085a8efa23b670067b3a7d0c7ba96de8dd3c86d31919278b6bfaa"
+      "bytes": 270125,
+      "sha256": "618530027b5908d70c762018b6d22287923665906dcb7e25b165fa0b049ce542"
     },
     {
       "path": "renderer/estimate/estimate-demo.js",
@@ -1845,8 +1845,8 @@
     },
     {
       "path": "src/estimate-shop-book.cjs",
-      "bytes": 19414,
-      "sha256": "594c0eb863e1603587b3f8cf2585ba3a72861cb39420520d934f9e5cc2b598c0"
+      "bytes": 19627,
+      "sha256": "77c7f7d841bf7923fa413c5fd74fd6f166da842bdd18135d2414273acdac113b"
     },
     {
       "path": "src/estimate-shop-ledger.cjs",
@@ -1867,6 +1867,11 @@
       "path": "src/estimate-shop-vault.cjs",
       "bytes": 6269,
       "sha256": "a26d1458c4c1d30092459a5241f981a57d5969c6b420ebb4888f7a478575f36a"
+    },
+    {
+      "path": "src/estimate-shop-work.cjs",
+      "bytes": 5939,
+      "sha256": "f2ed83e4b966d8a7b6e50a45c3cdf5111dddbdb2065ede788f6137bbc08efc5c"
     },
     {
       "path": "src/estimate-store.cjs",
