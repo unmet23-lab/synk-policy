@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.71",
-  "releaseId": "platform-preview-0.5.71",
-  "buildId": "20261215.12",
+  "version": "0.5.72",
+  "releaseId": "platform-preview-0.5.72",
+  "buildId": "20261215.13",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.71"
+    "version": "0.5.72"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "7a225a021fec9112407befc6ddbe48ccf46d386686d1f4ef5da3e2ec4c1cb8d4",
+  "sourceHash": "f4f82e77049f97baa30971caf108545e968c077d10fb7c1a7fd9214d7865fd0d",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -1950,8 +1950,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 243526,
-      "sha256": "687371d1389507306b87cdcccd03fc5a57206b6743cf145bf0a14b80b97c5892"
+      "bytes": 244036,
+      "sha256": "52e672719c7714526549a261118c9e16d0ce5120d82c713034d8116f0919a8cb"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -2620,8 +2620,8 @@
     },
     {
       "path": "src/program-root.cjs",
-      "bytes": 1419,
-      "sha256": "664122ee510bb28b7e53d12ba2613495e76c3b5012e6530d5139deb433b2b86c"
+      "bytes": 2807,
+      "sha256": "2618a0522784f9ac3d346dbd50c91d06237a19a86e117d7fe66a4f55200f0b65"
     },
     {
       "path": "src/public-apps.cjs",
