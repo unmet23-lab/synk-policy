@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.88",
-  "releaseId": "platform-preview-0.5.88",
-  "buildId": "20261216.6",
+  "version": "0.5.89",
+  "releaseId": "platform-preview-0.5.89",
+  "buildId": "20261216.7",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.88"
+    "version": "0.5.89"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "bd2e2762ecaf3ebc745a525b212837412345548522367e28ec9b89a9f633d898",
+  "sourceHash": "42d286fb8383ca52989a59a89c86bb97692590aeefad8f4c8ba7d8d99d0abf6e",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -975,18 +975,18 @@
     },
     {
       "path": "renderer/revenue-business.mjs",
-      "bytes": 84020,
-      "sha256": "89533b28071bab3ea5ee473a9c03cb397b12e8da11410abc735940a18baa729f"
+      "bytes": 101441,
+      "sha256": "edd03fc7761b1e0de69ea41de359097a8ca4305c4a29c087d32c9c78cbe83960"
     },
     {
       "path": "renderer/revenue-view.mjs",
-      "bytes": 170497,
-      "sha256": "8716a6e72ec2a95ab6b2c05526faadfd4d802d6ebf9da98646aaa2eb2d84f5cc"
+      "bytes": 170890,
+      "sha256": "427ffd2add695c5124b3fdf7fafcbf75e3131a41ecd0d6165ffca7882776883b"
     },
     {
       "path": "renderer/revenue.css",
-      "bytes": 55248,
-      "sha256": "433d51f7387f1dddf5a67c285f316e8db6fb6c17c8cc2bfa7d070f022f7df5a9"
+      "bytes": 55951,
+      "sha256": "601ad92115157b5810740de253b8090858d187cd057137c40b59d39eea4c8044"
     },
     {
       "path": "renderer/room-registry.mjs",
