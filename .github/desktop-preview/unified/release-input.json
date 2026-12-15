@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.73",
-  "releaseId": "platform-preview-0.5.73",
-  "buildId": "20261215.14",
+  "version": "0.5.74",
+  "releaseId": "platform-preview-0.5.74",
+  "buildId": "20261215.15",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.73"
+    "version": "0.5.74"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "4ede1876dc3ddb69c88338a6d02dea94203bdaf6c8cbec5eb28093ddef7f0c81",
+  "sourceHash": "60eb658d8ae897a8ad2d2108aedd2e6b23af4329d1462a86020d26f5ba4a5c56",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -430,13 +430,13 @@
     },
     {
       "path": "renderer/estimate/estimate-chat.css",
-      "bytes": 12096,
-      "sha256": "4b4e29711c30f38c903f77fb5dc8f8ac964334a299628ed8d046b517778c7c11"
+      "bytes": 15116,
+      "sha256": "3d36839dd70c9422c203ef1f309158a9d1ba7b90a9168f0487a89e01b8b24468"
     },
     {
       "path": "renderer/estimate/estimate-chat.js",
-      "bytes": 84188,
-      "sha256": "a7bf1d3f64fed5fe8122ac7477af88ecbcd912babcf03da907fcdade0a4cbec1"
+      "bytes": 147233,
+      "sha256": "27e5967cf1214aa7a9902a3fab637234cc07110d36d40ef987a38e1c88326835"
     },
     {
       "path": "renderer/estimate/estimate-demo.js",
@@ -1780,13 +1780,13 @@
     },
     {
       "path": "src/estimate-chat-rules.cjs",
-      "bytes": 5670,
-      "sha256": "6c48c7bfd64388161a2c694eb5c2365572bf6a130c2df7dec77d221b9f7a3c6e"
+      "bytes": 5785,
+      "sha256": "ce2d4cbf881952f7fba3ba916c06989a061c3d2d736d443c1ec72d0452641e57"
     },
     {
       "path": "src/estimate-chat.cjs",
-      "bytes": 8761,
-      "sha256": "e5e9d9dd08f303e2b00c3c2a95ad7149c9c23c3a8dac19010d965bf79d4a30c7"
+      "bytes": 10233,
+      "sha256": "1e2ad2635f7ac0b4feff1c8bbc044ba5bfde9f3f0347ec201a830b5043105aaf"
     },
     {
       "path": "src/estimate-domain.cjs",
@@ -1830,8 +1830,23 @@
     },
     {
       "path": "src/estimate-shop-book.cjs",
-      "bytes": 9226,
-      "sha256": "d09f4b38933ff680172afb78ada30e93e56fe8da048471ec63e1cc1d13ee03c2"
+      "bytes": 14959,
+      "sha256": "9765f3ff07719a1c6842c7c8e0c41cd865b792d3a1d78e976e85ea3048ba949e"
+    },
+    {
+      "path": "src/estimate-shop-math.cjs",
+      "bytes": 5816,
+      "sha256": "052b3c7eb3c3ba248b768dddd9cdeee26b4661f24ed93d17b1d1748f52112242"
+    },
+    {
+      "path": "src/estimate-shop-transfer.cjs",
+      "bytes": 2652,
+      "sha256": "9b26ea61c5990a575fb41068213230e8142aa2b9c14f5abeb538fd73ee6dc45e"
+    },
+    {
+      "path": "src/estimate-shop-vault.cjs",
+      "bytes": 6269,
+      "sha256": "a26d1458c4c1d30092459a5241f981a57d5969c6b420ebb4888f7a478575f36a"
     },
     {
       "path": "src/estimate-store.cjs",
@@ -1840,8 +1855,8 @@
     },
     {
       "path": "src/estimate-window.cjs",
-      "bytes": 12523,
-      "sha256": "ee9c54f46db4c27de645f521d98b0ed051f3159e5a9ed9b3ab1628f8cadb7f43"
+      "bytes": 12545,
+      "sha256": "173bbebc9b42c8244221eb859324f65d07e7b677659adab9cbe470dc4f821b5e"
     },
     {
       "path": "src/hand-wired-scopes.cjs",
