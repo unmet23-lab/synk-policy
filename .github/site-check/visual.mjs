@@ -18,6 +18,8 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {openCheckedPage} from './redirect-contract.mjs';
+import {createBrowserProbe} from './browser-probe.mjs';
+import {canRetryScenario} from './scenario-recovery.mjs';
 
 export const VISUAL_DEVICES = [
   {key: 'desktop', name: '컴퓨터', options: {viewport: {width: 1440, height: 900}, deviceScaleFactor: 0.5}},
@@ -209,12 +211,13 @@ async function captureLayers(page, route) {
 }
 
 /** 한 쪽·한 기기: 새 context(고정 시각·움직임 줄임)에서 열어 그림 한 장과 axe 결과를 낸다. odiff를 주면 흔들림을 「거의 같음」까지 본다. */
-export async function capturePage({browser, base, route, device, shotsDir, axeSource, odiff = null}) {
-  const context = await browser.newContext({...device.options, serviceWorkers: 'block', reducedMotion: 'reduce', locale: 'ko-KR', timezoneId: 'Asia/Seoul'});
+export async function capturePage({browser, base, route, device, shotsDir, axeSource, odiff = null, staticPaths = new Set(), readOnly = false}) {
+  const probe = await createBrowserProbe({browser, base, route, staticPaths, readOnly,
+    device: {...device.options, reducedMotion: 'reduce', locale: 'ko-KR', timezoneId: 'Asia/Seoul'}});
+  const {context, page} = probe;
   const nearDir = odiff ? fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-near-')) : null;
   try {
     await context.clock.setFixedTime(new Date(FIXED_TIME));
-    const page = await context.newPage();
     await openCheckedPage(page, base, route);
     await settle(page);
     await hideVideos(page);
@@ -237,7 +240,7 @@ export async function capturePage({browser, base, route, device, shotsDir, axeSo
     fs.mkdirSync(path.dirname(path.join(shotsDir, file)), {recursive: true});
     fs.writeFileSync(path.join(shotsDir, file), image);
     return {route, device: device.key, shot: {file, sha256: sha(image), bytes: image.length, cssHeight: height, clipped: height > MAX_HEIGHT, tiles: tiles.length},
-      unstable: unstable || Boolean(layerError), layerError, near, shots, axe, axeError};
+      unstable: unstable || Boolean(layerError), layerError, near, shots, axe, axeError, network: probe.snapshot()};
   } finally {
     await context.close();
     if (nearDir) fs.rmSync(nearDir, {recursive: true, force: true});
@@ -308,6 +311,7 @@ export function summaryLines(visual, a11y) {
     // 거의 같음은 잇단 두 장만 본다 — 조금씩 계속 그려지는 쪽은 그리다 만 그림이 안정으로 남을 수 있다(11-21 최종 검수 재현, 11-29)
     const near = visual.near || [];
     if (near.length) lines.push(`- 거의 같음으로 안정 ${near.length}장(바이트는 달랐고 odiff로 같음): ${near.slice(0, 20).map(who).join(', ')}${near.length > 20 ? ` … 외 ${near.length - 20}장` : ''} — 기준으로 올리기 전에 그림을 열어 끝까지 그려졌는지 본다`);
+    for (const r of visual.retries || []) lines.push(`- 재촬영 ${r.route} ${deviceName(r.device)}: 첫 ${r.first} → ${r.recovered ? '복구' : '실패'} (첫 그림 보존)`);
     for (const e of visual.errors.slice(0, 5)) lines.push(`- 캡처 오류: ${e}`);
   }
   if (a11y) {
@@ -326,19 +330,48 @@ export function summaryLines(visual, a11y) {
  * 6단계 전체: 쪽마다 찍고 기준과 견준다. 기준 폴더에 manifest.json이 없으면 견주지 않고 이 회차 캡처만 남긴다.
  * 반환 {visual, a11y} — result.json에 그대로 싣는다. 새 치명 위반은 onCritical로 알린다(점검 실패).
  */
-export async function runVisualCheck({browser, base, routes, baselineDir, shotsDir, diffDir, odiff, axeSource, env = {}, commit = null, run = null, log = () => {}, onCritical = () => {}}) {
+export async function runVisualCheck({browser, base, routes, staticPaths, baselineDir, shotsDir, diffDir, odiff, axeSource, env = {}, commit = null, run = null, log = () => {}, onCritical = () => {}}) {
   fs.rmSync(shotsDir, {recursive: true, force: true});
   fs.mkdirSync(shotsDir, {recursive: true});
   const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
   const baseline = read(path.join(baselineDir, 'manifest.json'));
   const baseAxe = read(path.join(baselineDir, 'axe.json'));
-  const pages = [], errors = [], failed = new Set();
+  const pages = [], errors = [], failed = new Set(), retries = [];
   for (const device of VISUAL_DEVICES) for (const route of routes) {
-    try { pages.push(await capturePage({browser, base, route, device, shotsDir, axeSource, odiff})); }
+    try {
+      const opts = {browser, base, route, device, shotsDir, axeSource, odiff, staticPaths};
+      let p = await capturePage(opts);
+      const loadFailed = p.network.bad.length > 0;
+      if (loadFailed) {
+        const first = [...p.network.httpFailures, ...p.network.requestFailures]
+          .map(f => (f.status || f.error) + ' ' + new URL(f.url).pathname).join(', ') || '쪽 실행 오류';
+        // 503 오류 문서나 스타일을 못 받은 화면의 위반은 따로 남기고 새 화면에서 axe까지 다시 검사한다.
+        if (!p.axeError && canRetryScenario(p.network, base)) {
+          const evidence = path.join(diffDir, 'attempt-1', p.shot.file);
+          fs.mkdirSync(path.dirname(evidence), {recursive: true});
+          fs.copyFileSync(path.join(shotsDir, p.shot.file), evidence);
+          const record = {route, device: device.key, first, layerError: p.layerError, firstAxe: p.axe, recovered: false};
+          retries.push(record);
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          p = await capturePage({...opts, readOnly: true});
+          record.recovered = !p.network.bad.length && !p.network.writeRequests.length && !p.unstable && !p.axeError;
+          if (!record.recovered) p.layerError ||= '재촬영 실패 (첫 오류 ' + first + ')';
+        } else p.layerError ||= '화면을 온전히 받지 못함: ' + first;
+        if (p.layerError) p.unstable = true;
+      }
+      // 네트워크 또는 실행 오류로 불완전한 화면의 접근성 기록은 증거로만 남겨 다음 비교의 기준과 분리한다.
+      if (loadFailed && p.layerError && p.axe) {
+        const file = path.join(diffDir, 'incomplete', p.shot.file + '.axe.json');
+        fs.mkdirSync(path.dirname(file), {recursive: true});
+        fs.writeFileSync(file, JSON.stringify(p.axe));
+        p.axe = null;
+      }
+      pages.push(p);
+    }
     catch (error) { failed.add(`${route}|${device.key}`); errors.push(`${route} ${device.name}: ${String(error).split('\n')[0].slice(0, 200)}`); }
   }
   const visual = {baseline: baseline ? {commit: baseline.commit, run: baseline.run, createdAt: baseline.createdAt} : null, run, checked: pages.length,
-    same: 0, tiny: [], changed: [], layout: [], missing: [], unstable: [], removed: [], errors, envChanged: null,
+    same: 0, tiny: [], changed: [], layout: [], missing: [], unstable: [], removed: [], errors, retries, envChanged: null,
     // 바이트는 끝내 같지 않았지만 거의 같음(odiff same)으로 안정한 쪽 — 견주기는 다른 쪽과 같다(11-21)
     near: pages.filter(p => p.near).map(p => ({route: p.route, device: p.device}))};
   if (baseline && JSON.stringify(baseline.env || {}) !== JSON.stringify(env)) {

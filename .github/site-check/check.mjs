@@ -138,7 +138,7 @@ const shot = async (page, name) => {
   catch (error) { return `실패 화면 저장 오류: ${String(error).split('\n')[0]}`; }
 };
 async function open(device, route, readOnly = false) {
-  const probe = await createBrowserProbe({browser, base, device, staticPaths, readOnly});
+  const probe = await createBrowserProbe({browser, base, device, staticPaths, route, readOnly});
   try { await openCheckedPage(probe.page, base, route); }
   catch (error) { error.probe = probe; throw error; }
   return probe;
@@ -251,11 +251,14 @@ let visual = null, a11y = null;
   try { axeSource = fs.readFileSync(process.env.AXE_SOURCE || require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { notes.push('axe-core를 못 불러 접근성 검사를 건너뜀'); }
   if (odiff) {
     try {
-      ({visual, a11y} = await runVisualCheck({browser, base, routes, baselineDir: '.github/site-check/baseline', shotsDir: 'site-check-shots', diffDir: path.join(out, 'visual'),
+      ({visual, a11y} = await runVisualCheck({browser, base, routes, staticPaths, baselineDir: '.github/site-check/baseline', shotsDir: 'site-check-shots', diffDir: path.join(out, 'visual'),
         odiff, axeSource, env: {chromium: browser.version(), os: process.env.ImageOS || process.platform}, commit: process.env.GITHUB_SHA || null,
         run: process.env.GITHUB_RUN_ID ? Number(process.env.GITHUB_RUN_ID) : null, log: console.log,
         onCritical: x => { const [route, device] = x.key.split('|'); fail('접근성', `${route} ${deviceName(device)}: 새 ${IMPACT_NAME.critical} 위반 ${x.id} ${x.was}→${x.count}곳 ${x.targets.slice(0, 2).join(' , ')}`); }}));
       if (!axeSource) a11y = null;
+      for (const r of visual.retries) if (r.recovered) {
+        recoveredScenarios.push({step: '화면', device: r.device, route: r.route, first: r.first, attempts: 2});
+      } else fail('화면', r.route + ' ' + deviceName(r.device) + ' 재촬영 실패, 첫 오류 ' + r.first);
       for (const line of summaryLines(visual, a11y)) console.log('  ' + line);
       if (ci && visual.changed.length) console.log(`::warning::기준 이미지와 달라진 쪽 ${visual.changed.length}개 — 점검 요약의 「기준 이미지·접근성」을 본다`);
     } catch (e) { notes.push(`기준 이미지·접근성 단계가 못 돌았다: ${String(e).split('\n')[0].slice(0, 160)}`); }

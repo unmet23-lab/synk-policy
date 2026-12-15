@@ -1,5 +1,5 @@
 // Fresh anonymous observations; the second attempt cannot send a write request.
-export async function createBrowserProbe({browser, base, device, staticPaths, readOnly = false}) {
+export async function createBrowserProbe({browser, base, device, staticPaths, route: expectedRoute, readOnly = false}) {
   const origin = new URL(base).origin;
   const context = await browser.newContext({...device, serviceWorkers: 'block'});
   const failed = [], errors = [];
@@ -21,11 +21,17 @@ export async function createBrowserProbe({browser, base, device, staticPaths, re
     failed.push(`재검사 쓰기 차단 ${route.request().method()} ${display(route.request().url())}`);
     return route.abort('blockedbyclient');
   });
+  const page = await context.newPage();
   context.on('response', response => {
     const url = response.url();
     if (response.status() < 400 || !sameOrigin(url) || new URL(url).pathname === '/favicon.ico') return;
     const request = response.request();
-    httpFailures.push({url, status: response.status(), method: request.method(), resourceType: request.resourceType(), staticFile: isStatic(url)});
+    const isEntry = request.resourceType() === 'document' && request.isNavigationRequest()
+      && typeof expectedRoute === 'string' && /^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(expectedRoute)
+      && url === origin + expectedRoute && !request.redirectedFrom() && request.frame() === page.mainFrame()
+      && staticPaths.has(expectedRoute.slice(1) + 'index.html');
+    httpFailures.push({url, status: response.status(), method: request.method(), resourceType: request.resourceType(),
+      staticFile: isEntry || isStatic(url), ...(isEntry && {entry: expectedRoute})});
     failed.push(`${response.status()} ${display(url)}`);
   });
   context.on('requestfailed', request => {
@@ -34,7 +40,6 @@ export async function createBrowserProbe({browser, base, device, staticPaths, re
     requestFailures.push({url, method: request.method(), error});
     failed.push(`실패 ${display(url)} ${error}`);
   });
-  const page = await context.newPage();
   page.on('pageerror', error => { pageErrors.push(String(error)); errors.push(String(error).slice(0, 160)); });
   page.on('console', message => {
     const url = message.location()?.url || '';

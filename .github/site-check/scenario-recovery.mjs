@@ -16,10 +16,12 @@ function observationShape(value) {
 }
 
 function staticUrl(failure, origin) {
+  const entry = failure?.resourceType === 'document' && typeof failure.entry === 'string'
+    && /^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(failure.entry) && failure.url === origin + failure.entry;
   if (!failure || failure.staticFile !== true || !nonempty(failure.url)
     || !['GET', 'HEAD'].includes(failure.method)
     || ![502, 503, 504].includes(failure.status)
-    || !staticResourceTypes.has(failure.resourceType)) return false;
+    || !(entry || staticResourceTypes.has(failure.resourceType))) return false;
   try {
     const url = new URL(failure.url);
     if (!['http:', 'https:'].includes(url.protocol) || url.origin !== origin
@@ -27,14 +29,18 @@ function staticUrl(failure, origin) {
     let pathname = url.pathname;
     // 인코딩된 경로 구분자나 인증 경로도 일반 경로와 같은 기준으로 검사한다.
     for (let i = 0; i < 3 && pathname.includes('%'); i++) pathname = decodeURIComponent(pathname);
-    return !pathname.includes('%') && staticExtension.test(pathname) && !protectedPath.test(pathname);
+    return !pathname.includes('%') && (entry || staticExtension.test(pathname)) && !protectedPath.test(pathname);
   } catch { return false; }
 }
 
 export function canRetryScenario(observation, base) {
   if (!observationShape(observation) || !observation.bad.length || !observation.httpFailures.length
     || observation.requestFailures.length || observation.pageErrors.length || observation.writeRequests.length
-    || observation.assertions.length || observation.exception !== null) return false;
+    || observation.exception !== null) return false;
+  // CSS를 받지 못한 쪽에서 생긴 폭 초과만 새 화면으로 한 번 더 확인한다.
+  if (observation.assertions.length && !(observation.assertions.length === 1
+    && /^가로 넘침 \d+\/\d+\/\d+$/.test(observation.assertions[0])
+    && observation.httpFailures.every(f => f?.resourceType === 'stylesheet' && /\.css(?:\?|$)/i.test(f.url)))) return false;
   let origin;
   try {
     const parsed = new URL(base);

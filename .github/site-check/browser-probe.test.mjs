@@ -16,6 +16,31 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
+test('a 503 for a tracked static directory entry is retried in a new context, not an untracked or redirected entry', async t => {
+  const route = '/en/atlas/';
+  let count = 0;
+  const server = http.createServer((req, res) => {
+    if (req.url === '/skip/') { res.writeHead(302, {Location: route}); return res.end(); }
+    if (req.url !== route) { res.writeHead(204); return res.end(); }
+    res.writeHead(++count === 2 ? 200 : 503, {'Content-Type':'text/html'});
+    res.end('<link rel="icon" href="data:,"><main>atlas</main>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const run = async (attempt, tracked = true, start = route) => {
+    const probe = await createBrowserProbe({browser, base, route, device: {}, readOnly: attempt > 1,
+      staticPaths: new Set(tracked ? ['en/atlas/index.html'] : [])});
+    try { await openCheckedPage(probe.page, base, start); await probe.page.waitForTimeout(100); return probe.snapshot(); }
+    finally { await probe.context.close(); }
+  };
+  const first = await runScenarioCheck({base, run, delayMs: 0});
+  assert.ok(first.recovered, JSON.stringify(first));
+  assert.equal(first.attempts[0].httpFailures[0].entry, route);
+  assert.equal((await run(1, false)).httpFailures[0].staticFile, false);
+  assert.equal((await run(1, true, '/skip/')).httpFailures[0].staticFile, false);
+});
+
 // These anonymous fixtures only contact their ephemeral loopback HTTP server.
 // The MP3 case verifies a GET for audio bytes; it does not claim playback QA.
 async function scenario(t, {status = attempt => attempt === 1 ? 503 : 200,

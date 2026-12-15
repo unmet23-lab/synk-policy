@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import {canRetryScenario, runScenarioCheck} from './scenario-recovery.mjs';
 
 const base = 'https://synk.im';
+
+test('retry only a proven static entry that matches the exact URL', async () => {
+  const entry = '/en/atlas/';
+  const p = transient({resourceUrl: base + entry, resourceType: 'document'});
+  p.httpFailures[0].entry = entry;
+  assert.ok((await execute([p, clean()])).result.recovered);
+  for (const suffix of ['/other/', '/en/atlas/?q=1', '/id/', '/api/', '/auth/', '/a%2fb/']) {
+    const q = transient({resourceUrl: base + suffix, resourceType: 'document'});
+    q.httpFailures[0].entry = suffix === '/other/' ? entry : suffix;
+    assert.equal(canRetryScenario(q, base), false, suffix);
+  }
+});
+
+test('a missing stylesheet can explain overflow only until the second full check', async () => {
+  const p = transient({resourceUrl: base + '/ai/book/book.css?v=12', resourceType: 'stylesheet'});
+  p.assertions.push('가로 넘침 948/948/390');
+  p.bad.push(...p.assertions);
+  assert.ok((await execute([p, clean()])).result.recovered);
+  const wide = {...clean(), bad: [...p.assertions], assertions: [...p.assertions]};
+  assert.equal((await execute([p, wide])).result.ok, false);
+  p.assertions.push('another problem');
+  assert.equal(canRetryScenario(p, base), false);
+});
 const url = `${base}/try/rhythm/dist/game.js`;
 const clean = () => ({bad: [], httpFailures: [], requestFailures: [], consoleErrors: [],
   pageErrors: [], writeRequests: [], assertions: [], exception: null});

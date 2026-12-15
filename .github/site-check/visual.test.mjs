@@ -398,3 +398,62 @@ test('레이싱은 준비 문구가 사라지고 찍으며 다시 열기 상태�
   assert.deepEqual(shotsManifest([failed]).shots, {});
   if (axeSource) assert.ok(Array.isArray(failed.axe));
 });
+test('재촬영은 첫 503 증거를 남기고 두 번째도 못 받으면 두 그림 모두 기준에서 뺀다', async t => {
+  if (!browser) return t.skip('플레이라이트가 없다');
+  let hits = 0, permanent = false, missing = false;
+  const server = http.createServer((req, res) => {
+    if (req.url === '/photo.svg') {
+      const fail = ++hits % 2 === 1 || permanent;
+      res.writeHead(missing ? 404 : fail ? 503 : 200, {'Content-Type': 'image/svg+xml'});
+      return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"></svg>');
+    }
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+    res.end('<!doctype html><html lang="ko"><title>사진</title><link rel="icon" href="data:,"><main><h1>사진</h1><img alt="그림" src="/photo.svg"></main></html>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-retry-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const shotsDir = path.join(dir,'shots'), diffDir = path.join(dir,'diff');
+  const run = () => runVisualCheck({browser, base:'http://127.0.0.1:' + server.address().port, staticPaths:new Set(['photo.svg']),
+    routes:['/'], baselineDir:path.join(dir,'base'), shotsDir, diffDir, axeSource});
+  const good = await run();
+  assert.equal(good.visual.retries.filter(r=>r.recovered).length, 2, JSON.stringify(good));
+  assert.ok(summaryLines(good.visual, good.a11y).some(line => line.includes('재촬영') && line.includes('503')));
+  assert.ok(fs.existsSync(path.join(diffDir, 'attempt-1', 'desktop', 'home.jpg')));
+  assert.equal(good.visual.errors.length, 0);
+  permanent = true;
+  const bad = await run();
+  assert.equal(bad.visual.errors.length, 2);
+  assert.equal(bad.visual.unstable.length, 2);
+  assert.equal(bad.a11y.checked, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(shotsDir, 'axe.json'), 'utf8')), {});
+  if (axeSource) assert.ok(fs.existsSync(path.join(diffDir, 'incomplete', 'desktop', 'home.jpg.axe.json')));
+  assert.equal(hits, 8);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(shotsDir, 'manifest.json'), 'utf8')).shots, {});
+  missing = true;
+  const absent = await run();
+  assert.equal(absent.visual.retries.length, 0);
+  assert.equal(absent.a11y.checked, 0);
+  assert.equal(absent.visual.unstable.length, 2);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(shotsDir, 'manifest.json'), 'utf8')).shots, {});
+});
+
+test('503 오류 HTML의 axe 위반은 남기고 정상 문서의 접근성을 새로 검사한다', async t => {
+  if (!browser || !axeSource) return t.skip('플레이라이트나 axe가 없다');
+  let hits = 0;
+  const server = http.createServer((req, res) => {
+    if (req.url !== '/') return res.end();
+    res.writeHead(++hits % 2 ? 503 : 200, {'Content-Type': 'text/html; charset=utf-8'});
+    res.end(hits % 2 ? '<html><body>503</body></html>' : '<!doctype html><html lang="ko"><title>정상</title><main><h1>본문</h1></main></html>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-503-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const {visual} = await runVisualCheck({browser, base:'http://127.0.0.1:' + server.address().port, staticPaths:new Set(['index.html']),
+    routes:['/'], baselineDir:path.join(dir,'base'), shotsDir:path.join(dir,'shots'), diffDir:path.join(dir,'diff'), axeSource});
+  assert.equal(visual.retries.length, 2, JSON.stringify(visual));
+  assert.ok(visual.retries.every(r => r.recovered && r.firstAxe.length));
+  assert.equal(visual.errors.length, 0);
+});
