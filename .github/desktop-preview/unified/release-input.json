@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.77",
-  "releaseId": "platform-preview-0.5.77",
-  "buildId": "20261215.21",
+  "version": "0.5.78",
+  "releaseId": "platform-preview-0.5.78",
+  "buildId": "20261215.22",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.77"
+    "version": "0.5.78"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "2d365f6a39c523e78d6cfeb15fe041af2ec765f8a4836ebbbf06c344d92ef078",
+  "sourceHash": "4876e79f33fa97104e27fbd30591131ef4cc5ec3435aec6fbdfa264c0a63dcc3",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -2300,8 +2300,8 @@
     },
     {
       "path": "src/office-mail-api.cjs",
-      "bytes": 78300,
-      "sha256": "ebf343b8c6af81f22c7c8b7d237090053034c8ee83b2cb28b64e79ea958327dc"
+      "bytes": 78486,
+      "sha256": "36617ee68ff0b26ba32afff5d9957412d5125c31d1046f238757b793cc37c0e2"
     },
     {
       "path": "src/office-mail-brief-service.cjs",
