@@ -6,7 +6,7 @@
 // 한 번에 찍는 높이는 장치 화소 8192까지다(10-26) — CI 실행기의 소프트웨어 GPU(SwiftShader)는 그보다 긴 전체 화면을 8192행부터
 // 쪽 머리로 되풀이해 찍는다. 그보다 긴 그림(휴대폰의 긴 쪽)은 고르게 나눠 PNG로 찍고 그 쪽에서 떼어 둔 캔버스로 이어 JPEG 한 장으로 만든다.
 // 흔들림: 두 번 잇달아 같은 그림이 나올 때까지(최대 6번) 찍고, 끝내 같지 않으면 견주지 않고 「흔들림」으로 남긴다
-// (10-21 두 회차 견줌에서 /world/는 한 번은 검은 화면, 한 번은 첫 그림이었다). 캔버스·iframe은 분홍 상자로 가린다.
+// (10-21 두 회차 견줌에서 /world/는 한 번은 검은 화면, 한 번은 첫 그림이었다). 캔버스·iframe은 아래 captureLayers에서 처리한다.
 // 「같은 그림」은 바이트가 같거나, 바이트는 달라도 기준 견주기와 같은 잣대(odiff 같은 옵션 · CHANGE_PERCENT)로 같음인 그림이다(11-21).
 // 큰 그림을 줄여 그리는 쪽(새 홈 컴퓨터 — 마을 지도 · 장면 WebP를 0.5배로)은 찍을 때마다 화소 수백 개가 색값 1~2씩 달라
 // 바이트가 같은 두 장이 끝내 안 나왔다(새 홈 공개 뒤 일곱 회차 모두 흔들림). 그만한 차이는 기준과 견줘도 같음이라 흔들림으로 뺄 까닭이 없다.
@@ -158,6 +158,43 @@ export async function runAxe(page, axeSource) {
     .map(v => ({id: v.id, impact: v.impact || 'minor', count: v.nodes.length, targets: v.nodes.slice(0, 3).map(n => String(n.target?.[0] ?? '').slice(0, 120))})));
 }
 
+// Playwright의 mask는 해당 요소 위에 있는 글과 단추도 덮는다. 배경 캔버스는 촬영 순간에만 숨겨
+// 윗면을 비교한다. 다른 캔버스와 외부 프레임에는 종전대로 가림막을 씌운다.
+async function captureLayers(page, route) {
+  const backdrop = /^\/path\/(airport|cafe|kbeauty|medical|startup|trade|workday)\/$/.test(route)
+    ? '#stage' : route === '/world/subway-rush/' ? '#gl' : null;
+  const canvas = backdrop ? `canvas:not(${backdrop})` : 'canvas';
+  const innerMasks = [];
+  let frame = 'iframe', layerError = null;
+  if (route === '/reserve/play/') {
+    // 주소 표기와 언어에 관계없이 실제로 도착한 같은 사이트의 서울행 본문만 연다.
+    // 준비되지 않으면 접근성 검사는 계속하고 가려진 그림은 새 기준 후보에서 제외한다.
+    try {
+      const story = await page.waitForSelector('iframe.pl-story.on', {strict: true, timeout: 16000});
+      const child = await story.contentFrame();
+      if (!child) throw new Error('서울행 프레임이 없다');
+      await child.waitForLoadState('load', {timeout: 16000});
+      const actual = new URL(child.url());
+      if (actual.origin !== new URL(page.url()).origin || actual.pathname !== '/world/seoul-arrival/') {
+        throw new Error('서울행 도착 주소가 다르다');
+      }
+      await settle(child);
+      await hideVideos(child);
+      // 뒤 장면의 투명한 전체 화면 캔버스까지 가리면 시작 화면을 통째로 덮는다.
+      const inner = child.locator('canvas');
+      const visible = await inner.evaluateAll(nodes => nodes.flatMap((node, i) =>
+        node.checkVisibility({opacityProperty: true, visibilityProperty: true}) ? [i] : []));
+      innerMasks.push(child.locator('iframe'), ...visible.map(i => inner.nth(i)));
+      frame = 'iframe:not(.pl-story.on)';
+    } catch (error) { layerError = String(error).split('\n')[0].slice(0, 180); }
+  }
+  return {
+    layerError,
+    ...(backdrop && {style: `canvas${backdrop} { visibility: hidden !important; }`}),
+    mask: [page.locator(`${canvas}, ${frame}`), ...innerMasks], maskColor: '#FF00FF',
+  };
+}
+
 /** 한 쪽·한 기기: 새 context(고정 시각·움직임 줄임)에서 열어 그림 한 장과 axe 결과를 낸다. odiff를 주면 흔들림을 「거의 같음」까지 본다. */
 export async function capturePage({browser, base, route, device, shotsDir, axeSource, odiff = null}) {
   const context = await browser.newContext({...device.options, serviceWorkers: 'block', reducedMotion: 'reduce', locale: 'ko-KR', timezoneId: 'Asia/Seoul'});
@@ -168,10 +205,11 @@ export async function capturePage({browser, base, route, device, shotsDir, axeSo
     await openCheckedPage(page, base, route);
     await settle(page);
     await hideVideos(page);
+    const {layerError, ...layers} = await captureLayers(page, route);
     const height = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0));
     const clipHeight = Math.min(height, MAX_HEIGHT);
     const width = device.options.viewport.width;
-    const common = {fullPage: true, animations: 'disabled', caret: 'hide', mask: [page.locator('canvas, iframe')], maskColor: '#FF00FF'};
+    const common = {fullPage: true, animations: 'disabled', caret: 'hide', ...layers};
     const tiles = tilesOf(clipHeight, device.options.deviceScaleFactor);
     const shoot = tiles.length === 1
       ? () => page.screenshot({type: 'jpeg', quality: JPEG_QUALITY, ...common, clip: {x: 0, y: 0, width, height: clipHeight}})
@@ -185,7 +223,8 @@ export async function capturePage({browser, base, route, device, shotsDir, axeSo
     const file = shotFile(route, device.key);
     fs.mkdirSync(path.dirname(path.join(shotsDir, file)), {recursive: true});
     fs.writeFileSync(path.join(shotsDir, file), image);
-    return {route, device: device.key, shot: {file, sha256: sha(image), bytes: image.length, cssHeight: height, clipped: height > MAX_HEIGHT, tiles: tiles.length}, unstable, near, shots, axe, axeError};
+    return {route, device: device.key, shot: {file, sha256: sha(image), bytes: image.length, cssHeight: height, clipped: height > MAX_HEIGHT, tiles: tiles.length},
+      unstable: unstable || Boolean(layerError), layerError, near, shots, axe, axeError};
   } finally {
     await context.close();
     if (nearDir) fs.rmSync(nearDir, {recursive: true, force: true});
@@ -293,6 +332,7 @@ export async function runVisualCheck({browser, base, routes, baselineDir, shotsD
     visual.envChanged = Object.keys({...baseline.env, ...env}).filter(k => (baseline.env || {})[k] !== env[k]).map(k => `${k} ${(baseline.env || {})[k] ?? '-'}→${env[k] ?? '-'}`).join(', ');
   }
   for (const p of pages) {
+    if (p.layerError) errors.push(`${p.route} ${deviceName(p.device)}: ${p.layerError}`);
     if (p.unstable) { visual.unstable.push({route: p.route, device: p.device}); continue; }
     const want = baseline?.shots?.[p.route]?.[p.device];
     if (!baseline) continue;

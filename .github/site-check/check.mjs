@@ -53,7 +53,7 @@ const urlOf = p => base + '/' + p.split('/').map(encodeURIComponent).join('/');
 // 1. 반영 기다리기
 console.log('1. synk.im 반영 기다리기');
 {
-  // 잇달아 올라오면 앞 점검은 취소되므로, 바로 앞 커밋이 아니라 마지막으로 통과한 점검의 커밋부터 바뀐 파일을 본다.
+  // 대기 중에 여러 배포가 합쳐질 수 있으므로 마지막으로 통과한 커밋부터 바뀐 파일을 본다.
   let since = 'HEAD~1', listing = '';
   if (process.env.GH_TOKEN && process.env.GITHUB_REPOSITORY) {
     try {

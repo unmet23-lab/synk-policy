@@ -272,3 +272,56 @@ test('거의 같음(11-21): 색값 몇만 다른 작은 칸이 계속 움직이�
   const moving = await capturePage({browser, base, route: '/moving/', device: mobile, shotsDir, odiff});
   assert.deepEqual([moving.unstable, moving.near, moving.shots], [true, false, 6], '큰 상자가 움직이면 odiff로도 흔들림');
 });
+
+test('배경 위의 단추와 서울행 본문은 찍되 보조 캔버스와 별도 프레임은 가린다', async t => {
+  if (!browser) return t.skip('플레이라이트가 없다');
+  let wrongFrame = false;
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+    if (req.url === '/other/') return res.end('<button></button>');
+    if (req.url.startsWith('/world/seoul-arrival/')) return res.end('<body style="background:white">서울행' +
+      '<div style="opacity:0"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>' +
+      '<canvas style="position:absolute;top:120px;left:0;width:90px;height:70px"></canvas>' +
+      '<iframe style="position:absolute;top:120px;left:150px;width:90px;height:70px"></iframe></body>');
+    const layer = req.url === '/reserve/play/'
+      ? '<iframe class="pl-story on" src="' + (wrongFrame ? '/other/' : '/world/seoul-arrival/') + '"></iframe>'
+      : '<canvas id="' + (req.url === '/world/subway-rush/' ? 'gl' : 'stage') + '"></canvas><button>시작</button>';
+    res.end('<!doctype html><meta name="viewport" content="width=device-width">' +
+      '<style>body{background:#123456}canvas,iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:green}' +
+      'button{position:absolute;left:0;top:0;width:180px;height:100px;background:white} .other{top:360px;width:90px;height:70px}</style>' +
+      layer + '<iframe class="other"></iframe><canvas class="other" style="left:150px"></canvas>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const shotsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-layers-'));
+  t.after(() => fs.rmSync(shotsDir, {recursive: true, force: true}));
+  const view = await browser.newPage();
+  t.after(() => view.context().close());
+  for (const route of ['/path/airport/', '/world/subway-rush/', '/reserve/play/']) {
+    const result = await capturePage({browser, base: 'http://127.0.0.1:' + server.address().port,
+      route, device: VISUAL_DEVICES.find(d => d.key === 'mobile'), shotsDir});
+    assert.ok(result.shot, JSON.stringify(result));
+    const pixels = await view.evaluate(async data => {
+      const img = new Image();
+      img.src = 'data:image/jpeg;base64,' + data;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width; canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const px = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3);
+      return [px(50, 70), px(50, 390), px(200, 390), px(50, 240), px(50, 150), px(200, 150)];
+    }, fs.readFileSync(path.join(shotsDir, result.shot.file)).toString('base64'));
+    const expected = [[255,255,255], [255,0,255], [255,0,255], route === '/reserve/play/' ? [255,255,255] : [18,52,86]];
+    if (route === '/reserve/play/') expected.push([255,0,255], [255,0,255]);
+    else expected.push([18,52,86], [18,52,86]);
+    pixels.forEach((p, i) => assert.ok(p.every((value, j) => Math.abs(value - expected[i][j]) < 12), route + ' ' + i + ' ' + p));
+  }
+  wrongFrame = true;
+  const wrong = await capturePage({browser, base: 'http://127.0.0.1:' + server.address().port, route: '/reserve/play/',
+    device: VISUAL_DEVICES.find(d => d.key === 'mobile'), shotsDir, axeSource});
+  assert.match(wrong.layerError, /도착 주소/);
+  assert.ok(wrong.unstable);
+  assert.deepEqual(shotsManifest([wrong]).shots, {});
+  if (axeSource) assert.ok(Array.isArray(wrong.axe), '프레임 내용이 잘못되어도 axe는 검사한다');
+});
