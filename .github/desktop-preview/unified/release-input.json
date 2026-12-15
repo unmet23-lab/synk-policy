@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.83",
-  "releaseId": "platform-preview-0.5.83",
-  "buildId": "20261216.1",
+  "version": "0.5.84",
+  "releaseId": "platform-preview-0.5.84",
+  "buildId": "20261216.2",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.83"
+    "version": "0.5.84"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "d4b15b9ea176281ab400c32fc32a24939f898c0160177914f71bb603a953a3ab",
+  "sourceHash": "bca62f10dc40fa9f0bf7bbfcc60f3ec5dd19b77e2150b156ed2a0cec03209177",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -1809,14 +1809,19 @@
       "sha256": "1e2ad2635f7ac0b4feff1c8bbc044ba5bfde9f3f0347ec201a830b5043105aaf"
     },
     {
+      "path": "src/estimate-device.cjs",
+      "bytes": 5425,
+      "sha256": "b69f3f22d2fef0723f15b32b07ea41f7fea2cb2eeaa63abd9a939b94d0837f95"
+    },
+    {
       "path": "src/estimate-domain.cjs",
       "bytes": 77185,
       "sha256": "860743af408912f31c6ee38d0bf37e2e41a246c95b1e1c48e86cce8485dd1d17"
     },
     {
       "path": "src/estimate-gmail.cjs",
-      "bytes": 28760,
-      "sha256": "0d1cb9412916b4803b8918487dcf97562937a0ffaffd1ab3c417e0bf74c4906d"
+      "bytes": 29583,
+      "sha256": "2ac9151174d624621e9baa4aa70fc16617034b2e3937de3a70be872de1274ab9"
     },
     {
       "path": "src/estimate-html5.cjs",
@@ -1827,6 +1832,16 @@
       "path": "src/estimate-naver.cjs",
       "bytes": 67111,
       "sha256": "e2eee1e538f39a48ca36b94f6f9fe6f11fa172232eaf272909dc933cbadc4127"
+    },
+    {
+      "path": "src/estimate-order-copy.json",
+      "bytes": 7488,
+      "sha256": "f39a214020cf45fc6264d705d54bbba9b79756ed620d8e727739521f608aaf84"
+    },
+    {
+      "path": "src/estimate-order-events.cjs",
+      "bytes": 7269,
+      "sha256": "e1ed756d0d10318b6f528edbaf09620822b68ce01d8a94a9d2dbd103a830634a"
     },
     {
       "path": "src/estimate-outlook.cjs",
@@ -1885,8 +1900,8 @@
     },
     {
       "path": "src/estimate-window.cjs",
-      "bytes": 13337,
-      "sha256": "0bb81e8dab2d95982eb223b302d51bb30449137c64c1c256ec02dc4ce6312c77"
+      "bytes": 24514,
+      "sha256": "337af31c10c857d2b64134a7f0b900e9800ef7b0c99abca979891ad5779cbf2b"
     },
     {
       "path": "src/hand-wired-scopes.cjs",
@@ -1995,8 +2010,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 245046,
-      "sha256": "66be9ffb354add4c11f072fb548752af586d46ab0308b62e2a1f0aa1be1ed535"
+      "bytes": 246485,
+      "sha256": "f8cc3988876ad3333affdf9226109850af0604ff576a5cec7f23fbd499b50e14"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -3075,8 +3090,8 @@
     },
     {
       "path": "src/solio-ops-host.cjs",
-      "bytes": 21562,
-      "sha256": "959b93ee4f19eca4e7e2774550fac05ffc511743649b468e4bb2e0be24601669"
+      "bytes": 23237,
+      "sha256": "8c9ccc4004f551209f5d7b525052118220de89c84f2cf03f61179e5aa417b71f"
     },
     {
       "path": "src/solio-ops-pack-excel.cjs",
@@ -3140,8 +3155,8 @@
     },
     {
       "path": "src/solio-ops-sources.cjs",
-      "bytes": 10399,
-      "sha256": "f8c843c174b02df5b6f2c76e7608e7ca5c327a7a01f386033b9278b536e850f9"
+      "bytes": 10640,
+      "sha256": "fa6d97539c02f1598948eba4e1f5d9351e6862c2b575bd0962f86cbe95dcec6b"
     },
     {
       "path": "src/solio-ops-work.cjs",

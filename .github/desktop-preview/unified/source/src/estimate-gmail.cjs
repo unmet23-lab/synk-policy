@@ -250,12 +250,19 @@ function fromThread(box, item) {
     (a,b)=>(order.ranks.get(a)??0)-(order.ranks.get(b)??0));
   const evidence=classified && messages.find(m=>m.id===classified.evidenceId);
   if(classified?.reading?.complete && evidence){
+    const change=require('./estimate-order-events.cjs').historyAlert([...messages].sort((a,b)=>(order.ranks.get(a)??0)-(order.ranks.get(b)??0)),evidence);
+    if(change)classified.orderAlert=change;
     const proof=mailProof(evidence,box.label);
-    if(proof)classified.orderMail=proof;
+    if(proof)classified.orderMail={...proof,...require('./estimate-order-events.cjs').receiptProof(messages,evidence)};
   }
   if(classified?.reading?.complete && ['reply','review'].includes(classified.status)){
     const note=fromMessage(evidence,messages);
     if(note){
+      // A terse answer filling known empty slots stays in the same order.
+      // New questions and confirmations in that thread still need a notification.
+      if(!note.review&&!messages.some(m=>m.outgoing&&!m.draft&&!m.excluded)&&messages.some(m=>!m.outgoing&&!m.draft&&!m.excluded&&m.at<evidence.at)&&
+         /^(?:(?:오전|오후|아침|저녁|낮|[한두세네다섯여일곱아홉열시반호요]|입니다|[0-9.,:!~\s]){1,54})$/.test(evidence.text.trim())&&
+         (note.fields?.time||note.fields?.size))note.fillOnly=true;
       classified.cakeOrder=note;
       if(classified.orderMail){
         classified.orderMail.hints=note.hints;
