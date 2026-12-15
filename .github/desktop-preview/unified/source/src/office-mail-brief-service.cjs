@@ -4,6 +4,7 @@ const {fail}=require('./office-mail-http.cjs');
 const {prohibited}=require('./solio-chief-planner.cjs');
 const work=require('./solio-chief-mail.cjs');
 const insights=require('./office-mail-insights.cjs');
+const progress=require('./office-mail-progress.cjs');
 const working=new Set();
 const allowed=ctx=>!!ctx.mailBrief && ctx.dept.compartment!=='personal' && !prohibited(ctx.dept,'auto-reply','mail-brief');
 const owns=(ctx,scope,value)=>value?.member===ctx.member && value?.department===ctx.dept.id && value?.key===scope.key;
@@ -46,7 +47,10 @@ async function view(ctx,list,all,toInput) {
     }
     const projection=insights.decorate(state,{items,followups});
     const week=insights.week(state,projection);
-    const {weekScope,...visible}=report;
+    const {weekScope,hiddenCorrections,...visible}=report;
+    if(weekScope&&!report.partial&&hiddenCorrections?.length){
+      visible.restorable=hiddenCorrections.map(({id,subject,date,correction})=>({id,subject,date,correction}));
+    }
     return {connected:scope.connected,on,error,report:{...visible,items,followups,...(week?{week}:{})}};
   } catch(e) {
     if(['NOT_ALLOWED','AUTH_CHANGED'].includes(e.code))throw e;
@@ -57,6 +61,8 @@ function validate(action,args) {
   const keys=Object.keys(args);
   if(action==='mail-brief' && (!keys.length || keys.length===1 && keys[0]==='query' && typeof args.query==='string'))return;
   if(action==='mail-brief-clear' && !keys.length)return;
+  if(action==='mail-brief-classify' && keys.length===2 && keys.includes('id') && keys.includes('value') &&
+    typeof args.id==='string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(args.id)&&progress.choices.includes(args.value))return;
   if(action==='mail-brief-priority' && keys.length===2 && keys.includes('id') && keys.includes('level') &&
     typeof args.id==='string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(args.id)&&insights.levels.includes(args.level))return;
   if(action==='mail-brief-schedule' && keys.length===1 && typeof args.on==='boolean')return;
@@ -68,7 +74,8 @@ async function perform(ctx,repo,{action,args,draft,clock=false}) {
   if(!allowed(ctx))return {ok:false,code:'NOT_ALLOWED'};
   validate(action,args);
   const at=ctx.now(), key=ctx.member+'/'+ctx.dept.id;
-  const plan=action==='mail-brief'?briefPlan(args.query??'',at):null;
+  const correcting=action==='mail-brief-classify';
+  const plan=action==='mail-brief'||correcting?briefPlan(args.query??'',at):null;
   const mark=action==='mail-brief-done'||action==='mail-brief-reopen';
   if(!mark&&working.has(key))return {ok:false,code:'BUSY'};
   if(!mark)working.add(key);
@@ -99,7 +106,10 @@ async function perform(ctx,repo,{action,args,draft,clock=false}) {
       return {ok:true};
     }
     if(mark){
-      await change(s=>work.setDone(s,args.id,action==='mail-brief-done'));
+      await change(s=>{
+        work.setDone(s,args.id,action==='mail-brief-done');
+        if(s.report)progress.remember(s,at,true);
+      });
       return {ok:true};
     }
     const state=await repo.line(async()=>read(ctx,scope,await repo.list()));
@@ -122,22 +132,67 @@ async function perform(ctx,repo,{action,args,draft,clock=false}) {
       if(work.trial(row.subject)||!row.inquiry || prohibited(ctx.dept,'auto-reply','draft-create'))throw fail('NOT_ALLOWED');
       return await draft(row.inquiry,scope.current,known);
     }
+    // Re-evaluate the whole conversation under the new rule before committing.
+    // An interrupted read must leave both the previous report and the rule intact.
+    const findTarget=report=>report?.items.find(r=>r.id===args.id)||
+      (args.value==='auto'&&report?.hiddenCorrections?.find(r=>r.id===args.id));
+    const target=correcting&&findTarget(state.report);
+    if(correcting){
+      if(!target?.correction||!state.report.weekScope||state.report.partial||work.trial(target.subject))throw fail('MAIL_NOT_FOUND');
+      progress.change(state,target,args.value);
+    }
     let report,items;
     const captured=new Map();
     try {
       const groups=await scope.collect(plan);
       check();
-      report=buildReport(plan,groups,at,captured);
+      const classify=progress.rules(state);
+      report=buildReport(plan,groups,at,captured,classify);
+      // The attachment setting describes this scan, even if the date range
+      // differs or a different folder could not be read.
+      report.fileCheck=groups.fileCheck===true;
+      if(plan.mode==='all'&&!plan.before&&plan.after===briefPlan('',at).after&&report.originals&&
+        report.originals.read===report.originals.total&&!report.partial){
+        // A different message can become the representative after a correction.
+        // Keep the other, corrected originals reachable without counting twice.
+        const represented=new Set(report.items.map(progress.reference));
+        const hidden=[];
+        for(const g of groups)for(const m of g.items){
+          const ref=progress.reference(m),correction=classify(m);
+          if(!ref||represented.has(ref)||m.folder!=='inbox'||correction==='auto'||work.trial(m.subject))continue;
+          represented.add(ref);
+          const {provider,sourceId,graphId,subject,date}=m;
+          const id=target&&ref===progress.reference(target)?target.id:require('node:crypto').randomUUID();
+          hidden.push({id,source:{provider,sourceId,graphId},subject:(subject||'제목 없음').slice(0,320),date,correction});
+        }
+        if(hidden.length)report.hiddenCorrections=hidden;
+      }
+      if(correcting){
+        if(report.partial||!report.originals)throw fail('MAIL_NETWORK');
+        const match=report.items.find(i=>progress.reference(i)===progress.reference(target));
+        if(!groups.some(g=>g.items.some(m=>m.folder==='inbox'&&progress.reference(m)===progress.reference(target))))
+          throw fail('MAIL_NOT_FOUND');
+        if(match&&target.id!==match.id){
+          if(captured.has(match.id)){captured.set(target.id,captured.get(match.id));captured.delete(match.id);}
+          match.id=target.id;
+        }
+      }
     } catch(e) {
       check();
-      if(['AUTH_CHANGED','NOT_ALLOWED','MAIL_CHANGED'].includes(e.code))throw e;
+      if(correcting||['AUTH_CHANGED','NOT_ALLOWED','MAIL_CHANGED'].includes(e.code))throw e;
       const code=['MAIL_CONNECT','MAIL_RECONNECT','MAIL_STORAGE','MAIL_CONFIG','MAIL_LIMIT'].includes(e.code)?e.code:'MAIL_NETWORK';
       await change(s=>{s.error=code;if(clock)s.retry=at+15*60_000;});
       return {ok:false,code};
     }
     await change(s=>{
       report.weekScope=plan.mode==='all'&&!plan.before&&plan.after===briefPlan('',at).after;
+      if(correcting){
+        const current=findTarget(s.report);
+        if(!current||current.correction!==target.correction||progress.reference(current)!==progress.reference(target))throw fail('MAIL_CHANGED');
+        progress.change(s,target,args.value);
+      }
       work.update(s,report,captured,report.weekScope);
+      progress.remember(s,at,correcting);
       items=work.project(s,at).items.filter(i=>i.status!=='시험 메일');
       s.error=null;s.retry=0;
       if(clock)s.through=slot;
