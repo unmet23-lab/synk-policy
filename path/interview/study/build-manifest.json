@@ -17,10 +17,10 @@
     "experiences/path-vr/interview/study/app.mjs": "2c8c87d3140ab2c88be4482e3f9ac2f1431942bd731c3bb62229ef9957d1e56d",
     "experiences/path-vr/interview/study/consent-mn.mjs": "428308f160119585bb9d8832cfad399005ec7a2caef9a12397ca8ec98d6c2a6e",
     "experiences/path-vr/interview/study/index.html": "99f990166f444ccea4c67b3c40cf17e5a4d947c34ff755e072d487ec43ba3944",
-    "experiences/path-vr/interview/study/interviewers-1280.webp": "fb728475228afb9bf7c346bd2d75a8719537bc349e03ae8a136f67e908368095",
-    "experiences/path-vr/interview/study/interviewers-720.webp": "0aea498915e8a9e5657eb2b35fd1a6415dcb7e0dba186d39203e5a4845aa234b",
+    "experiences/path-vr/interview/study/interviewers-1280.webp": "3f4f8f1af8290524ebe37d1e9847686ece8cc3dfa24f6b74ababe7abc47d9494",
+    "experiences/path-vr/interview/study/interviewers-720.webp": "41a1b789a1cc4e5c17396328ec975feb7ba9bec3152c9e10e53066b116e75fd3",
     "experiences/path-vr/interview/study/session.mjs": "51c94ea4ae2dab805ad8868f0330fe499f83022af8d8073f7f869d8ef2a2e8d4",
-    "experiences/path-vr/interview/study/study.css": "d8c0e753ecf9585fa9617ad379094a13decfdebab893f8426f937ffb6fbeab28",
+    "experiences/path-vr/interview/study/study.css": "9efe02a0ba26d7738ebcc93c1ec81e10adfd03be71761b00794871f42598b1a8",
     "experiences/synk-account/src/core.mjs": "fa34a9fb4c8715282f481c17c33428ae0d8bfe12ecb9d6d7d0a8d725c7a094b8",
     "experiences/synk-account/src/platform-entry.mjs": "48f39e2c57949005c5abe197b546e3518b8f3421e11b2b7b8786033b2e2712ac",
     "experiences/synk-account/src/product-account.mjs": "38111ca4a4f7c5f2161a0503d0797d235569cefd1492c77cacf979ae4b40ee5d"
@@ -28,7 +28,7 @@
   "files": {
     "index.html": {
       "bytes": 12444,
-      "sha256": "ebdc9ccab0c3077cc5ce11478eba3b9cf8164f5b80f2742c436cb8743ab995fd"
+      "sha256": "c5f3d3c8676fd6d2121f00b9af876f4e13e1f5c7eb413a115c32a4a40e122add"
     },
     "app.mjs": {
       "bytes": 111275,
@@ -36,15 +36,15 @@
     },
     "study.css": {
       "bytes": 24175,
-      "sha256": "d8c0e753ecf9585fa9617ad379094a13decfdebab893f8426f937ffb6fbeab28"
+      "sha256": "9efe02a0ba26d7738ebcc93c1ec81e10adfd03be71761b00794871f42598b1a8"
     },
     "interviewers-720.webp": {
-      "bytes": 40864,
-      "sha256": "0aea498915e8a9e5657eb2b35fd1a6415dcb7e0dba186d39203e5a4845aa234b"
+      "bytes": 51150,
+      "sha256": "41a1b789a1cc4e5c17396328ec975feb7ba9bec3152c9e10e53066b116e75fd3"
     },
     "interviewers-1280.webp": {
-      "bytes": 89706,
-      "sha256": "fb728475228afb9bf7c346bd2d75a8719537bc349e03ae8a136f67e908368095"
+      "bytes": 119260,
+      "sha256": "3f4f8f1af8290524ebe37d1e9847686ece8cc3dfa24f6b74ababe7abc47d9494"
     }
   }
 }
