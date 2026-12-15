@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.76",
-  "releaseId": "platform-preview-0.5.76",
-  "buildId": "20261215.20",
+  "version": "0.5.77",
+  "releaseId": "platform-preview-0.5.77",
+  "buildId": "20261215.21",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.76"
+    "version": "0.5.77"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "4bcbd4f28c0d31be3e4d07a2873857b178b2ba57864d28253d70f19b52b92885",
+  "sourceHash": "2d365f6a39c523e78d6cfeb15fe041af2ec765f8a4836ebbbf06c344d92ef078",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -1975,8 +1975,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 244880,
-      "sha256": "9d97443ac18ec95c41de7fd944fdc14e1f385f45af6e5eb568ddec5bd58889ab"
+      "bytes": 244985,
+      "sha256": "2cb6cb124178b3afd48d708ce72e53d010d4e86de73d708b98346fbafe0120ba"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -2799,9 +2799,19 @@
       "sha256": "70998565e8e0ae26804f6ad26f2a66804bf02a6a773edc469b9b50dd81353e82"
     },
     {
+      "path": "src/solio-cake-inbox.cjs",
+      "bytes": 6269,
+      "sha256": "0f556125fff4e4d777fedcb8a25b64f845847870ce139c35ffcd29b9d2017f57"
+    },
+    {
       "path": "src/solio-cake-inquiry.cjs",
       "bytes": 11968,
       "sha256": "2418e72135734ba509f8e12ca08242690535e6afff6aec4475264dc6fc5983b8"
+    },
+    {
+      "path": "src/solio-cake-labels.json",
+      "bytes": 7558,
+      "sha256": "1ab725948f3db95863daf352b0dbbed8586ef1eb0c53c0183839f82597689620"
     },
     {
       "path": "src/solio-canon.cjs",
@@ -3020,8 +3030,8 @@
     },
     {
       "path": "src/solio-ops-host.cjs",
-      "bytes": 19782,
-      "sha256": "ebb6afb34fd79f807be64152d280e14ced544e4bfd81a1f37dfe56dfdd04ddd3"
+      "bytes": 21562,
+      "sha256": "959b93ee4f19eca4e7e2774550fac05ffc511743649b468e4bb2e0be24601669"
     },
     {
       "path": "src/solio-ops-pack-excel.cjs",
