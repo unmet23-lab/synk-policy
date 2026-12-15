@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.75",
-  "releaseId": "platform-preview-0.5.75",
-  "buildId": "20261215.19",
+  "version": "0.5.76",
+  "releaseId": "platform-preview-0.5.76",
+  "buildId": "20261215.20",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.75"
+    "version": "0.5.76"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "1a8c5e04fe200be5aa9510a75e848e75c7b461987d627de788f0a616e10c08d5",
+  "sourceHash": "4bcbd4f28c0d31be3e4d07a2873857b178b2ba57864d28253d70f19b52b92885",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -590,8 +590,8 @@
     },
     {
       "path": "renderer/office-auto-reply-room.mjs",
-      "bytes": 68217,
-      "sha256": "f68ffc8206fb8654a9051b24037c64810683b32a0e1989c32ccba5bbb15fe67a"
+      "bytes": 70488,
+      "sha256": "1f68ceee1cbf037a300fd684027be5c304a56afdd8e6de0a6c8e3984f8ecee42"
     },
     {
       "path": "renderer/office-auto-reply-view.mjs",
@@ -780,8 +780,8 @@
     },
     {
       "path": "renderer/office-mail-brief-view.mjs",
-      "bytes": 37270,
-      "sha256": "d8775dc68051c28819cd2c4163fd7a81df52b62c5dae1ff4353ef7eea70b5a4c"
+      "bytes": 46574,
+      "sha256": "10efe3cedd249a2f34f35c13247e1a5023711c7f02832c4eb1464f84f61233da"
     },
     {
       "path": "renderer/office-mail-model.mjs",
@@ -1975,8 +1975,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 244772,
-      "sha256": "3479cf59d0caa6867e44e26fa2997b650708ec9b8095226684f85e5e63c73e72"
+      "bytes": 244880,
+      "sha256": "9d97443ac18ec95c41de7fd944fdc14e1f385f45af6e5eb568ddec5bd58889ab"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -2295,23 +2295,23 @@
     },
     {
       "path": "src/office-mail-actions.cjs",
-      "bytes": 22614,
-      "sha256": "c9858b0cb2583df98e69c1feb395bbbdb569df75f229ac4ddbdf7cdb0223ec47"
+      "bytes": 35143,
+      "sha256": "73db21dacf2eba63444017ea7afd19c9674bfb15019af2e7d63be5b41b580d68"
     },
     {
       "path": "src/office-mail-api.cjs",
-      "bytes": 78247,
-      "sha256": "b846d89bca5f78a45c7bf13b02ce65611ba0ee2e966be6eca5ee18d26a1b8ec9"
+      "bytes": 78300,
+      "sha256": "ebf343b8c6af81f22c7c8b7d237090053034c8ee83b2cb28b64e79ea958327dc"
     },
     {
       "path": "src/office-mail-brief-service.cjs",
-      "bytes": 8203,
-      "sha256": "182735e4fbe6f6e5a5820cb4816f5a0c9253033b637c380d8f38b8ddde50d38d"
+      "bytes": 10609,
+      "sha256": "231347ddbeb0c78d7be6a0d793c5a94309e20f7e25751db542541adbdfc4a442"
     },
     {
       "path": "src/office-mail-brief.cjs",
-      "bytes": 37230,
-      "sha256": "3c4d9d3ab1a024ceb2ff11c669f10ddb5649cdff7f51ebfdf90fbb07d367e8cc"
+      "bytes": 37436,
+      "sha256": "309cda0203b9dbb88709941a8e094e7cdfbb2294aae88df45cc4d4bff11ed92d"
     },
     {
       "path": "src/office-mail-calendar.cjs",
@@ -2360,8 +2360,8 @@
     },
     {
       "path": "src/office-mail.cjs",
-      "bytes": 32636,
-      "sha256": "083dc90fac3d813d35bdb9aa95df14e7b325eae90e752413658a436542dc1fb3"
+      "bytes": 33063,
+      "sha256": "85754c47cecd686dbd8e2673cae6a401c6683b33f61db19f32045f1a17a602b8"
     },
     {
       "path": "src/office-market-demand-evidence.cjs",
@@ -2395,8 +2395,8 @@
     },
     {
       "path": "src/office-packaged-mail.cjs",
-      "bytes": 4806,
-      "sha256": "909fb48708c4b81673670b261f0953534c8312dbaf8401bec244a0f53396bf14"
+      "bytes": 4921,
+      "sha256": "3bd10df04eea462289ff16d847e32d41c2eb8f2467b432a2591065ae99d04297"
     },
     {
       "path": "src/office-page-extract.cjs",
@@ -2815,8 +2815,8 @@
     },
     {
       "path": "src/solio-chief-mail.cjs",
-      "bytes": 8635,
-      "sha256": "23bae93ad2dcf54ac6b818f79347e880419326afd8d7399125bac24784f473e8"
+      "bytes": 10578,
+      "sha256": "a852cef96d03193da3fd58487f215dae8bc383d08a6b082dce5dd2e527efc3a6"
     },
     {
       "path": "src/solio-chief-planner.cjs",
