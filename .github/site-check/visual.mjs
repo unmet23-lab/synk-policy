@@ -166,6 +166,13 @@ async function captureLayers(page, route) {
   const canvas = backdrop ? `canvas:not(${backdrop})` : 'canvas';
   const innerMasks = [];
   let frame = 'iframe', layerError = null;
+  if (route === '/world/korean-racing/') {
+    // lobby.js는 준비가 끝나면 상태 문구를 숨기고 실패하면 그 안에 다시 열기 단추를 붙인다.
+    try {
+      await page.waitForFunction(() => Boolean(document.querySelector('#world-status[hidden], #world-status button')), null, {timeout: 20000});
+      if (!await page.locator('#world-status[hidden]').count()) layerError = '한국어 레이싱 준비에 실패했다';
+    } catch { layerError = '한국어 레이싱 준비를 확인하지 못했다'; }
+  }
   if (route === '/world/world-front/') {
     // placeSpot은 장면에 따라 1.3초 또는 1.65초 뒤에 이름표를 켠다. 이름표 없는 장면은 바로 찍는다.
     try {

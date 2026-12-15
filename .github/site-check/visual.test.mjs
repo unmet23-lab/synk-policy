@@ -362,3 +362,39 @@ test('WORLD 이름표가 늦게 켜지면 켜진 그림을 남기고 끝내 안 
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(shotsDir, 'manifest.json'), 'utf8')).shots, {});
   if (axeSource) assert.equal(r.a11y.checked, 2);
 });
+
+test('레이싱은 준비 문구가 사라지고 찍으며 다시 열기 상태는 비교 기준에서 제외한다', async t => {
+  if (!browser) return t.skip('플레이라이트가 없다');
+  let fail = false;
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+    res.end('<!doctype html><html lang="ko"><title>레이싱</title><main><p id="world-status">' +
+      (fail ? '<button>다시 열기</button></p>' :
+        '준비 중</p><script>setTimeout(()=>{document.getElementById("world-status").hidden=true;' +
+        'document.body.style.background="black"},2200)</script>') + '</main></html>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const shotsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-ride-'));
+  t.after(() => fs.rmSync(shotsDir, {recursive: true, force: true}));
+  const opts = {browser, base: 'http://127.0.0.1:' + server.address().port, route: '/world/korean-racing/',
+    device: VISUAL_DEVICES.find(d => d.key === 'mobile'), shotsDir, axeSource};
+  const ready = await capturePage(opts);
+  assert.equal(ready.unstable, false);
+  const view = await browser.newPage();
+  t.after(() => view.context().close());
+  assert.ok(await view.evaluate(async data => {
+    const img = new Image();
+    img.src = 'data:image/jpeg;base64,' + data;
+    await img.decode();
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    return ctx.getImageData(80, 80, 1, 1).data[0] < 10;
+  }, fs.readFileSync(path.join(shotsDir, ready.shot.file)).toString('base64')), '준비가 끝난 검은 배경');
+  fail = true;
+  const failed = await capturePage(opts);
+  assert.match(failed.layerError, /레이싱 준비에 실패/);
+  assert.ok(failed.unstable);
+  assert.deepEqual(shotsManifest([failed]).shots, {});
+  if (axeSource) assert.ok(Array.isArray(failed.axe));
+});
