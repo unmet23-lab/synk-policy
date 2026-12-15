@@ -1,0 +1,1638 @@
+import { createOpportunity } from './solio-opportunity-view.mjs';
+
+const COPY = {
+  product: '솔리오 AI 업무 환경 세팅은 한 번 490,000원이며 월 결제가 없습니다. 로그인한 사업 정보 화면에서 바로 신청할 수 있습니다.',
+  scope: '업종과 상품에 맞춘 5가지 사업 정보 초기 설정, 최근 공고 일부 확인과 손익 계산, 신청 초안과 기기 내 저장, 공고 검토용 맞춤 업무 지침과 준비 목록을 제공합니다. 다시 쓸 수 있는 업무 자료 복사와 첫날, 7일, 30일 방문 시 셀프 점검도 포함됩니다.',
+  preserve: '기존 무료 정보와 공고 대조 기능, 독자 혜택은 그대로 유지됩니다. 기존에 입력한 정보는 덮어쓰지 않습니다.',
+  account: '기기별 정보는 이 PC에만 저장되고 결제는 로그인한 계정에 연결됩니다.',
+  excluded: '자동 접수, 심사 결과 보장, 외부 AI 사용료, 별도 연동 작업, 지속 대행은 제공하지 않습니다.',
+  sales_closed: '가맹 완료 전까지 실제 판매가 중지되어 있습니다. 정식 판매가 열리면 이 화면에서 결제할 수 있습니다.',
+  test_only: '테스트 전용 화면입니다. 실제 결제는 이루어지지 않습니다.',
+  consent: '결제 전 제공 범위와 이용, 취소, 환불 안내를 모두 확인했으며 이에 동의합니다.',
+  delayed: '결제 연결이 지연되고 있습니다. 잠시 후 다시 확인해 주세요.',
+  declined: '결제가 거절되었습니다. 결제 수단을 확인한 뒤 다시 시도해 주세요.',
+  checked: '결제 상태 점검이 완료되었습니다. 화면 안내에 따라 진행해 주세요.',
+  canceled_fact: '이미 취소된 결제입니다.',
+  completed: '솔리오 AI 업무 환경 세팅 구입이 완료되었습니다. 사업 정보 화면에서 세팅 자료를 확인해 주세요.',
+  requery: '결제 결과가 바로 보이지 않으면 재조회를 눌러 최신 상태를 확인해 주세요.',
+  aftercare: '업무 지침과 준비 목록은 앱에서 텍스트로 복사해 다시 쓸 수 있습니다. 적용 후 첫날, 7일, 30일 셀프 점검으로 사후 관리를 이어가 주세요.',
+  below: '무료 공고 대조와 기존 사업 정보 편집 기능은 바로 아래에서 그대로 이용할 수 있습니다.',
+  practice_guide: '구매 전에 웹 계산기에서 업종 예시로 먼저 체험해 보세요. 웹 계산기는 입력값을 저장하지 않는 가상 예시이며 아래 기존 무료 공고 대조 기능과는 별개로 구분됩니다.',
+  flow_preview: '구매한 뒤에는 내 사업 조건과 원가를 설정하고 첫 업무 한 건을 저장해 다음 날 그대로 이어 쓸 수 있습니다. 아래 기존 사업 정보 편집기에서 언제든 다시 설정할 수 있으며 이미 저장한 업무 목록은 그대로 남습니다.',
+  setup_intro: '결제 확인이 끝났습니다. 내 사업 조건과 원가를 먼저 설정해 주세요. 기존 사업 정보 편집기에서 언제든 고칠 수 있습니다.',
+  reuse_flow: '첫 업무 한 건을 저장해 보세요. 다음 날 앱을 열면 저장한 업무를 그대로 이어 쓸 수 있습니다. 사업 정보를 다시 설정해도 이미 저장한 업무 목록은 그대로 남습니다.',
+  refund_ask: '환불 신청을 접수할까요. 신청이 접수되어도 바로 승인되거나 돈이 들어오지 않습니다. 담당자가 결제 내역을 따로 확인한 뒤 처리하며 진행 상태는 이 화면에서 확인할 수 있습니다.',
+  refund_consent: '환불 신청이 바로 승인되거나 즉시 입금되지 않으며 담당자가 결제 내역을 따로 확인한 뒤 처리한다는 안내에 동의합니다.',
+  hold_detail: '부분취소나 확인이 필요한 내역이 있어 처리를 보류했습니다. 담당자가 결제 기록을 확인한 뒤 상태를 반영하므로 재조회로 확인해 주세요.',
+  reorder_guide: '이미 취소된 결제입니다. 전액 취소가 확실히 확인된 건만 다시 주문할 수 있습니다. 이전 결제창은 쓸 수 없으며 새 약관과 안내에 따로 동의해야 새 주문을 엽니다.',
+  reorder_consent: '이전 주문과 별도로 최신 제공 범위와 이용, 취소, 환불 안내를 모두 확인했으며 새 주문 결제에 동의합니다.',
+  reorder_blocked: '부분취소이거나 전액 취소가 확인되지 않은 내역, 판매 중지 상태에서는 재결제를 진행할 수 없습니다. 최신 상태 확인이 필요하면 재조회를 눌러 주세요.',
+};
+
+const CSS = `#solio-starter{--st-bg:#ffffff;--st-sub:#f7f8fa;--st-bd:#d0d5dd;--st-fg:#111827;--st-mu:#4b5563;--st-ac:#0f172a;--st-er:#b42318;--st-ok:#067647;box-sizing:border-box;width:100%;margin:0 0 12px;border:1px solid var(--st-bd);border-radius:0;background:var(--st-bg);color:var(--st-fg);font-size:13px;line-height:1.55}
+@media (prefers-color-scheme:dark){#solio-starter{--st-bg:#14171c;--st-sub:#1b2028;--st-bd:#2e3642;--st-fg:#f3f4f6;--st-mu:#9ca3af;--st-ac:#e5e7eb;--st-er:#f97066;--st-ok:#47cd89}}
+:is([data-theme="dark"],[data-color-mode="dark"],.dark,.theme-dark) #solio-starter{--st-bg:#14171c;--st-sub:#1b2028;--st-bd:#2e3642;--st-fg:#f3f4f6;--st-mu:#9ca3af;--st-ac:#e5e7eb;--st-er:#f97066;--st-ok:#47cd89}
+:is([data-theme="light"],[data-color-mode="light"],.light,.theme-light) #solio-starter{--st-bg:#ffffff;--st-sub:#f7f8fa;--st-bd:#d0d5dd;--st-fg:#111827;--st-mu:#4b5563;--st-ac:#0f172a;--st-er:#b42318;--st-ok:#067647}
+#solio-starter *,#solio-starter *::before,#solio-starter *::after{box-sizing:border-box;border-radius:0}
+#solio-starter [hidden]{display:none!important}
+#solio-starter>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;cursor:pointer;user-select:none;font-weight:600;list-style:none}
+#solio-starter>summary::-webkit-details-marker{display:none}
+#solio-starter[open]>summary{border-bottom:1px solid var(--st-bd);background:var(--st-sub)}
+#solio-starter .sst-badge{padding:2px 8px;border:1px solid var(--st-bd);font-size:12px;font-weight:500;color:var(--st-mu);background:var(--st-bg)}
+#solio-starter .sst-body{display:flex;flex-direction:column;gap:10px;padding:12px}
+#solio-starter .sst-box{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--st-bd);background:var(--st-sub)}
+#solio-starter .sst-test{padding:8px 10px;border:1px solid var(--st-ac);font-weight:600}
+#solio-starter .sst-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;width:100%}
+#solio-starter .sst-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+#solio-starter .sst-guide{width:100%;min-height:132px;resize:vertical;font-family:inherit}
+#solio-starter .sst-act{display:flex;flex-direction:column;gap:4px}
+#solio-starter .sst-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#solio-starter .sst-check{display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+#solio-starter .sst-fb{margin:0;font-size:12px;color:var(--st-mu)}
+#solio-starter .sst-fb[data-tone="err"]{color:var(--st-er)}
+#solio-starter .sst-fb[data-tone="ok"]{color:var(--st-ok)}
+#solio-starter :is(.sst-body,.sst-box,.sst-act,.sst-row,.sdz-note){min-width:0;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+#solio-starter .sdz-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;min-width:0}
+#solio-starter .sdz-btn{max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#solio-starter :is(button,.sdz-btn,.sdz-input,.sdz-select,input,textarea):focus-visible{outline:2px solid var(--st-ac);outline-offset:1px}
+#solio-starter>summary:focus-visible{outline:2px solid var(--st-ac);outline-offset:-2px}
+#portal-entry .room-design #solio-starter{--st-bg:#ffffff;--st-sub:#f7f8fa;--st-bd:#d0d5dd;--st-fg:#111827;--st-mu:#4b5563;--st-ac:#0f172a;--st-er:#b42318;--st-ok:#067647;color-scheme:light;display:block;align-self:stretch;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0 0 12px;padding:0;border:1px solid var(--st-bd);border-radius:0;background:var(--st-bg);color:var(--st-fg);font-size:13px;line-height:1.55}
+@media (prefers-color-scheme:dark){#portal-entry .room-design #solio-starter{--st-bg:#14171c;--st-sub:#1b2028;--st-bd:#2e3642;--st-fg:#f3f4f6;--st-mu:#9ca3af;--st-ac:#e5e7eb;--st-er:#f97066;--st-ok:#47cd89;color-scheme:dark}}
+#portal-entry .room-design #solio-starter:is([data-theme="dark"],[data-theme="dark"] *,[data-color-mode="dark"],[data-color-mode="dark"] *,.dark,.dark *,.theme-dark,.theme-dark *){--st-bg:#14171c;--st-sub:#1b2028;--st-bd:#2e3642;--st-fg:#f3f4f6;--st-mu:#9ca3af;--st-ac:#e5e7eb;--st-er:#f97066;--st-ok:#47cd89;color-scheme:dark}
+#portal-entry .room-design #solio-starter:is([data-theme="light"],[data-theme="light"] *,[data-color-mode="light"],[data-color-mode="light"] *,.light,.light *,.theme-light,.theme-light *){--st-bg:#ffffff;--st-sub:#f7f8fa;--st-bd:#d0d5dd;--st-fg:#111827;--st-mu:#4b5563;--st-ac:#0f172a;--st-er:#b42318;--st-ok:#067647;color-scheme:light}
+#portal-entry .room-design #solio-starter *,#portal-entry .room-design #solio-starter *::before,#portal-entry .room-design #solio-starter *::after{box-sizing:border-box;border-radius:0}
+#portal-entry .room-design #solio-starter [hidden],#portal-entry .room-design #solio-starter:not([open])>:not(summary){display:none!important}
+#portal-entry .room-design #solio-starter>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;width:100%;min-width:0;margin:0;padding:10px 12px;border:0;background:var(--st-bg);color:var(--st-fg);font-size:13px;font-weight:600;line-height:1.45;cursor:pointer;user-select:none;list-style:none;word-break:keep-all;overflow-wrap:anywhere}
+#portal-entry .room-design #solio-starter>summary::-webkit-details-marker{display:none}
+#portal-entry .room-design #solio-starter>summary::marker{content:""}
+#portal-entry .room-design #solio-starter>summary:hover{background:var(--st-sub)}
+#portal-entry .room-design #solio-starter[open]>summary{border-bottom:1px solid var(--st-bd);background:var(--st-sub);color:var(--st-fg)}
+#portal-entry .room-design #solio-starter .sst-badge{display:inline-flex;align-items:center;max-width:100%;margin:0;padding:2px 8px;border:1px solid var(--st-bd);background:var(--st-bg);color:var(--st-mu);font-size:12px;font-weight:500;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+#portal-entry .room-design #solio-starter .sst-body{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;max-width:100%;min-width:0;margin:0;padding:12px;background:var(--st-bg);color:var(--st-fg)}
+#portal-entry .room-design #solio-starter .sst-box{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;margin:0;padding:10px;border:1px solid var(--st-bd);background:var(--st-sub);color:var(--st-fg);overflow-wrap:anywhere}
+#portal-entry .room-design #solio-starter .sst-test{width:100%;min-width:0;margin:0;padding:8px 10px;border:1px solid var(--st-ac);background:var(--st-sub);color:var(--st-fg);font-weight:600;overflow-wrap:anywhere}
+#portal-entry .room-design #solio-starter .sst-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;width:100%;min-width:0}
+#portal-entry .room-design #solio-starter .sst-field{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;margin:0;color:var(--st-fg)}
+#portal-entry .room-design #solio-starter .sdz-label{margin:0;color:var(--st-mu);font-family:inherit;font-size:12px;font-weight:500;line-height:1.4}
+#portal-entry .room-design #solio-starter .sdz-label.missing::after{background:var(--st-er);border-radius:0}
+#portal-entry .room-design #solio-starter .sst-act{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;margin:0}
+#portal-entry .room-design #solio-starter .sdz-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;min-width:0;margin:0}
+#portal-entry .room-design #solio-starter .sst-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;margin:0;color:var(--st-fg);overflow-wrap:anywhere}
+#portal-entry .room-design #solio-starter .sst-check{display:flex;align-items:flex-start;gap:8px;width:100%;min-width:0;margin:0;color:var(--st-fg);cursor:pointer;overflow-wrap:anywhere}
+#solio-starter :is(.sst-check,.sst-check *,.sst-test,.sst-test *),#portal-entry .room-design #solio-starter :is(.sst-check,.sst-check *,.sst-test,.sst-test *){word-break:keep-all;overflow-wrap:anywhere}
+#portal-entry .room-design #solio-starter .sst-check input[type="checkbox"]{appearance:auto;display:inline-block;width:16px;height:16px;margin:2px 0 0;padding:0;flex:0 0 auto;accent-color:var(--st-ac);cursor:pointer}
+#portal-entry .room-design #solio-starter .sst-check input[type="checkbox"]:disabled{cursor:not-allowed}
+#portal-entry .room-design #solio-starter .sdz-note{margin:0;color:var(--st-fg);font-family:inherit;font-size:13px;font-weight:400;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#portal-entry .room-design #solio-starter .sdz-note.sdz-warn{color:var(--st-er)}
+#portal-entry .room-design #solio-starter .sst-fb{margin:0;color:var(--st-mu);font-size:12px;line-height:1.5}
+#portal-entry .room-design #solio-starter .sst-fb[data-tone="err"]{color:var(--st-er)}
+#portal-entry .room-design #solio-starter .sst-fb[data-tone="ok"]{color:var(--st-ok)}
+#portal-entry .room-design #solio-starter :is(.sdz-input,.sdz-select){display:block;width:100%;max-width:100%;min-width:0;margin:0;padding:8px 10px;border:1px solid var(--st-bd);border-radius:0;background:var(--st-bg);color:var(--st-fg);-webkit-text-fill-color:var(--st-fg);caret-color:var(--st-fg);font:inherit;font-size:13px;line-height:1.5}
+#portal-entry .room-design #solio-starter .sdz-input::placeholder{color:var(--st-mu);-webkit-text-fill-color:var(--st-mu);opacity:1}
+#portal-entry .room-design #solio-starter textarea.sdz-input{min-height:64px;resize:vertical}
+#portal-entry .room-design #solio-starter .sst-guide{width:100%;min-height:132px;resize:vertical;font-family:inherit}
+#portal-entry .room-design #solio-starter :is(.sdz-input,.sdz-select):hover:not(:disabled){border-color:var(--st-ac)}
+#portal-entry .room-design #solio-starter .sdz-input[readonly]{background:var(--st-bg);color:var(--st-fg);-webkit-text-fill-color:var(--st-fg);border-color:var(--st-bd)}
+#portal-entry .room-design #solio-starter :is(.sdz-input,.sdz-select)[aria-invalid="true"]{border-color:var(--st-er)}
+#portal-entry .room-design #solio-starter :is(.sdz-input,.sdz-select):disabled{background:var(--st-sub);border-color:var(--st-bd);color:var(--st-mu);-webkit-text-fill-color:var(--st-mu);opacity:1;cursor:not-allowed}
+#portal-entry .room-design #solio-starter .sdz-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:36px;height:auto;max-width:100%;margin:0;padding:8px 14px;border:1px solid var(--st-bd);border-radius:0;background:var(--st-bg);color:var(--st-fg);-webkit-text-fill-color:var(--st-fg);font:inherit;font-size:13px;font-weight:600;line-height:1.35;text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
+#portal-entry .room-design #solio-starter .sdz-btn:hover:not(:disabled),#portal-entry .room-design #solio-starter .sdz-btn:active:not(:disabled){background:var(--st-sub);border-color:var(--st-ac);color:var(--st-fg);-webkit-text-fill-color:var(--st-fg)}
+#portal-entry .room-design #solio-starter .sdz-btn.sdz-main{min-height:38px;padding:8px 18px;background:var(--st-ac);border-color:var(--st-ac);color:var(--st-bg);-webkit-text-fill-color:var(--st-bg)}
+#portal-entry .room-design #solio-starter .sdz-btn.sdz-main:hover:not(:disabled),#portal-entry .room-design #solio-starter .sdz-btn.sdz-main:active:not(:disabled){background:var(--st-fg);border-color:var(--st-fg);color:var(--st-bg);-webkit-text-fill-color:var(--st-bg)}
+#portal-entry .room-design #solio-starter :is(.sdz-btn,.sdz-btn.sdz-main):disabled{background:var(--st-sub);border-color:var(--st-bd);color:var(--st-mu);-webkit-text-fill-color:var(--st-mu);opacity:1;cursor:not-allowed}
+#portal-entry .room-design #solio-starter :is(button,.sdz-btn,.sdz-input,.sdz-select,input,textarea):focus-visible{outline:2px solid var(--st-ac);outline-offset:1px;border-color:var(--st-ac)}
+#portal-entry .room-design #solio-starter>summary:focus-visible{outline:2px solid var(--st-ac);outline-offset:-2px}`;
+
+const FIELDS = [
+  ['brand', '상호 또는 브랜드명', '1~64자 입력'],
+  ['industry', '업종', '1~64자 입력'],
+  ['product', '대표 상품 또는 서비스', '1~64자 입력'],
+  ['price', '대표 가격(원)', '1~1000000000 정수'],
+  ['target', '주요 고객층', '1~64자 입력'],
+];
+
+const BADGES = {
+  closed: '판매 준비 중',
+  offer: '신청 가능 490,000원',
+  pending: '결제 확인 중',
+  failed: '결제 재시도 가능',
+  hold: '결제 확인 보류',
+  cancelled: '결제 취소됨',
+  paid: '구입 완료, 업무 지침 제공',
+};
+
+const TERMS_RE = /^starter-v[1-9][0-9]{0,5}$/;
+const ORDER_REF_RE = /^[0-9a-f]{64}$/;
+const RECEIPT_RE = /^[A-Za-z0-9]{1,128}$/;
+
+function parseTermsVersion(raw) {
+  return typeof raw === 'string' && TERMS_RE.test(raw) ? raw : '';
+}
+
+function parseOrderRef(raw) {
+  return typeof raw === 'string' && ORDER_REF_RE.test(raw) ? raw : '';
+}
+
+function parseRefundReceipt(raw) {
+  return typeof raw === 'string' && RECEIPT_RE.test(raw) ? raw : '';
+}
+
+function parseRequestedAt(raw) {
+  const num = typeof raw === 'number' ? raw : (typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  const ms = Math.trunc(num);
+  return ms > 0 && !Number.isNaN(new Date(ms).getTime()) ? ms : 0;
+}
+
+function formatRequestedAt(raw) {
+  const ms = parseRequestedAt(raw);
+  if (!ms) return '';
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}년 ${pad(d.getMonth() + 1)}월 ${pad(d.getDate())}일 ${pad(d.getHours())}시 ${pad(d.getMinutes())}분 ${pad(d.getSeconds())}초`;
+}
+
+function mapErr(kind, raw) {
+  const c = String(raw || '').toLowerCase();
+  if (kind !== 'practice' && kind !== 'refund' && /closed|disabled/.test(c)) return COPY.sales_closed;
+  if (kind === 'refund' && /confirm|consent/.test(c)) return '환불 신청 전 확인 안내에 먼저 체크한 뒤 다시 진행해 주세요.';
+  if (kind !== 'terms' && kind !== 'practice' && kind !== 'refund' && /consent|terms/.test(c)) {
+    return kind === 'reorder'
+      ? '새 약관과 재구매 안내 확인 및 별도 동의가 필요합니다. 동의란에 다시 체크한 뒤 진행해 주세요.'
+      : '결제 전 안내 확인과 동의가 필요합니다. 동의란에 체크한 뒤 다시 진행해 주세요.';
+  }
+  if ((kind === 'order' || kind === 'reorder' || kind === 'state') && /declin|reject|card|fail/.test(c)) return COPY.declined;
+  if (kind !== 'refund' && /cancel/.test(c)) {
+    return kind === 'reorder'
+      ? '전액 취소 확인이 끝나지 않았거나 재구매 대상이 아니어서 새 주문을 열 수 없습니다. 재조회로 상태를 확인해 주세요.'
+      : COPY.canceled_fact;
+  }
+  if (/hold|block|review/.test(c)) return '결제 확인이 보류되었습니다. 추가 결제를 멈추고 잠시 후 재조회로 상태를 확인해 주세요.';
+  if (/version|conflict|stale|exist|already/.test(c)) return '화면 정보가 갱신되었습니다. 재조회를 눌러 최신 상태를 불러온 뒤 다시 진행해 주세요.';
+  if (/auth|login|session|stamp/.test(c)) return '로그인 연결을 다시 확인해야 합니다. 사업 정보 화면을 새로 불러온 뒤 다시 시도해 주세요.';
+  if (/delay|timeout|net/.test(c)) return COPY.delayed;
+  if (kind === 'practice') return '웹 계산기를 열지 못했습니다. 잠시 후 구매 전 체험 단추를 다시 눌러 주세요.';
+  if (kind === 'refund') return '환불 신청을 접수하지 못했습니다. 잠시 후 재조회로 상태를 확인한 뒤 다시 시도해 주세요.';
+  if (kind === 'reorder') return '재구매 결제창을 열지 못했습니다. 잠시 후 재조회로 상태를 확인한 뒤 다시 시도해 주세요.';
+  if (kind === 'terms') return '이용, 취소, 환불 안내를 열지 못했습니다. 잠시 후 안내 단추를 다시 눌러 주세요.';
+  if (kind === 'order') return '결제창을 열지 못했습니다. 잠시 후 다시 시도하거나 재조회로 상태를 확인해 주세요.';
+  if (kind === 'setup') return '초기 사업 정보를 저장하지 못했습니다. 입력 항목을 확인한 뒤 다시 확정을 눌러 주세요.';
+  if (kind === 'check') return '셀프 점검을 기록하지 못했습니다. 잠시 후 점검 완료 단추를 다시 눌러 주세요.';
+  return '상태 조회에 실패했습니다. 잠시 후 재조회를 눌러 다시 확인해 주세요.';
+}
+
+function el(doc, tag, cls, text) {
+  const n = doc.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function clearNode(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+
+export function createStarter({ doc, api, get, reload } = {}) {
+  if (!doc || typeof api?.run !== 'function') {
+    return { render: () => null, sync() {}, reset() {}, dispose() {} };
+  }
+
+  let root = null, badgeEl = null, bodyEl = null, consentRow = null, consentBox = null;
+  let refundConsentRow = null, refundConsentBox = null, reorderConsentRow = null, reorderConsentBox = null;
+  let setupBox = null, setupLockNote = null, guideArea = null, pendingNoteEl = null;
+  let curStamp = '', dataVersion = undefined, attemptedVersion = undefined, data = null, loadErr = '';
+  let epoch = 0, reqSeq = 0, busyAction = '', polling = false, pollTimer = null, pollCount = 0, pollHalted = false;
+  let fetched = false, syncingReload = false, retryPending = false, busySyncQueued = false, consent = false, termsVersion = '', termsNotice = '';
+  let refundConsent = false, reorderConsent = false;
+  let paintedPhase = '', paintedTest = false, paintedReceipt = '', paintedRequestedAt = 0, oppMounted = false, painting = false;
+  let notes = {}, btns = {}, fbs = {}, inputs = {};
+
+  const readInfo = () => (typeof get === 'function' ? get() || {} : {});
+  const canUseOpp = (info = readInfo()) => Boolean(info.stamp && info.stamp === curStamp && data?.phase === 'paid' && !data?.needsSetup && (syncingReload || info.version === dataVersion));
+  const opp = createOpportunity({
+    doc,
+    api,
+    get: () => {
+      const info = readInfo();
+      const ok = canUseOpp(info);
+      return {
+        stamp: ok ? info.stamp : '',
+        version: info.version,
+        active: Boolean(ok && info.active),
+        dirty: Boolean(info.dirty),
+        busy: Boolean(info.busy || busyAction || polling || syncingReload),
+      };
+    },
+  });
+
+  function ensureStyle() {
+    if (doc.getElementById?.('solio-starter-style')) return;
+    const target = doc.head || doc.documentElement;
+    if (!target?.appendChild) return;
+    const st = el(doc, 'style');
+    st.id = 'solio-starter-style';
+    st.textContent = CSS;
+    target.appendChild(st);
+  }
+
+  function stopPoll() {
+    if (pollTimer !== null) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function setNote(key, tone, text) {
+    if (text) notes[key] = { tone, text };
+    else delete notes[key];
+    const fb = fbs[key];
+    if (fb) {
+      fb.hidden = !text;
+      fb.textContent = text || '';
+      if (tone) fb.setAttribute('data-tone', tone);
+    }
+  }
+
+  function syncFeedbacks() {
+    Object.keys(fbs).forEach((k) => {
+      const fb = fbs[k];
+      if (!fb) return;
+      const cur = notes[k];
+      fb.hidden = !cur?.text;
+      fb.textContent = cur?.text || '';
+      if (cur?.tone) fb.setAttribute('data-tone', cur.tone);
+      else fb.removeAttribute?.('data-tone');
+    });
+  }
+
+  function canReorderNow(d = data) {
+    return Boolean(
+      d &&
+      d.phase === 'cancelled' &&
+      d.canReorder === true &&
+      parseOrderRef(d.orderRef) &&
+      parseTermsVersion(termsVersion),
+    );
+  }
+
+  function clearOrderConsent() {
+    consent = false;
+    if (consentBox) consentBox.checked = false;
+  }
+
+  function clearRefundConsent(clearMsg = false) {
+    refundConsent = false;
+    if (refundConsentBox) refundConsentBox.checked = false;
+    if (clearMsg) delete notes.refund;
+  }
+
+  function clearReorderConsent(clearMsg = false) {
+    reorderConsent = false;
+    if (reorderConsentBox) reorderConsentBox.checked = false;
+    if (clearMsg) delete notes.reorder;
+  }
+
+  function syncControls(info = readInfo()) {
+    const locked = Boolean(busyAction);
+    const orderLocked = locked || !parseTermsVersion(termsVersion);
+    const reorderLocked = locked || !canReorderNow();
+    Object.keys(btns).forEach((k) => {
+      if (btns[k]) btns[k].disabled = k === 'order' ? orderLocked : k === 'reorder' ? reorderLocked : locked;
+    });
+    if (consentBox) consentBox.disabled = locked;
+    if (refundConsentBox) refundConsentBox.disabled = locked;
+    if (reorderConsentBox) reorderConsentBox.disabled = reorderLocked;
+    const editing = Boolean(info.dirty || info.busy);
+    const inputLocked = editing || busyAction === 'setup';
+    Object.values(inputs).forEach((inp) => {
+      if (inp) inp.disabled = inputLocked;
+    });
+    if (setupLockNote) {
+      setupLockNote.hidden = !editing;
+      setupLockNote.textContent = editing
+        ? '아래 사업 정보 화면에서 수정 또는 불러오기 중입니다. 먼저 저장이나 취소를 마친 뒤 확정해 주세요.'
+        : '';
+    }
+    if (!canUseOpp(info)) {
+      opp.dispose();
+      oppMounted = false;
+    } else if (!oppMounted && !painting && info.active && root && bodyEl && !busyAction) {
+      paint();
+      return;
+    } else {
+      opp.sync();
+    }
+    if (info.busy) queueBusyCheck();
+  }
+
+  function queueBusyCheck(hops = 8) {
+    if (busySyncQueued) return;
+    busySyncQueued = true;
+    Promise.resolve().then(() => {
+      busySyncQueued = false;
+      if (!root) return;
+      const next = readInfo();
+      if (!next.busy) syncControls(next);
+      else if (hops > 1) queueBusyCheck(hops - 1);
+    });
+  }
+
+  function makeAction(name, label, primary, handler) {
+    const wrap = el(doc, 'div', 'sst-act');
+    const row = el(doc, 'div', 'sdz-actions');
+    const btn = el(doc, 'button', primary ? 'sdz-btn sdz-main' : 'sdz-btn', label);
+    btn.type = 'button';
+    btn.setAttribute('data-starter', name);
+    btn.addEventListener('click', () => handler());
+    row.appendChild(btn);
+    const fb = el(doc, 'p', 'sdz-note sst-fb');
+    fb.setAttribute?.('aria-live', 'polite');
+    const cur = notes[name];
+    fb.hidden = !cur?.text;
+    fb.textContent = cur?.text || '';
+    if (cur?.tone) fb.setAttribute('data-tone', cur.tone);
+    wrap.appendChild(row);
+    wrap.appendChild(fb);
+    btns[name] = btn;
+    fbs[name] = fb;
+    return wrap;
+  }
+
+  function ensurePersistentControls() {
+    if (!consentRow) {
+      consentRow = el(doc, 'label', 'sst-check');
+      consentBox = el(doc, 'input');
+      consentBox.type = 'checkbox';
+      consentBox.setAttribute('data-starter', 'consent');
+      consentBox.addEventListener('change', () => {
+        consent = Boolean(consentBox.checked);
+        if (consent && parseTermsVersion(termsVersion)) {
+          termsNotice = '';
+          setNote('order', '', '');
+        }
+      });
+      consentRow.appendChild(consentBox);
+      consentRow.appendChild(el(doc, 'span', '', COPY.consent));
+    }
+    if (!refundConsentRow) {
+      refundConsentRow = el(doc, 'label', 'sst-check');
+      refundConsentBox = el(doc, 'input');
+      refundConsentBox.type = 'checkbox';
+      refundConsentBox.setAttribute('data-starter', 'refund-consent');
+      refundConsentBox.addEventListener('change', () => {
+        refundConsent = Boolean(refundConsentBox.checked);
+        if (refundConsent) setNote('refund', '', '');
+      });
+      refundConsentRow.appendChild(refundConsentBox);
+      refundConsentRow.appendChild(el(doc, 'span', '', COPY.refund_consent));
+    }
+    if (!reorderConsentRow) {
+      reorderConsentRow = el(doc, 'label', 'sst-check');
+      reorderConsentBox = el(doc, 'input');
+      reorderConsentBox.type = 'checkbox';
+      reorderConsentBox.setAttribute('data-starter', 'reorder-consent');
+      reorderConsentBox.addEventListener('change', () => {
+        reorderConsent = Boolean(reorderConsentBox.checked);
+        if (reorderConsent && parseTermsVersion(termsVersion)) {
+          termsNotice = '';
+          setNote('reorder', '', '');
+        }
+      });
+      reorderConsentRow.appendChild(reorderConsentBox);
+      reorderConsentRow.appendChild(el(doc, 'span', '', COPY.reorder_consent));
+    }
+    if (!setupBox) {
+      setupBox = el(doc, 'div', 'sst-box');
+      setupBox.appendChild(el(doc, 'strong', '', '초기 5가지 사업 정보 설정'));
+      setupBox.appendChild(el(doc, 'p', 'sdz-note', '기존 자료가 없는 경우에만 한 번 등록합니다. 가격은 1~1,000,000,000원 정수, 나머지 항목은 1~64자로 입력해 주세요.'));
+      const grid = el(doc, 'div', 'sst-grid');
+      FIELDS.forEach(([key, title, ph]) => {
+        const cell = el(doc, 'label', 'sst-field');
+        cell.appendChild(el(doc, 'span', '', title));
+        const inp = el(doc, 'input', 'sdz-input');
+        inp.type = 'text';
+        inp.name = key;
+        inp.placeholder = ph;
+        inp.maxLength = key === 'price' ? 10 : 64;
+        if (key === 'price') inp.inputMode = 'numeric';
+        cell.appendChild(inp);
+        inputs[key] = inp;
+        grid.appendChild(cell);
+      });
+      setupLockNote = el(doc, 'p', 'sdz-note sst-fb');
+      setupLockNote.setAttribute('data-tone', 'err');
+      setupLockNote.hidden = true;
+      setupBox.addEventListener?.('click', () => {
+        if (!busyAction) syncControls();
+      });
+      setupBox.appendChild(grid);
+      setupBox.appendChild(setupLockNote);
+    }
+  }
+
+  function schedulePoll() {
+    stopPoll();
+    const cur = readInfo();
+    if (!cur.active || !cur.stamp || cur.stamp !== curStamp || data?.phase !== 'pending' || pollHalted) return;
+    if (pollCount >= 30) {
+      pollHalted = true;
+      paint();
+      return;
+    }
+    const myEpoch = epoch;
+    const myStamp = curStamp;
+    pollTimer = setTimeout(async () => {
+      pollTimer = null;
+      if (myEpoch !== epoch) return;
+      const now = readInfo();
+      if (!now.active || !now.stamp || now.stamp !== myStamp || data?.phase !== 'pending' || pollHalted) {
+        stopPoll();
+        return;
+      }
+      if (busyAction || polling) {
+        schedulePoll();
+        return;
+      }
+      pollCount += 1;
+      const reqVersion = now.version;
+      const mySeq = ++reqSeq;
+      polling = true;
+      let res;
+      try {
+        res = await api.run({ action: 'state', stamp: now.stamp, version: reqVersion });
+      } catch {
+        res = { ok: false, code: 'POLL_ERR' };
+      } finally {
+        if (myEpoch === epoch) polling = false;
+      }
+      if (myEpoch !== epoch) return;
+      if (mySeq !== reqSeq) {
+        if (data?.phase === 'pending' && pollTimer === null && !pollHalted && !busyAction) schedulePoll();
+        return;
+      }
+      const after = readInfo();
+      if (!after.active || after.stamp !== myStamp) {
+        stopPoll();
+        return;
+      }
+      if (!res?.ok) {
+        if (/^busy$/i.test(String(res?.code || ''))) {
+          pollCount = Math.max(0, pollCount - 1);
+          schedulePoll();
+          return;
+        }
+        stopPoll();
+        pollHalted = true;
+        if (data && after.version !== dataVersion) invalidateGuide();
+        setNote('state', 'err', mapErr('state', res?.code));
+        paint();
+        return;
+      }
+      applyState(res, after, reqVersion, false, true);
+      if (data?.phase === 'pending') {
+        if (pollCount >= 30) {
+          stopPoll();
+          pollHalted = true;
+          paint();
+        } else {
+          schedulePoll();
+        }
+      }
+    }, 4000);
+  }
+
+  function invalidateGuide() {
+    opp.dispose();
+    oppMounted = false;
+    if (data) data.guide = '';
+    if (guideArea) {
+      guideArea.value = '';
+      guideArea.textContent = '';
+    }
+    delete notes.copy;
+    if (fbs.copy) {
+      fbs.copy.hidden = true;
+      fbs.copy.textContent = '';
+    }
+  }
+
+  function updateTermsVersion(raw, phaseHint, reorderable = false) {
+    const next = parseTermsVersion(raw);
+    const prev = termsVersion;
+    const orderable = ['offer', 'pending', 'failed'].includes(phaseHint);
+    termsVersion = next;
+    if (!next) {
+      clearOrderConsent();
+      clearReorderConsent();
+      if (orderable) {
+        termsNotice = 'missing';
+        notes.order = {
+          tone: 'err',
+          text: '결제 전 안내 기준을 확인하지 못해 신청이 잠겼습니다. 재조회를 눌러 최신 상태를 불러와 주세요.',
+        };
+      }
+      return;
+    }
+    if (!prev) {
+      clearOrderConsent();
+      clearReorderConsent();
+      if (termsNotice === 'missing') {
+        delete notes.order;
+        delete notes.reorder;
+        termsNotice = '';
+      }
+      return;
+    }
+    if (prev !== next) {
+      clearOrderConsent();
+      clearReorderConsent();
+      if (orderable) {
+        termsNotice = 'changed';
+        notes.order = {
+          tone: 'err',
+          text: '이용, 취소, 환불 안내 기준이 변경되어 동의가 해제되었습니다. 최신 안내를 확인한 뒤 다시 동의해 주세요.',
+        };
+      } else if (phaseHint === 'cancelled' && reorderable) {
+        termsNotice = 'changed';
+        notes.reorder = {
+          tone: 'err',
+          text: '이용, 취소, 환불 안내 기준이 변경되어 동의가 해제되었습니다. 최신 안내를 확인한 뒤 다시 동의해 주세요.',
+        };
+      }
+    }
+  }
+
+  function applyState(res, info, reqVersion = info.version, keepRetry = false, isFullState = false) {
+    const prevPhase = data?.phase;
+    const prevOrderRef = data?.orderRef || '';
+    const staleVersion = reqVersion !== info.version;
+    const holdFailed = res.phase === 'failed' && retryPending && (!pollHalted || pollCount < 30);
+    if (!keepRetry && !holdFailed) retryPending = false;
+    const nextPhase = holdFailed ? 'pending' : res.phase;
+    const nextOrderRef = isFullState || res.orderRef !== undefined
+      ? parseOrderRef(res.orderRef)
+      : (nextPhase === 'closed' || nextPhase === 'offer' ? '' : prevOrderRef);
+    const txChanged = Boolean(prevOrderRef && nextOrderRef !== prevOrderRef);
+    const prevRefundReceipt = data?.refundReceipt || '';
+    const nextRefundReceipt = isFullState || res.refundReceipt !== undefined
+      ? parseRefundReceipt(res.refundReceipt)
+      : (txChanged || nextPhase === 'closed' || nextPhase === 'offer' ? '' : prevRefundReceipt);
+    const receiptChanged = Boolean(prevRefundReceipt && nextRefundReceipt !== prevRefundReceipt);
+    const nextRequestedAt = !nextRefundReceipt
+      ? 0
+      : (isFullState || res.requestedAt !== undefined
+          ? parseRequestedAt(res.requestedAt)
+          : (txChanged || receiptChanged || nextPhase === 'closed' || nextPhase === 'offer' ? 0 : parseRequestedAt(data?.requestedAt)));
+    const nextCanReorder = nextPhase === 'cancelled' && (
+      isFullState || res.canReorder !== undefined
+        ? res.canReorder === true
+        : (!txChanged && prevPhase === 'cancelled' && data?.canReorder === true)
+    );
+    updateTermsVersion(res.termsVersion, nextPhase, Boolean(nextCanReorder && nextOrderRef));
+    if (txChanged) {
+      clearOrderConsent();
+      clearRefundConsent(true);
+      clearReorderConsent(true);
+      delete notes.order;
+    }
+    if (!['offer', 'pending', 'failed'].includes(nextPhase)) {
+      clearOrderConsent();
+      delete notes.order;
+    }
+    if (prevPhase !== nextPhase || nextPhase !== 'paid' || !nextOrderRef || Boolean(nextRefundReceipt)) {
+      clearRefundConsent(nextPhase !== 'paid' || Boolean(nextRefundReceipt));
+    }
+    if (prevPhase !== nextPhase || nextPhase !== 'cancelled' || !nextCanReorder || !nextOrderRef || !parseTermsVersion(termsVersion)) {
+      clearReorderConsent(nextPhase !== 'cancelled');
+    }
+    data = {
+      phase: nextPhase,
+      test: Boolean(res.test),
+      days: Array.isArray(res.days) ? res.days : [],
+      guide: !staleVersion && typeof res.guide === 'string' ? res.guide : '',
+      needsSetup: Boolean(res.needsSetup),
+      orderRef: nextOrderRef,
+      refundReceipt: nextRefundReceipt,
+      requestedAt: nextRequestedAt,
+      canReorder: nextCanReorder,
+    };
+    dataVersion = reqVersion;
+    if (!staleVersion) attemptedVersion = info.version;
+    loadErr = '';
+    if (data.phase !== 'pending') {
+      stopPoll();
+      pollCount = 0;
+      pollHalted = false;
+    }
+    if (data.phase !== 'paid' || data.needsSetup || staleVersion) opp.dispose();
+    if (root && data.phase === 'paid' && prevPhase !== 'paid') root.open = true;
+    paint();
+  }
+
+  async function fetchState(manual) {
+    if (busyAction || polling) return;
+    const cur = readInfo();
+    if (!cur.active || !cur.stamp) return;
+    const myEpoch = epoch;
+    const myStamp = cur.stamp;
+    const reqVersion = cur.version;
+    const mySeq = ++reqSeq;
+    fetched = true;
+    attemptedVersion = reqVersion;
+    if (data && reqVersion !== dataVersion) invalidateGuide();
+    busyAction = 'state';
+    if (!data && !manual) paint();
+    else syncControls(cur);
+    let res;
+    try {
+      res = await api.run({ action: 'state', stamp: cur.stamp, version: reqVersion });
+    } catch {
+      res = { ok: false, code: 'STATE_ERR' };
+    }
+    if (myEpoch !== epoch || mySeq !== reqSeq) return;
+    busyAction = '';
+    const after = readInfo();
+    if (!after.active || after.stamp !== myStamp) {
+      stopPoll();
+      return;
+    }
+    if (!res?.ok) {
+      if (data && /^busy$/i.test(String(res?.code || ''))) {
+        syncControls(after);
+        if (data.phase === 'pending' && pollTimer === null && !pollHalted) schedulePoll();
+        return;
+      }
+      stopPoll();
+      pollHalted = true;
+      if (data && after.version !== dataVersion) invalidateGuide();
+      const msg = mapErr('state', res?.code);
+      if (!data) loadErr = msg;
+      setNote('state', 'err', msg);
+      paint();
+      return;
+    }
+    if (manual) notes.state = { tone: 'ok', text: COPY.checked };
+    else delete notes.state;
+    applyState(res, after, reqVersion, false, true);
+    if (data?.phase === 'pending') {
+      if (!retryPending) pollCount = 0;
+      pollHalted = false;
+      schedulePoll();
+    }
+  }
+
+  async function onTerms() {
+    if (busyAction) return;
+    const cur = readInfo();
+    if (!cur.active || !cur.stamp || cur.stamp !== curStamp) return;
+    const myEpoch = epoch, myStamp = cur.stamp, reqVersion = cur.version;
+    ++reqSeq;
+    busyAction = 'terms';
+    syncControls(cur);
+    let res;
+    try {
+      res = await api.run({ action: 'terms', stamp: cur.stamp, version: reqVersion });
+    } catch {
+      res = { ok: false, code: 'TERMS_ERR' };
+    }
+    if (myEpoch !== epoch) return;
+    busyAction = '';
+    const after = readInfo();
+    if (!after.active || after.stamp !== myStamp) return;
+    if (!res?.ok) {
+      setNote('terms', 'err', mapErr('terms', res?.code));
+      syncControls(after);
+      return;
+    }
+    const prevTerms = termsVersion;
+    const nextPhase = typeof res.phase === 'string' ? res.phase : data?.phase;
+    const nextCanReorder = nextPhase === 'cancelled'
+      && (res.canReorder !== undefined ? res.canReorder === true : data?.canReorder === true)
+      && Boolean(parseOrderRef(res.orderRef !== undefined ? res.orderRef : data?.orderRef));
+    const canOrder = ['offer', 'pending', 'failed'].includes(nextPhase) || nextCanReorder;
+    const nextTerms = parseTermsVersion(res.termsVersion);
+    const changed = Boolean(prevTerms && nextTerms && prevTerms !== nextTerms);
+    notes.terms = {
+      tone: 'ok',
+      text: changed && canOrder
+        ? '변경된 이용, 취소, 환불 안내를 열었습니다. 내용을 확인한 뒤 동의란에 다시 체크해 주세요.'
+        : canOrder
+          ? '이용, 취소, 환불 안내를 열었습니다. 확인 후 동의란에 체크해 진행해 주세요.'
+          : '이용, 취소, 환불 안내를 열었습니다. 안내된 기준을 확인해 주세요.',
+    };
+    if (typeof res.phase === 'string') applyState(res, after, reqVersion);
+    else {
+      updateTermsVersion(res.termsVersion, nextPhase, nextCanReorder);
+      paint();
+    }
+  }
+
+  async function onPractice() {
+    if (busyAction) return;
+    const cur = readInfo();
+    if (!cur.active || !cur.stamp || cur.stamp !== curStamp) return;
+    const myEpoch = epoch, myStamp = cur.stamp, reqVersion = cur.version;
+    ++reqSeq;
+    busyAction = 'practice';
+    syncControls(cur);
+    let res;
+    try {
+      res = await api.run({ action: 'practice', stamp: cur.stamp, version: reqVersion });
+    } catch {
+      res = { ok: false, code: 'PRACTICE_ERR' };
+    }
+    if (myEpoch !== epoch) return;
+    busyAction = '';
+    const after = readInfo();
+    if (!after.active || after.stamp !== myStamp) return;
+    if (!res?.ok) {
+      setNote('practice', 'err', mapErr('practice', res?.code));
+      syncControls(after);
+      return;
+    }
+    setNote('practice', 'ok', '공식 홈페이지 웹 계산기를 시스템 브라우저로 열었습니다. 업종 예시로 먼저 체험해 보세요.');
+    syncControls(after);
+  }
+
+  async function onRefund() {
+    if (busyAction) return;
+    const cur = readInfo();
+    if (!cur.active || !cur.stamp || cur.stamp !== curStamp) return;
+    const activeOrderRef = parseOrderRef(data?.orderRef);
+    if (!data || data.phase !== 'paid' || !activeOrderRef || data.refundReceipt) return;
+    const agreed = Boolean(refundConsentBox ? refundConsentBox.checked : refundConsent);
+    if (!agreed) {
+      setNote('refund', 'err', '환불 신청 전 확인 안내를 읽고 동의란에 먼저 체크한 뒤 다시 눌러 주세요.');
+      return;
+    }
+    const myEpoch = epoch, myStamp = cur.stamp, reqVersion = cur.version;
+    ++reqSeq;
+    busyAction = 'refund';
+    syncControls(cur);
+    let res;
+    try {
+      res = await api.run({
+        action: 'refund',
+        stamp: cur.stamp,
+        version: reqVersion,
+        orderRef: activeOrderRef,
+        confirm: true,
+      });
+    } catch {
+      res = { ok: false, code: 'REFUND_ERR' };
+    }
+    if (myEpoch !== epoch) return;
+    busyAction = '';
+    const after = readInfo();
+    if (!after.active || after.stamp !== myStamp) return;
+    if (!res?.ok) {
+      setNote('refund', 'err', mapErr('refund', res?.code));
+      syncControls(after);
+      return;
+    }
+    clearRefundConsent(true);
+    if (typeof res.phase === 'string') {
+      applyState(res, after, reqVersion);
+      if (data?.phase === 'pending') {
+        pollCount = 0;
+        pollHalted = false;
+        schedulePoll();
+      }
+    } else {
+      if (res.termsVersion !== undefined) updateTermsVersion(res.termsVersion, data?.phase);
+      if (data) {
+        const prevReceipt = data.refundReceipt || '';
+        if (res.orderRef !== undefined) data.orderRef = parseOrderRef(res.orderRef);
+        if (res.refundReceipt !== undefined) data.refundReceipt = parseRefundReceipt(res.refundReceipt);
+        if (!data.refundReceipt) data.requestedAt = 0;
+        else if (res.requestedAt !== undefined) data.requestedAt = parseRequestedAt(res.requestedAt);
+        else if (prevReceipt && data.refundReceipt !== prevReceipt) data.requestedAt = 0;
+        if (res.canReorder !== undefined) data.canReorder = data.phase === 'cancelled' && res.canReorder === true;
+        if (!data.refundReceipt) {
+          notes.refund = {
+            tone: 'ok',
+            text: '환불 신청 접수를 요청했습니다. 재조회를 눌러 접수번호와 현재 상태를 확인해 주세요.',
+          };
+        }
+        paint();
+      }
+    }
+  }
+
+  async function onOrder(isReorder = false) {
+    if (busyAction) return;
+    const cur = readInfo();
+    if (!cur.active || !cur.stamp || cur.stamp !== curStamp) return;
+    const actionKey = isReorder ? 'reorder' : 'order';
+    let activeOrderRef = '';
+    if (isReorder) {
+      activeOrderRef = parseOrderRef(data?.orderRef);
+      if (!data || data.phase !== 'cancelled' || data.canReorder !== true || !activeOrderRef) return;
+    } else {
+      if (!data || !['offer', 'pending', 'failed'].includes(data.phase)) return;
+    }
+    const activeTerms = parseTermsVersion(termsVersion);
+    if (!activeTerms) {
+      termsNotice = 'missing';
+      setNote(actionKey, 'err', '결제 전 안내 기준을 확인하지 못해 신청이 잠겼습니다. 최신 상태를 다시 조회합니다.');
+      syncControls(cur);
+      await fetchState(false);
+      return;
+    }
+    const agreed = isReorder
+      ? Boolean(reorderConsentBox ? reorderConsentBox.checked : reorderConsent)
+      : Boolean(consentBox ? consentBox.checked : consent);
+    if (!agreed) {
+      setNote(
+        actionKey,
+        'err',
+        isReorder
+          ? '새 약관과 이용, 취소, 환불 안내 동의란에 먼저 체크한 뒤 다시 눌러 주세요.'
+          : '결제 전 제공 범위와 이용, 취소, 환불 안내 동의란에 먼저 체크한 뒤 다시 눌러 주세요.',
+      );
+      return;
+    }
+    const myEpoch = epoch, myStamp = cur.stamp, reqVersion = cur.version;
+    ++reqSeq;
+    busyAction = actionKey;
+    syncControls(cur);
+    const payload = isReorder
+      ? {
+          action: 'reorder',
+          stamp: cur.stamp,
+          version: reqVersion,
+          termsVersion: activeTerms,
+          consent: true,
+          orderRef: activeOrderRef,
+        }
+      : {
+          action: 'order',
+          stamp: cur.stamp,
+          version: reqVersion,
+          consent: true,
+          termsVersion: activeTerms,
+        };
+    let res;
+    try {
+      res = await api.run(payload);
+    } catch {
+      res = { ok: false, code: isReorder ? 'REORDER_ERR' : 'ORDER_ERR' };
+    }
+    if (myEpoch !== epoch) return;
+    busyAction = '';
+    const after = readInfo();
+    if (after.stamp !== myStamp || curStamp !== myStamp) {
+      stopPoll();
+      return;
+    }
+    if (!after.active) {
+      if (!res?.ok && (/consent|terms/i.test(String(res?.code || '')) || (res?.termsVersion !== undefined && !parseTermsVersion(res?.termsVersion)))) {
+        clearOrderConsent();
+        clearReorderConsent();
+        termsVersion = '';
+        termsNotice = 'missing';
+        fetched = false;
+        paint();
+      }
+      stopPoll();
+      return;
+    }
+    if (!res?.ok) {
+      const prevTerms = termsVersion;
+      const errTerms = parseTermsVersion(res?.termsVersion);
+      const isConsentErr = /consent|terms/i.test(String(res?.code || ''));
+      const missingTermsErr = isConsentErr || (res?.termsVersion !== undefined && !errTerms);
+      if (isReorder && res?.canReorder === false && data) {
+        data.canReorder = false;
+        clearReorderConsent();
+      }
+      if (missingTermsErr) {
+        clearOrderConsent();
+        clearReorderConsent();
+        termsVersion = '';
+        termsNotice = '';
+        stopPoll();
+        polling = false;
+        const fallbackMsg = mapErr(actionKey, res?.code);
+        setNote(actionKey, 'err', fallbackMsg);
+        syncControls(after);
+        const now = readInfo();
+        if (myEpoch !== epoch || !now.active || now.stamp !== myStamp || curStamp !== myStamp) {
+          stopPoll();
+          return;
+        }
+        await fetchState(false);
+        if (myEpoch !== epoch) return;
+        const post = readInfo();
+        if (post.stamp !== myStamp || curStamp !== myStamp) return;
+        if (!post.active) {
+          stopPoll();
+          paint();
+          return;
+        }
+        const nextTerms = parseTermsVersion(termsVersion);
+        const canOrderAfter = isReorder
+          ? canReorderNow(data)
+          : Boolean(data && ['offer', 'pending', 'failed'].includes(data.phase) && nextTerms);
+        if (!nextTerms) {
+          termsNotice = 'missing';
+          if (!isReorder && data && ['offer', 'pending', 'failed'].includes(data.phase)) {
+            setNote('order', 'err', '결제 전 안내 기준을 확인하지 못해 신청이 잠겼습니다. 재조회를 눌러 최신 상태를 불러와 주세요.');
+          }
+          paint();
+          syncControls(post);
+          return;
+        }
+        if (canOrderAfter) {
+          if (prevTerms && prevTerms !== nextTerms) {
+            termsNotice = 'changed';
+            setNote(actionKey, 'err', '이용, 취소, 환불 안내 기준이 변경되어 동의가 해제되었습니다. 최신 안내를 확인한 뒤 다시 동의해 주세요.');
+          } else {
+            setNote(actionKey, 'err', fallbackMsg);
+          }
+        } else if (isReorder && !notes.state) {
+          setNote('state', 'err', fallbackMsg);
+        }
+        syncControls(post);
+        return;
+      }
+      if (errTerms) {
+        updateTermsVersion(errTerms, data?.phase, Boolean(data?.canReorder && parseOrderRef(data?.orderRef)));
+      }
+      if (isReorder && !canReorderNow(data)) {
+        setNote('state', 'err', mapErr('reorder', res?.code));
+        paint();
+        syncControls(after);
+        return;
+      }
+      if (!(errTerms && prevTerms && prevTerms !== errTerms)) {
+        setNote(actionKey, 'err', mapErr(actionKey, res?.code));
+      } else {
+        paint();
+      }
+      syncControls(after);
+      return;
+    }
+    clearOrderConsent();
+    clearReorderConsent(true);
+    termsNotice = '';
+    delete notes.order;
+    const prevPhase = data?.phase;
+    const rawPhase = typeof res.phase === 'string' ? res.phase : prevPhase;
+    const reopened = !rawPhase || ['offer', 'pending', 'failed'].includes(rawPhase) || (isReorder && rawPhase === 'cancelled');
+    if (reopened) {
+      retryPending = Boolean(!isReorder && (retryPending || prevPhase === 'failed' || res.phase === 'failed'));
+      pollCount = 0;
+      pollHalted = false;
+      if (typeof res.phase === 'string') {
+        const nextRes = isReorder
+          ? {
+              ...res,
+              phase: 'pending',
+              canReorder: false,
+              orderRef: res.orderRef !== undefined ? res.orderRef : '',
+              refundReceipt: res.refundReceipt !== undefined ? res.refundReceipt : '',
+              requestedAt: res.requestedAt !== undefined ? res.requestedAt : 0,
+            }
+          : { ...res, phase: 'pending' };
+        applyState(nextRes, after, reqVersion, retryPending);
+      } else if (isReorder) {
+        applyState(
+          {
+            test: Boolean(data?.test),
+            ...res,
+            phase: 'pending',
+            termsVersion: res.termsVersion !== undefined ? res.termsVersion : activeTerms,
+            canReorder: false,
+            orderRef: res.orderRef !== undefined ? res.orderRef : '',
+            refundReceipt: res.refundReceipt !== undefined ? res.refundReceipt : '',
+            requestedAt: res.requestedAt !== undefined ? res.requestedAt : 0,
+          },
+          after,
+          reqVersion,
+          false,
+        );
+      } else {
+        updateTermsVersion(res.termsVersion, 'pending');
+        if (data) data.phase = 'pending';
+        paint();
+      }
+      schedulePoll();
+    } else {
+      retryPending = false;
+      applyState(res, after, reqVersion);
+    }
+  }
+
+  async function onCopy() {
+    if (busyAction) return;
+    const cur = readInfo();
+    if (!cur.active || !cur.stamp || cur.stamp !== curStamp || data?.phase !== 'paid') {
+      setNote('copy', 'err', '현재 화면 연결 상태가 바뀌어 복사를 중단했습니다. 상태를 다시 확인해 주세요.');
+      return;
+    }
+    if (cur.version !== dataVersion) {
+      setNote('copy', 'err', '사업 정보가 변경되었습니다. 재조회로 최신 업무 지침을 확인한 뒤 다시 복사해 주세요.');
+      return;
+    }
+    const text = typeof data.guide === 'string' ? data.guide : '';
+    if (!text) {
+      setNote('copy', 'err', '복사할 업무 지침이 아직 없습니다. 초기 설정 완료 또는 재조회 후 다시 시도해 주세요.');
+      return;
+    }
+    const clip = globalThis.navigator?.clipboard?.writeText
+      ? globalThis.navigator.clipboard
+      : doc.defaultView?.navigator?.clipboard?.writeText
+        ? doc.defaultView.navigator.clipboard
+        : null;
+    if (!clip) {
+      setNote('copy', 'err', '클립보드 기능을 사용할 수 없습니다. 위 업무 지침 칸을 선택해 직접 복사(Ctrl+C)해 주세요.');
+      return;
+    }
+    const myEpoch = epoch, myStamp = cur.stamp, reqVersion = cur.version;
+    busyAction = 'copy';
+    syncControls(cur);
+    const checkAfterCopy = () => {
+      if (myEpoch !== epoch) return false;
+      const after = readInfo();
+      if (!after.stamp) {
+        curStamp = '';
+        wipeSession();
+        paint();
+        return false;
+      }
+      if (after.stamp !== myStamp) {
+        wipeSession();
+        curStamp = after.stamp;
+        paint();
+        if (after.active) fetchState(false);
+        return false;
+      }
+      if (!after.active || data?.phase !== 'paid') return false;
+      if (after.version !== reqVersion || after.version !== dataVersion) {
+        invalidateGuide();
+        setNote('copy', 'err', '복사 중 사업 정보가 변경되었습니다. 재조회로 최신 업무 지침을 확인한 뒤 다시 복사해 주세요.');
+        return false;
+      }
+      return true;
+    };
+    try {
+      await clip.writeText(text);
+      if (!checkAfterCopy()) return;
+      setNote('copy', 'ok', '업무 지침 텍스트를 복사했습니다. 원하는 곳에 붙여넣어 다시 쓸 수 있습니다.');
+    } catch {
+      if (!checkAfterCopy()) return;
+      setNote('copy', 'err', '클립보드 복사에 실패했습니다. 위 업무 지침 칸을 선택한 뒤 직접 복사(Ctrl+C)해 주세요.');
+    } finally {
+      if (myEpoch === epoch) {
+        busyAction = '';
+        const fin = readInfo();
+        if (!fin.stamp && curStamp) {
+          curStamp = '';
+          wipeSession();
+          paint();
+        } else if (fin.stamp && fin.stamp !== curStamp) {
+          wipeSession();
+          curStamp = fin.stamp;
+          paint();
+          if (fin.active) fetchState(false);
+        } else {
+          syncControls(fin);
+        }
+      }
+    }
+  }
+
+  async function onSetup() {
+    if (busyAction) return;
+    const cur = readInfo();
+    if (!cur.active || !cur.stamp || cur.stamp !== curStamp || !data?.needsSetup) return;
+    if (cur.dirty || cur.busy) {
+      setNote('setup', 'err', '아래 사업 정보 화면이 수정 또는 불러오기 중입니다. 먼저 저장이나 취소를 마친 뒤 확정해 주세요.');
+      syncControls(cur);
+      return;
+    }
+    const profile = {};
+    for (const [key, title] of FIELDS) {
+      const raw = String(inputs[key]?.value || '').trim();
+      if (key === 'price') {
+        const num = /^[1-9]\d*$/.test(raw) ? Number(raw) : NaN;
+        if (!Number.isSafeInteger(num) || num < 1 || num > 1000000000) {
+          setNote('setup', 'err', '대표 가격(원)은 1원부터 1,000,000,000원 사이의 정수로 입력한 뒤 다시 확정해 주세요.');
+          return;
+        }
+        profile.price = num;
+      } else {
+        if (raw.length < 1 || raw.length > 64) {
+          setNote('setup', 'err', `${title} 항목을 1~64자로 입력한 뒤 다시 확정해 주세요.`);
+          return;
+        }
+        profile[key] = raw;
+      }
+    }
+    const myEpoch = epoch, myStamp = cur.stamp, reqVersion = cur.version;
+    ++reqSeq;
+    busyAction = 'setup';
+    syncControls(cur);
+    let res;
+    try {
+      res = await api.run({ action: 'setup', stamp: cur.stamp, version: reqVersion, profile });
+    } catch {
+      res = { ok: false, code: 'SETUP_ERR' };
+    }
+    if (myEpoch !== epoch) return;
+    busyAction = '';
+    const after = readInfo();
+    if (!after.active || after.stamp !== myStamp) return;
+    if (!res?.ok) {
+      setNote('setup', 'err', mapErr('setup', res?.code));
+      syncControls(after);
+      return;
+    }
+    delete notes.setup;
+    syncingReload = true;
+    Object.values(inputs).forEach((inp) => { inp.value = ''; });
+    if (typeof res.phase === 'string') applyState({ ...res, needsSetup: Boolean(res.needsSetup) }, after, reqVersion);
+    else {
+      if (res.termsVersion !== undefined) updateTermsVersion(res.termsVersion, data?.phase);
+      if (data) {
+        const prevReceipt = data.refundReceipt || '';
+        if (res.orderRef !== undefined) data.orderRef = parseOrderRef(res.orderRef);
+        if (res.refundReceipt !== undefined) data.refundReceipt = parseRefundReceipt(res.refundReceipt);
+        if (!data.refundReceipt) data.requestedAt = 0;
+        else if (res.requestedAt !== undefined) data.requestedAt = parseRequestedAt(res.requestedAt);
+        else if (prevReceipt && data.refundReceipt !== prevReceipt) data.requestedAt = 0;
+        data.needsSetup = false;
+        paint();
+      }
+    }
+    syncingReload = true;
+    try {
+      await reload?.();
+    } catch {} finally {
+      if (myEpoch === epoch) {
+        syncingReload = false;
+        const synced = readInfo();
+        if (synced.stamp === myStamp) {
+          if (dataVersion !== synced.version) opp.dispose();
+          dataVersion = synced.version;
+          attemptedVersion = synced.version;
+          if (root && data?.phase === 'paid' && !data.needsSetup) paint();
+        }
+      }
+    }
+  }
+
+  async function onCheck(day) {
+    if (busyAction) return;
+    const cur = readInfo();
+    if (!cur.active || !cur.stamp || cur.stamp !== curStamp) return;
+    const item = data?.days?.find((d) => Number(d.day) === day);
+    if (!item || !item.due || item.done) return;
+    const key = `check-${day}`, myEpoch = epoch, myStamp = cur.stamp, reqVersion = cur.version;
+    ++reqSeq;
+    busyAction = key;
+    syncControls(cur);
+    let res;
+    try {
+      res = await api.run({ action: 'check', stamp: cur.stamp, version: reqVersion, day: Number(day) });
+    } catch {
+      res = { ok: false, code: 'CHECK_ERR' };
+    }
+    if (myEpoch !== epoch) return;
+    busyAction = '';
+    const after = readInfo();
+    if (!after.active || after.stamp !== myStamp) return;
+    if (!res?.ok) {
+      setNote(key, 'err', mapErr('check', res?.code));
+      syncControls(after);
+      return;
+    }
+    delete notes[key];
+    if (typeof res.phase === 'string') applyState(res, after, reqVersion);
+    else {
+      if (res.termsVersion !== undefined) updateTermsVersion(res.termsVersion, data?.phase);
+      item.done = true;
+      paint();
+    }
+  }
+
+  function appendPracticeBox(withFlowPreview) {
+    const pBox = el(doc, 'div', 'sst-box');
+    pBox.appendChild(el(doc, 'strong', '', '구매 전 웹 계산기 체험'));
+    pBox.appendChild(el(doc, 'p', 'sdz-note', COPY.practice_guide));
+    if (withFlowPreview) {
+      pBox.appendChild(el(doc, 'p', 'sdz-note', COPY.flow_preview));
+    }
+    pBox.appendChild(makeAction('practice', '구매 전 체험', false, onPractice));
+    bodyEl.appendChild(pBox);
+  }
+
+  function appendReceiptBox() {
+    if (!data?.refundReceipt) return;
+    const rBox = el(doc, 'div', 'sst-box');
+    rBox.appendChild(el(doc, 'strong', '', '환불 신청 접수 내역'));
+    const statusFact = data.phase === 'cancelled' ? '현재 결제 취소가 반영되어 있습니다.' : data.phase === 'hold' ? '현재 확인이 필요해 처리가 보류되어 있습니다.' : data.phase === 'paid' ? '현재 결제 취소 반영 전입니다.' : '현재 결제 상태를 확인 중입니다.';
+    const requestedAtText = formatRequestedAt(data.requestedAt);
+    const receiptGuide = requestedAtText
+      ? `접수번호 ${data.refundReceipt}, 접수 시각 ${requestedAtText} 내역을 남겨 두세요.`
+      : `접수번호 ${data.refundReceipt} 내역을 남겨 두세요.`;
+    const tail = data.phase === 'hold'
+      ? '담당자가 결제 내역과 처리 결과를 확인 중이며 실제 취소나 입금 여부는 카드사나 이용한 결제 수단에서 직접 확인해 주세요.'
+      : data.phase === 'cancelled'
+        ? '실제 취소 범위와 환불이나 입금 여부는 카드사나 이용한 결제 수단에서 직접 확인해 주세요.'
+        : '담당자가 결제 내역을 확인한 뒤 상태를 반영하며 실제 취소나 입금 여부는 카드사나 이용한 결제 수단에서 직접 확인해 주세요.';
+    rBox.appendChild(
+      el(
+        doc,
+        'p',
+        'sdz-note',
+        `환불 신청이 접수되었습니다. ${receiptGuide} ${statusFact} ${tail}`,
+      ),
+    );
+    bodyEl.appendChild(rBox);
+  }
+
+  function paint() {
+    if (!root || !bodyEl) return;
+    ensurePersistentControls();
+    const info = readInfo();
+    if (
+      info.stamp &&
+      data &&
+      data.phase === 'pending' &&
+      paintedPhase === 'pending' &&
+      paintedTest === Boolean(data.test) &&
+      paintedReceipt === (data.refundReceipt || '') &&
+      paintedRequestedAt === (data.requestedAt || 0) &&
+      pendingNoteEl &&
+      btns.state &&
+      btns.terms &&
+      btns.order
+    ) {
+      badgeEl.textContent = BADGES.pending;
+      pendingNoteEl.textContent = pollHalted ? '자동 확인을 멈췄습니다. 직접 재조회를 눌러 상태를 확인해 주세요.' : COPY.requery;
+      consentBox.checked = consent;
+      syncFeedbacks();
+      syncControls(info);
+      return;
+    }
+    paintedPhase = '';
+    paintedTest = false;
+    paintedReceipt = '';
+    paintedRequestedAt = 0;
+    oppMounted = false;
+    pendingNoteEl = null;
+    guideArea = null;
+    btns = {};
+    fbs = {};
+    clearNode(bodyEl);
+
+    if (!info.stamp) {
+      opp.dispose();
+      badgeEl.textContent = '연결 대기';
+      bodyEl.appendChild(el(doc, 'p', 'sdz-note', `로그인한 사업 정보 연결 후 세팅 상태를 확인합니다. ${COPY.below}`));
+      return;
+    }
+
+    if (data?.test) bodyEl.appendChild(el(doc, 'div', 'sst-test', COPY.test_only));
+
+    if (!data) {
+      badgeEl.textContent = loadErr ? '조회 필요' : '상태 확인 중';
+      bodyEl.appendChild(el(doc, 'p', 'sdz-note', loadErr || '솔리오 AI 업무 환경 세팅 상태를 확인하고 있습니다.'));
+      bodyEl.appendChild(el(doc, 'p', 'sdz-note', `${COPY.preserve} ${COPY.below}`));
+      if (loadErr) {
+        bodyEl.appendChild(makeAction('state', '재조회', true, () => fetchState(true)));
+        appendPracticeBox(true);
+      }
+      syncControls(info);
+      return;
+    }
+
+    const p = data.phase;
+    badgeEl.textContent = p === 'paid' && data.needsSetup ? '구입 완료, 초기 설정 필요' : (BADGES[p] || '상태 확인');
+    appendReceiptBox();
+
+    if (p === 'closed') {
+      bodyEl.appendChild(el(doc, 'p', 'sdz-note', COPY.sales_closed));
+      appendPracticeBox(true);
+      bodyEl.appendChild(el(doc, 'p', 'sdz-note', `${COPY.preserve} ${COPY.below}`));
+      syncControls(info);
+      return;
+    }
+
+    if (p === 'offer' || p === 'pending' || p === 'failed') {
+      if (p === 'offer') {
+        appendPracticeBox(true);
+      }
+      if (p === 'pending') {
+        const pBox = el(doc, 'div', 'sst-box');
+        pendingNoteEl = el(doc, 'p', 'sdz-note', pollHalted ? '자동 확인을 멈췄습니다. 직접 재조회를 눌러 상태를 확인해 주세요.' : COPY.requery);
+        pBox.appendChild(pendingNoteEl);
+        pBox.appendChild(makeAction('state', '재조회', true, () => fetchState(true)));
+        bodyEl.appendChild(pBox);
+      } else if (p === 'failed') {
+        bodyEl.appendChild(el(doc, 'div', 'sst-box', COPY.declined));
+      }
+      const spec = el(doc, 'div', 'sst-box');
+      spec.appendChild(el(doc, 'p', 'sdz-note', COPY.product));
+      spec.appendChild(el(doc, 'p', 'sdz-note', `제공 범위: ${COPY.scope}`));
+      spec.appendChild(el(doc, 'p', 'sdz-note', `제외 항목: ${COPY.excluded}`));
+      spec.appendChild(el(doc, 'p', 'sdz-note', `${COPY.preserve} ${COPY.below} ${COPY.account}`));
+      spec.appendChild(makeAction('terms', '이용, 취소, 환불 안내', false, onTerms));
+      bodyEl.appendChild(spec);
+
+      const ord = el(doc, 'div', 'sst-box');
+      consentBox.checked = consent;
+      ord.appendChild(consentRow);
+      const ordLabel = p === 'pending' ? '결제창 다시 열기' : p === 'failed' ? '결제 다시 시도' : '490,000원 결제 신청';
+      ord.appendChild(makeAction('order', ordLabel, p !== 'pending', () => onOrder(false)));
+      if (p !== 'pending') {
+        ord.appendChild(makeAction('state', '재조회', false, () => fetchState(true)));
+      }
+      bodyEl.appendChild(ord);
+      paintedPhase = p;
+      paintedTest = Boolean(data.test);
+      paintedReceipt = data.refundReceipt || '';
+      paintedRequestedAt = data.requestedAt || 0;
+      syncControls(info);
+      return;
+    }
+
+    if (p === 'hold') {
+      const box = el(doc, 'div', 'sst-box');
+      box.appendChild(el(doc, 'p', 'sdz-note', `${COPY.delayed} 보류 상태에서는 재결제를 지원하지 않으므로 재조회로 상태를 확인해 주세요.`));
+      box.appendChild(el(doc, 'p', 'sdz-note', COPY.hold_detail));
+      box.appendChild(makeAction('state', '재조회', true, () => fetchState(true)));
+      box.appendChild(makeAction('terms', '이용, 취소, 환불 안내', false, onTerms));
+      bodyEl.appendChild(box);
+      bodyEl.appendChild(el(doc, 'p', 'sdz-note', `${COPY.preserve} ${COPY.below}`));
+      syncControls(info);
+      return;
+    }
+
+    if (p === 'cancelled') {
+      const allowReorder = canReorderNow(data);
+      const box = el(doc, 'div', 'sst-box');
+      if (allowReorder) {
+        box.appendChild(el(doc, 'p', 'sdz-note', COPY.reorder_guide));
+      } else {
+        box.appendChild(el(doc, 'p', 'sdz-note', COPY.canceled_fact));
+        const hasFullCancelRef = Boolean(data.canReorder === true && parseOrderRef(data.orderRef));
+        box.appendChild(
+          el(
+            doc,
+            'p',
+            'sdz-note',
+            hasFullCancelRef
+              ? '현재 판매가 닫혀 있거나 최신 약관 기준을 확인하지 못해 재구매가 잠겨 있습니다. 재조회로 최신 상태를 확인해 주세요.'
+              : COPY.reorder_blocked,
+          ),
+        );
+      }
+      box.appendChild(makeAction('terms', '이용, 취소, 환불 안내', false, onTerms));
+      box.appendChild(makeAction('state', '재조회', !allowReorder, () => fetchState(true)));
+      bodyEl.appendChild(box);
+      if (allowReorder) {
+        const rOrd = el(doc, 'div', 'sst-box');
+        reorderConsentBox.checked = reorderConsent;
+        rOrd.appendChild(reorderConsentRow);
+        rOrd.appendChild(makeAction('reorder', '490,000원 재구매', true, () => onOrder(true)));
+        bodyEl.appendChild(rOrd);
+      }
+      bodyEl.appendChild(el(doc, 'p', 'sdz-note', `${COPY.preserve} ${COPY.below}`));
+      syncControls(info);
+      return;
+    }
+
+    if (p === 'paid') {
+      bodyEl.appendChild(el(doc, 'p', 'sdz-note', COPY.completed));
+      if (!data.needsSetup && canUseOpp(info)) {
+        painting = true;
+        const oppNode = opp.render();
+        painting = false;
+        if (oppNode) {
+          bodyEl.appendChild(oppNode);
+          oppMounted = true;
+        }
+      } else {
+        opp.dispose();
+        oppMounted = false;
+      }
+      const gBox = el(doc, 'div', 'sst-box');
+      gBox.appendChild(el(doc, 'strong', '', '맞춤 업무 지침 및 준비 목록'));
+      gBox.appendChild(el(doc, 'p', 'sdz-note', COPY.aftercare));
+      guideArea = el(doc, 'textarea', 'sdz-input sst-guide');
+      guideArea.setAttribute?.('aria-label', '맞춤 업무 지침 및 준비 목록');
+      guideArea.readOnly = true;
+      guideArea.rows = 7;
+      guideArea.placeholder = '초기 설정 완료 또는 재조회 후 맞춤 업무 지침이 표시됩니다.';
+      guideArea.textContent = data.guide;
+      guideArea.value = data.guide;
+      gBox.appendChild(guideArea);
+      gBox.appendChild(makeAction('copy', '업무 지침 복사', false, onCopy));
+      gBox.appendChild(makeAction('state', '재조회', false, () => fetchState(true)));
+      gBox.appendChild(makeAction('terms', '이용, 취소, 환불 안내', false, onTerms));
+      bodyEl.appendChild(gBox);
+
+      if (data.needsSetup) {
+        const sIntro = el(doc, 'div', 'sst-box');
+        sIntro.appendChild(el(doc, 'p', 'sdz-note', `${COPY.setup_intro} ${COPY.reuse_flow}`));
+        bodyEl.appendChild(sIntro);
+        const oldAct = setupBox.querySelector?.('.sst-setup-act');
+        if (oldAct) setupBox.removeChild(oldAct);
+        const act = makeAction('setup', '초기 사업 정보 확정', true, onSetup);
+        act.className = 'sst-act sst-setup-act';
+        setupBox.appendChild(act);
+        bodyEl.appendChild(setupBox);
+      } else {
+        const pInfo = el(doc, 'div', 'sst-box');
+        pInfo.appendChild(el(doc, 'p', 'sdz-note', `${COPY.preserve} 기존 사업 정보를 그대로 사용하며, 정보 수정은 바로 아래 원래 편집 화면에서 진행해 주세요. ${COPY.below}`));
+        pInfo.appendChild(el(doc, 'p', 'sdz-note', COPY.reuse_flow));
+        bodyEl.appendChild(pInfo);
+      }
+
+      const dBox = el(doc, 'div', 'sst-box');
+      dBox.appendChild(el(doc, 'strong', '', '첫날, 7일, 30일 셀프 점검'));
+      data.days.forEach((d) => {
+        const num = Number(d.day);
+        const label = num === 0 ? '첫날' : `${num}일`;
+        const row = el(doc, 'div', 'sst-row');
+        const status = d.done ? '점검 완료' : d.due ? '점검 가능' : '예정일 대기';
+        const when = d.date ? ` (${d.date})` : '';
+        row.appendChild(el(doc, 'span', '', `${label} 점검${when} ${status}`));
+        dBox.appendChild(row);
+        if (d.due && !d.done) {
+          dBox.appendChild(makeAction(`check-${num}`, `${label} 점검 완료`, false, () => onCheck(num)));
+        }
+      });
+      bodyEl.appendChild(dBox);
+
+      if (!data.refundReceipt && parseOrderRef(data.orderRef)) {
+        const rfBox = el(doc, 'div', 'sst-box');
+        rfBox.appendChild(el(doc, 'strong', '', '환불 신청 접수'));
+        rfBox.appendChild(el(doc, 'p', 'sdz-note', COPY.refund_ask));
+        refundConsentBox.checked = refundConsent;
+        rfBox.appendChild(refundConsentRow);
+        rfBox.appendChild(makeAction('refund', '환불 신청 접수', false, onRefund));
+        bodyEl.appendChild(rfBox);
+      }
+
+      bodyEl.appendChild(el(doc, 'p', 'sdz-note', `${COPY.account} ${COPY.below}`));
+      syncControls(info);
+    }
+  }
+
+  function wipeSession() {
+    opp.dispose();
+    oppMounted = false;
+    stopPoll();
+    epoch += 1;
+    reqSeq += 1;
+    busyAction = '';
+    polling = false;
+    pollCount = 0;
+    pollHalted = false;
+    fetched = false;
+    syncingReload = false;
+    retryPending = false;
+    data = null;
+    dataVersion = undefined;
+    attemptedVersion = undefined;
+    loadErr = '';
+    clearOrderConsent();
+    clearRefundConsent(true);
+    clearReorderConsent(true);
+    termsVersion = '';
+    termsNotice = '';
+    paintedPhase = '';
+    paintedTest = false;
+    paintedReceipt = '';
+    paintedRequestedAt = 0;
+    pendingNoteEl = null;
+    notes = {};
+    if (consentBox) consentBox.disabled = false;
+    if (refundConsentBox) refundConsentBox.disabled = false;
+    if (reorderConsentBox) reorderConsentBox.disabled = false;
+    Object.values(inputs).forEach((inp) => {
+      inp.value = '';
+      inp.disabled = false;
+    });
+    if (guideArea) {
+      guideArea.value = '';
+      guideArea.textContent = '';
+      guideArea = null;
+    }
+  }
+
+  function reset() {
+    curStamp = '';
+    wipeSession();
+    if (bodyEl) clearNode(bodyEl);
+    root = null;
+    badgeEl = null;
+    bodyEl = null;
+    btns = {};
+    fbs = {};
+  }
+
+  function render() {
+    ensureStyle();
+    if (!root) {
+      root = el(doc, 'details', 'sdz-tool');
+      root.id = 'solio-starter';
+      root.open = true;
+      ['click', 'input', 'change'].forEach((ev) => {
+        root.addEventListener(ev, (e) => e.stopPropagation());
+      });
+      const sum = el(doc, 'summary');
+      sum.appendChild(el(doc, 'span', '', '솔리오 AI 업무 환경 세팅'));
+      badgeEl = el(doc, 'span', 'sst-badge', '상태 확인 중');
+      sum.appendChild(badgeEl);
+      bodyEl = el(doc, 'div', 'sst-body');
+      root.appendChild(sum);
+      root.appendChild(bodyEl);
+    }
+
+    const info = readInfo();
+    if (!info.stamp) {
+      if (curStamp || busyAction || pollTimer !== null) {
+        curStamp = '';
+        wipeSession();
+      }
+      paint();
+      return root;
+    }
+
+    if (info.stamp !== curStamp) {
+      wipeSession();
+      curStamp = info.stamp;
+      paint();
+      if (info.active) fetchState(false);
+      return root;
+    }
+
+    if (!info.active) {
+      stopPoll();
+      syncControls(info);
+      return root;
+    }
+
+    if (syncingReload) {
+      dataVersion = info.version;
+      attemptedVersion = info.version;
+    } else if (!fetched) {
+      fetchState(false);
+    } else if (data && info.version !== dataVersion) {
+      invalidateGuide();
+      if (!busyAction && !polling && info.version !== attemptedVersion) {
+        fetchState(false);
+      }
+    } else if (data?.phase === 'pending' && pollTimer === null && !pollHalted && !busyAction && !polling) {
+      schedulePoll();
+    }
+
+    syncControls(info);
+    return root;
+  }
+
+  function sync() {
+    if (!root) return;
+    const info = readInfo();
+    if (!info.stamp) {
+      if (curStamp || busyAction || pollTimer !== null) {
+        curStamp = '';
+        wipeSession();
+        paint();
+      }
+      return;
+    }
+    if (info.stamp !== curStamp) {
+      wipeSession();
+      curStamp = info.stamp;
+      paint();
+      if (info.active) fetchState(false);
+      return;
+    }
+    if (!info.active) {
+      stopPoll();
+      syncControls(info);
+      return;
+    }
+    if (!syncingReload) {
+      if (!fetched) {
+        if (!busyAction && !polling) fetchState(false);
+      } else if (data && info.version !== dataVersion) {
+        invalidateGuide();
+        if (!busyAction && !polling && info.version !== attemptedVersion) {
+          fetchState(false);
+        }
+      } else if (data?.phase === 'pending' && pollTimer === null && !pollHalted && !busyAction && !polling) {
+        schedulePoll();
+      }
+    }
+    syncControls(info);
+  }
+
+  return { render, sync, reset, dispose: reset, hasUnsaved: () => Boolean(opp?.hasUnsaved?.()) };
+}

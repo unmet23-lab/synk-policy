@@ -813,6 +813,35 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
         ?ipcRenderer.invoke('synk:solio-feedback-send',{requestId,kind,text,account}):Promise.resolve({ok:false,code:'VALUE'});},
   }),
   // 솔리오 「SYNK 서재」(12-07): 서재 읽기 · 주문 · 홈페이지 주문 연결 · 정해진 주소 열기. 정해진 칸만 다시 만들어 건넌다(본체 solio-books.cjs가 다시 거른다)
+  solioStarter:Object.freeze({run(input){
+    const bad=()=>Promise.resolve({ok:false,code:'VALUE'});
+    if(!input||typeof input!=='object'||typeof input.stamp!=='string'||input.stamp.length>128||
+      !Number.isSafeInteger(input.version)||input.version<0||!['state','terms','order','setup','check','work','practice','refund','reorder'].includes(input.action))return bad();
+    const {action,stamp,version}=input,value={action,stamp,version};
+    if(action==='refund'||action==='reorder'){
+      if(typeof input.orderRef!=='string'||!/^[0-9a-f]{64}$/.test(input.orderRef))return bad();
+      value.orderRef=input.orderRef;
+      if(action==='refund'){
+        if(input.confirm!==true)return Promise.resolve({ok:false,code:'CONSENT'});
+        value.confirm=true;
+      }
+    }
+    if(action==='order'||action==='reorder'){
+      if(input.consent!==true||typeof input.termsVersion!=='string'||!/^starter-v[1-9][0-9]{0,5}$/.test(input.termsVersion))return Promise.resolve({ok:false,code:'CONSENT'});
+      Object.assign(value,{consent:true,termsVersion:input.termsVersion});
+    }
+    if(action==='check'){if(![0,7,30].includes(input.day))return bad();value.day=input.day;}
+    if(action==='setup'){
+      const p=input.profile;
+      if(!p||!Number.isSafeInteger(p.price)||!['brand','industry','product','target'].every(k=>typeof p[k]==='string'&&p[k].length<=64))return bad();
+      value.profile={brand:p.brand,industry:p.industry,product:p.product,price:p.price,target:p.target};
+    }
+    if(action==='work'){
+      if(typeof input.payload!=='string'||input.payload.length>12000)return bad();
+      value.payload=input.payload;
+    }
+    return ipcRenderer.invoke('synk:solio-starter-run',value);
+  }}),
   solioBooks:(()=>{
     const str=(v,max)=>typeof v==='string'&&v.length<=max;
     const bad=code=>Promise.resolve({ok:false,code});
