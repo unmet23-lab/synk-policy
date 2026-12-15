@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.67",
-  "releaseId": "platform-preview-0.5.67",
-  "buildId": "20261215.8",
+  "version": "0.5.68",
+  "releaseId": "platform-preview-0.5.68",
+  "buildId": "20261215.9",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.67"
+    "version": "0.5.68"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "b6ef8a613758f347269fc4d1feffa1f5aa062957e835f9a1ae962011e0ee7130",
+  "sourceHash": "82a602c63f39faa26debcf8df76b763c31bffc25fd66980951da4b9c501f2126",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -1790,8 +1790,8 @@
     },
     {
       "path": "src/estimate-gmail.cjs",
-      "bytes": 27169,
-      "sha256": "01fa018459fb2c9acec52a390d3d2acfce15536331d4f263dd6ef530c9f5c242"
+      "bytes": 28760,
+      "sha256": "0d1cb9412916b4803b8918487dcf97562937a0ffaffd1ab3c417e0bf74c4906d"
     },
     {
       "path": "src/estimate-html5.cjs",
