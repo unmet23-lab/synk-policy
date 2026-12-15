@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-15T01:47:42.514Z",
- "commit": "4af2d95642071e0f56bad122eaa1196355a976a5",
- "run": 49436664582,
+ "createdAt": "2026-12-15T03:28:30.344Z",
+ "commit": "3c3da0936584afbcc43b8cdbc7443a75933d26e9",
+ "run": 49451176260,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -1200,15 +1200,15 @@
   "/path/app/": {
    "desktop": {
     "file": "desktop/path~app.jpg",
-    "sha256": "2512fa45c41d0edce9cf696388e057e8d0367858de8c5c0d22ac038685475f2d",
+    "sha256": "c189a071c9cee0bf835ef0114906454df574d54b9c3d9020837de871ca35f245",
     "cssHeight": 900,
-    "run": 49436664582
+    "run": 49451176260
    },
    "mobile": {
     "file": "mobile/path~app.jpg",
-    "sha256": "e09e05f391f97dc463cc795d570131f625e8f1b1bdb147296a4ab2ee506d38cd",
+    "sha256": "54e2661fe3f2dc3c1bb6db83eb5460ff9b8aa6c75ac29f0847557b726f16b710",
     "cssHeight": 1122,
-    "run": 49436664582
+    "run": 49451176260
    }
   },
   "/path/cafe/": {
@@ -1942,15 +1942,15 @@
   "/world/world-front/": {
    "desktop": {
     "file": "desktop/world~world-front.jpg",
-    "sha256": "648327388d0edc7bb9540f56ea417f0aedcaa1f7f0df062ed64ba3d4687313f6",
+    "sha256": "8efd9e3600d99e8b611d4af42a7202943bcd58bef942872d728d76d1cf67191b",
     "cssHeight": 900,
-    "run": 49436664582
+    "run": 49451176260
    },
    "mobile": {
     "file": "mobile/world~world-front.jpg",
-    "sha256": "c0a05ef7425932939c7da71bac6fbfce73c79088c00e237a95259afa44e3fb0a",
+    "sha256": "44dfc846ccb3148ba81fe857916a84afc4d2b532e9638125e369666f9ffffef5",
     "cssHeight": 844,
-    "run": 49436664582
+    "run": 49451176260
    }
   }
  }
