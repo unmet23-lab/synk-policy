@@ -237,6 +237,16 @@ function orderWithinTimestamp(messages) {
   return {ranks,uncertain};
 }
 
+// Quoted history is not part of a short answer. Ignore only a terminal
+// quotation so that any new question below quoted text still alerts.
+function fillText(text) {
+  const lines = text.trim().split(/\r?\n/);
+  let end = lines.length;
+  while (end > 0 && /^\s*(?:>|$)/.test(lines[end-1])) end--;
+  if (end === lines.length) return text.trim();
+  if (end && /^\s*(?:On .{1,300} wrote:|.{1,300}님이 작성:)\s*$/i.test(lines[end-1])) end--;
+  return lines.slice(0,end).join('\n').trim();
+}
 function fromThread(box, item) {
   if (!cleanKey(item?.id) || !Array.isArray(item.messages)) throw fault('MAIL_SHAPE', '대화 내용을 확인하지 못했어요.');
   const messages = item.messages.map(gmailMessage);
@@ -261,7 +271,7 @@ function fromThread(box, item) {
       // A terse answer filling known empty slots stays in the same order.
       // New questions and confirmations in that thread still need a notification.
       if(!note.review&&!messages.some(m=>m.outgoing&&!m.draft&&!m.excluded)&&messages.some(m=>!m.outgoing&&!m.draft&&!m.excluded&&m.at<evidence.at)&&
-         /^(?:(?:오전|오후|아침|저녁|낮|[한두세네다섯여일곱아홉열시반호요]|입니다|[0-9.,:!~\s]){1,54})$/.test(evidence.text.trim())&&
+         /^(?:(?:오전|오후|아침|저녁|낮|[한두세네다섯여일곱아홉열시반호요]|입니다|[0-9.,:!~\s]){1,54})$/.test(fillText(evidence.text))&&
          (note.fields?.time||note.fields?.size))note.fillOnly=true;
       classified.cakeOrder=note;
       if(classified.orderMail){
