@@ -166,6 +166,12 @@ async function captureLayers(page, route) {
   const canvas = backdrop ? `canvas:not(${backdrop})` : 'canvas';
   const innerMasks = [];
   let frame = 'iframe', layerError = null;
+  if (route === '/world/world-front/') {
+    // placeSpot은 장면에 따라 1.3초 또는 1.65초 뒤에 이름표를 켠다. 이름표 없는 장면은 바로 찍는다.
+    try {
+      await page.waitForFunction(() => !document.querySelector('.spot:not(.on)'), null, {timeout: 5000});
+    } catch { layerError = 'WORLD 장소 이름표가 표시 준비를 마치지 못했다'; }
+  }
   if (route === '/reserve/play/') {
     // 주소 표기와 언어에 관계없이 실제로 도착한 같은 사이트의 서울행 본문만 연다.
     // 준비되지 않으면 접근성 검사는 계속하고 가려진 그림은 새 기준 후보에서 제외한다.

@@ -325,3 +325,40 @@ test('배경 위의 단추와 서울행 본문은 찍되 보조 캔버스와 별
   assert.deepEqual(shotsManifest([wrong]).shots, {});
   if (axeSource) assert.ok(Array.isArray(wrong.axe), '프레임 내용이 잘못되어도 axe는 검사한다');
 });
+
+test('WORLD 이름표가 늦게 켜지면 켜진 그림을 남기고 끝내 안 켜지면 오류와 접근성 결과만 남긴다', async t => {
+  if (!browser) return t.skip('플레이라이트가 없다');
+  let delayed = true;
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+    res.end('<!doctype html><html lang="ko"><title>WORLD</title><style>.spot:not(.on){opacity:0}</style>' +
+      '<main class="spot">학생 식당</main>' +
+      (delayed ? '<script>setTimeout(()=>document.querySelector(".spot").classList.add("on"), 2000)</script>' : ''));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-spot-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const route = '/world/world-front/', base = 'http://127.0.0.1:' + server.address().port;
+  const shotsDir = path.join(dir, 'shots');
+  const ready = await capturePage({browser, base, route, device: VISUAL_DEVICES[0], shotsDir, axeSource});
+  assert.equal(ready.unstable, false);
+  const view = await browser.newPage();
+  t.after(() => view.context().close());
+  const ink = await view.evaluate(async data => {
+    const img = new Image();
+    img.src = 'data:image/jpeg;base64,' + data;
+    await img.decode();
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    return ctx.getImageData(0, 0, 100, 40).data.some(v => v < 200);
+  }, fs.readFileSync(path.join(shotsDir, ready.shot.file)).toString('base64'));
+  assert.ok(ink, '흰 바탕 위에 이름표가 보인다');
+  delayed = false;
+  const r = await runVisualCheck({browser, base, routes: [route], shotsDir, axeSource, baselineDir: path.join(dir, 'baseline'), diffDir: path.join(dir, 'diff')});
+  assert.equal(r.visual.errors.length, 2);
+  for (const error of r.visual.errors) assert.match(error, /이름표/);
+  assert.equal(r.visual.unstable.length, 2);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(shotsDir, 'manifest.json'), 'utf8')).shots, {});
+  if (axeSource) assert.equal(r.a11y.checked, 2);
+});
