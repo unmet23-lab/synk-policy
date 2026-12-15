@@ -40,8 +40,14 @@
 @media (prefers-reduced-motion:reduce){#portal-entry .orb-stage::after{transition:none}}
 /* WebGL도 2D 캔버스도 없을 때: 그리기가 넘긴 자리 · 크기 · 빛으로 정적 구를 그린다. 들어와서 배정된 공간이 열리기를 기다리는 동안에도 남는다(11-16 토큰 세션 전달) */
 #portal-entry .orb-canvas[data-orb-mode="static"]{background:radial-gradient(circle var(--orb-sr,0px) at var(--orb-sx,50%) var(--orb-sy,50%),#030303 calc(100% - 1.5px),var(--orb-ring,rgba(243,241,236,.3)) calc(100% - .5px),transparent 100%),#000}
-/* 점으로 된 synk 표가 뜨는 자리. 구 안으로 들어온 순간에만 그린다 */
-#portal-entry .orb-sig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;pointer-events:none}
+/* 오프닝 셔터(2026-12-15 J 아키텍처 셔터). 창 전체를 덮어 그리지만 누름과 창 조작은 그대로 아래로 지나간다. 끝나면 캔버스는 비어 있다 */
+#portal-entry .orb-sig{position:absolute;inset:0;width:100%;height:100%;z-index:12;display:block;pointer-events:none}
+/* 셔터가 열리는 동안 본문이 .965에서 1로 살짝 다가오며 착지한다(I 공간 포털). 왼쪽 위 구 자리(.here)와 펼침(.fan)은 움직이지 않는다.
+   앱 층 전체를 줄이면 .here-orb가 가운데로 당겨져 WebGL 구가 SOLIO 글자와 겹쳐 그려졌다(12-15 Electron 캡처). .room의 translateY를 덮지 않도록 개별 scale 속성을 쓴다. 움직임을 줄인 설정에서는 하지 않는다 */
+@keyframes orb-shutter-settle{from{scale:.965}to{scale:1}}
+#portal-entry .orb-stage[data-shutter="open"] [data-layer="app"] > :not(.here):not(.fan){transform-origin:50% 48%;animation:orb-shutter-settle .52s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){#portal-entry .orb-stage[data-shutter="open"] [data-layer="app"] > :not(.here):not(.fan){animation:none;scale:1}}
+html[data-motion="reduced"] #portal-entry .orb-stage[data-shutter="open"] [data-layer="app"] > :not(.here):not(.fan){animation:none;scale:1}
 
 /* 구만 있는 첫 화면에서는 어디를 눌러도 넘어간다. 맨 위 40px는 창을 옮기는 자리라 비워 둔다 */
 #portal-entry .orb-wake{position:absolute;left:0;right:0;top:var(--portal-chrome-h,40px);bottom:0;display:none;background:none;border:0;padding:0;cursor:pointer}
@@ -71,7 +77,7 @@
 #portal-entry .way:hover:not(:disabled){border-color:var(--paper);background:#1A1A19}
 #portal-entry .way-main{background:var(--paper);border-color:var(--paper);color:var(--void)}
 #portal-entry .way-main:hover:not(:disabled){background:#FFFFFF;border-color:#FFFFFF}
-#portal-entry .way:focus-visible,#portal-entry .sw:focus-visible,#portal-entry .back:focus-visible,#portal-entry .here-orb:focus-visible,#portal-entry .reread:focus-visible,#portal-entry [data-billing-assistant] button:focus-visible{outline:1px solid var(--ring);outline-offset:5px}
+#portal-entry .way:focus-visible,#portal-entry .sw:focus-visible,#portal-entry .back:focus-visible,#portal-entry .reread:focus-visible,#portal-entry [data-billing-assistant] button:focus-visible{outline:1px solid var(--ring);outline-offset:5px}
 #portal-entry .ask-feedback{margin:14px 0 0;font:var(--small);color:rgba(243,241,236,.86);text-align:center;max-width:30em}
 #portal-entry .invite{margin-top:clamp(26px,4.8vh,46px);width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:12px}
 #portal-entry .invite label{font:400 14px/1.3 var(--orb-sans);color:rgba(243,241,236,.78)}
@@ -107,7 +113,7 @@
 /* 들어온 뒤. 왼쪽 위의 구가 이 앱의 하나뿐인 조작 자리다. 구의 왼쪽 끝을 본문의 왼쪽 줄에 맞춘다(구 반지름 13px, 단추 44px) */
 #portal-entry .here{position:absolute;z-index:5;left:calc(clamp(20px,9.5vw,168px) - 9px);top:clamp(12px,3.4vh,38px);display:flex;align-items:center;gap:6px}
 #portal-entry .here-orb{width:44px;height:44px;border-radius:50%;background:none;border:0;padding:0;cursor:pointer}
-#portal-entry .here-orb:focus-visible{outline-offset:1px}
+#portal-entry .here-orb:focus,#portal-entry .here-orb:focus-visible{outline:none}
 #portal-entry .here-name{appearance:none;background:none;border:0;margin:0;padding:10px 8px 10px 0;display:inline-flex;align-items:center;gap:9px;font:400 12px/1 var(--orb-sans);letter-spacing:.2em;color:rgba(243,241,236,.7);cursor:pointer;border-radius:2px;transition:color .25s ease}
 #portal-entry .here-name svg{width:8px;height:5px;flex:none;opacity:.7}
 #portal-entry .here:hover .here-name,#portal-entry .here-name:focus-visible{color:var(--paper)}
@@ -145,9 +151,9 @@
   overflow-y:auto;scrollbar-width:none;padding:3px 4px 3px 18px;margin:-3px 0 0 -18px;-webkit-app-region:no-drag}
 #portal-entry .fan > *{flex:none}
 #portal-entry .orb-stage[data-fan] .fan{visibility:visible;pointer-events:auto;transition:visibility 0s}
-#portal-entry .fan-go{appearance:none;background:none;border:0;margin:0;padding:8px 14px 8px 0;display:flex;align-items:baseline;gap:18px;color:var(--paper);cursor:pointer;text-align:left;border-radius:2px;opacity:0;transform:translateX(-16px);transition:opacity .16s ease,transform .16s ease}
-#portal-entry .fan-foot{margin:12px 0 0;display:flex;gap:22px;opacity:0;transform:translateX(-16px);transition:opacity .16s ease,transform .16s ease}
-#portal-entry .orb-stage[data-fan] .fan-go,#portal-entry .orb-stage[data-fan] .fan-foot{opacity:1;transform:none;transition:opacity .34s ease calc(110ms + var(--k) * 60ms),transform .5s cubic-bezier(.2,.8,.2,1) calc(110ms + var(--k) * 60ms)}
+#portal-entry .fan-go{appearance:none;background:none;border:0;margin:0;padding:8px 14px 8px 0;display:flex;align-items:baseline;gap:18px;color:var(--paper);cursor:pointer;text-align:left;border-radius:2px;opacity:0;translate:-10px 0;scale:.992;transition:opacity .14s ease,translate .14s ease,scale .14s ease}
+#portal-entry .fan-foot{margin:12px 0 0;display:flex;gap:22px;opacity:0;translate:-10px 0;scale:.992;transition:opacity .14s ease,translate .14s ease,scale .14s ease}
+#portal-entry .orb-stage[data-fan] .fan-go,#portal-entry .orb-stage[data-fan] .fan-foot{opacity:1;translate:0 0;scale:1;transition:opacity .26s ease calc(60ms + var(--k) * 38ms),translate .36s cubic-bezier(.22,1,.36,1) calc(60ms + var(--k) * 38ms),scale .36s cubic-bezier(.22,1,.36,1) calc(60ms + var(--k) * 38ms)}
 #portal-entry .fan-n{position:relative;min-width:8.6em;font:400 13px/1.3 var(--orb-sans);letter-spacing:.2em;color:rgba(243,241,236,.7);transition:color .2s ease}
 #portal-entry .fan-d,#portal-entry .fan-now{font:var(--small);color:var(--dim);transition:color .2s ease}
 #portal-entry .fan-now{display:none}
@@ -168,8 +174,8 @@
 #portal-entry .fan-lead{margin:0 0 8px;max-width:22em;font:var(--small);color:rgba(243,241,236,.72)}
 #portal-entry .fan-lead:empty{display:none}
 /* 솔리오의 방 목록(「SOLIO ⌄」, 솔리오_첫화면_20261201). 솔리오 이름 아래에 조금 들여 선다. 사무실은 머리의 젤리 홈이라 여기 없다 */
-#portal-entry .fan-rooms{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 8px;padding:0 0 0 16px;opacity:0;transform:translateX(-16px);transition:opacity .16s ease,transform .16s ease}
-#portal-entry .orb-stage[data-fan] .fan-rooms{opacity:1;transform:none;transition:opacity .34s ease calc(110ms + var(--k) * 60ms),transform .5s cubic-bezier(.2,.8,.2,1) calc(110ms + var(--k) * 60ms)}
+#portal-entry .fan-rooms{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 8px;padding:0 0 0 16px;border-left:1px solid rgba(243,241,236,.16);opacity:0;translate:-10px 0;scale:.992;transition:opacity .14s ease,translate .14s ease,scale .14s ease}
+#portal-entry .orb-stage[data-fan] .fan-rooms{opacity:1;translate:0 0;scale:1;transition:opacity .26s ease calc(60ms + var(--k) * 38ms),translate .36s cubic-bezier(.22,1,.36,1) calc(60ms + var(--k) * 38ms),scale .36s cubic-bezier(.22,1,.36,1) calc(60ms + var(--k) * 38ms)}
 #portal-entry .fan-room{appearance:none;background:none;border:0;margin:0;padding:6px 14px 6px 0;display:flex;align-items:baseline;gap:14px;color:rgba(243,241,236,.7);cursor:pointer;text-align:left;border-radius:2px}
 #portal-entry .fan-rn{min-width:6.4em;font:400 14px/1.35 var(--orb-sans);transition:color .2s ease}
 #portal-entry .fan-rd{font:var(--small);color:var(--dim)}
@@ -564,13 +570,17 @@ html[data-motion="reduced"] #portal-entry .rows > button.row::after{transition:n
 }
 /* 안쪽의 마지막 줄 아래에 다음 계정 줄과의 틈을 둔다 */
 #portal-entry [data-room="solio-health"] .more-in > :last-child{padding-bottom:20px}
-/* 다른 프로그램의 방이 뜰 때 안의 것들이 차례로 떠오른다 */
-#portal-entry .room.enter > *{animation:orb-room-up .55s cubic-bezier(.2,.7,.2,1) both}
-#portal-entry .room.enter > :nth-child(2){animation-delay:.05s}
-#portal-entry .room.enter > :nth-child(3){animation-delay:.1s}
-#portal-entry .room.enter > :nth-child(4){animation-delay:.15s}
-#portal-entry .room.enter > :nth-child(5){animation-delay:.2s}
-@keyframes orb-room-up{from{opacity:0;transform:translateY(10px)}}
+/* 다른 프로그램의 방이 뜰 때 안의 것들이 차례로 떠오른다. 오프닝의 원근 착지와 같은 결로 짧고 민첩하게(2026-12-15 안쪽 전환 통일).
+   개별 translate · scale 속성만 써서 방(.room)의 translateY(-50%)와 안쪽 것들의 transform을 덮지 않는다. 방 이동에는 소리를 내지 않는다 */
+#portal-entry .room.enter > *{animation:orb-room-up .38s cubic-bezier(.22,1,.36,1) both}
+#portal-entry .room.enter > :nth-child(2){animation-delay:.035s}
+#portal-entry .room.enter > :nth-child(3){animation-delay:.07s}
+#portal-entry .room.enter > :nth-child(4){animation-delay:.105s}
+#portal-entry .room.enter > :nth-child(5){animation-delay:.14s}
+@keyframes orb-room-up{from{opacity:0;translate:0 7px;scale:.992}to{opacity:1;translate:0 0;scale:1}}
+/* 하위 탭 줄이 숨었다가 설 때 위에서 4px 내려와 자리 잡는다. 줄의 자리 · 높이 · 넘침은 그대로다 */
+#portal-entry .office-subnav.enter{animation:orb-subnav-in .22s cubic-bezier(.22,1,.36,1) both}
+@keyframes orb-subnav-in{from{opacity:0;translate:0 -4px}to{opacity:1;translate:0 0}}
 
 /* ── 솔리오 안쪽의 나머지(2단계 둘째 조각 설계 1.3절 · 10.2절, 시안 211~245행). 짜임은 구독 방과 같다: 한 문장과 줄, 다가가면 그 자리에서 펼쳐진다 ── */
 /* 방 맨 위의 「돌아가기」. 641px 이상에서 방 위쪽이 92px 아래라 끌기 띠(40px)와 겹치지 않는다 */
@@ -1166,10 +1176,10 @@ html[data-orb-client="app"] #portal-entry .orb-stage[data-fan] ~ .portal-window-
 }
 @media (prefers-reduced-motion:reduce){
   #portal-entry .orb-layer,#portal-entry .rise,#portal-entry .way,#portal-entry .sw,#portal-entry .obj-n,#portal-entry .more,#portal-entry .more-in > *,#portal-entry .fan-go,#portal-entry .fan-foot,#portal-entry .room{transition-duration:.01s !important;transition-delay:0s !important}
-  #portal-entry .room.enter > *{animation:none}
+  #portal-entry .room.enter > *,#portal-entry .office-subnav.enter{animation:none}
 }
 html[data-motion="reduced"] #portal-entry .orb-layer,html[data-motion="reduced"] #portal-entry .rise,html[data-motion="reduced"] #portal-entry .obj-n,html[data-motion="reduced"] #portal-entry .more,html[data-motion="reduced"] #portal-entry .more-in > *,html[data-motion="reduced"] #portal-entry .fan-go,html[data-motion="reduced"] #portal-entry .fan-foot,html[data-motion="reduced"] #portal-entry .room{transition-duration:.01s !important;transition-delay:0s !important}
-html[data-motion="reduced"] #portal-entry .room.enter > *{animation:none}
+html[data-motion="reduced"] #portal-entry .room.enter > *,html[data-motion="reduced"] #portal-entry .office-subnav.enter{animation:none}
 
 /* ── 창 안의 공간(PULSE는 3단계 구현 설계 4.1, Workspace는 4단계 구현 설계 6.1): 맨 위 56px 띠만 얼굴이고 그 아래는 본체가 붙인 그 공간의 뷰다. 띠 모양은 아래 옛 화면 띠와 같다.
    무대는 창 전체 그대로 둔다. 펼침을 열면 뷰가 숨고 펼침이 그 자리에 선다. 띠 높이는 orb-face.mjs의 PULSE_BAND와 같다 ── */
