@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.82",
-  "releaseId": "platform-preview-0.5.82",
-  "buildId": "20261215.26",
+  "version": "0.5.83",
+  "releaseId": "platform-preview-0.5.83",
+  "buildId": "20261216.1",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.82"
+    "version": "0.5.83"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "196bc40fdb026a9f8455c1f946200d6a4fe6d145ebf270333442750f8fbc5383",
+  "sourceHash": "d4b15b9ea176281ab400c32fc32a24939f898c0160177914f71bb603a953a3ab",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -974,14 +974,19 @@
       "sha256": "b488ca5e309dc7ffe41cc6625b6b212308d7a927e1ef5802829c2031271bbfbd"
     },
     {
+      "path": "renderer/revenue-business.mjs",
+      "bytes": 84020,
+      "sha256": "89533b28071bab3ea5ee473a9c03cb397b12e8da11410abc735940a18baa729f"
+    },
+    {
       "path": "renderer/revenue-view.mjs",
-      "bytes": 167010,
-      "sha256": "d4b1069f0203dd52221186c5bc427278783efbb7579d50c95ec8b4168b69b857"
+      "bytes": 170497,
+      "sha256": "8716a6e72ec2a95ab6b2c05526faadfd4d802d6ebf9da98646aaa2eb2d84f5cc"
     },
     {
       "path": "renderer/revenue.css",
-      "bytes": 39637,
-      "sha256": "080d5d44b82eb85c0459201f2c12b08ce53e5152a3ccbb09625a73ffcf8cac9b"
+      "bytes": 55248,
+      "sha256": "433d51f7387f1dddf5a67c285f316e8db6fb6c17c8cc2bfa7d070f022f7df5a9"
     },
     {
       "path": "renderer/room-registry.mjs",
@@ -1880,8 +1885,8 @@
     },
     {
       "path": "src/estimate-window.cjs",
-      "bytes": 12545,
-      "sha256": "173bbebc9b42c8244221eb859324f65d07e7b677659adab9cbe470dc4f821b5e"
+      "bytes": 13337,
+      "sha256": "0bb81e8dab2d95982eb223b302d51bb30449137c64c1c256ec02dc4ce6312c77"
     },
     {
       "path": "src/hand-wired-scopes.cjs",
@@ -1990,8 +1995,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 244985,
-      "sha256": "2cb6cb124178b3afd48d708ce72e53d010d4e86de73d708b98346fbafe0120ba"
+      "bytes": 245046,
+      "sha256": "66be9ffb354add4c11f072fb548752af586d46ab0308b62e2a1f0aa1be1ed535"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -2715,8 +2720,8 @@
     },
     {
       "path": "src/revenue-desktop.cjs",
-      "bytes": 2636,
-      "sha256": "e27f52ab504e14e9f00532be27edb31b29f87d0bb6aadaad94245a5d7d4010f9"
+      "bytes": 2980,
+      "sha256": "03d54a435d24d4a46af0159e75418b39c45f89809b866cca8fc8e9e05e25aaa2"
     },
     {
       "path": "src/revenue-domain.cjs",
@@ -2725,18 +2730,28 @@
     },
     {
       "path": "src/revenue-flow.cjs",
-      "bytes": 11531,
-      "sha256": "6ee6503390d7f4325921ebb420eb7b4828cf8b01b4cf5ad701ab2c185e137ab9"
+      "bytes": 11805,
+      "sha256": "8ad422f5441162da726f3c7b2818012fc2eff6b4914ca690f91675a8d3a96221"
     },
     {
       "path": "src/revenue-ledger.cjs",
-      "bytes": 10862,
-      "sha256": "6f156ad6880a1a0474da1efd76a5e6f7387c8dd8797be812856bed7b591654ea"
+      "bytes": 11771,
+      "sha256": "c9d4ea4ba4a9a35feea2fe8cbb3d6414d956e8fb77a4081ae8741c3a073be035"
     },
     {
       "path": "src/revenue-management.cjs",
-      "bytes": 7358,
-      "sha256": "4b7110f40289472276eebc6918d56be4c8d2077a4ad2ed84ec93c9695ff5c7b5"
+      "bytes": 9875,
+      "sha256": "a472f6df4bc55cb90ecca20e3de1533257768cdfd249ed1ef415cb7a13d48140"
+    },
+    {
+      "path": "src/revenue-quotes.cjs",
+      "bytes": 8175,
+      "sha256": "a6f76d428416c6dca343ed8dbe6d29433fbc7a05e10f528c13075745c7264d46"
+    },
+    {
+      "path": "src/revenue-recurring.cjs",
+      "bytes": 8512,
+      "sha256": "3f449f33e43a7c66691c32c7d3f824516b01885725adf8bc78768bbba2e335c4"
     },
     {
       "path": "src/rsi-health.cjs",
