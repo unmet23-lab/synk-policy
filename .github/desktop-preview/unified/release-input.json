@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.78",
-  "releaseId": "platform-preview-0.5.78",
-  "buildId": "20261215.22",
+  "version": "0.5.79",
+  "releaseId": "platform-preview-0.5.79",
+  "buildId": "20261215.23",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.78"
+    "version": "0.5.79"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "4876e79f33fa97104e27fbd30591131ef4cc5ec3435aec6fbdfa264c0a63dcc3",
+  "sourceHash": "7fade943a92a2e2f0990b3f1bcde496168fc31d4a10ea4d90d6d4280b1eab579",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -430,13 +430,13 @@
     },
     {
       "path": "renderer/estimate/estimate-chat.css",
-      "bytes": 15116,
-      "sha256": "3d36839dd70c9422c203ef1f309158a9d1ba7b90a9168f0487a89e01b8b24468"
+      "bytes": 23544,
+      "sha256": "cb325df1d1acf657a3bb87937950bd2d2852990e7ac43e6caf774fe94b8c7b18"
     },
     {
       "path": "renderer/estimate/estimate-chat.js",
-      "bytes": 147233,
-      "sha256": "27e5967cf1214aa7a9902a3fab637234cc07110d36d40ef987a38e1c88326835"
+      "bytes": 215347,
+      "sha256": "d848ff75bd2085a8efa23b670067b3a7d0c7ba96de8dd3c86d31919278b6bfaa"
     },
     {
       "path": "renderer/estimate/estimate-demo.js",
@@ -1840,13 +1840,18 @@
     },
     {
       "path": "src/estimate-shop-book.cjs",
-      "bytes": 14959,
-      "sha256": "9765f3ff07719a1c6842c7c8e0c41cd865b792d3a1d78e976e85ea3048ba949e"
+      "bytes": 19414,
+      "sha256": "594c0eb863e1603587b3f8cf2585ba3a72861cb39420520d934f9e5cc2b598c0"
+    },
+    {
+      "path": "src/estimate-shop-ledger.cjs",
+      "bytes": 9583,
+      "sha256": "7ee2943bbb3f3a119c029d16e6b588fc9980257e4169a17d3b723af8c7c5adf0"
     },
     {
       "path": "src/estimate-shop-math.cjs",
-      "bytes": 5816,
-      "sha256": "052b3c7eb3c3ba248b768dddd9cdeee26b4661f24ed93d17b1d1748f52112242"
+      "bytes": 5875,
+      "sha256": "c3c443b553df6e63b605267cbff73092d4d645d5f2c3509eda22456164c37aeb"
     },
     {
       "path": "src/estimate-shop-transfer.cjs",
