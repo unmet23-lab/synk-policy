@@ -222,6 +222,9 @@ function officeAutoReplyArgs(action,a){
   else if(action==='draft-status')ok=shape(['draftId','status'])&&officeTaskId(a.draftId)&&['pending','failed','approved','sent','dismissed'].includes(a.status);
   else if(action==='draft-remove'||action==='draft-mailto')ok=shape(['draftId'])&&officeTaskId(a.draftId);
   else if(action==='mail-brief')ok=shape([],['query'])&&(!keys.includes('query')||typeof a.query==='string'&&a.query.length<=120);
+  else if(action==='mail-brief-plan')ok=shape(['id','field','date'])&&officeTaskId(a.id)&&
+    ['due','wake'].includes(a.field)&&typeof a.date==='string'&&(!a.date||/^20\d\d-\d\d-\d\d$/.test(a.date));
+  else if(action==='mail-brief-skip')ok=shape(['id','token'])&&officeTaskId(a.id)&&officeTaskId(a.token);
   else if(action==='mail-brief-classify')ok=shape(['id','value'])&&officeTaskId(a.id)&&['auto','reply','direct','note'].includes(a.value);
   else if(action==='mail-brief-priority')ok=shape(['id','level'])&&officeTaskId(a.id)&&['normal','high','low'].includes(a.level);
   else if(action==='mail-brief-schedule')ok=shape(['on'])&&typeof a.on==='boolean';
@@ -818,7 +821,7 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
   solioStarter:Object.freeze({run(input){
     const bad=()=>Promise.resolve({ok:false,code:'VALUE'});
     if(!input||typeof input!=='object'||typeof input.stamp!=='string'||input.stamp.length>128||
-      !Number.isSafeInteger(input.version)||input.version<0||!['state','terms','order','setup','check','work','practice','refund','reorder','care','help','feedback'].includes(input.action))return bad();
+      !Number.isSafeInteger(input.version)||input.version<0||!['state','terms','order','setup','check','work','practice','refund','reorder','care','help','feedback','desk'].includes(input.action))return bad();
     const {action,stamp,version}=input,value={action,stamp,version};
     if(action==='help'){
       if(typeof input.question!=='string'||input.question.length>400)return bad();
@@ -850,6 +853,10 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
     }
     if(action==='work'){
       if(typeof input.payload!=='string'||input.payload.length>12000)return bad();
+      value.payload=input.payload;
+    }
+    if(action==='desk'){
+      if(typeof input.payload!=='string'||input.payload.length>24000)return bad();
       value.payload=input.payload;
     }
     return ipcRenderer.invoke('synk:solio-starter-run',value);
