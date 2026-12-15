@@ -1231,3 +1231,75 @@ html[lang="en"] .cn-page .cn-h2 {
   color: rgb(from currentColor r g b / 0.8);
   opacity: 1;
 }
+
+/* 작품 칸 (2026-12-15): 첫 화면 작품 그림 자리, 세로 영상 카드, 카드 아래 이력 한 줄 */
+.cn-page .cn-hero-reel .screen > img.cn-pos-low {
+  object-position: 50% 64%;
+}
+
+.cn-page .cn-film-grid.cn-film-tall .cn-film-media {
+  aspect-ratio: 9 / 16;
+  background: #0b0b0b;
+}
+
+.cn-page .cn-film-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0b0b0b;
+  border-radius: 2px;
+}
+
+.cn-page .cn-film-after {
+  margin: 40px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(11, 11, 11, 0.14);
+  max-width: 72ch;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: rgba(11, 11, 11, 0.72);
+}
+
+/* 카드 안 그림, 이력, 제목, 설명 네 줄을 옆 카드와 같은 높이로 맞춰 이력이 길어도 제목 시작선이 같다 */
+@supports (grid-template-rows: subgrid) {
+  .cn-page .cn-film-grid > .cn-film-card {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+
+@media (max-width: 1180px) {
+  .cn-page .cn-film-grid.cn-film-tall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .cn-page .cn-film-grid.cn-film-tall {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(70vw, 300px);
+    gap: 16px;
+    /* 마케팅 쪽에서 눌러 들어온 카드의 표시선은 카드 밖 8px까지 나간다. 가로로 넘기는 칸은 밖을 자르므로
+       위와 좌우에 8px을 두고, 같은 크기의 음수 여백으로 카드 자리는 그대로 둔다 */
+    margin: -8px -8px 0;
+    padding: 8px 8px 14px;
+    scroll-padding: 0 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(11, 11, 11, 0.28) transparent;
+  }
+
+  .cn-page .cn-film-grid.cn-film-tall > * {
+    scroll-snap-align: start;
+  }
+
+  .cn-page .cn-film-after {
+    margin-top: 28px;
+  }
+}
