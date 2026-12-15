@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-15T12:34:32.645Z",
- "commit": "8a834482ab34b8037202b26a6b4643397190811f",
- "run": 49534496011,
+ "createdAt": "2026-12-15T13:53:06.552Z",
+ "commit": "403f859ddcd0af260f04d46984b7319fc66ceab0",
+ "run": 49547909369,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -1228,15 +1228,15 @@
   "/path/interview/study/": {
    "desktop": {
     "file": "desktop/path~interview~study.jpg",
-    "sha256": "7a3a7d16db14476f183c92d3638899fab161f47cb7d4ab256e719d505675af6b",
+    "sha256": "9de6665776eb7611ce376206e2bbb675d3a270a746f9b1190598f9ec65610b57",
     "cssHeight": 1439,
-    "run": 49436664582
+    "run": 49547909369
    },
    "mobile": {
     "file": "mobile/path~interview~study.jpg",
-    "sha256": "e9d750237c6573d9ac118ce23e7503c18fe5108ee31bd986bee524bc5f9f762f",
+    "sha256": "f2022df0f0d6e1e666655f78094c36a6059da91a09523fcb909e081e6c6d5db6",
     "cssHeight": 1788,
-    "run": 49436664582
+    "run": 49547909369
    }
   },
   "/path/kbeauty/": {
@@ -1550,15 +1550,29 @@
   "/shift/solio/": {
    "desktop": {
     "file": "desktop/shift~solio.jpg",
-    "sha256": "7baa683225521d2b4a02cc469591bbde60b715ad1a3084513b1696cb12f65ff9",
-    "cssHeight": 8024,
-    "run": 49534496011
+    "sha256": "7b4fce7c740be201bb629660c84dd4fd3a615b4e457ecf97934d35cef332c033",
+    "cssHeight": 8923,
+    "run": 49547909369
    },
    "mobile": {
     "file": "mobile/shift~solio.jpg",
-    "sha256": "d8a113cf8f04d8c487ff12a67c679a13d23a9b0ed88016ec755d53630406e399",
-    "cssHeight": 10455,
-    "run": 49534496011
+    "sha256": "2b0d10f5f242a42055396c8c908075b16fb9b44e63284e9ee1ffe93865cd12f6",
+    "cssHeight": 11857,
+    "run": 49547909369
+   }
+  },
+  "/shift/solio/business-plan/": {
+   "desktop": {
+    "file": "desktop/shift~solio~business-plan.jpg",
+    "sha256": "5d7eaa33aa289505328a8942c3ed28b90254c4f97d937259d6b49cab6011ab0d",
+    "cssHeight": 4004,
+    "run": 49547909369
+   },
+   "mobile": {
+    "file": "mobile/shift~solio~business-plan.jpg",
+    "sha256": "7c790e4008aeb408ddb63e13fbb47cb9a381fbd7d92d2f1f7eb692127113e4e9",
+    "cssHeight": 4786,
+    "run": 49547909369
    }
   },
   "/shift/solio/checkout/": {
@@ -1573,6 +1587,34 @@
     "sha256": "a73e24eceedf7dc2334671c09586373518c384edbcbe94ddbd5cab3c5b27eec6",
     "cssHeight": 1412,
     "run": 49514462307
+   }
+  },
+  "/shift/solio/grants/": {
+   "desktop": {
+    "file": "desktop/shift~solio~grants.jpg",
+    "sha256": "6e1f70e5afbb9a1b63872ab74875bdde91f7b0a917a3f5791579180ab8294cb2",
+    "cssHeight": 3668,
+    "run": 49547909369
+   },
+   "mobile": {
+    "file": "mobile/shift~solio~grants.jpg",
+    "sha256": "934a3a8f80620033f6ec93e816ec5fb3e285f81ca5e3238810b503c22d8f97d6",
+    "cssHeight": 4855,
+    "run": 49547909369
+   }
+  },
+  "/shift/solio/quotes/": {
+   "desktop": {
+    "file": "desktop/shift~solio~quotes.jpg",
+    "sha256": "5fd823beb974cef546a755a496c181e551adcf0b4123f7ed898b7f159e3c4d33",
+    "cssHeight": 4033,
+    "run": 49547909369
+   },
+   "mobile": {
+    "file": "mobile/shift~solio~quotes.jpg",
+    "sha256": "bca1216697d0e2b7ad8373cac09646f7207cba93809989a3bb65b0a058f01923",
+    "cssHeight": 4964,
+    "run": 49547909369
    }
   },
   "/solio/community/": {
