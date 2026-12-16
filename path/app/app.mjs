@@ -4854,7 +4854,7 @@ var T = {
     all: "전체 회사",
     company: "회사",
     saved: "저장한 공고만",
-    note: "회사 채용 페이지에서 직접 가져온 공고입니다. 외국인 지원 가능 여부나 비자 지원을 보장하지 않습니다. 마감일은 제공되지 않습니다.",
+    note: "회사 채용 페이지에서 직접 가져온 공고예요. 외국인 지원 가능 여부나 비자 지원을 보장하지 않아요. 마감일은 나와 있지 않아요.",
     fetched: "가져온 시각",
     updated: "공고 수정일",
     prepare: "지원 준비",
@@ -4864,23 +4864,23 @@ var T = {
     fresh: "최신",
     stale: "캐시됨",
     errorS: "실패",
-    unconfigured: "공고 서버가 설정되지 않았습니다.",
-    err: "공고를 불러오지 못했습니다.",
-    staleNote: "이전에 불러온 공고를 표시 중이며 최신이 아닐 수 있습니다.",
-    noMatch: "검색 조건에 맞는 공고가 없습니다.",
-    zero: "현재 게시된 공고가 없습니다.",
-    noSaved: "저장한 공고가 없습니다.",
+    unconfigured: "공고 서비스가 설정되지 않았어요.",
+    err: "공고를 불러오지 못했어요.",
+    staleNote: "이전에 불러온 공고예요. 최신이 아닐 수 있어요.",
+    noMatch: "검색 조건에 맞는 공고가 없어요.",
+    zero: "지금 올라온 공고가 없어요.",
+    noSaved: "저장한 공고가 없어요.",
     gone: "현재 목록에 없음",
     unconfirmed: "현재 게시 여부 확인 불가",
     unavailable: "출처를 사용할 수 없음",
-    inUse: "작업에서 사용 중이면 해제할 수 없습니다.",
+    inUse: "지원 준비 중인 공고는 해제할 수 없어요.",
     page: "페이지",
     prev: "이전",
     next: "다음",
     readonly: "현재는 자료를 바꿀 수 없어요. 내 정보에서 저장 상태를 확인해 주세요.",
     count: (n) => `${n}개 공고`,
-    partial: "일부 출처가 최신이 아니거나 실패했습니다.",
-    unknownEmpty: "일부 출처를 확인하지 못해 현재 게시된 공고가 없는지 확인할 수 없습니다.",
+    partial: "일부 출처는 최신이 아니거나 불러오지 못했어요.",
+    unknownEmpty: "일부 출처를 확인하지 못해 지금 올라온 공고가 없는지 알 수 없어요.",
     disabled: "채용 공고 연결을 준비하고 있어요. 현재 공고는 아래 공식 사이트에서 확인해 주세요.",
     savedH: "저장한 공고"
   },
@@ -4912,7 +4912,7 @@ var T = {
     gone: "No longer listed",
     unconfirmed: "Cannot confirm current listing",
     unavailable: "Source unavailable",
-    inUse: "Cannot be removed while used by a task.",
+    inUse: "Cannot be removed while preparing to apply.",
     page: "Page",
     prev: "Previous",
     next: "Next",
@@ -7442,7 +7442,7 @@ function dateRow(post2, d, T2, saved) {
   return `<li class="sx-dayrow${gone ? " is-gone" : ""}">${dayBox(d, st, T2)}<span class="sx-day-main"><b>${esc5(name)}</b><small>${esc5(spanText(d, T2))}</small>${d.url ? `<a class="sx-src-a" href="${esc5(d.url)}" target="_blank" rel="noopener noreferrer">${T2.L("원문", "Source")}${newTab(T2)}</a>` : ""}</span><span class="sx-dleft${near(st) ? " is-near" : ""}"><span aria-hidden="true">${esc5(left.shown)}</span><span class="sr-only">${esc5(left.said)}</span></span>${add || cal ? `<span class="sx-day-acts">${add}${cal}</span>` : ""}</li>`;
 }
 function cover(channel, T2) {
-  return `<span class="sx-cover is-${esc5(channel.tone)}" aria-hidden="true"><span>${esc5(channel.name.en.toUpperCase())}</span></span>`;
+  return `<span class="sx-cover is-${esc5(channel.tone)}" aria-hidden="true">${T2.en ? `<span>${esc5(channel.name.en.toUpperCase())}</span>` : `<span class="ko">${esc5(channel.name.ko)}</span>`}</span>`;
 }
 function postTag(post2, T2) {
   const n = nextDate(post2, T2.now);
@@ -7458,10 +7458,10 @@ function renderChannels(view) {
       const n = nextDate(p, T2.now), fresh2 = isNewPost(p, T2.now);
       return `<li><button type="button" class="sx-postrow" data-action="postOpen" data-id="${esc5(p.id)}"><span class="sx-postrow-main"><b>${fresh2 ? `<span class="sx-tag is-ok">${T2.L("새 글", "New")}</span> ` : ""}${p.status === "announced" ? `<span class="sx-tag is-check">${T2.L("계획 발표", "Announced plan")}</span> ` : ""}${esc5(T2.pick(p.title))}</b><small>${T2.L("확인", "Checked")} ${esc5(p.checkedAt)}${n ? ` · ${esc5(T2.pick(n.date.label))} ${esc5(leftText(n.status, T2).shown)}` : ""}</small></span><span class="sx-go-s" aria-hidden="true">${NEXT}</span></button></li>`;
     }).join("");
-    return `<div class="sx"><button type="button" class="sx-back" data-action="channelOpen" data-id="">${BACK2}${T2.L("채널", "News")}</button>
+    return `<div class="sx"><button type="button" class="sx-back" data-action="channelOpen" data-id="">${BACK2}${T2.L("소식", "News")}</button>
 <header class="sx-head"><p class="sx-kicker"><span class="sx-ic is-${esc5(one2.tone)}">${ICON[one2.id]}</span>${esc5(T2.pick(one2.sub))}</p><h1 class="sx-title page-title" tabindex="-1">${esc5(T2.pick(one2.name))}</h1></header>
 ${showButton(one2, off, T2)}
-${list.length ? `<ul class="sx-postlist">${rows2}</ul>` : `<p class="sx-note">${T2.L("이 채널에는 아직 글이 없어요.", "No posts in this channel yet.")}</p>`}${promise(T2)}</div>`;
+${list.length ? `<ul class="sx-postlist">${rows2}</ul>` : `<p class="sx-note">${T2.L("이 주제에는 아직 글이 없어요.", "No posts in this topic yet.")}</p>`}${promise(T2)}</div>`;
   }
   const feat = featuredPost(T2.posts, T2.now);
   const featCh = feat && channelOf(feat.channel);
@@ -7472,9 +7472,9 @@ ${list.length ? `<ul class="sx-postlist">${rows2}</ul>` : `<p class="sx-note">${
     const fresh2 = list.filter((p) => isNewPost(p, T2.now)).length;
     return `<li class="sx-chrow"><button type="button" class="sx-ch" data-action="channelOpen" data-id="${esc5(c.id)}"><span class="sx-ic is-${esc5(c.tone)}">${ICON[c.id]}</span><span class="sx-ch-main"><b>${esc5(T2.pick(c.name))}</b><small>${esc5(T2.pick(c.sub))} · ${T2.L(`글 ${list.length}개`, `${list.length} post${list.length === 1 ? "" : "s"}`)}${fresh2 ? T2.L(` · 새 글 ${fresh2}`, ` · ${fresh2} new`) : ""}</small></span></button>${showButton(c, off, T2)}</li>`;
   }).join("");
-  return `<div class="sx sx-wide"><header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("채널", "News")}</h1><p class="sx-lead">${T2.L("한국 유학 소식을 주제별로 모았어요. 모든 글에 공식 출처와 확인한 날이 붙어 있어요.", "Study-in-Korea news by topic. Every post shows its official source and the date we checked it.")}</p>${freshLine(T2.posts, T2)}</header>
+  return `<div class="sx sx-wide"><header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("소식", "News")}</h1><p class="sx-lead">${T2.L("한국 유학 소식을 주제별로 모았어요. 모든 글에 공식 출처와 확인한 날이 붙어 있어요.", "Study-in-Korea news by topic. Every post shows its official source and the date we checked it.")}</p>${freshLine(T2.posts, T2)}</header>
 ${hero3}
-<h2 class="sx-h">${T2.L("채널", "Channels")}</h2><ul class="sx-chlist">${rows}</ul>
+<h2 class="sx-h">${T2.L("주제", "Topics")}</h2><ul class="sx-chlist">${rows}</ul>
 <p class="sx-fine">${T2.L("글을 모으는 중:", "Collecting posts:")} ${COLLECTING.filter((x) => !x.channel || !T2.posts.some((p) => p.channel === x.channel)).map((x) => esc5(T2.pick(x))).join(", ")}</p></div>`;
 }
 function freshLine(items, T2) {
@@ -7483,7 +7483,7 @@ function freshLine(items, T2) {
 }
 function showButton(c, off, T2) {
   const on = !off.includes(c.id);
-  return `<button type="button" class="sx-btn2 sm sx-show" aria-pressed="${on}" data-action="channelShow" data-id="${esc5(c.id)}"><span class="sx-on">${ON2}</span>${T2.L("오늘 화면에 보이기", "Show on Today")}<span class="sr-only"> ${esc5(T2.pick(c.name))}</span></button>`;
+  return `<button type="button" class="sx-btn2 sm sx-show" aria-pressed="${on}" data-action="channelShow" data-id="${esc5(c.id)}"><span class="sx-on">${ON2}</span>${T2.L("내 길에 보이기", "Show on My path")}<span class="sr-only"> ${esc5(T2.pick(c.name))}</span></button>`;
 }
 function datesBlock(p, T2, saved, title, { id = "sx-dates-h", level: level2 = 2, note = true, store = true } = {}) {
   if (!p.dates.length) return "";
@@ -7500,7 +7500,7 @@ function renderDates(view, post2, title, options) {
 }
 function renderPost(view) {
   const T2 = ctx(view), profile2 = T2.profile || {}, p = postById(T2.posts, view.postId);
-  const back = (c2) => `<button type="button" class="sx-back" data-action="channelOpen" data-id="${c2 ? esc5(c2.id) : ""}">${BACK2}${c2 ? esc5(T2.pick(c2.name)) : T2.L("채널", "News")}</button>`;
+  const back = (c2) => `<button type="button" class="sx-back" data-action="channelOpen" data-id="${c2 ? esc5(c2.id) : ""}">${BACK2}${c2 ? esc5(T2.pick(c2.name)) : T2.L("소식", "News")}</button>`;
   if (!p) return `<div class="sx">${back(null)}<h1 class="sx-title page-title" tabindex="-1">${T2.L("글을 찾지 못했어요.", "Post not found.")}</h1></div>`;
   const c = channelOf(p.channel), saved = profile2.dates || [];
   const stale = isStalePost(p, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 날짜는 공식 안내에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the dates in the official notice.")}</p>` : "";
@@ -8503,7 +8503,7 @@ function planSummary({ plan, program }, T2) {
   const post2 = { dates: plan.timeline.filter((d) => d.basis === "guide") };
   if (appliedRound(T2.profile, program) === plan.round.start) {
     const due = nextDate({ dates: post2.dates.filter((d) => d.docsDue) }, T2.now), sent = T2.L("원서를 냈어요", "You applied");
-    const tag4 = due ? `${T2.pick(due.date.label)} ${T2.md(due.due)}` : sent, next = `${sent}. ${T2.L("다음 날짜는 준비 탭에서 봐요", "See your next date in Prepare")}`;
+    const tag4 = due ? `${T2.pick(due.date.label)} ${T2.md(due.due)}` : sent, next = `${sent}. ${T2.L("다음 날짜는 준비 일정에서 봐요", "See your next date in the schedule")}`;
     return { tag: tag4, card: due ? `${sent}. ${tag4}` : next, message: `${next}.`, applied: true };
   }
   const apply = nextDate(post2, T2.now, { skipDocs: true });
@@ -9288,40 +9288,40 @@ var item2 = (id, title, l, source = null) => Object.freeze({ id, kind: "help", t
 var HELP_CONTACT = "hello@synk.im";
 var ASK_HELP = Object.freeze([
   item2("help-app-what", L6("이 앱이 하는 일", "What this app does"), lines([
-    "「대학」 탭에서는 대학이 공개한 모집 요강에서 옮긴 과정을 봐요. 한국어, 성적, 준비한 돈을 넣으면 맞는 과정과 모자란 것을 알려 줘요.",
-    "대학 자세히에서 「이 과정으로 준비하기」를 누르면, 그 과정에 내는 서류와 기한을 「내 길」에 모아 보여 줘요.",
-    "「채널」에서는 TOPIK, 비자와 서류, 장학금, 사기 주의, 대학 소식 글을 공식 출처와 확인한 날과 함께 봐요.",
-    "내 길의 대학 서류 줄에서 「서류 점검」을 쓸 수 있고, 몽골어 졸업 · 성적증명서 줄에서는 「몽골어 서류의 번역 초안 만들기」를 쓸 수 있어요.",
+    "「대학」에서는 대학이 공개한 모집 요강에서 옮긴 과정을 봐요. 한국어, 성적, 준비한 돈을 넣으면 맞는 과정과 모자란 것을 알려 줘요.",
+    "대학 자세히에서 「이 과정으로 준비하기」를 누르면 서류는 「서류」에, 날짜는 「준비 일정」에 모여요.",
+    "「소식」에서는 TOPIK, 비자와 서류, 장학금, 사기 주의, 대학 소식 글을 공식 출처와 확인한 날과 함께 봐요.",
+    "「서류」의 대학 서류 줄에서 「서류 점검」을, 몽골어 졸업증명서와 성적증명서 줄에서 「몽골어 서류의 번역 초안 만들기」를 쓸 수 있어요.",
     "면접 연습은 여섯 질문에 글이나 말로 답하는 연습이에요. 실제 질문은 대학마다 다르고, 점수나 합격을 말하지 않아요.",
-    "「도움」 탭에서는 공식 기관에 물어볼 질문을 정리해요. PATH가 답을 대신 판단하지 않아요.",
+    "「내 정보」의 「도움 받기」에서 공식 기관에 물어볼 질문을 정리해요. PATH가 답을 대신 판단하지 않아요.",
     "PATH에 실린 대학은 SYNK와 협약한 대학이 아니에요. 대학이 공개한 모집 요강에서 옮겼어요."
   ], [
-    "The Schools tab shows programs taken from admissions guides the universities published. Enter your Korean level, grades and funds to see what fits and what is missing.",
-    "On a program’s details, press “Prepare for this program” and My path gathers that program’s documents and deadlines.",
+    "In Schools, you see programs taken from admissions guides the universities published. Enter your Korean level, grades and funds to see what fits and what is missing.",
+    "On a program’s details, press “Prepare for this program” to gather documents in Documents and dates in the schedule.",
     "News shows posts on TOPIK, visas and documents, scholarships, scam alerts and university news, each with its official source and the date it was checked.",
-    "On My path you can use “Check this document” on the university document rows, and “Make a translation draft of the Mongolian document” on the Mongolian graduation certificate and transcript rows.",
+    "In Documents, you can use “Check this document” on the university document rows, and “Make a translation draft of the Mongolian document” on the Mongolian graduation certificate and transcript rows.",
     "Interview practice asks six questions you answer by typing or speaking. Real questions differ by university, and it gives no score or admission result.",
-    "The Help tab helps you draft a question for official sources. PATH does not judge answers.",
+    "Use Get help in Profile to draft a question for official sources. PATH does not judge answers.",
     "The universities in PATH are not SYNK partner universities. Their details are taken from published admissions guides."
   ])),
   item2("help-delete-study-data", L6("계정의 유학 준비 자료 지우기", "Delete study data from account"), lines([
-    "계정에 저장한 「내 조건」, 「다가오는 날」, 고른 과정, 서류 표시는 「나」 탭의 내 정보에서 「유학 준비 자료」 칸의 「계정의 유학 준비 자료 지우기」로 지워요.",
+    "계정에 저장한 「내 조건」, 「다가오는 날」, 고른 과정, 서류 표시는 「내 정보」의 「유학 준비 자료」 칸에서 「계정의 유학 준비 자료 지우기」로 지워요.",
     "지우면 계정에 저장하기로 한 동의도 함께 거둬요. 그 뒤로 넣는 조건은 이 탭에만 남아요.",
     "계정에 저장하지 않아도 돼요. 「이 탭에만 두기」를 고르면 이 탭에만 두고, 탭을 닫으면 사라져요.",
     "내 조건만 지우려면 내 조건 화면의 「조건 모두 지우기」를 눌러요."
   ], [
-    "Your conditions, upcoming dates, picked program and marks saved to your account are deleted on the Me tab’s Profile page, with “Delete study data from account” in the Study data section.",
+    "Your conditions, upcoming dates, picked program and marks saved to your account are deleted in Profile, with “Delete study data from account” in the Study data section.",
     "Deleting it also withdraws your consent to save it to your account. Conditions you add afterwards stay in this tab only.",
     "You do not have to save to your account. Choose “Keep in this tab only” and it stays in this tab, disappearing when you close the tab.",
     "To clear only your conditions, press “Clear all conditions” on the conditions page."
   ]), "profile"),
   item2("help-clear-tab", L6("이 탭의 PATH 데이터 지우기", "Clear PATH data in this tab"), lines([
     "로그인하지 않으면 작성 내용은 이 탭에만 저장돼요.",
-    "공용 기기라면 사용 후 「나」 탭의 내 정보에서 「저장 방식」 칸의 「이 탭의 PATH 데이터 지우기」로 지워 주세요.",
+    "공용 기기라면 사용 후 「내 정보」의 「저장 방식」 칸에서 「이 탭의 PATH 데이터 지우기」로 지워 주세요.",
     "「내 조건」과 「다가오는 날」은 로그인하지 않으면 계정에 저장되지 않고 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요."
   ], [
     "Without signing in, drafts are saved only in this tab.",
-    "On a shared device, clear them when you are done with “Clear PATH data in this tab” in the Storage section of the Me tab’s Profile page.",
+    "On a shared device, clear them when you are done with “Clear PATH data in this tab” in the Storage section of Profile.",
     "Without signing in, your conditions and upcoming dates are not saved to an account; they stay in this tab only and disappear when you close the tab or sign out."
   ]), "profile"),
   item2("help-delete-account", L6("SYNK 계정 지우기", "Deleting your SYNK account"), lines([
@@ -9351,19 +9351,19 @@ var ASK_HELP = Object.freeze([
   item2("help-contact", L6("SYNK 문의처", "Contacting SYNK"), lines([
     `SYNK 문의처는 ${HELP_CONTACT}이에요.`,
     "대학 요강은 그 대학에, 비자는 비자신청센터(KVAC)에 직접 물어봐야 해요. SYNK가 대학이나 KVAC를 대신해 답할 수 없어요.",
-    "「도움」 탭에서 공식 기관에 물어볼 질문을 정리할 수 있어요."
+    "「내 정보」의 「도움 받기」에서 공식 기관에 물어볼 질문을 정리할 수 있어요."
   ], [
     `You can reach SYNK at ${HELP_CONTACT}.`,
     "Ask the university about its admissions guide and the visa center (KVAC) about visas. SYNK cannot answer for the university or KVAC.",
-    "The Help tab helps you draft a question for official sources."
+    "Use Get help in Profile to draft a question for official sources."
   ]), "help"),
   item2("help-no-promise", L6("입학과 비자를 약속하지 않아요", "No promise of admission or a visa"), lines([
     "PATH는 입학이나 비자, 장학금 선발을 약속하지 않아요. 마지막 판단은 대학과 출입국, 장학 기관이 해요.",
-    "대학 비교와 내 길의 서류 목록도 입학이나 비자를 약속하지 않아요.",
+    "대학 비교와 서류 메뉴의 목록도 입학이나 비자를 약속하지 않아요.",
     "「준비했어요」 표시는 학생이 스스로 누르는 표시이고, 누군가 서류를 확인했다는 뜻이 아니에요."
   ], [
     "PATH does not promise admission, a visa or a scholarship. The university, the immigration office and the scholarship body make the final decision.",
-    "The school comparison and the My path document list do not promise admission or a visa either.",
+    "The school comparison and the documents menu list do not promise admission or a visa either.",
     "A “Ready” mark is something you press yourself; it does not mean anyone has checked the document."
   ])),
   item2("help-ai-not-official", L6("AI의 안내는 대학이나 KVAC의 확인이 아니에요", "AI guidance is not a check by the university or KVAC"), lines([
@@ -9935,7 +9935,7 @@ var M3 = {
   // 상태별 안내
   blocked: ["지금은 답하지 못했어요. 다시 물어봐 주세요.", "No answer this time. Please ask again.", "Одоогоор хариулж чадсангүй. Дахин асуугаарай."],
   failed: ["지금은 답하지 못했어요. 다시 물어봐 주세요.", "No answer this time. Please ask again.", "Одоогоор хариулж чадсангүй. Дахин асуугаарай."],
-  refused: ["이 질문에는 AI가 답하지 않아요. 물어볼 곳은 「도움」 탭에서 정리할 수 있어요.", "The AI does not answer this question. You can draft a question for official sources in the Help tab.", "Энэ асуултад хиймэл оюун хариулахгүй. «Тусламж» хэсэгт албан ёсны байгууллагад тавих асуултаа бэлдэж болно."],
+  refused: ["이 질문에는 AI가 답하지 않아요. 「내 정보」의 「도움 받기」에서 질문을 정리해요.", "The AI does not answer this question. Use Get help in Profile to draft a question for official sources.", "Энэ асуултад хиймэл оюун хариулахгүй. «Миний мэдээлэл» дэх «Тусламж авах» хэсэгт албан ёсны байгууллагад тавих асуултаа бэлдэж болно."],
   limit: ["오늘 물어볼 수 있는 만큼 다 물었어요. 내일 다시 물어봐 주세요.", "You have asked as much as you can today. Please ask again tomorrow.", "Өнөөдрийн асуух эрхээ бүгдийг ашигласан байна. Маргааш дахин асуугаарай."],
   // 답을 받지 못한 안내 아래에 늘 붙인다(paused 글의 끝 문장과 같은 글).
   urgentHint: ["급하면 위의 「위험해요」를 눌러 주세요.", "If it is urgent, tap “I am in danger” above.", "Яаралтай бол дээрх «Би аюулд байна» товчийг дарна уу."],
@@ -13115,18 +13115,23 @@ function createArrivalController(d) {
         ui = {};
       }
     },
-    change(el) {
+    /** commit: 내 길 날짜 칸이 칸을 떠나거나 Enter로 확정할 때. 그때는 덜 친 날짜와 1000년 앞 날짜도 넣을 수 없는 날로 알린다(검수 path-c-move-1216c FA4). */
+    change(el, { commit: commit2 = false } = {}) {
       if (el?.dataset?.action !== "arrivalDate") return false;
-      const day = String(el.value || "").trim();
-      if (el.validity?.badInput || day && day < "1000") return true;
+      const day = String(el.value || "").trim(), partial = Boolean(el.validity?.badInput);
+      if (!commit2 && (partial || day && day < "1000")) return true;
+      const nothing = !day && !partial && !mine().arrivalDate;
       let next = null;
-      try {
-        next = setArrivalDate(mine(), day || null, today());
-      } catch {
+      if (!partial && !nothing) {
+        try {
+          next = setArrivalDate(mine(), day || null, today());
+        } catch {
+        }
       }
       if (next && !write(next)) return true;
-      ui = next ? {} : { error: true, draft: day };
-      if (next) {
+      const ok = Boolean(next) || nothing;
+      ui = ok ? {} : { error: true, draft: day };
+      if (ok) {
         el.removeAttribute("aria-invalid");
         el.removeAttribute("aria-describedby");
       } else {
@@ -14059,6 +14064,7 @@ var VIEW_TEXT = Object.freeze({
   "stat.level": ["한국어 급수", "TOPIK level"],
   "stat.levelN": ["{n}급 이상", "TOPIK {n}+"],
   "stat.levelNo": ["필요 없음", "Not required"],
+  "stat.noClose": ["요강에 마감일 없음", "No closing date in guide"],
   // 급수 한 문장과 목록
   "say.unset": ["아래에서 급수를 고르면 맞는 과정을 짚어 드려요.", "Pick a TOPIK level below to see programs that fit."],
   "say.all": ["TOPIK {n}급이면 {all} 과정 모두 급수가 맞아요.", "TOPIK level {n} fits all {total} programs."],
@@ -15141,7 +15147,7 @@ function univCap(V, r, p) {
 function univStats(V, r) {
   const { t: t2 } = V, rd = r.round;
   const close = t2("stat.until", { what: rd?.many ? t2("stat.closeN", { n: rd.n }) : t2("stat.close") });
-  const first = !rd ? r.unknown ? { v: "-", l: t2("due.check") } : { v: esc18(t2("stat.end")), l: t2("stat.endSub") } : rd.state === "before" ? { v: `${rd.toOpen}<em>${esc18(t2("today.days", { n: rd.toOpen }))}</em>`, l: t2("stat.until", { what: t2("stat.open") }) } : rd.toClose === null ? { v: esc18(t2("due.open")), l: close } : { v: `${rd.toClose}<em>${esc18(t2("today.days", { n: rd.toClose }))}</em>`, l: close };
+  const first = !rd ? r.unknown ? { v: "-", l: t2("due.check") } : { v: esc18(t2("stat.end")), l: t2("stat.endSub") } : rd.state === "before" ? { v: `${rd.toOpen}<em>${esc18(t2("today.days", { n: rd.toOpen }))}</em>`, l: t2("stat.until", { what: t2("stat.open") }) } : rd.toClose === null ? { v: esc18(t2("due.open")), l: t2("stat.noClose") } : { v: `${rd.toClose}<em>${esc18(t2("today.days", { n: rd.toClose }))}</em>`, l: close };
   return stats([first, { v: esc18(r.feeText || "-"), l: t2("stat.fee") }, { v: esc18(r.korean ? t2("stat.levelN", { n: r.korean }) : t2("stat.levelNo")), l: t2("stat.level") }]);
 }
 function compareCap(V) {
@@ -16186,7 +16192,6 @@ var DICT = {
   vrPhraseBtn: ["일터 표현 수첩 음성 듣기", "Listen to workplace phrasebook"],
   statJobsOff: ["공식 공고 안내", "Official postings"],
   basis: ["대학 공개 모집 요강 기준", "Based on published university admissions guides"],
-  verified: ["2026년 12월 7일 공식 원문 대조 완료", "Checked against official sources on 7 December 2026"],
   disclaimer: ["입학과 비자, 채용 결과를 보장하지 않으며 공식 출처 확인을 돕습니다.", "We do not guarantee admission, visas or hiring. We help you check official sources."],
   // 확정 문구표에 없는 보조 문구(완료 보고에 따로 적는다)
   sceneMenu: ["장면 전환", "Switch scene"],
@@ -17048,7 +17053,7 @@ var FRONT = { onboard: (V) => onboardScreen(V), today: (V) => todayScreen(V), un
 var LOCKED_ACTIONS = ["prepareThis", "confirm", "body", "prepareJob", "saveJob", "removeJob"];
 var CHOICE_ACTIONS = ["pickGoal", "setGoal", "skip", "loc", "setLang", "changeGoal"];
 var DEEP_PHOTO = { prepare: "docs", channels: "campus", post: "campus", care: "airport", univDetail: null, cond: "campus", univCompare: null, translate: "docs", doccheck: "docs", settle: "airport", detail: "jobs", editor: "jobs", ladder: "jobs", askBrief: "ask", profile: "campus", help: "ask", studyConsent: "campus" };
-var DEEP_TITLE = { univDetail: "u.detail", univCompare: "cmp.title", channels: "news.h", post: "news.h", profile: "nav.me" };
+var DEEP_TITLE = { univDetail: "u.detail", univCompare: "cmp.title", channels: "nav.news", post: "nav.news", profile: "nav.me" };
 var WIDE2 = ["editor", "post", "channels", "translate", "doccheck", "univCompare"];
 function vv() {
   const view = { ...pathView(), goal: state.primaryGoal }, T2 = viewCtx(view), st = session.status();
@@ -19000,24 +19005,26 @@ root.addEventListener("input", (e) => {
   }
 });
 var arrTyped = null;
+var arrPick = null;
 var arrPointing = false;
 var arrLater = null;
 var isTodayArrival = (el) => S.page === "today" && el?.id === "today-arr-date";
 function commitTodayArrival(el, later = false) {
   arrTyped = null;
+  arrPick = null;
   const before = JSON.stringify(arrivalCtl.snapshot() ?? null);
-  if (!arrivalCtl.change(el)) return;
-  if (JSON.stringify(arrivalCtl.snapshot() ?? null) === before) {
-    todayArrivalError(el);
-    return;
-  }
-  if (later) arrLater = { at: renders };
+  if (!arrivalCtl.change(el, { commit: true })) return;
+  const same2 = JSON.stringify(arrivalCtl.snapshot() ?? null) === before;
+  if (later) arrLater = { at: renders, el: same2 ? el : null };
+  else if (same2) todayArrivalError(el);
   else render(false);
 }
 function flushTodayArrival() {
   const w = arrLater;
   arrLater = null;
-  if (w && w.at === renders) render(false);
+  if (!w || w.at !== renders) return;
+  if (!w.el) render(false);
+  else if (root.contains(w.el)) todayArrivalError(w.el);
 }
 function todayArrivalError(input) {
   const msg = arrivalCtl.dateError(), box = input.closest(".date-pick");
@@ -19035,8 +19042,9 @@ function todayArrivalError(input) {
   }
   p.textContent = msg;
 }
-root.addEventListener("pointerdown", () => {
+root.addEventListener("pointerdown", (e) => {
   arrPointing = true;
+  arrPick = isTodayArrival(e.target) ? e.target : null;
 }, true);
 var arrPointerUp = () => {
   arrPointing = false;
@@ -19048,13 +19056,8 @@ globalThis.addEventListener?.("pointercancel", arrPointerUp, true);
 root.addEventListener("focusout", (e) => {
   const el = e.target;
   if (!isTodayArrival(el) || arrTyped !== el) return;
-  if (arrPointing) {
-    commitTodayArrival(el, true);
-    return;
-  }
-  setTimeout(() => {
-    if (root.contains(el) && isTodayArrival(el) && arrTyped === el) commitTodayArrival(el);
-  }, 0);
+  commitTodayArrival(el, true);
+  if (!arrPointing) setTimeout(flushTodayArrival, 0);
 });
 root.addEventListener("change", (e) => {
   const a = e.target.dataset.action;
@@ -19078,7 +19081,12 @@ root.addEventListener("change", (e) => {
   if (askCtl.change(e.target)) return;
   if (settleCtl.change(e.target)) return;
   if (isTodayArrival(e.target)) {
-    if (arrTyped !== e.target || document.activeElement !== e.target) commitTodayArrival(e.target);
+    const el = e.target;
+    if (arrPick === el || arrTyped !== el || document.activeElement !== el) {
+      const leaving = arrPick !== el && document.activeElement !== el;
+      commitTodayArrival(el, leaving);
+      if (leaving && !arrPointing) setTimeout(flushTodayArrival, 0);
+    }
     return;
   }
   if (arrivalCtl.change(e.target)) {
@@ -19162,12 +19170,19 @@ root.addEventListener("keydown", (e) => {
     return;
   }
   if (isTodayArrival(e.target)) {
+    const el2 = e.target;
     if (e.key === "Enter") {
-      e.preventDefault();
-      commitTodayArrival(e.target);
+      if (el2.value || el2.validity?.badInput || arrivalCtl.snapshot()?.arrivalDate || arrivalCtl.dateError()) {
+        e.preventDefault();
+        commitTodayArrival(el2);
+      }
       return;
     }
-    if (e.key?.length === 1 || ["ArrowUp", "ArrowDown", "Backspace", "Delete"].includes(e.key)) arrTyped = e.target;
+    if (e.key === "F4" || e.key === " " || e.altKey && e.key === "ArrowDown") arrPick = el2;
+    else if (e.key?.length === 1 || ["ArrowUp", "ArrowDown", "Backspace", "Delete"].includes(e.key)) {
+      arrTyped = el2;
+      arrPick = null;
+    } else if (e.key === "Tab") arrPick = null;
   }
   if (settleCtl.key(e)) return;
   const el = e.target.closest?.(".goal-choice");
