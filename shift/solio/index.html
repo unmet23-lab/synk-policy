@@ -146,8 +146,8 @@
           <select id="trial-topic" class="cw-select" autocomplete="off">
             <option value="askA" selected>주문 문의와 답장 정리</option>
             <option value="askB">견적 계산과 수금 확인</option>
-            <option value="askC">가격, 재료 원가와 일일 마감</option>
-            <option value="askD">저희 공방에 맞는지부터 궁금합니다</option>
+            <option value="askC">가격, 원가, 하루 마감</option>
+            <option value="askD">공방에 맞는지 확인</option>
           </select>
         </div>
         <button type="button" id="trial-use" class="cw-use-link">고른 업무로 상담 초안 미리보기</button>
@@ -374,6 +374,15 @@
             <p>예약금과 잔금 일정, 단골 재주문 일정, 답장 말투 설정 세 가지는 사용 중인 PC에만 남으며 백업에 넣지 않습니다. 자동 결제와 자동 발송은 지원하지 않습니다.</p>
           </div>
         </div>
+        <div class="lg-row" id="solio-shop-plan">
+          <h3 class="lg-question">일정과 재료, 주문 확인서까지</h3>
+          <div class="lg-answer">
+            <p><strong>픽업 가능 시각 검토</strong> 요일과 날짜별 휴무, 영업시간, 새 주문 수량과 하루 한도, 총 제작 시간과 겹침을 살펴 픽업 시각을 확인합니다. 다른 시간은 조건에 맞을 때만 보여 주며 확정 예약은 아닙니다.</p>
+            <p><strong>필요 재료와 부족분 계산</strong> 등록한 배합과 재고로 소비기한을 따져 오늘부터 기준일까지 모자란 재료를 가늠합니다. 소비기한이 비어 있는 재고는 계산에서 빼며 자동 발주나 실물 재고 차감은 하지 않습니다.</p>
+            <p><strong>주문 확인서 발급</strong> 기록한 견적 중 가장 최근에 보낸 것과 현재 주문이 맞을 때만 주문 확인서를 만들 수 있습니다. 미리보기를 확인한 뒤 PNG나 PDF로 저장해 사장님이 직접 손님께 전달합니다.</p>
+            <p>영업시간 설정과 보유 재고는 사용 중인 PC의 해당 계정에서만 쓸 수 있고 백업에는 포함되지 않습니다. 예약과 발주, 발송은 모두 사장님이 직접 하셔야 합니다.</p>
+          </div>
+        </div>
         <div class="lg-row lg-review">
           <p>주문이 쌓이면 사장님이 직접 입력한 소요 시간과 자주 수정한 항목만 모아 돌아볼 수 있습니다. 같은 일의 수작업과 솔리오 소요 시간을 초 단위로 직접 재서 기록하면 더 걸린 시간과 절약한 시간을 따로 확인합니다.</p>
         </div>
@@ -455,15 +464,15 @@
       <select id="ws-problem" class="cw-select" autocomplete="off">
         <option value="askA">주문 문의와 답장 정리</option>
         <option value="askB">견적 계산과 수금 확인</option>
-        <option value="askC">가격, 재료 원가와 일일 마감</option>
-        <option value="askD" selected>저희 공방에 맞는지부터 궁금합니다</option>
+        <option value="askC">가격, 원가, 하루 마감</option>
+        <option value="askD" selected>공방에 맞는지 확인</option>
       </select>
     </div>
     <div class="cw-ask-field">
       <label class="cw-ask-label" for="ws-pc">공방에서 쓸 Windows PC 1대가 준비되어 있나요?</label>
       <select id="ws-pc" class="cw-select" autocomplete="off">
-        <option value="pcYes">Windows PC 1대 사용 가능합니다</option>
-        <option value="pcUnknown" selected>Windows PC 준비는 확인이 필요합니다</option>
+        <option value="pcYes">바로 사용 가능합니다</option>
+        <option value="pcUnknown" selected>확인해야 합니다</option>
       </select>
     </div>
   </div>
