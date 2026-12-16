@@ -3,7 +3,7 @@
   "kind": "synk-ai-prices",
   "services": {
     "s1": {
-      "checked": "2026-10-19",
+      "checked": "2026-12-17",
       "source": "s1-plans",
       "currency": "USD",
       "tax": "excluded",
@@ -14,10 +14,29 @@
           "year": 200
         },
         "max5x": {
-          "month": 100
+          "month": 100,
+          "apiCredit": 100
         },
         "max20x": {
-          "month": 200
+          "month": 200,
+          "apiCredit": 200
+        }
+      }
+    },
+    "s4": {
+      "checked": "2026-12-17",
+      "source": "s4-credits",
+      "currency": "USD",
+      "tax": null,
+      "plans": {
+        "prolite": {
+          "apiCredit": 100
+        },
+        "pro": {
+          "apiCredit": 200
+        },
+        "promax": {
+          "apiCredit": 500
         }
       }
     },
@@ -46,7 +65,7 @@
       }
     },
     "s3": {
-      "checked": "2026-10-19",
+      "checked": "2026-12-17",
       "source": "s3-api",
       "currency": "USD",
       "tax": null,
@@ -62,6 +81,35 @@
         "plus": {
           "month": 280,
           "credits": 4000000
+        }
+      }
+    },
+    "s5": {
+      "checked": "2026-12-17",
+      "source": "s5-plans",
+      "currency": "KRW",
+      "tax": "included",
+      "plans": {
+        "plus": {
+          "month": 7500,
+          "flowCredits": 200
+        },
+        "pro": {
+          "apiCredit": 10,
+          "flowCredits": 1000
+        },
+        "ultra5x": {
+          "month": 119000,
+          "apiCredit": 40,
+          "flowCredits": 10000
+        },
+        "ultra20x": {
+          "month": 300000,
+          "apiCredit": 100,
+          "flowCredits": 25000
+        },
+        "family": {
+          "month": 0
         }
       }
     }
