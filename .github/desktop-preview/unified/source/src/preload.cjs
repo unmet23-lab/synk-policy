@@ -116,8 +116,11 @@ function officeCompetitorArgs(action, input={}){
     weekly:['on','day','hour'],level:['level'],schedule:['on','intervalDays','hour','day'],read:['requestId'],clear:['confirm'],seen:[],
     'response-draft':['ref','index'],'response-submit':['text','confirm'],
     // 계획서 초안 채우기: 보기는 넘기는 값이 없고, 넣기는 손님의 확인(true)만 건너간다
-    'plan-draft':[],'plan-fill':['confirm','draftToken']
+    'plan-draft':[],'plan-fill':['confirm','draftToken'],
+    // 원문 열기: 바뀐 것은 읽기 번호와 차례, 가게 페이지는 가게와 페이지 번호만 건너간다. 주소는 건너가지 않는다(본체가 다시 찾는다)
+    open:['ref','index','owner','page']
   };
+  if(action==='open'){const k=Object.keys(input).sort().join(',');if(k!=='index,ref'&&k!=='owner,page')return null;}
   const short=v=>officeText(v,80)&&!!v.trim(), id=v=>typeof v==='string'&&/^[a-z0-9_-]{1,64}$/i.test(v);
   const validators={url:v=>officeText(v,2048)&&!!v,owner:id,page:id,name:short,label:short,kind:v=>['auto','product','shipping','posts'].includes(v),
     requestId:officeTaskId,level:v=>[1,2,3].includes(v),intervalDays:v=>Number.isInteger(v)&&v>=1&&v<=30,on:v=>typeof v==='boolean',day:v=>(action==='schedule'&&v===null)||(Number.isInteger(v)&&v>=0&&v<=6),
@@ -149,6 +152,11 @@ function officeMarketDemandArgs(action,a){
     const entries=Object.entries(slot);
     return entries.length&&entries.every(([k,v])=>Object.hasOwn(OFFICE_MARKET_SLOT,k)&&OFFICE_MARKET_SLOT[k](v))?{slot:Object.fromEntries(entries),...(a.planFingerprint!==undefined?{planFingerprint:a.planFingerprint}:{})}:null;
   }
+  // 원문 열기: 조사 회차 · 나라 · 지표 번호와 산식의 몇째 원문인지만 건너간다. 주소는 본체가 저장된 조사에서 다시 꺼낸다
+  if(action==='open')return keys.every(k=>['revision','country','seriesId','operand'].includes(k))&&Number.isSafeInteger(a.revision)&&a.revision>=1&&
+    typeof a.country==='string'&&/^[A-Z]{2}$/.test(a.country)&&typeof a.seriesId==='string'&&/^[a-z0-9_-]{1,48}$/.test(a.seriesId)&&
+    (a.operand===undefined||(Number.isSafeInteger(a.operand)&&a.operand>=0&&a.operand<100))
+    ?{revision:a.revision,country:a.country,seriesId:a.seriesId,...(a.operand===undefined?{}:{operand:a.operand})}:null;
   return null;
 }
 // 개발부 「안 쓰는 코드 정리」: 폴더는 부서 폴더나 본체의 고르기 창으로만 정한다(경로를 보내지 않는다). 검증 명령은 정해진 이름만, 지울 후보는 프로젝트 안의 상대 경로만 건너간다
@@ -186,7 +194,8 @@ function officeContestsArgs(action,a){
   if(action==='scan')return only(['provider'])&&(a.provider===undefined||['claude','codex'].includes(a.provider))?(a.provider===undefined?{}:{provider:a.provider}):null;
   if(action==='hide'||action==='unhide')return keys.length===1&&typeof a.contestId==='string'&&OFFICE_CONTEST_ID.test(a.contestId)?{contestId:a.contestId}:null;
   if(action==='seen')return keys.length===1&&typeof a.readId==='string'&&OFFICE_CONTEST_READ.test(a.readId)?{readId:a.readId}:null;
-  if(action==='prepare')return keys.length===2&&typeof a.readId==='string'&&OFFICE_CONTEST_READ.test(a.readId)&&typeof a.contestId==='string'&&OFFICE_CONTEST_ID.test(a.contestId)?{readId:a.readId,contestId:a.contestId}:null;
+  // 공고 원문 열기(open)도 번호 둘만 건너간다. 주소는 본체가 기록에서 꺼내 출처 목록의 도메인인지 보고 연다(notice-link.cjs)
+  if(action==='prepare'||action==='open')return keys.length===2&&typeof a.readId==='string'&&OFFICE_CONTEST_READ.test(a.readId)&&typeof a.contestId==='string'&&OFFICE_CONTEST_ID.test(a.contestId)?{readId:a.readId,contestId:a.contestId}:null;
   return null;
 }
 // 「자동 답장 비서」(12-04): 동작마다 정해진 칸만, 길이(글자 수)와 제어 글자를 보고 새 객체로 건너간다. 본체가 비밀값까지 다시 본다
@@ -307,7 +316,7 @@ function officeHomepageArgs(action,a){
   else if(action==='recommended-apply')ok=keys.length===1&&['all','brand','product','service','portfolio'].includes(a.siteType);
   else if(action==='catalog-refresh')ok=!keys.length;
   else if(action==='source-add')ok=only(['url','label','expectedReferenceIds'])&&expected()&&typeof a.url==='string'&&a.url.length<=2048&&/^https:\/\/[^\s/@]+(?:[/?#]\S*)?$/i.test(a.url)&&(a.label===undefined||officeReplyLine(a.label,80,true));
-  else if(action==='source-remove')ok=keys.length===1&&typeof a.id==='string'&&OFFICE_CONTEST_SOURCE.test(a.id);
+  else if(action==='source-remove'||action==='source-open')ok=keys.length===1&&typeof a.id==='string'&&OFFICE_CONTEST_SOURCE.test(a.id);
   else if(action==='generate')ok=only(['provider','proceedWithoutReferences','expectedReferenceIds'])&&expected()&&officeMakerProvider(a.provider)&&(a.proceedWithoutReferences===undefined||typeof a.proceedWithoutReferences==='boolean');
   else if(action==='select')ok=keys.length===2&&record(a.runId)&&['A','B'].includes(a.draftId);
   else if(action==='revise')ok=only(['instruction','provider'])&&officeReplyBody(a.instruction,1000)&&officeMakerProvider(a.provider);
@@ -315,7 +324,13 @@ function officeHomepageArgs(action,a){
   else if(action==='export-html'||action==='handoff-prepare')ok=!keys.length;
   return ok?copy():null;
 }
-const OFFICE_FEATURE_ARGS={branding:officeBrandingArgs,homepage:officeHomepageArgs,'auto-reply':officeAutoReplyArgs,competitors:officeCompetitorArgs,'market-demand':officeMarketDemandArgs,'harness-clean':officeHarnessCleanArgs,contests:officeContestsArgs};
+// 개발부 「오픈소스」: 원문 열기는 결과 번호(id)와 카드 번호(repo) 둘만 건너간다. 주소는 건너가지 않는다. 다른 동작은 기본 칸 검사(officeFeatureArgs)를 그대로 쓴다
+function officeOssArgs(action,a){
+  if(action!=='open')return officeFeatureArgs(action,a);
+  if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).length!==2)return null;
+  return typeof a.id==='string'&&OFFICE_CONTEST_READ.test(a.id)&&typeof a.repo==='string'&&a.repo.length<=220&&OFFICE_OSS_ID.test(a.repo)?{id:a.id,repo:a.repo}:null;
+}
+const OFFICE_FEATURE_ARGS={branding:officeBrandingArgs,homepage:officeHomepageArgs,'auto-reply':officeAutoReplyArgs,competitors:officeCompetitorArgs,'market-demand':officeMarketDemandArgs,'harness-clean':officeHarnessCleanArgs,contests:officeContestsArgs,oss:officeOssArgs};
 // 솔리오 기본 6(보고 스타일 · 실행 권한 · 처음 안내), 유료 9(워크플로우 지도), 유료 3(직원 규칙 · MD): 정해진 값과 꼴만 새 객체로 건너간다. 계정 번호는 건너가지 않는다
 const SOLIO_REPORT_STYLES=['detailed','brief','ultrabrief'],SOLIO_PERMISSION_MODES=['readonly','confirm','auto_scoped'];
 const SOLIO_FEATURE_TUTORIALS=['office','competitors','market-demand','harness-clean','contests','pc-audit','workflows','export','employee-rules','auto-reply','branding','homepage'];
@@ -1054,6 +1069,15 @@ contextBridge.exposeInMainWorld('synkDesktop',Object.freeze({
       }
       // mailDraft: 견적 초안을 메일 프로그램에 넣어 연다. 번호만 건너가고 받는 사람 · 글은 본체가 기록에서 읽는다(솔리오 첫 화면 12-02)
       return ['cancel','resume','terminal','mailDraft'].includes(action)?ipcRenderer.invoke('synk:office-task-action',id,action):officeInvalid();
+    },
+    collectSnapshot:()=>ipcRenderer.invoke('synk:solio-collect-snapshot'),
+    collectAct:(action,args={})=>{
+      if(!['on','off','nudge','country'].includes(action)||!solioPlain(args)||
+        Object.keys(args).some(k=>k!=='accountKey'&&(k!=='code'||action!=='country')))return officeInvalid();
+      const {accountKey,code}=args;
+      if((action!=='nudge'||accountKey!==undefined)&&(typeof accountKey!=='string'||!/^[A-Za-z0-9_-]{8,80}$/.test(accountKey)))return officeInvalid();
+      if(action==='country'&&(typeof code!=='string'||!/^[A-Z]{2}$/.test(code)))return officeInvalid();
+      return ipcRenderer.invoke('synk:solio-collect-act',{action,...(accountKey?{accountKey}:{}),...(action==='country'?{code}:{})});
     },
     featureSnapshot:(feature,departmentId)=>OFFICE_FEATURE.test(feature||'')&&officeId(departmentId)?ipcRenderer.invoke('synk:office-feature-snapshot',feature,departmentId):officeInvalid(),
     featureAction:(feature,departmentId,action,args)=>{const value=OFFICE_FEATURE.test(feature||'')&&officeId(departmentId)?(Object.hasOwn(OFFICE_FEATURE_ARGS,feature)?OFFICE_FEATURE_ARGS[feature](action,args):officeFeatureArgs(action,args)):null;return value?ipcRenderer.invoke('synk:office-feature-action',feature,departmentId,action,value):officeInvalid();},

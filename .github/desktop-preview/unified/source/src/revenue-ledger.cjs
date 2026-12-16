@@ -7,7 +7,7 @@ const {fs}=guard;
 const {header,day,normalize,parse,exportText,summarize,requireValue,Problem,identifier}=require('./revenue-domain.cjs');
 const {prepareManagement,attachManagement}=require('./revenue-management.cjs');
 const quotes=require('./revenue-quotes.cjs');
-const actions=new Set(['separatePlan','quotes',...quotes.mutations,'recurring','stopRecurring','classify','plan','unplan','resolve','snapshot','scan','add','void','folder','export','settings','tick']);
+const actions=new Set(['separatePlan','quotes',...quotes.mutations,'recurring','stopRecurring','classify','plan','unplan','resolve','snapshot','scan','add','void','folder','export','settings','taxKind','tick']);
 const MAX_FILES=200, MAX_BYTES=1024*1024, MAX_ROWS=20000;
 
 function regular(file) {
@@ -125,6 +125,26 @@ function readExpenses(file,base,reader){
     return reader(db);
   }finally{db.close();}
 }
+// A contract is not a receivable. Check all active dates, including earlier months,
+// only after settlement and quote eligibility have been computed.
+function flagUnbilledContracts(active,{today,issues},links){
+  const covered=new Set(issues.map(i=>i.ref));
+  const linked=new Set(links.filter(l=>!l.closed).map(l=>l.ref));
+  // Keep the same rule on tick (no quote summary). Settlement activity includes
+  // fully returned deposits. A standalone cost is allowed only on a manual deal.
+  for(const {type,ref,date} of active){
+    if(type==='계약')continue;
+    if(linked.has(ref)||(type!=='비용'&&date<=today))covered.add(ref);
+  }
+  // The contract day is day zero. Nov 30 reaches day seven on Dec 7.
+  const cutoff=Date.parse(today)-7*86400000;
+  for(const {type,ref,currency,dept,date} of active){
+    if(type!=='계약'||covered.has(ref)||Date.parse(date)>cutoff)continue;
+    covered.add(ref);
+    issues.push({kind:'missing_sales',ref,currency,dept,
+      message:date+' 계약에 연결된 매출이 없습니다. 납품이나 청구를 마쳤다면 매출 등록 여부를 확인하세요.'});
+  }
+}
 function runLedger(root,action,input={},now=new Date(),departments,base,expenseReader,quoteSnapshot){
   requireValue(!['separatePlan','recurring','stopRecurring','resolve','plan','unplan','classify'].includes(action)||typeof expenseReader==='function','지출 원장을 확인하세요.');
   requireValue(actions.has(action)&&input&&typeof input==='object','요청을 확인해 주세요.');
@@ -158,6 +178,11 @@ function runLedger(root,action,input={},now=new Date(),departments,base,expenseR
       requireValue(typeof input.auto==='boolean'&&Number.isInteger(input.leadDays)&&input.leadDays>=0&&input.leadDays<=30,'알림은 0일부터 30일까지 설정할 수 있습니다.');
       prefs.auto=input.auto;prefs.leadDays=input.leadDays;
     }
+    // 간이과세자인지(simple) 일반과세자인지(normal). 오늘 목록의 부가세 줄이 언제, 몇 달을 묶을지 정한다. 빈 글이면 아직 모르는 것으로 되돌린다
+    if(action==='taxKind'){
+      requireValue(['simple','normal',''].includes(input.kind),'과세 유형을 골라 주세요.');
+      if(input.kind)prefs.taxKind=input.kind;else delete prefs.taxKind;
+    }
     if(action==='void'){
       requireValue(typeof input.id==='string'&&identifier.test(input.id),'거래번호를 확인해 주세요.');
       quotes.beforeVoid(db,links,input.id);
@@ -188,17 +213,18 @@ function runLedger(root,action,input={},now=new Date(),departments,base,expenseR
       }
       if(!manual){prefs.lastCheck=stamp;prefs.scan=scan;}
     }
-    if(['tick','scan','settings','export'].includes(action))
+    if(['tick','scan','settings','taxKind','export'].includes(action))
       db.prepare('INSERT OR REPLACE INTO prefs VALUES(1,?)').run(JSON.stringify(prefs));
     const active=db.prepare('SELECT body FROM events WHERE voided IS NULL').all().map(x=>JSON.parse(x.body));
-    const receivables=[];
-    const {matching,...summary}=summarize(active,month,today,prefs.leadDays,receivables);
-    const result={ok:true,month,today,...prefs,...summary,totalEntries:matching.length,offset,entries:departments?matching:matching.slice(offset,offset+50)};
+    const receivables=[],settled=input.whole===true?[]:null;
+    const {matching,...summary}=summarize(active,month,today,prefs.leadDays,receivables,settled);
+    const result={ok:true,month,today,...prefs,...summary,totalEntries:matching.length,offset,entries:departments||input.whole===true?matching:matching.slice(offset,offset+50),...(settled?{settled}:{})};
     if(action!=='tick')result.business=quotes.quoteSummary(db,links,action,quoteSnapshot,result);
     if(expenseReader && action!=='tick'){
       prepareManagement(db);
       attachManagement(db,result,matching,active,expenseReader,receivables,action,input);
     }
+    flagUnbilledContracts(active,result,links);
     db.exec('COMMIT');
     if(action==='export'){
       requireValue(!prefs.scan.errors.length,'점검에서 보류한 파일이 있습니다. 먼저 오류를 확인해 주세요.');

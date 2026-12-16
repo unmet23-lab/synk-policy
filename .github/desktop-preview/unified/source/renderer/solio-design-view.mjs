@@ -1,5 +1,6 @@
 /* 솔리오 「디자인실」 다섯 방의 화면(docs/디자인/솔리오_디자인실_사업계획서정본_20261208/설계.md 2.2절, 3절).
-   mountSolioDesign(host, { canonApi, designApi, onNav, onOpenBizplan }): host 안에 방을 세운다. show(room)로 방을 고르고, hide()로 접고, dispose()로 걷는다.
+   mountSolioDesign(host, { canonApi, designApi, collectApi, onNav, onOpenBizplan }): host 안에 방을 세운다. show(room, { focus })로 방을 고르고, hide()로 접고, dispose()로 걷는다.
+   collectApi는 AI 직원 다리(office)다. 정본 방 아래 「모은 자료」가 그 수집기 판과 네 엔진의 solio 자리 판을 읽는다(메뉴 정리 2단계 3-8절).
    장면은 solio-design-model.mjs가 짓고, 이 파일은 그리기와 본체 부르기만 한다.
    글은 모두 textContent로만 넣는다. 시안 HTML은 sandbox="" referrerpolicy="no-referrer" iframe의 srcdoc으로만 보인다.
    한 화면에 채운 주 단추는 하나다. 고르는 줄은 젤리 탭(sdz-seg)이다. 모양은 solio-design.css */
@@ -11,6 +12,7 @@ import {
   mcpScene, bridgeState, failText, MICRO, CANON_TEXT, STUDIO_TEXT, BRAND_TEXT, REFS_TEXT, MCP_TEXT, studioDrafts,
   packScene, packUpdateRequest, packModuleOf, packChoiceOf, PACK_UI, PACK_TEXT,
 } from './solio-design-model.mjs';
+import { collectScene, collectSeenArgs, collectOpenArgs, collectSourceSay, collectHidden, collectItems, COLLECT_FEATURES, COLLECT_SHOW, SOLIO_SEAT, COLLECT_TEXT } from './solio-collect-model.mjs';
 import { createSolioNoticeView } from './solio-notice-view.mjs';
 import { createStarter } from './solio-starter-view.mjs';
 
@@ -46,13 +48,22 @@ const durationText = ms => {
 export function mountSolioDesign(host, {
   canonApi = globalThis.window?.synkDesktop?.solioCanon || null,
   designApi = globalThis.window?.synkDesktop?.solioDesign || null,
+  collectApi = globalThis.window?.synkDesktop?.office || null,
   onNav = null, onOpenBizplan = null, doc = globalThis.document, clipboard = null,
+  // 화면을 세운 조정기가 쥔 계정 열쇠. 본체의 정본 판과 디자인 판에는 계정 열쇠가 없어, 모은 자료의 켜기, 끄기, 나라 넣기는 이 값으로 보낸다(Fable 화면 검수 F1)
+  accountKey = null,
 } = {}) {
   const clip = () => clipboard || globalThis.navigator?.clipboard || null;
   host.classList.add('sdz-host');
   let disposed = false, shown = false, wasHidden = false, room = 'design-studio', gen = 0, activeMember = null;
+  const boundAccount = typeof accountKey === 'string' && accountKey ? accountKey : null;
   const canon = { snap: null, loading: false, queued: false, stale: false, readFailed: false, promise: null, draft: null, editBase: null, ui: { ...CANON_UI, guided: false }, busy: false };
   const design = { snap: null, loading: false, queued: false, stale: false, promise: null, sessionStamp: null };
+  // 정본 방 아래 「모은 자료」. snap은 수집기 판, feeds는 네 엔진의 solio 자리 판이다. focus는 오늘 화면에서 이 구역을 열어 달라고 한 표다
+  const COLLECT_UI = () => ({ consentOpen: false, open: {}, note: '', noteAt: '', busy: false, countryPick: '' });
+  const col = { snap: null, feeds: {}, loading: false, queued: false, stale: false, promise: null, ui: COLLECT_UI(), seen: new Set(), focus: null, pendingFocus: false, markSeen: false };
+  // 내 가게의 「고치기」가 열어 달라고 한 정본 칸의 경로. 그 칸에 초점을 옮기면 비운다
+  let fieldGo = '';
   let studioUi = { ...STUDIO_UI };
   let brandUi = { ...BRAND_UI };
   const refsUi = { url: '', label: '', busy: false };
@@ -71,6 +82,8 @@ export function mountSolioDesign(host, {
     return typeof raw === 'string' && raw ? raw : null;
   };
   let pvKey = '';
+  // 회원 세대: 계정이 바뀌거나 로그인이 풀려 회원 상태를 비울 때마다 하나 는다. 모은 자료를 읽던 답이 이 값과 다르면 앞 계정의 답이라 버린다(카본 화면 검수 D1)
+  let memberEpoch = 0, memberLost = false;
   const starter = createStarter({ doc, api: globalThis.window?.synkDesktop?.solioStarter, get: () => ({ stamp: canon.snap?.sessionStamp, version: canon.snap?.expectedVersion, active: shown && !disposed && room === 'design-canon', dirty: !!(canon.editBase && canon.draft && canonDirty(canon.editBase, canon.draft)), busy: canon.busy || canon.loading || canon.readFailed }), reload: () => loadCanon() });
   const noticeView = createSolioNoticeView({
     doc,
@@ -114,8 +127,22 @@ export function mountSolioDesign(host, {
     packPvKey = '';
     for (const k of Object.keys(notes)) notes[k] = '';
     pvKey = '';
-    if (fail) activeMember = null;
+    col.snap = null; col.feeds = {}; col.ui = COLLECT_UI(); col.seen = new Set(); col.markSeen = false;
+    memberEpoch += 1;
+    if (fail) { activeMember = null; memberLost = true; }
     starter.reset(); noticeView.reset();
+  }
+  /* 판이 알려 준 계정을 받는다. 다른 계정이면 회원 상태를 비운다. 그렇게 비웠거나 로그인이 풀렸다가 계정이 다시 들어오면 모은 자료를 새로 읽는다.
+     다른 계정으로 바뀌었는지를 돌려준다 */
+  function takeMember(member) {
+    if (!member) return false;
+    const switched = !!activeMember && activeMember !== member;
+    if (switched) resetMemberState();
+    const reload = switched || (!activeMember && memberLost);
+    memberLost = false;
+    activeMember = member;
+    if (reload) void loadCollect();
+    return switched;
   }
 
   /* ── 본체 부르기 ── */
@@ -159,12 +186,7 @@ export function mountSolioDesign(host, {
           if (isAuthFail(r)) {
             resetMemberState({ fail: true });
           } else if (r.ok !== false) {
-            const member = snapMember(r);
-            let switched = false;
-            if (member) {
-              if (activeMember && activeMember !== member) { resetMemberState(); switched = true; }
-              activeMember = member;
-            }
+            const switched = takeMember(snapMember(r));
             takeCanon(r, { force: switched, fromSnapshot: true });
           } else {
             canon.readFailed = true;
@@ -199,12 +221,7 @@ export function mountSolioDesign(host, {
           if (isAuthFail(r)) {
             resetMemberState({ fail: true });
           } else if (r.ok !== false) {
-            const member = snapMember(r);
-            let switched = false;
-            if (member) {
-              if (activeMember && activeMember !== member) { resetMemberState(); switched = true; }
-              activeMember = member;
-            }
+            takeMember(snapMember(r));
             design.snap = r;
             if (typeof r.sessionStamp === 'string' && r.sessionStamp) design.sessionStamp = r.sessionStamp;
           } else {
@@ -221,6 +238,46 @@ export function mountSolioDesign(host, {
   }
   if (typeof canonApi?.onChanged === 'function') { try { const off = canonApi.onChanged(() => { if (disposed) return; noticeView.onCanonChanged({ loading: shown }); if (shown) void loadCanon(); else canon.stale = true; }); if (typeof off === 'function') offs.push(off); } catch { /* 알림이 없어도 연다 */ } }
   if (typeof designApi?.onChanged === 'function') { try { const off = designApi.onChanged(() => { if (disposed) return; if (shown) void loadDesign(); else design.stale = true; }); if (typeof off === 'function') offs.push(off); } catch { /* 알림이 없어도 연다 */ } }
+  /* 모은 자료: 수집기 판을 읽고, 이어 네 엔진의 solio 자리 판을 읽는다. 다시 읽다 실패한 엔진 판은 앞 판을 그대로 둔다 */
+  async function loadCollect() {
+    if (disposed) return;
+    if (!collectApi || typeof collectApi.collectSnapshot !== 'function') { col.snap = { ok: false, code: 'NOT_AVAILABLE' }; return; }
+    if (col.loading) { col.queued = true; return col.promise; }
+    col.loading = true;
+    const my = gen;
+    const run = (async () => {
+      try {
+        do {
+          col.queued = false;
+          const ep = memberEpoch;
+          const r = await call(collectApi, 'collectSnapshot');
+          if (disposed || my !== gen) return;
+          // 읽는 사이 계정이 바뀌었거나 로그인이 풀렸으면 이 답은 앞 계정의 것이라 버리고 다시 읽는다
+          if (ep !== memberEpoch) { col.queued = true; continue; }
+          col.snap = r;
+          if (r.ok !== false && typeof collectApi.featureSnapshot === 'function') {
+            const got = await Promise.all(COLLECT_FEATURES.map(f => Promise.resolve().then(() => collectApi.featureSnapshot(f, SOLIO_SEAT)).catch(() => null)));
+            if (disposed || my !== gen) return;
+            if (ep !== memberEpoch) { col.queued = true; continue; }
+            const next = {};
+            COLLECT_FEATURES.forEach((f, i) => { const s = got[i]; next[f] = isObj(s) && s.ok !== false ? s : col.feeds[f] || null; });
+            col.feeds = next;
+          }
+          paint();
+        } while (!disposed && my === gen && col.queued);
+      } finally {
+        if (my === gen) {
+          col.loading = false; col.promise = null;
+          // 읽는 동안 미뤄 둔 본 표시는 새 판을 그린 이 자리에서 보낸다(Fable 화면 검수 F2)
+          if (!disposed && col.markSeen) paint();
+        }
+      }
+    })();
+    col.promise = run;
+    return run;
+  }
+  // AI 직원 판이 바뀌면(업무가 끝나 모은 것이 늘면) 정본 방에 있을 때 다시 읽는다
+  if (typeof collectApi?.onChanged === 'function') { try { const off = collectApi.onChanged(() => { if (disposed) return; if (shown && room === 'design-canon') void loadCollect(); else col.stale = true; }); if (typeof off === 'function') offs.push(off); } catch { /* 알림이 없어도 방을 열 때 읽는다 */ } }
 
   /* ── 작은 그리기 도우미 ── */
   const btn = (label, act, arg = null, { cls = 'sdz-btn', disabled = false, k = null, extra = {} } = {}) =>
@@ -353,6 +410,83 @@ export function mountSolioDesign(host, {
     input.value = fl.value;
     return h(doc, 'div', { class: 'sdz-field' + (fl.kind === 'text' ? ' sdz-field-wide' : '') }, label, input);
   }
+  /* ── 모은 자료(정본 방 아래) ── */
+  function paintCollect() {
+    const sc = collectScene({ snap: col.snap, feeds: col.feeds, ui: col.ui, now: Date.now() });
+    if (!sc.visible) return [];
+    const top = h(doc, 'div', { class: 'sdz-col-top' },
+      h(doc, 'h2', { class: 'sdz-h2', tabindex: '-1', 'data-collect-title': '', 'data-k': 'collect-title' }, sc.title),
+      sc.toggle ? btn(sc.toggle.label, sc.toggle.act, null, { cls: sc.on ? 'sdz-text' : 'sdz-btn', disabled: sc.busy }) : null);
+    const parts = [top, h(doc, 'p', { class: 'sdz-sub' }, sc.sub)];
+    if (sc.state === 'loading') return [h(doc, 'section', { class: 'sdz-sec sdz-col', 'data-collect': '', 'aria-label': sc.title }, ...parts, h(doc, 'p', { class: 'sdz-fine', role: 'status' }, sc.line))];
+    if (sc.state === 'error') return [h(doc, 'section', { class: 'sdz-sec sdz-col', 'data-collect': '', 'aria-label': sc.title }, ...parts,
+      h(doc, 'p', { class: 'sdz-note sdz-warn', role: 'alert' }, sc.line), h(doc, 'div', { class: 'sdz-row' }, btn(sc.retry, 'collect-retry')))];
+    parts.push(h(doc, 'p', { class: 'sdz-col-line', 'data-on': sc.on ? 'true' : 'false' }, sc.line));
+    if (sc.consent) {
+      const c = sc.consent;
+      parts.push(h(doc, 'div', { class: 'sdz-col-consent', role: 'group', 'aria-label': c.listTitle },
+        h(doc, 'p', { class: 'sdz-col-consent-t' }, c.head),
+        h(doc, 'p', { class: 'sdz-label' }, c.listTitle),
+        h(doc, 'ul', { class: 'sdz-col-sent' }, c.list.map(x => h(doc, 'li', {}, x))),
+        h(doc, 'p', { class: 'sdz-fine' }, c.market),
+        h(doc, 'div', { class: 'sdz-row' }, main(c.confirm, 'collect-confirm', null, { disabled: sc.busy }), c.cancel ? btn(c.cancel, 'collect-cancel', null, { cls: 'sdz-text' }) : null)));
+    }
+    parts.push(note(sc.note));
+    // 살펴볼 나라 칸. 고른 나라는 다시 그려도 남게 선택 표시와 값을 함께 둔다
+    const picker = c => {
+      const sel = h(doc, 'select', { class: 'sdz-select', 'data-field': 'collect-country', 'data-k': 'collect-country', disabled: sc.busy || null },
+        h(doc, 'option', { value: '' }, c.pick), c.options.map(o => h(doc, 'option', { value: o.code, selected: col.ui.countryPick === o.code || null }, o.name)));
+      if (col.ui.countryPick) sel.value = col.ui.countryPick;
+      return h(doc, 'div', { class: 'sdz-row sdz-col-country-row' }, h(doc, 'label', { class: 'sdz-col-country' }, h(doc, 'span', { class: 'sdz-label' }, c.label), sel),
+        btn(c.save, 'collect-country-save', null, { disabled: sc.busy || !col.ui.countryPick }));
+    };
+    if (sc.rows.length) parts.push(h(doc, 'ul', { class: 'sdz-col-rows' }, sc.rows.map(r => h(doc, 'li', { class: 'sdz-col-row', 'data-feature': r.feature, 'data-tone': r.tone },
+      h(doc, 'div', { class: 'sdz-col-head' }, h(doc, 'b', { class: 'sdz-col-name' }, r.name), r.word ? h(doc, 'span', { class: 'sdz-col-word' }, r.word) : null),
+      r.note ? h(doc, 'p', { class: 'sdz-fine' }, r.note) : null,
+      // 고르기만으로는 넣지 않는다. 닫힌 칸에서 방향키로 훑다가 첫 나라가 들어가지 않게 「넣기」로 넣는다(GPT 화면 검수 GD2)
+      r.country ? picker(r.country) : null,
+      r.items.length ? h(doc, 'ol', { class: 'sdz-col-items' }, r.items.map(it => h(doc, 'li', { 'data-k': it.key },
+        h(doc, 'div', { class: 'sdz-col-item' }, h(doc, 'p', { class: 'sdz-col-item-t' }, it.title), it.line ? h(doc, 'p', { class: 'sdz-fine' }, it.line) : null,
+          it.say ? note(it.say, 'sdz-note sdz-col-say') : null),
+        // 원문은 링크가 아니라 단추다. 줄의 번호만 보내고 본체가 기록의 주소를 그 기능의 출처 도메인인지 본 뒤 기본 브라우저로 연다
+        // (앱 창은 SYNK 주소만 열어 바깥 링크가 듣지 않는다, notice-link.cjs)
+        it.source ? btn(COLLECT_TEXT.openSource, 'collect-source', it.source, { cls: 'sdz-text sdz-col-open', disabled: sc.busy }) : null))) : null,
+      r.empty ? h(doc, 'p', { class: 'sdz-fine' }, r.empty) : null,
+      r.more ? btn(r.more.label, 'collect-more', r.feature, { cls: 'sdz-text', extra: { 'aria-expanded': r.more.open ? 'true' : 'false' } }) : null))));
+    return [h(doc, 'section', { class: 'sdz-sec sdz-col', 'data-collect': '', 'aria-label': sc.title }, ...parts)];
+  }
+  /* 내 가게의 「고치기」가 열어 달라고 한 정본의 한 칸. 정본을 읽는 중이면 초점을 방 제목에 두고 기다린다 */
+  function fieldFocus() {
+    const path = fieldGo;
+    const t = [...host.querySelectorAll('[data-field="canon"][data-path]')].find(x => x.dataset.path === path)
+      || (path === 'identity.stage' ? host.querySelector('[data-act="canon-stage"][aria-checked="true"]') || host.querySelector('[data-act="canon-stage"]') : null);
+    if (t) {
+      fieldGo = '';
+      try { t.scrollIntoView?.({ block: 'center' }); } catch { /* 스크롤하지 못하는 칸이다 */ }
+      try { t.focus({ preventScroll: true }); } catch { /* 초점을 못 받는 칸이다 */ }
+      return;
+    }
+    if (!canon.loading) fieldGo = '';
+    const a = doc.activeElement;
+    if (a && a !== doc.body && host.contains(a)) return;
+    try { host.querySelector('.sdz-title')?.focus({ preventScroll: true }); } catch { /* 초점을 못 받는 칸이다 */ }
+  }
+  function collectFocus() {
+    const t = host.querySelector('[data-collect-title]');
+    if (t) {
+      col.pendingFocus = false;
+      try { t.scrollIntoView?.({ block: 'start' }); } catch { /* 스크롤하지 못하는 칸이다 */ }
+      try { t.focus({ preventScroll: true }); } catch { /* 초점을 못 받는 칸이다 */ }
+      return;
+    }
+    // 구역이 아직 서지 않았으면(정본이나 모은 자료를 읽는 중) 초점이 문서 밖으로 빠지지 않게 방 제목에 두고 기다린다.
+    // 이 구역이 서지 않는 판(수집 다리가 없거나 개발판이 아님)이면 기다림을 끝낸다
+    if (!collectApi || typeof collectApi.collectSnapshot !== 'function' || collectHidden(col.snap)) col.pendingFocus = false;
+    const a = doc.activeElement;
+    if (a && a !== doc.body && host.contains(a)) return;
+    const f = host.querySelector('.sdz-title');
+    if (f) { try { f.focus({ preventScroll: true }); } catch { /* 초점을 못 받는 칸이다 */ } }
+  }
   function paintCanon() {
     const stState = bridgeState({ api: canonApi, snap: canon.snap, loading: canon.loading });
     if (stState === 'unavailable') return [head(CANON_TEXT.title, CANON_TEXT.sub), ...unavailableBody()];
@@ -400,6 +534,7 @@ export function mountSolioDesign(host, {
     for (const s of sc.sections) out.push(h(doc, 'section', { class: 'sdz-sec', 'aria-label': s.title },
       h(doc, 'h2', { class: 'sdz-h2' }, s.title),
       h(doc, 'div', { class: 'sdz-grid' }, s.fields.map(canonField))));
+    out.push(...paintCollect());
     return out;
   }
 
@@ -796,6 +931,11 @@ export function mountSolioDesign(host, {
         if (fallback && fallback !== doc.activeElement) { try { fallback.focus({ preventScroll: true }); } catch { /* 초점을 못 받는 칸이다 */ } }
       }
     }
+    if (fieldGo && room === 'design-canon') fieldFocus();
+    if (col.pendingFocus && room === 'design-canon') collectFocus();
+    // 오늘, 할 일, 알림함이 연 「모은 자료」는 엔진 판을 읽은 뒤 다 보이는 줄의 본 표시를 보낸다.
+    // 다시 읽는 중이면 옛 판으로 보내지 않고 새 판이 온 뒤에 보낸다(Fable 화면 검수 F2)
+    if (col.markSeen && !col.loading && room === 'design-canon' && Object.keys(col.feeds).length) { col.markSeen = false; seenShown(); }
   }
 
   /* ── 동작 ── */
@@ -838,6 +978,44 @@ export function mountSolioDesign(host, {
       }
     }
   }
+  /* 켜기, 끄기, 나라. 화면이 본 계정 열쇠를 함께 보내 본체가 계정이 바뀐 요청을 거절하게 한다(설계 3-2).
+     계정 열쇠는 조정기가 넘겨준 값이 먼저다. 판에서 읽은 값은 옛 시작 화면처럼 넘겨받지 못했을 때만 쓴다(Fable 화면 검수 F1) */
+  async function collectAct(action, extra = {}) {
+    if (!collectApi || typeof collectApi.collectAct !== 'function' || col.ui.busy) return null;
+    col.ui = { ...col.ui, busy: true, note: '', noteAt: '' };
+    paint();
+    const my = gen, ep = memberEpoch;
+    let r;
+    try { r = await collectApi.collectAct(action, { accountKey: boundAccount || activeMember, ...extra }); } catch { r = { ok: false, code: 'FAILED' }; }
+    if (disposed || my !== gen) return r;
+    // 기다리는 사이 계정이 바뀌었으면 앞 계정의 답을 이 화면에 적지 않는다. 비운 상태는 바뀐 계정의 판을 읽어 다시 그린다
+    if (ep !== memberEpoch) return r;
+    const ok = isObj(r) && r.ok !== false;
+    const say = { on: COLLECT_TEXT.turnedOn, off: COLLECT_TEXT.turnedOff, country: COLLECT_TEXT.countrySaved };
+    col.ui = { ...col.ui, busy: false, noteAt: '', consentOpen: ok && action === 'on' ? false : col.ui.consentOpen,
+      note: ok ? say[action] || '' : r?.code === 'AUTH_CHANGED' ? COLLECT_TEXT.accountChanged : COLLECT_TEXT.actFailed };
+    paint();
+    void loadCollect();
+    return r;
+  }
+  /* 다 보이는 줄(세 개 이하이거나 펼친 줄)의 본 표시. 세 개 이하인 줄에는 「더 보기」가 서지 않아 펼침으로는 보낼 수 없다(카본 화면 검수 C3) */
+  function seenShown() {
+    for (const f of COLLECT_FEATURES) {
+      const got = collectItems(f, col.feeds[f]);
+      if (got.unseen && got.total && (got.total <= COLLECT_SHOW || col.ui.open[f] === true)) collectSeen(f);
+    }
+  }
+  /* 펼치면 그 엔진의 본 표시를 한 번 보낸다. 본체가 적었다고 답하지 않으면 다음 펼침에 다시 보낸다 */
+  function collectSeen(feature) {
+    const snap = col.feeds[feature];
+    const args = collectSeenArgs(feature, snap);
+    if (!args || typeof collectApi?.featureAction !== 'function') return;
+    const key = feature + ':' + String(snap?.read?.id || snap?.read?.readAt || (Array.isArray(snap?.reads) ? snap.reads[0] : '') || '');
+    if (col.seen.has(key)) return;
+    col.seen.add(key);
+    void Promise.resolve().then(() => collectApi.featureAction(feature, SOLIO_SEAT, 'seen', args))
+      .then(res => { if (!isObj(res) || res.ok !== true) col.seen.delete(key); }, () => { col.seen.delete(key); });
+  }
   async function canonCall(method, args) {
     if (
       (method === 'save' || method === 'importBizplan' || method === 'revert' || (method === 'sendToBizplan' && typeof onOpenBizplan === 'function')) &&
@@ -877,6 +1055,61 @@ export function mountSolioDesign(host, {
       case 'nav': if (typeof onNav === 'function') onNav(arg); return;
       case 'retry-canon': canon.snap = null; paint(); void loadCanon(); return;
       case 'retry-design': design.snap = null; paint(); void loadDesign(); return;
+      /* 모은 자료 */
+      case 'collect-retry': col.snap = null; paint(); void loadCollect(); return;
+      case 'collect-on': col.ui = { ...col.ui, consentOpen: true, note: '', noteAt: '' }; paint(); return;
+      case 'collect-cancel': col.ui = { ...col.ui, consentOpen: false }; paint(); return;
+      case 'collect-confirm': await collectAct('on'); return;
+      case 'collect-off': await collectAct('off'); return;
+      case 'collect-country-save': {
+        const code = col.ui.countryPick;
+        if (!/^[A-Z]{2}$/.test(code || '')) return;
+        const r = await collectAct('country', { code });
+        // 넣었으면 고른 것을 비운다. 못 넣었으면 그대로 두어 다시 누를 수 있다
+        if (isObj(r) && r.ok !== false && col.ui.countryPick === code) col.ui = { ...col.ui, countryPick: '' };
+        return;
+      }
+      // 원문: 본체가 그 기능의 출처 도메인인지 보고 기본 브라우저로 연다. 열었으면 그 줄을 본 것이다(설계 3-4)
+      case 'collect-source': {
+        const target = collectOpenArgs(col.feeds, arg);
+        if (!target || col.ui.busy || typeof collectApi?.featureAction !== 'function') return;
+        col.ui = { ...col.ui, busy: true, note: '', noteAt: '' };
+        paint();
+        const my = gen, ep = memberEpoch;
+        const r = await Promise.resolve().then(() => collectApi.featureAction(target.feature, SOLIO_SEAT, 'open', target.args)).catch(() => null);
+        // 기다리는 사이 계정이 바뀌었으면 앞 계정의 결과 문구와 본 표시를 남기지 않는다. 비운 상태는 바뀐 계정의 판으로 다시 그린다
+        if (disposed || my !== gen || ep !== memberEpoch) return;
+        col.ui = { ...col.ui, busy: false, note: collectSourceSay(r, target.feature), noteAt: arg };
+        if (isObj(r) && r.ok === true) collectSeen(target.feature);
+        paint();
+        // 기다리는 동안 잠긴 단추 대신 방 제목에 맡겨 둔 초점을 누른 단추로 돌려주고, 줄 아래 결과 글이 보이게 한다.
+        // 그사이 다른 칸으로 옮겼으면 초점도 화면 자리도 건드리지 않는다(판 2 최종 검수 F2, 다시 검수 F1)
+        const parked = () => { const a = doc.activeElement; return !a || a === doc.body || a === host.querySelector('.sdz-title'); };
+        const back = [...host.querySelectorAll('[data-act="collect-source"]')].find(x => x.dataset.arg === arg);
+        if (back && !back.disabled && parked()) {
+          try { back.focus({ preventScroll: true }); } catch { /* 초점을 못 받는 칸이다 */ }
+          const said = back.closest('li')?.querySelector('.sdz-col-say');
+          if (said) { try { said.scrollIntoView?.({ block: 'nearest' }); } catch { /* 스크롤하지 못하는 칸이다 */ } }
+        }
+        if (r?.code !== 'NOT_FOUND') return;
+        // 그 줄을 찾지 못했으면 다시 읽는다. 새 판에 그 줄이 없으면 결과 글이 구역 위로 옮겨 가고 단추도 사라지니,
+        // 초점을 「모은 자료」 제목에 두고 그 글이 보이게 한다. 그사이 다른 동작을 했거나 다른 칸으로 옮겼으면 그대로 둔다(다시 검수 F2)
+        await loadCollect();
+        if (disposed || my !== gen || ep !== memberEpoch || col.ui.busy || col.ui.noteAt !== arg) return;
+        if ([...host.querySelectorAll('[data-act="collect-source"]')].some(x => x.dataset.arg === arg) || !parked()) return;
+        const head = host.querySelector('[data-collect-title]');
+        if (!head) return;
+        try { head.focus({ preventScroll: true }); } catch { /* 초점을 못 받는 칸이다 */ }
+        try { head.scrollIntoView?.({ block: 'nearest' }); } catch { /* 스크롤하지 못하는 칸이다 */ }
+        return;
+      }
+      case 'collect-more': {
+        const opened = col.ui.open[arg] === true;
+        col.ui = { ...col.ui, open: { ...col.ui.open, [arg]: !opened } };
+        if (!opened) collectSeen(arg);
+        paint();
+        return;
+      }
       /* 스튜디오 */
       case 'studio-format': studioUi = { ...studioUi, format: arg }; paint(); return;
       case 'studio-toggle': if (arg === 'slopCheck' || arg === 'includeImages') { studioUi = { ...studioUi, [arg]: arg === 'slopCheck' ? studioUi.slopCheck === false : studioUi.includeImages !== true }; paint(); } return;
@@ -1213,6 +1446,8 @@ export function mountSolioDesign(host, {
     const f = el?.dataset?.field;
     if (!f || !host.contains(el)) return;
     if (f === 'canon-section') { canon.ui.strengthen = String(el.value || 'all'); return; }
+    // 고른 나라는 「넣기」를 누를 때 넣는다. 다시 그려도 고른 것이 남게 적어 두고, 고르면 「넣기」가 풀린다
+    if (f === 'collect-country') { const v = String(el.value || ''); col.ui = { ...col.ui, countryPick: /^[A-Z]{2}$/.test(v) ? v : '' }; paint(); return; }
     if (f === 'canon') { canon.draft = setCanonField(canon.draft, el.dataset.path, String(el.value ?? '')); syncCanonInPlace(); return; }
     // 색을 고치면 방을 다시 세우지 않고 색 조각과 대비 등급만 제자리에서 다시 잰다
     if (f === 'brand-color') syncBrandColorInPlace(el);
@@ -1249,28 +1484,35 @@ export function mountSolioDesign(host, {
   host.addEventListener('compositionend', onCompEnd);
 
   return {
-    show(key) {
+    show(key, { focus = null } = {}) {
       if (disposed) return;
       const next = designRoomOf(key);
       const first = !shown;
       const moved = next !== room;
-      if (next !== 'design-canon') { starter.reset(); noticeView.reset(); }
+      // 오늘 화면이 「모은 자료」를 열어 달라고 한 새 표면 다시 그린 뒤 그 구역으로 옮긴다
+      const wantFocus = typeof focus === 'string' && !!focus && focus !== col.focus;
+      // 본 표시는 오늘이 연 그 방문에서만 보낸다. 판이 오기 전에 다른 방으로 옮겼으면 뒤의 그냥 열기에서 보내지 않는다
+      if (next !== 'design-canon') { col.markSeen = false; fieldGo = ''; starter.reset(); noticeView.reset(); }
+      // 내 가게의 「고치기」는 그 칸(field:<정본 칸>#번호)을, 나머지는 「모은 자료」를 열어 달라는 표다. 칸을 열 때는 모은 자료를 본 것으로 치지 않는다
+      if (wantFocus) { col.focus = focus; if (focus.startsWith('field:')) { fieldGo = focus.slice(6).split('#')[0]; col.pendingFocus = false; } else { fieldGo = ''; col.pendingFocus = true; col.markSeen = true; } }
       shown = true; room = next;
       // 컨트롤러는 자주 다시 그린다. 같은 방이면 다시 세우지 않는다(판이 바뀌면 판을 읽은 쪽이 그린다)
-      if (!first && !moved && !wasHidden) return;
+      if (!first && !moved && !wasHidden) { if (wantFocus) paint(); return; }
       wasHidden = false;
       if (first || moved) host.scrollTop = 0;
-      if (first) { canon.stale = false; design.stale = false; void loadCanon(); void loadDesign(); }
+      if (first) { canon.stale = false; design.stale = false; col.stale = false; void loadCanon(); void loadDesign(); void loadCollect(); }
       else {
         if (canon.stale || (next === 'design-canon' && (canon.readFailed || canon.snap?.ok === false))) { canon.stale = false; void loadCanon(); }
         if (design.stale) { design.stale = false; void loadDesign(); }
+        if (room === 'design-canon' && (col.stale || !col.snap)) { col.stale = false; void loadCollect(); }
       }
       paint();
     },
-    hide() { if (shown) wasHidden = true; shown = false; starter.reset(); noticeView.reset(); },
+    // 접으면 그 방문은 끝난다. 판이 늦게 와도 뒤의 그냥 열기에서 본 표시를 보내지 않는다
+    hide() { if (shown) wasHidden = true; shown = false; col.markSeen = false; fieldGo = ''; starter.reset(); noticeView.reset(); },
     room: () => room,
     title: () => host.querySelector('.sdz-title'),
-    refresh() { if (!disposed) { void loadCanon(); void loadDesign(); } },
+    refresh() { if (!disposed) { void loadCanon(); void loadDesign(); void loadCollect(); } },
     dispose() {
       if (disposed) return;
       disposed = true; gen += 1; starter.reset(); noticeView.dispose();

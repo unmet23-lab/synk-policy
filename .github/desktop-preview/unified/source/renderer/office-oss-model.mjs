@@ -1,6 +1,7 @@
 /* 개발부 「오픈소스」 작업 화면의 줄 자료(조사관_오픈소스_설계.md 9절, 시안 「나 받은편지함」 유호님 12-01).
    DOM이 없다. 본체 스냅숏(office-feature-oss.cjs snapshot)과 기능 업무 하나를 받아 화면이 그릴 꼴을 만든다.
    숫자 · 라이선스 꼬리표 · 「이 구절이 README에 있습니다」는 코드가 모은 칸에서만 온다. 조사관의 글은 where · how · gain · what · why뿐이다 */
+import { linkOpenable } from './source-link-model.mjs';
 
 export const OSS_FEATURE = 'oss';
 export const attachesOss = dept => /개발/.test(String(dept?.name || ''));
@@ -28,8 +29,14 @@ export const OSS_CODE_SAY = Object.freeze({
   ABOUT_EMPTY: '우리 일을 한 칸 이상 적어 주세요.', NOTICE: '보내기 안내를 확인한 뒤 다시 눌러 주세요.', NOT_FOUND: '그 카드를 찾지 못했습니다. 화면을 다시 읽었습니다.',
   PLAN_BLOCKED: '이 카드는 계획을 맡길 수 없습니다.', HIDDEN_FULL: '관심 없음이 가득 찼습니다. 되돌릴 것을 먼저 골라 주세요.', NOT_BROKEN: '설정 파일이 멀쩡해 지우지 않았습니다.',
   BUSY: '이미 조사하고 있습니다.', AUTH_CHANGED: '계정이 바뀌어 멈췄습니다.', NOT_AVAILABLE: '이 판에서는 쓸 수 없습니다.', STORAGE_FULL: '업무 기록이 가득 찼습니다.', VALUE: '적은 값을 확인해 주세요.',
+  // 원문 열기(본체가 GitHub · 허깅페이스 페이지인지 보고 기본 브라우저로 연다)
+  OFF_SOURCE: 'GitHub나 허깅페이스 주소가 아니라 열지 않았습니다.', OPEN_FAILED: '원문을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요.',
 });
 export const ossCodeSay = code => (code && Object.hasOwn(OSS_CODE_SAY, code) ? OSS_CODE_SAY[code] : '하지 못했습니다. 잠시 뒤 다시 해 주세요.');
+/* 원문 열기 단추를 세울 주소. 본체 open은 이 기능이 모으는 곳(GitHub와 허깅페이스, office-feature-oss.cjs OPEN_SOURCES)의 페이지를
+   본체가 여는 꼴(source-link-model.mjs)일 때만 기본 브라우저로 연다. 다른 곳의 주소는 눌러도 열리지 않으니 단추를 세우지 않는다 */
+export const OSS_OPEN_HOSTS = Object.freeze(['github.com', 'huggingface.co']);
+export const ossOpenable = u => linkOpenable(u, OSS_OPEN_HOSTS);
 
 const hm = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const md = t => { const d = new Date(t); return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -200,19 +207,21 @@ export function ossTodoItems(snap, now = Date.now()) {
   const since = t => (Number.isFinite(t) && t <= now ? t : null);
   const open = label => ({ id: 'open', label, kind: 'go', run: { prog: 'office', office: { act: 'feature-open', key: 'd:' + dept, arg: OSS_FEATURE } } });
   const seen = label => ({ id: 'done', label, kind: 'mark' });
-  if (snap.broken) return [{ key: base + 'broken', src: 'oss', where: '오픈소스', since: null, say: '오픈소스 설정 파일을 읽지 못했습니다.', then: '오픈소스에서 지우고 처음부터 하면 다시 고를 수 있습니다.', acts: [open('오픈소스에서 보기')] }];
+  if (snap.broken) return [{ key: base + 'broken', src: 'oss', where: '오픈소스', since: null, say: '오픈소스 설정 파일을 읽지 못했습니다.', then: '오픈소스에서 지우고 처음부터 하면 다시 고를 수 있습니다.',
+    todo: '오픈소스 설정 다시 고르기', todoLine: '설정 파일을 읽지 못했습니다. 오픈소스에서 지우고 처음부터 하면 다시 고를 수 있습니다.', acts: [open('오픈소스에서 보기')] }];
   const out = [];
   const about = snap.list?.about || {}, empty = !['work', 'make', 'tools'].some(k => norm(about[k]));
   const l = snap.last;
   if (empty && (l?.reason === 'ABOUT_EMPTY' || snap.read || snap.list?.noticed)) {
-    const none = !snap.plan || snap.plan.state === 'none';
+    const none = !snap.plan || snap.plan.state === 'none', then = none ? '사업계획서를 넣으면 세 칸을 채워 드립니다. 직접 적어도 됩니다.' : '무슨 일을 하는지 세 칸 가운데 한 칸 이상 적어 주세요.';
     out.push({ key: base + 'about', src: 'oss', where: '오픈소스', since: l?.reason === 'ABOUT_EMPTY' ? since(l.at) : null,
-      say: '오픈소스 조사관이 우리 일을 몰라 고르지 못합니다.', then: none ? '사업계획서를 넣으면 세 칸을 채워 드립니다. 직접 적어도 됩니다.' : '무슨 일을 하는지 세 칸 가운데 한 칸 이상 적어 주세요.',
+      say: '오픈소스 조사관이 우리 일을 몰라 고르지 못합니다.', then, todo: '오픈소스 조사관에게 우리 일 알려 주기', todoLine: '우리 일을 몰라 쓸 만한 것을 고르지 못합니다. ' + then,
       acts: [open('우리 일 적기'), ...(none ? [{ id: 'plan', label: '사업계획서 넣기', kind: 'go', run: { bizplan: {} } }] : [])] });
   }
   if (l && l.status === 'failed' && ['COLLECT', 'TIMEOUT', 'AI'].includes(l.reason) && typeof l.id === 'string') {
     const why = OSS_FAIL_SAY[l.reason === 'COLLECT' && l.proxy ? 'COLLECT_PROXY' : l.reason];
     out.push({ key: base + 'fail:' + l.id, src: 'oss', where: '오픈소스', since: since(l.at), say: '오픈소스 조사가 멈췄습니다.', then: why + ' 「지금 조사」를 다시 눌러 주세요.',
+      todo: '오픈소스 조사 다시 하기', todoLine: '조사가 멈췄습니다. ' + why + ' 「지금 조사」를 다시 눌러 주세요.',
       acts: [open('오픈소스에서 다시 조사'), seen('봤어요')] });
   }
   const r = snap.read;
@@ -223,11 +232,11 @@ export function ossTodoItems(snap, now = Date.now()) {
       // 하나만 골랐으면 「가운데 · 모두 · 맨 위 것부터」를 쓰지 않는다(카본 A3).
       // 고른 것이 모두 맡길 수 있으면 「가운데 둘이 … 모두 둘을 골랐습니다」처럼 같은 수를 두 번 말하지 않는다(12-03 첫 화면 카드)
       const n = countWord(fit.length), m = countWord(can), one = fit.length === 1, all = can === fit.length;
-      out.push({ key: base + 'read:' + r.id, src: 'oss', where: '오픈소스', since: since(r.at),
-        say: can ? (one ? '조사관이 고른 오픈소스 하나가 계획 맡기기를 기다립니다.' : all ? `조사관이 고른 오픈소스 ${m}${batchim(m) ? '이' : '가'} 계획 맡기기를 기다립니다.` : `조사관이 고른 오픈소스 가운데 ${m}${batchim(m) ? '이' : '가'} 계획 맡기기를 기다립니다.`)
-          : `조사관이 우리 일에 쓸 만한 오픈소스를 ${n} 골랐습니다.`,
-        then: can ? (one ? '읽어 보고 쓸 만하면 계획을 맡기세요.' : all ? '맨 위 것부터 읽고 쓸 만하면 계획을 맡기세요.' : `모두 ${n}${batchim(n) ? '을' : '를'} 골랐습니다. 맨 위 것부터 읽고 쓸 만하면 계획을 맡기세요.`)
-          : one ? '읽어 보세요. 이번에는 바로 맡길 수 없습니다.' : '맨 위 것부터 읽어 보세요. 이번에는 바로 맡길 수 있는 것이 없습니다.',
+      const say = can ? (one ? '조사관이 고른 오픈소스 하나가 계획 맡기기를 기다립니다.' : all ? `조사관이 고른 오픈소스 ${m}${batchim(m) ? '이' : '가'} 계획 맡기기를 기다립니다.` : `조사관이 고른 오픈소스 가운데 ${m}${batchim(m) ? '이' : '가'} 계획 맡기기를 기다립니다.`)
+          : `조사관이 우리 일에 쓸 만한 오픈소스를 ${n} 골랐습니다.`;
+      const then = can ? (one ? '읽어 보고 쓸 만하면 계획을 맡기세요.' : all ? '맨 위 것부터 읽고 쓸 만하면 계획을 맡기세요.' : `모두 ${n}${batchim(n) ? '을' : '를'} 골랐습니다. 맨 위 것부터 읽고 쓸 만하면 계획을 맡기세요.`)
+          : one ? '읽어 보세요. 이번에는 바로 맡길 수 없습니다.' : '맨 위 것부터 읽어 보세요. 이번에는 바로 맡길 수 있는 것이 없습니다.';
+      out.push({ key: base + 'read:' + r.id, src: 'oss', where: '오픈소스', since: since(r.at), say, then, todo: '쓸 만한 오픈소스 읽어 보기', todoLine: say + ' ' + then,
         acts: [open('오픈소스에서 보기'), seen('봤어요')] });
     }
   }

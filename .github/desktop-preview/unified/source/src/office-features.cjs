@@ -15,6 +15,11 @@ const {ID:MEMBER}=require('./site-visits.cjs');
 const fail=code=>Object.assign(new Error(code),{code});
 const FEATURE_ID=/^[a-z][a-z0-9-]{1,31}$/;
 const DEPT_ID=/^[A-Za-z0-9_-]{4,32}$/;
+const SOLIO_DEPT_ID='solio';
+const SOLIO_SCREEN_ACTS=Object.freeze({contests:Object.freeze(['seen','open']),competitors:Object.freeze(['seen','open']),oss:Object.freeze(['seen','open']),'market-demand':Object.freeze(['open'])});
+/* 원문 열기 길(openNotice)을 건네받는 기능. 열어도 되는 출처는 기능마다 스스로 정한다(그 기능이 실제로 주소를 얻은 곳) */
+const OPEN_FEATURES=new Set(['contests','competitors','market-demand','oss','homepage']);
+const COLLECT_FEATURES=Object.freeze(['contests','market-demand','competitors','oss']);
 const MAX_JSON=40*1024*1024;
 
 function createFeatureStore(userData,io=fs){
@@ -98,12 +103,14 @@ const LIGHT_MODELS=Object.freeze({claude:{model:'claude-haiku-5-5'},codex:{model
    fetchContests는 공모전 조사관의 공고 수집 어댑터, fetchPage는 그 어댑터의 후보 상세 공고를 읽는 함수(url, {signal}) → {status, text, finalUrl}, contestsTurn은 업무 줄을 거치지 않고 바로 부르는 조사관 차례다(시험 · 확장용). 없으면 출처 읽기와 업무 줄을 쓴다.
    replyTurn은 자동 답장의 바로 부르는 AI 차례(없으면 업무 줄), mailConnected(a)는 메일함 연결 여부, fetchInquiries(a, channel)는 새 문의를 읽는 어댑터다(없으면 자동으로 읽지 않는다. null을 돌려주면 그 통로는 읽는 연결이 없는 것이다).
    inquiryChannels는 fetchInquiries가 실제로 읽는 통로, openExternal은 손님의 메일 프로그램을 여는 본체 함수다.
+   openNotice(url, sources)는 모은 자료의 원문을 출처 목록의 도메인일 때만 기본 브라우저로 여는 본체의 길(notice-link.cjs)이다. 공모전 · 경쟁사 · 시장 수요 · 오픈소스 · 홈페이지 제작에만 건네고,
+   출처 목록은 기능마다 주소를 얻은 곳으로 정한다(공고 출처, 등록한 가게 페이지, 세계은행 통계 페이지, GitHub와 허깅페이스, 등록한 참고 사이트).
    mailSend는 자동 답장의 공식 메일 발송 본체(office-auto-reply-mail-send.cjs)다. 기능에는 로그인을 묶은 status · connect · disconnect · send만 건넨다. 없으면 초안만 쓴다.
    brandingTurn · homepageTurn은 브랜딩과 홈페이지 제작의 바로 부르는 AI 차례다(시험 · 확장용). 없으면 업무 줄을 쓴다.
    designCatalog는 디자인부 공동 템플릿 카탈로그(solio-design-catalog.cjs createDesignCatalog)다. 홈페이지 제작에만 회원에 묶어 건넨다. 없으면 내장 설계도 6종만 쓴다 */
-function createOfficeFeatures({userData,io=fs,tasks=null,pick=null,reveal=null,departments=async()=>[],
+function createOfficeFeatures({userData,io=fs,tasks=null,collectTick=null,pick=null,reveal=null,departments=async()=>[],
   authorized=async()=>true, isCurrent=()=>true, quota=async()=>({}), now=Date.now, fetcher=null, chooseFolder=null, saveFile=null, readCountry=null, fetchContests=null, fetchPage=null, contestsTurn=null, workflowModel=null,
-  replyTurn=null, mailBrief=null, mailConnected=null, fetchInquiries=null, inquiryChannels=['mail','sns'], openExternal=null, brandingTurn=null, homepageTurn=null, mailSend=null, designCatalog=null}){
+  replyTurn=null, mailBrief=null, mailConnected=null, fetchInquiries=null, inquiryChannels=['mail','sns'], openExternal=null, openNotice=null, brandingTurn=null, homepageTurn=null, mailSend=null, designCatalog=null}){
   const confirmations=new Map();
   const store=createFeatureStore(userData,io);
   const T=()=>typeof tasks==='function'?tasks():tasks;
@@ -111,15 +118,18 @@ function createOfficeFeatures({userData,io=fs,tasks=null,pick=null,reveal=null,d
   const list=features();
   const featureOf=id=>Object.hasOwn(list,id)?list[id]:null;
   const catalogFor=member=>designCatalog&&typeof designCatalog.forMember==='function'?designCatalog.forMember(member):null;
-  async function deptOf(a,departmentId){
+  async function deptOf(a,departmentId,feature,tool){
+    if(departmentId===SOLIO_DEPT_ID)return COLLECT_FEATURES.includes(feature)
+      ?{id:SOLIO_DEPT_ID,name:'솔리오',folder:null,virtual:true,tool}:null;
     const all=await departments(a);
     return Array.isArray(all)?all.find(d=>d?.id===departmentId)||null:null;
   }
-  function context(a,dept,feature,current){
+  function context(a,dept,feature,current,collection){
     const member=a.synk_user_id, departmentId=dept.id;
-    return {store,member,dept,io,now,confirmations,current:()=>isCurrent(a)&&(!current||current()),pick,reveal,chooseFolder,saveFile,readCountry,fetchContests,fetchPage,contestsTurn,workflowModel:nodeId=>workflowModel?workflowModel(a,nodeId):null,
+    return {store,member,dept,io,now,confirmations,current:()=>isCurrent(a)&&(!current||current()),pick,reveal,chooseFolder,saveFile,readCountry,fetchContests,fetchPage,contestsTurn:collection?null:contestsTurn,workflowModel:nodeId=>workflowModel?workflowModel(a,nodeId):null,
       mailBrief:feature==='auto-reply'&&mailBrief?()=>mailBrief(a):null,
       replyTurn,mailConnected:async()=>{try{return !!mailConnected&&await mailConnected(a)===true;}catch{return false;}},fetchInquiries:fetchInquiries?(channel,options)=>fetchInquiries(a,channel,options):null,inquiryChannels,openExternal:openExternal?url=>openExternal(url):null,
+      openNotice:OPEN_FEATURES.has(feature)&&openNotice?(url,sources)=>openNotice(url,sources):null,
       mailSend:feature==='auto-reply'&&mailSend?Object.freeze({status:()=>mailSend.status(a),connect:p=>mailSend.connect(a,p),disconnect:p=>mailSend.disconnect(a,p),send:input=>mailSend.sendMessage(a,input)}):null,
       brandingTurn,homepageTurn,designCatalog:feature==='homepage'?catalogFor(member):null,
       pageFetcher:feature==='homepage'&&!fetchPage?(fetcher??=require('./office-page-fetch.cjs').createPageFetcher()):null,
@@ -131,38 +141,49 @@ function createOfficeFeatures({userData,io=fs,tasks=null,pick=null,reveal=null,d
         return result.tasks;
       },
       submitFeature:(provider,{kind='read',others=false,id=null,trigger='manual',slot,prompt}={})=>
-        T()?.submitFeature(a,{id:id||randomUUID(),feature,departmentId,provider,kind,others,trigger,slot,prompt})??{ok:false,code:'NOT_AVAILABLE'},
+        collection
+          ? T()?.submitFeature(a,{id:collection.taskId,feature,departmentId,provider:collection.provider,kind,others:false,trigger:'collect',prompt})??{ok:false,code:'NOT_AVAILABLE'}
+          : T()?.submitFeature(a,{id:id||randomUUID(),feature,departmentId,provider,kind,others,trigger,slot,prompt})??{ok:false,code:'NOT_AVAILABLE'},
       submitTask:input=>T()?.submit(a,{...input,id:randomUUID()})??{ok:false,code:'NOT_AVAILABLE'}};
   }
   async function tick(a){
     if(!isCurrent(a)||!await authorized(a))return;
     const used=await usedFeatures(userData,a.synk_user_id,io);
     for(const dept of await departments(a)){
+      if(dept.id===SOLIO_DEPT_ID)continue;
       if(!isCurrent(a))return;
       if(used.has('competitors/'+dept.id))await list.competitors.due(context(a,dept,'competitors')).catch(()=>{});
       if(!isCurrent(a))return;
       if(used.has('auto-reply/'+dept.id))await list['auto-reply'].due(context(a,dept,'auto-reply')).catch(()=>{});
     }
+    if(isCurrent(a))await collectTick?.(a);
   }
   async function snapshot(a,{feature,departmentId}){
     const f=featureOf(feature);
     if(!f||!DEPT_ID.test(departmentId||''))return {ok:false,code:'VALUE'};
     if(!await authorized(a)||!isCurrent(a))return {ok:false,code:'NOT_ALLOWED'};
-    const dept=await deptOf(a,departmentId);
+    const dept=await deptOf(a,departmentId,feature);
     if(!dept)return {ok:false,code:'NOT_FOUND'};
     try{
       const s=await f.snapshot(context(a,dept,feature));
       return {ok:true,feature,departmentId,progress:progress.get(a.synk_user_id+'/'+feature+'/'+departmentId)||null,...s};
     }catch(e){return {ok:false,code:e.code||'STORAGE'};}
   }
-  async function act(a,{feature,departmentId,action,args},current){
+  // 화면 입력으로는 collection을 만들 수 없다. 본체가 선택한 한 업무의 번호와 회사만 감싼다.
+  const act=(a,input,current)=>dispatch(a,input,current,null);
+  const collectAct=(a,input,job={})=>dispatch(a,{...input,departmentId:SOLIO_DEPT_ID},job.current,job);
+  async function dispatch(a,{feature,departmentId,action,args},current,collection){
     const f=featureOf(feature);
     if(!f||!DEPT_ID.test(departmentId||'')||typeof action!=='string')return {ok:false,code:'VALUE'};
     if(!await authorized(a)||!isCurrent(a))return {ok:false,code:'NOT_ALLOWED'};
-    const dept=await deptOf(a,departmentId);
+    // 솔리오 자리에서 화면이 부를 수 있는 것은 본 표시와 모은 자료의 원문 열기(notice-link.cjs)뿐이다
+    if(departmentId===SOLIO_DEPT_ID&&!collection&&!(Object.hasOwn(SOLIO_SCREEN_ACTS,feature)&&SOLIO_SCREEN_ACTS[feature].includes(action)))return {ok:false,code:'NOT_ALLOWED'};
+    const dept=await deptOf(a,departmentId,feature,collection?.provider);
     if(!dept)return {ok:false,code:'NOT_FOUND'};
+    if(collection&&current&&!current())return {ok:false,code:'AUTH_CHANGED'};
+    if(collection&&action==='scan')args={...args,provider:collection.provider};
     try{
-      return await f.act({...context(a,dept,feature,current),action,args:args&&typeof args==='object'?args:{}});
+      return await f.act({...context(a,dept,feature,current,collection),action,args:args&&typeof args==='object'?args:{}});
     }catch(e){return {ok:false,code:e.code||'STORAGE'};}
   }
   /* 런타임이 부른다. hooks.progress는 메모리 진행만 고친다 */
@@ -244,7 +265,7 @@ function createOfficeFeatures({userData,io=fs,tasks=null,pick=null,reveal=null,d
     const ctx=context(a,dept,'auto-reply');
     return require('./office-mail-brief-service.cjs').counts(ctx,list['auto-reply'].repoOf(ctx));
   }
-  return {snapshot,act,mailCounts,run,tick,store,attached,revokeTemplateJobs,used:a=>usedFeatures(userData,a?.synk_user_id,io)};
+  return {snapshot,act,mailCounts,collectAct,authorized,isCurrent,run,tick,store,attached,revokeTemplateJobs,used:a=>usedFeatures(userData,a?.synk_user_id,io)};
 }
 
-module.exports={LIGHT_MODELS,createOfficeFeatures,createFeatureStore,features,attached,usedFeatures,gpuMemMb,FEATURE_ID,DEPT_ID};
+module.exports={SOLIO_DEPT_ID,COLLECT_FEATURES,LIGHT_MODELS,createOfficeFeatures,createFeatureStore,features,attached,usedFeatures,gpuMemMb,FEATURE_ID,DEPT_ID};

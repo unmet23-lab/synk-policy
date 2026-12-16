@@ -102,7 +102,7 @@ function exportText(entries){
   }
   return '\uFEFF'+header+'\r\n'+entries.map(e=>columns.map(k=>cell(e[k])).join(',')+'\r\n').join('');
 }
-function summarize(active,month,today,leadDays,receivables) {
+function summarize(active,month,today,leadDays,receivables,settled) {
   const all=new Map(),byDept=new Map(),refs=new Map(),matching=[],issues=[];
   function bucket(map,key,currency,dept){
     if(!map.has(key))map.set(key,{currency,dept,contract:0n,sales:0n,received:0n,refunds:0n,fees:0n,
@@ -140,13 +140,13 @@ function summarize(active,month,today,leadDays,receivables) {
     if(type==='매출')g.due=e.due;
     const signature=[type,date,e.amount].join('|');
     const other=type==='환불'?['감액','반환']:['감액','반환'].includes(type)?['환불']:[];
-    const twin=[type,...other].map(k=>g.seen.get([k,date,e.amount].join('|'))).find(Boolean);
-    if(twin)issues.push({kind:'duplicate',ref,currency,dept:e.dept,message:'같은 날 같은 금액의 거래를 확인하세요. '+twin+', '+e.id});
+    const like=[type,...other].find(k=>g.seen.has([k,date,e.amount].join('|'))),twin=like&&g.seen.get([like,date,e.amount].join('|'));
+    if(twin)issues.push({kind:'duplicate',ref,currency,dept:e.dept,types:[like,type],message:'같은 날 같은 금액의 거래를 확인하세요. '+twin+', '+e.id});
     g.seen.set(signature,e.id);
   }
   for(const [ref,g] of refs){
     closeDay(g);
-    const warn=(kind,message)=>issues.push({kind,ref,message,currency:g.row.currency,dept:g.row.dept});
+    const warn=(kind,message,more)=>issues.push({kind,ref,message,currency:g.row.currency,dept:g.row.dept,...more});
     const sale=g.sales-g.credit-g.refunds, paid=g.received-g.returned-g.refunds;
     const {currency}=g.row;
     const fmt=n=>decimal(n,currency)+' '+currency;
@@ -160,11 +160,13 @@ function summarize(active,month,today,leadDays,receivables) {
     if(!g.due)continue;
     const due=sale-paid;
     if(due<0n)warn('overpaid','초과 입금 '+fmt(-due));
+    if(due===0n&&sale>0n&&settled)settled.push({ref,currency,amount:decimal(sale,currency),date:g.last});
     if(due<=0n)continue;
     const days=(Date.parse(g.due)-Date.parse(today))/86400000;
     const reopened=g.afterSale<=0n?0n:(g.afterSale<due?g.afterSale:due);
     if(!reopened && receivables)receivables.push({currency,due:g.due,amount:due});
-    if(reopened>0n)warn('reopened','반환 후 남은 금액 '+fmt(reopened)+'의 감액 여부와 새 기한을 확인하세요.');
+    // left는 정하지 않은 반환 몫까지 든 장부의 남은 돈 전부다. 오늘 목록의 「잔금 확인하기」가 이 금액과 기한(due)을 보인다
+    if(reopened>0n)warn('reopened','반환 후 남은 금액 '+fmt(reopened)+'의 감액 여부와 새 기한을 확인하세요.',{left:decimal(due,currency),due:g.due});
     for(const b of buckets(g.row)){
       b.outstanding+=due;
       if(days<0)b.overdue+=due-reopened;
@@ -172,7 +174,7 @@ function summarize(active,month,today,leadDays,receivables) {
     }
     if(days<=leadDays&&due>reopened){
       const label=days<0 ? -days+'일 연체' : days===0?'오늘 입금 예정':days+'일 뒤 입금 예정';
-      warn(days<0?'overdue':'due',label+' '+fmt(due-reopened)+' ('+g.due+')');
+      warn(days<0?'overdue':'due',label+' '+fmt(due-reopened)+' ('+g.due+')',{amount:decimal(due-reopened,currency),due:g.due});
     }
   }
   const order=['refund','duplicate','reopened','overpaid','overdue','due','unmatched'];
