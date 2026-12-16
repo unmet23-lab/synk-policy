@@ -623,14 +623,12 @@ var PATH_SCENES = [
     cta: { ko: "60초 유학 자격과 비용 확인", en: "Check eligibility and costs in 60 seconds" }
   }
 ];
-var GOAL_SCENES = { study: ["campus", "interview"], student: ["interview", "campus"], job: ["hotel", "trade"] };
 var TRACK_TEXT = {
   study: { name: { ko: "한국 유학 준비", en: "Preparing to study in Korea" }, sub: { ko: "대학 비교, 원서 서류, 입학 면접", en: "University comparison, application documents, admission interview" } },
   student: { name: { ko: "한국 유학 생활", en: "Student life in Korea" }, sub: { ko: "입국 90일 정착, 체류 일정, 시간제 취업", en: "First 90 days, stay schedule, part-time work" } },
   job: { name: { ko: "한국 취업 준비", en: "Preparing to work in Korea" }, sub: { ko: "실사 일터 체험, 실시간 공고, 비자 조건", en: "Live workplace VR, live postings, visa requirements" } }
 };
 var RESERVE_URL = "https://synk.im/reserve/path/";
-var STUDY_CHECK_URL = "https://synk.im/study-abroad/check/";
 var VR_HUB_URL = "https://synk.im/path/vr/";
 var VR_PHRASEBOOK_URL = "https://synk.im/path/vr/#phrasebook";
 
@@ -2416,7 +2414,7 @@ var onlyLetters = (s) => s.replace(/[ .]/g, "");
 var RD_OWN_NUMBER = "(?:(?<=(?:^|[^\\p{L}])(?:миний|таны|чиний|түүний|бидний|манай)[\\p{Zs}]+)|(?<![\\p{L}][\\p{Zs}]*))дугаар(?:ын|ыг|аа)?";
 var RD_NAMED_END = new RegExp(`(?:${RD_KEY}|${RD_OWN_NUMBER})(?:${RD_HEAD_OPEN}+${RD_TAIL_WORD})?[^\\p{L}]*$`, "iu");
 var NAMED_CONT = new RegExp(`^(?:${RD_HEAD_OPEN}*${RD_TAIL_WORD})?[^\\p{L}]*$`, "iu");
-var namedBefore = (head3, above) => RD_NAMED_END.test(head3) || NAMED_CONT.test(head3) && RD_NAMED_END.test(`${above} ${head3}`);
+var namedBefore = (head4, above) => RD_NAMED_END.test(head4) || NAMED_CONT.test(head4) && RD_NAMED_END.test(`${above} ${head4}`);
 var SPLIT_TAIL_NAMED = new RegExp(`${RD_BEFORE}(${RD_LETTER}{2})${RD_SEP}((?:\\d(?:[ \\u00A0\\p{Pd}]?\\d){0,6})?)([ \\u00A0]*)$`, "u");
 var SPLIT_TAIL_KEYLINE = new RegExp(`${RD_KEY}[^,;|]*?${RD_BEFORE}(${RD_LETTER}{2})()([ \\u00A0:\\p{Pd})\\]]{0,3})$`, "iu");
 var QUESTION_END = /^(?:уу|үү|юу|юү|вэ|бэ)$/iu;
@@ -2451,8 +2449,8 @@ function swapAll(v, re, decide) {
   for (const [s, e, rep] of [...hits].reverse()) swapAt(v, s, e, rep);
   return hits.length;
 }
-function maskEach(lines3, hit, part) {
-  const views = lines3.map(maskView);
+function maskEach(lines4, hit, part) {
+  const views = lines4.map(maskView);
   views.forEach((v, i) => {
     const above = i > 0 ? views[i - 1].q : "";
     const named = (at) => namedBefore(v.q.slice(0, at), above);
@@ -2472,18 +2470,18 @@ function maskEach(lines3, hit, part) {
   });
   for (let i = 0; i + 1 < views.length; i++) {
     const v = views[i], here = v.q, above = i > 0 ? views[i - 1].q : "";
-    let kind = "named", tail = SPLIT_TAIL_NAMED.exec(here);
-    if (!tail || !namedBefore(here.slice(0, tail.index), above)) {
+    let kind = "named", tail2 = SPLIT_TAIL_NAMED.exec(here);
+    if (!tail2 || !namedBefore(here.slice(0, tail2.index), above)) {
       kind = "keyline";
-      tail = SPLIT_TAIL_KEYLINE.exec(here);
-      if (tail && QUESTION_END.test(tail[1])) tail = null;
-      if (!tail) {
+      tail2 = SPLIT_TAIL_KEYLINE.exec(here);
+      if (tail2 && QUESTION_END.test(tail2[1])) tail2 = null;
+      if (!tail2) {
         kind = "bare";
-        tail = SPLIT_TAIL_BARE.exec(here) || SPLIT_TAIL_ALONE_DIGITS.exec(here) || SPLIT_TAIL_ALONE_UPPER.exec(here) || SPLIT_TAIL_ALONE.exec(here);
+        tail2 = SPLIT_TAIL_BARE.exec(here) || SPLIT_TAIL_ALONE_DIGITS.exec(here) || SPLIT_TAIL_ALONE_UPPER.exec(here) || SPLIT_TAIL_ALONE.exec(here);
       }
     }
-    if (!tail || kind === "bare" && YEAR_LETTERS.test(tail[1])) continue;
-    const tailDigits = onlyDigits(tail[2]), need = 8 - tailDigits.length, pieces = [];
+    if (!tail2 || kind === "bare" && YEAR_LETTERS.test(tail2[1])) continue;
+    const tailDigits = onlyDigits(tail2[2]), need = 8 - tailDigits.length, pieces = [];
     let got = 0;
     for (let j = i + 1, seen = 0; j < views.length && got < need; j++) {
       const q = views[j].q;
@@ -2509,12 +2507,12 @@ function maskEach(lines3, hit, part) {
       if (/^(?:19|20)\d{2}$/.test(p.digits) && YEAR_PHRASE.test(views[p.j].q.slice(p.to))) continue;
     }
     if (tailDigits) {
-      const end = here.length - tail[3].length, at = end - tail[2].length;
+      const end = here.length - tail2[3].length, at = end - tail2[2].length;
       swapAt(v, at, end, part(v.kept.slice(at, end)));
     }
     for (const p of pieces) swapAt(views[p.j], p.from, p.to, part(views[p.j].kept.slice(p.from, p.to)));
   }
-  return views.map((v, i) => v.changed ? v.kept : String(lines3[i]));
+  return views.map((v, i) => v.changed ? v.kept : String(lines4[i]));
 }
 var TOKEN_RE = () => /⟦R(\d{1,3})⟧/g;
 var token = (n) => `⟦R${n}⟧`;
@@ -2522,9 +2520,9 @@ var SERVER_TOKEN = token(0);
 var LATIN_TO_CYR = { A: "А", B: "В", C: "С", E: "Е", H: "Н", K: "К", M: "М", O: "О", P: "Р", T: "Т", X: "Х", Y: "У" };
 var canonRd = (letters, digits2) => [...letters.toUpperCase()].map((c) => LATIN_TO_CYR[c] || c).join("") + digits2;
 var plainBrackets = (line) => String(line).replace(/⟦/g, "[").replace(/⟧/g, "]");
-function maskLines(lines3) {
+function maskLines(lines4) {
   const keys = [], slots = [];
-  const masked = maskEach(lines3.map(plainBrackets), (letters, digits2, whole) => {
+  const masked = maskEach(lines4.map(plainBrackets), (letters, digits2, whole) => {
     const key = canonRd(letters, digits2);
     let n = keys.indexOf(key) + 1;
     if (!n) {
@@ -2540,7 +2538,7 @@ function maskLines(lines3) {
   });
   return { lines: masked, slots };
 }
-var serverMask = (lines3) => maskEach(lines3, () => SERVER_TOKEN, () => SERVER_TOKEN);
+var serverMask = (lines4) => maskEach(lines4, () => SERVER_TOKEN, () => SERVER_TOKEN);
 var tokenRow = (text2) => [...String(text2 ?? "").matchAll(TOKEN_RE())].map((m) => m[0]);
 var sameTokens = (a, b) => {
   const x = tokenRow(a), y = tokenRow(b);
@@ -2576,13 +2574,13 @@ var ROMAN_WORD = new RegExp(`^(?:${ROMAN_ALT})$`);
 var romanLetters = (s) => s.replace(/[\u2160-\u216B\u2170-\u217B]/g, (c) => ROMAN_NAMES[(c.charCodeAt(0) - 8544) % 16]).replace(/(?<![\p{L}\p{N}])Х(?=[IVX]{1,3}(?![\p{Script=Latin}\p{N}]))/gu, "X").replace(/(?<![\p{L}\p{N}])Х(?=(?:-[рР])?\s+(?:[аА][нН][гГ][иИ]|[кК][уУ][рР][сС]))/gu, "X");
 var KEY_WORDS = /* @__PURE__ */ new Set(["topik", "level", "grade", "class", "type", "part", "stage", "year", "semester", "term", "course"]);
 var CONTRACTION = /^['’](?:m|ve|ll|d)(?![\p{L}])/iu;
-function talkNumeral(head3, tail) {
-  const prev = /([\p{L}\p{N}]+)[\s\-–:(]*$/u.exec(head3)?.[1] || "";
-  const next = /^[\s\-–.:)]*([\p{L}\p{N}]+)/u.exec(tail)?.[1] || "";
+function talkNumeral(head4, tail2) {
+  const prev = /([\p{L}\p{N}]+)[\s\-–:(]*$/u.exec(head4)?.[1] || "";
+  const next = /^[\s\-–.:)]*([\p{L}\p{N}]+)/u.exec(tail2)?.[1] || "";
   if (/[\p{Script=Cyrillic}\p{Script=Hangul}\p{N}]$/u.test(prev) || /^[A-Z]{2,}$/.test(prev) || KEY_WORDS.has(prev.toLowerCase())) return true;
   return /^[\p{Script=Cyrillic}\p{Script=Hangul}\p{N}]/u.test(next) || ROMAN_WORD.test(next);
 }
-var pronounI = (head3, tail, doc2) => CONTRACTION.test(tail) || !doc2 && !talkNumeral(head3, tail);
+var pronounI = (head4, tail2, doc2) => CONTRACTION.test(tail2) || !doc2 && !talkNumeral(head4, tail2);
 var romanize = (s, doc2) => s.replace(ROMAN_RE, (m, r, at, all) => m === "I" && pronounI(all.slice(0, at), all.slice(at + 1), doc2) ? m : ` ${ROMAN[m]} `);
 function numberize(text2, doc2) {
   let s = romanize(romanLetters(halfWidth(String(text2 ?? "").replace(TOKEN_RE(), " "))), doc2).toLowerCase();
@@ -2593,22 +2591,22 @@ function numberize(text2, doc2) {
 var noLead = (d) => d.replace(/^0+(?=\d)/, "");
 var YMD = /^(?:19|20)\d{2}\.(?:0?[1-9]|1[0-2])(?:\.(?:0?[1-9]|[12]\d|3[01]))?$/;
 var DMY = /^(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\.(?:19|20)\d{2}$/;
-function readRun(run) {
-  if (!/[.,]/.test(run)) return [noLead(run)];
-  if (YMD.test(run) || DMY.test(run)) return run.split(".").map(noLead);
-  if (run.includes(".") && run.includes(",")) {
-    const m = /^(\d{1,3}(?:,\d{3})+)(\.\d+)$/.exec(run);
-    return m ? [noLead(m[1].replace(/,/g, "")) + m[2]] : run.split(",").flatMap(readRun);
+function readRun(run2) {
+  if (!/[.,]/.test(run2)) return [noLead(run2)];
+  if (YMD.test(run2) || DMY.test(run2)) return run2.split(".").map(noLead);
+  if (run2.includes(".") && run2.includes(",")) {
+    const m = /^(\d{1,3}(?:,\d{3})+)(\.\d+)$/.exec(run2);
+    return m ? [noLead(m[1].replace(/,/g, "")) + m[2]] : run2.split(",").flatMap(readRun);
   }
-  if (/^\d{1,3}(?:,\d{3})+$/.test(run)) return [noLead(run.replace(/,/g, ""))];
-  const parts2 = run.split(/[.,]/);
-  if (!run.includes(".") && parts2.length > 2) return parts2.map(noLead);
+  if (/^\d{1,3}(?:,\d{3})+$/.test(run2)) return [noLead(run2.replace(/,/g, ""))];
+  const parts2 = run2.split(/[.,]/);
+  if (!run2.includes(".") && parts2.length > 2) return parts2.map(noLead);
   return [[noLead(parts2[0]), ...parts2.slice(1)].join(".")];
 }
 var SIGNED_RE = /(?<sign>−|(?<![\p{L}\p{N}])-)?(?<run>\d+(?:[.,]\d+)*)/gu;
 var runsOf = (s, doc2) => [...s.matchAll(SIGNED_RE)].flatMap((m) => {
-  const head3 = s.slice(0, m.index);
-  const range = new RegExp(`[${DATE_GAP}]\\s*$`).test(head3) || m.groups.sign === "-" && /\d[ \u00A0]*$/.test(head3);
+  const head4 = s.slice(0, m.index);
+  const range = new RegExp(`[${DATE_GAP}]\\s*$`).test(head4) || m.groups.sign === "-" && /\d[ \u00A0]*$/.test(head4);
   const sign = m.groups.sign && !range ? "-" : "";
   return readRun(m.groups.run).map((n) => doc2 && sign ? `-${n}` : n);
 });
@@ -2665,27 +2663,27 @@ function dateParts(text2) {
 }
 function splitPasted(text2) {
   const raw = String(text2 ?? "").normalize("NFC").replace(/\r\n?/g, "\n");
-  const lines3 = raw.split("\n").map((l) => halfWidth(cellSpaces(l).replace(hiddenAll(), "")).replace(/\s+/g, " ").trim().normalize("NFC")).filter(Boolean);
-  if (!lines3.length) return { error: "empty", lines: [] };
-  if (lines3.length > MAX_LINES) return { error: "lines", lines: lines3 };
-  const sent = maskLines(lines3).lines;
-  if (sent.some((l) => chars(l) > MAX_LINE_CHARS)) return { error: "line", lines: lines3 };
+  const lines4 = raw.split("\n").map((l) => halfWidth(cellSpaces(l).replace(hiddenAll(), "")).replace(/\s+/g, " ").trim().normalize("NFC")).filter(Boolean);
+  if (!lines4.length) return { error: "empty", lines: [] };
+  if (lines4.length > MAX_LINES) return { error: "lines", lines: lines4 };
+  const sent = maskLines(lines4).lines;
+  if (sent.some((l) => chars(l) > MAX_LINE_CHARS)) return { error: "line", lines: lines4 };
   const total = sent.reduce((n, l) => n + chars(l), 0);
-  if (total > MAX_TOTAL_CHARS) return { error: "total", lines: lines3 };
-  if (total < MIN_TOTAL_CHARS) return { error: "short", lines: lines3 };
-  if (!mongolianEnough(sent)) return { error: "language", lines: lines3 };
-  return { error: null, lines: lines3 };
+  if (total > MAX_TOTAL_CHARS) return { error: "total", lines: lines4 };
+  if (total < MIN_TOTAL_CHARS) return { error: "short", lines: lines4 };
+  if (!mongolianEnough(sent)) return { error: "language", lines: lines4 };
+  return { error: null, lines: lines4 };
 }
-function mongolianEnough(lines3) {
-  const text2 = lines3.join(" ").replace(TOKEN_RE(), " ");
+function mongolianEnough(lines4) {
+  const text2 = lines4.join(" ").replace(TOKEN_RE(), " ");
   const letters = text2.match(/\p{L}/gu) || [];
   const cyr = text2.match(/\p{Script=Cyrillic}/gu) || [];
   return letters.length > 0 && cyr.length / letters.length >= MIN_CYRILLIC_SHARE;
 }
-function checkLines(lines3, bad) {
-  if (!Array.isArray(lines3) || !lines3.length || lines3.length > MAX_LINES) bad();
+function checkLines(lines4, bad) {
+  if (!Array.isArray(lines4) || !lines4.length || lines4.length > MAX_LINES) bad();
   let total = 0;
-  for (const line of lines3) {
+  for (const line of lines4) {
     if (typeof line !== "string" || !line || line !== line.trim() || line !== line.normalize("NFC") || line !== halfWidth(line) || /\s{2,}|\n/.test(line) || hasHidden(line)) bad();
     const n = chars(line);
     if (n > MAX_LINE_CHARS) bad();
@@ -2729,11 +2727,11 @@ function validateTranslateReply(data, count) {
   };
   replyHead(data, "translate", bad);
   if (data.status === "done" && data.lines.length !== count) bad();
-  const lines3 = data.lines.map((l, i) => {
+  const lines4 = data.lines.map((l, i) => {
     if (!exactKeys(l, ["i", "ko", "flag"]) || l.i !== i || typeof l.ko !== "string" || !l.ko || chars(l.ko) > MAX_OUT_CHARS || !FLAGS.includes(l.flag)) bad();
     return { i, ko: l.ko, flag: l.flag };
   });
-  return { status: data.status, remaining: data.remaining, prompt: data.prompt, lines: lines3 };
+  return { status: data.status, remaining: data.remaining, prompt: data.prompt, lines: lines4 };
 }
 function validateCheckReply(data, count) {
   const bad = () => {
@@ -2742,11 +2740,11 @@ function validateCheckReply(data, count) {
   replyHead(data, "check", bad);
   if (data.status === "done" && (data.lines.length !== count || typeof data.compared !== "boolean")) bad();
   const compared = data.status === "done" && data.compared === true;
-  const lines3 = data.lines.map((l, i) => {
+  const lines4 = data.lines.map((l, i) => {
     if (!exactKeys(l, ["i", "back", "verdict", "reason"]) || l.i !== i || typeof l.back !== "string" || !l.back || chars(l.back) > MAX_OUT_CHARS || !VERDICTS.includes(l.verdict) || !REASONS.includes(l.reason)) bad();
     return { i, back: l.back, verdict: compared ? l.verdict : "same", reason: compared ? l.reason : "none" };
   });
-  return { status: data.status, remaining: data.remaining, prompt: data.prompt, compared, lines: lines3 };
+  return { status: data.status, remaining: data.remaining, prompt: data.prompt, compared, lines: lines4 };
 }
 function draftRows(source, drafts, checks, slots, hidden) {
   return drafts.map((d, i) => {
@@ -2820,8 +2818,8 @@ var PASSPORT_HEAD_RE = new RegExp(`(${PASSPORT_WORD})(${PASSPORT_FILL})`, "iuy")
 var PASSPORT_WORD_RE = new RegExp(PASSPORT_WORD, "giu");
 var PASSPORT_LABELED_AT = new RegExp(PASSPORT_LABELED_RE.source, "iuy");
 var PASSPORT_IN_HEAD_RE = /(?<![\p{Script=Latin}\d])([A-Z]{1,2})([\p{Zs}\t\p{Pd}]|\n)?(\d+(?:[\p{Zs}\t\p{Pd}]\d+)*)/giu;
-function passportRunLength(run) {
-  const parts2 = run.split(/([\p{Zs}\t\p{Pd}])/u);
+function passportRunLength(run2) {
+  const parts2 = run2.split(/([\p{Zs}\t\p{Pd}])/u);
   let digits2 = 0, used = 0;
   for (let k = 0; k < parts2.length; k += 2) {
     const group = parts2[k], sep = k > 0 ? parts2[k - 1] : "";
@@ -2847,8 +2845,8 @@ function idSpans(s) {
     const m = KR_ID_AT.exec(s);
     if (m) add(i, m[0].length);
   }
-  const passportAt = (x, letters, gap = "", run) => {
-    const n = passportRunLength(run);
+  const passportAt = (x, letters, gap = "", run2) => {
+    const n = passportRunLength(run2);
     if (n >= 0) add(x, letters.length + gap.length + n);
   };
   const heads = [];
@@ -3616,9 +3614,9 @@ function readCases(data) {
   });
 }
 var openCases = (cases) => (cases || []).filter((c) => c.status !== "closed");
-function screenTarget(screen) {
-  if (typeof screen !== "string") return null;
-  const parts2 = screen.split("/");
+function screenTarget(screen2) {
+  if (typeof screen2 !== "string") return null;
+  const parts2 = screen2.split("/");
   if (parts2.length > 2) return null;
   const [page, id = null] = parts2;
   if (id !== null && !ID_RE3.test(id)) return null;
@@ -3826,6 +3824,8 @@ function createPathSession(options = {}) {
       accountStatus: accountSnapshot.status || "unconfigured",
       loaded: mode === "guest" ? true : accountLoaded,
       canEdit,
+      // 목표, 언어, 지금 있는 곳(updateChoice): 손님은 늘 고를 수 있고(저장이 막히면 이 탭 메모리), 로그인한 계정은 canEdit와 같다.
+      canChoose: mode === "guest" ? true : canEdit,
       syncStatus: mode === "guest" ? guest.writeFailed ? "storage-error" : guest.blocked ? "blocked" : "local" : syncStatus.status,
       pending: mode === "guest" ? guest.needsPersist : syncStatus.pending === true,
       error: publicError2(sessionError || (mode === "guest" ? guest.error : syncStatus.error) || accountSnapshot.error),
@@ -4102,6 +4102,25 @@ function createPathSession(options = {}) {
     const base = currentDoc();
     return commit2({ ...base, state: nextState });
   }
+  const CHOICE_FIELDS = ["lang", "onboarded", "primaryGoal", "secondaryGoals", "location", "interests"];
+  function updateChoice(nextState) {
+    if (disposed) throw fault4("PATH_SESSION_DISPOSED", "disposed");
+    if (mode !== "guest") requireEditable();
+    const base = currentDoc(), merged = { ...base.state };
+    for (const key of CHOICE_FIELDS) if (nextState && Object.hasOwn(nextState, key)) merged[key] = nextState[key];
+    if (mode !== "guest") return commit2({ ...base, state: merged });
+    const doc2 = validateDoc({ ...base, state: merged });
+    if (same(doc2, base)) return false;
+    guest.doc = doc2;
+    if (!guest.writeFailed) writeGuest(doc2);
+    else {
+      const cur = readStorage(GUEST_KEY);
+      if (cur.ok && (cur.value === null || cur.value === guest.raw)) writeGuest(doc2);
+      else guest.needsPersist = true;
+    }
+    emitAll();
+    return true;
+  }
   function canonicalSavedJob(job, at) {
     if (!job || typeof job !== "object") throw fault4("INVALID_SAVED_JOB", "공고 정보가 올바르지 않아요.");
     if (job.snapshot && job.id) return validateSavedJob(job);
@@ -4360,6 +4379,7 @@ function createPathSession(options = {}) {
     signIn,
     signOut,
     updateState,
+    updateChoice,
     saveJob,
     removeJob,
     importGuest,
@@ -4761,7 +4781,7 @@ function createJobsFeed({
     } catch {
     }
   };
-  async function run() {
+  async function run2() {
     let config;
     try {
       const raw = await boundedFetch(fetcher, new URL(configUrl, getUrl()).href, { method: "GET" }, ctl.signal);
@@ -4798,7 +4818,7 @@ function createJobsFeed({
     if (disposed) return Promise.resolve(snapshot());
     if (!inflight) {
       clearRefresh();
-      inflight = run().finally(() => {
+      inflight = run2().finally(() => {
         inflight = null;
         if (!autoRefresh || disposed) return;
         refreshAt = Date.now() + JOBS_REFRESH_MS;
@@ -4984,7 +5004,7 @@ ${savedItems ? `<h3>${esc2(t2.savedH)}</h3>${canEdit ? "" : `<p class="notice">$
   }
   const items = list.slice(p * PAGE_SIZE, (p + 1) * PAGE_SIZE).map((j) => card(j, t2, lang2, { saved: savedMap.has(j.id), updatedAt: st.updatedAtByJob?.[j.id], freshness: onlySaved ? freshnessOf(j) : null, canEdit })).join("");
   const opt = (v, l) => `<option value="${v}"${boardSel === v ? " selected" : ""}>${esc2(l)}</option>`;
-  const companyName = (b) => b === "moloco" ? "Moloco" : "Coupang";
+  const companyName2 = (b) => b === "moloco" ? "Moloco" : "Coupang";
   const pager = pages > 1 ? `<nav class="jobs-pager" aria-label="${esc2(t2.page)}">
 <button id="job-page-prev" type="button" class="secondary" data-action="jobPage" data-page="${p - 1}"${p === 0 ? " disabled" : ""}>${esc2(t2.prev)}</button>
 <span class="meta">${p + 1} / ${pages}</span>
@@ -5001,7 +5021,7 @@ ${sources2 ? `<ul class="jobs-sources" aria-label="${esc2(t2.company)}">${source
 <input id="job-query" type="search" data-action="jobQuery" value="${esc2(queryText)}">
 <button id="job-search" type="button" class="primary" data-action="searchJobs">${esc2(t2.search)}</button>
 <label for="job-board">${esc2(t2.company)}</label>
-<select id="job-board" data-action="jobBoard">${opt("all", t2.all)}${BOARDS2.map((b) => opt(b, companyName(b))).join("")}</select>
+<select id="job-board" data-action="jobBoard">${opt("all", t2.all)}${BOARDS2.map((b) => opt(b, companyName2(b))).join("")}</select>
 <label class="jobs-toggle"><input id="job-saved-only" type="checkbox" data-action="savedJobs"${onlySaved ? " checked" : ""}> ${esc2(t2.saved)}</label>
 </form>
 <div class="jobs-results">
@@ -5033,8 +5053,8 @@ function updateJobSections(current, replacement) {
   }
   if (!results.isEqualNode(nextResults)) results.replaceWith(nextResults);
 }
-function jobOpportunity(savedJob) {
-  const j = validateSavedJob(savedJob);
+function jobOpportunity(savedJob2) {
+  const j = validateSavedJob(savedJob2);
   const s = j.snapshot;
   const where = `${s.company} · ${s.location}`;
   return {
@@ -5698,11 +5718,11 @@ function applyWindow(program, now = /* @__PURE__ */ new Date()) {
   }
   return { state: sawClose ? "closed" : "unknown", days: null };
 }
-function daysUntil(dateText2, now = /* @__PURE__ */ new Date()) {
-  if (!isDay(dateText2)) return null;
+function daysUntil(dateText3, now = /* @__PURE__ */ new Date()) {
+  if (!isDay(dateText3)) return null;
   const t2 = now instanceof Date ? now.getTime() : new Date(now).getTime();
   const todayKst = Math.floor((t2 + 9 * 36e5) / 864e5);
-  const d = Date.parse(dateText2 + "T00:00:00Z") / 864e5 - todayKst;
+  const d = Date.parse(dateText3 + "T00:00:00Z") / 864e5 - todayKst;
   return d >= 0 ? d : null;
 }
 validateStudyData(RULES, PROGRAMS);
@@ -5753,11 +5773,11 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   const transport = (operation, values) => request(operation, values || {});
   function wipe(id) {
     if (!id || !storage) return;
-    const head3 = STUDY_CACHE_PREFIX + encodeURIComponent(id), keys = [];
+    const head4 = STUDY_CACHE_PREFIX + encodeURIComponent(id), keys = [];
     try {
       for (let i = 0; i < storage.length; i++) {
         const k = storage.key(i);
-        if (k === head3 || typeof k === "string" && k.startsWith(head3 + ":")) keys.push(k);
+        if (k === head4 || typeof k === "string" && k.startsWith(head4 + ":")) keys.push(k);
       }
       for (const k of keys) storage.removeItem(k);
     } catch {
@@ -6942,9 +6962,9 @@ function upcomingDates(posts, saved, now = /* @__PURE__ */ new Date()) {
   const gone = (r) => r.status.state === "past" || r.status.state === "cancelled";
   return { upcoming: rows.filter((r) => !gone(r)).sort(byDue), past: rows.filter(gone).sort(byDue).reverse(), missing };
 }
-function daysSince(dateText2, now) {
+function daysSince(dateText3, now) {
   const t2 = now instanceof Date ? now.getTime() : new Date(now).getTime();
-  return Math.floor((t2 + 9 * 36e5) / 864e5) - Date.parse(dateText2 + "T00:00:00Z") / 864e5;
+  return Math.floor((t2 + 9 * 36e5) / 864e5) - Date.parse(dateText3 + "T00:00:00Z") / 864e5;
 }
 function isStalePost(post2, now = /* @__PURE__ */ new Date(), days = STALE_DAYS) {
   return daysSince(post2.checkedAt, now) > days;
@@ -6971,9 +6991,6 @@ function featuredPost(posts, now = /* @__PURE__ */ new Date()) {
     if (n && (!best || n.due < best.due)) best = { post: p, due: n.due };
   }
   return best ? best.post : [...posts].sort(newest)[0] || null;
-}
-function latestPosts(posts, channelsOff = [], n = 2) {
-  return posts.filter((p) => !channelsOff.includes(p.channel)).sort(newest).slice(0, n);
 }
 function postById(posts, id) {
   return posts.find((p) => p.id === id) || null;
@@ -7231,7 +7248,7 @@ function renderWorkHours(view = {}) {
   const fields = view.workHours ?? {};
   const en = view.lang === "en";
   const L9 = (ko, english) => en ? english : ko;
-  const newTab6 = `<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span>`;
+  const newTab7 = `<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span>`;
   const result2 = calculateWorkHours({
     visa: fields.visa,
     course: fields.course,
@@ -7278,7 +7295,7 @@ function renderWorkHours(view = {}) {
   const reason = detailsByReason[result2.reason];
   const sources2 = result2.policy.sources.map((source) => {
     const title = en ? englishSources[source.title] || source.title : source.title;
-    return `<li><a href="${esc4(source.url)}" target="_blank" rel="noopener noreferrer">${esc4(title)}${newTab6}</a> · ${L9("확인", "Checked")} ${esc4(source.checkedAt ?? result2.policy.checkedAt)}</li>`;
+    return `<li><a href="${esc4(source.url)}" target="_blank" rel="noopener noreferrer">${esc4(title)}${newTab7}</a> · ${L9("확인", "Checked")} ${esc4(source.checkedAt ?? result2.policy.checkedAt)}</li>`;
   }).join("");
   const plan = result2.announcement;
   return `<section class="sx-domain-panel" aria-labelledby="work-heading"><h2 class="sx-h" id="work-heading">${L9("내 아르바이트 가능 시간", "Check your part-time work hours")}</h2>
@@ -7295,7 +7312,7 @@ ${["limited", "uncapped"].includes(result2.kind) ? `<p>${L9("실제 근무는 �
 <details data-fold="work-hours-rules"><summary>${L9("시행 중인 기준과 예외, 변경 계획", "Current rules, exceptions and announced changes")}</summary>
 <p><b>${en ? "In force" : esc4(result2.policy.label)}</b></p><ul>${sources2}</ul>
 <ul>${result2.conditions.map((condition, i) => `<li>${esc4(en ? englishConditions[i] ?? condition : condition)}</li>`).join("")}</ul>
-<p><b>${en ? "Announced plan" : esc4(plan.label)}</b> · <a href="${esc4(plan.url)}" target="_blank" rel="noopener noreferrer">${en ? "Part-time work permit reform" : esc4(plan.title)}${newTab6}</a>
+<p><b>${en ? "Announced plan" : esc4(plan.label)}</b> · <a href="${esc4(plan.url)}" target="_blank" rel="noopener noreferrer">${en ? "Part-time work permit reform" : esc4(plan.title)}${newTab7}</a>
 (${esc4(plan.announcedOn)}) · ${plan.effectiveOn ? esc4(plan.effectiveOn) : L9("시행일 미정", "Start date unconfirmed")} · ${L9("확인", "Checked")} ${esc4(plan.checkedAt)}</p></details></section>`;
 }
 
@@ -7367,7 +7384,7 @@ function forYouLines(post2, view) {
     return [{ text: T2.L(`내 조건 4개 중 ${m.okCount}개 맞음. 「확인 필요」는 맞음으로 세지 않아요.`, `${m.okCount} of 4 conditions met. “To check” is not counted as met.`) }];
   }
   if (post2.forYou === "finance") {
-    const lines3 = [];
+    const lines4 = [];
     for (const [visa, name] of [["D-4", T2.L("어학연수(D-4)", "Language training (D-4)")], ["D-2", T2.L("유학(D-2)", "Study (D-2)")]]) {
       const parts2 = [["local", T2.L("지방 대학", "outside Seoul area")], ["metro", T2.L("수도권 대학", "Seoul area")]].map(([region, label2]) => {
         const r = financeRule(T2.rules, visa, region);
@@ -7375,14 +7392,14 @@ function forYouLines(post2, view) {
         const firm = r.inCurrentGuide === true && !r.stale;
         return firm ? `${label2} ${T2.won(r.won)}` : `${label2} ${T2.L("금액 확인 중(비교하지 않음)", "amount being confirmed (not compared)")}`;
       }).filter(Boolean);
-      if (parts2.length) lines3.push({ text: `${name}: ${parts2.join(", ")}` });
+      if (parts2.length) lines4.push({ text: `${name}: ${parts2.join(", ")}` });
     }
-    lines3.push(p.fundsWon === null || p.fundsWon === void 0 ? enter({ ko: "준비한 돈", en: "your funds" }) : { text: T2.L(`내 값: ${T2.won(p.fundsWon)}`, `Yours: ${T2.won(p.fundsWon)}`) });
+    lines4.push(p.fundsWon === null || p.fundsWon === void 0 ? enter({ ko: "준비한 돈", en: "your funds" }) : { text: T2.L(`내 값: ${T2.won(p.fundsWon)}`, `Yours: ${T2.won(p.fundsWon)}`) });
     const proof = proofRule(T2.rules, "D-2");
-    if (proof) lines3.push({ text: T2.L(`잔고 증명서는 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받고, 그 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `The balance certificate must be issued within ${proof.issuedWithinDays} days of the visa application, and the amount kept for at least ${proof.heldDays} days.`) });
+    if (proof) lines4.push({ text: T2.L(`잔고 증명서는 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받고, 그 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `The balance certificate must be issued within ${proof.issuedWithinDays} days of the visa application, and the amount kept for at least ${proof.heldDays} days.`) });
     const waiver = announcedRules(T2.rules, "finance-waiver")[0];
-    if (waiver) lines3.push({ text: T2.L(`계획 발표: TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시행일은 정해지지 않아 대조에 쓰지 않았어요.`, `Announced plan: waiving this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set, so it is not used here.`), plan: true });
-    return lines3;
+    if (waiver) lines4.push({ text: T2.L(`계획 발표: TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시행일은 정해지지 않아 대조에 쓰지 않았어요.`, `Announced plan: waiving this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set, so it is not used here.`), plan: true });
+    return lines4;
   }
   if (post2.forYou === "gksGrade") {
     const c = post2.criteria;
@@ -7404,17 +7421,17 @@ function forYouLines(post2, view) {
       });
     }
     rows.sort((x, y) => x.end < y.end ? -1 : x.end > y.end ? 1 : 0);
-    const lines3 = rows.length ? [{ text: T2.L("지금 목록의 접수 가운데 마감 전에 성적이 나오는 곳이에요.", "Listed applications that close after these results come out:"), lead: true }, ...rows.map((r) => ({ text: r.text }))] : [{ text: T2.L("지금 목록에는 이 성적 발표 뒤에 마감하는 접수가 없어요.", "No listed application closes after these results.") }];
-    lines3.push({ text: T2.L("성적표를 언제까지 내야 하는지는 과정마다 달라요. 요강에서 확인하세요.", "Each program sets its own deadline for score reports. Check the guide.") });
-    return lines3;
+    const lines4 = rows.length ? [{ text: T2.L("지금 목록의 접수 가운데 마감 전에 성적이 나오는 곳이에요.", "Listed applications that close after these results come out:"), lead: true }, ...rows.map((r) => ({ text: r.text }))] : [{ text: T2.L("지금 목록에는 이 성적 발표 뒤에 마감하는 접수가 없어요.", "No listed application closes after these results.") }];
+    lines4.push({ text: T2.L("성적표를 언제까지 내야 하는지는 과정마다 달라요. 요강에서 확인하세요.", "Each program sets its own deadline for score reports. Check the guide.") });
+    return lines4;
   }
   return [];
 }
 function forYouCard(post2, T2) {
-  const lines3 = forYouLines(post2, { T: T2 }).filter((l) => T2.condOn || !l.cond);
-  if (!lines3.length) return "";
-  const cond2 = T2.condOn && lines3.some((l) => l.cond) ? `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건 넣기", "Enter my conditions")}${NEXT}</button>` : "";
-  return `<section class="sx-card butter sx-foryou"><p class="sx-k">${T2.L("내게 해당되나요?", "Does this apply to me?")}</p>${lines3.filter((l) => l.lead).map((l) => `<p class="sx-fy-lead">${esc5(l.text)}</p>`).join("")}<ul>${lines3.filter((l) => !l.lead).map((l) => `<li${l.plan ? ' class="is-plan"' : ""}>${esc5(l.text)}</li>`).join("")}</ul>${cond2}${post2.programId ? `<button type="button" class="sx-link" data-action="univOpen" data-id="${esc5(post2.programId)}">${T2.L("과정 자세히 보기", "See program details")}${NEXT}</button>` : ""}${promise(T2)}</section>`;
+  const lines4 = forYouLines(post2, { T: T2 }).filter((l) => T2.condOn || !l.cond);
+  if (!lines4.length) return "";
+  const cond2 = T2.condOn && lines4.some((l) => l.cond) ? `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건 넣기", "Enter my conditions")}${NEXT}</button>` : "";
+  return `<section class="sx-card butter sx-foryou"><p class="sx-k">${T2.L("내게 해당되나요?", "Does this apply to me?")}</p>${lines4.filter((l) => l.lead).map((l) => `<p class="sx-fy-lead">${esc5(l.text)}</p>`).join("")}<ul>${lines4.filter((l) => !l.lead).map((l) => `<li${l.plan ? ' class="is-plan"' : ""}>${esc5(l.text)}</li>`).join("")}</ul>${cond2}${post2.programId ? `<button type="button" class="sx-link" data-action="univOpen" data-id="${esc5(post2.programId)}">${T2.L("과정 자세히 보기", "See program details")}${NEXT}</button>` : ""}${promise(T2)}</section>`;
 }
 function dateRow(post2, d, T2, saved) {
   const st = dateStatus(d, T2.now), left = leftText(st, T2), on = saved.some((s) => s.id === d.id);
@@ -7513,16 +7530,6 @@ function renderUpcoming(view) {
   const pastList = past.length ? `<details class="sx-past"><summary>${T2.L(`지난 날 ${past.length}개`, `${past.length} past date${past.length === 1 ? "" : "s"}`)}</summary><ul class="sx-days">${past.map(row3).join("")}</ul></details>` : "";
   return `<section class="sx sx-today" aria-labelledby="sx-up-h"><h2 class="sx-h" id="sx-up-h" tabindex="-1">${T2.L("다가오는 날", "Coming up")}</h2>${storeLine(T2)}
 ${upcoming.length ? `<ul class="sx-days">${upcoming.map(row3).join("")}</ul>` : `<p class="sx-note">${T2.L("다가오는 날이 없어요.", "Nothing coming up.")}</p>`}${gone}${pastList}</section>`;
-}
-function renderNews(view) {
-  const T2 = ctx(view), off = T2.profile && T2.profile.channelsOff || [];
-  const list = latestPosts(T2.posts, off, 2);
-  if (!list.length) return "";
-  return `<section class="sx sx-today" aria-labelledby="sx-news-h"><div class="sx-h-row"><h2 class="sx-h" id="sx-news-h">${T2.L("새 소식", "Latest news")}</h2><button type="button" class="sx-link" data-action="nav" data-page="channels">${T2.L("채널 모두 보기", "All news")}${NEXT}</button></div>
-<div class="sx-news">${list.map((p) => {
-    const c = channelOf(p.channel);
-    return `<button type="button" class="sx-newsbtn" data-action="postOpen" data-id="${esc5(p.id)}"><span class="sx-ic is-${esc5(c.tone)}">${ICON[c.id]}</span><small>${esc5(T2.pick(c.name))}</small><b>${esc5(T2.pick(p.title))}</b></button>`;
-  }).join("")}</div></section>`;
 }
 var icsEscape = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 function fold(line) {
@@ -7717,10 +7724,10 @@ function earlierRoundDocs({ program, plan, roundStart }, asOf) {
 function renderAdmissionControls(view, { program, plan, roundStart }, T2) {
   const form = view.admission || {};
   const publishedYear = Number(program.intake.slice(0, 4));
-  const terms = [publishedYear, publishedYear + 1].flatMap((year) => Object.keys(seasons).map((season) => `${year}-${season}`));
-  if (!terms.includes(plan.targetTerm)) terms.push(plan.targetTerm);
+  const terms2 = [publishedYear, publishedYear + 1].flatMap((year) => Object.keys(seasons).map((season) => `${year}-${season}`));
+  if (!terms2.includes(plan.targetTerm)) terms2.push(plan.targetTerm);
   const countries = [["", T2.L("선택해 주세요", "Select")], ["MN", T2.L("몽골", "Mongolia")], ["other", T2.L("그 밖의 나라", "Another country")]];
-  const options = [field("targetTerm", T2.L("목표 입학 학기", "Target intake"), terms.map((term) => [term, termLabel(term, T2)]), plan.targetTerm)];
+  const options = [field("targetTerm", T2.L("목표 입학 학기", "Target intake"), terms2.map((term) => [term, termLabel(term, T2)]), plan.targetTerm)];
   if (plan.status === "available" || plan.rounds.length) {
     const rounds = plan.rounds.map((round) => [round.start, `${T2.pick(round.label)} (${T2.md(round.start)} – ${T2.md(round.end)})`]);
     options.push(field("roundStart", T2.L("지원 차수", "Application round"), [["", T2.L("현재 또는 다음 차수", "Current or next round")], ...rounds], roundStart));
@@ -7776,9 +7783,9 @@ function outstandingRefund(paidWon, refundedWon, bps, rounding) {
   const roundUp = remainder !== 0n && (rounding === "ceil" || rounding === "nearest" && remainder >= 5000n);
   return Number(numerator / 10000n) + Number(roundUp) - refundedWon;
 }
-function paymentRefund(payment, terms, rounding) {
+function paymentRefund(payment, terms2, rounding) {
   const { paidWon, refundedWon, reversedWon } = payment;
-  const minimum = Math.max(0, paidWon - terms.feeWon);
+  const minimum = Math.max(0, paidWon - terms2.feeWon);
   if (minimum > refundedWon || reversedWon !== void 0 && (!won(reversedWon) || reversedWon < minimum || reversedWon > refundedWon)) {
     throw new RangeError("Invalid payment reversal");
   }
@@ -7787,7 +7794,7 @@ function paymentRefund(payment, terms, rounding) {
   const due = (reversed, roundingRule) => outstandingRefund(
     paidWon - reversed,
     refundedWon - reversed,
-    terms.visaRefusalBps,
+    terms2.visaRefusalBps,
     roundingRule
   );
   const least = due(lower, rounding ?? "floor");
@@ -8590,7 +8597,7 @@ function stageBlock(stage, t2, T2, done, counts) {
   const src = stage === "visa" ? t2.set.visa : t2.set.program;
   const c = counts[stage];
   const label2 = stage === "visa" ? `${T2.pick(STAGE.visa)} · ${T2.pick(t2.set.visa.name)}` : T2.pick(STAGE[stage]);
-  const head3 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}">${esc8(label2)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
+  const head4 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}" tabindex="-1">${esc8(label2)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
   const meta = `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc8(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(src.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc8(src.checkedAt)}${stage !== "visa" && t2.set.program.term ? ` · ${esc8(T2.pick(t2.set.program.term))}` : ""}</p>`;
   const stale = (isStalePost({ checkedAt: src.checkedAt }, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : "") + (stage === "visa" && accreditationStale(src.accreditation, T2.now) ? `<p class="sx-note is-box" data-stale="accreditation">${T2.L(`이 대학의 교육국제화역량 인증 결과는 ${src.accreditation.checkedAt}에 확인한 뒤 90일이 지났어요. 그사이 새 결과가 나왔을 수 있으니, 아래에서 인증 결과로 낸 결론은 KVAC에 다시 물어보세요.`, `This university’s accreditation result was last checked on ${src.accreditation.checkedAt}, more than 90 days ago. A newer result may be out, so confirm with KVAC any conclusion below that is based on it.`)}</p>` : "");
   const rules = stage !== "admitted" && ((src.rules || []).length || (src.unclear || []).length) ? `<ul class="sx-rules">${(src.rules || []).map((r) => `<li>${esc8(T2.pick(r))}</li>`).join("")}${(src.unclear || []).map((r) => `<li class="is-unclear"><b>${askLabel(stage === "visa", T2)}</b> ${esc8(T2.pick(r))}</li>`).join("")}</ul>` : "";
@@ -8603,7 +8610,7 @@ function stageBlock(stage, t2, T2, done, counts) {
   }
   const marked = folds.filter((d) => done.has(d.id)).length;
   const foldedList = folds.length ? `<details class="sx-past sx-folded" data-fold="docs-${stage}"><summary>${T2.L(`해당하는 사람만 내는 서류 ${folds.length}개`, `${folds.length} document${folds.length === 1 ? "" : "s"} only some applicants submit`)}${marked ? T2.L(` · ${marked}개 표시`, ` · ${marked} marked`) : ""}</summary><ul class="sx-docs">${folds.map((d) => docRow(d, T2, done)).join("")}</ul></details>` : "";
-  return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}">${head3}${meta}${stale}${docs2.length ? progress : ""}${rules}${docs2.length ? `<ul class="sx-docs">${docs2.map((d) => docRow(d, T2, done)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
+  return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}">${head4}${meta}${stale}${docs2.length ? progress : ""}${rules}${docs2.length ? `<ul class="sx-docs">${docs2.map((d) => docRow(d, T2, done)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
 }
 function storeNote(T2) {
   if ((T2.store === "blocked" || T2.store === "wait") && T2.storeNote) return `<p class="sx-fine">${esc8(T2.storeNote)}</p>`;
@@ -8614,17 +8621,17 @@ function interviewCard(program, T2) {
   if (!Object.hasOwn(INTERVIEW_PROGRAMS, program.id)) return "";
   return `<section class="sx-card lapis" aria-labelledby="sx-interview-h"><h2 id="sx-interview-h">${T2.L("면접을 한국어로 연습해 봐요", "Practice the interview in Korean")}</h2><p>${T2.L("여섯 질문에 글이나 말로 답해요. 실제 질문은 대학마다 달라요. 연습이고, 점수나 합격을 말하지 않아요.", "Answer six questions by typing or speaking. Real questions differ by university. It is practice and gives no score or admission result.")}</p><button type="button" class="sx-btn2" data-action="interviewOpen" data-id="${esc8(program.id)}">${T2.L("면접 연습", "Interview practice")}${GO2}</button></section>`;
 }
-function renderPath(view) {
+function renderPath(view, start = "") {
   const T2 = ctx2(view), t2 = pathTarget(view, T2);
-  const back = `<button type="button" class="sx-back" data-action="nav" data-page="today">${BACK3}${T2.L("오늘", "Today")}</button>`;
+  const back = `<button type="button" class="sx-back" data-action="nav" data-page="today">${BACK3}${T2.L("내 길", "My path")}</button>`;
   if (!t2) {
-    return `<div class="sx">${back}<header class="sx-head"><p class="sx-kicker">${T2.L("내 길", "My path")}</p><h1 class="sx-title page-title" tabindex="-1">${T2.L("준비할 과정을 골라 주세요", "Pick a program to prepare for")}</h1><p class="sx-lead">${T2.L("대학 탭에서 과정을 열고 「이 과정으로 준비하기」를 누르면, 그 과정에 내는 서류와 기한을 여기에 모아 보여 줘요.", "Open a program in the Schools tab and press “Prepare for this program”. Its documents and deadlines will be gathered here.")}</p></header><button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO2}</button>${renderServiceFeesPanel(view)}</div>`;
+    return `<div class="sx">${back}<header class="sx-head"><p class="sx-kicker">${T2.L("서류", "Documents")}</p><h1 class="sx-title page-title" tabindex="-1">${T2.L("준비할 과정을 골라 주세요", "Pick a program to prepare for")}</h1><p class="sx-lead">${T2.L("대학 화면에서 과정을 열고 「이 과정으로 준비하기」를 누르면 그 과정의 서류와 기한을 여기에 모아 보여 줘요.", "Open a program in Schools and select “Prepare for this program” to see its documents and deadlines here.")}</p></header>${start || `<button type="button" class="sx-cta" data-action="nav" data-page="univ">${T2.L("대학 보기", "Browse schools")} ${GO2}</button>`}${renderServiceFeesPanel(view)}</div>`;
   }
   const { program, plan, set } = t2, done = doneIds(set), counts = stageCounts(set, T2.profile);
   const controls = renderAdmissionControls(view, t2, T2);
   if (plan.status !== "available") return `<div class="sx jb">${back}<header class="jb-dh"><h1 class="sx-title page-title" tabindex="-1">${esc8(T2.pick(program.name))}</h1></header>${controls}${renderServiceFeesPanel(view)}<button class="sx-btn2 line" data-action="pathPick" data-id="${esc8(program.id)}">${T2.L("준비 그만하기", "Stop preparing")}</button></div>`;
   const { tag: tag4, message, applied } = planSummary(t2, T2);
-  const closed = (message ? `<p class="sx-note is-box">${esc8(message)}</p>` : "") + (applied ? `<button type="button" class="jb-more" data-action="nav" data-page="prepare"><span>${T2.L("준비 탭 열기", "Open Prepare")}</span>${GO2}</button>` : "");
+  const closed = (message ? `<p class="sx-note is-box">${esc8(message)}</p>` : "") + (applied ? `<button type="button" class="jb-more" data-action="nav" data-page="prepare"><span>${T2.L("준비 일정 모두 보기", "See the full schedule")}</span>${GO2}</button>` : "");
   const status = set.program.status ? `<p class="sx-note is-box">${esc8(T2.pick(set.program.status))}</p>` : "";
   const ask = [[T2.L("서류 보낼 곳", "Send documents to"), set.program.mail], [T2.L("물을 곳", "Ask"), set.program.ask]].map(([label2, o]) => o ? `<p class="sx-fine"><b>${label2}</b> ${esc8(T2.pick(o))}</p>` : "").join("");
   const stages = ["apply", "admitted", "visa"], total = stages.reduce((a, s) => a + counts[s].total, 0), doneN = stages.reduce((a, s) => a + counts[s].n, 0);
@@ -8665,14 +8672,6 @@ function pathPlanSay(view) {
   }
   return parts2.join(" ");
 }
-function renderPathCard(view) {
-  const T2 = ctx2(view), t2 = pathTarget(view, T2);
-  if (!t2) return "";
-  const c = stageCounts(t2.set, T2.profile).apply;
-  const { card: next, applied } = planSummary(t2, T2);
-  const progress = c.total && !applied ? `<span class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-hidden="true"></progress><span>${T2.L(`원서 서류 ${c.n}/${c.total} 표시`, `Application documents ${c.n} of ${c.total} marked`)}</span></span>` : "";
-  return `<section class="sx sx-today" aria-labelledby="sx-path-h"><h2 class="sx-h" id="sx-path-h">${T2.L("내 길", "My path")}</h2><button type="button" class="sx-pathcard" data-action="nav" data-page="${applied ? "prepare" : "path"}"><span class="sx-pathcard-main"><small>${T2.L("준비 중인 과정", "Preparing for")}</small><b>${esc8(T2.pick(t2.program.name))}${t2.program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</b>${progress}<small>${esc8(next)}</small></span><span class="sx-go" aria-hidden="true">${GO2}</span></button></section>`;
-}
 function pathCardStage(view) {
   const T2 = ctx2(view), t2 = pathTarget(view, T2);
   if (!t2) return null;
@@ -8684,7 +8683,7 @@ function renderPathPick(view, program) {
   if (!Object.hasOwn(PROGRAM_DOCS, program.id)) return "";
   const on = T2.profile.target === program.id;
   const visa = visaFor(program) === "D-2" ? T2.L("유학(D-2)", "student (D-2)") : T2.L("어학연수(D-4-1)", "language trainee (D-4-1)");
-  return `<section class="sx-card butter sx-pathpick"><p class="sx-k">${T2.L("준비", "Prepare")}</p><h2>${T2.L(`이 과정의 원서부터 ${visa} 비자와 입학까지 한곳에서 챙겨요.`, `Follow this program from application to your ${visa} visa and first class in one place.`)}</h2><div class="sx-row2"><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="pathPick" data-id="${esc8(program.id)}"><span class="sx-on">${ON3}</span>${T2.L("이 과정으로 준비하기", "Prepare for this program")}</button>${on ? `<button type="button" class="sx-link" data-action="nav" data-page="prepare">${T2.L("준비 탭 열기", "Open Prepare")}${GO2}</button>` : ""}</div></section>`;
+  return `<section class="sx-card butter sx-pathpick"><p class="sx-k">${T2.L("준비", "Prepare")}</p><h2>${T2.L(`이 과정의 원서부터 ${visa} 비자와 입학까지 한곳에서 챙겨요.`, `Follow this program from application to your ${visa} visa and first class in one place.`)}</h2><div class="sx-row2"><button type="button" class="sx-btn2" aria-pressed="${on}" data-action="pathPick" data-id="${esc8(program.id)}"><span class="sx-on">${ON3}</span>${T2.L("이 과정으로 준비하기", "Prepare for this program")}</button>${on ? `<button type="button" class="sx-link" data-action="nav" data-page="prepare">${T2.L("준비 일정 모두 보기", "See the full schedule")}${GO2}</button>` : ""}</div></section>`;
 }
 
 // experiences/path-app/prep-ui.mjs
@@ -9002,14 +9001,14 @@ function renderTranslate(view) {
   const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, P = (a) => pick3(en, a);
   const tr = view.tr || {};
   const back = `<button type="button" class="sx-back" data-action="trLeave">${BACK4}${L9("내 길", "My path")}</button>`;
-  const head3 = `<header class="sx-head"><p class="sx-kicker">${esc10(P(M.kicker))}</p><h1 class="sx-title page-title" id="tr-title" tabindex="-1">${esc10(en ? view.docName?.en : view.docName?.ko)}</h1>${both(en, M.lead, "p", "sx-lead")}</header>`;
+  const head4 = `<header class="sx-head"><p class="sx-kicker">${esc10(P(M.kicker))}</p><h1 class="sx-title page-title" id="tr-title" tabindex="-1">${esc10(en ? view.docName?.en : view.docName?.ko)}</h1>${both(en, M.lead, "p", "sx-lead")}</header>`;
   if (!view.signedIn) {
-    return `<div class="sx sx-tr">${back}${head3}${both(en, M.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L9("SYNK ID로 로그인", "Sign in with SYNK ID")}</button></div>`;
+    return `<div class="sx sx-tr">${back}${head4}${both(en, M.signIn, "p", "sx-note is-box")}<button type="button" class="sx-cta" data-action="accountSignIn">${L9("SYNK ID로 로그인", "Sign in with SYNK ID")}</button></div>`;
   }
   const busy = tr.phase === "sending";
   const notice = tr.notice ? `<p class="sx-store is-warn" role="status"><span>${esc10(P(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.notice] || ERROR_TEXT.unavailable)}</p>` : "";
   const rules = (view.rules || []).length ? `<section class="sx-tr-rules" aria-labelledby="sx-tr-rules-h"><h2 class="sx-h" id="sx-tr-rules-h">${esc10(P(M.rules))}</h2><ul class="sx-rules">${view.rules.map((r) => `<li>${esc10(en ? r.en : r.ko)}</li>`).join("")}</ul></section>` : "";
-  if (tr.phase === "draft" && Array.isArray(tr.rows)) return `<div class="sx sx-tr">${back}${head3}${notice}${renderDraft(tr, en, rules)}${both(en, M.fine, "p", "sx-fine")}</div>`;
+  if (tr.phase === "draft" && Array.isArray(tr.rows)) return `<div class="sx sx-tr">${back}${head4}${notice}${renderDraft(tr, en, rules)}${both(en, M.fine, "p", "sx-fine")}</div>`;
   const err = tr.error ? `<p class="sx-err" id="tr-err" role="alert"><span>${esc10(P(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable))}</span>${mnLine(ERROR_TEXT[tr.error] || ERROR_TEXT.unavailable)}</p>` : "";
   const ages = ["adult", "teen", "under14"].map((a) => `<label class="sx-choice"><input type="radio" id="tr-age-${a}" name="tr-age" value="${a}" data-action="trAge"${tr.age === a ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc10(P(M[a]))}<span class="sx-mn" lang="mn">${esc10(M[a][2])}</span></span></label>`).join("");
   const item4 = (k, t2) => `<div class="sx-tr-item"><dt>${esc10(P(M[k]))}</dt><dd><span>${esc10(P(M[t2]))}</span>${mnLine(M[t2])}</dd></div>`;
@@ -9022,7 +9021,7 @@ ${tr.age === "under14" ? both(en, M.under14Note, "p", "sx-store is-warn") : ""}
 ${tr.age === "teen" ? `<label class="sx-check"><input type="checkbox" id="tr-guardian" data-action="trGuardian"${tr.guardian ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc10(P(M.guardian))}</span>${mnLine(M.guardian)}</span></label>` : ""}
 ${tr.age && tr.age !== "under14" ? `<label class="sx-check"><input type="checkbox" id="tr-agree" data-action="trAgree"${tr.agree ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc10(P(M.agree))}</span>${mnLine(M.agree)}</span></label>` : ""}</section>`;
   const kinds = view.kindChoice ? `<fieldset class="sx-tr-kind"><legend>${esc10(P(M.kind))}</legend>${["grad", "transcript"].map((k) => `<label class="sx-choice"><input type="radio" id="tr-kind-${k}" name="tr-kind" value="${k}" data-action="trKind"${tr.kind === k ? " checked" : ""}${busy ? " disabled" : ""}><span>${esc10(P(M[k]))}<span class="sx-mn" lang="mn">${esc10(M[k][2])}</span></span></label>`).join("")}</fieldset>` : "";
-  return `<div class="sx sx-tr">${back}${head3}
+  return `<div class="sx sx-tr">${back}${head4}
 ${rules}
 <section class="sx-tr-how" aria-labelledby="sx-tr-how-h"><h2 class="sx-h" id="sx-tr-how-h">${esc10(P(M.howTitle))}</h2>${both(en, M.how1, "p", "sx-fine")}${both(en, M.how2, "p", "sx-fine")}</section>
 ${kinds}
@@ -9035,8 +9034,8 @@ ${both(en, M.fine, "p", "sx-fine")}</div>`;
 }
 var leftLine = (tr, en) => Number.isInteger(tr.remaining) && tr.remaining > 0 ? both(en, [`오늘 ${tr.remaining}장 더 만들 수 있어요.`, `${tr.remaining} left today.`, `Өнөөдөр дахиад ${tr.remaining} хуудас гаргаж болно.`], "p", "sx-fine") : "";
 function countText(text2, en) {
-  const lines3 = String(text2 || "").split(/\r\n?|\n/).filter((l) => l.trim()).length, n = [...String(text2 || "")].length;
-  return en ? `${lines3} lines · ${n.toLocaleString("en-US")} / ${MAX_TOTAL_CHARS.toLocaleString("en-US")} characters` : `${lines3}줄 · ${n.toLocaleString("ko-KR")} / ${MAX_TOTAL_CHARS.toLocaleString("ko-KR")}자`;
+  const lines4 = String(text2 || "").split(/\r\n?|\n/).filter((l) => l.trim()).length, n = [...String(text2 || "")].length;
+  return en ? `${lines4} lines · ${n.toLocaleString("en-US")} / ${MAX_TOTAL_CHARS.toLocaleString("en-US")} characters` : `${lines4}줄 · ${n.toLocaleString("ko-KR")} / ${MAX_TOTAL_CHARS.toLocaleString("ko-KR")}자`;
 }
 function renderDraft(tr, en, rules) {
   const P = (a) => pick3(en, a), L9 = (ko, e) => en ? e : ko;
@@ -9065,12 +9064,12 @@ function renderDraft(tr, en, rules) {
 <ol class="sx-tr-rows">${list}</ol>${tools2}${tr.copied === "copied" || tr.copied === "copyFail" ? `<p class="sx-note" role="status"><span>${esc10(P(M[tr.copied]))}</span>${mnLine(M[tr.copied])}</p>` : ""}${leftLine(tr, en)}</section>`;
 }
 function draftText(rows, docName) {
-  const head3 = ["[번역 초안 — 번역본이 아닙니다. 번역자가 원문과 대조해 고쳐야 합니다.]", "[Орчуулгын ноорог — албан ёсны орчуулга биш. Орчуулагч эх хувьтай тулгаж засах ёстой.]"];
+  const head4 = ["[번역 초안 — 번역본이 아닙니다. 번역자가 원문과 대조해 고쳐야 합니다.]", "[Орчуулгын ноорог — албан ёсны орчуулга биш. Орчуулагч эх хувьтай тулгаж засах ёстой.]"];
   const body2 = rows.flatMap((r) => {
     const keys = reasonKeys(r);
     return [`${r.i + 1}. ${r.ko}`, `   원문: ${r.source}`, ...keys.length ? [`   확인 필요: ${keys.map((k) => REASON_TEXT[k][0]).join(" ")}`] : []];
   });
-  return [...head3, `${docName?.ko || ""}`.trim(), "", ...body2, "", ...head3].join("\n") + "\n";
+  return [...head4, `${docName?.ko || ""}`.trim(), "", ...body2, "", ...head4].join("\n") + "\n";
 }
 
 // experiences/path-app/doc-check.mjs
@@ -9145,9 +9144,9 @@ function checkDocCheckOutput(out, docId, count) {
   const found = [];
   for (const [i, entry2] of out.items.entries()) {
     if (!exactKeys3(entry2, ["key", "lines"]) || entry2.key !== items[i].key) return null;
-    const lines3 = foundLines(entry2.lines, count);
-    if (!lines3) return null;
-    found.push({ key: entry2.key, lines: lines3 });
+    const lines4 = foundLines(entry2.lines, count);
+    if (!lines4) return null;
+    found.push({ key: entry2.key, lines: lines4 });
   }
   return found;
 }
@@ -9239,7 +9238,7 @@ function renderDocCheck(view) {
   const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, P = (a) => pick32(en, a), pick2 = (o) => o ? en ? o.en : o.ko : "";
   const { doc: doc2, src } = view, dc = view.dc || {};
   const line = (label2, o) => o ? `<p class="sx-doc-line"><b>${label2}</b> ${esc11(pick2(o))}</p>` : "";
-  const head3 = `<button type="button" class="sx-back" data-action="dcLeave">${BACK5}${L9("내 길", "My path")}</button>
+  const head4 = `<button type="button" class="sx-back" data-action="dcLeave">${BACK5}${L9("내 길", "My path")}</button>
 <header class="sx-head"><p class="sx-kicker">${esc11(P(M2.kicker))} · ${esc11(pick2(view.programName))}</p><h1 class="sx-title page-title" id="dc-title" tabindex="-1">${esc11(pick2(doc2.name))}</h1>${both2(en, M2.lead, "p", "sx-lead")}${doc2.only ? line(L9("해당자", "Who"), doc2.only.cond) : ""}${line(L9("구하는 곳", "Where to get it"), doc2.from)}</header>`;
   const band = `<div class="sx-tr-band" role="note"><b>${esc11(P(M2.band))}</b>${mnLine2(M2.band[2])}</div>`;
   const source = `<p class="sx-src"><b>${L9("출처", "Source")}</b> <a href="${esc11(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc11(pick2(src.source.title))}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a> · ${L9("확인", "checked")} ${esc11(src.checkedAt)}${src.term ? ` · ${esc11(pick2(src.term))}` : ""}</p>
@@ -9251,7 +9250,7 @@ ${src.status ? `<p class="sx-note is-box">${esc11(pick2(src.status))}</p>` : ""}
   const checks = own.length || rules.length ? `${both2(en, M2.marks, "p", "sx-fine")}${list(M2.own, own, 0, "sx-dc-own")}${list(M2.rules, rules, own.length, "sx-dc-rules")}` : "";
   const unclear = [doc2.unclear, ...src.unclear || []].filter(Boolean);
   const unclearBox = unclear.length ? `<div class="sx-unclear"><p><b>${L9("대학에 물어볼 것", "Ask the university")}</b></p>${unclear.map((u) => `<p>${esc11(pick2(u))}</p>`).join("")}</div>` : "";
-  return `<div class="sx sx-tr sx-dc">${head3}${band}${source}${checks}${unclearBox}${docCheckItems(doc2.id) ? renderFind(view, dc, { en, L: L9, P, pick: pick2, band }) : ""}</div>`;
+  return `<div class="sx sx-tr sx-dc">${head4}${band}${source}${checks}${unclearBox}${docCheckItems(doc2.id) ? renderFind(view, dc, { en, L: L9, P, pick: pick2, band }) : ""}</div>`;
 }
 function renderFind(view, dc, { en, L: L9, P, pick: pick2, band }) {
   const id = view.doc.id, items = docCheckItems(id);
@@ -9383,6 +9382,7 @@ var ASK_HELP = Object.freeze([
 // experiences/path-app/ask-sources.mjs
 var DATE_KINDS2 = Object.freeze(["open", "close", "due", "event"]);
 var ASK_KINDS = Object.freeze(["rule", "program", "doc", "channel", "help"]);
+var ASK_STALE_DAYS = 90;
 var L7 = (ko, en) => ({ ko, en });
 var comma = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 function wonKo(n) {
@@ -9495,8 +9495,8 @@ function afterLines(p) {
       r.pay && ["등록금", "tuition", span(r.pay)],
       r.letter && ["표준입학허가서", "admission letter", L7(r.letter, r.letter)]
     ].filter(Boolean);
-    const head3 = a.rounds.length > 1 ? L7(`${i + 1}차에 원서를 낸 뒤`, `After applying in round ${i + 1}`) : L7("원서를 낸 뒤", "After applying");
-    return L7(`${head3.ko}: ${parts2.map(([ko, , d]) => `${ko} ${d.ko}`).join(", ")}.`, `${head3.en}: ${parts2.map(([, en, d]) => `${en} ${d.en}`).join(", ")}.`);
+    const head4 = a.rounds.length > 1 ? L7(`${i + 1}차에 원서를 낸 뒤`, `After applying in round ${i + 1}`) : L7("원서를 낸 뒤", "After applying");
+    return L7(`${head4.ko}: ${parts2.map(([ko, , d]) => `${ko} ${d.ko}`).join(", ")}.`, `${head4.en}: ${parts2.map(([, en, d]) => `${en} ${d.en}`).join(", ")}.`);
   });
   return [
     ...rounds,
@@ -9727,6 +9727,34 @@ function programListItem(programs) {
     en: [`The programs PATH has data for right now are: ${names.map((n) => n.en).join(", ")}.`, "Other universities and programs are not in PATH yet. Check that university’s official admissions guide or ask the university."]
   });
 }
+function fnv1a(text2) {
+  const bytes = new TextEncoder().encode(text2);
+  let h = 2166136261;
+  for (const b of bytes) {
+    h ^= b;
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
+}
+var deepFreeze = (o) => {
+  if (o && typeof o === "object" && !Object.isFrozen(o)) {
+    Object.freeze(o);
+    for (const v of Object.values(o)) deepFreeze(v);
+  }
+  return o;
+};
+var toTime = (now) => now instanceof Date ? now.getTime() : new Date(now).getTime();
+function expired(it, t2, days) {
+  const ex = EXPIRES.get(it);
+  if (!ex) throw new TypeError("Unknown ask source item (missing expiry metadata): " + (it && it.id));
+  return ex.kst.some((d) => accreditationStale({ checkedAt: d }, t2, days));
+}
+function buildAskSources(now = /* @__PURE__ */ new Date(), { days = ASK_STALE_DAYS } = {}) {
+  const t2 = toTime(now);
+  const items = [], stale = [];
+  for (const it of allAskSources()) expired(it, t2, days) ? stale.push(it.id) : items.push(it);
+  return deepFreeze({ items, stale, version: fnv1a(JSON.stringify(items)) });
+}
 function askSourceIndex(items) {
   return new Map(items.map((it) => [it.id, it]));
 }
@@ -9895,9 +9923,9 @@ var M3 = {
   cAgree: ["위 내용을 읽었고, 이 내용을 SYNK 담당자에게 보내는 데 동의해요", "I have read the above and agree to send this to a SYNK staff member", "Дээрх мэдээллийг уншиж, үүнийг SYNK-ийн ажилтанд илгээхийг зөвшөөрч байна"],
   cSend: ["담당자에게 보내기", "Send to the staff member", "Ажилтанд илгээх"],
   cSending: ["보내는 중이에요.", "Sending.", "Илгээж байна."],
-  cSent: ["보냈어요. 담당자가 답하면 오늘 화면의 「내 상담」에 와요.", "Sent. When the staff member answers, it appears in “My cases” on Today.", "Илгээлээ. Ажилтны хариулт «Өнөөдөр» дэлгэцийн «Миний зөвлөгөө» хэсэгт ирнэ."],
+  cSent: ["보냈어요. 담당자 답은 「내 길」의 「내 상담」에 와요.", "Sent. We will reply in My cases on My path.", "Илгээлээ. Ажилтны хариулт «Миний зам» дэлгэцийн «Миний зөвлөгөө» хэсэгт ирнэ."],
   refetch: ["요약 다시 받기", "Get the summary again", "Хураангуйг дахин авах"],
-  toToday: ["오늘 화면으로", "Go to Today", "«Өнөөдөр» дэлгэц рүү очих"],
+  toToday: ["내 길로 가기", "Go to My path", "«Миний зам» руу очих"],
   // 14~17세 연결 양식
   tTitle: ["SYNK 담당자에게 물어보기", "Ask a SYNK staff member", "SYNK-ийн ажилтнаас асуух"],
   tKind: ["무엇을 도와 드릴까요", "What do you need help with", "Танд юугаар туслах вэ"],
@@ -9926,7 +9954,7 @@ var M3 = {
   tooLong: ["한 줄은 300자까지 쓸 수 있어요.", "Each line can be up to 300 characters.", "Нэг мөрөнд 300 тэмдэгт хүртэл бичиж болно."],
   editFail: ["고친 줄을 한국어로 옮기지 못했어요. 다시 보내 주세요.", "Your edited lines could not be translated into Korean. Please send again.", "Таны зассан мөрийг солонгос хэл рүү орчуулж чадсангүй. Дахин илгээнэ үү."],
   caseFail: ["보내지 못했어요. 다시 보내거나 hello@synk.im으로 알려 주세요.", "It could not be sent. Try again or email hello@synk.im.", "Илгээж чадсангүй. Дахин илгээнэ үү, эсвэл hello@synk.im хаягаар бидэнд мэдэгдэнэ үү."],
-  caseOpen: ["이미 열린 상담이 있어요. 오늘 화면의 「내 상담」에서 글을 더해 주세요.", "You already have an open case. Please add a message in “My cases” on Today.", "Танд аль хэдийн нээлттэй зөвлөгөө байна. «Өнөөдөр» дэлгэцийн «Миний зөвлөгөө» хэсэгт зурвас нэмнэ үү."],
+  caseOpen: ["이미 열린 상담이 있어요. 「내 길」의 「내 상담」에 이어 써 주세요.", "You already have an open case. Please continue in My cases on My path.", "Танд аль хэдийн нээлттэй зөвлөгөө байна. «Миний зам» дэлгэцийн «Миний зөвлөгөө» хэсэгт зурвас бичнэ үү."],
   caseLimit: ["이번 주에 보낼 수 있는 만큼 보냈어요. hello@synk.im으로 알려 주세요.", "You have sent as many as you can this week. Please email hello@synk.im.", "Энэ долоо хоногт илгээх боломжтой хязгаартаа хүрсэн байна. hello@synk.im хаягаар бидэнд мэдэгдэнэ үү."],
   closed: ["지금은 사람 연결을 받지 않아요. hello@synk.im으로 물어봐 주세요.", "Connecting to a person is not available right now. Please email hello@synk.im.", "Одоогоор хүнтэй холбогдох боломжгүй байна. hello@synk.im хаягаар асуугаарай."],
   // 내 상담
@@ -10044,9 +10072,9 @@ function sourceRows(view, T2, cites) {
   const items = cites.map((id) => view.sources?.get(id)).filter(Boolean);
   if (!items.length) return "";
   return `<div class="sx-ask-src"><p class="sx-ask-src-h">${esc12(T2.P(M3.sources))}</p><ul>${items.map((it) => {
-    const screen = screenTarget(it.screen) && view.canOpen?.(it.screen) ? `<button type="button" class="sx-link" data-action="askScreen" data-id="${esc12(it.id)}">${esc12(T2.P(M3.inPath))}${GO4}</button>` : "";
+    const screen2 = screenTarget(it.screen) && view.canOpen?.(it.screen) ? `<button type="button" class="sx-link" data-action="askScreen" data-id="${esc12(it.id)}">${esc12(T2.P(M3.inPath))}${GO4}</button>` : "";
     const off = it.source ? ext(it.source, T2.P(M3.official), T2.L) : "";
-    return `<li><b>${esc12(T2.pickT(it.title))}</b><span class="sx-ask-src-a">${screen}${off}${it.checked ? `<span class="sx-ask-src-d">${esc12(T2.P(M3.checked))} ${esc12(it.checked)}</span>` : ""}</span></li>`;
+    return `<li><b>${esc12(T2.pickT(it.title))}</b><span class="sx-ask-src-a">${screen2}${off}${it.checked ? `<span class="sx-ask-src-d">${esc12(T2.P(M3.checked))} ${esc12(it.checked)}</span>` : ""}</span></li>`;
   }).join("")}</ul></div>`;
 }
 function handoffBox(view, T2, e, i) {
@@ -10094,7 +10122,7 @@ ${caseConsent(T2, "teen", t2.agree)}
 }
 function renderAsk(view) {
   const T2 = tools(view), ask = view.ask || {};
-  const head3 = `<header class="sx-head"><p class="sx-kicker">${esc12(T2.P(M3.kicker))}</p><h1 class="sx-title page-title" id="ask-title" tabindex="-1">${esc12(T2.P(M3.title))}</h1>${T2.both(M3.lead, "p", "sx-lead")}</header>`;
+  const head4 = `<header class="sx-head"><p class="sx-kicker">${esc12(T2.P(M3.kicker))}</p><h1 class="sx-title page-title" id="ask-title" tabindex="-1">${esc12(T2.P(M3.title))}</h1>${T2.both(M3.lead, "p", "sx-lead")}</header>`;
   const acct = ask.notice === "account" ? T2.both(M3.account, "p", "sx-store is-warn", ' role="status"') : "";
   const top2 = `${urgentEntry(view)}${view.urgent?.open ? renderUrgentCard(view) : ""}${acct}`;
   let body2;
@@ -10106,7 +10134,7 @@ function renderAsk(view) {
   else if (!ask.consent) body2 = askConsent(view, T2);
   else body2 = chat(view, T2);
   const again = view.signedIn && ask.age && !view.off && ask.phase !== "sending" ? `<p class="sx-fine"><button type="button" class="sx-link" data-action="askAgeReset">${esc12(T2.P(M3.ageAgain))}</button></p>` : "";
-  return `<div class="sx sx-ask">${head3}${top2}${body2}${again}</div>`;
+  return `<div class="sx sx-ask">${head4}${top2}${view.slot || ""}${body2}${again}</div>`;
 }
 function lineEditor(T2, field2, d, i, orig, busy) {
   const id = `brief-${field2}-${i}`, changed = d.index === null ? "added" : !d.removed && d.text !== orig ? "edited" : null;
@@ -10117,14 +10145,14 @@ function lineEditor(T2, field2, d, i, orig, busy) {
 }
 function renderBrief(view) {
   const T2 = tools(view), b = view.brief || {};
-  const head3 = `<button type="button" class="sx-back" data-action="askBriefLeave">${BACK6}${esc12(T2.P(M3.bBack))}</button>
+  const head4 = `<button type="button" class="sx-back" data-action="askBriefLeave">${BACK6}${esc12(T2.P(M3.bBack))}</button>
 <header class="sx-head"><p class="sx-kicker">${esc12(T2.P(M3.bKicker))}</p><h1 class="sx-title page-title" id="brief-title" tabindex="-1">${esc12(T2.P(M3.bTitle))}</h1>${T2.both(M3.bLead, "p", "sx-lead")}</header>`;
   const noteBox = (k) => k && M3[k] ? `<p class="sx-store is-warn" id="brief-notice" role="status" tabindex="-1"><span>${esc12(T2.P(M3[k])).replace(HELP_MAIL, mail)}</span>${T2.mnLine(M3[k])}</p>` : "";
-  if (b.phase === "loading") return `<div class="sx sx-ask sx-brief">${head3}${T2.both(M3.bLoading, "p", "sx-note is-box", ' id="brief-wait" role="status" tabindex="-1"')}</div>`;
-  if (b.phase === "sent") return `<div class="sx sx-ask sx-brief">${head3}<section class="sx-card meadow"><h2 id="brief-sent" tabindex="-1">${esc12(T2.P(M3.cSent))}</h2>${T2.mnLine(M3.cSent)}<button type="button" class="sx-btn2" data-action="nav" data-page="today">${esc12(T2.P(M3.toToday))}${GO4}</button></section></div>`;
-  if (!b.got) return `<div class="sx sx-ask sx-brief">${head3}${noteBox(b.notice || "lost")}<div class="sx-row2"><button type="button" class="sx-cta" data-action="askBriefRetry">${esc12(T2.P(M3.refetch))}</button></div></div>`;
-  if (view.open !== true) return `<div class="sx sx-ask sx-brief">${head3}${noteBox("closed")}</div>`;
-  const expired = briefExpired(b.got, view.now);
+  if (b.phase === "loading") return `<div class="sx sx-ask sx-brief">${head4}${T2.both(M3.bLoading, "p", "sx-note is-box", ' id="brief-wait" role="status" tabindex="-1"')}</div>`;
+  if (b.phase === "sent") return `<div class="sx sx-ask sx-brief">${head4}<section class="sx-card meadow"><h2 id="brief-sent" tabindex="-1">${esc12(T2.P(M3.cSent))}</h2>${T2.mnLine(M3.cSent)}<button type="button" class="sx-btn2" data-action="nav" data-page="today">${esc12(T2.P(M3.toToday))}${GO4}</button></section></div>`;
+  if (!b.got) return `<div class="sx sx-ask sx-brief">${head4}${noteBox(b.notice || "lost")}<div class="sx-row2"><button type="button" class="sx-cta" data-action="askBriefRetry">${esc12(T2.P(M3.refetch))}</button></div></div>`;
+  if (view.open !== true) return `<div class="sx sx-ask sx-brief">${head4}${noteBox("closed")}</div>`;
+  const expired2 = briefExpired(b.got, view.now);
   const s = b.got.brief.student, d = b.draft, busy = b.phase === "sending";
   const kindName = T2.P(M3["k_" + b.got.brief.kind]);
   const fixed = `<dl class="sx-brief-fixed"><div><dt>${esc12(T2.P(M3.bKind))}</dt><dd>${esc12(kindName)}</dd></div><div><dt>${esc12(T2.P(M3.bDeadline))}</dt><dd>${b.got.brief.deadline ? esc12(b.got.brief.deadline) : esc12(T2.P(M3.bNoDeadline))}</dd></div></dl>${T2.both(M3.bFixed, "p", "sx-fine")}`;
@@ -10139,8 +10167,8 @@ function renderBrief(view) {
   const opt = (id, on, a, sub = "") => `<label class="sx-check"><input type="checkbox" id="brief-with-${id}" data-action="briefWith" data-id="${id}"${on ? " checked" : ""}${dis}><span><span>${esc12(T2.P(a))}</span>${T2.mnLine(a)}${sub}</span></label>`;
   const withBox = `<section aria-labelledby="brief-with-h"><h2 class="sx-h" id="brief-with-h">${esc12(T2.P(M3.withTitle))}</h2>${opt("conversation", w.conversation, M3.withConv, `<small>${esc12(T2.P(M3.withConvSub))}</small>`)}${view.hasProfile ? opt("profile", w.profile, M3.withMine) : ""}${view.programName ? opt("program", w.program, M3.withProgram, `<small>${esc12(T2.pickT(view.programName))}</small>`) : ""}</section>`;
   const note = `<div class="sx-field"><label for="brief-note">${esc12(T2.P(M3.note))}</label><textarea id="brief-note" class="sx-tr-text sx-ask-input" rows="3" maxlength="${MAX_NOTE_CHARS}" data-action="briefNote"${busy ? " readonly" : ""}>${esc12(b.note || "")}</textarea></div>`;
-  const send = expired ? `${noteBox("expired")}<button type="button" class="sx-cta" data-action="askBriefRetry">${esc12(T2.P(M3.refetch))}</button>` : `${noteBox(b.notice)}<button type="button" class="sx-cta" data-action="briefSend"${b.agree && !busy ? "" : " disabled"}>${esc12(T2.P(M3.cSend))}</button>${busy ? T2.both(M3.cSending, "p", "sx-fine", ' id="brief-wait" role="status" tabindex="-1"') : ""}`;
-  return `<div class="sx sx-ask sx-brief">${head3}${fixed}${single("situation")}${single("wants")}${aiDone}${multi("open", M3.openQ, s.open)}${multi("task", M3.tasks, s.tasks.map((t2) => t2.do), taskExtra)}${withBox}${note}${caseConsent(T2, "brief", b.agree)}${send}</div>`;
+  const send = expired2 ? `${noteBox("expired")}<button type="button" class="sx-cta" data-action="askBriefRetry">${esc12(T2.P(M3.refetch))}</button>` : `${noteBox(b.notice)}<button type="button" class="sx-cta" data-action="briefSend"${b.agree && !busy ? "" : " disabled"}>${esc12(T2.P(M3.cSend))}</button>${busy ? T2.both(M3.cSending, "p", "sx-fine", ' id="brief-wait" role="status" tabindex="-1"') : ""}`;
+  return `<div class="sx sx-ask sx-brief">${head4}${fixed}${single("situation")}${single("wants")}${aiDone}${multi("open", M3.openQ, s.open)}${multi("task", M3.tasks, s.tasks.map((t2) => t2.do), taskExtra)}${withBox}${note}${caseConsent(T2, "brief", b.agree)}${send}</div>`;
 }
 function renderCases(view) {
   const T2 = tools(view), c = view.cases;
@@ -10261,26 +10289,26 @@ function createAskController(d) {
     return "";
   };
   function slide() {
-    const run = () => d.root.querySelectorAll(".sx-jelly").forEach((j) => {
+    const run2 = () => d.root.querySelectorAll(".sx-jelly").forEach((j) => {
       const to = j.getAttribute("data-to");
       if (to !== null) j.setAttribute("data-at", to);
     });
-    if (d.rAF) d.rAF(run);
-    else run();
+    if (d.rAF) d.rAF(run2);
+    else run2();
     langFrom = null;
     teenFrom = null;
   }
-  function canOpen(screen) {
-    const t2 = screenTarget(screen);
+  function canOpen(screen2) {
+    const t2 = screenTarget(screen2);
     if (!t2) return false;
     if (t2.page === "univDetail") return d.studyOn && !!program(t2.id);
     if (t2.page === "post") return d.channelOn && d.posts.some((p) => p.id === t2.id);
     if (t2.page === "path") return d.studyOn && (t2.id === null || !!program(t2.id));
     return true;
   }
-  function openScreen(screen) {
-    const t2 = screenTarget(screen);
-    if (!t2 || !canOpen(screen)) return;
+  function openScreen(screen2) {
+    const t2 = screenTarget(screen2);
+    if (!t2 || !canOpen(screen2)) return;
     if (t2.page === "univDetail") {
       d.S.univId = t2.id;
       d.go("univDetail");
@@ -10337,7 +10365,7 @@ function createAskController(d) {
     } else if (!(quiet && c.phase === "ok")) c.phase = "error";
     d.render(false);
   }
-  const casePath = (id, tail = "") => UUID_RE5.test(id) ? `${WORKSPACE_CASES_PATH}/${id}${tail}` : null;
+  const casePath = (id, tail2 = "") => UUID_RE5.test(id) ? `${WORKSPACE_CASES_PATH}/${id}${tail2}` : null;
   async function send() {
     const a = cur();
     if (a.phase === "sending" || !owner() || a.age !== "adult" || !a.consent) return;
@@ -10932,7 +10960,7 @@ function createAskController(d) {
     change,
     input,
     sync,
-    page: () => renderAsk(view()),
+    page: (slot = "") => renderAsk(slot ? { ...view(), slot } : view()),
     briefPage: () => {
       const prog = program(programFor());
       return renderBrief({ lang: uiLang(), open: wsOpen, now: d.now(), brief, hasProfile: askProfile(d.studyProfile()) !== null, programName: prog ? prog.name : null });
@@ -10974,12 +11002,12 @@ function seoulDay(now = /* @__PURE__ */ new Date()) {
 }
 var dayNum = (d) => Math.round(Date.parse(d + "T00:00:00Z") / DAY_MS);
 var addDays = (d, n) => new Date((dayNum(d) + n) * DAY_MS).toISOString().slice(0, 10);
-var daysLeft = (day, today2) => dayNum(day) - dayNum(today2);
+var daysLeft = (day, today) => dayNum(day) - dayNum(today);
 function weekStart(day) {
   const dow = (/* @__PURE__ */ new Date(day + "T00:00:00Z")).getUTCDay();
   return addDays(day, -((dow + 6) % 7));
 }
-var inRange = (day, today2) => isDay2(day) && isDay2(today2) && daysLeft(day, today2) >= -PAST_DAYS && daysLeft(day, today2) <= FUTURE_DAYS;
+var inRange = (day, today) => isDay2(day) && isDay2(today) && daysLeft(day, today) >= -PAST_DAYS && daysLeft(day, today) <= FUTURE_DAYS;
 function cleanText2(s) {
   const flat2 = String(s ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
   return [...flat2].slice(0, MAX_TASK_TEXT).join("").trim();
@@ -11010,19 +11038,19 @@ function normalizeSettle(raw) {
   }
   return out;
 }
-function isEmptySettle(settle, today2) {
-  const s = normalizeSettle(settle), w = workNow(s, today2);
+function isEmptySettle(settle, today) {
+  const s = normalizeSettle(settle), w = workNow(s, today);
   return s.topikEnd === null && s.stayEnd === null && w.cap === null && w.halves === 0 && s.tasks.length === 0;
 }
-function setDate(settle, key, value2, today2) {
+function setDate(settle, key, value2, today) {
   if (!DATE_KEYS.includes(key)) throw new RangeError("key");
-  if (!(value2 === null || inRange(value2, today2))) throw new RangeError("day");
+  if (!(value2 === null || inRange(value2, today))) throw new RangeError("day");
   const s = normalizeSettle(settle);
   s[key] = value2;
   return s;
 }
-function workNow(settle, today2) {
-  const s = normalizeSettle(settle), week = weekStart(today2);
+function workNow(settle, today) {
+  const s = normalizeSettle(settle), week = weekStart(today);
   return { cap: s.work.cap, week, halves: s.work.week === week ? s.work.halves : 0 };
 }
 function setCap(settle, cap) {
@@ -11031,9 +11059,9 @@ function setCap(settle, cap) {
   s.work.cap = cap;
   return s;
 }
-function addWork(settle, deltaHalves, today2) {
+function addWork(settle, deltaHalves, today) {
   if (!Number.isInteger(deltaHalves)) throw new RangeError("delta");
-  const s = normalizeSettle(settle), cur = workNow(s, today2);
+  const s = normalizeSettle(settle), cur = workNow(s, today);
   s.work.week = cur.week;
   s.work.halves = Math.min(MAX_HALVES, Math.max(0, cur.halves + deltaHalves));
   return s;
@@ -11043,11 +11071,11 @@ function clearWork(settle) {
   s.work = { cap: null, week: null, halves: 0 };
   return s;
 }
-function addTask(settle, entry2, today2) {
+function addTask(settle, entry2, today) {
   const s = normalizeSettle(settle), text2 = cleanText2(entry2?.text);
   const day = entry2?.day === null || entry2?.day === void 0 || entry2?.day === "" ? null : entry2.day;
   if (!text2) throw new RangeError("text");
-  if (!(day === null || inRange(day, today2))) throw new RangeError("day");
+  if (!(day === null || inRange(day, today))) throw new RangeError("day");
   if (s.tasks.length >= MAX_TASKS3) return { settle: s, added: false, full: true, id: null };
   const next = s.tasks.reduce((m, t2) => Math.max(m, Number(t2.id.slice(1))), 0) + 1;
   const id = "t" + next;
@@ -11055,9 +11083,9 @@ function addTask(settle, entry2, today2) {
   s.tasks.push({ id, text: text2, day, done: null, ...markOf(entry2) });
   return { settle: s, added: true, full: false, id };
 }
-function toggleTask(settle, id, today2) {
+function toggleTask(settle, id, today) {
   const s = normalizeSettle(settle);
-  s.tasks = s.tasks.map((t2) => t2.id === id ? { ...t2, done: t2.done ? null : today2 } : t2);
+  s.tasks = s.tasks.map((t2) => t2.id === id ? { ...t2, done: t2.done ? null : today } : t2);
   return s;
 }
 function removeTask(settle, id) {
@@ -11065,20 +11093,20 @@ function removeTask(settle, id) {
   s.tasks = s.tasks.filter((t2) => t2.id !== id);
   return s;
 }
-function tidySettle(settle, today2) {
-  const s = normalizeSettle(settle), week = weekStart(today2);
+function tidySettle(settle, today) {
+  const s = normalizeSettle(settle), week = weekStart(today);
   s.tasks = s.tasks.filter((t2) => !(t2.done && t2.done < week));
   return s;
 }
 var ddayText = (left) => left > 0 ? `D-${left}` : left === 0 ? "D-DAY" : `D+${-left}`;
 var toneOf = (left) => left < 0 ? "past" : left <= URGENT_DAYS ? "soon" : "plain";
 var hoursText = (halves) => halves % 2 ? `${(halves - 1) / 2}.5` : String(halves / 2);
-function settleRows(settle, today2) {
-  const s = normalizeSettle(settle), w = workNow(s, today2);
+function settleRows(settle, today) {
+  const s = normalizeSettle(settle), w = workNow(s, today);
   const dateRow2 = (key) => {
     const day = s[key];
     if (!day) return { key, kind: "date", set: false, day: null, left: null, tone: null, bar: 0 };
-    const left = daysLeft(day, today2);
+    const left = daysLeft(day, today);
     return { key, kind: "date", set: true, day, left, tone: toneOf(left), bar: BAR_DAYS - Math.min(BAR_DAYS, Math.max(0, left)) };
   };
   const set = w.cap !== null || w.halves > 0;
@@ -11089,15 +11117,15 @@ function settleRows(settle, today2) {
     { key: "work", kind: "work", set, cap: w.cap, halves: w.halves, over, tone: !set ? null : over ? "over" : "plain", bar: w.cap === null ? 0 : Math.min(w.cap * 2, w.halves) }
   ];
 }
-function nearestKey(settle, today2) {
-  const rows = settleRows(settle, today2), dates = rows.filter((r) => r.kind === "date" && r.set).sort((a, b) => a.left - b.left);
+function nearestKey(settle, today) {
+  const rows = settleRows(settle, today), dates = rows.filter((r) => r.kind === "date" && r.set).sort((a, b) => a.left - b.left);
   if (dates.length) return dates[0].key;
   return rows[2].set ? "work" : null;
 }
-function taskList(settle, today2) {
-  const s = normalizeSettle(settle), week = weekStart(today2), weekEnd = addDays(week, 6);
-  const group = (t2) => t2.day && t2.day < today2 && !t2.done ? 0 : t2.day ? 1 : 2;
-  return s.tasks.map((t2, i) => ({ ...t2, overdue: group(t2) === 0, isToday: t2.day === today2, thisWeek: !!t2.day && t2.day >= week && t2.day <= weekEnd, g: group(t2), i })).sort((a, b) => a.g - b.g || (a.day && b.day ? a.day < b.day ? -1 : a.day > b.day ? 1 : 0 : 0) || a.i - b.i).map(({ g, i, ...t2 }) => t2);
+function taskList(settle, today) {
+  const s = normalizeSettle(settle), week = weekStart(today), weekEnd = addDays(week, 6);
+  const group = (t2) => t2.day && t2.day < today && !t2.done ? 0 : t2.day ? 1 : 2;
+  return s.tasks.map((t2, i) => ({ ...t2, overdue: group(t2) === 0, isToday: t2.day === today, thisWeek: !!t2.day && t2.day >= week && t2.day <= weekEnd, g: group(t2), i })).sort((a, b) => a.g - b.g || (a.day && b.day ? a.day < b.day ? -1 : a.day > b.day ? 1 : 0 : 0) || a.i - b.i).map(({ g, i, ...t2 }) => t2);
 }
 var icsEscape2 = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 function fold3(line) {
@@ -11233,8 +11261,8 @@ var QUICK_TASKS = Object.freeze([
 ]);
 function ctx3(view) {
   const en = view.lang === "en", L9 = (ko, e) => en ? e : ko;
-  const today2 = seoulDay(view.now || /* @__PURE__ */ new Date());
-  const year = parts(today2)[0];
+  const today = seoulDay(view.now || /* @__PURE__ */ new Date());
+  const year = parts(today)[0];
   const full = (d) => {
     const [y, m, day] = parts(d);
     return en ? `${MON2[m - 1]} ${day}, ${y}` : `${y}년 ${m}월 ${day}일`;
@@ -11251,7 +11279,7 @@ function ctx3(view) {
   const settle = normalizeSettle(view.settle);
   const ui = view.ui || {};
   const links = Array.isArray(view.links) ? view.links.filter((l) => l && typeof l.url === "string" && l.url.startsWith("https://")) : [];
-  return { en, L: L9, today: today2, full, short: short2, when, settle, ui, links, waiting: view.waiting === true, persisted: view.persisted !== false, rows: settleRows(settle, today2) };
+  return { en, L: L9, today, full, short: short2, when, settle, ui, links, waiting: view.waiting === true, persisted: view.persisted !== false, rows: settleRows(settle, today) };
 }
 var LABEL = {
   // 줄에서 한 줄에 들어가게 짧게 쓴다(어느 서류의 어느 날인지는 칸의 이름표가 말한다).
@@ -11293,8 +11321,8 @@ function rowValue(T2, r) {
 }
 function heroSub(T2, r) {
   if (r.kind === "work") {
-    const head3 = r.over ? T2.L(`내가 넣은 ${r.cap}시간보다 많아요.`, `This is more than the ${r.cap} hours you entered.`) : r.cap === null ? T2.L("내가 적은 이번 주(월~일) 시간이에요. 허가서의 주당 시간을 넣으면 나란히 보여요.", "Hours I logged this week (Mon–Sun). Enter the weekly hours on your permit to see them side by side.") : T2.L("내가 적은 이번 주(월~일) 시간이에요.", "Hours I logged this week (Mon–Sun).");
-    return `${head3} ${T2.L(WORK_CHECK.ko, WORK_CHECK.en)}`;
+    const head4 = r.over ? T2.L(`내가 넣은 ${r.cap}시간보다 많아요.`, `This is more than the ${r.cap} hours you entered.`) : r.cap === null ? T2.L("내가 적은 이번 주(월~일) 시간이에요. 허가서의 주당 시간을 넣으면 나란히 보여요.", "Hours I logged this week (Mon–Sun). Enter the weekly hours on your permit to see them side by side.") : T2.L("내가 적은 이번 주(월~일) 시간이에요.", "Hours I logged this week (Mon–Sun).");
+    return `${head4} ${T2.L(WORK_CHECK.ko, WORK_CHECK.en)}`;
   }
   const d = T2.full(r.day);
   if (r.left > 0) return T2.L(`${d}까지 ${r.left}일 남았어요.`, `${r.left} day${r.left === 1 ? "" : "s"} left until ${d}.`);
@@ -11348,7 +11376,7 @@ function editor(T2, r) {
 function row(T2, r, on) {
   const open = T2.ui.edit === r.key;
   const obj = `<span class="sd-obj" data-obj="${r.key}" aria-hidden="true">${GLYPH[r.key]}</span>`;
-  const editBtn = (text2, fill) => `<button type="button" class="sd-mini${fill ? " is-fill" : ""}" id="sd-edit-${r.key}" data-action="settleEdit" data-id="${r.key}" aria-expanded="${open}"${open ? ` aria-controls="sd-ed-${r.key}"` : ""}>${text2}<span class="sr-only"> · ${esc13(label(T2, r.key))}</span></button>`;
+  const editBtn = (text2, fill2) => `<button type="button" class="sd-mini${fill2 ? " is-fill" : ""}" id="sd-edit-${r.key}" data-action="settleEdit" data-id="${r.key}" aria-expanded="${open}"${open ? ` aria-controls="sd-ed-${r.key}"` : ""}>${text2}<span class="sr-only"> · ${esc13(label(T2, r.key))}</span></button>`;
   if (!r.set) {
     return `<li class="sd-row is-empty"><div class="sd-pick is-static">${obj}<span class="sd-row-main"><span class="sd-row-k">${esc13(label(T2, r.key))}</span><span class="sd-row-d">${T2.L("아직 안 넣었어요", "Not entered yet")}</span></span></div>${editBtn(T2.L("넣기", "Add"), true)}${open ? editor(T2, r) : ""}</li>`;
   }
@@ -11380,13 +11408,13 @@ ${quick ? `<div class="sd-quick" role="group" aria-label="${T2.L("자주 넣는 
 }
 function renderSettle(view) {
   const T2 = ctx3(view), key = heroKey(view), empty = isEmptySettle(T2.settle, T2.today);
-  const head3 = `<button type="button" class="sd-back" id="sd-back" data-action="nav" data-page="today">${BACK7}${T2.L("오늘", "Today")}</button>
+  const head4 = `<button type="button" class="sd-back" id="sd-back" data-action="nav" data-page="today">${BACK7}${T2.L("오늘", "Today")}</button>
 <h1 class="sd-title page-title" id="sd-title" tabindex="-1">${T2.L("내 날짜", "My dates")}</h1>`;
-  if (T2.waiting) return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head3}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L(WAITING.ko, WAITING.en)}</p></div></section>`;
+  if (T2.waiting) return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head4}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L(WAITING.ko, WAITING.en)}</p></div></section>`;
   const store = T2.persisted ? T2.L("넣은 값은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요. 서버로 보내지 않아요.", "What you enter stays in this tab only. It disappears when you close the tab or sign out. Nothing is sent to a server.") : T2.L("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store it, so it is kept on this screen only. It disappears if you reload.");
   const carried = T2.ui.inherited && !empty ? `<div class="sd-carry" role="status"><p>${T2.L("로그인하기 전에 이 탭에서 넣은 날짜와 할 일을 이어받았어요. 내 것이 아니면 지워 주세요.", "We carried over the dates and tasks entered in this tab before you signed in. Remove them if they are not yours.")}</p><div class="sd-ed-acts"><button type="button" class="sd-btn" id="sd-carry-ok" data-action="settleCarryOk">${T2.L("내 것이에요", "They are mine")}</button><button type="button" class="sd-txt" id="sd-carry-clear" data-action="settleClear">${T2.L("모두 지우기", "Remove all")}</button></div></div>` : "";
   const links = T2.links.map((l) => `<li><a href="${esc13(l.url)}" target="_blank" rel="noopener noreferrer">${esc13(T2.L(l.title?.ko, l.title?.en))}<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span></a></li>`).join("");
-  return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head3}
+  return `<section class="sd" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-title">${head4}
 ${carried}${hero2(T2, key)}
 <ul class="sd-rows" aria-label="${T2.L("내 날짜 줄", "My date rows")}">${T2.rows.map((r) => row(T2, r, r.key === key)).join("")}</ul>
 <p class="sd-fine sd-tone-note">${T2.L(`${URGENT_DAYS}일 안으로 다가온 날과 지난 날은 색이 바뀌어요. 앱의 표시일 뿐 규칙이 아니에요. 색이 그대로라고 미뤄도 된다는 뜻이 아니에요.`, `Dates within ${URGENT_DAYS} days and past dates change color. This is only how the app shows them, not a rule. No color change does not mean you can wait.`)}</p>
@@ -11426,7 +11454,7 @@ function createSettleController(d) {
   const store = createSettleStore(d.storage);
   let ui = freshUi(), shownDay = null;
   const L9 = (ko, en) => d.lang() === "en" ? en : ko;
-  const today2 = () => seoulDay(d.now());
+  const today = () => seoulDay(d.now());
   const ownerNow = () => d.session.status().accountId || GUEST_OWNER2;
   const q = (sel) => d.root.querySelector(sel);
   const focus = (...ids) => {
@@ -11458,9 +11486,9 @@ function createSettleController(d) {
     const o = store.owner();
     return o !== GUEST_OWNER2 && o !== ownerNow();
   };
-  const shows = () => !isEmptySettle(tidySettle(store.get(), today2()), today2());
+  const shows = () => !isEmptySettle(tidySettle(store.get(), today()), today());
   const waiting = () => mismatch2() && shows();
-  const mine = () => mismatch2() ? createSettle() : tidySettle(store.get(), today2());
+  const mine = () => mismatch2() ? createSettle() : tidySettle(store.get(), today());
   function write(next) {
     if (waiting()) return false;
     if (mismatch2()) {
@@ -11468,11 +11496,11 @@ function createSettleController(d) {
       store.clear();
       if (now !== GUEST_OWNER2) store.setOwner(now);
     }
-    store.set(tidySettle(next, today2()));
+    store.set(tidySettle(next, today()));
     return true;
   }
   const view = () => {
-    shownDay = today2();
+    shownDay = today();
     const settle = mine();
     if (ui.inherited && isEmptySettle(settle, shownDay)) ui.inherited = false;
     return { lang: d.lang(), settle, now: d.now(), persisted: store.persisted(), waiting: waiting(), links: d.links ? d.links() : [], ui };
@@ -11495,7 +11523,7 @@ function createSettleController(d) {
     }
     let next;
     try {
-      next = setDate(mine(), key, value2, today2());
+      next = setDate(mine(), key, value2, today());
     } catch {
       ui.errors = { ...ui.errors, [key]: "badDay" };
       ui.draft = { ...ui.draft, [key]: value2 };
@@ -11539,7 +11567,7 @@ function createSettleController(d) {
   function addOne(text2, day, backTo) {
     let r;
     try {
-      r = addTask(mine(), { text: text2, day: day || null }, today2());
+      r = addTask(mine(), { text: text2, day: day || null }, today());
     } catch (err) {
       ui.taskError = err?.message === "day" ? "badDay" : "needText";
       d.render(false);
@@ -11599,7 +11627,7 @@ function createSettleController(d) {
     settleUnset(el) {
       const key = el.dataset.id;
       if (!ROW_KEYS.includes(key)) return;
-      if (!write(key === "work" ? clearWork(mine()) : setDate(mine(), key, null, today2()))) return;
+      if (!write(key === "work" ? clearWork(mine()) : setDate(mine(), key, null, today()))) return;
       ui = { ...ui, edit: null, draft: {}, errors: {}, hero: ui.hero === key ? null : ui.hero, icsNote: null };
       d.render(false);
       focus("sd-edit-" + key);
@@ -11608,19 +11636,19 @@ function createSettleController(d) {
     settleWork(el) {
       const delta = Number(el.dataset.value);
       if (!WORK_STEPS.includes(delta)) return;
-      if (!write(addWork(mine(), delta, today2()))) return;
+      if (!write(addWork(mine(), delta, today()))) return;
       ui.pop = ui.hero !== "work";
       ui.hero = "work";
       ui.icsNote = null;
       const id = el.id;
       d.render(false);
       focus(id, "sd-work-p1", "sd-hero-go");
-      const h = hoursText(workNow(mine(), today2()).halves);
+      const h = hoursText(workNow(mine(), today()).halves);
       savedSay(L9(`이번 주에 적은 시간 ${h}시간`, `${h} hours logged this week`));
     },
     settleIcs(el) {
       const key = el.dataset.id, day = mine()[key];
-      if (!DATE_KEYS.includes(key) || !day || day < today2()) return;
+      if (!DATE_KEYS.includes(key) || !day || day < today()) return;
       let ok = false;
       const url = key === "stayEnd" ? (d.links ? d.links() : [])[0]?.url ?? null : null;
       try {
@@ -11678,7 +11706,7 @@ function createSettleController(d) {
       focus("sd-hero-go");
     },
     settleClear() {
-      if (waiting() || isEmptySettle(mine(), today2())) return;
+      if (waiting() || isEmptySettle(mine(), today())) return;
       if (!d.confirm(L9("이 탭에 넣은 내 날짜와 할 일을 모두 지울까요?", "Remove all the dates and tasks you entered in this tab?"))) return;
       store.clear();
       sync();
@@ -11704,7 +11732,7 @@ function createSettleController(d) {
       if (waiting()) return "fail";
       let r;
       try {
-        r = addTask(mine(), { text: text2, day, origin, itemId }, today2());
+        r = addTask(mine(), { text: text2, day, origin, itemId }, today());
       } catch {
         return "fail";
       }
@@ -11715,7 +11743,7 @@ function createSettleController(d) {
     updateTaskDay({ id, day }) {
       sync();
       const s = mine();
-      if (waiting() || !inRange(day, today2()) || !s.tasks.some((t2) => t2.id === id && t2.origin === ARRIVAL_ORIGIN)) return "fail";
+      if (waiting() || !inRange(day, today()) || !s.tasks.some((t2) => t2.id === id && t2.origin === ARRIVAL_ORIGIN)) return "fail";
       return write({ ...s, tasks: s.tasks.map((t2) => t2.id === id ? { ...t2, day } : t2) }) ? "updated" : "fail";
     },
     /** 「이 탭의 PATH 데이터 지우기」가 함께 부른다. */
@@ -11731,7 +11759,7 @@ function createSettleController(d) {
       }
     },
     /** 보이던 화면의 서울 날짜가 지났는지(탭으로 돌아왔을 때 다시 그릴지 정한다). */
-    dayChanged: () => shownDay !== null && shownDay !== today2(),
+    dayChanged: () => shownDay !== null && shownDay !== today(),
     /** 글자를 넣는 동안에는 다시 그리지 않는다(한글 입력 중에 칸을 덮지 않게). 값은 여기 담아 두어 다른 일로 다시 그려도 남는다. 처리했으면 true. */
     input(el) {
       const a = el?.dataset?.action;
@@ -11759,7 +11787,7 @@ function createSettleController(d) {
       const a = el?.dataset?.action;
       if (a === "settleTaskToggle") {
         const id = el.dataset.id;
-        if (!write(toggleTask(mine(), id, today2()))) return true;
+        if (!write(toggleTask(mine(), id, today()))) return true;
         d.render(false);
         focus("sd-chk-" + id);
         const t2 = mine().tasks.find((x) => x.id === id);
@@ -12653,14 +12681,14 @@ var FIRST72 = [
     source: HIKOREA
   }
 ].map((m) => ({ ...m, checkedAt: "2026-12-09" }));
-var deepFreeze = (v) => {
+var deepFreeze2 = (v) => {
   if (v && typeof v === "object") {
-    Object.values(v).forEach(deepFreeze);
+    Object.values(v).forEach(deepFreeze2);
     Object.freeze(v);
   }
   return v;
 };
-var ARRIVAL_MILESTONES = deepFreeze([...FIRST72, ...[
+var ARRIVAL_MILESTONES = deepFreeze2([...FIRST72, ...[
   {
     id: "sim-bank-prep",
     kind: "advice",
@@ -12728,7 +12756,7 @@ var ARRIVAL_MILESTONES = deepFreeze([...FIRST72, ...[
   }
 ].map((m) => ({ ...m, checkedAt: "2026-12-04" }))]);
 var IDS = ARRIVAL_MILESTONES.map((m) => m.id);
-var ARRIVAL_GROUPS = deepFreeze([
+var ARRIVAL_GROUPS = deepFreeze2([
   { id: "first72", ids: ["arr-airport-sim", "arr-emergency-stay", "arr-school-checkin", "arr-hikorea-book"], ko: "도착 첫 72시간 (1~3일)", en: "First 72 hours (Days 1 to 3)" },
   { id: "legal", ids: ["arc-apply", "address-report"], ko: "법정 기한과 신고", en: "Legal deadlines and reports" },
   { id: "life", ids: ["sim-bank-prep", "bank-account", "nhis-check"], ko: "도착 뒤 생활 준비", en: "Settling in" },
@@ -12741,18 +12769,18 @@ function addCalendarMonths(day, n) {
   return last.toISOString().slice(0, 10);
 }
 var subCalendarMonths = (day, n) => addCalendarMonths(day, -n);
-var arrivalInRange = (day, today2) => isDay2(day) && isDay2(today2) && daysLeft(day, today2) >= -ARRIVAL_PAST_DAYS && daysLeft(day, today2) <= ARRIVAL_FUTURE_DAYS;
-function createArrivalPlan({ arrivalDate = null, completedIds = [], today: today2 } = {}) {
-  if (!isDay2(today2)) throw new RangeError("today");
+var arrivalInRange = (day, today) => isDay2(day) && isDay2(today) && daysLeft(day, today) >= -ARRIVAL_PAST_DAYS && daysLeft(day, today) <= ARRIVAL_FUTURE_DAYS;
+function createArrivalPlan({ arrivalDate = null, completedIds = [], today } = {}) {
+  if (!isDay2(today)) throw new RangeError("today");
   const valid = isDay2(arrivalDate), done = new Set(Array.isArray(completedIds) ? completedIds : []);
   const items = ARRIVAL_MILESTONES.map((m) => {
     const dueDate = valid && m.offset !== null ? addDays(arrivalDate, m.offset) : null;
-    const left = dueDate ? daysLeft(dueDate, today2) : null;
+    const left = dueDate ? daysLeft(dueDate, today) : null;
     const status = done.has(m.id) ? "done" : !dueDate ? "unscheduled" : left < 0 ? "overdue" : left <= ARRIVAL_URGENT_DAYS ? "urgent" : "upcoming";
     return { ...m, dueDate, refDate: valid && m.refMonths ? addCalendarMonths(arrivalDate, m.refMonths) : null, daysLeft: left, status, done: done.has(m.id) };
   });
   const nextLegal = items.filter((i) => i.kind === "legal" && !i.done && i.dueDate).sort((a, b) => a.daysLeft - b.daysLeft)[0] ?? null;
-  return { valid, error: arrivalDate && !valid ? "arrivalDate" : null, arrivalDate: valid ? arrivalDate : null, today: today2, items, doneCount: items.filter((i) => i.done).length, totalCount: items.length, nextLegal };
+  return { valid, error: arrivalDate && !valid ? "arrivalDate" : null, arrivalDate: valid ? arrivalDate : null, today, items, doneCount: items.filter((i) => i.done).length, totalCount: items.length, nextLegal };
 }
 var createArrival = () => ({ v: ARRIVAL_VERSION, arrivalDate: null, done: [] });
 function normalizeArrival(raw) {
@@ -12766,8 +12794,8 @@ var isEmptyArrival = (a) => {
   const n = normalizeArrival(a);
   return n.arrivalDate === null && n.done.length === 0;
 };
-function setArrivalDate(a, day, today2) {
-  if (!(day === null || arrivalInRange(day, today2))) throw new RangeError("day");
+function setArrivalDate(a, day, today) {
+  if (!(day === null || arrivalInRange(day, today))) throw new RangeError("day");
   return { ...normalizeArrival(a), arrivalDate: day };
 }
 function toggleArrival(a, id) {
@@ -12865,8 +12893,8 @@ var QUICK = Object.freeze([{ id: "today", day: (t2) => t2, ko: "오늘 입국", 
 var KIND = { legal: { ko: "법정 기한", en: "Legal deadline" }, advice: { ko: "권장", en: "Suggested" }, check: { ko: "확인", en: "Check" }, event: { ko: "이사했을 때", en: "If you move" } };
 var ARRIVAL_NOTICE = Object.freeze({ ko: "법정 기한과 예외는 출입국·기관 공고에 따라 달라질 수 있으니 실제 신청 전 하이코리아와 학교 국제처에서 확인하세요.", en: "Deadlines and exceptions can change with official notices. Before you apply, check HiKorea and your school’s international office." });
 var ctx4 = (view) => {
-  const en = view.lang === "en", today2 = seoulDay(view.now), ui = view.ui || {};
-  return { en, today: today2, ui, L: (ko, e) => en ? e : ko, P: (o) => en ? o.en : o.ko, plan: createArrivalPlan({ arrivalDate: view.arrival.arrivalDate, completedIds: view.arrival.done, today: today2 }), tasks: view.tasks || [] };
+  const en = view.lang === "en", today = seoulDay(view.now), ui = view.ui || {};
+  return { en, today, ui, L: (ko, e) => en ? e : ko, P: (o) => en ? o.en : o.ko, plan: createArrivalPlan({ arrivalDate: view.arrival.arrivalDate, completedIds: view.arrival.done, today }), tasks: view.tasks || [] };
 };
 var dateText = (d) => d.replaceAll("-", ".");
 function leftText3(T2, n) {
@@ -12916,8 +12944,9 @@ function renderArrival(view) {
 <input class="sd-in" type="date" id="sd-arr-date" data-action="arrivalDate" value="${esc15(value2)}" min="${addDays(T2.today, -ARRIVAL_PAST_DAYS)}" max="${addDays(T2.today, ARRIVAL_FUTURE_DAYS)}"${T2.ui.error ? ' aria-invalid="true" aria-describedby="s90-err"' : ""}></div>
 <div id="sd-arr-body">${body(T2, view)}</div></section>`;
 }
+var DATE_ERR = ["입국일을 다시 확인해 주세요. 2년 전부터 1년 뒤까지 넣을 수 있어요.", "Please check the date. You can enter from 2 years ago to 1 year ahead."];
 function body(T2, view) {
-  const err = T2.ui.error ? `<p class="sd-err" id="s90-err" role="alert">${T2.L("입국일을 다시 확인해 주세요. 2년 전부터 1년 뒤까지 넣을 수 있어요.", "Please check the date. You can enter from 2 years ago to 1 year ahead.")}</p>` : "";
+  const err = T2.ui.error ? `<p class="sd-err" id="s90-err" role="alert">${T2.L(...DATE_ERR)}</p>` : "";
   const quick = QUICK.map((q, i) => `<button type="button" class="sd-quick-btn" id="sd-arr-q${i}" data-action="arrivalQuick" data-value="${q.id}" aria-pressed="${view.arrival.arrivalDate === q.day(T2.today)}">${T2.P(q)}</button>`).join("");
   const add = { added: ["내 날짜 할 일에 넣었어요.", "Added to My dates tasks."], dup: ["이미 내 날짜 할 일에 있어요.", "Already in My dates."], updated: ["내 날짜 할 일의 날짜를 맞췄어요.", "Updated the date in My dates."], full: ["할 일이 가득 찼어요. 내 날짜에서 끝낸 일을 지워 주세요.", "Your list is full. Remove finished tasks in My dates."], fail: ["지금은 넣지 못했어요. 잠시 뒤 다시 해 주세요.", "Could not add it right now. Please try again shortly."] }[T2.ui.note];
   const note = T2.ui.note === "batch" && T2.ui.batch ? batchNote(T2, T2.ui.batch) : add ? T2.L(add[0], add[1]) : "";
@@ -12939,7 +12968,7 @@ function createArrivalController(d) {
   const store = createArrivalChecklistStore(d.storage);
   let ui = {};
   const L9 = (ko, en) => d.lang() === "en" ? en : ko;
-  const today2 = () => seoulDay(d.now());
+  const today = () => seoulDay(d.now());
   const ownerNow = () => d.session.status().accountId || GUEST_OWNER2;
   const enabled = () => !d.enabled || d.enabled();
   const focus = (id) => d.root.querySelector("#" + id)?.focus();
@@ -12974,13 +13003,13 @@ function createArrivalController(d) {
   }
   const view = () => ({ lang: d.lang(), now: d.now(), arrival: mine(), tasks: d.tasks(), persisted: store.persisted(), waiting: waiting(), workPost: d.workPost || null, ui });
   function sayDate(next) {
-    const n = createArrivalPlan({ arrivalDate: next.arrivalDate, completedIds: next.done, today: today2() }).nextLegal;
+    const n = createArrivalPlan({ arrivalDate: next.arrivalDate, completedIds: next.done, today: today() }).nextLegal;
     d.say(n ? L9(`입국일을 저장했어요. ${n.title.ko} ${n.dueDate}`, `Arrival date saved. ${n.title.en} ${n.dueDate}`) : L9("입국일을 바꿨어요.", "Arrival date updated."));
   }
   function setDay(day, focusId) {
     let next;
     try {
-      next = setArrivalDate(mine(), day, today2());
+      next = setArrivalDate(mine(), day, today());
     } catch {
       ui = { error: true, draft: String(day ?? "") };
       d.render(false);
@@ -13001,7 +13030,7 @@ function createArrivalController(d) {
     },
     arrivalQuick(el) {
       const q = QUICK.find((x) => x.id === el.dataset.value);
-      if (q) setDay(q.day(today2()), el.id);
+      if (q) setDay(q.day(today()), el.id);
     },
     arrivalToggle(el) {
       let next;
@@ -13017,7 +13046,7 @@ function createArrivalController(d) {
       d.say(next.done.includes(el.dataset.id) ? L9("완료로 표시했어요.", "Marked as done.") : L9("완료 표시를 풀었어요.", "Marked as not done."));
     },
     arrivalAdd(el) {
-      const m = createArrivalPlan({ arrivalDate: mine().arrivalDate, completedIds: mine().done, today: today2() }).items.find((i) => i.id === el.dataset.id);
+      const m = createArrivalPlan({ arrivalDate: mine().arrivalDate, completedIds: mine().done, today: today() }).items.find((i) => i.id === el.dataset.id);
       if (!m || waiting() || m.offset !== null && !m.dueDate) return;
       if (ui.error && m.dueDate) {
         focus("sd-arr-date");
@@ -13033,7 +13062,7 @@ function createArrivalController(d) {
     },
     // 첫 72시간 네 가지를 한 번에: 없으면 넣고, 이 화면이 넣은 것은 날짜를 맞춘다. 할 일이 가득 차거나 실패하면 거기서 멈추고 넣은 수를 그대로 알린다.
     arrivalAdd72() {
-      const a = mine(), plan = createArrivalPlan({ arrivalDate: a.arrivalDate, completedIds: a.done, today: today2() });
+      const a = mine(), plan = createArrivalPlan({ arrivalDate: a.arrivalDate, completedIds: a.done, today: today() });
       if (waiting() || !plan.valid) return;
       if (ui.error) {
         focus("sd-arr-date");
@@ -13071,6 +13100,10 @@ function createArrivalController(d) {
     sync,
     page: () => renderArrival(view()),
     cardHtml: () => enabled() ? renderArrivalEntry(view()) : "",
+    /** 내 길 4걸음이 읽는 입국일과 완료 표시(읽기만 한다). */
+    snapshot: () => mine(),
+    /** 넣을 수 없는 날짜를 받은 동안의 까닭 글(없으면 빈 글). 내 길 날짜 칸이 판을 다시 그리지 않고 칸 아래에 붙인다. */
+    dateError: () => ui.error ? L9(...DATE_ERR) : "",
     clear() {
       store.clear();
       ui = {};
@@ -13088,7 +13121,7 @@ function createArrivalController(d) {
       if (el.validity?.badInput || day && day < "1000") return true;
       let next = null;
       try {
-        next = setArrivalDate(mine(), day || null, today2());
+        next = setArrivalDate(mine(), day || null, today());
       } catch {
       }
       if (next && !write(next)) return true;
@@ -13116,16 +13149,16 @@ function createArrivalController(d) {
 
 // experiences/path-app/career-ladder.mjs
 var LADDER_CHECKED = "2026-10-22";
-var deepFreeze2 = (v) => {
+var deepFreeze3 = (v) => {
   if (v && typeof v === "object") {
-    Object.values(v).forEach(deepFreeze2);
+    Object.values(v).forEach(deepFreeze3);
     Object.freeze(v);
   }
   return v;
 };
 var B = (ko, en) => ({ ko, en });
-var LADDER_NOTICE = deepFreeze2(B("참고 기준이며 실제 자격 심사는 하이코리아 최신 매뉴얼과 출입국사무소 기준을 따라요.", "For reference only. Actual decisions follow the latest HiKorea manual and the immigration office."));
-var STAGES = deepFreeze2([
+var LADDER_NOTICE = deepFreeze3(B("참고 기준이며 실제 자격 심사는 하이코리아 최신 매뉴얼과 출입국사무소 기준을 따라요.", "For reference only. Actual decisions follow the latest HiKorea manual and the immigration office."));
+var STAGES = deepFreeze3([
   { id: "abroad", ...B("해외에서 준비 중", "Preparing abroad") },
   { id: "d4", ...B("어학연수 (D-4)", "Language study (D-4)") },
   { id: "d2", ...B("대학 · 대학원 (D-2)", "Degree study (D-2)") },
@@ -13135,13 +13168,13 @@ var STAGES = deepFreeze2([
   { id: "f", ...B("거주 · 동포 · 가족 (F 계열)", "Residence, ethnic Korean or family (F)") },
   { id: "other", ...B("그 밖", "Other") }
 ]);
-var DEGREES = deepFreeze2([
+var DEGREES = deepFreeze3([
   { id: "high", ...B("고등학교", "High school") },
   { id: "associate", ...B("전문학사", "Associate") },
   { id: "bachelor", ...B("학사", "Bachelor’s") },
   { id: "master", ...B("석사 이상", "Master’s or above") }
 ]);
-var DEGREE_PLACES = deepFreeze2([{ id: "kr", ...B("한국", "Korea") }, { id: "abroad", ...B("다른 나라", "Another country") }]);
+var DEGREE_PLACES = deepFreeze3([{ id: "kr", ...B("한국", "Korea") }, { id: "abroad", ...B("다른 나라", "Another country") }]);
 var SRC = {
   hikorea: { ...B("하이코리아", "HiKorea"), url: "https://www.hikorea.go.kr/" },
   kuksiwon: { ...B("한국보건의료인국가시험원(국시원)", "Korea Health Personnel Licensing Examination Institute (KHPLEI)"), url: "https://www.kuksiwon.or.kr/" },
@@ -13153,7 +13186,7 @@ var SRC = {
 };
 var MOJ_2030 = B("법무부 「2030 이민정책 미래전략」, 2024 연구용역의 최소 추정", "Ministry of Justice 2030 strategy, minimum estimate from a 2024 study");
 var MOJ_WAGE = B("법무부 2026 임금 요건 공고", "Ministry of Justice 2026 wage notice");
-var CAREER_TRACKS = deepFreeze2([
+var CAREER_TRACKS = deepFreeze3([
   {
     id: "care-e72",
     visa: "E-7-2",
@@ -13295,7 +13328,7 @@ var RULES2 = {
     v.degreePlace === "abroad" && v.degree !== "high" ? D10_POINTS() : (v.topik ?? 0) >= 4 ? row2("met", "korean", "유효한 TOPIK 4급 이상 (발표일 2년 이내)", "Valid TOPIK 4 or above (result within 2 years)") : (v.kiip ?? 0) >= 4 ? row2("met", "korean", "KIIP 4단계 이수(중간평가 합격) 또는 사전평가 5단계 배정", "KIIP level 4 completed (interim test passed), or placed in level 5 by the pre-test") : !(v.degreePlace === "kr" && DEG[v.degree] >= 1) ? D10_POINTS() : row2(!v.topik && !v.kiip ? "check" : "need", "korean", "유효한 TOPIK 4급 이상, KIIP 4단계 이수 또는 사전평가 5단계 배정. 없으면 점수제 확인", "Valid TOPIK 4 or above, KIIP level 4 completed, or pre-test placement in level 5. Otherwise check the points system", "topik")
   ]
 };
-var NEXT_STEPS = deepFreeze2({
+var NEXT_STEPS = deepFreeze3({
   topik: { ...B("TOPIK 일정 확인하고 한국어 급수 올리기", "Check TOPIK dates and raise your level"), url: SRC.topik.url },
   kuksiwon: { ...B("한국보건의료인국가시험원(국시원)에서 요양보호사 시험 일정 보기", "See care exam dates"), url: SRC.kuksiwon.url },
   qnet: { ...B("Q-net에서 기능사 시험 확인하기", "Check craftsman exams on Q-net"), url: SRC.qnet.url },
@@ -13314,7 +13347,7 @@ function diagnoseCareerLadder(input) {
   const v = normalizeLadder(input), tracks = CAREER_TRACKS.map((t2) => diagnoseTrack(t2, v));
   return { input: v, tracks, selected: tracks.find((t2) => t2.id === v.trackId), kiip: kiipFromTopik(v.topik), notice: LADDER_NOTICE };
 }
-var RECORD_FIELDS = deepFreeze2([
+var RECORD_FIELDS = deepFreeze3([
   { key: "name", ...B("이름", "Name"), max: 60 },
   { key: "nationality", ...B("국적", "Nationality"), max: 40 },
   { key: "stage", ...B("현재 상태", "Current status") },
@@ -13327,8 +13360,8 @@ var RECORD_FIELDS = deepFreeze2([
   { key: "practiceNote", ...B("준비한 것", "What I have prepared"), max: 300 }
 ]);
 var RECORD_KEYS = RECORD_FIELDS.map((f) => f.key);
-var DEFAULT_RECORD_KEYS = deepFreeze2(["stage", "topik", "degree", "targetTrack"]);
-var RECORD_NOTE = deepFreeze2(B("본인이 직접 적은 내용이에요. 기관이 확인한 증명서가 아니에요.", "Written by the holder. Not a certificate verified by any institution."));
+var DEFAULT_RECORD_KEYS = deepFreeze3(["stage", "topik", "degree", "targetTrack"]);
+var RECORD_NOTE = deepFreeze3(B("본인이 직접 적은 내용이에요. 기관이 확인한 증명서가 아니에요.", "Written by the holder. Not a certificate verified by any institution."));
 var DAY2 = "(?:19|20)\\d{2}(?:(?:[-/]|\\.\\s?)(?:0?[1-9]|1[0-2])(?:(?:[-/]|\\.\\s?)(?:0?[1-9]|[12]\\d|3[01]))?)?";
 var RANGE = `${DAY2}(?:\\.?\\s?[-~\\u2010-\\u2015]\\s?${DAY2}|\\.?\\s?[~\\u2013]\\s?(?:(?:0?[1-9]|1[0-2])(?:/|\\.\\s?))?(?:0?[1-9]|[12]\\d|3[01]))?`;
 var DOT = "\\u00B7\\u2022\\u30FB";
@@ -13338,28 +13371,28 @@ var LEAD_DATE = new RegExp(`^(?:${RANGE}|${SCORE})(?=\\.?(?:[\\s()]|$))\\.?[\\s(
 var TAIL_DATE = new RegExp(`(?:^|[\\s()${DOT}]+)${RANGE}$`);
 var NUMBER_RUN = /([A-Za-z]{0,2})(\+?\d(?:[\s().~/\u00B7\u2022\u30FB\u2010-\u2015\u2212-]*\d){6,})/g;
 var digits = (s) => s.replace(/\D/g, "").length;
-function hideRun(run, mask) {
-  if (DATE_LIST.test(run)) return run;
-  let head3 = "", tail = "", core = run, m;
+function hideRun(run2, mask) {
+  if (DATE_LIST.test(run2)) return run2;
+  let head4 = "", tail2 = "", core = run2, m;
   while (core && (m = LEAD_DATE.exec(core))) {
-    head3 += m[0];
+    head4 += m[0];
     core = core.slice(m[0].length);
   }
   while (core && (m = TAIL_DATE.exec(core))) {
     const rest = core.slice(0, m.index);
     if (!(digits(rest) >= 9 && digits(m[0]) > 4 || /^[1-9]\d?$/.test(rest))) break;
-    tail = m[0] + tail;
+    tail2 = m[0] + tail2;
     core = rest;
   }
-  return head3 + (digits(core) >= 7 ? mask : core) + tail;
+  return head4 + (digits(core) >= 7 ? mask : core) + tail2;
 }
 var PASSPORTS = [/\d{2}[A-Za-z]{2}\d{5}/, /[A-Za-z]\d{3}[A-Za-z]\d{4}/, /[A-Za-z]{2}\d{2}[A-Za-z]\d{4}/, /\d[A-Za-z]\d{7}/].map((r) => new RegExp(`()${r.source}(?!\\d)`, "g"));
 PASSPORTS.push(/(^|[^A-Za-z0-9])[A-Za-z]{1,2}\d{6,9}(?!\d)/g);
 function hideContacts(text2, lang2 = "ko") {
   const mask = lang2 === "en" ? "[hidden]" : "[가림]";
   const plain5 = PASSPORTS.reduce((t2, re) => t2.replace(re, (_, before) => before + mask), String(text2 ?? "").normalize("NFKC").replace(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/g, mask));
-  return plain5.replace(NUMBER_RUN, (_, letters, run) => {
-    const out = hideRun(run, mask);
+  return plain5.replace(NUMBER_RUN, (_, letters, run2) => {
+    const out = hideRun(run2, mask);
     return out.startsWith(mask) ? out : letters + out;
   });
 }
@@ -13638,10 +13671,10 @@ function ctx5(view) {
   const fitText = (n) => allExample ? L9(`개의 예시 과정이 지금 조건에 맞아요 (예시 ${programs.length}개 중)`, `of ${programs.length} example programs fit your conditions`) : L9("개 과정이 지금 조건에 맞아요", n === 1 ? "program fits your conditions" : "programs fit your conditions");
   const needs = countNeeds(programs);
   const needWord = needs.length === 2 ? L9("성적과 한국어를", "your grades and Korean level") : needs[0] === "gradePct" ? L9("성적을", "your grades") : L9("한국어 급수를", "your Korean level");
-  const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MON4 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const md = (d) => {
     const [, m, day] = d.split("-").map(Number);
-    return L9(`${m}월 ${day}일`, `${MON3[m - 1]} ${day}`);
+    return L9(`${m}월 ${day}일`, `${MON4[m - 1]} ${day}`);
   };
   return { now, en, L: L9, pick: pick2, pair: pair2, won: won2, rate, mnt, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
 }
@@ -13695,10 +13728,6 @@ function uncheckedNote(T2) {
   const en = keys.length === 2 ? "Your education and funds" : keys[0] === "education" ? "Your education" : "Your funds";
   return blank ? T2.L(`${ko} 아직 넣지 않아서 빼지 않고 셌어요.`, `${en} ${many ? "are" : "is"} not entered yet, so no program was ruled out by ${many ? "them" : "it"}.`) : T2.L(`${ko} 아직 맞춰 보지 못해 빼지 않고 셌어요.`, `${en} could not be checked yet, so no program was ruled out by ${many ? "them" : "it"}.`);
 }
-function filterPrograms(profile2, filter, programs = PROGRAMS, rules = RULES) {
-  if (filter === "fit") return readyToCount(profile2, programs) ? programs.filter((p) => matchProgram(profile2, p, rules).fits) : [];
-  return programs.filter((p) => filter === "all" || p.level === filter);
-}
 function studyCountSay(view) {
   const T2 = ctx5(view), n = countFit(T2.profile, T2.programs, T2.rules);
   return n === null ? T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`) : T2.L(`지금 조건에 맞는 과정 ${n}개`, `${n} program${n === 1 ? " fits" : "s fit"} your conditions`);
@@ -13715,71 +13744,6 @@ var MARK = {
   lack: mark('<path d="M4.9 8h6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),
   check: mark('<path d="M6.3 6.4a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.7" r="1" fill="#fff"/>')
 };
-function findHero(T2, n, kicker) {
-  const title = T2.L("<span>내 조건으로</span> <span>갈 수 있는 대학</span>", "<span>Schools that fit</span> <span>your conditions</span>");
-  const note = n === null ? "" : uncheckedNote(T2);
-  const body2 = n === null ? `<p class="jb-hero-lead">${T2.L(`${T2.needWord} 넣으면 맞는 과정을 세어 줘요.`, `Enter ${T2.needWord} to count the programs that fit.`)}</p>` : `<p class="jb-num"><b>${n}</b><span>${esc17(T2.fitText(n))}</span></p>`;
-  return `<section class="jb-hero" aria-labelledby="jb-find-h"><div class="jb-hero-in"><p class="jb-hero-k">${kicker}</p><h1 class="sx-title page-title jb-h1" id="jb-find-h" tabindex="-1">${title}</h1>${body2}${note ? `<p class="jb-hero-note">${esc17(note)}</p>` : ""}</div></section>`;
-}
-function condCard(T2) {
-  const p = T2.profile, none = T2.L("아직 안 넣음", "Not entered");
-  const levels = [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])];
-  const seg2 = `<div class="sx-seg is-many" role="group" aria-label="${esc17(T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}">${levels.map(([v, l]) => `<button type="button" aria-pressed="${p.topik === v}" data-action="studySet" data-key="topik" data-id="${v}">${esc17(l)}</button>`).join("")}</div>`;
-  const cell = (dt, dd) => `<div><dt>${dt}</dt><dd>${esc17(dd)}</dd></div>`;
-  const allSet = p.gradePct !== null && p.education && p.fundsWon !== null;
-  return `<section class="jb-card jb-cond" aria-labelledby="jb-cond-h"><div class="jb-ch"><h2 id="jb-cond-h">${T2.L("내 조건", "My conditions")}</h2><span>${T2.L("바꾸면 바로 다시 걸러요", "Change one and the list updates")}</span></div>
-<p class="jb-lab"><span>${T2.L("한국어 급수", "Korean level")}</span><b>${esc17(T2.topik(p.topik))}</b></p>${seg2}
-<dl class="jb-mine">${cell(T2.L("고교 성적", "Grades"), p.gradePct === null ? none : `${p.gradePct}%`)}${cell(T2.L("학력", "Education"), p.education ? T2.pair(EDU[p.education]) : none)}${cell(T2.L("준비한 돈", "Funds"), p.fundsWon === null ? none : T2.L("넣었어요", "Entered"))}</dl>
-<button type="button" class="jb-more" data-action="nav" data-page="cond"><span>${allSet ? T2.L("성적 · 학력 · 준비한 돈 바꾸기", "Change grades, education, funds") : T2.L("성적 · 학력 · 준비한 돈 넣기", "Enter grades, education, funds")}</span>${NEXT2}</button></section>`;
-}
-function freshLine2(items, T2) {
-  const f = freshText(items, T2.now);
-  return f ? `<p class="sx-fine sx-fresh">${esc17(T2.pick(f))}</p>` : "";
-}
-function renderUniv(view) {
-  const T2 = ctx5(view), profile2 = T2.profile, empty = isEmptyProfile(profile2);
-  const f = STUDY_FILTERS.includes(view.filter) ? view.filter : "all";
-  const rank = { open: 0, before: 1, unknown: 2, closed: 3 };
-  const list = filterPrograms(profile2, f, T2.programs, T2.rules).map((p, i) => [rank[applyWindow(p, T2.now).state], i, p]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]);
-  const chip = (id, label2) => `<button type="button" class="sx-chip" aria-pressed="${f === id}" data-action="studyFilter" data-id="${id}">${esc17(label2)}</button>`;
-  const openGuide = !T2.allExample && !T2.anyPartner && T2.programs.length > 0;
-  const kicker = openGuide ? `${T2.L("대학 공개 모집 요강", "Published admissions guides")} <span class="sx-tag wait">${T2.L("협력 대학 준비 중", "Partners coming soon")}</span>` : T2.anyPartner ? T2.L("협력 대학", "Partner universities") : `${T2.L("협력 대학", "Partner universities")} <span class="sx-tag wait">${T2.L("준비 중", "Coming soon")}</span>`;
-  const leadText = T2.allExample ? T2.L("협력 대학은 준비 중이에요. 지금 보이는 과정은 화면을 미리 보이려고 넣은 예시이고, 실제 대학이 아니에요.", "Partner universities are being prepared. The programs below are examples to preview the screen, not real universities.") : openGuide ? T2.L("대학이 공개한 모집 요강에서 옮긴 정보예요. SYNK와 협약한 대학은 아직 없어요. 지원하기 전에 대학 원문을 꼭 확인하세요.", "This information is taken from each university’s published admissions guide. SYNK has no partner universities yet. Always check the university’s original guide before applying.") : "";
-  const fresh2 = T2.allExample ? "" : freshLine2([...T2.programs.filter((p) => !p.example), ...T2.rules], T2);
-  if (!T2.programs.length) {
-    const head3 = `<header class="sx-head"><p class="sx-kicker">${kicker}</p><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건으로 갈 수 있는 대학", "Schools that fit your conditions")}</h1>${leadText ? `<p class="sx-lead">${leadText}</p>` : ""}${fresh2}</header>`;
-    return `<div class="sx sx-wide">${head3}<section class="sx-card"><h2>${T2.L("협력 대학을 준비하고 있어요.", "Partner universities are being prepared.")}</h2><p>${T2.L("준비되면 여기에서 조건과 비용을 맞춰 볼 수 있어요.", "Once ready, you can compare conditions and costs here.")}</p></section></div>`;
-  }
-  const n = countFit(profile2, T2.programs, T2.rules);
-  const card2 = (p) => {
-    const m = matchProgram(profile2, p, T2.rules), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
-    const conds = empty ? `<span class="jb-wait">${T2.L("내 조건을 넣으면 맞춰 봐요", "Enter your conditions to compare")}</span>` : `<span class="jb-conds">${m.items.map((i) => `<span class="jb-c is-${i.status}">${MARK[i.status]}${T2.pair(KEY_NAME[i.key])}<span class="sr-only"> ${T2.pair(STATUS[i.status])},</span></span>`).join(" ")} <span class="sr-only">${T2.L(`내 조건 4개 중 ${m.okCount}개 맞음.`, `${m.okCount} of 4 conditions met.`)}</span></span>`;
-    return `<li class="jb-pg${empty ? "" : m.fits ? " is-ok" : " is-short"}"><button type="button" class="jb-pg-main" data-action="univOpen" data-id="${esc17(p.id)}"><span class="jb-tx"><b class="jb-nm">${esc17(T2.pick(p.name))}</b> <small>${exampleTag(p, T2)}${esc17(T2.pick(p.place))} · ${T2.pair(LEVEL[p.level])}${p.term ? ` · ${esc17(T2.pick(p.term))}` : ""}</small> ${conds} <span class="jb-facts"><span>${T2.L("원서", "Apply")} <b>${esc17(opens(p, T2))}</b><span class="sr-only">,</span></span> <span>${T2.L("필요한 한국어", "Korean needed")} <b>${needKorean(p, T2)}</b></span></span></span></button><button type="button" class="jb-cmp" aria-pressed="${on}" data-action="studyCompare" data-id="${esc17(p.id)}"${full ? " disabled" : ""}>${on ? T2.L("비교에 담음", "In compare") : T2.L("비교", "Compare")}<span class="sr-only"> ${esc17(T2.pick(p.name))}</span></button></li>`;
-  };
-  const group = (cls, title, items, hint = "") => `<h2 class="jb-sec"><span class="${cls}">${title}</span> <b>${T2.L(`${items.length}개`, String(items.length))}</b>${hint ? ` ${hint}` : ""}</h2><ul class="jb-list">${items.map(card2).join("")}</ul>`;
-  let body2;
-  if (!list.length) {
-    body2 = `<section class="jb-card"><h2 class="jb-empty">${f === "fit" && !readyToCount(profile2, T2.programs) ? T2.L(`${T2.needWord} 넣으면 맞는 과정만 골라 볼 수 있어요.`, `Enter ${T2.needWord} to filter by fit.`) : f === "fit" ? T2.L("지금 조건에 맞는 과정이 아직 없어요.", "Nothing fits your conditions yet.") : T2.L("이 갈래의 과정은 아직 없어요.", "No programs in this category yet.")}</h2><p class="jb-empty-p">${T2.L("전체 목록에서 과정을 열면 무엇이 모자란지 볼 수 있어요.", "Open a program in the full list to see what is missing.")}</p><div class="sx-row2"><button type="button" class="sx-btn2" data-action="nav" data-page="cond">${T2.L("내 조건 보기", "My conditions")}</button><button type="button" class="sx-btn2" data-action="studyFilter" data-id="all">${T2.L("전체 보기", "Show all")}</button></div></section>`;
-  } else if (n === null) {
-    body2 = group("", T2.allExample ? T2.L("예시 과정", "Example programs") : T2.L("과정", "Programs"), list);
-  } else {
-    const ok = list.filter((p) => matchProgram(profile2, p, T2.rules).fits), lack = list.filter((p) => !matchProgram(profile2, p, T2.rules).fits);
-    let up = null;
-    for (let t2 = (profile2.topik ?? 0) + 1; t2 <= 6 && !up; t2++) {
-      const k = countFit(profile2, list, T2.rules, t2);
-      if (k !== null && k > ok.length) up = { t: t2, more: k - ok.length };
-    }
-    const hint = up && lack.length ? `<small>${T2.L(`TOPIK ${up.t}급이면 <b>+${up.more}개</b>`, `TOPIK ${up.t}: <b>+${up.more}</b>`)}</small>` : "";
-    const unchecked = ok.some((p) => matchProgram(profile2, p, T2.rules).items.some((i) => i.status === "check"));
-    body2 = (ok.length ? group("is-ok", unchecked ? T2.L("넣은 조건에는 맞아요", "Fits what you entered") : T2.L("조건이 맞아요", "Fits your conditions"), ok) : "") + (lack.length ? group("is-short", T2.L("모자란 것이 있어요", "Something is missing"), lack, hint) : "");
-  }
-  const bar2 = profile2.compare.length >= 2 ? `<div class="sx-cmpbar"><button type="button" class="sx-cta butter" data-action="nav" data-page="univCompare">${T2.L(`${profile2.compare.length}곳 나란히 보기`, `Compare ${profile2.compare.length} side by side`)} ${GO9}</button></div>` : profile2.compare.length === 1 ? `<p class="sx-fine">${T2.L("한 곳을 더 담으면 나란히 볼 수 있어요.", "Add one more to compare side by side.")}</p>` : "";
-  return `<div class="sx sx-wide jb jb-find">${findHero(T2, n, kicker)}
-${leadText ? `<p class="jb-lead">${leadText}</p>` : ""}${fresh2}
-${condCard(T2)}
-<div class="sx-chips" role="group" aria-label="${T2.L("거르기", "Filter")}">${chip("all", T2.L(`전체 ${T2.programs.length}`, `All ${T2.programs.length}`))}${chip("fit", T2.L("맞는 과정", "Fits me"))}${chip("language", T2.L("어학 과정", "Language"))}${chip("undergraduate", T2.L("학부", "Undergrad"))}</div>
-${body2}${bar2}${promise2(T2)}</div>`;
-}
 function financeMore(i, T2, visa) {
   const waiver = announcedRules(T2.rules, "finance-waiver")[0];
   const enter = i.mine === null ? `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("준비한 돈 넣기", "Enter my funds")}${NEXT2}</button>` : "";
@@ -13912,9 +13876,2145 @@ ${field2("sx-funds", "fundsWon", T2.L("준비한 돈", "Funds prepared"), T2.L("
 ${promise2(T2)}</div>`;
 }
 
+// experiences/path-app/home-feed.mjs
+var LEVEL_NAME = Object.freeze({
+  undergraduate: Object.freeze({ ko: "학부 신입학", en: "Undergraduate admission" }),
+  language: Object.freeze({ ko: "한국어 과정", en: "Korean language program" })
+});
+var split2 = (text2, pattern, rest) => {
+  const m = pattern.exec(text2);
+  return m ? [m[1], m[2] || rest] : [text2, rest];
+};
+function splitProgramName(program) {
+  const level2 = LEVEL_NAME[program.level];
+  const [uniKo2, nameKo] = split2(program.name.ko, /^(\S+대학교)\s*(.*)$/u, level2.ko);
+  const [uniEn, nameEn] = split2(program.name.en, /^(.+? University)(?!\s+[Oo][Ff]\b)\s*(.*)$/u, level2.en);
+  return { uni: { ko: uniKo2, en: uniEn }, name: { ko: nameKo, en: nameEn } };
+}
+function firstTermFee(program) {
+  if (Array.isArray(program.tuitionBySemester)) return Number.isFinite(program.tuitionBySemester[0]) ? program.tuitionBySemester[0] : null;
+  const terms2 = program.semestersPerYear, tuition = program.costs?.tuition;
+  return Number.isInteger(terms2) && terms2 > 0 && Number.isFinite(tuition) ? Math.round(tuition / terms2) : null;
+}
+function applyRoundsOf(program) {
+  const rounds = Array.isArray(program.applyRounds) ? program.applyRounds : [[program.applyOpens ?? null, program.applyCloses ?? null]];
+  return rounds.some(([opens2, closes]) => opens2 || closes) ? rounds.map(([opens2, closes]) => [opens2 ?? null, closes ?? null]) : [];
+}
+
+// experiences/path-app/view-text.mjs
+var VIEW_TEXT = Object.freeze({
+  // ── 틀: 머리줄, 메뉴, 더 보기 시트 ──
+  "nav.label": ["PATH 메뉴", "PATH menu"],
+  "nav.today": ["내 길", "My path"],
+  "nav.univ": ["대학", "Schools"],
+  "nav.path": ["서류", "Documents"],
+  "nav.practice": ["연습", "Practice"],
+  "nav.arrival": ["정착", "Settling in"],
+  "nav.explore": ["일자리", "Jobs"],
+  "nav.ask": ["물어보기", "Ask"],
+  "nav.more": ["더 보기", "More"],
+  "nav.news": ["소식", "News"],
+  "nav.me": ["내 정보", "Profile"],
+  "bar.home": ["SYNK PATH, 내 길로 가기", "SYNK PATH, go to My path"],
+  "bar.find": ["찾기", "Search"],
+  "bar.skip": ["본문으로 건너뛰기", "Skip to main content"],
+  "more.topik": ["한국어", "Korean"],
+  "more.edu": ["학력", "Education"],
+  "more.unset": ["아직 안 넣음", "Not added yet"],
+  "more.noTopik": ["급수 없음", "No TOPIK level"],
+  "more.change": ["내 조건 바꾸기", "Edit my details"],
+  "more.store": ["지금은 임시로 저장돼요. 로그인하면 다른 기기에서도 볼 수 있어요.", "Saved temporarily for now. Sign in to continue on your other devices."],
+  "fold.open": ["펼치기", "Show"],
+  "fold.close": ["접기", "Hide"],
+  "close": ["닫기", "Close"],
+  // ── 첫 화면: 목표 세 줄 가운데 하나를 누르면 바로 들어간다 ──
+  "ob.capTitle": ["한국 유학부터 첫 출근까지", "From studying in Korea to your first day at work"],
+  "ob.capSub": ["지금 할 일을 한 걸음씩 짚어 드려요.", "See what to do next, one step at a time."],
+  "ob.lead": ["하나를 누르면 바로 시작해요. 나중에 바꿀 수 있어요.", "Tap one to start right away. You can change it later."],
+  "ob.study": ["한국 유학을 준비하고 있어요", "I want to study in Korea"],
+  "ob.studySub": ["내 급수에 맞는 대학, 원서 마감, 낼 서류", "Schools for your TOPIK level, deadlines and documents"],
+  "ob.student": ["한국에서 공부하고 있어요", "I am studying in Korea now"],
+  "ob.studentSub": ["도착한 뒤 90일 동안 할 일, 체류 기한, 아르바이트", "Your first 90 days, visa dates and part-time work"],
+  "ob.job": ["한국에서 일하고 싶어요", "I want to work in Korea"],
+  "ob.jobSub": ["회사가 올린 공고, 일터에서 쓰는 한국어 연습", "Postings from companies and Korean practice for work"],
+  // ── 내 길: 다섯 걸음 ──
+  "road.label": ["한국 유학 다섯 걸음", "Five steps to Korea"],
+  "road.now": ["지금 단계", "You are here"],
+  "road.prev": ["앞 단계", "Earlier step"],
+  "road.next": ["다음 단계", "Coming up"],
+  "road.back": ["지금 단계로 돌아가기", "Back to your current step"],
+  "road.peek": ["이 단계 크게 보기", "View this step"],
+  "road.open": ["{step} 화면 열기", "Open {step}"],
+  "step.1": ["대학 고르기", "Choose a school"],
+  "step.2": ["원서와 서류", "Application documents"],
+  "step.3": ["입학 면접", "Admission interview"],
+  "step.3r": ["합격 발표", "Admission result"],
+  "step.4": ["도착 첫 72시간", "First 72 hours in Korea"],
+  "step.5": ["첫 출근", "First day at work"],
+  "step.1s": ["대학", "School"],
+  "step.2s": ["서류", "Documents"],
+  "step.3s": ["면접", "Interview"],
+  "step.3rs": ["발표", "Result"],
+  "step.4s": ["도착", "Arrival"],
+  "step.5s": ["출근", "Work"],
+  "s1.none": ["한국어 급수를 고르면 급수에 맞는 과정을 바로 보여 드려요.", "Choose your TOPIK level to see programs that fit your level."],
+  "s1.have": ["{p|을} 골랐어요. {term|이에요}.", "You chose {p}, {term}."],
+  "s2.before": ["원서 접수는 {range}예요. 그 전에 서류를 다 챙겨 두면 첫날 바로 낼 수 있어요.", "Applications are open {range}. Get your documents ready early so you can apply on day one."],
+  "s2.open": ["원서 접수 중이에요. {date}까지 내야 해요.", "Applications are open now. Apply by {date}."],
+  "s2.none": ["원서와 함께 낼 서류를 미리 챙겨 둬요.", "Gather the documents you need for your application."],
+  "s3.interview": ["{date}에 면접을 봐요.", "The interview is on {date}."],
+  "s3.result": ["{date}에 결과가 나오고 {pay}까지 등록금을 내야 해요.", "Results come out on {date}. Tuition is due by {pay}."],
+  "s3.resultOnly": ["{date}에 결과가 나와요.", "Results come out on {date}."],
+  "s3.none": ["면접과 합격 발표 날짜는 대학이 알려 줘요.", "The school will share the interview and result dates."],
+  "s3.noneR": ["합격 발표 날짜는 대학이 알려 줘요.", "The school will share the result date."],
+  "s4.text": ["도착하고 3일 안에 할 일이 {n}가지예요. 유심과 교통카드, 숙소 확인서와 긴급번호부터 챙겨요.", "There are {n} things to do in your first three days. Start with a SIM card, a transit card, proof of where you live and emergency numbers."],
+  "s5.student": ["아르바이트를 시작하기 전에 시간제 취업 허가를 받아야 해요.", "You need a part-time work permit before you start a part-time job."],
+  "s5.job": ["회사가 직접 올린 공고를 보고, 일터에서 쓰는 한국어를 미리 말해 봐요.", "See postings straight from companies and practice the Korean you will need at work."],
+  "go.univ": ["대학과 과정 보기", "See schools and programs"],
+  "go.path": ["서류 챙기러 가기", "Go to my documents"],
+  "go.practice": ["면접 연습하러 가기", "Practice the interview"],
+  "go.arrival": ["도착한 뒤 할 일 보기", "See what to do after you arrive"],
+  "go.explore": ["일자리 보기", "See jobs"],
+  "go.prepare": ["준비 일정 모두 보기", "See the full schedule"],
+  // 유학 준비, 과정 있음
+  "today.mine": ["내가 고른 과정", "My program"],
+  "today.applied": ["원서를 냈어요", "Applied"],
+  "today.days": ["일", "{n|day|days}"],
+  "docs.apply": ["원서와 함께 낼 서류", "Documents for your application"],
+  "docs.left": ["{n}개 가운데 {m}개 남았어요", "{m} of {n} left"],
+  "docs.all": ["다 챙겼어요", "All ready"],
+  "docs.got": ["챙긴 서류 {n}개", "{n} {n|document|documents} ready"],
+  "docs.see": ["서류 모두 보기", "See all documents"],
+  "after.h": ["원서를 낸 뒤", "After you apply"],
+  "after.src": ["{uni} 모집요강 기준", "Dates from the {uni} guide"],
+  "after.docs": ["서류 마감", "Document deadline"],
+  "after.interview": ["입학 면접", "Interview"],
+  "after.result": ["합격 발표", "Results"],
+  "after.pay": ["등록금 마감", "Tuition due"],
+  "after.letter": ["표준입학허가서", "Admission letter"],
+  "after.originals": ["원본 서류 마감", "Originals due"],
+  "after.start": ["수업 시작", "Classes start"],
+  "days.left": ["{n}일 남았어요", "{n} {n|day|days} left"],
+  "days.today": ["오늘이에요", "Today"],
+  "days.past": ["지남", "Passed"],
+  "news.h": ["새 소식", "Latest news"],
+  "news.src": ["공식 공지 내용이에요", "Based on official notices"],
+  "news.new": ["새 글", "New"],
+  "news.all": ["소식 모두 보기", "See all news"],
+  "checked": ["{date} 확인", "Checked {date}"],
+  "dock.ics": ["마감을 달력에 넣기", "Add the deadline to my calendar"],
+  "dock.guide": ["모집요강 원문", "Original guide"],
+  // 고른 과정의 접수가 끝남
+  "road.closed": ["이번 원서 접수는 끝났어요", "Applications for this intake have closed"],
+  "closed.sub": ["{date}에 끝났어요. 다음 모집은 대학 공지에서 확인해 주세요.", "Applications closed on {date}. See the school website for the next intake."],
+  "closed.open": ["접수 중이거나 곧 열리는 과정", "Programs open now or opening soon"],
+  // 목표를 정하지 않음
+  "where.cap": ["다섯 걸음 가운데 지금 어디인지 알려 주시면 그 걸음부터 열어 드려요.", "Tell us where you are and we will open My path at that step."],
+  "where.h": ["지금 어디쯤이세요?", "Where are you now?"],
+  "where.lead": ["하나를 누르면 그 걸음부터 보여 드려요.", "Tap one to start from that step."],
+  // 유학 준비, 과정 없음
+  "level.h": ["한국어 급수가 어떻게 되세요?", "What is your TOPIK level?"],
+  "level.help": ["한국어능력시험(TOPIK) 급수는 1급부터 6급까지 있고 6급이 가장 높아요.", "TOPIK levels run from 1 to 6. Level 6 is the highest."],
+  "level.group": ["내 한국어능력시험 급수", "My TOPIK level"],
+  "level.unknown": ["모름", "Not sure"],
+  "level.none": ["없음", "None"],
+  "level.n": ["{n}급", "Level {n}"],
+  "level.list": ["급수에 맞는 과정", "Programs that fit your level"],
+  "level.listAll": ["살펴볼 수 있는 과정", "Programs to explore"],
+  "level.pick": ["누르면 그 과정으로 준비를 시작해요", "Tap one to start preparing for it"],
+  "level.cond": ["내 조건 모두 넣기", "Add all my details"],
+  // 유학 중
+  "stay.askH": ["한국에 언제 도착하세요?", "When do you arrive in Korea?"],
+  "stay.askLead": ["날짜를 넣으면 도착한 뒤 90일 동안 할 일의 기한을 알려 드려요. 이미 도착했다면 도착한 날을 넣어 주세요.", "Enter the date to see the deadlines for your first 90 days. If you are already here, enter the day you arrived."],
+  "stay.next": ["가장 가까운 기한", "Your next deadline"],
+  "stay.until": ["{what}까지", "until {what}"],
+  "stay.by": ["{date}까지 해야 해요.", "Do this by {date}."],
+  "stay.clear": ["기한이 있는 일은 다 했어요", "Everything with a deadline is done"],
+  "stay.more": ["함께 챙길 날짜", "Other dates to watch"],
+  // 취업 준비
+  "work.h": ["회사가 새로 올린 공고", "New postings from companies"],
+  "work.lead": ["지원은 회사 채용 페이지에서 직접 해요.", "Apply directly on the company’s careers page."],
+  "work.count": ["공고 {n}건", "{n} {n|posting|postings}"],
+  "work.all": ["공고 모두 보기", "See all postings"],
+  "work.practice": ["일터에서 쓰는 한국어 연습", "Practice Korean for work"],
+  "work.practiceLead": ["장면 속 손님과 동료에게 소리 내어 말해 봐요.", "Speak out loud to the guests and coworkers in each scene."],
+  // ── 대학: 사진 글과 숫자 ──
+  "u.title": ["대학과 과정", "Schools and programs"],
+  "u.kindLang": ["어학 과정, {city}", "Korean language program, {city}"],
+  "u.kindUg": ["학부 과정, {city}", "Undergraduate program, {city}"],
+  "u.mineCity": ["내가 고른 과정, {city}", "My program, {city}"],
+  "fit.full": ["내 조건이 모두 맞아요.", "You meet all requirements."],
+  "fit.ok": ["한국어 급수와 학력이 맞아요.", "Your TOPIK level and education fit."],
+  "fit.noLevel": ["한국어 급수는 필요 없고, 학력이 맞아요.", "No TOPIK level is needed, and your education fits."],
+  "fit.unknown": ["조건을 넣으면 바로 맞춰 봐요.", "Add your details to see if you fit."],
+  "fit.miss": ["{what|이} 부족해요.", "Below required {what}."],
+  "fit.term": ["{term|이에요}.", "For the {term}."],
+  "stat.end": ["끝", "Closed"],
+  "stat.endSub": ["이번 접수", "This intake"],
+  "stat.until": ["{what}까지", "until {what}"],
+  "stat.close": ["원서 마감", "applications close"],
+  "stat.open": ["접수 시작", "applications open"],
+  "stat.closeN": ["{n}차 원서 마감", "round {n} closes"],
+  "stat.fee": ["한 학기 등록금", "Tuition per semester"],
+  "stat.level": ["한국어 급수", "TOPIK level"],
+  "stat.levelN": ["{n}급 이상", "TOPIK {n}+"],
+  "stat.levelNo": ["필요 없음", "Not required"],
+  // 급수 한 문장과 목록
+  "say.unset": ["아래에서 급수를 고르면 맞는 과정을 짚어 드려요.", "Pick a TOPIK level below to see programs that fit."],
+  "say.all": ["TOPIK {n}급이면 {all} 과정 모두 급수가 맞아요.", "TOPIK level {n} fits all {total} programs."],
+  "say.some": ["TOPIK {n}급이면 {all} 과정 가운데 {k} 곳은 급수가 맞아요.", "TOPIK level {n} fits {fit} of {total} programs."],
+  "say.none": ["TOPIK {n}급으로 지원할 수 있는 과정이 없어요.", "No program here accepts TOPIK level {n}."],
+  "say.noAll": ["{all} 과정 모두 급수가 필요 없어요.", "None of the {total} programs need a TOPIK level."],
+  "say.noSome": ["{all} 과정 가운데 {k} 곳은 급수가 필요 없어요.", "{fit} of {total} programs do not need a TOPIK level."],
+  "say.noNone": ["급수가 없으면 지원할 수 있는 과정이 없어요.", "Every program here needs a TOPIK level."],
+  "say.change": ["바꾸기", "Change"],
+  "list.mine": ["내가 고른 과정", "My program"],
+  "list.rest": ["다른 과정", "Other programs"],
+  "list.all": ["과정", "Programs"],
+  "list.fee": ["한 학기 등록금", "Tuition per semester"],
+  "list.due": ["원서 마감", "Deadline"],
+  "list.empty": ["지금 보여 드릴 과정이 없어요.", "There are no programs to show right now."],
+  "due.end": ["접수 끝", "Closed"],
+  // 좁은 마감 칸에서 「접수」와 「시작」 사이가 아니라 날짜 뒤에서 줄이 바뀌게 붙지 않는 빈칸을 둔다
+  "due.from": ["{date} 접수 시작", "Opens {date}"],
+  "due.today": ["오늘까지", "Today"],
+  "due.left": ["{n}일 남음", "{n} {n|day|days} left"],
+  "due.open": ["접수 중", "Open now"],
+  "due.check": ["일정 확인 필요", "Check dates"],
+  "due.close": ["{date} 마감", "Closes {date}"],
+  "row.need": ["TOPIK {n}급 이상 필요", "TOPIK level {n}+ needed"],
+  "row.needNo": ["급수 없어도 돼요", "No TOPIK needed"],
+  "row.lack": ["{what} 부족", "{what} not enough"],
+  // 위 두 줄(fit.miss, row.lack)의 {what}에 들어가는 말. 문구를 확정할 때 함께 보인 그대로다.
+  "lack.topik": ["한국어", "Korean level"],
+  "lack.education": ["학력", "education"],
+  "lack.grade": ["성적", "grades"],
+  "lack.finance": ["준비한 돈", "funds"],
+  "row.picked": ["비교에 넣음", "In comparison"],
+  // 펼친 자세히
+  "more.fit": ["내 조건과 맞춰 보기", "How you fit"],
+  "more.fitN": ["{n}가지 가운데 {k}가지 맞음", "{k} of {n} fit"],
+  "more.cost": ["한 해 비용", "Cost per year"],
+  "more.costSub": ["대학이 안내한 금액만 더했어요", "Includes only costs the university lists"],
+  "more.costSum": ["첫해 합계", "First-year total"],
+  "more.costNone": ["대학 안내 없음", "Not listed"],
+  // 비용 줄의 이름과 빠진 비용 한 줄은 지금 대학 자세히 화면(study-ui)의 글을 그대로 옮겼다. 새 겉이 그 화면을 대신한다.
+  "cost.tuition": ["등록금", "Tuition"],
+  "cost.tuitionLang": ["수업료", "Tuition"],
+  "cost.dorm": ["기숙사", "Dormitory"],
+  "cost.living": ["생활비", "Living costs"],
+  "cost.scholar": ["장학금", "Scholarship"],
+  "cost.missing": ["합계에는 {what|이} 빠져 있어요.", "The total does not include {what}."],
+  "cost.and": ["{a|과} {b}", "{a} or {b}"],
+  "cost.dormName": ["기숙사비", "dormitory fees"],
+  "cost.livingName": ["생활비", "living costs"],
+  "more.rounds": ["접수 일정", "Application dates"],
+  "more.round": ["{n}차 접수", "Round {n}"],
+  "more.roundOne": ["접수", "Applications"],
+  "more.roundEnd": ["끝남", "Closed"],
+  "more.sch": ["신입생 장학금", "Scholarships for new students"],
+  "more.schUnset": ["급수를 넣으면 내가 받을 금액을 짚어 드려요", "Add your TOPIK level to see yours"],
+  "more.schMine": ["내 급수에 맞는 줄이 굵게 보여요", "Your TOPIK level is shown in bold"],
+  "more.schNone": ["지금 급수로 받는 장학금은 없어요", "No scholarship for your TOPIK level"],
+  "sch.level": ["TOPIK {n}급 이상", "TOPIK level {n} or higher"],
+  "sch.all": ["신입생 모두", "All new students"],
+  "sch.off": ["첫 {n}학기 동안 {won}씩 덜 내요", "{won} off each of your first {n} semesters"],
+  "sch.offFirst": ["첫 학기 등록금에서 {won} 덜 내요", "{won} off your first semester"],
+  "more.full": ["과정 자세히 보기", "Full program details"],
+  "act.choose": ["이 과정으로 준비하기", "Prepare for this program"],
+  "act.ics": ["마감을 달력에 넣기", "Add the deadline to my calendar"],
+  "act.compare": ["비교에 넣기", "Add to comparison"],
+  "act.uncompare": ["비교에서 빼기", "Remove from comparison"],
+  "u.note1": ["대학이 공개한 모집 요강을 {date}에 확인했어요.", "From public university admission guides, checked on {date}."],
+  "u.note2": ["맞춰 본 결과는 참고용이에요. 입학은 대학이 정하고, 비자는 한국 대사관과 출입국사무소가 정해요.", "This check is for reference only. The university decides admission, and the Korean embassy and immigration office decide your visa."],
+  "u.photo": ["실제 캠퍼스 사진을 바탕으로 AI가 다시 그린 그림이에요.", "An AI image based on a real photo of the campus."],
+  "u.photoBy": ["원본 사진", "Original photo"],
+  // 비교
+  "cmp.title": ["과정 비교", "Compare programs"],
+  "cmp.n": ["고른 과정 {n}개", "{n} programs chosen"],
+  "cmp.cost": ["비용", "Cost"],
+  "cmp.need": ["조건", "Conditions"],
+  "cmp.when": ["일정", "Schedule"],
+  "cmp.sch": ["내 급수로 받는 장학금", "Scholarship at my level"],
+  "cmp.korean": ["한국어 급수", "TOPIK level"],
+  "cmp.fit": ["내 조건", "How I fit"],
+  "cmp.due": ["다음 마감", "Next deadline"],
+  "cmp.low": ["첫해에 가장 적게 드는 곳", "Lowest first-year cost"],
+  "cmp.lowFee": ["한 학기 등록금이 가장 적은 곳", "Lowest tuition per semester"],
+  "cmp.say": ["{p}보다 첫해에 {won} 덜 들어요.", "Costs {won} less than {p} in the first year."],
+  "cmp.sayFee": ["{p}보다 한 학기에 {won} 덜 들어요.", "Costs {won} less than {p} per semester."],
+  "cmp.lowKnown": ["생활비 빼고 가장 덜 드는 곳", "Lowest cost without living expenses"],
+  "cmp.sayKnown": ["생활비를 빼면 {p}보다 첫해에 {won} 덜 들어요.", "Costs {won} less than {p} in the first year, excluding living expenses."],
+  "cmp.same": ["{p|과} 비용이 같아요.", "Costs the same as {p}."],
+  "cmp.more": ["하나 더 고르면 비교할 수 있어요", "Add one more to compare"],
+  "cmp.ready": ["비교할 과정 {n}개", "{n} programs to compare"],
+  "cmp.clear": ["비우기", "Clear"],
+  "cmp.go": ["비교하기", "Compare"],
+  "cmp.back": ["목록으로", "Back to the list"],
+  "cmp.note": ["첫해 합계에는 대학이 안내한 금액만 더했어요. 가장 적은 금액은 굵게 보여요.", "The first-year total includes only costs the university lists. The lowest amount is in bold."],
+  // ── 서류 ──
+  "d.group": ["서류 묶음 {i}/{n}", "Set {i} of {n}"],
+  "d.apply": ["원서와 함께 낼 서류", "With your application"],
+  "d.admitted": ["합격 뒤에 낼 서류", "After you are admitted"],
+  "d.visa": ["비자 서류", "For your visa"],
+  "d.applyWhen": ["접수할 때 함께 내요", "Submit these when you apply"],
+  "d.admittedWhen": ["합격하면 더 내요", "Submit these once you are admitted"],
+  "d.visaWhen": ["비자를 신청할 때 내요", "Submit these when you apply for a visa"],
+  "d.count": ["{n}개", "{n}"],
+  "d.some": ["{n}개 가운데 {m}개 챙겼어요", "{m} of {n} ready"],
+  "d.unit": ["개", ""],
+  "d.leftWord": ["남았어요", "left"],
+  "d.only": ["해당하는 사람만 내는 서류가 {n}개 더 있어요.", "Some applicants need {n} more {n|document|documents}."],
+  "d.onlyH": ["해당하는 사람만", "For some applicants"],
+  "d.mark": ["챙겼어요", "Ready"],
+  "d.unmark": ["챙긴 표시 풀기", "Mark as not ready"],
+  "d.markLabel": ["{doc} 챙김 표시", "{doc} ready"],
+  "d.submit": ["내는 법", "Submit as"],
+  "d.note": ["알아 둘 것", "Good to know"],
+  "d.askWho": ["서류가 헷갈리면 {who}에 물어보세요.", "If a document is unclear, ask {who}."],
+  "d.mine": ["「챙겼어요」는 내가 해 둔 표시예요. 대학이나 한국비자신청센터가 확인한 것은 아니에요.", "“Ready” is your own note. The university and visa center have not checked it."],
+  "d.emptyCap": ["과정을 먼저 골라 주세요", "Choose a program first"],
+  "d.emptyK": ["아직 고른 과정이 없어요", "No program chosen yet"],
+  "d.emptyLead": ["과정을 고르면 원서와 함께 낼 서류, 합격 뒤에 낼 서류, 비자 서류를 나눠 보여 드려요.", "Choose a program to see documents you need when you apply, after admission, and for a visa."],
+  "d.visaHidden": ["비자 서류는 몽골 국적으로 몽골에서 신청할 때만 보여 드려요. 다른 나라라면 그 나라의 한국 대사관에서 확인해 주세요.", "We show visa documents only for Mongolian citizens who apply in Mongolia. For other countries, check with the Korean embassy there."],
+  "d.visaPick": ["국적과 신청하는 나라 고르기", "Choose nationality and country"],
+  // ── 연습 ──
+  "p.title": ["연습 장면", "Practice scenes"],
+  "p.lead": ["장면 속 상대에게 한국어로 소리 내어 말해 봐요", "Speak Korean out loud to the person in each scene"],
+  "p.qN": ["면접 질문", "Interview questions"],
+  "p.min": ["대략 걸리는 시간", "Estimated time"],
+  "p.clips": ["짧은 영상", "Video clips"],
+  "p.voice": ["소리 내어 말하기", "Speak out loud"],
+  "p.how": ["연습 방법", "How you practice"],
+  "p.unitQ": ["개", ""],
+  "p.unitMin": ["분", "min"],
+  "p.unitClip": ["편", ""],
+  "p.questions": ["{scene} 질문", "{scene} questions"],
+  "p.follow": ["답에 따라 이어지는 질문이 달라져요.", "Follow-up questions change with your answers."],
+  "p.done": ["다녀왔어요", "Done"],
+  "p.doneN": ["일터 {n}곳 가운데 {m}곳을 다녀왔어요.", "{m} of {n} workplaces done."],
+  "p.doneNote": ["다녀온 표시는 이 브라우저에만 남아요.", "This stays only in this browser."],
+  "p.phrase": ["일터에서 쓰는 표현 듣기", "Listen to workplace phrases"],
+  "p.interview": ["입학 면접", "Admission interview"],
+  "p.hotel": ["호텔 프런트", "Hotel front desk"],
+  "p.trade": ["무역 오피스", "Export trade office"],
+  "p.medical": ["병원 코디네이터", "Medical coordinator"],
+  "p.kbeauty": ["K뷰티 매장", "K Beauty store"],
+  "p.cafe": ["스페셜티 카페", "Specialty cafe"],
+  "p.startup": ["IT 스타트업", "IT startup office"],
+  "p.airport": ["인천공항 체크인", "Incheon Airport counter"],
+  "p.goInterview": ["면접 연습 시작하기", "Start interview practice"],
+  "p.goHotel": ["호텔 프런트 체험하기", "Try the front desk"],
+  "p.goTrade": ["무역 사무실 체험하기", "Try the trading office"],
+  "p.goMedical": ["국제진료실 체험하기", "Try the clinic"],
+  "p.goKbeauty": ["뷰티 매장 체험하기", "Try the beauty store"],
+  "p.goCafe": ["카페 체험하기", "Try the cafe"],
+  "p.goStartup": ["스타트업 체험하기", "Try the startup"],
+  "p.goAirport": ["공항 카운터 체험하기", "Try the check-in counter"],
+  "p.interviewDesc": ["실제 입학 면접 질문 여섯 가지를 면접관 앞에서 미리 연습해요.", "Rehearse six real admission interview questions in front of interviewers."],
+  "p.hotelDesc": ["서울 5성급 호텔 로비에서 손님 세 분을 직접 말로 응대해요.", "Greet three guests by voice in the lobby of a five-star Seoul hotel."],
+  "p.tradeDesc": ["서울 강남 무역 사무실에서 바이어 응대와 발주 업무를 연습해요.", "Handle buyers and purchase orders in a trading office in Gangnam, Seoul."],
+  "p.medicalDesc": ["서울 강남 국제진료실에서 외국인 환자 접수와 차트 확인, 통역 연결을 연습해요.", "Verify charts, calm upset patients and arrange interpretation at a Gangnam clinic."],
+  "p.kbeautyDesc": ["서울 성수 뷰티 매장에서 민감성 피부 상담과 면세 처리를 연습해요.", "Handle sensitive-skin ingredient checks and tax-free checkout in Seongsu."],
+  "p.cafeDesc": ["서울 연남동 카페에서 우유 알레르기 대처, 빠진 주문 처리, 원두 포장을 연습해요.", "Handle oat-milk allergy swaps, missing orders and bean pickups at a Seoul roastery."],
+  "p.startupDesc": ["서울 성수 스타트업에서 아침 회의와 출시 전 오류 대응, 시연 준비를 연습해요.", "Handle standup spec checks, pre-release bug fixes and demo prep at a Seongsu studio."],
+  "p.airportDesc": ["인천공항 체크인 카운터에서 보조배터리 분리 안내, 환승 문제 해결, VIP 수속을 연습해요.", "Handle power-bank checks, urgent transfer fixes and VIP boarding at Incheon Airport."],
+  // 입학 면접의 세 갈래. 한국어 이름과 첫 질문은 면접 연습 쪽(interview-shape의 TRACKS) 글 그대로이고 시험이 같은지 본다.
+  "iv.motive": ["지원한 이유", "Why you applied"],
+  "iv.study": ["공부할 계획", "Study plan"],
+  "iv.life": ["한국 생활", "Life in Korea"],
+  "iv.motiveQ": ["우리 학교에 지원한 이유를 말씀해 주세요.", "Tell us why you applied to our school."],
+  "iv.studyQ": ["입학하면 무엇을 어떻게 공부하고 싶습니까?", "What do you want to study once you start, and how?"],
+  "iv.lifeQ": ["한국에서 혼자 생활할 때 가장 신경 쓸 것은 무엇입니까?", "What will you focus on most while living on your own in Korea?"],
+  // ── 정착 ──
+  "a.over": ["도착과 정착", "Arriving and settling in"],
+  "a.title": ["도착한 뒤 할 일", "After you arrive"],
+  "a.n": ["이때 할 일이 {n}가지예요.", "There {n|is|are} {n} {n|thing|things} to do."],
+  "a.some": ["이때 할 일 {n}가지 가운데 {m}가지가 남았어요.", "{m} of {n} left to do."],
+  "a.done": ["다 했어요.", "All done."],
+  "a.count": ["{n}가지", "{n}"],
+  "a.left": ["{n}가지 가운데 {m}가지 남았어요", "{m} of {n} left"],
+  "a.on": ["{date} 도착 기준 기한이에요.", "Based on your arrival on {date}."],
+  "a.off": ["도착 날짜를 넣으면 도착한 날부터 세는 기한을 알려 드려요.", "Add your arrival date to see deadlines based on that date."],
+  "a.src": ["법무부 하이코리아 등 공식 안내 기준이에요", "From official guides such as HiKorea"],
+  "a.settle": ["체류 기간과 일하는 시간", "Stay dates and work hours"],
+  "a.settleSub": ["TOPIK 성적과 체류 기간이 끝나는 날, 아르바이트 시간을 챙겨요", "Track your part-time hours and when your TOPIK score and stay expire"],
+  // ── 일자리 ──
+  "j.over": ["일자리", "Jobs"],
+  "j.cap": ["회사가 직접 올린 공고만 모았어요", "Only postings directly from companies"],
+  "j.capSub": ["{who} 공식 채용 페이지에서 바로 지원해요.", "Apply on the official careers pages of {who}."],
+  "j.loading": ["공고를 불러오고 있어요", "Loading postings"],
+  "j.error": ["공고를 불러오지 못했어요", "We could not load postings right now"],
+  "j.errorSub": ["잠시 뒤에 다시 해 보세요.", "Please try again in a moment."],
+  "j.retry": ["다시 시도", "Try again"],
+  "j.at": ["마지막으로 확인한 때", "Last checked"],
+  "j.visa": ["비자 지원은 공고마다 달라요. 원문에서 꼭 확인하세요.", "Visa support varies by posting. Always check the original."],
+  "j.find": ["회사나 공고 이름으로 찾기", "Search by company or job title"],
+  "j.all": ["전체", "All"],
+  "j.saved": ["저장", "Saved"],
+  "j.noMatch": ["맞는 공고가 없어요. 다른 낱말로 찾아보세요.", "No postings match. Try another word."],
+  "j.name": ["원래 공고 이름", "Original title"],
+  "j.place": ["근무지", "Location"],
+  "j.placeMore": ["{place} 외 {n}곳", "{place} and {n} more"],
+  "j.edited": ["공고 수정", "Posting updated"],
+  "j.editedAt": ["{date} 수정", "updated {date}"],
+  "j.unknown": ["적혀 있지 않아요", "Not stated"],
+  "j.check": ["지원 전에 확인할 것", "Check before you apply"],
+  "j.checkText": ["외국인이 지원할 수 있는지, 비자를 도와주는지, 언제 마감하는지는 원문에서 확인하세요.", "Check the original posting for visa support, the deadline, and whether foreigners can apply."],
+  "j.open": ["원문 공고 열기", "Open the original posting"],
+  "j.openS": ["원문", "Original"],
+  "j.save": ["저장", "Save"],
+  "j.savedOn": ["저장했어요", "Saved"],
+  "j.prepare": ["지원 글 쓰기", "Write my application"],
+  "j.practice": ["연습용 예시로 써 보기", "Try with a practice example"],
+  // ── 물어보기: 모집 요강에서 바로 찾기(AI를 부르지 않는다) ──
+  "q.cap": ["공식 자료에서 근거를 찾아요", "Answers backed by official guides"],
+  "q.capSub": ["찾은 문장마다 공식 원문을 달아요.", "Every line links to its official source."],
+  "q.h": ["공식 자료에서 찾기", "Search the guides"],
+  "q.lead": ["로그인하지 않아도 돼요. 쓴 글은 밖으로 보내지 않아요.", "No sign-in needed. What you type is not sent anywhere."],
+  "q.place": ["궁금한 것을 써 보세요", "Type your question"],
+  "q.label": ["질문", "Question"],
+  "q.send": ["찾기", "Search"],
+  "q.ex1": ["{p|은} 한국어 몇 급이 필요해요?", "What TOPIK level does {p} need?"],
+  "q.ex2": ["잔고 증명은 얼마나 있어야 해요?", "How much do I need in my bank account?"],
+  "q.ex3": ["졸업증명서에 아포스티유가 필요해요?", "Does my graduation certificate need an apostille?"],
+  "q.ex4": ["외국에 있으면 면접은 어떻게 봐요?", "How do I take the interview from abroad?"],
+  "q.inGuide": ["모집 요강에 이렇게 적혀 있어요", "The admissions guide says"],
+  "q.inNotice": ["공식 안내에 이렇게 적혀 있어요", "The official guide says"],
+  "q.none": ["공식 자료에서 답이 되는 문장을 찾지 못했어요. 대학 이름이나 서류 이름을 넣어 다시 찾아보세요.", "We could not find a line that answers this. Try adding a school or document name."],
+  "q.more": ["다른 근거 {n}개 더 보기", "See {n} more {n|source|sources}"],
+  "q.topik": ["TOPIK은 한국어능력시험이에요. 6급이 가장 높아요.", "TOPIK is the Test of Proficiency in Korean. Level 6 is the highest."],
+  "q.official": ["공식 원문", "Official source"],
+  "q.inApp": ["PATH에서 보기", "See in PATH"],
+  "q.promise": ["입학과 비자는 대학과 정부 기관이 정해요.", "Universities and governments decide admission and visas."],
+  "q.asked": ["이 탭에서 물어본 것", "Asked in this tab"],
+  "q.count": ["근거 {n}개", "{n} {n|source|sources}"],
+  "q.ai": ["더 자세한 답은 아래에서 AI에게 물어보세요.", "For a fuller answer, ask the AI below."],
+  // ── 되돌리기 알림 ──
+  "t.ready": ["{doc|을} 챙겼어요", "{doc} is ready"],
+  "t.readyLeft": ["{doc|을} 챙겼어요. {n}개 남았어요", "{doc} is ready. {n} left"],
+  "t.readyAll": ["원서와 함께 낼 서류를 다 챙겼어요", "All your application documents are ready"],
+  "t.unready": ["{doc|을} 남은 서류로 돌렸어요", "{doc} is back on your list"],
+  "t.applied": ["원서를 냈다고 표시했어요", "Marked as applied"],
+  "t.unapplied": ["원서를 냈다는 표시를 지웠어요", "Unmarked as applied"],
+  "t.choose": ["내 길을 {p|으로} 바꿨어요", "Set your path to {p}"],
+  "t.unchoose": ["{p} 준비를 멈췄어요", "Stopped preparing for {p}"],
+  "t.level": ["한국어 급수를 {v|으로} 했어요", "Set your TOPIK level to {v}"],
+  "t.levelOff": ["한국어 급수를 지웠어요", "Cleared your TOPIK level"],
+  "t.cond": ["내 조건을 바꿨어요", "Updated your conditions"],
+  "t.compareOn": ["{p|을} 비교에 넣었어요", "Added {p} to your comparison"],
+  "t.compareOff": ["{p|을} 비교에서 뺐어요", "Removed {p} from your comparison"],
+  "t.compareFull": ["비교는 세 과정까지예요. 하나를 빼고 넣어 주세요", "You can compare 3 programs. Remove one first"],
+  "t.compareClear": ["비교할 과정을 비웠어요", "Cleared your comparison"],
+  "t.jobOn": ["공고를 저장했어요", "Posting saved"],
+  "t.jobOff": ["저장한 공고에서 뺐어요", "Removed from saved postings"],
+  "t.ics": ["{what} 날짜를 달력 파일로 받았어요", "Saved a calendar file for {what}"],
+  "t.copied": ["링크를 복사했어요", "Link copied"],
+  "t.undo": ["되돌리기", "Undo"],
+  "t.undone": ["되돌렸어요", "Undone"],
+  "t.undoStale": ["그사이 내용이 바뀌어서 되돌리지 않았어요", "It changed in the meantime, so nothing was undone"],
+  "t.undoBlocked": ["지금은 저장할 수 없어서 되돌리지 못했어요", "We cannot save right now, so nothing was undone"],
+  "t.storeFail": ["이 기기에 저장하지 못했어요. 이 탭을 닫으면 고른 것이 사라져요.", "We could not save on this device. Your choices will be lost when you close this tab."],
+  // ── 찾기 창, 오른쪽 클릭 메뉴, 단축키 ──
+  "find.title": ["찾기", "Search"],
+  "find.place": ["대학, 서류, 할 일 찾기", "Search schools, documents and tasks"],
+  "find.none": ["찾은 결과가 없어요. 대학이나 서류 이름으로 찾아보세요.", "No results. Try a school or document name."],
+  "find.pick": ["고르기", "Select"],
+  "find.open": ["열기", "Open"],
+  "find.ask": ["「{q}」 물어보기", "Ask “{q}”"],
+  "find.gScreen": ["화면", "Screens"],
+  "find.gUniv": ["대학과 과정", "Schools and programs"],
+  "find.gDoc": ["서류", "Documents"],
+  "find.gScene": ["연습", "Practice"],
+  "find.gTask": ["도착과 정착", "Settling in"],
+  "find.gNews": ["소식", "News"],
+  "find.gJob": ["일자리", "Jobs"],
+  "find.gGuide": ["모집 요강", "Admissions guides"],
+  "menu.label": ["이 항목 메뉴", "Item actions"],
+  "menu.detail": ["자세히 보기", "Show details"],
+  "menu.less": ["간단히 보기", "Hide details"],
+  "menu.source": ["공식 자료 열기", "Open official source"],
+  "menu.copy": ["링크 복사", "Copy link"],
+  "keys.title": ["단축키", "Keyboard shortcuts"],
+  "keys.screens": ["화면 바꾸기(내 길부터 물어보기까지)", "Switch screens, from My path to Ask"],
+  "keys.rows": ["목록 위아래로 이동하기", "Move up and down the list"],
+  "keys.mark": ["챙김, 비교, 저장 표시하거나 풀기", "Mark ready, compare, save or clear"],
+  "keys.enter": ["상세 내용 열고 닫기", "See or hide details"],
+  "keys.side": ["걸음, 묶음, 과정, 장면 넘기기", "Go to the next step, set, program or scene"],
+  "keys.undo": ["방금 한 일 되돌리기", "Undo the last action"],
+  "keys.find": ["찾기", "Search"],
+  "keys.esc": ["닫거나 지금 단계로 돌아오기", "Close or go back to your current step"],
+  "keys.off": ["한 글자 단축키 끄기", "Turn off single-key shortcuts"],
+  "keys.on": ["한 글자 단축키 켜기", "Turn on single-key shortcuts"],
+  // ── 깊은 화면의 사진 글 ──
+  "deep.prepare": ["준비 일정", "Schedule"],
+  "deep.cond": ["내 조건", "My conditions"],
+  "deep.translate": ["번역 초안", "Translation draft"],
+  "deep.doccheck": ["서류 점검", "Document check"],
+  "deep.settle": ["내 날짜", "My dates"],
+  "deep.care": ["주간 안부", "Weekly check-in"],
+  "deep.detail": ["공고 자세히", "Posting details"],
+  "deep.editor": ["지원 글 쓰기", "Write my application"],
+  "deep.ladder": ["일자리까지 남은 칸", "Your path to working in Korea"],
+  "deep.askBrief": ["사람에게 연결", "Connect to a person"],
+  "deep.help": ["도움 받기", "Get help"],
+  "deep.studyConsent": ["계정에 저장", "Save to account"],
+  // ── 내 정보 ──
+  "me.where": ["지금 있는 곳", "Where you are now"],
+  "me.goal": ["내 목표", "My goal"],
+  "me.photo": ["사진 안내", "About the photos"],
+  "me.photoText": ["캠퍼스 사진은 아래 원본을 바탕으로 AI가 다시 그렸어요. 계절과 빛은 실제와 다를 수 있어요.", "The campus images were redrawn by AI from the photos below. The season and light may differ in real life."],
+  // ── 사진 대체 글 ──
+  "alt.campus": ["봄 아침, 대학 건물로 걸어가는 학생의 뒷모습", "A student walking toward a university building on a spring morning"],
+  "alt.wku": ["봄 아침, 원광대학교 캠퍼스로 걸어가는 학생의 뒷모습", "A student walking into the Wonkwang University campus on a spring morning"],
+  "alt.jbnu": ["봄 아침, 전북대학교 한옥 정문으로 걸어가는 학생의 뒷모습", "A student walking toward the hanok-style main gate of Jeonbuk National University on a spring morning"],
+  "alt.jj": ["봄 아침, 전주대학교 본관으로 걸어가는 학생의 뒷모습", "A student walking toward the main building of Jeonju University on a spring morning"],
+  // ── 지금 공개 앱에 이미 있는 글을 새 겉으로 옮긴 것(app.mjs 사전, path-ui, study-ui의 같은 문장) ──
+  "bar.signIn": ["로그인", "Sign in"],
+  "bar.account": ["내 계정", "My account"],
+  "bar.lang": ["언어", "Language"],
+  "ob.browse": ["둘러보기", "Browse first"],
+  "ob.fine": ["목표는 나중에 바꿀 수 있어요.", "You can change your goal later."],
+  "me.locHint": ["목표에 맞춰 미리 골라 두었어요. 언제든 바꿀 수 있어요.", "Pre-selected from your goal. You can change it."],
+  "me.abroad": ["해외", "Abroad"],
+  "me.korea": ["한국", "Korea"],
+  "me.unknown": ["정하지 않음", "Not decided"],
+  "j.off": ["채용 공고 연결을 준비하고 있어요. 현재 공고는 공식 사이트에서 확인해 주세요.", "We are preparing to connect job listings. For current openings, please check the official sites."],
+  "u.accStale": ["확인한 지 90일이 지났어요. 그사이 새 결과가 나왔을 수 있으니 교육부와 법무부의 최근 발표에서 다시 확인하세요.", "Checked more than 90 days ago. A newer result may be out, so check the latest announcement from the Ministries."],
+  "d.stale": ["확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original."],
+  "d.recheck": ["준비 표시 뒤에 서류 요건이 바뀌었어요. 다시 확인해 주세요.", "The document requirements changed after you marked it ready. Check them again."],
+  "d.full": ["표시가 예순 개라 더 넣을 수 없어요. 다른 과정의 표시를 뺀 뒤 넣어 주세요.", "You already have 60 marks. Remove some from another program first."],
+  "d.check": ["서류 점검", "Check this document"],
+  "d.translate": ["몽골어 서류의 번역 초안 만들기", "Make a translation draft of the Mongolian document"],
+  "d.stop": ["준비 그만하기", "Stop preparing"],
+  "d.promise": ["이 목록은 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This list does not promise admission or a visa. The university and immigration office make the final decision."],
+  "u.detail": ["과정 자세히 보기", "Program details"],
+  // ── 옮기기에서 더한 글(2026-12-16 카본 확정) ──
+  "bar.newTab": ["새 탭에서 열림", "opens in new tab"],
+  "ob.cancel": ["취소", "Cancel"],
+  "stay.date": ["한국에 도착하는 날", "Arrival date"],
+  "stay.quick": ["빠른 설정", "Quick set"],
+  "stay.q0": ["오늘", "Today"],
+  "stay.q1": ["2주 전", "2 weeks ago"],
+  "stay.q2": ["한 달 전", "A month ago"],
+  "stay.over": ["지났어요", "overdue"],
+  "stay.was": ["{what}, {date}까지였어요. 지금이라도 해 두세요.", "{what} was due {date}. Do it as soon as you can."],
+  "work.none": ["지금 올라온 공고가 없어요.", "There are no postings right now."],
+  "work.drafts": ["쓰던 지원 준비", "Application drafts"],
+  "work.prep": ["지원 준비 모두 보기", "See all drafts"],
+  "p.lobby": ["일터를 VR로 둘러보기", "Explore workplaces in VR"],
+  "d.from": ["받는 곳", "Where to get it"],
+  "d.when": ["내는 때", "When to submit"],
+  "d.ask": ["물어볼 것", "Ask about"]
+});
+function tail(word) {
+  const s = String(word ?? "").replace(/[\s)\]」』"'.,]+$/, ""), c = s.slice(-1);
+  const code = c.charCodeAt(0);
+  if (code >= 44032 && code <= 55203) {
+    const j = (code - 44032) % 28;
+    return { on: j > 0, l: j === 8 };
+  }
+  if (/[0-9]/.test(c)) return { on: "013678".includes(c), l: "178".includes(c) };
+  if (/ng$/i.test(s)) return { on: true, l: false };
+  if (/[lmnrLMNR]/.test(c)) return { on: true, l: /[lrLR]/.test(c) };
+  return { on: false, l: false };
+}
+var JOSA = { 을: ["을", "를"], 은: ["은", "는"], 이: ["이", "가"], 과: ["과", "와"], 으로: ["으로", "로"], 이에요: ["이에요", "예요"] };
+function josa(word, kind) {
+  const pair2 = JOSA[kind];
+  if (!pair2) return String(word ?? "");
+  const { on, l } = tail(word);
+  return `${word ?? ""}${on && !(kind === "으로" && l) ? pair2[0] : pair2[1]}`;
+}
+function fill(text2, values = {}) {
+  return String(text2).replace(/\{(\w+)(?:\|([^{}]*))?\}/g, (all, key, how) => {
+    const v = values[key];
+    if (how === void 0) return String(v ?? "");
+    const words = how.split("|");
+    return words.length === 2 ? Number(v) === 1 ? words[0] : words[1] : josa(v, words[0]);
+  });
+}
+function viewText(lang2) {
+  const i = lang2 === "en" ? 1 : 0;
+  return (key, values) => Object.hasOwn(VIEW_TEXT, key) ? fill(VIEW_TEXT[key][i], values) : key;
+}
+var KO_COUNT = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+var koCount = (n) => KO_COUNT[n] || String(n);
+
+// experiences/path-app/view-data.mjs
+function viewCtx(view) {
+  const S2 = ctx5(view), P = ctx2(view);
+  return { ...S2, P, asOf: P.asOf, t: viewText(S2.en ? "en" : "ko") };
+}
+var tidy = (s) => String(s ?? "").replace(/\s·\s/g, ", ");
+var MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function dateText2(s, en) {
+  const day = (m, d) => en ? `${MON3[m - 1]} ${d}` : `${m}월 ${d}일`;
+  const out = String(s ?? "").replace(/(\d{4})-(\d{2})-(\d{2})~(\d{2})-(\d{2})/g, (_, y, m, d, m2, d2) => `${day(+m, +d)}~${day(+m2, +d2)}`).replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, m, d) => day(+m, +d)).replace(/(?<![\d-])(\d{2})-(\d{2})(?![\d-]|\s*(?:시|時|h\b|:\d))/g, (all, m, d) => +m >= 1 && +m <= 12 && +d >= 1 && +d <= 31 ? day(+m, +d) : all);
+  return en ? out : out.replace(/(\d일)예요/g, "$1이에요");
+}
+var GLOSS = [[/\bIBT(?!\()/, "IBT(컴퓨터 시험)"], [/\bPBT(?!\()/, "PBT(종이 시험)"], [/(?<![(\-A-Za-z])GKS(?![)A-Za-z])/, "정부초청장학생(GKS)"], [/(?<![(A-Za-z])KVAC(?![)A-Za-z])/, "한국비자신청센터(KVAC)"]];
+var gloss = (s, en) => en ? String(s ?? "") : GLOSS.reduce((x, [re, to]) => x.replace(re, to), String(s ?? ""));
+var readable = (o, T2) => gloss(dateText2(tidy(T2.pick(o)), T2.en), T2.en);
+var photo = (src, m, [w, h, mw, mh], credit = null) => Object.freeze({ src, m, w, h, mw, mh, credit: credit && Object.freeze(credit) });
+var WIDE = [1536, 1024, 1080, 720];
+var UNI = [1920, 1080, 1080, 608];
+var PHOTOS = Object.freeze({
+  campus: photo("./assets/path-campus.webp", "./assets/path-campus-m.webp", WIDE),
+  docs: photo("./assets/path-docs.webp", "./assets/path-docs-m.webp", WIDE),
+  interview: photo("./assets/path-interview.webp", "./assets/path-interview-m.webp", WIDE),
+  airport: photo("./assets/path-airport.webp", "./assets/path-airport-m.webp", WIDE),
+  cafe: photo("./assets/path-cafe.webp", "./assets/path-cafe-m.webp", WIDE),
+  ask: photo("./assets/path-ask.webp", "./assets/path-ask-m.webp", WIDE),
+  jobs: photo("./assets/path-jobs.webp", "./assets/path-jobs-m.webp", WIDE),
+  visa: photo("./assets/path-visa.webp", "./assets/path-visa-m.webp", WIDE),
+  // 대학 사진은 위키미디어 공용의 실제 캠퍼스 사진(CC BY-SA)을 바탕으로 다시 그린 것이라 원본과 지은이를 함께 적는다.
+  "uni-wku": photo(
+    "./assets/path-wku.webp",
+    "./assets/path-wku-m.webp",
+    UNI,
+    { file: "WongkwangUniversity.jpg", by: "Mic-skorea", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:WongkwangUniversity.jpg" }
+  ),
+  "uni-jbnu": photo(
+    "./assets/path-jbnu.webp",
+    "./assets/path-jbnu-m.webp",
+    UNI,
+    { file: "Jeonbuk national university 20230408 008.jpg", by: "Mobius6", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:Jeonbuk_national_university_20230408_008.jpg" }
+  ),
+  "uni-jj": photo(
+    "./assets/path-jj.webp",
+    "./assets/path-jj-m.webp",
+    UNI,
+    { file: "전주대학교 본관.jpg", by: "이강철", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:%EC%A0%84%EC%A3%BC%EB%8C%80%ED%95%99%EA%B5%90_%EB%B3%B8%EA%B4%80.jpg" }
+  )
+});
+function uniPhoto(programId) {
+  const key = `uni-${String(programId ?? "").split("-")[0]}`;
+  return Object.hasOwn(PHOTOS, key) ? key : "campus";
+}
+function scenePhoto(id) {
+  const s = PATH_SCENES.find((x) => x.id === id);
+  return s ? Object.freeze({ src: s.img, m: null, w: s.w, h: s.h, mw: null, mh: null, credit: null }) : null;
+}
+function nextRound2(program, now = /* @__PURE__ */ new Date()) {
+  const w = applyWindow(program, now);
+  if (w.state !== "open" && w.state !== "before") return null;
+  const rounds = applyRoundsOf(program), index = (w.round || 1) - 1, [opens2, closes] = rounds[index] || [null, null];
+  return {
+    index,
+    n: index + 1,
+    many: rounds.length > 1,
+    opens: opens2,
+    closes,
+    state: w.state,
+    toOpen: w.state === "before" ? w.days : 0,
+    toClose: daysUntil(closes, now)
+  };
+}
+function dueCell(round, T2, program = null) {
+  const { t: t2 } = T2;
+  if (!round) return program && applyWindow(program, T2.now).state === "unknown" ? { cls: "", text: t2("due.check"), date: "", close: "" } : { cls: "end", text: t2("due.end"), date: "", close: "" };
+  const date = round.closes ? T2.md(round.closes) : "", close = date ? t2("due.close", { date }) : "";
+  if (round.state === "before") return { cls: "", text: t2("due.from", { date: T2.md(round.opens) }), date, close };
+  if (round.toClose === null) return { cls: "", text: t2("due.open"), date, close };
+  if (round.toClose === 0) return { cls: "soon", text: t2("due.today"), date, close };
+  return { cls: round.toClose <= 14 ? "soon" : "", text: t2("due.left", { n: round.toClose }), date, close };
+}
+var lackOf = (match) => match.items.find((i) => i.status === "lack") || null;
+function programRow(program, T2) {
+  const { t: t2 } = T2, nm = splitProgramName(program), round = nextRound2(program, T2.now);
+  const match = matchProgram(T2.profile, program, T2.rules), lack = lackOf(match), need = program.requires.topik, fee2 = firstTermFee(program);
+  const note = lack ? t2("row.lack", { what: t2(`lack.${lack.key}`) }) : !Number.isInteger(T2.profile.topik) ? need ? t2("row.need", { n: need }) : t2("row.needNo") : "";
+  return {
+    id: program.id,
+    level: program.level,
+    example: !!program.example,
+    uni: T2.pick(nm.uni),
+    name: T2.pick(nm.name),
+    city: T2.pick(program.place),
+    term: program.term ? T2.pick(program.term) : "",
+    korean: need,
+    fee: fee2,
+    feeText: fee2 === null ? "" : T2.won(fee2),
+    round,
+    due: dueCell(round, T2, program),
+    unknown: !round && applyWindow(program, T2.now).state === "unknown",
+    match,
+    lack: lack ? lack.key : null,
+    note,
+    mine: T2.profile.target === program.id,
+    picked: (T2.profile.compare || []).includes(program.id),
+    photo: uniPhoto(program.id)
+  };
+}
+function programRows(T2) {
+  const key = (r) => !r.round ? 2e9 : r.round.closes ? daysUntil(r.round.closes, T2.now) ?? 1e9 : 1e9;
+  return T2.programs.map((p) => programRow(p, T2)).sort((a, b) => key(a) - key(b));
+}
+function levelSay(T2) {
+  const { t: t2 } = T2, list = T2.programs, total = list.length, topik = T2.profile.topik;
+  if (!total) return "";
+  if (!Number.isInteger(topik)) return t2("say.unset");
+  const fit = list.filter((p) => p.requires.topik <= topik).length;
+  const v = { n: topik, all: koCount(total), k: koCount(fit), fit, total };
+  if (topik === 0) return fit === total ? t2("say.noAll", v) : fit ? t2("say.noSome", v) : t2("say.noNone", v);
+  return fit === total ? t2("say.all", v) : fit ? t2("say.some", v) : t2("say.none", v);
+}
+function fitSay(match, program, T2) {
+  const { t: t2 } = T2, lack = lackOf(match);
+  if (lack) return t2("fit.miss", { what: t2(`lack.${lack.key}`) });
+  if (match.items.every((i) => i.status === "ok")) return t2("fit.full");
+  const st = (k) => match.items.find((i) => i.key === k)?.status;
+  if (st("topik") === "ok" && st("education") === "ok") return program.requires.topik ? t2("fit.ok") : t2("fit.noLevel");
+  return t2("fit.unknown");
+}
+function programDetail(program, T2) {
+  const { t: t2 } = T2, match = matchProgram(T2.profile, program, T2.rules), cost = programCost(T2.profile, program);
+  const fit = match.items.filter((i) => i.key !== "grade" || i.need > 0).map((i) => ({
+    key: i.key,
+    name: T2.pair(KEY_NAME[i.key]),
+    need: needText(i, T2),
+    mine: mineText(i, T2),
+    status: i.status,
+    state: T2.pair(STATUS[i.status]),
+    mnt: i.key === "finance" && i.need !== null ? T2.mnt(i.need) : ""
+  }));
+  const lines4 = [{ key: "tuition", label: t2(program.level === "language" ? "cost.tuitionLang" : "cost.tuition"), won: cost.tuition }];
+  lines4.push({ key: "dorm", label: t2("cost.dorm"), sub: cost.dorm !== null && program.dormLabel ? tidy(T2.pick(program.dormLabel)) : "", won: cost.dorm });
+  lines4.push({ key: "living", label: t2("cost.living"), sub: "", won: cost.living });
+  for (const o of cost.oneTimeCosts) lines4.push({ key: `once-${o.kind}`, label: tidy(T2.pick(o.label)), sub: "", won: annualizeWon(o.won, o.period) });
+  if (cost.scholarship) lines4.push({ key: "scholarship", label: t2("cost.scholar"), sub: "", won: -cost.scholarship });
+  const names = cost.missing.map((k) => t2(`cost.${k}Name`));
+  const missing = !names.length ? "" : t2("cost.missing", { what: names.length === 2 ? t2("cost.and", { a: names[0], b: names[1] }) : names[0] });
+  const rounds = applyRoundsOf(program).map(([a, b], i, all) => ({
+    name: all.length > 1 ? t2("more.round", { n: i + 1 }) : t2("more.roundOne"),
+    range: a && b ? short([a, b], T2.P) : T2.md(a || b),
+    state: b && daysUntil(b, T2.now) === null ? "past" : a && daysUntil(a, T2.now) > 0 ? "before" : "open"
+  }));
+  const steps2 = program.scholarship || [], level2 = Number.isInteger(T2.profile.topik) ? T2.profile.topik : 0;
+  const mineAt = steps2.reduce((k, s, i) => s.topik <= level2 ? i : k, -1);
+  const scholar = steps2.map((s, i) => ({
+    level: s.topik ? t2("sch.level", { n: s.topik }) : t2("sch.all"),
+    text: t2(program.scholarshipTerms === 1 ? "sch.offFirst" : "sch.off", { won: T2.won(scholarshipAmount(program, s)), n: program.scholarshipTerms }),
+    mine: i === mineAt
+  }));
+  const accLine = accreditationLine(program);
+  const acc = accLine ? {
+    short: T2.pick(accreditationShort(program)),
+    line: T2.pick(accLine),
+    stale: accreditationStale(program.accreditation, T2.now),
+    source: { title: T2.pick(program.accreditation.source.title), url: program.accreditation.source.url },
+    checked: T2.md(program.accreditation.checkedAt)
+  } : null;
+  return {
+    id: program.id,
+    match,
+    fit,
+    say: fitSay(match, program, T2),
+    cost: { lines: lines4, total: cost.knownFirstYearWon, totalText: T2.won(cost.knownFirstYearWon), mnt: T2.mnt(cost.knownFirstYearWon), missing, next: cost.nextLevel },
+    rounds,
+    scholar,
+    acc,
+    applyNote: readable(program.applyNote, T2),
+    requiresNote: readable(program.requiresNote, T2),
+    costsNote: readable(program.costsNote, T2),
+    scholarshipNote: readable(program.scholarshipNote, T2),
+    source: program.source ? { title: T2.pick(program.source.title), url: program.source.url, checked: T2.md(program.checkedAt) } : null
+  };
+}
+function compareData(T2) {
+  const list = (T2.profile.compare || []).map((id) => T2.programs.find((p) => p.id === id)).filter(Boolean);
+  const cols = list.map((p) => {
+    const c = programCost(T2.profile, p), nm = splitProgramName(p), r = nextRound2(p, T2.now), m = matchProgram(T2.profile, p, T2.rules);
+    return {
+      id: p.id,
+      uni: T2.pick(nm.uni),
+      name: T2.pick(nm.name),
+      first: c.knownFirstYearWon,
+      missing: c.missing.join(","),
+      fee: firstTermFee(p),
+      scholarship: c.scholarship,
+      korean: p.requires.topik,
+      fit: fitSay(m, p, T2),
+      due: dueCell(r, T2, p),
+      source: p.source?.url || ""
+    };
+  });
+  const same2 = cols.length > 0 && cols.every((c) => c.missing === cols[0].missing);
+  const basis = same2 && cols[0].missing === "" ? "first" : same2 && cols[0].missing === "living" ? "known" : "fee";
+  const val = (c) => basis === "fee" ? c.fee : c.first;
+  const ranked = cols.filter((c) => Number.isFinite(val(c))).sort((a, b) => val(a) - val(b));
+  let say2 = "";
+  if (ranked.length >= 2) {
+    const [low, next] = ranked, gap = val(next) - val(low);
+    const twin = cols.filter((c) => c.uni === next.uni).length > 1, p = twin ? `${next.uni} ${next.name}` : next.uni;
+    say2 = gap ? T2.t({ first: "cmp.say", known: "cmp.sayKnown", fee: "cmp.sayFee" }[basis], { p, won: T2.won(gap) }) : T2.t("cmp.same", { p });
+  }
+  return { cols, basis, low: ranked[0]?.id ?? null, say: say2 };
+}
+var DOC_STAGES2 = Object.freeze(["apply", "admitted", "visa"]);
+function docItem(d, T2, program) {
+  const brief = d.brief && (d.brief.ko ? d.brief : d.brief[program.region]);
+  const text2 = (o) => o ? readable(o, T2) : "";
+  return {
+    id: d.id,
+    stage: d.stage,
+    name: tidy(T2.pick(d.name)),
+    nameKo: d.name.ko,
+    tag: d.paper && d.paper.ko.length <= 7 ? T2.pick(d.paper) : "",
+    paper: text2(d.paper),
+    line: text2(d.from) || text2(brief) || text2(d.note),
+    from: text2(d.from),
+    when: text2(d.when),
+    due: (d.due || []).map((x) => T2.pick(x)).join(", "),
+    note: text2(d.note),
+    ask: text2(d.unclear),
+    only: d.only ? text2(d.only.cond) : "",
+    done: !!d.selfMarkedAt,
+    recheck: !!d.needsRecheck,
+    translate: !!translateKindOf(d.id),
+    check: d.stage !== "visa"
+  };
+}
+function docGroups(target, T2) {
+  if (!target) return [];
+  const { set, program } = target;
+  return DOC_STAGES2.map((key) => {
+    const visa = key === "visa", guide = visa ? set.visa : set.program;
+    if (visa && !guide) return null;
+    const items = set.mine.filter((d) => d.stage === key).map((d) => docItem(d, T2, program));
+    const only2 = set.notMine.filter((d) => d.stage === key).map((d) => docItem(d, T2, program));
+    if (!items.length && !only2.length) return null;
+    return {
+      key,
+      label: T2.t(`d.${key}`),
+      when: T2.t(`d.${key}When`),
+      items,
+      only: only2,
+      n: items.filter((d) => d.done).length,
+      total: items.length,
+      source: { title: T2.pick(guide.source?.title), url: guide.source?.url, checked: guide.checkedAt ? T2.md(guide.checkedAt) : "" },
+      ask: readable(guide.ask, T2),
+      how: readable(guide.howShort, T2)
+    };
+  }).filter(Boolean);
+}
+var STEPS = Object.freeze([
+  Object.freeze({ n: 1, key: "step.1", short: "step.1s", page: "univ", photo: "campus", go: "go.univ" }),
+  Object.freeze({ n: 2, key: "step.2", short: "step.2s", page: "path", photo: "docs", go: "go.path" }),
+  Object.freeze({ n: 3, key: "step.3", short: "step.3s", page: "practice", photo: "interview", go: "go.practice" }),
+  Object.freeze({ n: 4, key: "step.4", short: "step.4s", page: "arrival", photo: "airport", go: "go.arrival" }),
+  Object.freeze({ n: 5, key: "step.5", short: "step.5s", page: "explore", photo: "cafe", go: "go.explore" })
+]);
+var hasInterview = (target) => !!(INTERVIEW_PROGRAMS[target.program.id] || schedule(target).interview);
+function road(view, T2 = viewCtx(view)) {
+  const goal = ["study", "student", "job"].includes(view.goal) ? view.goal : null;
+  const target = goal === "study" ? pathTarget(view, T2.P, true) : null;
+  const stop2 = target ? nextStop(target, T2.P) : null;
+  const applied = !!(stop2 && target.plan.status === "available" && pathCardStage(view) === "applied");
+  const now = goal === "study" ? !target ? 1 : applied ? 3 : 2 : goal === "student" ? 4 : goal === "job" ? 5 : null;
+  const interview = target ? hasInterview(target) : true;
+  const steps2 = STEPS.map((s) => {
+    const result2 = s.n === 3 && !interview;
+    const done = goal === "study" && (s.n === 1 && !!target || s.n === 2 && applied);
+    return { ...s, key: result2 ? "step.3r" : s.key, short: result2 ? "step.3rs" : s.short, ...result2 ? { page: "prepare", go: "go.prepare", photo: "docs" } : {}, state: s.n === now ? "now" : done ? "done" : "" };
+  });
+  return { goal, now, steps: steps2, target, stop: stop2, applied };
+}
+var progName = (target, T2) => {
+  const nm = splitProgramName(target.program);
+  return `${T2.pick(nm.uni)} ${T2.pick(nm.name)}`;
+};
+function stepText(n, r, T2) {
+  const { t: t2 } = T2, tg = r.target;
+  if (n === 1) return tg ? t2("s1.have", { p: progName(tg, T2), term: T2.pick(tg.program.term) }) : t2("s1.none");
+  if (n === 2) {
+    if (!tg) return t2("s2.none");
+    const { start, end } = tg.plan.round || {};
+    if (start && daysUntil(start, T2.now) > 0 && end) return t2("s2.before", { range: during([start, end], T2.P) });
+    if (end && daysUntil(end, T2.now) !== null) return t2("s2.open", { date: T2.md(end) });
+    return t2("s2.none");
+  }
+  if (n === 3) {
+    if (!tg) return t2("s3.none");
+    const s = schedule(tg), parts2 = [], when = (span) => span[0] === span[1] ? T2.md(span[0]) : short(span, T2.P);
+    if (s.interview) parts2.push(t2("s3.interview", { date: when(s.interview) }));
+    if (s.result && s.pay) parts2.push(t2("s3.result", { date: when(s.result), pay: T2.md(s.pay[1]) }));
+    else if (s.result) parts2.push(t2("s3.resultOnly", { date: when(s.result) }));
+    return parts2.join(" ") || t2(hasInterview(tg) ? "s3.none" : "s3.noneR");
+  }
+  if (n === 4) return t2("s4.text", { n: FIRST72_IDS.length });
+  return t2(r.goal === "student" ? "s5.student" : "s5.job");
+}
+function studyToday(r, T2) {
+  const tg = r.target;
+  if (!tg) return null;
+  const { t: t2 } = T2, stop2 = r.stop, nm = splitProgramName(tg.program), s = schedule(tg);
+  const closed = stop2.kind === "closed" || stop2.kind === "over";
+  const [title, text2] = closed ? [t2("road.closed"), t2("closed.sub", { date: T2.md(tg.plan.round?.end || applyRoundsOf(tg.program).at(-1)?.[1]) })] : heroText(stop2, tg, T2.P);
+  const docs2 = tg.set.mine.filter((d) => d.stage === "apply").map((d) => docItem(d, T2, tg.program));
+  const after2 = [["interview", s.interview], ["result", s.result], ["pay", s.pay]].filter(([, span]) => span).map(([key, span]) => ({ key, label: t2(`after.${key}`), date: short(span, T2.P), past: daysUntil(span[1], T2.now) === null }));
+  const src = tg.set.program.source || tg.program.source;
+  return {
+    id: tg.program.id,
+    uni: T2.pick(nm.uni),
+    name: T2.pick(nm.name),
+    term: T2.pick(tg.program.term),
+    photo: uniPhoto(tg.program.id),
+    hero: { title, text: closed ? "" : text2, days: !closed && (stop2.phase === "before" || stop2.phase === "during") ? stop2.days : null, today: !closed && stop2.phase === "today", kind: stop2.kind },
+    closed,
+    applied: r.applied,
+    docs: docs2,
+    left: docs2.filter((d) => !d.done).length,
+    got: docs2.filter((d) => d.done).length,
+    after: after2,
+    afterSrc: t2("after.src", { uni: T2.pick(nm.uni) }),
+    round: tg.plan.round?.start || null,
+    ics: tg.plan.round?.start ? `univ-${tg.program.id}-${tg.plan.round.start}` : null,
+    source: { title: T2.pick(src.title), url: src.url, checked: T2.md(tg.set.program.checkedAt || tg.program.checkedAt) }
+  };
+}
+function levelChoices(T2) {
+  const now = Number.isInteger(T2.profile.topik) ? T2.profile.topik : null;
+  return [null, 0, 1, 2, 3, 4, 5, 6].map((v) => ({ v, label: v === null ? T2.t("level.unknown") : v === 0 ? T2.t("level.none") : T2.t("level.n", { n: v }), on: v === now }));
+}
+function startRows(T2) {
+  const topik = Number.isInteger(T2.profile.topik) ? T2.profile.topik : null;
+  return programRows(T2).filter((r) => r.round && (topik === null || r.korean <= topik));
+}
+function stayToday(arrival, T2) {
+  const plan = createArrivalPlan({ arrivalDate: arrival?.arrivalDate || null, completedIds: arrival?.done || [], today: T2.asOf });
+  if (!plan.arrivalDate) return { ask: true, plan, next: null, left: plan.totalCount, total: plan.totalCount };
+  const next = plan.items.filter((i) => !i.done && i.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0] || null;
+  return {
+    ask: false,
+    plan,
+    left: plan.totalCount - plan.doneCount,
+    total: plan.totalCount,
+    next: next && { id: next.id, title: T2.pick(next.title), date: T2.md(next.dueDate), days: next.daysLeft, overdue: next.status === "overdue" }
+  };
+}
+var CO = {
+  CFS: ["쿠팡풀필먼트서비스", "Coupang Fulfillment Services"],
+  쿠팡CFS: ["쿠팡풀필먼트서비스", "Coupang Fulfillment Services"],
+  "Coupang Fulfillment Service": ["쿠팡풀필먼트서비스", "Coupang Fulfillment Services"],
+  CLS: ["쿠팡로지스틱스서비스", "Coupang Logistics Services"],
+  CES: ["쿠팡이츠서비스", "Coupang Eats Service"],
+  "Coupang Eats": ["쿠팡이츠", "Coupang Eats"],
+  CPLB: ["씨피엘비(쿠팡 자체 브랜드)", "CPLB (Coupang private brands)"],
+  Coupang: ["쿠팡", "Coupang"],
+  "Coupang Pay": ["쿠팡페이", "Coupang Pay"],
+  "Coupang Pay Tech": ["쿠팡페이", "Coupang Pay"],
+  Ddnayo: ["떠나요", "Ddnayo"]
+};
+var COMPANY = { Coupang: ["쿠팡", "Coupang"], Moloco: ["몰로코", "Moloco"], coupang: ["쿠팡", "Coupang"], moloco: ["몰로코", "Moloco"] };
+var companyName = (c, T2) => Object.hasOwn(COMPANY, String(c)) ? T2.pair(COMPANY[c]) : String(c || "");
+var QUAL = /계약직|정규직|인턴|파견|신입|경력|단기|전환형|채용연계|아르바이트|시간제|주말|야간|주간|개월|무기|서울|부산|인천|대구|대전|광주|울산|세종|경기|판교|강남|성수|송파|재택|원격|본사|지사/;
+function jobName(job, T2) {
+  const s = job.snapshot || job;
+  let title = String(s.title || "").trim(), co = "";
+  const tags = [];
+  for (let m; m = title.match(/^\[([^\]]+)\]\s*/); ) {
+    const k = m[1].trim();
+    title = title.slice(m[0].length);
+    const hit = Object.hasOwn(CO, k) ? CO[k] : null;
+    if (hit && !co) co = T2.pair(hit);
+    else tags.push(hit ? T2.pair(hit) : k);
+  }
+  const base = co || companyName(s.company, T2);
+  const both3 = title.match(/^(.*?)\s*\(([^()]*[가-힣][^()]*)\)\s*$/);
+  const pickTitle = both3 && both3[1] && !/[가-힣]/.test(both3[1]) && !QUAL.test(both3[2]) ? T2.en ? both3[1].trim() : both3[2].trim() : title;
+  return { co: [...new Set([base, ...tags].filter(Boolean))].join(", "), title: pickTitle || String(s.title || "") };
+}
+function jobPlaces(location2, T2) {
+  const raw = String(location2 || "").split(";").map((x) => x.trim()).filter(Boolean);
+  const city = raw.some((x) => /^Seoul\b/i.test(x) || /,\s*(South )?Korea$/i.test(x));
+  const list = raw.filter((x) => !(city && /^(South )?Korea$/i.test(x))).map((x) => /^Seoul(, (South )?Korea)?$/i.test(x) ? T2.L("서울", "Seoul") : /^(South )?Korea$/i.test(x) ? T2.L("한국", "Korea") : x);
+  const home = new RegExp(`^(${T2.L("서울|한국", "Seoul|Korea")})$`);
+  return list.filter((x, i, a) => x && a.indexOf(x) === i).sort((a, b) => (home.test(b) ? 1 : 0) - (home.test(a) ? 1 : 0));
+}
+var kstDay = (iso2) => {
+  const d = new Date(iso2);
+  return Number.isNaN(+d) ? null : new Date(+d + 9 * 36e5).toISOString().slice(0, 10);
+};
+function jobRows(feed, T2, n = 3) {
+  if (!feed || feed.status !== "ready") return { status: feed?.status || "idle", rows: [], total: 0 };
+  const at = (j) => feed.updatedAtByJob?.[j.id] || j.snapshot?.observedAt || "";
+  const rows = [...feed.jobs].sort((a, b) => at(b).localeCompare(at(a))).slice(0, n).map((j) => {
+    const nm = jobName(j, T2), pl = jobPlaces(j.snapshot.location, T2), up = feed.updatedAtByJob?.[j.id] ? kstDay(feed.updatedAtByJob[j.id]) : null;
+    return {
+      id: j.id,
+      co: nm.co,
+      title: nm.title,
+      original: j.snapshot.title,
+      url: j.snapshot.url,
+      place: pl.length > 1 ? T2.t("j.placeMore", { place: pl[0], n: pl.length - 1 }) : pl[0] || "",
+      placeAll: pl.join(", "),
+      updated: up ? T2.md(up) : ""
+    };
+  });
+  return { status: "ready", rows, total: feed.jobs.length };
+}
+var PRACTICE_IDS = Object.freeze(["interview", "hotel", "trade", "medical", "kbeauty", "cafe", "startup", "airport"]);
+var goKey = (id) => `p.go${id[0].toUpperCase()}${id.slice(1)}`;
+function practiceScenes(T2) {
+  return PRACTICE_IDS.map((id) => {
+    const s = PATH_SCENES.find((x) => x.id === id);
+    return {
+      id,
+      name: T2.t(`p.${id}`),
+      go: T2.t(goKey(id)),
+      place: T2.pick(s.place),
+      desc: T2.t(`p.${id}Desc`),
+      tags: s.tags.map((x) => T2.pick(x)),
+      img: s.img,
+      w: s.w,
+      h: s.h,
+      url: s.url,
+      langParam: s.langParam,
+      stampId: s.stampId,
+      questions: id === "interview" ? TRACKS.map((x) => ({ id: x.id, name: T2.t(`iv.${x.id}`), q: T2.t(`iv.${x.id}Q`) })) : null
+    };
+  });
+}
+function newsRows(T2, n = 3, channelsOff = []) {
+  const posts = allPosts(T2.programs).filter((p) => !channelsOff.includes(p.channel)).sort((a, b) => a.postedAt < b.postedAt ? 1 : a.postedAt > b.postedAt ? -1 : 0).slice(0, n);
+  return posts.map((p) => ({
+    id: p.id,
+    channel: p.channel,
+    title: readable(p.title, T2),
+    channelName: T2.pick(CHANNELS.find((c) => c.id === p.channel)?.name) || "",
+    checked: T2.md(p.checkedAt),
+    fresh: isNewPost(p, T2.now)
+  }));
+}
+var andWords = (words, T2) => words.length < 2 ? words.join("") : T2.en ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : `${words.slice(0, -1).map((w, i, a) => i === a.length - 1 ? josa(w, "과") : w).join(", ")} ${words.at(-1)}`;
+
+// experiences/path-app/view-ui.mjs
+var esc18 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var PATHS = {
+  road: "M3 13.5V3.2c0-.4.3-.7.7-.7h7.1l-1.6 3 1.6 3H3.7",
+  univ: "M2 6.2 8 3l6 3.2M3.5 7v5.5M6.5 7v5.5M9.5 7v5.5M12.5 7v5.5M2 13.5h12",
+  docs: "M4 1.8h5.2L12.5 5v9.2H4zM9 1.8V5h3.5M6.2 8.2h4M6.2 10.8h4",
+  practice: "M8 2a2.2 2.2 0 0 1 2.2 2.2v3.4a2.2 2.2 0 0 1-4.4 0V4.2A2.2 2.2 0 0 1 8 2zM4 7.4a4 4 0 0 0 8 0M8 11.4v2.6",
+  jobs: "M2.2 5.2h11.6v8.3H2.2zM5.8 5.2V3.4h4.4v1.8M2.2 8.8h11.6",
+  news: "M3 2.5h10v11H3zM5.4 5.4h5.2M5.4 8h5.2M5.4 10.6h3",
+  settle: "M2.5 7.4 8 2.8l5.5 4.6M4 6.4v7.1h8V6.4M6.6 13.5V10h2.8v3.5",
+  ask: "M2.5 3h11v7.6H8.2L5 13.2v-2.6H2.5z",
+  search: "M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.4 10.4l3.1 3.1",
+  back: "M10 3 5 8l5 5",
+  fwd: "M6 3l5 5-5 5",
+  chev: "M4 6l4 4 4-4",
+  cal: "M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3",
+  ext: "M9 2.5h4.5V7M13.5 2.5 7.5 8.5M11.5 9.5v4h-9v-9h4",
+  check: "M3 8.4 6.4 11.6 13 4.6",
+  more: "M3.5 8h.01M8 8h.01M12.5 8h.01",
+  copy: "M5.5 5.5h8v8h-8zM10.5 5.5V2.5h-8v8h3",
+  plus: "M8 3v10M3 8h10",
+  undo: "M5.5 3.5 2.5 6.5l3 3M2.5 6.5h7a4 4 0 0 1 0 8H7",
+  compare: "M2.5 3h4.5v10H2.5zM9 3h4.5v10H9z",
+  pen: "M10.5 2.8l2.7 2.7L6 12.7H3.3V10z",
+  globe: "M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2zM2 8h12M8 2c1.8 2 2.6 4 2.6 6S9.8 12 8 14M8 2C6.2 4 5.4 6 5.4 8S6.2 12 8 14",
+  me: "M8 2.5a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6zM2.8 13.8c.9-2.6 2.9-3.9 5.2-3.9s4.3 1.3 5.2 3.9",
+  phone: "M4.2 2.5h2l1 2.6-1.3 1a7.5 7.5 0 0 0 3.9 3.9l1-1.3 2.6 1v2a1.4 1.4 0 0 1-1.5 1.4A11 11 0 0 1 2.8 4a1.4 1.4 0 0 1 1.4-1.5z",
+  close: "M3.5 3.5l9 9M12.5 3.5l-9 9"
+};
+var ico = (name) => `<svg class="i" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${PATHS[name] || ""}"/></svg>`;
+var newTab6 = (V) => `<span class="sr-only"> (${esc18(V.t("bar.newTab"))})</span>`;
+var extLink = (V, url, label2, cls = "lk") => url ? `<a class="${cls}" href="${esc18(url)}" target="_blank" rel="noopener noreferrer">${ico("ext")}<span>${esc18(label2)}</span>${newTab6(V)}</a>` : "";
+var NAV = Object.freeze([["today", "nav.today", "road"], ["univ", "nav.univ", "univ"], ["path", "nav.path", "docs"], ["practice", "nav.practice", "practice"], ["arrival", "nav.arrival", "settle"], ["explore", "nav.explore", "jobs"], ["ask", "nav.ask", "ask"]]);
+var NAV_OF = Object.freeze({
+  onboard: "today",
+  today: "today",
+  prepare: "today",
+  channels: "today",
+  post: "today",
+  care: "today",
+  univ: "univ",
+  univDetail: "univ",
+  cond: "univ",
+  univCompare: "univ",
+  path: "path",
+  translate: "path",
+  doccheck: "path",
+  practice: "practice",
+  arrival: "arrival",
+  settle: "arrival",
+  explore: "explore",
+  detail: "explore",
+  editor: "explore",
+  ladder: "explore",
+  ask: "ask",
+  askBrief: "ask",
+  profile: "profile",
+  help: "profile",
+  studyConsent: "profile"
+});
+function frame(sc, F) {
+  const { t: t2 } = F, cur = F.cur || NAV_OF[F.page] || F.page;
+  const navBtn2 = ([p, key]) => {
+    const page = p === "today" ? F.home : p;
+    return `<button type="button" data-action="${p === "ask" ? "askOpen" : "nav"}" data-page="${page}"${cur === p ? ' aria-current="page"' : ""}>${esc18(t2(key))}</button>`;
+  };
+  const other = F.lang === "en" ? "ko" : "en";
+  const lang2 = `<button type="button" class="tool lang-btn" data-action="setLang" data-id="${other}" aria-pressed="false" lang="${other}" aria-label="${esc18(t2("bar.lang"))}, ${other === "en" ? "English" : "한국어"}">${ico("globe")}<span class="lbl">${other === "en" ? "English" : "한국어"}</span></button>`;
+  const me = `<button type="button" class="me" data-action="nav" data-page="profile"${cur === "profile" ? ' aria-current="page"' : ""}>${esc18(t2("nav.me"))}</button>${F.signedIn ? "" : `<button type="button" class="me in" data-action="accountSignIn">${esc18(t2("bar.signIn"))}</button>`}`;
+  const top2 = `<header class="top"><button type="button" class="brand" data-action="nav" data-page="${F.home}" aria-label="${esc18(t2("bar.home"))}"><span class="mark" aria-hidden="true"></span><span class="w" aria-hidden="true">SYNK</span><b aria-hidden="true">PATH</b></button>
+<nav class="nav" aria-label="${esc18(t2("nav.label"))}">${F.nav.map(navBtn2).join("")}</nav>
+<div class="tools"><button type="button" class="tool find${F.page === "onboard" ? " not-first" : ""}" data-action="find" aria-keyshortcuts="Control+K" aria-label="${esc18(t2("bar.find"))}">${ico("search")}<span class="lbl">${esc18(t2("bar.find"))}</span><kbd>Ctrl K</kbd></button>${lang2}<button type="button" class="tool ask-go" data-action="askOpen" data-page="ask" aria-label="${esc18(t2("nav.ask"))}">${ico("ask")}</button>${me}</div></header>`;
+  const c = sc.cap || {};
+  const cap = `<div class="cap" id="cap">${capHtml(c)}</div>`;
+  const tabs = [["today", "nav.today"], ["univ", "nav.univ"], ["path", "nav.path"], ["practice", "nav.practice"]].filter(([p]) => F.nav.some(([q]) => q === p));
+  const tabbar = `<nav class="tabbar" aria-label="${esc18(t2("nav.label"))}">${tabs.map(([p, key]) => `<button type="button" data-action="nav" data-page="${p === "today" ? F.home : p}"${cur === p ? ' aria-current="page"' : ""}><span>${esc18(t2(key))}</span></button>`).join("")}<button type="button" data-action="more" aria-expanded="${!!F.more}" aria-controls="more-sheet"${["arrival", "explore", "ask", "profile"].includes(cur) ? ' aria-current="page"' : ""}><span>${esc18(t2("nav.more"))}</span></button></nav>`;
+  const dock = sc.dock ? `<div class="dock">${sc.dock}</div>` : "";
+  return `<div class="app-shell${F.cmp ? " cmp" : ""}" data-page="${esc18(F.page)}" data-view="${esc18(cur)}" data-photo="${esc18(sc.photo || "")}"><a class="skip" href="#pane">${esc18(t2("bar.skip"))}</a>${top2}
+<main class="view" id="main">${cap}${sc.segs || ""}${sc.strip ? `<div class="strip" id="strip">${sc.strip}</div>` : ""}
+<section class="pane${sc.wide ? " wide" : ""}" aria-label="${esc18(sc.label || c.title || "")}"><div class="pane-body" id="pane">${F.notices || ""}${sc.pane}</div>${dock}</section></main>
+${tabbar}${F.more ? F.sheet || "" : ""}</div>`;
+}
+function capHtml(c) {
+  if (!c) return "";
+  const k = c.over ? `<p class="k">${c.mark ? `<i class="${c.mark}"></i>` : ""}<span>${c.over}</span></p>` : "";
+  const title = c.title ? `<p class="cap-t">${esc18(c.title)}${c.thin ? `<span class="thin">${esc18(c.thin)}</span>` : ""}</p>` : "";
+  return `${k}${title}${c.sub ? `<p class="cap-s">${c.sub}</p>` : ""}${c.go || ""}`;
+}
+var head2 = (over, title, thin = "", n = null) => `${over ? `<div class="over">${over}</div>` : ""}<h1 class="title page-title" tabindex="-1">${esc18(title)}${n != null ? `<span class="n num">${esc18(n)}</span>` : ""}${thin ? `<span class="thin">${esc18(thin)}</span>` : ""}</h1>`;
+var countBlock = (n, unit, what, sub = "", cls = "") => `<div class="count${cls ? ` ${cls}` : ""}"><p class="cn"><span class="n num">${esc18(n)}${unit ? `<em>${esc18(unit)}</em>` : ""}</span><b class="what">${esc18(what)}</b></p>${sub ? `<p class="cs">${esc18(sub)}</p>` : ""}</div>`;
+var secH = (h, small = "", id = "") => `<div class="sec-h"><h2${id ? ` id="${id}"` : ""}>${esc18(h)}</h2>${small ? `<small>${small}</small>` : ""}</div>`;
+var chapters = (list, label2) => `<div class="chap" role="group" aria-label="${esc18(label2)}">${list.map((s, i) => `<button type="button" class="stop ${s.state || ""}" data-action="${s.action}" data-id="${esc18(s.id ?? i)}"${s.page ? ` data-page="${s.page}"` : ""} aria-pressed="${/\bpeek\b/.test(s.state || "")}"${/\bnow\b/.test(s.state || "") ? ' aria-current="step"' : ""}><progress class="bar" max="100" value="${s.p ?? (s.state === "done" || s.state === "now" ? 100 : 0)}" aria-hidden="true"></progress><span class="no num">${esc18(s.no)}</span><span class="nm">${esc18(s.nm)}</span></button>`).join("")}</div>`;
+var stats = (list) => `<div class="stats">${list.map((s) => `<div><b class="num">${s.v}</b><span>${esc18(s.l)}</span></div>`).join("")}</div>`;
+function itemRow(key, { kind, ck = "", nm, sub = "", rt = "", more = "", cls = "", open = false, label: label2 = "" }) {
+  const id = `more-${String(key).replace(/[^\w-]/g, "-")}`;
+  return `<li class="item ${kind}${cls ? ` ${cls}` : ""}${open ? " open" : ""}" data-row="${esc18(key)}" data-kind="${kind}"><div class="item-h${ck ? "" : " noc"}">${ck}<button type="button" class="item-t" data-action="rowOpen" data-id="${esc18(key)}" aria-expanded="${open}" aria-controls="${id}"${label2 ? ` aria-label="${esc18(label2)}"` : ""}><span class="tx"><span class="nm">${nm}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</span>${rt ? `<span class="rt">${rt}</span>` : ""}</button></div>${more ? `<div class="item-more" id="${id}"${open ? "" : " inert"}><div><div class="in">${more}</div></div></div>` : ""}</li>`;
+}
+var GOAL_ROWS = [["study", "ob.study", "ob.studySub", "univ"], ["student", "ob.student", "ob.studentSub", "settle"], ["job", "ob.job", "ob.jobSub", "jobs"]];
+var goalRows = (V, action) => `<ul class="goals" role="list">${GOAL_ROWS.map(([id, k, sub, icon], i) => `<li><button type="button" class="goal-row goal-choice" data-action="${action}" data-id="${id}" data-i="${i}"${V.goal === id ? ' aria-current="true"' : ""}>${ico(icon)}<span class="tx"><b>${esc18(V.t(k))}</b><small>${esc18(V.t(sub))}</small></span>${ico("fwd")}</button></li>`).join("")}</ul>`;
+function onboardScreen(V) {
+  const { t: t2 } = V;
+  const pane = `${head2("", t2("where.h"))}<p class="lead-s">${esc18(t2("ob.lead"))}</p>${goalRows(V, "pickGoal")}
+<div class="quiet-acts"><button type="button" class="lk" data-action="skip">${esc18(t2("ob.browse"))}${ico("fwd")}</button>${V.onboarded ? `<button type="button" class="lk" data-action="cancelOnboard">${esc18(t2("ob.cancel"))}</button>` : ""}${V.signedIn ? "" : `<button type="button" class="lk" data-action="accountSignIn">${esc18(t2("bar.signIn"))}</button>`}</div>`;
+  return { photo: "campus", label: t2("ob.capTitle"), cap: { title: t2("ob.capTitle"), sub: esc18(t2("ob.capSub")) }, pane };
+}
+var stepState = (s, now) => s.state === "now" ? "now" : s.state === "done" ? "done" : s.n < (now || 0) ? "prev" : "";
+var stepPhoto = (s, r) => s.n === 1 && r.target ? uniPhoto(r.target.program.id) : s.photo;
+function roadCap(V, r, i) {
+  const { t: t2 } = V, s = r.steps[i], now = r.now, head4 = !now ? t2("road.label") : s.n === now ? t2("road.now") : s.n < now ? t2("road.prev") : t2("road.next");
+  return {
+    over: `${esc18(head4)}<b class="of only-ph num"><span class="sr-only">, </span>${s.n}/5</b>`,
+    mark: s.n === now ? "now" : s.state === "done" ? "done" : "later",
+    title: t2(s.key),
+    sub: esc18(stepText(s.n, r, V.T)),
+    go: ["univ", "path"].includes(s.page) && !V.studyOn ? "" : `<button type="button" class="cap-go" data-action="nav" data-page="${s.page}">${esc18(t2(s.go))}${ico("fwd")}</button>`
+  };
+}
+function roadPeek(V, i) {
+  const r = road(V.view, V.T);
+  const s = r.steps[i];
+  return s ? { photo: stepPhoto(s, r), cap: capHtml(roadCap(V, r, i)) } : null;
+}
+function newsSec(V) {
+  if (!V.channelOn) return "";
+  const rows = newsRows(V.T, 3, V.T.profile.channelsOff || []);
+  if (!rows.length) return "";
+  const { t: t2 } = V;
+  return `<section class="sec s-news" aria-labelledby="news-h">${secH(t2("news.h"), esc18(t2("news.src")), "news-h")}<ul class="items rows-plain">${rows.map((p) => `<li class="item news"><button type="button" class="item-t solo" data-action="postOpen" data-id="${esc18(p.id)}"><span class="tx"><span class="nm">${p.fresh ? `<span class="new">${esc18(t2("news.new"))}</span>` : ""}${esc18(p.title)}</span><span class="sub">${esc18(p.channelName)}, ${esc18(t2("checked", { date: p.checked }))}</span></span><span class="rt">${ico("fwd")}</span></button></li>`).join("")}</ul>
+<p class="more-row"><button type="button" class="lk" data-action="channelOpen" data-id="">${esc18(t2("news.all"))}${ico("fwd")}</button></p></section>`;
+}
+var extras = (V, keys) => keys.map((k) => V.x?.[k] || "").join("");
+function todayScreen(V) {
+  const { t: t2 } = V, r = road(V.view, V.T);
+  const chap = (cur) => chapters(r.steps.map((s2, i2) => ({ action: "roadPeek", id: i2, no: `0${s2.n}`, nm: t2(s2.key), state: [stepState(s2, r.now), i2 === cur ? "peek" : ""].filter(Boolean).join(" "), p: s2.state === "now" ? V.progress ?? 100 : s2.state === "done" ? 100 : 0 })), t2("road.label"));
+  const segs = (cur) => `<div class="segs" aria-hidden="true">${r.steps.map((s2, i2) => `<progress class="${[stepState(s2, r.now), i2 === cur ? "peek" : ""].filter(Boolean).join(" ")}" max="100" value="${s2.state === "now" || s2.state === "done" ? 100 : 0}"></progress>`).join("")}</div>`;
+  if (!r.now) {
+    const pane = `${head2("", t2("where.h"))}<p class="lead-s">${esc18(t2("where.lead"))}</p>${goalRows(V, "setGoal")}${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`;
+    return { photo: "campus", label: t2("nav.today"), cap: { over: esc18(t2("road.label")), title: t2("nav.today"), sub: esc18(t2("where.cap")) }, strip: chap(-1), segs: segs(-1), pane };
+  }
+  const i = r.now - 1, s = r.steps[i];
+  const base = { photo: stepPhoto(s, r), label: t2("nav.today"), cap: roadCap(V, r, i), strip: chap(i), segs: segs(i) };
+  if (r.goal === "study") return { ...base, ...r.target ? studyPane(V, r) : levelPane(V) };
+  if (r.goal === "student") return { ...base, ...stayPane(V) };
+  return { ...base, ...workPane(V) };
+}
+function levelPane(V) {
+  const { t: t2 } = V;
+  if (!V.studyOn) return { pane: `${head2("", t2("step.1"))}<p class="lead-s">${esc18(t2("list.empty"))}</p>${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`, dock: "" };
+  const choices = levelChoices(V.T), rows = startRows(V.T), known = Number.isInteger(V.T.profile.topik);
+  const seg2 = `<div class="seg" role="group" aria-label="${esc18(t2("level.group"))}">${choices.map((c) => `<button type="button" data-action="studySet" data-key="topik" data-id="${c.v === null ? "" : c.v}" aria-pressed="${c.on}">${esc18(c.label)}</button>`).join("")}</div>`;
+  const list = rows.length ? `<section class="sec" aria-labelledby="start-h">${secH(t2(known ? "level.list" : "level.listAll"), esc18(t2("level.pick")), "start-h")}<ul class="items">${rows.map((p) => `<li class="item prog pick"><button type="button" class="item-t solo" data-action="pathPick" data-id="${esc18(p.id)}"><span class="tx"><span class="nm">${esc18(p.uni)} <span class="lt">${esc18(p.name)}</span></span><span class="sub">${esc18(p.city)}${p.term ? `, ${esc18(p.term)}` : ""}${p.note ? `<span class="rn">${esc18(p.note)}</span>` : ""}</span></span><span class="rt"><span class="du${p.due.cls ? ` ${p.due.cls}` : ""}"><b>${esc18(p.due.close || p.due.text)}</b>${p.due.close ? `<small>${esc18(p.due.text)}</small>` : ""}</span></span></button></li>`).join("")}</ul></section>` : `<p class="empty">${esc18(t2("list.empty"))}</p>`;
+  const pane = `${head2("", t2("level.h"))}<p class="lead-s">${esc18(t2("level.help"))}</p>${seg2}${list}<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="cond">${esc18(t2("level.cond"))}${ico("fwd")}</button></p>${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`;
+  return { pane, dock: "" };
+}
+function studyPane(V, r) {
+  const { t: t2 } = V, m = studyToday(r, V.T), doc2 = (d, cls = "") => docRowHtml(V, d, r.target.program, cls);
+  const over = `<span>${esc18(t2("today.mine"))}</span><b>${esc18(m.term)}</b>${m.applied ? `<b class="ok">${esc18(t2("today.applied"))}</b>` : ""}`;
+  let top2 = head2(over, m.uni, m.name);
+  if (m.closed) {
+    const open = startRows(V.T).filter((p) => p.id !== m.id), end = r.target.plan.round?.end || applyRoundsOf(r.target.program).at(-1)?.[1];
+    top2 += `<div class="closed" role="status"><p class="lead">${esc18(t2("road.closed"))}</p>${end ? `<p class="lead-s">${esc18(t2("closed.sub", { date: V.T.md(end) }))}</p>` : ""}</div>`;
+    if (open.length) top2 += `<section class="sec" aria-labelledby="open-h">${secH(t2("closed.open"), "", "open-h")}<ul class="items">${open.map((p) => `<li class="item prog pick"><button type="button" class="item-t solo" data-action="pathPick" data-id="${esc18(p.id)}"><span class="tx"><span class="nm">${esc18(p.uni)} <span class="lt">${esc18(p.name)}</span></span><span class="sub">${esc18(p.city)}${p.term ? `, ${esc18(p.term)}` : ""}</span></span><span class="rt"><span class="du${p.due.cls ? ` ${p.due.cls}` : ""}"><b>${esc18(p.due.close || p.due.text)}</b>${p.due.close ? `<small>${esc18(p.due.text)}</small>` : ""}</span></span></button></li>`).join("")}</ul></section>`;
+  } else if (m.hero.today) top2 += `<div class="count"><p class="cn"><b class="what big">${esc18(m.hero.title)}</b></p>${m.hero.text ? `<p class="cs">${esc18(m.hero.text)}</p>` : ""}</div>`;
+  else if (m.hero.days !== null) top2 += countBlock(m.hero.days, t2("today.days", { n: m.hero.days }), m.hero.title, m.hero.text);
+  else top2 += `<p class="lead">${esc18(m.hero.title)}</p>${m.hero.text ? `<p class="lead-s">${esc18(m.hero.text)}</p>` : ""}`;
+  const target = r.target, done = new Set(target.set.all.filter((d) => d.selfMarkedAt).map((d) => d.id));
+  const apply = target.set.mine.filter((d) => d.stage === "apply");
+  const rest = apply.filter((d) => !done.has(d.id)), got = apply.filter((d) => done.has(d.id));
+  const left = m.left ? t2("docs.left", { n: apply.length, m: m.left }) : t2("docs.all");
+  const tuck = V.open?.has("tuck:today") ?? false;
+  const docs2 = apply.length ? `<section class="sec" aria-labelledby="today-docs-h">${secH(t2("docs.apply"), esc18(left), "today-docs-h")}<progress class="bar-p" max="${apply.length}" value="${got.length}" aria-hidden="true"></progress>
+<ul class="items${tuck ? " show" : ""}">${rest.slice(0, 5).map((d) => doc2(d)).join("")}${got.length ? `<li class="done-sum"><button type="button" data-action="rowOpen" data-id="tuck:today" aria-expanded="${tuck}">${ico("chev")}<span>${esc18(t2("docs.got", { n: got.length }))}</span></button></li>${got.map((d) => doc2(d, "tuck")).join("")}` : ""}</ul>
+${rest.length > 5 || target.set.mine.length > apply.length ? `<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="path">${esc18(t2("docs.see"))}${ico("fwd")}</button></p>` : ""}</section>` : "";
+  const after2 = m.after.length ? `<section class="sec s-after" aria-labelledby="after-h">${secH(t2("after.h"), esc18(m.afterSrc), "after-h")}<div class="after">${m.after.map((a) => `<div${a.past ? ' class="past"' : ""}><p class="d num">${esc18(a.date)}</p><p class="l">${esc18(a.label)}</p></div>`).join("")}</div><p class="more-row"><button type="button" class="lk" data-action="nav" data-page="prepare">${esc18(t2("go.prepare"))}${ico("fwd")}</button></p></section>` : `<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="prepare">${esc18(t2("go.prepare"))}${ico("fwd")}</button></p>`;
+  const pane = `${top2}${docs2}${after2}${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`;
+  const dock = `${m.ics && !m.closed ? `<button type="button" class="btn main" data-action="dateIcs" data-id="${esc18(m.ics)}">${ico("cal")}${esc18(t2("dock.ics"))}</button>` : ""}${m.source.url ? `<a class="btn line" href="${esc18(m.source.url)}" target="_blank" rel="noopener noreferrer">${ico("ext")}${esc18(t2("dock.guide"))}${newTab6(V)}</a>` : ""}`;
+  return { pane, dock };
+}
+function stayPane(V) {
+  const { t: t2 } = V, s = stayToday(V.arrival, V.T);
+  let top2;
+  if (s.ask) {
+    const q = [["today", "stay.q0"], ["weeks2", "stay.q1"], ["month1", "stay.q2"]];
+    top2 = `${head2("", t2("stay.askH"))}<p class="lead-s">${esc18(t2("stay.askLead"))}</p><div class="date-pick"><label class="lbl" for="today-arr-date">${esc18(t2("stay.date"))}</label><span class="dp">${ico("cal")}<input type="date" id="today-arr-date" data-action="arrivalDate" value=""></span></div>
+<div class="quick" role="group" aria-label="${esc18(t2("stay.quick"))}">${q.map(([id, key], i) => `<button type="button" class="btn sm line" id="today-arr-q${i}" data-action="arrivalQuick" data-value="${id}">${esc18(t2(key))}</button>`).join("")}</div>`;
+  } else if (s.next) {
+    const late = s.next.overdue || (s.next.days ?? 0) < 0, d = Math.abs(s.next.days ?? 0);
+    const count = late ? countBlock(d, t2("today.days", { n: d }), t2("stay.over"), t2("stay.was", { what: s.next.title, date: s.next.date }), "late") : countBlock(d, t2("today.days", { n: d }), t2("stay.until", { what: s.next.title }), t2("stay.by", { date: s.next.date }));
+    top2 = `${head2(`<span>${esc18(t2("stay.next"))}</span>`, t2("nav.arrival"))}${count}<p class="note">${esc18(t2("a.left", { n: s.total, m: s.left }))}</p>`;
+  } else top2 = `${head2("", t2("nav.arrival"))}<p class="lead">${esc18(t2("stay.clear"))}</p><p class="note">${esc18(s.left ? t2("a.left", { n: s.total, m: s.left }) : t2("a.done"))}</p>`;
+  const go2 = `<p class="more-row"><button type="button" class="lk" data-action="arrivalOpen">${esc18(t2("go.arrival"))}${ico("fwd")}</button></p>`;
+  const settle = V.x?.settle ? `<section class="sec" aria-labelledby="stay-more-h">${secH(t2("stay.more"), "", "stay-more-h")}${V.x.settle}</section>` : "";
+  return { pane: `${top2}${go2}${settle}${extras(V, ["care", "ladder", "drafts", "cases", "upcoming"])}${newsSec(V)}`, dock: "" };
+}
+function workRows(V) {
+  const { t: t2 } = V, f = V.feed || { status: "idle" };
+  if (f.status === "disabled") return `<p class="note j-off">${esc18(t2("j.off"))}</p>`;
+  const j = jobRows(f, V.T, 3);
+  if (j.status === "ready" && j.rows.length) return `<ul class="items" id="today-jobs">${j.rows.map((r) => `<li class="item job"><a class="item-t solo" href="${esc18(r.url)}" target="_blank" rel="noopener noreferrer"><span class="tx"><span class="co">${esc18(r.co)}</span><span class="nm jt">${esc18(r.title)}</span><span class="sub">${esc18(r.place)}${r.updated ? `, ${esc18(t2("j.editedAt", { date: r.updated }))}` : ""}</span></span><span class="rt">${ico("ext")}</span>${newTab6(V)}</a></li>`).join("")}</ul>`;
+  const msg = f.status === "error" ? `<p class="note">${esc18(t2("j.error"))} ${esc18(t2("j.errorSub"))} <button type="button" class="lk" data-action="refreshJobs">${esc18(t2("j.retry"))}</button></p>` : f.status === "ready" ? `<p class="note">${esc18(t2("work.none"))}</p>` : `<p class="note" role="status">${esc18(t2("j.loading"))}</p>`;
+  if (f.status === "error" || f.status === "ready") return `<div class="items-hold" id="today-jobs">${msg}</div>`;
+  return `<ul class="items is-wait" id="today-jobs" aria-busy="true">${[0, 1, 2].map(() => '<li class="item job ghost" aria-hidden="true"><span></span></li>').join("")}</ul>${msg}`;
+}
+function workPane(V) {
+  const { t: t2 } = V, f = V.feed || {}, n = f.status === "ready" ? f.jobs.length : 0;
+  const top2 = `${head2("", t2("work.h"))}<p class="lead-s">${esc18(t2("work.lead"))} <b id="today-jobs-n" class="jn">${n ? esc18(t2("work.count", { n })) : ""}</b></p>`;
+  const jobs = `<section class="sec" aria-label="${esc18(t2("work.h"))}"><div id="today-jobs-box">${workRows(V)}</div><p class="more-row"><button type="button" class="lk" data-action="nav" data-page="explore">${esc18(t2("work.all"))}${ico("fwd")}</button></p></section>`;
+  const practice = `<section class="sec" aria-labelledby="work-p-h">${secH(t2("work.practice"), "", "work-p-h")}<p class="lead-s">${esc18(t2("work.practiceLead"))}</p><p class="more-row"><button type="button" class="lk" data-action="nav" data-page="practice">${esc18(t2("p.title"))}${ico("fwd")}</button></p></section>`;
+  return { pane: `${top2}${jobs}${practice}${extras(V, ["drafts", "ladder", "cases", "upcoming"])}${newsSec(V)}`, dock: "" };
+}
+function progMore(p, d, V) {
+  const { t: t2 } = V, ok = d.fit.filter((x) => x.status === "ok").length;
+  const fit = `<div class="blk"><h3>${esc18(t2("more.fit"))}<small>${esc18(t2("more.fitN", { n: d.fit.length, k: ok }))}</small></h3><dl class="fit">${d.fit.map((x) => `<div class="${x.status === "unknown" ? "unk" : ""}"><dt>${esc18(x.name)}</dt><dd><b>${esc18(x.state)}${x.mine ? `<em><span class="sr-only">, </span>${esc18(x.mine)}</em>` : ""}</b><span>${esc18(x.need)}${x.mnt ? `, ${esc18(x.mnt)}` : ""}</span></dd></div>`).join("")}</dl></div>`;
+  const cost = `<div class="blk"><h3>${esc18(t2("more.cost"))}<small>${esc18(t2("more.costSub"))}</small></h3><dl class="kv">${d.cost.lines.map((l) => `<div><dt>${esc18(l.label)}${l.sub ? ` <small>${esc18(l.sub)}</small>` : ""}</dt><dd>${l.won === null ? esc18(t2("more.costNone")) : `${l.won < 0 ? "- " : ""}${esc18(V.T.won(Math.abs(l.won)))}`}</dd></div>`).join("")}<div class="sum"><dt>${esc18(t2("more.costSum"))}</dt><dd>${esc18(d.cost.totalText)}${d.cost.mnt ? ` <small>${esc18(d.cost.mnt)}</small>` : ""}</dd></div></dl>${d.cost.missing ? `<p class="note">${esc18(d.cost.missing)}</p>` : ""}</div>`;
+  const rounds = `<div class="blk"><h3>${esc18(t2("more.rounds"))}</h3><dl class="kv">${d.rounds.map((r) => `<div class="${r.state === "past" ? "past" : ""}"><dt>${esc18(r.name)}</dt><dd>${esc18(r.range)}${r.state === "past" ? ` <small>${esc18(t2("more.roundEnd"))}</small>` : ""}</dd></div>`).join("")}</dl>${d.applyNote ? `<p class="note">${esc18(d.applyNote)}</p>` : ""}</div>`;
+  const sch = d.scholar.length ? `<div class="blk"><h3>${esc18(t2("more.sch"))}<small>${esc18(t2(Number.isInteger(V.T.profile.topik) ? d.scholar.some((s) => s.mine) ? "more.schMine" : "more.schNone" : "more.schUnset"))}</small></h3><dl class="kv">${d.scholar.map((s) => `<div class="${s.mine ? "mine" : ""}"><dt>${esc18(s.level)}</dt><dd>${esc18(s.text)}</dd></div>`).join("")}</dl></div>` : "";
+  const acc = d.acc ? `<div class="blk"><p class="note">${esc18(d.acc.line)}</p>${d.acc.stale ? `<p class="note warn">${esc18(t2("u.accStale"))}</p>` : ""}</div>` : "";
+  const src = d.source ? `<p class="src">${ico("ext")}<span><a href="${esc18(d.source.url)}" target="_blank" rel="noopener noreferrer">${esc18(d.source.title)}${newTab6(V)}</a> ${esc18(t2("checked", { date: d.source.checked }))}</span></p>` : "";
+  const acts = `<div class="acts"><button type="button" class="btn sm ${p.mine ? "line" : "main"}" data-action="pathPick" data-id="${esc18(p.id)}">${esc18(p.mine ? t2("d.stop") : t2("act.choose"))}</button><button type="button" class="btn sm line" data-action="studyCompare" data-id="${esc18(p.id)}" aria-pressed="${p.picked}">${ico("compare")}${esc18(t2(p.picked ? "act.uncompare" : "act.compare"))}</button><button type="button" class="btn sm line" data-action="univOpen" data-id="${esc18(p.id)}">${esc18(t2("more.full"))}</button></div>`;
+  return `${fit}${cost}${rounds}${sch}${acc}${src}${acts}`;
+}
+function progRow(p, V) {
+  const open = V.open?.has(`prog:${p.id}`) ?? false;
+  const d = open ? programDetail(V.T.programs.find((x) => x.id === p.id), V.T) : null;
+  const sub = `${esc18(p.name)}${p.note ? `<span class="rn${p.lack ? "" : " need"}">${esc18(p.note)}</span>` : ""}${p.picked ? `<span class="pkd">${esc18(V.t("row.picked"))}</span>` : ""}`;
+  const rt = `<span class="fee num">${esc18(p.feeText || "")}</span><span class="du${p.due.cls ? ` ${p.due.cls}` : ""}">${p.due.date ? `<b class="num">${esc18(p.due.date)}</b><small>${esc18(p.due.text)}</small>` : `<b>${esc18(p.due.text)}</b>`}</span><span class="chev">${ico("chev")}</span>`;
+  return itemRow(`prog:${p.id}`, { kind: "prog", nm: esc18(p.uni), sub, rt, more: d ? progMore(p, d, V) : '<p class="note">…</p>', cls: [p.mine ? "mine" : "", p.lack ? "lack" : ""].filter(Boolean).join(" "), open });
+}
+function univScreen(V) {
+  const { t: t2 } = V, rows = programRows(V.T), mine = rows.find((r) => r.mine), focus = rows.find((r) => r.id === V.peek) || mine || rows[0];
+  const choices = levelChoices(V.T), unset = !Number.isInteger(V.T.profile.topik), condOpen = unset || (V.open?.has("cond:level") ?? false);
+  const say2 = `<div class="cond-say"><p class="cs-h"><span>${esc18(t2("level.group"))}</span>${unset ? "" : `<button type="button" class="lk" data-action="rowOpen" data-id="cond:level" aria-expanded="${condOpen}" aria-controls="cond-level">${esc18(t2("say.change"))}${ico("chev")}</button>`}</p><p>${esc18(levelSay(V.T))}</p>
+<div class="cond" id="cond-level"${condOpen ? "" : " hidden"}><div class="seg" role="group" aria-label="${esc18(t2("level.group"))}">${choices.map((c) => `<button type="button" data-action="studySet" data-key="topik" data-id="${c.v === null ? "" : c.v}" aria-pressed="${c.on}">${esc18(c.label)}</button>`).join("")}</div><p class="cond-n">${esc18(t2("level.help"))} <button type="button" class="lk" data-action="nav" data-page="cond">${esc18(t2("level.cond"))}${ico("fwd")}</button></p></div></div>`;
+  const colh = (label2, first) => `<li class="sub-h prog-h${first ? " first" : ""}"><span>${esc18(label2)}</span><span class="ch">${esc18(t2("list.fee"))}</span><span class="ch">${esc18(t2("list.due"))}</span><span></span></li>`;
+  const others = rows.filter((r) => !r.mine);
+  const list = rows.length ? `<ul class="items progs">${mine ? colh(t2("list.mine"), true) + progRow(mine, V) : ""}${others.length ? (mine ? `<li class="sub-h">${esc18(t2("list.rest"))} <span class="num">${others.length}</span></li>` : colh(t2("list.all"), true)) + others.map((r) => progRow(r, V)).join("") : ""}</ul>` : `<p class="empty">${esc18(t2("list.empty"))}</p>`;
+  const checked = V.T.programs.map((p3) => p3.checkedAt).sort()[0];
+  const notes = `<ul class="notes"><li>${esc18(t2("u.note1", { date: checked ? V.T.md(checked) : "" }))}</li><li>${esc18(t2("u.note2"))}</li></ul>`;
+  const n = (V.T.profile.compare || []).length;
+  const cmp = n ? `<div class="cmp-bar"><span>${esc18(n >= 2 ? t2("cmp.ready", { n }) : t2("cmp.more"))}</span><button type="button" class="lk" data-action="studyCompareClear">${esc18(t2("cmp.clear"))}</button>${n >= 2 ? `<button type="button" class="btn sm main" data-action="nav" data-page="univCompare">${ico("compare")}${esc18(t2("cmp.go"))}</button>` : ""}</div>` : "";
+  const pane = `${head2("", t2("u.title"))}${say2}${list}${notes}`;
+  const p = focus ? V.T.programs.find((x) => x.id === focus.id) : null;
+  return { photo: focus ? focus.photo : "campus", label: t2("u.title"), cap: p ? univCap(V, focus, p) : { title: t2("u.title") }, strip: p ? univStats(V, focus) : "", pane, dock: cmp };
+}
+function univCap(V, r, p) {
+  const { t: t2 } = V, m = matchProgram(V.T.profile, p, V.T.rules);
+  return { over: esc18(r.mine ? t2("u.mineCity", { city: r.city }) : t2(r.level === "language" ? "u.kindLang" : "u.kindUg", { city: r.city })), title: r.uni, thin: r.name, sub: `${esc18(fitSay(m, p, V.T))}${r.term ? `<br>${esc18(t2("fit.term", { term: r.term }))}` : ""}` };
+}
+function univStats(V, r) {
+  const { t: t2 } = V, rd = r.round;
+  const close = t2("stat.until", { what: rd?.many ? t2("stat.closeN", { n: rd.n }) : t2("stat.close") });
+  const first = !rd ? r.unknown ? { v: "-", l: t2("due.check") } : { v: esc18(t2("stat.end")), l: t2("stat.endSub") } : rd.state === "before" ? { v: `${rd.toOpen}<em>${esc18(t2("today.days", { n: rd.toOpen }))}</em>`, l: t2("stat.until", { what: t2("stat.open") }) } : rd.toClose === null ? { v: esc18(t2("due.open")), l: close } : { v: `${rd.toClose}<em>${esc18(t2("today.days", { n: rd.toClose }))}</em>`, l: close };
+  return stats([first, { v: esc18(r.feeText || "-"), l: t2("stat.fee") }, { v: esc18(r.korean ? t2("stat.levelN", { n: r.korean }) : t2("stat.levelNo")), l: t2("stat.level") }]);
+}
+function compareCap(V) {
+  const c = compareData(V.T), low = c.cols.find((x) => x.id === c.low);
+  return { over: esc18(V.t("cmp.n", { n: c.cols.length })), title: low ? low.uni : V.t("cmp.title"), thin: low ? low.name : "", sub: c.say ? `<b>${esc18(V.t({ first: "cmp.low", known: "cmp.lowKnown", fee: "cmp.lowFee" }[c.basis]))}</b><br>${esc18(c.say)}` : "" };
+}
+function practiceScreen(V) {
+  const { t: t2 } = V, scenes = practiceScenes(V.T), sel = scenes.find((s) => s.id === V.scene) || (["job", "student"].includes(V.view?.goal) ? scenes[1] : scenes[0]);
+  const stamps = V.stamps || {}, work = scenes.filter((s) => s.stampId), doneN = work.filter((s) => stamps[s.stampId]?.doneAt).length;
+  const grid = `<ul class="scenes s-first" role="list">${scenes.map((s) => `<li><button type="button" class="scene-row" data-action="scene" data-id="${s.id}" aria-pressed="${s.id === sel.id}"><span class="th"><img class="sc-${s.id}" src="${esc18(s.img)}" alt="" width="${s.w}" height="${s.h}" loading="lazy" decoding="async"></span><b>${esc18(s.name)}</b><small>${esc18(s.place)}</small>${s.stampId && stamps[s.stampId]?.doneAt ? `<i title="${esc18(t2("p.done"))}">${ico("check")}<span class="sr-only">${esc18(t2("p.done"))}</span></i>` : ""}</button></li>`).join("")}</ul>`;
+  const qs = sel.questions ? `<ul class="qs">${sel.questions.map((q) => `<li><small>${esc18(q.name)}</small><span>${esc18(q.q)}</span></li>`).join("")}</ul><p class="note">${esc18(t2("p.follow"))}</p>` : "";
+  const go2 = sel.id === "interview" ? V.interviewId ? `<button type="button" class="btn main" data-action="interviewOpen" data-id="${esc18(V.interviewId)}">${esc18(sel.go)}${ico("fwd")}</button>` : `<a class="btn main" href="${esc18(V.vrUrl(sel.url, sel.langParam))}">${esc18(sel.go)}${ico("fwd")}</a>` : `<a class="btn main" href="${esc18(V.vrUrl(sel.url, sel.langParam))}" target="_blank" rel="noopener noreferrer">${esc18(sel.go)}${ico("ext")}${newTab6(V)}</a>`;
+  const pick2 = `<section class="pick" aria-labelledby="pick-h"><p class="k">${esc18(sel.place)}</p><h2 id="pick-h">${esc18(sel.name)}</h2><p class="desc">${esc18(sel.desc)}</p>${sel.tags.length ? `<p class="meta">${sel.tags.map((x) => `<span>${esc18(x)}</span>`).join("")}</p>` : ""}${qs}</section>`;
+  const pane = `${head2("", t2("p.title"))}<p class="lead-s">${esc18(t2("p.lead"))}</p>${grid}${pick2}<p class="note">${esc18(t2("p.doneN", { n: work.length, m: doneN }))} ${esc18(t2("p.doneNote"))}</p>
+<p class="more-row">${extLink(V, V.phraseUrl, t2("p.phrase"))}${extLink(V, V.lobbyUrl, t2("p.lobby"))}</p>`;
+  return { photo: `scene-${sel.id}`, label: t2("p.title"), cap: { over: esc18(sel.place), title: sel.name, sub: esc18(sel.desc) }, pane, dock: go2 };
+}
+function docsCap(V, groups, i) {
+  const { t: t2 } = V, g = groups[i];
+  if (!g) return { title: t2("d.emptyCap"), sub: esc18(t2("d.emptyLead")) };
+  const only2 = g.only.length ? t2("d.only", { n: g.only.length }) : "";
+  return { over: esc18(t2("d.group", { i: i + 1, n: groups.length })), title: g.when, sub: esc18(only2) };
+}
+var docsStrip = (V, groups, cur) => chapters(groups.map((g, i) => ({ action: "docGroup", id: i, no: `${g.n}/${g.total}`, nm: g.label, state: [g.total && g.n === g.total ? "done" : "", i === cur ? "peek now" : ""].filter(Boolean).join(" "), p: g.total ? Math.round(g.n / g.total * 100) : 0 })), V.t("nav.path"));
+var jobsCap = (V, who) => ({ over: esc18(V.t("j.over")), title: V.t("j.cap"), sub: who ? esc18(V.t("j.capSub", { who })) : "" });
+var askCap = (V) => ({ over: esc18(V.t("nav.ask")), title: V.t("q.cap"), sub: esc18(V.t("q.capSub")) });
+var arrivalCap = (V) => {
+  const s = stayToday(V.arrival, V.T);
+  return { over: esc18(V.t("a.over")), title: V.t("a.title"), sub: esc18(s.ask ? V.t("a.off") : s.left ? V.t("a.left", { n: s.total, m: s.left }) : V.t("a.done")) };
+};
+var companies = (V) => andWords([...new Set((V.feed?.jobs || []).map((j) => companyName(j.snapshot?.company, V.T)).filter(Boolean))].slice(0, 2), V.T);
+function moreSheet(V) {
+  const { t: t2 } = V, other = V.lang === "en" ? "ko" : "en";
+  const row3 = (p, key, icon, action = "nav") => `<button type="button" data-action="${action}" data-page="${p}">${ico(icon)}<span>${esc18(t2(key))}</span>${ico("fwd")}</button>`;
+  const topik = V.T.profile.topik;
+  return `<button type="button" class="sheet-scrim" data-action="more" tabindex="-1" aria-label="${esc18(t2("close"))}"></button><div class="sheet on more-sheet" id="more-sheet" role="dialog" aria-label="${esc18(t2("nav.more"))}"><div class="grab"><button type="button" class="lk" data-action="more">${esc18(t2("close"))}</button></div>
+<nav aria-label="${esc18(t2("nav.more"))}">${row3("arrival", "nav.arrival", "settle")}${row3("explore", "nav.explore", "jobs")}${row3("ask", "nav.ask", "ask", "askOpen")}${V.channelOn ? row3("channels", "nav.news", "news") : ""}${row3("profile", "nav.me", "me")}${V.signedIn ? "" : `<button type="button" data-action="accountSignIn">${ico("me")}<span>${esc18(t2("bar.signIn"))}</span>${ico("fwd")}</button>`}<button type="button" data-action="setLang" data-id="${other}" aria-pressed="false" lang="${other}">${ico("globe")}<span>${other === "en" ? "English" : "한국어"}</span>${ico("fwd")}</button></nav>
+${V.studyOn ? `<dl class="kv"><div><dt>${esc18(t2("more.topik"))}</dt><dd>${esc18(Number.isInteger(topik) ? topik ? t2("level.n", { n: topik }) : t2("more.noTopik") : t2("more.unset"))}</dd></div></dl><button type="button" class="btn line" data-action="nav" data-page="cond">${esc18(t2("more.change"))}</button>` : ""}
+${V.signedIn ? "" : `<p class="note">${esc18(t2("more.store"))}</p>`}</div>`;
+}
+function evidenceHtml(V, ev) {
+  const { t: t2 } = V, r = ev?.asked?.[ev.cur ?? 0] || null;
+  const form = `<form class="askbox" data-form="ev" role="search"><label class="sr-only" for="ev-q">${esc18(t2("q.label"))}</label><input type="search" id="ev-q" name="q" autocomplete="off" enterkeyhint="search" maxlength="300" placeholder="${esc18(t2("q.place"))}" value="${esc18(r?.q || "")}"><button type="submit" class="go" aria-label="${esc18(t2("q.send"))}">${ico("search")}</button></form>`;
+  const tp = V.T.programs.find((x) => x.id === V.T.profile.target), nm = tp ? splitProgramName(tp) : null;
+  const ex = [nm ? t2("q.ex1", { p: `${V.T.pick(nm.uni)} ${V.T.pick(nm.name)}`.trim() }) : "", t2("q.ex2"), t2("q.ex3"), t2("q.ex4")].filter(Boolean);
+  const samples = r ? "" : `<ul class="samples">${ex.map((q) => `<li><button type="button" data-action="evAsk" data-q="${esc18(q)}">${esc18(q)}</button></li>`).join("")}</ul>`;
+  let answer = "";
+  if (r) {
+    const meta = (h, full) => {
+      const app = full && h.go && (h.go.action !== "postOpen" || V.channelOn) ? `<button type="button" class="lk" data-action="${h.go.action}"${h.go.id ? ` data-id="${esc18(h.go.id)}"` : ""}${h.go.page ? ` data-page="${esc18(h.go.page)}"` : ""}>${esc18(t2("q.inApp"))}${ico("fwd")}</button>` : "";
+      const src = h.src ? `<a class="lk" href="${esc18(h.src)}" target="_blank" rel="noopener noreferrer">${esc18(t2("q.official"))}${ico("ext")}${newTab6(V)}</a>` : "";
+      return `<p class="who">${esc18(h.title)}${h.checked ? `, ${esc18(t2("checked", { date: V.T.md(h.checked) }))}` : ""}</p>${src || app ? `<p class="go">${src}${app}</p>` : ""}`;
+    };
+    const gloss2 = (s) => /TOPIK/.test(s) ? `<p class="note gloss">${esc18(t2("q.topik"))}</p>` : "";
+    const [first, ...rest] = r.hits;
+    const lead = first ? `<div class="lead-hit"><small>${esc18(t2(first.program ? "q.inGuide" : "q.inNotice"))}</small><p class="ln">${esc18(first.line)}</p>${gloss2(first.line)}${meta(first, true)}</div>` : `<p class="miss">${esc18(t2("q.none"))}</p>`;
+    const more = rest.length ? `<details class="more-hits" data-fold="ev-more"><summary>${ico("chev")}<span>${esc18(t2("q.more", { n: rest.length }))}</span></summary><ol class="hits">${rest.map((h) => `<li><p class="ln">${esc18(h.line)}</p>${meta(h, false)}</li>`).join("")}</ol></details>` : "";
+    answer = `<article class="ans" aria-label="${esc18(t2("q.count", { n: r.hits.length }))}">${lead}${more}<p class="note">${esc18(t2("q.promise"))}</p><p class="note">${esc18(t2("q.ai"))}</p></article>`;
+  }
+  const asked = ev?.asked?.length > 1 ? `<div class="asked"><h3>${esc18(t2("q.asked"))}</h3><ul>${ev.asked.map((x, i) => `<li><button type="button" data-action="evPick" data-id="${i}"${i === (ev.cur ?? 0) ? ' aria-current="true"' : ""}><span>${esc18(x.q)}</span><small>${esc18(t2("q.count", { n: x.hits.length }))}</small></button></li>`).join("")}</ul></div>` : "";
+  return `<section class="sec ev" aria-labelledby="ev-h"><div class="sec-h"><h2 id="ev-h">${esc18(t2("q.h"))}</h2><small>${esc18(t2("q.lead"))}</small></div>${form}${samples}${answer}${asked}</section>`;
+}
+function photoOf(key) {
+  if (!key) return null;
+  if (Object.hasOwn(PHOTOS, key)) return PHOTOS[key];
+  if (String(key).startsWith("scene-")) return scenePhoto(String(key).slice(6));
+  return null;
+}
+function docRowHtml(V, d, program, cls = "") {
+  const { t: t2 } = V, x = docItem(d, V.T, program), key = `doc:${x.id}`, open = V.open?.has(key) ?? false;
+  const ck = `<button type="button" class="ck" data-action="docToggle" data-id="${esc18(x.id)}" aria-pressed="${x.done}" aria-label="${esc18(t2("d.markLabel", { doc: x.name }))}">${ico("check")}</button>`;
+  const dl = [["d.submit", [x.paper, x.due].filter(Boolean).join(", ")], ["d.onlyH", x.only], ["d.from", x.from], ["d.when", x.when], ["d.note", x.note], ["d.ask", x.ask]].filter(([, v]) => v);
+  const acts = `${x.check ? `<button type="button" class="btn sm line" data-action="dcOpen" data-id="${esc18(x.id)}">${esc18(t2("d.check"))}</button>` : ""}${x.translate ? `<button type="button" class="btn sm line" data-action="trOpen" data-id="${esc18(x.id)}">${esc18(t2("d.translate"))}</button>` : ""}`;
+  const more = `${x.recheck ? `<p class="note warn">${esc18(t2("d.recheck"))}</p>` : ""}${dl.length ? `<dl class="dl">${dl.map(([k, v]) => `<div><dt>${esc18(t2(k))}</dt><dd>${esc18(v)}</dd></div>`).join("")}</dl>` : ""}${acts ? `<div class="acts">${acts}</div>` : ""}`;
+  const name = `${esc18(x.name)}${V.T.en ? ` <small class="ko" lang="ko">${esc18(x.nameKo)}</small>` : ""}`;
+  return itemRow(key, { kind: "doc", ck, nm: name, rt: x.tag ? `<span class="tag">${esc18(x.tag)}</span>` : "", more, cls: [x.done ? "done" : "", x.recheck ? "recheck" : "", cls].filter(Boolean).join(" "), open });
+}
+
+// experiences/path-app/hands.mjs
+var esc19 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var PATHS2 = {
+  search: "M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.4 10.4l3.1 3.1",
+  fwd: "M6 3l5 5-5 5",
+  ext: "M9 2.5h4.5V7M13.5 2.5 7.5 8.5M11.5 9.5v4h-9v-9h4",
+  copy: "M5.5 5.5h8v8h-8zM10.5 5.5V2.5h-8v8h3",
+  check: "M3 8.4 6.4 11.6 13 4.6",
+  ask: "M2.5 3h11v7.6H8.2L5 13.2v-2.6H2.5z",
+  doc: "M4 1.8h5.2L12.5 5v9.2H4zM9 1.8V5h3.5",
+  univ: "M2 6.2 8 3l6 3.2M3.5 7v5.5M6.5 7v5.5M9.5 7v5.5M12.5 7v5.5M2 13.5h12",
+  road: "M3 13.5V3.2c0-.4.3-.7.7-.7h7.1l-1.6 3 1.6 3H3.7",
+  jobs: "M2.2 5.2h11.6v8.3H2.2zM5.8 5.2V3.4h4.4v1.8M2.2 8.8h11.6",
+  news: "M3 2.5h10v11H3zM5.4 5.4h5.2M5.4 8h5.2M5.4 10.6h3",
+  settle: "M2.5 7.4 8 2.8l5.5 4.6M4 6.4v7.1h8V6.4M6.6 13.5V10h2.8v3.5",
+  compare: "M2.5 3h4.5v10H2.5zM9 3h4.5v10H9z",
+  practice: "M8 2a2.2 2.2 0 0 1 2.2 2.2v3.4a2.2 2.2 0 0 1-4.4 0V4.2A2.2 2.2 0 0 1 8 2zM4 7.4a4 4 0 0 0 8 0M8 11.4v2.6",
+  cal: "M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3"
+};
+var ico2 = (name) => `<svg class="i" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${PATHS2[name] || ""}"/></svg>`;
+function findRows(items, q, max = 40) {
+  const words = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = (it) => `${it.label} ${it.sub || ""} ${it.words || ""}`.toLowerCase();
+  const list = words.length ? items.filter((it) => words.every((w) => hay(it).includes(w))) : items.filter((it) => it.top);
+  return list.slice(0, max);
+}
+function findListHtml(rows, sel, t2) {
+  if (!rows.length) return `<li class="none" role="presentation">${esc19(t2("find.none"))}</li>`;
+  let g = null, out = "";
+  rows.forEach((r, i) => {
+    if (r.group !== g) {
+      g = r.group;
+      out += `<li class="gh" role="presentation">${esc19(g)}</li>`;
+    }
+    out += `<li class="it" role="option" id="find-o${i}" data-ci="${i}" aria-selected="${i === sel}">${ico2(r.icon || "fwd")}<span class="lb">${esc19(r.label)}</span>${r.sub ? `<span class="hint">${esc19(r.sub)}</span>` : ""}</li>`;
+  });
+  return out;
+}
+function findHtml(rows, sel, t2, q = "") {
+  return `<button type="button" class="scrim on" data-close tabindex="-1" aria-label="${esc19(t2("close"))}"></button><div class="cmd on" role="dialog" aria-modal="true" aria-label="${esc19(t2("find.title"))}">
+<div class="in">${ico2("search")}<input id="find-q" type="text" role="combobox" aria-label="${esc19(t2("find.title"))}" aria-expanded="true" aria-autocomplete="list" aria-controls="find-res" aria-activedescendant="${rows.length ? `find-o${sel}` : ""}" placeholder="${esc19(t2("find.place"))}" autocomplete="off" spellcheck="false" value="${esc19(q)}"><kbd>Esc</kbd></div>
+<ul class="res" id="find-res" role="listbox" aria-label="${esc19(t2("find.title"))}">${findListHtml(rows, sel, t2)}</ul>
+<p class="tip"><span><kbd>↑</kbd><kbd>↓</kbd> ${esc19(t2("find.pick"))}</span><span><kbd>Enter</kbd> ${esc19(t2("find.open"))}</span><span><kbd>Esc</kbd> ${esc19(t2("close"))}</span></p></div>`;
+}
+function menuHtml(rows, t2) {
+  return `<div class="menu on" role="menu" aria-label="${esc19(t2("menu.label"))}">${rows.map((r, i) => `<button type="button" role="menuitem" data-mi="${i}" tabindex="-1">${ico2(r.icon || "fwd")}<span>${esc19(r.label)}</span></button>`).join("")}</div>`;
+}
+function toastHtml(msg, undo, t2) {
+  return `<div class="toast on"><span>${esc19(msg)}</span>${undo ? `<button type="button" data-action="undo" aria-keyshortcuts="Control+Z">${esc19(t2("t.undo"))}<kbd>Ctrl Z</kbd></button>` : ""}</div>`;
+}
+function keysHtml(t2, on) {
+  const row3 = (k, d) => `<div><dt>${k.map((x) => `<kbd>${esc19(x)}</kbd>`).join("")}</dt><dd>${esc19(t2(d))}</dd></div>`;
+  return `<button type="button" class="scrim on" data-close tabindex="-1" aria-label="${esc19(t2("close"))}"></button><div class="keys on" role="dialog" aria-modal="true" aria-labelledby="keys-h"><h2 id="keys-h">${esc19(t2("keys.title"))}</h2>
+<dl>${row3(["Ctrl", "K"], "keys.find")}${row3(["1", "7"], "keys.screens")}${row3(["J", "K"], "keys.rows")}${row3(["Enter"], "keys.enter")}${row3(["X"], "keys.mark")}${row3(["←", "→"], "keys.side")}${row3(["Ctrl", "Z"], "keys.undo")}${row3(["Esc"], "keys.esc")}</dl>
+<div class="acts"><button type="button" class="btn sm line" data-keys-toggle>${esc19(t2(on ? "keys.off" : "keys.on"))}</button><button type="button" class="btn sm main" data-close>${esc19(t2("close"))}</button></div></div>`;
+}
+var cssEsc = (v) => String(v).replace(/["\\]/g, "\\$&");
+function focusKey(el, root2) {
+  if (!el || !root2 || el === root2 || !root2.contains(el)) return null;
+  if (el.id) return { id: el.id };
+  const ds = el.dataset || {};
+  if (!ds.action) return null;
+  const attrs = Object.entries(ds).filter(([k]) => k !== "action").map(([k, v]) => `[data-${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}="${cssEsc(v)}"]`).join("");
+  const sel = `[data-action="${cssEsc(ds.action)}"]${attrs}`;
+  const all = root2.querySelectorAll(sel);
+  return { sel, idx: Math.max(0, [...all].indexOf(el)) };
+}
+function refocus(key, root2, doc2) {
+  if (!key || !root2) return false;
+  const n = key.id ? doc2.getElementById(key.id) : [...root2.querySelectorAll(key.sel)][key.idx] || root2.querySelector(key.sel);
+  if (!n || n.disabled) return false;
+  try {
+    n.focus({ preventScroll: true });
+  } catch {
+    n.focus();
+  }
+  return true;
+}
+function createHands(opts) {
+  const doc2 = opts.doc || globalThis.document, win = opts.win || globalThis, root2 = opts.root;
+  const layer = () => doc2?.getElementById?.("layer") || null;
+  const stage = () => doc2?.getElementById?.("stage") || null;
+  let photoKey = null, photoImg = null, open = null, findState = null, menuState = null, toastTimer = null, lastFocus = null;
+  let singleKeys = true;
+  function showPhoto(key, ph) {
+    const st = stage();
+    if (!st || typeof doc2.createElement !== "function") return;
+    st.setAttribute("data-ph", key || "");
+    if (!key || !ph) {
+      photoKey = null;
+      photoImg = null;
+      for (const o of [...st.querySelectorAll("img")]) o.remove();
+      return;
+    }
+    if (key === photoKey) return;
+    photoKey = key;
+    const img = doc2.createElement("img");
+    img.alt = "";
+    img.decoding = "async";
+    img.className = `ph ph-${String(key).replace(/[^\w-]/g, "")}`;
+    if (ph.m && ph.mw) {
+      img.srcset = `${ph.m} ${ph.mw}w, ${ph.src} ${ph.w}w`;
+      img.sizes = "100vw";
+    }
+    img.src = ph.src;
+    if (ph.w) {
+      img.width = ph.w;
+      img.height = ph.h;
+    }
+    photoImg = img;
+    st.appendChild(img);
+    const on = () => {
+      if (photoImg !== img) {
+        img.remove();
+        return;
+      }
+      for (const o of [...st.querySelectorAll("img")]) if (o !== img) {
+        o.classList?.remove("on");
+        win.setTimeout?.(() => o.remove(), 700);
+      }
+      img.classList?.add("on");
+    };
+    const fail5 = () => {
+      if (img.complete && img.naturalWidth > 0) {
+        on();
+        return;
+      }
+      img.remove();
+      if (photoImg !== img) return;
+      for (const o of [...st.querySelectorAll("img")]) o.remove();
+      photoKey = null;
+      photoImg = null;
+      st.setAttribute("data-ph", "");
+    };
+    if (typeof img.decode === "function") img.decode().then(on, fail5);
+    else {
+      img.onload = on;
+      img.onerror = fail5;
+    }
+  }
+  let drawn = null;
+  function keep() {
+    const pane = doc2?.getElementById?.("pane");
+    return { key: drawn, pane: pane && typeof pane.scrollTop === "number" ? pane.scrollTop : 0, y: typeof win.scrollY === "number" ? win.scrollY : 0 };
+  }
+  function restore(place, key) {
+    const pane = doc2?.getElementById?.("pane");
+    drawn = key;
+    if (!place || place.key === null || place.key !== key) {
+      if (place && typeof win.scrollY === "number" && win.scrollY > 0 && typeof win.scrollTo === "function") {
+        try {
+          win.scrollTo({ top: 0, behavior: "instant" });
+        } catch {
+          win.scrollTo(0, 0);
+        }
+      }
+      solid();
+      return;
+    }
+    if (pane && typeof pane.scrollTop === "number" && place.pane) pane.scrollTop = place.pane;
+    if (place.y && typeof win.scrollTo === "function" && win.scrollY !== place.y) {
+      try {
+        win.scrollTo({ top: place.y, behavior: "instant" });
+      } catch {
+        win.scrollTo(0, place.y);
+      }
+    }
+    solid();
+  }
+  function solid() {
+    const body2 = doc2?.body, pane = root2?.querySelector?.(".pane");
+    if (!body2?.classList || typeof pane?.getBoundingClientRect !== "function") return;
+    const phone = typeof win.matchMedia === "function" && win.matchMedia("(max-width: 760px)").matches;
+    const top2 = root2.querySelector(".top")?.offsetHeight || 52;
+    body2.classList.toggle("solid", phone && pane.getBoundingClientRect().top <= top2);
+  }
+  const modal = (on) => {
+    if (root2) root2.inert = on;
+  };
+  function closeAll(back = true) {
+    const l = layer();
+    if (!l || !open) return false;
+    const was = open;
+    open = null;
+    findState = null;
+    menuState = null;
+    for (const n of [...l.querySelectorAll(".cmd, .menu, .keys, .scrim")]) n.remove();
+    modal(false);
+    if (back && lastFocus && root2?.contains(lastFocus)) {
+      try {
+        lastFocus.focus({ preventScroll: true });
+      } catch {
+        lastFocus.focus?.();
+      }
+    }
+    lastFocus = null;
+    return was;
+  }
+  function put(html) {
+    const l = layer();
+    if (!l) return null;
+    for (const n of [...l.querySelectorAll(".cmd, .menu, .keys, .scrim")]) n.remove();
+    const box = doc2.createElement("div");
+    box.innerHTML = html;
+    for (const c of [...box.children].filter((n) => typeof n === "object")) l.appendChild(c);
+    return l;
+  }
+  function drawFind() {
+    const l = layer(), res = l && l.querySelector("#find-res"), input = l && l.querySelector("#find-q");
+    if (!res) return;
+    res.innerHTML = findListHtml(findState.rows, findState.sel, opts.t);
+    input?.setAttribute("aria-activedescendant", findState.rows.length ? `find-o${findState.sel}` : "");
+    const cur = l.querySelector(`#find-o${findState.sel}`);
+    cur?.scrollIntoView?.({ block: "nearest" });
+  }
+  function filterFind(q) {
+    const items = opts.items();
+    const rows = findRows(items, q);
+    const raw = String(q || "").trim();
+    if (raw.length >= 2 && opts.askRow) rows.push(...opts.askRow(raw));
+    findState = { q, rows, sel: 0 };
+  }
+  function find() {
+    if (!layer()) return false;
+    const ae = doc2.activeElement, back = ae && root2?.contains(ae) ? ae : lastFocus;
+    closeAll(false);
+    lastFocus = back;
+    filterFind("");
+    put(findHtml(findState.rows, 0, opts.t));
+    open = "find";
+    modal(true);
+    const input = layer().querySelector("#find-q");
+    input?.focus();
+    return true;
+  }
+  function pickFind(i) {
+    const r = findState?.rows[i];
+    if (!r) return;
+    closeAll(false);
+    r.run();
+  }
+  function menuAt(rows, x, y) {
+    if (!layer() || !rows.length) return false;
+    const ae = doc2.activeElement, back = ae && root2?.contains(ae) ? ae : lastFocus;
+    closeAll(false);
+    lastFocus = back;
+    menuState = { rows };
+    const l = put(menuHtml(rows, opts.t));
+    open = "menu";
+    const m = l.querySelector(".menu");
+    if (m && m.style && typeof win.innerWidth === "number") {
+      const w = 240, h = rows.length * 38 + 12;
+      m.style.left = `${Math.max(8, Math.min(x, win.innerWidth - w - 8))}px`;
+      m.style.top = `${Math.max(8, Math.min(y, win.innerHeight - h - 8))}px`;
+    }
+    m?.querySelector('[data-mi="0"]')?.focus();
+    return true;
+  }
+  function toast(msg, undo = false) {
+    const l = layer();
+    if (!l) return false;
+    for (const n of [...l.querySelectorAll(".toast")]) n.remove();
+    const box = doc2.createElement("div");
+    box.innerHTML = toastHtml(msg, undo, opts.t);
+    for (const c of [...box.children].filter((n) => typeof n === "object")) l.appendChild(c);
+    if (toastTimer) win.clearTimeout?.(toastTimer);
+    toastTimer = win.setTimeout?.(() => {
+      dropToast();
+      opts.onUndoGone?.();
+    }, undo ? 8e3 : 4200) ?? null;
+    return true;
+  }
+  function dropToast() {
+    const l = layer();
+    if (toastTimer) {
+      win.clearTimeout?.(toastTimer);
+      toastTimer = null;
+    }
+    if (l) for (const n of [...l.querySelectorAll(".toast")]) n.remove();
+  }
+  function keysOn(toggled = false) {
+    if (!layer()) return false;
+    const ae = doc2.activeElement;
+    lastFocus = ae && root2?.contains(ae) ? ae : lastFocus;
+    put(keysHtml(opts.t, singleKeys));
+    open = "keys";
+    modal(true);
+    layer().querySelector(toggled ? "[data-keys-toggle]" : "[data-close].btn")?.focus();
+    return true;
+  }
+  const l0 = layer();
+  if (l0) {
+    l0.addEventListener("click", (e) => {
+      const tgt = e.target;
+      if (!tgt?.closest) return;
+      const undo = tgt.closest('button[data-action="undo"]');
+      if (undo) {
+        opts.run("undo", undo);
+        return;
+      }
+      if (tgt.closest("[data-close]")) {
+        closeAll();
+        return;
+      }
+      const ci = tgt.closest("[data-ci]");
+      if (ci && findState) {
+        pickFind(Number(ci.getAttribute("data-ci")));
+        return;
+      }
+      const mi = tgt.closest("[data-mi]");
+      if (mi && menuState) {
+        const r = menuState.rows[Number(mi.getAttribute("data-mi"))];
+        closeAll(false);
+        r?.run();
+        return;
+      }
+      if (tgt.closest("[data-keys-toggle]")) {
+        singleKeys = !singleKeys;
+        keysOn(true);
+      }
+    });
+    l0.addEventListener("mousedown", (e) => {
+      if ((open === "find" || open === "keys") && e.target?.closest?.(".cmd, .keys") && !e.target.closest("input, button")) e.preventDefault();
+    });
+    l0.addEventListener("input", (e) => {
+      if (e.target?.id !== "find-q" || !findState) return;
+      filterFind(e.target.value);
+      drawFind();
+    });
+    l0.addEventListener("keydown", (e) => {
+      if ((open === "find" || open === "keys") && e.key === "Tab") {
+        e.preventDefault();
+        const box = layer()?.querySelector(open === "find" ? ".cmd" : ".keys");
+        const f = box ? [...box.querySelectorAll("input, button")].filter((n) => !n.disabled && n.getAttribute?.("tabindex") !== "-1") : [];
+        if (f.length) {
+          const i = f.indexOf(doc2.activeElement);
+          f[i < 0 ? 0 : (i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+        }
+        return;
+      }
+      if (open === "find" && e.target?.id === "find-q") {
+        if (e.isComposing) return;
+        const n = findState.rows.length;
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (n) {
+            findState.sel = (findState.sel + (e.key === "ArrowDown" ? 1 : n - 1)) % n;
+            drawFind();
+          }
+          return;
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          pickFind(findState.sel);
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeAll();
+        }
+        return;
+      }
+      if (open === "menu") {
+        const items = [...layer().querySelectorAll("[data-mi]")], i = items.indexOf(doc2.activeElement);
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+          return;
+        }
+        if (e.key === "Escape" || e.key === "Tab") {
+          e.preventDefault();
+          closeAll();
+        }
+        return;
+      }
+      if (open === "keys" && e.key === "Escape") {
+        e.preventDefault();
+        closeAll();
+      }
+    });
+  }
+  const typing = (e) => {
+    const el = e.target;
+    return !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
+  };
+  const composing = (e) => e.isComposing || e.keyCode === 229;
+  const paneRows = () => {
+    const p = doc2.getElementById?.("pane");
+    return p ? [...p.querySelectorAll(".item-t")].filter((r) => !r.closest(".item-more") && (!r.getClientRects || r.getClientRects().length)) : [];
+  };
+  function moveRow(step) {
+    const rows = paneRows();
+    if (!rows.length) return;
+    const ae = doc2.activeElement, i = rows.findIndex((r) => r === ae || r.closest?.(".item")?.contains?.(ae));
+    const next = rows[i < 0 ? 0 : Math.min(rows.length - 1, Math.max(0, i + step))];
+    try {
+      next.focus({ preventScroll: true });
+    } catch {
+      next.focus();
+    }
+    next.scrollIntoView?.({ block: "nearest" });
+  }
+  if (typeof doc2?.addEventListener === "function" && layer()) {
+    doc2.addEventListener("keydown", (e) => {
+      const k = String(e.key || "").toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && k === "k") {
+        e.preventDefault();
+        if (open === "find") closeAll();
+        else find();
+        return;
+      }
+      if (open) {
+        const out = !layer()?.contains?.(e.target);
+        if (out && e.key === "Escape") {
+          e.preventDefault();
+          closeAll();
+        } else if (out && e.key === "Tab" && (open === "find" || open === "keys")) {
+          e.preventDefault();
+          layer()?.querySelector(open === "find" ? "#find-q" : '.keys button:not([tabindex="-1"])')?.focus();
+        }
+        return;
+      }
+      if (e.key === "Escape") {
+        if (!e.defaultPrevented && opts.escape?.()) e.preventDefault();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && k === "z" && !typing(e)) {
+        const u = layer()?.querySelector('[data-action="undo"]');
+        if (u) {
+          e.preventDefault();
+          opts.run("undo", u);
+        }
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e) || composing(e) || !singleKeys) return;
+      if (e.key === "?") {
+        e.preventDefault();
+        keysOn();
+        return;
+      }
+      if (/^[1-7]$/.test(e.key)) {
+        const b = root2?.querySelector("nav.nav")?.querySelectorAll("button")[Number(e.key) - 1];
+        if (b) {
+          e.preventDefault();
+          opts.run(b.dataset.action, b);
+        }
+        return;
+      }
+      const onRow = doc2.activeElement?.closest?.(".item"), inSeg = doc2.activeElement?.closest?.('[role="group"], [role="radiogroup"], .seg');
+      if (k === "j" || k === "arrowdown" && onRow && !inSeg) {
+        e.preventDefault();
+        moveRow(1);
+        return;
+      }
+      if (k === "k" || k === "arrowup" && onRow && !inSeg) {
+        e.preventDefault();
+        moveRow(-1);
+        return;
+      }
+      if (k === "x" && onRow) {
+        const ck = onRow.querySelector(".ck[data-action], [data-x][data-action]");
+        if (ck && !ck.disabled) {
+          e.preventDefault();
+          opts.run(ck.dataset.action, ck);
+        }
+        return;
+      }
+      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !onRow && !doc2.activeElement?.closest?.('[role="group"], [role="radiogroup"], .seg')) {
+        if (opts.step?.(e.key === "ArrowRight" ? 1 : -1)) e.preventDefault();
+      }
+    });
+    doc2.addEventListener("pointerdown", (e) => {
+      if (open === "menu" && !e.target?.closest?.(".menu")) closeAll(false);
+    }, true);
+    let press = null, held = false, eatUntil = 0, touching = false;
+    const cancel = () => {
+      if (press) {
+        win.clearTimeout?.(press);
+        press = null;
+      }
+    };
+    root2?.addEventListener("contextmenu", (e) => {
+      if (String(win.getSelection?.() || "").trim() || e.target?.closest?.("a[href], input, textarea, select")) return;
+      if (touching && held) {
+        e.preventDefault();
+        return;
+      }
+      const li = e.target?.closest?.(".item");
+      const rows = li ? opts.rowMenu?.(li) || [] : [];
+      if (!rows.length) return;
+      e.preventDefault();
+      if (touching) {
+        cancel();
+        held = true;
+      }
+      menuAt(rows, e.clientX, e.clientY);
+    });
+    doc2.addEventListener("touchstart", () => {
+      eatUntil = 0;
+    }, { capture: true, passive: true });
+    root2?.addEventListener("touchstart", (e) => {
+      cancel();
+      held = false;
+      touching = true;
+      const li = e.target?.closest?.(".item");
+      if (!li || e.touches?.length !== 1) return;
+      const { clientX: x, clientY: y } = e.touches[0];
+      press = win.setTimeout?.(() => {
+        press = null;
+        if (held) return;
+        const rows = opts.rowMenu?.(li) || [];
+        if (rows.length && menuAt(rows, x, y)) held = true;
+      }, 520);
+    }, { passive: true });
+    root2?.addEventListener("touchend", () => {
+      cancel();
+      touching = false;
+      if (held) {
+        held = false;
+        eatUntil = Date.now() + 700;
+      }
+    }, { passive: true });
+    root2?.addEventListener("touchmove", cancel, { passive: true });
+    root2?.addEventListener("touchcancel", () => {
+      cancel();
+      touching = false;
+      held = false;
+    }, { passive: true });
+    doc2.addEventListener("click", (e) => {
+      if (!eatUntil) return;
+      const eat = Date.now() < eatUntil;
+      eatUntil = 0;
+      if (eat) {
+        e.preventDefault?.();
+        e.stopPropagation?.();
+      }
+    }, true);
+    win.addEventListener?.("scroll", solid, { passive: true });
+    win.addEventListener?.("resize", solid, { passive: true });
+  }
+  return { showPhoto, keep, restore, find, closeAll, toast, dropToast, menuAt, keysOn, isOpen: () => open, singleKeys: () => singleKeys };
+}
+
+// experiences/path-app/evidence.mjs
+var tidy2 = (s) => String(s ?? "").replace(/\s·\s/g, ", ");
+var KO = {
+  stop: /* @__PURE__ */ new Set(["이", "그", "저", "이거", "과정", "대학", "어떻게", "있어야", "좀", "제가", "저는", "내가", "나는", "수", "할", "하는", "되는", "있는", "있나", "들어갈", "뭐", "무엇"]),
+  syn: {
+    한국어: ["한국어", "TOPIK"],
+    토픽: ["TOPIK"],
+    topik: ["TOPIK"],
+    급수: ["한국어 성적", "TOPIK"],
+    없이: ["없어도", "필수가 아니"],
+    필요: ["필요", "필수", "없어도"],
+    얼마나: ["#원"],
+    얼마: ["#원"],
+    언제: ["까지", "기간"],
+    돈: ["잔고", "금액"],
+    비용: ["비용", "등록금", "수업료"],
+    졸업증명서: ["졸업(예정)증명서", "졸업증명서", "학력인증"],
+    성적증명서: ["성적증명서"],
+    등록금: ["등록금", "수업료"],
+    비자: ["비자", "D-2", "D-4"],
+    마감: ["마감", "접수"],
+    외국: ["외국에"]
+  },
+  trim(w) {
+    const cut = (s, re) => s.replace(re, (m) => m.length === 1 && s.length < 3 && !Object.hasOwn(KO.syn, s.slice(0, -1)) ? m : "");
+    w = cut(w, /(해야|어야|아야|하나요|되나요|있나요|인가요|해요|돼요|봐요|내요|나요|어요|아요|에요|예요|으면|면)$/);
+    return cut(w, /(에서는|에서|으로는|으로|에게|까지|부터|은|는|이|가|을|를|에|의|로|와|과|도|만)$/) || w;
+  },
+  skip: /^(한국어)?학당$|^학부$|^어학$|^어학당$/,
+  lang: /어학|학당|연수|교육센터/,
+  ug: /학부|신입/,
+  self: /이\s*(과정|대학|학교)|여기/,
+  across: /있나요|어느|어디|어떤 (과정|대학)/,
+  selfWord: "이 과정",
+  masked: "[가린 번호]"
+};
+var EN = {
+  stop: /* @__PURE__ */ new Set([
+    "the",
+    "a",
+    "an",
+    "is",
+    "are",
+    "am",
+    "was",
+    "were",
+    "do",
+    "does",
+    "did",
+    "i",
+    "my",
+    "me",
+    "to",
+    "of",
+    "for",
+    "in",
+    "on",
+    "at",
+    "how",
+    "what",
+    "when",
+    "where",
+    "which",
+    "who",
+    "can",
+    "could",
+    "need",
+    "needs",
+    "this",
+    "that",
+    "it",
+    "its",
+    "with",
+    "and",
+    "or",
+    "be",
+    "have",
+    "has",
+    "much",
+    "many",
+    "about",
+    "should",
+    "there",
+    "any",
+    "will",
+    "would",
+    "if",
+    "from",
+    "by",
+    "as",
+    "get",
+    "your",
+    "you",
+    "program",
+    "programme",
+    "course",
+    "school",
+    "university",
+    "college",
+    "please",
+    "national",
+    "take",
+    "there"
+  ]),
+  syn: {
+    korean: ["korean", "topik"],
+    topik: ["topik"],
+    level: ["topik", "level"],
+    cost: ["tuition", "fee", "#₩"],
+    costs: ["tuition", "fee", "#₩"],
+    money: ["balance", "bank", "#₩"],
+    fee: ["fee", "tuition"],
+    fees: ["fee", "tuition"],
+    tuition: ["tuition"],
+    visa: ["visa", "d-2", "d-4"],
+    deadline: ["deadline", "until", "apply"],
+    when: ["until", "period", "deadline"],
+    diploma: ["diploma", "graduation"],
+    graduation: ["graduation"],
+    transcript: ["transcript"],
+    bank: ["bank", "balance"],
+    account: ["bank", "balance"],
+    balance: ["balance"],
+    without: ["not required", "without"],
+    required: ["required", "must"],
+    abroad: ["abroad", "overseas", "outside korea"]
+  },
+  trim(w) {
+    w = w.replace(/'s$/, "");
+    return w.length > 4 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
+  },
+  skip: /^$/,
+  lang: /language|korean course|institute|cent(er|re)/,
+  ug: /undergrad|bachelor|freshman|degree/,
+  self: /\bthis (program|programme|course|school|university)\b|\bhere\b/,
+  across: /\bwhich\b|\bany (program|programme|course|school|university)\b|\bwhere can\b/,
+  selfWord: "this program",
+  masked: "[hidden number]"
+};
+var uniKo = (p) => splitProgramName(p).uni.ko;
+var uniKey = (p, en) => en ? splitProgramName(p).uni.en.split(/\s+/)[0].toLowerCase() : `${uniKo(p).slice(0, 2)}대`;
+var synOf = (L9, w) => Object.hasOwn(L9.syn, w) ? L9.syn[w] : null;
+function terms(q, L9, keys) {
+  const out = [];
+  for (let w of String(q).replace(/[?？!.,()「」"“”‘’]/g, " ").split(/\s+/)) {
+    if (!w) continue;
+    if (L9 === EN) w = w.toLowerCase();
+    if (synOf(L9, w)) {
+      out.push(synOf(L9, w));
+      continue;
+    }
+    w = L9.trim(w);
+    if (synOf(L9, w)) {
+      out.push(synOf(L9, w));
+      continue;
+    }
+    if (L9.stop.has(w) || w.length < 2 || keys.some((u) => w.startsWith(u)) || L9.skip.test(w)) continue;
+    out.push(synOf(L9, w.toLowerCase()) || [w]);
+  }
+  return out;
+}
+var has = (text2, t2) => t2 === "#원" ? /\d원/.test(text2) : t2 === "#₩" ? /₩\s?\d/.test(text2) : text2.includes(t2);
+var CACHE = { key: "", lines: [] };
+function lines3(now, en) {
+  const day = new Date(now).toISOString().slice(0, 10), key = `${day}|${en}`;
+  if (CACHE.key === key) return CACHE.lines;
+  const out = [];
+  for (const it of buildAskSources(now).items) {
+    const ls = en ? it.lines.en : it.lines.ko, title = tidy2(en ? it.title.en : it.title.ko);
+    if (!Array.isArray(ls) || !title) continue;
+    ls.forEach((raw, i) => {
+      const line = tidy2(raw);
+      if (line) out.push({ it, i, line, title, low: en ? line.toLowerCase() : line, lowTitle: en ? title.toLowerCase() : title });
+    });
+  }
+  CACHE = { key, lines: out };
+  return out;
+}
+function goOf(it) {
+  const sc = String(it.screen || "");
+  if (sc.startsWith("univDetail/")) return { action: "univOpen", id: sc.slice(11) };
+  if (sc.startsWith("post/")) return { action: "postOpen", id: sc.slice(5) };
+  if (sc === "path" || sc.startsWith("path/")) return { action: "nav", page: "path" };
+  if (it.program) return { action: "univOpen", id: it.program };
+  return null;
+}
+function findEvidence(raw, o = {}) {
+  const en = o.lang === "en", L9 = en ? EN : KO;
+  const programs = o.programs || [], now = o.now || /* @__PURE__ */ new Date();
+  const q = maskAsk(String(raw ?? "").trim()).replaceAll(MASK_TOKEN, L9.masked);
+  const p = programs.find((x) => x.id === o.target) || null;
+  let ask = q;
+  if (p) {
+    const nm = splitProgramName(p), full = en ? `${nm.uni.en} ${nm.name.en}` : `${nm.uni.ko} ${nm.name.ko}`;
+    if (full.trim() && q.startsWith(full)) ask = `${L9.selfWord}${q.slice(full.length).replace(/^\s*(은|는)/, "은")}`;
+  }
+  const low = en ? ask.toLowerCase() : ask, keys = [...new Set(programs.map((x) => uniKey(x, en)))];
+  const ts = terms(ask, L9, keys), all = lines3(now, en), N = all.length;
+  if (!ts.length || !N) return { q, hits: [], count: programs.length, focus: "" };
+  const named = programs.filter((x) => low.includes(uniKey(x, en)));
+  let focus = null;
+  if (named.length) {
+    const lang2 = L9.lang.test(low), ug = L9.ug.test(low);
+    const pick2 = named.filter((x) => lang2 ? x.level === "language" : ug ? x.level !== "language" : true);
+    focus = (pick2.length ? pick2 : named).map((x) => x.id);
+  } else if (p && L9.self.test(low)) focus = [p.id];
+  const across = !focus && L9.across.test(low);
+  const fin = p ? financeRule(o.rules || [], p.visa, p.region) : null;
+  const idf = ts.map((set) => Math.log((N + 1) / (1 + all.filter((l) => set.some((t2) => has(l.low, t2))).length)));
+  const hits = [];
+  for (const { it, i, line, title, low: ll, lowTitle } of all) {
+    let s = 0, inLine = 0, met = 0;
+    ts.forEach((set, k) => {
+      if (set.some((t2) => has(ll, t2))) {
+        s += idf[k];
+        inLine++;
+        met++;
+      } else if (set.some((t2) => has(lowTitle, t2))) {
+        s += idf[k] * 0.4;
+        met++;
+      }
+    });
+    if (!inLine || met < Math.min(2, ts.length)) continue;
+    let mult = 1;
+    if (focus) mult = it.program ? focus.includes(it.program) ? 2 : 0.2 : 0.7;
+    else if (it.program && p && !across) mult = it.program === p.id ? 1.4 : 0.8;
+    else if (it.kind === "rule" && p) mult = fin && it.id === `rule-${fin.id}` ? 1.8 : it.title.ko.includes(`(${p.visa})`) ? 1.3 : it.title.ko.includes("(D-") ? 0.6 : 1;
+    if (it.kind === "channel") mult *= 0.8;
+    hits.push({ key: `${it.id}#${i}`, item: it.id, kind: it.kind, program: it.program, line, title, score: s * mult, checked: it.checked || "", src: it.source || "", go: goOf(it) });
+  }
+  hits.sort((x, y) => y.score - x.score);
+  const top2 = hits[0]?.score || 0, out = [], per = /* @__PURE__ */ new Map();
+  for (const h of hits) {
+    if (out.length >= 4 || h.score < Math.max(2.5, top2 * 0.45)) break;
+    const n = per.get(h.item) || 0;
+    if (n >= 2) continue;
+    per.set(h.item, n + 1);
+    out.push(h);
+  }
+  const fp = focus ? programs.filter((x) => focus.includes(x.id)) : !across && p && out.some((h) => h.program === p.id) ? [p] : [];
+  const name = (x) => {
+    const v = splitProgramName(x);
+    return en ? `${v.uni.en} ${v.name.en}`.trim() : `${v.uni.ko} ${v.name.ko}`.trim();
+  };
+  return { q, hits: out, count: programs.length, focus: fp.map(name).join(", ") };
+}
+
 // experiences/path-app/app.mjs
 var root = document.getElementById("app");
 var announcer = document.getElementById("announcer");
+var hands = null;
+var undoSlot = null;
 var DICT = {
   langLabel: ["언어", "Language"],
   navLabel: ["주요 메뉴", "Main menu"],
@@ -14069,7 +16169,7 @@ var DICT = {
   studyStore: ["「내 조건」(한국어, 성적, 준비한 돈)과 「다가오는 날」은 계정에 저장되지 않고 이 탭에만 남아요. 탭을 닫거나 로그아웃하면 사라져요.", "“My conditions” (Korean level, grades, funds) and “Coming up” dates are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
   settleStore: ["「내 날짜」(체류 기간, TOPIK 유효기간, 시간제 취업 시간, 할 일)는 계정에 저장되지 않고 이 탭에만 남아요. 탭을 닫거나 로그아웃하면 사라져요. 「입국 첫 90일」의 입국일과 완료 표시도 마찬가지예요.", "“My dates” (period of stay, TOPIK validity, part-time hours, tasks) are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out. The same goes for your arrival date and checks in “First 90 days”."],
   toolsLead: ["공식 안내와 별개인 SYNK 페이지예요. 새 탭에서 열리며 PATH 저장 내용과 분리돼요.", "Separate SYNK pages, not official sources. They open in a new tab, apart from PATH data."],
-  // 시안 A 확정 문구표(docs/디자인/PATH_전면리디자인_20261208/README.md 4절)
+  // 시안 A 확정 문구표(docs/디자인/PATH_클라이언트_20261214/README.md 4절)
   launch: ["2027년 2월 정식 출시 예정", "Official launch planned for February 2027"],
   heroTitle: ["한국 유학부터 첫 출근까지 한 화면에서 준비합니다", "Prepare from studying in Korea to your first day at work, on one screen"],
   heroSubN: ["실제 대학 모집 요강 비교, 한국 일터 실사 VR 체험, {n}건의 실시간 한국 근무 공고를 지금 바로 이용할 수 있습니다.", "Compare real admissions guides, try live-action VR of Korean workplaces and browse {n} live job postings in Korea right now."],
@@ -14083,7 +16183,6 @@ var DICT = {
   vrDoneBadge: ["완주함", "Completed"],
   vrProgress: ["이 브라우저 실사 일터 완주 {n} / 7", "Completed live VR workplaces in this browser: {n} / 7"],
   vrProgressNote: ["도장은 이 브라우저에만 저장되며 계정으로 전송되지 않습니다", "Stamps stay only in this browser and are never sent to servers"],
-  vrLobbyBtn: ["일터 실사 VR 로비 열기", "Open live VR workplace lobby"],
   vrPhraseBtn: ["일터 표현 수첩 음성 듣기", "Listen to workplace phrasebook"],
   statJobsOff: ["공식 공고 안내", "Official postings"],
   basis: ["대학 공개 모집 요강 기준", "Based on published university admissions guides"],
@@ -14096,7 +16195,7 @@ var DICT = {
 };
 var t = (k) => (DICT[k] || [k, k])[state.lang === "en" ? 1 : 0];
 var pick = (o) => o ? o[state.lang] ?? o.ko : "";
-var esc18 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var esc20 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var goalById = (id) => GOALS.find((g) => g.id === id);
 var oppById = (id) => {
   const demo = OPPORTUNITIES.find((o) => o.id === id);
@@ -14110,6 +16209,7 @@ var say = (m) => {
     announcer.textContent = m;
   }, 30);
 };
+var VT = (k, v) => viewText(state.lang)(k, v);
 var state;
 var blocked = false;
 var storageError = false;
@@ -14141,6 +16241,7 @@ var ownerAccount = (key) => {
   const s = String(key ?? "");
   return s.slice(s.indexOf(":") + 1);
 };
+var jobsFilter = (g) => g && g !== "study" ? g : "all";
 function resetForDoc(doc2) {
   cancelComposition();
   pendingBackup = null;
@@ -14154,7 +16255,12 @@ function resetForDoc(doc2) {
   S.step = 1;
   S.error = null;
   S.draft = newDraft();
-  S.filter = state.primaryGoal || "all";
+  S.open = /* @__PURE__ */ new Set();
+  S.peek = null;
+  S.more = false;
+  S.ev = null;
+  S.docGroup = null;
+  S.filter = jobsFilter(state.primaryGoal);
   S.help = state.primaryGoal || "study";
   if (!doc2?.state) S.page = "profile";
   else if (!state.onboarded) S.page = session.status().canImportGuest ? "profile" : "onboard";
@@ -14319,7 +16425,7 @@ function studyStore() {
   return "tab";
 }
 var studyLocked = () => ["blocked", "wait"].includes(studyStore());
-var STUDY_WRITE_ACTS = /* @__PURE__ */ new Set(["channelShow", "dateToggle", "dateConfirm", "datesClean", "studySet", "studyClear", "pathPick", "docToggle", "prepApplied", "studyCompare"]);
+var STUDY_WRITE_ACTS = /* @__PURE__ */ new Set(["channelShow", "dateToggle", "dateConfirm", "datesClean", "studySet", "studyClear", "pathPick", "docToggle", "prepApplied", "studyCompare", "studyCompareClear"]);
 function studyStoreNote() {
   const where = studyStore();
   if (where === "wait") return accL("계정에 저장한 조건을 불러오는 중이에요.", "Loading the conditions saved to your account.");
@@ -14345,7 +16451,7 @@ function syncStudyAccount() {
     if (studyAcctId === id) render(false);
   });
 }
-function studyWrite(next) {
+function studyWrite(next, guard = null) {
   const where = studyStore();
   if (where === "blocked" || where === "wait") return studyProfile();
   if (where === "account") {
@@ -14355,8 +16461,9 @@ function studyWrite(next) {
       S.studyChoice = false;
     }
     const before = studyProfile(), after2 = normalizeProfile({ ...next, v: 1 });
+    const diff = studyDiff(before, after2), op = guard ? (base) => guard(base) ? diff(base) : normalizeProfile({ ...base, v: 1 }) : diff;
     try {
-      studyAcct.write(after2, studyDiff(before, after2));
+      studyAcct.write(after2, op);
     } catch {
     }
     return after2;
@@ -14401,17 +16508,22 @@ var session = createPathSession({
 });
 state = session.document()?.state || createInitialState("ko");
 hadDoc = !!session.document()?.state;
-var S = { consentAsk: false, consentRefused: false, consentMinor: null, consentGuardian: false, consentBusy: false, consentError: "", consentReturn: null, studyChoice: false, page: state.onboarded ? "today" : "onboard", step: 1, draft: null, filter: state.primaryGoal || "all", compare: [], oppId: null, taskId: null, help: state.primaryGoal || "study", flash: null, copyMsg: null, error: null, scene: null, practiceOpen: false, univId: null, univFilter: "all", studyText: {}, studyErrors: {}, channelId: null, postId: null, dateNote: null, docFull: false, ladderFrom: "today" };
+var S = { consentAsk: false, consentRefused: false, consentMinor: null, consentGuardian: false, consentBusy: false, consentError: "", consentReturn: null, studyChoice: false, page: state.onboarded ? "today" : "onboard", step: 1, draft: null, filter: jobsFilter(state.primaryGoal), compare: [], oppId: null, taskId: null, help: state.primaryGoal || "study", flash: null, copyMsg: null, error: null, scene: null, practiceOpen: false, univId: null, univFilter: "all", studyText: {}, studyErrors: {}, channelId: null, postId: null, dateNote: null, docFull: false, ladderFrom: "today" };
 activeOwner = ownerKey();
 wasOnboarded = !!state.onboarded;
 S.workHours = {};
 resetPathDraft(null);
+S.open = /* @__PURE__ */ new Set();
+S.peek = null;
+S.more = false;
+S.ev = null;
+S.docGroup = null;
 function commit(next) {
   if (!next) return false;
   if (!session.status().canEdit) {
     const err = session.status().error;
     const m = err ? getAccountErrorMessage(err, state.lang) : state.lang === "en" ? "You can't change data right now. Please check the save status in Profile." : "현재는 자료를 바꿀 수 없어요. 내 정보에서 저장 상태를 확인해 주세요.";
-    S.flash = esc18(m);
+    S.flash = esc20(m);
     say(m);
     return false;
   }
@@ -14423,7 +16535,32 @@ function commit(next) {
   } catch (e) {
     state = session.document()?.state || state;
     const m = getAccountErrorMessage(e, state.lang);
-    S.flash = esc18(m);
+    S.flash = esc20(m);
+    say(m);
+    return false;
+  } finally {
+    localMutation = false;
+  }
+}
+var canChoose = (st = session.status()) => st.canChoose ?? st.canEdit;
+function choose(next) {
+  if (!next) return false;
+  if (!canChoose()) {
+    const err = session.status().error;
+    const m = err ? getAccountErrorMessage(err, state.lang) : state.lang === "en" ? "You can't change data right now. Please check the save status in Profile." : "현재는 자료를 바꿀 수 없어요. 내 정보에서 저장 상태를 확인해 주세요.";
+    S.flash = esc20(m);
+    say(m);
+    return false;
+  }
+  localMutation = true;
+  try {
+    session.updateChoice(next);
+    state = session.document().state;
+    return true;
+  } catch (e) {
+    state = session.document()?.state || state;
+    const m = getAccountErrorMessage(e, state.lang);
+    S.flash = esc20(m);
     say(m);
     return false;
   } finally {
@@ -14440,18 +16577,8 @@ var ICON2 = {
   out: svg12(20, 1.7, '<path d="M6 14 14 6M7.5 6H14v6.5"/>'),
   check: svg12(20, 2.4, '<path d="m5 10.4 3.2 3.1L15 6.6"/>')
 };
-var TAB_ICON = {
-  today: svg12(24, 1.6, '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.2h16M8.5 3.5v4M15.5 3.5v4"/><path d="M11.9 14.9h.2" stroke-width="2.6"/>'),
-  explore: svg12(24, 1.6, '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'),
-  prepare: svg12(24, 1.6, '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
-  channels: svg12(24, 1.6, '<rect x="4" y="5" width="13" height="14.5" rx="2"/><path d="M17 9h3v8.5a2 2 0 0 1-2 2H6"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>'),
-  univ: svg12(24, 1.6, '<path d="M3.5 9.6 12 4.6l8.5 5"/><path d="M6 11v7.5M10 11v7.5M14 11v7.5M18 11v7.5M3.5 19.5h17"/>'),
-  help: svg12(24, 1.6, '<path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z"/><path d="M10.4 8.9a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1M12 13.4v.1"/>'),
-  profile: svg12(24, 1.6, '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4"/>')
-};
 var doneMark = () => `<span class="done-mark" aria-hidden="true">${ICON2.check}</span>`;
 var VR_STAMP_KEY = "synk-path-vr-stamps";
-var VR_WORKPLACE_IDS = ["hotel", "trade", "medical", "kbeauty", "cafe", "startup", "airport"];
 function readVrStamps() {
   try {
     const store = globalThis.localStorage;
@@ -14467,80 +16594,20 @@ function readVrStamps() {
 var vrUrl = (base, addLang = true) => {
   if (!addLang || state.lang !== "en") return base;
   const hashIdx = base.indexOf("#");
-  const head3 = hashIdx >= 0 ? base.slice(0, hashIdx) : base;
+  const head4 = hashIdx >= 0 ? base.slice(0, hashIdx) : base;
   const hash = hashIdx >= 0 ? base.slice(hashIdx) : "";
-  return `${head3}${head3.includes("?") ? "&" : "?"}lang=en${hash}`;
+  return `${head4}${head4.includes("?") ? "&" : "?"}lang=en${hash}`;
 };
 var sceneById = (id) => PATH_SCENES.find((x) => x.id === id);
-function sceneNow(goal) {
-  if (S.scene && sceneById(S.scene)) return sceneById(S.scene);
-  return sceneById((GOAL_SCENES[goal] || ["hotel"])[0]);
-}
-var jobsCount = () => {
-  const f = jobsFeed.snapshot();
-  return f.status === "ready" && f.jobs.length ? f.jobs.length : 0;
-};
-var heroSub2 = () => {
-  const n = jobsCount();
-  return n ? t("heroSubN").replace("{n}", n.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")) : t("heroSub0");
-};
-function stageHtml(sc, { strip = true } = {}) {
-  const heroScenes = PATH_SCENES.filter((x) => x.hero);
-  const items = heroScenes.map((x) => `<button type="button" class="strip-item" data-action="scene" data-id="${x.id}" aria-pressed="${x.id === sc.id}"><img class="strip-thumb is-${x.id}" src="${x.img}" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"><span>${esc18(pick(x.title))}</span></button>`).join("");
-  return `<div class="cine-stage"><figure class="cine-frame"><img class="cine-img is-${sc.id}" src="${sc.img}" alt="${esc18(pick(sc.title))}" width="${sc.w}" height="${sc.h}" fetchpriority="high" decoding="async"><figcaption class="cine-cap"><span class="cine-place">${esc18(pick(sc.place))}</span><span class="cine-name">${esc18(pick(sc.title))}</span></figcaption></figure>${strip ? `<div class="cine-strip" role="group" aria-label="${t("sceneMenu")}">${items}</div>` : ""}</div>`;
-}
-var extBtn = (url, label2, cls) => `<a class="${cls}" href="${esc18(url)}" target="_blank" rel="noopener noreferrer">${esc18(label2)}${ICON2.out}<span class="sr-only"> (${t("openNew")})</span></a>`;
-function statsHtml() {
-  const n = jobsCount();
-  return `<dl class="cine-stats"><div><dt>${t("statVr")}</dt><dd>${t("statVrV")}</dd></div><div><dt>${t("statProg")}</dt><dd>${STUDY_PROGRAMS.length.toLocaleString()}${state.lang === "en" ? "" : "개"}</dd></div><div><dt>${t("statJobs")}</dt><dd id="hero-jobs"${n ? "" : ' class="is-quiet"'}>${n ? `${n.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")}${state.lang === "en" ? "" : "건"}` : t("statJobsOff")}</dd></div></dl>`;
-}
-function trackSeg(cur, action) {
-  return `<div class="jelly" role="radiogroup" aria-label="${t("q1")}">${GOALS.map((g, i) => {
-    const on = cur === g.id, tab = on || !cur && i === 0 ? 0 : -1;
-    const tt = TRACK_TEXT[g.id];
-    return `<button type="button" class="jelly-btn goal-choice" role="radio" aria-checked="${on}" tabindex="${tab}" data-action="${action}" data-id="${g.id}" aria-label="${esc18(`${pick(tt.name)}, ${pick(tt.sub)}`)}">${esc18(pick(tt.name))}</button>`;
-  }).join("")}</div>`;
-}
-function vrStripHtml() {
-  const stamps2 = readVrStamps();
-  const doneCount = VR_WORKPLACE_IDS.filter((id) => Boolean(stamps2[id]?.doneAt)).length;
-  const cards = PATH_SCENES.filter((x) => x.card).map((x) => {
-    const done = Boolean(x.stampId && stamps2[x.stampId]?.doneAt);
-    const donePill = done ? `<span class="vr-done">${ICON2.check}${t("vrDoneBadge")}</span>` : "";
-    return `<li class="vr-card${done ? " is-done" : ""}"><img class="vr-img is-${x.id}" src="${x.img}" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"><div class="vr-body"><div class="vr-head"><h3>${esc18(pick(x.title))}</h3>${donePill}</div><p>${esc18(pick(x.desc))}</p><p class="vr-tags">${x.tags.map((g) => `<span>${esc18(pick(g))}</span>`).join("")}</p>${extBtn(vrUrl(x.url, x.langParam), pick(x.cta), "btn-line vr-go")}</div></li>`;
-  }).join("");
-  const progressBar = `<div class="vr-progress"><span class="vr-progress-count">${esc18(t("vrProgress").replace("{n}", String(doneCount)))}</span><span class="vr-progress-note">${esc18(t("vrProgressNote"))}</span></div>`;
-  return `<section class="vr-sec" aria-labelledby="vr-h"><div class="sec-h"><h2 id="vr-h">${t("vrTitle")}</h2><span>${t("offSub")}</span></div>${progressBar}<ul class="vr-grid">${cards}</ul><div class="vr-more">${extBtn(vrUrl(VR_HUB_URL), t("vrLobbyBtn"), "btn-line")}${extBtn(vrUrl(VR_PHRASEBOOK_URL), t("vrPhraseBtn"), "btn-line")}${extBtn(STUDY_CHECK_URL, pick(sceneById("campus").cta), "btn-quiet")}${extBtn(RESERVE_URL, state.lang === "en" ? "Pre-register for the February 2027 launch" : "2027년 2월 정식 출시 사전예약", "btn-quiet")}</div></section>`;
-}
-var basisHtml = () => `<p class="basis"><span>${t("basis")}</span><span>${t("verified")}</span><span>${t("disclaimer")}</span></p>`;
 var sec = (title, sub, body2, cls = "") => `<section class="sec${cls ? ` ${cls}` : ""}"><div class="sec-h"><h2>${title}</h2>${sub ? `<span>${sub}</span>` : ""}</div>${body2}</section>`;
-var head2 = (title, eyebrow, lead, title2) => `<header class="page-head">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1 class="title page-title" tabindex="-1"><span>${title}</span>${title2 ? ` <span class="title-2">${title2}</span>` : ""}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</header>`;
+var head3 = (title, eyebrow, lead, title2) => `<header class="page-head">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1 class="title page-title" tabindex="-1"><span>${title}</span>${title2 ? ` <span class="title-2">${title2}</span>` : ""}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</header>`;
 function demoBadge(o) {
   if (o?.source === "live") return `<span class="badge">${state.lang === "en" ? "Official job posting" : "공식 채용 공고"}</span>`;
   return `<span class="badge">${t("demo")}</span>`;
 }
-var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc18(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
+var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc20(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
 var findJobEntry = (id) => (jobsFeed.snapshot().jobs || []).find((j) => j.id === id) || (session.document()?.savedJobs || []).find((j) => j.id === id);
-var oppRow = (o) => `<li><button type="button" class="row" data-action="detail" data-id="${esc18(o.id)}"><span><b>${demoBadge(o)}${esc18(pick(o.title))}</b><small>${esc18(pick(o.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
-var TABS = ["today", "channels", "univ", "explore", "prepare", "help", "profile"].filter((p) => (p !== "univ" || STUDY_ON) && (p !== "channels" || CHANNEL_ON));
 var UNIV_PAGES = ["cond", "univDetail", "univCompare"];
-function shell(main) {
-  const nav = state.onboarded && S.page !== "onboard";
-  const acctSt = session.status();
-  const acct = acctSt.signedIn ? `<button type="button" class="account" data-action="nav" data-page="profile"${S.page === "profile" ? ' aria-current="page"' : ""}>${t("myAccount")}</button>` : `<button type="button" class="account" data-action="accountSignIn">${t("signIn")}</button>`;
-  const cur = (p) => navActive(p) ? ' aria-current="page"' : "";
-  const tabs = TABS.map((p) => `<button type="button" data-action="nav" data-page="${p}"${cur(p)}>${t(p)}</button>`).join("");
-  const bar2 = TABS.map((p) => `<button type="button" data-action="nav" data-page="${p}"${cur(p)}>${TAB_ICON[p]}<span>${t(p)}</span></button>`).join("");
-  const lang2 = `<div class="lang" role="group" aria-label="${t("langLabel")}"><button type="button" data-action="setLang" data-id="ko" aria-pressed="${state.lang !== "en"}" lang="ko">한국어</button><button type="button" data-action="setLang" data-id="en" aria-pressed="${state.lang === "en"}" lang="en">English</button></div>`;
-  const reserve = `<a class="reserve" href="${RESERVE_URL}" target="_blank" rel="noopener noreferrer">${t("reserve")}<span class="sr-only"> (${t("openNew")})</span></a>`;
-  return `<div class="app-shell${nav ? " has-nav" : ""}" data-page="${S.page}"><header class="bar">
-<button type="button" class="logo" data-action="${nav || S.page !== "onboard" ? "nav" : "noop"}" data-page="${nav ? "today" : "onboard"}" aria-label="SYNK PATH"><span class="logo-mark" aria-hidden="true">PATH</span><span class="logo-full" aria-hidden="true">SYNK PATH</span></button>
-${nav ? `<nav class="tabs" aria-label="${t("navLabel")}">${tabs}</nav>` : ""}<div class="bar-right"><button type="button" class="ask-open" data-action="askOpen"${S.page === "ask" || S.page === "askBrief" ? ' aria-current="page"' : ""}>${t("ask")}</button>${lang2}${acct}${reserve}</div></header>
-${main}${nav ? `<nav class="tabbar" aria-label="${t("navLabel")}">${bar2}</nav>` : ""}</div>`;
-}
-function navActive(p) {
-  return S.page === p || p === "explore" && S.page === "detail" || p === "prepare" && S.page === "editor" || p === "univ" && UNIV_PAGES.includes(S.page) || p === "channels" && S.page === "post" || S.page === "ladder" && p === S.ladderFrom || p === "today" && ["path", "settle", "care", "arrival"].includes(S.page);
-}
 function notices(quiet = false, noFlash = false) {
   const accSt = session.status();
   blocked = !!accSt.guestBlocked;
@@ -14550,116 +16617,38 @@ function notices(quiet = false, noFlash = false) {
   let h = guestStore || quiet && plainGuest ? "" : renderAccountNotice(accSt, state.lang) || "";
   if (S.page === "studyConsent" && h.includes('data-state="saved"')) h = "";
   if (blocked) h += `<div class="notice error" role="alert"><p>${t("blocked")}</p><div class="actions"><button type="button" class="secondary" data-action="reset">${t("reset")}</button></div></div>`;
-  h += `<div id="store-note" class="notice error" role="status"${storageError ? "" : " hidden"}><span>${t("storeFail")}</span>${guestStore ? ` <button type="button" class="text-button" data-action="accountRetry">${accL("다시 시도", "Retry")}</button>` : ""}</div>`;
+  h += `<div id="store-note" class="notice error" role="status"${storageError ? "" : " hidden"}><span>${esc20(VT("t.storeFail"))}</span>${guestStore ? ` <button type="button" class="text-button" data-action="accountRetry">${accL("다시 시도", "Retry")}</button>` : ""}</div>`;
   h += studyNoticesHtml();
   if (S.flash && !noFlash) h += `<div id="flash" class="notice" role="status">${S.flash}</div>`;
   return `<div class="notices">${h}</div>`;
 }
-function onboard() {
-  const d = S.draft;
-  const g = goalById(d.primaryGoal);
-  const sc = sceneNow(d.primaryGoal);
-  if (S.step === 1) {
-    return `<main class="cine-page ob" id="main">${notices(true)}<section class="cine" aria-labelledby="q1">${stageHtml(sc)}
-<div class="cine-panel"><p class="launch">${t("launch")}</p><h1 class="title page-title cine-title" id="q1" tabindex="-1">${t("heroTitle")}</h1><p class="cine-sub">${esc18(heroSub2())}</p>
-${trackSeg(d.primaryGoal, "pickGoal")}<p class="track-sub" id="ob-lead" aria-live="polite">${g ? esc18(pick(TRACK_TEXT[g.id].sub)) : t("trackPick")}</p>
-<div class="cine-acts"><button type="button" class="btn btn-gold" data-action="finish"${d.primaryGoal ? "" : " disabled"}>${t("startCard")} ${ICON2.arrow}</button><button type="button" class="link" data-action="skip">${t("browse")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div>
-<p class="fine ob-fine">${t("obFine")}${d.primaryGoal ? ` <button type="button" class="link link-sm" data-action="step2">${t("fineTune")}</button>` : ""} ${extBtn(vrUrl(sc.url, sc.langParam), pick(sc.cta), "link link-sm")}</p>
-${statsHtml()}</div></section>${basisHtml()}</main>`;
-  }
-  const chips = (list, key) => list.map((x) => `<button type="button" class="chip" aria-pressed="${d[key].includes(x.id)}" data-action="toggle" data-key="${key}" data-id="${x.id}">${esc18(pick(x.label))}</button>`).join("");
-  const locs = ["abroad", "korea", "unknown"].map((l) => `<option value="${l}"${d.location === l ? " selected" : ""}>${t(l)}</option>`).join("");
-  return `<main class="cine-page ob2" id="main"><section class="cine">${stageHtml(sc, { strip: false })}<div class="cine-panel ob2-main">${notices(true)}<p class="launch">${t("step2")}</p><h1 class="title page-title" tabindex="-1"><span>${t("q2")}</span> <span class="title-2">${t("q2lead")}</span></h1>
-<p class="track-sub"><b>${esc18(pick(TRACK_TEXT[g.id].name))}</b> ${esc18(pick(TRACK_TEXT[g.id].sub))}</p>
-<fieldset class="field"><legend>${t("interests")}</legend><div class="chips">${chips(g.interests, "interests")}</div></fieldset>
-<fieldset class="field"><legend>${t("secondary")}</legend><div class="chips">${GOALS.filter((x) => x.id !== g.id).map((x) => `<button type="button" class="chip" aria-pressed="${d.secondaryGoals.includes(x.id)}" data-action="toggle" data-key="secondaryGoals" data-id="${x.id}">${esc18(pick(TRACK_TEXT[x.id].name))}</button>`).join("")}</div></fieldset>
-<div class="field"><label for="loc">${t("location")}</label><span class="hint" id="loc-hint">${t("locHint")}</span><select id="loc" class="select" aria-describedby="loc-hint" data-action="loc">${locs}</select></div>
-<div class="actions"><button type="button" class="btn btn-gold" data-action="finish">${t("start")} ${ICON2.arrow}</button><button type="button" class="link" data-action="step1">${t("back")}</button>${state.onboarded ? `<button type="button" class="link" data-action="cancelOnboard">${t("cancel")}</button>` : ""}</div></div></section></main>`;
-}
-function stamps(states, descs) {
-  const names = ["j1", "j2", "j3"];
-  return `<ol class="stamps" aria-label="${t("stampsLabel")}">${states.map((s, i) => `<li class="stamp is-${s}"${s === "now" ? ' aria-current="step"' : ""}><span class="slot" aria-hidden="true">${s === "done" ? doneMark() : `<span class="slot-num">${i + 1}</span>`}</span><h3>${t(names[i])} <span class="stamp-state">${t(s === "done" ? "sDone" : s === "now" ? "sNow" : "sNext")}</span></h3><p>${esc18(descs[i])}</p></li>`).join("")}</ol>`;
-}
-var widgets = (list) => {
-  const on = list.filter(Boolean);
-  return on.length ? `<div class="home-widgets">${on.map((h) => `<div class="hw">${h}</div>`).join("")}</div>` : "";
-};
-function today() {
-  const g = goalById(state.primaryGoal);
-  const sc = sceneNow(state.primaryGoal);
-  if (!g) {
-    return `<main class="cine-page home" id="main">${notices()}<section class="cine" aria-labelledby="home-h">${stageHtml(sc)}
-<div class="cine-panel"><p class="launch">${t("launch")}</p><h1 class="title page-title" id="home-h" tabindex="-1"><span>${t("nT1")}</span> <span class="title-2">${t("nT2")}</span></h1>
-${trackSeg(null, "setGoal")}<p class="track-sub">${t("trackPick")}</p>
-<div class="cine-acts">${extBtn(vrUrl(sc.url, sc.langParam), pick(sc.cta), "btn btn-gold")}</div>${statsHtml()}</div></section>
-${vrStripHtml()}${widgets([pathHtml(), askCtl.casesHtml(), upcomingHtml(), newsHtml()])}<div class="home-grid">${sec(t("official"), t("offSub"), officialList("all"))}${sec(t("tools"), "", toolRows())}</div>${basisHtml()}</main>`;
-  }
-  const mine = state.tasks.filter((x) => x.goal === g.id);
-  const nt = getNextTask(state);
-  const task = nt && nt.goal === g.id && !nt.confirmedAt ? nt : null;
-  const allDone = !task && mine.length > 0 && mine.every((x) => x.confirmedAt);
-  const studyReal = g.id === "study" && STUDY_ON;
-  const stage = studyReal ? pathCardStage(pathView()) : null;
-  const picked = stage !== null, sent = stage === "applied";
-  const st = picked ? sent ? ["done", "done", "now"] : ["done", "now", "next"] : task ? ["done", "now", "next"] : allDone ? ["done", "done", "done"] : ["now", "next", "next"];
-  const [h1a, h1b] = picked ? sent ? [t("hSent1"), t("hSent2")] : [t("hPick1"), t("hPick2")] : task ? [t("hDraft1"), t("hDraft2")] : allDone ? [t("hDone1"), t("hDone2")] : [t("hNone1"), t(studyReal ? "hNone2Study" : "hNone2")];
-  let card2;
-  if (picked) {
-    card2 = pathHtml();
-  } else if (task) {
-    const so = oppById(task.sourceId);
-    card2 = `<section class="resume" aria-label="${t("resume")}"><div><span class="resume-k">${t("resume")}</span><span class="resume-t">${so ? `${demoBadge(so)}${esc18(pick(so.title))}` : t("missing")}</span><span class="resume-s"><i aria-hidden="true"></i>${t("resumeS")}</span></div><button type="button" class="btn btn-gold" data-action="openTask" data-id="${esc18(task.id)}">${t("resume")} ${ICON2.arrow}</button></section>`;
-  } else if (allDone) {
-    card2 = `<section class="resume is-done"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${t("doneNext")}</span></div><div class="resume-acts"><button type="button" class="btn btn-gold" data-action="exploreGoal" data-id="${g.id}">${t("exploreMore")} ${ICON2.arrow}</button><button type="button" class="link" data-action="nav" data-page="prepare">${t("viewPrep")}</button></div></section>`;
-  } else {
-    card2 = `<section class="resume is-start"><div><span class="resume-k">${t("nextStep")}</span><span class="resume-t">${esc18(pick(g.homeTitle))}</span><span class="resume-s">${esc18(pick(g.steps[0]))}</span></div><button type="button" class="btn btn-gold" data-action="exploreGoal" data-id="${g.id}">${esc18(pick(g.homeAction))} ${ICON2.arrow}</button></section>`;
-  }
-  const opps = OPPORTUNITIES.filter((o) => o.goal === g.id).slice(0, 2);
-  const off = g.id === "job" && jobsFeed.snapshot().status === "disabled" ? `<p class="off"><i aria-hidden="true"></i>${t("jobsOff")}</p>` : "";
-  const list = [
-    g.id === "student" || g.id === "job" ? ladderCtl.cardHtml() : "",
-    g.id === "study" && STUDY_ON ? renderStudyEntry(studyView()) : "",
-    g.id === "student" ? settleCtl.cardHtml() : "",
-    g.id === "student" ? arrivalCtl.cardHtml() : "",
-    g.id === "student" ? careCtl.cardHtml() : "",
-    picked ? "" : pathHtml(),
-    askCtl.casesHtml(),
-    upcomingHtml(),
-    newsHtml()
-  ];
-  return `<main class="cine-page home" id="main">${notices()}<section class="cine" aria-labelledby="home-h">${stageHtml(sc)}
-<div class="cine-panel"><p class="launch">${t("launch")}</p><h1 class="title page-title" id="home-h" tabindex="-1"><span>${h1a}</span> <span class="title-2">${h1b}</span></h1>
-${trackSeg(g.id, "setGoal")}${stamps(st, g.steps.map(pick))}${card2}<p class="cine-also">${extBtn(sc.url, pick(sc.cta), "link link-sm")}</p></div></section>
-${vrStripHtml()}${widgets(list)}
-<div class="home-grid${studyReal ? " is-one" : ""}">${studyReal ? "" : sec(t("homeOpps"), t("demoSub"), `<ul class="rows">${opps.map(oppRow).join("")}</ul>`)}${sec(t("official"), t("offSub"), officialList(g.id) + off)}</div>${basisHtml()}</main>`;
-}
 function officialList(goal) {
   const list = OFFICIAL_LINKS.filter((l) => goal === "all" || l.goal === goal || l.goal === null);
-  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc18(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc18(pick(l.title))}</b><small>${esc18(pick(l.summary))} · ${t("checked")} ${esc18(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
+  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc20(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc20(pick(l.title))}</b><small>${esc20(pick(l.summary))} · ${t("checked")} ${esc20(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
 }
 function freshHome(items) {
   const f = freshText(items, /* @__PURE__ */ new Date());
-  return f ? `<p class="fresh">${esc18(pick(f))}</p>` : "";
+  return f ? `<p class="fresh">${esc20(pick(f))}</p>` : "";
 }
-var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc18(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc18(pick(x.title))}</b><small>${esc18(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
+var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc20(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc20(pick(x.title))}</b><small>${esc20(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
 function explore() {
   const f = S.filter;
-  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc18(pick(goalById(id).description))}</button>`).join("");
+  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc20(pick(goalById(id).description))}</button>`).join("");
   const list = OPPORTUNITIES.filter((o) => (f === "all" || o.goal === f) && !(STUDY_ON && o.goal === "study"));
   const full = S.compare.length >= 3;
-  let h = head2(t("exploreTitle"), t("explore"), "", t(STUDY_ON && f === "study" ? "exploreT2Study" : "exploreT2")) + ladderCtl.cardHtml();
+  let h = head3(t("exploreTitle"), esc20(VT("nav.explore")), "", t(STUDY_ON && f === "study" ? "exploreT2Study" : "exploreT2")) + ladderCtl.cardHtml();
   h += `<div role="group" aria-label="${t("filter")}" class="chips filters">${filt}</div>`;
   if (["all", "job", "student"].includes(f)) h += jobsHtml(jobsFeed.snapshot());
-  if (STUDY_ON && ["all", "study"].includes(f)) h += renderStudyEntry(studyView());
+  if (STUDY_ON && f === "study") h += renderStudyEntry(studyView());
   if (!list.length) return h + sec(t("official"), t("offSub"), officialList(f));
   h += `<details class="practice"${S.practiceOpen ? " open" : ""}><summary><span>${t("practice")}</span><small>${t("demoSub")}</small></summary><p class="meta">${t("demoNote")}</p>`;
   h += `<ul class="rows opp-rows">${list.map((o) => {
     const on = S.compare.includes(o.id);
-    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc18(pick(o.title))}</b><small>${esc18(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
+    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc20(pick(o.title))}</b><small>${esc20(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
   }).join("")}</ul>`;
   if (full) h += `<p class="meta">${t("compareMax")}</p>`;
   if (S.compare.length) {
-    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc18(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc18(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
+    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc20(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc20(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
   }
   h += "</details>";
   h += sec(t("official"), t("offSub"), officialList(f));
@@ -14667,10 +16656,10 @@ function explore() {
 }
 function detail() {
   const o = oppById(S.oppId);
-  if (!o) return head2(t("missing")) + `<button type="button" class="btn-line" data-action="nav" data-page="explore">${t("backList")}</button>`;
-  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc18(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc18(pick(o.title))}</span></h1><p class="lead">${esc18(pick(o.summary))}</p>${liveLink(o)}
-<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc18(pick(r))}</li>`).join("")}</ol>
-<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc18(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
+  if (!o) return head3(t("missing")) + `<button type="button" class="btn-line" data-action="nav" data-page="explore">${t("backList")}</button>`;
+  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc20(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc20(pick(o.title))}</span></h1><p class="lead">${esc20(pick(o.summary))}</p>${liveLink(o)}
+<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc20(pick(r))}</li>`).join("")}</ol>
+<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc20(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
 ${sec(t("official"), t("offSub"), officialList(o.goal))}`;
 }
 var statusHtml = (task) => `<span class="status" data-state="${task.confirmedAt ? "done" : "draft"}">${task.confirmedAt ? t("done") : t("draft")}</span>`;
@@ -14679,9 +16668,9 @@ function tasksHtml() {
   for (const g of GOALS) {
     const ts = state.tasks.filter((x) => x.goal === g.id);
     if (!ts.length) continue;
-    h += sec(esc18(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
+    h += sec(esc20(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
       const so = oppById(x.sourceId);
-      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc18(x.id)}"><span><b>${demoBadge(so)}${so ? esc18(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
+      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc20(x.id)}"><span><b>${demoBadge(so)}${so ? esc20(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
     }).join("")}</ul>`);
   }
   return h;
@@ -14691,23 +16680,23 @@ function prepare() {
   if (journey) return `${journey}<div class="pv-rest">${tasksHtml()}${ladderCtl.cardHtml()}</div>`;
   const start = STUDY_ON && !studyLocked() && [null, "study"].includes(state.primaryGoal) ? renderPrepStart(prepView()) : "";
   const rest = tasksHtml() || (start ? "" : `<p class="empty">${t("noTasks")}</p><div class="actions"><button type="button" class="btn" data-action="nav" data-page="explore">${t("exploreTitle")} ${ICON2.arrow}</button></div>`);
-  return head2(t("prepareTitle"), t("prepare"), "", t("prepareT2")) + start + ladderCtl.cardHtml() + rest;
+  return head3(t("prepareTitle"), t("prepare"), "", t("prepareT2")) + start + ladderCtl.cardHtml() + rest;
 }
 var countText2 = (v) => `${String(v || "").length.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")} / 6,000${state.lang === "en" ? "" : "자"}`;
 function editor2() {
   const task = state.tasks.find((x) => x.id === S.taskId);
   const o = task && oppById(task.sourceId);
-  if (!o) return `<main class="content" id="main">${notices()}${head2(t("missing"))}<button type="button" class="btn-line" data-action="nav" data-page="prepare">${t("prepare")}</button></main>`;
+  if (!o) return `${head3(t("missing"))}<button type="button" class="btn-line" data-action="nav" data-page="prepare">${t("prepare")}</button>`;
   const goal = goalById(task.goal) ? task.goal : "job";
   const st = session.status(), signed = st.signedIn;
   const savedOk = st.canEdit && !st.error;
-  let h = `<main class="ed" id="main"><aside class="ed-stage" aria-label="${t("source")}" data-goal="${goal}">
-<div class="ed-src"><span class="launch">${t("srcK")}</span><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc18(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc18(o.id)}">${t("reopen")}</button></div></aside>
-<div class="ed-main">${notices(false, true)}<button type="button" class="back" data-action="nav" data-page="prepare">${ICON2.back}${t("backPrep")}</button>
-<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc18(pick(o.prompt))}</span></h1>
-<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc18(pick(r))}</li>`).join("")}</ol>
+  let h = `<div class="ed"><aside class="ed-stage" aria-label="${t("source")}" data-goal="${goal}">
+<div class="ed-src"><span class="launch">${t("srcK")}</span><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc20(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc20(o.id)}">${t("reopen")}</button></div></aside>
+<div class="ed-main"><button type="button" class="back" data-action="nav" data-page="prepare">${ICON2.back}${t("backPrep")}</button>
+<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc20(pick(o.prompt))}</span></h1>
+<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc20(pick(r))}</li>`).join("")}</ol>
 <section class="editor"><div class="field"><label for="body" class="field-label">${t("body")}</label>
-<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc18(task.body)}</textarea>
+<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc20(task.body)}</textarea>
 <div class="field-meta" id="body-hint"><span class="count" id="count">${countText2(task.body)}</span>${savedOk ? `<span class="saved">${ICON2.check}${signed ? t("savedAccount") : t("savedGuest")}</span>` : ""}</div></div>
 <p id="task-status" class="task-status">${statusHtml(task)}</p>
 <label class="check"><input type="checkbox" id="ack"${task.confirmedAt ? " checked" : ""}><span class="box" aria-hidden="true">${ICON2.check}</span><span>${t("confirmCheck")}</span></label>
@@ -14716,10 +16705,10 @@ function editor2() {
 ${S.flash ? `<div id="flash" class="notice flash-inline" role="status">${S.flash}</div>` : ""}<p class="fine">${t("confirmNote")}</p></section>`;
   if (task.confirmedAt) {
     const nx = getNextTask(state);
-    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc18(task.body)}</div>
-<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc18(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
+    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc20(task.body)}</div>
+<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc20(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
   }
-  return h + "</div></main>";
+  return h + "</div></div>";
 }
 function helpTemplate(topic) {
   const g = goalById(topic);
@@ -14743,21 +16732,23 @@ Thank you.` : `안녕하세요.
 감사합니다.`;
 }
 function help() {
-  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc18(l)}</option>`).join("");
-  return head2(t("helpTitle"), t("help"), t("helpLead"), t("helpT2")) + `<div class="field field-inline"><label for="topic" class="field-label">${t("topic")}</label><select id="topic" class="select" data-action="topic">${opts}</select></div>
+  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc20(l)}</option>`).join("");
+  return head3(t("helpTitle"), t("help"), t("helpLead"), t("helpT2")) + `<div class="field field-inline"><label for="topic" class="field-label">${t("topic")}</label><select id="topic" class="select" data-action="topic">${opts}</select></div>
 <section class="sec"><div class="sec-h"><h2>${t("template")}</h2><button type="button" class="btn-line" data-action="copy">${t("copy")}</button></div>
-${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc18(helpTemplate(S.help))}</pre></section>
+${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc20(helpTemplate(S.help))}</pre></section>
 ${sec(t("official"), t("offSub"), officialList(S.help === "general" ? "none" : S.help))}
 ${sec(t("tools"), t("offSub"), `<p class="meta">${t("toolsLead")}</p>${toolRows()}`)}`;
 }
 function profile() {
   const g = goalById(state.primaryGoal);
   const accSt = session.status();
-  return head2(t("profileTitle"), t("profile"), "", t("profileT2")) + renderAccountPanel(accSt, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
-<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc18(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
-<section class="settings-group"><h2>${t("location")}</h2><p>${t(state.location || "unknown")}</p></section>
-<section class="settings-group"><h2>${t("lang")}</h2><p>${state.lang === "en" ? "English" : "한국어"}</p></section>
-<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t("studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t("settleStore")}</p>` : ""}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}</div>`;
+  return head3(t("profileTitle"), "", "", t("profileT2")) + renderAccountPanel(accSt, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
+<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc20(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
+<section class="settings-group"><h2 id="me-loc-h">${esc20(VT("me.where"))}</h2><select id="me-loc" class="select" data-action="loc" aria-labelledby="me-loc-h">${["abroad", "korea", "unknown"].map((v) => `<option value="${v}"${(state.location || "unknown") === v ? " selected" : ""}>${esc20(VT(`me.${v}`))}</option>`).join("")}</select></section>
+<section class="settings-group"><h2 id="me-lang-h">${t("lang")}</h2><div class="seg" role="group" aria-labelledby="me-lang-h">${[["ko", "한국어"], ["en", "English"]].map(([id, nm]) => `<button type="button" data-action="setLang" data-id="${id}" aria-pressed="${state.lang === "en" === (id === "en")}" lang="${id}">${nm}</button>`).join("")}</div></section>
+<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t("studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t("settleStore")}</p>` : ""}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}
+<section class="settings-group"><h2>${t("helpTitle")}</h2><p>${t("helpLead")}</p><div class="acts"><button type="button" class="btn-line" data-action="nav" data-page="help">${t("helpTitle")}</button><a class="btn-line" href="${RESERVE_URL}" target="_blank" rel="noopener noreferrer">${t("reserve")}<span class="sr-only"> (${t("openNew")})</span></a></div></section>
+<section class="settings-group me-photo"><h2>${esc20(VT("me.photo"))}</h2><p>${esc20(VT("me.photoText"))}</p><ul class="credits">${Object.values(PHOTOS).filter((p) => p.credit).map((p) => `<li><a href="${esc20(p.credit.url)}" target="_blank" rel="noopener noreferrer">${esc20(p.credit.file)}<span class="sr-only"> (${t("openNew")})</span></a>, ${esc20(p.credit.by)}, ${esc20(p.credit.license)}</li>`).join("")}</ul></section></div>`;
 }
 var studyView = () => ({ lang: state.lang, profile: studyProfile(), programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), now: /* @__PURE__ */ new Date(), store: studyStore(), storeNote: studyStoreNote() });
 var condView = () => ({ ...studyView(), persisted: study.persisted(), text: S.studyText, errors: S.studyErrors });
@@ -14770,8 +16761,6 @@ var channelView = () => ({ ...studyView(), posts: CHANNEL_POSTS, condOn: STUDY_O
 var channels = () => renderChannels({ ...channelView(), channelId: S.channelId });
 var post = () => renderPost({ ...channelView(), postId: S.postId, workHours: S.workHours });
 var upcomingHtml = () => CHANNEL_ON ? renderUpcoming(channelView()) : "";
-var newsHtml = () => CHANNEL_ON ? renderNews(channelView()) : "";
-var univ = () => renderUniv({ ...studyView(), filter: S.univFilter });
 var univDetail = () => {
   const v = { ...channelView(), programId: S.univId };
   return renderUnivDetail({ ...v, pathPick: renderPathPick(v, STUDY_PROGRAMS.find((p) => p.id === S.univId)) });
@@ -14788,8 +16777,10 @@ function pathView() {
   return { ...view, admission: S.admission, serviceFees: S.serviceFees, docFull: S.docFull };
 }
 var prepView = () => ({ ...pathView(), step: S.prepStep, admission: { ...S.admission, nationality: S.admission.nationality || "MN", visaApplicationCountry: S.admission.visaApplicationCountry || "MN" } });
-var path = () => renderPath(pathView()) + askCtl.markerHtml();
-var pathHtml = () => STUDY_ON ? renderPathCard(pathView()) : "";
+var path = () => {
+  const v = pathView(), start = !pathTarget(v) && STUDY_ON && !studyLocked() && [null, "study"].includes(state.primaryGoal) ? renderPrepStart(prepView()) : "";
+  return renderPath(v, start) + askCtl.markerHtml();
+};
 var univCompare = () => renderUnivCompare(studyView());
 var cond = () => renderCond(condView());
 var studyConsent = () => renderStudyConsent({ lang: state.lang, minor: S.consentMinor, guardian: S.consentGuardian, busy: S.consentBusy, error: S.consentError });
@@ -14842,18 +16833,18 @@ var trStale = (tr, seq) => S.tr !== tr || tr.seq !== seq || tr.owner !== ownerKe
 async function trSend() {
   const tr = S.tr;
   if (!tr || !trCanSend(tr)) return;
-  const split2 = splitPasted(tr.text);
-  if (split2.error) {
-    tr.error = split2.error;
+  const split3 = splitPasted(tr.text);
+  if (split3.error) {
+    tr.error = split3.error;
     render(false);
     root.querySelector("#tr-text")?.focus();
-    say(trMsg(split2.error));
+    say(trMsg(split3.error));
     return;
   }
-  const { lines: lines3, slots } = maskLines(split2.lines);
+  const { lines: lines4, slots } = maskLines(split3.lines);
   let body2;
   try {
-    body2 = validateTranslateRequest({ action: "translate", request_id: crypto.randomUUID(), kind: tr.kind, lines: lines3, consent: trConsent(tr) });
+    body2 = validateTranslateRequest({ action: "translate", request_id: crypto.randomUUID(), kind: tr.kind, lines: lines4, consent: trConsent(tr) });
   } catch (err) {
     if (err?.code === "NOT_MONGOLIAN") {
       tr.error = "language";
@@ -14873,7 +16864,7 @@ async function trSend() {
   say(accL("한국어로 옮기는 중이에요. 1분쯤 걸려요. 이 화면을 열어 두세요.", "Translating into Korean. This takes about a minute. Keep this screen open."));
   let reply = null, failed = null;
   try {
-    reply = validateTranslateReply(await session.translate(body2), lines3.length);
+    reply = validateTranslateReply(await session.translate(body2), lines4.length);
   } catch (err) {
     failed = err;
   }
@@ -14887,7 +16878,7 @@ async function trSend() {
     say(trMsg(tr.notice));
     return;
   }
-  Object.assign(tr, { phase: "draft", sent: { lines: lines3, slots, kind: body2.kind }, drafts: reply.lines, rows: draftRows(lines3, reply.lines, null, slots, trHidden()), check: "idle", compared: false, copied: null });
+  Object.assign(tr, { phase: "draft", sent: { lines: lines4, slots, kind: body2.kind }, drafts: reply.lines, rows: draftRows(lines4, reply.lines, null, slots, trHidden()), check: "idle", compared: false, copied: null });
   render(false);
   root.querySelector(".page-title")?.focus();
   say(accL("번역 초안이 나왔어요. 번역본이 아니에요. 이어서 다시 몽골어로 옮겨 비교해요.", "The translation draft is ready. It is not a translation for submission. Next, it is translated back into Mongolian for a check."));
@@ -14907,12 +16898,12 @@ var newDc = (docId) => ({ owner: ownerKey(), docId, text: "", age: null, guardia
 async function dcSend() {
   const dc = S.dc;
   if (!dc || !docCheckItems(dc.docId) || !dcCanSend(dc)) return;
-  const split2 = splitPasted(dc.text);
-  if (split2.error && split2.error !== "language") {
-    dc.error = split2.error;
+  const split3 = splitPasted(dc.text);
+  if (split3.error && split3.error !== "language") {
+    dc.error = split3.error;
     render(false);
     root.querySelector("#dc-text")?.focus();
-    say(dcMsg(split2.error));
+    say(dcMsg(split3.error));
     return;
   }
   let body2;
@@ -14921,7 +16912,7 @@ async function dcSend() {
       action: "doc_check",
       request_id: crypto.randomUUID(),
       doc: dc.docId,
-      lines: maskLines(split2.lines).lines,
+      lines: maskLines(split3.lines).lines,
       consent: { v: DOC_CHECK_CONSENT_VERSION, age: dc.age, guardian: dc.age === "teen", lang: state.lang === "en" ? "en" : "ko" }
     });
   } catch {
@@ -14952,7 +16943,7 @@ async function dcSend() {
     say(dcMsg(dc.notice));
     return;
   }
-  Object.assign(dc, { phase: "done", rows: docCheckRows(dc.docId, reply.items, split2.lines) });
+  Object.assign(dc, { phase: "done", rows: docCheckRows(dc.docId, reply.items, split3.lines) });
   render(false);
   root.querySelector("#dc-result")?.focus();
   say(accL("글에서 찾은 줄이 나왔어요. 대학의 확인이 아니에요. 종이 서류와 맞춰 보세요.", "The lines found in the text are ready. This is not a check by the university. Compare with the paper document."));
@@ -15052,8 +17043,88 @@ async function trRunCheck(tr) {
   const n = tr.rows.filter((r) => r.verdict === "differs" || r.verdict === "unsure").length;
   say(reply.compared ? accL(`비교를 마쳤어요. 뜻이 달라 보이는 줄이 ${n}곳 있어요.`, `Check finished. ${n} line(s) may differ in meaning.`) : accL("자동 대조를 하지 못했어요. 원문과 다시 옮긴 몽골어를 직접 비교해 보세요.", "The automatic check did not run. Compare the original and the back-translation yourself."));
 }
-var PAGES = { today, path, channels, post, univ, univDetail, univCompare, cond, explore, detail, prepare, editor: editor2, help, profile, studyConsent, translate, doccheck, ask: () => askCtl.page(), askBrief: () => askCtl.briefPage(), settle: () => settleCtl.page() + arrivalCtl.cardHtml(), arrival: () => arrivalCtl.page(), ladder: () => ladderCtl.page(), care: () => careCtl.page() };
-var LOCKED_ACTIONS = ["pickGoal", "setGoal", "step2", "toggle", "finish", "skip", "prepareThis", "confirm", "body", "loc", "setLang", "changeGoal", "prepareJob", "saveJob", "removeJob"];
+var PAGES = { path, channels, post, univDetail, univCompare, cond, explore, detail, prepare, editor: editor2, help, profile, studyConsent, translate, doccheck, ask: () => askCtl.page(), askBrief: () => askCtl.briefPage(), settle: () => settleCtl.page() + arrivalCtl.cardHtml(), arrival: () => arrivalCtl.page(), ladder: () => ladderCtl.page(), care: () => careCtl.page() };
+var FRONT = { onboard: (V) => onboardScreen(V), today: (V) => todayScreen(V), univ: (V) => univScreen(V), practice: (V) => practiceScreen(V) };
+var LOCKED_ACTIONS = ["prepareThis", "confirm", "body", "prepareJob", "saveJob", "removeJob"];
+var CHOICE_ACTIONS = ["pickGoal", "setGoal", "skip", "loc", "setLang", "changeGoal"];
+var DEEP_PHOTO = { prepare: "docs", channels: "campus", post: "campus", care: "airport", univDetail: null, cond: "campus", univCompare: null, translate: "docs", doccheck: "docs", settle: "airport", detail: "jobs", editor: "jobs", ladder: "jobs", askBrief: "ask", profile: "campus", help: "ask", studyConsent: "campus" };
+var DEEP_TITLE = { univDetail: "u.detail", univCompare: "cmp.title", channels: "news.h", post: "news.h", profile: "nav.me" };
+var WIDE2 = ["editor", "post", "channels", "translate", "doccheck", "univCompare"];
+function vv() {
+  const view = { ...pathView(), goal: state.primaryGoal }, T2 = viewCtx(view), st = session.status();
+  const iv = Object.keys(INTERVIEW_PROGRAMS)[0] || null;
+  const target = studyProfile().target;
+  const nt = getNextTask(state), task = nt && !nt.confirmedAt ? nt : null, so = task && oppById(task.sourceId);
+  const drafts = state.tasks.length ? `<section class="sec" aria-labelledby="drafts-h"><div class="sec-h"><h2 id="drafts-h">${esc20(VT("work.drafts"))}</h2></div>${task ? `<ul class="items"><li class="item"><button type="button" class="item-t solo" data-action="openTask" data-id="${esc20(task.id)}"><span class="tx"><span class="nm">${so ? esc20(pick(so.title)) : t("missing")}</span><span class="sub">${statusHtml(task)}</span></span></button></li></ul>` : ""}<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="prepare">${esc20(VT("work.prep"))}${ico("fwd")}</button></p></section>` : "";
+  return {
+    T: T2,
+    view,
+    t: T2.t,
+    L: (ko, en) => T2.en ? en : ko,
+    lang: state.lang,
+    goal: state.primaryGoal,
+    onboarded: !!state.onboarded,
+    open: S.open,
+    peek: S.peek,
+    signedIn: !!st.signedIn,
+    feed: jobsFeed.snapshot(),
+    arrival: arrivalCtl.snapshot(),
+    channelOn: CHANNEL_ON,
+    studyOn: STUDY_ON,
+    stamps: readVrStamps(),
+    scene: S.scene,
+    vrUrl,
+    interviewId: INTERVIEW_PROGRAMS[target] ? target : iv,
+    phraseUrl: vrUrl(VR_PHRASEBOOK_URL),
+    lobbyUrl: vrUrl(VR_HUB_URL),
+    ev: evNow(),
+    x: { cases: askCtl.casesHtml(), upcoming: upcomingHtml(), care: careOn() ? careCtl.cardHtml() : "", ladder: ladderCtl.cardHtml(), settle: settleCtl.cardHtml(), drafts, study: STUDY_ON ? renderStudyEntry(studyView()) : "" }
+  };
+}
+var pageNotices = () => S.page === "onboard" || S.page === "profile" ? notices(true) : S.page === "editor" ? notices(false, true) : notices();
+function showDocGroup(i, focus = true) {
+  const V = vv(), r = road(V.view, V.T), groups = r.target ? docGroups(r.target, V.T) : [];
+  const g = groups[Math.min(i, groups.length - 1)], h = g && root.querySelector(`#sx-stage-${g.key}`);
+  if (!h) return;
+  if (typeof h.getBoundingClientRect === "function") {
+    const box = h.closest(".pane-body"), gap = 12;
+    if (box && box.scrollHeight > box.clientHeight) box.scrollTop += h.getBoundingClientRect().top - box.getBoundingClientRect().top - gap;
+    else {
+      const bar2 = root.querySelector(".top")?.getBoundingClientRect().bottom || 0;
+      globalThis.scrollBy?.(0, h.getBoundingClientRect().top - Math.max(0, bar2) - gap);
+    }
+  }
+  if (focus) {
+    try {
+      h.focus({ preventScroll: true });
+    } catch {
+      h.focus();
+    }
+  }
+}
+function screen(V) {
+  const p = S.page;
+  if (FRONT[p]) return FRONT[p](V);
+  const pane = p === "ask" ? askCtl.page(evidenceHtml(V, evNow())) : PAGES[p]();
+  if (p === "path") {
+    const r = road(V.view, V.T), tg = r.target, groups = tg ? docGroups(tg, V.T) : [], i = Math.min(S.docGroup ?? 0, Math.max(0, groups.length - 1));
+    const m = tg ? studyToday(r, V.T) : null;
+    const dock = m ? `${m.ics && !m.closed ? `<button type="button" class="btn main" data-action="dateIcs" data-id="${esc20(m.ics)}">${esc20(VT("dock.ics"))}</button>` : ""}${m.source.url ? `<a class="btn line" href="${esc20(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc20(VT("dock.guide"))}<span class="sr-only"> (${esc20(VT("bar.newTab"))})</span></a>` : ""}` : "";
+    return { photo: "docs", label: VT("nav.path"), cap: docsCap(V, groups, i), strip: groups.length ? docsStrip(V, groups, i) : "", pane, dock };
+  }
+  if (p === "arrival") return { photo: "airport", label: VT("nav.arrival"), cap: arrivalCap(V), pane };
+  if (p === "explore") return { photo: "jobs", label: VT("nav.explore"), cap: jobsCap(V, companies(V)), pane };
+  if (p === "ask") return { photo: "ask", label: VT("nav.ask"), cap: askCap(V), pane };
+  const photo2 = p === "univDetail" ? uniPhoto(S.univId) : p === "univCompare" ? studyProfile().compare[0] ? uniPhoto(studyProfile().compare[0]) : "campus" : DEEP_PHOTO[p] || "campus";
+  const cap = p === "univCompare" ? compareCap(V) : p === "univDetail" && STUDY_PROGRAMS.some((x) => x.id === S.univId) ? univDetailCap(V) : { title: VT(DEEP_TITLE[p] || `deep.${p}`) };
+  return { photo: photo2, label: cap.title || "", cap, pane, wide: WIDE2.includes(p), deep: true };
+}
+function univDetailCap(V) {
+  const r = programRows(V.T).find((x) => x.id === S.univId), pr = STUDY_PROGRAMS.find((x) => x.id === S.univId);
+  return r && pr ? univCap(V, r, pr) : { title: VT("u.detail") };
+}
+var viewKey = () => [S.page, S.univId, S.postId, S.channelId, S.oppId, S.taskId, S.page === "today" ? `${state.primaryGoal}|${studyProfile().target}` : ""].join("/");
+var renders = 0;
 function render(focus = true) {
   if (composingEl && root.contains(composingEl) && document.activeElement === composingEl) {
     deferredRender = true;
@@ -15067,17 +17138,16 @@ function render(focus = true) {
   settleCtl.sync();
   arrivalCtl.sync();
   ladderCtl.sync();
-  if ((S.page === "settle" || S.page === "arrival") && !settleOn()) S.page = "today";
   careCtl.sync();
-  if (S.page === "care" && (!settleOn() || !careCtl.open())) S.page = "today";
-  if (!STUDY_ON && (S.page === "univ" || UNIV_PAGES.includes(S.page))) S.page = "today";
+  if (S.page === "care" && (!careOn() || !careCtl.open())) S.page = "today";
+  if (!STUDY_ON && (S.page === "univ" || S.page === "path" || UNIV_PAGES.includes(S.page))) S.page = "today";
   if (!CHANNEL_ON && (S.page === "channels" || S.page === "post")) S.page = "today";
   if (S.tr && S.tr.owner !== ownerKey()) {
     const had = S.tr.phase !== "edit" || S.tr.text;
     const sameAccount = ownerAccount(S.tr.owner) !== "" && ownerAccount(S.tr.owner) === ownerAccount(ownerKey());
     if (had) {
       S.tr = null;
-      if (S.page === "translate") S.flash = esc18(trMsg("account"));
+      if (S.page === "translate") S.flash = esc20(trMsg("account"));
     } else S.tr = { ...newTr(S.tr.docId), ...S.tr.loginReturn && sameAccount ? { loginReturn: true } : {} };
   }
   if (S.page === "translate" && (!S.tr || !trDoc())) {
@@ -15088,7 +17158,7 @@ function render(focus = true) {
     const had = S.dc.phase !== "edit" || S.dc.text;
     if (had) {
       S.dc = null;
-      if (S.page === "doccheck") S.flash = esc18(dcMsg("account"));
+      if (S.page === "doccheck") S.flash = esc20(dcMsg("account"));
     } else S.dc = newDc(S.dc.docId);
   }
   if (S.page === "doccheck" && (!S.dc || !dcDoc())) {
@@ -15099,6 +17169,7 @@ function render(focus = true) {
   const accSt = session.status();
   const ae = document.activeElement;
   const keepId = !focus && ae && root.contains(ae) ? ae.id : "";
+  const keepKey = !focus && !keepId ? focusKey(ae, root) : null;
   let selS = null, selE = null;
   if (keepId) {
     try {
@@ -15108,30 +17179,42 @@ function render(focus = true) {
       selS = selE = null;
     }
   }
-  if (accSt.signedIn && !session.document()?.state) {
+  if (accSt.signedIn && !session.document()?.state && S.page !== "ask" && S.page !== "askBrief") {
     S.page = "profile";
     S.draft = null;
   }
   if (!S.draft) S.draft = newDraft();
+  if (!FRONT[S.page] && !PAGES[S.page]) S.page = state.onboarded ? "today" : "onboard";
+  if (S.page === "today") S.peek = null;
+  if (undoSlot && undoSlot.owner !== ownerKey()) dropUndo();
   document.documentElement.lang = state.lang;
-  const main = S.page === "onboard" ? onboard() : S.page === "today" ? today() : S.page === "editor" ? editor2() : `<main class="content" id="main">${notices(S.page === "profile")}${PAGES[S.page]()}</main>`;
+  const place = hands?.keep();
+  const V = vv(), sc = screen(V);
   const openFolds = focus ? [] : [...root.querySelectorAll("[data-fold]")].filter((d) => d.open).map((d) => d.getAttribute("data-fold"));
-  root.innerHTML = shell(main);
+  const nav = NAV.filter(([p]) => p !== "univ" && p !== "path" || STUDY_ON);
+  renders += 1;
+  root.innerHTML = frame(sc, { t: V.t, lang: state.lang, page: S.page, cur: S.page === "ladder" ? NAV_OF[S.ladderFrom] || "today" : null, nav, home: state.onboarded ? "today" : "onboard", signedIn: !!accSt.signedIn, more: S.more, sheet: S.more ? moreSheet(V) : "", notices: pageNotices(), cmp: !!sc.wide });
   for (const f of openFolds) {
     const d = root.querySelector(`[data-fold="${f}"]`);
     if (d) d.open = true;
   }
+  const lock = (names) => root.querySelectorAll("[data-action]").forEach((c) => {
+    if (names.includes(c.dataset.action) && "disabled" in c) c.disabled = true;
+  });
   if (!accSt.canEdit) {
-    root.querySelectorAll("[data-action]").forEach((c) => {
-      if (LOCKED_ACTIONS.includes(c.dataset.action) && "disabled" in c) c.disabled = true;
-    });
+    lock(LOCKED_ACTIONS);
     const ackLock = root.querySelector("#ack");
     if (ackLock) ackLock.disabled = true;
   }
+  if (!canChoose(accSt)) lock(CHOICE_ACTIONS);
   if (keepId) {
     const n = document.getElementById(keepId);
     if (n && !n.disabled) {
-      n.focus();
+      try {
+        n.focus({ preventScroll: true });
+      } catch {
+        n.focus();
+      }
       if (selS != null && typeof n.setSelectionRange === "function") {
         try {
           n.setSelectionRange(selS, selE ?? selS);
@@ -15139,12 +17222,28 @@ function render(focus = true) {
         }
       }
     }
+  } else if (keepKey) refocus(keepKey, root, document);
+  if (!focus && (keepId || keepKey) && !root.contains(document.activeElement)) {
+    const h = root.querySelector("h1");
+    if (h) {
+      try {
+        h.focus({ preventScroll: true });
+      } catch {
+        h.focus();
+      }
+    }
   }
+  hands?.restore(place, viewKey());
+  hands?.showPhoto(sc.photo, photoOf(sc.photo));
   const h1 = root.querySelector("h1");
   const h1Text = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : "";
   document.title = `${h1Text} · PATH`;
   if (focus && h1) {
-    h1.focus();
+    try {
+      h1.focus({ preventScroll: true });
+    } catch {
+      h1.focus();
+    }
     say(h1Text);
   }
 }
@@ -15154,20 +17253,31 @@ var toTop = () => {
   } catch {
   }
 };
-function go(page) {
+function leaveCheck(page) {
   if (S.page === "translate" && page !== "translate") {
-    if (S.tr?.phase === "draft" && !confirm(state.lang === "en" ? "Leaving this page deletes the draft. It is not stored anywhere. Leave?" : "이 화면을 떠나면 초안이 지워져요. 어디에도 저장하지 않아요. 떠날까요?")) return;
-    if (S.tr?.phase === "sending" && !confirm(state.lang === "en" ? "The draft is still being made. If you leave, it is discarded and one of today’s 10 may still be used. Leave?" : "초안을 만드는 중이에요. 지금 떠나면 초안은 버려지고 오늘 한 장이 쓰일 수 있어요. 떠날까요?")) return;
+    if (S.tr?.phase === "draft" && !confirm(state.lang === "en" ? "Leaving this page deletes the draft. It is not stored anywhere. Leave?" : "이 화면을 떠나면 초안이 지워져요. 어디에도 저장하지 않아요. 떠날까요?")) return false;
+    if (S.tr?.phase === "sending" && !confirm(state.lang === "en" ? "The draft is still being made. If you leave, it is discarded and one of today’s 10 may still be used. Leave?" : "초안을 만드는 중이에요. 지금 떠나면 초안은 버려지고 오늘 한 장이 쓰일 수 있어요. 떠날까요?")) return false;
     S.tr = null;
     trReturnClear();
   } else if (S.page === "doccheck" && page !== "doccheck") {
-    if (S.dc?.phase === "done" && !confirm(accL("이 화면을 떠나면 찾은 줄과 붙여 넣은 글이 지워져요. 어디에도 저장하지 않아요. 떠날까요?", "Leaving this page deletes the result and the pasted text. They are not stored anywhere. Leave?"))) return;
-    if (S.dc?.phase === "sending" && !confirm(accL("글에서 찾는 중이에요. 지금 떠나면 결과는 버려지고 오늘 한 번이 쓰일 수 있어요. 떠날까요?", "The search is still running. If you leave, the result is discarded and one of today’s 10 may still be used. Leave?"))) return;
+    if (S.dc?.phase === "done" && !confirm(accL("이 화면을 떠나면 찾은 줄과 붙여 넣은 글이 지워져요. 어디에도 저장하지 않아요. 떠날까요?", "Leaving this page deletes the result and the pasted text. They are not stored anywhere. Leave?"))) return false;
+    if (S.dc?.phase === "sending" && !confirm(accL("글에서 찾는 중이에요. 지금 떠나면 결과는 버려지고 오늘 한 번이 쓰일 수 있어요. 떠날까요?", "The search is still running. If you leave, the result is discarded and one of today’s 10 may still be used. Leave?"))) return false;
     S.dc = null;
     trReturnClear();
   } else if (!TR_WAIT_PAGES.includes(page)) trReturnClear();
+  return true;
+}
+function go(page) {
+  if (!leaveCheck(page)) return;
   if (S.page === "path" && page !== "path") S.serviceFees = {};
+  if (S.page !== page) {
+    dropUndo();
+    S.peek = null;
+    S.docGroup = null;
+  }
+  hands?.closeAll(false);
   S.prepStep = null;
+  S.more = false;
   S.page = page;
   S.flash = null;
   S.dateNote = null;
@@ -15203,17 +17313,20 @@ var jobsFeed = createJobsFeed({
   configUrl: "./config.json",
   autoRefresh: true,
   onChange(feed) {
-    const heroJobs = root.querySelector("#hero-jobs");
-    if (heroJobs && (S.page === "onboard" || S.page === "today")) {
-      const n = feed.status === "ready" ? feed.jobs.length : 0;
-      heroJobs.textContent = n ? `${n.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")}${state.lang === "en" ? "" : "건"}` : t("statJobsOff");
-      heroJobs.classList?.toggle("is-quiet", !n);
-      const sub = root.querySelector(".cine-sub");
-      if (sub) sub.textContent = n ? t("heroSubN").replace("{n}", n.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")) : t("heroSub0");
+    const box = root.querySelector("#today-jobs-box");
+    if (box && S.page === "today") {
+      const V = vv(), active2 = document.activeElement, key = box.contains(active2) ? focusKey(active2, root) : null;
+      box.innerHTML = workRows(V);
+      const count = root.querySelector("#today-jobs-n"), n = feed.status === "ready" ? feed.jobs.length : 0;
+      if (count) count.textContent = n ? VT("work.count", { n }) : "";
+      if (key && !refocus(key, root, document)) root.querySelector("h1")?.focus({ preventScroll: true });
     }
-    const homeNoticeChanged = S.page === "today" && state.primaryGoal === "job" && Boolean(root.querySelector("p.off")) !== (feed.status === "disabled");
+    const cap = root.querySelector("#cap");
+    if (cap && S.page === "explore") {
+      const V = vv();
+      cap.innerHTML = capHtml(jobsCap(V, companies(V)));
+    }
     const jobs = root.querySelector("section.jobs");
-    if (homeNoticeChanged) return render(false);
     if (!jobs) return;
     const active = document.activeElement;
     const hadJobFocus = jobs.contains(active);
@@ -15265,7 +17378,8 @@ var askCtl = createAskController({
   officialHtml: () => sec(t("official"), t("offSub"), officialList(state.primaryGoal || "all"))
 });
 var SETTLE_LINKS = OFFICIAL_LINKS.filter((l) => l.id === "hikorea").map((l) => ({ title: l.title, url: l.url }));
-var settleOn = () => state.primaryGoal === "student";
+var settleOn = () => true;
+var careOn = () => state.primaryGoal === "student";
 var settleCtl = createSettleController({
   root,
   session,
@@ -15333,16 +17447,16 @@ var careCtl = createCareController({
   lang: () => state.lang,
   confirm: (m) => confirm(m),
   now: () => Date.now(),
-  eligible: () => settleOn() && studySettled
+  eligible: () => careOn() && studySettled
 });
 var ARRIVAL_HASHES = ["#arrival72", "#arrival"];
 var arrivalHashPending = null;
 function arrivalGoalOn() {
-  if (state.primaryGoal !== "student" || !state.onboarded) {
-    if (!commit(updateProfile(state, { primaryGoal: "student", onboarded: true }))) return false;
+  if (!state.onboarded) {
+    if (!choose(updateProfile(state, { primaryGoal: "student", onboarded: true }))) return false;
+    S.filter = "student";
+    S.help = "student";
   }
-  S.filter = "student";
-  S.help = "student";
   S.step = 1;
   S.draft = newDraft();
   return true;
@@ -15370,11 +17484,10 @@ function applyArrivalHash() {
 function flushPendingArrivalHash() {
   if (!arrivalHashPending) return false;
   const st = session.status();
-  if (!st.loaded) return false;
+  if (!st.loaded || st.canImportGuest || st.signedIn && !session.document()?.state) return false;
   const hash = arrivalHashPending;
   arrivalHashPending = null;
-  if (S.page === "profile" || st.canImportGuest) return false;
-  if (!arrivalGoalOn()) return false;
+  if (!leaveCheck("arrival") || !arrivalGoalOn()) return false;
   settleCtl.sync();
   S.page = "arrival";
   render(false);
@@ -15393,6 +17506,22 @@ function focusFirst72() {
 }
 try {
   globalThis.addEventListener?.("hashchange", () => {
+    let peek = "";
+    try {
+      peek = String(location.hash || "");
+    } catch {
+      return;
+    }
+    if (!ARRIVAL_HASHES.includes(peek)) return;
+    if (!leaveCheck("arrival")) {
+      consumeArrivalHash();
+      return;
+    }
+    const st = session.status();
+    if (!st.loaded || st.canImportGuest || st.signedIn && !session.document()?.state) {
+      arrivalHashPending = consumeArrivalHash();
+      return;
+    }
     const hash = applyArrivalHash();
     if (!hash) return;
     go("arrival");
@@ -15490,7 +17619,7 @@ var ACT = {
     const id = el.dataset.id, next = studyWrite(toggleChannel(studyProfile(), id));
     render(false);
     root.querySelector(`[data-action="channelShow"][data-id="${id}"]`)?.focus();
-    say(next.channelsOff.includes(id) ? accL("오늘 화면의 새 소식에서 뺐어요.", "Removed from Latest news on Today.") : accL("오늘 화면의 새 소식에 보여요.", "Shown in Latest news on Today."));
+    say(next.channelsOff.includes(id) ? accL("내 길 새 소식에서 뺐어요.", "Removed from Latest news on My path.") : accL("내 길 새 소식에 보여요.", "Shown in Latest news on My path."));
   },
   dateToggle(el) {
     const id = el.dataset.id, hit = findDate(CHANNEL_POSTS, id);
@@ -15573,9 +17702,10 @@ var ACT = {
   },
   studySet(el) {
     const key = el.dataset.key, id = el.dataset.id;
-    const value2 = key === "topik" ? Number(id) : id;
+    const value2 = key === "topik" ? id === "" ? null : Number(id) : id;
     const cur = studyProfile();
     studyWrite(setField(cur, key, cur[key] === value2 ? null : value2));
+    if (key === "topik" && S.page === "univ") S.open.add("cond:level");
     render(false);
     root.querySelector(`[data-action="studySet"][data-key="${key}"][data-id="${id}"]`)?.focus();
     sayStudyCount();
@@ -15601,7 +17731,7 @@ var ACT = {
       const drop = cur.docs.filter((d) => !keep.includes(d.id)).length;
       if (drop && !confirm(accL(`앞 과정에서 표시한 서류 ${drop}개를 지우고 이 과정으로 바꿀까요?`, `Remove ${drop} mark${drop === 1 ? "" : "s"} from the previous program and switch to this one?`))) return;
       studyWrite(setTarget(cur, id, keep).profile);
-      msg = drop ? accL(`이 과정으로 준비해요. 앞 과정의 표시 ${drop}개를 지웠어요.`, `Now preparing for this program. Removed ${drop} earlier mark${drop === 1 ? "" : "s"}.`) : accL("이 과정으로 준비해요. 준비 탭에서 원서부터 입학까지 볼 수 있어요.", "Now preparing for this program. The Prepare tab shows every step from application to your first class.");
+      msg = drop ? accL(`이 과정으로 준비해요. 앞 과정의 표시 ${drop}개를 지웠어요.`, `Now preparing for this program. Removed ${drop} earlier mark${drop === 1 ? "" : "s"}.`) : accL("이 과정으로 준비해요. 준비 일정에서 원서부터 입학까지 볼 수 있어요.", "Now preparing for this program. Schedule shows key dates from application to your first class.");
     }
     resetPathDraft(studyProfile().target);
     render(false);
@@ -15771,28 +17901,38 @@ var ACT = {
       const same2 = root.querySelector(`[data-action="setLang"][data-id="${id}"]`);
       (same2 && same2.offsetParent !== null ? same2 : root.querySelector('[data-action="setLang"][aria-pressed="false"]') || same2)?.focus();
     };
-    if (!session.status().canEdit) {
+    if (!canChoose()) {
       render(false);
       back();
       return;
     }
-    const ok = commit(updateProfile(state, { lang: id }));
+    const ok = choose(updateProfile(state, { lang: id }));
     if (ok) S.flash = null;
     render(false);
     back();
     if (ok) say(t("langLabel"));
   },
   pickGoal(el) {
-    if (!session.status().canEdit) return;
     const g = goalById(el.dataset.id);
-    S.draft.primaryGoal = g.id;
-    S.draft.location = g.defaultLocation;
-    S.draft.interests = S.draft.interests.filter((i) => g.interests.some((x) => x.id === i));
-    S.draft.secondaryGoals = S.draft.secondaryGoals.filter((x) => x !== g.id);
-    S.scene = GOAL_SCENES[g.id][0];
-    render(false);
-    root.querySelector(`[data-action="pickGoal"][data-id="${g.id}"]`)?.focus();
-    say(pick(TRACK_TEXT[g.id].name));
+    if (!g || !canChoose()) return;
+    const location2 = state.location && state.location !== "unknown" ? state.location : g.defaultLocation;
+    const next = updateProfile(state, {
+      primaryGoal: g.id,
+      onboarded: true,
+      location: location2,
+      interests: (state.interests || []).filter((i) => g.interests.some((x) => x.id === i)),
+      secondaryGoals: (state.secondaryGoals || []).filter((x) => x !== g.id)
+    });
+    if (!choose(next)) {
+      render(false);
+      return;
+    }
+    S.draft = newDraft();
+    S.step = 1;
+    S.scene = null;
+    S.filter = jobsFilter(g.id);
+    S.help = g.id;
+    go("today");
   },
   step2() {
     if (S.draft.primaryGoal) {
@@ -15807,8 +17947,8 @@ var ACT = {
     toTop();
   },
   skip() {
-    if (!session.status().canEdit) return;
-    if (!commit(updateProfile(state, { onboarded: true, primaryGoal: null }))) {
+    if (!canChoose()) return;
+    if (!choose(updateProfile(state, { onboarded: true, primaryGoal: null }))) {
       render(false);
       return;
     }
@@ -15839,7 +17979,7 @@ var ACT = {
       return;
     }
     S.step = 1;
-    S.filter = state.primaryGoal || "all";
+    S.filter = jobsFilter(state.primaryGoal);
     S.help = state.primaryGoal || "study";
     go("today");
   },
@@ -15924,7 +18064,7 @@ var ACT = {
     else done("copyFail");
   },
   changeGoal() {
-    if (!session.status().canEdit) return;
+    if (!canChoose()) return;
     S.draft = newDraft();
     S.scene = null;
     S.step = 1;
@@ -15941,17 +18081,61 @@ var ACT = {
   // 오늘 화면의 목표 트랙 세그먼트: 고른 트랙으로 바로 바꾸고 그 트랙 장면을 세운다
   setGoal(el) {
     const g = goalById(el.dataset.id);
-    if (!g || !session.status().canEdit) return;
-    if (state.primaryGoal !== g.id && !commit(updateProfile(state, { primaryGoal: g.id }))) {
+    if (!g || !canChoose()) return;
+    if (state.primaryGoal !== g.id && !choose(updateProfile(state, { primaryGoal: g.id }))) {
       render(false);
       return;
     }
-    S.scene = GOAL_SCENES[g.id][0];
-    S.filter = g.id;
+    S.filter = jobsFilter(g.id);
     S.help = g.id;
-    render(false);
-    root.querySelector(`[data-action="setGoal"][data-id="${g.id}"]`)?.focus();
+    render();
     say(pick(TRACK_TEXT[g.id].name));
+  },
+  // ── 새 겉의 동작(설계 6절). 펼친 줄, 미리 보기, 묶음, 시트는 메모리에만 둔다 ──
+  /** 줄 펼치기: 그 자리에서 다시 그리고 초점은 누른 줄에 남는다. 과정 줄을 펴면 사진과 사진 글도 그 과정으로 바뀐다. */
+  rowOpen(el) {
+    const key = el.dataset.id;
+    if (!key) return;
+    if (S.open.has(key)) S.open.delete(key);
+    else S.open.add(key);
+    if (key.startsWith("prog:") && S.open.has(key)) S.peek = key.slice(5);
+    render(false);
+  },
+  roadPeek(el) {
+    peekStep(Number(el.dataset.id));
+  },
+  docGroup(el) {
+    const i = Number(el.dataset.id);
+    if (!Number.isInteger(i) || i < 0) return;
+    S.docGroup = i;
+    render(false);
+    showDocGroup(i);
+  },
+  more() {
+    S.more = !S.more;
+    render(false);
+    (S.more ? root.querySelector("#more-sheet")?.querySelector("nav")?.querySelector("button") : root.querySelector("nav.tabbar")?.querySelector('[data-action="more"]'))?.focus();
+  },
+  find() {
+    hands?.find();
+  },
+  undo: () => undoNow(),
+  studyCompareClear() {
+    const cur = studyProfile();
+    if (!cur.compare.length) return;
+    studyWrite({ ...cur, compare: [] });
+    render(false);
+    say(VT("t.compareClear"));
+  },
+  evAsk(el) {
+    evidenceAsk(el.dataset.q || "");
+  },
+  evPick(el) {
+    const i = Number(el.dataset.id);
+    if (!evNow() || !S.ev.asked[i]) return;
+    S.ev.cur = i;
+    render(false);
+    root.querySelector("#ev-q")?.focus();
   },
   clear() {
     return ACT.clearGuest();
@@ -15975,6 +18159,339 @@ for (const [k, f] of [...Object.entries(arrivalCtl.actions), ...Object.entries(l
 for (const [k, f] of Object.entries(careCtl.actions)) {
   if (Object.hasOwn(ACT, k)) throw new Error("care action name clash: " + k);
   ACT[k] = f;
+}
+var UNDO_ACTS = /* @__PURE__ */ new Set(["docToggle", "prepApplied", "pathPick", "studySet", "studyCompare", "studyCompareClear", "saveJob", "removeJob"]);
+var savedJob = (id) => (session.document()?.savedJobs || []).some((j) => j.id === id);
+var savedJobEntry = (id) => (session.document()?.savedJobs || []).find((j) => j.id === id) || null;
+var studyKeys = (a, b) => [...STUDY_SCALARS, ...Object.keys(STUDY_LISTS)].filter((k) => JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null));
+var sameOn = (x, y, keys) => keys.every((k) => JSON.stringify(x?.[k] ?? null) === JSON.stringify(y?.[k] ?? null));
+function run(action, el) {
+  if (!ACT[action] || el?.disabled) return;
+  if (STUDY_WRITE_ACTS.has(action) && studyLocked()) {
+    const m = studyStoreNote();
+    S.flash = esc20(m);
+    render(false);
+    say(m);
+    return;
+  }
+  const fail5 = (err) => {
+    const m = getAccountErrorMessage(err, state.lang);
+    S.flash = esc20(m);
+    render(false);
+    say(m);
+  };
+  const job = action === "saveJob" || action === "removeJob", id = el?.dataset?.id;
+  const before = UNDO_ACTS.has(action) ? job ? { saved: savedJob(id), entry: savedJobEntry(id) || findJobEntry(id) } : { prof: studyProfile() } : null;
+  try {
+    const out = ACT[action](el);
+    if (before) undoKeep(action, el, before);
+    Promise.resolve(out).catch(fail5);
+  } catch (err) {
+    fail5(err);
+  }
+}
+var progLabel = (pid) => {
+  const p = STUDY_PROGRAMS.find((x) => x.id === pid);
+  if (!p) return "";
+  const nm = splitProgramName(p);
+  return `${pick(nm.uni)} ${pick(nm.name)}`.trim();
+};
+function undoMsg(action, el, b, a) {
+  const id = el?.dataset?.id;
+  if (action === "pathPick") return a.target ? VT("t.choose", { p: progLabel(a.target) }) : VT("t.unchoose", { p: progLabel(b.target) });
+  if (action === "studyCompare") return VT(a.compare.includes(id) ? "t.compareOn" : "t.compareOff", { p: progLabel(id) });
+  if (action === "studyCompareClear") return VT("t.compareClear");
+  if (action === "prepApplied") return VT(a.docs.filter((d) => isAppliedMark(d.id)).length > b.docs.filter((d) => isAppliedMark(d.id)).length ? "t.applied" : "t.unapplied");
+  if (action === "studySet") {
+    if (el?.dataset?.key !== "topik") return VT("t.cond");
+    return a.topik === null || a.topik === void 0 ? VT("t.levelOff") : VT("t.level", { v: a.topik === 0 ? VT("level.none") : VT("level.n", { n: a.topik }) });
+  }
+  if (action === "docToggle") {
+    const V = vv(), tg = road(V.view, V.T).target, d = tg?.set.all.find((x) => x.id === id), name = d ? docItem(d, V.T, tg.program).name : "";
+    if (!a.docs.some((x) => x.id === id)) return VT("t.unready", { doc: name });
+    const apply = tg ? tg.set.mine.filter((x) => x.stage === "apply") : [], left = apply.filter((x) => !x.selfMarkedAt).length;
+    if (d?.stage !== "apply") return VT("t.ready", { doc: name });
+    return left ? VT("t.readyLeft", { doc: name, n: left }) : VT("t.readyAll");
+  }
+  return VT("t.cond");
+}
+function undoKeep(action, el, b) {
+  const owner = ownerKey(), page = S.page, id = el?.dataset?.id;
+  if (action === "saveJob" || action === "removeJob") {
+    const now = savedJob(id);
+    if (now === b.saved || !b.entry) return;
+    undoSlot = { kind: "job", id, entry: b.entry, saved: now, owner, page };
+    hands?.toast(VT(now ? "t.jobOn" : "t.jobOff"), true);
+    return;
+  }
+  const after2 = studyProfile();
+  if (sameStudy(b.prof, after2)) return;
+  undoSlot = { kind: "study", before: b.prof, after: after2, keys: studyKeys(b.prof, after2), owner, page, target: action === "pathPick" };
+  hands?.toast(undoMsg(action, el, b.prof, after2), true);
+}
+function dropUndo() {
+  if (!undoSlot) return;
+  undoSlot = null;
+  hands?.dropToast();
+}
+function tell(msg) {
+  undoSlot = null;
+  say(msg);
+  hands?.toast(msg, false);
+}
+function undoNow() {
+  const s = undoSlot;
+  if (!s) return;
+  undoSlot = null;
+  hands?.dropToast();
+  if (s.owner !== ownerKey()) {
+    tell(VT("t.undoStale"));
+    return;
+  }
+  if (s.kind === "job") {
+    if (!session.status().canEdit) {
+      tell(VT("t.undoBlocked"));
+      return;
+    }
+    if (savedJob(s.id) !== s.saved) {
+      tell(VT("t.undoStale"));
+      return;
+    }
+    let ok = true;
+    localMutation = true;
+    try {
+      if (s.saved) session.removeJob(s.id);
+      else session.saveJob(s.entry);
+      state = session.document().state;
+    } catch {
+      ok = false;
+    } finally {
+      localMutation = false;
+    }
+    if (!ok) {
+      tell(VT("t.undoBlocked"));
+      return;
+    }
+    render(false);
+    tell(VT("t.undone"));
+    return;
+  }
+  if (studyLocked()) {
+    tell(VT("t.undoBlocked"));
+    return;
+  }
+  const cur = studyProfile();
+  if (!sameOn(cur, s.after, s.keys)) {
+    tell(VT("t.undoStale"));
+    return;
+  }
+  studyWrite(studyDiff(s.after, s.before)(cur), (base) => sameOn(base, s.after, s.keys));
+  if (sameStudy(studyProfile(), cur)) {
+    tell(VT("t.undoBlocked"));
+    return;
+  }
+  if (s.target) resetPathDraft(studyProfile().target);
+  render(false);
+  tell(VT("t.undone"));
+}
+function peekStep(i) {
+  if (S.page !== "today") return false;
+  const V = vv(), p = roadPeek(V, i);
+  if (!p) return false;
+  const now = road(V.view, V.T).now;
+  S.peek = now && i === now - 1 ? null : i;
+  const cap = root.querySelector("#cap");
+  if (cap) cap.innerHTML = p.cap;
+  for (const b of root.querySelectorAll('[data-action="roadPeek"]')) {
+    const on = Number(b.dataset.id) === i, cls = String(b.getAttribute("class") || "").split(/\s+/).filter((c) => c && c !== "peek");
+    if (on) cls.push("peek");
+    b.setAttribute("class", cls.join(" "));
+    b.setAttribute("aria-pressed", String(on));
+  }
+  hands?.showPhoto(p.photo, photoOf(p.photo));
+  if (cap) say(cap.textContent.replace(/\s+/g, " ").trim());
+  return true;
+}
+function stepSide(dir) {
+  if (S.page === "today") {
+    const V = vv(), r = road(V.view, V.T), cur = S.peek ?? (r.now ? r.now - 1 : -1), i = Math.max(0, Math.min(r.steps.length - 1, cur + dir));
+    return i !== cur && peekStep(i);
+  }
+  if (S.page === "path") {
+    const n = root.querySelectorAll('[data-action="docGroup"]').length;
+    if (!n) return false;
+    const cur = Math.min(S.docGroup ?? 0, n - 1), i = Math.max(0, Math.min(n - 1, cur + dir));
+    if (i === cur) return false;
+    S.docGroup = i;
+    render(false);
+    showDocGroup(i, false);
+    return true;
+  }
+  if (S.page === "univ") {
+    const rows = programRows(vv().T);
+    if (!rows.length) return false;
+    const i = rows.findIndex((x) => x.id === S.peek), mine = rows.findIndex((x) => x.mine), at = i >= 0 ? i : Math.max(0, mine);
+    const to = Math.max(0, Math.min(rows.length - 1, at + dir));
+    if (to === at) return false;
+    S.peek = rows[to].id;
+    render(false);
+    return true;
+  }
+  if (S.page === "practice") {
+    const list = practiceScenes(vv().T), i = Math.max(0, list.findIndex((x) => x.id === S.scene));
+    S.scene = list[(i + dir + list.length) % list.length].id;
+    render(false);
+    return true;
+  }
+  return false;
+}
+function escapeKey() {
+  if (S.more) {
+    S.more = false;
+    render(false);
+    root.querySelector("nav.tabbar")?.querySelector('[data-action="more"]')?.focus();
+    return true;
+  }
+  if (S.page === "today" && S.peek !== null) {
+    const V = vv(), r = road(V.view, V.T);
+    if (r.now) peekStep(r.now - 1);
+    S.peek = null;
+    return true;
+  }
+  return false;
+}
+var navBtn = (p) => root.querySelector("nav.nav")?.querySelector(`button[data-page="${p}"]`) || null;
+var openOut = (url) => {
+  try {
+    globalThis.open?.(url, "_blank", "noopener,noreferrer");
+  } catch {
+  }
+};
+function openProgram(id) {
+  if (S.page === "univ") {
+    S.open.add(`prog:${id}`);
+    S.peek = id;
+    render(false);
+    root.querySelector(`[data-action="rowOpen"][data-id="prog:${id}"]`)?.focus();
+    return;
+  }
+  run("univOpen", { dataset: { id } });
+}
+function openDoc(id) {
+  const row3 = root.querySelector(`[data-action="rowOpen"][data-id="doc:${id}"]`);
+  if (row3) {
+    S.open.add(`doc:${id}`);
+    render(false);
+    root.querySelector(`[data-action="rowOpen"][data-id="doc:${id}"]`)?.focus();
+    return;
+  }
+  go("path");
+  root.querySelector(`[data-action="docToggle"][data-id="${id}"]`)?.focus();
+}
+function findItems() {
+  const V = vv(), { t: t2 } = V, out = [];
+  for (const [p, key, icon] of NAV) {
+    if ((p === "univ" || p === "path") && !STUDY_ON) continue;
+    const page = p === "today" ? state.onboarded ? "today" : "onboard" : p;
+    out.push({
+      group: t2("find.gScreen"),
+      label: t2(key),
+      icon: icon === "docs" ? "doc" : icon,
+      top: true,
+      run: () => {
+        const b = navBtn(page);
+        if (b && !b.disabled) run(b.dataset.action, b);
+        else run(p === "ask" ? "askOpen" : "nav", { dataset: { page } });
+      }
+    });
+  }
+  if (STUDY_ON) {
+    for (const r of programRows(V.T)) {
+      const pr = STUDY_PROGRAMS.find((x) => x.id === r.id), nm = pr ? splitProgramName(pr) : null;
+      out.push({
+        group: t2("find.gUniv"),
+        label: `${r.uni} ${r.name}`,
+        sub: [r.city, r.due.date || r.due.text].filter(Boolean).join(", "),
+        icon: "univ",
+        top: r.mine,
+        words: nm ? `${nm.uni.ko} ${nm.name.ko} ${nm.uni.en} ${nm.name.en}` : "",
+        run: () => openProgram(r.id)
+      });
+    }
+    const tg = road(V.view, V.T).target;
+    if (tg) for (const d of tg.set.mine) {
+      const x = docItem(d, V.T, tg.program);
+      out.push({ group: t2("find.gDoc"), label: x.name, sub: x.tag || "", words: x.nameKo, icon: "doc", run: () => openDoc(x.id) });
+    }
+  }
+  if (CHANNEL_ON) for (const p of CHANNEL_POSTS.slice(0, 60)) out.push({ group: t2("find.gNews"), label: pick(p.title), icon: "news", words: `${p.title.ko} ${p.title.en}`, run: () => run("postOpen", { dataset: { id: p.id } }) });
+  for (const i of stayToday(V.arrival, V.T).plan.items) {
+    out.push({
+      group: t2("find.gTask"),
+      label: pick(i.title),
+      sub: i.dueDate ? V.T.md(i.dueDate) : "",
+      icon: "settle",
+      words: `${i.title.ko} ${i.title.en}`,
+      run: () => {
+        go("arrival");
+        root.querySelector(`[data-action="arrivalToggle"][data-id="${i.id}"]`)?.focus();
+      }
+    });
+  }
+  for (const j of jobRows(V.feed, V.T, 40).rows) out.push({ group: t2("find.gJob"), label: j.title, sub: j.co, icon: "jobs", run: () => openOut(j.url) });
+  return out;
+}
+var askRow = (raw) => [{ group: VT("nav.ask"), label: VT("find.ask", { q: raw }), icon: "ask", run: () => evidenceAsk(raw, true) }];
+function evNow() {
+  return S.ev && S.ev.owner === ownerKey() ? S.ev : null;
+}
+function evidenceAsk(raw, open = false) {
+  const q = String(raw || "").trim();
+  if (!q) {
+    root.querySelector("#ev-q")?.focus();
+    return;
+  }
+  const r = findEvidence(q, { lang: state.lang, programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), target: studyProfile().target, now: /* @__PURE__ */ new Date() });
+  S.ev = { owner: ownerKey(), asked: [r, ...evNow()?.asked || []].slice(0, 20), cur: 0 };
+  if (open && S.page !== "ask") {
+    const b = navBtn("ask");
+    run("askOpen", b || { dataset: { page: "ask" } });
+  } else render(false);
+  root.querySelector("#ev-q")?.focus();
+  say(r.hits.length ? `${VT(r.hits[0].program ? "q.inGuide" : "q.inNotice")}: ${r.hits[0].line}` : VT("q.none"));
+}
+function copyLink(url) {
+  const done = (ok) => tell(ok ? VT("t.copied") : t("copyFail"));
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => done(true), () => done(false));
+  else done(false);
+}
+function rowMenu(li) {
+  const key = li.getAttribute("data-row") || "", out = [];
+  const opener = li.querySelector('[data-action="rowOpen"]');
+  const tog = (k) => ({ label: VT(S.open.has(k) ? "menu.less" : "menu.detail"), icon: "fwd", run: () => run("rowOpen", root.querySelector(`[data-action="rowOpen"][data-id="${k}"]`) || { dataset: { id: k } }) });
+  const src = (url) => url ? [{ label: VT("menu.source"), icon: "ext", run: () => openOut(url) }, { label: VT("menu.copy"), icon: "copy", run: () => copyLink(url) }] : [];
+  if (key.startsWith("prog:")) {
+    const id = key.slice(5), p = STUDY_PROGRAMS.find((x) => x.id === id), cur = studyProfile();
+    if (!p) return [];
+    out.push(tog(key));
+    out.push({ label: VT(cur.target === id ? "d.stop" : "act.choose"), icon: "road", run: () => run("pathPick", { dataset: { id } }) });
+    out.push({ label: VT(cur.compare.includes(id) ? "act.uncompare" : "act.compare"), icon: "compare", run: () => run("studyCompare", { dataset: { id } }) });
+    out.push({ label: VT("more.full"), icon: "univ", run: () => run("univOpen", { dataset: { id } }) });
+    return [...out, ...src(p.source?.url)];
+  }
+  if (key.startsWith("doc:")) {
+    const id = key.slice(4), V = vv(), tg = road(V.view, V.T).target, d = tg?.set.all.find((x) => x.id === id);
+    if (opener) out.push(tog(key));
+    const ck = li.querySelector('[data-action="docToggle"]');
+    if (ck) out.push({ label: ck.getAttribute("aria-label") || VT("keys.mark"), icon: "check", run: () => run("docToggle", ck) });
+    const url = d ? tg.set.visa?.docs?.some((x) => x.id === id) ? tg.set.visa.source?.url : tg.set.program?.source?.url || tg.program.source?.url : "";
+    return [...out, ...src(url)];
+  }
+  const a = li.querySelector("a[href]");
+  if (a) return src(a.getAttribute("href"));
+  const b = li.querySelector("button[data-action]");
+  if (b) return [{ label: VT("menu.detail"), icon: "fwd", run: () => run(b.dataset.action, b) }];
+  return [];
 }
 function sayStudyCount() {
   say(studyCountSay(studyView()));
@@ -16362,25 +18879,8 @@ Object.assign(ACT, {
 });
 root.addEventListener("click", (e) => {
   const el = e.target.closest("button[data-action]");
-  if (!el || el.disabled || !ACT[el.dataset.action]) return;
-  if (STUDY_WRITE_ACTS.has(el.dataset.action) && studyLocked()) {
-    const m = studyStoreNote();
-    S.flash = esc18(m);
-    render(false);
-    say(m);
-    return;
-  }
-  const fail5 = (err) => {
-    const m = getAccountErrorMessage(err, state.lang);
-    S.flash = esc18(m);
-    render(false);
-    say(m);
-  };
-  try {
-    Promise.resolve(ACT[el.dataset.action](el)).catch(fail5);
-  } catch (err) {
-    fail5(err);
-  }
+  if (!el) return;
+  run(el.dataset.action, el);
 });
 function feeEvent(event) {
   return S.page === "path" && root.contains(event.target) && handleServiceFeesEvent(event, { lang: state.lang, serviceFees: S.serviceFees });
@@ -16467,7 +18967,7 @@ root.addEventListener("input", (e) => {
       studyInput(e.target);
     } catch (err) {
       const m = getAccountErrorMessage(err, state.lang);
-      S.flash = esc18(m);
+      S.flash = esc20(m);
       render(false);
       say(m);
     }
@@ -16499,6 +18999,63 @@ root.addEventListener("input", (e) => {
     }
   }
 });
+var arrTyped = null;
+var arrPointing = false;
+var arrLater = null;
+var isTodayArrival = (el) => S.page === "today" && el?.id === "today-arr-date";
+function commitTodayArrival(el, later = false) {
+  arrTyped = null;
+  const before = JSON.stringify(arrivalCtl.snapshot() ?? null);
+  if (!arrivalCtl.change(el)) return;
+  if (JSON.stringify(arrivalCtl.snapshot() ?? null) === before) {
+    todayArrivalError(el);
+    return;
+  }
+  if (later) arrLater = { at: renders };
+  else render(false);
+}
+function flushTodayArrival() {
+  const w = arrLater;
+  arrLater = null;
+  if (w && w.at === renders) render(false);
+}
+function todayArrivalError(input) {
+  const msg = arrivalCtl.dateError(), box = input.closest(".date-pick");
+  let p = root.querySelector("#s90-err");
+  if (!msg || !box) {
+    p?.remove();
+    return;
+  }
+  if (!p) {
+    p = document.createElement("p");
+    p.setAttribute("id", "s90-err");
+    p.setAttribute("class", "err");
+    p.setAttribute("role", "alert");
+    box.appendChild(p);
+  }
+  p.textContent = msg;
+}
+root.addEventListener("pointerdown", () => {
+  arrPointing = true;
+}, true);
+var arrPointerUp = () => {
+  arrPointing = false;
+  if (arrLater) setTimeout(flushTodayArrival, 0);
+};
+root.addEventListener("pointerup", arrPointerUp, true);
+globalThis.addEventListener?.("pointerup", arrPointerUp, true);
+globalThis.addEventListener?.("pointercancel", arrPointerUp, true);
+root.addEventListener("focusout", (e) => {
+  const el = e.target;
+  if (!isTodayArrival(el) || arrTyped !== el) return;
+  if (arrPointing) {
+    commitTodayArrival(el, true);
+    return;
+  }
+  setTimeout(() => {
+    if (root.contains(el) && isTodayArrival(el) && arrTyped === el) commitTodayArrival(el);
+  }, 0);
+});
 root.addEventListener("change", (e) => {
   const a = e.target.dataset.action;
   if (feeEvent(e)) return;
@@ -16520,10 +19077,28 @@ root.addEventListener("change", (e) => {
   }
   if (askCtl.change(e.target)) return;
   if (settleCtl.change(e.target)) return;
-  if (arrivalCtl.change(e.target) || ladderCtl.change(e.target)) return;
+  if (isTodayArrival(e.target)) {
+    if (arrTyped !== e.target || document.activeElement !== e.target) commitTodayArrival(e.target);
+    return;
+  }
+  if (arrivalCtl.change(e.target)) {
+    if (S.page === "today") render(false);
+    return;
+  }
+  if (ladderCtl.change(e.target)) return;
   if (careCtl.change(e.target)) return;
   if (a === "loc") {
-    if (session.status().canEdit) S.draft.location = e.target.value;
+    const v = e.target.value;
+    if (v !== state.location) {
+      if (canChoose() && choose(updateProfile(state, { location: v }))) {
+        S.draft = newDraft();
+        render(false);
+        say(`${VT("me.where")}: ${VT(`me.${v}`)}`);
+      } else {
+        render(false);
+        root.querySelector('[data-action="loc"]')?.focus();
+      }
+    }
   } else if (a === "jobBoard") {
     S.jobBoard = e.target.value || "all";
     S.jobPage = 0;
@@ -16571,6 +19146,11 @@ root.addEventListener("change", (e) => {
 });
 root.addEventListener("submit", (e) => {
   if (feeEvent(e)) return;
+  if (e.target?.getAttribute?.("data-form") === "ev") {
+    e.preventDefault();
+    evidenceAsk(e.target.querySelector("#ev-q")?.value || "");
+    return;
+  }
   if (!e.target.classList?.contains("jobs-filters")) return;
   e.preventDefault();
   ACT.searchJobs();
@@ -16581,21 +19161,35 @@ root.addEventListener("keydown", (e) => {
     ACT.searchJobs();
     return;
   }
+  if (isTodayArrival(e.target)) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitTodayArrival(e.target);
+      return;
+    }
+    if (e.key?.length === 1 || ["ArrowUp", "ArrowDown", "Backspace", "Delete"].includes(e.key)) arrTyped = e.target;
+  }
   if (settleCtl.key(e)) return;
   const el = e.target.closest?.(".goal-choice");
   if (!el || !["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(e.key)) return;
   e.preventDefault();
   const all = [...root.querySelectorAll(".goal-choice")], i = all.indexOf(el);
   const n = all[(i + (e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
-  if (n.disabled) return;
-  (n.dataset.action === "setGoal" ? ACT.setGoal : ACT.pickGoal)(n);
+  try {
+    n.focus({ preventScroll: false });
+  } catch {
+    n.focus();
+  }
 });
+hands = createHands({ doc: document, win: globalThis, root, run, items: findItems, askRow, step: stepSide, escape: escapeKey, rowMenu, t: VT, onUndoGone: () => {
+  undoSlot = null;
+} });
 S.draft = newDraft();
 arrivalHashPending = consumeArrivalHash();
 render(false);
 void session.init().catch((err) => {
   const m = getAccountErrorMessage(err, state.lang);
-  S.flash = esc18(m);
+  S.flash = esc20(m);
   render(false);
   say(m);
 }).finally(() => {
