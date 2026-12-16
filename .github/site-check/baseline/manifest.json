@@ -458,15 +458,15 @@
   "/en/entertainment/artist/": {
    "desktop": {
     "file": "desktop/en~entertainment~artist.jpg",
-    "sha256": "68d2ac8df9a054a40a9a10ad9d9080f61f1de6452cd7c70d38c37b45d7267d25",
-    "cssHeight": 9690,
-    "run": 49534496011
+    "sha256": "3bf6cf33a4e536371fb208ebc71b92a09d7a26e75c32cec1bd281ddf7d0968a7",
+    "cssHeight": 9819,
+    "run": 49819886004
    },
    "mobile": {
     "file": "mobile/en~entertainment~artist.jpg",
-    "sha256": "c02694ab25f6c97011c9ff380b1fd941858176306b6a75d5f7c6e88f24430424",
-    "cssHeight": 10357,
-    "run": 49534496011
+    "sha256": "46965225f427df883c0f826f15862a67de6116b317fbedc657d7df34c883b5e4",
+    "cssHeight": 10525,
+    "run": 49819886004
    }
   },
   "/en/entertainment/contents/": {
@@ -500,15 +500,15 @@
   "/en/entertainment/marketing/": {
    "desktop": {
     "file": "desktop/en~entertainment~marketing.jpg",
-    "sha256": "c42372413c37de23a33b72605839d0dc9a280fc57f6c2af22dc1be47aa98b434",
+    "sha256": "a0b6adf17e31d68d9113641a4df36c82d95f87cf6168e5ace70675650a8258d9",
     "cssHeight": 5013,
-    "run": 49611424884
+    "run": 49819886004
    },
    "mobile": {
     "file": "mobile/en~entertainment~marketing.jpg",
-    "sha256": "b4b69d0e2e391f2ac5c3518aee8e25b339cfb7e876f5d0cc93f12a8ae8c6e444",
+    "sha256": "9537c814e9a6849711c718774f265ee901ca89756530c0f62ff75e28c25f3cb2",
     "cssHeight": 6085,
-    "run": 49611424884
+    "run": 49819886004
    }
   },
   "/en/founder/": {
@@ -794,15 +794,15 @@
   "/entertainment/artist/": {
    "desktop": {
     "file": "desktop/entertainment~artist.jpg",
-    "sha256": "2b532212a0fab93b8a979fbe22bee638a1c26e6ff22fc8438f79cecf8becbc16",
-    "cssHeight": 8938,
-    "run": 49534496011
+    "sha256": "45d900c18b1598e155fa2fb6fd1fc809543b332ece32c8e3864d86fd12b6ff68",
+    "cssHeight": 9118,
+    "run": 49819886004
    },
    "mobile": {
     "file": "mobile/entertainment~artist.jpg",
-    "sha256": "3d9eea9e8f4134f7004d6a80d8c8b210e347ad87cb89aab7d15ec2a2c1c405cc",
-    "cssHeight": 9199,
-    "run": 49534496011
+    "sha256": "232d2e824b06fcba0759c4f1db17947dd524d8fa3b807b243031207d773828fa",
+    "cssHeight": 9373,
+    "run": 49819886004
    }
   },
   "/entertainment/contents/": {
@@ -836,15 +836,15 @@
   "/entertainment/marketing/": {
    "desktop": {
     "file": "desktop/entertainment~marketing.jpg",
-    "sha256": "0429e9c8954a1557bcea035c21097d904dca37f4534e330ef9733e1ba9a3df92",
+    "sha256": "221a1b6464eecd456f15d4048b998ab0d74d418d3cc20e246ac2537d992900d4",
     "cssHeight": 4301,
-    "run": 49611424884
+    "run": 49819886004
    },
    "mobile": {
     "file": "mobile/entertainment~marketing.jpg",
-    "sha256": "be3a7042592ab19608b0412f7b9dfaf4f9c6e4d3db124584612c71a572699621",
+    "sha256": "2145e8bc29c267122ef2916062b4c389fee1eee1c7f0daa562ac62917074cd2e",
     "cssHeight": 4965,
-    "run": 49611424884
+    "run": 49819886004
    }
   },
   "/fortune/": {
