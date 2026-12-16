@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.93",
-  "releaseId": "platform-preview-0.5.93",
-  "buildId": "20261216.11",
+  "version": "0.5.94",
+  "releaseId": "platform-preview-0.5.94",
+  "buildId": "20261216.12",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.93"
+    "version": "0.5.94"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "e5ab1f34bf1159488d53d87961b78ab60779897c88dc5f1a87f8dddfa37d8c09",
+  "sourceHash": "316e018c0367ff97ed7b2023b16def6bc07ea1fca2f9fc0a78ebc9d99d7ed948",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -430,13 +430,13 @@
     },
     {
       "path": "renderer/estimate/estimate-chat.css",
-      "bytes": 49926,
-      "sha256": "f4082b4976ca7cb387c673527929bc305ac0b21ffdbf5a61c14621facfdf8015"
+      "bytes": 87208,
+      "sha256": "f7ba39421fbef539d7b4a4468bd1a3d61ae002e5cb307e7088c9f25e771fd466"
     },
     {
       "path": "renderer/estimate/estimate-chat.js",
-      "bytes": 378699,
-      "sha256": "7b1ad68ec2c3ed23aeb25ea5d9f96533b291e86ae4bd40dd906ac922892cb82a"
+      "bytes": 442584,
+      "sha256": "f7eed9cc8c4b59328368166a93b8ffc49c5bf79f9083d4c5ba6461a36dd8adba"
     },
     {
       "path": "renderer/estimate/estimate-demo.js",
@@ -1880,8 +1880,18 @@
     },
     {
       "path": "src/estimate-shop-book.cjs",
-      "bytes": 23553,
-      "sha256": "f5566a3c2e7d029ff1745f0d06486f2ed099edbf9607169fd96158606b1cf952"
+      "bytes": 24176,
+      "sha256": "bf255ec65f9d711550d0c0a879943a1386670b93d552a1c6fffd3b6ccd28006d"
+    },
+    {
+      "path": "src/estimate-shop-confirm-layout.cjs",
+      "bytes": 9835,
+      "sha256": "fa78180e4cd3c66ceac563aaa0edc5c528d305bbfb5e49a7be18667a291cdbb4"
+    },
+    {
+      "path": "src/estimate-shop-confirm.cjs",
+      "bytes": 5622,
+      "sha256": "8d719d881e65b3c9f2e992002f1fec72b3b38af4243a4352b0f09abb50a22c22"
     },
     {
       "path": "src/estimate-shop-followup.cjs",
@@ -1915,13 +1925,18 @@
     },
     {
       "path": "src/estimate-shop-pdf.cjs",
-      "bytes": 11550,
-      "sha256": "43df36a2342ccbf8729fa8ee432f4509e546dd6c3e0c3709d073aaa04b7fcb6f"
+      "bytes": 13180,
+      "sha256": "0765efb1ab92e4edd1808694bd8630e1ff807052a94eff5d1fbdaccb3379500a"
+    },
+    {
+      "path": "src/estimate-shop-planning.cjs",
+      "bytes": 11903,
+      "sha256": "4cae411d835cd79c66a51a470385ccb3a8a747f0cdc99d92912ccf822949d464"
     },
     {
       "path": "src/estimate-shop-print.cjs",
-      "bytes": 3703,
-      "sha256": "0956d94653517950df5ce9cbdaea019097232e866b9967bd5b6f2e103934b0d4"
+      "bytes": 5010,
+      "sha256": "8a8106554f26cef34466774f23b30feeae37acef3be0f5c3f2d8c6e741b25d02"
     },
     {
       "path": "src/estimate-shop-support.cjs",
@@ -1930,8 +1945,8 @@
     },
     {
       "path": "src/estimate-shop-transfer.cjs",
-      "bytes": 4014,
-      "sha256": "e115dd25761c9d07cd776b9c065463988e27976713f4c1fae08952f5d7ca017f"
+      "bytes": 4940,
+      "sha256": "4bc57ed02ece6a0a857507e4505a2cc0f85a9e8f52d72336df79eeef31b43730"
     },
     {
       "path": "src/estimate-shop-vault.cjs",
