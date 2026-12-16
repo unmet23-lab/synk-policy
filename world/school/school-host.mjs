@@ -1,5 +1,6 @@
 // 학교 화면과 WORLD 앱 사이의 다리. 약속은 HOST.md.
 // 1) 부모 창의 SYNKSchoolHost(학교 전용) 2) 부모 창의 SYNKFrontHost(맞춤 앞면 — adaptFrontHost로 바꿔 쓴다) 3) 혼자 열리면 dev-host.
+import {doneEpisodes} from './school-people-lines.mjs';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const list=value=>Array.isArray(value)?value:[];
@@ -12,14 +13,24 @@ export function normalizeState(raw){
  return {
   owner:typeof s.owner==='string'&&s.owner?s.owner:'guest',lang:pick(s.lang,['ko','en','mn'],'ko'),level:pick(s.level,['word','easy','normal'],'easy'),native:s.native===true,dream,
   student:{name:String(st.name||''),nameUi:String(st.nameUi||''),call:pick(st.call,['누나','언니','선배'],'선배'),face:typeof st.face==='string'?st.face:null},
-  arrival:{stage:pick(a.stage,['prologue','dream','card','left'],'prologue'),scenes:list(a.scenes),dream},
+  arrival:{stage:pick(a.stage,['prologue','dream','card','left'],'prologue'),scenes:list(a.scenes),epDone:doneEpisodes(a.epDone),dream,dreamLocked:a.dreamLocked===true},
   plan:object(s.plan)?s.plan:null,facts:object(s.facts)?s.facts:{},progress:object(s.progress)?s.progress:{},position:list(s.position),
   seenPlaces:list(s.seenPlaces),visited:list(s.visited),classroom:s.classroom===true,
   settings:{peopleEnabled:set.peopleEnabled!==false,mutedMoments:list(set.mutedMoments),sound:set.sound===true},
   day:object(s.day)?s.day:null,week:list(s.week),due:list(s.due),goal:object(s.goal)?s.goal:{},reminder:object(s.reminder)?s.reminder:{},
   topik4:{answers:list(s.topik4?.answers),announced:typeof s.topik4?.announced==='string'?s.topik4.announced:''},
+  keep4:keep4State(s.keep4),
   reduced:s.reduced===true,now:Number.isFinite(s.now)?s.now:null,
  };
+}
+// 내 4급 스냅숏(HOST.md 7절). 읽기 상태가 준비됨이 아니면 칸과 물음을 싣지 않는다. 없으면 읽지 못함으로 본다(빈 칸으로 열지 않는다).
+export function keep4State(raw){
+ if(!object(raw))return null;
+ const k=raw,readState=pick(k.readState,['loading','ready','conflict','unreadable'],'unreadable');
+ const today=typeof k.today==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k.today)?k.today:null;
+ if(readState!=='ready'||!object(k.room))return {readState:readState==='ready'?'unreadable':readState,room:null,ask:null,today,open:k.open===true};
+ const ask=object(k.ask)&&['device','guest'].includes(k.ask.kind)?k.ask:null;
+ return {readState,room:k.room,ask,today,open:k.open===true};
 }
 /** 화면이 바로 쓰는 값이 비어 있어도 서게 한다(목록은 빈 목록, 묶음은 빈 묶음). */
 export function safeState(state){
@@ -28,10 +39,11 @@ export function safeState(state){
   week:rows(s.week),due:rows(s.due),position:rows(s.position),seenPlaces:list(s.seenPlaces),visited:list(s.visited),
   settings:{...set,peopleEnabled:set.peopleEnabled!==false,mutedMoments:list(set.mutedMoments),sound:set.sound===true},
   topik4:{answers:list(s.topik4?.answers),announced:typeof s.topik4?.announced==='string'?s.topik4.announced:''},
+  keep4:keep4State(s.keep4),
   day:object(s.day)?{...s.day,week:rows(s.day.week)}:null};
 }
 // 호스트에 없는 일은 { unavailable:true }로 돌아온다 — 화면은 막힌 단추 대신 그 자리 안내를 연다.
-export const HOST_METHODS=Object.freeze(['open','setLang','setLevel','setDream','setPeopleEnabled','setMuted','setSound','markSeen','markVisited','saveGoal','saveReminder','saveAnnounced','recordTopik4','answerExam','reviewDone','exit']);
+export const HOST_METHODS=Object.freeze(['open','setLang','setLevel','setDream','setPeopleEnabled','setMuted','setSound','markSeen','markVisited','saveGoal','saveReminder','saveAnnounced','keep4Save','keep4NeedDates','keep4Choose','keep4ClearPlanned','keep4Answer','keep4Get4','keep4Recover','keep4Weekly','recordTopik4','answerExam','reviewDone','exit']);
 export function wrapHost(host){
  const call=async(name,...args)=>{
   if(typeof host?.[name]!=='function')return {unavailable:true};
