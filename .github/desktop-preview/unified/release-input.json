@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.98",
-  "releaseId": "platform-preview-0.5.98",
-  "buildId": "20261216.16",
+  "version": "0.5.99",
+  "releaseId": "platform-preview-0.5.99",
+  "buildId": "20261216.17",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.98"
+    "version": "0.5.99"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "d5e4978dfbca98e7542dc183d74531d69ff9d0e1e888900898494d3fa8a19c13",
+  "sourceHash": "80780d49eeca20cfc57df09355fe13df8131cdc1dac70b9a6225ad332dc70488",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -445,8 +445,8 @@
     },
     {
       "path": "renderer/estimate/estimate-ui.js",
-      "bytes": 181673,
-      "sha256": "db2a4ad7066b370950ae258488a5b610f4f1cf2ea424a94748b56c32716d77c8"
+      "bytes": 181551,
+      "sha256": "a50a791a796255ab05ef2b12ecacfe117c36483fac863b9585cbcb7a0ffcca7f"
     },
     {
       "path": "renderer/estimate/estimate.css",
@@ -1860,8 +1860,8 @@
     },
     {
       "path": "src/estimate-order-copy.json",
-      "bytes": 7488,
-      "sha256": "f39a214020cf45fc6264d705d54bbba9b79756ed620d8e727739521f608aaf84"
+      "bytes": 7311,
+      "sha256": "fc32eefafd821f1937a9e2d2169b8249cca02d2c2667360e3b907c49a803fabf"
     },
     {
       "path": "src/estimate-order-events.cjs",
@@ -3075,8 +3075,8 @@
     },
     {
       "path": "src/solio-customer-copy.json",
-      "bytes": 7449,
-      "sha256": "fe40ff8c8b128c7d6512a82e193b6cdd6c9a9fd12c7960fe1cfc472552167cac"
+      "bytes": 7853,
+      "sha256": "5c41f144d580c8bdf09ea5cdae84cb07ffbdcc907d6c4ad3210ae2b4a75bd574"
     },
     {
       "path": "src/solio-customer-journey.cjs",
@@ -3260,8 +3260,8 @@
     },
     {
       "path": "src/solio-ops-host.cjs",
-      "bytes": 25693,
-      "sha256": "5dcf5c6d59b705e4be4ac95da15223d6db5785ebc55937bfc9529fc8797cad49"
+      "bytes": 25289,
+      "sha256": "0bf54565867a69c86563ad02455ca165c5a3eafa4b614d36d19433658c353923"
     },
     {
       "path": "src/solio-ops-pack-excel.cjs",

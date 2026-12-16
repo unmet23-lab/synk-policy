@@ -2292,7 +2292,7 @@
       }
       refs.boxConnectHeader.appendChild(head);
 
-      if (cap.connectionNote) {
+      if (cap.connectionNote && (isDemoMode() || state.connectForm.provider !== 'gmail' || cap.connectionNote !== '네이버는 IMAP 앱 비밀번호로 연결해요. Gmail과 Outlook은 솔리오 전용 앱 연결 설정이 필요해요.')) {
         refs.boxConnectHeader.appendChild(el('p', 'notice', cap.connectionNote));
       }
 
@@ -2310,7 +2310,7 @@
       for (var i = 0; i < providers.length; i++) {
         (function (prov) {
           var isReady = Boolean(cap.connect && cap.readyProviders.indexOf(prov) !== -1);
-          var label = (PROVIDER_LABELS[prov] || '메일 서비스') + (isDemoMode() || isReady ? '' : ' (준비 중)');
+          var label = (PROVIDER_LABELS[prov] || '메일 서비스') + (isDemoMode() || isReady ? '' : (prov === 'gmail' ? ' (연결 준비)' : ' (준비 중)'));
           var btn = el('button', state.connectForm.provider === prov ? 'selected' : '', label);
           btn.type = 'button';
           btn.dataset.provider = prov;
@@ -2344,7 +2344,7 @@
 
       if (isDemoMode()) {
         var demoGuides = {
-          gmail: 'PC의 솔리오에서 견적 비서를 열고 메일 연결을 선택하세요. 브라우저에서 Google 계정에 로그인해 메일 읽기를 허용하면 연결됩니다.',
+          gmail: '아직 Gmail을 연결하지 않아 예시 문의가 보입니다. 새 PC라면 먼저 견적 비서 창을 닫고 ‘오늘’ 화면의 ‘사업 점검’ 안 ‘새 PC에서 Gmail 연결 준비’에서 ‘설정 파일 선택’을 하세요. 그다음 견적 비서에서 Gmail을 선택해 따로 동의하세요.',
           naver: '네이버 메일 환경설정에서 IMAP을 켜고, 앱 비밀번호는 네이버ID 보안설정의 2단계 인증 관리에서 발급하세요. PC의 솔리오에서 견적 비서를 열고 메일 연결에 주소와 앱 비밀번호를 입력하세요.',
           outlook: 'PC의 솔리오에서 견적 비서를 열고 메일 연결을 선택하세요. 브라우저에서 Microsoft 계정에 로그인해 메일 읽기를 허용하면 연결됩니다.'
         };
@@ -2437,8 +2437,31 @@
         naverActions.appendChild(naverBtn);
         refs.boxConnectBody.appendChild(naverActions);
       } else {
-        if (!isReady) {
-          var vendor = prov === 'gmail' ? 'Google' : (prov === 'outlook' ? 'Microsoft' : providerTitle);
+        if (!isReady && prov === 'gmail') {
+          if (!isDemoMode()) refs.boxConnectBody.appendChild(el('strong', '', "새 PC 연결 준비 순서"));
+          refs.boxConnectBody.appendChild((function () {
+            var list = el('ol', '', '');
+            Object.assign(list.style, { listStyle: 'none', margin: '0.75rem 0', padding: '0', maxWidth: '44rem' });
+            [
+              "솔리오 데스크톱 앱에서 견적 비서 창을 닫고 ‘오늘’ 화면의 ‘사업 점검’을 누릅니다.",
+              "‘새 PC에서 Gmail 연결 준비’에서 ‘설정 파일 선택’을 눌러 PC 소유자가 Google에서 직접 발급받은 데스크톱 앱용 설정 파일이나 기존 솔리오 메일 설정 파일 중 하나를 고릅니다.",
+              "설정 파일을 저장해도 메일은 열리지 않습니다. 다시 견적 비서에서 ‘메일 연결’을 눌러 Gmail을 고르고 별도로 동의합니다."
+            ].forEach(function (text, i) {
+              var item = el('li', '', '');
+              var copy = el('span', '', '');
+              Object.assign(item.style, { display: 'grid', gridTemplateColumns: '2rem minmax(0, 1fr)', gap: '0.5rem', margin: '0 0 0.65rem' });
+              text.split(/(‘[^’]+’)/).filter(Boolean).forEach(function (part) {
+                copy.appendChild(el(part.charAt(0) === '‘' ? 'strong' : 'span', '', part));
+              });
+              item.appendChild(el('strong', '', '0' + (i + 1)));
+              item.appendChild(copy);
+              list.appendChild(item);
+            });
+            return list;
+          })());
+          refs.boxConnectBody.appendChild(el('p', 'muted', '파일이 없으면 설정 담당자에게 도움을 요청하세요. 비밀번호와 설정 파일은 보내지 마세요.'));
+        } else if (!isReady) {
+          var vendor = prov === 'outlook' ? 'Microsoft' : providerTitle;
           refs.boxConnectBody.appendChild(
             el(
               'p',
@@ -2450,6 +2473,31 @@
           refs.boxConnectBody.appendChild(
             el('p', 'muted', providerTitle + ' 계정은 브라우저 로그인 창에서 인증해 연결합니다.')
           );
+        }
+        if (prov === 'gmail') {
+          if (!isDemoMode()) refs.boxConnectBody.appendChild(el('strong', '', "읽는 메일함과 확인 범위"));
+          refs.boxConnectBody.appendChild((function () {
+            var group = el('div', '', '');
+            [
+              ["동의 직후", "자동 확인이 꺼져도 선택한 계정에서 보관한 메일과 스팸함, 휴지통을 포함해 기존 대화 본문까지 읽기 시작합니다."],
+              ["5분마다 확인은 선택", "지원 업종(케이크 공방, 꽃집, 사진관, 주문제작)일 때 자동 확인을 따로 켜면 솔리오 앱이 실행되는 동안 연결된 메일함 전체를 확인합니다."],
+              ["읽기 전용", "견적 비서는 메일을 보내거나 수정하거나 삭제하지 않습니다."]
+            ].forEach(function (row, i) {
+              var line = el('p', i ? 'muted' : 'notice', '');
+              var label = el('strong', '', row[0]);
+              Object.assign(line.style, { display: 'block', margin: '0 0 0.75rem', maxWidth: '44rem' });
+              Object.assign(label.style, { display: 'block', marginBottom: '0.2rem', fontSize: i ? '1em' : '1.08em' });
+              line.appendChild(label);
+              line.appendChild(el('span', '', row[1]));
+              group.appendChild(line);
+            });
+            return group;
+          })());
+          refs.boxConnectBody.appendChild((function () {
+            var warning = el('p', 'notice', "주문 전용 Gmail 연결을 권장합니다. Google 심사를 아직 제출하지 않아 미인증 앱 안내나 조직 차단이 뜨면 연결을 멈춰 주세요.");
+            Object.assign(warning.style, { margin: '0.75rem 0', maxWidth: '44rem', fontWeight: '600' });
+            return warning;
+          })());
         }
         var oauthActions = el('div', 'actions');
         var oauthBtn = el('button', 'primary', providerTitle + ' 브라우저 로그인 연결');
