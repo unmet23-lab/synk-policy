@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.97",
-  "releaseId": "platform-preview-0.5.97",
-  "buildId": "20261216.15",
+  "version": "0.5.98",
+  "releaseId": "platform-preview-0.5.98",
+  "buildId": "20261216.16",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.97"
+    "version": "0.5.98"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "9c5b0c23e08f3559f19a26d67763c40fc5b1288075c7fac426c9d043405fd563",
+  "sourceHash": "d5e4978dfbca98e7542dc183d74531d69ff9d0e1e888900898494d3fa8a19c13",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -885,8 +885,8 @@
     },
     {
       "path": "renderer/orb-face.mjs",
-      "bytes": 381342,
-      "sha256": "6c2854a3ac72fcab2610196bc800589ead33ac23880d5b360f861349f5242e51"
+      "bytes": 383940,
+      "sha256": "cf9821561978ebb40087fe6352dd9d91c6ea5fc08e8c4d45fc467c095a249d1f"
     },
     {
       "path": "renderer/orb-rooms.mjs",
@@ -1009,6 +1009,16 @@
       "sha256": "23c66e91cfcdd5a63e1d517df5c54701b3f08038b502f16b1e51cdec3c58a112"
     },
     {
+      "path": "renderer/solio-agenda-view.mjs",
+      "bytes": 114935,
+      "sha256": "50844f69eec0d13ce03839e966cdb4014dfc548b82d93bda4f28120bdc8445d9"
+    },
+    {
+      "path": "renderer/solio-agenda.css",
+      "bytes": 11514,
+      "sha256": "92588010087f25cd6dc4526436e0dcf5c8372a301e94bf8bdcd9c0cf8c3daebd"
+    },
+    {
       "path": "renderer/solio-backup-model.mjs",
       "bytes": 70787,
       "sha256": "fb0f34b2545222abb47dcb8e14619a5639738b36310367b8d51a20926939c19d"
@@ -1065,13 +1075,13 @@
     },
     {
       "path": "renderer/solio-chief-view.mjs",
-      "bytes": 36470,
-      "sha256": "f0accc7423ea104e3200f6c16cd716f1943c1d8575d4e70ec8447c29125a7440"
+      "bytes": 40458,
+      "sha256": "dae677b3270cc22800a04c99a636c17792cba2ae71c557946cecea7b5b753068"
     },
     {
       "path": "renderer/solio-chief.css",
-      "bytes": 10340,
-      "sha256": "0ff4046cb4dca9aaaf1ceb679b91401f761356ce69d71c04f58ac47bf79657be"
+      "bytes": 10249,
+      "sha256": "02d12a0e9cddd540fafd3ad6bab2ee46747dacfe3c0f28745ad89ea8f7f4f2d7"
     },
     {
       "path": "renderer/solio-community-import.mjs",
@@ -1370,8 +1380,8 @@
     },
     {
       "path": "renderer/solio-today-oneclick-view.mjs",
-      "bytes": 19897,
-      "sha256": "e9a213539f6c4d8ac5c5a26b9d6128e5a87ac9572d6f26e7ef431176062ec8fb"
+      "bytes": 22426,
+      "sha256": "c260280515d7bb270e10d3b02be042ced8748b7a9aca569f04d61a7509693fe5"
     },
     {
       "path": "renderer/solio-today-oneclick.css",
@@ -2080,8 +2090,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 246515,
-      "sha256": "90305171e557ff455a5b4abeb8a782bf20dbb88c2f8c24c0d998ec5598df872b"
+      "bytes": 246217,
+      "sha256": "3d59643c417ab600a2fc793a3e6f89c9deabf3d17351febfb6e47f5cf11f251a"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -2775,8 +2785,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 139182,
-      "sha256": "46699204fa00ee8d70f918527f99faadb198b9f9a8dd75141f4283c416476542"
+      "bytes": 140094,
+      "sha256": "ad8f957b8ec8387f8fcb42943b33d78dc3b6e3bc4c34e7e46608799439dedd92"
     },
     {
       "path": "src/product-main.cjs",
@@ -2919,6 +2929,36 @@
       "sha256": "36069473b13698a7d31591f083c73972604f70106b636c73f981de8951106921"
     },
     {
+      "path": "src/solio-agenda-clock.cjs",
+      "bytes": 6483,
+      "sha256": "36393eb98083d4fa1f4d9e69ae12a90bda67350e2190848c18e010b80756b9a4"
+    },
+    {
+      "path": "src/solio-agenda-google.cjs",
+      "bytes": 12345,
+      "sha256": "f2b2714ea01abfe54f9d3682510a61132212041b1bc9e369d5f28bd73b601462"
+    },
+    {
+      "path": "src/solio-agenda-model.cjs",
+      "bytes": 8811,
+      "sha256": "d18ba4599c828dad93ef8540ad5e5809416c13ce4e05a395778919642d6d673f"
+    },
+    {
+      "path": "src/solio-agenda-store.cjs",
+      "bytes": 2449,
+      "sha256": "f904a44c3da9ac60541e4e69107a5e7d2fc78599e0f304f7a464ade95affaaa1"
+    },
+    {
+      "path": "src/solio-agenda-voice.cjs",
+      "bytes": 4743,
+      "sha256": "8e015b9e6488fe755c83905a54d908f9b8760e8ef39feb3ff3eaaaf6bd9f0cd3"
+    },
+    {
+      "path": "src/solio-agenda.cjs",
+      "bytes": 15128,
+      "sha256": "1549b65d39c571fc57ef97f5f5fbb488c2bde9223c0f70ff6c3174baf87c2645"
+    },
+    {
       "path": "src/solio-backup-host.cjs",
       "bytes": 22474,
       "sha256": "bf4e94e2bd8cddea9991e1bb715da7dfb37e41ace2c7eb740fd1b147a3b2336e"
@@ -3010,8 +3050,8 @@
     },
     {
       "path": "src/solio-chief-store.cjs",
-      "bytes": 46676,
-      "sha256": "fc12dc6f1535d6173a7e9fd4208385721cf8e90c96cec64546c00961ce76268e"
+      "bytes": 46060,
+      "sha256": "94774adc07731bf608416b144c00d007c6473e7cd3dde4e3213ccbcf65b2da13"
     },
     {
       "path": "src/solio-community-diagnose.cjs",

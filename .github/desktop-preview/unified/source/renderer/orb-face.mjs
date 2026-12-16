@@ -43,6 +43,7 @@ import { createRelayUi } from './relay-ui.mjs';
 import { attachesContests, CONTESTS_FEATURE } from './office-contests-model.mjs';
 import { buildCustomMenuScene, customSubnavOf, customMenuFanDesc, customMenuItem, normalizeCustomMenu, toggleCustomMenuItem, moveCustomMenuItem, reorderCustomMenuItem, removeCustomMenuItem, clearCustomMenu, CUSTOM_MENU_ERROR } from './solio-custom-menu.mjs';
 import { attachesAutoReply, REPLY_FEATURE, replyPending } from './office-auto-reply-model.mjs';
+import { consumeChiefAgendaOpen, requestChiefAgendaOpen, subscribeChiefAgendaChanged } from './solio-agenda-view.mjs';
 
 /* 구 위의 자리(places)와 점 로고(signature)를 켜고 끄는 값. 하나를 false로 바꾸면 그 모양이 빠진다(설계 12절) */
 /* eyes: 구의 점 눈(유호님 11-17 「점눈으로 하자」, 결정 표 11-16 「구에 눈을 넣는다」). 끄면 셰이더가 눈을 그리지 않는다 */
@@ -432,6 +433,185 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     });
     opsPanel = panelRef;
   }
+
+  /* 오늘 업무 일정 한 줄(options.solioChief.agenda({ action: 'today' })).
+     등록된 일정이 있을 때만 오늘 화면 맨 앞에 한 줄로 세우고, 그 줄에서 기존 치프 방의 해당 일정을 연다.
+     로그인, 재진입, 1분 주기, 치프 내 변경 직후 갱신하며 로그아웃과 계정 전환 때 이전 응답과 예약을 즉시 폐기한다 */
+  let agendaRow = null;
+  let agendaStatus = 'idle';
+  let agendaKey = null;
+  let agendaGen = 0;
+  let agendaInFlight = false;
+  let agendaAgain = false;
+  let agendaAuthRetried = false;
+  let agendaTimer = null;
+  const AGENDA_NONE = Object.freeze(['LAUNCHER_ONLY', 'NOT_AVAILABLE', 'UNAVAILABLE', 'NOT_ALLOWED']);
+
+  function getAgendaApi() {
+    const c = options?.solioChief;
+    return c && typeof c.agenda === 'function' ? c : null;
+  }
+
+  function agendaAllowed() {
+    const s = machine.read();
+    return !disposed && space === 'solio' && clientMode() === 'app' && memberShown(s) && !!s.accountKey;
+  }
+
+  function clearAgendaTimer() {
+    if (agendaTimer !== null) {
+      clearTimer(agendaTimer);
+      agendaTimer = null;
+    }
+  }
+
+  function resetAgenda(nextKey = null) {
+    agendaGen += 1;
+    clearAgendaTimer();
+    agendaKey = nextKey;
+    agendaRow = null;
+    agendaStatus = 'idle';
+    agendaInFlight = false;
+    agendaAgain = false;
+    agendaAuthRetried = false;
+  }
+
+  function normalizeAgendaTodayRow(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+    const detail = typeof raw.detail === 'string' ? raw.detail.trim() : '';
+    if (!title && !detail) return null;
+    return {
+      id: typeof raw.id === 'string' ? raw.id : '',
+      title,
+      detail,
+      at: typeof raw.at === 'number' && Number.isFinite(raw.at) && raw.at > 0 ? raw.at : 0,
+      urgent: raw.urgent === true,
+    };
+  }
+
+  function cleanAgendaWords(text) {
+    return String(text || '')
+      .replace(/[·—–]+/g, ', ')
+      .replace(/\s*,\s*,+/g, ', ')
+      .replace(/^,\s*|,\s*$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function formatAgendaTime(at) {
+    if (typeof at !== 'number' || !Number.isFinite(at) || at <= 0) return '';
+    const d = new Date(at);
+    if (!Number.isFinite(d.getTime())) return '';
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function buildTodayAgenda(row) {
+    if (!row) return null;
+    const cleanTitle = cleanAgendaWords(row.title);
+    const cleanDetail = cleanAgendaWords(row.detail);
+    const title = cleanTitle || cleanDetail;
+    const detail = cleanTitle ? cleanDetail : '';
+    if (!title) return null;
+    const rawTime = formatAgendaTime(row.at);
+    const time = rawTime && !title.includes(rawTime) && !detail.includes(rawTime) ? rawTime : '';
+    return {
+      id: row.id,
+      time,
+      title,
+      detail,
+      at: row.at,
+      urgent: row.urgent === true,
+      run: { kind: 'room', key: 'chief', agenda: true, agendaId: row.id },
+    };
+  }
+
+  function requestAgendaToday(force = false) {
+    const api = getAgendaApi();
+    if (!api || !agendaAllowed()) return;
+    const key = String(machine.read().accountKey || '');
+    if (agendaKey !== key) resetAgenda(key);
+    if (agendaInFlight) {
+      if (force) agendaAgain = true;
+      return;
+    }
+    if (!force && agendaStatus !== 'idle') return;
+    clearAgendaTimer();
+    const gen = ++agendaGen;
+    agendaInFlight = true;
+    agendaAgain = false;
+    if (agendaStatus === 'idle') agendaStatus = 'loading';
+    const agendaSkip = {};
+    const agendaOk = () => !disposed && gen === agendaGen && agendaAllowed() && String(machine.read().accountKey || '') === key;
+    Promise.resolve()
+      .then(() => (agendaOk() ? api.agenda({ action: 'today' }) : agendaSkip))
+      .then((res) => {
+        if (gen === agendaGen) agendaInFlight = false;
+        if (res === agendaSkip || !agendaOk()) return;
+        if (res && res.ok === true) {
+          agendaRow = normalizeAgendaTodayRow(res.row);
+          agendaStatus = 'ready';
+          agendaAuthRetried = false;
+        } else if (res?.code === 'AUTH_CHANGED' || res?.code === 'SIGN_IN_REQUIRED') {
+          agendaRow = null;
+          agendaStatus = 'auth';
+          if (solioReadable(machine.read()) && !agendaAuthRetried) {
+            agendaAuthRetried = true;
+            agendaTimer = setTimer(() => { agendaTimer = null; if (agendaOk()) requestAgendaToday(true); }, ORB_TIMING.busyRetry);
+          }
+        } else if (AGENDA_NONE.includes(res?.code)) {
+          agendaRow = null;
+          agendaStatus = 'off';
+        } else {
+          agendaRow = null;
+          agendaStatus = 'error';
+        }
+        if (agendaAgain) {
+          agendaAgain = false;
+          clearAgendaTimer();
+          agendaTimer = setTimer(() => { agendaTimer = null; if (!disposed) requestAgendaToday(true); }, 0);
+        }
+        render();
+      })
+      .catch(() => {
+        if (gen === agendaGen) agendaInFlight = false;
+        if (!agendaOk()) return;
+        agendaRow = null;
+        agendaStatus = 'error';
+        if (agendaAgain) {
+          agendaAgain = false;
+          clearAgendaTimer();
+          agendaTimer = setTimer(() => { agendaTimer = null; if (!disposed) requestAgendaToday(true); }, 0);
+        }
+        render();
+      });
+  }
+
+  function syncAgendaScene(today) {
+    const api = getAgendaApi();
+    if (!api || !agendaAllowed()) {
+      if (agendaRow || agendaStatus !== 'idle' || agendaKey !== null) resetAgenda(null);
+      return;
+    }
+    const key = String(machine.read().accountKey || '');
+    if (agendaKey !== key) resetAgenda(key);
+    if (!today || today.visible !== true) return;
+    if (agendaStatus === 'idle') requestAgendaToday(false);
+    const item = agendaKey === key ? buildTodayAgenda(agendaRow) : null;
+    if (item) today.agenda = item;
+  }
+
+  function refreshAgendaToday() {
+    if (!getAgendaApi() || !agendaAllowed() || agendaStatus === 'off') return;
+    requestAgendaToday(true);
+  }
+
+  const agendaChangeOff = getAgendaApi()
+    ? subscribeChiefAgendaChanged(options.solioChief, () => {
+        if (disposed) return;
+        if (agendaStatus === 'off') agendaStatus = 'idle';
+        refreshAgendaToday();
+      })
+    : null;
   /* 셋째 축 「커스텀」(2026-12-07). customAxis: 지금 커스텀 축 안에 있다(커스텀에서 연 방도 커스텀 탭에 남는다). customActiveKey: 커스텀 하위 탭에서 지금 칸('custom'은 목록 자신).
      customMenuEdit: 목록 편집 중. customMenuError: 저장 실패 글. customNav: 커스텀이 방을 여는 동안 참이라, 그 길의 roomGo 따위가 축을 풀지 않는다.
      customMenuCache: 이 계정의 목록과 저장 회차. savedAt은 마지막으로 받아들인 저장의 updatedAt이다. 그보다 옛 회원 설정 판이 새 목록을 덮지 않는다 */
@@ -793,7 +973,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       moved = authKeyHeard ? !sameAuthKey(authKey, next) && !!(authKey || next) : !!next;
       if (next) authKeyHeard = true;
       authKey = next;
-      if (moved) { productRooms.keyChanged(next); relayUi.clear(); }
+      if (moved) { resetAgenda(null); productRooms.keyChanged(next); relayUi.clear(); }
       if (next?.member) { if (talkAs === next.member && !talkKey) talkKey = next; if (overlayAs === next.member && !overlayKey) overlayKey = next; }
     }
     if (Array.isArray(patch.disabledProducts) && productRooms.setDisabled(patch.disabledProducts)) moved = true;
@@ -1673,6 +1853,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       if (aside) { aside = null; rooms.close(); }
       asideBack = null;
       prog = 'oneclick';
+      refreshAgendaToday();
       for (const k of ['office', 'backup', 'bizplan', 'health', 'rsi', 'visits']) if (readApi[k]) void Promise.resolve(syncRead(k, { again: true })).then(() => { if (k === 'office') void deskRead(); });
       for (const k of ['inspect', 'card', 'billing', 'site']) void extraRead(k);
       if (!keepFocus) focus('oneclick');
@@ -1951,6 +2132,22 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     if (run?.kind === 'calm') return oneclickRunHere(run);
     return outsideCustom(() => oneclickRunHere(run));
   }
+  function openChiefAgenda(eventId = '') {
+    const state = machine.read();
+    if (disposed || clientMode() !== 'app' || space !== 'solio' || !memberShown(state) || busyAction !== null) return false;
+    if (talkAs || !chiefable(state) || !memberSettled()) return false;
+    navSeq += 1;
+    sheet = null; todayNote = '';
+    requestChiefAgendaOpen(options.solioChief, { compartment: 'company', eventId: typeof eventId === 'string' ? eventId : '' });
+    let opened = false;
+    try {
+      openTalk('chief');
+      opened = Boolean(talkAs);
+    } finally {
+      if (!opened) consumeChiefAgendaOpen(options.solioChief);
+    }
+    return opened;
+  }
   function oneclickRunHere(run) {
     if (!run || typeof run !== 'object') return false;
     const state = machine.read();
@@ -1961,6 +2158,9 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     switch (run.kind) {
       case 'room': {
         if (typeof run.key !== 'string' || !run.key) return false;
+        if (run.key === 'chief' && run.agenda === true) {
+          return openChiefAgenda(typeof run.agendaId === 'string' ? run.agendaId : '');
+        }
         // 점검실 04가 협업 흐름 지도 탭을 부탁하면 계기판 탭을 보던 중이어도 지도 탭으로 바꿔 「AI 도구 연결 상태」 줄이 바로 보이게 한다(GPT 검수 GA8 · GB13)
         if (run.key === 'workflows' && run.tab === 'map') wfTab = 'map';
         return roomGo(run.key);
@@ -2405,6 +2605,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     const run = { id: ++todaySeq, account, stage: 'checkup', checkupSeq: 0, officeSeq: 0, officeSteps, officeStarted: false, startedAt: now(), doneAt: null };
     todayRun = run;
     refreshOps();
+    refreshAgendaToday();
     if (!runOneclickSweep('checkup', { steps: TODAY_CHECKUP_STEPS })) { if (todayRun === run) todayRun = null; render(); return false; }
     run.checkupSeq = sweepSeqs.checkup;
     return true;
@@ -2740,6 +2941,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
   }
   function sweepStop() {
     resetOps(null);
+    resetAgenda(null);
     for (const k of Object.keys(sweeps)) { sweepSeqs[k] += 1; sweeps[k] = freshSweep(); }
     // 앞 계정의 오늘 회차와 열린 시트를 버린다. 늦게 끝난 회차는 회차 번호가 달라 다음 단계를 잇지 못한다
     todayRun = null; sheet = null; todayNote = '';
@@ -2890,6 +3092,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
         items: moreItems({ books: shelfable(state), community: communityOn(state), calm: calmOn(), account: !!rooms.hasAccount?.(), inboxCount }) } : null;
       if (today) today.note = todayNote;
       syncOpsScene(today);
+      syncAgendaScene(today);
       const todaySheetKey = typeof sheet === 'string' && sheet.startsWith('group:') && at === 'oneclick' && !todoOn && !aside ? sheet.slice(6) : null;
       const side = solioSideRail({ member: memberShown(state), office: scenes.office, subs: sol.account === state.accountKey ? sol.snapshot : null,
         subsOpenable: subsOn, tasks: Array.isArray(offRes?.tasking?.tasks) ? offRes.tasking.tasks : null,
@@ -2899,6 +3102,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     }
     // 다른 공간으로 가면 알림함과 사업계획서 방을 닫는다(솔리오 안의 방이다)
     inboxShut();
+    resetAgenda(null);
     if (prog === 'bizplan' || prog === 'oneclick' || prog === 'office-oneclick' || prog === 'custom' || DESIGN_AXIS_PROGS.includes(prog)) { prog = 'subs'; bizFocus = null; }
     sheet = null; todayNote = '';
     customAxis = false; customActiveKey = 'custom'; customMenuEdit = false; customSubnavOn = false;
@@ -4518,6 +4722,8 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     // 그 밖에 되돌리는 곳은 본체가 읽기를 받아 준 답, 구독 알림, 계정 정리뿐이다
     if (before.authStatus === 'signed-in' && after.authStatus !== 'signed-in' && !sol.authChecking) sol.authChecks = 0;
     if (after.phase === 'entered' && space === 'solio' && memberShown(after)) {
+      if (agendaKey !== null && agendaKey !== String(after.accountKey || '')) resetAgenda(null);
+      if (solioReadable(after) && agendaStatus === 'auth') { agendaAuthRetried = false; agendaStatus = 'idle'; requestAgendaToday(false); }
       if (sol.account !== after.accountKey || solioNeedsRead(after)) startSolio();
       else if (solioReadable(after) && sol.rereadAfterAuth && !sol.checking) { sol.rereadAfterAuth = false; void reread(); }
       // 들어올 때 읽을 수 없었던(갱신 중) 방문자 분석과 계정 건강은 읽을 수 있게 되면 한 번 읽는다
@@ -4525,6 +4731,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     } else {
       // 솔리오 밖에서 계정이 바뀌거나 회원이 아니게 되어도 앞 계정의 답을 남기지 않는다
       const who = memberShown(after) ? after.accountKey : null;
+      if (agendaKey !== null && (!who || agendaKey !== String(who))) resetAgenda(null);
       for (const key of READ_KEYS) if (reads[key].account !== undefined && reads[key].account !== who) stopRead(key);
     }
     return machine.read();
@@ -4897,7 +5104,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
   function syncClock(scene) {
     // 계정 관리 방의 「HH:MM에 읽음」도 고쳐 쓴다(설계 1.3절)
     const want = !disposed && scene.mode === 'app' && scene.layer === 'app' && (space === 'solio' || aside !== null) && !isHidden();
-    if (want && clockTimer === null && typeof setTick === 'function') clockTimer = setTick(() => { if (!isHidden()) render(); }, ORB_TIMING.clock);
+    if (want && clockTimer === null && typeof setTick === 'function') clockTimer = setTick(() => { if (!isHidden()) { refreshAgendaToday(); render(); } }, ORB_TIMING.clock);
     else if (!want && clockTimer !== null) { clearTick(clockTimer); clockTimer = null; }
   }
 
@@ -5077,6 +5284,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       case 'pageshow': if (payload === true) releaseNavigationHold(); return true;
       case 'visible':
         if (!isHidden()) {
+          refreshAgendaToday();
           // 창이 숨어 있던 사이 끝난 백업 피드·설치 결과를 복원 즉시 읽고, 아직 진행 중이면 새 60초 가시 창을 연다(설계 검토 A-1 · r3 GA1 · GA3)
           // 설정 방을 닫았어도 한 번에 업데이트가 도는 중이면 같이 읽는다(Fable solio-unified-update-v4-20261207 F2)
           if (aside === 'settings' || rooms.unifiedUpdating() === true) { settingsBackupFeedWait = null; syncRead('backup', { anywhere: true, again: true }); }
@@ -5223,6 +5431,8 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       busyAction = null;
       orbGen += 1;
       cancelAutoZoom();
+      resetAgenda(null);
+      try { agendaChangeOff?.(); } catch { /* 무시 */ }
       stopSolio();
       stopReads();
       aside = null;

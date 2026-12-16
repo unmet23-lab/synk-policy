@@ -43,6 +43,64 @@ export function createTodayOneclickView(host, send, doc, { reduced = () => false
   const main = mk(doc, 'div', 'td-main');
   const left = mk(doc, 'section', 'td-left');
   left.setAttribute('aria-labelledby', 'orb-td-say');
+  const agendaBtn = mk(doc, 'button', 'td-business td-agenda');
+  agendaBtn.type = 'button';
+  agendaBtn.dataset.tdAgenda = '';
+  const agendaTag = mk(doc, 'span', 'td-business-title td-agenda-tag');
+  const agendaText = mk(doc, 'span', 'td-business-meta td-agenda-text');
+  const agendaOpen = mk(doc, 'span', 'td-agenda-open', '열기');
+  const agendaChev = chevNode(doc);
+  if (agendaBtn.style) {
+    Object.assign(agendaBtn.style, {
+      display: 'none',
+      alignItems: 'center',
+      gap: '10px',
+      width: '100%',
+      margin: '0 0 18px',
+      padding: '10px 4px 11px 12px',
+      border: '0',
+      borderLeft: '2px solid currentColor',
+      borderBottom: '1px solid rgba(128, 128, 128, 0.28)',
+      borderRadius: '0',
+      background: 'transparent',
+      color: 'inherit',
+      font: 'inherit',
+      textAlign: 'left',
+      cursor: 'pointer',
+      boxSizing: 'border-box',
+    });
+  }
+  if (agendaTag.style) {
+    Object.assign(agendaTag.style, {
+      flex: '0 0 auto',
+      fontSize: '12px',
+      fontWeight: '700',
+      letterSpacing: '0.01em',
+      whiteSpace: 'nowrap',
+    });
+  }
+  if (agendaText.style) {
+    Object.assign(agendaText.style, {
+      flex: '1 1 auto',
+      minWidth: '0',
+      fontSize: '14px',
+      fontWeight: '600',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    });
+  }
+  if (agendaOpen.style) {
+    Object.assign(agendaOpen.style, {
+      flex: '0 0 auto',
+      fontSize: '12px',
+      fontWeight: '500',
+      opacity: '0.72',
+      whiteSpace: 'nowrap',
+    });
+  }
+  agendaBtn.append(agendaTag, agendaText, agendaOpen, agendaChev);
+  setHidden(agendaBtn, true);
   const date = mk(doc, 'p', 'td-date');
   const say = mk(doc, 'h1', 'td-say');
   say.id = 'orb-td-say';
@@ -77,7 +135,7 @@ export function createTodayOneclickView(host, send, doc, { reduced = () => false
   const pickList = mk(doc, 'div', 'td-pick-list');
   const pickMore = mk(doc, 'p', 'td-pick-more');
   pick.append(pickList, pickMore);
-  left.append(date, say, sub, act, note, pick);
+  left.append(agendaBtn, date, say, sub, act, note, pick);
 
   /* ── 오른쪽 ── */
   const right = mk(doc, 'section', 'td-right');
@@ -285,6 +343,8 @@ export function createTodayOneclickView(host, send, doc, { reduced = () => false
       send({ act: 'sweep' });
       return;
     }
+    const ag = hit('[data-td-agenda]');
+    if (ag) { stop(); if (scene?.agenda?.run) send({ act: 'run', run: scene.agenda.run }); return; }
     const fr = hit('[data-td-firstrun]');
     if (fr) { stop(); if (scene?.firstrun?.run) send({ act: 'run', run: scene.firstrun.run }); return; }
     const pk = hit('[data-td-pick]');
@@ -321,10 +381,31 @@ export function createTodayOneclickView(host, send, doc, { reduced = () => false
     render(next) {
       scene = next && next.visible ? next : null;
       // 오늘이 숨으면 앱 층에 붙인 시트도 함께 숨는다
-      if (!scene) { lastPhase = null; clearDoneAnim(); clearSheetEnter(); setHidden(sheet, true); td.classList.remove('has-sheet'); sheetKey = ''; return; }
+      if (!scene) {
+        lastPhase = null; clearDoneAnim(); clearSheetEnter();
+        setHidden(agendaBtn, true); if (agendaBtn.style) agendaBtn.style.display = 'none';
+        setHidden(sheet, true); td.classList.remove('has-sheet'); sheetKey = ''; return;
+      }
       runs.clear();
       const sc = scene;
       td.dataset.phase = sc.phase;
+      const ag = sc.agenda && typeof sc.agenda === 'object' && sc.agenda.title ? sc.agenda : null;
+      setHidden(agendaBtn, !ag);
+      if (agendaBtn.style) agendaBtn.style.display = ag ? 'flex' : 'none';
+      if (ag) {
+        const tagText = [ag.urgent ? '긴급' : '', '업무 일정', ag.time].filter(Boolean).join(' ');
+        const bodyText = [ag.title, ag.detail].filter(Boolean).join(', ');
+        setText(agendaTag, tagText);
+        setText(agendaText, bodyText);
+        if (ag.urgent) agendaBtn.dataset.urgent = '1';
+        else if (agendaBtn.dataset.urgent !== undefined) delete agendaBtn.dataset.urgent;
+        if (agendaTag.style) agendaTag.style.opacity = ag.urgent ? '1' : '0.78';
+        setAttr(agendaBtn, 'aria-label', [tagText, bodyText, '일정 열기'].filter(Boolean).join(', '));
+      } else {
+        setText(agendaTag, '');
+        setText(agendaText, '');
+        if (agendaBtn.dataset.urgent !== undefined) delete agendaBtn.dataset.urgent;
+      }
       setText(date, sc.date);
       setText(l1, sc.say?.[0] || '');
       setText(l2, sc.say?.[1] || '');
