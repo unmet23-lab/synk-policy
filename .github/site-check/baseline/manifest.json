@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-16T02:23:15.371Z",
- "commit": "1ad3a7e25cb183a446418479cb05a8c776ab7b10",
- "run": 49694341383,
+ "createdAt": "2026-12-16T04:52:53.271Z",
+ "commit": "cb671f96df0c1fc80d5249211463c51b07a79240",
+ "run": 49715863089,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -10,15 +10,15 @@
   "/": {
    "desktop": {
     "file": "desktop/home.jpg",
-    "sha256": "3a8dd8fbfd111858fb96327f42787dc3f4b029f0e612fab2db815cd32890f029",
+    "sha256": "a1b7a481494585f4c0e88b99e885bb8c3de51f04b247a154fd59316bf6a2cf13",
     "cssHeight": 3869,
-    "run": 49611424884
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/home.jpg",
-    "sha256": "e24c6a48115a601aa75a60cbedf91b161b59eca232207ce055ac620998b055c1",
-    "cssHeight": 4653,
-    "run": 49611424884
+    "sha256": "778ea7e86cbb641cd213abdb9ca073bc04daa4865ba30c2b04c188ae6600129e",
+    "cssHeight": 4625,
+    "run": 49715863089
    }
   },
   "/account/": {
@@ -178,15 +178,15 @@
   "/atlas/": {
    "desktop": {
     "file": "desktop/atlas.jpg",
-    "sha256": "5e6cb358e03ca37681537b9642ef0b7a169236d0b21c32f2e26a51a34ce8f879",
-    "cssHeight": 7814,
-    "run": 49534496011
+    "sha256": "73af08d1c3c8f19d4036d43be9f50a9895061014c9339bc49691dcc1a22c9534",
+    "cssHeight": 7695,
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/atlas.jpg",
-    "sha256": "98476dfdccc4b22ac27e98b1292f1868918a5f774f8192d215e9cad0b38af0cb",
-    "cssHeight": 10115,
-    "run": 49534496011
+    "sha256": "967829f04e4ab161dd0397cc9accfd304369ac59c82a925a0aef2d977d4a5ffc",
+    "cssHeight": 10008,
+    "run": 49715863089
    }
   },
   "/builds/": {
@@ -346,43 +346,43 @@
   "/en/": {
    "desktop": {
     "file": "desktop/en.jpg",
-    "sha256": "3a2ba63bb1a3ef15e4043ec47e1cc9fb157356ab10d818e10adbd01db8bd817d",
+    "sha256": "4e62cff143069d5c4bb71606532059786abb7213adddc1b165aa5d796e8139ac",
     "cssHeight": 3496,
-    "run": 49611424884
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/en.jpg",
-    "sha256": "94e0e918ec6720615831686105ab66afbe0767cd5d95a6c92724ff57ad219402",
-    "cssHeight": 3975,
-    "run": 49611424884
+    "sha256": "0ddcbaafc6ddd02af4478c042b4698db14d6b42890b5bd93a0a2e4579de6f9b3",
+    "cssHeight": 4194,
+    "run": 49715863089
    }
   },
   "/en/ai/": {
    "desktop": {
     "file": "desktop/en~ai.jpg",
-    "sha256": "2c3c60218fb3dedb68313891f4931a0f05f1d2f2873bff962dfa83c3e328213d",
-    "cssHeight": 11721,
-    "run": 49534496011
+    "sha256": "5e97c2e0db6556b7127104e136314ee985ecaa4eab06f068c5a1b71a6ac450a5",
+    "cssHeight": 11779,
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/en~ai.jpg",
-    "sha256": "9292cc743d854b8ad284b2e24a8c62574087074517268ac597c91204f7a8aa71",
-    "cssHeight": 15375,
-    "run": 49534496011
+    "sha256": "e18e56e828f54e2f2501d7bef727086cbcdd7485f4b35708b8e913422fdfaae5",
+    "cssHeight": 15491,
+    "run": 49715863089
    }
   },
   "/en/atlas/": {
    "desktop": {
     "file": "desktop/en~atlas.jpg",
-    "sha256": "42a998ae1fbb7dcca0177331c6a874373a4f8a50cf85fbb896955f1ef707eefb",
-    "cssHeight": 7272,
-    "run": 49534496011
+    "sha256": "349a83ac208c26cbc95e2099f447b7e9ec80261a15e4f5f39726cc8d87c40f37",
+    "cssHeight": 7799,
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/en~atlas.jpg",
-    "sha256": "6a7b0a1bfcd118b83dc9e832c0b65095b527754bbf063402e4916cce8d40933a",
-    "cssHeight": 9681,
-    "run": 49534496011
+    "sha256": "7543abd745ea2083079efe2f3836c8903747b6e543f19bcbbc8f1a0fd3926423",
+    "cssHeight": 10245,
+    "run": 49715863089
    }
   },
   "/en/classroom/": {
@@ -430,15 +430,15 @@
   "/en/entertainment/": {
    "desktop": {
     "file": "desktop/en~entertainment.jpg",
-    "sha256": "7d568b99921dfbde6ed1ffe71741654caef9de8a357cfe4280b80a8b959e8ad0",
-    "cssHeight": 4476,
-    "run": 49534496011
+    "sha256": "c691eaca646ccd8e07def6093c3e4525df46874fc80f5b59bd5c6842c4e7f273",
+    "cssHeight": 4544,
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/en~entertainment.jpg",
-    "sha256": "41dfaf103770e35a72610645ae8d4ab2594b36d147353ec03b1c475b10eb3c8c",
-    "cssHeight": 4777,
-    "run": 49534496011
+    "sha256": "5cecef849b43ab185f06e64fb68c9a2e67ca426407ed90bb2e8efb2b89c7f02a",
+    "cssHeight": 4866,
+    "run": 49715863089
    }
   },
   "/en/entertainment/academy/": {
@@ -514,15 +514,15 @@
   "/en/founder/": {
    "desktop": {
     "file": "desktop/en~founder.jpg",
-    "sha256": "5afe3a9180c79911ecbdcef5b639f83416186712fe3284c258f13ff9c33951ca",
-    "cssHeight": 7272,
-    "run": 49534496011
+    "sha256": "ee4ffc4f901414c891749dceb37e5bbb60522e4c8a4cb456f6c0d2d3c986a2ac",
+    "cssHeight": 7799,
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/en~founder.jpg",
-    "sha256": "6a7b0a1bfcd118b83dc9e832c0b65095b527754bbf063402e4916cce8d40933a",
-    "cssHeight": 9681,
-    "run": 49534496011
+    "sha256": "0457908a014e9b7fd24dd8cffc7bb0bfb2dfa3d7a2dd024972f836ac65d95323",
+    "cssHeight": 10245,
+    "run": 49715863089
    }
   },
   "/en/guides/": {
@@ -710,15 +710,15 @@
   "/en/shift/": {
    "desktop": {
     "file": "desktop/en~shift.jpg",
-    "sha256": "f0c36341add507c237791b32ae8df24fe56653f02b3a28ae98484dd172ad053b",
-    "cssHeight": 8503,
-    "run": 49534496011
+    "sha256": "331157b97a07c3c675bc8a3813b9c6238e956b7a5488d5af21d63fb3c893efd0",
+    "cssHeight": 8626,
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/en~shift.jpg",
-    "sha256": "0cc82af9f05cc5d8806e386730cb07cf480234a799d2acde3505ed5e1a77306d",
-    "cssHeight": 9540,
-    "run": 49534496011
+    "sha256": "66c740d7aa192ef5dc97fc4f11935031e2b540d495547376c8cf1442b282a265",
+    "cssHeight": 9780,
+    "run": 49715863089
    }
   },
   "/en/studio/": {
@@ -766,15 +766,15 @@
   "/entertainment/": {
    "desktop": {
     "file": "desktop/entertainment.jpg",
-    "sha256": "3e5f2e51b70f8d1ab061a32b1841ee19870678c336f22036fd88a5ab28c26375",
-    "cssHeight": 4537,
-    "run": 49534496011
+    "sha256": "32d6e3687a123f4a650ac3a7daaf342a57096b8c5427b670130d1be676571edf",
+    "cssHeight": 4605,
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/entertainment.jpg",
-    "sha256": "5253349c4ab0a4a661ed874b788dc1203ac9157166a84fa5aa9326559b9ea453",
-    "cssHeight": 4766,
-    "run": 49534496011
+    "sha256": "87d69cf12cddff9684c240a91192031d849d6dc521255e86a01e6f7119dab18f",
+    "cssHeight": 4768,
+    "run": 49715863089
    }
   },
   "/entertainment/academy/": {
@@ -864,15 +864,15 @@
   "/founder/": {
    "desktop": {
     "file": "desktop/founder.jpg",
-    "sha256": "02b4a3be35828867f4c0708e174e85e2870535b700042d64f1b226063b399aa3",
-    "cssHeight": 7814,
-    "run": 49534496011
+    "sha256": "6b508070fccecab61d1e32793264501034510702fab0b06a3abc2085ef3a2bd5",
+    "cssHeight": 7695,
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/founder.jpg",
-    "sha256": "98476dfdccc4b22ac27e98b1292f1868918a5f774f8192d215e9cad0b38af0cb",
-    "cssHeight": 10115,
-    "run": 49534496011
+    "sha256": "967829f04e4ab161dd0397cc9accfd304369ac59c82a925a0aef2d977d4a5ffc",
+    "cssHeight": 10008,
+    "run": 49715863089
    }
   },
   "/genie/": {
@@ -1508,15 +1508,15 @@
   "/shift/": {
    "desktop": {
     "file": "desktop/shift.jpg",
-    "sha256": "b25b7e04c8312d396166182c2c3be4fae883c0a637d5945255c2d3c8fefdf964",
-    "cssHeight": 5965,
-    "run": 49534496011
+    "sha256": "8e498b640a6768cd74f1dad5c5682bd5ebc991398bbd249b76377ec80e5b2792",
+    "cssHeight": 5942,
+    "run": 49715863089
    },
    "mobile": {
     "file": "mobile/shift.jpg",
-    "sha256": "26f01d8e289268ec4bdcd16f068dd98b53863ba48e83d986d357e575463be633",
-    "cssHeight": 6237,
-    "run": 49534496011
+    "sha256": "766af1aea6ad6ef06e5ca48f1ebfb6134b2294e2290f133e201775a755f065e5",
+    "cssHeight": 6227,
+    "run": 49715863089
    }
   },
   "/shift/ai-one-task/": {
