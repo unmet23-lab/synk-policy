@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.6.0",
-  "releaseId": "platform-preview-0.6.0",
-  "buildId": "20261216.18",
+  "version": "0.6.1",
+  "releaseId": "platform-preview-0.6.1",
+  "buildId": "20261216.19",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.6.0"
+    "version": "0.6.1"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "eef1531eede19caf674c4fe3ce0e0f9fb5743c4936deb50732a543aed027446c",
+  "sourceHash": "f5cec8f90d0aa8c81caa4fcbbdd5c6a61c05ae22676afa0c542b74ee5de14b34",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -590,8 +590,8 @@
     },
     {
       "path": "renderer/office-auto-reply-room.mjs",
-      "bytes": 115959,
-      "sha256": "7b8886cf8bbdd174a24f053386e24331457ad9e6ba4d695b93659fe20495e737"
+      "bytes": 167627,
+      "sha256": "69b0b79c853d1237875727d87b299731100c26e8b927f282c4a38c286af4a3f6"
     },
     {
       "path": "renderer/office-auto-reply-view.mjs",
@@ -780,8 +780,8 @@
     },
     {
       "path": "renderer/office-mail-brief-view.mjs",
-      "bytes": 121060,
-      "sha256": "f5d903d4e95784737b39e331d322cb3d932cd89c36cbad9be1e9a569dce943ce"
+      "bytes": 212101,
+      "sha256": "301bc167f3038dc32f528bbe2b4f53997fe61cab419d6fb536b15da0c0356c50"
     },
     {
       "path": "renderer/office-mail-model.mjs",
@@ -2090,8 +2090,8 @@
     },
     {
       "path": "src/main.cjs",
-      "bytes": 246217,
-      "sha256": "3d59643c417ab600a2fc793a3e6f89c9deabf3d17351febfb6e47f5cf11f251a"
+      "bytes": 246249,
+      "sha256": "e4f40d5eafb3ff20eba4ca3384ed7530cb5a0579bf261b834eb98be83857a53d"
     },
     {
       "path": "src/messenger-teacher.cjs",
@@ -2425,8 +2425,8 @@
     },
     {
       "path": "src/office-mail-brief-service.cjs",
-      "bytes": 16754,
-      "sha256": "1cdb351c7f45461434c36e24cbe75f08be145798229c08e854d4766c46de7ebf"
+      "bytes": 18349,
+      "sha256": "75dd2fc58105f38974086bf8c714fe10ca75d97ac87696fc8f7267afb57ea363"
     },
     {
       "path": "src/office-mail-brief.cjs",
@@ -2459,6 +2459,11 @@
       "sha256": "27c48986324eaa27d0ba9740681badfd9109e2de907641b99adc32e83896a7ea"
     },
     {
+      "path": "src/office-mail-events.cjs",
+      "bytes": 15222,
+      "sha256": "2faa1e1b7c174554a0b41e8826f1981e4ad9f4c4735656f1bc88e3aab9b8b78e"
+    },
+    {
       "path": "src/office-mail-files.cjs",
       "bytes": 10192,
       "sha256": "08b09d7664448d59da6518acb8e05e03a15ddc863dd5ac9022313df713332734"
@@ -2477,6 +2482,16 @@
       "path": "src/office-mail-legacy.cjs",
       "bytes": 7820,
       "sha256": "e1488cdc0bffeecf97a5151f46d2d337b1df921ad937a0e1933ee3eb6845bfb4"
+    },
+    {
+      "path": "src/office-mail-local.cjs",
+      "bytes": 4107,
+      "sha256": "b69331b03c6515f5a31c119dd247b86c0e396b1929888891da2e96a2e0d83710"
+    },
+    {
+      "path": "src/office-mail-notes.cjs",
+      "bytes": 6018,
+      "sha256": "1a9755bba2fdc3a2f1c7a1d2c45e0e33fddbe1d9c1d1bbc4fb93ddddfa521578"
     },
     {
       "path": "src/office-mail-oauth.cjs",
@@ -2512,6 +2527,11 @@
       "path": "src/office-mail-progress.cjs",
       "bytes": 7384,
       "sha256": "cb40020f5e3427160ce36a1c0198bea7bc6b10ab70f4f68d99b88cd83db4c46d"
+    },
+    {
+      "path": "src/office-mail-results.cjs",
+      "bytes": 9639,
+      "sha256": "5b269e984f5941c948b230f2bc90b9cddb46183890b215dc4bc32bb2480eaf38"
     },
     {
       "path": "src/office-mail-rpc.cjs",
@@ -2560,8 +2580,8 @@
     },
     {
       "path": "src/office-packaged-mail.cjs",
-      "bytes": 5682,
-      "sha256": "6a8a63bf3a7b0855cfdb4ca75ec87dac8c2bb11bd0325439740bf806d0a34886"
+      "bytes": 5787,
+      "sha256": "3b38871f89d3c4294d40feeb69d4239cfe05b77fc6588bbe8c6134d3a52ccec7"
     },
     {
       "path": "src/office-page-extract.cjs",
@@ -2785,8 +2805,8 @@
     },
     {
       "path": "src/preload.cjs",
-      "bytes": 140094,
-      "sha256": "ad8f957b8ec8387f8fcb42943b33d78dc3b6e3bc4c34e7e46608799439dedd92"
+      "bytes": 141459,
+      "sha256": "9e19a6c0ceeec0e2096f5e5faf3ad91f6ade813ab336d4b9e0ec917491d0af73"
     },
     {
       "path": "src/product-main.cjs",
