@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-16T12:34:46.076Z",
- "commit": "c2fc12ef616bfa6b74100770b0916e5e5f8c2a02",
- "run": 49790733925,
+ "createdAt": "2026-12-16T15:05:25.844Z",
+ "commit": "93ff40f1c54ee617ee17049b5010d07f67c377c5",
+ "run": 49819886004,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -1760,15 +1760,15 @@
   "/world/": {
    "desktop": {
     "file": "desktop/world.jpg",
-    "sha256": "6c89db536b270ca6bc23fd5500942d1ffe9b97a8514860751c475907bfdaf4b6",
+    "sha256": "d0c310cdec7c0ffb742ceb6e9f26cc063b1f7d5c17430fd55fa0f3410be34685",
     "cssHeight": 900,
-    "run": 49436664582
+    "run": 49819886004
    },
    "mobile": {
     "file": "mobile/world.jpg",
-    "sha256": "f2545e5d411101635b1702e5e5333902a46ae31662142edd5783626dda717918",
+    "sha256": "40a6f8ad2b1d8d787380368899a345cc1a4457f92bbcf57c687edbe8d764b07a",
     "cssHeight": 844,
-    "run": 49436664582
+    "run": 49819886004
    }
   },
   "/world/blank-slice/": {
