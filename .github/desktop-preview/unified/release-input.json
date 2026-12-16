@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.5.99",
-  "releaseId": "platform-preview-0.5.99",
-  "buildId": "20261216.17",
+  "version": "0.6.0",
+  "releaseId": "platform-preview-0.6.0",
+  "buildId": "20261216.18",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.5.99"
+    "version": "0.6.0"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "80780d49eeca20cfc57df09355fe13df8131cdc1dac70b9a6225ad332dc70488",
+  "sourceHash": "eef1531eede19caf674c4fe3ce0e0f9fb5743c4936deb50732a543aed027446c",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -2820,8 +2820,8 @@
     },
     {
       "path": "src/pulse-app.cjs",
-      "bytes": 36016,
-      "sha256": "a11c5c8211d8ba7a09c27d607e903c699430dcab22bf8e4dbd089b971afc6a7c"
+      "bytes": 36843,
+      "sha256": "3e0a5573a25c1cc9369d64c59aa5ee43250d4dd1db1a11f2bd310703b1358422"
     },
     {
       "path": "src/pulse-invite-preload.cjs",
