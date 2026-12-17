@@ -1479,6 +1479,40 @@
     "sha256": "54eb2beeda3d2759285b8c492ef7977d45a16ed1e877de36404978ced1cc5c35",
     "sourceCommit": "cd9a87d5638c9130d7f515b8e445ee099cf63c0b"
    }
+  },
+  "/account/client.html": {
+   "narrow": {
+    "file": "account/client320.jpg",
+    "sha256": "d7fcc7497db052510cde62c37de1ea2f607cf2e9e591de13d52d2a64282f4eda",
+    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+   },
+   "mobile": {
+    "file": "account/client390.jpg",
+    "sha256": "15e26848ff304d056456cfd75cda273457e76377d229c78867758c737733fdaf",
+    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+   },
+   "desktop": {
+    "file": "account/client1440.jpg",
+    "sha256": "66e1860cb2d4dff985c74bca27bc9cf815afaa9e9ef67ece0b6b326735920e23",
+    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+   }
+  },
+  "/account/platform.html#discover": {
+   "narrow": {
+    "file": "account/news320.jpg",
+    "sha256": "7b8dee1eb56aa64f78a258350f3283d6f4dc97e02c4f045e1bfd409a467139c0",
+    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+   },
+   "mobile": {
+    "file": "account/news390.jpg",
+    "sha256": "2df77a20b136df6a73371345dd2517df90014f9e6af70d4a093b0a2bd0e38ed7",
+    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+   },
+   "desktop": {
+    "file": "account/news1440.jpg",
+    "sha256": "7d8c92166ecbabf342af992e0342f53673905dfdd35d8d99ee50141d4aaf49b0",
+    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+   }
   }
  },
  "settings": {
@@ -1489,7 +1523,8 @@
   "narrow": "Chrome 320px. PNG. Name pages show the first 180px from a 320x844 page. Seoul arrival uses a 320x640 viewport. The episode 2 header is the first 101px at scene 3 in the story QA browser with mock progress.",
   "episode3": "QA story stage with test progress and Korean language, actor / RIVET, sound none, orb on. Opening of scenes 1 through 5. Mobile 390x780 and desktop 1440x900. JPEG 87.",
   "studios": "Live Chrome, Korean and English, open tab 4 on the contents page. Panel only, JPEG 90. 390x844 or 1440x900, device scale 1.",
-  "topik": "Chrome 320x844, PNG of first 575px of the practice exam in three languages. Expiry tool at 390x844 and 1440x900, Korean, synthetic sample 2026-05-29, full page JPEG 88."
+  "topik": "Chrome 320x844, PNG of first 575px of the practice exam in three languages. Expiry tool at 390x844 and 1440x900, Korean, synthetic sample 2026-05-29, full page JPEG 88.",
+  "account": "Public Chrome at 320x844, 390x844 and 1440x900 with scale 1. Login landing screen (full page), and Discover news in guest mode with the SYNK LEVEL headline in view. No signed-in user. JPEG 88."
  },
  "followupCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
 }
