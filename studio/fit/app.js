@@ -1,7 +1,7 @@
-import { STORE_KEY, REQUEST_URL, CATEGORIES, INDUSTRIES, PLACES, BUDGETS, FEELS, NOTICES } from './data.mjs?v=4b3b0ba120f1';
+import { STORE_KEY, REQUEST_URL, CATEGORIES, INDUSTRIES, PLACES, BUDGETS, FEELS, NOTICES } from './data.mjs?v=8262b5b43d1b';
 import {
   cleanPick, isComplete, isDimBudget, resultOf, memoOf, makeStore, whatLabel, labelOf, auditRequestText, requestUrlOf,
-} from './core.mjs?v=840efafcd454';
+} from './core.mjs?v=ec5a87205c32';
 import {
   AUDIT_URL, AUDIT_TIMEOUT_MS, AUDIT_LIMITS, HOOK_LABELS, AUDIT_UNCHECKED_LINE, AUDIT_NONE_LINE, AUDIT_MAIL_FAILED,
   checkAuditForm, auditRequestBody, normalizeServerAudit, settleAudit, freshAuditState, auditAfterPick, auditText,
@@ -9,8 +9,8 @@ import {
 import {
   HANDOFF_REDEEM_URL, HANDOFF_REVOKED_KEY, EMPTY_STATUSES, parseDiagnosisHandoff, redeemDiagnosisHandoff, applyDiagnosisHandoff,
   cleanHandoffUrl, handoffRevoked, revokedStore,
-} from './handoff.mjs?v=0785c70b8281';
-import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=5';
+} from './handoff.mjs?v=42381da38b56';
+import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=156492ea824e';
 
 const app = document.getElementById('app');
 

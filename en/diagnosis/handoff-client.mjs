@@ -1,7 +1,7 @@
 /* 일회용 이어받기 코드 받기, 철회. 서버(POST /api/public/handoff)가 답하지 않으면 화면을 깨지 않고
    이 브라우저에 임시 기록을 남겨 다시 고를 일이 없게 한다(local-fallback).
    기본 서버 주소는 아래 상수 그대로 둔다(미리보기 서버가 이 글자를 로컬 주소로 바꿔 끼운다). */
-import { HANDOFF_SESSION_KEY } from './data.mjs?v=71e8f3e2c5e8';
+import { HANDOFF_SESSION_KEY } from './data.mjs?v=e31d79ba566b';
 
 export const HANDOFF_ENDPOINT = 'https://workspace.synk.im/api/public/handoff';
 /** 철회 주소. 공개 사본 검사(허용API)가 이 글자 그대로의 const만 바깥 fetch 주소로 인정한다 */

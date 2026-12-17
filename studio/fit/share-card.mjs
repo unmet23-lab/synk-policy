@@ -1,7 +1,7 @@
 /* 60초 광고 진단 결과 카드(PNG). 이 브라우저의 Canvas 2D로만 그리고 서버로는 아무것도 보내지 않는다.
    카드에는 고른 값의 이름(알릴 대상, 게시 채널, 예산 범위)과 추천 구성, 대안 구성만 싣고
    이메일, 진단서 입력값, 자유 메모 같은 손님이 적은 글은 받지도 싣지도 않는다. */
-import { CATEGORIES, INDUSTRIES, PLACES, BUDGETS } from './data.mjs?v=5';
+import { CATEGORIES, INDUSTRIES, PLACES, BUDGETS } from './data.mjs?v=8262b5b43d1b';
 
 export const CARD_FILE_NAME = 'synk-studio-fit-result.png';
 export const CARD_LABEL = 'SYNK PULSE 60초 광고 진단';
