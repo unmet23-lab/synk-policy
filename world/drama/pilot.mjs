@@ -17,7 +17,7 @@
 //  · 학습 기록(응답 꼴 spoken, 11-02 · 12-05 새 엔진 한 길): 차례마다 보임 하나 · 테이크마다 시도 하나(atlas-next-play.mjs). WORLD 셸의 게임 문
 //    (SYNKAtlasGame — 계정 · 손님 모두 셸이 연 새 엔진 코치, 은행 drama-pilot)이 있을 때만 남는다 — 없으면(이PC 시범 서버 · WORLD 밖) 아무것도
 //    남지 않는다. 받아 적은 글 · 소리는 넣지 않고, 「혼자 해 봄」 여부는 서버가 테이크 응답의 trail로 정한다.
-import { STR, endingFix } from './strings.mjs?v=c8bec4c4037d';
+import { STR, endingFix } from './strings.mjs?v=c72b45f47dca';
 import { newAttemptState, resetAttempts, beginTake, talkObservation, nextCount, settleTake, acceptsLines, createMicSignal, planRevisit, revisitDue, learningDate, REVISIT_DAYS, NOTE_ORDER } from './takes.mjs?v=c4d3a928b5e1';
 
 const $ = (id) => document.getElementById(id);
