@@ -426,3 +426,5 @@ details.card-more .notes dt:first-child{margin-top:0;padding-top:0;border-top:0}
   .mine-in .seg.is-topik button{padding:4px 10px;min-height:38px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 목록 끝에서 성적 만료일 확인으로 가는 한 줄 */
+.to-expiry{margin-top:32px}
