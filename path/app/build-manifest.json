@@ -2,7 +2,7 @@
   "version": 1,
   "product": "path-app",
   "targetUrl": "https://synk.im/path/app/",
-  "builtOn": "2fb16b1604ec59b6dfd432898019b67f9e6f6afc",
+  "builtOn": "8a2a70a9c76259f107d5bd4cfbadf6f13e69363b",
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
@@ -241,7 +241,7 @@
     },
     {
       "file": "experiences/path-app/channel-data.mjs",
-      "sha256": "6878a96438cc10a4257ce1455ae8df4082348f74b13e03e426a5bbbcb6a3727e"
+      "sha256": "33bbae7c26ab6190b057bd225b843ede3fd8f104978a432c5fc67e8ae44f7aab"
     },
     {
       "file": "experiences/path-app/channel-ui.mjs",
@@ -253,7 +253,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "92dcb2699ecda3fda7373ecdd12aec6270f8ba453f2522bafaf61b53dcd596b4"
+      "sha256": "a0fbb446e25110ab2168ccdaf608dc19a973ac79d2b76b22023d283e043832c1"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -423,8 +423,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1269914,
-      "sha256": "5977b8f846774d744f7110f3fcc0a01ba6cfad8632451c1b5a499d07035e79c1"
+      "bytes": 1269839,
+      "sha256": "be2c8ffda374de615f662b5e568391a6e025857a9343acbf4dbd6eea7fec3be2"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -644,17 +644,17 @@
     {
       "name": "index.html",
       "bytes": 9674,
-      "sha256": "a36ccf1e1d1139ff2c77fdb35d0006d1c4c067b69ca616980adad3e783d5b7bf"
+      "sha256": "784aae7dd2e5a7c864e5194aa140af1c215e618bd63ad0c6fc3650eb482fbda0"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "5977b8f846774d744f7110f3fcc0a01ba6cfad8632451c1b5a499d07035e79c1"
+      "sha256": "be2c8ffda374de615f662b5e568391a6e025857a9343acbf4dbd6eea7fec3be2"
     },
     {
       "file": "index.html",
-      "sha256": "a36ccf1e1d1139ff2c77fdb35d0006d1c4c067b69ca616980adad3e783d5b7bf"
+      "sha256": "784aae7dd2e5a7c864e5194aa140af1c215e618bd63ad0c6fc3650eb482fbda0"
     },
     {
       "file": "styles.css",
@@ -677,5 +677,5 @@
     "browserVerified": false,
     "deployed": false
   },
-  "seal": "1a23a974ada46761abfe326ea264771555069cc7044b39968772da5237b5b60e"
+  "seal": "4ca4325dd258b56931618868e407c7bccf4ffe7b415d9488d0b300439ec98a74"
 }
