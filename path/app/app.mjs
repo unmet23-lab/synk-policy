@@ -4927,14 +4927,14 @@ var T = {
 var OFFICIAL = [["Moloco", "https://www.moloco.com/careers"], ["Coupang", "https://www.coupang.jobs/kr/"]];
 var fmt = (iso2, lang2) => {
   const d = new Date(iso2);
-  return Number.isNaN(+d) ? "" : d.toLocaleString(lang2 === "ko" ? "ko-KR" : "en-US");
+  return Number.isNaN(+d) ? "" : d.toLocaleString(lang2 === "ko" ? "ko-KR" : "en-US", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
 };
 function card(job, t2, lang2, { saved, updatedAt, freshness, canEdit }) {
   const s = job.snapshot, dis = canEdit ? "" : " disabled";
   const id = esc2(job.id);
   return `<li class="opportunity jobs-card" data-id="${id}"><h3>${esc2(s.title)}</h3>
 <p class="meta">${esc2(s.company)} · ${esc2(s.location)}${s.employmentType ? ` · ${esc2(s.employmentType)}` : ""}</p>
-<p class="meta">${esc2(t2.fetched)}: <time datetime="${esc2(s.observedAt)}">${esc2(fmt(s.observedAt, lang2))}</time>${updatedAt ? ` · ${esc2(t2.updated)}: <time datetime="${esc2(updatedAt)}">${esc2(fmt(updatedAt, lang2))}</time>` : ""}</p>
+<p class="meta jobs-times"><span class="jobs-when">${esc2(t2.fetched)}: <time datetime="${esc2(s.observedAt)}">${esc2(fmt(s.observedAt, lang2))}</time></span>${updatedAt ? ` <span class="jobs-when">${esc2(t2.updated)}: <time datetime="${esc2(updatedAt)}">${esc2(fmt(updatedAt, lang2))}</time></span>` : ""}</p>
 ${freshness ? `<p class="chip jobs-freshness">${esc2(freshness)}</p>` : ""}
 <div class="actions"><button id="job-prepare-${id}" type="button" class="primary" data-action="prepareJob" data-id="${id}"${dis}>${esc2(t2.prepare)}</button>
 ${saved ? `<button id="job-save-${id}" type="button" class="secondary" data-action="removeJob" data-id="${id}" title="${esc2(t2.inUse)}"${dis}>${esc2(t2.remove)}</button>` : `<button id="job-save-${id}" type="button" class="secondary" data-action="saveJob" data-id="${id}"${dis}>${esc2(t2.save)}</button>`}
