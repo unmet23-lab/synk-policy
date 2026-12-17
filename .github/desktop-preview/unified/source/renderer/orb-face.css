@@ -118,6 +118,9 @@ html[data-motion="reduced"] #portal-entry .orb-stage[data-shutter="open"] [data-
 #portal-entry .here-name svg{width:8px;height:5px;flex:none;opacity:.7}
 #portal-entry .here:hover .here-name,#portal-entry .here-name:focus-visible{color:var(--paper)}
 #portal-entry .here-name:focus-visible{outline:1px solid var(--ring);outline-offset:2px}
+/* 구 단추에 키보드 초점이 오면 이름 글자를 구에 마우스를 올렸을 때처럼 밝힌다. 구 둘레에는 고리를 그리지 않는다(유호님 12-14, PC 0.6.4 검수 GA2) */
+#portal-entry .here:has(.here-orb:focus-visible) .here-name{color:var(--paper)}
+#portal-entry .here:has(.here-orb:focus-visible) .here-name svg{opacity:1}
 /* 머리의 「일감 · 사무실」 젤리 홈(솔리오_첫화면_20261201). 사무실을 볼 계정에만 선다. 검정 방 위의 겉이고, 노란 첫 화면의 겉은 solio-lobby.css에 있다.
    회색 홈 하나 안에 고른 칸만 말랑한 흰 알약이 떠 있다(유호님 11-27 젤리 알약). 알약의 자리는 보기가 고른 칸에 맞춰 옮긴다 */
 #portal-entry .seg{position:relative;isolation:isolate;display:inline-flex;gap:2px;margin-left:16px;padding:4px;border-radius:999px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.06);transition:opacity .25s ease}
@@ -896,7 +899,9 @@ html[data-motion="reduced"] #portal-entry .rows > button.row::after{transition:n
 /* ── 솔리오 「사무실」: 대화 짜임(docs/디자인/솔리오_사무실대화_20261124/PC앱_옮기기.md, 2026-11-25, 유호님 「1번은 진행」).
    왼쪽 목록 · 가운데(머리 · 그림 · 대화 · 입력칸) · 오른쪽 「이 부서」 칸이다. 방은 높이를 창에 맞추고 세 칸이 저마다 스크롤한다(설계 검토 6).
    방 상자의 컨테이너 쿼리로 나눈다: 1100px 넘음은 세 칸, 그 아래는 오른쪽 칸이 방 머리의 단추로 여는 서랍이다(설계 검토 14). 알림은 느낌표만이다(유호님 11-19) ── */
-#portal-entry .room-office{container:ofc / size;overflow:hidden;padding-bottom:0}
+/* 방은 스크롤하지 않는 칸이라 hidden이 아니라 clip으로 자른다. 기능 칸 끝의 화면 읽기용 숨은 줄(.sr)처럼 절대 위치인 것이 방의 넘침을 늘려도
+   코드의 scrollIntoView가 방을 굴려 머리 줄이 위로 사라지는 일이 없다(12-17, desktop/tools/busy-focus-native-qa.cjs) */
+#portal-entry .room-office{container:ofc / size;overflow:clip;padding-bottom:0}
 @media (min-width:641px){
   /* 사무실 방만 좌우 여백을 줄여 세 칸이 들게 한다. 아래 흐림은 대화 칸이 따로 한다 */
   #portal-entry .room-office{top:clamp(84px,12vh,132px);bottom:22px;max-height:none;left:clamp(16px,3vw,48px);right:clamp(16px,3vw,48px);-webkit-mask-image:none;mask-image:none}
@@ -2043,10 +2048,12 @@ html[data-motion="reduced"] #portal-entry .one-board *,html[data-motion="reduced
 /* 맡기기 확인 칸 */
 #portal-entry .oss-sheet{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.62)}
 #portal-entry .oss-dlg{width:min(520px,100%);padding:24px;border:1px solid var(--hair2);border-radius:18px;background:#0b0b0a;box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
-#portal-entry .oss-dlg h3{margin:0;font:500 18px/1.35 var(--orb-sans)}
+#portal-entry .oss-dlg h3{margin:0;font:500 18px/1.35 var(--orb-sans);outline:none}
 #portal-entry .oss-dlg .oss-sub{margin:8px 0 16px;font:400 13px/1.5 var(--orb-sans);color:var(--soft)}
 #portal-entry .oss-dlg label{display:block;font:500 13px/1.3 var(--orb-sans);margin-bottom:8px}
 #portal-entry .oss-dlg .oss-warn{margin:12px 0 4px;padding-left:10px;border-left:2px solid var(--lapis);font:400 12.5px/1.5 var(--orb-sans);color:var(--soft)}
+/* 칸이 가운데 맞춤이라 결과 글 한 줄이 새로 생기면 칸이 커지며 「맡기기」가 내려갔다. 글 자리는 비어 있어도 한 줄을 지킨다(12-17) */
+#portal-entry .oss-dlg .oss-tell[data-oss-keep]{min-height:1.5em}
 @media (prefers-reduced-motion:reduce){#portal-entry .oss-track button{transition:none}}
 /* 솔리오 「워크플로우」(12-02): 방 안 계기판 자리(WebContentsView, src/workflow-board-view.cjs)가 솔리오 머리 줄 아래 전체를 채운다.
    방의 글은 그 자리가 뜨기 전에만 보이므로 계기판이 열릴 자리인 머리 줄 바로 아래에 둔다 */

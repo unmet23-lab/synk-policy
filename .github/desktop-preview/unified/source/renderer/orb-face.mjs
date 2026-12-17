@@ -15,6 +15,7 @@ import { createOpsPanel } from './solio-ops-panel.mjs';
 import { solioToday, solioTodayNeedsReread, joinNames } from './solio-today.mjs';
 import { PLACES, placeKey, placeOf, placeTabs, placeBar, moreItems, fanPlaces, AXIS_ALIAS, SETUP_ROOMS, SETUP_WINDOWS, SETUP_FIRST, SETUP_DROPPED, SHOP, SOLIO_SEAT, isSolioTask } from './solio-places.mjs';
 import { buildShop } from './solio-shop-view.mjs';
+import { botFailSay, placeOf as botPlaceOf, BOT_CONSENT, BOT_TEXT } from './solio-bots-model.mjs';
 import { TODAY_CHECKUP_STEPS, TODAY_GROUPS, TODAY_ROW_NAME, todayOfficeSteps, openLabel } from './solio-today-oneclick.mjs';
 import { TODAY_SCHEDULE_KEY, TODAY_SCHEDULE_TIMING, normalizeSchedule, shouldAutoRun, noteAutoStart, noteRunDone, justSaid, scheduleLine, clockWords, saveSettings, answerAsk, askWords, nextSlotWords, neverRan, slotOf as todaySlotOf } from './solio-today-schedule.mjs';
 import { safeKey, doneForQueue, joinStates } from './solio-today-list.mjs';
@@ -556,6 +557,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     run: {
       queue: (key, id, still) => queueAct(key, id, still), queueDone: (key, on) => listQueueDone(key, on), finished: () => { todo.flash += 1; },
       fix: (p, tell) => todayFixAct(p, tell), open: run => todayRunAct(run), ops: (run, still) => opsListAct(run, still), collect: (args, still) => collectSourceAct(args, still),
+      bot: (p, still) => botAct(p, still),
       canonSave: (p, still) => canonSaveAct(p, still), firstrun: () => firstrunShow(), sweep: () => runTodaySweep(),
       reread: () => listReread(), time: () => oneclickRun({ kind: 'aside', key: 'settings', focus: 'today' }), ask: choice => todaySchedule.ask(choice),
     },
@@ -1647,13 +1649,13 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
   /* 오늘 목록의 돈 줄(solio-today-money.mjs). 적는 일은 본체의 매출 장부가 누를 때 본 값과 지금 장부를 다시 견준 뒤에만 한다.
      답에는 새로 읽은 요약이 들어 있어 그것으로 줄을 다시 세운다 */
   const MONEY_NOTE = Object.freeze({
-    open: '매출 관리를 열지 못했습니다. 더 보기의 구독에서 열어 주세요.',
+    open: '매출 관리를 열지 못했습니다. 찾기(Ctrl K)에서 「구독과 정산」을 열고 매출 관리를 눌러 주세요.',
     fail: '매출 장부에 적지 못했습니다. 매출 관리에서 확인해 주세요.',
     packFail: '파일을 만들지 못했습니다. 저장 공간을 확인하고 다시 눌러 주세요.',
     copied: '글을 복사했습니다. 붙여 넣어 보내 주세요.',
     copyFail: '복사하지 못했습니다. 글을 직접 골라 복사해 주세요.',
     packed: '파일 둘을 만들고 폴더를 열었습니다. 메일에 붙여 보내 주세요.',
-    packedShut: '파일 둘을 만들었지만 폴더를 열지 못했습니다. 매출 관리의 「월별 CSV 내보내기」를 누르면 같은 폴더가 열립니다.',
+    packedShut: '파일 둘을 「{name}」 폴더에 만들었지만 폴더를 열지 못했습니다. 매출 관리의 「입력 폴더 열기」로 여는 폴더 옆, 「내보내기」 폴더 안에 있습니다.',
   });
   function moneyListAct(m, still) {
     if (m.open) {
@@ -1671,7 +1673,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       // 적기는 했는데 다시 읽지 못했으면(again) 줄은 다시 읽은 뒤에 맞춘다
       if (r.again === true) void extraRead('money');
       else { x.seq += 1; x.account = account; x.snap = r; x.got = 'ok'; }
-      if (input.do === 'packVat') return { ok: true, note: r.opened ? MONEY_NOTE.packed : MONEY_NOTE.packedShut };
+      if (input.do === 'packVat') return { ok: true, next: 'copy', note: r.opened ? MONEY_NOTE.packed : MONEY_NOTE.packedShut.replace('{name}', typeof r.packed === 'string' && r.packed ? r.packed : '부가세') };
       return { ok: true, say: say || '', undo: r.undo ? { money: r.undo } : null, gone: r.again !== true && (input.do === 'sort' ? r.receipts?.month !== input.month : input.do === 'taxKind' && !r.vat) };
     });
   }
@@ -1721,6 +1723,40 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       return { ok: false, note: collectSourceSay(res) };
     });
   }
+  /* 정해진 때에 솔리오가 스스로 하는 일의 부탁(켜기, 끄기, 자리 바꾸기, 원문 열기, 넘기기와 되돌리기). 본체가 적은 뒤의 판을 다시 읽고 답한다.
+     부탁에는 지금 계정으로 읽은 판의 열쇠를 함께 보낸다. 계정이 바뀐 뒤 늦게 닿은 부탁은 본체가 거절한다 */
+  function botAct(p, still) {
+    if (!botsReadApi || typeof botsReadApi.act !== 'function') return { ok: false, note: botFailSay('') };
+    const key = extraOf('bots', machine.read())?.key;
+    return Promise.resolve().then(() => botsReadApi.act({ ...p, key })).catch(() => null).then(async r => {
+      if (!still()) return { stale: true };
+      if (p.type !== 'source' || r?.ok !== true) await extraRead('bots');
+      if (r?.ok !== true) return { ok: false, note: botFailSay(r?.code) };
+      return { ok: true, note: p.type === 'source' ? BOT_TEXT.opened : '', say: p.type === 'on' ? BOT_TEXT.onSaid : '' };
+    });
+  }
+  /* 「내 가게」의 그 구역. 펼치고 접는 것과 하는 중, 결과 한 줄만 쥔다. 적는 글은 화면이 쥐고 있다가 누를 때 함께 온다 */
+  const freshShopBot = (account = null, open = false) => ({ account, open, busy: false, note: '', fail: false });
+  let shopBot = freshShopBot();
+  function shopBotAct(what, values) {
+    const account = extraAccount();
+    if (!account || (shopBot.account === account && shopBot.busy)) return false;
+    if (what === 'open' || what === 'close') { shopBot = freshShopBot(account, what === 'open'); render(); return true; }
+    if (!['on', 'place', 'off'].includes(what)) return false;
+    const mine = shopBot = freshShopBot(account, true);
+    const at = what === 'off' ? null : botPlaceOf({ sido: values?.['bot.sido'], sigungu: values?.['bot.sigungu'] });
+    if (at && !at.ok) { mine.note = at.note; mine.fail = true; render(); return true; }
+    mine.busy = true;
+    render();
+    const still = () => !disposed && shopBot === mine && extraAccount() === account;
+    void Promise.resolve(botAct({ type: what, ...(at ? { sido: at.sido, sigungu: at.sigungu } : {}), ...(what === 'on' ? { consent: BOT_CONSENT } : {}) }, still)).then(r => {
+      if (!still()) return;
+      mine.busy = false;
+      if (r?.ok === true) shopBot = freshShopBot(account); else { mine.note = r?.note || botFailSay(''); mine.fail = true; }
+      render();
+    });
+    return true;
+  }
   /* 내 가게 정보 저장. 고친 칸만 보내면 본체가 지금 정본에 합친다. 저장했거나 판이 어긋났으면 새 판을 다시 읽는다 */
   function canonSaveAct(p, still) {
     const api = options.solioCanon;
@@ -1735,7 +1771,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     todoReload();
     refreshOps();
     refreshAgendaToday();
-    for (const k of ['canon', 'collect', 'money']) void extraRead(k);
+    for (const k of ['canon', 'collect', 'money', 'bots']) void extraRead(k);
     void deskRead({ again: true });
     return true;
   }
@@ -1866,7 +1902,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       prog = 'oneclick';
       refreshAgendaToday();
       for (const k of ['office', 'backup', 'bizplan', 'health', 'rsi', 'visits']) if (readApi[k]) void Promise.resolve(syncRead(k, { again: true })).then(() => { if (k === 'office') void deskRead(); });
-      for (const k of ['inspect', 'card', 'billing', 'site', 'canon', 'collect', 'money']) void extraRead(k);
+      for (const k of ['inspect', 'card', 'billing', 'site', 'canon', 'collect', 'money', 'bots']) void extraRead(k);
       if (!keepFocus) focus('oneclick');
       render();
       return true;
@@ -2274,7 +2310,8 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
   }
   function shopRead() {
     // 모은 자료의 네 엔진 판(shopFeedRead)은 수집기 판 읽기가 답한 뒤 그 길에서 읽는다. 여기서 또 부르면 같은 판을 두 번 읽고 앞 답을 버린다(GPT 판 2 GB2)
-    for (const k of ['canon', 'collect']) void extraRead(k);
+    for (const k of ['canon', 'collect', 'bots']) void extraRead(k);
+    if (!shopBot.busy) shopBot = freshShopBot();
     syncRead('bizplan', { again: true });
     refreshOps();
   }
@@ -2283,15 +2320,17 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     return buildShop({
       canon: { state: !canonReadApi ? 'ready' : canon.account !== acct || !canon.got ? 'loading' : canon.got === 'failed' ? 'failed' : 'ready', snap: extraOf('canon', state) },
       collect: { state: !collectReadApi ? 'none' : col.account !== acct || !col.got ? 'loading' : col.got === 'none' ? 'none' : col.got === 'failed' ? 'failed' : 'ready', snap: extraOf('collect', state), feeds: shopFeeds.account === acct ? shopFeeds.feeds : {} },
+      bots: { snap: extraOf('bots', state), form: shopBot.account === acct ? { open: shopBot.open, busy: shopBot.busy, note: shopBot.note, fail: shopBot.fail } : null },
       ops: opsUsable() ? { data: opsData, state: opsData ? 'ready' : opsStatus === 'error' ? 'failed' : 'loading' } : { state: 'none' },
       bizplan: !readApi.bizplan ? {} : reads.bizplan.account === acct ? reads.bizplan.result : null,
       can: { motif: motifable(state), export: exportable(state) }, now: now(),
     });
   }
-  function shopAct(arg) {
-    const state = machine.read();
+  function shopAct(payload) {
+    const state = machine.read(), arg = typeof payload === 'string' ? payload : payload?.arg;
     if (disposed || clientMode() !== 'app' || space !== 'solio' || !memberShown(state) || !state.accountKey || typeof arg !== 'string') return false;
     if (prog !== SHOP || todo.open || aside || inbox.open) return false;
+    if (arg.startsWith('bot:')) return shopBotAct(arg.slice(4), payload?.values);
     const was = shopArg, wasRoom = shopRoom;
     shopArg = arg;
     let ok = false;
@@ -2417,11 +2456,13 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
   // 오늘 목록의 돈 줄(2026-12-16). 매출 장부의 오늘 요약을 읽고, 같은 길로 받은 돈과 영수증을 적는다(본체 revenue-today.cjs)
   const moneyApi = options.billingAssistant && typeof options.billingAssistant.revenue === 'function'
     ? { snapshot: (owner, input = {}) => options.billingAssistant.revenue('today', owner, input) } : null;
-  const EXTRA_API = { inspect: inspectApi, site: siteProbeApi, card: cardApi, billing: billingApi, canon: canonReadApi, collect: collectReadApi, money: moneyApi };
+  // 정해진 때에 솔리오가 스스로 한 일의 판(2026-12-17). 회차가 끝나거나 다른 창에서 바꾸면 본체가 알린다(본체 solio-bots.cjs)
+  const botsReadApi = options.solioBots && typeof options.solioBots.snapshot === 'function' ? options.solioBots : null;
+  const EXTRA_API = { inspect: inspectApi, site: siteProbeApi, card: cardApi, billing: billingApi, canon: canonReadApi, collect: collectReadApi, money: moneyApi, bots: botsReadApi };
   /* got: 이 계정의 판을 읽은 상태(ok 읽음, failed 못 읽음, none 이 판을 쓰지 않음, 빈 글 아직). 오늘 목록이 읽지 못한 원천을 센다(한 목록 설계 3-3) */
   const freshExtra = () => ({ account: undefined, snap: null, seq: 0, autoRuntime: false, got: '' });
   const EXTRA_NONE = Object.freeze(['LAUNCHER_ONLY', 'NOT_AVAILABLE', 'UNAVAILABLE']);
-  const extra = { inspect: freshExtra(), site: freshExtra(), card: freshExtra(), billing: freshExtra(), canon: freshExtra(), collect: freshExtra(), money: freshExtra() };
+  const extra = { inspect: freshExtra(), site: freshExtra(), card: freshExtra(), billing: freshExtra(), canon: freshExtra(), collect: freshExtra(), money: freshExtra(), bots: freshExtra() };
   const extraOffs = {};
   function extraAccount() { const s = machine.read(); return memberShown(s) && s.accountKey ? s.accountKey : null; }
   function extraRead(key) {
@@ -2440,8 +2481,8 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     return Promise.resolve().then(call).catch(() => null).then(r => {
       if (disposed || my !== x.seq || x.account !== account || extraAccount() !== account) return null;
       // 사이트 목록이 손상됐다는 답(BROKEN)도 판으로 넣어 콕핏과 상세 화면이 「등록 전」으로 오해하지 않게 한다
-      if (r && typeof r === 'object' && (r.ok !== false || (key === 'site' && (r.code === 'BROKEN' || r.broken === true)))) { x.snap = r; x.got = 'ok'; if (key === 'collect' && prog === SHOP) shopFeedRead(); render(); }
-      else if (r && ['SIGN_IN_REQUIRED', 'AUTH_CHANGED', 'NOT_ALLOWED'].includes(r.code)) { x.snap = null; x.got = r.code === 'NOT_ALLOWED' ? 'none' : 'failed'; render(); }
+      if (r && typeof r === 'object' && (r.ok !== false || (key === 'site' && (r.code === 'BROKEN' || r.broken === true)) || (key === 'bots' && r.code === 'STORAGE'))) { x.snap = r; x.got = 'ok'; if (key === 'collect' && prog === SHOP) shopFeedRead(); render(); }
+      else if (r && ['SIGN_IN_REQUIRED', 'AUTH_CHANGED', 'NOT_ALLOWED', 'LOGIN'].includes(r.code)) { x.snap = null; x.got = r.code === 'NOT_ALLOWED' ? 'none' : 'failed'; render(); }
       // 매출 장부는 여는 데 실패해도 UNAVAILABLE이고 까닭(message)이 함께 온다. 그때는 쓰지 않는 것이 아니라 읽지 못한 것이다
       else { const got = EXTRA_NONE.includes(r?.code) && !(key === 'money' && r.message) ? 'none' : x.snap ? 'ok' : 'failed'; if (x.got !== got) { x.got = got; render(); } }
       return r;
@@ -3006,7 +3047,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       // 저절로 도는 회차는 부르지 않는다. 답을 기다리지 않고, 답이 없어도 이 줄을 읽지 못한 것으로 세지 않는다
       if (sweeps.office.auto !== true && typeof readApi.office?.collectAct === 'function') void sweepWait(() => readApi.office.collectAct('nudge', { accountKey: account }), SWEEP_TIMING.biz, { quiet: true });
       // 처음 설정 줄을 고를 정본과 수집기 판도 다시 읽는다(메뉴 정리 2단계 4-2절). 답이 없어도 이 줄을 읽지 못한 것으로 세지 않는다
-      const side = Promise.all(['canon', 'collect', 'money'].map(k => sweepWait(() => extraRead(k), SWEEP_TIMING.biz, { quiet: true })));
+      const side = Promise.all(['canon', 'collect', 'money', 'bots'].map(k => sweepWait(() => extraRead(k), SWEEP_TIMING.biz, { quiet: true })));
       const [bo, doRes] = await Promise.all([
         readApi.bizplan ? sweepWait(() => syncRead('bizplan', { again: true, force: true }), SWEEP_TIMING.biz) : Promise.resolve(null),
         readApi.office ? sweepWait(() => deskRead({ again: true }), SWEEP_TIMING.biz) : Promise.resolve(null),
@@ -3335,9 +3376,14 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
      새 기능은 여기에 칸을 더하지 않고 지금 원천에서 줄을 낸다(6-1) */
   const opsUsable = () => !!getOpsApi() && opsAllowed() && opsStatus !== 'off';
   /* 매출 장부의 읽은 상태. 지출 원장을 읽지 못한 요약은 잔금 줄만 믿을 수 있어 partial이다 */
+  const MONEY_DAY_RETRY_MS = 60000;
+  const localDay = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   function moneyStateOf(acct) {
     const x = extra.money;
     if (!moneyApi) return 'none';
+    // 판의 오늘이 지금 날짜와 다르면(앱을 켜 둔 채 날이 바뀜) 기한 글과 지난달 정리가 어제 기준이다. 그 날짜마다 한 번 다시 읽고, 읽지 못했으면 1분이 지난 뒤 그릴 때 다시 읽는다
+    const day = localDay(now());
+    if (x.account === acct && x.got === 'ok' && typeof x.snap?.today === 'string' && x.snap.today !== day && (x.dayAsked !== acct + '|' + day || now() - x.dayAt >= MONEY_DAY_RETRY_MS)) { x.dayAsked = acct + '|' + day; x.dayAt = now(); void extraRead('money'); }
     if (x.account !== acct || !x.got) return 'loading';
     return x.got === 'none' ? 'none' : x.got === 'failed' ? 'failed' : x.snap?.broken === true ? 'partial' : 'ready';
   }
@@ -3360,6 +3406,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
         state: !loads.length ? (curAgenda ? 'ready' : agendaOn && agendaStatus === 'loading' ? 'loading' : 'none') : loads.includes('checking') ? 'loading' : lost === loads.length && !live?.queue.length && !curAgenda ? 'failed' : lost ? 'partial' : 'ready' },
       ops: { data: opsOn ? opsData : null, money: extraOf('money', state), state: joinStates(!opsOn ? 'none' : opsData ? 'ready' : opsStatus === 'error' ? 'failed' : 'loading', moneyStateOf(acct)) },
       collect: { snap: seat?.snap || null, state: typeof readApi.office?.featureSnapshot !== 'function' ? 'none' : !off ? (readLost('office') ? 'none' : 'loading') : !deskWants(off).some(seatOf) ? 'none' : seat ? 'ready' : desk.loading || desk.from !== off ? 'loading' : 'failed' },
+      bots: { snap: extraOf('bots', state) },
       setup: { canon: extraOf('canon', state), opsNoFolder: !!opsData && !String(opsData.source || '').trim(), firstrunDue: due, firstrunOpen: todo.open, planHeld: frMemo(acct)?.plan === 'none',
         state: !canonReadApi ? 'ready' : canon.account !== acct || !canon.got ? 'loading' : canon.got === 'failed' ? 'failed' : 'ready' },
       sched: { ask: !!ask, askSay: ask?.say || '', line: line.text, lineKind: line.kind, ranOnce: !neverRan(s), first: next, next },
@@ -5121,7 +5168,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
       // 같은 때 거절된 정본과 수집기 판도 한 번 더 읽는다. 오늘 목록에 읽지 못한 곳으로 남지 않게 한다
       if ((before.authStatus !== 'signed-in' || agendaStatus === 'auth') && after.authStatus === 'signed-in') {
         refreshAgendaToday();
-        for (const k of ['canon', 'collect', 'money']) if (extra[k].got === 'failed') void extraRead(k);
+        for (const k of ['canon', 'collect', 'money', 'bots']) if (extra[k].got === 'failed') void extraRead(k);
       }
     } else {
       // 솔리오 밖에서 계정이 바뀌거나 회원이 아니게 되어도 앞 계정의 답을 남기지 않는다
@@ -5144,7 +5191,7 @@ export function createOrbFaceController({ view, options = {}, env = {} } = {}) {
     // 원클릭 콕핏 01 · 04 줄이 처음부터 실제 상태를 보이게 PC 진단 · PC 사양 · 업데이트 판을 회원마다 한 번 가볍게 읽어 둔다
     if (account && pcAuditState.account !== account) { void readPcAudit(); rooms.warmCockpit?.(); }
     // 점검실 03 · 04 줄과 사무실 03 줄이 처음부터 실제 상태를 보이게 가벼운 판(메모리 판)을 회원마다 한 번 읽어 둔다. 무거운 점검은 누를 때만 돈다
-    if (account && extra.inspect.account !== account) for (const k of ['inspect', 'site', 'card', 'billing', 'canon', 'collect', 'money']) void extraRead(k);
+    if (account && extra.inspect.account !== account) for (const k of ['inspect', 'site', 'card', 'billing', 'canon', 'collect', 'money', 'bots']) void extraRead(k);
     if (!subs || !account) { render(); return; }
     if (!sol.unsubscribe && typeof subs.onChanged === 'function') {
       try {
