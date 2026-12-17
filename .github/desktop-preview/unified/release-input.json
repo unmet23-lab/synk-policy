@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.6.5",
-  "releaseId": "platform-preview-0.6.5",
-  "buildId": "20261217.2",
+  "version": "0.6.6",
+  "releaseId": "platform-preview-0.6.6",
+  "buildId": "20261217.3",
   "manifestUrl": "https://synk.im/desktop/releases/preview.json",
   "baselines": [
     {
@@ -63,10 +63,10 @@
     }
   ],
   "refreshBundledClients": {
-    "version": "0.6.5"
+    "version": "0.6.6"
   },
   "electronVersion": "44.10.0",
-  "sourceHash": "dbb55ecf0be760ce701d0929f7a96e1b50b44adbd27535d5f362f73af5a51aaa",
+  "sourceHash": "33b06344f6407d3c97de2e69b909c6809ea97da21f2177962d9dd68860842a1e",
   "sourceFiles": [
     {
       "path": "assets/bizplan/desk.jpg",
@@ -710,8 +710,8 @@
     },
     {
       "path": "renderer/office-feature-kit.mjs",
-      "bytes": 14075,
-      "sha256": "8f67dbb7faae1452fdadbd9ee983c36ace344c3f8de2bacff6bac38607cd7763"
+      "bytes": 14937,
+      "sha256": "78b44a6a728bb6c3c3995bdd0e424a22f1400584832f9542976a59a1f1fc3731"
     },
     {
       "path": "renderer/office-floor.mjs",
@@ -1305,8 +1305,8 @@
     },
     {
       "path": "renderer/solio-ops-panel.mjs",
-      "bytes": 69731,
-      "sha256": "8528aec31101dfea13f906435e7b36ea2eb1f811ff99b337a5edff7412977599"
+      "bytes": 74421,
+      "sha256": "2e406d615ba5de0521f09a5c250f062e1a5bd9a5720c19dfcbfacbe59e0223a6"
     },
     {
       "path": "renderer/solio-outcome-view.mjs",
