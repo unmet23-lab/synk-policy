@@ -1,7 +1,7 @@
 /* 오늘 할 일 1가지, AI로 시간 단축하기 — SYNK Flagship Design Floor */
 @font-face {
   font-family: "SHIFT One Task";
-  src: url(./assets/suit-one-task.woff2?v=ce92f563001f) format("woff2");
+  src: url(./assets/suit-one-task.woff2?v=0065b9962043) format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -602,10 +602,9 @@ details.tried-box summary {
   min-height: 1.5em;
   text-align: center;
 }
+/* 끝낸 일을 7일 AI 숙제(/shift/ai-homework/)로 잇는 단추 */
 .tomorrow {
   margin: 24px 0 8px;
-  font-weight: 700;
-  text-align: center;
 }
 .next-help {
   margin: 32px 0 8px;
