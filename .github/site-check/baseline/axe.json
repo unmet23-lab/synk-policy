@@ -286,5 +286,19 @@
  "/world/|desktop": {},
  "/world/|mobile": {},
  "/|desktop": {},
- "/|mobile": {}
+ "/|mobile": {},
+ "/study-abroad/mn/|desktop": {},
+ "/study-abroad/mn/|mobile": {},
+ "/study-abroad/mn/jbnu-lang/|desktop": {},
+ "/study-abroad/mn/jbnu-lang/|mobile": {},
+ "/study-abroad/mn/jbnu-ug/|desktop": {},
+ "/study-abroad/mn/jbnu-ug/|mobile": {},
+ "/study-abroad/mn/jj-ug/|desktop": {},
+ "/study-abroad/mn/jj-ug/|mobile": {},
+ "/study-abroad/mn/this-week/|desktop": {},
+ "/study-abroad/mn/this-week/|mobile": {},
+ "/study-abroad/mn/wku-lang/|desktop": {},
+ "/study-abroad/mn/wku-lang/|mobile": {},
+ "/study-abroad/mn/wku-ug/|desktop": {},
+ "/study-abroad/mn/wku-ug/|mobile": {}
 }
