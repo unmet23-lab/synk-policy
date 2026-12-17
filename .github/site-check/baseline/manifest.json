@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-17T19:15:15.272Z",
- "commit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe",
- "run": 50126705505,
+ "createdAt": "2026-12-17T20:39:48.799Z",
+ "commit": "cd9a87d5638c9130d7f515b8e445ee099cf63c0b",
+ "run": 50140165136,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -472,15 +472,15 @@
   "/en/entertainment/contents/": {
    "desktop": {
     "file": "desktop/en~entertainment~contents.jpg",
-    "sha256": "63b7d7aefee617191c67b2f02a3cf9f474ab8d49ff55586979fd69ba4db7225b",
+    "sha256": "9457758972e10369fffe70f015d12cdf34fe508cfa7bd182518a9dc74d617788",
     "cssHeight": 5047,
-    "run": 50002648576
+    "run": 50140165136
    },
    "mobile": {
     "file": "mobile/en~entertainment~contents.jpg",
-    "sha256": "651082ad1c09b80fb362e462ff20dc8e33046599105170eebb7bf853fb6058a4",
+    "sha256": "39d94c0e66a0759e2a73aa1b4ff5ab754372edef4e61f07f2f4786033af69c18",
     "cssHeight": 6054,
-    "run": 50002648576
+    "run": 50140165136
    }
   },
   "/en/entertainment/life/": {
@@ -906,43 +906,43 @@
   "/go/brief/": {
    "desktop": {
     "file": "desktop/go~brief.jpg",
-    "sha256": "7a2d4be70f280587de09566582621965b3a37b9c19ba5f46ab3d78cf8fc40219",
+    "sha256": "e4de5d8aedc759b3ba4dacfc900aa3255b5084f80000903429fa978790dfcfe0",
     "cssHeight": 1150,
-    "run": 49436664582
+    "run": 50140165136
    },
    "mobile": {
     "file": "mobile/go~brief.jpg",
-    "sha256": "5eedef2d80b6001e93f7a83e34c35906de12acbd3098d8e5e654ab2f75ecd711",
+    "sha256": "886573d431c7340622340716ce2c2b89461b679172c3c2cb234188365719a293",
     "cssHeight": 1207,
-    "run": 49436664582
+    "run": 50140165136
    }
   },
   "/go/pulse/": {
    "desktop": {
     "file": "desktop/go~pulse.jpg",
-    "sha256": "49da4491280ef82d7f2d443000fb692a2174a2ada9f29688a8bfb65f0c46eb54",
-    "cssHeight": 1229,
-    "run": 49895312232
+    "sha256": "c4fa54070ff6fb9c0fa317db3f942cd5adbf90311f74a7f302beb70f480add73",
+    "cssHeight": 1253,
+    "run": 50140165136
    },
    "mobile": {
     "file": "mobile/go~pulse.jpg",
-    "sha256": "6978c3bf7bc9a43bb4b294b6dff89c0f34c3779a868bf5962d57c03af0745fd8",
+    "sha256": "f2a9ce2595dc984bbe055326686d7e384c7817ccab5b871eb3fa8b1a92942f6e",
     "cssHeight": 1473,
-    "run": 49895312232
+    "run": 50140165136
    }
   },
   "/go/yuho/": {
    "desktop": {
     "file": "desktop/go~yuho.jpg",
-    "sha256": "8b5d1194ec7c8c85b69b22d2ea7e0d9a8f690347a4f869525d2edc83678f45d7",
+    "sha256": "d6f1e73469e0accb98a6a370fce461d71766c2dbe2fce9ef1dc4d98671ea1efb",
     "cssHeight": 1174,
-    "run": 49436664582
+    "run": 50140165136
    },
    "mobile": {
     "file": "mobile/go~yuho.jpg",
-    "sha256": "82f6a36f22f61172dad52f71849514c18aaef4c33075acdcd60a78a2ef45307c",
-    "cssHeight": 1228,
-    "run": 49436664582
+    "sha256": "dc1efb399609e65519afe75e98eebe70f1efe09b6208f2ab4cefdd3e9616edc1",
+    "cssHeight": 1207,
+    "run": 50140165136
    }
   },
   "/guides/": {
@@ -1004,15 +1004,15 @@
   "/guides/solo-ai-automation/": {
    "desktop": {
     "file": "desktop/guides~solo-ai-automation.jpg",
-    "sha256": "2de0d964abc1aee011e09704786d1b6b0b8e8708a659f2b1a7f1d826f49309dc",
-    "cssHeight": 5097,
-    "run": 49534496011
+    "sha256": "f119c14a539415aada9e479dc0ee26677c2ac309121fe903347bbfaa510b5d3d",
+    "cssHeight": 5130,
+    "run": 50140165136
    },
    "mobile": {
     "file": "mobile/guides~solo-ai-automation.jpg",
-    "sha256": "6ab1d44c384c29e5587cc4515675292489041e7df8f250bb200a7ca6d73cfd3f",
-    "cssHeight": 5084,
-    "run": 49534496011
+    "sha256": "56538e2322a9158aef842471617064cce7fde0c65df8760c5569e5cb742a1d39",
+    "cssHeight": 5140,
+    "run": 50140165136
    }
   },
   "/guides/topik-4-study-roadmap/": {
