@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-16T21:09:25.118Z",
- "commit": "bfb25e57d33ff454cf0ce7d61c734cbe68237f32",
- "run": 49895312232,
+ "createdAt": "2026-12-17T03:37:22.246Z",
+ "commit": "0c45dcfb202c1797909bc70a96e1023a40d48927",
+ "run": 49963739966,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -142,9 +142,9 @@
    },
    "mobile": {
     "file": "mobile/ai~owners~desk.jpg",
-    "sha256": "f399b37954deb990fd456d9516c4cded205d0149ae090e5084cb83b0efbf0634",
+    "sha256": "d68c7adacea8c42a4376d6dc8dc46a896eb215aaa4daf3db83ac25b16fe9dd94",
     "cssHeight": 844,
-    "run": 49895312232
+    "run": 49963739966
    }
   },
   "/ai/owners/first/": {
@@ -1382,15 +1382,15 @@
   "/prompts/": {
    "desktop": {
     "file": "desktop/prompts.jpg",
-    "sha256": "874693f739aa66dae77d91a204740199f8ff9a4d913962d7d5add55fdae21e25",
-    "cssHeight": 60825,
-    "run": 49534496011
+    "sha256": "a3c5caacabd3aad027e210266bf3a2216565f96a67053ef433c134dd31703705",
+    "cssHeight": 62627,
+    "run": 49963739966
    },
    "mobile": {
     "file": "mobile/prompts.jpg",
-    "sha256": "49220e5c5569e534930ed000433a3b4e2f88cf52ee1e7684c7a6a767628edab4",
-    "cssHeight": 91888,
-    "run": 49534496011
+    "sha256": "ae67f815ef6acac04e13f327b0797d2d8a3fb7acfaa2bca8f6c4f407005aec01",
+    "cssHeight": 94194,
+    "run": 49963739966
    }
   },
   "/pulse/": {
@@ -1802,15 +1802,15 @@
   "/world/drama/": {
    "desktop": {
     "file": "desktop/world~drama.jpg",
-    "sha256": "f0e7351530cbfbf4f0647da1a650fb5b415098b979a4c58ddf1572062cf146f5",
+    "sha256": "58fecfafe05434766bbef9e07d2dc72b62593c5873733a2cb2d4344181ec51bf",
     "cssHeight": 900,
-    "run": 49436664582
+    "run": 49963739966
    },
    "mobile": {
     "file": "mobile/world~drama.jpg",
-    "sha256": "ec4c346a86655a7aebd823eacb057fccdce61293b7093f79fa609df1d2fa2f05",
+    "sha256": "28b9dd54338204c4ce0335028a8d6ba84c4db67dcd755436be8b537e4ec16bf9",
     "cssHeight": 844,
-    "run": 49436664582
+    "run": 49963739966
    }
   },
   "/world/entry-check/": {
