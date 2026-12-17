@@ -1,19 +1,19 @@
 {
-  "version": "0.9.4",
+  "version": "0.9.5",
   "notes": "",
-  "pub_date": "2026-12-17T02:43:13Z",
+  "pub_date": "2026-12-17T08:51:38Z",
   "platforms": {
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcEJ0ZHVHTnhRNUJuQnhTbVRobzl3VTRqd1h0S1grU3NTU2NPNitybWRBcVNicDF5OUg0WG9lRTkxSTBvMnhpQ08xaDlrcEUrY042RjFPamtmN3VIaHRtTTZSU3FSeWdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDc1MzkzCWZpbGU6U3lua1dvcmtCYWNrdXAtMC45LjQtc2V0dXAuZXhlCXZlcnNpb246MC45LjQKNzR4V3kzUEQ3alN6cTd1RzlSTE5lckN0R3lpMkw2d2x4ajlOeGEyVFFTeTNJM0l5N0RXVFZJcU5WRndNWDAxQ2g2ZDVwUUhqQ3FXQUtvUWdpUTA4RGc9PQo=",
-      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/workbackup-0.9.4/SynkWorkBackup-0.9.4-setup.exe",
-      "size": 38283926,
-      "sha256": "fc03e26d59ae90425c4ae4e298d2a85dc7a1cbe931ad63f2e3c77df319b07981"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcEJ0ZHVHTnhRNUgrTlhBUThSazhHT0RPeC9kRDUyalhrWFZFbWVDV1N0SXZwRFpnSVcreTlCVUprQmxpK1pnY25mK1gvWmtPbXJKK2lHcjFiOXRVQklnZE51d0ZZc3dzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDk3NDk4CWZpbGU6U3lua1dvcmtCYWNrdXAtMC45LjUtc2V0dXAuZXhlCXZlcnNpb246MC45LjUKRzBPc1NIWHNkakZKaVNQV0d1QnlZc1dNVmswM3FIUU9VbFpHUnFUUDc3VlJqNnRnN1JzNzlTa3ZOVXdxUWZkbDRWR3ZIdkpoWU5QSnppcUg4bnVHQ2c9PQo=",
+      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/workbackup-0.9.5/SynkWorkBackup-0.9.5-setup.exe",
+      "size": 38292869,
+      "sha256": "347f5025547b55a45bf14b795964e6f8ea5dde94f37d1db98b8d9ba3406f4aa4"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcEJ0ZHVHTnhRNUJuQnhTbVRobzl3VTRqd1h0S1grU3NTU2NPNitybWRBcVNicDF5OUg0WG9lRTkxSTBvMnhpQ08xaDlrcEUrY042RjFPamtmN3VIaHRtTTZSU3FSeWdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDc1MzkzCWZpbGU6U3lua1dvcmtCYWNrdXAtMC45LjQtc2V0dXAuZXhlCXZlcnNpb246MC45LjQKNzR4V3kzUEQ3alN6cTd1RzlSTE5lckN0R3lpMkw2d2x4ajlOeGEyVFFTeTNJM0l5N0RXVFZJcU5WRndNWDAxQ2g2ZDVwUUhqQ3FXQUtvUWdpUTA4RGc9PQo=",
-      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/workbackup-0.9.4/SynkWorkBackup-0.9.4-setup.exe",
-      "size": 38283926,
-      "sha256": "fc03e26d59ae90425c4ae4e298d2a85dc7a1cbe931ad63f2e3c77df319b07981"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTcEJ0ZHVHTnhRNUgrTlhBUThSazhHT0RPeC9kRDUyalhrWFZFbWVDV1N0SXZwRFpnSVcreTlCVUprQmxpK1pnY25mK1gvWmtPbXJKK2lHcjFiOXRVQklnZE51d0ZZc3dzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDk3NDk4CWZpbGU6U3lua1dvcmtCYWNrdXAtMC45LjUtc2V0dXAuZXhlCXZlcnNpb246MC45LjUKRzBPc1NIWHNkakZKaVNQV0d1QnlZc1dNVmswM3FIUU9VbFpHUnFUUDc3VlJqNnRnN1JzNzlTa3ZOVXdxUWZkbDRWR3ZIdkpoWU5QSnppcUg4bnVHQ2c9PQo=",
+      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/workbackup-0.9.5/SynkWorkBackup-0.9.5-setup.exe",
+      "size": 38292869,
+      "sha256": "347f5025547b55a45bf14b795964e6f8ea5dde94f37d1db98b8d9ba3406f4aa4"
     }
   }
 }
