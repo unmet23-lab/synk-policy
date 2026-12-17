@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-17T07:12:23.524Z",
- "commit": "c0186d815a4d05dc95a36ee794a6ca26ef5e85fa",
- "run": 49993478892,
+ "createdAt": "2026-12-17T08:27:59.461Z",
+ "commit": "88dc0c0c1df5631004b7bca26695c0af32ecc130",
+ "run": 50002648576,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -10,15 +10,15 @@
   "/": {
    "desktop": {
     "file": "desktop/home.jpg",
-    "sha256": "a1b7a481494585f4c0e88b99e885bb8c3de51f04b247a154fd59316bf6a2cf13",
+    "sha256": "110acc22f6ebeb7b2b11691ea915f9f18f571cc556536581d54710ecf0d8e942",
     "cssHeight": 3869,
-    "run": 49715863089
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/home.jpg",
-    "sha256": "778ea7e86cbb641cd213abdb9ca073bc04daa4865ba30c2b04c188ae6600129e",
+    "sha256": "00b1607c0f371e51f1eed4acc45c4a877e5f47d3c95609020c230ef28aae5a6f",
     "cssHeight": 4625,
-    "run": 49715863089
+    "run": 50002648576
    }
   },
   "/account/": {
@@ -38,15 +38,15 @@
   "/ai/": {
    "desktop": {
     "file": "desktop/ai.jpg",
-    "sha256": "d063a8c192ded532f459dc80f05a3be61008bc5edd30d14bf402d8049cf4c06d",
+    "sha256": "3fc64b0533a6e4e5cfcf9bae2fd2007bf022058feb9e0a8c99c6d6bae2b924aa",
     "cssHeight": 12714,
-    "run": 49895312232
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/ai.jpg",
     "sha256": "a8fc15012fc0d7a9a5aa7c91f1176cf45381574102e765949e37e37946329958",
     "cssHeight": 15926,
-    "run": 49895312232
+    "run": 50002648576
    }
   },
   "/ai/book/": {
@@ -304,15 +304,15 @@
   "/community/": {
    "desktop": {
     "file": "desktop/community.jpg",
-    "sha256": "293a897b337048f26df2ebc4986ba71e20459ad9e8f94b5b500c196aeb084226",
+    "sha256": "48be5468960fe452d6f1e713ff6c2be3fdfbd7390aac739450fe4de41cb170f5",
     "cssHeight": 4063,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/community.jpg",
-    "sha256": "9fec002abd8eefbc6f1780f27a0ed7466bd72ded908321bf48974d17356913b8",
+    "sha256": "6c3763b59038654a16cdec50ed7223ad2ada21e7c0d04caa6a6f812d98d9d2f5",
     "cssHeight": 3998,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/data-deletion/": {
@@ -346,29 +346,29 @@
   "/en/": {
    "desktop": {
     "file": "desktop/en.jpg",
-    "sha256": "4e62cff143069d5c4bb71606532059786abb7213adddc1b165aa5d796e8139ac",
+    "sha256": "1ec137d8bf551e9665a9cfd932ea9fa6eb9cf16872d8c7171d1fb43a06d73e23",
     "cssHeight": 3496,
-    "run": 49715863089
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en.jpg",
-    "sha256": "340a282c8314cab87eaf046b64106a0c6de4de5609bd0b2da286ebe7e3782919",
+    "sha256": "63ee0a2b8d101c84b781e35519f87c4918ff8a372221febd4f25fa9b70a97087",
     "cssHeight": 4194,
-    "run": 49895312232
+    "run": 50002648576
    }
   },
   "/en/ai/": {
    "desktop": {
     "file": "desktop/en~ai.jpg",
-    "sha256": "681c0fa91c69c91cb3964163ce75413a9d0e97c80994c4ac342e506616ac87ab",
+    "sha256": "1564416287065a33b0a683b9639f3cf41ccdc3c82b5857be752597f45622ba04",
     "cssHeight": 12017,
-    "run": 49895312232
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~ai.jpg",
     "sha256": "a5b80dc36e8ee908c8be48b09f87f6bc0bcae52c86144a17f19ffd8e98c864e8",
     "cssHeight": 15613,
-    "run": 49895312232
+    "run": 50002648576
    }
   },
   "/en/atlas/": {
@@ -402,15 +402,15 @@
   "/en/community/": {
    "desktop": {
     "file": "desktop/en~community.jpg",
-    "sha256": "112c0eadcf91fd82f26146a4e24f60429d78e71ee4846247585de82ee45c41b5",
+    "sha256": "31bd94792304fc29fbd42ad8fa7dae7f8e87b694d50f93b3fe35d4a077cb891b",
     "cssHeight": 4098,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~community.jpg",
-    "sha256": "207d343b93dde12837867b60b3b7e601f7ba93bb48da2d135129aac3e3ce33f3",
+    "sha256": "7752d1163e1ade36161db5dff9ba0b7ba45ef6d9e92eef991194d1fb8edaa026",
     "cssHeight": 4310,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/en/diagnosis/": {
@@ -430,15 +430,15 @@
   "/en/entertainment/": {
    "desktop": {
     "file": "desktop/en~entertainment.jpg",
-    "sha256": "c691eaca646ccd8e07def6093c3e4525df46874fc80f5b59bd5c6842c4e7f273",
+    "sha256": "b78425bc1231d2a1bdb959d07f15f0b7a83bd08f01776adc7bc3937b486748eb",
     "cssHeight": 4544,
-    "run": 49715863089
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~entertainment.jpg",
-    "sha256": "5cecef849b43ab185f06e64fb68c9a2e67ca426407ed90bb2e8efb2b89c7f02a",
+    "sha256": "99394639165030ea111e0df25857f39816fd071070de3b27cda2b59f4752a282",
     "cssHeight": 4866,
-    "run": 49715863089
+    "run": 50002648576
    }
   },
   "/en/entertainment/academy/": {
@@ -458,43 +458,43 @@
   "/en/entertainment/artist/": {
    "desktop": {
     "file": "desktop/en~entertainment~artist.jpg",
-    "sha256": "3bf6cf33a4e536371fb208ebc71b92a09d7a26e75c32cec1bd281ddf7d0968a7",
+    "sha256": "dfbd0006edea3da35e20040196938a2ce487c165c23a3c4738f2838606f5b43e",
     "cssHeight": 9819,
-    "run": 49819886004
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~entertainment~artist.jpg",
     "sha256": "46965225f427df883c0f826f15862a67de6116b317fbedc657d7df34c883b5e4",
     "cssHeight": 10525,
-    "run": 49819886004
+    "run": 50002648576
    }
   },
   "/en/entertainment/contents/": {
    "desktop": {
     "file": "desktop/en~entertainment~contents.jpg",
-    "sha256": "a207bec9f2f82a0d481aa6499506a4a98c908a326c23d26451634e34fdfb2d6e",
-    "cssHeight": 5074,
-    "run": 49534496011
+    "sha256": "63b7d7aefee617191c67b2f02a3cf9f474ab8d49ff55586979fd69ba4db7225b",
+    "cssHeight": 5047,
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~entertainment~contents.jpg",
-    "sha256": "9680525fb4f280ed77e1e466d97d1ee38fc87ea23ddb9663329581bb11477fdb",
+    "sha256": "651082ad1c09b80fb362e462ff20dc8e33046599105170eebb7bf853fb6058a4",
     "cssHeight": 6054,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/en/entertainment/life/": {
    "desktop": {
     "file": "desktop/en~entertainment~life.jpg",
-    "sha256": "a491402b7826a46289a0b86a925b04a9df8c1fb01c9584e4ec5fb1ccb6beead6",
-    "cssHeight": 4314,
-    "run": 49534496011
+    "sha256": "f86e7c7454454c623766ac093bf4aeaf816ed444d576adcb9fe8700d5f928fe0",
+    "cssHeight": 4343,
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~entertainment~life.jpg",
-    "sha256": "3b80767f1d73f0cd4b75227f43731fe0bc8314be0b4a82c52438ee27a223529a",
+    "sha256": "d08ec188683d8bc647a4323a807070d14e90639f1558f4e211e2b447f6d2da11",
     "cssHeight": 5851,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/en/entertainment/marketing/": {
@@ -514,29 +514,29 @@
   "/en/founder/": {
    "desktop": {
     "file": "desktop/en~founder.jpg",
-    "sha256": "ee4ffc4f901414c891749dceb37e5bbb60522e4c8a4cb456f6c0d2d3c986a2ac",
-    "cssHeight": 7799,
-    "run": 49715863089
+    "sha256": "321ea669535148c9d8b78a96e070b4bb22d86fe45ca6d35e708fefa7ed5a285b",
+    "cssHeight": 7775,
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~founder.jpg",
-    "sha256": "0457908a014e9b7fd24dd8cffc7bb0bfb2dfa3d7a2dd024972f836ac65d95323",
-    "cssHeight": 10245,
-    "run": 49715863089
+    "sha256": "3944c40834c75c2b312659f0129a4ce131d2af19befa7fc6eb1198d0a4114dd5",
+    "cssHeight": 10296,
+    "run": 50002648576
    }
   },
   "/en/guides/": {
    "desktop": {
     "file": "desktop/en~guides.jpg",
-    "sha256": "f596ae8f3b75ce643b63c6638f1f9972c97d1ffb9ccf72e90244102171abc491",
+    "sha256": "b13e9da1f5972d31bf2312f6a47c701336f0eb79d14cfa1e7e02d265b8a0ceef",
     "cssHeight": 2952,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~guides.jpg",
-    "sha256": "643572115c277b7a89ff050d6bc79fea85628f73fb9fd472f8a93811736f51fb",
+    "sha256": "c60ec48d1ec206e9fe1c12c93e0cc56afeb188877be1f0ad14044b5660546bb1",
     "cssHeight": 3333,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/en/guides/ai-video-ad-cost/": {
@@ -570,15 +570,15 @@
   "/en/guides/korea-study-cost-checklist/": {
    "desktop": {
     "file": "desktop/en~guides~korea-study-cost-checklist.jpg",
-    "sha256": "6d07e72a84ad115f61b79a5fa2de98e24976504653792c27c69e171e797cfd9a",
+    "sha256": "d97528e5d1995a805c18ad8bfb75827cf85b75164234605d26ff7c8aca37b7c9",
     "cssHeight": 5279,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~guides~korea-study-cost-checklist.jpg",
-    "sha256": "4ed5fd763530e6bad2882895fc9cf1383a9b07d201803c72b2d04e6cc4db9b4c",
+    "sha256": "94f1addcc0e6811f479478ae2f06202b6d1cdaa56b6c2769ef4ed86885186b25",
     "cssHeight": 5604,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/en/guides/solo-ai-automation/": {
@@ -598,43 +598,43 @@
   "/en/guides/topik-4-study-roadmap/": {
    "desktop": {
     "file": "desktop/en~guides~topik-4-study-roadmap.jpg",
-    "sha256": "94c1f66d27b1469f29245887cd398ebb6287eeaccd33e834da9e4984969dc062",
-    "cssHeight": 5221,
-    "run": 49534496011
+    "sha256": "cc26c7429b0330986e9ba92fd15e7601bb1c6d866de5bf657c73089abdc69bdc",
+    "cssHeight": 5160,
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~guides~topik-4-study-roadmap.jpg",
-    "sha256": "0253d3688a36b84714d0dd75be535fb5c4a4dafc089ec1db89f9a1697406d50f",
-    "cssHeight": 5333,
-    "run": 49534496011
+    "sha256": "d2b23845d4515a3f678fceac6754dd5659ae6289288cf02b2ec42813e349838d",
+    "cssHeight": 5303,
+    "run": 50002648576
    }
   },
   "/en/job/": {
    "desktop": {
     "file": "desktop/en~job.jpg",
-    "sha256": "776996f913df75162c4ceca52bb8775c4af3c077bc9cdc886073c398d01198ea",
+    "sha256": "0d53a9ee75817caaee52d4456e40c1953e5a9c136c5ca0a1a82c304d134a0ada",
     "cssHeight": 3989,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~job.jpg",
-    "sha256": "40c2ee9d84fcede687615a4a158914e089670837be596eda248d0acea328963c",
+    "sha256": "b63c14ed85f12ca5999e656de33dd5d4a007d7726ff8a307c0794c4d722be071",
     "cssHeight": 5858,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/en/korean/": {
    "desktop": {
     "file": "desktop/en~korean.jpg",
-    "sha256": "eb62ba45debd9acc7646e8af1ced7cd8a35d7b7309fea404d078235ac5a5bfb0",
+    "sha256": "c65f4ce70fb40d8bec1b15769de290840f4d1e62aad536ae60fa021855bc5079",
     "cssHeight": 6625,
-    "run": 49895312232
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~korean.jpg",
-    "sha256": "531ed68a6d1eb4425717d1fcd4a3b3b72288ecb32b2be69a290bfeb71eb38c08",
+    "sha256": "70928e67ab9f5964546e91bda1a35cc2df9780868e75ad35cd44a9a1d1448bbb",
     "cssHeight": 8033,
-    "run": 49895312232
+    "run": 50002648576
    }
   },
   "/en/lab/": {
@@ -752,29 +752,29 @@
   "/en/study-abroad/": {
    "desktop": {
     "file": "desktop/en~study-abroad.jpg",
-    "sha256": "cbaa115e7e1a9b75b2e4a019cfacd9de3e2491f8b6f3b6e1d510ad15197ccfda",
+    "sha256": "faad57cb1bbd5f3404a1b71d654b420a36aceb4ff5a27f8bbea5c36a426b4b66",
     "cssHeight": 5005,
-    "run": 49790733925
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/en~study-abroad.jpg",
-    "sha256": "7cc46ce742278963c8b764d7e97339d7159b1a860fef6dd91b80dbd130246fd0",
-    "cssHeight": 6492,
-    "run": 49790733925
+    "sha256": "afaffcb3fd62e8bffc8c3cb36b92c12fcea24130d6b1d7af22bf20cedeff0304",
+    "cssHeight": 6517,
+    "run": 50002648576
    }
   },
   "/entertainment/": {
    "desktop": {
     "file": "desktop/entertainment.jpg",
-    "sha256": "32d6e3687a123f4a650ac3a7daaf342a57096b8c5427b670130d1be676571edf",
+    "sha256": "0fb124768f6c4de53b27ff3c7a1737f2ce2d63c72843b3f3d1ed805a75ff0b99",
     "cssHeight": 4605,
-    "run": 49715863089
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/entertainment.jpg",
-    "sha256": "87d69cf12cddff9684c240a91192031d849d6dc521255e86a01e6f7119dab18f",
+    "sha256": "7859f016fa3b38b3ea149885b694b76e41f13dc47be6f3200c9a9cebb7f47ef8",
     "cssHeight": 4768,
-    "run": 49715863089
+    "run": 50002648576
    }
   },
   "/entertainment/academy/": {
@@ -794,43 +794,43 @@
   "/entertainment/artist/": {
    "desktop": {
     "file": "desktop/entertainment~artist.jpg",
-    "sha256": "45d900c18b1598e155fa2fb6fd1fc809543b332ece32c8e3864d86fd12b6ff68",
+    "sha256": "306f236af909036a0cae12afb39b398a64c65775fb530e9dd49b11e636451164",
     "cssHeight": 9118,
-    "run": 49819886004
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/entertainment~artist.jpg",
-    "sha256": "232d2e824b06fcba0759c4f1db17947dd524d8fa3b807b243031207d773828fa",
+    "sha256": "d5d9706b668e9d39c6809bdcacba45091c14c9da9c4825a397497f2f4fa62de8",
     "cssHeight": 9373,
-    "run": 49819886004
+    "run": 50002648576
    }
   },
   "/entertainment/contents/": {
    "desktop": {
     "file": "desktop/entertainment~contents.jpg",
-    "sha256": "d8d6d06e66d8ac8cad527a672e47c021424daa7b02a6e8456dc5dd5ddeb6d18c",
+    "sha256": "af0f3671ebb71e99f6b95f142686a398a062ac0fcf78dba805a4a31cd9b9c948",
     "cssHeight": 4025,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/entertainment~contents.jpg",
-    "sha256": "d7401c7d13a0c4ccaa528bde047a021c043ea85d07c1646ed3b711f2b3c655ee",
+    "sha256": "7887c5504ecb4e489c9cc24efc79e2a36924cbff7711b60648dfe7d876137860",
     "cssHeight": 5042,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/entertainment/life/": {
    "desktop": {
     "file": "desktop/entertainment~life.jpg",
-    "sha256": "1ab8596c116a97fde17634635afcd5aa50b05a57104cf0a3577fdff8e1e984e2",
+    "sha256": "fabbb0c014aed76a05b1e7bd357c819d9bcb022e2eedcf736f5aca3328646d17",
     "cssHeight": 4222,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/entertainment~life.jpg",
-    "sha256": "b0f766f7ef291fee535b4f78a0a4b5492673972e19d5f632114456a31c7b7d4b",
-    "cssHeight": 5616,
-    "run": 49534496011
+    "sha256": "fc704f6318417a83eafd7e521a07f360fe3aa24702e96d296b087b514ad2e29c",
+    "cssHeight": 5565,
+    "run": 50002648576
    }
   },
   "/entertainment/marketing/": {
@@ -864,15 +864,15 @@
   "/founder/": {
    "desktop": {
     "file": "desktop/founder.jpg",
-    "sha256": "6b508070fccecab61d1e32793264501034510702fab0b06a3abc2085ef3a2bd5",
+    "sha256": "4cd34ed6527368e5aa800eb262789fbb11e974e9071f24714d9a82c827308428",
     "cssHeight": 7695,
-    "run": 49715863089
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/founder.jpg",
-    "sha256": "967829f04e4ab161dd0397cc9accfd304369ac59c82a925a0aef2d977d4a5ffc",
-    "cssHeight": 10008,
-    "run": 49715863089
+    "sha256": "78123c6b17abc8cb6d77fde9659581606d518ea286b152220e6688058b0c10de",
+    "cssHeight": 10033,
+    "run": 50002648576
    }
   },
   "/genie/": {
@@ -948,15 +948,15 @@
   "/guides/": {
    "desktop": {
     "file": "desktop/guides.jpg",
-    "sha256": "c8edaa25199e1612c1d0185380f76bb5cf3d0dafd2bb13cc2ff8b1ac14c89995",
+    "sha256": "336d14aec619d52406bb6a5c83594a0175a301cc35c8f735a8df94be530a2f2d",
     "cssHeight": 2871,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/guides.jpg",
-    "sha256": "9c282b50f98be2b99acbdb160251f39483ec0360c67842bd666b88381dffac6d",
+    "sha256": "f9f7f25879427668518ebb9f9ca107516af3801937095b78f23e15c335c8c9c8",
     "cssHeight": 3072,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/guides/ai-video-ad-cost/": {
@@ -990,15 +990,15 @@
   "/guides/korea-study-cost-checklist/": {
    "desktop": {
     "file": "desktop/guides~korea-study-cost-checklist.jpg",
-    "sha256": "baa6812e9db9f33edd00fb0444bb17c9c5ee0671f383da0c15f4c9cef632c956",
-    "cssHeight": 4985,
-    "run": 49534496011
+    "sha256": "aa364899ce93d9f52949cd5003660366d698557a8e63a57d6cb2df5a42c1587e",
+    "cssHeight": 5043,
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/guides~korea-study-cost-checklist.jpg",
-    "sha256": "df3ff55d88195c5daf0c7682b665c1425a5f4ef348fa873b14547dc3d48f7013",
+    "sha256": "40daa8c25dd3f4420d4f00cbcd5b3b02cb471a643a0749210964cb0946b831b0",
     "cssHeight": 4858,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/guides/solo-ai-automation/": {
@@ -1018,43 +1018,43 @@
   "/guides/topik-4-study-roadmap/": {
    "desktop": {
     "file": "desktop/guides~topik-4-study-roadmap.jpg",
-    "sha256": "29e2da11eaf3b6f6dd5cdb5c94c482289c16d9a7676d7a5cbf3091693a1d6334",
+    "sha256": "fe835697045d2ac07a76746a974db04381d652d60d43eed13600b0978966006c",
     "cssHeight": 5039,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/guides~topik-4-study-roadmap.jpg",
-    "sha256": "1d6541e51332b412bacca11ef428fb4e6e5b6f224c1bef61885092ffdeed22b7",
+    "sha256": "401bcdc447537c41d6c551e98ea7fdf366d4f460cf40f08f4a63f7ac161278ef",
     "cssHeight": 4810,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/job/": {
    "desktop": {
     "file": "desktop/job.jpg",
-    "sha256": "7ed1cd38c2a40061fb1f1963e5fadc4c0d2b408bf1d4c539ad3e8251ea5e91e7",
+    "sha256": "13c418ec370365113f4118f559a6b74ea089ada5f2d91291916876e022e444bf",
     "cssHeight": 3858,
-    "run": 49534496011
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/job.jpg",
-    "sha256": "f9c9e9f44ced8cec5e02e12e005e4e42d00faae552188c69ca485bf9f3eb2c98",
+    "sha256": "5fa385b5b38496c15f6ac319febd1f34718544908925a6228f4f7ea68ffd3798",
     "cssHeight": 5647,
-    "run": 49534496011
+    "run": 50002648576
    }
   },
   "/korean/": {
    "desktop": {
     "file": "desktop/korean.jpg",
-    "sha256": "4ef6e907d00152f2e1fb89212680d1e847d398102f94380ebb4cf1adf8c04678",
+    "sha256": "f0240ec4a548aa24e0899bfe3583a4f2fed9f4fc419bbe8948e83f8f9c97892e",
     "cssHeight": 6463,
-    "run": 49895312232
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/korean.jpg",
-    "sha256": "b073ecfc6269456f0561a49e1759d4e469a8a816c8f90509d29b91b50e614844",
+    "sha256": "eb1c8762566556f895456f969226074e2d700ead869edb9936b07359ecdb48f1",
     "cssHeight": 7505,
-    "run": 49895312232
+    "run": 50002648576
    }
   },
   "/korean/idioms/": {
@@ -1438,15 +1438,15 @@
   "/reserve/": {
    "desktop": {
     "file": "desktop/reserve.jpg",
-    "sha256": "86b0c2f9ceeadcdabc067863e30ccccb5004b6d14c9160bedd9377fb3852618c",
+    "sha256": "8485a75ded29a98cb8db3d89a9adda55c42928e007fb1d59af0c33dbb169f317",
     "cssHeight": 4148,
-    "run": 49436664582
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/reserve.jpg",
-    "sha256": "28d908f1e17c0de229c09175e6ce0aaeed976b210406253567e8b028dfe8fc7a",
+    "sha256": "ce2ceaedd9af7fabdd910bad046ccd98b2de4dd20c9ee3e07f6854b5aeb074ac",
     "cssHeight": 4771,
-    "run": 49436664582
+    "run": 50002648576
    }
   },
   "/reserve/path/": {
@@ -1480,15 +1480,15 @@
   "/reserve/solio/": {
    "desktop": {
     "file": "desktop/reserve~solio.jpg",
-    "sha256": "a23b4fba0d6f8b8c06982bbfb3c60487507f72e202db54c958239854ec52e68a",
+    "sha256": "eaa94c42574581ae59dafd4e8b552fff7a5c1bcaf9528675802127ec4b2495db",
     "cssHeight": 1341,
-    "run": 49436664582
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/reserve~solio.jpg",
     "sha256": "4c33f18fa5032db3db78de2065b71ca2229d4341c96d473d52b02bbf668dee75",
     "cssHeight": 1308,
-    "run": 49436664582
+    "run": 50002648576
    }
   },
   "/rl/": {
@@ -1676,15 +1676,15 @@
   "/study-abroad/": {
    "desktop": {
     "file": "desktop/study-abroad.jpg",
-    "sha256": "f8af7e86a5991f2c38d64108aaf3a234f47fe953797599c7ed91a36b0d0ec523",
+    "sha256": "bcfaf6ee956717abf2397c73aae0b27c5721e2eea876ca5a450802f41fa90a38",
     "cssHeight": 4832,
-    "run": 49790733925
+    "run": 50002648576
    },
    "mobile": {
     "file": "mobile/study-abroad.jpg",
-    "sha256": "ee1d78c211651efaceb227efbf9f25ada4dd7abcecb0a7770dccd17ef9fb2e4b",
+    "sha256": "85a7ea17afb1e261b3188dba5acfce073119835b7c02007ac9358be113fa98df",
     "cssHeight": 5893,
-    "run": 49790733925
+    "run": 50002648576
    }
   },
   "/study-abroad/check/": {
