@@ -5734,7 +5734,7 @@ var PAUSE_CODES = /* @__PURE__ */ new Set(["PATH_STUDY_UNAVAILABLE", "INVALID_AC
 var clone2 = (v) => v == null ? null : JSON.parse(JSON.stringify(v));
 var stamp = (d) => (d instanceof Date ? d : new Date(d)).toISOString();
 function createStudyAccount({ request, storage = globalThis.sessionStorage, onChange = () => {
-}, syncFactory = createDocumentSync, now = () => /* @__PURE__ */ new Date() } = {}) {
+}, syncFactory = createDocumentSync, now = () => /* @__PURE__ */ new Date(), sent: sentConsents = /* @__PURE__ */ new Map() } = {}) {
   if (typeof request !== "function") throw new TypeError("PATH study request required");
   let sync = null, accountId = null, epoch = 0;
   let doc2 = null, phase = "closed", status = { status: "closed", pending: false, error: null, localDrafts: [] };
@@ -5746,12 +5746,28 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   let orphan = null;
   let giving = null, renewing = null;
   let removing = null;
-  const sentConsents = /* @__PURE__ */ new Map();
   const remember = (id, sent) => {
     if (!sentConsents.has(id)) sentConsents.set(id, /* @__PURE__ */ new Set());
     sentConsents.get(id).add(sent);
   };
   const sentHere = (id, consent) => !!consent && !!sentConsents.get(id)?.has(typeof consent === "string" ? consent : JSON.stringify(consent));
+  const forget = (id, gone) => {
+    const set = sentConsents.get(id);
+    if (!set) return;
+    for (const s of gone) set.delete(s);
+    if (!set.size) sentConsents.delete(id);
+  };
+  const forgetBefore = (id, revision2) => {
+    const set = sentConsents.get(id);
+    if (!set || !Number.isSafeInteger(revision2)) return;
+    forget(id, [...set].filter((s) => {
+      try {
+        return !(JSON.parse(s).base >= revision2);
+      } catch {
+        return true;
+      }
+    }));
+  };
   let server = null;
   let unresolved = false;
   const working = /* @__PURE__ */ new Set();
@@ -5819,6 +5835,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
       throw error;
     }
     if (my === epoch) server = reply?.ok === true && Number.isSafeInteger(reply.revision) ? { revision: reply.revision, consent: reply.state?.consent ?? null } : null;
+    if (my === epoch && server && accountId) forgetBefore(accountId, server.consent ? server.consent.base : server.revision);
     return reply;
   };
   function wipe(id) {
@@ -5834,7 +5851,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     }
   }
   const DRAFT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, DRAFT_MAX_BYTES = 4 * 1024 * 1024 + 32768;
-  function readDrafts(id) {
+  function readDrafts(id, strict = false) {
     if (!id || !storage) return [];
     const head4 = STUDY_CACHE_PREFIX + encodeURIComponent(id), out = [];
     try {
@@ -5844,18 +5861,32 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
         if (k === head4 || typeof k === "string" && k.startsWith(head4 + ":draft:")) keys.push(k);
       }
       for (const key of keys.sort()) {
+        let raw;
         try {
-          const raw = storage.getItem(key);
+          raw = storage.getItem(key);
+        } catch {
+          if (strict) return null;
+          continue;
+        }
+        try {
           if (typeof raw !== "string" || new TextEncoder().encode(raw).byteLength > DRAFT_MAX_BYTES) continue;
           const c = JSON.parse(raw), uuid = typeof c?.draftId === "string" && DRAFT_UUID.test(c.draftId);
           if (c?.version !== 1 || c.accountId !== id || c.pending !== true) continue;
           if (uuid ? key !== head4 + ":draft:" + c.draftId || typeof c.createdAt !== "string" || !Number.isFinite(Date.parse(c.createdAt)) : c.draftId !== void 0 || key !== head4) continue;
           if (c.baseRevision !== null && !(Number.isSafeInteger(c.baseRevision) && c.baseRevision >= 0)) continue;
-          out.push({ key, id: uuid ? c.draftId : "legacy", at: typeof c.createdAt === "string" ? c.createdAt : "", base: c.baseRevision, state: validateStudyDocument(c.state, { allowEmpty: true }) });
+          out.push({
+            key,
+            id: uuid ? c.draftId : "legacy",
+            at: typeof c.createdAt === "string" ? c.createdAt : "",
+            base: c.baseRevision,
+            state: validateStudyDocument(c.state, { allowEmpty: true }),
+            group: JSON.stringify({ baseRevision: c.baseRevision, state: c.state })
+          });
         } catch {
         }
       }
     } catch {
+      if (strict) return null;
     }
     return out;
   }
@@ -5878,6 +5909,28 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     for (const d of readDrafts(id)) if (pick2(d.state, d.base) && (!best || newer(d, best))) best = d;
     return best;
   }
+  function relist(id, before) {
+    const listed = Array.isArray(status.localDrafts) ? status.localDrafts : [];
+    if (!id || !listed.length) return;
+    const after2 = readDrafts(id, true);
+    if (!after2) return;
+    const left = /* @__PURE__ */ new Map();
+    for (const d of after2) if (!left.has(d.group)) left.set(d.group, d);
+    const was = new Map(before.map((d) => [d.id, d.group])), matched = /* @__PURE__ */ new Set(), kept = [], unknown = [];
+    for (const item4 of listed) {
+      if (!was.has(item4?.id)) {
+        unknown.push(item4);
+        continue;
+      }
+      const group = was.get(item4.id), copy = left.get(group);
+      if (!copy || matched.has(group)) continue;
+      matched.add(group);
+      kept.push(copy.id === item4.id ? item4 : { ...item4, id: copy.id, createdAt: copy.at || null });
+    }
+    if ([...left.keys()].some((group) => !matched.has(group))) kept.push(...unknown);
+    kept.sort((a, b) => String(b?.createdAt || "").localeCompare(String(a?.createdAt || "")) || String(a?.id).localeCompare(String(b?.id)));
+    status = { ...status, localDrafts: kept };
+  }
   function dropCopies(id) {
     const all = readDrafts(id), best = /* @__PURE__ */ new Map(), sig = (d) => JSON.stringify({ baseRevision: d.base, state: d.state });
     for (const d of all) {
@@ -5898,7 +5951,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     const consent = JSON.stringify(doc2.consent), profile2 = JSON.stringify(doc2.profile);
     const mine = (state2) => !!state2.consent && JSON.stringify(state2.consent) === consent;
     const latest = newestDraft(id, mine), settled = !!latest && JSON.stringify(latest.state.profile) === profile2;
-    const hold = settled && latest.base === status.revision && latest.state.consent.v >= CONSENT_VERSION ? latest.key : null;
+    const hold = settled && latest.base === status.revision ? latest.key : null;
     return dropDrafts(id, (state2, base, key) => key !== hold && mine(state2) && (settled || JSON.stringify(state2.profile) === profile2));
   }
   function discard() {
@@ -5909,7 +5962,9 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
       return;
     }
     sweep = false;
-    if (dropDrafts(id, () => true)) status = { ...status, localDrafts: [] };
+    const before = readDrafts(id);
+    dropDrafts(id, () => true);
+    relist(id, before);
   }
   const isConsentDraft = (state2, baseRevision) => Number.isSafeInteger(state2.consent?.v) && state2.consent.v >= CONSENT_VERSION && Number.isSafeInteger(baseRevision) && Number.isSafeInteger(state2.consent.base) && state2.consent.base >= baseRevision;
   const isEmptyDraft = (state2) => !state2.consent;
@@ -5944,7 +5999,10 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
           sweep = true;
           const my = epoch;
           setTimeout(() => {
-            if (my === epoch && sweep) discard();
+            if (my !== epoch || !sweep) return;
+            const listed = status.localDrafts;
+            discard();
+            if (status.localDrafts !== listed) emit();
           }, 0);
         }
         if (next.status === "conflict" && !isReapplying()) track2(recoverConflict());
@@ -5967,6 +6025,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   }
   async function recoverConflict() {
     const my = epoch, id = accountId, pendingOp = lastOp, local = status.pending === true || !!lastOp, mine = doc2?.consent ? JSON.stringify(doc2.consent) : null;
+    let shown = doc2?.consent ? JSON.stringify(doc2.profile) : null;
     const carriedDraft = status.pending === true && (isOutdated() || carried);
     reapplying = my;
     unresolved = true;
@@ -5988,10 +6047,16 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
       }
       if (preferLocal) return;
       let got = await sync.resolveRemote();
-      if (!got && my === epoch && status.error?.code === "LOCAL_CHANGED_DURING_REFRESH") got = await sync.resolveRemote();
+      if (!got && my === epoch && status.error?.code === "LOCAL_CHANGED_DURING_REFRESH") {
+        if (doc2?.consent) shown = JSON.stringify(doc2.profile);
+        got = await sync.resolveRemote();
+      }
       if (!got || my !== epoch) return;
       unresolved = false;
-      if (doc2?.consent && !status.pending) dropSettled(id);
+      if (doc2?.consent && !status.pending) {
+        const before = readDrafts(id);
+        if (dropSettled(id)) relist(id, before);
+      }
       if (!doc2?.consent) {
         deletedElsewhere = true;
         orphan = lastOp || pendingOp;
@@ -6003,7 +6068,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
         return;
       }
       if (local && mine && JSON.stringify(doc2.consent) !== mine) {
-        if (!sentHere(id, doc2.consent)) consentChanged = true;
+        if (!sentHere(id, doc2.consent) && JSON.stringify(doc2.profile) !== shown) consentChanged = true;
         lastOp = null;
         discard();
         phase = phaseFor();
@@ -6028,11 +6093,13 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
           doc2 = next;
           cleanAfterSave = true;
           emit();
-        } else {
-          lastOp = null;
-          discard();
+          return;
         }
+        lastOp = null;
+        discard();
       }
+      phase = phaseFor();
+      emit();
     } catch {
     } finally {
       if (reapplying === my) reapplying = null;
@@ -6040,6 +6107,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   }
   async function recoverStale() {
     const my = epoch, pendingOp = lastOp, local = status.pending === true || !!lastOp, mine = doc2?.consent ? JSON.stringify(doc2.consent) : null;
+    const shown = doc2?.consent ? JSON.stringify(doc2.profile) : null;
     try {
       if (!await sync.resolveRemote() || my !== epoch) return;
       if (!doc2?.consent) {
@@ -6048,7 +6116,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
         lastOp = null;
         discard();
       } else if (local && mine && JSON.stringify(doc2.consent) !== mine) {
-        if (!sentHere(accountId, doc2.consent)) consentChanged = true;
+        if (!sentHere(accountId, doc2.consent) && JSON.stringify(doc2.profile) !== shown) consentChanged = true;
         lastOp = null;
         discard();
       }
@@ -6128,6 +6196,8 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     return mine === epoch && accountId === id;
   }
   function close() {
+    const settled = sweep && accountId && !cleanAfterSave && !isReapplying() && !recovering() && !choosing && !isGiving() && !isRenewing() && !isRemoving();
+    if (settled && status.status === "synced" && status.pending !== true) dropDrafts(accountId, () => true);
     epoch++;
     try {
       sync?.close();
@@ -6220,7 +6290,11 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     }
   }
   const dropOldDrafts = (id) => {
-    if (dropDrafts(id, (state2) => !!state2.consent && state2.consent.v < CONSENT_VERSION)) emit();
+    const before = readDrafts(id);
+    if (dropDrafts(id, (state2) => !!state2.consent && state2.consent.v < CONSENT_VERSION)) {
+      relist(id, before);
+      emit();
+    }
   };
   async function align() {
     const my = epoch, id = accountId;
@@ -6299,9 +6373,10 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   async function remove() {
     if (!sync || !accountId) return false;
     const my = epoch, id = accountId, same2 = () => my === epoch && accountId === id;
-    if (!await quiet(my) || isRemoving()) return false;
+    if (!await quiet(my) || !same2() || isRemoving()) return false;
     removing = my;
     let ok = false;
+    const seen = [...sentConsents.get(id) || []];
     try {
       try {
         ok = await sync.remove();
@@ -6332,6 +6407,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
       emit();
       return ok;
     } finally {
+      if (ok === true) forget(id, seen);
       if (removing === my) {
         removing = null;
         if (!ok && same2() && unresolved && !recovering()) track2(recoverConflict());
@@ -6410,6 +6486,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     if (!id) return;
     if (accountId === id) close();
     wipe(id);
+    sentConsents.delete(id);
     emit();
   };
   return Object.freeze({ open, close, snapshot, write, give, renew, remove, pickDraft, useAccount, retry, clearNotice, discardLocal, takeOrphan });
