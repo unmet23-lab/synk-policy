@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-17T04:55:39.909Z",
- "commit": "ddfca0ca9ec4e1ced798721527b0c019ddf25394",
- "run": 49972101781,
+ "createdAt": "2026-12-17T07:12:23.524Z",
+ "commit": "c0186d815a4d05dc95a36ee794a6ca26ef5e85fa",
+ "run": 49993478892,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -332,15 +332,15 @@
   "/diagnosis/": {
    "desktop": {
     "file": "desktop/diagnosis.jpg",
-    "sha256": "cbf73d9b9130be84da07e7ad3b0f1402e96c8f24d0e37893a1fc69fcbfc86a23",
+    "sha256": "cdd5fbcf26777662bb038ee905056c7b76e4bba8d0d69cfa4fe3de49d67b0f12",
     "cssHeight": 900,
-    "run": 49436664582
+    "run": 49993478892
    },
    "mobile": {
     "file": "mobile/diagnosis.jpg",
-    "sha256": "44d3f2718ffb3ff4f36fd869ce6affdee62f4f0017ed33847a904dd332d64c45",
+    "sha256": "ba3e039156e81e73c84cd100ab8382f577489c13a077fd5904e152479b186acc",
     "cssHeight": 903,
-    "run": 49436664582
+    "run": 49993478892
    }
   },
   "/en/": {
@@ -416,15 +416,15 @@
   "/en/diagnosis/": {
    "desktop": {
     "file": "desktop/en~diagnosis.jpg",
-    "sha256": "d81e178d209251216edec083ac4f045f4dcc2dea73b6e8b48317298807934af2",
+    "sha256": "de27a4b37b785bb944f0577bcc10d5ce8e5a2882d53b67bf70f5fb8459c3d756",
     "cssHeight": 900,
-    "run": 49436664582
+    "run": 49993478892
    },
    "mobile": {
     "file": "mobile/en~diagnosis.jpg",
-    "sha256": "97ed0019290cd853f0c7d42ab75e0fc61b8020a8c58b315c73d80409cc63ebe4",
+    "sha256": "75a2df701ff1fddd076a297056d5c0a652dbe7fcf08f55c7539b224d9789cf26",
     "cssHeight": 1017,
-    "run": 49436664582
+    "run": 49993478892
    }
   },
   "/en/entertainment/": {
@@ -738,15 +738,15 @@
   "/en/studio/fit/": {
    "desktop": {
     "file": "desktop/en~studio~fit.jpg",
-    "sha256": "5bfeb814bfd23c536b088fba684603f5d6793e16ba5ade8745d739d48b0c59a7",
+    "sha256": "e9ddaff9229470c4183f9ea87cb0003aa16b363b06ae406c88f7579104dc97cb",
     "cssHeight": 1052,
-    "run": 49972101781
+    "run": 49993478892
    },
    "mobile": {
     "file": "mobile/en~studio~fit.jpg",
-    "sha256": "f1334992744d0890a2df28dfb327667bc7ab59d45abc3a9b5f214d19dd691702",
+    "sha256": "b8b117ed2f4440608d27b4b78c95031088c484beaca63c6f1df30123387f59fa",
     "cssHeight": 1461,
-    "run": 49972101781
+    "run": 49993478892
    }
   },
   "/en/study-abroad/": {
@@ -1060,15 +1060,15 @@
   "/korean/idioms/": {
    "desktop": {
     "file": "desktop/korean~idioms.jpg",
-    "sha256": "88fa0ce4c21a0138d1f7faddafc9ff372c4c9695cfdfeaf1d39273028baa6c1f",
+    "sha256": "100e68ddcba5eb2cc4764ba9a45576bfe4c7cc64b4744637feec47518405e650",
     "cssHeight": 900,
-    "run": 49436664582
+    "run": 49993478892
    },
    "mobile": {
     "file": "mobile/korean~idioms.jpg",
-    "sha256": "5ef4a3e15f9ac2c833fe789702ebde3abe1b9ebb58026de0645cf15c26e18a22",
+    "sha256": "6ef5d6c361f1993cee6cdadd79a43e77ae0774f1bf4683dc6855b814a3c1ee46",
     "cssHeight": 844,
-    "run": 49436664582
+    "run": 49993478892
    }
   },
   "/korean/topik-mock/": {
@@ -1662,15 +1662,15 @@
   "/studio/fit/": {
    "desktop": {
     "file": "desktop/studio~fit.jpg",
-    "sha256": "16a8e0ef03aee250c0c6e535ec366a2fc20d2fab1301ac562b0322747d1569bf",
+    "sha256": "eb0b569d7b5be76ab3e695984a34d93ce64cc5e782cad78f3c1c132c2d8903c2",
     "cssHeight": 1019,
-    "run": 49972101781
+    "run": 49993478892
    },
    "mobile": {
     "file": "mobile/studio~fit.jpg",
-    "sha256": "87ee68d886e42671eedb4601bd904bb22b8e2b6656a880c6d1e27a51d7438433",
+    "sha256": "59eac0b969545f5a4678b82dac839dce4a8a7f10faeb3c53d9d10ab254136ae6",
     "cssHeight": 1347,
-    "run": 49972101781
+    "run": 49993478892
    }
   },
   "/study-abroad/": {
