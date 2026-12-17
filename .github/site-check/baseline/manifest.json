@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-17T17:51:43.121Z",
- "commit": "5a1378464b1c068b9169e05a5dc0f35476c56ced",
- "run": 50110317099,
+ "createdAt": "2026-12-17T19:15:15.272Z",
+ "commit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe",
+ "run": 50126705505,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -1872,15 +1872,15 @@
   "/world/": {
    "desktop": {
     "file": "desktop/world.jpg",
-    "sha256": "cff5e547bc7e4c8c0f1762a8fdc060b0ef6081593bcb5a613df2dee4e672610c",
+    "sha256": "0d5aac7c411e5866cbf8dbbccb7b4b31a099daa50bcfd489010a0c629463bc40",
     "cssHeight": 900,
-    "run": 50035951536
+    "run": 50126705505
    },
    "mobile": {
     "file": "mobile/world.jpg",
-    "sha256": "0691a0001b0867139e1e35fc737c4bc8df97857395fd2bf22ff39c0dc679cf81",
+    "sha256": "8c2f7dde088248e143029d1a411e4060568defa4ee2fb333a4e200a03fe9603f",
     "cssHeight": 844,
-    "run": 50035951536
+    "run": 50126705505
    }
   },
   "/world/blank-slice/": {
@@ -2068,15 +2068,15 @@
   "/world/seoul-arrival/": {
    "desktop": {
     "file": "desktop/world~seoul-arrival.jpg",
-    "sha256": "0d6971181f0644fdefa7503d92cd77719f2883439f2ec71428d8484928180db7",
+    "sha256": "0015971d10140dd91e24712cfa12894c5e7125c3276ec740f4c1c2815786ee2d",
     "cssHeight": 900,
-    "run": 49436664582
+    "run": 50126705505
    },
    "mobile": {
     "file": "mobile/world~seoul-arrival.jpg",
-    "sha256": "8a55ac29d42a8885b9b5edcbbe5ca714eea4209a5df59c5263e35a0ad1086b2d",
+    "sha256": "2d0bbf444593b2a1dac690fe84ccd8d7eed28cf1b0674f91f1c5b8bcfd98d479",
     "cssHeight": 844,
-    "run": 49436664582
+    "run": 50126705505
    }
   },
   "/world/snap-words/": {
