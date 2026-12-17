@@ -1,0 +1,1495 @@
+{
+ "commit": "954664d172f753bd3513da256405bff6e88fb310",
+ "manual": true,
+ "scope": "Public pages outside the three-directory crawl, a download section below the capture height limit and the completed exercise. Independent of the scheduled desktop and mobile comparison.",
+ "shots": {
+  "/en/korean/idioms/w/baega-apeuda/": {
+   "desktop": {
+    "file": "idioms/desktop/baega-apeuda.jpg",
+    "sha256": "82f1b0fdc08cde78f9667d495df92c033269b6a3d3777530c6cfb6a8ff02aa11",
+    "source": "b4f08221f9ce167e0f44edbfb5d7e914f66f8c65aba9cad15e996c6e86e9a22a",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/baega-apeuda.jpg",
+    "sha256": "6afb7dcef870080e13a3d259cf9b682a032617ba32006327f8d5ca1ef8c8c091",
+    "source": "b4f08221f9ce167e0f44edbfb5d7e914f66f8c65aba9cad15e996c6e86e9a22a",
+    "cssHeight": 2303
+   }
+  },
+  "/en/korean/idioms/w/baekjijangdo-matdeulmyeon-natda/": {
+   "desktop": {
+    "file": "idioms/desktop/baekjijangdo-matdeulmyeon-natda.jpg",
+    "sha256": "6725dc326f9702b8e40e3aac3c34e2a3163be6bc93bd58bbc821ccb8efc1f11c",
+    "source": "49c94d2c2c083bd0e70904c1f4a967291e5c2b3f2c7513a4e2a81a679d02cdf9",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/baekjijangdo-matdeulmyeon-natda.jpg",
+    "sha256": "6fdd2858bde79c78d008817a2f5c87543b8a0dfce200febba60f32395abef88d",
+    "source": "49c94d2c2c083bd0e70904c1f4a967291e5c2b3f2c7513a4e2a81a679d02cdf9",
+    "cssHeight": 2410
+   }
+  },
+  "/en/korean/idioms/w/baekkobi-ppajida/": {
+   "desktop": {
+    "file": "idioms/desktop/baekkobi-ppajida.jpg",
+    "sha256": "11a525a3180ac090cbaa57a8f94ba3fdc0f375c59180ae6c63094b6b55e88e51",
+    "source": "005ad480de797213020f9669b38254c876646779fdc27d32dd0578f3376022a3",
+    "cssHeight": 2098
+   },
+   "mobile": {
+    "file": "idioms/mobile/baekkobi-ppajida.jpg",
+    "sha256": "6108851d4e605b844f230db59fe6eee271e51123fd272a35d75a3da046a1cd8e",
+    "source": "005ad480de797213020f9669b38254c876646779fdc27d32dd0578f3376022a3",
+    "cssHeight": 2255
+   }
+  },
+  "/en/korean/idioms/w/bagajireul-sseuda/": {
+   "desktop": {
+    "file": "idioms/desktop/bagajireul-sseuda.jpg",
+    "sha256": "599e76468980947f2c84b230f94d98d17c307932f88f4b5748dc4acd28fec99e",
+    "source": "4ad99452ccc306f04b39e14058f01feb548a65ae20345cebfda43217e4d8c00b",
+    "cssHeight": 2058
+   },
+   "mobile": {
+    "file": "idioms/mobile/bagajireul-sseuda.jpg",
+    "sha256": "280da4ca955b5ad7f401f1b0071cbc82aceea2f1111400f90746dab7df6f98d8",
+    "source": "4ad99452ccc306f04b39e14058f01feb548a65ae20345cebfda43217e4d8c00b",
+    "cssHeight": 2326
+   }
+  },
+  "/en/korean/idioms/w/bal-beotgo-naseoda/": {
+   "desktop": {
+    "file": "idioms/desktop/bal-beotgo-naseoda.jpg",
+    "sha256": "afd4c38cd11ad71927c2565cd8197aa3722bdb5b0cc6330b00f1e4ad38abcce1",
+    "source": "352c618083762f0d59d77d244be2c21706c04f428d6c7709548079ab996bd642",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/bal-beotgo-naseoda.jpg",
+    "sha256": "471395b27bc65236b845c3b5ac14a0292cfe62a65f39b707d9f56ef251f36010",
+    "source": "352c618083762f0d59d77d244be2c21706c04f428d6c7709548079ab996bd642",
+    "cssHeight": 2379
+   }
+  },
+  "/en/korean/idioms/w/baldeunge-buri-tteoreojida/": {
+   "desktop": {
+    "file": "idioms/desktop/baldeunge-buri-tteoreojida.jpg",
+    "sha256": "06908613b148216d7cc4c9a6cc002a67a8d713f07e4a8eb197e43f2d023ad618",
+    "source": "e744b472955fb5406caa13fce1d6974f305c2f6cc20d10127b9a2df519061775",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/baldeunge-buri-tteoreojida.jpg",
+    "sha256": "00722589735143d22566036e1f42134e51512271a5e9e601f57915be6009160e",
+    "source": "e744b472955fb5406caa13fce1d6974f305c2f6cc20d10127b9a2df519061775",
+    "cssHeight": 2279
+   }
+  },
+  "/en/korean/idioms/w/balmogeul-japda/": {
+   "desktop": {
+    "file": "idioms/desktop/balmogeul-japda.jpg",
+    "sha256": "c588efb894349472d7022bc94fe36be8f6ff4f4f4e61d36e137c12fd07905b16",
+    "source": "0e9f15de3ebb6b62bfae664552ff706eb9d97cb602bfe5a1b042a55474adca58",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/balmogeul-japda.jpg",
+    "sha256": "7cfad5eec896d135fc7b7dc4ee755d1a33c8af9a6ff6aa5e4e2c100dc31b15fb",
+    "source": "0e9f15de3ebb6b62bfae664552ff706eb9d97cb602bfe5a1b042a55474adca58",
+    "cssHeight": 2279
+   }
+  },
+  "/en/korean/idioms/w/barameul-neota/": {
+   "desktop": {
+    "file": "idioms/desktop/barameul-neota.jpg",
+    "sha256": "9c0749a1266b1eed74cb2c0fa18912e61975aaee7f2942dfcc21d4e0847f762d",
+    "source": "a21c05bef12e47b0632b27e1a8d7689ca8d952955963b9fbcef52cc9e70b62de",
+    "cssHeight": 2058
+   },
+   "mobile": {
+    "file": "idioms/mobile/barameul-neota.jpg",
+    "sha256": "b085e0c7507687b7b1da1be868b66ea114d45492467569a985678c5be329acdf",
+    "source": "a21c05bef12e47b0632b27e1a8d7689ca8d952955963b9fbcef52cc9e70b62de",
+    "cssHeight": 2302
+   }
+  },
+  "/en/korean/idioms/w/barammatda/": {
+   "desktop": {
+    "file": "idioms/desktop/barammatda.jpg",
+    "sha256": "7528264dc73a6f568beb932eace267c0206735f3784a2bd6d40b88bf00740647",
+    "source": "547d918f655199f9fb38d1961fb64f0b1244dbccd24528410dade23301f9ed3f",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/barammatda.jpg",
+    "sha256": "70c1d34ebd03e1c0e1761a6f9493bd149a65898848aca341534a3a7d6382ba27",
+    "source": "547d918f655199f9fb38d1961fb64f0b1244dbccd24528410dade23301f9ed3f",
+    "cssHeight": 2333
+   }
+  },
+  "/en/korean/idioms/w/bari-mukkida/": {
+   "desktop": {
+    "file": "idioms/desktop/bari-mukkida.jpg",
+    "sha256": "d35d2459f08be4cf27d9f5673f367883fb03d5d61e58f51713b8eb95eb8ebf88",
+    "source": "0c6eaa2fd4816ac2f12b61234677f0958842ec7ef012656d70416c0024d94746",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/bari-mukkida.jpg",
+    "sha256": "f3cca72f9f42130f6eb55af5b51cb3efb4ea4c21846e63ac7033f35ecd4f906b",
+    "source": "0c6eaa2fd4816ac2f12b61234677f0958842ec7ef012656d70416c0024d94746",
+    "cssHeight": 2327
+   }
+  },
+  "/en/korean/idioms/w/bari-neolda/": {
+   "desktop": {
+    "file": "idioms/desktop/bari-neolda.jpg",
+    "sha256": "d02b209f70a867b68633868a7acbfa3dd82ae5137161791ffbe8f0baecb6bfec",
+    "source": "50b31e581e64e0d8f8f8da92d950d33b5379f5a37d40a782e9059dd1791bcdd4",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/bari-neolda.jpg",
+    "sha256": "bc384f6c8861d84e9a11121b10bf179642451e461a6d1810e235ec59cece7c25",
+    "source": "50b31e581e64e0d8f8f8da92d950d33b5379f5a37d40a782e9059dd1791bcdd4",
+    "cssHeight": 2307
+   }
+  },
+  "/en/korean/idioms/w/bihaenggireul-taeuda/": {
+   "desktop": {
+    "file": "idioms/desktop/bihaenggireul-taeuda.jpg",
+    "sha256": "d900e27ae1e75bed41040f1a7e3eccda58557fade27735f7a3f33a18bd4c9a4a",
+    "source": "ae8c1f58ee15a027af36d8cd37d1a338deb85cbcccfd5e9fec2c29f198cac4ee",
+    "cssHeight": 2058
+   },
+   "mobile": {
+    "file": "idioms/mobile/bihaenggireul-taeuda.jpg",
+    "sha256": "f9b9e0b1d8a7163d9f784b9316a5e4ea4fb5eb388559a8c6f538029b41c9c801",
+    "source": "ae8c1f58ee15a027af36d8cd37d1a338deb85cbcccfd5e9fec2c29f198cac4ee",
+    "cssHeight": 2272
+   }
+  },
+  "/en/korean/idioms/w/bit-joeun-gaesalgu/": {
+   "desktop": {
+    "file": "idioms/desktop/bit-joeun-gaesalgu.jpg",
+    "sha256": "f9d214c820fd9000c0391827cbaa276ab79d5c9e927d48417df0cfa88a6ba51b",
+    "source": "3c3ca74328c22fbfaddb817305e3c35da035bf819811da1d177b64a9a4a80894",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/bit-joeun-gaesalgu.jpg",
+    "sha256": "a6310ab717f57d3c43f88b10862176a47d89be361bca6dd2e030d5511821f5e8",
+    "source": "3c3ca74328c22fbfaddb817305e3c35da035bf819811da1d177b64a9a4a80894",
+    "cssHeight": 2390
+   }
+  },
+  "/en/korean/idioms/w/bul-bodeut-ppeonhada/": {
+   "desktop": {
+    "file": "idioms/desktop/bul-bodeut-ppeonhada.jpg",
+    "sha256": "291f50b0dacd3c1433d56b251f2113d991404c3baa8ea247d8f4c608921ac481",
+    "source": "bdeed2e55ea1a3eda2a95786416e21c933ef4d75cdd773e36b230dbffb71762a",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/bul-bodeut-ppeonhada.jpg",
+    "sha256": "154fc6c640b8d23362b782b2b22eb627e7b987ab442d2e4d7e17a4e803107a5c",
+    "source": "bdeed2e55ea1a3eda2a95786416e21c933ef4d75cdd773e36b230dbffb71762a",
+    "cssHeight": 2415
+   }
+  },
+  "/en/korean/idioms/w/chanmureul-kkieonda/": {
+   "desktop": {
+    "file": "idioms/desktop/chanmureul-kkieonda.jpg",
+    "sha256": "c560721ae90fe1e9bcbd1741265bd029f175b0d2826f5a899c122162c30f48fa",
+    "source": "8571b1d31d4d29181f35859c00b500e94f6b9f5fe68511cafcf6ea65532300ea",
+    "cssHeight": 2085
+   },
+   "mobile": {
+    "file": "idioms/mobile/chanmureul-kkieonda.jpg",
+    "sha256": "c459bc719a689833f890306a96303c0d01302e3ace0642454f3a8b9b5103014b",
+    "source": "8571b1d31d4d29181f35859c00b500e94f6b9f5fe68511cafcf6ea65532300ea",
+    "cssHeight": 2357
+   }
+  },
+  "/en/korean/idioms/w/deungjan-michi-eodupda/": {
+   "desktop": {
+    "file": "idioms/desktop/deungjan-michi-eodupda.jpg",
+    "sha256": "587b5784c28d1d6a581b2ed8fc943659cc735fd09ef538b34a46e2840052987a",
+    "source": "326a8c39ada3b03fcdd69cfc5d85e9fa62363edf7fc84c794b7883c5e45823fc",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/deungjan-michi-eodupda.jpg",
+    "sha256": "bf7ec81dac221ce5e4693813470ad4c25a92f13eea971890d6cea6af7e30a47d",
+    "source": "326a8c39ada3b03fcdd69cfc5d85e9fa62363edf7fc84c794b7883c5e45823fc",
+    "cssHeight": 2357
+   }
+  },
+  "/en/korean/idioms/w/dotori-ki-jaegi/": {
+   "desktop": {
+    "file": "idioms/desktop/dotori-ki-jaegi.jpg",
+    "sha256": "2482e683b6c395b45118d90740260b9d589730e84151d68f0aa10b62df494eba",
+    "source": "ccb8e28afabf76321786dd6512d539b94996d895c5f08441bc947a53964e258e",
+    "cssHeight": 2085
+   },
+   "mobile": {
+    "file": "idioms/mobile/dotori-ki-jaegi.jpg",
+    "sha256": "7db95610d642fa13c6a04a6abccdd0f190e70da37b1273e474bf4c69f8b0e7f5",
+    "source": "ccb8e28afabf76321786dd6512d539b94996d895c5f08441bc947a53964e258e",
+    "cssHeight": 2296
+   }
+  },
+  "/en/korean/idioms/w/eokkaega-mugeopda/": {
+   "desktop": {
+    "file": "idioms/desktop/eokkaega-mugeopda.jpg",
+    "sha256": "2ff61f6a04c9bd3bb14d6e0cfe344170eba84b92f77b49bbe214006e66846a4b",
+    "source": "704e576b8efb43a9306d977b0e3e57abbfaa44f28ba3f09c9748e0de18cb1db5",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/eokkaega-mugeopda.jpg",
+    "sha256": "b1663e40b2a60f1fd840b4b84637e49d371280f7945c718eec5ca0d8ec5a2426",
+    "source": "704e576b8efb43a9306d977b0e3e57abbfaa44f28ba3f09c9748e0de18cb1db5",
+    "cssHeight": 2331
+   }
+  },
+  "/en/korean/idioms/w/eolguri-dukkeopda/": {
+   "desktop": {
+    "file": "idioms/desktop/eolguri-dukkeopda.jpg",
+    "sha256": "29f5276cef8a55aee9db5c7893ac7823273777af023ff13663b00e608ddb67ac",
+    "source": "5638bcb80b7851699d9534eac9bd78745bdf493af8d80aa3775c7143c017568f",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/eolguri-dukkeopda.jpg",
+    "sha256": "f73c95fdad037f6d5c08de50d04ad91caee5cd21ca1f5b25e99bf02012bbc4b8",
+    "source": "5638bcb80b7851699d9534eac9bd78745bdf493af8d80aa3775c7143c017568f",
+    "cssHeight": 2307
+   }
+  },
+  "/en/korean/idioms/w/eongdeongiga-mugeopda/": {
+   "desktop": {
+    "file": "idioms/desktop/eongdeongiga-mugeopda.jpg",
+    "sha256": "e2ef92c2e4d3f824e284f023bdaa7ace641aa3c9b1e11ded2f8a1720c7e9ce43",
+    "source": "5b756818b08291eb37876268c0a1e1955faed2d702b084a2b4c60410bc54f6dd",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/eongdeongiga-mugeopda.jpg",
+    "sha256": "a643fbfada805126c6cc5f8fa9442531e38cd1ecdd0febfcc2318e0a215f269c",
+    "source": "5b756818b08291eb37876268c0a1e1955faed2d702b084a2b4c60410bc54f6dd",
+    "cssHeight": 2357
+   }
+  },
+  "/en/korean/idioms/w/gaecheoneseo-yong-nanda/": {
+   "desktop": {
+    "file": "idioms/desktop/gaecheoneseo-yong-nanda.jpg",
+    "sha256": "cac7d5372321b772d823010e839eb370ebac2bc362c212275dda136f64d41411",
+    "source": "17aaf8040cf7c514dde86f7bac70e3fa9d57bde992e9a19d22e0e42ced8e5af2",
+    "cssHeight": 2153
+   },
+   "mobile": {
+    "file": "idioms/mobile/gaecheoneseo-yong-nanda.jpg",
+    "sha256": "737344dd89747ea25d778bf94a1bb4f1bef1bcd52b0b7fa43a052655398006f9",
+    "source": "17aaf8040cf7c514dde86f7bac70e3fa9d57bde992e9a19d22e0e42ced8e5af2",
+    "cssHeight": 2443
+   }
+  },
+  "/en/korean/idioms/w/gaeguri-olchaengi-jeok-saenggak-mot-handa/": {
+   "desktop": {
+    "file": "idioms/desktop/gaeguri-olchaengi-jeok-saenggak-mot-handa.jpg",
+    "sha256": "eef0b05ceb37a71c1ab34b68505dd186b2bce8f26accb00c7016bbb05c576c78",
+    "source": "ecbca64c83c37b9e64266788d7761aca00c6e7cfb098a58d7a17ab660f568e6c",
+    "cssHeight": 2251
+   },
+   "mobile": {
+    "file": "idioms/mobile/gaeguri-olchaengi-jeok-saenggak-mot-handa.jpg",
+    "sha256": "6fdc9df25e155907d433378923904fd1f6685626478b4888c4964bec9dfddc71",
+    "source": "ecbca64c83c37b9e64266788d7761aca00c6e7cfb098a58d7a17ab660f568e6c",
+    "cssHeight": 2548
+   }
+  },
+  "/en/korean/idioms/w/gajaeneun-ge-pyeon/": {
+   "desktop": {
+    "file": "idioms/desktop/gajaeneun-ge-pyeon.jpg",
+    "sha256": "300548dde0fa4f0ecb0f79eccd9273ff9a24d52ce58e5f39dfb32cd52b874f0b",
+    "source": "7f6529e50379446001649b18cd22985a1cabfe20bcf1338402ce59586825c180",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gajaeneun-ge-pyeon.jpg",
+    "sha256": "b36e0065856fb69a592f0e412cd5633bf5cd814b2c8d410d366bc059c334a2f7",
+    "source": "7f6529e50379446001649b18cd22985a1cabfe20bcf1338402ce59586825c180",
+    "cssHeight": 2387
+   }
+  },
+  "/en/korean/idioms/w/gan-tteoreojida/": {
+   "desktop": {
+    "file": "idioms/desktop/gan-tteoreojida.jpg",
+    "sha256": "428badf040984f92bb4bfeb291db5bc48e09a206b3239fa8f7a0597226f0c334",
+    "source": "76abc9a2222ce28115e8f36c572b0180494cc5beff5ab73ccd31c99a8ce2107f",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gan-tteoreojida.jpg",
+    "sha256": "96dd304e462bb29c7c5bc386560a94a9b0b9731daf252568539861c167e23e1b",
+    "source": "76abc9a2222ce28115e8f36c572b0180494cc5beff5ab73ccd31c99a8ce2107f",
+    "cssHeight": 2306
+   }
+  },
+  "/en/korean/idioms/w/gane-gibyeoldo-an-gada/": {
+   "desktop": {
+    "file": "idioms/desktop/gane-gibyeoldo-an-gada.jpg",
+    "sha256": "2ec566815783606b2bf55e981a9dce589755256d0b6228bbe6b293823602a888",
+    "source": "fb9251da9e74c3f6f38c16fad1812f972e39e6f9c70c5e352a8a5e0456dc66c7",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gane-gibyeoldo-an-gada.jpg",
+    "sha256": "5486494f14c83b9b6ba6b31d49db80ee4781d268958aca2c8b108d2c61201b4d",
+    "source": "fb9251da9e74c3f6f38c16fad1812f972e39e6f9c70c5e352a8a5e0456dc66c7",
+    "cssHeight": 2303
+   }
+  },
+  "/en/korean/idioms/w/gani-keuda/": {
+   "desktop": {
+    "file": "idioms/desktop/gani-keuda.jpg",
+    "sha256": "76a9dcef88c1d22b6531b42cd5c7bbbc4414029c8a1f32d21df9217c87c0c321",
+    "source": "0b9b0524ac6fb892aea67c9cbb71b17a77eb1a9fb51e377ccbc78019ff35c561",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gani-keuda.jpg",
+    "sha256": "9c48ef89da2d0929becead4192488ffac86d6ccc398700b7769c41108fb7a1d8",
+    "source": "0b9b0524ac6fb892aea67c9cbb71b17a77eb1a9fb51e377ccbc78019ff35c561",
+    "cssHeight": 2330
+   }
+  },
+  "/en/korean/idioms/w/gani-kongalman-haejida/": {
+   "desktop": {
+    "file": "idioms/desktop/gani-kongalman-haejida.jpg",
+    "sha256": "b2f9e45fcb659ddbfd2b23b8445e7de4fc499b6de7b2569e73238d02a59cee00",
+    "source": "5e15cbf06a963da8b10576b38506c4ce3025f1be559e9ffc39c8e2f86e5b1e43",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gani-kongalman-haejida.jpg",
+    "sha256": "ed3409d472f7696347184cf259e12cb81f2e14443aa34b257363a053c2512bcd",
+    "source": "5e15cbf06a963da8b10576b38506c4ce3025f1be559e9ffc39c8e2f86e5b1e43",
+    "cssHeight": 2255
+   }
+  },
+  "/en/korean/idioms/w/gaseume-soneul-eonda/": {
+   "desktop": {
+    "file": "idioms/desktop/gaseume-soneul-eonda.jpg",
+    "sha256": "e682061bd5a61da80d0133ccb4df1f07afe30276438dc668e5de1a4a93378d24",
+    "source": "4b214487458b0c625fb12d1f5e1e1d2c866ba29a01b5a7c7611296a0ca82bd5a",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gaseume-soneul-eonda.jpg",
+    "sha256": "7c5f354c98fa0fd611de9287183693b57e3eddcbbafbe401c86a3ab3a93bea1d",
+    "source": "4b214487458b0c625fb12d1f5e1e1d2c866ba29a01b5a7c7611296a0ca82bd5a",
+    "cssHeight": 2282
+   }
+  },
+  "/en/korean/idioms/w/geumgangsando-sikhugyeong/": {
+   "desktop": {
+    "file": "idioms/desktop/geumgangsando-sikhugyeong.jpg",
+    "sha256": "c29355f633da306e87aedc9d36ecfc885167dea2c66a9f10d0f9cd1ec5e99968",
+    "source": "74be760e66b067a318b6ec0ac1f18c929c197868060d72f7d3f656a93b9bfe9d",
+    "cssHeight": 2153
+   },
+   "mobile": {
+    "file": "idioms/mobile/geumgangsando-sikhugyeong.jpg",
+    "sha256": "22f61a566c81b4ea873fde3543b854b5b8cd9c4ff2d35c8461847c5e216fec1b",
+    "source": "74be760e66b067a318b6ec0ac1f18c929c197868060d72f7d3f656a93b9bfe9d",
+    "cssHeight": 2497
+   }
+  },
+  "/en/korean/idioms/w/geurimui-tteok/": {
+   "desktop": {
+    "file": "idioms/desktop/geurimui-tteok.jpg",
+    "sha256": "1e5bd40bde14f6567bcbb5bb2179a94d56676491c5f554fd3abe68262d9a15b2",
+    "source": "c079671094ca075a9067564a104c909c86ab595477a05254d788f29d85c561f3",
+    "cssHeight": 2085
+   },
+   "mobile": {
+    "file": "idioms/mobile/geurimui-tteok.jpg",
+    "sha256": "8a774e78004e90a1de2f0a637b0f99fe66990670d7597fe3c508156704b4f8b6",
+    "source": "c079671094ca075a9067564a104c909c86ab595477a05254d788f29d85c561f3",
+    "cssHeight": 2333
+   }
+  },
+  "/en/korean/idioms/w/gimchitgukbuteo-masida/": {
+   "desktop": {
+    "file": "idioms/desktop/gimchitgukbuteo-masida.jpg",
+    "sha256": "90ff3417f1e17e241108a5c938dd9df9054be9ccdfbc7eb7a677c45fb6e41c39",
+    "source": "9ac7a87ee92980706e71749bfcc25c4669db693f9263ea1b6fad9bdc98ba89cb",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gimchitgukbuteo-masida.jpg",
+    "sha256": "4f5120ceb26dcbd4225cf995c199a7938799ccb943fe4557df7dfcb478bda1a2",
+    "source": "9ac7a87ee92980706e71749bfcc25c4669db693f9263ea1b6fad9bdc98ba89cb",
+    "cssHeight": 2368
+   }
+  },
+  "/en/korean/idioms/w/goltangeul-meokda/": {
+   "desktop": {
+    "file": "idioms/desktop/goltangeul-meokda.jpg",
+    "sha256": "15b103d1bd38cc8065aa4f0beaf237c3a85859cde2bc071f80a558eb2d52f3db",
+    "source": "b4620380ae74a9be7b6520350e76e255acb5406b42b4bbf6237f0e7efb5b9c34",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/goltangeul-meokda.jpg",
+    "sha256": "a5c9e01bb0bcb98ed528e61d01f2c90528d0df227b3e2bbeab4d1f54fbb1be78",
+    "source": "b4620380ae74a9be7b6520350e76e255acb5406b42b4bbf6237f0e7efb5b9c34",
+    "cssHeight": 2331
+   }
+  },
+  "/en/korean/idioms/w/gorae-ssaume-saeu-deung-teojinda/": {
+   "desktop": {
+    "file": "idioms/desktop/gorae-ssaume-saeu-deung-teojinda.jpg",
+    "sha256": "839f55e87496fa307e83ef0b0ca9ac90b325e1fbe39090801cbbc8430db4921f",
+    "source": "ef54623802bd17945d97617b217f7f39c944119b9ce1d07e92e3b3dc53941aa9",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gorae-ssaume-saeu-deung-teojinda.jpg",
+    "sha256": "702165f5eac48021dff01f1730fd6e2790b24515e77633ef5af3fdf4bc119456",
+    "source": "ef54623802bd17945d97617b217f7f39c944119b9ce1d07e92e3b3dc53941aa9",
+    "cssHeight": 2439
+   }
+  },
+  "/en/korean/idioms/w/goyangi-sesuhadeut/": {
+   "desktop": {
+    "file": "idioms/desktop/goyangi-sesuhadeut.jpg",
+    "sha256": "c193592c176bace62d4d9bbc996c56da901bff08f46294d90c5d9dd1b66de776",
+    "source": "2675d12661ac30fcc1040b8684d78144b662970597de028ae6513eb227823ee4",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/goyangi-sesuhadeut.jpg",
+    "sha256": "564cbd93e67ca8a14cd13070f982b492ce27eec3a2da6dc7b73a85a97801a52d",
+    "source": "2675d12661ac30fcc1040b8684d78144b662970597de028ae6513eb227823ee4",
+    "cssHeight": 2357
+   }
+  },
+  "/en/korean/idioms/w/guksureul-meokda/": {
+   "desktop": {
+    "file": "idioms/desktop/guksureul-meokda.jpg",
+    "sha256": "50f7cbf3889701ac9bcbf62ca03caf932a6b3b77960e2f203b46d1e83212bfe2",
+    "source": "baa5f77e09aa906c801383106a8fbc95d5bda9468028fc7cfefac91520690568",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/guksureul-meokda.jpg",
+    "sha256": "49c6608ba3b5ba75b7d23105451bd68a09fd96d5bbfa465388003d2249adf712",
+    "source": "baa5f77e09aa906c801383106a8fbc95d5bda9468028fc7cfefac91520690568",
+    "cssHeight": 2384
+   }
+  },
+  "/en/korean/idioms/w/gungmuldo-eopda/": {
+   "desktop": {
+    "file": "idioms/desktop/gungmuldo-eopda.jpg",
+    "sha256": "e6b018f77b9545e1e760f28108d2ae1084b58b657b80f08638a3be09f9ac1e2c",
+    "source": "bed258fde6779decea4384a5701acee63bd9bb9ac4e58609d4cc9fa2a6e1095e",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gungmuldo-eopda.jpg",
+    "sha256": "eca785b22fed6fd0e5085e502a79b569e7247bba3078ddf6e5c7aa5bdbd0dac1",
+    "source": "bed258fde6779decea4384a5701acee63bd9bb9ac4e58609d4cc9fa2a6e1095e",
+    "cssHeight": 2330
+   }
+  },
+  "/en/korean/idioms/w/gwiga-beonjjeok-tteuida/": {
+   "desktop": {
+    "file": "idioms/desktop/gwiga-beonjjeok-tteuida.jpg",
+    "sha256": "4c06c56f4addf646bfdffe967eae8334d6612d7306a846f5c41f011c420d342f",
+    "source": "6ae1f0ae799241850feafb4ff1c8ebb29f5965a6090c3d5a501b9103a29940fa",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gwiga-beonjjeok-tteuida.jpg",
+    "sha256": "83d63e387046b798f6d161e441ca813c136a936963056f7d72aa03d41c821e8b",
+    "source": "6ae1f0ae799241850feafb4ff1c8ebb29f5965a6090c3d5a501b9103a29940fa",
+    "cssHeight": 2303
+   }
+  },
+  "/en/korean/idioms/w/gwiga-ttagapda/": {
+   "desktop": {
+    "file": "idioms/desktop/gwiga-ttagapda.jpg",
+    "sha256": "7d6dad7a9b61661349637219e2034fc207d7490670ed51a938e244e90eca8d79",
+    "source": "93256efd796ae508895322318f11109630aecb9ec680f9c9a896ac7820aff7b6",
+    "cssHeight": 2058
+   },
+   "mobile": {
+    "file": "idioms/mobile/gwiga-ttagapda.jpg",
+    "sha256": "01a8a4991255dbf592ab37f9db58fc0018a498d8d4f9b7a3246386d48451a6e6",
+    "source": "93256efd796ae508895322318f11109630aecb9ec680f9c9a896ac7820aff7b6",
+    "cssHeight": 2327
+   }
+  },
+  "/en/korean/idioms/w/gwiga-yalda/": {
+   "desktop": {
+    "file": "idioms/desktop/gwiga-yalda.jpg",
+    "sha256": "953ec1dc06f4dd74b9380f3dd7e1e274d1f8a76b6d565658b0221097ee6bf0f8",
+    "source": "be10c7109a58f2760787883673befc88a79c05a605603b0983c2b95f97ba99aa",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/gwiga-yalda.jpg",
+    "sha256": "0977cf87fa703a33aa10bab383f733afc9a204d40b7eaf9861b18e9e008d6e6b",
+    "source": "be10c7109a58f2760787883673befc88a79c05a605603b0983c2b95f97ba99aa",
+    "cssHeight": 2231
+   }
+  },
+  "/en/korean/idioms/w/haega-seojjogeseo-tteuda/": {
+   "desktop": {
+    "file": "idioms/desktop/haega-seojjogeseo-tteuda.jpg",
+    "sha256": "e6b27063a8264dbf7e38f4222a7fd3b9644a0363df4af5001b04af0da52ef459",
+    "source": "426b76368000e6e85cc0a39b8448a47fe0df905710bbe5abd4e01ce2fbf0bbf8",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/haega-seojjogeseo-tteuda.jpg",
+    "sha256": "8044afd6e07e695ac9a04a6f32eb72c963e563303260285d113f093eb2240ad8",
+    "source": "426b76368000e6e85cc0a39b8448a47fe0df905710bbe5abd4e01ce2fbf0bbf8",
+    "cssHeight": 2390
+   }
+  },
+  "/en/korean/idioms/w/haneuri-muneojyeodo-sosanal-gumeongi-itda/": {
+   "desktop": {
+    "file": "idioms/desktop/haneuri-muneojyeodo-sosanal-gumeongi-itda.jpg",
+    "sha256": "ac841ad46d043ed9213713b3824536317eee7b720355230830e4c08adf231a6a",
+    "source": "c1499c5f39e92a38ead12e8903f3eb5b729e92075ce77d47dc53fe4cf77ecbd3",
+    "cssHeight": 2263
+   },
+   "mobile": {
+    "file": "idioms/mobile/haneuri-muneojyeodo-sosanal-gumeongi-itda.jpg",
+    "sha256": "0bb2fac32a763f10f3c5f6b7ae65bf0d435b453b6509f9eeb3660ca8d0d6f2e7",
+    "source": "c1499c5f39e92a38ead12e8903f3eb5b729e92075ce77d47dc53fe4cf77ecbd3",
+    "cssHeight": 2479
+   }
+  },
+  "/en/korean/idioms/w/haneuri-norata/": {
+   "desktop": {
+    "file": "idioms/desktop/haneuri-norata.jpg",
+    "sha256": "d02b13930b98d8443a3b2a1da76bfeaeb7ffb2b532f01792239e01d1855c72a2",
+    "source": "c9a0801c6b6f9cb4a88e4780b1504aa72e9c212e3ba29dde2f431502c2f31403",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/haneuri-norata.jpg",
+    "sha256": "eca09bac32a482aabc1950207dd247252baf2dc760d8f9e2a4d6743288939983",
+    "source": "c9a0801c6b6f9cb4a88e4780b1504aa72e9c212e3ba29dde2f431502c2f31403",
+    "cssHeight": 2361
+   }
+  },
+  "/en/korean/idioms/w/haneurui-byeol-ttagi/": {
+   "desktop": {
+    "file": "idioms/desktop/haneurui-byeol-ttagi.jpg",
+    "sha256": "c4d596185d3a8f5ce89002755586d574862c055bf1fb6e00dcf2696d007f179b",
+    "source": "122ec75986c7f94c27a9dc83030e1f7a34ea1b839202dc377097d96bc704ec34",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/haneurui-byeol-ttagi.jpg",
+    "sha256": "40cfe5a4a2f52035d343e95fbc4cc61ff215fc8be016df9061ecc6a11bcf0c2d",
+    "source": "122ec75986c7f94c27a9dc83030e1f7a34ea1b839202dc377097d96bc704ec34",
+    "cssHeight": 2336
+   }
+  },
+  "/en/korean/idioms/w/harutgangaji-beom-museoun-jul-moreunda/": {
+   "desktop": {
+    "file": "idioms/desktop/harutgangaji-beom-museoun-jul-moreunda.jpg",
+    "sha256": "0fd9fc41201a664506ede062f2bbcd244175686c2304e845678efa70791e8fc3",
+    "source": "209a3f0c4f5eb5eeabe89d780e8e72cd5699379454429db65d02aa90e627e9eb",
+    "cssHeight": 2224
+   },
+   "mobile": {
+    "file": "idioms/mobile/harutgangaji-beom-museoun-jul-moreunda.jpg",
+    "sha256": "ccb851b751f8a069acbd67f9a0e93d58b376e0cd9941d0fba729d774f0fa2a3e",
+    "source": "209a3f0c4f5eb5eeabe89d780e8e72cd5699379454429db65d02aa90e627e9eb",
+    "cssHeight": 2481
+   }
+  },
+  "/en/korean/idioms/w/heorittireul-jollamaeda/": {
+   "desktop": {
+    "file": "idioms/desktop/heorittireul-jollamaeda.jpg",
+    "sha256": "aebde4da669e94a13e2729632394795c483730f6976618aedf222b69c8044dd9",
+    "source": "8c5a3bc5fb2dca5c96f9a43ac6923a1c4a0f302356398278189b7ab8691a7eb9",
+    "cssHeight": 2098
+   },
+   "mobile": {
+    "file": "idioms/mobile/heorittireul-jollamaeda.jpg",
+    "sha256": "a45a5f1cc884c21aaaac7d8bd04a0c691721641a97e36575b50063f9ce1cc39d",
+    "source": "8c5a3bc5fb2dca5c96f9a43ac6923a1c4a0f302356398278189b7ab8691a7eb9",
+    "cssHeight": 2279
+   }
+  },
+  "/en/korean/idioms/w/hobakssireul-kkada/": {
+   "desktop": {
+    "file": "idioms/desktop/hobakssireul-kkada.jpg",
+    "sha256": "8a67d708947c1afe1a4781361ac98bdd730a25b2c397b96a4fb6faafc7c95cae",
+    "source": "f61658fa3782e0f44738e2a15fd127d760dea9a93ddca3fde63d5a6a3725e2ac",
+    "cssHeight": 2150
+   },
+   "mobile": {
+    "file": "idioms/mobile/hobakssireul-kkada.jpg",
+    "sha256": "1a2e30f4450d8a45a8c41bf68c931c70f2421395d7dd487a791c2d48c811283b",
+    "source": "f61658fa3782e0f44738e2a15fd127d760dea9a93ddca3fde63d5a6a3725e2ac",
+    "cssHeight": 2379
+   }
+  },
+  "/en/korean/idioms/w/hyeoreul-naedureuda/": {
+   "desktop": {
+    "file": "idioms/desktop/hyeoreul-naedureuda.jpg",
+    "sha256": "7758bc9dc4b29032a34f6fe35a948844bebc8b82528b96cfa1fa5d6acf4ed267",
+    "source": "7f53cc7f210ef4bd00fd1c424837106076891ecf94172ab41c3f49cd2c7ea7bd",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/hyeoreul-naedureuda.jpg",
+    "sha256": "ab539380b0a3be55fcf4a6bee4353aeae46e0b6d917e003459ef386beaf20e04",
+    "source": "7f53cc7f210ef4bd00fd1c424837106076891ecf94172ab41c3f49cd2c7ea7bd",
+    "cssHeight": 2331
+   }
+  },
+  "/en/korean/idioms/w/ibe-chimi-mareuda/": {
+   "desktop": {
+    "file": "idioms/desktop/ibe-chimi-mareuda.jpg",
+    "sha256": "dd86787455894d2d318a7c90aa354db777cd311b9d494935a2506facb7603a32",
+    "source": "264ae169db77a0cc2322aace9f9706584adac7073bf6029e9c6ff1642eebfd38",
+    "cssHeight": 2098
+   },
+   "mobile": {
+    "file": "idioms/mobile/ibe-chimi-mareuda.jpg",
+    "sha256": "8d06cc7df197f405bdc4ebf14b3ef309d56a7128b9814e0f9edbe48a88f82b16",
+    "source": "264ae169db77a0cc2322aace9f9706584adac7073bf6029e9c6ff1642eebfd38",
+    "cssHeight": 2327
+   }
+  },
+  "/en/korean/idioms/w/ibeul-moeuda/": {
+   "desktop": {
+    "file": "idioms/desktop/ibeul-moeuda.jpg",
+    "sha256": "b6ab33cb4c5a0c1e67b21ea1da079b60d317beb095f667d2d1876c836e01b397",
+    "source": "d9c2147ade0a9d5690ded8ddecc030edb1aa7fab20ffa198fc8211dfee5e4d54",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/ibeul-moeuda.jpg",
+    "sha256": "f13938a950fdd0667a5d7d8ca226a2e47aad70f1e80908e79651476bc691aea4",
+    "source": "d9c2147ade0a9d5690ded8ddecc030edb1aa7fab20ffa198fc8211dfee5e4d54",
+    "cssHeight": 2327
+   }
+  },
+  "/en/korean/idioms/w/ibi-jjalda/": {
+   "desktop": {
+    "file": "idioms/desktop/ibi-jjalda.jpg",
+    "sha256": "85bc3f403a1a6ae99883373dd2f26bb85e88f43c7166965028c0e30779ec1387",
+    "source": "f526512c82d22224bf6d30345e7b1a04be4bdbfbb2adb1877caea3341c1e17bb",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/ibi-jjalda.jpg",
+    "sha256": "e9c917937bc0fed2d8c2ff407120119e71ce2d3aa7e735385214edb934c97175",
+    "source": "f526512c82d22224bf6d30345e7b1a04be4bdbfbb2adb1877caea3341c1e17bb",
+    "cssHeight": 2330
+   }
+  },
+  "/en/korean/idioms/w/": {
+   "desktop": {
+    "file": "idioms/desktop/w.jpg",
+    "sha256": "6baa83022d58f412a1e1c4b02f094e0b7c9b2388784f29705478e6caf095e316",
+    "source": "4dc57ede9da4fd7401ac9d54a3bcf86a4ba6edd5d746a91533c0e9c517445d2d",
+    "cssHeight": 6473
+   },
+   "mobile": {
+    "file": "idioms/mobile/w.jpg",
+    "sha256": "34b509da12f8122e33ac6e2775bfcbce1db345e96b45766e55bb8a379e9c635b",
+    "source": "4dc57ede9da4fd7401ac9d54a3bcf86a4ba6edd5d746a91533c0e9c517445d2d",
+    "cssHeight": 10234
+   }
+  },
+  "/en/korean/idioms/w/jwido-saedo-moreuge/": {
+   "desktop": {
+    "file": "idioms/desktop/jwido-saedo-moreuge.jpg",
+    "sha256": "61eb3d97bc4afc2a915b632c7d55107fffb46a81f62ee4b4eb0dc9572d45c70e",
+    "source": "25510603266ca8e019d0c520ade9c5e749f6025c6b42eeef746c19f9671aadae",
+    "cssHeight": 2122
+   },
+   "mobile": {
+    "file": "idioms/mobile/jwido-saedo-moreuge.jpg",
+    "sha256": "f9e1fa5eca234de762bd130840484f0dc651a9f909aae37027e69b77cb7b0782",
+    "source": "25510603266ca8e019d0c520ade9c5e749f6025c6b42eeef746c19f9671aadae",
+    "cssHeight": 2357
+   }
+  },
+  "/en/korean/idioms/w/jwigumeongedo-byeot-deul-nal-itda/": {
+   "desktop": {
+    "file": "idioms/desktop/jwigumeongedo-byeot-deul-nal-itda.jpg",
+    "sha256": "46b47257cd48133834463de6ac31199a50f8da4abca5891f05d5955ef7a76057",
+    "source": "3922207d0cda0c1883bdf16058a626b36e8e4011966a12455228c32081171eae",
+    "cssHeight": 2150
+   },
+   "mobile": {
+    "file": "idioms/mobile/jwigumeongedo-byeot-deul-nal-itda.jpg",
+    "sha256": "a1a4bc32add0630ddcaff0af3abf2831f5cb95527bd61c531ed07489e0633b9c",
+    "source": "3922207d0cda0c1883bdf16058a626b36e8e4011966a12455228c32081171eae",
+    "cssHeight": 2382
+   }
+  },
+  "/en/korean/idioms/w/kkaega-ssodajida/": {
+   "desktop": {
+    "file": "idioms/desktop/kkaega-ssodajida.jpg",
+    "sha256": "94e7f1b4bfcc73950fd2e08c4ec52b53071bf9b69c38a2c46124962fbc55d1ec",
+    "source": "aa1d15dcf191fe15241054eec166b6a287d1b2195b3204f65bdad88780ac4340",
+    "cssHeight": 2058
+   },
+   "mobile": {
+    "file": "idioms/mobile/kkaega-ssodajida.jpg",
+    "sha256": "981487efc5fcbbcdb6856755de5b0a75eb3bf2b83c8fc741c04694b5ed9d038d",
+    "source": "aa1d15dcf191fe15241054eec166b6a287d1b2195b3204f65bdad88780ac4340",
+    "cssHeight": 2296
+   }
+  },
+  "/en/korean/idioms/w/kkorireul-naerida/": {
+   "desktop": {
+    "file": "idioms/desktop/kkorireul-naerida.jpg",
+    "sha256": "ad2cb746ebf013410e44455f14d984c0cd7254e93e9bdf50076456ec4bac4324",
+    "source": "9d9f4b476f19a6f55dc7d431f620aacf1fdff31c8a944fa84abe7dec7c3db0ad",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/kkorireul-naerida.jpg",
+    "sha256": "d5e67384f0ea0c5f3f1a93dec5df83ddc301a1daabb6d2b3b7bdabbd724c64ec",
+    "source": "9d9f4b476f19a6f55dc7d431f620aacf1fdff31c8a944fa84abe7dec7c3db0ad",
+    "cssHeight": 2306
+   }
+  },
+  "/en/korean/idioms/w/kkwong-meokgo-al-meongneunda/": {
+   "desktop": {
+    "file": "idioms/desktop/kkwong-meokgo-al-meongneunda.jpg",
+    "sha256": "5cef1df7b46ccebe456645ee00ed863ddfcda3db730d9eac5bd5df23b814b6a8",
+    "source": "c49cab2d37feab779e58215ab00e7c1ea367155b39bc0d885dc63843fe9a5df6",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/kkwong-meokgo-al-meongneunda.jpg",
+    "sha256": "b158f7fd37319617de7f3598f96f30219a26e740aa71b833f637131b24a1f4c8",
+    "source": "c49cab2d37feab779e58215ab00e7c1ea367155b39bc0d885dc63843fe9a5df6",
+    "cssHeight": 2360
+   }
+  },
+  "/en/korean/idioms/w/koga-napjakaejida/": {
+   "desktop": {
+    "file": "idioms/desktop/koga-napjakaejida.jpg",
+    "sha256": "3bdd2fc3f93b8c198847eac83b30ab0bbce14ecc4da98b5c998ed9b8520163d6",
+    "source": "71d4c64eafc04750118902f1dcf80be56d99b42a042205daa849763c942addf8",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/koga-napjakaejida.jpg",
+    "sha256": "0587b93213a2078b37f72b6ceed33bd4bbaffd51cc4e389b1fdfc6bc3570cfb4",
+    "source": "71d4c64eafc04750118902f1dcf80be56d99b42a042205daa849763c942addf8",
+    "cssHeight": 2333
+   }
+  },
+  "/en/korean/idioms/w/kotdaega-nopda/": {
+   "desktop": {
+    "file": "idioms/desktop/kotdaega-nopda.jpg",
+    "sha256": "e93bbaf981c33cd67d963e67b5b254d12a9e4df3aaa3e0764aaa008c8026f44b",
+    "source": "26c02c1f48ef1d4001734a09fc3798acd918179f92cf2efa049cbec3af5d31f9",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/kotdaega-nopda.jpg",
+    "sha256": "5056b71fce0857e71dce0c75642106d16c6bf231c4e8098e7dca9f422685d065",
+    "source": "26c02c1f48ef1d4001734a09fc3798acd918179f92cf2efa049cbec3af5d31f9",
+    "cssHeight": 2303
+   }
+  },
+  "/en/korean/idioms/w/meorireul-matdaeda/": {
+   "desktop": {
+    "file": "idioms/desktop/meorireul-matdaeda.jpg",
+    "sha256": "afa054d65f70bd727f85e06dcd2f3aacbfca89fe297358abf04673287fb285e6",
+    "source": "1507577efdaac34967f4d54f69ca3a5f74417127d60ebe53adfeda6714e0d65a",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/meorireul-matdaeda.jpg",
+    "sha256": "4734e6e2cd4552659cbc26b6a6c78172add78728b6953c3905bbeef6b9321fd4",
+    "source": "1507577efdaac34967f4d54f69ca3a5f74417127d60ebe53adfeda6714e0d65a",
+    "cssHeight": 2333
+   }
+  },
+  "/en/korean/idioms/w/meoriteori-gonduseoda/": {
+   "desktop": {
+    "file": "idioms/desktop/meoriteori-gonduseoda.jpg",
+    "sha256": "5f3c9b073ed14bf5750b62a6814b25c54373fa842ea67a85ff44b9baf864eeb9",
+    "source": "0f075f0f447e08fad9a9992518c213cc1c6c57ddb7c89da948d3b918813264a2",
+    "cssHeight": 2098
+   },
+   "mobile": {
+    "file": "idioms/mobile/meoriteori-gonduseoda.jpg",
+    "sha256": "e01d94162c582e4f7f1c2c9e69f29b6be26cf8174544d9dc6022e0806c5dce37",
+    "source": "0f075f0f447e08fad9a9992518c213cc1c6c57ddb7c89da948d3b918813264a2",
+    "cssHeight": 2279
+   }
+  },
+  "/en/korean/idioms/w/miyeokgugeul-meokda/": {
+   "desktop": {
+    "file": "idioms/desktop/miyeokgugeul-meokda.jpg",
+    "sha256": "60d538d1db4feb6518dd610739a3b34a211dafb347f1aff6a11a02985e81e65a",
+    "source": "040b374d197c6b641ceb15ce3ce578243368679e46fee486dd3f08fe2e023928",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/miyeokgugeul-meokda.jpg",
+    "sha256": "e6661bf34e2d1768c85fbb05428b09e5ceedff189df7a8075a2f320f19b1c1e6",
+    "source": "040b374d197c6b641ceb15ce3ce578243368679e46fee486dd3f08fe2e023928",
+    "cssHeight": 2255
+   }
+  },
+  "/en/korean/idioms/w/mul-geonneogada/": {
+   "desktop": {
+    "file": "idioms/desktop/mul-geonneogada.jpg",
+    "sha256": "24a53e9e719924049a94ee0459748350b424c8ec7bdcea5c339dd388c2c7461e",
+    "source": "ca3c12b2d75026987d85e12a59a9486576e1c67c1fc78e2f9de3ee725b763c0f",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/mul-geonneogada.jpg",
+    "sha256": "ceab358da044ebff70368363c0cac5720845a0b918f2cecbe09eeadae177bd4c",
+    "source": "ca3c12b2d75026987d85e12a59a9486576e1c67c1fc78e2f9de3ee725b763c0f",
+    "cssHeight": 2355
+   }
+  },
+  "/en/korean/idioms/w/mure-ppajin-saengjwi/": {
+   "desktop": {
+    "file": "idioms/desktop/mure-ppajin-saengjwi.jpg",
+    "sha256": "ef068b141ffaae90496093b7d40e2df1d14d04ecd818591234ad963252f2eff8",
+    "source": "469222b174fc648c03732d5937d5b0f00ed106ef2c8f3a94fd16d9b2e9f5556e",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/mure-ppajin-saengjwi.jpg",
+    "sha256": "d5be9dc03d8334427546803292abc441f8e3c67acd2ca13955b0ed87b95e6cdf",
+    "source": "469222b174fc648c03732d5937d5b0f00ed106ef2c8f3a94fd16d9b2e9f5556e",
+    "cssHeight": 2360
+   }
+  },
+  "/en/korean/idioms/w/nalgae-dotchin-deusi-pallida/": {
+   "desktop": {
+    "file": "idioms/desktop/nalgae-dotchin-deusi-pallida.jpg",
+    "sha256": "4eca425a351bb139fd5dfcb7b349a93c9399dcb8c427316f2744f2f5ebed1830",
+    "source": "ba678b861fa6ece8df281e2e5548fdcb965916c31bb473d47011b9c399fc4520",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/nalgae-dotchin-deusi-pallida.jpg",
+    "sha256": "4348fd4ee104af8dd42eb04ebea66286cf4b82dabb825b30bcc46aefe97294f2",
+    "source": "ba678b861fa6ece8df281e2e5548fdcb965916c31bb473d47011b9c399fc4520",
+    "cssHeight": 2255
+   }
+  },
+  "/en/korean/idioms/w/nanmareun-saega-deutgo-bammareun-jwiga-deunneunda/": {
+   "desktop": {
+    "file": "idioms/desktop/nanmareun-saega-deutgo-bammareun-jwiga-deunneunda.jpg",
+    "sha256": "b6b8ce3d5f18e91c794a3fb376c9ea526ac0199cbcbfd9458adf43ac7ceb8334",
+    "source": "aa64fff8b4d7725f55782a61a640f4ccc281a1b18a500c8a20a3c2e0df0af285",
+    "cssHeight": 2290
+   },
+   "mobile": {
+    "file": "idioms/mobile/nanmareun-saega-deutgo-bammareun-jwiga-deunneunda.jpg",
+    "sha256": "9cbfe1fd1ee874ac2a16704ccaeec9e6f4c14f59d8e48865209d28a7d924e25c",
+    "source": "aa64fff8b4d7725f55782a61a640f4ccc281a1b18a500c8a20a3c2e0df0af285",
+    "cssHeight": 2527
+   }
+  },
+  "/en/korean/idioms/w/nat-noko-giyeok-jado-moreunda/": {
+   "desktop": {
+    "file": "idioms/desktop/nat-noko-giyeok-jado-moreunda.jpg",
+    "sha256": "d6d948f50eadbf9ab0a222cbd49290d7bbcd6746e6956ae915cdda8369f451a4",
+    "source": "ac0e3d52cbd012cd3721f2b2bf7d100f1d8f227c7779d899b9a60737eb766d5b",
+    "cssHeight": 2166
+   },
+   "mobile": {
+    "file": "idioms/mobile/nat-noko-giyeok-jado-moreunda.jpg",
+    "sha256": "373732e6567c0e78dd152cf20596cc7a7b632c9b17c9a1eccb585997c512c269",
+    "source": "ac0e3d52cbd012cd3721f2b2bf7d100f1d8f227c7779d899b9a60737eb766d5b",
+    "cssHeight": 2421
+   }
+  },
+  "/en/korean/idioms/w/nun-garigo-aung/": {
+   "desktop": {
+    "file": "idioms/desktop/nun-garigo-aung.jpg",
+    "sha256": "1e538ea6e063cf47d257915f3550c9d64994fccae692db4f71b7ed9a8fc86645",
+    "source": "af800d273ac739ebd41f805ea3d288f0786c0506cfb46bec3f14cab98f01051c",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/nun-garigo-aung.jpg",
+    "sha256": "20ebe12353626e35d95526e9e03483be07fee412c904050f31f7d052f4356e8a",
+    "source": "af800d273ac739ebd41f805ea3d288f0786c0506cfb46bec3f14cab98f01051c",
+    "cssHeight": 2331
+   }
+  },
+  "/en/korean/idioms/w/nundogeul-deurida/": {
+   "desktop": {
+    "file": "idioms/desktop/nundogeul-deurida.jpg",
+    "sha256": "575deb4999e1375bc9cde2969662c34e1a9af9302ae7a8d333088ab2e81a360a",
+    "source": "c8a96d0e29310db047cc1c9a30d1f52099e8c4b374354a267b3a613ea16ab188",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/nundogeul-deurida.jpg",
+    "sha256": "ca6ef3cb6d8c19054ab9749a835e29f4b9c6c8301c03af6803fca8680d6ddc7e",
+    "source": "c8a96d0e29310db047cc1c9a30d1f52099e8c4b374354a267b3a613ea16ab188",
+    "cssHeight": 2279
+   }
+  },
+  "/en/korean/idioms/w/nune-bureul-kyeoda/": {
+   "desktop": {
+    "file": "idioms/desktop/nune-bureul-kyeoda.jpg",
+    "sha256": "39a339bc3fba5f614379785e67a7fb9cb7d21597451953160b5b014d5ac7bee8",
+    "source": "17218f019cd7fdce2c70f056fd3acd95a43dfb7234ddcdbe6e6678553e9711b2",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/nune-bureul-kyeoda.jpg",
+    "sha256": "68de113bd021a7e654e9abd10d7a485adb199d3ad382c0250b68bff5deba45df",
+    "source": "17218f019cd7fdce2c70f056fd3acd95a43dfb7234ddcdbe6e6678553e9711b2",
+    "cssHeight": 2307
+   }
+  },
+  "/en/korean/idioms/w/nuni-nopda/": {
+   "desktop": {
+    "file": "idioms/desktop/nuni-nopda.jpg",
+    "sha256": "4a699f716888dcae64e8bd27b5c7a92761fe685451b511ffbe2ccd3faa33aeac",
+    "source": "e03323ac9d541aebb28d7cb89cd479b92cc33bfb13af320e18572fce23ab1309",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/nuni-nopda.jpg",
+    "sha256": "4204d384f5be32564d985742b0297712b4e3cbed1838081627032f2a8ed790fe",
+    "source": "e03323ac9d541aebb28d7cb89cd479b92cc33bfb13af320e18572fce23ab1309",
+    "cssHeight": 2310
+   }
+  },
+  "/en/korean/idioms/w/nunko-tteul-sai-eopda/": {
+   "desktop": {
+    "file": "idioms/desktop/nunko-tteul-sai-eopda.jpg",
+    "sha256": "bfc372c657a4da3175194445b1288ab04a96ced2f3a1a9e5c7ac577c45294153",
+    "source": "41528672f0ea968287c0808c0ae95dea2058510ad3b1d1c8b5537580e2ca41c3",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/nunko-tteul-sai-eopda.jpg",
+    "sha256": "b2126c90918b53a9c59fe445fb34bd8e378a7c5bc88d00aa8a4756de0003ff3a",
+    "source": "41528672f0ea968287c0808c0ae95dea2058510ad3b1d1c8b5537580e2ca41c3",
+    "cssHeight": 2355
+   }
+  },
+  "/en/korean/idioms/w/ojirapi-neolda/": {
+   "desktop": {
+    "file": "idioms/desktop/ojirapi-neolda.jpg",
+    "sha256": "5c125aac08c6ffa6f9c4caa5c7703d9fbe95f87980f099d71595f5db7904ddd2",
+    "source": "c27dece4d6740af59e4c981a03660ac35d3c152072a934f2b40e5e7a12303149",
+    "cssHeight": 2085
+   },
+   "mobile": {
+    "file": "idioms/mobile/ojirapi-neolda.jpg",
+    "sha256": "e59ad1944e94d8aa8975ef8b71e6b0eb830ea384adc65ae22a57adaaa9e19794",
+    "source": "c27dece4d6740af59e4c981a03660ac35d3c152072a934f2b40e5e7a12303149",
+    "cssHeight": 2357
+   }
+  },
+  "/en/korean/idioms/w/pagimchiga-doeda/": {
+   "desktop": {
+    "file": "idioms/desktop/pagimchiga-doeda.jpg",
+    "sha256": "9ffd43d4c52c0b18a3cf589c850609e3c02fcf36f93645f4c9a6006b27d75f04",
+    "source": "99c424827de8bcee607d7c7d554918a18bc74d34a5f6b63aebeacdcd3857fbf8",
+    "cssHeight": 2058
+   },
+   "mobile": {
+    "file": "idioms/mobile/pagimchiga-doeda.jpg",
+    "sha256": "792eb7326f3d172bb0c5d69b076c18e65bf432436d6fd69cda4db9f2f6bd113a",
+    "source": "99c424827de8bcee607d7c7d554918a18bc74d34a5f6b63aebeacdcd3857fbf8",
+    "cssHeight": 2272
+   }
+  },
+  "/en/korean/idioms/w/pari-nallida/": {
+   "desktop": {
+    "file": "idioms/desktop/pari-nallida.jpg",
+    "sha256": "edee71d62eb1130a1a51e6da7f0773f18807764705d7183359f5bb2ada2b946f",
+    "source": "3fa6aa6773798f1feb086034229cb300bf67d169fe82c6e6400f33c90aa6cf87",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/pari-nallida.jpg",
+    "sha256": "73df6c2751848a7e90fca64a795dd58377be54b7ade92814344bec56ec073cc0",
+    "source": "3fa6aa6773798f1feb086034229cb300bf67d169fe82c6e6400f33c90aa6cf87",
+    "cssHeight": 2355
+   }
+  },
+  "/en/korean/idioms/w/sagongi-maneumyeon-baega-saneuro-ganda/": {
+   "desktop": {
+    "file": "idioms/desktop/sagongi-maneumyeon-baega-saneuro-ganda.jpg",
+    "sha256": "b17a86ac9e16dc2fbcf55ee915cb15ba9fce2f11df18650c09344de01c55b451",
+    "source": "88cd14b4cd55d8c6ed6f3eb9f072149f4de687bd7389c29d8d58c82d73d936c3",
+    "cssHeight": 2085
+   },
+   "mobile": {
+    "file": "idioms/mobile/sagongi-maneumyeon-baega-saneuro-ganda.jpg",
+    "sha256": "4ef530060ef7f67740cd0e06b61f34d3aa47f427de2efda0edb44a6671cb9bc3",
+    "source": "88cd14b4cd55d8c6ed6f3eb9f072149f4de687bd7389c29d8d58c82d73d936c3",
+    "cssHeight": 2486
+   }
+  },
+  "/en/korean/idioms/w/sigeun-juk-meokgi/": {
+   "desktop": {
+    "file": "idioms/desktop/sigeun-juk-meokgi.jpg",
+    "sha256": "660bf048900832dc9b12e3c8cf8edc0c07f38e275067e4cc18610dae15428ca7",
+    "source": "984272b587bcd6fd826d800ff9459c7965127408467f4776d73214a440f55177",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/sigeun-juk-meokgi.jpg",
+    "sha256": "b24eaf47ae2a5d02e5747bade7932420f5a11e2d5c23e84fd524f7d17dff6d43",
+    "source": "984272b587bcd6fd826d800ff9459c7965127408467f4776d73214a440f55177",
+    "cssHeight": 2255
+   }
+  },
+  "/en/korean/idioms/w/so-ilko-oeyanggan-gochinda/": {
+   "desktop": {
+    "file": "idioms/desktop/so-ilko-oeyanggan-gochinda.jpg",
+    "sha256": "1296d41fc9abedbf80d5eae984618cbc00ac8d80a056fcc7a9ee7e3891b7ecd9",
+    "source": "f66298d4237e6bc2743bc504006525512030877e1a7c5e1b95dd6a885a88755c",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/so-ilko-oeyanggan-gochinda.jpg",
+    "sha256": "7845a7fe06487a29ee6c0337aa6a72cf894e6af31509b0a4e3de5211fe4be87a",
+    "source": "f66298d4237e6bc2743bc504006525512030877e1a7c5e1b95dd6a885a88755c",
+    "cssHeight": 2414
+   }
+  },
+  "/en/korean/idioms/w/soegwie-gyeong-ilgi/": {
+   "desktop": {
+    "file": "idioms/desktop/soegwie-gyeong-ilgi.jpg",
+    "sha256": "bfa5e93753b3bb728baba5f2df57e403a706c258667bf3d485fa3a1478a8e96a",
+    "source": "2f8a36701c2ddd70b9f6ca3cbc5dbb591ae9eeef161e168e92738864a968a669",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/soegwie-gyeong-ilgi.jpg",
+    "sha256": "286615cd14b68d3394b4854218398bd26daf03ede0dcb800fcff2c8995e65ee7",
+    "source": "2f8a36701c2ddd70b9f6ca3cbc5dbb591ae9eeef161e168e92738864a968a669",
+    "cssHeight": 2420
+   }
+  },
+  "/en/korean/idioms/w/sonbari-matda/": {
+   "desktop": {
+    "file": "idioms/desktop/sonbari-matda.jpg",
+    "sha256": "ec6759930ef7376df70c8d7897c149f9a8bc05ff1fa654911c10835845df79d4",
+    "source": "841ef08d50a3accd7772aa7b330307e7b52a0914d7e574362ab869c71f054754",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/sonbari-matda.jpg",
+    "sha256": "d8e73e9c09fdb8e7a04d64f386e644e5f571e57f3a4aa5fd056a47e098cfc9f7",
+    "source": "841ef08d50a3accd7772aa7b330307e7b52a0914d7e574362ab869c71f054754",
+    "cssHeight": 2309
+   }
+  },
+  "/en/korean/idioms/w/sone-ttameul-jwida/": {
+   "desktop": {
+    "file": "idioms/desktop/sone-ttameul-jwida.jpg",
+    "sha256": "5839270f5a9d18913b55f9c7d4a543f59ba3256d5a2b573490f3fa46f0d380c0",
+    "source": "5b466f2fe909219e0fc2328153bc5b007f9e3ee9198138894e497fe86bad64f8",
+    "cssHeight": 2098
+   },
+   "mobile": {
+    "file": "idioms/mobile/sone-ttameul-jwida.jpg",
+    "sha256": "7aa0d503df141fdd222684897b5a923a1b84540522a6dc0bd6936342b3cec10c",
+    "source": "5b466f2fe909219e0fc2328153bc5b007f9e3ee9198138894e497fe86bad64f8",
+    "cssHeight": 2303
+   }
+  },
+  "/en/korean/idioms/w/soneul-ssitda/": {
+   "desktop": {
+    "file": "idioms/desktop/soneul-ssitda.jpg",
+    "sha256": "b8caee4754bec59d8071d75cb34f58413d54044987fcb18cd09bd25ef8ac2c68",
+    "source": "c0a6ec954755cf9a409268829a21b8d769a555386cbc10b7eb8f69e71209e7c8",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/soneul-ssitda.jpg",
+    "sha256": "f0eee499b675ae8a69cb93fdb26665d8bc11de095313e558f82fadbce858221c",
+    "source": "c0a6ec954755cf9a409268829a21b8d769a555386cbc10b7eb8f69e71209e7c8",
+    "cssHeight": 2360
+   }
+  },
+  "/en/korean/idioms/w/soni-keuda/": {
+   "desktop": {
+    "file": "idioms/desktop/soni-keuda.jpg",
+    "sha256": "ae7d0aa3853f0bea43bcd72b138a2916caeffe16b6c6b8fe3ec85af7bed95680",
+    "source": "71c07cd209c4188fadbe16a090ffe611c604923801961aae58551f12f6d5f2ff",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/soni-keuda.jpg",
+    "sha256": "1bb7ae59829b4e83767f402c9a3cb1a21855d94ce0d6110155aea6686c976956",
+    "source": "71c07cd209c4188fadbe16a090ffe611c604923801961aae58551f12f6d5f2ff",
+    "cssHeight": 2306
+   }
+  },
+  "/en/korean/idioms/w/soni-maepda/": {
+   "desktop": {
+    "file": "idioms/desktop/soni-maepda.jpg",
+    "sha256": "5351b1ce3cece31d979088458a6a39249a13e005ce46494d66e70bce1ac02798",
+    "source": "fd9ea56d9bf319a35efad4116af0146f5619dc556987ee01b4cee056350dcd04",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/soni-maepda.jpg",
+    "sha256": "4840e82ee199ca4d97cf3603e9395ec46bfeb818f503be6d694c84b8d766fdc9",
+    "source": "fd9ea56d9bf319a35efad4116af0146f5619dc556987ee01b4cee056350dcd04",
+    "cssHeight": 2279
+   }
+  },
+  "/en/korean/idioms/w/subak-geot-halgi/": {
+   "desktop": {
+    "file": "idioms/desktop/subak-geot-halgi.jpg",
+    "sha256": "3eae038b820c5397d413c29aaf84637ba0745567b42b8eeb5516b7f8c4c32bcd",
+    "source": "0c718b3e5a51ece4cbbfd45ff60726a553fb888d8f2035f46e76fdb8d556869d",
+    "cssHeight": 2058
+   },
+   "mobile": {
+    "file": "idioms/mobile/subak-geot-halgi.jpg",
+    "sha256": "a6585e0f60e53faa9e18c812a926994c5dc4654b358ee0cbdaf252c067c1d771",
+    "source": "0c718b3e5a51ece4cbbfd45ff60726a553fb888d8f2035f46e76fdb8d556869d",
+    "cssHeight": 2305
+   }
+  },
+  "/en/korean/idioms/w/tikkeul-moa-taesan/": {
+   "desktop": {
+    "file": "idioms/desktop/tikkeul-moa-taesan.jpg",
+    "sha256": "c2e3e2c470f3ccb36f82d11148b7a12bc80bca8a7d7662e42b767763e4e893c1",
+    "source": "47c7d5938bed39b65fc79e0bbaa5b405ba23ef51f64f90ab465d1dbd6f09b84e",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/tikkeul-moa-taesan.jpg",
+    "sha256": "d8b6adbc1b87d508a96dce28e2531d51a882e42d676b5740eb4d266cd7a4bfd9",
+    "source": "47c7d5938bed39b65fc79e0bbaa5b405ba23ef51f64f90ab465d1dbd6f09b84e",
+    "cssHeight": 2409
+   }
+  },
+  "/en/korean/idioms/w/tteumeul-deurida/": {
+   "desktop": {
+    "file": "idioms/desktop/tteumeul-deurida.jpg",
+    "sha256": "047e6ed5bc5b7a3121cef2eaba71094cb32f677aacb2f3b1f08c79a34b6498c4",
+    "source": "8f7f2a6f8e68a8134db42f543c28447e3e9bd440892aa2f61907ccdd6993003c",
+    "cssHeight": 2098
+   },
+   "mobile": {
+    "file": "idioms/mobile/tteumeul-deurida.jpg",
+    "sha256": "53bc36786a4be316846f1205fb812570c794f2f112a909626cf95fe0f6f6b66a",
+    "source": "8f7f2a6f8e68a8134db42f543c28447e3e9bd440892aa2f61907ccdd6993003c",
+    "cssHeight": 2388
+   }
+  },
+  "/en/korean/idioms/w/umul-an-gaeguri/": {
+   "desktop": {
+    "file": "idioms/desktop/umul-an-gaeguri.jpg",
+    "sha256": "dda490732c52463b9b0538b631698d4a38bc63ccb1469ac5c4fa771cc3804718",
+    "source": "a18ef9239b08b4e02d1d68e26c2e01e41b5178ecb3352feade6d364ae6197668",
+    "cssHeight": 2193
+   },
+   "mobile": {
+    "file": "idioms/mobile/umul-an-gaeguri.jpg",
+    "sha256": "0b042ac58aedc242cc0dea94958f667c71c2d850d155dc4ae6f40d0de4c1c1e5",
+    "source": "a18ef9239b08b4e02d1d68e26c2e01e41b5178ecb3352feade6d364ae6197668",
+    "cssHeight": 2474
+   }
+  },
+  "/en/korean/idioms/w/umureul-pado-han-umureul-para/": {
+   "desktop": {
+    "file": "idioms/desktop/umureul-pado-han-umureul-para.jpg",
+    "sha256": "894948faf5bcfdb1d494576c98e46b7278f6061053b8c096932b06b4005c5c9d",
+    "source": "5dfbe2cb4d714d1816681c67ae6d9567e123097a772bc849874d1166987c29d2",
+    "cssHeight": 2193
+   },
+   "mobile": {
+    "file": "idioms/mobile/umureul-pado-han-umureul-para.jpg",
+    "sha256": "a76909959e4198bcf5d30c2b001b809f27b955390566cc5d8c84a9d6bf39a137",
+    "source": "5dfbe2cb4d714d1816681c67ae6d9567e123097a772bc849874d1166987c29d2",
+    "cssHeight": 2455
+   }
+  },
+  "/en/korean/idioms/w/wonsungido-namueseo-tteoreojinda/": {
+   "desktop": {
+    "file": "idioms/desktop/wonsungido-namueseo-tteoreojinda.jpg",
+    "sha256": "c5fec337e985ab0bd9da5860699a627bb637ad448b8f4d6e26571f4184f54d92",
+    "source": "f8fbbb2555b75a36f80efce0c6932cdbe105a724f345b67260e55bffdb31be6f",
+    "cssHeight": 2126
+   },
+   "mobile": {
+    "file": "idioms/mobile/wonsungido-namueseo-tteoreojinda.jpg",
+    "sha256": "8dc6604de6e54ed44eaf2a6fa25705ed08dbbc4762fca3dd28a84b88b3d1e0c7",
+    "source": "f8fbbb2555b75a36f80efce0c6932cdbe105a724f345b67260e55bffdb31be6f",
+    "cssHeight": 2420
+   }
+  },
+  "/shift/solio/#downloads": {
+   "mobile": {
+    "file": "downloads/mobile.jpg",
+    "sha256": "00470ed4b805b0ee958c43e46aa21d791da33f192afa0e7da9c588c6b5d64a85"
+   },
+   "desktop": {
+    "file": "downloads/desktop.jpg",
+    "sha256": "dda97824a1f8f73b077cc9f11bd2f52653b403ddb57b3f42d3d88e687969dfe1"
+   }
+  },
+  "/shift/ai-one-task/?role=shop&task=adCopy#done": {
+   "mobile": {
+    "file": "exercise/mobile.jpg",
+    "sha256": "34b51ba9080650e5a1fadbd82e80f998cf70133dc9746276e567aec3c4e74036"
+   },
+   "desktop": {
+    "file": "exercise/desktop.jpg",
+    "sha256": "e923ddeb893b6f17a8316002d723540dfd38a5e5fe921ca4be7fb60f5bb4113d"
+   }
+  },
+  "/path/app/#explore": {
+   "mobile": {
+    "file": "jobs/mobile.jpg",
+    "sha256": "8660c20e9cbfb875d728d215d0178b87625eaaf4d89cd3d61d045ffdd8a7524a",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+   },
+   "desktop": {
+    "file": "jobs/desktop.jpg",
+    "sha256": "e6bb7cc1c7e1d90bf086cf8b349e6dc0e451ec438add2b199449cbbef9056aeb",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+   }
+  },
+  "/calm/?drawer=science": {
+   "mobile": {
+    "file": "science/mobile.jpg",
+    "sha256": "5c1b327c3fe56d2c9d196eadf3841d8f0d61d2d48d83ac5ffa9e2ca3b3620ef4",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+   },
+   "desktop": {
+    "file": "science/desktop.jpg",
+    "sha256": "6f960fcc8ab4afd498f26fdbac5e4990a1c9cc20590d7c6c3ee8064c100d3234",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+   }
+  },
+  "/try/word-magic/": {
+   "mobile": {
+    "file": "magic/mobile.jpg",
+    "sha256": "06489f57f3b96b31d66d7ff59a6f54f8a64bbfb6e8711e2fdc6027ed5fc7c478",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+   },
+   "desktop": {
+    "file": "magic/desktop.jpg",
+    "sha256": "6b0a1ba70fc5b366644825be74851c5673863fbfa89f97d98d604c581b2ec889",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+   }
+  },
+  "/world/#shop-fixture": {
+   "mobile": {
+    "file": "shop/mobile.jpg",
+    "sha256": "4391a34d5ecf5e7b325e2669f29c1e6a43078cdc744628c604b1b0cfaba5f71c",
+    "fixture": true,
+    "moduleSha256": "d29fc925d1abdb85ecd0c95ffe83122095e9a2b1929d11907770b18556a77f38",
+    "cssSha256": "81aa0672dc1f70b433cb9559ea012359b1f15ebfad254b2ae481927186e01895"
+   },
+   "desktop": {
+    "file": "shop/desktop.jpg",
+    "sha256": "d672aab9c2b7d7f3e1fdd24fdc7b7caa01d70d5faf4c094ee5cadb492e9cac18",
+    "fixture": true,
+    "moduleSha256": "d29fc925d1abdb85ecd0c95ffe83122095e9a2b1929d11907770b18556a77f38",
+    "cssSha256": "81aa0672dc1f70b433cb9559ea012359b1f15ebfad254b2ae481927186e01895"
+   }
+  },
+  "/name/": {
+   "narrow": {
+    "file": "narrow/name.png",
+    "sha256": "be9af1bd2f893352aed1d2d6aadd6dcc4079d701d74037f80f5e06e7a2934b81",
+    "htmlSha256": "ca273b4cc83ec423d9807f6be6f0e40c318eece7a1f463da62d9c7459e0e3861"
+   }
+  },
+  "/name/family/": {
+   "narrow": {
+    "file": "narrow/family.png",
+    "sha256": "163f75e62f124633dc76fd01ceec351e050e9bbcf9ee20be38b3bca3b1ff9b93",
+    "htmlSha256": "52869db3fb944b81859ff1666ba4712b10cc461806ca9a7a6771e1a6559bce96"
+   }
+  },
+  "/world/seoul-arrival/?lang=ko": {
+   "narrow": {
+    "file": "narrow/seoul-ko.png",
+    "sha256": "96fcd5fd8d53e7939799712577dba029251fa2e90476f2847756fe337fc80532",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+   }
+  },
+  "/world/seoul-arrival/?lang=mn": {
+   "narrow": {
+    "file": "narrow/seoul-mn.png",
+    "sha256": "d57ed6c3267b3553205abc3d51f3a28101fbc83259850841f8564494b10fb85c",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+   }
+  },
+  "/world/seoul-arrival/?lang=en": {
+   "narrow": {
+    "file": "narrow/seoul-en.png",
+    "sha256": "910b518c1b3e58e6382307fb3c4e0f1b7ac36705b3ab93c457d62b2035a45bfb",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+   }
+  },
+  "/world/drama/?ep=s1e02&lang=mn#scene-3": {
+   "narrow": {
+    "file": "narrow/episode2.png",
+    "sha256": "dcbebb32a428e27f18d0c9f5b3de92fbd186d279cbf2ab7e659d252985ac7902",
+    "fixture": true
+   }
+  },
+  "/world/drama/?ep=s1e03&lang=ko#scene-1": {
+   "desktop": {
+    "file": "episode3/1-desktop.jpg",
+    "sha256": "48a7fc69bbbd46cafa3d7ad6e7a5f85c799febe9926dc3c3ef21bf9af12b10e5",
+    "fixture": true
+   },
+   "mobile": {
+    "file": "episode3/1-mobile.jpg",
+    "sha256": "0406433f9435a015191338a41a746cc06c8b935a34c12dccd2714cc3334e9a49",
+    "fixture": true
+   }
+  },
+  "/world/drama/?ep=s1e03&lang=ko#scene-2": {
+   "desktop": {
+    "file": "episode3/2-desktop.jpg",
+    "sha256": "86c41aa8c500d1b075d5e6c09209c70e238eb95e6263dca8494f13be9ce79808",
+    "fixture": true
+   },
+   "mobile": {
+    "file": "episode3/2-mobile.jpg",
+    "sha256": "a9cf57438d763159300d6dba60232392799148448eb0bb36ae391c88fecf1fc9",
+    "fixture": true
+   }
+  },
+  "/world/drama/?ep=s1e03&lang=ko#scene-3": {
+   "desktop": {
+    "file": "episode3/3-desktop.jpg",
+    "sha256": "9365bfff9b79ecaa6ccff6cb9e4fddf412850ae2f97cf34ce634683a5dae59c4",
+    "fixture": true
+   },
+   "mobile": {
+    "file": "episode3/3-mobile.jpg",
+    "sha256": "ff5fc9ec2a75cfe333bcf5ce2c9b7018ef31a5dd8e574dd19efee9d86271ec96",
+    "fixture": true
+   }
+  },
+  "/world/drama/?ep=s1e03&lang=ko#scene-4": {
+   "desktop": {
+    "file": "episode3/4-desktop.jpg",
+    "sha256": "2e4bfcb51925c0c3138da7ba27d1b0d3c32be40a4abfeeaaf2ed5c167d932283",
+    "fixture": true
+   },
+   "mobile": {
+    "file": "episode3/4-mobile.jpg",
+    "sha256": "c5c931851b939423ec74ee0836a3bcf6788e237d2259c4de140b2b9b5d547f98",
+    "fixture": true
+   }
+  },
+  "/world/drama/?ep=s1e03&lang=ko#scene-5": {
+   "desktop": {
+    "file": "episode3/5-desktop.jpg",
+    "sha256": "4e5298ad9d4e0b09259a8abfe9290f6d2ba6aaf83ef8f6ed969238c26a75abee",
+    "fixture": true
+   },
+   "mobile": {
+    "file": "episode3/5-mobile.jpg",
+    "sha256": "ae058e5b845b09f7671eeabe406f9393076441fd3f7f930ac3e4ca114127223f",
+    "fixture": true
+   }
+  },
+  "/entertainment/contents/#ct-panel-4": {
+   "desktop": {
+    "file": "studios/ko-desktop.jpg",
+    "sha256": "e829d7725c8fb8258e3a7403cb11574a488808593343e7a1b446a7c9e333688b",
+    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810"
+   },
+   "mobile": {
+    "file": "studios/ko-mobile.jpg",
+    "sha256": "5d5d69ff04e9377edcd9a874ffcbe7c9a2472b37ce3d278cdf2d57b1f69935ad",
+    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810"
+   }
+  },
+  "/en/entertainment/contents/#ct-panel-4": {
+   "desktop": {
+    "file": "studios/en-desktop.jpg",
+    "sha256": "d08715e8dde86ce815685cafd57cec0dc45c7a5acf24463f7de677381ce5e990",
+    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810"
+   },
+   "mobile": {
+    "file": "studios/en-mobile.jpg",
+    "sha256": "17870b1938e7753f04a81a222a2077930f7f9266fcc0151b843cb2834489a4b6",
+    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810"
+   }
+  },
+  "/korean/topik-mock/#lang-ko": {
+   "narrow": {
+    "file": "narrow/topik-ko.png",
+    "sha256": "580862f28a1e0da477d6b1c918239bf9d1d983b5d120cc61736cf8b9c29866dd",
+    "cssSha256": "733bad2f9ca7b7dcbfa40a09a7678963fde84d69a6d16cc0e15d51ea8fad60f3"
+   }
+  },
+  "/korean/topik-mock/#lang-en": {
+   "narrow": {
+    "file": "narrow/topik-en.png",
+    "sha256": "d8e12a681297e823a6067ce7e8754085305cfb9ec441ec8c078b88c0443c26cf",
+    "cssSha256": "733bad2f9ca7b7dcbfa40a09a7678963fde84d69a6d16cc0e15d51ea8fad60f3"
+   }
+  },
+  "/korean/topik-mock/#lang-mn": {
+   "narrow": {
+    "file": "narrow/topik-mn.png",
+    "sha256": "d12e377642d21dac8814dbae46c0f19edbdbe7ea8118d364197f0e433839cf6b",
+    "cssSha256": "733bad2f9ca7b7dcbfa40a09a7678963fde84d69a6d16cc0e15d51ea8fad60f3"
+   }
+  },
+  "/study-abroad/topik-expiry/#sample": {
+   "mobile": {
+    "file": "expiry/mobile.jpg",
+    "sha256": "83725a6fcd2f2a91ba06f1fddd2582f7e8c9dc734f5c8411bc5746ed02e60384",
+    "sourceCommit": "cd9a87d5638c9130d7f515b8e445ee099cf63c0b"
+   },
+   "desktop": {
+    "file": "expiry/desktop.jpg",
+    "sha256": "54eb2beeda3d2759285b8c492ef7977d45a16ed1e877de36404978ced1cc5c35",
+    "sourceCommit": "cd9a87d5638c9130d7f515b8e445ee099cf63c0b"
+   }
+  }
+ },
+ "settings": {
+  "idioms": "Windows Chrome, en-US, 1440x900@0.5 / 390x844@1, fullPage JPEG quality 86, reduced motion, Asia/Seoul 2026-10-01T10:00:00+09:00",
+  "downloads": "Chrome, ko-KR, desktop 1440x900 and mobile 390x844, JPEG 90. Center the first Preview 0.6.6 release label.",
+  "exercise": "Chrome, ko-KR, desktop 1440x844 and mobile 390x844, full page, JPEG 88. Sample shop/adCopy, elapsed minutes 15 and 10. No customer input.",
+  "followup": "Chrome ko-KR JPEG 85 reduced motion. Mobile 390x844 at 1x, desktop 1440x900 at 0.5x. Full page except the shop. Jobs uses the public Explore view and changing job dates. The shop uses the QA fixture with an empty closet. Interaction labels in fragments describe test states.",
+  "narrow": "Chrome 320px. PNG. Name pages show the first 180px from a 320x844 page. Seoul arrival uses a 320x640 viewport. The episode 2 header is the first 101px at scene 3 in the story QA browser with mock progress.",
+  "episode3": "QA story stage with test progress and Korean language, actor / RIVET, sound none, orb on. Opening of scenes 1 through 5. Mobile 390x780 and desktop 1440x900. JPEG 87.",
+  "studios": "Live Chrome, Korean and English, open tab 4 on the contents page. Panel only, JPEG 90. 390x844 or 1440x900, device scale 1.",
+  "topik": "Chrome 320x844, PNG of first 575px of the practice exam in three languages. Expiry tool at 390x844 and 1440x900, Korean, synthetic sample 2026-05-29, full page JPEG 88."
+ },
+ "followupCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+}

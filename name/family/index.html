@@ -94,6 +94,31 @@
   footer{padding:36px 0 60px; font-size:13px; color:var(--ash)}
   footer a{color:var(--deepwool)}
   @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+@media (max-width: 389px) {
+  .langbar .inner {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+  .langbar .home {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .langbar .langbtns {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .langbar .langbtn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 5px 10px;
+    white-space: nowrap;
+  }
+}
 </style>
 </head>
 <body data-lang="mn">
