@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-17T08:27:59.461Z",
- "commit": "88dc0c0c1df5631004b7bca26695c0af32ecc130",
- "run": 50002648576,
+ "createdAt": "2026-12-17T09:49:56.813Z",
+ "commit": "d2cdf4ad7daebae3f87b1d372c675309cb066051",
+ "run": 50017417085,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -1368,15 +1368,15 @@
   "/privacy/": {
    "desktop": {
     "file": "desktop/privacy.jpg",
-    "sha256": "62285bb3bf0349c2051fb3f2ae69e4d4df614cbb6291512edfec86d510475797",
-    "cssHeight": 27333,
-    "run": 49895312232
+    "sha256": "f378ab44c2772ac083ff9117c95ccffaf2d3df432cd097e2f8ab8d38f815fbae",
+    "cssHeight": 27252,
+    "run": 50017417085
    },
    "mobile": {
     "file": "mobile/privacy.jpg",
-    "sha256": "d9850936d96eccdab1bf3988a7b60cb0503e845b73c84f69cb5ed864d7f11325",
+    "sha256": "7b5e7ad44a4991cae4fa534f5fdc267f34448abcc81969ef15255481e0ce4bb8",
     "cssHeight": 43774,
-    "run": 49895312232
+    "run": 50017417085
    }
   },
   "/prompts/": {
