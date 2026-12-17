@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-17T03:37:22.246Z",
- "commit": "0c45dcfb202c1797909bc70a96e1023a40d48927",
- "run": 49963739966,
+ "createdAt": "2026-12-17T04:55:39.909Z",
+ "commit": "ddfca0ca9ec4e1ced798721527b0c019ddf25394",
+ "run": 49972101781,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -500,15 +500,15 @@
   "/en/entertainment/marketing/": {
    "desktop": {
     "file": "desktop/en~entertainment~marketing.jpg",
-    "sha256": "a0b6adf17e31d68d9113641a4df36c82d95f87cf6168e5ace70675650a8258d9",
+    "sha256": "0e30e2a9b7bdb66893f25bb0e8293338e3b2fedcacdd1b8e764d844cdfe70547",
     "cssHeight": 5013,
-    "run": 49819886004
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/en~entertainment~marketing.jpg",
-    "sha256": "9537c814e9a6849711c718774f265ee901ca89756530c0f62ff75e28c25f3cb2",
+    "sha256": "360473c27016ba891569d41b905b4a76f859aada5ac77f65f969c267f774892d",
     "cssHeight": 6085,
-    "run": 49819886004
+    "run": 49972101781
    }
   },
   "/en/founder/": {
@@ -542,15 +542,15 @@
   "/en/guides/ai-video-ad-cost/": {
    "desktop": {
     "file": "desktop/en~guides~ai-video-ad-cost.jpg",
-    "sha256": "2f1394e61aea39eedc1a98dba488d6f318156ea90deb0af5a4fe35387892e86b",
+    "sha256": "9232af16f4d4ee93b7d3ad5fd57367ce332d4fda471b413ccfb82f56cc309980",
     "cssHeight": 5368,
-    "run": 49534496011
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/en~guides~ai-video-ad-cost.jpg",
-    "sha256": "b8c1474da674ee57e47d64c478adb7159ca9fedf685bb65ba1070bdf6ab4b913",
+    "sha256": "fc0e9bfd884387aa44a29319e18bbd1a2d9944c540a75033295998c6e55d87c3",
     "cssHeight": 5533,
-    "run": 49534496011
+    "run": 49972101781
    }
   },
   "/en/guides/company-ai-training/": {
@@ -668,15 +668,15 @@
   "/en/pulse/": {
    "desktop": {
     "file": "desktop/en~pulse.jpg",
-    "sha256": "a72d060e0315648044559a0d48f691234ab456dc51e9e350a2dca13063ad7155",
+    "sha256": "ffca46ea80eddb49a2591d852512475d0fee3b5704bd6a423a977c24b08d18c7",
     "cssHeight": 9078,
-    "run": 49611424884
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/en~pulse.jpg",
-    "sha256": "736c64df7a4d67ee81df192e848306fb809cc3d4e033864f3b7c0535144dbb91",
+    "sha256": "239a918fe504beb356703a66002baa95e49606e53faaedf5a31086b639c4c62d",
     "cssHeight": 9665,
-    "run": 49611424884
+    "run": 49972101781
    }
   },
   "/en/pulse/ai/": {
@@ -724,29 +724,29 @@
   "/en/studio/": {
    "desktop": {
     "file": "desktop/en~studio.jpg",
-    "sha256": "a72d060e0315648044559a0d48f691234ab456dc51e9e350a2dca13063ad7155",
+    "sha256": "ffca46ea80eddb49a2591d852512475d0fee3b5704bd6a423a977c24b08d18c7",
     "cssHeight": 9078,
-    "run": 49611424884
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/en~studio.jpg",
-    "sha256": "01dc93c4f84def340b3d63a364bce88acf00e3835527d08da62ba66a5ceb6d13",
+    "sha256": "239a918fe504beb356703a66002baa95e49606e53faaedf5a31086b639c4c62d",
     "cssHeight": 9665,
-    "run": 49611424884
+    "run": 49972101781
    }
   },
   "/en/studio/fit/": {
    "desktop": {
     "file": "desktop/en~studio~fit.jpg",
-    "sha256": "f2f42dde4013a962f4f5adf87ef8bdfc9b6095714ea7b78bcf3299e5be9908af",
+    "sha256": "5bfeb814bfd23c536b088fba684603f5d6793e16ba5ade8745d739d48b0c59a7",
     "cssHeight": 1052,
-    "run": 49436664582
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/en~studio~fit.jpg",
-    "sha256": "759647fc12dd5ae06d1bb79c941e7798d08d7e545510dc41f41d9d715bf7d21b",
+    "sha256": "f1334992744d0890a2df28dfb327667bc7ab59d45abc3a9b5f214d19dd691702",
     "cssHeight": 1461,
-    "run": 49436664582
+    "run": 49972101781
    }
   },
   "/en/study-abroad/": {
@@ -836,15 +836,15 @@
   "/entertainment/marketing/": {
    "desktop": {
     "file": "desktop/entertainment~marketing.jpg",
-    "sha256": "221a1b6464eecd456f15d4048b998ab0d74d418d3cc20e246ac2537d992900d4",
+    "sha256": "5145fddcbb2ac8146f1f6248c901ed3c493f59a8d5c1662bf958170b7fdb992a",
     "cssHeight": 4301,
-    "run": 49819886004
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/entertainment~marketing.jpg",
-    "sha256": "2145e8bc29c267122ef2916062b4c389fee1eee1c7f0daa562ac62917074cd2e",
+    "sha256": "15fae93ca2405ca93d4204576da98b49d740b692158bf37b8298c652a9480d16",
     "cssHeight": 4965,
-    "run": 49819886004
+    "run": 49972101781
    }
   },
   "/fortune/": {
@@ -962,15 +962,15 @@
   "/guides/ai-video-ad-cost/": {
    "desktop": {
     "file": "desktop/guides~ai-video-ad-cost.jpg",
-    "sha256": "3d50c50c29bd3c054766cf7b3c824474d649bbfec507e88ac72af6b9d13b16b2",
+    "sha256": "08c8d22b6308e66d91521e26786c2a670e337bcd6a5194843c6d0db8b4fa92ec",
     "cssHeight": 5169,
-    "run": 49534496011
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/guides~ai-video-ad-cost.jpg",
-    "sha256": "3822bb2c93f6531d509e045985ea40106354826f2805e89fca1005de838717c4",
+    "sha256": "e7fa51005436e2b73d19f679cd7bfa1d4bbf3010a2f998fb1ef66c80eef00a19",
     "cssHeight": 4858,
-    "run": 49534496011
+    "run": 49972101781
    }
   },
   "/guides/company-ai-training/": {
@@ -1396,15 +1396,15 @@
   "/pulse/": {
    "desktop": {
     "file": "desktop/pulse.jpg",
-    "sha256": "656fcfa3d2fce81c979f09b59349b15b1e680caf2b507cd2f9309cacb7b5d718",
+    "sha256": "016be856112bf3c7c4201b8f7e15eb0928d94ba7cadecf76960b6e9e5f02e20f",
     "cssHeight": 8994,
-    "run": 49895312232
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/pulse.jpg",
-    "sha256": "9df8351585aedd10168a206bfc34e3c387d3fa8bf6116b5ea36ac9719d848460",
+    "sha256": "3325b9e6ca717461cbab08dc8c04eb2462a610a0c9cbc4102e94524ad84ddd87",
     "cssHeight": 9060,
-    "run": 49895312232
+    "run": 49972101781
    }
   },
   "/pulse/casting/": {
@@ -1648,29 +1648,29 @@
   "/studio/": {
    "desktop": {
     "file": "desktop/studio.jpg",
-    "sha256": "03bce2f8f236b7ebdaab9f7b5070e35df8c08224ad1a8a0f1b4521f4ee224940",
+    "sha256": "016be856112bf3c7c4201b8f7e15eb0928d94ba7cadecf76960b6e9e5f02e20f",
     "cssHeight": 8994,
-    "run": 49895312232
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/studio.jpg",
-    "sha256": "0ba848a237475d5de50f00194e39b45bd048a6bbe6ddb61a886aa52597827144",
+    "sha256": "3325b9e6ca717461cbab08dc8c04eb2462a610a0c9cbc4102e94524ad84ddd87",
     "cssHeight": 9060,
-    "run": 49895312232
+    "run": 49972101781
    }
   },
   "/studio/fit/": {
    "desktop": {
     "file": "desktop/studio~fit.jpg",
-    "sha256": "86a4f4995d86bbe2a9b63b3a1b61557a149fe2c31a6d9643c28c4e8c6c8cfffb",
+    "sha256": "16a8e0ef03aee250c0c6e535ec366a2fc20d2fab1301ac562b0322747d1569bf",
     "cssHeight": 1019,
-    "run": 49436664582
+    "run": 49972101781
    },
    "mobile": {
     "file": "mobile/studio~fit.jpg",
-    "sha256": "35d6c694638cf92ea4075f5b293a154d8a03cd23d86ba7126335d87bfbcfbf4b",
+    "sha256": "87ee68d886e42671eedb4601bd904bb22b8e2b6656a880c6d1e27a51d7438433",
     "cssHeight": 1347,
-    "run": 49436664582
+    "run": 49972101781
    }
   },
   "/study-abroad/": {
