@@ -17,7 +17,7 @@
 //  · 학습 기록(응답 꼴 spoken, 11-02 · 12-05 새 엔진 한 길): 차례마다 보임 하나 · 테이크마다 시도 하나(atlas-next-play.mjs). WORLD 셸의 게임 문
 //    (SYNKAtlasGame — 계정 · 손님 모두 셸이 연 새 엔진 코치, 은행 drama-pilot)이 있을 때만 남는다 — 없으면(이PC 시범 서버 · WORLD 밖) 아무것도
 //    남지 않는다. 받아 적은 글 · 소리는 넣지 않고, 「혼자 해 봄」 여부는 서버가 테이크 응답의 trail로 정한다.
-import { STR, endingFix } from './strings.mjs?v=ac8de8b51c57';
+import { STR, endingFix } from './strings.mjs?v=c8bec4c4037d';
 import { newAttemptState, resetAttempts, beginTake, talkObservation, nextCount, settleTake, acceptsLines, createMicSignal, planRevisit, revisitDue, learningDate, REVISIT_DAYS, NOTE_ORDER } from './takes.mjs?v=c4d3a928b5e1';
 
 const $ = (id) => document.getElementById(id);
@@ -42,6 +42,7 @@ function syncDock() {
 if (window.ResizeObserver && dockEl) new ResizeObserver(syncDock).observe(dockEl);
 
 const DRAMA_VIDEO_CDN = Object.freeze({
+ 'media/taeo-listen.mp4': 'https://cdn.synk.im/site/v1/world-drama/52b5c52cfa6cc6a7/taeo-listen.mp4',
  'media/c1-reply.mp4': 'https://cdn.synk.im/site/v1/world-drama/dbc839563c1b459d/c1-reply.mp4',
  'media/c2-listen.mp4': 'https://cdn.synk.im/site/v1/world-drama/7781fb23d235d14c/c2-listen.mp4',
  'media/c2-reply.mp4': 'https://cdn.synk.im/site/v1/world-drama/ce02afa72a3f905b/c2-reply.mp4',
@@ -49,7 +50,6 @@ const DRAMA_VIDEO_CDN = Object.freeze({
  'media/c3-reask.mp4': 'https://cdn.synk.im/site/v1/world-drama/a38541c3a1980774/c3-reask.mp4',
  'media/c4-listen.mp4': 'https://cdn.synk.im/site/v1/world-drama/e1afb603943a3d3b/c4-listen.mp4',
  'media/c4-reply.mp4': 'https://cdn.synk.im/site/v1/world-drama/fbfe2c185db6fca7/c4-reply.mp4',
- 'media/taeo-listen.mp4': 'https://cdn.synk.im/site/v1/world-drama/52b5c52cfa6cc6a7/taeo-listen.mp4',
 });
 const isPublicSynkHost = () => typeof location !== 'undefined' && /^(?:www\.)?synk\.im$/i.test(location.hostname);
 function resolveDramaMediaUrl(url) {
@@ -90,7 +90,7 @@ const TODAY = (() => { try { return new URLSearchParams(location.search).get('to
 // 2화(12-15, 장 261215-LIFE-seoul-drama-ep2-play): 주소가 ?ep=s1e02일 때만 이야기판(story/)을 받아 돈다. 아래의 S.story가 있는 갈래는 모두 그 몫이고,
 // 정한 이름이 아니면 story/를 받지 않고 S.story도 없어 1화 흐름 그대로다.
 const STORY = (() => { try { return new URLSearchParams(location.search).get('ep') === 's1e02'; } catch { return false; } })();
-if (STORY) ui.ep.textContent = 'EP.02';
+if (STORY) { ui.ep.dataset.tag = 'EP.02'; ui.ep.replaceChildren(); }
 const savedLang = () => { try { return localStorage.getItem('synk.world.lang'); } catch { return null; } };
 const S = {
  lang: firstLang,
@@ -147,15 +147,23 @@ function cardIn(key) {
  anim(ui.panel, [{ opacity: 0, transform: 'translateY(60%)' }, { opacity: 1, transform: 'translateY(-6px)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 650, fill: 'backwards' });
 }
 
-/* ───────── 위 띠: 회차 알약 · 진행 띠 ───────── */
+/* ───────── 위 띠: 회차 표 · 진행 띠 ───────── */
+// 보이는 표는 배우는 사람의 화면 말로 「1화 한 번 더」처럼 쓴다(12-17 맹검: 「EP.02 SCENE 3」과 「EN」을 처음 보는 사람이 모른다).
+// 시험과 점검 도구가 읽는 영문 꼬리표(PHASE_TAG)는 data-tag에 그대로 둔다.
 const PHASE_TAG = { intro: 'EP.01 · Scene 2', scene: 'EP.01 · Scene 2', take2: 'EP.01 · One more', review: 'EP.01 · Review', transfer: 'New situation', wrap: 'EP.01 · Today' };
+const PHASE_NAME = { intro: 'episodeTitle', scene: 'episodeTitle', take2: 'take2', review: 'reviewSlate', transfer: 'transferTitle', wrap: 'wrapTitle' };
+function showTag(tag, ep, name) {
+ ui.ep.dataset.tag = tag;
+ ui.ep.replaceChildren(h('b', {}, ep), ...(name ? [' ', h('span', {}, name)] : []));
+}
+function paintPhaseTag() { const p = PHASE_NAME[S.tagPhase] ? S.tagPhase : 'scene'; showTag(PHASE_TAG[p], tx('epNo', 1), tx(PHASE_NAME[p])); }
 function progCells() { return S.story?.cells || (S.boot ? sceneItems().length + 3 : 10); }
 function setProg(n) {
  const total = progCells();
  if (ui.prog.children.length !== total) ui.prog.replaceChildren(...Array.from({ length: total }, () => h('i')));
  [...ui.prog.children].forEach((c, k) => c.style.setProperty('--p', Math.max(0, Math.min(1, n - k))));
 }
-function setPhase(phase, n) { if (S.story) return S.story.phase(phase); ui.ep.textContent = PHASE_TAG[phase] || PHASE_TAG.scene; if (n != null) setProg(n); }
+function setPhase(phase, n) { if (S.story) return S.story.phase(phase); S.tagPhase = phase; paintPhaseTag(); if (n != null) setProg(n); }
 
 /* ───────── 음성 구(Orbloom) ───────── */
 const ORB_THEME = { preset: 'nebula-violet-02', id: 'synk-drama', seed: 2.4,
@@ -220,8 +228,11 @@ function celebrate(s) {
 function applyStaticText() {
  document.documentElement.lang = S.lang;
  for (const n of document.querySelectorAll('[data-s]')) n.textContent = tx(n.dataset.s);
- ui.lang.textContent = S.lang === 'ko' ? (S.home === 'mn' ? 'MN' : 'EN') : tx('lang');
+ // 한국어 화면에서는 넘어갈 언어를 그 언어의 이름으로 쓴다(12-17 맹검: 「EN」은 설명 없는 줄임말).
+ ui.lang.textContent = S.lang === 'ko' ? (S.home === 'mn' ? 'Монгол' : 'English') : tx('lang');
  ui.lang.setAttribute('aria-label', S.lang !== 'ko' ? '한국어로 보기' : S.home === 'mn' ? 'Монгол хэлээр харах' : 'Switch to English');
+ ui.lang.lang = S.lang === 'ko' ? S.home : 'ko';
+ if (!STORY && ui.ep.dataset.tag) paintPhaseTag();
  updateChip();
 }
 
@@ -805,8 +816,8 @@ async function bootStory() {
  S.step = 'boot';
  panel(h('div', { class: 'wait' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), tx('loading')));
  try {
-  const story = await import('./story/screen.mjs?v=2b76f0c71b8b');
-  await story.start({ S, W, ui, h, tx, anim, panel, cardIn, subs, stageMode, slate, hideSlate, hideMic, orbMode, newScope, live, sleep, choose, setProg, playUrl, followCues, soundBtn, mineBtn, takeById,
+  const story = await import('./story/screen.mjs?v=eaac806d866f');
+  await story.start({ S, W, ui, h, tx, anim, panel, cardIn, subs, stageMode, slate, hideSlate, hideMic, orbMode, newScope, isScopeActive: live, sleep, choose, setProg, showTag, playUrl, followCues, soundBtn, mineBtn, takeById,
    line, meaningOf, meaningLang, syncDock, studentTurn, retakeResult, runTransfer, pickNote, coachSay, endingFix, planRevisit, newAttemptState, findDramaHost, openTrail, worldAnalysis, updateChip, reduceMotion });
  } catch (error) {
   if (S.story) throw error; // 이야기가 이미 돌고 있었으면 불러오기 실패가 아니다
