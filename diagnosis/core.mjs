@@ -5,7 +5,7 @@ import {
   ACADEMY_DAYS, ACADEMY_METRICS, ACADEMY_PROMPT_TASKS, SHIFT_TARGETS, SHIFT_VOICE, SHIFT_SETUP, SHIFT_MASCOT_BRIEF,
   PRODUCTS, BUDGET_NOTES, MARKETING_MATERIALS, MARKETING_FUNNEL, MARKETING_14_DAYS, FIT_CAT, FIT_PLACE, FIT_BUDGET, FIT_BUDGET_BY_ROLE,
   SOURCE_SERVICE, CONSENT_VERSION, HANDOFF_DAYS,
-} from './data.mjs?v=9d115b12a975';
+} from './data.mjs?v=a5f2ededb1e7';
 
 export const KEYS = QUESTIONS.map((q) => q.key);
 const listOf = (key) => QUESTIONS.find((q) => q.key === key)?.list || [];
@@ -127,10 +127,17 @@ export function marketingPlan(pick) {
   return { main: { code: main, ...PRODUCTS[main] }, alt: { code: alt, ...PRODUCTS[alt] }, note: BUDGET_NOTES[pick?.budget] || BUDGET_NOTES.undecided };
 }
 
+// 앞말 끝 글자의 받침에 맞춰 「을」과 「를」을 고른다. 끝 글자가 한글이 아니면 둘을 함께 적는다.
+export function objectParticle(word) {
+  const c = String(word).trim().slice(-1).charCodeAt(0) - 0xAC00;
+  if (!(c >= 0 && c <= 11171)) return '을(를)';
+  return c % 28 ? '을' : '를';
+}
+
 function academySections(pick) {
   const t = ACADEMY_PROMPT_TASKS[pick.bottleneck];
   const prompt = [
-    `너는 ${ROLE_WORDS[pick.role]}의 실무 담당자다. 아래 자료로 ${t.task}을(를) 만든다.`,
+    `너는 ${ROLE_WORDS[pick.role]}의 실무 담당자다. 아래 자료로 ${t.task}${objectParticle(t.task)} 만든다.`,
     '자료: (여기에 원문을 붙여 넣는다)',
     `결과 모양: ${t.shape}`,
     '점검 기준: 사실이 아닌 내용과 과장 표현은 쓰지 않는다. 자료에 없는 내용은 「확인 필요」로 남긴다.',

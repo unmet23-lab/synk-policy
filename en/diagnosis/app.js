@@ -3,15 +3,15 @@
 import {
   COPY, QUESTIONS, PATHS, STORE_KEY, HANDOFF_SESSION_KEY, STUDIO_FIT_STORE_KEY, STUDIO_FIT_EN_STORE_KEY, AI_HANDOFF_STORE_KEY,
   SOLIO_HANDOFF_STORE_KEY,
-} from './data.mjs?v=e31d79ba566b';
+} from './data.mjs?v=0d3d82c2fb29';
 import {
   cleanPick, isComplete, recommendLadder, buildDeliverable, buildHandoffPayload, makeStore, freshState, firstOpenStep,
   idempotencyKeyOf, nextUrlOf, newNonce, withdrawnState, addOrphan, dropOrphan, expiresAtOf, deliverableMailHref,
-} from './core.mjs?v=ecc72a859721';
+} from './core.mjs?v=f8cac82e82db';
 import {
   requestHandoff, withdrawHandoff, handoffRequestBody, writeSessionRecord, markRevoked, HANDOFF_ENDPOINT, HANDOFF_WITHDRAW_URL,
-} from './handoff-client.mjs?v=f659fad0470e';
-import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=34073cc364c4';
+} from './handoff-client.mjs?v=bb75d26b72cc';
+import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=9b1c56f2edf5';
 
 const app = document.getElementById('app');
 
