@@ -2,7 +2,7 @@
 // (읽어 주기를 들으며 첫 시도로 어떻게 했는가)만 읽어 그 부탁을 다시 해 볼 기회를 건넨다. 쓰지 않고, 요약·난도·추천을 바꾸지 않는다.
 // 조작 실수와 언어 오답은 기록에서 구분되지 않고 오답 종류도 남지 않으므로 원인을 말하지 않는다: 일어난 일과 그 부탁만 말한다.
 import { EPISODE } from './story.js';
-import { GAME_ID, missionMetadata } from './learning.js?v=cf153393e2e1';
+import { GAME_ID, missionMetadata } from './learning.js?v=9575db596e44';
 
 const DAY = 86400000, RECENT = 30 * DAY, WINDOW = 3, MISSES = 2, SCENES = 2;
 const SCENE_COUNT = { 2: '두', 3: '세' };
