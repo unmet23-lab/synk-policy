@@ -2283,7 +2283,7 @@ var DATE_ID_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
 var STUDY_SCHEMA = "synk.path-study";
 var STUDY_DOCUMENT_VERSION = 1;
 var STUDY_RESOURCE = "path-study";
-var CONSENT_VERSION = 1;
+var CONSENT_VERSION = 2;
 var MIN_CONSENT_VERSION = 1;
 var CONSENT_LANGS = Object.freeze(["ko", "en", "mn"]);
 var MAX_STUDY_DOCUMENT_BYTES = 64 * 1024;
@@ -5738,24 +5738,62 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   if (typeof request !== "function") throw new TypeError("PATH study request required");
   let sync = null, accountId = null, epoch = 0;
   let doc2 = null, phase = "closed", status = { status: "closed", pending: false, error: null, localDrafts: [] };
-  let lastOp = null, deletedElsewhere = false, reapplying = false, preferLocal = false, cleanAfterSave = false, sendFailed = false;
+  let lastOp = null, deletedElsewhere = false, consentChanged = false, reapplying = null, preferLocal = false, cleanAfterSave = false, sendFailed = false;
+  let sweep = false;
+  let carried = false;
+  let adopted = null;
+  let choosing = null, choices = 0;
   let orphan = null;
-  const SELF_HEALING = /* @__PURE__ */ new Set(["REVISION_CONFLICT", "PATH_STUDY_CONSENT_STALE"]);
+  let giving = null, renewing = null;
+  let removing = null;
+  const sentConsents = /* @__PURE__ */ new Map();
+  const remember = (id, sent) => {
+    if (!sentConsents.has(id)) sentConsents.set(id, /* @__PURE__ */ new Set());
+    sentConsents.get(id).add(sent);
+  };
+  const sentHere = (id, consent) => !!consent && !!sentConsents.get(id)?.has(typeof consent === "string" ? consent : JSON.stringify(consent));
+  let server = null;
+  let unresolved = false;
+  const working = /* @__PURE__ */ new Set();
+  const track2 = (work) => {
+    const one2 = work.finally(() => {
+      working.delete(one2);
+    });
+    working.add(one2);
+  };
+  const recovering = () => working.size > 0;
+  const quiet = async (my) => {
+    while (my === epoch && working.size) await Promise.allSettled([...working]);
+    return my === epoch;
+  };
+  const SELF_HEALING = /* @__PURE__ */ new Set(["REVISION_CONFLICT", "PATH_STUDY_CONSENT_STALE", "PATH_STUDY_RENEW_REQUIRED"]);
+  const renewRequired = () => Object.assign(new Error("PATH_STUDY_RENEW_REQUIRED"), { code: "PATH_STUDY_RENEW_REQUIRED" });
   const emit = () => {
     try {
       onChange(snapshot());
     } catch {
     }
   };
+  const isOutdated = () => phase === "consented" && !!doc2?.consent && doc2.consent.v < CONSENT_VERSION;
+  const isRenewing = () => renewing !== null && renewing === epoch;
+  const isGiving = () => giving !== null && giving === epoch;
+  const isRemoving = () => removing !== null && removing === epoch;
+  const isReapplying = () => reapplying !== null && reapplying === epoch;
+  const isGone = () => isOutdated() && server !== null && server.consent === null && doc2.consent.base !== server.revision;
+  const atServer = () => phase === "consented" && !!doc2?.consent && !!server?.consent && JSON.stringify(server.consent) === JSON.stringify(doc2.consent);
   function snapshot() {
+    const seen = isGiving() ? null : doc2;
+    const picking = !!choosing && phase !== "closed" && !isGiving();
     return Object.freeze({
-      phase,
-      profile: phase === "consented" && doc2?.consent ? clone2(doc2.profile) : null,
-      consent: doc2?.consent ? clone2(doc2.consent) : null,
+      phase: isGiving() ? "none" : picking ? "choose" : phase,
+      profile: phase === "consented" && !picking && seen?.consent ? clone2(seen.profile) : null,
+      consent: seen?.consent ? clone2(seen.consent) : null,
+      outdated: isOutdated() || isRenewing(),
       pending: status.pending === true,
       error: status.error ? { code: status.error.code || "PATH_STUDY_ERROR" } : null,
       localDrafts: Array.isArray(status.localDrafts) ? clone2(status.localDrafts) : [],
       deletedElsewhere,
+      consentChanged,
       // 한 번 보내지 못했으면 그 변경이 계정에 닿을 때까지 켜 둔다(끊긴 채 이어 눌러도 알림이 깜빡이지 않게).
       sendFailed: sendFailed && status.pending === true
     });
@@ -5770,7 +5808,19 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     if (!Number.isSafeInteger(status.revision)) return "loading";
     return "none";
   };
-  const transport = (operation, values) => request(operation, values || {});
+  const transport = async (operation, values) => {
+    const v = values?.state?.consent?.v, my = epoch;
+    if (operation === STUDY_OPERATIONS.save && Number.isSafeInteger(v) && v < CONSENT_VERSION) throw renewRequired();
+    let reply;
+    try {
+      reply = await request(operation, values || {});
+    } catch (error) {
+      if (my === epoch) server = null;
+      throw error;
+    }
+    if (my === epoch) server = reply?.ok === true && Number.isSafeInteger(reply.revision) ? { revision: reply.revision, consent: reply.state?.consent ?? null } : null;
+    return reply;
+  };
   function wipe(id) {
     if (!id || !storage) return;
     const head4 = STUDY_CACHE_PREFIX + encodeURIComponent(id), keys = [];
@@ -5783,6 +5833,86 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     } catch {
     }
   }
+  const DRAFT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, DRAFT_MAX_BYTES = 4 * 1024 * 1024 + 32768;
+  function readDrafts(id) {
+    if (!id || !storage) return [];
+    const head4 = STUDY_CACHE_PREFIX + encodeURIComponent(id), out = [];
+    try {
+      const keys = [];
+      for (let i = 0; i < storage.length; i++) {
+        const k = storage.key(i);
+        if (k === head4 || typeof k === "string" && k.startsWith(head4 + ":draft:")) keys.push(k);
+      }
+      for (const key of keys.sort()) {
+        try {
+          const raw = storage.getItem(key);
+          if (typeof raw !== "string" || new TextEncoder().encode(raw).byteLength > DRAFT_MAX_BYTES) continue;
+          const c = JSON.parse(raw), uuid = typeof c?.draftId === "string" && DRAFT_UUID.test(c.draftId);
+          if (c?.version !== 1 || c.accountId !== id || c.pending !== true) continue;
+          if (uuid ? key !== head4 + ":draft:" + c.draftId || typeof c.createdAt !== "string" || !Number.isFinite(Date.parse(c.createdAt)) : c.draftId !== void 0 || key !== head4) continue;
+          if (c.baseRevision !== null && !(Number.isSafeInteger(c.baseRevision) && c.baseRevision >= 0)) continue;
+          out.push({ key, id: uuid ? c.draftId : "legacy", at: typeof c.createdAt === "string" ? c.createdAt : "", base: c.baseRevision, state: validateStudyDocument(c.state, { allowEmpty: true }) });
+        } catch {
+        }
+      }
+    } catch {
+    }
+    return out;
+  }
+  const newer = (a, b) => a.at > b.at || a.at === b.at && a.id < b.id;
+  function dropDrafts(id, pick2) {
+    let dropped = 0;
+    for (const d of readDrafts(id)) {
+      try {
+        if (pick2(d.state, d.base, d.key)) {
+          storage.removeItem(d.key);
+          dropped++;
+        }
+      } catch {
+      }
+    }
+    return dropped;
+  }
+  function newestDraft(id, pick2) {
+    let best = null;
+    for (const d of readDrafts(id)) if (pick2(d.state, d.base) && (!best || newer(d, best))) best = d;
+    return best;
+  }
+  function dropCopies(id) {
+    const all = readDrafts(id), best = /* @__PURE__ */ new Map(), sig = (d) => JSON.stringify({ baseRevision: d.base, state: d.state });
+    for (const d of all) {
+      const b = best.get(sig(d));
+      if (!b || newer(d, b)) best.set(sig(d), d);
+    }
+    let dropped = 0;
+    for (const d of all) if (best.get(sig(d)) !== d) {
+      try {
+        storage.removeItem(d.key);
+        dropped++;
+      } catch {
+      }
+    }
+    return dropped;
+  }
+  function dropSettled(id) {
+    const consent = JSON.stringify(doc2.consent), profile2 = JSON.stringify(doc2.profile);
+    const mine = (state2) => !!state2.consent && JSON.stringify(state2.consent) === consent;
+    const latest = newestDraft(id, mine), settled = !!latest && JSON.stringify(latest.state.profile) === profile2;
+    const hold = settled && latest.base === status.revision && latest.state.consent.v >= CONSENT_VERSION ? latest.key : null;
+    return dropDrafts(id, (state2, base, key) => key !== hold && mine(state2) && (settled || JSON.stringify(state2.profile) === profile2));
+  }
+  function discard() {
+    const id = accountId;
+    if (!id) return;
+    if (status.pending === true || status.status === "local-conflict") {
+      sweep = true;
+      return;
+    }
+    sweep = false;
+    if (dropDrafts(id, () => true)) status = { ...status, localDrafts: [] };
+  }
+  const isConsentDraft = (state2, baseRevision) => Number.isSafeInteger(state2.consent?.v) && state2.consent.v >= CONSENT_VERSION && Number.isSafeInteger(baseRevision) && Number.isSafeInteger(state2.consent.base) && state2.consent.base >= baseRevision;
+  const isEmptyDraft = (state2) => !state2.consent;
   function ensureSync() {
     if (sync) return sync;
     sync = syncFactory({
@@ -5799,21 +5929,26 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
         const code = next.error?.code;
         if (next.pending !== true) sendFailed = false;
         else if (code && !SELF_HEALING.has(code)) sendFailed = true;
-        if (next.status === "synced" && next.pending !== true && !reapplying) lastOp = null;
-        if (cleanAfterSave && next.status === "synced" && next.pending !== true) {
+        if (next.status === "synced" && next.pending !== true && !isReapplying()) lastOp = null;
+        if (next.status === "synced" && next.pending !== true) {
+          if (adopted !== null && adopted === epoch) {
+            adopted = null;
+            sweep = true;
+          }
+          preferLocal = false;
+          if (!isReapplying()) unresolved = false;
+          carried = false;
+        }
+        if (next.status === "synced" && next.pending !== true && (cleanAfterSave || sweep)) {
           cleanAfterSave = false;
+          sweep = true;
           const my = epoch;
           setTimeout(() => {
-            if (my === epoch && !status.pending) {
-              try {
-                sync.clearLocalRecords?.();
-              } catch {
-              }
-            }
+            if (my === epoch && sweep) discard();
           }, 0);
         }
-        if (next.status === "conflict" && !reapplying) void recoverConflict();
-        else if (code === "PATH_STUDY_CONSENT_STALE") void recoverStale();
+        if (next.status === "conflict" && !isReapplying()) track2(recoverConflict());
+        else if (code === "PATH_STUDY_CONSENT_STALE") track2(recoverStale());
         phase = phaseFor();
         emit();
       },
@@ -5831,59 +5966,131 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     return sync;
   }
   async function recoverConflict() {
-    const my = epoch, pendingOp = lastOp;
-    reapplying = true;
+    const my = epoch, id = accountId, pendingOp = lastOp, local = status.pending === true || !!lastOp, mine = doc2?.consent ? JSON.stringify(doc2.consent) : null;
+    const carriedDraft = status.pending === true && (isOutdated() || carried);
+    reapplying = my;
+    unresolved = true;
     try {
-      if (preferLocal) {
-        preferLocal = false;
-        if (await sync.resolveLocal()) cleanAfterSave = true;
+      for (let i = 0; preferLocal && i < 3; i++) {
+        if (isRemoving()) return;
+        server = null;
+        if (await sync.resolveLocal()) {
+          if (my === epoch) unresolved = false;
+          cleanAfterSave = true;
+          return;
+        }
+        if (my !== epoch) return;
+        if (status.status === "conflict") continue;
+        if (!server) return;
+        unresolved = false;
+        if (isGone()) await recoverStale();
         return;
       }
-      if (!await sync.resolveRemote() || my !== epoch) return;
+      if (preferLocal) return;
+      let got = await sync.resolveRemote();
+      if (!got && my === epoch && status.error?.code === "LOCAL_CHANGED_DURING_REFRESH") got = await sync.resolveRemote();
+      if (!got || my !== epoch) return;
+      unresolved = false;
+      if (doc2?.consent && !status.pending) dropSettled(id);
       if (!doc2?.consent) {
         deletedElsewhere = true;
         orphan = lastOp || pendingOp;
         lastOp = null;
         preferLocal = false;
-        try {
-          sync.clearLocalRecords?.();
-        } catch {
-        }
+        discard();
         phase = phaseFor();
         emit();
         return;
       }
-      if (lastOp) {
-        const op = lastOp;
+      if (local && mine && JSON.stringify(doc2.consent) !== mine) {
+        if (!sentHere(id, doc2.consent)) consentChanged = true;
         lastOp = null;
-        const next = createStudyDocument(op(clone2(doc2.profile)), doc2.consent);
-        if (sync.change(next)) {
+        discard();
+        phase = phaseFor();
+        emit();
+        return;
+      }
+      if (carriedDraft) {
+        reapplying = null;
+        await open(id);
+        return;
+      }
+      if (lastOp) {
+        const next = createStudyDocument(lastOp(clone2(doc2.profile)), doc2.consent);
+        let changed = false;
+        try {
+          changed = sync.change(next);
+        } catch {
+          unresolved = true;
+          return;
+        }
+        if (changed) {
           doc2 = next;
           cleanAfterSave = true;
           emit();
+        } else {
+          lastOp = null;
+          discard();
         }
       }
     } catch {
     } finally {
-      reapplying = false;
+      if (reapplying === my) reapplying = null;
     }
   }
   async function recoverStale() {
-    const my = epoch, pendingOp = lastOp;
+    const my = epoch, pendingOp = lastOp, local = status.pending === true || !!lastOp, mine = doc2?.consent ? JSON.stringify(doc2.consent) : null;
     try {
       if (!await sync.resolveRemote() || my !== epoch) return;
       if (!doc2?.consent) {
         deletedElsewhere = true;
         orphan = lastOp || pendingOp;
         lastOp = null;
-        try {
-          sync.clearLocalRecords?.();
-        } catch {
-        }
+        discard();
+      } else if (local && mine && JSON.stringify(doc2.consent) !== mine) {
+        if (!sentHere(accountId, doc2.consent)) consentChanged = true;
+        lastOp = null;
+        discard();
       }
       phase = phaseFor();
       emit();
     } catch {
+    }
+  }
+  function settleRound(id) {
+    let dropped = dropDrafts(id, (state2, base) => isEmptyDraft(state2) || isConsentDraft(state2, base)) + dropCopies(id);
+    if (!doc2?.consent) {
+      const gone = dropDrafts(id, (state2) => !!state2.consent && state2.consent.base !== status.revision);
+      if (gone) deletedElsewhere = true;
+      return dropped + gone;
+    }
+    const consent = JSON.stringify(doc2.consent), profile2 = JSON.stringify(doc2.profile);
+    dropped += dropSettled(id);
+    const otherConsent = (state2) => !!state2.consent && JSON.stringify(state2.consent) !== consent;
+    const latestOther = newestDraft(id, otherConsent);
+    const lost = !!latestOther && JSON.stringify(latestOther.state.profile) !== profile2;
+    const other = dropDrafts(id, otherConsent);
+    if (other && lost && !sentHere(id, consent)) consentChanged = true;
+    return dropped + other;
+  }
+  async function settleDrafts(id, my) {
+    const asked = choices;
+    for (let round = 0; ; round++) {
+      if (status.status !== "local-conflict" || !Number.isSafeInteger(status.revision)) return;
+      if (!settleRound(id)) break;
+      await sync.refresh();
+      if (my !== epoch || round >= 7) return;
+    }
+    const drafts = status.localDrafts || [];
+    if (choosing || choices !== asked) return;
+    if (status.status === "local-conflict" && drafts.length === 1 && drafts[0]?.baseRevision != null && drafts[0].baseRevision === status.revision) {
+      if (carried) return;
+      carried = true;
+      const ok = await sync.selectLocalDraft(drafts[0].id);
+      if (my === epoch) {
+        if (ok) adopted = my;
+        else carried = false;
+      }
     }
   }
   async function open(id) {
@@ -5891,27 +6098,34 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     accountId = id;
     epoch++;
     deletedElsewhere = false;
+    consentChanged = false;
     lastOp = null;
     orphan = null;
     doc2 = null;
     phase = "loading";
     emit();
     const my = epoch;
+    dropDrafts(id, (state2, base) => isEmptyDraft(state2) || isConsentDraft(state2, base));
+    dropCopies(id);
     try {
       await ensureSync().open(id);
       if (my !== epoch) return false;
-      const drafts = status.localDrafts || [];
-      if (status.status === "local-conflict" && drafts.length === 1 && drafts[0]?.baseRevision != null && drafts[0].baseRevision === status.revision) await sync.selectLocalDraft(drafts[0].id);
+      await settleDrafts(id, my);
     } catch (error) {
       if (my === epoch) {
         status = { ...status, error: { code: error?.code || "NETWORK" } };
       }
     }
-    if (my === epoch) {
-      phase = phaseFor();
-      emit();
-    }
+    if (my !== epoch) return false;
+    phase = phaseFor();
+    emit();
     return phase === "consented" || phase === "none";
+  }
+  async function reopen(id) {
+    close();
+    const opened = open(id), mine = epoch;
+    await opened;
+    return mine === epoch && accountId === id;
   }
   function close() {
     epoch++;
@@ -5925,16 +6139,27 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     orphan = null;
     preferLocal = false;
     cleanAfterSave = false;
+    sweep = false;
     sendFailed = false;
+    consentChanged = false;
+    carried = false;
     phase = "closed";
+    server = null;
+    unresolved = false;
+    working.clear();
+    choosing = null;
+    removing = null;
+    reapplying = null;
+    adopted = null;
     status = { status: "closed", revision: null, pending: false, error: null, localDrafts: [] };
   }
   function write(nextProfile, op = null) {
-    if (phase !== "consented" || !sync) throw Object.assign(new Error("PATH_STUDY_NOT_CONSENTED"), { code: "PATH_STUDY_NOT_CONSENTED" });
+    if (phase !== "consented" || !sync || isGiving() || choosing) throw Object.assign(new Error("PATH_STUDY_NOT_CONSENTED"), { code: "PATH_STUDY_NOT_CONSENTED" });
+    if (isOutdated() || isRenewing()) throw renewRequired();
     const next = createStudyDocument(nextProfile, doc2.consent);
-    const prev = lastOp;
-    lastOp = typeof op === "function" ? prev && status.pending ? (p) => op(prev(p)) : op : null;
+    const prev = lastOp, chained = typeof op === "function" ? prev && status.pending ? (p) => op(prev(p)) : op : null;
     const changed = sync.change(next);
+    lastOp = chained;
     if (changed) {
       doc2 = next;
       emit();
@@ -5942,96 +6167,238 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     return changed;
   }
   async function give({ profile: profile2, minor, lang: lang2 }) {
-    if (!sync || !accountId) return false;
+    if (!sync || !accountId || isGiving() || isRenewing() || isRemoving() || choosing) return false;
+    const id = accountId, my = epoch, same2 = () => my === epoch && accountId === id;
     if (phase !== "none" || !Number.isSafeInteger(status.revision)) {
       try {
         await sync.refresh();
       } catch {
       }
+      if (!same2()) return false;
       phase = phaseFor();
       emit();
-      if (phase === "consented") return "exists";
+      if (atServer()) return "exists";
       if (phase !== "none" || !Number.isSafeInteger(status.revision)) return false;
     }
+    if (choosing) return false;
     const consent = { v: CONSENT_VERSION, at: stamp(now()), minor: minor === true, guardian: minor === true, lang: lang2, base: status.revision };
-    const next = createStudyDocument(profile2, consent);
-    deletedElsewhere = false;
-    orphan = null;
-    const id = accountId, my = epoch;
-    sync.change(next);
-    doc2 = next;
-    phase = phaseFor();
-    emit();
-    let ok = false;
+    const next = createStudyDocument(profile2, consent), sent = JSON.stringify(next.consent);
+    giving = my;
     try {
-      ok = await sync.flush() === true && !status.pending;
+      try {
+        sync.change(next);
+      } catch {
+        return false;
+      }
+      remember(id, sent);
+      deletedElsewhere = false;
+      orphan = null;
+      doc2 = next;
+      phase = phaseFor();
+      emit();
+      let ok = false;
+      try {
+        ok = await sync.flush() === true && !status.pending && JSON.stringify(server?.consent ?? null) === sent;
+      } catch {
+        ok = false;
+      }
+      if (!same2()) {
+        if (accountId !== id) dropDrafts(id, isConsentDraft);
+        return false;
+      }
+      giving = null;
+      if (!ok) {
+        close();
+        wipe(id);
+        return await reopen(id) && atServer() ? "exists" : false;
+      }
+      phase = phaseFor();
+      emit();
+      return true;
+    } finally {
+      if (giving === my) giving = null;
+    }
+  }
+  const dropOldDrafts = (id) => {
+    if (dropDrafts(id, (state2) => !!state2.consent && state2.consent.v < CONSENT_VERSION)) emit();
+  };
+  async function align() {
+    const my = epoch, id = accountId;
+    if (!await quiet(my)) return false;
+    if (unresolved) {
+      track2(recoverConflict());
+      if (!await quiet(my) || unresolved) return false;
+    }
+    server = null;
+    try {
+      await (status.pending && !isOutdated() ? sync.flush() : sync.refresh());
     } catch {
-      ok = false;
     }
-    if (my !== epoch) return false;
-    if (!ok) {
-      close();
-      wipe(id);
-      await open(id);
-      return accountId === id && phase === "consented" ? "exists" : false;
+    if (!await quiet(my) || unresolved) return false;
+    if (isGone()) {
+      await recoverStale();
+      return false;
     }
+    try {
+      await settleDrafts(id, my);
+    } catch {
+    }
+    if (!await quiet(my)) return false;
     phase = phaseFor();
     emit();
-    return true;
+    return server !== null && !unresolved;
+  }
+  async function renew({ minor, lang: lang2 }) {
+    if (!sync || !accountId || isGiving() || isRenewing() || isRemoving() || choosing) return false;
+    const id = accountId, my = epoch, same2 = () => my === epoch && accountId === id;
+    const fresh2 = () => atServer() && doc2.consent.v >= CONSENT_VERSION;
+    if (!await align() || !same2()) return false;
+    if (fresh2()) return "exists";
+    if (isGone()) return false;
+    if (choosing || !isOutdated() || !Number.isSafeInteger(status.revision) || ["conflict", "local-conflict"].includes(status.status)) return false;
+    const consent = { v: CONSENT_VERSION, at: stamp(now()), minor: minor === true, guardian: minor === true, lang: lang2, base: status.revision };
+    const next = createStudyDocument(doc2.profile, consent), sent = JSON.stringify(next.consent);
+    lastOp = null;
+    consentChanged = false;
+    renewing = my;
+    try {
+      try {
+        sync.change(next);
+      } catch {
+        return false;
+      }
+      remember(id, sent);
+      doc2 = next;
+      phase = phaseFor();
+      emit();
+      let ok = false;
+      try {
+        ok = await sync.flush() === true && !status.pending && JSON.stringify(server?.consent ?? null) === sent;
+      } catch {
+        ok = false;
+      }
+      if (!same2()) {
+        if (accountId !== id) dropDrafts(id, isConsentDraft);
+        return false;
+      }
+      renewing = null;
+      if (!ok) {
+        if (!await reopen(id) || !fresh2()) return false;
+        if (JSON.stringify(doc2.consent) !== sent) return "exists";
+        dropOldDrafts(id);
+        return true;
+      }
+      dropOldDrafts(id);
+      phase = phaseFor();
+      emit();
+      return true;
+    } finally {
+      if (renewing === my) renewing = null;
+    }
   }
   async function remove() {
     if (!sync || !accountId) return false;
     const my = epoch, id = accountId, same2 = () => my === epoch && accountId === id;
+    if (!await quiet(my) || isRemoving()) return false;
+    removing = my;
     let ok = false;
     try {
-      ok = await sync.remove();
-    } catch {
-      ok = false;
-    }
-    if (!same2()) return false;
-    if (!ok) {
       try {
-        ok = await sync.resolveRemote() === true && same2() && Number.isSafeInteger(status.revision) && !doc2?.consent;
+        ok = await sync.remove();
       } catch {
         ok = false;
       }
-    }
-    if (!same2()) return false;
-    if (ok) {
-      lastOp = null;
-      try {
-        sync.clearLocalRecords?.();
-      } catch {
-      }
-    }
-    phase = phaseFor();
-    emit();
-    return ok;
-  }
-  const pickDraft = async (id) => {
-    if (!sync) return false;
-    preferLocal = true;
-    const ok = await sync.selectLocalDraft(id);
-    if (!ok) preferLocal = false;
-    return ok;
-  };
-  const useAccount = async () => {
-    preferLocal = false;
-    if (!sync) return false;
-    const my = epoch, ok = await sync.resolveRemote();
-    if (ok === true && my === epoch) setTimeout(() => {
-      if (my === epoch && !status.pending) {
+      const landed = () => ok === true && accountId === id;
+      if (!same2()) return landed();
+      if (!ok) {
+        server = null;
         try {
-          sync.clearLocalRecords?.();
+          if (!recovering()) await sync.refresh();
         } catch {
         }
+        if (!await quiet(my) || !same2()) return false;
+        ok = server !== null && server.consent === null && !doc2?.consent;
       }
-    }, 0);
+      if (!await quiet(my) || !same2()) return landed();
+      if (ok) {
+        lastOp = null;
+        orphan = null;
+        deletedElsewhere = false;
+        preferLocal = false;
+        unresolved = false;
+        discard();
+      }
+      phase = phaseFor();
+      emit();
+      return ok;
+    } finally {
+      if (removing === my) {
+        removing = null;
+        if (!ok && same2() && unresolved && !recovering()) track2(recoverConflict());
+      }
+    }
+  }
+  function choose2(kind, work) {
+    if (choosing) return choosing.kind === kind ? choosing.done : Promise.resolve(false);
+    if (isGiving() || isRenewing() || isRemoving()) return Promise.resolve(false);
+    choices++;
+    const one2 = { kind, done: null };
+    one2.done = (async () => {
+      try {
+        return await work();
+      } finally {
+        if (choosing === one2) {
+          choosing = null;
+          emit();
+        }
+      }
+    })();
+    choosing = one2;
+    return one2.done;
+  }
+  const pickDraft = (id) => choose2("pick", async () => {
+    if (!sync) return false;
+    const my = epoch;
+    preferLocal = true;
+    const ok = await sync.selectLocalDraft(id);
+    if (my === epoch) {
+      if (ok) adopted = my;
+      else preferLocal = false;
+    }
+    return ok;
+  });
+  const useAccount = () => choose2("account", async () => {
+    preferLocal = false;
+    carried = false;
+    adopted = null;
+    if (!sync) return false;
+    const my = epoch, ok = await sync.resolveRemote();
+    if (ok === true && my === epoch) discard();
+    return ok;
+  });
+  const retry = async () => {
+    if (!sync || !accountId) return false;
+    const my = epoch, id = accountId;
+    if (unresolved && !recovering()) track2(recoverConflict());
+    if (!await quiet(my)) return false;
+    const recheck = status.error?.code === "INVALID_CARE_RESPONSE";
+    const ok = await (status.pending && !isOutdated() && !recheck ? sync.flush() : sync.refresh());
+    if (!await quiet(my)) return false;
+    if (status.status === "local-conflict") {
+      try {
+        await settleDrafts(id, my);
+      } catch {
+      }
+      if (my === epoch) {
+        phase = phaseFor();
+        emit();
+      }
+    }
     return ok;
   };
-  const retry = () => sync && accountId ? status.pending ? sync.flush() : sync.refresh() : Promise.resolve(false);
   const clearNotice = () => {
     deletedElsewhere = false;
+    consentChanged = false;
     emit();
   };
   const takeOrphan = () => {
@@ -6045,7 +6412,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     wipe(id);
     emit();
   };
-  return Object.freeze({ open, close, snapshot, write, give, remove, pickDraft, useAccount, retry, clearNotice, discardLocal, takeOrphan });
+  return Object.freeze({ open, close, snapshot, write, give, renew, remove, pickDraft, useAccount, retry, clearNotice, discardLocal, takeOrphan });
 }
 
 // experiences/path-app/consent-ui.mjs
@@ -6060,9 +6427,9 @@ var ITEMS = [
     "저장하는 것",
     "What is saved",
     "Хадгалах зүйл",
-    "한국어 급수, 고등학교 성적(백분위), 준비한 돈, 학력, 비교에 담은 과정, 내 길에 넣은 날, 끈 채널, 고른 과정, 「준비했어요」 표시",
-    "Korean level, high school grades (percentile), money you have prepared, education, programs in compare, dates added to My path, channels you turned off, the program you picked, and your “Ready” marks",
-    "Солонгос хэлний түвшин, ахлах сургуулийн дүн (хувиар), бэлтгэсэн мөнгө, боловсрол, харьцуулахаар нэмсэн хөтөлбөр, «Миний зам»-д нэмсэн өдрүүд, унтраасан суваг, сонгосон хөтөлбөр, «Бэлэн болсон» тэмдэг"
+    "한국어 급수, 고등학교 성적(백분위), 준비한 돈, 학력, 비교에 담은 과정, 내 길에 넣은 날, 소식에서 끈 주제, 고른 과정, 「준비했어요」 표시",
+    "Korean level, high school grades (percentile), money you have prepared, education, programs in compare, dates added to My path, topics you turned off in News, the program you picked, and your “Ready” marks",
+    "Солонгос хэлний түвшин, ахлах сургуулийн дүн (хувиар), бэлтгэсэн мөнгө, боловсрол, харьцуулахаар нэмсэн хөтөлбөр, «Миний зам»-д нэмсэн өдрүүд, «Мэдээ» хэсэгт унтраасан сэдэв, сонгосон хөтөлбөр, «Бэлэн болсон» тэмдэг"
   ],
   [
     "why",
@@ -6098,7 +6465,7 @@ var ITEMS = [
     "Татгалзах",
     "저장하지 않아도 돼요. 그러면 지금처럼 이 탭에만 두고, 탭을 닫으면 사라져요.",
     "You do not have to save it. Then it stays in this tab only, as now, and disappears when you close the tab.",
-    "Хадгалахгүй байж болно. Тэгвэл одоогийнх шиг зөвхөн энэ табд үлдэж, табыг хаахад устна."
+    "Хадгалахгүй байж болно. Тэгвэл одоогийнх шиг зөвхөн энэ табд үлдэж, табыг хаахад устана."
   ],
   ["ask", "문의", "Questions", "Холбоо барих", "SYNK · hello@synk.im", "SYNK · hello@synk.im", "SYNK · hello@synk.im"]
 ];
@@ -6107,53 +6474,90 @@ var MINOR_NOTE = [
   "If you are under 18, a parent or guardian must read this with you and agree. SYNK does not check this separately.",
   "Хэрэв 18 нас хүрээгүй бол асран хамгаалагч тань энэ мэдээллийг хамт уншиж, зөвшөөрөх ёстой. SYNK асран хамгаалагчийг тусад нь шалгахгүй."
 ];
+var RENEW = {
+  title: ["동의 내용이 바뀌었어요. 읽고 다시 정해 주세요.", "Consent has changed. Please read and decide again.", "Зөвшөөрлийн агуулга өөрчлөгдлөө. Уншаад дахин шийднэ үү."],
+  changed: [
+    "「끈 채널」 이름만 지금 화면에 맞게 「소식에서 끈 주제」로 바꿨고, 저장하는 것과 쓰는 곳은 그대로예요. 다시 동의하기 전에는 계정에 저장한 조건을 보기만 할 수 있어요.",
+    "Only the name “channels you turned off” changed to “topics you turned off in News” to match the current screen, and what is stored and how it is used stay the same. Until you give consent again, you can only view the conditions saved to your account.",
+    "Одоогийн дэлгэцэд тааруулан «унтраасан суваг» гэдэг нэрийг л «“Мэдээ” хэсэгт унтраасан сэдэв» гэж өөрчилсөн бөгөөд хадгалах зүйл болон ашиглах зорилго нь хэвээрээ байна. Дахин зөвшөөрөл өгөх хүртэл бүртгэлдээ хадгалсан нөхцөлийг зөвхөн харах боломжтой."
+  ],
+  no: [
+    "다시 동의하지 않아도 돼요. 그러면 계정에 저장한 조건은 지우고 이 탭에만 둬요. 탭을 닫으면 사라져요.",
+    "You do not have to give consent again. Then the conditions are deleted from your account and kept in this tab only. They disappear when you close the tab.",
+    "Дахин зөвшөөрөл өгөхгүй байж болно. Тэгвэл бүртгэлд хадгалсан нөхцөлийг устгаад зөвхөн энэ табд үлдээнэ. Табыг хаахад устана."
+  ],
+  save: ["다시 동의하고 계정에 계속 저장", "Consent again and keep saving to account", "Дахин зөвшөөрч бүртгэлдээ цааш хадгалах"],
+  refuse: ["계정에서 지우고 이 탭에만 두기", "Delete from account and keep in this tab only", "Бүртгэлээс устгаад зөвхөн энэ табд үлдээх"]
+};
+var RENEW_TEXT = Object.freeze({
+  error: ["다시 동의를 저장하지 못했어요. 조건은 계정에 그대로 있으니 잠시 뒤 다시 해 주세요.", "We could not save your consent again. Your conditions are still in your account, so please try again in a moment."],
+  confirmRefuse: ["계정에 저장한 조건을 지우고 이 탭에만 둘까요? 탭을 닫으면 사라져요.", "Do you want to delete the conditions saved to your account and keep them in this tab only? They will disappear when you close the tab."],
+  // 로그인 전에 이 탭에 넣어 둔 조건이 계정 것과 다를 때의 확인 창(그 조건이 계정의 조건으로 바뀐다고 미리 알린다).
+  confirmRefuseReplace: ["계정에 저장한 조건을 지우고 이 탭에만 둘까요? 탭을 닫으면 사라져요. 로그인 전에 이 탭에 넣어 둔 조건은 계정의 조건으로 바뀌어 없어져요.", "Do you want to delete the conditions saved to your account and keep them in this tab only? They will disappear when you close the tab. The conditions you entered in this tab before logging in will be replaced by your account’s conditions."],
+  renewed: ["다시 동의했어요. 조건을 계정에 계속 저장해요.", "Consent saved. We will keep saving your conditions to your account."],
+  exists: ["다른 기기에서 이미 다시 동의했어요. 계정에 저장한 조건을 이어서 써요.", "You already gave consent again on another device. You can continue using the conditions saved to your account."],
+  refused: ["계정에서 지우고 이 탭에만 뒀어요. 탭을 닫으면 사라져요.", "Your conditions were deleted from your account and kept in this tab only. They will disappear when you close the tab."],
+  note: ["다시 동의하기 전에는 조건을 고칠 수 없어요. 위 알림에서 「읽고 정하기」를 눌러 주세요.", "You cannot change your conditions until you give consent again. Please select “Read and decide” in the notice above."]
+});
+var DELETED_TEXT = Object.freeze(["계정의 유학 준비 자료가 다른 곳에서 지워졌어요. 이제 넣는 조건은 이 탭에만 남아요.", "Your study data was deleted from your account elsewhere. Conditions you add now stay in this tab only."]);
 function renderStudyConsent(view) {
-  const en = view.lang === "en", L9 = (ko, e) => en ? e : ko;
+  const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, R = (k) => en ? RENEW[k][1] : RENEW[k][0];
+  const renew = view.renew === true;
   const minor = view.minor === true || view.minor === false ? view.minor : null, guardian = view.guardian === true;
   const ready = minor === false || minor === true && guardian;
-  const rows = ITEMS.map(([id, hk, he, , tk, te]) => `<div class="sx-consent-row"><dt>${esc3(en ? he : hk)}</dt><dd>${esc3(en ? te : tk)}${id === "ask" ? ` · <a href="${PRIVACY_URL}" target="_blank" rel="noopener noreferrer">${L9("개인정보처리방침", "Privacy policy")}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a>` : ""}</dd></div>`).join("");
-  const mn = `<details class="sx-past sx-consent-mn" lang="mn" data-fold="consent-mn"><summary>Монгол хэлээр унших</summary><h2 class="sx-h">Миний нөхцөлийг бүртгэлдээ хадгалах уу?</h2><dl class="sx-consent">${ITEMS.map(([, , , hm, , , tm]) => `<div class="sx-consent-row"><dt>${esc3(hm)}</dt><dd>${esc3(tm)}</dd></div>`).join("")}</dl><p class="sx-fine">${esc3(MINOR_NOTE[2])}</p></details>`;
-  const age = (id, ko, e, mnText) => `<button type="button" class="sx-btn2 sx-consent-age" aria-pressed="${id === "minor" === minor && minor !== null}" data-action="consentAge" data-id="${id}"><span class="sx-consent-main"><span class="sx-on">${ON}</span>${esc3(L9(ko, e))}</span><small lang="mn">${esc3(mnText)}</small></button>`;
-  const guardianBox = minor === true ? `<button type="button" class="sx-consent-guardian" role="checkbox" aria-checked="${guardian}" data-action="consentGuardian"><span class="sx-consent-box">${ON}</span><span class="sx-consent-text"><span>${esc3(L9("보호자가 이 내용을 함께 읽고 동의했어요", "A parent or guardian read this with me and agreed"))}</span><small lang="mn">Асран хамгаалагч маань энэ мэдээллийг хамт уншиж, зөвшөөрсөн</small></span></button>` : "";
+  const off = view.busy ? ' disabled aria-disabled="true"' : "";
+  const text2 = (id, ko, e, m) => renew && id === "no" ? RENEW.no : [ko, e, m];
+  const rows = ITEMS.map(([id, hk, he, , tk, te, tm]) => `<div class="sx-consent-row"><dt>${esc3(en ? he : hk)}</dt><dd>${esc3(text2(id, tk, te, tm)[en ? 1 : 0])}${id === "ask" ? ` · <a href="${PRIVACY_URL}" target="_blank" rel="noopener noreferrer">${L9("개인정보처리방침", "Privacy policy")}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a>` : ""}</dd></div>`).join("");
+  const mnHead = renew ? `<h2 class="sx-h">${esc3(RENEW.title[2])}</h2><p class="sx-lead">${esc3(RENEW.changed[2])}</p>` : '<h2 class="sx-h">Миний нөхцөлийг бүртгэлдээ хадгалах уу?</h2>';
+  const mn = `<details class="sx-past sx-consent-mn" lang="mn" data-fold="consent-mn"><summary>Монгол хэлээр унших</summary>${mnHead}<dl class="sx-consent">${ITEMS.map(([id, , , hm, tk, te, tm]) => `<div class="sx-consent-row"><dt>${esc3(hm)}</dt><dd>${esc3(text2(id, tk, te, tm)[2])}</dd></div>`).join("")}</dl><p class="sx-fine">${esc3(MINOR_NOTE[2])}</p></details>`;
+  const age = (id, ko, e, mnText) => `<button type="button" class="sx-btn2 sx-consent-age" aria-pressed="${id === "minor" === minor && minor !== null}" data-action="consentAge" data-id="${id}"${off}><span class="sx-consent-main"><span class="sx-on">${ON}</span>${esc3(L9(ko, e))}</span><small lang="mn">${esc3(mnText)}</small></button>`;
+  const guardianBox = minor === true ? `<button type="button" class="sx-consent-guardian" role="checkbox" aria-checked="${guardian}" data-action="consentGuardian"${off}><span class="sx-consent-box">${ON}</span><span class="sx-consent-text"><span>${esc3(L9("보호자가 이 내용을 함께 읽고 동의했어요", "A parent or guardian read this with me and agreed"))}</span><small lang="mn">Асран хамгаалагч маань энэ мэдээллийг хамт уншиж, зөвшөөрсөн</small></span></button>` : "";
   const error = view.error ? `<p class="sx-store is-warn" role="alert">${esc3(view.error)}</p>` : "";
   const why = minor === null ? [L9("나이를 고르면 저장할 수 있어요.", "Choose your age to save."), "Насаа сонговол хадгалах боломжтой."] : minor === true && !guardian ? [L9("보호자 확인을 누르면 저장할 수 있어요.", "Tick the guardian check to save."), "Асран хамгаалагчийн зөвшөөрлийн нүдийг чагталбал хадгалах боломжтой."] : null;
   const whyLine = why ? `<p class="sx-fine sx-consent-why" id="sx-consent-why">${esc3(why[0])} <span lang="mn">${esc3(why[1])}</span></p>` : "";
+  const head4 = renew ? `<h1 class="sx-title page-title" tabindex="-1">${esc3(R("title"))}</h1><p class="sx-lead">${esc3(R("changed"))}</p>` : `<h1 class="sx-title page-title" tabindex="-1">${L9("내 조건을 계정에 저장할까요?", "Save your conditions to your account?")}</h1>`;
+  const saving = view.busy === "save" || view.busy === true;
+  const saveText = saving ? L9("저장하는 중…", "Saving…") : renew ? R("save") : L9("계정에 저장", "Save to account");
+  const refuse = renew ? `<button type="button" class="sx-btn2 line" data-action="studyRenewRefuse"${off}><span class="sx-consent-main">${esc3(R("refuse"))}</span><small lang="mn">${esc3(RENEW.refuse[2])}</small></button>` : `<button type="button" class="sx-btn2 line" data-action="consentRefuse"${off}><span class="sx-consent-main">${L9("이 탭에만 두기", "Keep in this tab only")}</span><small lang="mn">Зөвхөн энэ табд үлдээх</small></button>`;
   return `<div class="sx">
-<button type="button" class="sx-back" data-action="consentRefuse">${BACK}${L9("돌아가기", "Back")}</button>
-<header class="sx-head"><p class="sx-kicker">${L9("계정에 저장", "Save to account")}</p><h1 class="sx-title page-title" tabindex="-1">${L9("내 조건을 계정에 저장할까요?", "Save your conditions to your account?")}</h1></header>
+<button type="button" class="sx-back" data-action="${renew ? "consentBack" : "consentRefuse"}"${off}>${BACK}${L9("돌아가기", "Back")}</button>
+<header class="sx-head"><p class="sx-kicker">${L9("계정에 저장", "Save to account")}</p>${head4}</header>
 <dl class="sx-consent">${rows}</dl>
 ${mn}
 <fieldset class="sx-consent-ages"><legend class="sx-h">${L9("나이", "Age")}</legend><p class="sx-fine">${esc3(L9(MINOR_NOTE[0], MINOR_NOTE[1]))}</p><div class="sx-row2">${age("adult", "만 18세 이상이에요", "I am 18 or older", "Би 18 нас хүрсэн")}${age("minor", "만 18세 미만이에요", "I am under 18", "Би 18 нас хүрээгүй")}</div>${guardianBox}</fieldset>
 ${error}
 ${whyLine}
-<div class="sx-row2 sx-consent-actions"><button type="button" class="sx-cta" data-action="consentSave"${why ? ' aria-describedby="sx-consent-why"' : ""}${ready && !view.busy ? "" : ' disabled aria-disabled="true"'}><span class="sx-consent-main">${view.busy ? L9("저장하는 중…", "Saving…") : L9("계정에 저장", "Save to account")}</span><small lang="mn">Бүртгэлдээ хадгалах</small></button><button type="button" class="sx-btn2 line" data-action="consentRefuse"><span class="sx-consent-main">${L9("이 탭에만 두기", "Keep in this tab only")}</span><small lang="mn">Зөвхөн энэ табд үлдээх</small></button></div>
+<div class="sx-row2 sx-consent-actions"><button type="button" class="sx-cta" data-action="consentSave"${why ? ' aria-describedby="sx-consent-why"' : ""}${ready && !view.busy ? "" : ' disabled aria-disabled="true"'}><span class="sx-consent-main">${esc3(saveText)}</span><small lang="mn">${renew ? esc3(RENEW.save[2]) : "Бүртгэлдээ хадгалах"}</small></button>${refuse}</div>
 </div>`;
 }
 function renderStudyNotices(view) {
   const en = view.lang === "en", L9 = (ko, e) => en ? e : ko;
-  const out = [];
+  const out = [], off = view.busy ? ' disabled aria-disabled="true"' : "";
+  if (view.renew) out.push(`<div class="notice" role="status"><p>${L9("동의 내용이 바뀌었어요. 다시 동의해야 계정에 계속 저장할 수 있고, 그동안은 계정에 저장한 조건을 보기만 할 수 있어요.", "Consent has changed, so you need to give consent again to keep saving to your account. Until then, you can only view the conditions saved to your account.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyConsentOpen"${off}>${L9("읽고 정하기", "Read and decide")}</button><button type="button" class="secondary" data-action="studyRenewRefuse"${off}>${esc3(en ? RENEW.refuse[1] : RENEW.refuse[0])}</button></div></div>`);
+  if (view.consentChanged) out.push(`<div class="notice" role="status"><p>${L9("이 탭에서 조건을 고치는 사이 다른 기기에서 계정 저장 동의가 바뀌어, 방금 고친 내용은 계정에 올라가지 않았어요. 필요하면 다시 고쳐 주세요.", "While you were editing your conditions in this tab, your account consent changed on another device, so your latest changes were not saved to your account. Please make those changes again if needed.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyNoticeClose">${L9("알겠어요", "OK")}</button></div></div>`);
   if (view.blocked) out.push(`<div class="notice error" role="alert"><p>${L9("계정에 저장한 조건을 지금 불러오지 못했어요. 연결을 확인하고 「다시 시도」를 눌러 주세요. 그동안은 조건을 고칠 수 없어요.", "Your saved conditions could not be loaded right now. Check your connection and press Retry. Until then, conditions cannot be changed.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyAccountRetry">${L9("다시 시도", "Retry")}</button></div></div>`);
   if (view.drafts) out.push(`<div class="notice" role="status"><p>${L9("이 탭에 계정에 올라가지 않은 조건 변경이 남아 있는데, 그사이 계정 쪽도 바뀌었어요. 어느 쪽을 쓸까요?", "This tab has condition changes that never reached your account, and your account changed in the meantime. Which should we use?")}</p><div class="actions"><button type="button" class="secondary" data-action="studyDraftAccount">${L9("계정 것 쓰기", "Use the account")}</button><button type="button" class="secondary" data-action="studyDraftPick">${L9("남은 변경 쓰기", "Use the unsent changes")}</button></div></div>`);
   if (view.choice) out.push(`<div class="notice" role="status"><p>${L9("이 탭에서 넣은 조건이 계정에 저장된 것과 달라요. 어느 쪽을 쓸까요?", "The conditions in this tab differ from the ones saved to your account. Which should we use?")}</p><div class="actions"><button type="button" class="secondary" data-action="studyUseAccount">${L9("계정 것 쓰기", "Use the account")}</button><button type="button" class="secondary" data-action="studyUseTab">${L9("이 탭 것으로 바꾸기", "Replace with this tab")}</button></div></div>`);
-  if (view.deleted) out.push(`<div class="notice" role="status"><p>${L9("계정의 유학 준비 자료가 다른 곳에서 지워졌어요. 이제 넣는 조건은 이 탭에만 남아요.", "Your study data was deleted from your account elsewhere. Conditions you add now stay in this tab only.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyNoticeClose">${L9("알겠어요", "OK")}</button></div></div>`);
-  if (view.ask) out.push(`<div class="notice" role="status"><p>${L9("이 조건을 계정에 저장하면 다른 기기에서도 이어서 볼 수 있어요. 저장하기 전에 무엇을 어디에 두는지 읽어 주세요.", "If you save these conditions to your account, you can continue on other devices. Before saving, please read what is stored and where.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyConsentOpen">${L9("읽고 정하기", "Read and decide")}</button><button type="button" class="secondary" data-action="consentRefuse">${L9("이 탭에만 두기", "Keep in this tab only")}</button></div></div>`);
+  if (view.deleted) out.push(`<div class="notice" role="status"><p>${L9(...DELETED_TEXT)}</p><div class="actions"><button type="button" class="secondary" data-action="studyNoticeClose">${L9("알겠어요", "OK")}</button></div></div>`);
+  if (view.ask) out.push(`<div class="notice" role="status"><p>${L9("이 조건을 계정에 저장하면 다른 기기에서도 이어서 볼 수 있어요. 저장하기 전에 무엇을 어디에 두는지 읽어 주세요.", "If you save these conditions to your account, you can continue on other devices. Before saving, please read what is stored and where.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyConsentOpen"${off}>${L9("읽고 정하기", "Read and decide")}</button><button type="button" class="secondary" data-action="consentRefuse"${off}>${L9("이 탭에만 두기", "Keep in this tab only")}</button></div></div>`);
   if (view.pending) out.push(`<div class="notice" role="status"><p>${L9("아직 계정에 올라가지 않은 변경이 있어요. 연결이 돌아오면 다시 보내요.", "Some changes are not in your account yet. They are sent again when your connection is back.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyAccountRetry">${L9("지금 다시 보내기", "Send again now")}</button></div></div>`);
   return out.join("");
 }
 var NETWORK_CODES = /* @__PURE__ */ new Set(["NETWORK", "OFFLINE", "ACCOUNT_UNAVAILABLE"]);
 function renderStudyAccountSettings(view) {
-  const en = view.lang === "en", L9 = (ko, e) => en ? e : ko;
+  const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, off = view.busy ? ' disabled aria-disabled="true"' : "";
   const box = (body2) => `<section class="settings-group"><h2>${L9("유학 준비 자료", "Study data")}</h2>${body2}</section>`;
   const retry = `<button type="button" class="btn-line" data-action="studyAccountRetry">${L9("다시 시도", "Retry")}</button>`;
   if (view.phase === "consented") {
     const when = view.consent?.at ? new Date(view.consent.at) : null;
     const at = when && !Number.isNaN(when.getTime()) ? `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, "0")}-${String(when.getDate()).padStart(2, "0")}` : "";
-    return box(`<p>${L9(`「내 조건」 · 「다가오는 날」 · 고른 과정 · 서류 표시를 계정에 저장하고 있어요(동의 ${esc3(at)}). 다른 기기에서도 보여요.`, `Your conditions, upcoming dates, the program you picked and your marks are saved to your account (consent ${esc3(at)}). They show on your other devices too.`)}</p><button type="button" class="btn-line danger" data-action="studyAccountDelete">${L9("계정의 유학 준비 자료 지우기", "Delete study data from account")}</button>`);
+    if (view.outdated) return box(`<p>${L9(`${esc3(at)}에 처음 동의한 뒤 동의 내용이 바뀌었어요. 다시 동의해야 계정에 계속 저장할 수 있고, 그동안은 계정에 저장한 조건을 보기만 할 수 있어요.`, `Consent has changed since you first gave consent on ${esc3(at)}. You need to give consent again to keep saving to your account. Until then, you can only view the conditions saved to your account.`)}</p><div class="actions"><button type="button" class="btn-line" data-action="studyConsentOpen"${off}>${L9("읽고 다시 동의하기", "Read and consent again")}</button><button type="button" class="btn-line danger" data-action="studyRenewRefuse"${off}>${esc3(en ? RENEW.refuse[1] : RENEW.refuse[0])}</button></div>`);
+    return box(`<p>${L9(`「내 조건」 · 「다가오는 날」 · 고른 과정 · 서류 표시를 계정에 저장하고 있어요(동의 ${esc3(at)}). 다른 기기에서도 보여요.`, `Your conditions, upcoming dates, the program you picked and your marks are saved to your account (consent ${esc3(at)}). They show on your other devices too.`)}</p><button type="button" class="btn-line danger" data-action="studyAccountDelete"${off}>${L9("계정의 유학 준비 자료 지우기", "Delete study data from account")}</button>`);
   }
   if (view.phase === "choose") return box(`<p>${L9("이 탭에 계정에 올라가지 않은 조건 변경이 남아 있어요. 고르기 전에는 조건을 고칠 수 없어요.", "This tab has condition changes that never reached your account. You cannot change conditions until you choose.")}</p><div class="actions"><button type="button" class="btn-line" data-action="studyDraftAccount">${L9("계정 것 쓰기", "Use the account")}</button><button type="button" class="btn-line" data-action="studyDraftPick">${L9("남은 변경 쓰기", "Use the unsent changes")}</button></div>`);
   if (view.store === "wait") return box(`<p class="meta">${L9("계정에 저장한 조건을 불러오는 중이에요.", "Loading the conditions saved to your account.")}</p>`);
   if (view.store === "blocked") return box(`<p>${L9("계정에 저장한 조건을 지금 불러오지 못했어요. 그동안은 조건을 고칠 수 없어요.", "Your saved conditions could not be loaded right now. Until then, conditions cannot be changed.")}</p>${retry}`);
-  if (view.phase === "none") return box(`<p>${L9("계정에 저장하면 다른 기기에서도 이어서 볼 수 있어요.", "Save them to your account to continue on other devices.")}</p><button type="button" class="btn-line" data-action="studyConsentOpen">${L9("계정에 저장하기", "Save to account")}</button>`);
+  if (view.phase === "none") return box(`<p>${L9("계정에 저장하면 다른 기기에서도 이어서 볼 수 있어요.", "Save them to your account to continue on other devices.")}</p><button type="button" class="btn-line" data-action="studyConsentOpen"${off}>${L9("계정에 저장하기", "Save to account")}</button>`);
   if (view.phase === "paused" && NETWORK_CODES.has(view.errorCode)) return box(`<p>${L9("계정에 연결하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", "Could not reach your account. Check your connection and try again.")}</p>${retry}`);
   if (view.phase === "paused") return "";
   if (view.phase === "error") return box(`<p>${L9("계정 상태를 확인하지 못했어요.", "Could not check your account.")}</p>${retry}`);
@@ -7345,7 +7749,7 @@ function ctx(view) {
 var channelOf = (id) => CHANNELS.find((c) => c.id === id) || null;
 var newTab = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
 var promise = (T2) => `<p class="sx-fine">${T2.L("이 결과는 입학이나 비자, 장학금 선발을 약속하지 않아요. 마지막 판단은 대학과 출입국, 장학 기관이 해요.", "This does not promise admission, a visa or a scholarship. The university, the immigration office and the scholarship body make the final decision.")}</p>`;
-var storeLine = (T2) => (T2.store === "blocked" || T2.store === "wait") && T2.storeNote ? `<p class="sx-fine sx-store-line">${esc5(T2.storeNote)}</p>` : T2.store === "account" ? `<p class="sx-fine sx-store-line">${T2.L("넣은 날은 계정에 저장돼요. 달력에도 넣어 두면 잊지 않아요.", "Dates you add are saved to your account. Add them to your calendar too.")}</p>` : T2.persisted ? `<p class="sx-fine sx-store-line">${T2.L("넣은 날은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라지니 달력에도 넣어 두세요.", "Dates you add stay in this tab only. They disappear when you close the tab or sign out, so add them to your calendar too.")}</p>` : `<p class="sx-store is-warn sx-store-line">${T2.L("이 브라우저에서는 저장할 수 없어서 넣은 날을 지금 화면에서만 기억해요. 새로 고치면 사라지니 달력에 넣어 두세요.", "This browser cannot store dates, so they are remembered on this screen only and are lost on reload. Add them to your calendar.")}</p>`;
+var storeLine = (T2) => (T2.store === "blocked" || T2.store === "wait" || T2.store === "renew") && T2.storeNote ? `<p class="sx-fine sx-store-line">${esc5(T2.storeNote)}</p>` : T2.store === "account" ? `<p class="sx-fine sx-store-line">${T2.L("넣은 날은 계정에 저장돼요. 달력에도 넣어 두면 잊지 않아요.", "Dates you add are saved to your account. Add them to your calendar too.")}</p>` : T2.persisted ? `<p class="sx-fine sx-store-line">${T2.L("넣은 날은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라지니 달력에도 넣어 두세요.", "Dates you add stay in this tab only. They disappear when you close the tab or sign out, so add them to your calendar too.")}</p>` : `<p class="sx-store is-warn sx-store-line">${T2.L("이 브라우저에서는 저장할 수 없어서 넣은 날을 지금 화면에서만 기억해요. 새로 고치면 사라지니 달력에 넣어 두세요.", "This browser cannot store dates, so they are remembered on this screen only and are lost on reload. Add them to your calendar.")}</p>`;
 function leftText(status, T2) {
   const n = status.days, days = (k) => T2.L(`${k}일`, `${k} day${k === 1 ? "" : "s"}`);
   switch (status.state) {
@@ -8490,7 +8894,7 @@ function ctx2(view) {
   const pick2 = (o) => o ? en ? o.en : o.ko : "";
   const asOf = new Date(new Date(now).getTime() + 9 * 36e5).toISOString().slice(0, 10);
   const thisYear = Number(asOf.slice(0, 4));
-  return { now, asOf, en, L: L9, pick: pick2, md: (d) => monthDay(d, en, thisYear), profile: view.profile || {}, programs: view.programs || [], persisted: view.persisted !== false, store: ["account", "blocked", "wait"].includes(view.store) ? view.store : "tab", storeNote: String(view.storeNote || ""), note: typeof view.note === "string" ? view.note : "" };
+  return { now, asOf, en, L: L9, pick: pick2, md: (d) => monthDay(d, en, thisYear), profile: view.profile || {}, programs: view.programs || [], persisted: view.persisted !== false, store: ["account", "renew", "blocked", "wait"].includes(view.store) ? view.store : "tab", storeNote: String(view.storeNote || ""), note: typeof view.note === "string" ? view.note : "" };
 }
 var newTab3 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
 var STAGE = {
@@ -8613,7 +9017,7 @@ function stageBlock(stage, t2, T2, done, counts) {
   return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}">${head4}${meta}${stale}${docs2.length ? progress : ""}${rules}${docs2.length ? `<ul class="sx-docs">${docs2.map((d) => docRow(d, T2, done)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
 }
 function storeNote(T2) {
-  if ((T2.store === "blocked" || T2.store === "wait") && T2.storeNote) return `<p class="sx-fine">${esc8(T2.storeNote)}</p>`;
+  if ((T2.store === "blocked" || T2.store === "wait" || T2.store === "renew") && T2.storeNote) return `<p class="sx-fine">${esc8(T2.storeNote)}</p>`;
   if (T2.store === "account") return `<p class="sx-fine">${T2.L("표시는 계정에 저장돼요. 내 정보에서 지울 수 있어요.", "Marks are saved to your account. You can delete them on the Profile page.")}</p>`;
   return T2.persisted ? `<p class="sx-fine">${T2.L("표시는 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "Marks stay in this tab only. They disappear when you close the tab or sign out.")}</p>` : `<p class="sx-store is-warn">${T2.L("이 브라우저에서는 저장할 수 없어서 표시를 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store marks, so they are remembered on this screen only and are lost on reload.")}</p>`;
 }
@@ -13871,7 +14275,7 @@ function renderCond(view) {
   const fundsText = text2.fundsWon ?? (profile2.fundsWon === null ? "" : String(Math.round(profile2.fundsWon / 1e4)));
   return `<div class="sx jb jb-condpage"><button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK11}${T2.L("대학", "Schools")}</button>
 <header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건", "My conditions")}</h1><p class="sx-lead">${T2.L("넣거나 바꾸면 갈 수 있는 길과 맞는 과정이 바로 따라 바뀌어요.", "Enter or change a value and the routes and matches update right away.")}</p></header>
-${(store === "blocked" || store === "wait") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc17(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
+${(store === "blocked" || store === "wait" || store === "renew") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc17(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
 <div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc17(T2.topik(profile2.topik))}</b></span>${seg2("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
 <div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc17(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg2("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
 ${field2("sx-grade", "gradePct", T2.L("고등학교 성적 평균", "High school grade average"), "%", gradeText)}
@@ -16348,6 +16752,7 @@ var refusedSet = (id) => {
 var studyAcctId = null;
 var studyCompared = null;
 var studyGone = false;
+var studyConsentGone = false;
 var studyAcct = createStudyAccount({ request: (op, v) => session.studyRequest(op, v), storage: tabStorage(), onChange: (sn) => {
   if (!studyAcctId) return;
   if (sn?.deletedElsewhere && !studyGone) {
@@ -16369,13 +16774,23 @@ var studyAcct = createStudyAccount({ request: (op, v) => session.studyRequest(op
     }
   }
   studyGone = !!sn?.deletedElsewhere;
+  if (sn?.consentChanged && !studyConsentGone) {
+    S.flash = null;
+    if (undoSlot?.kind === "study") dropUndo();
+  }
+  studyConsentGone = !!sn?.consentChanged;
   if (sn?.phase === "none") {
     if (seenGet() === studyAcctId) seenSet(null);
     studyCompared = null;
     S.studyChoice = false;
   }
   if (sn?.phase === "choose") seenSet(studyAcctId);
-  if (sn?.phase === "consented" && studyCompared !== studyAcctId && !S.consentBusy) settleStudy(sn);
+  if (sn?.phase === "consented" && sn.outdated) seenSet(studyAcctId);
+  if (sn?.phase === "consented" && !sn.outdated && studyCompared !== studyAcctId && !S.consentBusy) settleStudy(sn);
+  if (S.page === "studyConsent" && S.consentRenew && !S.consentBusy && (sn?.phase === "consented" && !sn.outdated || sn?.phase === "none")) {
+    closeRenew(sn.phase === "none" ? "deleted" : "exists");
+    return;
+  }
   render(false);
 } });
 function settleStudy(sn) {
@@ -16422,18 +16837,19 @@ function tabStudyProfile() {
 }
 function studyStore() {
   if (!studyAcctId) return "tab";
-  const phase = studyAcct.snapshot().phase;
-  if (phase === "consented") return "account";
+  const sn = studyAcct.snapshot(), phase = sn.phase;
+  if (phase === "consented") return sn.outdated ? "renew" : "account";
   if (phase === "choose") return "blocked";
   if (seenGet() === studyAcctId && phase === "loading") return "wait";
   if (seenGet() === studyAcctId && ["paused", "error"].includes(phase)) return "blocked";
   return "tab";
 }
-var studyLocked = () => ["blocked", "wait"].includes(studyStore());
+var studyLocked = () => ["blocked", "wait", "renew"].includes(studyStore());
 var STUDY_WRITE_ACTS = /* @__PURE__ */ new Set(["channelShow", "dateToggle", "dateConfirm", "datesClean", "studySet", "studyClear", "pathPick", "docToggle", "prepApplied", "studyCompare", "studyCompareClear"]);
 function studyStoreNote() {
   const where = studyStore();
   if (where === "wait") return accL("계정에 저장한 조건을 불러오는 중이에요.", "Loading the conditions saved to your account.");
+  if (where === "renew") return accL(...RENEW_TEXT.note);
   if (where === "blocked") return studyAcct.snapshot().phase === "choose" ? accL("계정에 올라가지 않은 변경이 남아 있어요. 위에서 어느 쪽을 쓸지 고르면 조건을 고칠 수 있어요.", "Some changes never reached your account. Choose which to use above, then you can change conditions.") : accL("계정에 저장한 조건을 지금 불러오지 못해 고칠 수 없어요. 위의 「다시 시도」를 눌러 주세요.", "Your saved conditions could not be loaded, so they cannot be changed right now. Press Retry above.");
   return "";
 }
@@ -16444,6 +16860,7 @@ function syncStudyAccount() {
   studyCompared = null;
   S.consentAsk = false;
   S.studyChoice = false;
+  S.consentRenew = false;
   if (refusedGet() && refusedGet() !== id) refusedSet(null);
   S.consentRefused = !!id && refusedGet() === id;
   if (!id) {
@@ -16458,7 +16875,7 @@ function syncStudyAccount() {
 }
 function studyWrite(next, guard = null) {
   const where = studyStore();
-  if (where === "blocked" || where === "wait") return studyProfile();
+  if (where === "blocked" || where === "wait" || where === "renew") return studyProfile();
   if (where === "account") {
     if (S.studyChoice) {
       study.clear();
@@ -16484,7 +16901,7 @@ function studyWrite(next, guard = null) {
 function studyProfile() {
   const where = studyStore();
   if (where === "blocked" || where === "wait") return createProfile();
-  const p = where === "account" ? normalizeProfile({ ...studyAcct.snapshot().profile, v: 1 }) : study.owner() !== studyOwnerNow() ? null : study.get();
+  const p = where === "account" || where === "renew" ? normalizeProfile({ ...studyAcct.snapshot().profile, v: 1 }) : study.owner() !== studyOwnerNow() ? null : study.get();
   if (!p) return createProfile();
   return { ...p, compare: p.compare.filter((id) => STUDY_IDS.includes(id)) };
 }
@@ -16492,7 +16909,8 @@ var STUDY_PAGES = ["today", "prepare", "path", "univ", "univDetail", "univCompar
 function studyNoticesHtml() {
   if (!STUDY_ON || !studyAcctId || !STUDY_PAGES.includes(S.page)) return "";
   const sn = studyAcct.snapshot();
-  return renderStudyNotices({ lang: state.lang, ask: S.consentAsk && sn.phase === "none", choice: S.studyChoice && sn.phase === "consented", drafts: sn.phase === "choose", deleted: sn.deletedElsewhere, blocked: studyStore() === "blocked" && sn.phase !== "choose", pending: sn.phase === "consented" && sn.sendFailed });
+  const renew = sn.phase === "consented" && sn.outdated;
+  return renderStudyNotices({ lang: state.lang, busy: !!S.consentBusy, ask: S.consentAsk && sn.phase === "none", choice: S.studyChoice && sn.phase === "consented" && !renew, drafts: sn.phase === "choose", deleted: sn.deletedElsewhere, blocked: studyStore() === "blocked" && sn.phase !== "choose", pending: sn.phase === "consented" && sn.sendFailed, renew, consentChanged: sn.consentChanged });
 }
 var session = createPathSession({
   configUrl: "./config.json",
@@ -16513,7 +16931,7 @@ var session = createPathSession({
 });
 state = session.document()?.state || createInitialState("ko");
 hadDoc = !!session.document()?.state;
-var S = { consentAsk: false, consentRefused: false, consentMinor: null, consentGuardian: false, consentBusy: false, consentError: "", consentReturn: null, studyChoice: false, page: state.onboarded ? "today" : "onboard", step: 1, draft: null, filter: jobsFilter(state.primaryGoal), compare: [], oppId: null, taskId: null, help: state.primaryGoal || "study", flash: null, copyMsg: null, error: null, scene: null, practiceOpen: false, univId: null, univFilter: "all", studyText: {}, studyErrors: {}, channelId: null, postId: null, dateNote: null, docFull: false, ladderFrom: "today" };
+var S = { consentAsk: false, consentRefused: false, consentMinor: null, consentGuardian: false, consentBusy: false, consentError: "", consentReturn: null, consentRenew: false, studyChoice: false, page: state.onboarded ? "today" : "onboard", step: 1, draft: null, filter: jobsFilter(state.primaryGoal), compare: [], oppId: null, taskId: null, help: state.primaryGoal || "study", flash: null, copyMsg: null, error: null, scene: null, practiceOpen: false, univId: null, univFilter: "all", studyText: {}, studyErrors: {}, channelId: null, postId: null, dateNote: null, docFull: false, ladderFrom: "today" };
 activeOwner = ownerKey();
 wasOnboarded = !!state.onboarded;
 S.workHours = {};
@@ -16613,6 +17031,12 @@ function demoBadge(o) {
 var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc20(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
 var findJobEntry = (id) => (jobsFeed.snapshot().jobs || []).find((j) => j.id === id) || (session.document()?.savedJobs || []).find((j) => j.id === id);
 var UNIV_PAGES = ["cond", "univDetail", "univCompare"];
+function hidesSavedStatus() {
+  if (S.page === "studyConsent") return true;
+  if (!STUDY_ON || !studyAcctId || !STUDY_PAGES.includes(S.page)) return false;
+  const where = studyStore();
+  return where !== "account" && (where !== "tab" || !["today", "prepare"].includes(S.page) || hasStudyData(studyProfile()));
+}
 function notices(quiet = false, noFlash = false) {
   const accSt = session.status();
   blocked = !!accSt.guestBlocked;
@@ -16620,7 +17044,7 @@ function notices(quiet = false, noFlash = false) {
   const guestStore = storageError && !accSt.signedIn;
   const plainGuest = !accSt.signedIn && !accSt.error;
   let h = guestStore || quiet && plainGuest ? "" : renderAccountNotice(accSt, state.lang) || "";
-  if (S.page === "studyConsent" && h.includes('data-state="saved"')) h = "";
+  if (hidesSavedStatus() && h.includes('data-state="saved"')) h = "";
   if (blocked) h += `<div class="notice error" role="alert"><p>${t("blocked")}</p><div class="actions"><button type="button" class="secondary" data-action="reset">${t("reset")}</button></div></div>`;
   h += `<div id="store-note" class="notice error" role="status"${storageError ? "" : " hidden"}><span>${esc20(VT("t.storeFail"))}</span>${guestStore ? ` <button type="button" class="text-button" data-action="accountRetry">${accL("다시 시도", "Retry")}</button>` : ""}</div>`;
   h += studyNoticesHtml();
@@ -16751,7 +17175,7 @@ function profile() {
 <section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc20(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
 <section class="settings-group"><h2 id="me-loc-h">${esc20(VT("me.where"))}</h2><select id="me-loc" class="select" data-action="loc" aria-labelledby="me-loc-h">${["abroad", "korea", "unknown"].map((v) => `<option value="${v}"${(state.location || "unknown") === v ? " selected" : ""}>${esc20(VT(`me.${v}`))}</option>`).join("")}</select></section>
 <section class="settings-group"><h2 id="me-lang-h">${t("lang")}</h2><div class="seg" role="group" aria-labelledby="me-lang-h">${[["ko", "한국어"], ["en", "English"]].map(([id, nm]) => `<button type="button" data-action="setLang" data-id="${id}" aria-pressed="${state.lang === "en" === (id === "en")}" lang="${id}">${nm}</button>`).join("")}</div></section>
-<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t("studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t("settleStore")}</p>` : ""}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}
+<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t("studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t("settleStore")}</p>` : ""}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, busy: !!S.consentBusy, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, outdated: studyAcct.snapshot().outdated, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}
 <section class="settings-group"><h2>${t("helpTitle")}</h2><p>${t("helpLead")}</p><div class="acts"><button type="button" class="btn-line" data-action="nav" data-page="help">${t("helpTitle")}</button><a class="btn-line" href="${RESERVE_URL}" target="_blank" rel="noopener noreferrer">${t("reserve")}<span class="sr-only"> (${t("openNew")})</span></a></div></section>
 <section class="settings-group me-photo"><h2>${esc20(VT("me.photo"))}</h2><p>${esc20(VT("me.photoText"))}</p><ul class="credits">${Object.values(PHOTOS).filter((p) => p.credit).map((p) => `<li><a href="${esc20(p.credit.url)}" target="_blank" rel="noopener noreferrer">${esc20(p.credit.file)}<span class="sr-only"> (${t("openNew")})</span></a>, ${esc20(p.credit.by)}, ${esc20(p.credit.license)}</li>`).join("")}</ul></section></div>`;
 }
@@ -16788,7 +17212,7 @@ var path = () => {
 };
 var univCompare = () => renderUnivCompare(studyView());
 var cond = () => renderCond(condView());
-var studyConsent = () => renderStudyConsent({ lang: state.lang, minor: S.consentMinor, guardian: S.consentGuardian, busy: S.consentBusy, error: S.consentError });
+var studyConsent = () => renderStudyConsent({ lang: state.lang, minor: S.consentMinor, guardian: S.consentGuardian, busy: S.consentBusy, error: S.consentError, renew: S.consentRenew });
 var trDoc = () => {
   const t2 = S.tr && pathTarget(pathView());
   const d = t2 ? t2.set.all.find((x) => x.id === S.tr.docId) : null;
@@ -17283,6 +17707,7 @@ function go(page) {
   hands?.closeAll(false);
   S.prepStep = null;
   S.more = false;
+  if (S.page === "studyConsent" && page !== "studyConsent") S.consentRenew = false;
   S.page = page;
   S.flash = null;
   S.dateNote = null;
@@ -18587,13 +19012,86 @@ function requestCurrentBackup(useRemote, name) {
 var accL = (ko, en) => state.lang === "en" ? en : ko;
 var accOk = (r) => r !== false && r?.ok !== false;
 var accStamp = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+function consentBackPage() {
+  return STUDY_PAGES.includes(S.consentReturn) || S.consentReturn === "profile" ? S.consentReturn : "today";
+}
+var leaveConsent = () => {
+  if (S.page === "studyConsent") go(consentBackPage());
+};
+function closeRenew(kind) {
+  S.consentRenew = false;
+  S.consentError = "";
+  if (kind === "deleted") {
+    S.consentAsk = false;
+    S.consentRefused = true;
+    refusedSet(studyAcctId);
+    studyAcct.clearNotice();
+  }
+  if (kind === "exists") {
+    seenSet(studyAcctId);
+    refusedSet(null);
+    S.consentRefused = false;
+    S.consentAsk = false;
+    const sn = studyAcct.snapshot();
+    if (sn.phase === "consented" && !sn.outdated && studyCompared !== studyAcctId) settleStudy(sn);
+  }
+  leaveConsent();
+  S.flash = accL(...kind === "deleted" ? DELETED_TEXT : RENEW_TEXT.exists);
+  render(false);
+  say(S.flash);
+}
+function refuseFailed() {
+  const msg = accL("지우지 못했어요. 잠시 뒤 다시 시도해 주세요.", "Could not delete. Please try again later.");
+  if (S.page === "studyConsent") S.consentError = msg;
+  else S.flash = msg;
+  render(false);
+  say(msg);
+}
+async function renewConsent() {
+  S.consentBusy = "save";
+  S.consentError = "";
+  render(false);
+  const id = studyAcctId, ok = await studyAcct.renew({ minor: S.consentMinor, lang: state.lang === "en" ? "en" : "ko" });
+  S.consentBusy = false;
+  if (id !== studyAcctId) return;
+  const sn = studyAcct.snapshot();
+  if (ok === true || ok === "exists") {
+    seenSet(id);
+    refusedSet(null);
+    S.consentRefused = false;
+    S.consentAsk = false;
+    S.consentRenew = false;
+    studyCompared = null;
+    if (sn.phase === "consented" && !sn.outdated) settleStudy(sn);
+    leaveConsent();
+    S.flash = accL(...ok === true ? RENEW_TEXT.renewed : RENEW_TEXT.exists);
+    render(false);
+    say(S.flash);
+    return;
+  }
+  if (sn.phase === "none") {
+    closeRenew("deleted");
+    return;
+  }
+  S.consentError = accL(...RENEW_TEXT.error);
+  render(false);
+  say(S.consentError);
+}
 Object.assign(ACT, {
   studyConsentOpen() {
+    if (S.consentBusy) return;
     S.consentReturn = S.page === "studyConsent" ? S.consentReturn : S.page;
     S.consentMinor = null;
     S.consentGuardian = false;
     S.consentError = "";
+    const sn = studyAcct.snapshot();
+    S.consentRenew = sn.phase === "consented" && sn.outdated === true;
     go("studyConsent");
+  },
+  consentBack() {
+    if (S.consentBusy) return;
+    S.consentRenew = false;
+    go(consentBackPage());
   },
   consentAge(el) {
     if (S.consentBusy) return;
@@ -18611,22 +19109,28 @@ Object.assign(ACT, {
   },
   async consentSave() {
     if (S.consentBusy || S.consentMinor === null || S.consentMinor && !S.consentGuardian) return;
-    S.consentBusy = true;
+    if (S.consentRenew) {
+      await renewConsent();
+      return;
+    }
+    S.consentBusy = "save";
     S.consentError = "";
     render(false);
-    const id = studyAcctId, ok = await studyAcct.give({ profile: tabStudyProfile(), minor: S.consentMinor, lang: state.lang === "en" ? "en" : "ko" });
+    const id = studyAcctId, sent = tabStudyProfile(), ok = await studyAcct.give({ profile: sent, minor: S.consentMinor, lang: state.lang === "en" ? "en" : "ko" });
     S.consentBusy = false;
-    if (ok === "exists" && id === studyAcctId) {
+    if (id !== studyAcctId) return;
+    if (ok === "exists") {
       S.consentAsk = false;
       studyCompared = null;
-      settleStudy(studyAcct.snapshot());
-      go(STUDY_PAGES.includes(S.consentReturn) || S.consentReturn === "profile" ? S.consentReturn : "today");
+      const sn = studyAcct.snapshot();
+      if (sn.phase === "consented" && !sn.outdated) settleStudy(sn);
+      leaveConsent();
       S.flash = accL("이 계정에는 이미 계정에 저장한 조건이 있어요. 그 조건을 이어서 써요.", "This account already has saved conditions. Continuing with them.");
       render(false);
       say(S.flash);
       return;
     }
-    if (ok !== true || id !== studyAcctId) {
+    if (ok !== true) {
       S.consentError = accL("계정에 저장하지 못했어요. 조건은 이 탭에 그대로 있어요. 잠시 뒤 다시 시도해 주세요.", "Could not save to your account. Your conditions are still in this tab. Please try again later.");
       render(false);
       say(S.consentError);
@@ -18636,15 +19140,89 @@ Object.assign(ACT, {
     refusedSet(null);
     S.consentRefused = false;
     studyCompared = id;
-    study.clear();
-    study.setOwner(id);
     S.consentAsk = false;
     S.studyChoice = false;
-    const back = STUDY_PAGES.includes(S.consentReturn) || S.consentReturn === "profile" ? S.consentReturn : "today";
-    go(back);
+    const later = tabStudyProfile();
+    let moved = true;
+    if (!sameStudy(sent, later)) {
+      try {
+        studyAcct.write(normalizeProfile({ ...later, v: 1 }), studyDiff(sent, later));
+      } catch {
+        moved = false;
+      }
+    }
+    if (moved) {
+      study.clear();
+      study.setOwner(id);
+    } else S.studyChoice = true;
+    leaveConsent();
     S.flash = accL("계정에 저장했어요. 다른 기기에서도 이어서 볼 수 있어요.", "Saved to your account. You can continue on other devices.");
     render(false);
     say(S.flash);
+  },
+  // 옛 판 동의 문서를 다시 동의하지 않는다: 계정 것을 이 탭에 옮겨 두고 계정에서 지운다(설계 P1-9). 지우지 못하면 아무것도 옮기지 않는다.
+  async studyRenewRefuse() {
+    if (S.consentBusy || !studyAcctId) return;
+    const id = studyAcctId;
+    let sn = studyAcct.snapshot();
+    if (S.consentRenew && (!(sn.phase === "consented" && sn.outdated) || sn.error)) {
+      S.consentBusy = "refuse";
+      S.consentError = "";
+      render(false);
+      try {
+        await studyAcct.retry();
+      } catch {
+      }
+      S.consentBusy = false;
+      if (id !== studyAcctId) return;
+      sn = studyAcct.snapshot();
+      if (sn.phase === "none") {
+        closeRenew("deleted");
+        return;
+      }
+      if (sn.phase === "consented" && !sn.outdated) {
+        closeRenew("exists");
+        return;
+      }
+      if (sn.phase !== "consented" || sn.error) {
+        refuseFailed();
+        return;
+      }
+      render(false);
+    }
+    if (!(sn.phase === "consented" && sn.outdated)) return;
+    const tabP = tabStudyProfile(), replaces = !!sn.profile && hasStudyData(tabP) && !sameStudy(tabP, sn.profile);
+    if (!confirm(accL(...replaces ? RENEW_TEXT.confirmRefuseReplace : RENEW_TEXT.confirmRefuse))) return;
+    const keep = sn.profile ? normalizeProfile({ ...sn.profile, v: 1 }) : null;
+    S.consentBusy = "refuse";
+    S.consentError = "";
+    render(false);
+    const ok = await studyAcct.remove();
+    S.consentBusy = false;
+    if (id !== studyAcctId) return;
+    if (ok) {
+      if (keep && session.status().accountId === id) {
+        study.clear();
+        study.setOwner(id);
+        try {
+          study.set(keep);
+        } catch {
+        }
+      }
+      seenSet(null);
+      S.consentRefused = true;
+      refusedSet(id);
+      S.studyChoice = false;
+      studyCompared = null;
+      studyAcct.clearNotice();
+      S.consentRenew = false;
+      leaveConsent();
+      S.flash = accL(...RENEW_TEXT.refused);
+      render(false);
+      say(S.flash);
+      return;
+    }
+    refuseFailed();
   },
   consentRefuse() {
     if (S.consentBusy) return;
@@ -18657,8 +19235,14 @@ Object.assign(ACT, {
     say(S.flash);
   },
   async studyAccountDelete() {
+    if (S.consentBusy) return;
     if (!confirm(accL("계정에 저장한 「내 조건」 · 「다가오는 날」 · 고른 과정 · 서류 표시를 지우고 동의를 거둬요. 지울까요?", "Delete the conditions, upcoming dates, program and marks saved to your account and withdraw your consent?"))) return;
+    const id = studyAcctId;
+    S.consentBusy = "refuse";
+    render(false);
     const ok = await studyAcct.remove();
+    S.consentBusy = false;
+    if (id !== studyAcctId) return;
     if (ok) {
       seenSet(null);
       S.consentRefused = true;
@@ -18731,9 +19315,13 @@ Object.assign(ACT, {
     }
   },
   accountSignOut: async () => {
-    if (studyAcct.snapshot().pending) {
-      await studyAcct.retry();
-      if (studyAcct.snapshot().pending) {
+    const unsent = () => {
+      const sn = studyAcct.snapshot();
+      return sn.pending || sn.localDrafts.length > 0;
+    };
+    if (unsent()) {
+      if (studyAcct.snapshot().pending) await studyAcct.retry();
+      if (unsent()) {
         if (!confirm(accL("계정에 아직 올라가지 않은 조건 변경이 있어요. 로그아웃하면 이 변경은 지워져요. 로그아웃할까요?", "Some condition changes are not in your account yet. Signing out deletes them. Sign out?"))) return;
       }
     }

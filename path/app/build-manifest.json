@@ -2,7 +2,7 @@
   "version": 1,
   "product": "path-app",
   "targetUrl": "https://synk.im/path/app/",
-  "builtOn": "8a2a70a9c76259f107d5bd4cfbadf6f13e69363b",
+  "builtOn": "ef1cde2fb0119ee5ee6cad096a5130085ae19f78",
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
@@ -65,7 +65,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "9f5b4be96d877a4bb707ae948cf7e3e9ed63054abbcff22f1855ebb0afb0b4e7"
+      "sha256": "d263791bb3c4cd7126ff348c17d12afe1078e2a11ffff2736c023a4e8ab26ca7"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -245,11 +245,11 @@
     },
     {
       "file": "experiences/path-app/channel-ui.mjs",
-      "sha256": "bd09c32febbc5686ff4d45109512b0bdea72143e940c62ea4c0712cc5ba17375"
+      "sha256": "464afa1cd8e3aacad0d56742e642d1059a95c6a6b79859d3442ecabec84ce583"
     },
     {
       "file": "experiences/path-app/consent-ui.mjs",
-      "sha256": "dbf00a5802c07c4192c2316c6c57a2d9058e8eac8726ce3391f7b37a3aa8feb9"
+      "sha256": "36064fa4a9431234dbe40b9a37945fed6739109d6461f4a7c325270366d1e657"
     },
     {
       "file": "experiences/path-app/content.mjs",
@@ -309,7 +309,7 @@
     },
     {
       "file": "experiences/path-app/path-ui.mjs",
-      "sha256": "57908718fb32ccb4366be3e64e6e9774bad2282ac3325bf1209aeb64ac4b757f"
+      "sha256": "75da88fd363cbbdd3db4145d80fe4a881bd42726633cb58dc86d69e310e2329c"
     },
     {
       "file": "experiences/path-app/prep-ui.mjs",
@@ -349,7 +349,7 @@
     },
     {
       "file": "experiences/path-app/study-account.mjs",
-      "sha256": "b46cccc05a8fb3502a839635e890ebbaf32cc6cccdc1a09e3cf0304bc2529a73"
+      "sha256": "916fbf1e3f021d38d16173e2737985cab15d570ab1d8035df6a94c36cd2e54b4"
     },
     {
       "file": "experiences/path-app/study-data.mjs",
@@ -361,15 +361,15 @@
     },
     {
       "file": "experiences/path-app/study-shape.mjs",
-      "sha256": "18f54d631ddc23e6a9648ae163dcb83dbe739b9c174ded51017d5cad66a573ad"
+      "sha256": "dab5555f95d5c013a8d715f81048a8e7e9670672076e9e86fc132ad6cb516b98"
     },
     {
       "file": "experiences/path-app/study-ui.mjs",
-      "sha256": "53545bfa3756a274609ec04376be354232db1ec4bad0f9fbe2174236a9bce559"
+      "sha256": "a44cb6b71578b2849f43aba224d8dbe52968fca33224e16823a18771c786b933"
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "781cb1fc1fd35dedf18963a5835b68b908ddbf342940ce844a749c9d41a302a6"
+      "sha256": "d5c25759d23f7ee9aff57934e66f42635ab2dfb455f168227ed95b2131810408"
     },
     {
       "file": "experiences/path-app/translate-shape.mjs",
@@ -423,8 +423,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1269839,
-      "sha256": "be2c8ffda374de615f662b5e568391a6e025857a9343acbf4dbd6eea7fec3be2"
+      "bytes": 1298262,
+      "sha256": "b8f041abd83fea261c6e3b756f89f3e1be99a0af06788162ebb62b2b46debf2b"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -628,8 +628,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 157042,
-      "sha256": "b10367a75db3870aa558c555bb5a7f3a437fbb961e87e25e788748e579623bea"
+      "bytes": 157230,
+      "sha256": "de73725e5cbf934c344f621f57a08e2c484d7213419eb1127395f0fbeb8ebf8e"
     },
     {
       "name": "config.json",
@@ -644,21 +644,21 @@
     {
       "name": "index.html",
       "bytes": 9674,
-      "sha256": "784aae7dd2e5a7c864e5194aa140af1c215e618bd63ad0c6fc3650eb482fbda0"
+      "sha256": "7da1919e089de2f3fab04d534b174e48db1d68dcfc2e07d8c8d80f9d0ac2a60e"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "be2c8ffda374de615f662b5e568391a6e025857a9343acbf4dbd6eea7fec3be2"
+      "sha256": "b8f041abd83fea261c6e3b756f89f3e1be99a0af06788162ebb62b2b46debf2b"
     },
     {
       "file": "index.html",
-      "sha256": "784aae7dd2e5a7c864e5194aa140af1c215e618bd63ad0c6fc3650eb482fbda0"
+      "sha256": "7da1919e089de2f3fab04d534b174e48db1d68dcfc2e07d8c8d80f9d0ac2a60e"
     },
     {
       "file": "styles.css",
-      "sha256": "b10367a75db3870aa558c555bb5a7f3a437fbb961e87e25e788748e579623bea"
+      "sha256": "de73725e5cbf934c344f621f57a08e2c484d7213419eb1127395f0fbeb8ebf8e"
     }
   ],
   "transformations": [
@@ -677,5 +677,5 @@
     "browserVerified": false,
     "deployed": false
   },
-  "seal": "4ca4325dd258b56931618868e407c7bccf4ffe7b415d9488d0b300439ec98a74"
+  "seal": "2f7321cea234ac9cbbdceb702f7b3bbbe7d4ec05dfdd12b8c82b8e8e04de8b16"
 }
