@@ -23,7 +23,8 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {createBrowserProbe} from './browser-probe.mjs';
 import {runScenarioCheck} from './scenario-recovery.mjs';
-import {runVisualCheck, summaryLines, IMPACT_NAME, deviceName} from './visual.mjs';
+import {runExtended, extendedSummary, completeCrawl} from './extended.mjs';
+import {runVisualCheck, VISUAL_DEVICES, summaryLines, IMPACT_NAME, deviceName} from './visual.mjs';
 import {openCheckedPage, splitPageRoutes, checkRedirectContract, REDIRECT_CASES} from './redirect-contract.mjs';
 
 const base = (process.env.SITE_BASE || 'https://synk.im').replace(/\/$/, '');
@@ -243,13 +244,17 @@ console.log(`  게임 ${games.length}개 × ${devices.length}기기`);
 
 // 6. 기준 이미지·접근성
 console.log('6. 기준 이미지·접근성');
-let visual = null, a11y = null;
+let visual = null, a11y = null, extended = null;
 {
   const require = createRequire(import.meta.url);
   let odiff = null, axeSource = null;
   try { odiff = require(process.env.ODIFF_MODULE || 'odiff-bin'); } catch { notes.push('odiff-bin을 못 불러 기준 이미지 견주기를 건너뜀'); }
   try { axeSource = fs.readFileSync(process.env.AXE_SOURCE || require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { notes.push('axe-core를 못 불러 접근성 검사를 건너뜀'); }
   if (odiff) {
+    // Keep supplemental images in site-check-screens, outside the regular baseline updater.
+    const extra = runExtended({browser, base, staticPaths, odiff,
+      baselineDir: '.github/site-check/baseline/extended', shotsDir: path.join(out, 'extended-shots'),
+      diffDir: path.join(out, 'extended')}).catch(error => { fail('추가 화면', error.message); return null; });
     try {
       ({visual, a11y} = await runVisualCheck({browser, base, routes, staticPaths, baselineDir: '.github/site-check/baseline', shotsDir: 'site-check-shots', diffDir: path.join(out, 'visual'),
         odiff, axeSource, env: {chromium: browser.version(), os: process.env.ImageOS || process.platform}, commit: process.env.GITHUB_SHA || null,
@@ -262,15 +267,27 @@ let visual = null, a11y = null;
       for (const line of summaryLines(visual, a11y)) console.log('  ' + line);
       if (ci && visual.changed.length) console.log(`::warning::기준 이미지와 달라진 쪽 ${visual.changed.length}개 — 점검 요약의 「기준 이미지·접근성」을 본다`);
     } catch (e) { notes.push(`기준 이미지·접근성 단계가 못 돌았다: ${String(e).split('\n')[0].slice(0, 160)}`); }
+    extended = await extra;
+    if (extended) {
+      for (const e of extended.errors) fail('추가 화면', e.file + ' ' + e.message);
+      for (const r of extended.retries) if (r.recovered) {
+        recoveredScenarios.push({step: '추가 화면', route: r.file, first: r.first.join(', '), attempts: 2});
+      }
+      if (ci && extended.changed.length) console.log('::warning::추가 화면 변경 ' + extended.changed.length + '장');
+    }
   }
+  const expected = routes.length * VISUAL_DEVICES.length;
+  if (ci && !completeCrawl(visual, a11y, expected))
+    fail('전체 검사', '정기 화면과 접근성 검사를 각각 ' + expected + '건씩 완료해야 합니다.');
 }
 await browser.close();
 
 const status = problems.length ? 'failed' : recoveredScenarios.length ? 'transient-recovered' : 'passed';
-fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({status, checkedAt: new Date().toISOString(), problems, notes, recoveredScenarios, redirectChecks, visual, a11y}, null, 2) + '\n');
+fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({status, checkedAt: new Date().toISOString(), problems, notes, recoveredScenarios, redirectChecks, visual, a11y, extended}, null, 2) + '\n');
 const summary = [`## synk.im 배포 점검 ${problems.length ? `— 문제 ${problems.length}개` : recoveredScenarios.length ? `— 일시 오류 ${recoveredScenarios.length}개 재검사로 복구` : '— 문제 없음'}`, '',
   ...(problems.length ? problems.map(p => `- ${p}`) : ['- 반영, 도구 이름, 페이지, 호환 이동, LAB 상황극 · 게임, 질문창 모두 통과']),
   ...(visual || a11y ? ['', '### 기준 이미지·접근성', ...summaryLines(visual, a11y)] : []),
+  ...(extended ? ['', '### 추가 화면', ...extendedSummary(extended)] : []),
   ...(notes.length ? ['', ...notes.map(n => `- 참고: ${n}`)] : [])].join('\n');
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
 console.log('\n' + summary);

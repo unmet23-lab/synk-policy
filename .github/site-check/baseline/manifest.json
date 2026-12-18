@@ -822,29 +822,29 @@
   "/entertainment/life/": {
    "desktop": {
     "file": "desktop/entertainment~life.jpg",
-    "sha256": "461d2b96a159fba9fc8dda100f92d4acc536e6c09a83c5f44b3812bd4165cfa7",
+    "sha256": "608801e568c9edca24bf35ff6389c76df0f0254903172fc2c0b98f90258ac5c5",
     "cssHeight": 4394,
-    "run": 50205750279
+    "run": 50230762744
    },
    "mobile": {
     "file": "mobile/entertainment~life.jpg",
-    "sha256": "70f43babd4aa5e15bfad21f8487df76f838e82f7d07572c5e0dd2bf6fd21746e",
+    "sha256": "e52dcaf382b5f538ff8906938a05da6388063bc7794fe5133a1dc27bb4420347",
     "cssHeight": 5896,
-    "run": 50205750279
+    "run": 50230762744
    }
   },
   "/entertainment/marketing/": {
    "desktop": {
     "file": "desktop/entertainment~marketing.jpg",
-    "sha256": "a11ccd2b2f7197755d0d992cd1d093486d58e1368c25345fae3b65fdcbcffb03",
+    "sha256": "7ffb583c8ed92e7c6a8c705955d412076781828a9c13a63a51a686926249f81e",
     "cssHeight": 4351,
-    "run": 50205750279
+    "run": 50230762744
    },
    "mobile": {
     "file": "mobile/entertainment~marketing.jpg",
-    "sha256": "6fed818e3192a53e9f852e54d9aa36fe10acce31c652f70be39aa0f0e4f8ec74",
+    "sha256": "fe8f72008486ddfd14573199aee31cd748ffb4c75e88004410376385891a2bc4",
     "cssHeight": 5112,
-    "run": 50205750279
+    "run": 50230762744
    }
   },
   "/fortune/": {
