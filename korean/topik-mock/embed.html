@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="synk-visit-scope" content="excluded">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="description" content="외국인 학습자를 위해 새로 만든 TOPIK I · II 실전 모의시험. 시간을 재고 답안지에 표시한 뒤 놓친 곳만 짚어 준다.">
+<title>TOPIK 실전 모의시험</title>
+<link rel="canonical" href="https://synk.im/korean/topik-mock/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SYNK">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="TOPIK 실전 모의시험">
+<meta property="og:description" content="외국인 학습자를 위해 새로 만든 TOPIK I · II 실전 모의시험. 시간을 재고 답안지에 표시한 뒤 놓친 곳만 짚어 준다.">
+<meta property="og:url" content="https://synk.im/korean/topik-mock/">
+<meta property="og:image" content="https://synk.im/korean/topik-mock/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TOPIK 실전 모의시험">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TOPIK 실전 모의시험">
+<meta name="twitter:description" content="외국인 학습자를 위해 새로 만든 TOPIK I · II 실전 모의시험. 시간을 재고 답안지에 표시한 뒤 놓친 곳만 짚어 준다.">
+<meta name="twitter:image" content="https://synk.im/korean/topik-mock/og.png">
+<link rel="icon" href="brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.mjs"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://synk.im/#org",
+      "name": "SYNK",
+      "url": "https://synk.im/",
+      "logo": "https://synk.im/korean/topik-mock/brand/apple-touch-icon.png"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://synk.im/korean/topik-mock/#app",
+      "name": "TOPIK 실전 모의시험",
+      "url": "https://synk.im/korean/topik-mock/",
+      "image": "https://synk.im/korean/topik-mock/og.png",
+      "description": "외국인 학습자를 위해 새로 만든 TOPIK I · II 실전 모의시험. 시간을 재고 답안지에 표시한 뒤 놓친 곳만 짚어 준다.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": ["ko", "en", "mn"],
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "publisher": { "@id": "https://synk.im/#org" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div id="app" class="app"><!-- 첫 화면을 미리 그려 둔 판이다. 스크립트가 뜨면 앱이 이 자리를 다시 그린다. 앱 첫 화면 글을 바꾸면 이 판도 다시 받는다. -->
+<main class="entry"><section class="hero"><header class="top"><img class="logo" src="brand/synk-master-white.svg" alt="SYNK" width="105" height="26"><div class="lang" role="group" aria-label="화면 언어"><button type="button" lang="ko" class="on" aria-pressed="true" data-key="lang-ko">한국어</button><button type="button" lang="en" aria-pressed="false" data-key="lang-en">English</button><button type="button" lang="mn" aria-pressed="false" data-key="lang-mn">Монгол</button></div></header><div class="hero-in"><p class="eyebrow">한국어능력시험 실전 모의시험</p><h1>TOPIK을 시험 날처럼 한 번 풀어 보세요</h1></div></section><div class="body"><div class="doors" role="group" aria-label="시험"><button type="button" class="door" aria-pressed="false" aria-label="TOPIK I" aria-describedby="about-topik-i" data-key="pick-시험-topik-i"><span class="big" lang="en">TOPIK I</span><span class="about" id="about-topik-i">처음 배우는 사람을 위한 시험이에요. 듣기와 읽기를 봐요.</span></button><button type="button" class="door on" aria-pressed="true" aria-label="TOPIK II" aria-describedby="about-topik-ii" data-key="pick-시험-topik-ii"><span class="big" lang="en">TOPIK II</span><span class="about" id="about-topik-ii">중급과 고급 학습자를 위한 시험이에요. 듣기, 쓰기, 읽기를 봐요.</span></button></div><div class="grid"><div><p class="label">시험 구성</p><ul class="plan"><li><span class="per">1교시</span><span class="sec">듣기</span><span>50문제</span><span>60분</span></li><li><span class="per">1교시</span><span class="sec">쓰기</span><span>4문제</span><span>50분</span></li><li><span class="per">2교시</span><span class="sec">읽기</span><span>50문제</span><span>70분</span></li></ul></div><div><div class="scope-row"><span>풀 영역</span><div class="pick compact" role="group" aria-label="풀 영역" data-pre=""><span class="thumb" aria-hidden="true"></span><button type="button" class="on" aria-pressed="true" data-key="pick-풀 영역-all">전 영역</button><button type="button" aria-pressed="false" data-key="pick-풀 영역-listening">듣기</button><button type="button" aria-pressed="false" data-key="pick-풀 영역-writing">쓰기</button><button type="button" aria-pressed="false" data-key="pick-풀 영역-reading">읽기</button></div></div><div class="starts"><div class="mode"><button type="button" class="go" data-key="start">실전 모의시험 시작</button><p>실전은 시간을 재고, 끝나면 점수와 놓친 곳을 보여 줘요.</p></div><div class="mode"><button type="button" class="second" data-key="start-practice">연습으로 풀기</button><p>연습은 시간 없이 한 문제씩 풀고 바로 해설을 봐요.</p></div></div></div></div><div class="foot"><p class="fine">공식 TOPIK 문제가 아니라 새로 만든 연습 시험이에요.</p></div></div></main></div>
+<div id="say" class="sr" aria-live="polite"></div>
+<noscript><p class="boot">이 시험은 자바스크립트가 켜져 있어야 열려요.</p></noscript>
+</body>
+</html>
