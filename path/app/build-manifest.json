@@ -2,12 +2,12 @@
   "version": 1,
   "product": "path-app",
   "targetUrl": "https://synk.im/path/app/",
-  "builtOn": "5951f1729c8cb9afdd0b55bb35f8b6aa324147c9",
+  "builtOn": "d2536a3aedfd97b6125390fa7c9cb0a7c71327e0",
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "6f4bba47a020028bb9030a31fd4a6be4084f5a9eeb5c0bdc071b9386b5c7aef3",
-    "esbuildVersion": "0.28.1",
+    "sha256": "66c07f65f80a925433bc0a03255e88f639d1d147af898b537178e277c2236e8d",
+    "esbuildVersion": "0.28.2",
     "homeFeed": {
       "file": "experiences/path-app/home-feed.mjs",
       "version": 1,
@@ -160,6 +160,18 @@
       "sha256": "daf865dd4e6c87b7890182977b79363c8ea4b1e9535f6cb4bab689b771d833e2"
     },
     {
+      "file": "experiences/path-app/assets/path-icon-180.png",
+      "sha256": "929400e6ad017664a9776f9cba33e0cbd766646c26b640558ba047e2936bfedd"
+    },
+    {
+      "file": "experiences/path-app/assets/path-icon-192.png",
+      "sha256": "e3cf7497165ed4c06a2a03b0500e84a912eb2082cc0a3b86b812a13f336cd9a1"
+    },
+    {
+      "file": "experiences/path-app/assets/path-icon-32.png",
+      "sha256": "0c95890f4c5481c051235fe9a07ac65c4cea93e150a4b3d2518b41c68cf2d0c2"
+    },
+    {
       "file": "experiences/path-app/assets/path-interview-m.webp",
       "sha256": "049d9ca9327297214b062b1290db47e86f73a5fcf26625efcf4ae0e119a5c519"
     },
@@ -293,7 +305,7 @@
     },
     {
       "file": "experiences/path-app/index.html",
-      "sha256": "c8a166797016bc67d5de4ac4386756abbf02fd6b2cb696a0bd995c6d519a6c7e"
+      "sha256": "fe063530f13ca04912a2d0e06ab2ef51f7191155d0a0a4955e32f3ee6f843f14"
     },
     {
       "file": "experiences/path-app/interview-shape.mjs",
@@ -627,6 +639,21 @@
       "sha256": "d97e85812ed2ce6e8f897b83c39a88f666494f846cc44fa923d8394da482aae0"
     },
     {
+      "name": "assets/path-icon-32.png",
+      "bytes": 1427,
+      "sha256": "0c95890f4c5481c051235fe9a07ac65c4cea93e150a4b3d2518b41c68cf2d0c2"
+    },
+    {
+      "name": "assets/path-icon-192.png",
+      "bytes": 14381,
+      "sha256": "e3cf7497165ed4c06a2a03b0500e84a912eb2082cc0a3b86b812a13f336cd9a1"
+    },
+    {
+      "name": "assets/path-icon-180.png",
+      "bytes": 8372,
+      "sha256": "929400e6ad017664a9776f9cba33e0cbd766646c26b640558ba047e2936bfedd"
+    },
+    {
       "name": "styles.css",
       "bytes": 158372,
       "sha256": "a3a9968761ebe758c28eb480a1110e9e2c4223a312ef0f56371ca7252d2f133a"
@@ -643,8 +670,8 @@
     },
     {
       "name": "index.html",
-      "bytes": 9674,
-      "sha256": "898a5b28e28e34f0e3e6c88dd38e1ca996e7fe7cf6d0c87b43433beda91b688c"
+      "bytes": 9833,
+      "sha256": "88578854b86f1c07623a82f8ec154b81420fcdf4049dd8aa184d19a83ca844d2"
     }
   ],
   "outputFiles": [
@@ -654,7 +681,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "898a5b28e28e34f0e3e6c88dd38e1ca996e7fe7cf6d0c87b43433beda91b688c"
+      "sha256": "88578854b86f1c07623a82f8ec154b81420fcdf4049dd8aa184d19a83ca844d2"
     },
     {
       "file": "styles.css",
@@ -677,5 +704,5 @@
     "browserVerified": false,
     "deployed": false
   },
-  "seal": "1549760850dc4cb4273b7bb60b9ec59113fe4dbb8f778180059e674e983b5182"
+  "seal": "6bf9d1ed11596cdd29191366b4e0756330232dbddd0e5cdcc5b588016026754c"
 }
