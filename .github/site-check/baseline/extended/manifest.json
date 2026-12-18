@@ -1276,13 +1276,13 @@
   "/path/app/#explore": {
    "mobile": {
     "file": "jobs/mobile.jpg",
-    "sha256": "8660c20e9cbfb875d728d215d0178b87625eaaf4d89cd3d61d045ffdd8a7524a",
-    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+    "sha256": "3c05e9bbb43f3a0b131ddea82313b820ef8ff8c4fbddf13aa9beb7c67d001a79",
+    "sourceCommit": "d2536a3aedfd97b6125390fa7c9cb0a7c71327e0"
    },
    "desktop": {
     "file": "jobs/desktop.jpg",
-    "sha256": "e6bb7cc1c7e1d90bf086cf8b349e6dc0e451ec438add2b199449cbbef9056aeb",
-    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+    "sha256": "1c9a6be84c84c1dff6df478dcdb712c663ea04a70b60cad17d612e0329fdccdc",
+    "sourceCommit": "d2536a3aedfd97b6125390fa7c9cb0a7c71327e0"
    }
   },
   "/calm/?drawer=science": {

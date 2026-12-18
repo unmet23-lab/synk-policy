@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-18T06:24:25.392Z",
- "commit": "19e45f4778da4c7006ad2a3af3bb28d4f1c2e6d3",
- "run": 50230762744,
+ "createdAt": "2026-12-18T10:46:35.606Z",
+ "commit": "e5019f9a9e068be6d5e0e114c94e28313b4f91f4",
+ "run": 50269375799,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -654,15 +654,15 @@
   "/en/path/": {
    "desktop": {
     "file": "desktop/en~path.jpg",
-    "sha256": "ec71db1b7b9e703e509ae0966bbd61b47cb113e1d6fdb88ac84f5126a45e303a",
+    "sha256": "210433f41a346b7be3d51c870e18f3e499f3d61c4ba5238992f612a955f634e8",
     "cssHeight": 5005,
-    "run": 50002648576
+    "run": 50269375799
    },
    "mobile": {
     "file": "mobile/en~path.jpg",
-    "sha256": "4e063e9105843c5c88c4cedcd6b2b8da36c11fb630df136bfa2c6f932a5a1fe4",
+    "sha256": "0bda473edbc86f001bda860f66e1d0c2aa4f69272770841ab292d63b729544b9",
     "cssHeight": 6517,
-    "run": 50002648576
+    "run": 50269375799
    }
   },
   "/en/pulse/": {
@@ -752,15 +752,15 @@
   "/en/study-abroad/": {
    "desktop": {
     "file": "desktop/en~study-abroad.jpg",
-    "sha256": "faad57cb1bbd5f3404a1b71d654b420a36aceb4ff5a27f8bbea5c36a426b4b66",
+    "sha256": "49928a83506ef48110f208e1f21e53893c0eb280cdaa11b27f0c0d3c02903031",
     "cssHeight": 5005,
-    "run": 50002648576
+    "run": 50269375799
    },
    "mobile": {
     "file": "mobile/en~study-abroad.jpg",
-    "sha256": "afaffcb3fd62e8bffc8c3cb36b92c12fcea24130d6b1d7af22bf20cedeff0304",
+    "sha256": "fcfb875607baf7703175ae7ace8a55b823cedc4b4faea5fac6210628d5944793",
     "cssHeight": 6517,
-    "run": 50002648576
+    "run": 50269375799
    }
   },
   "/entertainment/": {
@@ -1186,15 +1186,15 @@
   "/path/": {
    "desktop": {
     "file": "desktop/path.jpg",
-    "sha256": "c269f10e94343325d28e2257a27395664c94084df9b43366ac81023d8a5a2157",
+    "sha256": "e1e5da98b1f4a7e6c466cec2d776162ba58e341dcc9f7a2d604f240b8bb143e0",
     "cssHeight": 4832,
-    "run": 50002648576
+    "run": 50269375799
    },
    "mobile": {
     "file": "mobile/path.jpg",
-    "sha256": "755e142f0deccb97209dcbec7847ce735f8b6d53f8f6aa8aafcca48f88b45ba5",
+    "sha256": "cff0c48f4a22a30f78c25ce0566c702cff0178e1834d1aa2d6511fc6b943dcea",
     "cssHeight": 5893,
-    "run": 50002648576
+    "run": 50269375799
    }
   },
   "/path/airport/": {
@@ -1690,15 +1690,15 @@
   "/study-abroad/": {
    "desktop": {
     "file": "desktop/study-abroad.jpg",
-    "sha256": "bcfaf6ee956717abf2397c73aae0b27c5721e2eea876ca5a450802f41fa90a38",
+    "sha256": "7e4656b7973f605f6b1f84a60e25ddbf964518baaad073c102aa4857daf37519",
     "cssHeight": 4832,
-    "run": 50002648576
+    "run": 50269375799
    },
    "mobile": {
     "file": "mobile/study-abroad.jpg",
-    "sha256": "85a7ea17afb1e261b3188dba5acfce073119835b7c02007ac9358be113fa98df",
+    "sha256": "383250f98532af7b663f26d9b5318a4d37e21026394fdcffeacf4470382ada51",
     "cssHeight": 5893,
-    "run": 50002648576
+    "run": 50269375799
    }
   },
   "/study-abroad/check/": {
@@ -2147,6 +2147,160 @@
     "sha256": "44dfc846ccb3148ba81fe857916a84afc4d2b532e9638125e369666f9ffffef5",
     "cssHeight": 844,
     "run": 49451176260
+   }
+  },
+  "/tbr/": {
+   "mobile": {
+    "file": "mobile/tbr.jpg",
+    "sha256": "886573d431c7340622340716ce2c2b89461b679172c3c2cb234188365719a293",
+    "cssHeight": 1207,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tbr.jpg",
+    "sha256": "e4de5d8aedc759b3ba4dacfc900aa3255b5084f80000903429fa978790dfcfe0",
+    "cssHeight": 1150,
+    "run": 50269375799
+   }
+  },
+  "/tid/": {
+   "mobile": {
+    "file": "mobile/tid.jpg",
+    "sha256": "eb1c8762566556f895456f969226074e2d700ead869edb9936b07359ecdb48f1",
+    "cssHeight": 7505,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tid.jpg",
+    "sha256": "73ba09b133c4ff2453a2e6696bca6348c82af927bae174cffb599766cd3a9e77",
+    "cssHeight": 6463,
+    "run": 50269375799
+   }
+  },
+  "/tkh/": {
+   "mobile": {
+    "file": "mobile/tkh.jpg",
+    "sha256": "70928e67ab9f5964546e91bda1a35cc2df9780868e75ad35cd44a9a1d1448bbb",
+    "cssHeight": 8033,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tkh.jpg",
+    "sha256": "e9e5dc1a86f4b7527868a92eab42b7949ca9fea3b9eb679010b7b13ec0aafc0b",
+    "cssHeight": 6625,
+    "run": 50269375799
+   }
+  },
+  "/tkz/": {
+   "mobile": {
+    "file": "mobile/tkz.jpg",
+    "sha256": "eb1c8762566556f895456f969226074e2d700ead869edb9936b07359ecdb48f1",
+    "cssHeight": 7505,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tkz.jpg",
+    "sha256": "0045887b2f5184b22b32b613f0b760d3708f0932e6b66c8969da63b0a5b5ad4e",
+    "cssHeight": 6463,
+    "run": 50269375799
+   }
+  },
+  "/tmm/": {
+   "mobile": {
+    "file": "mobile/tmm.jpg",
+    "sha256": "70928e67ab9f5964546e91bda1a35cc2df9780868e75ad35cd44a9a1d1448bbb",
+    "cssHeight": 8033,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tmm.jpg",
+    "sha256": "b68f61d8b57763958fd68595f3d579e565329ab0df8d1f4ec8b459786215029a",
+    "cssHeight": 6625,
+    "run": 50269375799
+   }
+  },
+  "/tmn/": {
+   "mobile": {
+    "file": "mobile/tmn.jpg",
+    "sha256": "46ff62688f24f02cc218e50b52e81e12328715103a9980c56878e35d80fde855",
+    "cssHeight": 5372,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tmn.jpg",
+    "sha256": "9a4025a943fd802abbf899488e182f7a0f7cdb7edb7334a3164852cd0baf5eb0",
+    "cssHeight": 4342,
+    "run": 50269375799
+   }
+  },
+  "/tmx/": {
+   "mobile": {
+    "file": "mobile/tmx.jpg",
+    "sha256": "eb1c8762566556f895456f969226074e2d700ead869edb9936b07359ecdb48f1",
+    "cssHeight": 7505,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tmx.jpg",
+    "sha256": "cb08ebe7c9c8114777becf585bcbb3ffc1c39e466ad8c0e57e6fcb9a162ce987",
+    "cssHeight": 6463,
+    "run": 50269375799
+   }
+  },
+  "/tpl/": {
+   "mobile": {
+    "file": "mobile/tpl.jpg",
+    "sha256": "727465d2388bf0bb95db851a51ab6226ee457c9948a190c21c6aff4ea58fafb0",
+    "cssHeight": 1473,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tpl.jpg",
+    "sha256": "c4fa54070ff6fb9c0fa317db3f942cd5adbf90311f74a7f302beb70f480add73",
+    "cssHeight": 1253,
+    "run": 50269375799
+   }
+  },
+  "/tsh/": {
+   "mobile": {
+    "file": "mobile/tsh.jpg",
+    "sha256": "3482128ae6252c1660d6001329595cc8efd13b065ab54b41f0c5a0edd25be1b7",
+    "cssHeight": 9893,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tsh.jpg",
+    "sha256": "b9465709bd9c8d569704a46c6cd1ed333a65002c7fabf43204205be572ede22a",
+    "cssHeight": 8765,
+    "run": 50269375799
+   }
+  },
+  "/tth/": {
+   "mobile": {
+    "file": "mobile/tth.jpg",
+    "sha256": "1138c06e2560e91de9e1d7d4da7ca82491876d700b3e19c5c2f6fe1e24bd2588",
+    "cssHeight": 7505,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tth.jpg",
+    "sha256": "228309ee853ea48426a64e1c9b8c7fd92f32182771d9f6c241d348838433b63d",
+    "cssHeight": 6463,
+    "run": 50269375799
+   }
+  },
+  "/tvn/": {
+   "mobile": {
+    "file": "mobile/tvn.jpg",
+    "sha256": "eb1c8762566556f895456f969226074e2d700ead869edb9936b07359ecdb48f1",
+    "cssHeight": 7505,
+    "run": 50269375799
+   },
+   "desktop": {
+    "file": "desktop/tvn.jpg",
+    "sha256": "f0240ec4a548aa24e0899bfe3583a4f2fed9f4fc419bbe8948e83f8f9c97892e",
+    "cssHeight": 6463,
+    "run": 50269375799
    }
   }
  }
