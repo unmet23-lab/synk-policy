@@ -506,3 +506,43 @@ test('503 오류 HTML의 axe 위반은 남기고 정상 문서의 접근성을 �
   assert.ok(visual.retries.every(r => r.recovered && r.firstAxe.length));
   assert.equal(visual.errors.length, 0);
 });
+
+test('모바일 홈 전체 촬영에서 터치 배치와 아래쪽 내용을 보존하고 axe 전에 원래 조건을 복원한다', async t => {
+  if (!browser) return t.skip('플레이라이트가 없다');
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+    res.end(`<!doctype html><html lang="ko"><meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>body{margin:0}main{height:2050px;background:red}footer{height:100px;background:red}
+      @media (max-width:760px) and (pointer:coarse){main{height:1100px;background:green}}
+      @media (min-width:800px) and (pointer:coarse){main{background:red}}
+      @supports (display:grid) {
+        @media (pointer:coarse){footer{background:blue}}
+        @media (hover:hover), (pointer:fine){main{background:red}}
+      }</style>
+      <main>앱</main><footer>소식</footer></html>`);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  t.after(() => new Promise(r => server.close(r)));
+  const shotsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-touch-'));
+  t.after(() => fs.rmSync(shotsDir, {recursive: true, force: true}));
+  const axeSource = `window.axe = {run: async () => {
+    if (!matchMedia('(pointer:coarse)').matches || !document.styleSheets[0].cssRules[3].media.mediaText.includes('pointer')) throw Error('터치 조건 미복원');
+    return {violations: []};
+  }};`;
+  const p = await capturePage({browser, base: `http://127.0.0.1:${server.address().port}`, route: '/',
+    device: VISUAL_DEVICES.find(d => d.key === 'mobile'), shotsDir, axeSource});
+  assert.equal(p.shot.cssHeight, 1200);
+  const page = await browser.newPage();
+  t.after(() => page.context().close());
+  const colors = await page.evaluate(async data => {
+    const img = new Image();
+    img.src = 'data:image/jpeg;base64,' + data;
+    await img.decode();
+    const ctx = Object.assign(document.createElement('canvas'), {width: 390, height: 1200}).getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    return [ctx.getImageData(100, 900, 1, 1).data[1], ctx.getImageData(100, 1150, 1, 1).data[2]];
+  }, fs.readFileSync(path.join(shotsDir, p.shot.file)).toString('base64'));
+  assert.ok(colors[0] > 100 && colors[1] > 230, '터치 배치의 초록 본문과 파랑 꼬리말이 모두 찍힌다');
+  assert.equal(p.axeError, null);
+  assert.equal(p.unstable, false);
+});

@@ -346,15 +346,15 @@
   "/en/": {
    "desktop": {
     "file": "desktop/en.jpg",
-    "sha256": "7322ac41c234b6b385f8d298713227e78953db16948335d2c41dcf43cb21f441",
+    "sha256": "acf18e7dd3dac3db41c2f414a4596385eeb3af4c88acfd29fde50eeebc9d323e",
     "cssHeight": 3496,
-    "run": 50196398820
+    "run": 50205750279
    },
    "mobile": {
     "file": "mobile/en.jpg",
-    "sha256": "18d35585a7900406c54d2f3583b4873fa96edfbdf6b342e878f2e00ef10d32fd",
+    "sha256": "511669e07fed4755640361556431dd4138608a29a86c3510d055e53891e8ed9e",
     "cssHeight": 4194,
-    "run": 50196398820
+    "run": 50205750279
    }
   },
   "/en/ai/": {
@@ -710,15 +710,15 @@
   "/en/shift/": {
    "desktop": {
     "file": "desktop/en~shift.jpg",
-    "sha256": "71492f6f85c82bbcd43661926922b7de397a22b6395afe9092b2db8d74507887",
+    "sha256": "14691c8c5052ad0ff21aff98853766d28ab9e0ecc656d0aa219c572527706ba2",
     "cssHeight": 8765,
-    "run": 50196398820
+    "run": 50205750279
    },
    "mobile": {
     "file": "mobile/en~shift.jpg",
-    "sha256": "172268b5de0bc1e37b1897e42ac0a19bb65cc3293a648e111492483af66e1728",
+    "sha256": "3482128ae6252c1660d6001329595cc8efd13b065ab54b41f0c5a0edd25be1b7",
     "cssHeight": 9893,
-    "run": 50196398820
+    "run": 50205750279
    }
   },
   "/en/studio/": {

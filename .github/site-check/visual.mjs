@@ -231,6 +231,48 @@ async function captureLayers(page, route) {
   };
 }
 
+// Chromium 151은 전체 화면을 찍는 도중에 터치 기기를 마우스로 바꾼다.
+// 홈에서 포인터와 호버의 미디어 판정만 촬영 동안 유지한다. CSS 선언과
+// 나머지 조건은 건드리지 않고, 접근성 검사는 원래 조건과 입력 장치로 돌린다.
+async function keepTouchMedia(page) {
+  const saved = await page.evaluateHandle(() => {
+    if (!matchMedia('(pointer: coarse)').matches) throw Error('홈 촬영 전 터치 설정이 풀렸다');
+    const active = [];
+    function visit(rules) {
+      for (const rule of rules) {
+        if (rule instanceof CSSMediaRule) {
+          const query = rule.media.mediaText;
+          if (/\(\s*(?:any-)?(?:pointer|hover)\b/i.test(query)) {
+            active.push([rule, query, matchMedia(query).matches]);
+          }
+        }
+        if (rule.cssRules) visit(rule.cssRules);
+      }
+    }
+    for (const sheet of document.styleSheets) {
+      if (sheet.href && new URL(sheet.href).origin !== location.origin) continue;
+      visit(sheet.cssRules);
+    }
+    for (const [rule, , matches] of active) rule.media.mediaText = matches ? 'all' : 'not all';
+    return active;
+  });
+  return async () => {
+    try {
+      await saved.evaluate(active => {
+        for (const [rule, query] of active) rule.media.mediaText = query;
+      });
+      if (!await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) {
+        const client = await page.context().newCDPSession(page);
+        await client.send('Emulation.setTouchEmulationEnabled', {enabled: true});
+        await page.waitForFunction(() => matchMedia('(pointer: coarse)').matches, null, {timeout: 3000});
+        // CDP 세션은 이 쪽의 접근성 검사를 마친 뒤 context와 함께 닫는다.
+      }
+    } finally {
+      await saved.dispose();
+    }
+  };
+}
+
 /** 한 쪽·한 기기: 새 context(고정 시각·움직임 줄임)에서 열어 그림 한 장과 axe 결과를 낸다. odiff를 주면 흔들림을 「거의 같음」까지 본다. */
 export async function capturePage({browser, base, route, device, shotsDir, axeSource, odiff = null, staticPaths = new Set(), readOnly = false}) {
   const probe = await createBrowserProbe({browser, base, route, staticPaths, readOnly,
@@ -260,7 +302,10 @@ export async function capturePage({browser, base, route, device, shotsDir, axeSo
     }, backdrop);
     let captured;
     try {
+      const restore = route === '/' && device.options.hasTouch ? await keepTouchMedia(page) : null;
+      // 촬영 실패 때는 바깥 finally에서 context를 닫는다. 복원 오류로 첫 원인을 덮지 않는다.
       captured = await stableShot(page, shoot, {near: nearShot(odiff, nearDir)});
+      if (restore) await restore();
     } finally {
       if (cover) {
         await cover.evaluate(sheet => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== sheet); });
