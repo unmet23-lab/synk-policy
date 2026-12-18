@@ -1,7 +1,7 @@
 {
  "commit": "954664d172f753bd3513da256405bff6e88fb310",
- "manual": true,
- "scope": "Public pages outside the three-directory crawl, a download section below the capture height limit and the completed exercise. Independent of the scheduled desktop and mobile comparison.",
+ "manual": false,
+ "scope": "Mixed coverage. Every file is verified. Only the 19 states listed under automated are recaptured on deployment. All other comparisons remain manual.",
  "shots": {
   "/en/korean/idioms/w/baega-apeuda/": {
    "desktop": {
@@ -1252,13 +1252,15 @@
   "/shift/solio/#downloads": {
    "mobile": {
     "file": "downloads/mobile.jpg",
-    "sha256": "33cb2233ef83f42f1f7893230c61ef80c98e90fd449958f03d1c27fcfd462cef",
-    "commit": "d75f5b37bebbb7bdb9b59c421d46f5f8ea74b457"
+    "sha256": "a49791a2b92d0d1007fa1e960becf4562a91613262ed18c8dcfa3e79995a2d41",
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+    "run": 50241731850
    },
    "desktop": {
     "file": "downloads/desktop.jpg",
-    "sha256": "59fbaf39675b08671ba68a97f9a6a7226c7c3848de7ca43265314b9447038755",
-    "commit": "d75f5b37bebbb7bdb9b59c421d46f5f8ea74b457"
+    "sha256": "92e712076671bfd11236da64e41e3ca59d43b75fcd2695cdfae8d24e5d30d7d0",
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+    "run": 50241731850
    }
   },
   "/shift/ai-one-task/?role=shop&task=adCopy#done": {
@@ -1326,36 +1328,46 @@
   "/name/": {
    "narrow": {
     "file": "narrow/name.png",
-    "sha256": "be9af1bd2f893352aed1d2d6aadd6dcc4079d701d74037f80f5e06e7a2934b81",
-    "htmlSha256": "ca273b4cc83ec423d9807f6be6f0e40c318eece7a1f463da62d9c7459e0e3861"
+    "sha256": "27290e0db53adce29c59302729846c5d2b5af4ad4f9b124a8daafb442c663cbd",
+    "htmlSha256": "ca273b4cc83ec423d9807f6be6f0e40c318eece7a1f463da62d9c7459e0e3861",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    }
   },
   "/name/family/": {
    "narrow": {
     "file": "narrow/family.png",
-    "sha256": "163f75e62f124633dc76fd01ceec351e050e9bbcf9ee20be38b3bca3b1ff9b93",
-    "htmlSha256": "52869db3fb944b81859ff1666ba4712b10cc461806ca9a7a6771e1a6559bce96"
+    "sha256": "29fb33ccad6659ce534b5240473ebd03b2e8975cdd4e23565aeb0c15ab250a21",
+    "htmlSha256": "52869db3fb944b81859ff1666ba4712b10cc461806ca9a7a6771e1a6559bce96",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    }
   },
   "/world/seoul-arrival/?lang=ko": {
    "narrow": {
     "file": "narrow/seoul-ko.png",
-    "sha256": "96fcd5fd8d53e7939799712577dba029251fa2e90476f2847756fe337fc80532",
-    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+    "sha256": "698b87dd6fafa13cdf46274e5b4de172f4f8f0c7bf6837dd775be9fb7ad75065",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    }
   },
   "/world/seoul-arrival/?lang=mn": {
    "narrow": {
     "file": "narrow/seoul-mn.png",
-    "sha256": "d57ed6c3267b3553205abc3d51f3a28101fbc83259850841f8564494b10fb85c",
-    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+    "sha256": "44bf6103eaa8eb291aa390129eef4d0eb99595a12ff00f0170c0e93f4fa3b4f9",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    }
   },
   "/world/seoul-arrival/?lang=en": {
    "narrow": {
     "file": "narrow/seoul-en.png",
-    "sha256": "910b518c1b3e58e6382307fb3c4e0f1b7ac36705b3ab93c457d62b2035a45bfb",
-    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+    "sha256": "edc462d1ad3eddf4634aace8f634ab7b2bbd6143adf39d53b627b71ecc7effa0",
+    "sourceCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    }
   },
   "/world/drama/?ep=s1e02&lang=mn#scene-3": {
@@ -1428,25 +1440,33 @@
   "/entertainment/contents/#ct-panel-4": {
    "desktop": {
     "file": "studios/ko-desktop.jpg",
-    "sha256": "e829d7725c8fb8258e3a7403cb11574a488808593343e7a1b446a7c9e333688b",
-    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810"
+    "sha256": "4a6806a8b27c197f84639e94352f203d192a6f7097fbbd873359e14e2147c9cc",
+    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    },
    "mobile": {
     "file": "studios/ko-mobile.jpg",
-    "sha256": "5d5d69ff04e9377edcd9a874ffcbe7c9a2472b37ce3d278cdf2d57b1f69935ad",
-    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810"
+    "sha256": "ef90b430172879120fe6c2c056fd5c02115e2fffe91d53f61edb3bcd53de1fdd",
+    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    }
   },
   "/en/entertainment/contents/#ct-panel-4": {
    "desktop": {
     "file": "studios/en-desktop.jpg",
-    "sha256": "d08715e8dde86ce815685cafd57cec0dc45c7a5acf24463f7de677381ce5e990",
-    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810"
+    "sha256": "6fc7a2bc80e83adcd5052e447f0926fd358006860d536a83e0265bd4028f2f68",
+    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    },
    "mobile": {
     "file": "studios/en-mobile.jpg",
-    "sha256": "17870b1938e7753f04a81a222a2077930f7f9266fcc0151b843cb2834489a4b6",
-    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810"
+    "sha256": "af7029824da41107dd1e79fce9394aae0d9574c9e81a29581c26f67911dcf612",
+    "sourceCommit": "801b5f04dcea721706d77f351438d2bdf16e4810",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    }
   },
   "/korean/topik-mock/#lang-ko": {
@@ -1473,60 +1493,100 @@
   "/study-abroad/topik-expiry/#sample": {
    "mobile": {
     "file": "expiry/mobile.jpg",
-    "sha256": "83725a6fcd2f2a91ba06f1fddd2582f7e8c9dc734f5c8411bc5746ed02e60384",
-    "sourceCommit": "cd9a87d5638c9130d7f515b8e445ee099cf63c0b"
+    "sha256": "a5d67f3500165121fbb6c39b07b6d4856035b7e7746a973887eb43f25167c077",
+    "sourceCommit": "cd9a87d5638c9130d7f515b8e445ee099cf63c0b",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    },
    "desktop": {
     "file": "expiry/desktop.jpg",
-    "sha256": "54eb2beeda3d2759285b8c492ef7977d45a16ed1e877de36404978ced1cc5c35",
-    "sourceCommit": "cd9a87d5638c9130d7f515b8e445ee099cf63c0b"
+    "sha256": "8ff4206b01103deb4d48e8234e0649c2acb32542ff7744a96a730f1d0b90c90a",
+    "sourceCommit": "cd9a87d5638c9130d7f515b8e445ee099cf63c0b",
+    "run": 50241731850,
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7"
    }
   },
   "/account/client.html": {
    "narrow": {
     "file": "account/client320.jpg",
-    "sha256": "d7fcc7497db052510cde62c37de1ea2f607cf2e9e591de13d52d2a64282f4eda",
-    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+    "sha256": "4cb0e932e34300ab0220e42dc8dcdcd488a0712095c1033c21706f28c392d9b4",
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+    "run": 50241731850
    },
    "mobile": {
     "file": "account/client390.jpg",
-    "sha256": "15e26848ff304d056456cfd75cda273457e76377d229c78867758c737733fdaf",
-    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+    "sha256": "68ff555d6b83d0670fc17a21a1853476021f3f1460f0cb5c613db977a369da2d",
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+    "run": 50241731850
    },
    "desktop": {
     "file": "account/client1440.jpg",
-    "sha256": "66e1860cb2d4dff985c74bca27bc9cf815afaa9e9ef67ece0b6b326735920e23",
-    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+    "sha256": "f61f3129472668cae2b04f72da3225c136135cf2ff226a7986d573dfb44034c5",
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+    "run": 50241731850
    }
   },
   "/account/platform.html#discover": {
    "narrow": {
     "file": "account/news320.jpg",
-    "sha256": "7b8dee1eb56aa64f78a258350f3283d6f4dc97e02c4f045e1bfd409a467139c0",
-    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+    "sha256": "eb1d007ba114785ef05fb563bc4da522102af9ba302e2038f24cbe4031117b9d",
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+    "run": 50241731850
    },
    "mobile": {
     "file": "account/news390.jpg",
-    "sha256": "2df77a20b136df6a73371345dd2517df90014f9e6af70d4a093b0a2bd0e38ed7",
-    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+    "sha256": "8f5c8c112535b572af5a267c98a9129b3cdba0c3c578254b9ea0b13aa084c61f",
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+    "run": 50241731850
    },
    "desktop": {
     "file": "account/news1440.jpg",
-    "sha256": "7d8c92166ecbabf342af992e0342f53673905dfdd35d8d99ee50141d4aaf49b0",
-    "commit": "ce432e8fff5014f8920130c5ff4eaf9b21aa20dc"
+    "sha256": "ec8b19834e6f83f87097b1b1e5a988bd65c981861d25442883c4259694f02df5",
+    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+    "run": 50241731850
    }
   }
  },
  "settings": {
   "idioms": "Windows Chrome, en-US, 1440x900@0.5 / 390x844@1, fullPage JPEG quality 86, reduced motion, Asia/Seoul 2026-10-01T10:00:00+09:00",
-  "downloads": "Chrome, ko-KR, desktop 1440x900 and mobile 390x844, JPEG 90. Center the first Preview 0.6.8 release label.",
+  "downloads": "Deployment Chromium, ko-KR, desktop 1440x900 and mobile 390x844, JPEG 90. Center the first Preview 0.6.8 release label.",
   "exercise": "Chrome, ko-KR, desktop 1440x844 and mobile 390x844, full page, JPEG 88. Sample shop/adCopy, elapsed minutes 15 and 10. No customer input.",
   "followup": "Chrome ko-KR JPEG 85 reduced motion. Mobile 390x844 at 1x, desktop 1440x900 at 0.5x. Full page except the shop. Jobs uses the public Explore view and changing job dates. The shop uses the QA fixture with an empty closet. Interaction labels in fragments describe test states.",
-  "narrow": "Chrome 320px. PNG. Name pages show the first 180px from a 320x844 page. Seoul arrival uses a 320x640 viewport. The episode 2 header is the first 101px at scene 3 in the story QA browser with mock progress.",
+  "narrow": "Deployment Chromium 320px for Name and Seoul. PNG. Name pages show the first 180px from a 320x844 page. Seoul arrival uses a 320x640 viewport. The episode 2 header is the first 101px at scene 3 in the story QA browser with mock progress.",
   "episode3": "QA story stage with test progress and Korean language, actor / RIVET, sound none, orb on. Opening of scenes 1 through 5. Mobile 390x780 and desktop 1440x900. JPEG 87.",
-  "studios": "Live Chrome, Korean and English, open tab 4 on the contents page. Panel only, JPEG 90. 390x844 or 1440x900, device scale 1.",
-  "topik": "Chrome 320x844, PNG of first 575px of the practice exam in three languages. Expiry tool at 390x844 and 1440x900, Korean, synthetic sample 2026-05-29, full page JPEG 88.",
-  "account": "Public Chrome at 320x844, 390x844 and 1440x900 with scale 1. Login landing screen (full page), and Discover news in guest mode with the SYNK LEVEL headline in view. No signed-in user. JPEG 88."
+  "studios": "Deployment Chromium, Korean and English, open tab 4 on the contents page. Panel only, JPEG 90. 390x844 or 1440x900, device scale 1.",
+  "topik": "Chrome 320x844, PNG of first 575px of the practice exam in three languages. Expiry tool on deployment Chromium at 390x844 and 1440x900, Korean, synthetic sample 2026-05-29, full page JPEG 88.",
+  "account": "Deployment Chromium at 320x844, 390x844 and 1440x900 with scale 1. Login landing screen (full page), and Discover news in guest mode with the SYNK LEVEL headline in view. No signed-in user. JPEG 88."
  },
- "followupCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe"
+ "followupCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe",
+ "automated": {
+  "run": 50241731850,
+  "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+  "env": {
+   "chromium": "151.0.7922.34",
+   "os": "ubuntu24"
+  },
+  "files": [
+   "account/client1440.jpg",
+   "account/client320.jpg",
+   "account/client390.jpg",
+   "account/news1440.jpg",
+   "account/news320.jpg",
+   "account/news390.jpg",
+   "downloads/desktop.jpg",
+   "downloads/mobile.jpg",
+   "expiry/desktop.jpg",
+   "expiry/mobile.jpg",
+   "narrow/family.png",
+   "narrow/name.png",
+   "narrow/seoul-en.png",
+   "narrow/seoul-ko.png",
+   "narrow/seoul-mn.png",
+   "studios/en-desktop.jpg",
+   "studios/en-mobile.jpg",
+   "studios/ko-desktop.jpg",
+   "studios/ko-mobile.jpg"
+  ],
+  "settings": "See ../../extended.mjs. Fresh anonymous contexts with a fixed clock, Asia/Seoul, reduced motion, device scale 1."
+ }
 }
