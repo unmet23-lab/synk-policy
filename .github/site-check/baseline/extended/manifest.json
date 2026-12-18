@@ -1252,11 +1252,13 @@
   "/shift/solio/#downloads": {
    "mobile": {
     "file": "downloads/mobile.jpg",
-    "sha256": "00470ed4b805b0ee958c43e46aa21d791da33f192afa0e7da9c588c6b5d64a85"
+    "sha256": "74b1327df4030cfeb939122c5dcf3fbe64e45a88e8a32a0723d8f6e8c303c282",
+    "commit": "91764f550bff67ed1892da0bccaf96303f0c95bb"
    },
    "desktop": {
     "file": "downloads/desktop.jpg",
-    "sha256": "dda97824a1f8f73b077cc9f11bd2f52653b403ddb57b3f42d3d88e687969dfe1"
+    "sha256": "a7572b312f047047fe184b444cdface19d2ba7bdd13daaecb45be4f134a5d6ca",
+    "commit": "91764f550bff67ed1892da0bccaf96303f0c95bb"
    }
   },
   "/shift/ai-one-task/?role=shop&task=adCopy#done": {
@@ -1517,7 +1519,7 @@
  },
  "settings": {
   "idioms": "Windows Chrome, en-US, 1440x900@0.5 / 390x844@1, fullPage JPEG quality 86, reduced motion, Asia/Seoul 2026-10-01T10:00:00+09:00",
-  "downloads": "Chrome, ko-KR, desktop 1440x900 and mobile 390x844, JPEG 90. Center the first Preview 0.6.6 release label.",
+  "downloads": "Chrome, ko-KR, desktop 1440x900 and mobile 390x844, JPEG 90. Center the first Preview 0.6.7 release label.",
   "exercise": "Chrome, ko-KR, desktop 1440x844 and mobile 390x844, full page, JPEG 88. Sample shop/adCopy, elapsed minutes 15 and 10. No customer input.",
   "followup": "Chrome ko-KR JPEG 85 reduced motion. Mobile 390x844 at 1x, desktop 1440x900 at 0.5x. Full page except the shop. Jobs uses the public Explore view and changing job dates. The shop uses the QA fixture with an empty closet. Interaction labels in fragments describe test states.",
   "narrow": "Chrome 320px. PNG. Name pages show the first 180px from a 320x844 page. Seoul arrival uses a 320x640 viewport. The episode 2 header is the first 101px at scene 3 in the story QA browser with mock progress.",

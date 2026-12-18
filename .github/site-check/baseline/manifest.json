@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-18T00:08:37.377Z",
- "commit": "2cfc925ec4d761330254cf9d51d871e7db185c90",
- "run": 50183103934,
+ "createdAt": "2026-12-18T01:32:34.776Z",
+ "commit": "dbcf27abe99ca3bd41899a57d5ff68deda6a667d",
+ "run": 50196398820,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -10,15 +10,15 @@
   "/": {
    "desktop": {
     "file": "desktop/home.jpg",
-    "sha256": "3b6730ab88964ee977d42dc293de82217d36b5b4ffc8958852b493484d77ae6d",
+    "sha256": "fd7899c23d838edf1bdc09727f7152e024289a90d7c43bb7b2088cd85c9e8d97",
     "cssHeight": 3869,
-    "run": 50140165136
+    "run": 50196398820
    },
    "mobile": {
     "file": "mobile/home.jpg",
-    "sha256": "f15fab7bdfca745975a10dc9006d0da1978f418a99c5606c2d4c8fd9abfdb8ec",
+    "sha256": "9f282f2f9e0843c3e2f688a07b2fed153f3dd863d78efb9033da38139e7b6f61",
     "cssHeight": 4625,
-    "run": 50140165136
+    "run": 50196398820
    }
   },
   "/account/": {
@@ -346,15 +346,15 @@
   "/en/": {
    "desktop": {
     "file": "desktop/en.jpg",
-    "sha256": "daee700f6213a241c2193926296de4f8f7681920888dd455fcb811fae4b08f4e",
+    "sha256": "7322ac41c234b6b385f8d298713227e78953db16948335d2c41dcf43cb21f441",
     "cssHeight": 3496,
-    "run": 50140165136
+    "run": 50196398820
    },
    "mobile": {
     "file": "mobile/en.jpg",
-    "sha256": "3f9074bd8c210970546ac81d29c81ac3c8fd3fb7b0302eec264c34cc3adf3e5b",
+    "sha256": "18d35585a7900406c54d2f3583b4873fa96edfbdf6b342e878f2e00ef10d32fd",
     "cssHeight": 4194,
-    "run": 50140165136
+    "run": 50196398820
    }
   },
   "/en/ai/": {
@@ -710,15 +710,15 @@
   "/en/shift/": {
    "desktop": {
     "file": "desktop/en~shift.jpg",
-    "sha256": "35a4671e8158792c5a5838b60fbe609b4cd5a5eea8fdcf5a4b77c4583424d4ad",
+    "sha256": "71492f6f85c82bbcd43661926922b7de397a22b6395afe9092b2db8d74507887",
     "cssHeight": 8765,
-    "run": 50140165136
+    "run": 50196398820
    },
    "mobile": {
     "file": "mobile/en~shift.jpg",
-    "sha256": "bfe1e360c3fffd2a1c7a440de5b71a4872b7cd319ed0e3d9d88bd03c0357fe64",
+    "sha256": "172268b5de0bc1e37b1897e42ac0a19bb65cc3293a648e111492483af66e1728",
     "cssHeight": 9893,
-    "run": 50140165136
+    "run": 50196398820
    }
   },
   "/en/studio/": {
