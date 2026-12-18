@@ -1252,15 +1252,15 @@
   "/shift/solio/#downloads": {
    "mobile": {
     "file": "downloads/mobile.jpg",
-    "sha256": "a49791a2b92d0d1007fa1e960becf4562a91613262ed18c8dcfa3e79995a2d41",
-    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
-    "run": 50241731850
+    "sha256": "271f9d8ba4d2f2dcfb76275ddb59dfe695dd19e22f2c76120edb37fc8f201bc6",
+    "commit": "ff1785d9b666387fdaf5216944772a9388cd3707",
+    "run": 50307430400
    },
    "desktop": {
     "file": "downloads/desktop.jpg",
-    "sha256": "92e712076671bfd11236da64e41e3ca59d43b75fcd2695cdfae8d24e5d30d7d0",
-    "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
-    "run": 50241731850
+    "sha256": "c769134b99ff93512936daccdba35c485245c4e2df5180093696093f58ae6a63",
+    "commit": "ff1785d9b666387fdaf5216944772a9388cd3707",
+    "run": 50307430400
    }
   },
   "/shift/ai-one-task/?role=shop&task=adCopy#done": {
@@ -1560,8 +1560,8 @@
  },
  "followupCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe",
  "automated": {
-  "run": 50241731850,
-  "commit": "237cd48dcce0b7f566a848417f79d4caa57579e7",
+  "run": 50307430400,
+  "commit": "ff1785d9b666387fdaf5216944772a9388cd3707",
   "env": {
    "chromium": "151.0.7922.34",
    "os": "ubuntu24"

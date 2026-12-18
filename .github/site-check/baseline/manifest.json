@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-18T10:46:35.606Z",
- "commit": "e5019f9a9e068be6d5e0e114c94e28313b4f91f4",
- "run": 50269375799,
+ "createdAt": "2026-12-18T15:08:52.756Z",
+ "commit": "ff1785d9b666387fdaf5216944772a9388cd3707",
+ "run": 50307430400,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -10,15 +10,15 @@
   "/": {
    "desktop": {
     "file": "desktop/home.jpg",
-    "sha256": "d7db3b4d7a1497e6f78052c40bc9ec57655ae9d6e339c74f5a6180f289e29899",
+    "sha256": "79e91c456403ab7aa5cb00dc00425ad965a17c5cc8a34345106b88604cab7856",
     "cssHeight": 5278,
-    "run": 50230762744
+    "run": 50307430400
    },
    "mobile": {
     "file": "mobile/home.jpg",
-    "sha256": "367b39f58879994fab5da77ced59ef70da5120d069e406d19dad75e111518cda",
+    "sha256": "2fd079b3b9a1b008ee7dc9d51d8480f4eef64a61372f45585e05d7ceb5f33aba",
     "cssHeight": 5340,
-    "run": 50230762744
+    "run": 50307430400
    }
   },
   "/account/": {
@@ -346,15 +346,15 @@
   "/en/": {
    "desktop": {
     "file": "desktop/en.jpg",
-    "sha256": "acf18e7dd3dac3db41c2f414a4596385eeb3af4c88acfd29fde50eeebc9d323e",
+    "sha256": "add58d96d14ee8f2c98eb55ce979b5c94ad8c736f94922fdbe2b2cd670d7af87",
     "cssHeight": 3496,
-    "run": 50205750279
+    "run": 50307430400
    },
    "mobile": {
     "file": "mobile/en.jpg",
-    "sha256": "511669e07fed4755640361556431dd4138608a29a86c3510d055e53891e8ed9e",
+    "sha256": "00448745df56889f4df71c6c796aad195bd99cb13458e36527e79466a1e105ac",
     "cssHeight": 4194,
-    "run": 50205750279
+    "run": 50307430400
    }
   },
   "/en/ai/": {
@@ -710,15 +710,15 @@
   "/en/shift/": {
    "desktop": {
     "file": "desktop/en~shift.jpg",
-    "sha256": "14691c8c5052ad0ff21aff98853766d28ab9e0ecc656d0aa219c572527706ba2",
+    "sha256": "1534ba2872dbf3d92ae88e86dd93dc8b338749f8ec6b27fe1844be478e6a91a9",
     "cssHeight": 8765,
-    "run": 50205750279
+    "run": 50307430400
    },
    "mobile": {
     "file": "mobile/en~shift.jpg",
-    "sha256": "3482128ae6252c1660d6001329595cc8efd13b065ab54b41f0c5a0edd25be1b7",
+    "sha256": "471d7af092798c6816d740fc8cc76e57972efda3e960466406ae974e1796cb94",
     "cssHeight": 9893,
-    "run": 50205750279
+    "run": 50307430400
    }
   },
   "/en/studio/": {
@@ -2264,15 +2264,15 @@
   "/tsh/": {
    "mobile": {
     "file": "mobile/tsh.jpg",
-    "sha256": "3482128ae6252c1660d6001329595cc8efd13b065ab54b41f0c5a0edd25be1b7",
+    "sha256": "471d7af092798c6816d740fc8cc76e57972efda3e960466406ae974e1796cb94",
     "cssHeight": 9893,
-    "run": 50269375799
+    "run": 50307430400
    },
    "desktop": {
     "file": "desktop/tsh.jpg",
-    "sha256": "b9465709bd9c8d569704a46c6cd1ed333a65002c7fabf43204205be572ede22a",
+    "sha256": "3392fcf51e04c24cd78d3c7ac332628be645589c22b6bc935751d5b42fcb6241",
     "cssHeight": 8765,
-    "run": 50269375799
+    "run": 50307430400
    }
   },
   "/tth/": {
