@@ -1,31 +1,77 @@
+// Fixed profile links discard the incoming suffix. Check the destination and its attribution together.
+const profileLinks = Object.freeze({
+  '/tbr/': ['/go/brief/?from=p-synkbrief-tiktok'],
+  '/tid/': ['/lab/?from=p-lab-id-tiktok', '/korean/?from=p-lab-id-tiktok'],
+  '/tkh/': ['/en/lab/?from=p-lab-kh-tiktok', '/en/korean/?from=p-lab-kh-tiktok'],
+  '/tkz/': ['/lab/?from=p-lab-kz-tiktok', '/korean/?from=p-lab-kz-tiktok'],
+  '/tmm/': ['/en/korean/?from=p-lab-mm-tiktok'],
+  '/tmn/': ['/mn/?from=p-lab-tiktok', '/reserve/?from=p-lab-tiktok&lang=mn'],
+  '/tmx/': ['/lab/?from=p-lab-mx-tiktok', '/korean/?from=p-lab-mx-tiktok'],
+  '/tpl/': ['/go/pulse/?from=p-pulse-tiktok'],
+  '/tsh/': ['/en/shift/?from=p-yuhokorean-tiktok'],
+  '/tth/': ['/lab/?from=p-lab-th-tiktok', '/korean/?from=p-lab-th-tiktok'],
+  '/tvn/': ['/lab/?from=p-lab-vn-tiktok', '/korean/?from=p-lab-vn-tiktok'],
+});
+
 // Both internal aliases and their destinations stay in the page and visual checks.
 // The first load can precede an asynchronous redirect or an immediate meta refresh.
 export async function openCheckedPage(page, base, route, timeout = 90000) {
   const source = new URL(base + route);
   const classroom = source.pathname === '/tea5286/';
-  if (!classroom && source.pathname !== '/genie/') {
+  const profile = profileLinks[source.pathname];
+  if (!profile && !classroom && source.pathname !== '/genie/') {
     return page.goto(source.href, {waitUntil: 'load', timeout});
   }
 
   // The QR code has a fixed destination. Only the Motif redirect forwards the suffix.
-  const target = new URL(classroom ? 'https://synk.im/ai/r/d0279a3339a348/' : '/shift/motif/', source);
-  if (!classroom) {
+  const target = new URL(profile?.at(-1) || (classroom ? 'https://synk.im/ai/r/d0279a3339a348/' : '/shift/motif/'), source);
+  if (!classroom && !profile) {
     target.search = source.search;
     target.hash = source.hash;
   }
   let arrival;
+  const hops = [];
   const observe = response => {
     const request = response.request();
-    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) arrival = response;
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      arrival = response;
+      if (profile) hops.push(response);
+    }
   };
   page.on('response', observe);
   try {
     const first = await page.goto(source.href, {waitUntil: 'commit', timeout});
     if (first?.status() !== 200) throw new Error(`${source.pathname} HTTP ${first?.status() ?? 'missing'}`);
     // Do not inspect either document until the expected top-level page has loaded.
-    await page.waitForURL(target.href, {waitUntil: 'load', timeout});
-    if (arrival?.status() !== 200 || arrival.url() !== target.origin + target.pathname + target.search) {
+    let loadFailed = false;
+    try {
+      await page.waitForURL(target.href, {waitUntil: 'load', timeout});
+    } catch (error) {
+      if (!profile) throw error;
+      // Diagnose the first incorrect response even if the expected URL never loaded.
+      loadFailed = true;
+    }
+    if (!profile && (arrival?.status() !== 200 || arrival.url() !== target.origin + target.pathname + target.search)) {
       throw new Error(`${target.pathname} HTTP ${arrival?.status() ?? 'missing'} at ${arrival?.url()}`);
+    }
+    if (profile) {
+      const expected = [withoutHash(source), ...profile.map(path => new URL(path, source).href)];
+      for (let i = 0; i < Math.max(hops.length, expected.length); i++) {
+        const hop = hops[i];
+        if (hop?.status() === 200 && hop.url() === expected[i]) continue;
+        // Never print request parameters from an unexpected destination.
+        const actual = hop && new URL(hop.url());
+        const observed = actual ? 'HTTP ' + hop.status() + ' ' + actual.origin + actual.pathname : 'missing';
+        const query = actual && expected[i] && actual.search !== new URL(expected[i]).search ? ' (query differs)' : '';
+        const wanted = i === 0 ? source.pathname : (profile[i - 1] ?? 'end');
+        throw new Error('Unexpected profile navigation chain for ' + source.pathname +
+          ' at step ' + (i + 1) + ', expected ' + wanted + ', got ' + observed + query);
+      }
+      if (loadFailed) throw new Error('Profile destination did not finish loading for ' + source.pathname);
+      if (page.url() !== target.href || !(await page.locator('body').innerText({timeout})).trim()) {
+        throw new Error(`Expected the visible profile destination ${target.href}`);
+      }
+      return arrival;
     }
     const heading = page.locator(classroom ? 'h1#doc-title' : 'main h1').first();
     const text = await heading.isVisible() ? (await heading.innerText({timeout})).trim() : '';

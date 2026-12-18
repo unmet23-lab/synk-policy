@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {REDIRECT_CONTRACTS, REDIRECT_CASES, splitPageRoutes, redirectDestination, checkRedirectContract} from './redirect-contract.mjs';
+import {openCheckedPage, REDIRECT_CONTRACTS, REDIRECT_CASES, splitPageRoutes, redirectDestination, checkRedirectContract} from './redirect-contract.mjs';
 
 const script = fs.readFileSync(new URL('../../assets/v10/pulse-redirect.js', import.meta.url), 'utf8');
 const html = fs.readFileSync(new URL('../../pulse-app/index.html', import.meta.url), 'utf8');
@@ -132,3 +132,85 @@ test('check.mjs executes redirect contracts and records them while preserving or
   assert.match(source, /for \(const device of devices\) for \(const route of routes\)/);
   assert.match(source, /runVisualCheck\(\{browser, base, routes,/);
 });
+
+// Simulate a meta refresh where the first document commits before the target loads.
+test('fixed profile links wait for the right document and attribution before page checks', async () => {
+  const targets = {
+    'tbr': '/go/brief/?from=p-synkbrief-tiktok',
+    'tid': '/lab/?from=p-lab-id-tiktok',
+    'tkh': '/en/lab/?from=p-lab-kh-tiktok',
+    'tkz': '/lab/?from=p-lab-kz-tiktok',
+    'tmm': '/en/korean/?from=p-lab-mm-tiktok',
+    'tmn': '/mn/?from=p-lab-tiktok',
+    'tmx': '/lab/?from=p-lab-mx-tiktok',
+    'tpl': '/go/pulse/?from=p-pulse-tiktok',
+    'tsh': '/en/shift/?from=p-yuhokorean-tiktok',
+    'tth': '/lab/?from=p-lab-th-tiktok',
+    'tvn': '/lab/?from=p-lab-vn-tiktok'
+  };
+  for (const [id, path] of Object.entries(targets)) {
+    const next = path.replace('/lab/', '/korean/').replace('/mn/', '/reserve/') + (id === 'tmn' ? '&lang=mn' : '');
+    const page = profilePage({via: path === next ? [] : [base + path]});
+    const arrival = await openCheckedPage(page, base, '/' + id + '/?ignore=1#ignored', 3000);
+    assert.equal(arrival.url(), base + next);
+    assert.equal(page.listeners, 0);
+  }
+});
+
+test('profile navigation fails on a bad response, different destination or empty page', async () => {
+  for (const [options, error] of [
+    [{via: []}, /navigation chain.*step 2.*HTTP 200.*korean/],
+    [{via: [base + '/wrong/']}, /navigation chain/],
+    [{via: [base + '/lab/?from=other']}, /navigation chain.*step 2.*p-lab-mx-tiktok.*HTTP 200.*query differs/],
+    [{responseUrl: base + '/korean/?from=other'}, /step 3.*HTTP 200.*query differs/],
+    [{waitError: true, responseUrl: base + '/korean/?from=other'}, /step 3.*HTTP 200.*query differs/],
+    [{waitError: true}, /did not finish loading/],
+    [{current: base + '/korean/?from=other'}, /visible profile/],
+    [{viaStatus: 503}, /navigation chain.*step 2.*HTTP 503/],
+    [{initial: 404}, /HTTP 404/], [{status: 503}, /HTTP 503/],
+    [{responseUrl: base + '/lab/'}, /step 3.*HTTP 200/],
+    [{current: base + '/lab/?from=other'}, /visible profile/],
+    [{body: '   '}, /visible profile/],
+  ]) {
+    const page = profilePage(options);
+    await assert.rejects(openCheckedPage(page, base, '/tmx/'), failure => {
+      assert.match(failure.message, error);
+      assert.doesNotMatch(failure.message, /from=other/);
+      return true;
+    });
+    assert.equal(page.listeners, 0);
+  }
+});
+
+function profilePage({initial = 200, status = 200, responseUrl, current, body = 'SYNK', via = [base + '/lab/?from=p-lab-mx-tiktok'], viaStatus = 200, waitError = false} = {}) {
+  let observer, loaded;
+  return {
+    get listeners() { return Number(Boolean(observer)); },
+    on(type, fn) { assert.equal(type, 'response'); observer = fn; },
+    off(type, fn) { assert.equal(type, 'response'); assert.equal(fn, observer); observer = null; },
+    mainFrame() { return this; },
+    async goto(url, {waitUntil}) {
+      assert.equal(waitUntil, 'commit');
+      const req = {isNavigationRequest: () => true, frame: () => this};
+      const first = {request: () => req, status: () => initial, url: () => url.split('#')[0]};
+      observer(first);
+      return first;
+    },
+    async waitForURL(url, {waitUntil}) {
+      assert.equal(waitUntil, 'load');
+      const req = {isNavigationRequest: () => true, frame: () => this};
+      for (const step of via) observer({request: () => req, status: () => viaStatus, url: () => step});
+      observer({request: () => req, status: () => status, url: () => responseUrl ?? url});
+      observer({request: () => ({...req, frame: () => ({})})});
+      if (waitError) throw new Error('wait failed');
+      loaded = url;
+    },
+    url() { return current ?? loaded; },
+    locator(name) {
+      assert.ok(loaded);
+      assert.equal(name, 'body');
+      return {innerText: async () => body};
+    },
+  };
+}
+
