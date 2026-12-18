@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-18T01:32:34.776Z",
- "commit": "dbcf27abe99ca3bd41899a57d5ff68deda6a667d",
- "run": 50196398820,
+ "createdAt": "2026-12-18T02:52:00.238Z",
+ "commit": "e6dbc5d7dcf429fa37f2f52d5a90d9991914e0f7",
+ "run": 50205750279,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -10,15 +10,15 @@
   "/": {
    "desktop": {
     "file": "desktop/home.jpg",
-    "sha256": "fd7899c23d838edf1bdc09727f7152e024289a90d7c43bb7b2088cd85c9e8d97",
-    "cssHeight": 3869,
-    "run": 50196398820
+    "sha256": "8e08803c5961b4f45d12b1d332e8145095ade62b61948231781bb11a1e3f3db5",
+    "cssHeight": 5278,
+    "run": 50205750279
    },
    "mobile": {
     "file": "mobile/home.jpg",
-    "sha256": "9f282f2f9e0843c3e2f688a07b2fed153f3dd863d78efb9033da38139e7b6f61",
-    "cssHeight": 4625,
-    "run": 50196398820
+    "sha256": "556d6db3618aba8f14d6fb9c878dbe05963b487a83fed4c22d1b7ef6c3f8a157",
+    "cssHeight": 5340,
+    "run": 50205750279
    }
   },
   "/account/": {
@@ -822,29 +822,29 @@
   "/entertainment/life/": {
    "desktop": {
     "file": "desktop/entertainment~life.jpg",
-    "sha256": "fabbb0c014aed76a05b1e7bd357c819d9bcb022e2eedcf736f5aca3328646d17",
-    "cssHeight": 4222,
-    "run": 50002648576
+    "sha256": "461d2b96a159fba9fc8dda100f92d4acc536e6c09a83c5f44b3812bd4165cfa7",
+    "cssHeight": 4394,
+    "run": 50205750279
    },
    "mobile": {
     "file": "mobile/entertainment~life.jpg",
-    "sha256": "fc704f6318417a83eafd7e521a07f360fe3aa24702e96d296b087b514ad2e29c",
-    "cssHeight": 5565,
-    "run": 50002648576
+    "sha256": "70f43babd4aa5e15bfad21f8487df76f838e82f7d07572c5e0dd2bf6fd21746e",
+    "cssHeight": 5896,
+    "run": 50205750279
    }
   },
   "/entertainment/marketing/": {
    "desktop": {
     "file": "desktop/entertainment~marketing.jpg",
-    "sha256": "5145fddcbb2ac8146f1f6248c901ed3c493f59a8d5c1662bf958170b7fdb992a",
-    "cssHeight": 4301,
-    "run": 49972101781
+    "sha256": "a11ccd2b2f7197755d0d992cd1d093486d58e1368c25345fae3b65fdcbcffb03",
+    "cssHeight": 4351,
+    "run": 50205750279
    },
    "mobile": {
     "file": "mobile/entertainment~marketing.jpg",
-    "sha256": "15fae93ca2405ca93d4204576da98b49d740b692158bf37b8298c652a9480d16",
-    "cssHeight": 4965,
-    "run": 49972101781
+    "sha256": "6fed818e3192a53e9f852e54d9aa36fe10acce31c652f70be39aa0f0e4f8ec74",
+    "cssHeight": 5112,
+    "run": 50205750279
    }
   },
   "/fortune/": {
