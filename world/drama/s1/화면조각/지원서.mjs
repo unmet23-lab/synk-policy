@@ -14,8 +14,8 @@
 
 import { 인물표, 팀값 } from '../인물표.mjs?v=e5c1691b446b';
 import { 팀정하기, 팀칸상태, 부르는말바꾸기, 부르는말 } from '../팀정하기.mjs?v=38e95b8ab274';
-import { 적기, 지원서내기, 진도칸읽기 } from '../진도기록.mjs?v=4ba799df13e3';
-import { 사건넘기기, 남은사건보내기, 막기, 문고르기, 팀넷, 틀주소, 붙이기 } from './공통.mjs?v=6e9cdd517872';
+import { 적기, 지원서내기, 진도칸읽기 } from '../진도기록.mjs?v=3d17acf1a132';
+import { 사건넘기기, 남은사건보내기, 막기, 문고르기, 팀넷, 틀주소, 붙이기 } from './공통.mjs?v=15995d6567b3';
 
 export const 지원서글 = Object.freeze({
   머리위: '학교 방송국 가을 축제 특별 기획',
