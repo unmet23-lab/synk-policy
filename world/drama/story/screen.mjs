@@ -56,7 +56,7 @@ export async function start(ctx) {
   const words = () => texts[S.lang];
   const T = (v) => v?.[S.lang] ?? v?.en ?? '';
 
-  await stylesheet(new URL('./story.css?v=68ba336b13e5', import.meta.url).href);
+  await stylesheet(new URL('./story.css?v=7c3db206a3ad', import.meta.url).href);
   document.body.classList.add('story');
 
   const at = { scene: 1, done: 0, phase: 'intro' };   // 위 띠가 읽는 자리
