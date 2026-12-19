@@ -4,6 +4,27 @@ import {canRetryScenario, runScenarioCheck} from './scenario-recovery.mjs';
 
 const base = 'https://synk.im';
 
+test('one reset of a tracked asset allows one fresh read, never a mixed or repeated failure', async () => {
+  const font = base + '/assets/fonts/demo.woff2';
+  const error = 'net::ERR_CONNECTION_RESET';
+  const request = {url: font, method: 'GET', error, staticFile: true, resourceType: 'font'};
+  const lost = {...clean(), bad: [error + ' ' + font], requestFailures: [request],
+    consoleErrors: [{url: font, text: 'Failed to load resource: ' + error}]};
+  const result = (await execute([lost, clean()])).result;
+  assert.ok(result.recovered);
+  assert.deepEqual(result.attempts[0], lost);
+  assert.equal((await execute([lost, lost, clean()])).result.ok, false);
+  for (const patch of [{error: 'net::ERR_FAILED'}, {staticFile: false}, {resourceType: 'document'},
+    {url: base + '/api/x.js'}, {url: 'https://external.invalid/file.js'}, {status: 404}, {method: 'POST'}]) {
+    assert.equal(canRetryScenario({...lost, requestFailures: [{...request, ...patch}], consoleErrors: []}, base), false);
+  }
+  for (const patch of [{writeRequests: [{url: font, method: 'POST'}]}, {assertions: ['가로 넘침 948/948/390']},
+    {pageErrors: ['ReferenceError']}, {httpFailures: transient({status: 404}).httpFailures},
+    {consoleErrors: [{...lost.consoleErrors[0], url: base + '/other.js'}]}]) {
+    assert.equal(canRetryScenario({...lost, ...patch}, base), false);
+  }
+});
+
 test('retry only a proven static entry that matches the exact URL', async () => {
   const entry = '/en/atlas/';
   const p = transient({resourceUrl: base + entry, resourceType: 'document'});

@@ -18,12 +18,14 @@ export const states = [
   ['/entertainment/contents/#ct-panel-4', both, 'studios'],
   ['/en/entertainment/contents/#ct-panel-4', both, 'studios'],
   ['/study-abroad/topik-expiry/#sample', both, 'expiry'],
+  ['/path/app/#explore', both, 'jobs'],
   ['/name/', ['narrow'], 'name'],
   ['/name/family/', ['narrow'], 'name'],
   ...['ko', 'mn', 'en'].map(lang => ['/world/seoul-arrival/?lang=' + lang, ['narrow'], 'seoul'])
 ].flatMap(([route, devices, kind]) => devices.map(device => ({route, device, kind})));
 
-export function inventory(dir) {
+const idiomRoot = '/en/korean/idioms/w/';
+export function inventory(dir, staticPaths) {
   const {shots} = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json')));
   const files = new Set();
   for (const devices of Object.values(shots)) for (const {file, sha256} of Object.values(devices)) {
@@ -33,7 +35,20 @@ export function inventory(dir) {
     assert.equal(sha(fs.readFileSync(path.join(dir, file))), sha256, 'Baseline hash: ' + file);
   }
   assert.ok(files.size >= 221, 'Incomplete supplemental baseline');
-  const selected = states.map(item => {
+  const routes = Object.keys(shots).filter(r => r.startsWith(idiomRoot)).sort();
+  assert.ok(routes.includes(idiomRoot) && routes.length >= 89, 'Incomplete idiom baseline');
+  const entries = [...staticPaths].filter(f => f.startsWith(idiomRoot.slice(1)) && f.endsWith('/index.html'));
+  assert.deepEqual(entries.sort(), routes.map(r => r.slice(1) + 'index.html').sort(), 'Idiom pages and baselines differ');
+  const idioms = routes.flatMap(route => {
+    const slug = route === idiomRoot ? 'w' : route.slice(idiomRoot.length, -1);
+    assert.match(route, /^\/en\/korean\/idioms\/w\/(?:[a-z0-9-]+\/)?$/);
+    assert.deepEqual(Object.keys(shots[route]).sort(), ['desktop', 'mobile']);
+    return both.map(device => {
+      assert.equal(shots[route][device].file, 'idioms/' + device + '/' + slug + '.jpg');
+      return {route, device, kind: 'idiom'};
+    });
+  });
+  const selected = [...states, ...idioms].map(item => {
     const row = shots[item.route]?.[item.device];
     assert.ok(row, 'Missing state: ' + item.route + ' ' + item.device);
     return {...item, file: row.file, expected: row.sha256};
@@ -71,6 +86,18 @@ async function prepare(page, base, {route, kind}) {
     const title = page.locator('.news-section .news-title').last();
     await page.waitForTimeout(950);
     await center(title);
+  } else if (kind === 'jobs') {
+    const goal = page.getByText('한국에서 일하고 싶어요', {exact: true}).filter({visible: true}).first();
+    const nav = page.locator('[data-page=explore]:visible').first();
+    const more = page.getByText('더 보기', {exact: true}).filter({visible: true}).first();
+    await goal.or(nav).or(more).first().waitFor({state: 'visible'});
+    if (await goal.isVisible()) await goal.click();
+    await nav.or(more).first().waitFor({state: 'visible'});
+    if (!await nav.isVisible()) await more.click();
+    await nav.click();
+    await page.locator('.jobs-results a[href]').first().waitFor({state: 'visible'});
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => scrollTo(0, 0));
   } else if (kind === 'downloads') {
     const version = await page.locator('[data-platform-version]').getAttribute('data-platform-version');
     validateDownloads(version, await page.locator('[data-platform-downloads] a[href]').evaluateAll(links => links.map(a => a.href)));
@@ -93,19 +120,24 @@ async function prepare(page, base, {route, kind}) {
     await page.evaluate(() => scrollTo(0, 0));
   }
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(950);
+  if (kind !== 'idiom') await page.waitForTimeout(950);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Horizontal overflow');
   const opts = {animations: 'disabled', caret: 'hide',
     ...(['name', 'seoul'].includes(kind) ? {type: 'png'} : {type: 'jpeg', quality: ['studios', 'downloads'].includes(kind) ? 90 : 88})};
   if (kind === 'name') opts.clip = {x: 0, y: 0, width: 320, height: 180};
   if (['client', 'expiry'].includes(kind)) opts.fullPage = true;
+  if (['jobs', 'idiom'].includes(kind)) {
+    opts.fullPage = true;
+    opts.quality = kind === 'jobs' ? 85 : 86;
+  }
   return stableShot(page, () => target.screenshot(opts));
 }
 
 async function capture({browser, base, staticPaths}, state) {
   const width = widths[state.device], mobile = width < 500;
   const device = {viewport: {width, height: state.kind === 'seoul' ? 640 : mobile ? 844 : 900},
-    isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1, locale: 'ko-KR', timezoneId: 'Asia/Seoul', reducedMotion: 'reduce'};
+    isMobile: mobile, hasTouch: mobile, deviceScaleFactor: !mobile && ['jobs', 'idiom'].includes(state.kind) ? 0.5 : 1,
+    locale: state.kind === 'idiom' ? 'en-US' : 'ko-KR', timezoneId: 'Asia/Seoul', reducedMotion: 'reduce'};
   const probe = await createBrowserProbe({browser, base, staticPaths, route: state.route.split('#')[0], device});
   const {context, page} = probe;
   try {
@@ -122,7 +154,7 @@ async function capture({browser, base, staticPaths}, state) {
 
 export async function runExtended(opts, observe = capture) {
   const {base, baselineDir, shotsDir, diffDir, odiff} = opts;
-  const {verified, selected} = inventory(baselineDir);
+  const {verified, selected} = inventory(baselineDir, opts.staticPaths);
   const result = {verified, planned: selected.length, checked: 0, errors: [], retries: [], changed: [], shots: []};
   for (const state of selected) {
     const {file, expected} = state;
@@ -134,6 +166,7 @@ export async function runExtended(opts, observe = capture) {
         result.retries.push(retry);
         await new Promise(resolve => setTimeout(resolve, 1500));
         ({shot, network} = await observe(opts, state));
+        if (network.writeRequests?.length) throw Error('Write attempted during retry');
       }
       if (network.bad.length) throw Error(network.bad.join(', ').slice(0, 500));
       if (!shot || shot.unstable) throw Error('Unstable screenshot');

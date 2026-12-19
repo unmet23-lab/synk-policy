@@ -418,40 +418,47 @@ export async function runVisualCheck({browser, base, routes, staticPaths, baseli
   const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
   const baseline = read(path.join(baselineDir, 'manifest.json'));
   const baseAxe = read(path.join(baselineDir, 'axe.json'));
-  const pages = [], errors = [], failed = new Set(), retries = [];
-  for (const device of VISUAL_DEVICES) for (const route of routes) {
-    try {
-      const opts = {browser, base, route, device, shotsDir, axeSource, odiff, staticPaths};
-      let p = await capturePage(opts);
-      const loadFailed = p.network.bad.length > 0;
-      if (loadFailed) {
-        const first = [...p.network.httpFailures, ...p.network.requestFailures]
-          .map(f => (f.status || f.error) + ' ' + new URL(f.url).pathname).join(', ') || '쪽 실행 오류';
-        // 503 오류 문서나 스타일을 못 받은 화면의 위반은 따로 남기고 새 화면에서 axe까지 다시 검사한다.
-        if (!p.axeError && canRetryScenario(p.network, base)) {
-          const evidence = path.join(diffDir, 'attempt-1', p.shot.file);
-          fs.mkdirSync(path.dirname(evidence), {recursive: true});
-          fs.copyFileSync(path.join(shotsDir, p.shot.file), evidence);
-          const record = {route, device: device.key, first, layerError: p.layerError, firstAxe: p.axe, recovered: false};
-          retries.push(record);
-          await new Promise(resolve => setTimeout(resolve, 1500));
-          p = await capturePage({...opts, readOnly: true});
-          record.recovered = !p.network.bad.length && !p.network.writeRequests.length && !p.unstable && !p.axeError;
-          if (!record.recovered) p.layerError ||= '재촬영 실패 (첫 오류 ' + first + ')';
-        } else p.layerError ||= '화면을 온전히 받지 못함: ' + first;
-        if (p.layerError) p.unstable = true;
+  // One isolated page per device at a time. Merge in device order, not completion order.
+  const failed = new Set();
+  const lanes = await Promise.all(VISUAL_DEVICES.map(async device => {
+    const pages = [], errors = [], retries = [];
+    for (const route of routes) await capture(route);
+    return {pages, errors, retries};
+    async function capture(route) {
+      try {
+        const opts = {browser, base, route, device, shotsDir, axeSource, odiff, staticPaths};
+        let p = await capturePage(opts);
+        const loadFailed = p.network.bad.length > 0;
+        if (loadFailed) {
+          const first = [...p.network.httpFailures, ...p.network.requestFailures]
+            .map(f => (f.status || f.error) + ' ' + new URL(f.url).pathname).join(', ') || '쪽 실행 오류';
+          // 503 오류 문서나 스타일을 못 받은 화면의 위반은 따로 남기고 새 화면에서 axe까지 다시 검사한다.
+          if (!p.axeError && canRetryScenario(p.network, base)) {
+            const evidence = path.join(diffDir, 'attempt-1', p.shot.file);
+            fs.mkdirSync(path.dirname(evidence), {recursive: true});
+            fs.copyFileSync(path.join(shotsDir, p.shot.file), evidence);
+            const record = {route, device: device.key, first, layerError: p.layerError, firstAxe: p.axe, recovered: false};
+            retries.push(record);
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            p = await capturePage({...opts, readOnly: true});
+            record.recovered = !p.network.bad.length && !p.network.writeRequests.length && !p.unstable && !p.axeError;
+            if (!record.recovered) p.layerError ||= '재촬영 실패 (첫 오류 ' + first + ')';
+          } else p.layerError ||= '화면을 온전히 받지 못함: ' + first;
+          if (p.layerError) p.unstable = true;
+        }
+        // 네트워크 또는 실행 오류로 불완전한 화면의 접근성 기록은 증거로만 남겨 다음 비교의 기준과 분리한다.
+        if (loadFailed && p.layerError && p.axe) {
+          const file = path.join(diffDir, 'incomplete', p.shot.file + '.axe.json');
+          fs.mkdirSync(path.dirname(file), {recursive: true});
+          fs.writeFileSync(file, JSON.stringify(p.axe));
+          p.axe = null;
+        }
+        pages.push(p);
       }
-      // 네트워크 또는 실행 오류로 불완전한 화면의 접근성 기록은 증거로만 남겨 다음 비교의 기준과 분리한다.
-      if (loadFailed && p.layerError && p.axe) {
-        const file = path.join(diffDir, 'incomplete', p.shot.file + '.axe.json');
-        fs.mkdirSync(path.dirname(file), {recursive: true});
-        fs.writeFileSync(file, JSON.stringify(p.axe));
-        p.axe = null;
-      }
-      pages.push(p);
+      catch (error) { failed.add(`${route}|${device.key}`); errors.push(`${route} ${device.name}: ${String(error).split('\n')[0].slice(0, 200)}`); }
     }
-    catch (error) { failed.add(`${route}|${device.key}`); errors.push(`${route} ${device.name}: ${String(error).split('\n')[0].slice(0, 200)}`); }
-  }
+  }));
+  const pages = lanes.flatMap(x => x.pages), errors = lanes.flatMap(x => x.errors), retries = lanes.flatMap(x => x.retries);
   const visual = {baseline: baseline ? {commit: baseline.commit, run: baseline.run, createdAt: baseline.createdAt} : null, run, checked: pages.length,
     same: 0, tiny: [], changed: [], layout: [], missing: [], unstable: [], removed: [], errors, retries, envChanged: null,
     // 바이트는 끝내 같지 않았지만 거의 같음(odiff same)으로 안정한 쪽 — 견주기는 다른 쪽과 같다(11-21)

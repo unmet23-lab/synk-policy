@@ -208,7 +208,10 @@ for (const device of devices) for (const contract of redirects) {
 }
 fs.writeFileSync(path.join(out, 'redirect-contracts.json'), JSON.stringify(redirectChecks, null, 2) + '\n');
 console.log(`  호환 이동 ${redirectChecks.length}회: ${redirectChecks.filter(r => r.ok).length} 통과`);
-for (const device of devices) for (const route of routes) {
+await Promise.all(devices.map(async device => {
+  for (const route of routes) await checkPage(device, route);
+}));
+async function checkPage(device, route) {
   await checkScenario('페이지', device, route, async (page, assertions) => {
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < height; y += 800) { await page.evaluate(v => window.scrollTo(0, v), y); await page.waitForTimeout(40); }
@@ -268,6 +271,7 @@ let visual = null, a11y = null, extended = null;
       if (ci && visual.changed.length) console.log(`::warning::기준 이미지와 달라진 쪽 ${visual.changed.length}개 — 점검 요약의 「기준 이미지·접근성」을 본다`);
     } catch (e) { notes.push(`기준 이미지·접근성 단계가 못 돌았다: ${String(e).split('\n')[0].slice(0, 160)}`); }
     extended = await extra;
+    if (!extended || extended.checked !== extended.planned) fail('추가 화면', '예정된 사진을 모두 비교하지 못했습니다.');
     if (extended) {
       for (const e of extended.errors) fail('추가 화면', e.file + ' ' + e.message);
       for (const r of extended.retries) if (r.recovered) {

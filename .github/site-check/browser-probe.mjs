@@ -37,7 +37,7 @@ export async function createBrowserProbe({browser, base, device, staticPaths, ro
   context.on('requestfailed', request => {
     const url = request.url(), error = request.failure()?.errorText || '';
     if (!sameOrigin(url) || /ERR_ABORTED/.test(error)) return;
-    requestFailures.push({url, method: request.method(), error});
+    requestFailures.push({url, method: request.method(), error, resourceType: request.resourceType(), staticFile: isStatic(url)});
     failed.push(`실패 ${display(url)} ${error}`);
   });
   page.on('pageerror', error => { pageErrors.push(String(error)); errors.push(String(error).slice(0, 160)); });

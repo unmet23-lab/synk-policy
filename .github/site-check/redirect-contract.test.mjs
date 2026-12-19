@@ -129,7 +129,8 @@ test('check.mjs executes redirect contracts and records them while preserving or
   assert.match(source, /if \(!result\.ok\) fail\('호환 이동'/);
   assert.match(source, /redirect-contracts\.json/);
   assert.match(source, /recoveredScenarios, redirectChecks, visual, a11y/);
-  assert.match(source, /for \(const device of devices\) for \(const route of routes\)/);
+  assert.match(source, /await Promise\.all\(devices\.map\(async device => \{\s*for \(const route of routes\) await checkPage\(device, route\);/);
+  assert.match(source, /await checkScenario\('페이지', device, route,/);
   assert.match(source, /runVisualCheck\(\{browser, base, routes,/);
 });
 

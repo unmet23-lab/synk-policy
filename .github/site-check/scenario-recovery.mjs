@@ -1,4 +1,5 @@
-// 한 시나리오의 첫 실패를 보존하면서, 확인된 정적 파일의 일시적 HTTP 오류만 한 번 재검사한다.
+// 추적 중인 정적 파일의 일시적 HTTP 오류 또는 연결 초기화만 첫 실패를 보존하고 한 번 재검사한다.
+const reset = 'net::ERR_CONNECTION_RESET';
 const staticExtension = /\.(?:js|mjs|css|json|wasm|mp3|wav|ogg|m4a|mp4|webm|png|jpe?g|webp|avif|svg|woff2?|ttf|otf|ico)$/i;
 const protectedPath = /(?:^|[/._-])(?:apis?|auth(?:entication|orization)?|oauth\d*|tokens?|id|identity|idp)(?:$|[/._-])/i;
 const loadError = /^Failed to load resource: the server responded with a status of (502|503|504)(?: \([^\r\n()]*\))?$/;
@@ -20,7 +21,6 @@ function staticUrl(failure, origin) {
     && /^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(failure.entry) && failure.url === origin + failure.entry;
   if (!failure || failure.staticFile !== true || !nonempty(failure.url)
     || !['GET', 'HEAD'].includes(failure.method)
-    || ![502, 503, 504].includes(failure.status)
     || !(entry || staticResourceTypes.has(failure.resourceType))) return false;
   try {
     const url = new URL(failure.url);
@@ -34,11 +34,12 @@ function staticUrl(failure, origin) {
 }
 
 export function canRetryScenario(observation, base) {
-  if (!observationShape(observation) || !observation.bad.length || !observation.httpFailures.length
-    || observation.requestFailures.length || observation.pageErrors.length || observation.writeRequests.length
+  if (!observationShape(observation) || !observation.bad.length
+    || !(observation.httpFailures.length || observation.requestFailures.length)
+    || observation.pageErrors.length || observation.writeRequests.length
     || observation.exception !== null) return false;
   // CSS를 받지 못한 쪽에서 생긴 폭 초과만 새 화면으로 한 번 더 확인한다.
-  if (observation.assertions.length && !(observation.assertions.length === 1
+  if (observation.assertions.length && !(observation.requestFailures.length === 0 && observation.assertions.length === 1
     && /^가로 넘침 \d+\/\d+\/\d+$/.test(observation.assertions[0])
     && observation.httpFailures.every(f => f?.resourceType === 'stylesheet' && /\.css(?:\?|$)/i.test(f.url)))) return false;
   let origin;
@@ -47,9 +48,13 @@ export function canRetryScenario(observation, base) {
     if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return false;
     origin = parsed.origin;
   } catch { return false; }
-  if (!Array.from(observation.httpFailures).every(failure => staticUrl(failure, origin))) return false;
+  if (!Array.from(observation.httpFailures).every(f => [502, 503, 504].includes(f?.status) && staticUrl(f, origin))) return false;
+  if (!Array.from(observation.requestFailures).every(f => f?.error === reset && f.status === undefined
+    && f.resourceType !== 'document' && staticUrl(f, origin))) return false;
   return Array.from(observation.consoleErrors).every(error => {
     if (!error || !nonempty(error.url) || typeof error.text !== 'string') return false;
+    if (error.text === 'Failed to load resource: ' + reset)
+      return observation.requestFailures.some(f => f.url === error.url);
     const match = error.text.match(loadError);
     return Boolean(match && observation.httpFailures.some(failure =>
       failure.url === error.url && failure.status === Number(match[1])));
