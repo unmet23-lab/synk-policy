@@ -822,15 +822,15 @@
   "/entertainment/life/": {
    "desktop": {
     "file": "desktop/entertainment~life.jpg",
-    "sha256": "608801e568c9edca24bf35ff6389c76df0f0254903172fc2c0b98f90258ac5c5",
+    "sha256": "bd0eee7846c694962cea24c8fc7d44f08f2c9579bab0063f675af33812475245",
     "cssHeight": 4394,
-    "run": 50230762744
+    "run": 50378853460
    },
    "mobile": {
     "file": "mobile/entertainment~life.jpg",
-    "sha256": "e52dcaf382b5f538ff8906938a05da6388063bc7794fe5133a1dc27bb4420347",
+    "sha256": "51b903be7b9f5d9c58e57e0f6759fae1098e80101a3d53cec7862e108d296b5c",
     "cssHeight": 5896,
-    "run": 50230762744
+    "run": 50378853460
    }
   },
   "/entertainment/marketing/": {
