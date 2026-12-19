@@ -1608,15 +1608,15 @@
     "/shift/solio/#downloads": {
       "mobile": {
         "file": "downloads/mobile.jpg",
-        "sha256": "06f56405b1f01e0756faea043dc6239f4eb3f2b34a2966e792a330a40f609284",
-        "commit": "bcb587cc8749c444d3e3f95b6204f21ad7606495",
-        "run": 50338497643
+        "sha256": "11f07f2bd267ed763f952026fd5842029bd9849e766af871c9c65a7c9ec03103",
+        "commit": "c789d24102472004c91a5909efdd2740a915b18b",
+        "run": 50457978549
       },
       "desktop": {
         "file": "downloads/desktop.jpg",
-        "sha256": "e3ab35c9141c25b589b3d0a6c116254ac2f9198a13c034e97f9f45a20ce77780",
-        "commit": "bcb587cc8749c444d3e3f95b6204f21ad7606495",
-        "run": 50338497643
+        "sha256": "90143c8de46bde9622944d12b1054320a325cf814a1dd2d10cee0550f4e3d478",
+        "commit": "c789d24102472004c91a5909efdd2740a915b18b",
+        "run": 50457978549
       }
     },
     "/shift/ai-one-task/?role=shop&task=adCopy#done": {

@@ -710,15 +710,15 @@
   "/en/shift/": {
    "desktop": {
     "file": "desktop/en~shift.jpg",
-    "sha256": "9eaf41a180d6d9e57e7d990c4f9cfa67b8a7035fd8718a317e5a41601cb0135d",
+    "sha256": "9e2009b82d3c6263c4df9eb95ba03ac016d312c5773acaae54fb51a13eb42719",
     "cssHeight": 8765,
-    "run": 50338497643
+    "run": 50457978549
    },
    "mobile": {
     "file": "mobile/en~shift.jpg",
-    "sha256": "72da68859b8c293aad929a01b761a9226f73ce79efc756167aabd423e70191ad",
+    "sha256": "863958d19b10878838b4bb7f7503f5080be5f41ed3786c487d9e153c6ec4041f",
     "cssHeight": 9893,
-    "run": 50338497643
+    "run": 50457978549
    }
   },
   "/en/studio/": {
