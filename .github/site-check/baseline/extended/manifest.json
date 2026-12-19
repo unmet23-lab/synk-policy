@@ -914,9 +914,11 @@
       },
       "mobile": {
         "file": "idioms/mobile/w.jpg",
-        "sha256": "34b509da12f8122e33ac6e2775bfcbce1db345e96b45766e55bb8a379e9c635b",
+        "sha256": "77497a3f701007b4dcdd759841c62ee72cb1db41a9866f51352100ffe6f14801",
         "source": "4dc57ede9da4fd7401ac9d54a3bcf86a4ba6edd5d746a91533c0e9c517445d2d",
-        "cssHeight": 10234
+        "cssHeight": 10306,
+        "run": 50429451315,
+        "commit": "f3c490ac47f1ee2cf10616a75aeef95455c50b1d"
       }
     },
     "/en/korean/idioms/w/jwido-saedo-moreuge/": {
@@ -1906,7 +1908,7 @@
     }
   },
   "settings": {
-    "idioms": "Chromium, en-US, 1440x900@0.5 / 390x844@1, fullPage JPEG quality 86, reduced motion, Asia/Seoul 2026-10-01T10:00:00+09:00. Mobile index captured in tiles above 8192px. Mobile index reference still from Windows Chrome pending the first tiled capture.",
+    "idioms": "Chromium, en-US, 1440x900@0.5 / 390x844@1, fullPage JPEG quality 86, reduced motion, Asia/Seoul 2026-10-01T10:00:00+09:00. Mobile index captured in tiles above 8192px.",
     "downloads": "Deployment Chromium, ko-KR, desktop 1440x900 and mobile 390x844, JPEG 90. Center the first Preview 0.6.8 release label.",
     "exercise": "Chrome, ko-KR, desktop 1440x844 and mobile 390x844, full page, JPEG 88. Sample shop/adCopy, elapsed minutes 15 and 10. No customer input.",
     "followup": "Chrome ko-KR JPEG 85 reduced motion. Mobile 390x844 at 1x, desktop 1440x900 at 0.5x. Full page except the shop. Jobs uses the public Explore view and changing job dates. The shop uses the QA fixture with an empty closet. Interaction labels in fragments describe test states.",
@@ -1918,8 +1920,8 @@
   },
   "followupCommit": "36418f5cdb7a816cc2811ab493af4c6b8e08f7fe",
   "automated": {
-    "run": 50424875551,
-    "commit": "77c58add6e15753dbd57eaaf1053d543884928e8",
+    "run": 50429451315,
+    "commit": "f3c490ac47f1ee2cf10616a75aeef95455c50b1d",
     "env": {
       "chromium": "151.0.7922.34",
       "os": "ubuntu24"
