@@ -1733,68 +1733,79 @@
     "/world/drama/?ep=s1e02&lang=mn#scene-3": {
       "narrow": {
         "file": "narrow/episode2.png",
-        "sha256": "dcbebb32a428e27f18d0c9f5b3de92fbd186d279cbf2ab7e659d252985ac7902",
-        "fixture": true
+        "sha256": "a36e22948df6f34c39bc7b1a7b62a8a338a09e57fca05c1f57bb1342a430519c",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       }
     },
     "/world/drama/?ep=s1e03&lang=ko#scene-1": {
       "desktop": {
         "file": "episode3/1-desktop.jpg",
-        "sha256": "48a7fc69bbbd46cafa3d7ad6e7a5f85c799febe9926dc3c3ef21bf9af12b10e5",
-        "fixture": true
+        "sha256": "9ca33997e9c8b18df44ce75ec258f93707437ba37d03f6661b547dc07aaf0b82",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       },
       "mobile": {
         "file": "episode3/1-mobile.jpg",
-        "sha256": "0406433f9435a015191338a41a746cc06c8b935a34c12dccd2714cc3334e9a49",
-        "fixture": true
+        "sha256": "400f57e078f700c6260d1c234b65faca965b45ee0c9848944e4044bb5e41549b",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       }
     },
     "/world/drama/?ep=s1e03&lang=ko#scene-2": {
       "desktop": {
         "file": "episode3/2-desktop.jpg",
-        "sha256": "86c41aa8c500d1b075d5e6c09209c70e238eb95e6263dca8494f13be9ce79808",
-        "fixture": true
+        "sha256": "eafd42a23090217470d95099c0efa8fafbcf4672ebd0f0a4734af23a6346f869",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       },
       "mobile": {
         "file": "episode3/2-mobile.jpg",
-        "sha256": "a9cf57438d763159300d6dba60232392799148448eb0bb36ae391c88fecf1fc9",
-        "fixture": true
+        "sha256": "53a1c18c1b47d67518110335e1d247c517f8209ea6cab775db7dfc23d50d72f0",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       }
     },
     "/world/drama/?ep=s1e03&lang=ko#scene-3": {
       "desktop": {
         "file": "episode3/3-desktop.jpg",
-        "sha256": "9365bfff9b79ecaa6ccff6cb9e4fddf412850ae2f97cf34ce634683a5dae59c4",
-        "fixture": true
+        "sha256": "512946edcfb63d017f100bb5d80e5d0526580e6463fc4596c4f1013d88da478f",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       },
       "mobile": {
         "file": "episode3/3-mobile.jpg",
-        "sha256": "ff5fc9ec2a75cfe333bcf5ce2c9b7018ef31a5dd8e574dd19efee9d86271ec96",
-        "fixture": true
+        "sha256": "8194a7d7a876d12a78742064ccee6090fa706724f6be6df9ab39b62bdd28bd42",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       }
     },
     "/world/drama/?ep=s1e03&lang=ko#scene-4": {
       "desktop": {
         "file": "episode3/4-desktop.jpg",
-        "sha256": "2e4bfcb51925c0c3138da7ba27d1b0d3c32be40a4abfeeaaf2ed5c167d932283",
-        "fixture": true
+        "sha256": "ae6e2765dd8ecb379bd1dae7515cef3d1f85f4c585686f71be49263fb93f1cd3",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       },
       "mobile": {
         "file": "episode3/4-mobile.jpg",
-        "sha256": "c5c931851b939423ec74ee0836a3bcf6788e237d2259c4de140b2b9b5d547f98",
-        "fixture": true
+        "sha256": "2bc262e5a50352c94cbe14f60f5c0eddc7948d0de18fcb97256f9ff90abbb154",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       }
     },
     "/world/drama/?ep=s1e03&lang=ko#scene-5": {
       "desktop": {
         "file": "episode3/5-desktop.jpg",
-        "sha256": "4e5298ad9d4e0b09259a8abfe9290f6d2ba6aaf83ef8f6ed969238c26a75abee",
-        "fixture": true
+        "sha256": "e4a8559cdacee48071eee568e85dfe99cbac7df48bebc2a2aa3491ac1ba551b7",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       },
       "mobile": {
         "file": "episode3/5-mobile.jpg",
-        "sha256": "ae058e5b845b09f7671eeabe406f9393076441fd3f7f930ac3e4ca114127223f",
-        "fixture": true
+        "sha256": "698ee86e60014fc07310e2a6e79419d12d97e097faff9c0eb5309c9985130207",
+        "fixture": true,
+        "sourceCommit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a"
       }
     },
     "/entertainment/contents/#ct-panel-4": {
