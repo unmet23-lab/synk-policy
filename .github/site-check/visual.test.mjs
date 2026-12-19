@@ -6,6 +6,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {after, before, test} from 'node:test';
 import {pathToFileURL} from 'node:url';
+import {fullPageJpeg} from './extended.mjs';
 import {classify, compareAxe, axeTable, shotsManifest, summaryLines, slugOf, shotFile, runVisualCheck, capturePage, replayResize, stableShot, nearShot, tilesOf, CHANGE_PERCENT, TILE_LIMIT, VISUAL_DEVICES} from './visual.mjs';
 
 const require = createRequire(import.meta.url);
@@ -194,6 +195,30 @@ setTimeout(()=>{const v=document.createElement('video');v.poster=${JSON.stringif
   assert.ok(near(at.behind, [0x12, 0x34, 0x56]), `영상 자리는 뒤 바탕(포스터 · 분홍 아님): ${at.behind}`);
   assert.ok(near(at.canvas, [255, 0, 255]), `캔버스는 분홍 상자: ${at.canvas}`);
   assert.ok(near(at.late, [0x12, 0x34, 0x56]), `나중에 붙은 영상도 숨긴다: ${at.late}`);
+});
+
+test('supplemental mobile list keeps the last row and footer below the GPU limit', async t => {
+  if (!browser) return t.skip('플레이라이트가 없다');
+  const page = await browser.newPage(VISUAL_DEVICES.find(d => d.key === 'mobile').options);
+  t.after(() => page.close());
+  await page.setContent('<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0">' +
+    '<main style="height:9500px;background:#fff"></main><footer style="height:806px;background:#000"></footer>');
+  const shot = await fullPageJpeg(page, {type: 'jpeg', quality: 86, fullPage: true, animations: 'disabled', caret: 'hide'});
+  assert.equal(shot.unstable, false);
+  assert.equal(shot.tiles, 2);
+  const [width, height, middle, last] = await page.evaluate(async data => {
+    const img = new Image();
+    img.src = 'data:image/jpeg;base64,' + data;
+    await img.decode();
+    const ctx = document.createElement('canvas').getContext('2d');
+    const value = y => {
+      ctx.drawImage(img, 0, y, 1, 1, 0, 0, 1, 1);
+      return ctx.getImageData(0, 0, 1, 1).data[0];
+    };
+    return [img.width, img.height, value(9300), value(10305)];
+  }, shot.image.toString('base64'));
+  assert.deepEqual([width, height], [390, 10306]);
+  assert.ok(middle > 245 && last < 10);
 });
 
 test('긴 휴대폰 쪽: 8192px 아래도 그 자리의 화면이 찍히고, 조각 사이에 이음매가 없다', async t => {

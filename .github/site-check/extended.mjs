@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {createBrowserProbe} from './browser-probe.mjs';
 import {canRetryScenario} from './scenario-recovery.mjs';
-import {classify, ODIFF_OPTIONS, stableShot, FIXED_TIME} from './visual.mjs';
+import {classify, ODIFF_OPTIONS, stableShot, FIXED_TIME, tilesOf, stitchJpeg} from './visual.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const widths = {desktop: 1440, mobile: 390, narrow: 320};
@@ -130,7 +130,33 @@ async function prepare(page, base, {route, kind}) {
     opts.fullPage = true;
     opts.quality = kind === 'jobs' ? 85 : 86;
   }
+  if (opts.fullPage) return fullPageJpeg(page, opts);
   return stableShot(page, () => target.screenshot(opts));
+}
+
+// SwiftShader wraps the image at device row 8192 even when two consecutive shots agree.
+export async function fullPageJpeg(page, opts) {
+  const {width} = page.viewportSize();
+  const {height, scale} = await page.evaluate(() => ({
+    height: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+    scale: window.devicePixelRatio
+  }));
+  const tiles = tilesOf(Math.ceil(height * scale), 1);
+  if (tiles.length <= 1) return stableShot(page, () => page.screenshot(opts));
+  const stable = await stableShot(page, async () => {
+    const parts = [];
+    for (const tile of tiles) {
+      const y = tile.y / scale;
+      parts.push(await page.screenshot({type: 'png', fullPage: true, animations: opts.animations, caret: opts.caret,
+        clip: {x: 0, width, y, height: Math.min(tile.height / scale, height - y)}}));
+    }
+    return parts;
+  });
+  const image = await stitchJpeg(page, stable.image, opts.quality);
+  assert.ok(image.length, 'Empty full-page capture');
+  assert.equal(await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)),
+    height, 'Document height changed during capture');
+  return {...stable, image, tiles: tiles.length};
 }
 
 async function capture({browser, base, staticPaths}, state) {
