@@ -3985,7 +3985,7 @@ function createPathSession(options = {}) {
     if (accountReady) return accountReady;
     accountReady = (async () => {
       if (disposed) return null;
-      account = accountFactory({
+      account ??= accountFactory({
         clientKey: "path-app",
         endpoint: "synk-path",
         scope: "synk-path",
@@ -4236,6 +4236,7 @@ function createPathSession(options = {}) {
     }
   }
   async function retry() {
+    if (disposed) return false;
     sessionError = null;
     if (mode === "guest") {
       if (guest.blocked) {
@@ -4244,6 +4245,12 @@ function createPathSession(options = {}) {
       }
       const ok = guest.needsPersist ? writeGuest(guest.doc) : true;
       emitAll();
+      if (!ok || disposed) return false;
+      if (accountSnapshot.error?.retryable || accountSnapshot.status === "restoring") {
+        if (accountSnapshot.error?.retryable) accountReady = null;
+        const client = await startAccount();
+        return Boolean(client && !disposed && !accountSnapshot.error);
+      }
       if (!account) await startAccount();
       return ok;
     }

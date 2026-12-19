@@ -2,12 +2,12 @@
   "version": 1,
   "product": "path-app",
   "targetUrl": "https://synk.im/path/app/",
-  "builtOn": "e5668cecf99707313a41c640d40c0dbcdc2256ad",
+  "builtOn": "c90d67bd090b145d5fda7126c0229434c9f5e2d2",
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
     "sha256": "66c07f65f80a925433bc0a03255e88f639d1d147af898b537178e277c2236e8d",
-    "esbuildVersion": "0.28.1",
+    "esbuildVersion": "0.28.2",
     "homeFeed": {
       "file": "experiences/path-app/home-feed.mjs",
       "version": 1,
@@ -53,7 +53,7 @@
     },
     {
       "file": "experiences/path-app/account.mjs",
-      "sha256": "3b6932e58aebb235004c01533c410bd0d298f49d884e2bf45e805106a1904066"
+      "sha256": "82b17363347c8001067928133dfac5d5bf547a0a28f4ce0b9c0b1b2a3f984b9a"
     },
     {
       "file": "experiences/path-app/admission-plan-ui.mjs",
@@ -435,8 +435,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1302164,
-      "sha256": "a4b2526673a377bd536761996fa8bee789a1cd28a42a85dc92ae49d3bcaafc8d"
+      "bytes": 1302518,
+      "sha256": "a60240b8f3dfa7169d88c1bd63fb88d16c158ac49f7c6e9f1365e621ef9cbffa"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -671,17 +671,17 @@
     {
       "name": "index.html",
       "bytes": 9833,
-      "sha256": "073726a8e586a2c44de02d7d46994a1179ff281673b59338f87d9a914a358c8a"
+      "sha256": "5e6e599f938622e8b1f787b717d8d7f691ec9423262cbfc4963a3c023e4a9ffd"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "a4b2526673a377bd536761996fa8bee789a1cd28a42a85dc92ae49d3bcaafc8d"
+      "sha256": "a60240b8f3dfa7169d88c1bd63fb88d16c158ac49f7c6e9f1365e621ef9cbffa"
     },
     {
       "file": "index.html",
-      "sha256": "073726a8e586a2c44de02d7d46994a1179ff281673b59338f87d9a914a358c8a"
+      "sha256": "5e6e599f938622e8b1f787b717d8d7f691ec9423262cbfc4963a3c023e4a9ffd"
     },
     {
       "file": "styles.css",
@@ -704,5 +704,5 @@
     "browserVerified": false,
     "deployed": false
   },
-  "seal": "890b7dc23fc0bad61b8eb5fbfca9b444d2070cbc1c188e34de37fd5dc6391db1"
+  "seal": "f75a8583a8a2acdcfb6f16da2805d5483d5db74e42ae3443a4c62862e2c407b5"
 }
