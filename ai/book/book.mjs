@@ -1,3 +1,93 @@
+function snsOrigin1219(mode,win){try{return (function source(win, accounts, mode, at = Date.now()) {
+  try {
+    const u=new URL(win.location.href), s=win.sessionStorage, key='synk.sns.source.1';
+    if(u.origin!=='https://synk.im')return '';
+    const v=u.searchParams.get('from')||u.searchParams.get('utm_source')||'';
+    const clear=()=>{s.removeItem(key);return ''};
+    if(win.navigator?.webdriver||win.navigator?.globalPrivacyControl||win.document?.prerendering||
+       /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pagespeed/i.test(win.navigator?.userAgent||'')||
+       u.searchParams.get('nocount')==='1'||win.localStorage.getItem('synk.count.off')==='1'||
+       s.getItem('synk.visit.skip')==='1'||['qa','self','launch-check'].includes(v))return clear();
+    const match=accounts.includes(v);
+    if(mode==='land'){
+      if(match)s.setItem(key,JSON.stringify({v,at}));
+      else if(v||u.searchParams.has('synk_ref')||(win.document?.referrer&&new URL(win.document.referrer).origin!==u.origin))return clear();
+    }
+    const saved=JSON.parse(s.getItem(key)||'null');
+    if(!saved||!accounts.includes(saved.v)||!Number.isSafeInteger(saved.at)||saved.at>at||at-saved.at>=86400000)return clear();
+    return saved.v;
+  }catch{return ''}
+})(win||window,["synkbrief-youtube","p-synkbrief-youtube","yuhobuilds-youtube","p-yuhobuilds-youtube","lab-youtube","p-lab-youtube","pulse-youtube","p-pulse-youtube","lab-us-youtube","p-lab-us-youtube","lab-br-youtube","p-lab-br-youtube","lab-jp-youtube","p-lab-jp-youtube","lab-tw-youtube","p-lab-tw-youtube","lab-au-youtube","p-lab-au-youtube","lab-ca-youtube","p-lab-ca-youtube","yuhokorean-youtube","p-yuhokorean-youtube","politics-youtube","p-politics-youtube","lab-np-youtube","p-lab-np-youtube","lab-nz-youtube","p-lab-nz-youtube","lab-uz-youtube","p-lab-uz-youtube","lab-mx-youtube","p-lab-mx-youtube","lab-vn-youtube","p-lab-vn-youtube","lab-in-youtube","p-lab-in-youtube","lab-my-youtube","p-lab-my-youtube","lab-mm-youtube","p-lab-mm-youtube","lab-id-youtube","p-lab-id-youtube","lab-py-youtube","p-lab-py-youtube","lab-th-youtube","p-lab-th-youtube","lab-ph-youtube","p-lab-ph-youtube","lab-kg-youtube","p-lab-kg-youtube","lab-lk-youtube","p-lab-lk-youtube","lab-instagram","p-lab-instagram","lab-tiktok","p-lab-tiktok","lab-facebook","p-lab-facebook","lab-uz-instagram","p-lab-uz-instagram","lab-mm-tiktok","p-lab-mm-tiktok","lab-jp-instagram","p-lab-jp-instagram","yuhobuilds-instagram","p-yuhobuilds-instagram","pulse-instagram","p-pulse-instagram","pulse-tiktok","p-pulse-tiktok","pulse-facebook","p-pulse-facebook","lab-vn-instagram","p-lab-vn-instagram","synkbrief-instagram","p-synkbrief-instagram","synkbrief-tiktok","p-synkbrief-tiktok","lab-vn-tiktok","p-lab-vn-tiktok","lab-id-tiktok","p-lab-id-tiktok","lab-th-tiktok","p-lab-th-tiktok","lab-mx-tiktok","p-lab-mx-tiktok","lab-kz-tiktok","p-lab-kz-tiktok","lab-kh-tiktok","p-lab-kh-tiktok","lab-np-facebook","p-lab-np-facebook","lab-kh-facebook","p-lab-kh-facebook","lab-lk-facebook","p-lab-lk-facebook","yuhokorean-instagram","p-yuhokorean-instagram","yuhokorean-tiktok","p-yuhokorean-tiktok","yuhokorean-facebook","p-yuhokorean-facebook","politics-facebook","p-politics-facebook","p-igshift","topik4-p-lab-facebook"],mode)}catch{return ""}}
+const snsCapture1219=(function observers(win, get, form) {
+  const send=async(kind,tag,proof)=>{
+    try{
+      if(!tag||!proof||!/^[a-f0-9]{64}$/.test(proof))return;
+      const key='synk.sns.'+kind+'.'+proof;
+      const s=win.sessionStorage;
+      if(s.getItem(key))return;
+      let token=proof;
+      if(kind==='order'){
+        const alg={name:'RSA-OAEP',hash:'SHA-256'};
+        const pub=await win.crypto.subtle.importKey('jwk',form.publicKey,alg,false,['encrypt']);
+        const cipher=await win.crypto.subtle.encrypt({name:alg.name},pub,new TextEncoder().encode(proof+'|'+tag));
+        token=btoa(String.fromCharCode(...new Uint8Array(cipher)));
+      }
+      if(s.getItem(key)||get()!==tag)return;
+      const body=new URLSearchParams({[form.record]:JSON.stringify({판:'sns-v1',경로:tag,종류:kind,증거:token})});
+      s.setItem(key,'1');
+      win.fetch(form.action,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',mode:'no-cors',keepalive:true,body}).catch(()=>{try{s.removeItem(key)}catch{}});
+    }catch{}
+  };
+  async function digest(input){
+    const bytes=await win.crypto.subtle.digest('SHA-256',new TextEncoder().encode(input));
+    return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+  }
+  let pending=Promise.resolve();
+  const emailKey='synk.sns.await.1';
+  async function prepare(result,start){
+    try{
+      const u=result?.data?.user,tag=get(),at=Date.parse(u?.created_at);
+      if(!tag||!Number.isFinite(start)||!Number.isFinite(at)||at<start-300000||at>Date.now()+300000||
+         result.error||!u.id||!u.identities?.some(i=>i.provider==='email'))return;
+      const nonce=win.crypto.randomUUID(),check=await digest(nonce+'\n'+u.id+'\n'+u.created_at);
+      win.sessionStorage.setItem(emailKey,JSON.stringify({tag,check,nonce}));
+    }catch{}
+  }
+  return {
+    email(result,start){pending=prepare(result,start)},
+    async verified(u){
+      try{
+        await pending;
+        const s=win.sessionStorage,r=JSON.parse(s.getItem(emailKey)||'null');
+        if(!r||!u?.id||!Number.isFinite(Date.parse(u.email_confirmed_at))||u.is_anonymous===true||
+           !u.identities?.some(i=>i.provider==='email')||await digest(r.nonce+'\n'+u.id+'\n'+u.created_at)!==r.check)return;
+        s.removeItem(emailKey);
+        if(get()===r.tag)send('signup',r.tag,await digest(r.nonce));
+      }catch{}
+    },
+    async google(result){
+      try{
+        const tag=get();
+        if(tag&&result?.ok===true&&result.account?.status==='active'&&result.registration?.version==='google-registration-1'){
+          const k='synk.sns.google.1';
+          if(win.sessionStorage.getItem(k))return;
+          win.sessionStorage.setItem(k,'1');
+          send('signup',tag,await digest(win.crypto.randomUUID()));
+        }
+      }catch{}
+    },
+    // 생성 시점의 출처만 저장한다. 결제 여부는 내부 원장의 PAID와 환불 상태로만 판정한다.
+    async order(order){
+      try{
+        const tag=get();
+        if(!tag||!/^SYNK-\d{6}-[A-Z0-9]{6}$/.test(order?.orderId)||!Number.isFinite(Date.parse(order.createdAt))||
+           Math.abs(Date.now()-Date.parse(order.createdAt))>300000)return;
+        await send('order',tag,await digest('book-v1\n'+order.orderId+'\n'+order.createdAt));
+      }catch{}
+    }
+  };
+})(globalThis.window,()=>snsOrigin1219("read"),{"action":"https://docs.google.com/forms/d/e/1FAIpQLSefBXjwN-5J597FlBwfpRdr9YKD6XOp4J194LlSUUnaE7K7xw/formResponse","record":"entry.1246660192","publicKey":{"kty":"RSA","n":"qilvkoM7q_DiPAaYJ7MlTKttVeSduOdDZRCIr__AKoSZTKTDF6gNkay7zx7fISM0baxc_T-jon5TW71FAs4k00YhH-dfQodmhMvLAgPs-rRXGjt2zxMTWBadZP7cq3WDXUU_VGc0Uz0c-x7aBZX8BK69bfB4QJ6FPKK5wrXTY8zHo3nEt_Om7P2VDwrG0qsnT1MVumYOQUmyjqTQQplp_REGfjDPhXvZr5QmyUHMkfxtgpk2NuQ7kjelnw5KiJn-Y79dFr4Wl6WeG-zDP0Jl6mKsX0EF9k3QY4Mm4q1LbS_eZ_bA08TC_XgIclmGrQSwBG3Lm6MkwsNboJidxfOj1Q","e":"AQAB"}});
+try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("land")}catch{}
 // SYNK 1호 도서 상점(synk.im/ai/book/) 결제 논리.
 // - 위쪽은 DOM 없이 도는 순수 함수(app.test.js가 node에서 바로 부른다), 맨 아래 boot()만 브라우저에서 돈다.
 // - 금액은 서버 원장만 믿는다. 주문 요청에 가격 · 금액 칸을 보내지 않고, PG 결제창에 넘기는 금액도 서버 응답의 값이다.
@@ -382,6 +472,7 @@ const pgInitFailed = (orderId) => ({ kind: 'pg-failed', orderId, error: new Stor
 export async function runCheckout(state, deps) {
   const body = orderBody(state, state.requestId);
   const made = parseOrderResponse(await deps.client.createOrder(body));
+  void snsCapture1219.order(made.order);
   if (!made.orderId || !ORDER_ID.test(made.orderId)) throw new StoreError('server', { retryable: true });
   const extra = { email: body.email, method: body.paymentMethod, receiptToken: made.receiptToken };
   const amount = Number.isSafeInteger(made.order.amount) ? made.order.amount : made.payment?.amount;
