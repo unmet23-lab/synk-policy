@@ -1,7 +1,7 @@
 Copyright (c) 2022, SUNN (http://sun.fo/suit),
 with Reserved Font Name SUIT.
 
-manual-sans.woff2 is a modified version of SUIT Variable (subset to the characters used on this page) and is renamed SYNK Manual Sans.
+manual-sans.woff2 and manual-sans-x.woff2 are modified versions of SUIT Variable (subset to the characters used on this page, and to the remaining common Hangul syllables for text that readers type) and are renamed SYNK Manual Sans.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
