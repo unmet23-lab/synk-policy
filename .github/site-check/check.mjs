@@ -99,7 +99,7 @@ console.log('1. synk.im 반영 기다리기');
 console.log('2. 제작 도구 이름');
 {
   const skipDir = /(^|\/)(vendor|node_modules)\//;
-  const skipPage = /^(en\/)?(privacy|terms|data-deletion|brief|ai\/manual)\//;
+  const skipPage = /^((en\/)?(privacy|terms|data-deletion|brief|ai\/manual)\/|ai\/book\/index\.html$)/;
   // 질문창 엔진은 “그림 만드는 AI는 뭘 써요?” 같은 질문을 알아듣는 단어 목록을 코드로 갖고 있다(표기가 아니다).
   // 솔리오 AI 컨시어지 위젯 로더(concierge-widget.js)는 공식 상담 위젯 스크립트 주소를 불러오는 코드로 제작 도구 표기가 아니다(2026-12-08).
   const skipFile = /(^|\/)(knowledge-engine|concierge-widget)\.js$/;

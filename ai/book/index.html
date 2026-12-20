@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>실전 AI &amp; 바이브 코딩 매뉴얼 | SYNK 1호 도서</title>
-<meta name="description" content="코딩을 몰라도 내 컴퓨터에 AI 작업실을 차리고, 매주 쏟아지는 도구 중 쓸 것만 골라 쓰게 해 드립니다. 84쪽 전자책 PDF, 바로 쓰는 AI 작업&nbsp;폴더&nbsp;11종, 매주 월요일 갱신되는 웹북.">
-<meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<title>실전 AI &amp; 바이브 코딩 매뉴얼 | SYNK</title>
+<meta name="description" content="내 컴퓨터에 폴더를 만들고 AI에게 한국어로 말해 문서, 상세페이지, 웹사이트를 만들고 고칩니다. 잘못되면 저장한 상태로 되돌립니다.">
+<meta name="theme-color" content="#d9d8d5">
 <meta name="referrer" content="no-referrer">
 <meta name="synk-visit-scope" content="excluded">
 <link rel="canonical" href="https://synk.im/ai/book/">
@@ -15,8 +14,8 @@
 <link rel="alternate" hreflang="mn" href="https://synk.im/ai/book/mn/">
 <link rel="alternate" hreflang="x-default" href="https://synk.im/ai/book/">
 <meta property="og:type" content="product">
-<meta property="og:title" content="실전 AI &amp; 바이브 코딩 매뉴얼 | SYNK 1호 도서">
-<meta property="og:description" content="코딩을 몰라도 내 컴퓨터에 AI 작업실을 차리고, 매주 쏟아지는 도구 중 쓸 것만 골라 쓰게 해 드립니다. 84쪽 전자책 PDF, 바로 쓰는 AI 작업&nbsp;폴더&nbsp;11종, 매주 월요일 갱신되는 웹북.">
+<meta property="og:title" content="실전 AI &amp; 바이브 코딩 매뉴얼 | SYNK">
+<meta property="og:description" content="내 컴퓨터에 폴더를 만들고 AI에게 한국어로 말해 문서, 상세페이지, 웹사이트를 만들고 고칩니다. 잘못되면 저장한 상태로 되돌립니다.">
 <meta property="og:url" content="https://synk.im/ai/book/">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="https://synk.im/assets/v13/og/ai-book.jpg?v=5f6767bd97">
@@ -38,11 +37,12 @@
    "@type": "Book",
    "@id": "https://synk.im/ai/book/#book",
    "name": "실전 AI & 바이브 코딩 매뉴얼",
-   "description": "코딩을 몰라도 내 컴퓨터에 AI 작업실을 차리고, 매주 쏟아지는 도구 중 쓸 것만 골라 쓰게 해 드립니다. 84쪽 전자책 PDF, 바로 쓰는 AI 작업 폴더 11종, 매주 월요일 갱신되는 웹북.",
+   "description": "내 컴퓨터에 폴더를 만들고 AI에게 한국어로 말해 문서, 상세페이지, 웹사이트를 만들고 고칩니다. 잘못되면 저장한 상태로 되돌립니다.",
    "url": "https://synk.im/ai/book/",
    "image": "https://synk.im/assets/v13/og/ai-book.jpg?v=5f6767bd97",
    "inLanguage": "ko",
    "bookFormat": "https://schema.org/EBook",
+   "numberOfPages": 84,
    "author": {
     "@type": "Person",
     "@id": "https://synk.im/#founder",
@@ -54,25 +54,27 @@
    "offers": [
     {
      "@type": "Offer",
-     "sku": "ai-manual-12w",
-     "name": "12주 주간 업데이트 포함",
+     "name": "12주",
      "price": "39000",
      "priceCurrency": "KRW",
-     "url": "https://synk.im/ai/book/",
-     "seller": {
-      "@id": "https://synk.im/#org"
-     }
+     "url": "https://kmong.com/gig/899460",
+     "availability": "https://schema.org/PreOrder"
     },
     {
      "@type": "Offer",
-     "sku": "ai-manual-24w",
-     "name": "24주 주간 업데이트 포함",
+     "name": "24주",
      "price": "59000",
      "priceCurrency": "KRW",
-     "url": "https://synk.im/ai/book/",
-     "seller": {
-      "@id": "https://synk.im/#org"
-     }
+     "url": "https://kmong.com/gig/899460",
+     "availability": "https://schema.org/PreOrder"
+    },
+    {
+     "@type": "Offer",
+     "name": "52주",
+     "price": "99000",
+     "priceCurrency": "KRW",
+     "url": "https://kmong.com/gig/899460",
+     "availability": "https://schema.org/PreOrder"
     }
    ]
   }
@@ -80,111 +82,252 @@
 }
 </script>
 <link rel="preload" href="fonts/SUIT-Variable.woff2?v=aa894a204d" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="book.css?v=e8b90cede6">
+<link rel="preload" as="image" href="hero-wide.webp?v=7847d4b8f6" media="(min-width:901px)">
+<link rel="preload" as="image" href="hero-tall.webp?v=ae902104ac" media="(max-width:900px)">
+<link rel="stylesheet" href="page.css?v=06f6ebea31">
 <script type="module" src="book.mjs?v=7a9ae7fa9b"></script>
+<script type="module" src="book-ko.mjs?v=00743d80da"></script>
 </head>
-<body data-locale="ko">
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="b-nav">
-  <a class="b-logo" href="/" aria-label="SYNK"><img src="assets/brand/synk-master-white.svg?v=93fda4452f" alt="SYNK" height="22"></a>
-  <div class="b-nav-right">
-    <nav class="b-lang" aria-label="Language" data-qa="lang"><a href="./" lang="ko" hreflang="ko" data-qa="lang-ko" aria-current="page">KR</a><a href="en/" lang="en" hreflang="en" data-qa="lang-en">EN</a><a href="mn/" lang="mn" hreflang="mn" data-qa="lang-mn">MN</a></nav>
-    <button type="button" class="b-nav-buy" data-open-checkout data-qa="nav-buy">구매하기</button>
-  </div>
+<body data-locale="ko" data-route="kmong" data-release="2027-02">
+<a class="skip" href="#main">본문으로 바로 가기</a>
+<header class="top" data-top>
+  <a class="logo" href="/" aria-label="SYNK"><img src="synk-master-dark.svg?v=a6bb83e830" alt="SYNK" width="92" height="23"></a>
+  <nav aria-label="이 쪽에서 보기"><a href="#peek">책 속</a><a href="#weekly">매주 업데이트</a><a href="#toc">목차와 폴더</a><a href="#fit">자주 묻는 질문</a></nav>
+  <div class="top-r"><span class="lang b-lang"><a href="./" aria-current="page" lang="ko">KR</a><a href="en/" lang="en" hreflang="en">EN</a><a href="mn/" lang="mn" hreflang="mn">MN</a></span><a class="top-buy" href="#buy">구성과 값</a></div>
 </header>
 
 <main id="main">
-  <section class="b-hero" data-qa="hero">
-    <div class="b-copy">
-      <p class="b-when"><i aria-hidden="true"></i>SYNK 1호 도서, 개정 1.3판 정식 출시</p>
-      <h1 class="b-h1">실전 AI &amp;<br><em>바이브 코딩</em> 매뉴얼</h1>
-      <p class="b-promise">코딩을 몰라도 내 컴퓨터에 AI 작업실을 차리고,<span class="b-br"></span> 매주 쏟아지는 도구 중 쓸 것만 골라 쓰게 해 드립니다.</p>
-      <p class="b-set"><b>포함 구성</b><span>84쪽 전자책 PDF, 바로 쓰는 작업&nbsp;폴더&nbsp;11종, 매주 월요일 갱신되는 12주&nbsp;웹북.</span></p>
-      <button type="button" class="b-cta" data-open-checkout data-qa="hero-buy">39,000원부터 구매하기</button>
-      <p class="b-cta-note">결제&nbsp;직후 PDF, 작업 폴더, 전용 웹북 비밀번호를 바로 받습니다.</p>
-      <p class="b-cta-sub">부가세 포함, 유호 지음</p>
-      
-    </div>
-    <figure class="b-stage"><span class="b-book"><img class="obs" src="assets/book_obsidian.webp?v=89a4f354ac" alt="실전 AI &amp; 바이브 코딩 매뉴얼 산호색 표지" width="900" height="1033" fetchpriority="high"><i class="b-pages" aria-hidden="true"></i></span></figure>
-  </section>
-
-  <div class="b-inc" data-qa="inc">
-    <div><b class="num">84<small>쪽</small></b><strong>전자책 PDF</strong><p>B5 판형 고해상도 전자책. 실전 화면 캡처 5종과 도해 20종, 비교표 24종을 담았습니다.</p></div>
-    <div><b class="num">12<small>주</small></b><strong>매주 월요일 도구 추천 웹북</strong><p>직접 써 보고 지금 쓸 도구와 돈 아까운 도구, 바로 쓰는 예시를 웹북과 솔리오 PC 앱 서재에서 매주 정리해 드립니다.</p></div>
-    <div><b class="num">11<small>종</small></b><strong>바로 쓰는 AI 작업 폴더</strong><p>압축을 풀거나 솔리오 PC 앱에서 한 번에 설치해 바로 AI 작업 환경을 세팅하는 설정 파일 묶음입니다.</p></div>
+<section class="hero" data-hero aria-labelledby="hero-h">
+  <picture><source media="(max-width:900px)" srcset="hero-tall.webp?v=ae902104ac" width="1170" height="2880"><img class="hero-bg" src="hero-wide.webp?v=7847d4b8f6" alt="산호색 표지의 책과 52쪽, 53쪽이 펼쳐진 같은 책" width="5120" height="1560" fetchpriority="high"></picture>
+  <div class="hero-in">
+    <p class="hero-name">실전 AI &amp; 바이브 코딩 매뉴얼</p>
+    <h1 id="hero-h"><span>코딩을 몰라도 한국어로</span> <b>문서와 웹사이트를 만듭니다</b></h1>
+    <p class="hero-sub">내 컴퓨터 폴더에서 AI에게 한국어로 일을 시키고, 잘못되면 저장한 상태로 되돌립니다.</p>
+    <div class="act"><a class="btn" href="https://kmong.com/gig/899460" target="_blank" rel="noopener noreferrer" data-store="kmong" data-hero-buy>크몽에서 39,000원부터 구매</a><a class="more" href="#peek">본문 먼저 살펴보기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></a></div>
+    <p class="hero-note">2027년 2월 출시 전 사전예약 중이며 크몽에서 사면 PDF를 바로 받습니다.</p>
   </div>
+</section>
+<dl class="spec"><div><dt>형식</dt><dd>전자책 PDF 84쪽</dd></div><div><dt>함께 받는 것</dt><dd>AI 작업 폴더 11종</dd></div><div><dt>업데이트</dt><dd>매주 월요일 글 한 편</dd></div></dl>
 
-  <section class="b-sec" aria-labelledby="cmp-h">
-    <h2 id="cmp-h">2가지 구성</h2>
-    <p class="b-lead">전자책과 작업 폴더는 같고, 주간 업데이트를 몇 주 받을지만 다릅니다. 어느 쪽도 자동 결제는 없습니다.</p>
-    <div class="b-cmp-wrap">
-      <table class="b-cmp" data-qa="cmp">
-        <thead><tr><td></td><th scope="col">전자책 PDF + 12주 주간 업데이트</th><th scope="col">전자책 PDF + 24주 주간 업데이트</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">전자책 PDF</th><td>84쪽</td><td>84쪽</td></tr>
-          <tr><th scope="row">바로 쓰는 AI 작업 폴더</th><td>11종</td><td>11종</td></tr>
-          <tr><th scope="row">매주 월요일 도구 추천과 바로 쓰는 예시</th><td>12주</td><td>24주</td></tr>
-          <tr><th scope="row">솔리오 PC 앱 서재와 독자 특전 30일</th><td>포함 (폴더 자동 설치, 인앱 업데이트)</td><td>포함 (폴더 자동 설치, 인앱 업데이트)</td></tr>
-          <tr><th scope="row">업데이트 기간이 끝난 뒤</th><td>직접 고를 때만 연장</td><td>직접 고를 때만 연장</td></tr>
-        </tbody>
-        <tfoot><tr><th scope="row">가격, 부가세 포함</th><td class="num" data-price="ai-manual-12w">39,000원</td><td class="num" data-price="ai-manual-24w">59,000원</td></tr></tfoot>
-      </table>
-    </div>
-  </section>
-
-  <section class="b-sec" aria-labelledby="parts-h">
-    <h2 id="parts-h">전체 5부 목차</h2>
-    <p class="b-lead">총 84쪽을 5부로 구성했습니다.</p>
-    <ol class="b-parts" data-qa="parts">
-      <li><span class="mono">1부</span><b>마인드셋</b><p>코딩을 몰라도 AI에게 일을 맡기는 사람의 관점</p></li>
-      <li><span class="mono">2부</span><b>작업실 세팅</b><p>4개 폴더로 내 컴퓨터에 AI 작업실을 세팅하는 순서</p></li>
-      <li><span class="mono">3부</span><b>작업 규칙 설계</b><p>AI가 같은 실수를 되풀이하지 않게 하는 규칙 문서</p></li>
-      <li><span class="mono">4부</span><b>AI 3대장</b><p>3가지 코딩 AI에 업무 특성에 맞게 일을 나눠 맡기는 방법</p></li>
-      <li><span class="mono">5부</span><b>실전 운용</b><p>매일 돌리는 흐름과 비용 관리</p></li>
-    </ol>
-  </section>
-
-  <section class="b-sec" aria-labelledby="info-h">
-    <h2 id="info-h">책 정보</h2>
-    <dl class="b-info" data-qa="info">
-      <div><dt>제목</dt><dd>실전 AI &amp; 바이브 코딩 매뉴얼</dd></div>
-      <div><dt>판</dt><dd>개정 1.3판</dd></div>
-      <div><dt>지은이</dt><dd>유호</dd></div>
-      <div><dt>분량</dt><dd>84쪽, B5 판형</dd></div>
-      <div><dt>형식</dt><dd>전자책 PDF와 바로 쓰는 AI 작업&nbsp;폴더&nbsp;11종</dd></div>
-      <div><dt>펴낸 곳</dt><dd>SYNK</dd></div>
-    </dl>
-  </section>
-
-  <section class="b-sec" aria-labelledby="faq-h">
-    <h2 id="faq-h">자주 묻는 질문</h2>
-    <div class="b-faq" data-qa="faq">
-      <div><h3>결제하면 무엇을 언제 받나요?</h3><p>결제가 완료되는 즉시 이 화면과 입력하신 이메일로 84쪽 전자책 PDF, 바로 쓰는 AI 작업&nbsp;폴더&nbsp;11종, 매주 월요일 갱신되는 전용 웹북 비밀번호를 받으실 수 있습니다.</p></div>
-      <div><h3>12주나 24주가 지나면 자동으로 다시 결제되나요?</h3><p>아니요. 일회성 구매이며 기간이 끝나도 자동 결제가 일어나지 않습니다. 내려받으신 PDF와 작업&nbsp;폴더&nbsp;11종은 평생 소장하실 수 있습니다.</p></div>
-      <div><h3>솔리오 앱에서도 읽을 수 있나요?</h3><p>네. 홈페이지에서 받으신 주문번호와 전용 웹북 비밀번호를 입력하거나, 외부 서점에서 구매하신 책 부록 2 독자 코드를 솔리오 PC 앱 서재에 넣어 연결하실 수 있습니다. 연결하면 매주 월요일 업데이트 열람, 11종 작업 폴더 자동 설치, AI 직원 바로 실행, 솔리오 독자 특전 30일이 함께 열립니다.</p></div>
-      <div><h3>회사 비용으로 지출증빙을 받을 수 있나요?</h3><p>결제하실 때 사업자 지출증빙을 선택하고 사업자등록번호를 입력하시면 증빙이 발급됩니다.</p></div>
-    </div>
-  </section>
-
-  <section class="b-sec b-again" aria-labelledby="again-h">
-    <div class="b-again-in">
-      <span class="b-book b-again-book"><img class="obs" src="assets/book_obsidian.webp?v=89a4f354ac" alt="" width="900" height="1033" loading="lazy"><i class="b-pages" aria-hidden="true"></i></span>
-      <div>
-        <h2 id="again-h">지금 시작하기</h2>
-        <p class="b-lead">결제&nbsp;직후 PDF, 작업 폴더, 전용 웹북 비밀번호를 바로 받습니다.</p>
-        <button type="button" class="b-cta" data-open-checkout data-qa="foot-buy">39,000원부터 구매하기</button>
-        <p class="b-cta-sub">부가세 포함, 유호 지음</p>
-        
-        <p class="b-reader" data-qa="reader-note">이미 구매하셨다면 전용 웹북 비밀번호로 독자 전용 웹북을 열거나, 주문번호와 전용 웹북 비밀번호 또는 책 부록 2 독자 코드를 솔리오 PC 앱 서재에 넣어 11종 폴더 자동 설치와 솔리오 독자 특전 30일을 열 수 있습니다. <a href="https://synk.im/ai/manual/" rel="noopener noreferrer">독자 전용 웹북</a></p>
+<section class="peek dark" id="peek" aria-labelledby="peek-h">
+  <div class="wrap">
+    <div class="head"><h2 id="peek-h">본문 열 쪽을 먼저 읽어 보세요</h2></div>
+    <div class="peek-q" role="tablist" aria-labelledby="peek-h"><button type="button" role="tab" id="pt0" aria-controls="sp0" aria-selected="true" tabindex="0" data-i="0">고치다가 망가지면 어떡하나요?</button><button type="button" role="tab" id="pt1" aria-controls="sp1" aria-selected="false" tabindex="-1" data-i="1">실제로 어떤 화면에서 일하나요?</button><button type="button" role="tab" id="pt2" aria-controls="sp2" aria-selected="false" tabindex="-1" data-i="2">혼자 설치하다 막히면 어쩌나요?</button><button type="button" role="tab" id="pt3" aria-controls="sp3" aria-selected="false" tabindex="-1" data-i="3">매번 처음부터 설명해야 하나요?</button><button type="button" role="tab" id="pt4" aria-controls="sp4" aria-selected="false" tabindex="-1" data-i="4">새 AI로 바로 바꿔야 하나요?</button></div>
+    <div class="peek-bar">
+      <p class="peek-a" data-answer aria-live="polite">결과가 망가졌을 때 저장해 둔 상태로 되돌리는 한국어 문장 다섯 가지를 표로 바로 확인합니다.</p>
+      <div class="peek-ctl">
+        <button type="button" class="mode" data-view-toggle aria-pressed="false"><span class="v-img">큰 글자로 읽기</span><span class="v-txt">책 모양으로 보기</span></button>
+        <span class="peek-no">미리보기 <b data-now>1, 2</b>/ 10쪽</span>
+        <button type="button" class="arr" data-step="-1" aria-label="앞쪽 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg></button>
+        <button type="button" class="arr" data-step="1" aria-label="다음 쪽 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></button>
       </div>
     </div>
-  </section>
+    <div class="stage" data-stage>
+      <div class="spread" role="tabpanel" id="sp0" aria-labelledby="pt0">
+        <article class="pg" data-p="32" data-side="0">
+          <img class="pg-img" src="pages/32.webp?v=918380958f" alt="책 32쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" decoding="async">
+          <div class="pg-txt"><h3 class="r-h3">영어 명령어 외우는 강의는 다 거르라: 말로 끝내는 1초 되감기</h3><p>개발자 강의나 시중 책을 보면 비전공자한테 git init, git commit, git reset 같은 영어 주문을 달달 외우라고 시킨다. 솔직히 말하겠다. 그건 전형적인 비효율이자 시간 낭비다. AI가 내 컴퓨터 안에서 직접 버튼을 눌러줄 수 있는데, 대표인 당신이 왜 밑에 직원이 칠 영어 명령어를 외우고 앉아 있는가.</p><p>당신이 직접 해둘 사전 준비는 딱 하나, 인터넷 창에서 깃허브 공식 홈페이지 (github.com)에 들어가 이메일로 무료 회원가입(2분 소요)만 해두는 것뿐이다. 가입만 끝났다면 어떤 상황에서 어떤 한국어 문장을 던져야 하는지 아래 표를 보고 그대로 복사해 써라.</p><p class="r-cap">표 6-2 영어 명령어 암기 없이 평범한 한국어로 끝내는 상황별 깃허브 안전 지휘표</p><dl class="r-rows"><div><dt>1 처음 폴더를 열었을 때 (안전장치 걸기)</dt><dd>“이 폴더에서 사업 작업할 건데, 나중에 실수해도 되돌릴 수 있게 안전 저장 기능을 켜줘. 내 비밀번호나 결제 정보는 남들한테 절대 안 보이게 잠금장치부터 걸고, 내 깃허브 ‘비공개 보관함’에 연결해 줘. 내가 로그인하거나 눌러야 할 게 있으면 쉽게 알려줘.”</dd><dd>깃허브 보관함이 남에게 안 보이는 ‘비공개(Private)’ 자물쇠로 되어 있는지 확인</dd></div><div><dt>2 원고나 화면이 마음에 들었을 때 (중간 저장)</dt><dd>“지금까지 만든 게 딱 마음에 들어. 혹시 날아가면 안 되니까 지금 상태 그대로 ‘상세페이지 1차 완성’이라고 메모 붙여서 안전하게 저장하고, 온라인 보관함에도 백업해 줘.”</dd><dd>AI가 “저장 및 백업 완료했습니다”라고 대답했는지 확인</dd></div><div><dt>3 크게 뜯어고치기 직전 (연습장 만들기)</dt><dd>“지금 잘 정리된 원본은 절대 건드리지 마. 구성을 크게 바꿔볼 거니까, 복사본 연습장을 하나 따로 만들어서 거기서만 작업하자.”</dd><dd>원본 말고 따로 만든 연습장에서 작업한다는 대답 확인</dd></div><div><dt>4 파일이 깨지거나 이상해졌을 때 (1초 되감기)</dt><dd>“방금 고친 거 이상해졌어. 억지로 다시 고치려 들지 마. 방금 한 작업 전부 취소하고, 아까 마음에 든다고 저장해 둔 멀쩡한 상태로 지금 당장 되돌려 줘.”</dd><dd>문서나 화면을 다시 열어 깨지기 전 정상 모습이 돌아왔는지 확인</dd></div><div><dt>5 연습장 작업이 대성공했을 때 (원본에 반영)</dt><dd>“연습장에서 바꾼 구성이 훨씬 낫네. 이걸 이제 진짜 원본에 합치고, 최종 백업까지 끝내 줘.”</dd><dd>합친 직후 최종본이 정상으로 열리는지 10초만 눌러보기</dd></div></dl><p class="r-no">32</p></div>
+        </article>
+        <article class="pg" data-p="33" data-side="1">
+          <img class="pg-img" src="pages/33.webp?v=1e6b0b74b3" alt="책 33쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" decoding="async">
+          <div class="pg-txt"><p class="r-note">※ 참고로 개발자들은 2번을 ‘커밋’, 3번을 ‘브랜치’, 4번을 ‘롤백’이라고 부른다. AI와 대화할 때 이 영어 단어를 굳이 외워 쓸 필요는 없다. 위 표처럼 평범한 한국어로 말해도 AI가 100% 알아듣고 똑같이 실행한다.</p><p class="r-cap">실전 화면 6-1 깃허브 비공개(Private) 안전 보관함과 시간대별 되감기 슬롯</p><h4 class="r-h4">GitHub / founder-kr / my-shop</h4><ul><li>Private (비공개) ← 남에게 절대 안 보이는 안전 자물쇠!</li></ul><h4 class="r-h4">시간대별 안전 저장(Commit) 타임머신 기록 — 언제든 1초 만에 되감기 가능</h4><ul><li>[저장 #3 · 최신 안전 기준점] 최종 가격표 및 사전예약 신청 폼 점검 완료 10분 전 백업 완료 | AI가 다음 수정에서 화면을 망가뜨리면 “저장 #3으로 되돌려 줘” 한 마디로 복구!</li><li>[저장 #2] 상세페이지 상단 후킹 카피 및 경쟁사 비교표 1차 완성 (2시간 전 백업 완료)</li><li>[저장 #1] 4폴더 하네스 스타터 킷 및 .gitignore 출입 통제 명단 세팅 (어제 백업 완료)</li></ul><h4 class="r-h4">보안 점검 통과: .gitignore 작동 중 — 결제·API 비밀번호 파일(.env)은 온라인 업로드에서 자동 제외됨</h4><ul><li>내 노트북이 고장 나도, AI가 파일을 날려도 내 사업 원본 자산은 비공개 금고에 100% 살아남는다.</li></ul><p class="r-note">그림 6-1 저장소 이름 옆에 Private(비공개) 배지가 켜져 있는지 눈으로 한 번만 확인하면 모든 세이브 준비가 끝난다.</p><img src="pages/fig_33.webp?v=877feae29f" alt="" width="1032" height="645" loading="lazy"><p class="r-note">실전 캡처 5 내 깃허브 저장소 이름 옆에 Private 배지가 표시되어 있고 시간대별 저장(커밋) 기록이 쌓여 있는 화면</p><p class="r-no">33</p></div>
+        </article>
+      </div>
+      <div class="spread" role="tabpanel" id="sp1" aria-labelledby="pt1" hidden>
+        <article class="pg" data-p="22" data-side="0">
+          <img class="pg-img" src="pages/22.webp?v=f3c0889add" alt="책 22쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" loading="lazy" decoding="async">
+          <div class="pg-txt"><img src="pages/fig_22.webp?v=006caeabae" alt="" width="1032" height="645" loading="lazy"><p class="r-note">실전 캡처 1 모니터 왼쪽 절반에 크롬 브라우저(결과 화면), 오른쪽 절반에 검은 대화창(CLI)을 반반 나란히 띄운 실제 작업 화면</p><p>실전 창업가의 유일한 리듬 — 오른쪽에서 말로 시키고, 왼쪽에서 눈으로 확인한다. 복잡한 개발 편집 프로그램(VS Code 등)은 나중에 익숙해졌을 때 써도 늦지 않는다. 처음에는 왼쪽 결과 확인 창 + 오른쪽 검은 대화창 딱 이 두 칸만 나란히 열어두라. 이 단순한 화면 배치 하나만 갖춰도 당신의 업무 속도는 스마트폰 채팅창 사용자와 완전히 다른 세상으로 넘어간다.</p><p class="r-cap">실전 화면 4-1 모니터 ‘반반 나누기’ 표준 작업실 배치</p><h4 class="r-h4">① 왼쪽 절반 (결과 확인석): 눈으로 확인만! (F5)</h4><ul><li>my-shop/index.html [F5 새로고침]</li><li>무설탕 수제 제조</li><li>출근 전 3분, 설탕 0g 한 끼</li><li>인공 첨가물 없이 생유 100%로 농축한 그릭요거트</li><li>당류 0g / 단백질 18g 고밀도 설계</li><li>매주 월요일 새벽 당일 생산분 직배송</li><li>1차 사전 예약 한정 수량 100세트</li><li>사전 예약 알림 신청하기</li></ul><h4 class="r-h4">② 오른쪽 절반 (지휘석): 카톡처럼 한국어로 지시</h4><ul><li>터미널 (CLI) — C:\Desktop\my-shop</li><li>PS C:\Desktop\my-shop&gt; claude</li><li>“상단 제목을 출근 전 3분 카피로 바꾸고, 예약 버튼을 검정색으로 진하게 고쳐 줘.”</li><li>Read 01_brand/brand_voice.md</li><li>Updated index.html (제목 및 버튼 반영)</li><li>수정을 완료했습니다. 왼쪽 크롬 창에서 새로고침(F5)을 눌러 화면을 확인해 보세요.</li><li>&gt; 다음 한국어 지시를 입력하세요_</li></ul><p class="r-note">그림 4-1 복잡한 개발 도구 없이 화면 왼쪽에는 크롬 결과 확인석, 오른쪽에는 검은 대화창(CLI)만 나란히 띄운다.</p><p class="r-no">22</p></div>
+        </article>
+        <article class="pg" data-p="23" data-side="1">
+          <img class="pg-img" src="pages/23.webp?v=04497293e6" alt="책 23쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" loading="lazy" decoding="async">
+          <div class="pg-txt"><p class="r-k">5장</p><h3 class="r-h2">비전공자를 위한 최전선 작업실: CLI, MCP, 그리고 허깅페이스</h3><p>나이 들어서 어렵다, 코딩을 몰라서 못 하겠다는 말은 전부 옛날이야기다. 5년 전에는 영어 명령어 수백 개를 외워야 컴퓨터를 다뤘지만, 지금은 다르다. 한글 타자만 칠 줄 알면 20대 개발자와 똑같은 최전선 도구를 부릴 수 있다. 쓸데없이 학원 다니며 어려운 문법 외우지 마라. 사업을 준비하는 사람일수록 머리 싸매고 외우는 공부가 아니라, 똑똑한 AI 직원에게 말로 일 시키는 요령을 잡아야 이긴다.</p><p>사람들이 가장 겁먹는 건 ‘터미널(CLI)’이라는 검은 화면이다. 영화 속 해커들이 쓰는 창 같아서 열기만 해도 컴퓨터가 고장 날 것 같다고 한다. 단언컨대 착각이다. 검은 창은 해커 프로그램이 아니라, 내 컴퓨터 서류함 안에 앉아 있는 AI 직원과 대화하는 ‘배경색만 검은 카톡방’이다. 흰 바탕 카톡방에서 말 거나, 검은 바탕 창에서 말 거나 똑같다.</p><h3 class="r-h3">딱 한 번만 넘기면 평생 써먹는 작업실 입장 3단계</h3><h4 class="r-step">1단계 평소처럼 마우스로 ‘작업 방(폴더)’ 하나 만들기</h4><p>바탕화면 빈 곳에서 마우스 오른쪽 버튼 → 새로 만들기 → 폴더를 누른다. 이때 폴더 이름은 한글 대신 my-shop이나 project1처럼 짧은 영어 소문자와 숫자로 지어라. (간혹 윈도우 환경에서 한글 폴더명이 깨지는 잔오류를 원천 예방해 준다. 물론 이 폴더 안의 문서 제목과 대화는 전부 100% 한국어로 쓴다.) 이 폴더가 앞으로 AI 직원이 일할 전용 책상이다.</p><h4 class="r-step">2단계 첫 설치 출발선 잡기 — 검색창에서 헤매지 말고 웹 AI에게 길 안내부터 시켜라</h4><p>컴퓨터가 낯선 초보자가 가장 많이 빠지는 함정이 네이버나 구글에 ‘클로드 설치’를 검색했다가 공식 도구가 아닌 유료 광고 래퍼 사이트로 잘못 들어가는 것이다.</p><p class="r-no">23</p></div>
+        </article>
+      </div>
+      <div class="spread" role="tabpanel" id="sp2" aria-labelledby="pt2" hidden>
+        <article class="pg" data-p="24" data-side="0">
+          <img class="pg-img" src="pages/24.webp?v=42332d7019" alt="책 24쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" loading="lazy" decoding="async">
+          <div class="pg-txt"><p>카카오톡처럼 설치 파일을 찾는 대신, 지금 평소 쓰던 공식 웹 채팅창 (클로드·챗GPT·제미나이 중 아무 곳이나)을 열고 아래 ‘왕초보 출발선’ 문장을 그대로 복사해 넣어라. 설치 도중 필수 사전 프로그램(Node.js 등) 안내나 영어 경고창이 뜨면 당황하지 말고 그 화면을 그대로 캡처해 붙여넣으면 된다. 첫 실행 때 인터넷 창이 자동으로 열리며 계정 로그인 버튼이 뜨는 것은 AI 직원에게 사원증을 걸어주는 정상 절차이니 안심하고 로그인하라.</p><blockquote><b>왕초보 출발선. 평소 쓰던 웹 AI 채팅창에 그대로 복사해 넣는 첫 설치 요청 문장</b><p>“나 컴퓨터가 익숙하지 않은 30대 비전공 예비창업가야. 가짜 광고 사이트 말고 공식 경로로 내 컴퓨터(윈도우 10 / 윈도우 11 / 맥 중 내 환경 입력)에 공식 로컬 AI 터미널 도구(클로드 코드 / 구글 앤티그래비티(Antigravity · agy) / 오픈AI 코덱스 중 내가 쓸 메인 도구)를 처음 설치하려고 해.</p><p>사전 준비 프로그램(Node.js 등) 설치 여부 확인부터 로그인 인증까지, 컴퓨터 왕초보가 마우스로 어디를 누르고 무엇을 복사해 붙여넣으면 되는지 어려운 용어 다 빼고 1번부터 한 단계씩 알려줘. 내가 중간에 막혀서 화면을 캡처해 올리면 바로 다음 누를 곳만 짚어줘.”</p></blockquote><h4 class="r-step">3단계 검은 대화창 열고 AI 직원 깨우기</h4><p>초기 10분 세팅이 끝났다면 그다음부터는 평생 다시 설치할 일이 없다. 1단계에서 만든 my-shop 폴더를 열어 빈 공간에서 아래 방법으로 터미널을 연다.</p><ul><li>윈도우 11 사용자: 폴더 안 빈 공간에 마우스 오른쪽 버튼 클릭 → 터미널에서 열기 클릭</li><li>윈도우 10 사용자: 폴더 안 빈 공간에서 Shift 키를 누른 채 마우스 오른쪽 버튼 클릭 → 여기에 PowerShell 창 열기 클릭 (또는 폴더 위쪽 주소 표시줄을 마우스로 클릭해 cmd라고 치고 엔터)</li><li>맥(Mac) 사용자: 폴더 아이콘 위에서 우클릭(두 손가락 클릭) → 폴더에서 새로운 터미널 열기 클릭</li></ul><p>검은 창이 떴다고 놀라지 마라. 내가 선택한 3대장 본진에 맞춰 딱 한 단어만 치고 엔터를 누른다.</p><p class="r-no">24</p></div>
+        </article>
+        <article class="pg" data-p="25" data-side="1">
+          <img class="pg-img" src="pages/25.webp?v=f78ff75075" alt="책 25쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" loading="lazy" decoding="async">
+          <div class="pg-txt"><ul><li>클로드 메인 사용자: claude 입력 후 엔터</li><li>제미나이 메인 사용자: agy 입력 후 엔터 (검은 창이 낯설다면 공식 앱인 구글 앤티그래비티(Antigravity)를 열어 내 폴더를 바로 불러와도 된다)</li><li>GPT 메인 사용자: codex 입력 후 엔터</li></ul><p>화면이 멈칫하다가 대답할 준비가 되면, 그 순간부터 영어는 끝이다. 카톡 보내듯 평소 한국어로 시키면 AI가 스스로 폴더와 문서를 만들고 기획안부터 웹사이트까지 뽑아낸다.</p><p class="r-cap">실전 화면 5-1 내 사업 폴더 안에서 검은 대화창(터미널) 여는 법</p><h4 class="r-h4">경로 A. 윈도우 11 사용자 (일반 우클릭)</h4><ul><li>바탕화면 &gt; my-shop (빈 공간 우클릭)</li><li>보기(V)</li><li>정렬 기준(O)</li><li>새로 고침(E)</li><li>터미널에서 열기(T) ← 클릭!</li><li>속성(R)</li><li>폴더 이름을 영문 소문자(my-shop)로 지어야 오류 0%</li></ul><h4 class="r-h4">경로 B. 윈도우 10 사용자 (Shift + 우클릭)</h4><ul><li>꿀팁: 위 주소창 클릭 후 cmd 입력 + 엔터도 즉시 실행!</li><li>보기(V)</li><li>새로 만들기(W)</li><li>여기에 PowerShell 창 열기(S) (Shift 키를 누른 채 우클릭해야 나타남!)</li><li>속성(R)</li></ul><p>맥(Mac)은 폴더 우클릭 → ‘폴더에서 새로운 터미널 열기’</p><p class="r-note">그림 5-1 바탕화면의 my-shop 폴더 빈 공간에서 우클릭(윈도우 10은 Shift+우클릭)하면 즉시 그 방 안에서 대화창이 열린다.</p><p class="r-no">25</p></div>
+        </article>
+      </div>
+      <div class="spread" role="tabpanel" id="sp3" aria-labelledby="pt3" hidden>
+        <article class="pg" data-p="38" data-side="0">
+          <img class="pg-img" src="pages/38.webp?v=2200b71485" alt="책 38쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" loading="lazy" decoding="async">
+          <div class="pg-txt"><p class="r-k">8장</p><h3 class="r-h2">야생마에게 고삐를 채워라: 말 한마디로 완성하는 ‘하네스(Harness)’ 설계도</h3><p>새 대화창을 열 때마다 “이모지 쓰지 마”, “촌스러운 보라색 쓰지 마”, “결론부터 짧게 써”라고 매번 똑같은 말을 타자 치고 있는가. 단언컨대 그건 가장 하수의 방식이다. 신입 직원이 출근할 때마다 대표가 옆에 붙어 서서 회사 규칙을 처음부터 끝까지 매일 입으로 읊어주는 꼴이기 때문이다.</p><p>진짜 실전 창업가는 내 브랜드 취향과 작업 원칙, 절대 금지 목록을 아예 폴더 안의 문서 묶음으로 박제해 둔다. 새 AI 직원이 출근하자마자 1번으로 펼쳐 읽어야 하는 ‘우리 회사 업무 매뉴얼 바인더’, 이것이 바로 이 책의 심장인 하네스(Harness)다.</p><h3 class="r-h3">폴더 4개, 파일 6개? 겁먹지 마라 — 책상 위 ‘서류철 4권’일 뿐이다</h3><p>아래 표에 .md 같은 영어 파일 이름이 보인다고 지레 겁먹을 필요 없다. .md(마크다운)는 윈도우 메모장과 똑같은 평범한 글자 파일인데, AI 직원이 제일 깔끔하게 잘 읽는 형식일 뿐이다. 내가 직접 확장자를 바꿀 일도 없다. 머릿속으로는 내 책상 위에 놓인 서류철 4권과 맨 앞 표지 1장만 떠올리면 끝이다.</p><p class="r-no">38</p></div>
+        </article>
+        <article class="pg" data-p="39" data-side="1">
+          <img class="pg-img" src="pages/39.webp?v=1d09f80119" alt="책 39쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" loading="lazy" decoding="async">
+          <div class="pg-txt"><p class="r-cap">표 8-1 클로드·제미나이·GPT 어떤 모델을 투입하든 첫 턴부터 정예 직원으로 바꾸는 4폴더 하네스 표준 아키텍처</p><dl class="r-rows"><div><dt>맨 앞 표지 (회사 헌법) CLAUDE.md / GEMINI.md / AGENTS.md</dt><dd>출근 즉시 1~4번 서류철 읽기 순서 강제, 허락 없는 옆 파일 수정 금지, 비밀번호·결제·자동 발송 3대 안전 잠금장치 명시 (3대장 전 모델 자동 호환)</dd></div><div><dt>1번 서류철 (고객·말투 정의서) 01_brand/brand_voice.md</dt><dd>우리 상품에 돈을 내는 단 한 사람의 현실 고통 정의, 브랜드 고유의 문체와 문장 호흡 이식</dd></div><div><dt>2번 서류철 (금지·검수 규칙집) 02_rules/anti_patterns.md 02_rules/workflow_rules.md</dt><dd>내가 질색하는 촌스러운 표현·디자인 슬롭 원천 차단 목록 + 에러 및 수정 발생 시 ‘선(先) 진단 후(後) 수정’ 작업 규율</dd></div><div><dt>3번 서류철 (참고 자료철) 03_references/reference_guide.md</dt><dd>내가 모아둔 잘 팔리는 상세페이지·기획서·웹 화면 예시에서 ‘훔쳐 올 감각’과 ‘절대 따라 하지 말 것’ 분리 지정</dd></div><div><dt>4번 서류철 (5줄 인수인계장) 04_memory/current_status.md</dt><dd>대화가 길어져 새 창을 열 때(세션 리셋) 직전까지의 완료 내역과 다음 목표 딱 1가지를 넘겨주는 5줄 압축 메모장</dd></div></dl><h3 class="r-h3">손으로 폴더 만들지 마라: 줄바꿈 깨짐 없이 30초 만에 자동 세팅하는 2가지 길</h3><p>초보 창업가분들이 가장 많이 실수하는 두 가지가 있다. 첫째는 메모장을 일일이 열어 폴더 4개와 파일 이름을 손으로 타이핑하다 지치는 것이고, 둘째는 전자책 PDF 여러 페이지에 걸친 긴 원문을 마우스로 드래그해 검은 대화창에 곧장 붙여넣다가 페이지 번호가 섞이거나 엔터 줄바꿈 때문에 중간에 끊기는 것이다. 가장 깔끔한 아래 두 가지 방법 중 하나로 끝내라.</p><p class="r-no">39</p></div>
+        </article>
+      </div>
+      <div class="spread" role="tabpanel" id="sp4" aria-labelledby="pt4" hidden>
+        <article class="pg" data-p="52" data-side="0">
+          <img class="pg-img" src="pages/52.webp?v=021924783d" alt="책 52쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" loading="lazy" decoding="async">
+          <div class="pg-txt"><p class="r-k">10장</p><h3 class="r-h2">벤치마크 1위라는 거짓말: 어떤 신모델이 나와도 30분 만에 감별하는 4대 기준</h3><p class="r-note">독자 안내 (본문 원칙 + 주간 패치노트 연동) — AI 업계의 세부 버전 숫자와 요금제 명칭은 매달 바뀐다. 4부에서는 버전 숫자가 바뀌어도 절대 흔들리지 않는 모델별 근본 설계 기질과 정책 리스크를 먼저 장악한다. 그리고 ‘바로 이번 주 기준’ 가장 효율적인 세부 모델 버전과 추천 요금제 조합은 책 마지막 페이지 ‘독자 전용 부록 2’에 안내된 주간 패치노트 보드에서 매주 최신 상태로 확인할 수 있다.</p><p>신모델이 나오는 날이면 유튜브와 커뮤니티가 또 난리법석이다. “수학 경시대회 98% 돌파!”, “코딩 벤치마크 역대 1위 탈환!” 화려한 막대그래프를 보고 있자면 당장 기존 구독을 깨고 갈아타야 할 것 같다. 단언컨대 발표 자료에 찍힌 벤치마크 1위라는 숫자는 실전 창업가에게 아무런 보장도 해주지 못한다. 시험 점수는 전국 1등인데 막상 내 작업실에 데려다 놓으면 하네스 규칙도 못 읽고 멀쩡한 사업 파일만 박살 내는 모델들이 수두룩하다.</p><h3 class="r-h3">‘족보 외운 모범생’과 ‘현장 에이스’는 다르다</h3><p>벤치마크 테스트는 학교 객관식 시험과 똑같다. 모든 AI 기업은 이 시험에서 1등을 찍기 위해 모델의 학습 방향을 기출문제 암기에 최적화한다. 하지만 우리가 실전 작업실에서 시키는 일은 기출문제 풀이가 아니다. 내 하네스 규칙 파일들을 동시에 읽고 어기지 않는가, 수십 개 파일이 얽힌 폴더에서 기존 작업물을 망가뜨리지 않고 정확히 원하는 부분만 다듬어내는가는 그 어떤 공식 벤치마크 그래프에도 찍히지</p><p class="r-no">52</p></div>
+        </article>
+        <article class="pg" data-p="53" data-side="1">
+          <img class="pg-img" src="pages/53.webp?v=73877dc2f2" alt="책 53쪽. 「큰 글자로 읽기」를 누르면 같은 내용을 글로 읽을 수 있습니다." width="1281" height="1866" loading="lazy" decoding="async">
+          <div class="pg-txt"><p>않는다. 대중 투표 인기 순위표 역시 10초짜리 단발성 질문에 친절하고 화려한 슬롭을 뱉는 모델이 상위권을 먹는 함정이 있다.</p><p class="r-cap">표 10-1 광고 그래프에 속지 않고 내 사업 작업실 투입 여부를 30분 만에 가려내는 AI 모델 판별 4대 절대 기준</p><dl class="r-rows"><div><dt>기준 1. 하네스 순응도 &amp; 실행 안정성</dt><dd>금지 목록을 끝까지 지키며 시키지 않은 옆 파일을 망가뜨리지 않고 정밀 수정하는가?</dd></div><div><dt>기준 2. 멀티모달 눈 &amp; 창작 감각</dt><dd>참고 캡처와 경쟁사 자료의 맥락·여백을 정확히 읽고 사람 냄새 나는 문장과 구성을 뽑아내는가?</dd></div><div><dt>기준 3. 자율성 &amp; 에이전트 지구력</dt><dd>30분 이상 무거운 실무 작업에서 스스로 오류를 진단하고 도구를 호출해 끝까지 완주하는가?</dd></div><div><dt>기준 4. 실전 가성비 &amp; 정책 생존성</dt><dd>구독료 대비 실제 토큰 체력이 버텨주며, 계정 정지 · 지역 차단 · 과도한 검열 리스크가 안전한가?</dd></div></dl><p>새로운 AI 모델이 나왔을 때 유튜브 리뷰 영상 10개를 찾아보며 시간을 낭비하지 마라. 내가 실제로 진행 중인 사업 폴더를 복사해 새 모델에 연결한 뒤, 지난주에 가장 까다로웠던 실전 과제 2가지만 똑같이 시켜보면 30분 안에 답이 칼같이 떨어진다.</p><p class="r-cap">핵심 도해 10-1 리뷰 영상 10편 보는 대신 내 사업 폴더로 끝내는 ‘30분 신모델 감별법’</p><p>유튜브 호들갑에 속지 않는 ‘신모델 30분 실전 투입 감별법’ 3단계</p><dl class="r-rows"><div><dt>STEP 1 (5분) 복사본 연습 폴더 연결</dt><dd>진행 중인 내 사업 폴더를 복사해 신모델에 연결 후 하네스 헌법 숙지 지시</dd></div><div><dt>→ STEP 2 (15분) 지난주 최고 난제 2개 투입</dt><dd>① 금지어 위반 없는 카피 세공 ② 옆 파일 파손 없는 정밀 수정 두 가지 동일 과제 실행</dd></div><div><dt>→ STEP 3 (10분) 즉시 채택·보류 판결</dt><dd>하네스 순응도·토큰 체력·계정 안정성 4대 기준으로 30분 만에 냉정 판별 끝!</dd></div></dl><p class="r-note">도해 10-1 객관식 시험(벤치마크) 1등보다 중요한 것은 내 폴더의 금지 규칙을 어기지 않고 완주하는 현장 순응도다.</p><p class="r-no">53</p></div>
+        </article>
+      </div>
+    </div>
+    <div class="peek-more"><button type="button" class="arr" data-step="-1" aria-label="앞쪽 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg></button><span class="peek-no">미리보기 <b data-now>1</b>/ 10쪽</span><button type="button" class="arr" data-step="1" aria-label="다음 쪽 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></button></div>
+  </div>
+</section>
+<script type="application/json" id="peek-answers">["결과가 망가졌을 때 저장해 둔 상태로 되돌리는 한국어 문장 다섯 가지를 표로 바로 확인합니다.","왼쪽에 결과 웹 페이지, 오른쪽에 AI 대화창을 두고 폴더를 만들어 한국어로 시키는 첫 화면을 봅니다.","쓰던 AI 채팅창에 그대로 붙여 넣는 요청 문장과 윈도우, 맥에서 작업 창을 여는 순서를 익힙니다.","내 말투와 금지할 것을 파일로 적어 두어 반복 설명을 줄이는 법과 폴더 네 개의 역할 표를 봅니다.","새 모델에 지금 하던 일 두 개를 똑같이 시켜 보고 바꿀지 결정하는 30분 점검 순서를 배웁니다."]</script>
+
+<section class="weekly" id="weekly" aria-labelledby="weekly-h">
+  <div class="wrap cols">
+    <div class="side">
+      <h2 id="weekly-h">매주 월요일 올라오는 업데이트 글</h2>
+      <p class="lead">구매자 전용 웹 페이지에 열려 있는 글을 그대로 옮겨 실었습니다. 날짜를 누르면 지난 글도 읽으실 수 있습니다.</p>
+      <div class="issues" role="tablist" aria-label="지난 글 살펴보기"><button type="button" role="tab" id="wt0" aria-controls="wk0" aria-selected="true" tabindex="0" data-i="0"><time datetime="2026-12-14">2026년 12월 14일</time><span>손님 답장을 AI로 쓸 때는 우리 가게 규칙 열 줄을 먼저 붙여 보내세요.</span></button><button type="button" role="tab" id="wt1" aria-controls="wk1" aria-selected="false" tabindex="-1" data-i="1"><time datetime="2026-12-07">2026년 12월 7일</time><span>AI 구독은 연간 결제 말고 한 달씩 결제해 쓰세요.</span></button><button type="button" role="tab" id="wt2" aria-controls="wk2" aria-selected="false" tabindex="-1" data-i="2"><time datetime="2026-11-30">2026년 11월 30일</time><span>책대로 세팅했다면 그대로 두세요.</span></button></div>
+    </div>
+    <div class="body">
+      <section class="issue" role="tabpanel" id="wk0" aria-labelledby="wt0">
+        <p class="lab">이번 주 판단</p>
+        <h3>손님 답장을 AI로 쓸 때는 우리 가게 규칙 열 줄을 먼저 붙여 보내세요.</h3>
+        <p>배달을 하지 않는 가상의 도시락 가게를 만들어, 로그인하지 않은 ChatGPT와 Gemini 무료 판에 손님 문의를 보내 봤습니다. 규칙 없이 답장만 써 달라고 하자 ChatGPT는 할인을 최대한 맞춰 주겠다고 했고, Gemini가 내놓은 초안 넷 가운데 둘은 배달이 된다고 했습니다. 가게 규칙을 다섯 줄만 주었을 때는 두 AI 모두 우리가 적은 적 없는 「단체 할인은 없다」는 말을 지어냈습니다. 할인, 환불, 추가 주문과 「정하지 않은 것은 확인하고 답한다」까지 열 줄로 적은 뒤에는 없는 약속이 나오지 않았습니다. 책의 작업 폴더를 쓰신다면 그 열 줄을 01_brand 폴더의 brand_voice.md에 적어 두세요.</p>
+        <p class="lab">새는 돈 점검</p>
+        <h4>규칙도 없이 유료 답장 서비스부터 결제하기</h4>
+        <p>이번 시험에서 로그인하지 않은 Gemini는 열다섯 번쯤 보낸 뒤 오류로 멈췄고, ChatGPT는 답 밑에 광고를 붙였습니다. 이런 일을 겪다 보면 가게 규칙을 적기도 전에 답장 전용 유료 서비스부터 결제하기 쉽습니다.</p>
+        <p>아래 레시피로 규칙 열 줄을 먼저 만들어 답장 초안을 써 보세요. 답장 부분만 복사하고, 그래도 부족할 때 유료 서비스를 생각하셔도 됩니다.</p>
+        <p class="lab">이번 주 레시피</p>
+        <h4>우리 가게 답장 규칙 열 줄 만들기</h4>
+        <p>손님 문의 답장을 AI로 쓰기 전에 우리 가게 기준 열 줄을 처음 정리할 때</p>
+        <div class="prompt"><pre data-prompt>지금부터 우리 가게의 손님 답장용 규칙 열 줄을 만들려고 합니다. 아래 열 가지 항목을 저에게 한 번에 하나씩만 질문해서 답을 받아 주세요. 열 가지 항목은 1번 파는 것과 값, 2번 주 손님, 3번 주문 마감, 4번 받는 방법(배달 여부), 5번 하루 수량, 6번 할인, 7번 취소와 환불, 8번 추가 주문, 9번 말투(이모지 쓸지 포함), 10번 정하지 않은 것을 물었을 때 할 말입니다. 반드시 한 번에 질문 하나만 보내고 제 대답이 끝나면 다음 질문으로 넘어가세요. 제가 모른다고 답한 칸은 내용을 지어내지 말고 「아직 정하지 않음」으로 적어 주세요. 열 가지를 다 채우면 인사말이나 별표 같은 기호 없이 번호 붙은 열 줄만 보여 주세요. 그리고 그 열 줄 맨 끝에는 이 열 줄에 없는 약속은 하지 말고 「확인하고 말씀드릴게요」라고 쓴다는 규칙을 덧붙여 주세요. 이제 1번 질문부터 시작해 주세요.</pre><button type="button" class="copy" data-copy data-done="복사했습니다" data-fail="글을 길게 눌러 복사해 주세요">문장 복사하기</button></div>
+      </section>
+      <section class="issue" role="tabpanel" id="wk1" aria-labelledby="wt1" hidden>
+        <p class="lab">이번 주 판단</p>
+        <h3>AI 구독은 연간 결제 말고 한 달씩 결제해 쓰세요.</h3>
+        <p>AI 도구는 요금제와 쓸 수 있는 양이 몇 달 사이에도 자주 바뀝니다. 연간 결제로 할인을 받아도 몇 달 뒤 더 나은 도구가 나오면 남은 달은 그대로 버리게 됩니다. 새 도구는 한 달만 결제해 내 일 하나에 써 보고, 결제일 일주일 전에 그 도구 덕에 줄어든 시간을 적어 본 뒤 이어 갈지 정하세요. 매일 여는 도구 하나만 남기고, 나머지는 필요한 달에만 다시 켜면 됩니다.</p>
+        <p class="lab">새는 돈 점검</p>
+        <h4>겹치는 AI 구독</h4>
+        <p>글쓰기, 요약, 그림처럼 같은 일을 하는 구독을 두세 개 켜 두면 매달 돈은 나가는데 실제로 여는 것은 대개 하나뿐입니다. 해지를 미루는 사이 결제일이 먼저 옵니다.</p>
+        <p>아래 레시피로 내 구독 정리표를 만들고, 지난달 두 번 넘게 열지 않은 구독은 이번 결제일 전에 해지하세요.</p>
+        <p class="lab">이번 주 레시피</p>
+        <h4>내 AI 구독 정리표 만들기</h4>
+        <p>AI 구독이 둘 이상이고, 무엇을 끊을지 망설여질 때</p>
+        <div class="prompt"><pre data-prompt>아래는 내가 지금 결제 중인 AI 서비스와 한 달 요금, 다음 결제일, 지난달 실제로 쓴 일이야. 표로 정리해 줘. 칸은 서비스, 한 달 요금, 다음 결제일, 지난달 쓴 일, 같은 일을 하는 다른 구독, 남길지 끊을지야. 남길지 끊을지는 내가 적은 사용 내용만 보고 정하고, 그렇게 본 까닭을 한 줄로 붙여 줘. 내가 적지 않은 요금이나 기능은 지어내지 말고 [확인 필요]라고 적어 줘. 표 아래에는 끊으면 아끼는 한 달 금액의 합계와 계산식을 보여 줘.
+
+내 구독:
+(서비스 이름, 한 달 요금, 다음 결제일, 지난달 쓴 일을 한 줄씩)</pre><button type="button" class="copy" data-copy data-done="복사했습니다" data-fail="글을 길게 눌러 복사해 주세요">문장 복사하기</button></div>
+      </section>
+      <section class="issue" role="tabpanel" id="wk2" aria-labelledby="wt2" hidden>
+        <p class="lab">이번 주 판단</p>
+        <h3>책대로 세팅했다면 그대로 두세요.</h3>
+        <p>책 부록의 스타터 킷을 받아 깔았다면 지금 규칙 파일을 바꿀 까닭이 없습니다. 킷에는 Claude Code가 읽는 CLAUDE.md, Codex가 읽는 AGENTS.md, Gemini CLI가 읽는 GEMINI.md가 이미 들어 있고, 두 입구 파일은 CLAUDE.md와 같은 규칙을 따르게 되어 있습니다. 손볼 때는 킷을 받기 전에 만든 예전 폴더에 CLAUDE.md만 두고 Codex나 Gemini CLI를 새로 들일 때뿐입니다. 규칙을 세 파일에 따로 베껴 적으면 한 곳만 고치고 나머지는 낡으니, 아래 레시피로 AGENTS.md와 GEMINI.md를 이어 붙여 CLAUDE.md를 따르게 하고, 새 대화에서 안전장치 세 가지를 물어 제대로 읽는지 확인하세요.</p>
+        <p class="lab">새는 돈 점검</p>
+        <h4>프롬프트 모음집 정기 구독</h4>
+        <p>도구가 바뀔 때마다 모음집의 문장도 같이 낡습니다. 남이 쓴 문장은 내 손님과 내 말투를 모릅니다.</p>
+        <p>스타터 킷의 CLAUDE.md와 브랜드, 규칙 폴더의 문서를 내 일에 맞게 고쳐 쓰세요. 잘 된 요청문은 이 쪽의 「내 일에 바로 써 보기」 칸에 저장해 두고 다시 씁니다.</p>
+        <p class="lab">이번 주 레시피</p>
+        <h4>규칙 파일 하나로 세 도구 맞추기</h4>
+        <p>예전 폴더에 CLAUDE.md만 두고 Codex나 Gemini CLI를 새로 들일 때</p>
+        <div class="prompt"><pre data-prompt>이 폴더의 CLAUDE.md를 읽어 줘. 같은 폴더에 AGENTS.md와 GEMINI.md를 만들고, 두 파일 모두에 「일을 시작하기 전에 CLAUDE.md와, 거기 적힌 새 대화를 열 때 먼저 읽을 문서를 그 순서대로 읽고 똑같이 따른다」 한 줄만 적어 줘. 규칙 내용을 다른 파일에 베끼지 마. 같은 이름의 파일이 이미 있으면 덮어쓰지 말고 먼저 내용을 보여 주고 물어봐. 다 만들면 만든 파일 이름과 적은 한 줄을 보여 줘.</pre><button type="button" class="copy" data-copy data-done="복사했습니다" data-fail="글을 길게 눌러 복사해 주세요">문장 복사하기</button></div>
+      </section>
+    </div>
+  </div>
+</section>
+<section class="inside dark" id="toc" aria-labelledby="toc-h">
+  <div class="wrap">
+    <div class="head"><h2 id="toc-h">84쪽 전체 목차와 배우는 내용</h2><p class="lead">처음 폴더를 만드는 준비부터 내 규칙을 심고 여러 AI를 골라 쓰는 실무 방법까지 다섯 부에 걸쳐 차례대로 안내합니다.</p></div>
+    <ol class="toc">
+      <li class="part"><div class="part-h"><h3><span>1부</span> 마인드셋</h3><p class="part-s">유튜브가 절대 말해주지 않는 불편한 진실</p><p class="part-p">채팅창 대신 내 폴더 안에서 AI에게 일을 시키는 원리를 이해합니다.</p></div><ol><li><span class="c-no">1장</span><span class="c-t"><b>한 번에 하나씩 집중하라는 말은 틀렸다</b> <span>AI 시대 3대 조건(끈기·돈·시간)</span></span><span class="c-p">10</span></li><li><span class="c-no">2장</span><span class="c-t"><b>월 30만 원의 법칙</b> <span>비싼 래퍼 서비스와 계정 정지 꼼수를 버려라</span></span><span class="c-p">14</span></li><li><span class="c-no">3장</span><span class="c-t"><b>2030년 데드라인</b> <span>자본 없는 개인에게 남은 마지막 골든타임</span></span><span class="c-p">17</span></li></ol></li>
+      <li class="part"><div class="part-h"><h3><span>2부</span> 실전 작업실 세팅</h3><p class="part-s">스마트폰을 버려라</p><p class="part-p">내 컴퓨터에 작업 폴더를 만들고 저장과 되돌리기 환경을 갖춥니다.</p></div><ol><li><span class="c-no">4장</span><span class="c-t"><b>채팅창을 닫고 컴퓨터의 팔다리를 AI에게 통째로 넘겨라</b></span><button type="button" class="txt c-see" data-goto="22">이 장 미리보기</button><span class="c-p">20</span></li><li><span class="c-no">5장</span><span class="c-t"><b>비전공자를 위한 최전선 작업실</b> <span>CLI, MCP, 그리고 허깅페이스</span></span><button type="button" class="txt c-see" data-goto="23">이 장 미리보기</button><span class="c-p">23</span></li><li><span class="c-no">6장</span><span class="c-t"><b>사고 나면 1초 만에 되감는다</b> <span>깃허브 안전 보관함과 한국어 지휘표</span></span><button type="button" class="txt c-see" data-goto="32">이 장 미리보기</button><span class="c-p">31</span></li></ol></li>
+      <li class="part"><div class="part-h"><h3><span>3부</span> 0.0001% 탈출기</h3><p class="part-s">취향 이식, 하네스 설계, 컨텍스트 통제</p><p class="part-p">내 말투와 금지 규칙을 파일에 적어 두고 대화 내용을 관리합니다.</p></div><ol><li><span class="c-no">7장</span><span class="c-t"><b>천만 원짜리 카메라를 자동 모드로 찍는 사람들</b> <span>슬롭(Slop) 탈출의 기술</span></span><span class="c-p">36</span></li><li><span class="c-no">8장</span><span class="c-t"><b>야생마에게 고삐를 채워라</b> <span>말 한마디로 완성하는 &#39;하네스(Harness)&#39; 설계도</span></span><button type="button" class="txt c-see" data-goto="38">이 장 미리보기</button><span class="c-p">38</span></li><li><span class="c-no">9장</span><span class="c-t"><b>70점에서 90점으로</b> <span>대화가 길어질수록 멍청해지는 AI 통제법</span></span><span class="c-p">47</span></li></ol></li>
+      <li class="part"><div class="part-h"><h3><span>4부</span> 현시점 AI 3대장 완벽 해부</h3><p class="part-p">주요 AI 도구 세 가지의 특징을 비교하고 돈 낼 도구를 고릅니다.</p></div><ol><li><span class="c-no">10장</span><span class="c-t"><b>벤치마크 1위라는 거짓말</b> <span>어떤 신모델이 나와도 30분 만에 감별하는 4대 기준</span></span><button type="button" class="txt c-see" data-goto="52">이 장 미리보기</button><span class="c-p">52</span></li><li><span class="c-no">11장</span><span class="c-t"><b>코딩과 종합 능력의 양대 산맥</b> <span>클로드 vs GPT</span></span><span class="c-p">54</span></li><li><span class="c-no">12장</span><span class="c-t"><b>올인원 메인 지휘관</b> <span>제미나이 &amp; 앤티그래비티 (그리고 구글 정책 주의점)</span></span><span class="c-p">57</span></li><li><span class="c-no">13장</span><span class="c-t"><b>골고루 쓰다 망한다</b> <span>메인 오케스트레이터 전략과 예산별 확장 로드맵</span></span><span class="c-p">61</span></li></ol></li>
+      <li class="part"><div class="part-h"><h3><span>5부</span> 상위 1%의 실전 운용 기술</h3><p class="part-p">문서와 웹사이트를 만들고 결과를 다른 AI에게 검사시켜 마무리합니다.</p></div><ol><li><span class="c-no">14장</span><span class="c-t"><b>한 번에 여러 프로젝트를 동시에 굴리는 법</b> <span>병렬 실행과 복리 자동화 직원</span></span><span class="c-p">66</span></li><li><span class="c-no">15장</span><span class="c-t"><b>교차검증 기술</b> <span>AI가 AI를 감시하고 뜯어고치게 만드는 법</span></span><span class="c-p">70</span></li><li><span class="c-no">16장</span><span class="c-t"><b>최악의 참사에서 살아남기</b> <span>어른의 3초 대응법과 인간 최종 검수 원칙</span></span><span class="c-p">73</span></li></ol></li>
+      <li class="part"><div class="part-h"><h3>앞뒤 글과 부록</h3></div><ol><li><span class="c-no"></span><span class="c-t"><b>프롤로그. 당신이 알고 있는 AI는 0.0001%에 불과하다</b></span><span class="c-p">4</span></li><li><span class="c-no"></span><span class="c-t"><b>특별 페이지. 책 읽기 전 3분 컷</b> <span>비전공자를 위한 AI 실전 용어 번역기</span></span><span class="c-p">6</span></li><li><span class="c-no"></span><span class="c-t"><b>에필로그. 2030년의 문이 닫히기 전에, 첫 번째 폴더를 열어라</b></span><span class="c-p">78</span></li><li><span class="c-no"></span><span class="c-t"><b>독자 전용 부록 1. 모니터 옆에 붙여두는 실전 지휘 스위치 4종 &amp; 발행 전 최종 점검표</b></span><span class="c-p">80</span></li><li><span class="c-no"></span><span class="c-t"><b>독자 전용 부록 2. 살아있는 교과서</b> <span>주간 실전 패치노트 &amp; 스타터 킷 전용 보드 안내</span></span><span class="c-p">82</span></li></ol></li>
+    </ol>
+
+    <div class="head kit-head" id="kit"><h2>함께 드리는 AI 작업 폴더 11종</h2><p class="lead">폴더를 열면 AI가 먼저 읽는 규칙과 안내 파일 11종을 담았습니다. 아래에서 파일을 하나씩 눌러 실제 내용을 확인해 보세요.</p></div>
+    <div class="kit" data-kit><div class="kf"><button type="button" id="kt0" aria-controls="kp0" aria-expanded="false" data-i="0">작업실안내.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp0" aria-labelledby="kt0" hidden><p class="kp-role">까는 법과 매일 쓰는 법</p><div class="md"><p class="m-h m-1">작업실 안내</p><p>이 폴더는 AI에게 일을 맡기기 전에 깔아 두는 기본 작업실입니다. 한 번 깔아 두면 새 대화를 열 때마다 같은 규칙을 다시 칠 필요가 없습니다.</p><p class="m-h">압축을 풀면 나오는 것</p><p>폴더 넷과 맨 위 파일들로 되어 있습니다. 이름과 자리를 바꾸지 않고 그대로 씁니다.</p><dl><div><dt>자리</dt><dd>하는 일</dd></div><div><dt>작업실안내.md</dt><dd>지금 읽는 파일입니다. 까는 법과 매일 쓰는 법</dd></div><div><dt>CLAUDE.md</dt><dd>작업실의 헌법. 읽는 순서, 일의 범위, 안전장치 세 가지</dd></div><div><dt>GEMINI.md</dt><dd>Gemini CLI가 읽는 입구. Antigravity에서도 기준 문서로 쓸 수 있습니다. CLAUDE.md와 같은 규칙을 따르게 합니다</dd></div><div><dt>AGENTS.md</dt><dd>Codex가 읽는 입구. CLAUDE.md와 같은 규칙을 따르게 합니다</dd></div><div><dt>01_brand/brand_voice.md</dt><dd>우리 손님 한 사람과 말투</dd></div><div><dt>02_rules/anti_patterns.md</dt><dd>글쓰기, 화면, 코딩에서 절대 하지 않을 것</dd></div><div><dt>02_rules/workflow_rules.md</dt><dd>저장하고, 고치고, 막혔을 때의 순서</dd></div><div><dt>03_references/reference_guide.md</dt><dd>참고할 자료에서 가져올 것과 버릴 것</dd></div><div><dt>04_memory/current_status.md</dt><dd>새 대화로 옮길 때 넘겨주는 다섯 줄</dd></div><div><dt>.gitignore</dt><dd>비밀번호 같은 파일이 온라인 보관함에 올라가지 않게 막는 목록</dd></div><div><dt>점검표.md</dt><dd>시작하기 전, 맡기기 전, 받은 뒤, 올리기 직전에 볼 것</dd></div></dl></div><p class="kp-cut">여기까지가 앞부분입니다. 전체 파일은 구매하면 받는 폴더에 들어 있습니다.</p></div></div><div class="kf"><button type="button" id="kt1" aria-controls="kp1" aria-expanded="true" data-i="1">CLAUDE.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp1" aria-labelledby="kt1"><p class="kp-role">작업실의 헌법. 읽는 순서, 일의 범위, 안전장치 세 가지</p><div class="md"><p class="m-h m-1">CLAUDE.md: 작업실 헌법</p><p>AI는 일을 시작하기 전에 이 파일을 먼저 읽고, 일이 끝날 때까지 지킨다. 이 파일과 다른 지시를 받으면 멈추고 묻는다.</p><p class="m-h">1. 프로젝트 개요</p><p>빈칸 {{ }}은 처음 깔 때 AI가 세 가지를 묻고 채운다. 직접 고쳐도 된다. 예로 적힌 글은 지우고 내 것으로 바꾼다.</p><ul><li>프로젝트 이름: {{예: 수제청 가게 온라인 상세페이지}}</li><li>이번에 얻고 싶은 것: {{예: 상세페이지 첫 화면을 본 손님이 장바구니까지 오게 하기}}</li><li>만드는 것의 꼴: {{예: 상세페이지 원고(.md), 한 장짜리 사전예약 쪽(.html)}}</li></ul><p class="m-h">2. 새 대화를 열 때 먼저 읽을 순서</p><p>새 대화를 열면 글을 쓰거나 파일을 고치기 전에 아래 넷을 차례로 읽는다.</p><ol><li>01_brand/brand_voice.md: 우리 손님 한 사람과 말투</li><li>02_rules/anti_patterns.md: 절대 하지 않을 것</li><li>02_rules/workflow_rules.md: 저장하고 고치는 순서</li><li>04_memory/current_status.md: 지난 대화가 넘겨준 다섯 줄</li></ol><p>참고 자료가 필요한 일이면 03_references/reference_guide.md도 읽는다. 다 읽으면 오늘 할 일과 손댈 파일을 세 줄로 먼저 보고하고, 내가 좋다고 할 때 시작한다.</p></div><p class="kp-cut">여기까지가 앞부분입니다. 전체 파일은 구매하면 받는 폴더에 들어 있습니다.</p></div></div><div class="kf"><button type="button" id="kt2" aria-controls="kp2" aria-expanded="false" data-i="2">GEMINI.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp2" aria-labelledby="kt2" hidden><p class="kp-role">Gemini CLI가 읽는 입구. Antigravity에서도 기준 문서로 쓸 수 있습니다. CLAUDE.md와 같은 규칙을 따르게 합니다</p><div class="md"><p class="m-h m-1">GEMINI.md</p><p>Gemini CLI는 이 파일을 먼저 읽는다. Antigravity에서도 이 파일이나 AGENTS.md를 작업 폴더의 기준 문서로 그대로 쓸 수 있다. 프로젝트 헌법과 하위 규칙은 CLAUDE.md와 01_brand, 02_rules 폴더에 정리되어 있다.</p><p>일을 시작하기 전에 아래 파일을 이 순서로 읽고, Claude와 똑같이 그대로 따른다.</p><ol><li>CLAUDE.md</li><li>01_brand/brand_voice.md</li><li>02_rules/anti_patterns.md</li><li>02_rules/workflow_rules.md</li><li>04_memory/current_status.md</li></ol><p>이 파일에는 규칙을 베껴 적지 않는다. 규칙을 고칠 때는 CLAUDE.md와 01_brand, 02_rules 폴더만 고친다.</p></div></div></div><div class="kf"><button type="button" id="kt3" aria-controls="kp3" aria-expanded="false" data-i="3">AGENTS.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp3" aria-labelledby="kt3" hidden><p class="kp-role">Codex가 읽는 입구. CLAUDE.md와 같은 규칙을 따르게 합니다</p><div class="md"><p class="m-h m-1">AGENTS.md</p><p>Codex와 GPT 계열 도구는 이 파일을 먼저 읽는다. 프로젝트 헌법과 하위 규칙은 CLAUDE.md와 01_brand, 02_rules 폴더에 정리되어 있다.</p><p>일을 시작하기 전에 아래 파일을 이 순서로 읽고, Claude와 똑같이 그대로 따른다.</p><ol><li>CLAUDE.md</li><li>01_brand/brand_voice.md</li><li>02_rules/anti_patterns.md</li><li>02_rules/workflow_rules.md</li><li>04_memory/current_status.md</li></ol><p>이 파일에는 규칙을 베껴 적지 않는다. 규칙을 고칠 때는 CLAUDE.md와 01_brand, 02_rules 폴더만 고친다.</p></div></div></div><div class="kf"><button type="button" id="kt4" aria-controls="kp4" aria-expanded="false" data-i="4">.gitignore</button>
+        <div class="kp" role="region" tabindex="0" id="kp4" aria-labelledby="kt4" hidden><p class="kp-role">비밀번호 같은 파일이 온라인 보관함에 올라가지 않게 막는 목록</p><div class="md"><pre># 온라인 보관함(깃허브)에 올리지 않을 파일 목록입니다.
+# 맨 앞에 #이 붙은 줄은 설명이라 그대로 두어도 되고 지워도 됩니다.
+
+# 비밀번호와 열쇠가 든 파일
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+client_secret*.json
+service-account*.json
+# 이 목록에 없는 비밀 파일도 있을 수 있습니다. 첫 저장과 올리기 전에 올라갈 파일 목록을 눈으로 봅니다.
+
+# 프로그램이 스스로 만드는 폴더
+node_modules/
+.next/
+dist/
+
+# 컴퓨터가 저절로 만드는 파일과 기록</pre></div><p class="kp-cut">여기까지가 앞부분입니다. 전체 파일은 구매하면 받는 폴더에 들어 있습니다.</p></div></div><div class="kf"><button type="button" id="kt5" aria-controls="kp5" aria-expanded="false" data-i="5">점검표.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp5" aria-labelledby="kt5" hidden><p class="kp-role">시작하기 전, 맡기기 전, 받은 뒤, 올리기 직전에 볼 것</p><div class="md"><p class="m-h m-1">점검표</p><p>웹북의 「작업 전후 점검표」와 같은 내용입니다. 뽑아서 모니터 옆에 두고 써도 됩니다.</p><p class="m-h">작업실 열기 전</p><p>새 일을 시작하며 폴더를 처음 열 때 한 번 봅니다.</p><ul><li>휴대폰 앱과 자잘한 AI 서비스 구독은 끊고, 메인 AI 하나를 컴퓨터에서 열었다.</li><li>바탕화면이나 문서 폴더에 이번 일만 하는 폴더를 새로 만들었다.</li><li>비밀번호나 결제 키를 적기 전에, 올리지 않을 파일 목록(.gitignore)부터 작업 폴더 맨 위에 두었다. 대화 창에는 붙여 넣지 않는다.</li><li>깃허브에 남이 볼 수 없는 비공개(Private) 보관함을 만들어 이 폴더와 잇고, 첫 저장을 했다.</li><li>화면 왼쪽에는 결과를 볼 문서나 인터넷 창을, 오른쪽에는 AI 대화창을 나란히 열었다.</li></ul><p class="m-h">맡기기 전</p><ul><li>오늘 끝낼 일 하나를 한 문장으로 적었다.</li><li>누구에게, 무엇에 쓸 결과인지 적었다.</li><li>결과의 꼴(개수, 길이, 표인지 글인지)을 정해 주었다.</li><li>지킬 것과 하지 말 것을 적었다. 킷을 깔았다면 CLAUDE.md와 02_rules 폴더 규칙을 먼저 읽게 했다.</li><li>정해지지 않은 것은 짐작하지 말고 먼저 물어보라고 적었다.</li></ul></div><p class="kp-cut">여기까지가 앞부분입니다. 전체 파일은 구매하면 받는 폴더에 들어 있습니다.</p></div></div><p class="k-dir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6.2l2 2.2H21v10.8H3z"/></svg>01_brand</p><div class="kf"><button type="button" id="kt6" aria-controls="kp6" aria-expanded="false" class="in" data-i="6">brand_voice.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp6" aria-labelledby="kt6" hidden><p class="kp-role">우리 손님 한 사람과 말투</p><div class="md"><p class="m-h m-1">브랜드 보이스와 손님</p><p>글, 화면 문구, 상세페이지를 쓸 때마다 이 파일을 기준으로 삼는다.</p><p class="m-h">1. 우리 손님 한 사람</p><p>빈칸 {{ }}은 처음 깔 때 AI가 물어서 채운다. 답에 없는 칸은 비워 둔다.</p><ul><li>누구인가: {{예: 아이 간식을 직접 고르는 30대 맞벌이 부모}}</li><li>가장 큰 불편: {{예: 첨가물이 걱정되지만 성분표를 하나하나 읽을 시간이 없다}}</li><li>돈을 내는 진짜 까닭: {{예: 5분 안에 믿고 고를 수 있어서}}</li></ul><p class="m-h">2. 문체와 화법 3원칙</p><ul><li>결론부터 쓴다. 인사말과 서론은 뺀다.</li><li>꾸미는 말 대신 숫자와 동사로 쓴다. 「매우 빠른」 대신 「15분 만에 끝나는」처럼 쓴다.</li><li>한 문장은 60자 안팎에서 끊는다. 어미와 호흡: {{예: 정중한 해요체}}</li></ul><p class="m-h">3. Do와 Don&#39;t 기준점</p><p>새 글을 쓰면 아래 두 문장과 견주어 어느 쪽에 가까운지 먼저 본다.</p></div><p class="kp-cut">여기까지가 앞부분입니다. 전체 파일은 구매하면 받는 폴더에 들어 있습니다.</p></div></div><p class="k-dir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6.2l2 2.2H21v10.8H3z"/></svg>02_rules</p><div class="kf"><button type="button" id="kt7" aria-controls="kp7" aria-expanded="false" class="in" data-i="7">anti_patterns.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp7" aria-labelledby="kt7" hidden><p class="kp-role">글쓰기, 화면, 코딩에서 절대 하지 않을 것</p><div class="md"><p class="m-h m-1">절대 하지 않을 것</p><p>AI는 결과를 내기 전에 이 목록을 한 번 훑고, 걸리는 것이 있으면 고친 뒤에 낸다.</p><p class="m-h">1. 글쓰기</p><ul><li>확인하지 않은 숫자, 통계, 후기는 지어내지 않는다. 모르면 [데이터 확인 필요]라고 적는다.</li><li>「혁신적인」, 「최첨단」, 「시너지」 같은 빈말과 장식 이모지를 쓰지 않는다.</li><li>「물론입니다!」, 「좋은 질문입니다!」, 「죄송합니다」 같은 인사와 사과 없이 바로 본론을 쓴다.</li></ul><p class="m-h">2. 화면과 디자인</p><ul><li>까닭 없는 보라색 그라데이션과 기본 보라 단추(#6366F1 계열)를 쓰지 않는다. 흰색, 검은색, 회색 바탕에 강조색 하나만 쓴다.</li><li>동그란 아이콘, 제목, 두 줄 설명으로 된 카드 세 개를 기계적으로 늘어놓지 않는다.</li><li>가짜 후기와 뜻 없는 채움 글을 최종본에 남기지 않는다.</li><li>휴대폰 화면(폭 375px)에서 글자가 잘리거나 단추가 겹치면 불합격이다.</li></ul><p class="m-h">3. 코드와 자동화</p><p>코드를 쓰지 않는 일이라도 이 절은 지우지 않는다. 나중에 판매 쪽이나 자동화를 만들 때 사고를 막는다.</p><ul><li>시험을 통과시키려고 성공 값을 박아 넣거나, 실패한 시험을 지우지 않는다.</li></ul></div><p class="kp-cut">여기까지가 앞부분입니다. 전체 파일은 구매하면 받는 폴더에 들어 있습니다.</p></div></div><div class="kf"><button type="button" id="kt8" aria-controls="kp8" aria-expanded="false" class="in" data-i="8">workflow_rules.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp8" aria-labelledby="kt8" hidden><p class="kp-role">저장하고, 고치고, 막혔을 때의 순서</p><div class="md"><p class="m-h m-1">작업과 검수 순서</p><p class="m-h">1. 작게 하고 자주 저장한다</p><ul><li>한 번에 한 가지만 고치고, 확인받은 뒤 다음으로 넘어간다.</li><li>마음에 드는 상태가 되면 지금 상태를 저장하자고 먼저 제안하고, 저장 메모 한 줄을 적어 보여 준다.</li><li>크게 바꾸기 전에는 원본을 두고 복사본 연습장에서 작업한다.</li></ul><p class="m-h">2. 문제가 생기면 고치기 전에 진단한다</p><p>바로 고치지 않는다. 아래 순서를 지킨다.</p><ol><li>문제가 난 파일과 위치를 찾는다.</li><li>원인일 수 있는 것 세 가지를 가능성이 큰 순서로 먼저 보고한다.</li><li>내가 고른 하나만 가장 작은 범위로 고친다.</li></ol><p class="m-h">3. 같은 문제를 세 번 못 고치면 멈춘다</p><p>네 번째로 고치지 않는다. 아래 셋 가운데 무엇을 할지 묻는다.</p><ul><li>마지막으로 저장한 상태로 되돌리기</li><li>일을 더 잘게 나누기</li></ul></div><p class="kp-cut">여기까지가 앞부분입니다. 전체 파일은 구매하면 받는 폴더에 들어 있습니다.</p></div></div><p class="k-dir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6.2l2 2.2H21v10.8H3z"/></svg>03_references</p><div class="kf"><button type="button" id="kt9" aria-controls="kp9" aria-expanded="false" class="in" data-i="9">reference_guide.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp9" aria-labelledby="kt9" hidden><p class="kp-role">참고할 자료에서 가져올 것과 버릴 것</p><div class="md"><p class="m-h m-1">참고할 것과 버릴 것</p><p>마음에 드는 경쟁사 쪽, 광고, 글을 그대로 베끼지 않는다. 가져올 것과 버릴 것을 한 줄씩 나눠 적고, AI는 가져올 것만 내 말로 다시 쓴다.</p><p class="m-h">참고 1</p><ul><li>자료: {{파일 이름이나 주소}}</li><li>가져올 것(Take): {{예: 첫 문단에서 손님이 잃는 것을 숫자로 짚는 도입}}</li><li>버릴 것(Drop): {{예: 과장된 할인 타이머}}</li></ul><p class="m-h">참고 2</p><ul><li>자료: {{파일 이름이나 주소}}</li><li>가져올 것(Take): {{ }}</li><li>버릴 것(Drop): {{ }}</li></ul><p class="m-h">쓰는 법</p><p>참고 자료가 생기면 이 파일에 한 칸을 더한다. 자료 파일은 이 폴더에 함께 넣어 두고, 그 안의 글과 그림을 결과물에 그대로 옮기지 않는다.</p></div></div></div><p class="k-dir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h6.2l2 2.2H21v10.8H3z"/></svg>04_memory</p><div class="kf"><button type="button" id="kt10" aria-controls="kp10" aria-expanded="false" class="in" data-i="10">current_status.md</button>
+        <div class="kp" role="region" tabindex="0" id="kp10" aria-labelledby="kt10" hidden><p class="kp-role">새 대화로 옮길 때 넘겨주는 다섯 줄</p><div class="md"><p class="m-h m-1">지금 상태</p><p>새 대화로 옮길 때마다 아래 다섯 줄을 덮어쓴다. 결론만 적고, 실패한 시도와 잡담은 뺀다.</p><ul><li>최종 갱신: {{날짜와 시각}}</li><li>완료된 핵심 작업: {{예: 첫 화면 제목 확정, 중간 저장 완료}}</li><li>방금 수정한 파일: {{예: 상세페이지_원고.md}}</li><li>현재 막힌 문제: {{없음, 또는 막힌 것 한 줄}}</li><li>새 대화에서 바로 시작할 일(단일 목표): {{예: 자주 묻는 질문 다섯 개 쓰기}}</li></ul></div></div></div></div>
+  </div>
+</section>
+
+<section class="fit" id="fit" aria-labelledby="fit-h">
+  <div class="wrap">
+    <div class="head"><h2 id="fit-h">나에게 맞는 책인지 확인하세요</h2></div>
+    <div class="fit-2">
+      <div><h3>잘 맞는 분</h3><ul><li>AI를 채팅창으로만 써 봤고 코딩 경험은 없는 1인 사업자, 예비 창업자, 직장인</li><li>한국어로 지시해 문서, 상세페이지, 웹사이트를 직접 만들고 고치고 싶은 분</li><li>내 말투와 금지 규칙을 파일에 적어 두고 매번 반복해 설명하고 싶지 않은 분</li><li>새 도구가 나올 때마다 헷갈려 어떤 AI에 돈을 낼지 기준을 잡고 싶은 분</li></ul></div>
+      <div><h3>맞지 않는 분</h3><ul><li>컴퓨터 없이 휴대폰 앱에 붙여 넣을 요청 문장 모음집만 찾는 분</li><li>이미 회사에서 코딩용 AI 도구를 능숙하게 다루고 있는 개발자</li><li>어떤 사업을 하면 돈이 되는지 골라 주는 책을 찾는 분</li></ul></div>
+    </div>
+    <dl class="faq" id="faq"><div><dt>코딩을 전혀 몰라도 따라 할 수 있나요?</dt><dd><b>코딩 경험은 필요 없습니다.</b> 컴퓨터에서 한글을 입력하고 파일을 열 줄 알면 따라 하실 수 있습니다. 설치가 막막할 때 평소 쓰던 AI 채팅창에 그대로 붙여 넣어 도움받는 요청 문장도 본문에 들어 있습니다.</dd></div><div><dt>어떤 컴퓨터가 필요한가요?</dt><dd><b>윈도우 10, 11이나 맥 컴퓨터 한 대면 됩니다.</b> 휴대폰이나 태블릿만으로는 따라 할 수 없습니다. 작업을 되돌리고 백업하는 데 쓰는 깃허브 무료 계정을 하나 만듭니다.</dd></div><div><dt>책값 말고 돈이 더 드나요?</dt><dd><b>네, AI 도구 구독료가 별도로 들 수 있습니다.</b> 무료 도구로 시작해 볼 수도 있지만, 책에서는 첫 일주일에 월 20달러(약 3만 원) 요금제 하나를 권합니다. 이후 일에 본격적으로 쓸 때 책에서 잡는 요금 상한은 월 30만 원 안팎입니다.</dd></div><div><dt>업데이트 글은 어떻게 보고 끝나면 어떻게 되나요?</dt><dd><b>전용 웹 페이지에서 보고, 끝나면 새 글만 멈춥니다.</b> 크몽 메시지로 받은 코드를 구매자 전용 웹 페이지에 넣으면 매주 월요일 올라오는 업데이트 글이 열리며, 코드를 넣어 처음 연 날부터 이용 기간을 셉니다. 기간이 끝나도 그동안 나온 글과 PDF, 작업 폴더는 계속 쓰실 수 있습니다. 자동으로 다시 결제되지 않습니다.</dd></div><div><dt>결제하면 무엇을 언제 받나요?</dt><dd><b>책과 작업 폴더, 업데이트 글을 기다리지 않고 받습니다.</b> 종이책이 아닌 전자책으로 크몽 구매 관리에서 PDF 84쪽을 바로 내려받습니다. 작업 폴더 11종 파일과 전용 웹 페이지 코드는 크몽 메시지로 보내 드리며, 폴더는 웹 페이지에서도 내려받습니다.</dd></div><div><dt>환불 규정은 어떻게 되나요?</dt><dd><b>파일을 내려받거나 글을 열기 전에는 환불됩니다.</b> 파일을 내려받거나 업데이트 글을 연 뒤에는 환불이 어렵습니다. 다만 내용이 안내와 다르다면 크몽 규정에 따라 환불을 요청하실 수 있습니다.</dd></div><div><dt>세금계산서 발행이나 회사 비용 처리가 되나요?</dt><dd><b>세금계산서는 발행하지 못합니다.</b> 현재 크몽 판매자가 개인 회원으로 등록되어 있으므로 회사 비용 처리에 세금계산서가 꼭 필요한 분은 결제 전에 확인해 주시기 바랍니다.</dd></div></dl>
+  </div>
+</section>
+
+<section class="buy dark" id="buy" aria-labelledby="buy-h">
+  <div class="wrap">
+    <div class="head"><h2 id="buy-h">업데이트 기간으로 고르는 세 구성</h2><p class="lead">PDF 84쪽과 작업 폴더 11종은 셋 다 같습니다. 새 업데이트 글을 받는 기간과 질문만 다릅니다.</p></div>
+    <div class="plans">
+      <article class="plan">
+        <h3><b>12주</b> <span>업데이트</span></h3>
+        <div class="for"><p>가장 적은 비용으로 책과 폴더를 다 받고 12주간 업데이트 글을 봅니다.</p><i class="weeks" style="--n:12" aria-hidden="true"></i></div>
+        <p class="price"><b>39,000</b>원</p>
+        <a class="btn" href="https://kmong.com/gig/899460" target="_blank" rel="noopener noreferrer" data-store="kmong">크몽에서 STANDARD 고르기</a>
+      </article>
+      <article class="plan">
+        <h3><b>24주</b> <span>업데이트</span></h3>
+        <div class="for"><p>12주 구성에 20,000원만 더해 업데이트 기간을 두 배로 늘립니다.</p><i class="weeks" style="--n:24" aria-hidden="true"></i></div>
+        <p class="price"><b>59,000</b>원</p>
+        <a class="btn" href="https://kmong.com/gig/899460" target="_blank" rel="noopener noreferrer" data-store="kmong">크몽에서 DELUXE 고르기</a>
+      </article>
+      <article class="plan">
+        <h3><b>52주</b> <span>업데이트와 질문 3회</span></h3>
+        <div class="for"><p>설치와 세팅이 막힐 때 3회 물어볼 수 있고 업데이트도 1년 동안 열립니다.</p><i class="weeks" style="--n:52" aria-hidden="true"></i></div>
+        <p class="price"><b>99,000</b>원</p>
+        <a class="btn" href="https://kmong.com/gig/899460" target="_blank" rel="noopener noreferrer" data-store="kmong">크몽에서 PREMIUM 고르기</a>
+      </article>
+    </div>
+    <ul class="fine"><li>결제할 때 크몽 수수료 4.5%(부가세 포함)가 별도로 더해집니다.</li><li>기간은 코드를 넣고 구매자 전용 웹 페이지를 처음 연 날부터 세며, 끝나면 새 업데이트 글만 멈춥니다.</li><li>세 구성 모두 한 번만 결제하며 업데이트 기간이 끝나도 자동으로 다시 결제되지 않습니다.</li><li>2027년 2월 정식 출시 전에 사도 책과 작업 폴더, 업데이트 글을 기다리지 않고 씁니다.</li></ul>
+  </div>
+</section>
 </main>
 
-<footer class="b-foot" data-qa="foot">
-  <span>SYNK</span> <span class="b-foot-sep" aria-hidden="true">|</span> <span>문의 <a href="mailto:hello@synk.im">hello@synk.im</a></span> <span class="b-foot-sep" aria-hidden="true">|</span> <a href="/privacy/">개인정보 처리방침</a>
+<footer class="foot dark">
+  <div class="wrap">
+    <p class="foot-last">직접 만들어 볼 일이 생겼을 때 폴더 하나부터 시작합니다.</p>
+    <div class="foot-row"><span>유호 지음, SYNK 펴냄, 개정 1.3판</span><a href="mailto:hello@synk.im">hello@synk.im</a><a href="/privacy/">개인정보 처리방침</a><a href="https://synk.im/ai/manual/">구매하신 분의 웹북</a></div>
+  </div>
 </footer>
 
+<div class="bar" data-bar hidden><p><b>39,000원부터</b><span>전자책 PDF 84쪽</span></p><a class="btn" href="https://kmong.com/gig/899460" target="_blank" rel="noopener noreferrer" data-store="kmong">크몽에서 구매</a></div>
 <div class="sheet-scrim" data-close-checkout data-qa="scrim"></div>
 <aside class="sheet" id="checkout" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-qa="sheet" inert>
   <div class="sheet-head">
@@ -238,7 +381,10 @@
       <div class="ck-alert" data-qa="alert" role="alert" hidden><p data-qa="alert-text"></p><button type="button" class="ck-retry" data-qa="retry">다시 시도</button></div>
       <button type="submit" class="ck-pay" data-qa="pay"><span data-qa="pay-label">39,000원 주문 예약하기</span></button>
       <p class="ck-fine">PDF 내려받기와 웹북 로그인 전이라면 결제 후 7일 안에 전액 환불됩니다.</p>
-      
+      <div class="ck-stores" data-qa="sheet-stores">
+        <p class="ck-stores-lab">지금 바로 구매 가능한 공식 판매처</p>
+        <div class="ck-stores-links"><a class="b-store-link" data-qa="store-link" data-store="kmong" href="https://kmong.com/gig/899460" target="_blank" rel="noopener noreferrer"><span>크몽</span><span class="b-store-arr" aria-hidden="true">↗</span></a></div>
+      </div>
     </form>
     <div class="ck-result" data-qa="result" tabindex="-1" hidden></div>
   </div>
