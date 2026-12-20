@@ -68,7 +68,7 @@ export async function start(ctx) {
   const words = () => texts[S.lang];
   const T = (v) => v?.[S.lang] ?? v?.en ?? '';
 
-  await stylesheet(new URL('./story.css?v=1d6c5b19b3af', import.meta.url).href);
+  await stylesheet(new URL('./story.css?v=6772008dacdb', import.meta.url).href);
   document.body.classList.add('story');
   document.body.dataset.ep = ep;                       // 4화부터의 겉만 다르게 둘 때 쓴다(story.css)
 
