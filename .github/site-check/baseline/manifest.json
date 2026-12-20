@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-19T05:51:37.480Z",
- "commit": "df7a644b2d3c2103ba3cced45edc41a48ffa7b0a",
- "run": 50448429802,
+ "createdAt": "2026-12-20T09:20:59.090Z",
+ "commit": "b21ee07fe66e7a3a4703b377773a905becb2ab5e",
+ "run": 50604520489,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -2222,15 +2222,15 @@
   "/world/school/": {
    "desktop": {
     "file": "desktop/world~school.jpg",
-    "sha256": "ace261cdb107325fb74fbf314a32b913fea2ca5f07f5ad02a0af6e4bcebce7fb",
+    "sha256": "06252488912326d71e0c82f20c2199b82a5ad279211c40a89054ed2ca2c6c285",
     "cssHeight": 900,
-    "run": 49694341383
+    "run": 50604520489
    },
    "mobile": {
     "file": "mobile/world~school.jpg",
-    "sha256": "5fbbba2a44bfa439fcb511ee1d147f831d3c978cd461e1096211812b6566ad40",
+    "sha256": "2dda704c7f8cd8def52b3c155c07f363c4b2dbfb208ac66f156717d41314cbf0",
     "cssHeight": 844,
-    "run": 49694341383
+    "run": 50604520489
    }
   },
   "/world/seoul-arrival/": {
