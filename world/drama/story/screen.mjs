@@ -429,7 +429,7 @@ export async function start(ctx) {
     hideMic(); subs(null); panel(waiting(tx('loading')));
     let paper;
     try {
-      [paper] = await Promise.all([import('../s1/화면조각/지원서.mjs?v=a8db0e31ad62'), stylesheet(new URL('../s1/화면조각/조각.css?v=0de3d9b4ec05', import.meta.url).href, { must: true })]);
+      [paper] = await Promise.all([import('../s1/화면조각/지원서.mjs?v=177f766c5ca4'), stylesheet(new URL('../s1/화면조각/조각.css?v=0de3d9b4ec05', import.meta.url).href, { must: true })]);
     } catch {
       check(s);
       stop(() => words().stop.지원서못받음, { retry: () => location.reload() });   // 자리는 2번 장면 그대로다

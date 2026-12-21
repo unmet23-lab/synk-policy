@@ -819,7 +819,7 @@ async function bootStory() {
  S.step = 'boot';
  panel(h('div', { class: 'wait' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), tx('loading')));
  try {
-  const story = await import('./story/screen.mjs?v=305e07a87db1');
+  const story = await import('./story/screen.mjs?v=2254e0dbc993');
   await story.start({ ep: STORY, S, W, ui, h, tx, anim, panel, cardIn, subs, stageMode, slate, hideSlate, hideMic, orbMode, newScope, isScopeActive: live, sleep, choose, setProg, showTag, playUrl, followCues, soundBtn, mineBtn, takeById,
    line, meaningOf, meaningLang, syncDock, studentTurn, retakeResult, runTransfer, pickNote, coachSay, endingFix, planRevisit, newAttemptState, findDramaHost, openTrail, worldAnalysis, updateChip, reduceMotion });
  } catch (error) {
