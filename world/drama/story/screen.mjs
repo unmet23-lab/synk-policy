@@ -21,8 +21,8 @@
 //  · 학생의 이름과 나라는 화면에 그릴 때만 쓴다. 저장하거나 밖으로 보내지 않는다.
 //  · 소리와 사진은 아직 없을 수 있다(null). 소리가 없으면 글과 뜻을 보고 눌러 넘기고, 사진이 없으면 앞 사진을 그대로 둔다.
 //  · 다른 파일은 정적 import, import('…'), new URL('…', import.meta.url) 세 꼴로만 부른다(공개 빌드가 주소를 바꾼다).
-import { BRIDGES, OWN_LINES, branchOf, breakLines, cellKey, endsFormal, familyOff, fillLine, innerLine, itemFor, lineToRetry, myLines, newLineItem, offBranch, pickNewLines, promptOf, rawLines, readMs, roomModel, sceneLines, screensOf, sentenceWith, spokenLines, stillAt, stillBefore, timeScreens, weightOf } from './flow.mjs?v=9cc00aff102b';
-import { fan, sceneCount } from './lesson-shape.mjs?v=ce574e285c96';
+import { BRIDGES, OWN_LINES, branchOf, breakLines, cellKey, endsFormal, familyOff, fillLine, innerLine, itemFor, lineToRetry, myLines, newLineItem, offBranch, pickNewLines, promptOf, rawLines, readMs, roomModel, sceneLines, screensOf, sentenceWith, spokenLines, stillAt, stillBefore, timeScreens, weightOf } from './flow.mjs?v=8986f63c8ae4';
+import { fan, sceneCount } from './lesson-shape.mjs?v=f0ce1dc564e9';
 import { byWord, createLayer, createShots } from './views.mjs?v=258a7f8d5ea0';
 import { wordsOf } from './words.mjs?v=568098d4ebae';
 
@@ -79,7 +79,7 @@ export async function start(ctx) {
   const words = () => texts[S.lang];
   const T = (v) => v?.[S.lang] ?? v?.en ?? '';
 
-  await stylesheet(new URL('./story.css?v=21be1f47e3ca', import.meta.url).href);
+  await stylesheet(new URL('./story.css?v=cea0d72c234e', import.meta.url).href);
   document.body.classList.add('story');
   document.body.dataset.ep = ep;                       // 4화부터의 겉만 다르게 둘 때 쓴다(story.css)
 
