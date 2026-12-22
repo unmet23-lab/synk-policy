@@ -76,8 +76,8 @@
 <link rel="preload" href="fonts/SUIT-Variable.woff2?v=aa894a204d" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="hero-year-wide.webp?v=a58301fe9c" media="(min-width:901px)">
 <link rel="preload" as="image" href="hero-year-tall.webp?v=f21e51211a" media="(max-width:900px)">
-<link rel="stylesheet" href="page.css?v=5535ca8e73">
-<script type="module" src="book.mjs?v=7a9ae7fa9b"></script>
+<link rel="stylesheet" href="page.css?v=e8c4c8cc91">
+<script type="module" src="book.mjs?v=7adc703151"></script>
 <script type="module" src="book-ko.mjs?v=420aa97358"></script>
 </head>
 <body data-locale="ko" data-route="kmong" data-release="now" data-pack="year">
@@ -159,7 +159,7 @@
         <h3>AI가 만든 결과물은 만든 창 말고 다른 AI의 새 창에서 검사하세요.</h3>
         <p>이번 주 전자책 판매 페이지와 15초 제품 광고 시안을 만들며 같은 결과물을 두 방식으로 점검해 봤습니다. 초안을 만든 대화창에서 바로 「어색한 곳 찾아 줘」라고 물으면 AI는 자기가 쓴 논리를 그대로 따라가며 대체로 괜찮다고 넘겼습니다. 반대로 맥락이 전혀 없는 다른 AI의 새 대화창에 결과물만 붙여 넣고 「처음 보는 손님 입장에서 결제 전 멈칫하는 곳 세 가지만 짚어 줘」라고 묻자, 만든 쪽이 놓친 문구 혼란과 어려운 용어, 정보 중복이 첫 답변에서 바로 나왔습니다. 이 지적을 고친 뒤 다시 비교했을 때 5점에 머물던 구역이 8점까지 올라갔습니다. 중요한 글이나 상세페이지를 올리기 전에는 반드시 만든 창과 검사하는 창을 나누세요.</p>
         <p class="lab">안 내도 되는 AI 요금</p>
-        <h4>결과물이 아쉽다고 곧장 월 200달러 최상위 요금제로 올리기</h4>
+        <h4>결과물이 아쉽다고 곧장 가장 비싼 최상위 요금제로 올리기</h4>
         <p>한 대화창에서 계속 고치다 보면 문장이 점점 어색해지는데, 이때 모델이 부족해서 그렇다고 생각해 비싼 상위 요금제부터 결제하기 쉽습니다.</p>
         <p>요금제를 올리기 전에 지금 쓰는 무료나 기본 요금제 두 개(예: ChatGPT와 Gemini)를 만드는 창과 검사하는 창으로 나누어 써 보세요. 추가 비용 없이 결과물 완성도가 확 달라집니다.</p>
         <p class="lab">이번 주 레시피, 붙여 넣는 요청 문장</p>
@@ -342,57 +342,13 @@ dist/
     <button type="button" class="sheet-x" data-close-checkout data-qa="sheet-x" aria-label="닫기">×</button>
   </div>
   <div class="sheet-body" data-qa="sheet-body">
-    <form class="ck" id="ck" data-qa="checkout" novalidate>
-      <section class="ck-sec">
-        <h3 class="ck-lab" id="plan-h">구성 선택</h3>
-        <p class="ck-common" data-qa="common">공통 포함: 84쪽 전자책 PDF, 바로 쓰는 AI 작업&nbsp;폴더&nbsp;11종</p>
-        <div class="ck-opts" role="group" aria-labelledby="plan-h">
-          <button type="button" class="ck-opt" data-qa="opt" data-v="ai-manual-12w" aria-pressed="true"><span class="ck-opt-name">12주 주간 업데이트 포함</span><span class="ck-opt-sub">매주 월요일 AI 도구 추천 웹북 12주간 열람</span><span class="ck-opt-price num" data-price="ai-manual-12w">39,000원</span></button>
-          <button type="button" class="ck-opt" data-qa="opt" data-v="ai-manual-24w" aria-pressed="false"><span class="ck-opt-name">24주 주간 업데이트 포함</span><span class="ck-opt-sub">매주 월요일 AI 도구 추천 웹북 24주간 열람 <span class="ck-opt-save">(12주 추가, 19,000원 절약)</span></span><span class="ck-opt-price num" data-price="ai-manual-24w">59,000원</span></button>
-        </div>
-        <p class="ck-note">부가세 포함 가격입니다. 업데이트 기간이 끝나도 자동으로 결제되지 않습니다.</p>
-      </section>
-      <section class="ck-sec">
-        <h3 class="ck-lab" id="method-h">결제 수단</h3>
-        <div class="ck-methods" data-n="5" role="group" aria-labelledby="method-h">
-          <button type="button" class="ck-m" data-qa="method" data-v="card" aria-pressed="true">신용·체크카드</button>
-          <button type="button" class="ck-m" data-qa="method" data-v="tosspay" aria-pressed="false">토스페이</button>
-          <button type="button" class="ck-m" data-qa="method" data-v="kakaopay" aria-pressed="false">카카오페이</button>
-          <button type="button" class="ck-m" data-qa="method" data-v="naverpay" aria-pressed="false">네이버페이</button>
-          <button type="button" class="ck-m" data-qa="method" data-v="transfer" aria-pressed="false">계좌이체</button>
-        </div>
-      </section>
-      <section class="ck-sec ck-mail">
-        <label class="ck-lab" for="ck-email">받을 이메일</label>
-        <input class="ck-input" id="ck-email" name="email" data-qa="email" type="email" inputmode="email" autocomplete="email" maxlength="254" spellcheck="false" aria-describedby="ck-email-hint ck-email-err" required>
-        <p class="ck-err" id="ck-email-err" data-qa="err-email" role="alert" hidden>받을 이메일 주소를 확인해 주세요.</p>
-        <p class="ck-hint" id="ck-email-hint">전자책 PDF, 작업 폴더 링크, 전용 웹북 비밀번호, 영수증을 이 메일로 보내 드립니다.</p>
-      </section>
-      <section class="ck-sec ck-proof">
-        <h3 class="ck-lab" id="proof-h">증빙</h3>
-        <div class="ck-proof-row" role="group" aria-labelledby="proof-h">
-          <button type="button" class="ck-pf" data-qa="proof" data-v="cash" aria-pressed="true">현금영수증</button>
-          <button type="button" class="ck-pf" data-qa="proof" data-v="biz" aria-pressed="false">사업자 지출증빙</button>
-          <button type="button" class="ck-pf" data-qa="proof" data-v="none" aria-pressed="false">발급 안 함</button>
-        </div>
-        <input class="ck-input ck-proof-no" id="ck-proof-no" data-qa="proof-no" inputmode="numeric" autocomplete="off" maxlength="32" aria-labelledby="proof-h" placeholder="휴대폰 번호 또는 사업자등록번호 (선택)">
-        <p class="ck-err" data-qa="err-proof" role="alert" hidden>증빙 번호는 숫자와 하이픈(-)만 적어 주세요.</p>
-      </section>
-      <dl class="ck-sum">
-        <div class="ck-sum-tax"><dt>공급가액</dt><dd class="num" data-qa="supply">35,455원</dd></div>
-        <div class="ck-sum-tax"><dt>부가세</dt><dd class="num" data-qa="vat">3,545원</dd></div>
-        <div class="ck-total"><dt>결제 금액 <small>부가세 포함</small></dt><dd class="num" data-qa="price">39,000원</dd></div>
-      </dl>
-      <label class="ck-agree"><input type="checkbox" id="ck-agree" data-qa="agree" aria-describedby="ck-agree-err"><span class="ck-agree-t"><span class="ck-agree-i">PDF를 내려받거나 전용 웹북 비밀번호로 로그인하면 환불이 제한됩니다.</span><span class="ck-agree-i">결제와 발송을 위한 개인정보 수집에 동의합니다.</span></span></label>
-      <p class="ck-err" id="ck-agree-err" data-qa="err-agree" role="alert" hidden>동의 항목에 체크해 주셔야 진행할 수 있습니다.</p>
+    <div class="ck" id="ck">
       <div class="ck-alert" data-qa="alert" role="alert" hidden><p data-qa="alert-text"></p><button type="button" class="ck-retry" data-qa="retry">다시 시도</button></div>
-      <button type="submit" class="ck-pay" data-qa="pay"><span data-qa="pay-label">39,000원 주문 예약하기</span></button>
-      <p class="ck-fine">PDF 내려받기와 웹북 로그인 전이라면 결제 후 7일 안에 전액 환불됩니다.</p>
       <div class="ck-stores" data-qa="sheet-stores">
         <p class="ck-stores-lab">지금 바로 구매 가능한 공식 판매처</p>
         <div class="ck-stores-links"><a class="b-store-link" data-qa="store-link" data-store="kmong" href="https://kmong.com/gig/899460" target="_blank" rel="noopener noreferrer"><span>크몽</span><span class="b-store-arr" aria-hidden="true">↗</span></a></div>
       </div>
-    </form>
+    </div>
     <div class="ck-result" data-qa="result" tabindex="-1" hidden></div>
   </div>
 </aside>
