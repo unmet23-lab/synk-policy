@@ -24,7 +24,7 @@
 import { BRIDGES, OWN_LINES, branchOf, breakLines, cellKey, endsFormal, familyOff, fillLine, innerLine, itemFor, lineToRetry, myLines, newLineItem, offBranch, pickNewLines, promptOf, rawLines, readMs, roomModel, sceneLines, screensOf, sentenceWith, spokenLines, stillAt, stillBefore, timeScreens, weightOf } from './flow.mjs?v=ec060039fee8';
 import { fan, sceneCount } from './lesson-shape.mjs?v=f0ce1dc564e9';
 import { byWord, createLayer, createShots } from './views.mjs?v=258a7f8d5ea0';
-import { wordsOf } from './words.mjs?v=62d3369daedd';
+import { wordsOf } from './words.mjs?v=0fd160a60f53';
 
 // 화마다 한 줄. n은 화 번호, presentations는 한 판의 보임 수(이야기 장면의 내 줄 + 다시 하기 1 + 처음 보는 대사 2), lesson은 강의를 받는 길이다.
 // 강의 주소는 글자 그대로 적는다: 개발 서버와 공개 빌드가 이 줄에서 파일 이름을 읽는다.
@@ -136,8 +136,8 @@ export async function start(ctx) {
     if (link) return h('a', { class: cls, data: { go: 'road' }, href: '../?seoul=road', target: '_top' }, tx('toRoad'));
     return button(cls, 'road', roadLabel(), leave);
   }
-  // 6화부터 8화는 돌아갈 화면의 이름을 그대로 부른다(진도 기록 내길이름): 8화를 마쳤으면 내 일정, 그 전에는 문의 일정. 5화까지는 내 길(12-22 범위)
-  const NAMED = ['s1e06', 's1e07', 's1e08'].includes(ep);
+  // 5화부터 8화는 돌아갈 화면의 이름을 그대로 부른다(진도 기록 내길이름): 8화를 마쳤으면 내 일정, 합격했으면 문의 일정, 합격 전이면 내 길. 4화까지는 내 길(12-22 범위)
+  const NAMED = ['s1e05', 's1e06', 's1e07', 's1e08'].includes(ep);
   const roadLabel = () => { const w = words().toRoad; return !NAMED ? tx('toRoad') : run.road === '내 일정' ? w.mine : run.door ? w[run.door] : tx('toRoad'); };
   function leave() { try { host.road(); } catch { changed(); } }
 
