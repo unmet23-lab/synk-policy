@@ -302,3 +302,44 @@ test('course QR rejects a broken entry, a wrong or absent redirect, a bad respon
     await assert.rejects(openCheckedPage(page, site, '/tea5286/', error.name ? 1500 : 10000), error);
   }
 });
+
+// The printed book has its own QR entry. It must not be satisfied by the course library.
+const bookEntry = readFileSync(new URL('../../tea5286/book/index.html', import.meta.url), 'utf8');
+const bookLibrary = '<header><h1>내 가게에 맞춘 무료 AI <b style="display:block">독자 자료실</b></h1></header><main></main>';
+const bookTarget = qrTarget + 'book/';
+async function bookPage(t, {entry = bookEntry, sourceStatus = 200, status = 200, landing = bookLibrary, javaScriptEnabled = true} = {}) {
+  const page = await browser.newPage({javaScriptEnabled});
+  t.after(() => page.close());
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === site && url.pathname === '/tea5286/book/')
+      return route.fulfill({status: sourceStatus, contentType: 'text/html; charset=utf-8', body: entry});
+    if (url.href === bookTarget)
+      return route.fulfill({status, contentType: 'text/html; charset=utf-8', body: landing});
+    return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: library});
+  });
+  return page;
+}
+
+test('book QR waits for its own reader library with JavaScript enabled or disabled', async t => {
+  for (const javaScriptEnabled of [true, false]) {
+    const page = await bookPage(t, {javaScriptEnabled});
+    const result = await openCheckedPage(page, site, '/tea5286/book/?from=print', 10000);
+    assert.equal(result.url(), bookTarget);
+    assert.equal(page.url(), bookTarget);
+  }
+});
+
+test('book QR rejects a broken entry, the course library, an absent redirect, a bad response and a wrong title', async t => {
+  for (const [options, error] of [
+    [{sourceStatus: 404, entry: 'missing'}, /HTTP 404/],
+    [{entry: qrEntry}, {name: 'TimeoutError'}],
+    [{entry: bookLibrary}, {name: 'TimeoutError'}],
+    [{status: 404}, /HTTP 404/],
+    [{landing: '<h1 hidden>내 가게에 맞춘 무료 AI 독자 자료실</h1>'}, /visible book reader library/],
+    [{landing: library}, /visible book reader library/],
+  ]) {
+    const page = await bookPage(t, options);
+    await assert.rejects(openCheckedPage(page, site, '/tea5286/book/', error.name ? 1500 : 10000), error);
+  }
+});

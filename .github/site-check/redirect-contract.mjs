@@ -13,19 +13,25 @@ const profileLinks = Object.freeze({
   '/tvn/': ['/lab/?from=p-lab-vn-tiktok', '/korean/?from=p-lab-vn-tiktok'],
 });
 
+// Printed QR codes have fixed destinations. Each one must arrive at its own library title.
+const qrLinks = Object.freeze({
+  '/tea5286/': {target: 'https://synk.im/ai/r/d0279a3339a348/', heading: 'h1#doc-title', title: 'AI 실무 자료실', name: 'AI course library'},
+  '/tea5286/book/': {target: 'https://synk.im/ai/r/d0279a3339a348/book/', heading: 'h1', title: '내 가게에 맞춘 무료 AI 독자 자료실', name: 'book reader library'},
+});
+
 // Both internal aliases and their destinations stay in the page and visual checks.
 // The first load can precede an asynchronous redirect or an immediate meta refresh.
 export async function openCheckedPage(page, base, route, timeout = 90000) {
   const source = new URL(base + route);
-  const classroom = source.pathname === '/tea5286/';
+  const qr = qrLinks[source.pathname];
   const profile = profileLinks[source.pathname];
-  if (!profile && !classroom && source.pathname !== '/genie/') {
+  if (!profile && !qr && source.pathname !== '/genie/') {
     return page.goto(source.href, {waitUntil: 'load', timeout});
   }
 
-  // The QR code has a fixed destination. Only the Motif redirect forwards the suffix.
-  const target = new URL(profile?.at(-1) || (classroom ? 'https://synk.im/ai/r/d0279a3339a348/' : '/shift/motif/'), source);
-  if (!classroom && !profile) {
+  // Only the Motif redirect forwards the suffix.
+  const target = new URL(profile?.at(-1) || qr?.target || '/shift/motif/', source);
+  if (!qr && !profile) {
     target.search = source.search;
     target.hash = source.hash;
   }
@@ -73,10 +79,10 @@ export async function openCheckedPage(page, base, route, timeout = 90000) {
       }
       return arrival;
     }
-    const heading = page.locator(classroom ? 'h1#doc-title' : 'main h1').first();
-    const text = await heading.isVisible() ? (await heading.innerText({timeout})).trim() : '';
-    if (page.url() !== target.href || !text || (classroom && text !== 'AI 실무 자료실')) {
-      throw new Error(classroom ? 'Expected the visible AI course library heading' : 'Expected the visible Motif heading at /shift/motif/');
+    const heading = page.locator(qr?.heading || 'main h1').first();
+    const text = await heading.isVisible() ? (await heading.innerText({timeout})).replace(/\s+/g, ' ').trim() : '';
+    if (page.url() !== target.href || !text || (qr && text !== qr.title)) {
+      throw new Error(qr ? `Expected the visible ${qr.name} heading` : 'Expected the visible Motif heading at /shift/motif/');
     }
     return arrival;
   } finally {
