@@ -23,8 +23,8 @@
 //  · 다른 파일은 정적 import, import('…'), new URL('…', import.meta.url) 세 꼴로만 부른다(공개 빌드가 주소를 바꾼다).
 import { BRIDGES, OWN_LINES, branchOf, breakLines, cellKey, endsFormal, familyOff, fillLine, innerLine, itemFor, lineToRetry, myLines, newLineItem, offBranch, pickNewLines, promptOf, rawLines, readMs, roomModel, sceneLines, screensOf, sentenceWith, spokenLines, stillAt, stillBefore, timeScreens, weightOf } from './flow.mjs?v=ec060039fee8';
 import { fan, sceneCount } from './lesson-shape.mjs?v=f0ce1dc564e9';
-import { byWord, createLayer, createShots } from './views.mjs?v=258a7f8d5ea0';
-import { wordsOf } from './words.mjs?v=0fd160a60f53';
+import { byWord, createLayer, createShots } from './views.mjs?v=bce2509fe3f3';
+import { wordsOf } from './words.mjs?v=1d1d29e5416e';
 
 // 화마다 한 줄. n은 화 번호, presentations는 한 판의 보임 수(이야기 장면의 내 줄 + 다시 하기 1 + 처음 보는 대사 2), lesson은 강의를 받는 길이다.
 // 강의 주소는 글자 그대로 적는다: 개발 서버와 공개 빌드가 이 줄에서 파일 이름을 읽는다.
@@ -79,7 +79,7 @@ export async function start(ctx) {
   const words = () => texts[S.lang];
   const T = (v) => v?.[S.lang] ?? v?.en ?? '';
 
-  await stylesheet(new URL('./story.css?v=cea0d72c234e', import.meta.url).href);
+  await stylesheet(new URL('./story.css?v=0828ff1f9a54', import.meta.url).href);
   document.body.classList.add('story');
   document.body.dataset.ep = ep;                       // 4화부터의 겉만 다르게 둘 때 쓴다(story.css)
 
@@ -136,9 +136,8 @@ export async function start(ctx) {
     if (link) return h('a', { class: cls, data: { go: 'road' }, href: '../?seoul=road', target: '_top' }, tx('toRoad'));
     return button(cls, 'road', roadLabel(), leave);
   }
-  // 5화부터 8화는 돌아갈 화면의 이름을 그대로 부른다(진도 기록 내길이름): 8화를 마쳤으면 내 일정, 합격했으면 문의 일정, 합격 전이면 내 길. 4화까지는 내 길(12-22 범위)
-  const NAMED = ['s1e05', 's1e06', 's1e07', 's1e08'].includes(ep);
-  const roadLabel = () => { const w = words().toRoad; return !NAMED ? tx('toRoad') : run.road === '내 일정' ? w.mine : run.door ? w[run.door] : tx('toRoad'); };
+  // 끝 단추는 돌아갈 화면의 이름을 그대로 부른다(진도 기록 내길이름): 8화를 마쳤으면 내 일정, 합격했으면 문의 일정, 합격 전이면 내 길. 합격한 뒤 앞 화를 다시 할 때도 같다(12-22)
+  const roadLabel = () => { const w = words().toRoad; return run.road === '내 일정' ? w.mine : run.door ? w[run.door] : tx('toRoad'); };
   function leave() { try { host.road(); } catch { changed(); } }
 
   /* ── 차례의 테두리 ── */
