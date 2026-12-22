@@ -22,7 +22,7 @@ const SPRITES = {
   snacks: ['prop-snacks', 256, 256, 21, 18, 215, 222], paper: ['prop-paper', 256, 256, 16, 30, 224, 198],
   cake: ['prop-cake', 256, 256, 17, 18, 223, 217], ribbon: ['prop-ribbon', 256, 256, 16, 31, 221, 195],
   flowers: ['prop-flowers', 256, 256, 39, 18, 178, 222], letter: ['prop-letter', 256, 256, 16, 48, 224, 162],
-  yuzu: ['yuzu-body', 1024, 1024, 313, 369, 391, 613], noya: ['noya-body', 1024, 1024, 257, 280, 438, 702],
+  yuzu: ['yuzu-body', 1024, 1024, 315, 342, 379, 640], noya: ['noya-body', 1024, 1024, 257, 280, 438, 702],
   teacher: ['teacher', 1024, 1536, 0, 14, 1012, 1498],
 };
 export const sprite = (id) => SPRITES[id];
