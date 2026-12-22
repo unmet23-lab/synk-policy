@@ -16,7 +16,7 @@
 <link rel="preload" href="/assets/v13/fonts/SUIT.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="color-scheme" content="only light">
 <link rel="stylesheet" href="/assets/v13/lando.css?v=1a1c635766de">
-<link rel="stylesheet" href="/assets/v13/home.css?v=1aae5c0c0071">
+<link rel="stylesheet" href="/assets/v13/home.css?v=66a3a5a872c0">
 <script type="module" src="/assets/v10/visit-count.js?v=37cff7e301e4"></script>
 <script type="module" src="/social-conversion.js?v=07c3d1bb5c11"></script>
 <script>(()=>{const a=document.documentElement.lang==='en'?'/en':'',m={'#atlas':a+'/founder/#atlas','#principles':a+'/founder/#principle','#philosophy':a+'/founder/#principle','#drama':a+'/korean/','#founder':a+'/founder/','#founder-quote':a+'/founder/','#platform':a?'/en/shift/#platform':'/shift/solio/#platform','#platform-get':a?'/en/shift/#platform':'/shift/solio/#platform'},go=()=>{const t=m[location.hash];if(t)location.replace(t)};go();addEventListener('hashchange',go);let moved=0;for(const e of ['wheel','touchstart','keydown','pointerdown'])addEventListener(e,()=>{moved=1},{passive:true,once:true});const settle=()=>{if(moved||!location.hash)return;let id;try{id=decodeURIComponent(location.hash.slice(1))}catch(e){return}const el=document.getElementById(id);if(el&&!el.closest('dialog'))el.scrollIntoView({block:'start',behavior:'instant'})};addEventListener('load',()=>{for(const ms of [0,400,1000,1800,2800])setTimeout(settle,ms)})})()</script>
@@ -113,8 +113,10 @@
   <a href="/en/entertainment/artist/#characters">
     <div class="pals-bar"><div class="pals-bar-in"><h2 class="pals-name" id="pals-t">Original Characters</h2><i class="pals-go" aria-hidden="true">→</i></div></div>
     <div class="pals-frame">
-      <img class="pals-walk" src="/assets/v13/img/originals-walk-20261219.webp" alt="SYNK original characters walking in a line" width="2000" height="1126" decoding="async">
-      <img class="pals-selfie" src="/assets/v13/img/originals-selfie-20261219.webp" alt="SYNK original characters taking a selfie together" width="1600" height="900" decoding="async">
+      <picture class="pals-pic">
+        <source media="(max-width: 760px)" srcset="/assets/v13/img/originals-selfie-20261219.webp" width="1600" height="900">
+        <img class="pals-walk" src="/assets/v13/img/originals-walk-20261219.webp" alt="SYNK original characters together" width="2000" height="1126" decoding="async">
+      </picture>
     </div>
   </a>
 </section>
