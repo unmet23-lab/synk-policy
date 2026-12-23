@@ -185,7 +185,7 @@ export async function runAxe(page, axeSource) {
 // 윗면을 비교한다. 다른 캔버스와 외부 프레임에는 종전대로 가림막을 씌운다.
 async function captureLayers(page, route) {
   const backdrop = /^\/path\/(airport|cafe|kbeauty|medical|startup|trade|workday)\/$/.test(route)
-    ? '#stage' : route === '/world/subway-rush/' ? '#gl' : null;
+    ? '#stage' : route === '/world/subway-rush/' ? '#gl' : route === '/calm/' ? '.stage' : null;
   const canvas = backdrop ? `canvas:not(${backdrop})` : 'canvas';
   const innerMasks = [];
   let frame = 'iframe', layerError = null;
