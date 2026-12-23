@@ -372,7 +372,7 @@ var OFFICIAL_LINKS = [
     summary: { ko: "한국 유학 공식 안내 사이트예요. 세부 조건은 원문에서 직접 확인하세요.", en: "Official guide to studying in Korea. Check details on the original site." },
     source: "official",
     url: "https://www.studyinkorea.go.kr/",
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     summaryOnly: true
   },
   {
@@ -382,7 +382,7 @@ var OFFICIAL_LINKS = [
     summary: { ko: "고용과 채용 관련 공공 서비스예요. PATH와 연동되어 있지 않아요.", en: "Public employment service. Not connected to PATH." },
     source: "official",
     url: "https://www.work24.go.kr/",
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     summaryOnly: true
   },
   {
@@ -392,7 +392,7 @@ var OFFICIAL_LINKS = [
     summary: { ko: "외국인 체류 관련 공공 안내예요. 본인 상황은 원문과 공식 문의로 확인하세요.", en: "Public information on stay in Korea for foreign nationals. Confirm your case via the original source and official inquiry." },
     source: "official",
     url: "https://www.hikorea.go.kr/",
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     summaryOnly: true
   }
 ];
@@ -5102,13 +5102,13 @@ var KVAC_D4 = Object.freeze({
   url: "https://www.visaforkorea.mn/ko/korean-language-trainee-d-4-1"
 });
 var RULES = Object.freeze([
-  { id: "finance-d2-local", kind: "finance", visa: "D-2", region: "local", won: 16e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-22" },
-  { id: "finance-d2-metro", kind: "finance", visa: "D-2", region: "metro", won: 2e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-22" },
-  { id: "finance-d4-local", kind: "finance", visa: "D-4", region: "local", won: 8e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-22" },
-  { id: "finance-d4-metro", kind: "finance", visa: "D-4", region: "metro", won: 1e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-22" },
+  { id: "finance-d2-local", kind: "finance", visa: "D-2", region: "local", won: 16e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-24" },
+  { id: "finance-d2-metro", kind: "finance", visa: "D-2", region: "metro", won: 2e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-24" },
+  { id: "finance-d4-local", kind: "finance", visa: "D-4", region: "local", won: 8e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-24" },
+  { id: "finance-d4-metro", kind: "finance", visa: "D-4", region: "metro", won: 1e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-24" },
   // 몽골에서 신청할 때 잔고 증명서를 내는 방법. 대조에는 쓰지 않고 재정 칸 아래 안내로 보인다.
-  { id: "finance-proof-mn-d2", kind: "finance-proof", visa: "D-2", issuedWithinDays: 14, heldDays: 30, status: "in-force", basis: "2026-11-21", source: KVAC_D2, checkedAt: "2026-12-22" },
-  { id: "finance-proof-mn-d4", kind: "finance-proof", visa: "D-4", issuedWithinDays: 14, heldDays: 30, status: "in-force", basis: "2026-11-21", source: KVAC_D4, checkedAt: "2026-12-22" },
+  { id: "finance-proof-mn-d2", kind: "finance-proof", visa: "D-2", issuedWithinDays: 14, heldDays: 30, status: "in-force", basis: "2026-11-21", source: KVAC_D2, checkedAt: "2026-12-24" },
+  { id: "finance-proof-mn-d4", kind: "finance-proof", visa: "D-4", issuedWithinDays: 14, heldDays: 30, status: "in-force", basis: "2026-11-21", source: KVAC_D4, checkedAt: "2026-12-24" },
   // 계획 발표: 대조에는 쓰지 않고 안내 글로만 보인다. 시행일이 정해지면 in-force 규칙으로 바꾼다.
   { id: "finance-topik4-waiver", kind: "finance-waiver", topik: 4, status: "announced", basis: "2026-10-07", source: MOJ_2026, checkedAt: "2026-12-19" }
 ].map(Object.freeze));
@@ -5179,7 +5179,7 @@ function annualizeWon(won2, period, { semestersPerYear, paidSemesters } = {}) {
   }
   return won2 * count;
 }
-var MNT_RATE = Object.freeze({ perWon: 2.72, rateDate: "2026-12-21", source: Object.freeze({ title: L2("몽골은행 공식 환율", "Bank of Mongolia official exchange rate"), url: "https://www.mongolbank.mn/en/currency-rates" }) });
+var MNT_RATE = Object.freeze({ perWon: 2.71, rateDate: "2026-12-23", source: Object.freeze({ title: L2("몽골은행 공식 환율", "Bank of Mongolia official exchange rate"), url: "https://www.mongolbank.mn/en/currency-rates" }) });
 var MNT_STALE_DAYS = 14;
 var MNT_PER_WON_RANGE = Object.freeze([1, 6]);
 function mntRateAt(rate, now = /* @__PURE__ */ new Date()) {
@@ -5405,7 +5405,7 @@ var PROGRAMS = Object.freeze([
       letter: L2("대학이 잔고증명서를 확인한 뒤에 줘요.", "Issued after the university checks your bank balance certificate.")
     }),
     accreditation: accredited("certified"),
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     postedAt: "2026-11-21",
     source: { title: L2("원광대학교 2027학년도 1학기(3월) 외국인 학부 신(편)입학 모집요강", "Wonkwang University, Spring 2027 undergraduate international admissions guide"), url: "https://ipsi.wku.ac.kr/detail.do?menuurl=qBExJT7yxTZkr1QAFxkj1g%3D%3D&board_seq=9786" }
   },
@@ -5458,7 +5458,7 @@ var PROGRAMS = Object.freeze([
       start: L2("개강하고 7일 안에 한국에 들어오지 못하면 등록이 취소돼요(전쟁 같은 특별한 경우는 빼고).", "If you cannot enter Korea within 7 days of the first class, your registration is cancelled (except in special cases such as war).")
     }),
     accreditation: accredited("certified"),
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     postedAt: "2026-11-21",
     source: { title: L2("2027학년도 원광대학교 한국문화교육센터 모집요강", "Wonkwang University Korean Culture Education Center admissions guide, 2027"), url: "https://kocult.wku.ac.kr/?page_id=842" }
   },
@@ -5511,7 +5511,7 @@ var PROGRAMS = Object.freeze([
       letter: L2("등록금과 재정 서류를 확인한 뒤 차례로 보내 줘요.", "Sent in turn after your tuition and financial documents are checked.")
     }),
     accreditation: accredited("certified"),
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     postedAt: "2026-11-21",
     source: { title: L2("2027학년도 전주대학교 전기 외국인 신 · 편입학 특별전형 모집요강", "Jeonju University, Spring 2027 international admissions guide"), url: "https://www.jj.ac.kr/global/admission/guidelines.do" }
   }
@@ -6666,7 +6666,7 @@ var JBNU_UG = freeze({
   source: freeze({ title: L3("전북대학교 2027학년도 전기 학부 외국인특별전형 모집요강", "Jeonbuk National University, Spring 2027 undergraduate international admissions guide"), url: "https://ioffice.jbnu.ac.kr/bbs/ioffice/5310/401304/artclView.do" }),
   id: "docs-jbnu-ug",
   intake: "2027-spring",
-  checkedAt: "2026-12-22",
+  checkedAt: "2026-12-24",
   term: L3("2027학년도 전기 요강 기준", "Based on the Spring 2027 guide"),
   ask: L3("전북대 국제협력과(admissionu@jbnu.ac.kr, 요강 15쪽)", "JBNU Office of International Affairs (admissionu@jbnu.ac.kr, guide p. 15)"),
   // 공개허용: 대학이 공개 요강에 적은 입학 업무 연락처
@@ -6725,7 +6725,7 @@ var JBNU_LANG = freeze({
   source: freeze({ title: L3("전북대학교 한국어학당 입학신청 · 제출서류", "Jeonbuk National University Korean Language Institute: application and documents"), url: "https://wz3.jbnu.ac.kr/lec_korean/10899/subview.do" }),
   id: "docs-jbnu-lang",
   intake: "2027-spring",
-  checkedAt: "2026-12-22",
+  checkedAt: "2026-12-24",
   term: L3("2027 봄학기 접수 기준(학당 누리집)", "Based on the spring 2027 intake (institute pages)"),
   how: L3("온라인으로 접수하고 서류는 스캔해서 올려요. 전형료는 70,000원이에요(2027년 봄학기부터 오른 금액). 낸 서류와 전형료는 돌려주지 않아요.", "Apply online and upload scanned documents. The application fee is ₩70,000 (raised from spring 2027). Documents and the fee are not returned."),
   howShort: L3("온라인으로 접수하고 서류는 스캔해서 올려요.", "Apply online and upload scanned documents."),
@@ -6751,7 +6751,7 @@ var WKU_UG = freeze({
   source: freeze({ title: L3("원광대학교 2027학년도 1학기(3월) 외국인 학부 신(편)입학 모집요강(안)", "Wonkwang University, Spring 2027 undergraduate international admissions guide (draft)"), url: "https://ipsi.wku.ac.kr/detail.do?menuurl=qBExJT7yxTZkr1QAFxkj1g%3D%3D&board_seq=9786" }),
   id: "docs-wku-ug",
   intake: "2027-spring",
-  checkedAt: "2026-12-22",
+  checkedAt: "2026-12-24",
   term: L3("2027학년도 1학기 요강 기준", "Based on the Spring 2027 guide"),
   ask: L3("원광대 국제교류과(063-850-5843, 요강 문의처)", "Wonkwang University Office of International Affairs (+82-63-850-5843, from the guide)"),
   how: L3("요강에 적힌 접수 방법은 국제교류과 방문과 우편이에요. 전형료는 100,000원이고 돌려주지 않아요.", "The guide lists two ways to submit: in person or by post to the Office of International Affairs. The fee is ₩100,000 and is not refunded."),
@@ -6796,7 +6796,7 @@ var WKU_LANG = freeze({
   source: freeze({ title: L3("2027학년도 원광대학교 한국문화교육센터 모집요강", "Wonkwang University Korean Culture Education Center admissions guide, 2027"), url: "https://kocult.wku.ac.kr/?page_id=842" }),
   id: "docs-wku-lang",
   intake: "2027-spring",
-  checkedAt: "2026-12-22",
+  checkedAt: "2026-12-24",
   term: L3("2027학년도 요강의 봄학기 일정", "Spring term dates from the 2027 guide"),
   ask: L3("원광대 한국문화교육센터(063-850-5504, 요강 문의처)", "Wonkwang University Korean Culture Education Center (+82-63-850-5504, from the guide)"),
   how: L3("원본과 사본을 나눠 우편이나 방문으로 내요. 전형료 · 교재비는 100,000원이고 처음 입학할 때 한 번 내요.", "Submit originals and copies by post or in person. The application and textbook fee of ₩100,000 is paid once, at first entry."),
@@ -6822,7 +6822,7 @@ var JJ_UG = freeze({
   source: freeze({ title: L3("2027학년도 전주대학교 전기 외국인 신 · 편입학 특별전형 모집요강", "Jeonju University, Spring 2027 international admissions guide"), url: "https://www.jj.ac.kr/global/admission/guidelines.do" }),
   id: "docs-jj-ug",
   intake: "2027-spring",
-  checkedAt: "2026-12-22",
+  checkedAt: "2026-12-24",
   term: L3("2027학년도 전기 요강 기준", "Based on the Spring 2027 guide"),
   how: L3("oia.jj.ac.kr에서 온라인 원서를 내고 서류와 면접 동영상을 올린 뒤, 서류는 기한까지 국제교육관에 도착하게 보내요. 이메일로는 받지 않아요. 전형료는 120,000원이에요.", "Apply online at oia.jj.ac.kr and upload the documents and interview video, then send the documents so they arrive at the International Education Center by the deadline. Email is not accepted. The fee is ₩120,000."),
   howShort: L3("온라인으로 접수하고 서류는 대학으로 보내요.", "Apply online, then send the documents to the university."),
@@ -6900,7 +6900,7 @@ var VISA_DOCS = freeze({
     id: "docs-visa-d2",
     name: L3("유학(D-2)", "Student (D-2)"),
     source: KVAC_D22,
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     rules: [VISA_PLACE.rule, VISA_TRANSLATION],
     place: VISA_PLACE,
     docs: [
@@ -6920,7 +6920,7 @@ var VISA_DOCS = freeze({
     id: "docs-visa-d4-1",
     name: L3("어학연수(D-4-1)", "Language trainee (D-4-1)"),
     source: KVAC_D42,
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     rules: [VISA_PLACE.rule, VISA_TRANSLATION],
     place: VISA_PLACE,
     docs: [
@@ -7019,10 +7019,10 @@ var POSTS = Object.freeze([
     id: "topik-mn-2026-results",
     channel: "topik",
     status: "official",
-    title: L4("몽골에서 본 하반기 TOPIK 성적은 12월에 나와요", "Scores from the autumn TOPIK tests in Mongolia come out in December"),
+    title: L4("2026년 하반기 몽골 TOPIK 성적 발표 일정", "TOPIK score release schedule for Mongolia, second half of 2026"),
     points: [
-      L4("PBT 제108회(10월 18일 시험) 성적 발표일은 12월 10일이었어요. 제109회(11월 15일 시험) 성적은 12월 22일에 나와요.", "PBT round 108 (tested Oct 18) results were scheduled for Dec 10. Round 109 (tested Nov 15) results come out on Dec 22."),
-      L4("IBT 제16회(11월 28일 시험, 몽골국립대학교) 성적은 12월 18일에 나와요.", "IBT round 16 (tested Nov 28 at the National University of Mongolia) results come out on Dec 18."),
+      L4("PBT 제108회(10월 18일 시험) 성적 발표 예정일은 12월 10일, 제109회(11월 15일 시험)는 12월 22일이었어요.", "Scores for PBT round 108 (October 18) were scheduled for December 10 and those for round 109 (November 15) for December 22."),
+      L4("IBT 제16회(11월 28일 몽골국립대학교 시험) 성적 발표 예정일은 12월 18일이었어요.", "Scores for IBT round 16 (November 28 at the National University of Mongolia) were scheduled for December 18."),
       L4("TOPIK 성적은 성적 발표일로부터 2년 동안 유효해요.", "TOPIK scores are valid for two years from the results date.")
     ],
     source: { title: L4("TOPIK 누리집 시험 일정", "TOPIK official test schedule"), url: "https://www.topik.go.kr/TWGUID/TWGUID0020.do?searchGubun=ALL" },
@@ -7041,11 +7041,11 @@ var POSTS = Object.freeze([
     id: "topik-2027-plan",
     channel: "topik",
     status: "official",
-    title: L4("2027년 TOPIK 일정이 나왔어요. 몽골 회차는 1월에 공지돼요", "2027 TOPIK dates are out. Mongolia rounds will be announced in January"),
+    title: L4("2027년 TOPIK, 몽골과 한국의 접수일을 구분해 주세요", "2027 TOPIK registration dates differ in Mongolia and Korea"),
     points: [
       L4("2027년에는 PBT가 제110회부터 제115회까지 여섯 번, IBT가 제17회부터 제22회까지 여섯 번 열려요(교육부 공고 제2026-419호).", "In 2027 there are six PBT rounds (110–115) and six IBT rounds (17–22), under Ministry of Education notice 2026-419."),
-      L4("몽골에서 어느 회차를 여는지와 몽골 접수 기간은 아직 공지되지 않았어요. 국외 PBT 시행 국가와 접수처는 2027년 1월 중 TOPIK 누리집에 올라와요.", "Which rounds run in Mongolia, and when registration opens there, has not been announced. Overseas PBT countries and registration offices will be posted on the TOPIK site in January 2027."),
-      L4("몽골 접수 기간은 한국 국내와 달라요. 2026년 제109회는 몽골 접수가 8월 17~21일, 국내 접수가 9월 1~7일이었어요. 몽골에서는 topik.mn에서 접수해요.", "Registration in Mongolia runs on different dates from Korea. For round 109 in 2026, Mongolia took registrations Aug 17–21 while Korea took them Sep 1–7. In Mongolia you register at topik.mn.")
+      L4("몽골 PBT는 현지 시행처인 topik.mn의 시험 일정과 접수 공지를 확인해 주세요.", "For the Mongolia PBT, please check the exam schedule and registration notices from the local organizer at topik.mn."),
+      L4("제111회 PBT 한국 국내 접수는 2027년 1월 26일부터 2월 1일까지예요. 이 기간은 몽골 접수에 적용되지 않아요.", "Registration for PBT round 111 in Korea runs from January 26 to February 1, 2027. These dates apply only to tests in Korea.")
     ],
     source: { title: L4("TOPIK 누리집 「2027년 한국어능력시험 시행계획 공고」", "TOPIK site: 2027 TOPIK administration plan"), url: "https://www.topik.go.kr/TWINFO/TWINFO0011.do?bbsId=BBSMSTR00076&nttId=140003" },
     checkedAt: "2026-12-22",
@@ -7065,14 +7065,8 @@ var POSTS = Object.freeze([
         "제110회 TOPIK은 2027년 1월 10일 일요일에 한국에서 열려요. 접수는 2026년 12월 14일 16시에 끝났고 추가 접수는 없어요. 성적은 2027년 2월 4일 15시에 발표돼요.",
         "TOPIK round 110 is held in Korea on Sunday, Jan 10, 2027. Registration closed at 16:00 on Dec 14, 2026, and there is no extra registration. Results come out at 15:00 on Feb 4, 2027."
       ),
-      L4(
-        "접수한 사람이 영문 성명이나 생년월일, 사진을 고치려면 12월 15일 14시부터 12월 23일 23시 59분 사이에 TOPIK 누리집의 접수현황에서 정정을 신청하세요. 고칠 수 있는 범위는 매우 좁고, 이 기간이 지나면 아무것도 고칠 수 없어요. 수험표는 12월 28일 10시부터 시험이 시작되기 전까지 출력할 수 있어요.",
-        "If you registered and need to fix your English name, birth date or photo, request it on the TOPIK site between 14:00 on Dec 15 and 23:59 on Dec 23. Only limited changes are allowed, and none after that. You can print your test ticket from 10:00 on Dec 28 until the test starts."
-      ),
-      L4(
-        "환불을 신청하면 12월 21일까지는 응시료의 50%, 12월 22일부터 2027년 1월 9일 13시까지는 40%를 돌려받아요. 매일 9~10시는 누리집 점검 시간이고, 밤 11시~아침 7시는 은행 점검으로 신청에 오류가 날 수 있어요.",
-        "Refunds are 50% of the fee through Dec 21, then 40% from Dec 22 until 13:00 on Jan 9, 2027. The site is down 9:00–10:00 daily, and bank maintenance (23:00–7:00) can cause errors."
-      )
+      L4("수험표는 12월 28일 10시부터 시험이 시작되기 전까지 출력할 수 있어요.", "You can print your test ticket from 10:00 on Dec 28 until the test starts."),
+      L4("환불을 신청하면 12월 21일까지는 응시료의 50%, 12월 22일부터 2027년 1월 9일 13시까지는 40%를 돌려받아요. 매일 9~10시는 누리집 점검 시간이고, 밤 11시~아침 7시는 은행 점검으로 신청에 오류가 날 수 있어요.", "Refunds are 50% of the fee through Dec 21, then 40% from Dec 22 until 13:00 on Jan 9, 2027. The site is down 9:00–10:00 daily, and bank maintenance (23:00–7:00) can cause errors.")
     ],
     // 2026-12-14 17 자료 회차: 접수가 끝나 같은 공지 본문의 정정 · 수험표 · 환불 · 성적 발표 날짜로 바꿨다.
     // 2026-12-15 17 자료 회차: 지나간 환불 신청 불가 시간(12-14 18시~12-15 9시) 문장을 뺐다.
@@ -7081,7 +7075,7 @@ var POSTS = Object.freeze([
       "If the English name on your ID differs at all from the one on your test ticket, you cannot take the test, and mobile IDs are not accepted. This post covers the test held in Korea; all times are Korean time (KST). Tests taken in Mongolia are registered separately at topik.mn."
     ),
     source: { title: L4("TOPIK 누리집 「제110회 한국어능력시험(TOPIK) 접수 안내[대한민국]」(2026-12-01)", "TOPIK site: Round 110 TOPIK registration notice for Korea (2026-12-01)"), url: "https://www.topik.go.kr/TWINFO/TWINFO0011.do?bbsId=BBSMSTR00076&nttId=140265" },
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     postedAt: "2026-12-01",
     dates: [
       { id: "topik-110-kr-reg", kind: "apply", start: "2026-12-08", end: "2026-12-14", label: L4("제110회 TOPIK 접수(한국)", "TOPIK round 110 registration (Korea)") },
@@ -7121,7 +7115,7 @@ var POSTS = Object.freeze([
       L4("몽골어 서류에는 번역본과 번역자 신분증 사본, 「번역자 확인서」를 함께 내요. 심사는 20일 걸리고, KVAC에 본인이 직접 접수할 수 있어요.", "Mongolian-language documents need a translation, a copy of the translator’s ID and a translator’s confirmation form. Review takes 20 days, and you can apply at KVAC yourself.")
     ],
     source: { title: L4("KVAC 몽골 「유학(D-2-1~D-2-4)」 서류 목록", "KVAC Mongolia: Study visa (D-2-1 to D-2-4) documents"), url: KVAC_D23 },
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     postedAt: "2026-11-21",
     dates: [],
     forYou: null,
@@ -7140,7 +7134,7 @@ var POSTS = Object.freeze([
     ],
     note: L4("업체가 등록하려면 몽골 법인으로 3년 이상, 한국 비자 관련 실적 3년 이상, 한국어 능통 직원(TOPIK 4급 이상 등) 1명 이상 같은 요건을 갖춰야 해요. 허위 · 위조 서류를 내면 업무가 정지되거나 등록이 취소돼요. 등록 업체는 과장 광고를 할 수 없어요. 등록 업체 명단은 대사관 공지사항의 「사증 대리신청업체 등록 결과 공고」(2026-12-16) 첨부 파일에 있어요.", "To register, an agency needs, among other things, 3 or more years as a Mongolian company, 3 or more years of Korean visa work, and at least one staff member fluent in Korean (such as TOPIK level 4). Agencies that submit false or forged documents can be suspended or removed. Registered agencies may not use exaggerated advertising. The list of registered agencies is attached to the embassy notice “Results of visa application agency registration” (2026-12-16)."),
     source: { title: L4("주몽골 한국대사관 「사증 대리신청 업체 등록 공고」(2026-11-23)", "Korean Embassy in Mongolia: Registration of visa application agencies (2026-11-23)"), url: "https://overseas.mofa.go.kr/mn-ko/brd/m_373/view.do?seq=1339567" },
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     postedAt: "2026-11-30",
     dates: [{ id: "visa-agent-list-20261216", kind: "result", start: "2026-12-16", label: L4("대사관 비자 대리신청 등록 업체 발표", "Embassy list of registered visa agencies") }],
     forYou: null,
@@ -7150,14 +7144,14 @@ var POSTS = Object.freeze([
     id: "gks-2027-u",
     channel: "scholarship",
     status: "official",
-    title: L4("2027 정부초청장학생(GKS) 학부: 대사관 접수는 끝났고 1월 7일 발표", "2027 GKS undergraduate: embassy applications have closed, results on Jan 7"),
+    title: L4("2027 GKS 학부 대사관 전형 접수가 끝났어요. 최종 결과는 1월 7일 발표 예정이에요", "2027 GKS undergraduate embassy applications have closed. Final results are expected on January 7"),
     points: [
       L4("2027 학부 장학생 대사관 전형은 몽골에서 4명을 뽑아요. 일반 전형 2명, 지방 대학에만 지원하는 R-GKS 전형 2명이에요. 접수는 2026년 9월 15~30일에 끝났어요.", "The 2027 undergraduate embassy track selects 4 students from Mongolia: 2 in the general track and 2 in R-GKS, which applies to regional universities only. Applications ran Sep 15–30, 2026 and have closed."),
       L4("지원 조건은 만 25세 미만(2002년 3월 1일 이후 출생), 고등학교 졸업 또는 졸업 예정, 본인과 부모 모두 외국 국적이에요. TOPIK 3급 이상이면 가산점이 있어요.", "You must be under 25 (born on or after Mar 1, 2002), have finished or be finishing high school, and you and both parents must hold non-Korean nationality. TOPIK level 3 or higher earns extra points."),
       L4("장학생은 한국어연수 1년과 학위 과정 동안 등록금(학기당 500만 원 한도), 왕복 항공료, 학업장려금(학위 기간 한 해 1,440만 원)을 받아요. 최종 합격 발표는 2027년 1월 7일 예정이에요.", "Scholars get one year of Korean training plus the degree, with tuition (up to ₩5,000,000 a semester), round-trip airfare and a stipend (₩14,400,000 a year during the degree). Final results are planned for Jan 7, 2027.")
     ],
     source: { title: L4("주몽골 한국대사관 「2027 정부초청 외국인(몽골국적) 학부 장학생 모집」", "Korean Embassy in Mongolia: 2027 GKS undergraduate call"), url: "https://overseas.mofa.go.kr/mn-ko/brd/m_373/view.do?seq=1339551" },
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     postedAt: "2026-11-21",
     dates: [{ id: "gks-2027-u-final", kind: "result", start: "2027-01-07", label: L4("GKS 학부 최종 합격 발표(예정)", "GKS undergraduate final results (planned)") }],
     forYou: "gksGrade",
@@ -7175,10 +7169,7 @@ var POSTS = Object.freeze([
         "국립국제교육원이 2026년 12월 2일에 2027 GKS 학부 대사관 전형의 2차 선발 결과를 발표했어요. 2차 대상자는 Study in Korea 누리집에 로그인해 마이페이지에서 결과를 확인하세요.",
         "On Dec 2, 2026, NIIED announced the round 2 results for the 2027 GKS undergraduate embassy track. Round 2 candidates should log in to the Study in Korea site and check the result on My Page."
       ),
-      L4(
-        "2차에 붙은 사람은 지금 대학의 3차 심사를 받고 있어요. 대학 심사는 12월 23일 18시에 끝나고, 결과는 12월 24일 10시에 마이페이지에 나올 예정이에요(모두 한국 시간). 대학이 면접을 보거나 서류를 더 달라고 할 수 있으니 이메일과 전화를 자주 확인하세요.",
-        "If you passed round 2, universities are now running round 3. Their evaluation ends at 18:00 KST on Dec 23, and results are planned for 10:00 KST on Dec 24 on My Page. Universities may interview you or ask for more documents, so check your email and phone often."
-      ),
+      L4("국립국제교육원의 12월 2일 안내에 따르면 3차 대학 심사 기한은 12월 23일 18시였어요. Study in Korea 마이페이지의 결과 공개 예정 시각은 12월 24일 10시예요(모두 한국 시간). 대학에서 따로 보낸 안내도 확인하세요.", "The December 2 NIIED notice set the university review deadline for December 23 at 18:00 and listed December 24 at 10:00 as the tentative time for results on My Page at Study in Korea (both KST). Check messages from your universities as well."),
       L4(
         "3차에 붙으면 12월 29일 18시(한국 시간)까지 마이페이지에서 갈 대학 한 곳을 골라야 해요. 한 곳에만 붙었어도 꼭 골라야 하고, 한 번 확정하면 바꿀 수 없어요. 고른 뒤 상태가 「Selection Completed」로 바뀌었는지 확인하세요. 최종 합격 발표는 2027년 1월 7일 예정이에요.",
         'If you pass round 3, choose one university on My Page by 18:00 KST on Dec 29, even if only one accepted you. The choice cannot be changed once confirmed; check that the status shows "Selection Completed". Final results are planned for Jan 7, 2027.'
@@ -7228,7 +7219,7 @@ var POSTS = Object.freeze([
       L4("대사관은 정해진 수수료보다 많은 돈을 요구하면 사기라고 경고했어요(2026-02-06 취업비자 안내). 의심스러우면 대사관이나 KVAC에 알리세요.", "The embassy has warned that asking for more than the set fee is a scam (2026-02-06, work visa notice). If something seems wrong, tell the embassy or KVAC.")
     ],
     source: { title: L4("KVAC 몽골 「Important Notices」", "KVAC Mongolia: Important Notices"), url: "https://www.visaforkorea.mn/important-notices" },
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     postedAt: "2026-11-21",
     dates: [],
     forYou: null,
@@ -7245,7 +7236,7 @@ var POSTS = Object.freeze([
       L4("KVAC도 학생비자를 신청하기 전에 Study in Korea의 인증 대학 명단에서 학교를 확인하라고 안내해요.", "KVAC also tells students to check the school against the certified list on Study in Korea before applying for a student visa.")
     ],
     source: { title: L4("법무부 · 교육부 「2025년 교육국제화역량 인증 결과」 보도자료(2026-02-12)", "Ministries of Justice and Education: 2025 certification results (2026-02-12)"), url: "https://www.moj.go.kr/bbs/moj/182/603491/artclView.do" },
-    checkedAt: "2026-12-22",
+    checkedAt: "2026-12-24",
     postedAt: "2026-11-21",
     dates: [],
     forYou: null,
