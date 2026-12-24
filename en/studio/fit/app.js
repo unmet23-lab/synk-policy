@@ -1,20 +1,20 @@
 /* 영문 60초 광고 견적 진단 화면(/en/studio/fit/): 네 가지 고르기, 추천 구성과 준비 메모, 이 브라우저에서만 만드는 1장 광고 진단서.
    접근성, 인계 1회 소비, 철회 동기화, 복사 흐름은 한국어 experiences/studio-fit/app.js와 같다. */
 import {
-  STORE_KEY, CATEGORIES, INDUSTRIES, PLACES, BUDGETS, FEELS, NOTICES, COPY, HANDOFF_NOTES,
-} from './data.mjs?v=f6fd29170db1';
+  STORE_KEY, REQUEST_OPENS_AT, REQUEST_OPENS_NOTE, AUDIT_OPENS_NOTE, CATEGORIES, INDUSTRIES, PLACES, BUDGETS, FEELS, NOTICES, COPY, HANDOFF_NOTES,
+} from './data.mjs?v=09cf5a8911da';
 import {
   cleanPick, isComplete, isDimBudget, resultOf, memoOf, makeStore, whatLabel, labelOf, auditRequestText, requestUrlOf,
-} from './core.mjs?v=942903420439';
+} from './core.mjs?v=4d4377340624';
 import {
   AUDIT_LIMITS, HOOK_LABELS, AUDIT_NONE_LINE, checkAuditForm, buildAudit, freshAuditState, auditAfterPick, auditText, auditTitle,
   auditMailHref, showFound,
-} from './audit.mjs?v=5802c6578002';
+} from './audit.mjs?v=258503edbe6a';
 import {
   HANDOFF_REDEEM_URL, HANDOFF_REVOKED_KEY, DIAGNOSIS_URL, EMPTY_STATUSES, parseDiagnosisHandoff, redeemDiagnosisHandoff, applyDiagnosisHandoff,
   cleanHandoffUrl, handoffRevoked, revokedStore,
-} from './handoff.mjs?v=e5452d4c30cb';
-import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=1dfb0f8c136e';
+} from './handoff.mjs?v=2a291f90e5d6';
+import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=0eed9ca452c7';
 
 const app = document.getElementById('app');
 const A = COPY.audit;
@@ -276,6 +276,9 @@ function toggleChange() {
 const arrow = () => h('span', { class: 'arr', 'aria-hidden': 'true' }, '→');
 
 /* 2화면: 추천 구성이 먼저, 그다음 준비 메모 */
+/** 의뢰서가 다시 열리기 전까지만 의뢰서 단추 위에 보이는 안내 */
+const opensNote = (text) => (Date.now() < REQUEST_OPENS_AT ? h('p', { class: 'opens-note' }, text) : null);
+
 function renderResult(fresh) {
   const r = resultOf(state.pick);
   if (!r) { state = { ...state, screen: 'pick' }; save(); renderPick(); return; }
@@ -304,6 +307,7 @@ function renderResult(fresh) {
         h('p', { id: 'copy-note', class: 'copy-note', 'aria-live': 'polite' }),
         h('button', { type: 'button', class: 'card-save', id: 'card-btn', onclick: () => { doSaveCard(); } }, COPY.saveCard),
         h('p', { id: 'card-note', class: 'copy-note', role: 'status', 'aria-live': 'polite' }),
+        opensNote(REQUEST_OPENS_NOTE),
         h('a', {
           class: 'request', id: 'memo-request-link', href: requestUrlOf(r), target: '_blank', rel: 'noopener',
           onclick: () => { doCopy(); },
@@ -419,6 +423,7 @@ function auditCard(a) {
     h('p', { class: 'audit-disclaimer' }, a.disclaimer),
     h('div', { class: 'audit-acts' },
       h('button', { type: 'button', class: 'primary', onclick: () => copyAudit(false) }, A.copy),
+      opensNote(AUDIT_OPENS_NOTE),
       h('a', {
         class: 'request', href: requestUrlOf(r), target: '_blank', rel: 'noopener', onclick: () => { copyAudit(true); },
       }, `${A.request} `, arrow()),
