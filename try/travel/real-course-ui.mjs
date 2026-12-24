@@ -1,10 +1,10 @@
-import { REAL_PLACES } from './real-places.mjs?v=660c62df766b';
-import { mapLink } from './real-guide.mjs?v=1f8e22084df9';
-import { REAL_COURSE_OFFERINGS } from './real-course-data.mjs?v=6d370d3c45e8';
+import { REAL_PLACES } from './real-places.mjs?v=65420eca7d75';
+import { mapLink } from './real-guide.mjs?v=3af3a6f72e69';
+import { REAL_COURSE_OFFERINGS } from './real-course-data.mjs?v=4e98b465d88c';
 import {
   createRealCourseFromSelection, createRealCourseExample, normalizeRealCourse,
   evaluateRealCourse, suggestRealCourseAlternatives, replaceRealCourseStop, exportRealCourseMemo,
-} from './real-course.mjs?v=c50ebd4dd4f2';
+} from './real-course.mjs?v=03035bacf225';
 
 const $ = selector => document.querySelector(selector);
 const choices = REAL_PLACES.filter(place => place.category !== 'stay');
