@@ -1,7 +1,7 @@
 {
- "createdAt": "2026-12-24T03:10:33.068Z",
- "commit": "c096bb7687130258e4359f7282914ab3c7448ad5",
- "run": 51492441690,
+ "createdAt": "2026-12-24T07:48:20.170Z",
+ "commit": "3fc350887e96bcf988c9f5235326dd1ef87b8ea6",
+ "run": 51531208969,
  "env": {
   "chromium": "151.0.7922.34",
   "os": "ubuntu24"
@@ -1592,15 +1592,15 @@
   "/shift/solio/": {
    "desktop": {
     "file": "desktop/shift~solio.jpg",
-    "sha256": "ed836c897e79b03703207e1860955f44635dbbb68448094f2add8171bafae170",
-    "cssHeight": 7561,
-    "run": 51399631590
+    "sha256": "3ce5a747d67915bce7b28affcebb5b21d14a9bf182d2ddae6ed1a4624ec3e960",
+    "cssHeight": 7469,
+    "run": 51531208969
    },
    "mobile": {
     "file": "mobile/shift~solio.jpg",
-    "sha256": "b21990fc9327552c593d0c466bed0706f6563649d84858db3d6be552ddc09c2f",
-    "cssHeight": 7457,
-    "run": 51399631590
+    "sha256": "6f53b44297c518dfa0135fdea11bfcbf03e3fe37876b7a0ea5b5074f16aa41ef",
+    "cssHeight": 7572,
+    "run": 51531208969
    }
   },
   "/shift/solio/business-plan/": {
