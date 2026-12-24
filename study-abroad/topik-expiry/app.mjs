@@ -1,10 +1,12 @@
 // TOPIK 성적 만료일 확인 화면. 글은 모두 textContent로 넣는다.
 // 적은 날짜는 이 파일 밖(주소 · 저장소 · 요청)으로 내보내지 않는다.
-import { answer, hasMongolia, inAppWindow, pickLang, reserveUrl } from './core.mjs';
+import { answer, hasMongolia, inAppWindow, pickLang } from './core.mjs';
 import { kstToday, readTopikCalendar, TOPIK_HOME } from './engine.mjs';
 import { LANGS, COPY, t, roundName, dayLabel, dateText, dateParts, checkedText } from './i18n.mjs';
 import { icsFile } from './ics.mjs';
 
+/** 다음 시험까지 하루 몇 분 공부할지 보는 쪽(experiences/synk-level) */
+const levelUrl = lang => `/level/?lang=${lang}`;
 const $ = id => document.getElementById(id);
 const input = $('date');
 const inApp = inAppWindow(navigator.userAgent);
@@ -30,8 +32,8 @@ function markResult() {
 function markCalendar() {
   import('./core-action.mjs').then(module => module.sendCoreAction('topik_expiry_calendar')).catch(() => {});
 }
-function markReserve() {
-  import('./core-action.mjs').then(module => module.sendCoreAction('topik_expiry_reserve')).catch(() => {});
+function markLevel() {
+  import('./core-action.mjs').then(module => module.sendCoreAction('topik_expiry_level')).catch(() => {});
 }
 
 function roundView(a) {
@@ -68,12 +70,12 @@ function showResult(a) {
   $('save').hidden = inApp;
   $('in-app').hidden = !inApp;
   $('days').replaceChildren(...days.map(x => h('li', {}, h('b', {}, dateText(lang, x.day)), h('span', {}, dayLabel(lang, x)))));
-  $('drama').hidden = ended;
+  $('next').hidden = ended;
 }
 
 function showIdle() {
   $('answer').replaceChildren(h('p', { class: 'big idle' }, h('span', {}, t(lang, 'idle1')), ' ', h('b', {}, t(lang, 'idle2'))), h('p', { class: 'say' }, t(lang, 'idleNote')));
-  for (const id of ['sites', 'keep', 'drama']) $(id).hidden = true;
+  for (const id of ['sites', 'keep', 'next']) $(id).hidden = true;
 }
 
 function render() {
@@ -99,7 +101,7 @@ function applyLang() {
   for (const node of document.querySelectorAll('[data-t]')) node.textContent = t(lang, node.dataset.t);
   for (const button of $('langs').querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
   $('langs').setAttribute('aria-label', COPY.language[lang]);
-  $('reserve').setAttribute('href', reserveUrl(lang));
+  $('level').setAttribute('href', levelUrl(lang));
   render();
 }
 
@@ -116,8 +118,8 @@ function saveCalendar() {
   $('saved').textContent = t(lang, 'saved');
 }
 
-function openReserve() {
-  markReserve();
+function openLevel() {
+  markLevel();
 }
 
 async function loadCalendar() {
@@ -141,7 +143,7 @@ for (const button of $('langs').querySelectorAll('button')) {
 }
 for (const radio of document.querySelectorAll('input[name="site"]')) radio.addEventListener('change', () => { if (radio.checked) { site = radio.value; render(); } });
 $('save').addEventListener('click', saveCalendar);
-$('reserve').addEventListener('click', openReserve);
+$('level').addEventListener('click', openLevel);
 window.addEventListener('hashchange', () => { lang = pickLang(location.hash, [lang]); applyLang(); });
 window.addEventListener('pageshow', render);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });

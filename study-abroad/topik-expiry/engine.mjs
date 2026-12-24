@@ -29,7 +29,8 @@ var BANNED_PATTERNS = Object.freeze([
   /빠진 날|연속 ?기록|연속 \d+일|며칠 동안|안 온 지|오랜만이네요/,
   /몇 점|\d+점|등수|등급|급수|\d급 ?(유지|보장|합격)|국립어학원|다른 학생/,
   /마저 하고|봐야 해|해야 해요|해야 합니다|서둘러|밥 먹었어|돈 (있|없)/,
-  /몽글|마린|까몽/,
+  /몽글|노야|유주|마린|까몽/,
+  // 마스코트 이름(12-17 현역 노야 · 유주, 퇴역한 옛 이름도)
   /well done|good job|great job|you did (great|badly)|missed you|wait(ed|ing) for you|see you tomorrow|streak|days? you missed|your (score|rank|grade)|you('re| are) weak/i,
   /сайн хийлээ|муу хийлээ|чамайг санасан|хүлээсэн|хүлээж байсан|маргааш уулз|дараалсан өдөр|таны оноо|байр эзэл|чи сул|та сул/i
 ]);
@@ -265,10 +266,9 @@ function keepDate(key, lang = "ko") {
 }
 var UI = Object.freeze({
   title: t2("4급 문형 연습", "Level 4 grammar", "4-р түвшний дүрэм"),
-  sub: t2("국립국어원 등급 목록의 4급 문형 67개", "The 67 level 4 patterns on the National Institute of Korean Language list", "Үндэсний хэлний хүрээлэнгийн жагсаалтын 4-р түвшний 67 дүрэм"),
+  sub: t2("국립국어원 등급 목록의 4급 문형", "Level 4 patterns on the National Institute of Korean Language list", "Үндэсний хэлний хүрээлэнгийн жагсаалтад орсон 4-р түвшний дүрэм"),
   keep: t2("4급 지키기", "Keep level 4", "4-р түвшнээ хадгалах"),
   all: t2("전체", "All", "Бүгд"),
-  anyStatus: t2("모든 상태", "Any status", "Бүх төлөв"),
   inDream: t2("꿈 장면", "Dream scenes", "Мөрөөдлийн хэсэг"),
   axisKind: t2("분류", "Type", "Төрөл"),
   axisStatus: t2("상태", "Status", "Төлөв"),

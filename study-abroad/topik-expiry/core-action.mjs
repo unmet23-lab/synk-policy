@@ -1,6 +1,6 @@
 const page = "/study-abroad/topik-expiry/";
 
-const waiting = new Set(["topik_expiry_calendar","topik_expiry_result","topik_expiry_reserve"]);
+const waiting = new Set(["topik_expiry_calendar","topik_expiry_result","topik_expiry_level"]);
 
 export async function sendCoreAction(action) {
   if (!waiting.delete(action)) return;
