@@ -16,7 +16,8 @@ const profileLinks = Object.freeze({
 // Printed QR codes have fixed destinations. Each one must arrive at its own library title.
 const qrLinks = Object.freeze({
   '/tea5286/': {target: 'https://synk.im/ai/r/d0279a3339a348/', heading: 'h1#doc-title', title: 'AI 실무 자료실', name: 'AI course library'},
-  '/tea5286/book/': {target: 'https://synk.im/ai/r/d0279a3339a348/book/', heading: 'h1', title: '내 가게에 맞춘 무료 AI 독자 자료실', name: 'book reader library'},
+  '/tea5286/book/': {target: 'https://synk.im/ai/r/d0279a3339a348/book/', heading: 'h1', title: '책 속 글 복사하는 곳', name: 'book reader library'},
+  '/book3/': {target: 'https://synk.im/ai/r/d0279a3339a348/book/', heading: 'h1', title: '책 속 글 복사하는 곳', name: 'book reader library'},
 });
 
 // Both internal aliases and their destinations stay in the page and visual checks.
