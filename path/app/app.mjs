@@ -16054,7 +16054,9 @@ function createHands(opts) {
     const top2 = root2.querySelector(".top")?.offsetHeight || 52;
     body2.classList.toggle("solid", phone && pane.getBoundingClientRect().top <= top2);
   }
+  let openedAt = 0;
   const modal = (on) => {
+    if (on && !root2?.inert) openedAt = Date.now();
     if (root2) root2.inert = on;
   };
   function closeAll(back = true) {
@@ -16178,6 +16180,7 @@ function createHands(opts) {
         opts.run("undo", undo);
         return;
       }
+      if (tgt.closest(".scrim") && Date.now() - openedAt < 600) return;
       if (tgt.closest("[data-close]")) {
         closeAll();
         return;
@@ -17461,8 +17464,12 @@ var path = () => {
 var univCompare = () => renderUnivCompare(studyView());
 var cond = () => renderCond(condView());
 var studyConsent = () => renderStudyConsent({ lang: state.lang, minor: S.consentMinor, guardian: S.consentGuardian, busy: S.consentBusy, error: S.consentError, renew: S.consentRenew });
+var docTarget = (x) => {
+  const v = pathView();
+  return pathTarget(x.prog && x.prog !== v.profile?.target ? { ...v, profile: { ...v.profile, target: x.prog }, admission: {} } : v);
+};
 var trDoc = () => {
-  const t2 = S.tr && pathTarget(pathView());
+  const t2 = S.tr && docTarget(S.tr);
   const d = t2 ? t2.set.all.find((x) => x.id === S.tr.docId) : null;
   if (d) return { doc: d, rules: d.stage === "visa" ? t2.set.visa.rules || [] : [...t2.set.program.rules || [], ...t2.set.program.unclear || []] };
   if (!S.tr?.loginReturn || t2?.plan.status !== "available") return null;
@@ -17562,7 +17569,7 @@ async function trSend() {
   void trRunCheck(tr);
 }
 var dcDoc = () => {
-  const t2 = S.dc && pathTarget(pathView());
+  const t2 = S.dc && docTarget(S.dc);
   const doc2 = t2 ? t2.set.all.find((x) => x.id === S.dc.docId && x.stage !== "visa") : null;
   return doc2 ? { doc: doc2, src: t2.set.program, program: t2.program } : null;
 };
@@ -17923,6 +17930,25 @@ function render(focus = true) {
     }
     say(h1Text);
   }
+  noteView();
+}
+var VIEW_IDS = { univDetail: "univId", post: "postId", channels: "channelId", detail: "oppId", editor: "taskId" };
+var docOf = (page) => page === "translate" ? S.tr : page === "doccheck" ? S.dc : null;
+var viewNow = () => {
+  const k = VIEW_IDS[S.page], d = docOf(S.page);
+  return { pathView: { page: S.page, ...k ? { [k]: S[k] } : {}, ...d ? { docId: d.docId, prog: d.prog || studyProfile().target } : {} } };
+};
+var notedView = "";
+var moving = false;
+var inPlace = false;
+function noteView() {
+  const v = viewNow(), key = JSON.stringify(v);
+  if (key === notedView) return;
+  try {
+    history[moving && notedView && !inPlace ? "pushState" : "replaceState"](v, "");
+  } catch {
+  }
+  notedView = key;
 }
 var toTop = () => {
   try {
@@ -17964,9 +17990,15 @@ function go(page) {
   S.copyMsg = null;
   S.studyText = {};
   S.studyErrors = {};
-  render();
+  moving = !returning;
+  try {
+    render();
+  } finally {
+    moving = false;
+  }
   toTop();
 }
+var returning = false;
 function ensureTask(oppId) {
   const o = oppById(oppId);
   if (!o || !session.status().canEdit) return null;
@@ -18148,7 +18180,7 @@ function consumeArrivalHash() {
   }
   if (!ARRIVAL_HASHES.includes(hash)) return null;
   try {
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState(viewNow(), "", location.pathname + location.search);
   } catch {
   }
   return hash;
@@ -18202,8 +18234,38 @@ try {
     }
     const hash = applyArrivalHash();
     if (!hash) return;
-    go("arrival");
+    inPlace = true;
+    try {
+      go("arrival");
+    } finally {
+      inPlace = false;
+    }
     if (hash === "#arrival72" && S.page === "arrival") focusFirst72();
+  });
+} catch {
+}
+try {
+  globalThis.addEventListener?.("popstate", (e) => {
+    const v = e.state?.pathView;
+    if (!v) return;
+    const newDoc = v.docId && (v.page !== S.page || v.docId !== docOf(S.page)?.docId);
+    if (!leaveCheck(newDoc && v.page === S.page ? "" : v.page)) {
+      try {
+        history.pushState(viewNow(), "");
+      } catch {
+      }
+      return;
+    }
+    const k = VIEW_IDS[v.page];
+    if (k) S[k] = v[k] ?? null;
+    if (newDoc && v.page === "translate") S.tr = { ...newTr(v.docId), prog: v.prog };
+    if (newDoc && v.page === "doccheck") S.dc = { ...newDc(v.docId), prog: v.prog };
+    returning = true;
+    try {
+      go(v.page);
+    } finally {
+      returning = false;
+    }
   });
 } catch {
 }
@@ -18791,6 +18853,7 @@ var ACT = {
   },
   more() {
     S.more = !S.more;
+    moreAt = Date.now();
     render(false);
     (S.more ? root.querySelector("#more-sheet")?.querySelector("nav")?.querySelector("button") : root.querySelector("nav.tabbar")?.querySelector('[data-action="more"]'))?.focus();
   },
@@ -19718,9 +19781,16 @@ Object.assign(ACT, {
     render(false);
   }
 });
+var moreAt = 0;
 root.addEventListener("click", (e) => {
+  if (e.target.closest?.("a.skip")) {
+    e.preventDefault?.();
+    root.querySelector("#pane h1, h1")?.focus();
+    return;
+  }
   const el = e.target.closest("button[data-action]");
   if (!el) return;
+  if (S.more && e.detail > 0 && Date.now() - moreAt < 600) return;
   run(el.dataset.action, el);
 });
 function feeEvent(event) {
