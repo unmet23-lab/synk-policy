@@ -3,7 +3,7 @@
 // 손님이 적은 일 이름, 시간, 돈, 고른 길은 이 기기에만 둔다. 서버로는 방문과 행동 이름 일곱만 나간다.
 import * as C from './core.mjs?v=476f6b5fe4ee';
 import { makeOnce } from './core-action.mjs?v=0';
-import { COPY } from './data.mjs?v=0f5a84aae948';
+import { COPY } from './data.mjs?v=be660ac6c945';
 
 const doc = document;
 const main = doc.getElementById('main');
@@ -628,7 +628,8 @@ function renderDay7(page, focus, focusSel, runsNote) {
     showNext ? section('dk next-one', null,
       h('h2', {}, sched ? d.next_solio_head : d.next_lecture_head),
       h('p', {}, sched ? d.next_solio_text : d.next_lecture_text),
-      h('div', { class: 'btns' }, h('a', { class: 'btn', href: sched ? '/shift/solio/' : '/ai/#ask' }, sched ? d.next_solio_button : d.next_lecture_button, arrow()))) : null,
+      h('div', { class: 'btns' }, h('a', { class: 'btn', href: sched ? '/shift/solio/' : '/ai/#ask' }, sched ? d.next_solio_button : d.next_lecture_button, arrow()),
+        h('a', { class: 'text-btn', href: '/ai/owners/sheet/?from=homework' }, d.next_sheet_link, arrow()))) : null,
     section('sheet company', COPY.common.company_head, h('p', {}, d.company)),
     footer(page),
   ].filter(Boolean), { focus, title: `${d.title} | ${COPY.meta.title}` });
