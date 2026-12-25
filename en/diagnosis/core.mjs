@@ -6,7 +6,7 @@ import {
   ACADEMY_DAYS, ACADEMY_METRICS, ACADEMY_PROMPT_TASKS, SHIFT_TARGETS, SHIFT_VOICE, SHIFT_SETUP, SHIFT_MASCOT_BRIEF,
   PRODUCTS, BUDGET_NOTES, MARKETING_MATERIALS, MARKETING_FUNNEL, MARKETING_14_DAYS, FIT_CAT, FIT_PLACE, FIT_BUDGET, FIT_BUDGET_BY_ROLE,
   SOURCE_SERVICE, CONSENT_VERSION, HANDOFF_DAYS, HANDOFF_TARGETS,
-} from './data.mjs?v=0d3d82c2fb29';
+} from './data.mjs?v=87185259c096';
 
 export const KEYS = QUESTIONS.map((q) => q.key);
 const listOf = (key) => QUESTIONS.find((q) => q.key === key)?.list || [];
@@ -148,8 +148,8 @@ function shiftSections(pick) {
   return [
     { heading: `First 3 Automation Targets for Your ${ROLE_WORDS[pick.role].replace(/\b\w/g, (c) => c.toUpperCase())}`, items: SHIFT_TARGETS[pick.role] },
     { heading: 'SOLIO Install and Connection Check', items: SHIFT_SETUP, checklist: true },
-    { heading: 'SYNK Motif Voice Routine', items: SHIFT_VOICE },
-    { heading: 'Store Mascot Short-Form Brief', items: SHIFT_MASCOT_BRIEF },
+    { heading: 'Daily SOLIO Routine', items: SHIFT_VOICE },
+    { heading: 'Reply and Quote Notes', items: SHIFT_MASCOT_BRIEF },
   ];
 }
 

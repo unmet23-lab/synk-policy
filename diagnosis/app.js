@@ -1,15 +1,15 @@
 /* 60초 AI·마케팅 진단 화면: 네 물음 → 1순위 경로 · 사다리 · 실물 준비서 1장 · 동의 기반 이어받기 */
 import {
   COPY, QUESTIONS, PATHS, STORE_KEY, HANDOFF_SESSION_KEY, STUDIO_FIT_STORE_KEY, AI_HANDOFF_STORE_KEY, SOLIO_HANDOFF_STORE_KEY,
-} from './data.mjs?v=a5f2ededb1e7';
+} from './data.mjs?v=c23a41e52582';
 import {
   cleanPick, isComplete, recommendLadder, buildDeliverable, buildHandoffPayload, makeStore, freshState, firstOpenStep,
   idempotencyKeyOf, nextUrlOf, newNonce, withdrawnState, addOrphan, dropOrphan, expiresAtOf, deliverableMailHref,
-} from './core.mjs?v=3559f3e00fd4';
+} from './core.mjs?v=9e7875f7abed';
 import {
   requestHandoff, withdrawHandoff, handoffRequestBody, writeSessionRecord, markRevoked, HANDOFF_ENDPOINT, HANDOFF_WITHDRAW_URL,
-} from './handoff-client.mjs?v=e4df48c3b866';
-import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=2cf1a83f6ae6';
+} from './handoff-client.mjs?v=d8fb88374589';
+import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=910361e56a05';
 
 const app = document.getElementById('app');
 

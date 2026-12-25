@@ -5,7 +5,7 @@ import {
   ACADEMY_DAYS, ACADEMY_METRICS, ACADEMY_PROMPT_TASKS, SHIFT_TARGETS, SHIFT_VOICE, SHIFT_SETUP, SHIFT_MASCOT_BRIEF,
   PRODUCTS, BUDGET_NOTES, MARKETING_MATERIALS, MARKETING_FUNNEL, MARKETING_14_DAYS, FIT_CAT, FIT_PLACE, FIT_BUDGET, FIT_BUDGET_BY_ROLE,
   SOURCE_SERVICE, CONSENT_VERSION, HANDOFF_DAYS,
-} from './data.mjs?v=a5f2ededb1e7';
+} from './data.mjs?v=c23a41e52582';
 
 export const KEYS = QUESTIONS.map((q) => q.key);
 const listOf = (key) => QUESTIONS.find((q) => q.key === key)?.list || [];
@@ -154,8 +154,8 @@ function shiftSections(pick) {
   return [
     { heading: `${ROLE_WORDS[pick.role]}의 첫 자동화 대상 3개`, items: SHIFT_TARGETS[pick.role] },
     { heading: '솔리오 설치와 연결 점검', items: SHIFT_SETUP, checklist: true },
-    { heading: '모티프 음성 입력 루틴', items: SHIFT_VOICE },
-    { heading: '가게 마스코트 숏폼 브리프', items: SHIFT_MASCOT_BRIEF },
+    { heading: '솔리오 하루 사용 순서', items: SHIFT_VOICE },
+    { heading: '답장과 견적 기준 메모', items: SHIFT_MASCOT_BRIEF },
   ];
 }
 

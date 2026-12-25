@@ -2,19 +2,19 @@
    접근성, 인계 1회 소비, 철회 동기화, 복사 흐름은 한국어 experiences/studio-fit/app.js와 같다. */
 import {
   STORE_KEY, REQUEST_OPENS_AT, REQUEST_OPENS_NOTE, AUDIT_OPENS_NOTE, CATEGORIES, INDUSTRIES, PLACES, BUDGETS, FEELS, NOTICES, COPY, HANDOFF_NOTES,
-} from './data.mjs?v=09cf5a8911da';
+} from './data.mjs?v=e9027e714065';
 import {
   cleanPick, isComplete, isDimBudget, resultOf, memoOf, makeStore, whatLabel, labelOf, auditRequestText, requestUrlOf,
-} from './core.mjs?v=4d4377340624';
+} from './core.mjs?v=87d0c383a3ce';
 import {
   AUDIT_LIMITS, HOOK_LABELS, AUDIT_NONE_LINE, checkAuditForm, buildAudit, freshAuditState, auditAfterPick, auditText, auditTitle,
   auditMailHref, showFound,
-} from './audit.mjs?v=258503edbe6a';
+} from './audit.mjs?v=3d80b54f2c7c';
 import {
   HANDOFF_REDEEM_URL, HANDOFF_REVOKED_KEY, DIAGNOSIS_URL, EMPTY_STATUSES, parseDiagnosisHandoff, redeemDiagnosisHandoff, applyDiagnosisHandoff,
   cleanHandoffUrl, handoffRevoked, revokedStore,
-} from './handoff.mjs?v=2a291f90e5d6';
-import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=0eed9ca452c7';
+} from './handoff.mjs?v=d2fbc2064fc6';
+import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=48932f4879ab';
 
 const app = document.getElementById('app');
 const A = COPY.audit;

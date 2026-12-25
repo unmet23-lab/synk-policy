@@ -1,5 +1,7 @@
 // SYNK AI 컨시어지 위젯 로더 · 솔리오(Solio) 마스코트 정본 규격(orb-face.css .ofc-orb)
-// 초기 페이지 로딩에는 외부 스크립트를 불러오지 않고, 솔리오 마스코트를 누를 때만 공식 위젯을 마운트한다.
+// 초기 페이지 로딩에는 외부 스크립트를 불러오지 않고, 사람이 누를 때만 공식 위젯을 마운트한다.
+// 꼬리말에 문의 줄(.foot .ask .go)이 있는 쪽은 그 줄에 단추 하나로 들어간다. 떠 있던 솔리오 구슬이 휴대폰에서 본문을 가려서다(2026-12-25).
+// 꼬리말이 없는 쪽만 예전처럼 오른쪽 아래에 뜬다.
 const AGENT_ID = 'agent_1101m98f053qfbzs7t3k1epcyb0r';
 const EMBED_SRC = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
 const SOLIO_AVATAR_URL = 'https://synk.im/assets/v12/solio-mascot.png';
@@ -8,6 +10,7 @@ const LOAD_TIMEOUT_MS = 12000;
 
 const COPY = {
   ko: {
+    now: 'AI에게 지금 물어보기',
     tip: 'AI 상담',
     loading: '연결 중…',
     aria: 'SYNK AI 컨시어지 열기',
@@ -20,6 +23,7 @@ const COPY = {
     close: '닫기',
   },
   en: {
+    now: 'Ask our AI now',
     tip: 'Ask SYNK',
     loading: 'Connecting…',
     aria: 'Open SYNK AI Concierge',
@@ -32,6 +36,7 @@ const COPY = {
     close: 'Close',
   },
   mn: {
+    now: 'AI-аас одоо асуух',
     tip: 'AI зөвлөх',
     loading: 'Холбогдож байна…',
     aria: 'SYNK AI зөвлөх нээх',
@@ -57,38 +62,38 @@ function hasBottomDock() {
   return Boolean(document.querySelector('.ub-dock, .ck-dock, .ck-bar, [data-mobile-dock]'));
 }
 
+let loading = null;
+let tries = 0;
+
+/** 여러 번 눌러도 한 번만 받는다. 다시 시도할 때는 주소를 바꿔 새로 받는다. 같은 주소로 부르면 크롬이 멈춘 요청을 함께 기다린다. */
 function loadEmbedScript() {
   if (customElements.get('elevenlabs-convai')) return Promise.resolve();
-  const existing = document.querySelector(`script[src="${EMBED_SRC}"]`);
-  if (existing) {
-    return Promise.race([
-      customElements.whenDefined('elevenlabs-convai'),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), LOAD_TIMEOUT_MS)),
-    ]);
-  }
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('timeout')), LOAD_TIMEOUT_MS);
-    const s = document.createElement('script');
-    s.src = EMBED_SRC;
+  if (loading) return loading;
+  const s = document.createElement('script');
+  let timer;
+  loading = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error('timeout')), LOAD_TIMEOUT_MS);
+    customElements.whenDefined('elevenlabs-convai').then(resolve);
+    s.src = tries ? `${EMBED_SRC}?r=${tries}` : EMBED_SRC;
     s.async = true;
-    s.onload = () => {
-      customElements.whenDefined('elevenlabs-convai').then(() => {
-        clearTimeout(timer);
-        resolve();
-      });
-    };
-    s.onerror = () => {
-      clearTimeout(timer);
-      reject(new Error('script_error'));
-    };
+    s.onerror = () => reject(new Error('script_error'));
     document.head.appendChild(s);
+  }).catch(error => {
+    s.remove();
+    throw error;
+  }).finally(() => {
+    clearTimeout(timer);
+    loading = null;
   });
+  tries += 1;
+  return loading;
 }
 
 function mountConvaiWidget(lang, { expand = true } = {}) {
   let widget = document.querySelector('elevenlabs-convai');
   if (!widget) {
     widget = document.createElement('elevenlabs-convai');
+    widget.id = 'synk-ask-window'; // 홈은 멈춤 단추를 가리지 않게 이 이름으로 숨긴다(assets/v13/home.css, home-daynight.css)
     widget.setAttribute('agent-id', AGENT_ID);
     widget.setAttribute('override-language', lang);
     widget.setAttribute('language', lang);
@@ -102,7 +107,12 @@ function mountConvaiWidget(lang, { expand = true } = {}) {
     widget.setAttribute('text-input', 'true');
     widget.setAttribute('mic-muting', 'true');
     widget.setAttribute('persistent-session', 'true');
-    if (expand) widget.setAttribute('default-expanded', 'true');
+    // 상담원 설정이 휴대폰에서는 접힌 채 뜨게 되어 있다. 단추를 누른 사람에게는 바로 펼치고, 이용 안내에 동의하지 않아도 닫을 수 있게 한다
+    widget.setAttribute('dismissible', 'true');
+    if (expand) {
+      widget.setAttribute('default-expanded', 'true');
+      widget.setAttribute('start-collapsed', 'never');
+    }
     document.body.appendChild(widget);
   }
   return widget;
@@ -118,16 +128,61 @@ function init() {
     if (sessionStorage.getItem(SESSION_KEY) === '1') {
       loadEmbedScript()
         .then(() => mountConvaiWidget(lang, { expand: false }))
-        .catch(() => renderLauncher(lang, t, dockOffset));
+        .catch(() => place(lang, t, dockOffset));
       return;
     }
   } catch {
     /* sessionStorage 차단 환경 무시 */
   }
-  renderLauncher(lang, t, dockOffset);
+  place(lang, t, dockOffset);
 }
 
-function renderLauncher(lang, t, dockOffset) {
+function place(lang, t, dockOffset) {
+  const row = document.querySelector('.foot .ask .go');
+  if (row) renderFooterAsk(row, lang, t, dockOffset);
+  else renderLauncher(lang, t, dockOffset);
+}
+
+/** 꼬리말 문의 줄에 넣는 단추. 못 불러오면 그때만 오른쪽 아래에 다른 문의 길을 띄운다. */
+function renderFooterAsk(row, lang, t, dockOffset) {
+  if (row.querySelector('[data-synk-ask]')) return;
+  const ask = document.createElement('button');
+  ask.type = 'button';
+  ask.dataset.synkAsk = '';
+  ask.setAttribute('data-measure', 'AI 컨시어지 열기');
+  ask.textContent = t.now;
+  // 옆 링크와 같은 모양(글자만, 지나가면 옅어짐)
+  ask.style.cssText = 'padding:0;text-align:left;transition:opacity .2s';
+  ask.addEventListener('pointerenter', () => { ask.style.opacity = '.6'; });
+  ask.addEventListener('pointerleave', () => { ask.style.opacity = ''; });
+  ask.addEventListener('click', async () => {
+    if (ask.getAttribute('aria-busy') === 'true') return;
+    ask.setAttribute('aria-busy', 'true');
+    ask.textContent = t.loading;
+    try {
+      await openConsult(lang);
+      ask.remove();
+      document.getElementById('synk-ai-concierge-root')?.remove(); // 앞서 못 불러와 뜬 안내 상자
+    } catch {
+      ask.removeAttribute('aria-busy');
+      ask.textContent = t.now;
+      renderLauncher(lang, t, dockOffset, { failed: true });
+    }
+  });
+  row.prepend(ask);
+}
+
+async function openConsult(lang) {
+  await loadEmbedScript();
+  mountConvaiWidget(lang, { expand: true });
+  try {
+    sessionStorage.setItem(SESSION_KEY, '1');
+  } catch {
+    /* noop */
+  }
+}
+
+function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
   if (document.getElementById('synk-ai-concierge-root')) return;
   const host = document.createElement('div');
   host.id = 'synk-ai-concierge-root';
@@ -393,6 +448,7 @@ function renderLauncher(lang, t, dockOffset) {
     const box = document.createElement('div');
     box.className = 'fallback';
     box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', t.errTitle);
 
     const head = document.createElement('div');
     head.className = 'fb-head';
@@ -405,6 +461,12 @@ function renderLauncher(lang, t, dockOffset) {
     x.setAttribute('aria-label', t.close);
     x.textContent = '×';
     x.onclick = () => {
+      if (failed) {
+        cleanupListeners();
+        host.remove();
+        document.querySelector('[data-synk-ask]')?.focus({ preventScroll: true });
+        return;
+      }
       wrap.classList.remove('is-loading');
       tip.textContent = t.tip;
       btn.disabled = false;
@@ -441,6 +503,7 @@ function renderLauncher(lang, t, dockOffset) {
     links.append(retry, aEmail, aFit);
     box.append(head, body, links);
     shadow.append(box);
+    if (failed) retry.focus({ preventScroll: true }); // 단추는 꼬리말에, 상자는 화면 구석에 있어 자판 쓰는 분의 자리를 옮겨 준다
   };
 
   const openWidget = async () => {
@@ -449,13 +512,8 @@ function renderLauncher(lang, t, dockOffset) {
     wrap.classList.add('is-loading');
     tip.textContent = t.loading;
     try {
-      await loadEmbedScript();
-      mountConvaiWidget(lang, { expand: true });
-      try {
-        sessionStorage.setItem(SESSION_KEY, '1');
-      } catch {
-        /* noop */
-      }
+      await openConsult(lang);
+      document.querySelector('[data-synk-ask]')?.remove();
       cleanupListeners();
       host.remove();
     } catch {
@@ -469,6 +527,7 @@ function renderLauncher(lang, t, dockOffset) {
   btn.addEventListener('click', openWidget);
   shadow.append(style, wrap);
   document.body.appendChild(host);
+  if (failed) showFallback();
 }
 
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {
