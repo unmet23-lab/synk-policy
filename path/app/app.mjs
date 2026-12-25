@@ -13861,7 +13861,7 @@ var CAREER_TRACKS = deepFreeze3([
     ...B("지방 제조 · 숙련기능인력", "Skilled manufacturing worker"),
     shortage: { value: 253400, ...B("2030년 제조업에서 모자랄 사람", "Workers short in manufacturing by 2030"), source: MOJ_2030 },
     wage: { manwon: 2600, source: MOJ_WAGE },
-    facts: [B("300점 가운데 200점 이상이고 소득과 한국어는 각각 50점 이상이어야 해요. TOPIK 4급이면 한국어 만점 120점, 2급이면 50점이에요.", "You need 200 of 300 points, with at least 50 each for income and Korean. TOPIK 4 gives the full 120 Korean points and TOPIK 2 gives 50."), B("2026년 12월 31일까지는 한국어 외 점수가 150점 이상이면 첫 연장 때까지 한국어 요건을 보완하는 한시 유예가 있어요(법무부 E-7-4 점수표 기준).", "Through 31 December 2026, if you score 150 or more outside Korean, you may meet the Korean requirement by your first extension (Ministry of Justice E-7-4 points table)."), B("기능사는 필기와 실기가 각각 60점 이상이면 합격이에요.", "For a craftsman certificate, score at least 60 on both the written and practical tests.")],
+    facts: [B("300점 가운데 200점 이상이고 소득과 한국어는 각각 50점 이상이어야 해요. TOPIK 4급이면 한국어 만점 120점, 2급이면 50점이에요.", "You need 200 of 300 points, with at least 50 each for income and Korean. TOPIK 4 gives the full 120 Korean points and TOPIK 2 gives 50."), B("한국어 요건은 바뀔 수 있어요. 신청하기 전에 하이코리아에서 최신 기준을 확인하세요.", "The Korean requirement can change. Check the latest rules on HiKorea before you apply."), B("기능사는 필기와 실기가 각각 60점 이상이면 합격이에요.", "For a craftsman certificate, score at least 60 on both the written and practical tests.")],
     links: [SRC.hikorea, SRC.qnet]
   },
   {
@@ -13944,7 +13944,7 @@ var RULES2 = {
   ],
   "mfg-e74": (v) => {
     const pts = Math.max(v.topik ?? 0, v.kiip ?? 0), now = pts >= 4 ? 120 : pts === 3 ? 80 : pts === 2 ? 50 : 0, k = korean(v, 2);
-    const lang2 = k.status === "met" ? { ...k, ko: `한국어 ${now}점 (최소 50점)`, en: `Korean ${now} points (minimum 50)` } : { ...k, status: "check", ko: `${k.ko} (2026년 12월 31일까지 한시 유예 확인)`, en: `${k.en} (check the grace period through 31 December 2026)` };
+    const lang2 = k.status === "met" ? { ...k, ko: `한국어 ${now}점 (최소 50점)`, en: `Korean ${now} points (minimum 50)` } : { ...k, status: "check", ko: `${k.ko} (신청 전에 하이코리아에서 최신 요건을 보세요)`, en: `${k.en} (see the latest rules on HiKorea before you apply)` };
     return [
       stageRow(v, ["e9"], "E-9 · E-10 · H-2로 일하는 상태", "Working on E-9, E-10 or H-2"),
       lang2,
@@ -16830,8 +16830,8 @@ var DICT = {
   // 시안 A 확정 문구표(docs/디자인/PATH_클라이언트_20261214/README.md 4절)
   launch: ["2027년 2월 정식 출시 예정", "Official launch planned for February 2027"],
   heroTitle: ["한국 유학부터 첫 출근까지 한 화면에서 준비합니다", "Prepare from studying in Korea to your first day at work, on one screen"],
-  heroSubN: ["실제 대학 모집 요강 비교, 한국 일터 실사 VR 체험, {n}건의 실시간 한국 근무 공고를 지금 바로 이용할 수 있습니다.", "Compare real admissions guides, try live-action VR of Korean workplaces and browse {n} live job postings in Korea right now."],
-  heroSub0: ["실제 대학 모집 요강 비교, 한국 일터 실사 VR 체험, 공식 채용 안내를 한 화면에서 확인할 수 있습니다.", "Compare real admissions guides, try live-action VR of Korean workplaces and check official job links on one screen."],
+  heroSubN: ["실제 대학 모집 요강 비교, 한국 일터 실사 VR 체험, {n}건의 실시간 한국 근무 공고를 지금 바로 이용할 수 있습니다.", "Compare real admissions guides, try lifelike VR simulations of Korean workplaces and browse {n} live job postings in Korea right now."],
+  heroSub0: ["실제 대학 모집 요강 비교, 한국 일터 실사 VR 체험, 공식 채용 안내를 한 화면에서 확인할 수 있습니다.", "Compare real admissions guides, try lifelike VR simulations of Korean workplaces and check official job links on one screen."],
   vrTitle: ["지금 바로 체험하는 한국 일터와 면접", "Korean workplaces and interviews to try now"],
   reserve: ["사전예약", "Pre-register"],
   statVr: ["실사 VR", "Live VR"],
