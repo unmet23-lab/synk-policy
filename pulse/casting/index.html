@@ -668,20 +668,23 @@ body[data-view="model"] .hd-cta:hover,body[data-view="pkg"] .hd-cta:hover{backgr
 .bx-chat-ctl{display:flex;justify-content:flex-end;margin-top:12px}
 .v-btn.is-done{border-color:var(--berry);color:var(--berry)}
 
-/* 08 AI 기본법 안심 컴플라이언스 */
+/* 08 가상인물 표시: 견본은 인물이 나오는 장면이고, 표시는 얼굴 가까이 둔다(매체 화면의 단추와 자막 자리는 피한다) */
 .bx-end{position:relative;aspect-ratio:16/10;overflow:hidden;background:#111110;color:#fff;transition:aspect-ratio .3s var(--ease)}
-.bx-end img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 22%;opacity:.62}
-.bx-end::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,17,16,0) 35%,rgba(17,17,16,.82))}
-.bx-end-copy{position:absolute;left:16px;right:16px;bottom:16px;z-index:1;display:flex;flex-direction:column;gap:6px}
-.bx-end-copy b{font:300 clamp(18px,1.9vw,24px)/1.3 var(--serif);letter-spacing:-.02em}
+.bx-end img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 22%;opacity:.9}
+.bx-end::after{--down:linear-gradient(180deg,rgba(17,17,16,0) 40%,rgba(17,17,16,.08) 52%,rgba(17,17,16,.34) 68%,rgba(17,17,16,.64) 84%,rgba(17,17,16,.84));content:"";position:absolute;inset:0;background:var(--down)}
+/* 두 칸 배치에서는 광고 문구가 밝은 벽 위까지 올라와 문구 쪽만 한 겹 더 어둡게 한다 */
+@media (min-width:1101px){.bx-end::after{background:radial-gradient(95% 105% at 0 100%,rgba(17,17,16,.54),rgba(17,17,16,.34) 38%,rgba(17,17,16,0) 72%),var(--down)}}
+.bx-end-copy{position:absolute;left:16px;right:16px;bottom:16px;max-width:32%;z-index:1;display:flex;flex-direction:column;gap:6px}
+.bx-end-copy b{font:300 clamp(16px,1.65vw,24px)/1.3 var(--serif);letter-spacing:-.02em}
 .bx-end-copy span{font-size:11px;letter-spacing:.24em;color:rgba(255,255,255,.72)}
 .bx-end .bx-ratio{z-index:1}
-.bx-ai-badge{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(15,15,15,.55);border:1px solid rgba(255,255,255,.38);font:500 10.5px/1.2 var(--sans);letter-spacing:.02em;color:rgba(255,255,255,.92);transition:top .3s var(--ease),right .3s var(--ease),bottom .3s var(--ease),left .3s var(--ease)}
-.bx-ai-badge i{width:5px;height:5px;background:var(--berry)}
-.bx-end[data-pos="tr"] .bx-ai-badge{top:12px;right:12px}
-.bx-end[data-pos="br"] .bx-ai-badge{bottom:12px;right:12px}
-.bx-end[data-pos="tl"] .bx-ai-badge{top:48px;left:12px}
-.bx-end[data-pos="br"] .bx-end-copy{right:150px}
+.bx-ai-badge{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:6px 10px;background:rgba(15,15,15,.82);font:600 12.5px/1.25 var(--sans);color:#fff;transition:top .3s var(--ease),right .3s var(--ease),bottom .3s var(--ease),left .3s var(--ease)}
+.bx-ai-badge i{flex:none;width:5px;height:5px;background:var(--berry)}
+/* 양옆 6%는 메타가 릴스에서 비워 두라고 권하는 폭이다 */
+.bx-end[data-pos="tr"] .bx-ai-badge{top:27%;right:6%}
+.bx-end[data-pos="br"] .bx-ai-badge{top:60%;right:6%}
+.bx-end[data-pos="tl"] .bx-ai-badge{top:27%;left:6%}
+:lang(en) .bx-ai-badge{max-width:112px}
 .bx-check{padding:14px 16px 16px;background:var(--surface);border:1px solid var(--hair);border-top:0}
 .bx-check-k{font:600 13.5px/1.35 var(--sans);color:var(--ink)}
 .bx-check-l{margin-top:8px;border-top:1px solid var(--hair-strong);counter-reset:ck}
@@ -745,11 +748,15 @@ body[data-view="model"] .hd-cta:hover,body[data-view="pkg"] .hd-cta:hover{backgr
   .bx-notice{grid-template-columns:minmax(0,1fr)}
   .bx-notice .v-btn{justify-self:start}
   .bx-end{aspect-ratio:4/5}
-  .bx-end[data-pos="br"] .bx-end-copy{right:16px;bottom:52px}
+  .bx-end-copy{max-width:none}
+  :lang(en) .bx-ai-badge{max-width:92px;padding:5px 8px;font-size:11.5px}
+  :lang(en) .bx-ai-badge i{display:none}
+  :lang(en) .bx-end[data-pos="tr"] .bx-ai-badge,:lang(en) .bx-end[data-pos="tl"] .bx-ai-badge{top:20%}
 }
 
 @media (max-width:1100px){
   .bx-panel{grid-template-columns:minmax(0,1fr)}
+  .bx-end-copy b{font-size:clamp(18px,2.6vw,26px)}
 }
 @media (max-width:900px){
   .bx-hooks-hd{grid-template-columns:minmax(0,1fr)}
@@ -1124,6 +1131,13 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:0}
   .hd-util{gap:8px}
   .hd-lang{padding:0 6px}
   .hd-cta{padding:0 10px}
+}
+/* 영어는 낱말이 길어 휴대폰에서 머리 막대의 문의 단추가 화면 밖으로 나갔다(360px에서 29px) */
+@media (max-width:427px){
+  :lang(en) .hd,:lang(en) .hd-util{gap:6px}
+  :lang(en) .hd-logo img{height:15px}
+  :lang(en) .hd-sl{gap:5px;font-size:13px}
+  :lang(en) .hd-cta{padding:0 8px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}
@@ -1981,7 +1995,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <div class="blk-head">
             <p class="blk-k">BEYOND IMAGE DELIVERY</p>
             <h3 class="blk-h" id="bx-h">다른 곳에서는 못 받는 10가지 실전 자산, 여기서 직접 체험해 보세요</h3>
-            <p class="blk-sub">파일만 넘기고 끝내는 외주가 아닙니다. 사내 촬영, 광고 효율, 법무 결재, 실물 인쇄, 매일 쓰는 CS 스티커, AI 기본법 대응, 해외몰 진출과 외주 운영 룰북까지 한 번에 설계합니다.</p>
+            <p class="blk-sub">파일만 넘기고 끝내는 외주가 아닙니다. 사내 촬영, 광고 효율, 법무 결재, 실물 인쇄, 매일 쓰는 CS 스티커, 가상인물 광고 표시, 해외몰 진출과 외주 운영 룰북까지 한 번에 설계합니다.</p>
           </div>
           <div class="bx-tabs" role="tablist" aria-labelledby="bx-h">
             <button type="button" role="tab" id="bxt-preset" data-extra="preset" aria-controls="bxp-preset" aria-selected="true"><span class="num">01</span> 원클릭 촬영 프리셋 팩</button>
@@ -1991,7 +2005,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <button type="button" role="tab" id="bxt-ambassador" data-extra="ambassador" aria-controls="bxp-ambassador" aria-selected="false" tabindex="-1"><span class="num">05</span> 팝업, 자사몰 QR 앰배서더</button>
             <button type="button" role="tab" id="bxt-goods" data-extra="goods" aria-controls="bxp-goods" aria-selected="false" tabindex="-1"><span class="num">06</span> 실물 굿즈와 패키지 키트</button>
             <button type="button" role="tab" id="bxt-stickers" data-extra="stickers" aria-controls="bxp-stickers" aria-selected="false" tabindex="-1"><span class="num">07</span> CS, SNS 브랜드 스티커 12종</button>
-            <button type="button" role="tab" id="bxt-compliance" data-extra="compliance" aria-controls="bxp-compliance" aria-selected="false" tabindex="-1"><span class="num">08</span> AI 기본법 안심 컴플라이언스</button>
+            <button type="button" role="tab" id="bxt-compliance" data-extra="compliance" aria-controls="bxp-compliance" aria-selected="false" tabindex="-1"><span class="num">08</span> 가상인물 광고 표시 가이드</button>
             <button type="button" role="tab" id="bxt-global" data-extra="global" aria-controls="bxp-global" aria-selected="false" tabindex="-1"><span class="num">09</span> 영, 일, 중 다국어 해외몰 팩</button>
             <button type="button" role="tab" id="bxt-rulebook" data-extra="rulebook" aria-controls="bxp-rulebook" aria-selected="false" tabindex="-1"><span class="num">10</span> 운영 룰북과 30일 튜닝 보장</button>
           </div>
@@ -2287,10 +2301,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </div>
           </div>
 
-          <!-- Extra 08: AI 기본법과 매체 심의 안심 컴플라이언스 -->
+          <!-- Extra 08: 가상인물 표시와 매체별 점검 -->
           <div class="bx-panel" id="bxp-compliance" role="tabpanel" aria-labelledby="bxt-compliance" hidden>
             <div class="bx-ev">
-              <p class="bx-note" id="bx-cp-k">광고를 올릴 매체를 골라 보세요. 표시 배지 위치와 등록 전 점검표가 그 매체 기준으로 바뀝니다.</p>
+              <p class="bx-note" id="bx-cp-k">매체를 고르면 견본과 점검 목록, 문구가 바뀝니다. 견본에 보이는 자리는 권장 위치입니다.</p>
               <div class="bx-presets" role="group" aria-labelledby="bx-cp-k">
                 <button type="button" class="bx-preset" data-media="meta" aria-pressed="true">메타 인스타그램</button>
                 <button type="button" class="bx-preset" data-media="naver" aria-pressed="false">네이버 쇼핑</button>
@@ -2299,29 +2313,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               </div>
               <div class="bx-end" id="bx-end" data-pos="tr">
                 <img src="img/bespoke/brand-1.webp" alt="" width="896" height="1200" loading="lazy">
-                <span class="bx-ratio num" id="bx-end-ratio">ENDING 9:16</span>
+                <span class="bx-ratio num" id="bx-end-ratio">REELS 9:16</span>
                 <p class="bx-end-copy"><b>오늘의 피부를 위한 한 방울</b><span class="lat">YOUR BRAND</span></p>
-                <span class="bx-ai-badge" id="bx-ai-badge"><i aria-hidden="true"></i>AI 생성 모델 출연</span>
+                <span class="bx-ai-badge" id="bx-ai-badge"><i aria-hidden="true"></i>AI 가상인물</span>
               </div>
               <div class="bx-check">
                 <p class="bx-check-k" id="bx-cp-name">메타 인스타그램 등록 전 3단계 점검</p>
                 <ol class="bx-check-l" id="bx-cp-list" aria-live="polite"></ol>
                 <div class="bx-notice">
-                  <p class="bx-notice-k">상세페이지 하단 고지 문구</p>
+                  <p class="bx-notice-k" id="bx-cp-where">캡션 첫 줄에 넣는 문구</p>
                   <p class="bx-notice-t" id="bx-cp-notice"></p>
                   <button type="button" class="v-btn" id="bx-cp-copy" data-label="복사">복사</button>
                 </div>
               </div>
             </div>
             <div class="bx-desc">
-              <p class="bx-tag">EXTRA 08 / AI LAW &amp; AD COMPLIANCE</p>
-              <h4 class="bx-t">2026 AI 기본법과 매체 심의 불안까지 한 번에 덜어 주는 광고 안심 키트</h4>
-              <p class="bx-p">AI 모델을 쓰고 싶어도 AI 기본법 표시 의무 위반이나 메타, 네이버, 쿠팡 광고 심사 반려가 걱정되어 도입을 망설이는 브랜드가 많습니다. 광고 감도를 해치지 않는 미니멀 엔딩 표기와 상세페이지 고지 문구, 매체별 사전 점검표를 함께 챙겨 드립니다.</p>
+              <p class="bx-tag">EXTRA 08 / VIRTUAL MODEL DISCLOSURE</p>
+              <h4 class="bx-t">가상인물 표시 위치와 매체별 등록 전 점검표를 한눈에 확인합니다</h4>
+              <p class="bx-p">가상인물이 상품을 추천하거나 보증하는 광고는 가상인물임을 알아보기 쉽게 밝혀야 합니다. 끝 장면에 한 줄만 넣으면 놓치기 쉬우니, 공정위 심사지침의 예시처럼 인물이 나오는 동안 가까운 자리에 표시하는 것이 좋습니다. 표시 디자인과 문구, 매체별 점검표를 함께 받아 광고 등록을 바로 준비할 수 있습니다.</p>
               <p class="bx-list-k">포함 구성</p>
               <ul class="bx-list">
-                <li><span class="num">01</span><span>광고 몰입을 깨지 않는 초미니멀 AI 표시 엔딩 템플릿 (9:16, 1:1, 16:9)</span></li>
-                <li><span class="num">02</span><span>자사몰, 스마트스토어, 쿠팡 상세페이지 하단 전용 법적 고지 문구</span></li>
-                <li><span class="num">03</span><span>메타, 네이버, 유튜브, 쿠팡 등록 전 반려 방지 4대 매체 체크리스트</span></li>
+                <li><span class="num">01</span><span>배경과 구분되게 인물 곁에 계속 띄우는 「AI&nbsp;가상인물」 표시 디자인 (9:16, 1:1, 16:9)</span></li>
+                <li><span class="num">02</span><span>이미지 안이나 바로 옆, 게시물 첫머리에 그대로 넣는 가상인물 표시 문구</span></li>
+                <li><span class="num">03</span><span>메타, 유튜브, 네이버, 쿠팡에 올리기 전 확인하는 매체별 점검표</span></li>
               </ul>
             </div>
           </div>
@@ -4219,13 +4233,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     // 복사 버튼은 잠깐 '복사 완료'로 바뀌었다가 원래 이름으로 돌아온다
     const copyBtn = (btn, getText, done) => {
-      if (!btn) return;
+      if (!btn) return () => {};
       let t = 0;
+      const back = () => { clearTimeout(t); btn.textContent = btn.dataset.label; btn.classList.remove('is-done'); };
       btn.addEventListener('click', () => {
         copy(getText(), done);
         btn.textContent = tx('copiedBtn', '복사 완료'); btn.classList.add('is-done');
-        clearTimeout(t); t = setTimeout(() => { btn.textContent = btn.dataset.label; btn.classList.remove('is-done'); }, 1800);
+        clearTimeout(t); t = setTimeout(back, 1800);
       });
+      return back;
     };
 
     // 07 스티커 12종: 누르면 상담 창 말풍선이 그 상황의 추천 응대 문구로 바뀐다
@@ -4238,12 +4254,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }));
     copyBtn($('#bx-chat-copy'), () => $('#bx-chat-say').textContent, tx('toastStickerCopied', '응대 문구를 복사했습니다.'));
 
-    // 08 컴플라이언스: 매체를 고르면 AI 표시 배지 위치, 점검표, 고지 문구가 함께 바뀐다
+    // 08 가상인물 표시: 매체를 고르면 견본의 표시 자리, 점검표, 넣을 문구와 그 자리가 함께 바뀐다
     const MEDIA = EN && I18N.media ? I18N.media : {
-      meta: { name: '메타 인스타그램', pos: 'tr', ratio: 'ENDING 9:16', list: ['릴스와 스토리 하단 캡션 영역을 피해 우측 상단 안전 여백에 AI 표시 배지 배치', '광고 관리자 업로드 시 AI 생성 콘텐츠 라벨 항목 체크', '전후 비교와 과장 효능 문구를 빼고 사용 경험 위주 자막으로 정리'], notice: '본 광고와 상세 이미지에 등장하는 모델은 AI 기술로 생성된 가상 인물이며, 실제 사용 후기와 효능은 개인에 따라 다를 수 있습니다.' },
-      naver: { name: '네이버 쇼핑', pos: 'br', ratio: 'ENDING 1:1', list: ['쇼핑 검색 썸네일 텍스트 비율 기준에 맞춰 배지를 우측 하단 최소 크기로 배치', '스마트스토어 상세페이지 하단에 AI 생성 모델 고지 문구 삽입', '최고, 최초, 유일처럼 근거 없는 최상급 표현을 상세 타이틀에서 제외'], notice: '이 상세페이지의 모델 이미지는 AI 기술로 제작된 가상 인물입니다. 제품 색상과 질감은 모니터 환경에 따라 실제와 조금 다를 수 있습니다.' },
-      youtube: { name: '유튜브 쇼츠', pos: 'tl', ratio: 'ENDING 9:16', list: ['하단 구독 버튼과 설명 영역을 피해 좌측 상단에 배지 배치', '업로드 시 변경되거나 합성된 콘텐츠 공개 항목을 예로 체크', '첫 3초 훅 자막을 화면 중앙 안전 영역 안에 두어 화면 가림 방지'], notice: '이 영상에 출연하는 모델은 AI 기술로 생성된 가상 인물이며, 브랜드의 승인을 받아 제작된 광고 콘텐츠입니다.' },
-      coupang: { name: '쿠팡 로켓', pos: 'tr', ratio: 'ENDING 1:1', list: ['대표 이미지는 흰 배경 제품 단독 컷으로 두고, 모델 컷은 추가 이미지로 등록', '상세페이지 하단 고지 영역에 AI 생성 모델 문구와 제작 일자 표기', '의약품 오인 표현과 치료, 개선 같은 효능 단어를 상세 카피에서 제외'], notice: '상세 이미지 속 모델은 AI 기술로 생성된 가상 인물입니다. 표시된 사용 장면은 연출된 이미지이며 실제 효과는 개인에 따라 다를 수 있습니다.' },
+      meta: { name: '메타 인스타그램', pos: 'tr', ratio: 'REELS 9:16', list: ['프로필과 단추, 캡션을 피해 인물이 나오는 동안 가까운 자리에 배경과 구분되는 색으로 「AI\u00a0가상인물」 표시하기', '일반 게시물과 릴스는 인스타그램 앱에서 「AI\u00a0레이블\u00a0추가」\u2060를 켜고, 광고는 광고 관리자에 AI 사용 항목이 나오면 체크하기', '가상인물이 직접 써 본 듯한 대사와 자막 대신 확인된 제품 사실로 소개하기'], where: '캡션 첫 줄에 넣는 문구', notice: 'AI를 기반으로 생성된 가상인물이 포함된 게시물입니다. 이 콘텐츠는 광고입니다.' },
+      naver: { name: '네이버 쇼핑', pos: 'br', ratio: 'DETAIL PAGE 1:1', list: ['AI로 만든 대표 이미지 안에 AI 활용 문구나 아이콘은 넣고, 가격, 배송, 홍보 문구는 빼기', '상세페이지 맨 아래가 아니라 모델 이미지나 영상 안, 또는 바로 옆에 「AI\u00a0가상인물」 표시 넣기', '의료기기, 건강기능식품, 유아식품, 신선식품, 의약외품은 AI 이미지를 쓸 수 있는지 먼저 확인하기'], where: '상세페이지 모델 이미지 바로 옆에 넣는 문구', notice: '이 이미지는 AI로 제작했으며 모델은 가상인물입니다. 제품 사용 모습은 연출된 장면입니다.' },
+      youtube: { name: '유튜브 쇼츠', pos: 'tl', ratio: 'SHORTS 9:16', list: ['아래쪽 제목과 오른쪽 단추를 피해 인물이 나오는 동안 가까운 자리에 배경과 구분되는 색으로 「AI\u00a0가상인물」 표시하기', '유튜브 스튜디오에서 영상을 올릴 때 「속성」\u2060의 「AI\u00a0사용」\u2060에서 「예」 고르기', '식품과 화장품 광고에서 의사, 약사, 교수 같은 전문가가 추천하는 것으로 오인하게 하는 차림이나 대사 빼기'], where: '설명란 첫 줄에 넣는 문구', notice: 'AI를 기반으로 생성된 가상인물이 포함된 광고 영상입니다.' },
+      coupang: { name: '쿠팡 로켓', pos: 'br', ratio: 'DETAIL PAGE 1:1', list: ['대표 이미지는 글자와 로고를 얹지 않은 흰 배경 상품 사진으로 두고, 의류처럼 모델 착용이 되는 카테고리는 따로 확인하기', '추가 이미지와 상세페이지의 모델 컷 안이나 바로 옆에 「AI\u00a0가상인물」 표시 넣기', '질병 치료처럼 의약품으로 오인될 효능 표현과 가상인물이 직접 써 본 것처럼 쓴 문장은 상세 문구에서 빼기'], where: '상세페이지 모델 이미지 바로 옆에 넣는 문구', notice: '이 이미지 속 모델은 AI로 만든 가상인물입니다. 제품 사용 모습은 연출된 장면입니다.' },
     };
     const mediaBtns = $$('[data-media]', box);
     const setMedia = (b) => {
@@ -4254,11 +4270,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       $('#bx-cp-name').textContent = EN ? `${m.name}${tx('checkSuffix', '')}` : `${m.name} 등록 전 3단계 점검`;
       const list = $('#bx-cp-list'); list.textContent = '';
       m.list.forEach((s) => { const li = document.createElement('li'); li.textContent = s; list.append(li); });
+      $('#bx-cp-where').textContent = m.where;
       $('#bx-cp-notice').textContent = m.notice;
     };
-    mediaBtns.forEach((b) => b.addEventListener('click', () => setMedia(b)));
     if (mediaBtns[0]) setMedia(mediaBtns[0]);
-    copyBtn($('#bx-cp-copy'), () => $('#bx-cp-notice').textContent, tx('toastNoticeCopied', '고지 문구를 복사했습니다.'));
+    const copyBack = copyBtn($('#bx-cp-copy'), () => $('#bx-cp-notice').textContent, tx('toastNoticeCopied', '고지 문구를 복사했습니다.'));
+    // 매체를 바꾸면 앞 매체의 「복사 완료」를 지운다
+    mediaBtns.forEach((b) => b.addEventListener('click', () => { setMedia(b); copyBack(); }));
 
     // 09 다국어 해외몰: 언어를 고르면 카드가 바뀌고, 영어와 일본어는 실제 음성 샘플을 들려준다
     const GLB = EN && I18N.glb ? I18N.glb : {
