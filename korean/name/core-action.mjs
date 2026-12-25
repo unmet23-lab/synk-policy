@@ -1,6 +1,6 @@
 const page = "/korean/name/";
 
-const waiting = new Set(["name_hangul_card_save","name_hangul_to_reserve","name_hangul_gift_quote"]);
+const waiting = new Set(["name_hangul_card_save","name_hangul_to_reserve","name_hangul_gift_quote","name_hangul_gift_sent"]);
 
 export async function sendCoreAction(action) {
   if (!waiting.delete(action)) return;
