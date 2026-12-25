@@ -1,7 +1,7 @@
 /* 영문 무료 1장 광고 진단서. 이 브라우저에서만 계산한다(바깥 요청, 이메일, 연락처 수집이 없다).
    같은 입력이면 늘 같은 결과다. 서버의 한국어 진단(/pulse/api/free-audit)은 부르지 않는다.
    주의 표현은 단정이 아니라 다시 볼 자리로 알린다. 구형 사파리에서도 열리도록 뒤돌아보기 정규식을 쓰지 않는다. */
-import { COPY, MEMO_LABELS } from './data.mjs?v=e9027e714065';
+import { COPY, MEMO_LABELS } from './data.mjs?v=cdc600a726e8';
 
 const T = COPY.audit;
 export const AUDIT_LIMITS = { name: 60, text: 4000 };

@@ -1,14 +1,14 @@
 /* 영문 60초 광고 견적 진단 결과 카드(PNG). 이 브라우저의 Canvas 2D로만 그리고 서버로는 아무것도 보내지 않는다.
    카드에는 고른 값의 이름(알릴 대상, 게시 채널, 예산 범위)과 추천 구성, 대안 구성만 싣고
    이메일, 진단서 입력값, 자유 메모 같은 손님이 적은 글은 받지도 싣지도 않는다. */
-import { CATEGORIES, INDUSTRIES, PLACES, BUDGETS } from './data.mjs?v=e9027e714065';
+import { CATEGORIES, INDUSTRIES, PLACES, BUDGETS } from './data.mjs?v=cdc600a726e8';
 
 export const CARD_FILE_NAME = 'synk-studio-fit-en-result.png';
 export const CARD_LABEL = 'SYNK PULSE 60s Ad Quote Check';
 export const CARD_URL = 'synk.im/en/studio/fit/';
-export const CARD_NOTE = 'Matched ad direction and starting price from four quick picks';
+export const CARD_NOTE = 'Matched ad direction and list price from four quick picks';
 export const CARD_ALT_PREFIX = 'Alternative';
-export const CARD_PRICE_LABEL = 'Starting list price';
+export const CARD_PRICE_LABEL = 'List price';
 /** 카드 요약표의 열 제목(이 셋만 싣는다) */
 export const CARD_FACT_KEYS = Object.freeze(['Ad focus', 'Primary channel', 'Budget range']);
 /** 공용 v13 글꼴(style.css). Inter Tight는 700 한 굵기뿐이라 굵은 글에만 쓰고, 400과 500은 가변 글꼴 SUIT으로 그린다 */

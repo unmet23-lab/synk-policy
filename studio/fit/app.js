@@ -1,7 +1,7 @@
-import { STORE_KEY, REQUEST_URL, REQUEST_OPENS_AT, REQUEST_OPENS_NOTE, AUDIT_OPENS_NOTE, CATEGORIES, INDUSTRIES, PLACES, BUDGETS, FEELS, NOTICES } from './data.mjs?v=91a7a6df90f6';
+import { STORE_KEY, REQUEST_URL, REQUEST_OPENS_AT, REQUEST_OPENS_NOTE, AUDIT_OPENS_NOTE, CATEGORIES, INDUSTRIES, PLACES, BUDGETS, FEELS, NOTICES } from './data.mjs?v=39f0e21fac6c';
 import {
   cleanPick, isComplete, isDimBudget, resultOf, memoOf, makeStore, whatLabel, labelOf, auditRequestText, requestUrlOf,
-} from './core.mjs?v=b21a5b1d9a7b';
+} from './core.mjs?v=de966c8dcaee';
 import {
   AUDIT_URL, AUDIT_TIMEOUT_MS, AUDIT_LIMITS, HOOK_LABELS, AUDIT_UNCHECKED_LINE, AUDIT_NONE_LINE, AUDIT_MAIL_FAILED,
   checkAuditForm, auditRequestBody, normalizeServerAudit, settleAudit, freshAuditState, auditAfterPick, auditText,
@@ -9,8 +9,8 @@ import {
 import {
   HANDOFF_REDEEM_URL, HANDOFF_REVOKED_KEY, EMPTY_STATUSES, parseDiagnosisHandoff, redeemDiagnosisHandoff, applyDiagnosisHandoff,
   cleanHandoffUrl, handoffRevoked, revokedStore,
-} from './handoff.mjs?v=f8fd56dcfcaf';
-import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=42d1f5e84692';
+} from './handoff.mjs?v=a160d500092e';
+import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=20022b7273e7';
 
 const app = document.getElementById('app');
 
@@ -131,9 +131,9 @@ function groove(q, { compact = false } = {}) {
     }));
 }
 
-/** 칸 이름. 03 예산 감각의 「…만원부터」는 숫자와 단위를 나눠 다섯 가격이 한눈에 비교되게 한다(글은 원문 그대로) */
+/** 칸 이름. 03 예산 감각의 「…만원」과 「…만원부터」는 숫자와 단위를 나눠 다섯 가격이 한눈에 비교되게 한다(글은 원문 그대로) */
 function optLabel(q, o) {
-  const m = q.key === 'budget' ? /^(.*?)(만원부터)$/.exec(o.label) : null;
+  const m = q.key === 'budget' ? /^(.*?)(만원(?:부터)?)$/.exec(o.label) : null;
   if (!m) return h('span', { class: 'opt-label' }, o.label);
   return h('span', { class: 'opt-label' }, h('span', { class: 'opt-num' }, m[1]), h('span', { class: 'opt-unit' }, m[2]));
 }

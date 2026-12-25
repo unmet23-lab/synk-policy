@@ -4,8 +4,8 @@ import {
   STORE_KEY, REQUEST_URL, CATEGORIES, INDUSTRIES, DEFAULT_INDUSTRY, PLACES, BUDGETS, FEELS,
   PRODUCTS, DIRECTIONS, DISPLAY_DIRECTIONS, PHOTO_DIRECTIONS, MATERIALS, WARNINGS, NOTICES, REASONS, CAT_REASONS,
   BUDGET_SHORT_TARGETS, BUDGET_SHORT_TAILS, PRICE_NOTE, LEGACY_BUDGETS, MEMO_LABELS,
-} from './data.mjs?v=e9027e714065';
-import { auditText } from './audit.mjs?v=3d80b54f2c7c';
+} from './data.mjs?v=cdc600a726e8';
+import { auditText } from './audit.mjs?v=bb5d85ecf8b1';
 
 const ids = (list) => list.map((x) => x.id);
 export const labelOf = (list, id) => list.find((x) => x.id === id)?.label || '';
