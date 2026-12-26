@@ -2,7 +2,7 @@
   "version": 1,
   "product": "path-app",
   "targetUrl": "https://synk.im/path/app/",
-  "builtOn": "70435a7c5abc8a43b574715e3721e96a4b409f67",
+  "builtOn": "c92492b4c849171f2ccc4b8b2b54a5725e2b7a01",
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
@@ -265,7 +265,7 @@
     },
     {
       "file": "experiences/path-app/content.mjs",
-      "sha256": "85a224491561c423062a9e4dbca6cc66c423ee0d6b3dccdf57a998266385695e"
+      "sha256": "6bfa3fa72898d76e613ac6e1a424ec15efba25730d5d27b87b04e304629a0a06"
     },
     {
       "file": "experiences/path-app/doc-check-ui.mjs",
@@ -277,7 +277,7 @@
     },
     {
       "file": "experiences/path-app/docs-data.mjs",
-      "sha256": "1952eb5f00be5a641e4d0687521b91ec8f5dc02dff2788941739a3f2abd9f016"
+      "sha256": "5317621facc5056bcbc16624208fdf9be857650914e60ae455c90ab9352f711b"
     },
     {
       "file": "experiences/path-app/document.mjs",
@@ -439,8 +439,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1579223,
-      "sha256": "f4fd69a2ec86aa26058baf4b08f1357095601ea738bb9f0b7106bbf160e71a9d"
+      "bytes": 1579196,
+      "sha256": "2ed2fea48846cf23181ee4f4d114d7080189ed66c2cf244198e86d97135bd597"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -675,17 +675,17 @@
     {
       "name": "index.html",
       "bytes": 9880,
-      "sha256": "5dc8fc1dcde85015e8b6c411a620be1f749889448814fcee323043f1af389f6b"
+      "sha256": "3589b706f6df9a5a819bed839f88b2dfc8dae615ca4494e67387a6a08bd8db25"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "f4fd69a2ec86aa26058baf4b08f1357095601ea738bb9f0b7106bbf160e71a9d"
+      "sha256": "2ed2fea48846cf23181ee4f4d114d7080189ed66c2cf244198e86d97135bd597"
     },
     {
       "file": "index.html",
-      "sha256": "5dc8fc1dcde85015e8b6c411a620be1f749889448814fcee323043f1af389f6b"
+      "sha256": "3589b706f6df9a5a819bed839f88b2dfc8dae615ca4494e67387a6a08bd8db25"
     },
     {
       "file": "styles.css",
@@ -708,5 +708,5 @@
     "browserVerified": false,
     "deployed": false
   },
-  "seal": "b704c4edcac1ce190b8c28fa4af40f05faf5639e6eb84936d2b536093ca82b65"
+  "seal": "115e8e6d2860352b7d058bd2b050a1468c67828524e58deb01890abde2e66e04"
 }
