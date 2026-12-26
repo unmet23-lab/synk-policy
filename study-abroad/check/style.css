@@ -1,5 +1,5 @@
 /* 유학 60초 확인 — SYNK Flagship Design Floor (Pure Black #0b0b0b ↔ Pure White #ffffff, 1px hairlines, #fed027 hover) */
-@font-face{font-family:'Study SUIT';src:url(./assets/suit-study-check.woff2?v=2ceb467e2ccc) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF,U+FF00-FFEF}
+@font-face{font-family:'Study SUIT';src:url(./assets/suit-study-check.woff2?v=0ce86268bcb9) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF,U+FF00-FFEF}
 @font-face{font-family:'Study Inter Tight';src:url(./assets/inter-tight-study-check.woff2?v=6) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Study DM Mono';src:url(./assets/dm-mono-study-check.woff2?v=6) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0020-007E}
 
@@ -353,6 +353,10 @@ details.card-more .notes dt:first-child{margin-top:0;padding-top:0;border-top:0}
 .src a:hover{opacity:.68}
 .src .sep{display:block;margin-left:0;margin-top:3px;font-size:11.5px}
 
+/* 알려 주신 것으로 골라 둔 까닭과 되돌리기, 함께 쓰기를 켜고 끄는 줄 */
+.because{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:6px 2px 0;font:500 13.5px/1.5 var(--kr);color:var(--ink)}
+.because button{min-height:44px;padding:0;border:0;background:none;font-weight:700}
+.wrap>.because{margin-top:14px}
 .notice{margin:20px 2px 0;font:500 12px/1.5 var(--kr);color:var(--gray)}
 .side>.notice{margin:10px 2px 4px}
 .sep{display:inline-block;margin-left:10px}
