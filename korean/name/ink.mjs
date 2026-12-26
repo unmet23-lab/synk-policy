@@ -12,6 +12,7 @@ const CARD_MARGIN_Y = 140;
 
 const FONT_HANGUL = '"SUIT", sans-serif';
 const FONT_ORIGINAL = '"Inter Tight", sans-serif';
+const CARD_FOOTER_URL = 'synk.im/korean/name';
 
 /**
  * 디바이스 픽셀 비율을 안전한 범위(1~3)로 반환한다.
@@ -933,13 +934,14 @@ async function ensureLocalCardFonts(hangulSample, originalSample) {
 
   const hangulText = String(hangulSample ?? '').trim();
   const originalText = String(originalSample ?? '').trim();
+  const originalSampleText = originalText ? `${originalText} ${CARD_FOOTER_URL}` : CARD_FOOTER_URL;
 
   const targets = [];
   if (hangulText) {
     targets.push({ spec: '800 16px "SUIT"', sample: hangulText });
   }
-  if (originalText) {
-    targets.push({ spec: '300 16px "Inter Tight"', sample: originalText });
+  if (originalSampleText) {
+    targets.push({ spec: '300 16px "Inter Tight"', sample: originalSampleText });
   }
 
   if (targets.length === 0) {
@@ -1401,6 +1403,14 @@ export async function makeCard({ word, original, ink }) {
       drawFittedTextBlock(ctx, origBlock, centerX, cursorY);
     }
   }
+
+  ctx.save();
+  ctx.font = `300 34px ${FONT_ORIGINAL}`;
+  ctx.fillStyle = COLOR_GUIDE;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(CARD_FOOTER_URL, centerX, CARD_HEIGHT - 60);
+  ctx.restore();
 
   return card.toDataURL('image/png');
 }

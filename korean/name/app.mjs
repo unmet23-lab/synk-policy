@@ -17,6 +17,8 @@ function markGift() {
   import('./core-action.mjs').then(module => module.sendCoreAction('name_hangul_gift_quote')).catch(() => {});}
 function markGiftSent() {
   import('./core-action.mjs').then(module => module.sendCoreAction('name_hangul_gift_sent')).catch(() => {});}
+function markShare() {
+  import('./core-action.mjs').then(module => module.sendCoreAction('name_hangul_card_share')).catch(() => {});}
 
 const TEXT_CHOOSE_ACTION = 'Энэ бичиглэлийг сонгоё';
 const TEXT_REJECT_DEFAULT = 'Энэ нэрийг энд хөрвүүлэх боломжгүй байна.';
@@ -24,6 +26,10 @@ const TEXT_REJECT_FULL_NAME = 'Зөвхөн өөрийн нэрээ нэг үг�
 const TEXT_SAVE_ERROR = 'Карт үүсгэж чадсангүй. Дахин оролдоно уу.';
 const TEXT_CARD_ALT = 'Хангыл үсгээр бичсэн нэрийн карт';
 const DOWNLOAD_FILENAME = 'hangul-name-card.png';
+const SHARE_URL = 'https://synk.im/korean/name/?from=name-card';
+const TEXT_SHARE_BODY =
+  'Хангыль үсгээр бичсэн нэрийн карт. Та ч бас өөрийн нэрээр карт үүсгэж үзээрэй.';
+const TEXT_SHARE_COPIED = 'Холбоосыг хууллаа.';
 const TEXT_GIFT_SUBMIT = 'Үнийн саналын хүсэлт илгээх';
 const TEXT_GIFT_SENDING = 'Илгээж байна…';
 const TEXT_GIFT_SEND_ERROR =
@@ -44,6 +50,10 @@ const finishEl = document.getElementById('finish');
 const saveBtn = document.getElementById('save');
 const resultEl = document.getElementById('result');
 const cardImg = document.getElementById('card');
+const shareBtn = document.getElementById('share');
+const shareStatusEl = document.getElementById('share-status');
+const shareManualEl = document.getElementById('share-manual');
+const shareUrlEl = document.getElementById('share-url');
 const reserveLink = document.getElementById('reserve');
 const giftQuoteLink = document.getElementById('gift-quote');
 const giftPanel = document.getElementById('gift-panel');
@@ -68,6 +78,9 @@ let pen = null;
 let selectedWord = '';
 let saveVersion = 0;
 let isSaving = false;
+let shareFile = null;
+let shareVersion = 0;
+let isSharing = false;
 let giftSent = false;
 let giftEditAgainTimer = 0;
 let giftPanelHeightTimer = 0;
@@ -189,7 +202,66 @@ function invalidatePendingSave() {
   }
 }
 
+function dataUrlToPngFile(dataUrl, filename) {
+  if (
+    typeof dataUrl !== 'string' ||
+    !dataUrl.startsWith('data:image/png;base64,') ||
+    typeof atob !== 'function' ||
+    typeof File !== 'function'
+  ) {
+    return null;
+  }
+  try {
+    const commaIndex = dataUrl.indexOf(',');
+    if (commaIndex < 0) {
+      return null;
+    }
+    const binary = atob(dataUrl.slice(commaIndex + 1));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new File([bytes], filename, { type: 'image/png' });
+  } catch {
+    return null;
+  }
+}
+
+function setShareStatus(message) {
+  const text = message ? String(message) : '';
+  if (!shareStatusEl) {
+    return;
+  }
+  shareStatusEl.textContent = text;
+  shareStatusEl.hidden = !text;
+}
+
+function setShareManualVisible(visible) {
+  if (!shareManualEl) {
+    return;
+  }
+  shareManualEl.hidden = !visible;
+}
+
+function resetShareState() {
+  shareVersion += 1;
+  isSharing = false;
+  shareFile = null;
+  if (shareBtn) {
+    shareBtn.disabled = false;
+  }
+  setShareStatus('');
+  setShareManualVisible(false);
+}
+
+function showShareDone(message = '') {
+  markShare();
+  setShareManualVisible(false);
+  setShareStatus(message);
+}
+
 function hideResult() {
+  resetShareState();
   if (resultEl) {
     resultEl.hidden = true;
   }
@@ -249,6 +321,8 @@ function triggerDownload(pngUrl) {
 
 function showCard(png) {
   markSave();
+  resetShareState();
+  shareFile = dataUrlToPngFile(png, DOWNLOAD_FILENAME);
   if (cardImg) {
     if (!cardImg.getAttribute('alt')) {
       cardImg.alt = TEXT_CARD_ALT;
@@ -260,6 +334,92 @@ function showCard(png) {
   }
   triggerDownload(png);
   scrollToSection(resultEl);
+}
+
+async function handleShareClick() {
+  if (isSharing || !resultEl || resultEl.hidden) {
+    return;
+  }
+
+  const requestId = ++shareVersion;
+  isSharing = true;
+  if (shareBtn) {
+    shareBtn.disabled = true;
+  }
+  setShareStatus('');
+  setShareManualVisible(false);
+
+  try {
+    if (
+      shareFile &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function'
+    ) {
+      let canShareFiles = false;
+      try {
+        canShareFiles = Boolean(navigator.canShare({ files: [shareFile] }));
+      } catch {
+        canShareFiles = false;
+      }
+
+      if (canShareFiles) {
+        try {
+          await navigator.share({
+            files: [shareFile],
+            text: TEXT_SHARE_BODY,
+            url: SHARE_URL,
+          });
+          if (requestId !== shareVersion) {
+            return;
+          }
+          showShareDone('');
+          return;
+        } catch (error) {
+          if (requestId !== shareVersion) {
+            return;
+          }
+          if (error && error.name === 'AbortError') {
+            return;
+          }
+        }
+      }
+    }
+
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === 'function'
+    ) {
+      try {
+        await navigator.clipboard.writeText(SHARE_URL);
+        if (requestId !== shareVersion) {
+          return;
+        }
+        showShareDone(TEXT_SHARE_COPIED);
+        return;
+      } catch {
+        if (requestId !== shareVersion) {
+          return;
+        }
+      }
+    }
+
+    if (requestId !== shareVersion) {
+      return;
+    }
+    if (shareUrlEl) {
+      shareUrlEl.textContent = SHARE_URL;
+    }
+    setShareManualVisible(true);
+  } finally {
+    if (requestId === shareVersion) {
+      isSharing = false;
+      if (shareBtn) {
+        shareBtn.disabled = false;
+      }
+    }
+  }
 }
 
 function labelForGiftControl(control) {
@@ -853,6 +1013,12 @@ if (clearBtn) {
 if (saveBtn) {
   saveBtn.addEventListener('click', () => {
     void handleSaveClick();
+  });
+}
+
+if (shareBtn) {
+  shareBtn.addEventListener('click', () => {
+    void handleShareClick();
   });
 }
 

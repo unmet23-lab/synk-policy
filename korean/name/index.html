@@ -54,7 +54,7 @@
 
           <ul id="name-notes" class="notes-list">
             <li>Таны нэрийг дуудлагаар нь хангыльд буулгасан бичлэг бөгөөд цорын ганц тогтсон хувилбар биш юм.</li>
-            <li>Нэр болон гар бичмэлийг зөвхөн таны төхөөрөмж дээр боловсруулж, нэрийг хаашаа ч илгээхгүй.</li>
+            <li>Нэр болон гар бичмэлийг зөвхөн таны төхөөрөмж дээр боловсруулах бөгөөд та өөрөө илгээх үед л карт тань сонгосон газар луу хүрнэ.</li>
           </ul>
 
           <p id="error" class="error-msg" role="status" aria-live="polite"></p>
@@ -108,6 +108,14 @@
 
         <div id="result" class="result-block" hidden>
           <img id="card" width="1080" height="1350" alt="Солонгос үсгээр бичсэн нэрийн карт">
+          <div class="share-block">
+            <button id="share" class="btn btn-primary-light share-btn" type="button">Найздаа илгээх</button>
+            <p id="share-status" class="share-status" role="status" aria-live="polite" hidden></p>
+            <div id="share-manual" class="share-manual" hidden>
+              <p class="share-manual-guide">Доорх холбоосыг удаан дарж хуулаарай.</p>
+              <p id="share-url" class="share-url" translate="no">https://synk.im/korean/name/?from=name-card</p>
+            </div>
+          </div>
           <p class="save-guide">Зурган дээр удаан дарж төхөөрөмждөө хадгалж аваарай.</p>
           <section id="gift" aria-labelledby="gift-heading">
             <h3 id="gift-heading" class="gift-heading">Энэ нэрээр бэлгийн постер, дагаж бичих хуудас хийлгэх</h3>
@@ -196,7 +204,7 @@
   <footer class="colophon">
     <div class="shell colophon-inner">
       <span class="wordmark" translate="no">SYNK</span>
-      <p class="colophon-note">Оруулсан нэр, сонгосон бичилт, дагуулж бичсэн гар бичмэлийг хаашаа ч илгээхгүй бөгөөд зөвхөн нэргүй хандалтын тоо болон гол үйлдлүүдийн тоог л тоолдог. Имэйл, төсөв, хүлээн авах өдрийг зөвхөн үнийн саналын хүсэлт илгээх товчийг дарсан үед л Google Forms руу илгээнэ.</p>
+      <p class="colophon-note">Оруулсан нэр, сонгосон бичилт, дагуулж бичсэн гар бичмэлийг зөвхөн таны төхөөрөмж дээр боловсруулах бөгөөд та өөрөө илгээх үед л карт тань сонгосон газар луу хүрнэ. Бид зөвхөн нэргүй хандалтын тоо болон гол үйлдлүүдийн тоог л тоолдог. Имэйл, төсөв, хүлээн авах өдрийг зөвхөн үнийн саналын хүсэлт илгээх товчийг дарсан үед л Google Forms руу илгээнэ.</p>
     </div>
   </footer>
 </body>
