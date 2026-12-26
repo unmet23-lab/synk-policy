@@ -13286,12 +13286,13 @@ function createCareController(d) {
 // experiences/path-app/settle-90d.mjs
 var ARRIVAL_KEY = "synk-path-arrival-v1";
 var ARRIVAL_VERSION = 1;
-var ARRIVAL_CHECKED = "2026-12-09";
+var ARRIVAL_CHECKED = "2026-12-25";
 var FIRST72_IDS = Object.freeze(["arr-airport-sim", "arr-emergency-stay", "arr-school-checkin", "arr-hikorea-book"]);
 var ARRIVAL_URGENT_DAYS = 14;
 var ARRIVAL_PAST_DAYS = 365 * 2;
 var ARRIVAL_FUTURE_DAYS = 365;
 var HIKOREA = { ko: "하이코리아", en: "HiKorea", url: "https://www.hikorea.go.kr/" };
+var HIKOREA_NOTICES = { ko: "하이코리아 공지사항", en: "HiKorea notices", url: "https://www.hikorea.go.kr/board/BoardNtcListR.pt" };
 var STUDY = { ko: "Study in Korea", en: "Study in Korea", url: "https://www.studyinkorea.go.kr/" };
 var NHIS = { ko: "국민건강보험공단", en: "National Health Insurance Service", url: "https://www.nhis.or.kr/" };
 var TOPIK = { ko: "한국어능력시험(TOPIK)", en: "TOPIK (Test of Proficiency in Korean)", url: "https://www.topik.go.kr/" };
@@ -13327,12 +13328,12 @@ var FIRST72 = [
     id: "arr-hikorea-book",
     kind: "advice",
     offset: 3,
-    title: { ko: "하이코리아 방문예약 빈자리 먼저 확인하기", en: "Check HiKorea visit reservation slots early" },
+    title: { ko: "하이코리아에서 외국인등록 방문 방법 확인하기", en: "Check HiKorea for your residence card visit" },
     prep: { ko: "여권, 체류지 주소", en: "Passport and Korean address" },
-    note: { ko: "학기 초에는 출입국 방문예약 자리가 빨리 차요. 90일 넘게 머물 계획이라면 첫 72시간 안에 예약 가능한 날짜를 먼저 보세요.", en: "Immigration visit slots fill quickly at the start of term. If you plan to stay over 90 days, check available dates within your first 72 hours." },
-    source: HIKOREA
+    note: { ko: "2026년 12월 24일부터 아직 외국인등록을 하지 않은 사람의 하이코리아 방문예약이 잠시 멈췄어요. 가기 전에 하이코리아에서 예약이 다시 열렸는지 공지를 보고, 아직 멈춰 있으면 관할 출입국관서를 찾아 예약 없이 가서 신청하세요. 90일 넘게 머물 계획이라면 입국한 날부터 90일 안에 외국인등록을 신청해야 해요.", en: "On December 24, 2026, HiKorea paused visit booking for people who do not have a residence card yet. Before you go, check HiKorea notices to see if booking is open again, and if it is still paused, find your local immigration office and apply without a booking. If you plan to stay for more than 90 days, you must apply for a residence card within 90 days of arrival." },
+    source: HIKOREA_NOTICES
   }
-].map((m) => ({ ...m, checkedAt: "2026-12-09" }));
+].map((m) => ({ ...m, checkedAt: ARRIVAL_CHECKED }));
 var deepFreeze2 = (v) => {
   if (v && typeof v === "object") {
     Object.values(v).forEach(deepFreeze2);
@@ -13375,8 +13376,8 @@ var ARRIVAL_MILESTONES = deepFreeze2([...FIRST72, ...[
     offset: 90,
     title: { ko: "외국인등록증 신청하기 (90일 넘게 머물 때)", en: "Apply for a residence card (stays over 90 days)" },
     prep: { ko: "여권, 사진, 신청서, 재학증명서, 사는 곳 서류", en: "Passport, photo, application form, enrollment certificate and proof of address" },
-    note: { ko: "90일을 넘게 머문다면 입국일부터 90일 안에 신청해야 해요(출입국관리법 제31조). 다만 입국 뒤 체류자격 변경·부여 허가를 받아 90일을 넘겨 머무는 경우는 허가를 받는 때 등록해요. 90일 이하로 머물면 대상이 아니에요. 방문예약 자리가 늦게 날 수 있으니 하이코리아에서 먼저 예약하세요.", en: "If you stay over 90 days, apply within 90 days of entry (Immigration Act Art. 31). If you receive permission to change or be granted a stay status over 90 days after entry, register when that permission is granted. Stays of 90 days or less do not require it. Visit slots can fill up, so book early on HiKorea." },
-    source: HIKOREA
+    note: { ko: "90일을 넘게 머문다면 입국일부터 90일 안에 신청해야 해요(출입국관리법 제31조). 다만 입국 뒤 체류자격 변경·부여 허가를 받아 90일을 넘겨 머무는 경우는 허가를 받는 때 등록해요. 90일 이하로 머물면 대상이 아니에요. 2026년 12월 24일부터 아직 외국인등록을 하지 않은 사람의 하이코리아 방문예약이 잠시 멈췄어요. 가기 전에 하이코리아 공지에서 예약이 다시 열렸는지 확인하고, 아직 멈춰 있으면 예약 없이 관할 출입국관서에 가서 신청하세요.", en: "If you stay over 90 days, apply within 90 days of entry (Immigration Act Art. 31). If you receive permission to change or be granted a stay status over 90 days after entry, register when that permission is granted. Stays of 90 days or less do not require it. On December 24, 2026, HiKorea paused visit booking for people who do not have a residence card yet. Check HiKorea notices before you go, and if booking is still paused, go to your local immigration office without a booking to apply." },
+    source: HIKOREA_NOTICES
   },
   {
     id: "nhis-check",
@@ -13406,7 +13407,7 @@ var ARRIVAL_MILESTONES = deepFreeze2([...FIRST72, ...[
     note: { ko: "성적은 발표일부터 2년 동안 유효해요. 졸업과 비자에 쓸 때까지 남는지 보세요.", en: "Scores are valid for two years from the result date. Check that yours lasts until graduation or your visa application." },
     source: TOPIK
   }
-].map((m) => ({ ...m, checkedAt: "2026-12-04" }))]);
+].map((m) => ({ ...m, checkedAt: ARRIVAL_CHECKED }))]);
 var IDS = ARRIVAL_MILESTONES.map((m) => m.id);
 var ARRIVAL_GROUPS = deepFreeze2([
   { id: "first72", ids: ["arr-airport-sim", "arr-emergency-stay", "arr-school-checkin", "arr-hikorea-book"], ko: "도착 첫 72시간 (1~3일)", en: "First 72 hours (Days 1 to 3)" },
