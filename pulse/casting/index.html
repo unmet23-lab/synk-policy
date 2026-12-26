@@ -1026,7 +1026,7 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:0}
 .ft-l{font-family:var(--lat);letter-spacing:.08em}
 .lb{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:0;background:#fff;color:var(--ink)}
 .lb::backdrop{background:#fff}
-.lb[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.lb[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .lb-top{display:flex;align-items:center;gap:16px;padding:14px var(--pad);border-bottom:1px solid var(--hair);font-size:14px}
 .lb-top .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
 .lb-body{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:16px}
@@ -1125,6 +1125,10 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:0}
   .mb-acts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .mb-acts .btn{width:100%;padding:0 10px;font-size:13px;min-height:42px}
   .btn{white-space:normal;text-align:center}
+  /* 크게 보기 머리줄: 제목을 두 줄까지 접어 닫기 단추가 화면 안에 남게 한다 */
+  .lb-top{gap:8px}
+  .lb-top .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:keep-all;font-size:13px;line-height:1.35}
+  .lb-top .vw-count{min-width:52px}
 }
 @media (max-width:390px){
   .hd{gap:8px}
@@ -1590,7 +1594,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </figcaption>
           </figure>
           <figure class="char-fig" data-char="yuzu">
-            <button type="button" class="char-shot" data-act="char-open" data-i="3" aria-label="유주 화보 크게 보기"><img src="img/yuzu-studio-169.webp" alt="자연광 스튜디오 받침 위의 초록 잎 달린 연한 레몬빛 골지 니트 후드 요정 유주" width="1400" height="788" loading="lazy"></button>
+            <button type="button" class="char-shot" data-act="char-open" data-i="3" data-video="video/char-yuzu-3d.mp4" aria-label="유주 모션과 화보 크게 보기"><span class="char-motion-tag" aria-hidden="true">MOTION</span><img src="img/yuzu-studio-169.webp" alt="자연광 스튜디오 받침 위의 초록 잎 달린 연한 레몬빛 골지 니트 후드 요정 유주" width="1400" height="788" loading="lazy"></button>
             <figcaption>
               <p class="char-name">유주 <span class="lat">YUZU</span></p>
               <p class="char-desc">초록 잎이 달린 연한 레몬빛 골지 니트 후드 속에서 크림색 니트 얼굴의 반달눈으로 웃는 포근한 힐링 요정입니다. 웰니스, 침구, 티와 음료, 감성 굿즈 캠페인에 어울립니다.</p>
@@ -1598,7 +1602,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </figcaption>
           </figure>
           <figure class="char-fig" data-char="bito">
-            <button type="button" class="char-shot" data-act="char-open" data-i="4" aria-label="비토 화보 크게 보기"><img src="img/bito-studio-169.webp" alt="자연광 스튜디오 받침 위의 흰 헬멧과 하늘색 패딩 우주복 꼬마 우주비행사 캐릭터 비토" width="1400" height="788" loading="lazy"></button>
+            <button type="button" class="char-shot" data-act="char-open" data-i="4" data-video="video/char-bito-3d.mp4" aria-label="비토 모션과 화보 크게 보기"><span class="char-motion-tag" aria-hidden="true">MOTION</span><img src="img/bito-studio-169.webp" alt="자연광 스튜디오 받침 위의 흰 헬멧과 하늘색 패딩 우주복 꼬마 우주비행사 캐릭터 비토" width="1400" height="788" loading="lazy"></button>
             <figcaption>
               <p class="char-name">비토 <span class="lat">BITO</span></p>
               <p class="char-desc">흰 헬멧에 하늘색 패딩 우주복을 입고 산호빛 백팩을 멘 호기심 가득한 테크 탐험가입니다. IT, 앱, 가전, 금융, 테크 콘텐츠에 생동감을 더합니다.</p>
@@ -1606,7 +1610,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </figcaption>
           </figure>
           <figure class="char-fig" data-char="moru">
-            <button type="button" class="char-shot" data-act="char-open" data-i="5" aria-label="모루 화보 크게 보기"><img src="img/moru-studio-169.webp" alt="자연광 스튜디오 받침 위의 물결 앞머리 흰 털북숭이 캐릭터 모루" width="1400" height="788" loading="lazy"></button>
+            <button type="button" class="char-shot" data-act="char-open" data-i="5" data-video="video/char-moru-3d.mp4" aria-label="모루 모션과 화보 크게 보기"><span class="char-motion-tag" aria-hidden="true">MOTION</span><img src="img/moru-studio-169.webp" alt="자연광 스튜디오 받침 위의 물결 앞머리 흰 털북숭이 캐릭터 모루" width="1400" height="788" loading="lazy"></button>
             <figcaption>
               <p class="char-name">모루 <span class="lat">MORU</span></p>
               <p class="char-desc">눈을 반쯤 덮은 물결 앞머리와 곁눈질하는 연보라 유리 눈을 지닌 힘세고 순한 흰 털북숭이입니다. 물류와 배송, 보안, 보험, 겨울 방한용품 캠페인에 잘 어울립니다.</p>
@@ -2875,14 +2879,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     },
   };
   // 02 오리지널 캐릭터 6종(12-08 정본 화보, 유주 · 비토 새 모습과 모루는 12-20). 차례는 원고(template.html)의 data-i와 같고, 화보 라이트박스와 캐릭터 협업 문의 글이 함께 쓴다.
-  // video는 스튜디오 모션 루프다(유주 · 비토 · 모루는 새 모습 모션을 만들 때까지 비운다 — 확대 보기는 화보를 보여 준다). 공개 후보 모음이 index.html에서 큰따옴표 경로를 잡으므로 큰따옴표로 적는다.
+  // video는 5초 스튜디오 모션 루프다. 유주, 비토, 모루는 12-27에 새 모습의 3D로 만든 것(-3d)이고, 이름에 -3d가 없는 유주와 비토 영상은 옛 모습이라 쓰지 않는다. 공개 후보 모음이 index.html에서 큰따옴표 경로를 잡으므로 큰따옴표로 적는다.
   const ORIG_CHARS = EN && Array.isArray(I18N.chars) && I18N.chars.length ? I18N.chars.map((c) => ({ ...c })) : [
     { id: 'mongle', name: '몽글', en: 'MONGLE', src: 'img/mongle-studio-169.webp', video: "video/char-mongle.mp4", label: '자연광 스튜디오 받침 위에 놓인 산호색 양모 펠트 캐릭터 몽글' },
     { id: 'solio', name: '솔리오', en: 'SOLIO', src: 'img/solio-studio-169.webp', video: "video/char-solio.mp4", label: '자연광 스튜디오 받침 위로 떠 있는 새틴 매트 블랙 구체 솔리오' },
     { id: 'noya', name: '노야', en: 'NOYA', src: 'img/noya-studio-169.webp', video: "video/char-noya.mp4", label: '자연광 스튜디오 받침 위의 미드나이트 인디고 벨벳 고양이 정령 노야' },
-    { id: 'yuzu', name: '유주', en: 'YUZU', src: 'img/yuzu-studio-169.webp', label: '자연광 스튜디오 받침 위의 초록 잎 달린 연한 레몬빛 골지 니트 후드 요정 유주' },
-    { id: 'bito', name: '비토', en: 'BITO', src: 'img/bito-studio-169.webp', label: '자연광 스튜디오 받침 위의 흰 헬멧과 하늘색 패딩 우주복 꼬마 우주비행사 캐릭터 비토' },
-    { id: 'moru', name: '모루', en: 'MORU', src: 'img/moru-studio-169.webp', label: '자연광 스튜디오 받침 위의 물결 앞머리 흰 털북숭이 캐릭터 모루' },
+    { id: 'yuzu', name: '유주', en: 'YUZU', src: 'img/yuzu-studio-169.webp', video: "video/char-yuzu-3d.mp4", label: '자연광 스튜디오 받침 위의 초록 잎 달린 연한 레몬빛 골지 니트 후드 요정 유주' },
+    { id: 'bito', name: '비토', en: 'BITO', src: 'img/bito-studio-169.webp', video: "video/char-bito-3d.mp4", label: '자연광 스튜디오 받침 위의 흰 헬멧과 하늘색 패딩 우주복 꼬마 우주비행사 캐릭터 비토' },
+    { id: 'moru', name: '모루', en: 'MORU', src: 'img/moru-studio-169.webp', video: "video/char-moru-3d.mp4", label: '자연광 스튜디오 받침 위의 물결 앞머리 흰 털북숭이 캐릭터 모루' },
   ];
   const charOf = (id) => ORIG_CHARS.find((c) => c.id === id);
   // 11-03 견본 목소리를 뺐다 — 모델 북의 목소리 자리는 안내 한 줄만
@@ -3898,6 +3902,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const closeLb = () => { const d = $('#lightbox'); resetLbVid($('.lb-body video', d)); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } };
 
   /* ═════════ 오리지널 캐릭터 카드 모션 ═════════ */
+  // 카드의 MOTION 표시와 읽어 주는 이름을 지금 영상이 나오는지에 맞춘다.
+  function charMotionLabel(btn, ok) {
+    const tag = $('.char-motion-tag', btn);
+    if (tag) tag.hidden = !ok;
+    if (btn._motionLabel === undefined) btn._motionLabel = btn.getAttribute('aria-label') || '';
+    const full = btn._motionLabel;
+    if (full) btn.setAttribute('aria-label', ok ? full : EN ? full.replace(' motion and editorial', ' editorial') : full.replace(' 모션과 화보', ' 화보'));
+  }
   // 영상은 처음 올려 두거나 초점이 닿을 때에야 만든다(첫 화면에서 받는 영상 0바이트).
   function charMotionOn(btn) {
     if (reducedMotion() || !btn.dataset.video || $('#lightbox').open) return;
@@ -3909,15 +3921,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       vid.muted = true; vid.loop = true; vid.playsInline = true;
       vid.setAttribute('muted', ''); vid.setAttribute('playsinline', ''); vid.setAttribute('aria-hidden', 'true');
       vid.preload = 'none';
-      vid.onplaying = () => { if (btn._motionWant) btn.classList.add('playing'); else vid.pause(); };
+      vid.onplaying = () => {
+        if (!btn._motionWant) return vid.pause();
+        btn.classList.add('playing');
+        charMotionLabel(btn, true);
+      };
+      // 영상을 못 받으면 화보만 남긴다. 주소는 지우지 않아 다음에 다시 가리키면 새로 받아 본다.
       vid.onerror = () => {
         btn._motionWant = false;
         btn.classList.remove('playing');
-        delete btn.dataset.video;
-        const tag = $('.char-motion-tag', btn);
-        if (tag) tag.hidden = true;
-        const lbl = btn.getAttribute('aria-label');
-        if (lbl) btn.setAttribute('aria-label', EN ? lbl.replace(' motion and editorial', ' editorial') : lbl.replace(' 모션과 화보', ' 화보'));
+        charMotionLabel(btn, false);
         vid.remove();
       };
       const img = $('img', btn);
