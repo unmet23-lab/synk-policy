@@ -1798,7 +1798,7 @@ function createDocumentSync({ transport, storage, onState = () => {
     }
     return !context.pending;
   }
-  function close() {
+  function close2() {
     if (active?.storageListener) globalThis.removeEventListener?.("storage", active.storageListener);
     stopTimer(active);
     if (active && !active.pending) persist(active);
@@ -1810,9 +1810,9 @@ function createDocumentSync({ transport, storage, onState = () => {
     onState(emptyState());
     emitClosed();
   }
-  async function open(accountId) {
+  async function open2(accountId) {
     if (typeof accountId !== "string" || !accountId || accountId.length > 120 || /[\x00-\x20]/.test(accountId)) throw failure("INVALID_ACCOUNT_ID");
-    close();
+    close2();
     const context = {
       accountId,
       key: PREFIX + encodeURIComponent(accountId),
@@ -1975,7 +1975,7 @@ function createDocumentSync({ transport, storage, onState = () => {
       }
     });
   }
-  return { open, change, flush, refresh, resolveRemote, resolveLocal, selectLocalDraft, remove, close, localRecords, exportLocalRecords, clearLocalRecords };
+  return { open: open2, change, flush, refresh, resolveRemote, resolveLocal, selectLocalDraft, remove, close: close2, localRecords, exportLocalRecords, clearLocalRecords };
 }
 
 // experiences/path-app/state.mjs
@@ -3575,8 +3575,8 @@ function handoffCase({ requestId, lang: lang2, got, edits, note = "", conversati
   validateCaseRequest(body2, Number.isInteger(got.ticket?.exp) ? got.ticket.exp - 1 : Date.now());
   return body2;
 }
-function urgentCase({ requestId, lang: lang2, age, guardian = false, last = null }) {
-  const l = last ? maskedQuestion(last).slice(0, MAX_NOTE_CHARS) : null;
+function urgentCase({ requestId, lang: lang2, age, guardian = false, last: last2 = null }) {
+  const l = last2 ? maskedQuestion(last2).slice(0, MAX_NOTE_CHARS) : null;
   const body2 = { mode: "urgent", request_id: requestId, lang: lang2, consent: CASE_CONSENT_VERSION, age, guardian: guardian === true, last: l || null };
   validateCaseRequest(body2);
   return body2;
@@ -5667,13 +5667,13 @@ function validateStudyData(rules, programs) {
       if (!Array.isArray(fees) || fees.length !== p.semestersPerYear || !Array.from(fees).every(isWon) || fees.reduce((sum, fee2) => sum + fee2, 0) !== c.tuition) fail4("tuition schedule " + p.id);
     }
     if (!Array.isArray(p.scholarship)) fail4("program scholarship " + p.id);
-    let last = -1, lastAmount = 0;
+    let last2 = -1, lastAmount = 0;
     for (const s of p.scholarship) {
       if (!isObj4(s)) fail4("scholarship steps " + p.id);
-      if (!isLevel(s.topik) || s.topik <= last || s.topik !== 0 && s.topik < q.topik) fail4("scholarship steps " + p.id);
+      if (!isLevel(s.topik) || s.topik <= last2 || s.topik !== 0 && s.topik < q.topik) fail4("scholarship steps " + p.id);
       const amount = scholarshipAmount(p, s);
       if (!(amount > lastAmount && amount <= c.tuition)) fail4("scholarship steps " + p.id);
-      last = s.topik;
+      last2 = s.topik;
       lastAmount = amount;
     }
     if (!(p.applyOpens === null || isDay(p.applyOpens))) fail4("program dates " + p.id);
@@ -6086,7 +6086,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
       }
       if (carriedDraft) {
         reapplying = null;
-        await open(id);
+        await open2(id);
         return;
       }
       if (lastOp) {
@@ -6170,8 +6170,8 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
       }
     }
   }
-  async function open(id) {
-    close();
+  async function open2(id) {
+    close2();
     accountId = id;
     epoch++;
     deletedElsewhere = false;
@@ -6199,12 +6199,12 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     return phase === "consented" || phase === "none";
   }
   async function reopen(id) {
-    close();
-    const opened = open(id), mine2 = epoch;
+    close2();
+    const opened = open2(id), mine2 = epoch;
     await opened;
     return mine2 === epoch && accountId === id;
   }
-  function close() {
+  function close2() {
     const settled = sweep && accountId && !cleanAfterSave && !isReapplying() && !recovering() && !choosing && !isGiving() && !isRenewing() && !isRemoving();
     if (settled && status.status === "synced" && status.pending !== true) dropDrafts(accountId, () => true);
     epoch++;
@@ -6287,7 +6287,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
       }
       giving = null;
       if (!ok) {
-        close();
+        close2();
         wipe(id);
         return await reopen(id) && atServer() ? "exists" : false;
       }
@@ -6493,12 +6493,12 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   };
   const discardLocal = (id = accountId) => {
     if (!id) return;
-    if (accountId === id) close();
+    if (accountId === id) close2();
     wipe(id);
     sentConsents.delete(id);
     emit();
   };
-  return Object.freeze({ open, close, snapshot, write, give, renew, remove, pickDraft, useAccount, retry, clearNotice, discardLocal, takeOrphan });
+  return Object.freeze({ open: open2, close: close2, snapshot, write, give, renew, remove, pickDraft, useAccount, retry, clearNotice, discardLocal, takeOrphan });
 }
 
 // experiences/path-app/consent-ui.mjs
@@ -6985,9 +6985,9 @@ function docsFor(program) {
   const pd = program && PROGRAM_DOCS[program.id];
   if (!pd) return null;
   const visa = visaDocsFor(program);
-  const fits = (d) => !d.only;
+  const fits2 = (d) => !d.only;
   const all = [...pd.docs, ...visa.docs];
-  return { program: pd, visa, all, mine: all.filter(fits), notMine: all.filter((d) => !fits(d)) };
+  return { program: pd, visa, all, mine: all.filter(fits2), notMine: all.filter((d) => !fits2(d)) };
 }
 var isIntake = (v) => typeof v === "string" && /^\d{4}-(spring|summer|fall|winter)$/.test(v);
 function deadlineDates(programId) {
@@ -7706,8 +7706,8 @@ function matchProgram(profile2, program, rules) {
   items.push({ key: "finance", status: fin, need: rule ? rule.won : null, mine: funds, gap: rule && funds !== null ? Math.max(0, rule.won - funds) : null, rule, firm });
   const okCount = items.filter((i) => i.status === "ok").length;
   const canApplyAcademically = items[1].status === "ok" && items[2].status === "ok";
-  const fits = canApplyAcademically && items.every((i) => i.status !== "lack");
-  return { items, okCount, canApplyAcademically, fits };
+  const fits2 = canApplyAcademically && items.every((i) => i.status !== "lack");
+  return { items, okCount, canApplyAcademically, fits: fits2 };
 }
 function programCost(profile2, program) {
   const topik = Number.isInteger(profile2?.topik) ? num(profile2.topik, 0, MAX_TOPIK) : null;
@@ -7759,9 +7759,9 @@ function routes(profile2, programs, rules, now = /* @__PURE__ */ new Date()) {
     const matched = list.map((x) => [x, matchProgram(profile2, x, rules)]);
     const fit = matched.filter(([, m]) => m.fits);
     const academic = matched.filter(([, m]) => m.canApplyAcademically).length;
-    const open = fit.filter(([x]) => ["open", "before"].includes(applyWindow(x, now).state)).length;
+    const open2 = fit.filter(([x]) => ["open", "before"].includes(applyWindow(x, now).state)).length;
     const status = !ready ? "check" : fit.length ? "ok" : "lack";
-    return { status, count: fit.length, academic, open, total: list.length, lowestTopik: lowest, topikGap };
+    return { status, count: fit.length, academic, open: open2, total: list.length, lowestTopik: lowest, topikGap };
   };
   return { languageFirst: summarize(of("language")), direct: summarize(of("undergraduate")) };
 }
@@ -9207,8 +9207,8 @@ function pathTarget(view, T2 = ctx2(view), markFirst = false) {
   const targetTerm = form.targetTerm || program.intake;
   const lead = PREPARATION_DAYS.find((n) => String(n) === String(form.prepareDaysBefore));
   const picked = form.roundStart, marked = appliedRound(T2.profile, program);
-  const open = (start) => (program.applyRounds || []).some(([from, to]) => from === start && to >= T2.asOf);
-  const roundStart = (markFirst ? marked ?? (open(picked) ? picked : "") : picked ?? marked) ?? "";
+  const open2 = (start) => (program.applyRounds || []).some(([from, to]) => from === start && to >= T2.asOf);
+  const roundStart = (markFirst ? marked ?? (open2(picked) ? picked : "") : picked ?? marked) ?? "";
   const plan = buildAdmissionPlan({
     programId: id,
     targetTerm,
@@ -9519,13 +9519,13 @@ function renderPrep(view) {
   const row3 = (text2) => `<button type="button" class="jb-more" data-action="nav" data-page="path"><span>${text2}</span>${GO3}</button>`;
   const top2 = `<p class="pv-k">${T2.L("고른 과정", "Your program")}</p>`;
   if (t2.plan.status !== "available") return `<div class="sx jb pv">${top2}${hero(t2.program, [T2.L("이 학기 모집요강은 아직 확인하지 못했어요", "The guide for this intake is not confirmed yet"), ""], 0, T2)}${row3(T2.L("내 길에서 학기 바꾸기", "Change the intake in My path"))}</div>`;
-  const stop2 = nextStop(t2, T2), now = stepNow(stop2, t2, T2), open = view.step ?? now, { plan } = t2;
+  const stop2 = nextStop(t2, T2), now = stepNow(stop2, t2, T2), open2 = view.step ?? now, { plan } = t2;
   const stale = [plan.applicationGuide, plan.documentGuide, plan.visaGuide].some((g) => g?.stale), accOld = plan.visaGuide?.accreditationStale === true;
   const staleNote = [
     stale && T2.L("확인한 지 90일이 지난 안내가 있어요. 날짜와 서류는 아래 원문에서 다시 확인하세요.", "Some guides were checked more than 90 days ago. Check dates and documents in the originals below."),
     accOld && (stale ? T2.L("대학 인증 결과도 그사이 새로 나왔을 수 있어서, 인증 결과로 낸 비자 서류의 결론은 KVAC에 다시 물어보세요.", "A newer university accreditation result may also be out, so confirm with KVAC the visa document conclusions based on it.") : T2.L("대학 인증 결과를 확인한 지 90일이 지났어요. 그사이 새 결과가 나왔을 수 있어서, 인증 결과로 낸 비자 서류의 결론은 KVAC에 다시 물어보세요.", "The university accreditation result was checked more than 90 days ago. A newer result may be out, so confirm with KVAC the visa document conclusions based on it."))
   ].filter(Boolean).join(" ");
-  const list = steps(t2, stop2, now, T2).map((s) => `<li class="pv-step${s.id === now ? " is-now" : s.done ? " is-done" : ""}"${s.id === now ? ' aria-current="step"' : ""}><span class="pv-pin" aria-hidden="true"></span><h3><button type="button" class="pv-btn" id="pv-${s.id}" aria-expanded="${s.id === open}" aria-controls="pv-${s.id}-b" data-action="prepStep" data-id="${s.id}"><span>${esc9(s.title)}${s.id === now ? ` <em>${T2.L("지금", "Now")}</em>` : ""}<small>${esc9(s.sub)}</small></span>${DOWN}</button></h3><div class="pv-body" id="pv-${s.id}-b"${s.id === open ? "" : " hidden"}>${s.id === open ? s.body() : ""}</div></li>`).join("");
+  const list = steps(t2, stop2, now, T2).map((s) => `<li class="pv-step${s.id === now ? " is-now" : s.done ? " is-done" : ""}"${s.id === now ? ' aria-current="step"' : ""}><span class="pv-pin" aria-hidden="true"></span><h3><button type="button" class="pv-btn" id="pv-${s.id}" aria-expanded="${s.id === open2}" aria-controls="pv-${s.id}-b" data-action="prepStep" data-id="${s.id}"><span>${esc9(s.title)}${s.id === now ? ` <em>${T2.L("지금", "Now")}</em>` : ""}<small>${esc9(s.sub)}</small></span>${DOWN}</button></h3><div class="pv-body" id="pv-${s.id}-b"${s.id === open2 ? "" : " hidden"}>${s.id === open2 ? s.body() : ""}</div></li>`).join("");
   return `<div class="sx jb pv">${top2}${hero(t2.program, heroText(stop2, t2, T2), stop2.kind === "interview" && stop2.phase === "during" ? 0 : stop2.days, T2)}
 ${staleNote ? `<p class="sx-note is-box">${staleNote}</p>` : ""}${view.docFull ? `<p class="sx-store is-warn">${T2.L(...PATH_TEXT.full)}</p>` : ""}
 <section class="jb-card" aria-labelledby="pv-steps-h"><div class="jb-ch"><h2 id="pv-steps-h">${T2.L("입학까지 다섯 단계", "Five steps to your first class")}</h2></div><ol class="pv-steps">${list}</ol></section>
@@ -10284,8 +10284,8 @@ function programDocItems(p) {
 }
 var ALL_FOR_VISA = L7("PATH에서 이 비자로 가는 대학은 모두", "Every university in PATH for this visa is");
 function batchim(ko) {
-  const last = ko.charCodeAt(ko.length - 1);
-  return last >= 44032 && last <= 55203 && (last - 44032) % 28 !== 0;
+  const last2 = ko.charCodeAt(ko.length - 1);
+  return last2 >= 44032 && last2 <= 55203 && (last2 - 44032) % 28 !== 0;
 }
 function subjectOf(p) {
   return L7(`${p.name.ko}${batchim(p.name.ko) ? "은" : "는"}`, `${p.name.en} is`);
@@ -10430,7 +10430,7 @@ var DEADLINE_KINDS = Object.freeze(["close", "due"]);
 
 // experiences/path-app/emergency.mjs
 var EMERGENCY_CHECKED = "2026-11-27";
-var C = (country, number2, ko, en, mn, whatKo, whatEn, hours, source) => Object.freeze({ country, number: number2, label: Object.freeze({ ko, en, mn }), what: Object.freeze({ ko: whatKo, en: whatEn }), hours, source });
+var C = (country, number3, ko, en, mn, whatKo, whatEn, hours, source) => Object.freeze({ country, number: number3, label: Object.freeze({ ko, en, mn }), what: Object.freeze({ ko: whatKo, en: whatEn }), hours, source });
 var CONTACTS = Object.freeze([
   C("MN", "102", "경찰", "Police", "Цагдаа", "범죄 · 위험 신고", "Report a crime or danger", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
   C("MN", "103", "구급차", "Ambulance", "Түргэн тусламж", "아프거나 다쳤을 때", "Medical emergency", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
@@ -10674,8 +10674,8 @@ var cardTools = (view) => {
 };
 function urgentEntry(view) {
   const { T: T2 } = cardTools(view);
-  const open = view.urgent?.open === true;
-  return `<button type="button" class="sx-sos-entry" data-action="askUrgent" aria-expanded="${open}" aria-controls="ask-urgent"><span class="sx-sos-ic">${PHONE}</span><span><b>${esc12(T2.P(M3.danger))}</b>${T2.mnLine(M3.danger)}<small>${esc12(T2.P(M3.dangerSub))}</small></span></button>`;
+  const open2 = view.urgent?.open === true;
+  return `<button type="button" class="sx-sos-entry" data-action="askUrgent" aria-expanded="${open2}" aria-controls="ask-urgent"><span class="sx-sos-ic">${PHONE}</span><span><b>${esc12(T2.P(M3.danger))}</b>${T2.mnLine(M3.danger)}<small>${esc12(T2.P(M3.dangerSub))}</small></span></button>`;
 }
 function renderUrgentCard(view) {
   const { T: T2, cl } = cardTools(view), u = view.urgent || {};
@@ -12022,14 +12022,14 @@ function editor(T2, r) {
   const errAttr = err ? ` aria-invalid="true" aria-describedby="sd-err-${key}"` : "";
   const errP = err ? `<p class="sd-err" id="sd-err-${key}" role="alert">${esc13(err)}</p>` : "";
   const draft = T2.ui.draft?.[key];
-  const close = `<button type="button" class="sd-txt" id="sd-close-${key}" data-action="settleEdit" data-id="${key}">${T2.L("닫기", "Close")}</button>`;
+  const close2 = `<button type="button" class="sd-txt" id="sd-close-${key}" data-action="settleEdit" data-id="${key}">${T2.L("닫기", "Close")}</button>`;
   const unset = r.set ? `<button type="button" class="sd-txt" id="sd-unset-${key}" data-action="settleUnset" data-id="${key}">${T2.L("지우기", "Remove")}</button>` : "";
   const lab = `<label class="sd-lab" for="sd-in-${key}">${T2.L(INPUT_LABEL[key].ko, INPUT_LABEL[key].en)}</label>`;
   if (r.kind === "date") {
     const value3 = typeof draft === "string" ? draft : r.day || "";
     return `<div class="sd-ed" id="sd-ed-${key}">${lab}
 <input class="sd-in" type="date" id="sd-in-${key}" data-action="settleDraft" data-id="${key}" value="${esc13(value3)}" min="${addDays(T2.today, -PAST_DAYS)}" max="${addDays(T2.today, FUTURE_DAYS)}"${errAttr}>${errP}
-<div class="sd-ed-acts"><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button>${unset}${close}</div>
+<div class="sd-ed-acts"><button type="button" class="sd-btn" id="sd-save-${key}" data-action="settleSave" data-id="${key}">${T2.L("저장", "Save")}</button>${unset}${close2}</div>
 <p class="sd-fine">${T2.L("이 탭에만 있어요. 저장한 뒤 「달력에 넣기」로 휴대폰 달력에 남길 수 있어요.", "Kept in this tab only. After saving, use “Add to calendar” to keep it on your phone.")}</p></div>`;
   }
   const value2 = typeof draft === "string" ? draft : r.cap === null ? "" : String(r.cap);
@@ -12039,21 +12039,21 @@ function editor(T2, r) {
 <p class="sd-lab" id="sd-work-h">${T2.L("내가 적은 이번 주(월~일) 시간", "Hours I logged this week (Mon–Sun)")} <b>${esc13(hoursUnit(T2, h))}</b></p>
 <div class="sd-steps" role="group" aria-labelledby="sd-work-h"><button type="button" class="sd-step" id="sd-work-m1" data-action="settleWork" data-value="-1"${r.halves === 0 ? " disabled" : ""}>${T2.L("-30분", "-30 min")}</button><button type="button" class="sd-step" id="sd-work-p1" data-action="settleWork" data-value="1">${T2.L("+30분", "+30 min")}</button><button type="button" class="sd-step" id="sd-work-p2" data-action="settleWork" data-value="2">${T2.L("+1시간", "+1 hour")}</button></div>
 <p class="sd-fine">${T2.L(`월요일이 되면 0부터 다시 세요. 이 칸은 내가 적는 메모이고 이 탭에만 있어요. ${WORK_CHECK.ko}`, `It starts again from 0 on Monday. This is my own note, kept in this tab only. ${WORK_CHECK.en}`)}</p>
-<div class="sd-ed-acts">${unset}${close}</div></div>`;
+<div class="sd-ed-acts">${unset}${close2}</div></div>`;
 }
 function row(T2, r, on) {
-  const open = T2.ui.edit === r.key;
+  const open2 = T2.ui.edit === r.key;
   const obj = `<span class="sd-obj" data-obj="${r.key}" aria-hidden="true">${GLYPH[r.key]}</span>`;
-  const editBtn = (text2, fill2) => `<button type="button" class="sd-mini${fill2 ? " is-fill" : ""}" id="sd-edit-${r.key}" data-action="settleEdit" data-id="${r.key}" aria-expanded="${open}"${open ? ` aria-controls="sd-ed-${r.key}"` : ""}>${text2}<span class="sr-only"> · ${esc13(label(T2, r.key))}</span></button>`;
+  const editBtn = (text2, fill2) => `<button type="button" class="sd-mini${fill2 ? " is-fill" : ""}" id="sd-edit-${r.key}" data-action="settleEdit" data-id="${r.key}" aria-expanded="${open2}"${open2 ? ` aria-controls="sd-ed-${r.key}"` : ""}>${text2}<span class="sr-only"> · ${esc13(label(T2, r.key))}</span></button>`;
   if (!r.set) {
-    return `<li class="sd-row is-empty"><div class="sd-pick is-static">${obj}<span class="sd-row-main"><span class="sd-row-k">${esc13(label(T2, r.key))}</span><span class="sd-row-d">${T2.L("아직 안 넣었어요", "Not entered yet")}</span></span></div>${editBtn(T2.L("넣기", "Add"), true)}${open ? editor(T2, r) : ""}</li>`;
+    return `<li class="sd-row is-empty"><div class="sd-pick is-static">${obj}<span class="sd-row-main"><span class="sd-row-k">${esc13(label(T2, r.key))}</span><span class="sd-row-d">${T2.L("아직 안 넣었어요", "Not entered yet")}</span></span></div>${editBtn(T2.L("넣기", "Add"), true)}${open2 ? editor(T2, r) : ""}</li>`;
   }
   const sub = r.kind === "date" ? T2.short(r.day) : r.over ? T2.L(`내가 넣은 ${r.cap}시간보다 많아요`, `More than the ${r.cap} h you entered`) : T2.L("이번 주(월~일)", "This week (Mon–Sun)");
   const max = r.kind === "date" ? BAR_DAYS : Math.max(1, (r.cap ?? 0) * 2);
   const bar2 = r.kind === "date" || r.cap !== null ? `<progress class="sd-bar" max="${max}" value="${r.bar}" aria-hidden="true"></progress>` : "";
   const v = rowValue(T2, r);
   const value2 = v.show === v.say ? `<b class="sd-row-v">${esc13(v.show)}</b>` : `<b class="sd-row-v"><span aria-hidden="true">${esc13(v.show)}</span><span class="sr-only">${esc13(v.say)}</span></b>`;
-  return `<li class="sd-row" data-tone="${r.tone}"><button type="button" class="sd-pick" id="sd-pick-${r.key}" data-action="settlePick" data-id="${r.key}" aria-pressed="${on}">${obj}<span class="sd-row-top"><span class="sd-row-main"><span class="sd-row-k">${esc13(label(T2, r.key))}</span><span class="sd-row-d">${esc13(sub)}</span></span>${value2}</span>${bar2}</button>${editBtn(T2.L("고치기", "Edit"), false)}${open ? editor(T2, r) : ""}</li>`;
+  return `<li class="sd-row" data-tone="${r.tone}"><button type="button" class="sd-pick" id="sd-pick-${r.key}" data-action="settlePick" data-id="${r.key}" aria-pressed="${on}">${obj}<span class="sd-row-top"><span class="sd-row-main"><span class="sd-row-k">${esc13(label(T2, r.key))}</span><span class="sd-row-d">${esc13(sub)}</span></span>${value2}</span>${bar2}</button>${editBtn(T2.L("고치기", "Edit"), false)}${open2 ? editor(T2, r) : ""}</li>`;
 }
 function tasks(T2) {
   const list = taskList(T2.settle, T2.today), left = list.filter((t2) => !t2.done).length;
@@ -12281,10 +12281,10 @@ function createSettleController(d) {
         focus("sd-in-" + key);
         return;
       }
-      const open = ui.edit !== key;
-      ui = { ...ui, edit: open ? key : null, draft: {}, errors: {} };
+      const open2 = ui.edit !== key;
+      ui = { ...ui, edit: open2 ? key : null, draft: {}, errors: {} };
       d.render(false);
-      if (open) focus("sd-in-" + key);
+      if (open2) focus("sd-in-" + key);
       else focus("sd-edit-" + key);
     },
     settleSave(el) {
@@ -13433,9 +13433,9 @@ var ARRIVAL_GROUPS = deepFreeze2([
 ]);
 function addCalendarMonths(day, n) {
   if (!isDay2(day) || !Number.isInteger(n)) throw new RangeError("day");
-  const [y, m, d] = day.split("-").map(Number), last = new Date(Date.UTC(y, m + n, 0));
-  last.setUTCDate(Math.min(d, last.getUTCDate()));
-  return last.toISOString().slice(0, 10);
+  const [y, m, d] = day.split("-").map(Number), last2 = new Date(Date.UTC(y, m + n, 0));
+  last2.setUTCDate(Math.min(d, last2.getUTCDate()));
+  return last2.toISOString().slice(0, 10);
 }
 var subCalendarMonths = (day, n) => addCalendarMonths(day, -n);
 var arrivalInRange = (day, today) => isDay2(day) && isDay2(today) && daysLeft(day, today) >= -ARRIVAL_PAST_DAYS && daysLeft(day, today) <= ARRIVAL_FUTURE_DAYS;
@@ -13606,10 +13606,10 @@ function batchNote(T2, b) {
 function renderArrival(view) {
   const T2 = ctx4(view);
   const top2 = `<button type="button" class="sd-back" id="sd-arr-back" data-action="nav" data-page="settle">${BACK9}${T2.L("내 날짜", "My dates")}</button><h1 class="sd-title page-title" id="sd-arr-title" tabindex="-1">${T2.L("입국 첫 90일", "First 90 days in Korea")}</h1>`;
-  const open = `<section class="sd sd-arr" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-arr-title">${top2}`;
-  if (view.waiting) return `${open}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L("계정을 확인하는 중이에요.", "Checking your account.")}</p></div></section>`;
+  const open2 = `<section class="sd sd-arr" data-lang="${T2.en ? "en" : "ko"}" aria-labelledby="sd-arr-title">${top2}`;
+  if (view.waiting) return `${open2}<div class="sd-hero" data-tone="none"><p class="sd-hero-e" role="status">${T2.L("계정을 확인하는 중이에요.", "Checking your account.")}</p></div></section>`;
   const value2 = typeof T2.ui.draft === "string" ? T2.ui.draft : view.arrival.arrivalDate || "";
-  return `${open}<div class="sd-arr-when"><label class="sd-lab" for="sd-arr-date">${T2.L("한국에 들어온 날", "Date you entered Korea")}</label>
+  return `${open2}<div class="sd-arr-when"><label class="sd-lab" for="sd-arr-date">${T2.L("한국에 들어온 날", "Date you entered Korea")}</label>
 <input class="sd-in" type="date" id="sd-arr-date" data-action="arrivalDate" value="${esc15(value2)}" min="${addDays(T2.today, -ARRIVAL_PAST_DAYS)}" max="${addDays(T2.today, ARRIVAL_FUTURE_DAYS)}"${T2.ui.error ? ' aria-invalid="true" aria-describedby="s90-err"' : ""}></div>
 <div id="sd-arr-body">${body(T2, view)}</div></section>`;
 }
@@ -14072,8 +14072,8 @@ var PASSPORTS = [/\d{2}[A-Za-z]{2}\d{5}/, /[A-Za-z]\d{3}[A-Za-z]\d{4}/, /[A-Za-z
 PASSPORTS.push(/(^|[^A-Za-z0-9])[A-Za-z]{1,2}\d{6,9}(?!\d)/g);
 function hideContacts(text2, lang2 = "ko") {
   const mask = lang2 === "en" ? "[hidden]" : "[가림]";
-  const plain5 = PASSPORTS.reduce((t2, re) => t2.replace(re, (_, before) => before + mask), String(text2 ?? "").normalize("NFKC").replace(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/g, mask));
-  return plain5.replace(NUMBER_RUN, (_, letters, run2) => {
+  const plain6 = PASSPORTS.reduce((t2, re) => t2.replace(re, (_, before) => before + mask), String(text2 ?? "").normalize("NFKC").replace(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/g, mask));
+  return plain6.replace(NUMBER_RUN, (_, letters, run2) => {
     const out = hideRun(run2, mask);
     return out.startsWith(mask) ? out : letters + out;
   });
@@ -14224,7 +14224,7 @@ function createLadderController(d) {
     const known = st.input.topik === null ? d.known?.() ?? null : null, input = known ? { ...st.input, topik: known.value } : st.input;
     return { lang: d.lang(), from: d.from?.() ?? "today", input, why: known?.why ?? "", keys: st.keys, note: st.note, record: { ...input, ...st.text, targetTrack: st.target, date: d.today() } };
   };
-  const plain5 = () => {
+  const plain6 = () => {
     const v = view();
     return buildCareerOnePager(v.record, v.keys, v.lang).plainText;
   };
@@ -14249,7 +14249,7 @@ function createLadderController(d) {
       const before = st;
       let note = "copied";
       try {
-        await d.copy(plain5());
+        await d.copy(plain6());
       } catch {
         note = "copyFail";
       }
@@ -14289,7 +14289,7 @@ function createLadderController(d) {
         const paper = d.root.querySelector("#cl-paper");
         if (paper) paper.innerHTML = renderPaper(view());
         const old = d.root.querySelector("#cl-plain");
-        if (old) old.value = plain5();
+        if (old) old.value = plain6();
       }
       return true;
     },
@@ -14958,7 +14958,7 @@ var VIEW_TEXT = Object.freeze({
   "q.cap": ["공식 자료에서 근거를 찾아요", "Answers backed by official guides"],
   "q.capSub": ["찾은 문장마다 공식 원문을 달아요.", "Every line links to its official source."],
   "q.h": ["공식 자료에서 찾기", "Search the guides"],
-  "q.lead": ["로그인하지 않아도 돼요. 쓴 글은 밖으로 보내지 않아요.", "No sign-in needed. What you type is not sent anywhere."],
+  "q.lead": ["로그인 없이 한국어, 영어, 몽골어로 물어보세요. 쓴 글은 밖으로 보내지 않아요.", "Ask in Korean, English or Mongolian, no sign-in needed. What you type is not sent anywhere."],
   "q.place": ["궁금한 것을 써 보세요", "Type your question"],
   "q.label": ["질문", "Question"],
   "q.send": ["찾기", "Search"],
@@ -15201,11 +15201,11 @@ function nextRound2(program, now = /* @__PURE__ */ new Date()) {
 function dueCell(round, T2, program = null) {
   const { t: t2 } = T2;
   if (!round) return program && applyWindow(program, T2.now).state === "unknown" ? { cls: "", text: t2("due.check"), date: "", close: "" } : { cls: "end", text: t2("due.end"), date: "", close: "" };
-  const date = round.closes ? T2.md(round.closes) : "", close = date ? t2("due.close", { date }) : "";
-  if (round.state === "before") return { cls: "", text: t2("due.from", { date: T2.md(round.opens) }), date, close };
-  if (round.toClose === null) return { cls: "", text: t2("due.open"), date, close };
-  if (round.toClose === 0) return { cls: "soon", text: t2("due.today"), date, close };
-  return { cls: round.toClose <= 14 ? "soon" : "", text: t2("due.left", { n: round.toClose }), date, close };
+  const date = round.closes ? T2.md(round.closes) : "", close2 = date ? t2("due.close", { date }) : "";
+  if (round.state === "before") return { cls: "", text: t2("due.from", { date: T2.md(round.opens) }), date, close: close2 };
+  if (round.toClose === null) return { cls: "", text: t2("due.open"), date, close: close2 };
+  if (round.toClose === 0) return { cls: "soon", text: t2("due.today"), date, close: close2 };
+  return { cls: round.toClose <= 14 ? "soon" : "", text: t2("due.left", { n: round.toClose }), date, close: close2 };
 }
 var lackOf = (match) => match.items.find((i) => i.status === "lack") || null;
 function programRow(program, T2) {
@@ -15670,9 +15670,9 @@ var countBlock = (n, unit, what, sub = "", cls = "") => `<div class="count${cls 
 var secH = (h, small = "", id = "") => `<div class="sec-h"><h2${id ? ` id="${id}"` : ""}>${esc18(h)}</h2>${small ? `<small>${small}</small>` : ""}</div>`;
 var chapters = (list, label2) => `<div class="chap" role="group" aria-label="${esc18(label2)}">${list.map((s, i) => `<button type="button" class="stop ${s.state || ""}" data-action="${s.action}" data-id="${esc18(s.id ?? i)}"${s.page ? ` data-page="${s.page}"` : ""} aria-pressed="${/\bpeek\b/.test(s.state || "")}"${/\bnow\b/.test(s.state || "") ? ' aria-current="step"' : ""}><progress class="bar" max="100" value="${s.p ?? (s.state === "done" || s.state === "now" ? 100 : 0)}" aria-hidden="true"></progress><span class="no num">${esc18(s.no)}</span><span class="nm">${esc18(s.nm)}</span></button>`).join("")}</div>`;
 var stats = (list) => `<div class="stats">${list.map((s) => `<div><b class="num">${s.v}</b><span>${esc18(s.l)}</span></div>`).join("")}</div>`;
-function itemRow(key, { kind, ck = "", nm, sub = "", rt = "", more = "", cls = "", open = false, label: label2 = "" }) {
+function itemRow(key, { kind, ck = "", nm, sub = "", rt = "", more = "", cls = "", open: open2 = false, label: label2 = "" }) {
   const id = `more-${String(key).replace(/[^\w-]/g, "-")}`;
-  return `<li class="item ${kind}${cls ? ` ${cls}` : ""}${open ? " open" : ""}" data-row="${esc18(key)}" data-kind="${kind}"><div class="item-h${ck ? "" : " noc"}">${ck}<button type="button" class="item-t" data-action="rowOpen" data-id="${esc18(key)}" aria-expanded="${open}" aria-controls="${id}"${label2 ? ` aria-label="${esc18(label2)}"` : ""}><span class="tx"><span class="nm">${nm}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</span>${rt ? `<span class="rt">${rt}</span>` : ""}</button></div>${more ? `<div class="item-more" id="${id}"${open ? "" : " inert"}><div><div class="in">${more}</div></div></div>` : ""}</li>`;
+  return `<li class="item ${kind}${cls ? ` ${cls}` : ""}${open2 ? " open" : ""}" data-row="${esc18(key)}" data-kind="${kind}"><div class="item-h${ck ? "" : " noc"}">${ck}<button type="button" class="item-t" data-action="rowOpen" data-id="${esc18(key)}" aria-expanded="${open2}" aria-controls="${id}"${label2 ? ` aria-label="${esc18(label2)}"` : ""}><span class="tx"><span class="nm">${nm}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</span>${rt ? `<span class="rt">${rt}</span>` : ""}</button></div>${more ? `<div class="item-more" id="${id}"${open2 ? "" : " inert"}><div><div class="in">${more}</div></div></div>` : ""}</li>`;
 }
 var GOAL_ROWS = [["study", "ob.study", "ob.studySub", "univ"], ["student", "ob.student", "ob.studentSub", "settle"], ["job", "ob.job", "ob.jobSub", "jobs"]];
 var goalRows = (V, action) => `<ul class="goals" role="list">${GOAL_ROWS.map(([id, k, sub, icon], i) => `<li><button type="button" class="goal-row goal-choice" data-action="${action}" data-id="${id}" data-i="${i}"${(V.goal ?? V.aim) === id ? ' aria-current="true"' : ""}>${ico(icon)}<span class="tx"><b>${esc18(V.t(k))}</b><small>${esc18(V.t(sub))}</small></span>${ico("fwd")}</button></li>`).join("")}</ul>`;
@@ -15736,9 +15736,9 @@ function studyPane(V, r) {
   const over = `<span>${esc18(t2("today.mine"))}</span><b>${esc18(m.term)}</b>${m.applied ? `<b class="ok">${esc18(t2("today.applied"))}</b>` : ""}`;
   let top2 = head2(over, m.uni, m.name);
   if (m.closed) {
-    const open = startRows(V.T).filter((p) => p.id !== m.id), end = r.target.plan.round?.end || applyRoundsOf(r.target.program).at(-1)?.[1];
+    const open2 = startRows(V.T).filter((p) => p.id !== m.id), end = r.target.plan.round?.end || applyRoundsOf(r.target.program).at(-1)?.[1];
     top2 += `<div class="closed" role="status"><p class="lead">${esc18(t2("road.closed"))}</p>${end ? `<p class="lead-s">${esc18(t2("closed.sub", { date: V.T.md(end) }))}</p>` : ""}</div>`;
-    if (open.length) top2 += `<section class="sec" aria-labelledby="open-h">${secH(t2("closed.open"), "", "open-h")}<ul class="items">${open.map((p) => `<li class="item prog pick"><button type="button" class="item-t solo" data-action="pathPick" data-id="${esc18(p.id)}"><span class="tx"><span class="nm">${esc18(p.uni)} <span class="lt">${esc18(p.name)}</span></span><span class="sub">${esc18(p.city)}${p.term ? `, ${esc18(p.term)}` : ""}</span></span><span class="rt"><span class="du${p.due.cls ? ` ${p.due.cls}` : ""}"><b>${esc18(p.due.close || p.due.text)}</b>${p.due.close ? `<small>${esc18(p.due.text)}</small>` : ""}</span></span></button></li>`).join("")}</ul></section>`;
+    if (open2.length) top2 += `<section class="sec" aria-labelledby="open-h">${secH(t2("closed.open"), "", "open-h")}<ul class="items">${open2.map((p) => `<li class="item prog pick"><button type="button" class="item-t solo" data-action="pathPick" data-id="${esc18(p.id)}"><span class="tx"><span class="nm">${esc18(p.uni)} <span class="lt">${esc18(p.name)}</span></span><span class="sub">${esc18(p.city)}${p.term ? `, ${esc18(p.term)}` : ""}</span></span><span class="rt"><span class="du${p.due.cls ? ` ${p.due.cls}` : ""}"><b>${esc18(p.due.close || p.due.text)}</b>${p.due.close ? `<small>${esc18(p.due.text)}</small>` : ""}</span></span></button></li>`).join("")}</ul></section>`;
   } else if (m.hero.today) top2 += `<div class="count"><p class="cn"><b class="what big">${esc18(m.hero.title)}</b></p>${m.hero.text ? `<p class="cs">${esc18(m.hero.text)}</p>` : ""}</div>`;
   else if (m.hero.days !== null) top2 += countBlock(m.hero.days, t2("today.days", { n: m.hero.days }), m.hero.title, m.hero.text);
   else top2 += `<p class="lead">${esc18(m.hero.title)}</p>${m.hero.text ? `<p class="lead-s">${esc18(m.hero.text)}</p>` : ""}`;
@@ -15799,11 +15799,11 @@ function progMore(p, d, V) {
   return `${fit}${cost}${rounds}${sch}${acc}${src}${acts}`;
 }
 function progRow(p, V) {
-  const open = V.open?.has(`prog:${p.id}`) ?? false;
-  const d = open ? programDetail(V.T.programs.find((x) => x.id === p.id), V.T) : null;
+  const open2 = V.open?.has(`prog:${p.id}`) ?? false;
+  const d = open2 ? programDetail(V.T.programs.find((x) => x.id === p.id), V.T) : null;
   const sub = `${esc18(p.name)}${p.note ? `<span class="rn${p.lack ? "" : " need"}">${esc18(p.note)}</span>` : ""}${p.picked ? `<span class="pkd">${esc18(V.t("row.picked"))}</span>` : ""}`;
   const rt = `<span class="fee num">${esc18(p.feeText || "")}</span><span class="du${p.due.cls ? ` ${p.due.cls}` : ""}">${p.due.date ? `<b class="num">${esc18(p.due.date)}</b><small>${esc18(p.due.text)}</small>` : `<b>${esc18(p.due.text)}</b>`}</span><span class="chev">${ico("chev")}</span>`;
-  return itemRow(`prog:${p.id}`, { kind: "prog", nm: esc18(p.uni), sub, rt, more: d ? progMore(p, d, V) : '<p class="note">…</p>', cls: [p.mine ? "mine" : "", p.lack ? "lack" : ""].filter(Boolean).join(" "), open });
+  return itemRow(`prog:${p.id}`, { kind: "prog", nm: esc18(p.uni), sub, rt, more: d ? progMore(p, d, V) : '<p class="note">…</p>', cls: [p.mine ? "mine" : "", p.lack ? "lack" : ""].filter(Boolean).join(" "), open: open2 });
 }
 function univScreen(V) {
   const { t: t2 } = V, rows = programRows(V.T), mine2 = rows.find((r) => r.mine), focus = rows.find((r) => r.id === V.peek) || mine2 || rows[0];
@@ -15827,8 +15827,8 @@ function univCap(V, r, p) {
 }
 function univStats(V, r) {
   const { t: t2 } = V, rd = r.round;
-  const close = t2("stat.until", { what: rd?.many ? t2("stat.closeN", { n: rd.n }) : t2("stat.close") });
-  const first = !rd ? r.unknown ? { v: "-", l: t2("due.check") } : { v: esc18(t2("stat.end")), l: t2("stat.endSub") } : rd.state === "before" ? { v: `${rd.toOpen}<em>${esc18(t2("today.days", { n: rd.toOpen }))}</em>`, l: t2("stat.until", { what: t2("stat.open") }) } : rd.toClose === null ? { v: esc18(t2("due.open")), l: t2("stat.noClose") } : { v: `${rd.toClose}<em>${esc18(t2("today.days", { n: rd.toClose }))}</em>`, l: close };
+  const close2 = t2("stat.until", { what: rd?.many ? t2("stat.closeN", { n: rd.n }) : t2("stat.close") });
+  const first = !rd ? r.unknown ? { v: "-", l: t2("due.check") } : { v: esc18(t2("stat.end")), l: t2("stat.endSub") } : rd.state === "before" ? { v: `${rd.toOpen}<em>${esc18(t2("today.days", { n: rd.toOpen }))}</em>`, l: t2("stat.until", { what: t2("stat.open") }) } : rd.toClose === null ? { v: esc18(t2("due.open")), l: t2("stat.noClose") } : { v: `${rd.toClose}<em>${esc18(t2("today.days", { n: rd.toClose }))}</em>`, l: close2 };
   return stats([first, { v: esc18(r.feeText || "-"), l: t2("stat.fee") }, { v: esc18(r.korean ? t2("stat.levelN", { n: r.korean }) : t2("stat.levelNo")), l: t2("stat.level") }]);
 }
 function compareCap(V) {
@@ -15869,12 +15869,17 @@ function moreSheet(V) {
 ${V.studyOn ? `<dl class="kv"><div><dt>${esc18(t2("more.topik"))}</dt><dd>${esc18(Number.isInteger(topik) ? topik ? t2("level.n", { n: topik }) : t2("more.noTopik") : t2("more.unset"))}</dd></div></dl><button type="button" class="btn line" data-action="nav" data-page="cond">${esc18(t2("more.change"))}</button>` : ""}
 ${V.signedIn ? "" : `<p class="note">${esc18(t2("more.store"))}</p>`}</div>`;
 }
+var MN = {
+  ex: "Топикгүй элсэж болох уу?",
+  none: "Албан ёсны мэдээллээс хариулт олдсонгүй. Их сургууль эсвэл бичиг баримтын нэрийг нэмээд дахин хайгаарай.",
+  ko: "Хариулт солонгос хэлээр гарна. Англиар харах бол аппын хэлийг солиорой."
+};
 function evidenceHtml(V, ev) {
   const { t: t2 } = V, r = ev?.asked?.[ev.cur ?? 0] || null;
   const form = `<form class="askbox" data-form="ev" role="search"><label class="sr-only" for="ev-q">${esc18(t2("q.label"))}</label><input type="search" id="ev-q" name="q" autocomplete="off" enterkeyhint="search" maxlength="300" placeholder="${esc18(t2("q.place"))}" value="${esc18(r?.q || "")}"><button type="submit" class="go" aria-label="${esc18(t2("q.send"))}">${ico("search")}</button></form>`;
   const tp = V.T.programs.find((x) => x.id === V.T.profile.target), nm = tp ? splitProgramName(tp) : null;
   const ex = [nm ? t2("q.ex1", { p: `${V.T.pick(nm.uni)} ${V.T.pick(nm.name)}`.trim() }) : "", t2("q.ex2"), t2("q.ex3"), t2("q.ex4")].filter(Boolean);
-  const samples = r ? "" : `<ul class="samples">${ex.map((q) => `<li><button type="button" data-action="evAsk" data-q="${esc18(q)}">${esc18(q)}</button></li>`).join("")}</ul>`;
+  const samples = r ? "" : `<ul class="samples">${ex.map((q) => `<li><button type="button" data-action="evAsk" data-q="${esc18(q)}">${esc18(q)}</button></li>`).join("")}<li><button type="button" lang="mn" data-action="evAsk" data-q="${esc18(MN.ex)}">${esc18(MN.ex)}</button></li></ul>`;
   let answer = "";
   if (r) {
     const meta = (h, full) => {
@@ -15886,8 +15891,9 @@ function evidenceHtml(V, ev) {
     const said = (h) => h.papers ? `<dl class="dl">${h.papers.map((g) => `<div><dt class="ln">${esc18(g.when)}</dt>${g.names.map((n) => `<dd>${esc18(n)}</dd>`).join("")}</div>`).join("")}</dl>` : `<p class="ln">${esc18(h.line)}</p>`;
     const [first, ...rest] = r.hits;
     const lead = first ? `<div class="lead-hit"><small>${esc18(t2(first.program ? "q.inGuide" : "q.inNotice"))}</small>${said(first)}${gloss2(first.line)}${meta(first, true)}</div>` : `<p class="miss">${esc18(t2("q.none"))}</p>`;
+    const mn = !r.mn ? "" : !first ? MN.none : V.lang === "en" ? "" : MN.ko, mnNote = mn ? `<p class="note" lang="mn">${esc18(mn)}</p>` : "";
     const more = rest.length ? `<details class="more-hits" data-fold="ev-more"><summary>${ico("chev")}<span>${esc18(t2("q.more", { n: rest.length }))}</span></summary><ol class="hits">${rest.map((h) => `<li><p class="ln">${esc18(h.line)}</p>${meta(h, false)}</li>`).join("")}</ol></details>` : "";
-    answer = `<article class="ans" aria-label="${esc18(t2("q.count", { n: r.hits.length }))}">${lead}${more}<p class="note">${esc18(t2("q.promise"))}</p><p class="note">${esc18(t2("q.ai"))}</p></article>`;
+    answer = `<article class="ans" aria-label="${esc18(t2("q.count", { n: r.hits.length }))}">${lead}${mnNote}${more}<p class="note">${esc18(t2("q.promise"))}</p><p class="note">${esc18(t2("q.ai"))}</p></article>`;
   }
   const asked = ev?.asked?.length > 1 ? `<div class="asked"><h3>${esc18(t2("q.asked"))}</h3><ul>${ev.asked.map((x, i) => `<li><button type="button" data-action="evPick" data-id="${i}"${i === (ev.cur ?? 0) ? ' aria-current="true"' : ""}><span>${esc18(x.q)}</span><small>${esc18(t2("q.count", { n: x.hits.length }))}</small></button></li>`).join("")}</ul></div>` : "";
   return `<section class="sec ev" aria-labelledby="ev-h"><div class="sec-h"><h2 id="ev-h">${esc18(t2("q.h"))}</h2><small>${esc18(t2("q.lead"))}</small></div>${form}${samples}${answer}${asked}</section>`;
@@ -15899,13 +15905,13 @@ function photoOf(key) {
   return null;
 }
 function docRowHtml(V, d, program, cls = "") {
-  const { t: t2 } = V, x = docItem(d, V.T, program), key = `doc:${x.id}`, open = V.open?.has(key) ?? false;
+  const { t: t2 } = V, x = docItem(d, V.T, program), key = `doc:${x.id}`, open2 = V.open?.has(key) ?? false;
   const ck = `<button type="button" class="ck" data-action="docToggle" data-id="${esc18(x.id)}" aria-pressed="${x.done}" aria-label="${esc18(t2("d.markLabel", { doc: x.name }))}">${ico("check")}</button>`;
   const dl = [["d.submit", [x.paper, x.due].filter(Boolean).join(", ")], ["d.onlyH", x.only], ["d.from", x.from], ["d.when", x.when], ["d.note", x.note], ["d.ask", x.ask]].filter(([, v]) => v);
   const acts = `${x.check ? `<button type="button" class="btn sm line" data-action="dcOpen" data-id="${esc18(x.id)}">${esc18(t2("d.check"))}</button>` : ""}${x.translate ? `<button type="button" class="btn sm line" data-action="trOpen" data-id="${esc18(x.id)}">${esc18(t2("d.translate"))}</button>` : ""}`;
   const more = `${x.recheck ? `<p class="note warn">${esc18(t2("d.recheck"))}</p>` : ""}${dl.length ? `<dl class="dl">${dl.map(([k, v]) => `<div><dt>${esc18(t2(k))}</dt><dd>${esc18(v)}</dd></div>`).join("")}</dl>` : ""}${acts ? `<div class="acts">${acts}</div>` : ""}`;
   const name = `${esc18(x.name)}${V.T.en ? ` <small class="ko" lang="ko">${esc18(x.nameKo)}</small>` : ""}`;
-  return itemRow(key, { kind: "doc", ck, nm: name, rt: x.tag ? `<span class="tag">${esc18(x.tag)}</span>` : "", more, cls: [x.done ? "done" : "", x.recheck ? "recheck" : "", cls].filter(Boolean).join(" "), open });
+  return itemRow(key, { kind: "doc", ck, nm: name, rt: x.tag ? `<span class="tag">${esc18(x.tag)}</span>` : "", more, cls: [x.done ? "done" : "", x.recheck ? "recheck" : "", cls].filter(Boolean).join(" "), open: open2 });
 }
 
 // experiences/path-app/hands.mjs
@@ -15990,7 +15996,7 @@ function createHands(opts) {
   const doc2 = opts.doc || globalThis.document, win = opts.win || globalThis, root2 = opts.root;
   const layer = () => doc2?.getElementById?.("layer") || null;
   const stage = () => doc2?.getElementById?.("stage") || null;
-  let photoKey = null, photoImg = null, open = null, findState = null, menuState = null, toastTimer = null, lastFocus = null;
+  let photoKey = null, photoImg = null, open2 = null, findState = null, menuState = null, toastTimer = null, lastFocus = null;
   let singleKeys = true;
   function showPhoto(key, ph) {
     const st = stage();
@@ -16091,9 +16097,9 @@ function createHands(opts) {
   };
   function closeAll(back = true) {
     const l = layer();
-    if (!l || !open) return false;
-    const was = open;
-    open = null;
+    if (!l || !open2) return false;
+    const was = open2;
+    open2 = null;
     findState = null;
     menuState = null;
     for (const n of [...l.querySelectorAll(".cmd, .menu, .keys, .scrim")]) n.remove();
@@ -16139,7 +16145,7 @@ function createHands(opts) {
     lastFocus = back;
     filterFind("");
     put(findHtml(findState.rows, 0, opts.t));
-    open = "find";
+    open2 = "find";
     modal(true);
     const input = layer().querySelector("#find-q");
     input?.focus();
@@ -16158,7 +16164,7 @@ function createHands(opts) {
     lastFocus = back;
     menuState = { rows };
     const l = put(menuHtml(rows, opts.t));
-    open = "menu";
+    open2 = "menu";
     const m = l.querySelector(".menu");
     if (m && m.style && typeof win.innerWidth === "number") {
       const w = 240, h = rows.length * 38 + 12;
@@ -16195,7 +16201,7 @@ function createHands(opts) {
     const ae = doc2.activeElement;
     lastFocus = ae && root2?.contains(ae) ? ae : lastFocus;
     put(keysHtml(opts.t, singleKeys));
-    open = "keys";
+    open2 = "keys";
     modal(true);
     layer().querySelector(toggled ? "[data-keys-toggle]" : "[data-close].btn")?.focus();
     return true;
@@ -16233,7 +16239,7 @@ function createHands(opts) {
       }
     });
     l0.addEventListener("mousedown", (e) => {
-      if ((open === "find" || open === "keys") && e.target?.closest?.(".cmd, .keys") && !e.target.closest("input, button")) e.preventDefault();
+      if ((open2 === "find" || open2 === "keys") && e.target?.closest?.(".cmd, .keys") && !e.target.closest("input, button")) e.preventDefault();
     });
     l0.addEventListener("input", (e) => {
       if (e.target?.id !== "find-q" || !findState) return;
@@ -16241,9 +16247,9 @@ function createHands(opts) {
       drawFind();
     });
     l0.addEventListener("keydown", (e) => {
-      if ((open === "find" || open === "keys") && e.key === "Tab") {
+      if ((open2 === "find" || open2 === "keys") && e.key === "Tab") {
         e.preventDefault();
-        const box = layer()?.querySelector(open === "find" ? ".cmd" : ".keys");
+        const box = layer()?.querySelector(open2 === "find" ? ".cmd" : ".keys");
         const f = box ? [...box.querySelectorAll("input, button")].filter((n) => !n.disabled && n.getAttribute?.("tabindex") !== "-1") : [];
         if (f.length) {
           const i = f.indexOf(doc2.activeElement);
@@ -16251,7 +16257,7 @@ function createHands(opts) {
         }
         return;
       }
-      if (open === "find" && e.target?.id === "find-q") {
+      if (open2 === "find" && e.target?.id === "find-q") {
         if (e.isComposing) return;
         const n = findState.rows.length;
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -16273,7 +16279,7 @@ function createHands(opts) {
         }
         return;
       }
-      if (open === "menu") {
+      if (open2 === "menu") {
         const items = [...layer().querySelectorAll("[data-mi]")], i = items.indexOf(doc2.activeElement);
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           e.preventDefault();
@@ -16286,7 +16292,7 @@ function createHands(opts) {
         }
         return;
       }
-      if (open === "keys" && e.key === "Escape") {
+      if (open2 === "keys" && e.key === "Escape") {
         e.preventDefault();
         closeAll();
       }
@@ -16318,18 +16324,18 @@ function createHands(opts) {
       const k = String(e.key || "").toLowerCase();
       if ((e.ctrlKey || e.metaKey) && !e.altKey && k === "k") {
         e.preventDefault();
-        if (open === "find") closeAll();
+        if (open2 === "find") closeAll();
         else find();
         return;
       }
-      if (open) {
+      if (open2) {
         const out = !layer()?.contains?.(e.target);
         if (out && e.key === "Escape") {
           e.preventDefault();
           closeAll();
-        } else if (out && e.key === "Tab" && (open === "find" || open === "keys")) {
+        } else if (out && e.key === "Tab" && (open2 === "find" || open2 === "keys")) {
           e.preventDefault();
-          layer()?.querySelector(open === "find" ? "#find-q" : '.keys button:not([tabindex="-1"])')?.focus();
+          layer()?.querySelector(open2 === "find" ? "#find-q" : '.keys button:not([tabindex="-1"])')?.focus();
         }
         return;
       }
@@ -16383,7 +16389,7 @@ function createHands(opts) {
       }
     });
     doc2.addEventListener("pointerdown", (e) => {
-      if (open === "menu" && !e.target?.closest?.(".menu")) closeAll(false);
+      if (open2 === "menu" && !e.target?.closest?.(".menu")) closeAll(false);
     }, true);
     let press = null, held = false, eatUntil = 0, touching = false;
     const cancel = () => {
@@ -16451,7 +16457,1168 @@ function createHands(opts) {
     win.addEventListener?.("scroll", solid, { passive: true });
     win.addEventListener?.("resize", solid, { passive: true });
   }
-  return { showPhoto, keep, restore, find, closeAll, toast, dropToast, menuAt, keysOn, isOpen: () => open, singleKeys: () => singleKeys };
+  return { showPhoto, keep, restore, find, closeAll, toast, dropToast, menuAt, keysOn, isOpen: () => open2, singleKeys: () => singleKeys };
+}
+
+// experiences/path-app/evidence-mn.mjs
+var LATIN = [[/kh|x/g, "х"], [/sh/g, "ш"], [/ch/g, "ч"], [/ts|tz/g, "ц"], [/zh|dj/g, "ж"], [/eo/g, "о"], [/ya/g, "я"], [/y[ouü]/g, "ю"], [/ye/g, "е"], [/ph/g, "п"]];
+var ONE = {
+  а: "a",
+  б: "b",
+  в: "u",
+  г: "g",
+  д: "d",
+  е: "e",
+  ё: "yu",
+  ж: "j",
+  з: "z",
+  и: "i",
+  й: "i",
+  к: "k",
+  л: "l",
+  м: "m",
+  н: "n",
+  о: "u",
+  ө: "u",
+  п: "p",
+  р: "r",
+  с: "s",
+  т: "t",
+  у: "u",
+  ү: "u",
+  ф: "p",
+  х: "h",
+  ц: "c",
+  ч: "q",
+  ш: "w",
+  щ: "w",
+  ъ: "",
+  ы: "i",
+  ь: "",
+  э: "e",
+  ю: "yu",
+  я: "ya",
+  o: "u",
+  ö: "u",
+  ü: "u",
+  v: "u",
+  w: "u",
+  y: "i",
+  f: "p",
+  q: "q"
+};
+function bone(word) {
+  let s = String(word).toLowerCase().replace(/['’`]/g, "");
+  for (const [from, to] of LATIN) s = s.replace(from, to);
+  return [...s].map((c) => ONE[c] ?? c).join("").replace(/(.)\1+/g, "$1").replace(/^uis/, "uiz");
+}
+var PEN = { a: "а", b: "б", g: "г", d: "д", e: "э", е: "э", ё: "ю", j: "ж", z: "з", i: "и", y: "и", й: "и", ы: "и", ь: "", ъ: "", k: "к", l: "л", m: "м", n: "н", p: "п", r: "р", s: "с", t: "т", f: "ф", h: "х", c: "ц", q: "ч", щ: "ш" };
+var ALIKE = { о: "[оo]", ө: "[өоouö]", у: "[уu]", ү: "[үуuüvwв]", в: "[вvw]" };
+function pen(word) {
+  let s = String(word).toLowerCase().replace(/['’`]/g, "");
+  for (const [from, to] of LATIN) s = s.replace(from, to);
+  return [...s].map((c) => PEN[c] ?? c).join("").replace(/([^аэоөуүouöüvw])\1+/g, "$1");
+}
+var stem = (word) => word.replace(/(?:([аэоөуүи])\1|й)х$/.test(word) ? /х$/ : /[аэоөиуүы]?х$/, "");
+var penned = (said, loose) => new RegExp(`^${[...loose ? said.replace(/([^аэоөуүи])[аэоөи]([^аэоөуүи])$/, "$1$2") : said].map((c) => ALIKE[c] || c).join("")}`);
+var WORDS = `
+전북대: жонбук, жунбук, чонбук, жэонбук, jbnu, chonbuk, жонбог, жонбүг, жбну
+전주대: жонжү их сургууль, жонжү, жунжү, jj university, jju=, жжу=, жжуд=, жжугийн=, чонжү, чонжүгийн
+전주: жонжү хот, жонжү муж
+원광대: вонгван, вонкван, вонгуан, вонгвон, вонгоан, вуангван, wku, wonkwang, ванкван, вонванг
+주민센터: хороо=, хорооны, хорооны захиргаа, дүүргийн
+서울대학교: сөүлийн үндэсний их сургууль, сөүлийн их сургууль, snu=
+연세대학교: ёнсэй, ёнсе, йонсей, енсей, yonsei
+고려대학교: корё, корео их сургууль, korea university, кориё
+한양대학교: ханян, хань ян
+성균관대학교: сонгюнгван, сонкюнкван, сунгкюнкван, skku=
+부산대학교: пусаны их сургууль, пусаны үндэсний, бусаны их сургууль, пусан их сургууль
+인하대학교: инха
+경희대학교: кёнхи, кёнгхи, кюнхи, kyung hee
+세종대학교: сэжун, сэжон, sejong
+중앙대학교: чунан, жунанг, chungang
+동국대학교: донгук, донгүг
+건국대학교: конкук, гонгук, конгук
+홍익대학교: хонгик, хонгиг
+국민대학교: кукмин, гукмин
+전남대학교: чоннам, жоннам
+경북대학교: кёнбук, гёнбук, кюнбук
+아주대학교: ажу их сургууль, ажоу
+단국대학교: данкук, дангук
+숭실대학교: сунсил=, сунсилийн=, сунсилд=, soongsil=
+이화여자대학교: ихва, ewha
+서강대학교: соган, sogang
+카이스트: kaist
+서울: сөүл=, сөүлд=, сөүлийн=, сөүлээс=, сөүл рүү, сеул=, сеулд=
+지방: орон нутаг, хөдөө
+부산: пусан, бусан, busan
+인천: инчон, incheon
+대전: тэжон, дэжон, daejeon
+대구: тэгү, дэгү, daegu
+광주: гуанжу, кванжу, gwangju
+익산: иксан, iksan
+울란바토르: улаанбаатар, уб=, ulaanbaatar
+전남: жолла
+대학교: их сургууль, их дээд сургууль, ихсургууль, дээд сургууль, ис=, их сур=, university, үндэсний их сургууль
+좋은 대학: сайн сургууль, сайн их сургууль
+고등학교: ахлах сургууль, ахлах анги, дунд сургууль, ерөнхий боловсролын сургууль, ебс=
+학교: сургууль, сургуул, сур=, сурийн=, сурд=, сураас=
+학부: бакалавр, бакалаврын хөтөлбөр, bachelor, хакбу, үндсэн анги, үндсэн сургалт, үндсэн хөтөлбөр
+대학원 석사: магистр, мастер, master
+대학원 박사: доктор, докторантур, phd
+대학원: төгсөлтийн дараах, дэвонъвон
+한국문화교육센터: солонгос соёл боловсрол төв, солонгосын соёл боловсрол төв, солонгос хэл соёл боловсрол төв, солонгос хэл соёл төв, соёл боловсрол төв, хангук мунхва, хэл соёлын төв, соёлын төв
+과정: хөтөлбөр
+어학당: солонгос хэл бэлтгэл, солонгос хэл курс, солонгос хэл төв, солонгос хэл сургалт, солонгос хэл анги, солонгос хэл хөтөлбөр, солонгос хэл институт, солонгос хэл дамжаа, хэл бэлтгэл, хэл курс, хэл төв, хэл сургалт, хэл анги, хэл хөтөлбөр, хэл институт, хэл дамжаа, хэл сургууль, бэлтгэл курс, бэлтгэл анги, бэлтгэл хөтөлбөр, бэлтгэл сургууль, бэлтгэл, охакдан, охагдан, ухакдан, одан=, оокдан, eohakdang, language center, language course, оданд=, оданы=, хб=
+어학연수 D-4 비자: хэл виз, хэл бэлтгэл виз, бэлтгэл виз
+한국어: солонгос хэл, солонгосоор, korean=
+영어 과정: англи хэл дээр ордог, англи хөтөлбөр, англи хэлээр ордог, англи хэлээр заадаг, англи хэл дээрх хөтөлбөр
+영어: англи хэл, англиар, английн, english
+몽골어: монгол хэл, монголоор
+한국어 못해요: солонгос хэл мэдэхгүй, солонгосоор ярьж чадахгүй, солонгосоор мэдэхгүй, хэл мэдэхгүй, хэлгүй
+한국어 실력: хэлний түвшин, солонгос хэлний мэдлэг
+한국: солонгос, korea=
+몽골: монгол, mongolia
+외국인: гадаад оюутан, гадаадын оюутан, гадаад иргэн, гадаадын иргэн, гадаад хүн, гадаадын хүн
+외국: гадаад
+국적: улсын иргэн, иргэн, иргэншил, харьяат
+유학생: оюутан, сурагч, суралцагч, олон улсын оюутан
+유학: гадаадад сурах, солонгост сурах, солонгост суралцах, солонгост сургууль, study abroad
+전공: мэргэжил, тэнхим, салбар, чиглэл
+공과대학: инженер
+예술대학: урлаг, дизайн
+경영: бизнес, менежмент, бизнесийн удирдлага
+간호: сувилахуй, сувилагч
+편입: шилжин суралцах, шилжиж суралцах, шилжиж орох, шилжих
+교환학생: солилцоо, солилцооны оюутан
+휴학: чөлөө авах, жилийн чөлөө, сургуулиас чөлөө, чөлөө
+
+접수: бүртгэл, registration, бvртгэл
+원서 접수: элсэлтийн бүртгэл, элсэлт бүртгэл, өргөдөл хүлээж авах, өргөдөл хүлээн авах, өргөдөл авах, материал хүлээж авах, материал хүлээн авах, материал авах, бичиг баримт хүлээн авах, өргөдлийн хугацаа, элсэлт авах, элсэлт явагдах, анкет авах, бүртгэл явагдах, вонсо, жобсу
+원서: өргөдөл, өргөдлийн маягт, анкет, анкет бөглөх, application
+전형료: элсэлтийн хураамж, бүртгэлийн хураамж, өргөдлийн хураамж, анкетны хураамж, элсэлтийн төлбөр
+입학 조건: элсэлтийн шаардлага, элсэлтийн нөхцөл, элсэлтийн болзол, элсэх шаардлага, элсэх нөхцөл, элсэхэд тавигдах, элсэлтийн шалгуур
+모집: элсэлт, элсэлтийн хуваарь
+입학시험: элсэлтийн шалгалт
+중복: давхар
+중복 지원: давхар бүртгүүлэх, давхар өгөх, зэрэг бүртгүүлэх, зэрэг өгөх, хоёр сургуульд зэрэг, олон сургуульд зэрэг, хэд хэдэн сургуульд
+면접: ярилцлага, ярилцлаг, аман шалгалт, интервью, interview, мёнжоб, менжоб
+온라인으로: онлайнаар, онлайн, цахимаар, цахим, интернетээр, интернет, online, зайнаас
+대면으로: биечлэн, биеэр
+알림: мэдэгдэл
+합격 발표: элсэлтийн хариу, элсэлтийн дүн, тэнцсэн хариу, тэнцсэн эсэх, орсон эсэх, тэнцсэн хүмүүс, хапгёк, хабгёк, элссэн эсэх, сургуулийн хариу, хариу зарлах
+결과: хариу, үр дүн, гарсан эсэх, гарсан эсэхийг, гарсан эсэхээ
+발표: зарлал, зарлах, зарлана, зарлагдах
+시험 성적 발표: шалгалтын хариу, шалгалтын дүн, шалгалтын оноо, топикийн хариу, топикийн дүн, топикийн оноо, topik хариу, topik дүн, шалгалт дүн
+학점: кредит, багц цаг
+성적 장학금: сурлагын тэтгэлэг, сурлагын амжилтын тэтгэлэг, голч дүнгийн тэтгэлэг, дүнгийн тэтгэлэг
+성적: оноо, дүн, дүнгээ, сурлага
+성적증명서: дүнгийн хуулга, дүнгийн тодорхойлолт, дүнгийн лавлагаа, дүнгийн хуудас, дүнгийн жагсаалт, transcript, дипломын хавсралт
+내신 성적 평균: голч дүн, голч, дундаж дүн, дундаж оноо, голч оноо
+졸업증명서: төгсөлтийн гэрчилгээ, төгссөн гэрчилгээ, төгсөлтийн диплом, төгсөлтийн үнэмлэх, төгссөн диплом, боловсролын гэрчилгээ, боловсролын үнэмлэх, дунд боловсролын гэрчилгээ, дунд боловсролын үнэмлэх, ахлах сургуулийн гэрчилгээ, ахлах сургуулийн диплом, дунд сургуулийн гэрчилгээ, дунд сургуулийн диплом, гэрчилгээ, аттестат, диплом, төгсөлтийн тодорхойлолт, жорёб, жолоб
+졸업예정: төгсөх гэж байгаа, төгсөх гэж байна, төгсөх ангийн, төгсөх жил
+표준입학허가서: элсэлтийн урилга, сургуулийн урилга, элсэлтийн зөвшөөрөл, элсэлтийн зөвшөөрлийн бичиг, элсэх зөвшөөрөл, стандарт элсэлт, урилга, элсэлтийн гэрчилгээ, элсэлтийн бичиг, admission letter, ипхак хогасо, ibhak hogaso, coa=
+가족관계증명서: гэр бүлийн лавлагаа, гэр бүлийн байдлын, гэр бүлийн тодорхойлолт, гэр бүлийн бүртгэл, ам бүлийн, төрөл садан, ураг төрлийн, ураг төрлийн лавлагаа
+출생증명서: төрсний гэрчилгээ, төрсний бүртгэл, төрсний лавлагаа
+재직증명서: ажлын тодорхойлолт, ажлын газрын тодорхойлолт, ажил эрхлэлтийн
+소득 증명: орлогын тодорхойлолт, орлогын баталгаа, цалингийн тодорхойлолт, орлого, нийгмийн даатгалын лавлагаа, ндш=
+추천서: зөвлөмж захидал, зөвлөмж, тодорхойлох захидал, багшийн тодорхойлолт, recommendation
+자기소개서: өөрийн танилцуулга, өөрийгөө танилцуулсан, намтар, эссэ, эссе
+학업계획서: суралцах төлөвлөгөө, сургалтын төлөвлөгөө, study plan
+비자 신청서: визний анкет, визний маягт, визний өргөдөл
+신청서: мэдүүлгийн маягт, маягт
+아포스티유: апостиль, апостил, апостилл, апостел, apostille, апостиллэх
+공증: нотариат, нотариус, нотар, notary, баталгаажуулах, баталгаажуулалт, батлуулах, батлуул*, баталгаажуул*
+번역: орчуулга, орчуулах, орчуулуулах, орчуул*
+원본: эх хувь, эх бичиг, оригинал, жинхэнэ хувь, original
+사본: хуулбар, хуулбарласан, copy=, канон=
+재정 보증인: ивээн тэтгэгч, спонсор, санхүүжүүлэгч, батлан даагч, баталгаа гаргагч, санхүүгийн баталгаа гаргагч
+범죄경력증명서: гэмт хэргийн, ял шийтгэл, ял шийтгэлгүй, цагдаагийн тодорхойлолт, эрүүгийн
+건강검진: эрүүл мэндийн үзлэг, эрүүл мэндийн шинжилгээ, эмнэлгийн үзлэг, эмнэлгийн шинжилгээ, эмнэлгийн магадлагаа
+예방접종: вакцин, вакцинжуулалт
+수험표: шалгалтын хуудас, шалгалтын тасалбар, орох хуудас, оролцогчийн хуудас
+서명: гарын үсэг
+사진: цээж зураг, зураг, photo
+여권: паспорт, гадаад паспорт, passport
+신분증: иргэний үнэмлэх, үнэмлэх
+증명서: тодорхойлолт, лавлагаа, батламж
+서류: материал, материалууд, бичиг баримт, бичиг баримтууд, баримт бичиг, баримт, материялл, мателиал, бичгүүд, document, сорю
+서류 목록: материалын жагсаалт, материалын лист, бичиг баримтын жагсаалт
+번호: дугаар
+계약서: гэрээ, гэрээний
+임대차계약서: түрээсийн гэрээ, байрны гэрээ
+세금: татвар
+거래 내역: гүйлгээ, гүйлгээний хуулга, хуулг
+크기: хэмжээ, хэмжээтэй
+배경: дэвсгэр, ар талын өнгө
+이혼: салсан, салалт
+고지서: нэхэмжлэх, нэхэмжлэл
+짐: ачаа, тээш, чемодан
+식권: хоолны талон, талон
+영수증: төлбөрийн баримт, төлсөн баримт, мөнгө төлсөн баримт
+돼지고기: гахайн мах
+컬러: өнгөтэй=, өнгөт=
+외교부: гадаад харилцааны яам, гадаад яам
+며칠: ажлын хэдэн өдөр
+평일: ажлын өдөр
+교통비: унааны=, унаанд=, унаандаа=, унааны зардал, унааны мөнгө, замын зардал
+약: эм=, эмээ=, эмийг=
+세관: гааль, гаалиар
+지문: хурууны хээ, хээ=
+최종: эцсийн, эцсийн шатны
+무슨 서류: ямар бичиг
+재정 보증인: батлан даах, батлан даана
+준비물: авчрах зүйл, авч очих, авч явах, авч ирэх зүйл
+도장: тамга, тэмдэг
+
+등록금: сургалтын төлбөр, сургалтын зардал, сургалтын хураамж, сургуулийн төлбөр, сургуулийн зардал, сурах төлбөр, улирлын төлбөр, семестрийн төлбөр, хичээлийн төлбөр, төлбөр мөнгө, төлбөр, tuition, дынрок, дынрогкым, дунругкум, дынлоггым
+어학당 등록금: хэлний төлбөр
+기숙사비: дотуур байрны төлбөр, дотуур байрны үнэ, дотуур байрны зардал, дотуур байрны мөнгө, байрны төлбөр, байрны үнэ, байрны мөнгө, байрны зардал, дотуурын төлбөр, дотуурын үнэ
+식비: хоолны мөнгө, хоолны төлбөр, хоолны зардал, хоолны үнэ, хоолтой=, хоолны, хоол
+시험 응시료: шалгалтын төлбөр, шалгалтын хураамж, шалгалтын үнэ, топикийн төлбөр, топикийн хураамж, топикийн үнэ, топик шалгалтын төлбөр, топик төлбөр
+비자 수수료: визний хураамж, визний төлбөр, визний үнэ, визний мөнгө, виз мэдүүлэх төлбөр, виз мэдүүлэх хураамж, виз хураамж, виз төлбөр, виз үнэ
+수수료: хураамж, шимтгэл
+비용: зардал, өртөг, үнэ, fee=
+생활비: амьжиргааны зардал, амьдралын зардал, амьжиргаа, амьдрах зардал, сарын зардал
+감면: хөнгөлөлт, хямдрал, чөлөөлөх, чөлөөлөгдөх, хөнгөл*, хямдр*
+무료: үнэгүй, төлбөргүй, free=
+자동으로: автомат*
+환불: буцаан олголт, буцаалт, буцаагдах, буцаах, refund
+분할 납부: хувааж төлөх, хуваан төлөх, хэсэгчлэн төлөх, хуваарь гаргаж төлөх, хуваа*, хуваан
+정부 초청 장학금 GKS: засгийн газрын тэтгэлэг, солонгосын засгийн газрын тэтгэлэг, засгийн газар, gks тэтгэлэг, kgsp тэтгэлэг, kgsp, гкс=, жикэйэс
+매달: сар бүр, сар болгон
+매년: жил бүр, жил болгон
+지원금: тэтгэмж
+선입금: урьдчилгаа, урьдчилгаа мөнгө, урьдчилгаа төлбөр, урьдчилсан төлбөр
+대사관 전형: элчин сайдын яамны шугам, элчингийн шугам, элчин шугам
+대학 전형: сургуулийн шугам, их сургуулийн шугам
+장학금: тэтгэлэг, тэтгэлэгт, scholarship, чанхаккым, жанхаккым, тэтгэлгийн, тэтгэлгээ, тэтгэлэгтэй, тэтгэлгийг
+전액: бүтэн
+항공료: онгоцны зардал, онгоцны мөнгө
+첫 학기: эхний улирал, эхний семестр, нэгдүгээр улирал, нэгдүгээр семестр, эхний хагас жил
+다음 학기: дараагийн улирал, дараагийн семестр, дараа улирал, хоёрдугаар улирал, хоёрдахь улирал, дараагийн улиралд, ирэх улирал, ирэх семестр
+학기: улирал, семестр, хагас жил
+출석률: ирц=, ирцийн=, ирцтэй=, ирцгүй=, ирцээ=, ирцийг=, хичээлийн ирц, ирцийн хувь
+여름방학: зуны амралт
+방학: амралт, өвлийн амралт
+
+기숙사: дотуур байр, оюутны байр, сургуулийн байр, дотуур, байр, dormitory, dorm=, кисукса, гисугса, гисукса
+빈방: сул өрөө, сул байр
+학생식당: цайны газар
+주방: гал тогоо
+기숙사 배정: байрны хуваарилалт, байрны хариу
+입사: байранд орох, дотуур байранд орох, байрандаа орох, байранд нүүж орох
+원룸: байр түрээслэх, өрөө хөлслөх, нэг өрөө хөлслөх, байр хөлслөх, гадуур байр, гадуур амьдрах, түрээсийн байр, нэг өрөө байр, байр түрээс, түрээс, нэг өрөө, өрөө түрээслэх, ванрум, onroom, вонрүм, вонрум
+보증금: барьцаа, барьцаа мөнгө
+월세: сарын түрээс
+
+토픽 시험: топик шалгалт, хэлний түвшин тогтоох, topik шалгалт, солонгос хэлний шалгалт, солонгос хэлний түвшин тогтоох, хэлний шалгалт, түвшин тогтоох
+토픽: топик, topik, тупик, топиг, topic=
+배치시험: түвшин тогтоох шалгалт, ангид хуваарилах, анги хуваарилах
+토픽 IBT: ibt=
+컴퓨터: компьютер, компьютероор
+사회통합프로그램: нийгмийн нэгдэл, нийгмийн интеграци, kiip
+세종학당: сэжун институт, сэжон институт, сэжун хагдан, sejong institute, king sejong
+시험: шалгалт, exam=
+유효 기간: хүчинтэй хугацаа, хүчинтэй хэдэн, хүчинтэй, хүчин төгөлдөр
+응시: шалгалтанд орох, шалгалтад орох
+
+비자: виз, виза, виса, visa, vis=, biza, бижа
+비자 신청: виз мэдүүлэх, виз мэдүүлэг, виз хүсэх, визэнд орох, визэнд, виз авах, виз хөөцөлдөх, виз хөөцөлд*, виз өгөх, виз гаргуулах, виз бүрдүүлэх, визний мэдүүлэг
+비자 결과: визний хариу, виз хариу, визний шийдвэр, визний үр дүн
+비자 심사 기간: визний хугацаа шийдвэрлэх, виз шийдвэрлэх, виз шийдэх, визний шийдвэрлэлт
+비자 거절: виз татгалзах, виз татгалзсан, визнээс татгалзах, визэнд унах, визэндээ унасан, визэнд унасан, виз гараагүй, виз гарахгүй, виз унах, визнээсээ, виз буцсан, виз бүтээгүй, виз бүтэхгүй, татгалзсан хариу
+비자 연장: виз сунгах, виз сунгуулах, визээ сунгах, визний сунгалт, визний хугацаа сунгах, виз сунгалт
+비자 변경: виз солих, виз солиулах, визээ солих, виз өөрчлөх, виз шилжүүлэх, визний төрөл солих, виз сольж
+비자 만료: визний хугацаа дуусах, визний хугацаа, виз дуусах, визний хугацаа нь дуусах
+비자센터 KVAC: визний төв, визийн төв, виз төв, виз мэдүүлгийн төв, виз мэдүүлэх төв, визний мэдүүлгийн төв, солонгосын визний төв, солонгос виз төв, kvac, квак, кевак, visa center, виз центр
+대사관: элчин сайд, элчин, эся=, консул, embassy, элчин сайдын яам, элчингийн, эсяам=
+구직 비자 D-10: ажил хайх виз, ажил хайх, ажил хайж, ажил олох виз, ажил олох, ажил хайгч
+취업 비자: ажлын виз, ажиллах виз, хөдөлмөрийн виз
+유학 비자: оюутны виз, сургалтын виз, суралцах виз, student visa
+관광 비자: аялалын виз, аялал жуулчлал, жуулчны виз
+방문 비자: зочлох виз, урилгаар виз, айлчлах
+사증발급인정서: виз олгох зөвшөөрлийн, визний зөвшөөрлийн дугаар
+잔고 증명: дансны үлдэгдэл, банкны үлдэгдэл, дансны хуулга, банкны хуулга, банкны тодорхойлолт, дансны тодорхойлолт, банкны баталгаа, мөнгөний баталгаа, санхүүгийн баталгаа, санхүүгийн тодорхойлолт, санхүүгийн чадвар, үлдэгдлийн тодорхойлолт, үлдэгдлийн баталгаа, баталгааны мөнгө, үлдэгдэл, баланс, дансанд мөнгө, дансанд байх мөнгө, дансандаа мөнгө, банкинд мөнгө, банканд мөнгө, банкандаа мөнгө, дансан дахь мөнгө, мөнгө байршуулах, хадгаламжийн тодорхойлолт, хадгаламж, депозит, bank balance, bank statement, balance, жанго
+통장 개설: данс нээх, данс нээлгэх, данс нээлгүүлэх
+통장: данс, дансны
+은행: банк, bank=
+투그릭: төгрөг, mnt=
+달러: доллар, ам.доллар, usd=
+원: вон=, krw=, воноор, вонтой, воны
+돈: мөнгө, мөнгийг, мөнгийн, money
+
+외국인등록증: гадаад иргэний үнэмлэх, гадаадын иргэний үнэмлэх, гадаад иргэний карт, гадаадын иргэний карт, гадаад хүний үнэмлэх, гадаадын хүний үнэмлэх, оршин суух үнэмлэх, оршин суух карт, айди карт, айди=, ай ди карт, id карт, id card, arc=, alien card, иргэний карт, үйгүгин, вегугин дынрок, дынрокжын, дынрогжын, деньрукжын, оршин суугчийн
+외국인등록: гадаад иргэний бүртгэл, гадаадын иргэний бүртгэл, гадаадын иргэнээр бүртгүүлэх, гадаад иргэнээр бүртгүүлэх, гадаад хүний бүртгэл, оршин суух бүртгэл, оршин суух зөвшөөрөл
+출입국관서: цагаачлалын алба, цагаачлалын газар, цагаачлал, иммиграци, имиграци, иммигрейшн, имигрейшн, immigration, чулибгук, чулипкук, хилийн алба, гадаадын иргэн харьяат, чурипгук, чурибгук, чулипгук, чүрипгүк, чурибгүк, чулибгүк, имми=, иммид=, immi=
+하이코리아: хайкореа, хай кореа, хайкорея, хай корея, hikorea, hi korea, хайкориа, хаккосарэ*
+예약: урьдчилж цаг, урьдчилан цаг, урьдчилсан захиалга, захиалга, цаг захиалга, booking, еяк
+꽉 찼어요: дүүрэн=, дүүрсэн, дүүрчих*, дүүрэх=, дүүрч=, дүүрээд, дүүрлээ, дүүрдэг
+예약 없이: цаг авахгүй, цаг авалгүй, цаг аваагүй, цаггүй, захиалгагүй, захиалахгүй, захиалалгүй, цаг захиалахгүй, шууд очих, зүгээр очих, шууд очоод, зүгээр л очих, зүгээр очоод
+체류 기간 연장: оршин суух хугацаа сунгах, хугацаагаа сунгах, хугацаа сунгах, хугацаа сунгуулах
+주소 변경: хаяг солих, хаягийн өөрчлөлт, хаяг өөрчлөх, хаягаа солих, байраа солих, байр солих, нүүсэн, нүүх
+건강보험: эрүүл мэндийн даатгал, улсын эрүүл мэндийн даатгал, улсын даатгал
+보험료: даатгал
+결핵 검사: сүрьеэ, сүрьеэгийн шинжилгээ, рентген
+신청: мэдүүлэг, хүсэлт
+금지: хориотой, хориг*
+인턴: дадлага
+회사: компани, компанид
+편의점: дэлгүүр
+오토바이: мотоцикл
+자전거: дугуй=, дугуйгаар=, унадаг дугуй
+아르바이트: цагийн ажил, цагаар ажил, хагас цагийн ажил, хагас цагаар, хажуугаар ажил, альба, алба=, арбайт, part time, парт тайм, parttime, халтуур, халтур, халтуурын ажил
+카페: кафе, coffee
+재입국 허가: дахин нэвтрэх зөвшөөрөл, буцаж нэвтрэх зөвшөөрөл, дахин орох зөвшөөрөл, дахин орж ирэх зөвшөөрөл
+아르바이트 허가: ажил хийх зөвшөөрөл, цагийн ажлын зөвшөөрөл, ажиллах зөвшөөрөл, ажлын зөвшөөрөл, албаны зөвшөөрөл, алба хийх зөвшөөрөл, цагаар ажиллах зөвшөөрөл, цагийн ажил хийх зөвшөөрөл
+취업: ажилд орох, ажилд, ажлын байр, ажил
+허가: зөвшөөрөл
+배달: хүргэлт, хүргэлтийн ажил, деливери, delivery, курьер, хоол хүргэлт, хоолны хүргэлт, хоол хүргэх
+공장: үйлдвэр, үйлдвэрийн ажил
+건설 현장: барилга, барилгын ажил
+불법 취업: хар ажил, хараар ажиллах, хар хөдөлмөр, хууль бус ажил, хууль бусаар ажиллах, зөвшөөрөлгүй ажиллах, зөвшөөрөлгүй ажил
+벌금: торгууль, торгох, торгуул*
+강제 출국: депорт, албадан гаргах, албадан гаргуулах, албадан буцаах
+규정: дүрэм
+근로계약서: хөдөлмөрийн гэрээ, ажлын гэрээ
+사장님: ажил олгогч, эзэн, захирал
+야간: шөнийн, шөнө
+시급: цагийн хөлс, цалин, ажлын хөлс, ажлын хөлсийг
+계속: үргэлжл*
+졸업 전에: төгсөхөөс өмнө, төгсөхийн өмнө
+졸업 후: төгсөөд, төгссөний дараа, төгсөх үед, төгсөөд дараа нь, төгсчихөөд
+졸업 안 했어요: төгсөөгүй
+졸업: төгсөлт, төгсөх, төгссөн, төгсвөл, төгсвэл, төгсө*
+
+유학원: зуучлагч, зуучлал, зууч, зуучийн, зуучлалын газар, зуучлалын компани, агент, агентлаг, брокер, агентур, agency, юхаквон, юухагвон
+사기: луйвар, луйварч, луйвард*, залилан, залилуул*, залил*, хуурамч, мэхл*, хуурт*, хууруул*, луйвардуул*, scam, саги=
+보장: баталгаа, баталгаатай, баталж байна, амлах, амла*
+개인정보: хувийн мэдээлэл, хувийн мэдээл*
+유출: алдагдсан, алдагдах, задарсан, задрах
+
+전화번호: утасны дугаар, утас, утасны, phone number
+긴급 구조 신고: яаралтай тусламж, яаралтай утас, яаралтай, аюултай
+경찰서: цагдаа
+구급차: түргэн тусламж, түргэн
+위반: зөрчил, зөрчих, зөрчсөн
+위험: эрсдэл, аюул
+신고: гомдол, гомдол гаргах
+연락이 끊겼어요: холбоо тасрах, холбоо тасарсан, холбоо тасраад, утсаа авахгүй, утас авахгүй
+문제: асуудал
+이메일: и-мэйл, имэйл, мэйл, майл, email, имейл
+주소: хаяг, хаягаар, адрес
+연락처: холбоо барих, холбогдох
+위치: байрлал, байршил, байрших, байрла*
+근처: ойролцоо, ойр, дэргэд, хавьд
+병원: эмнэлэг, эмч, өвдвөл, hospital, эмнэлэгт
+약국: эмийн сан
+유심: сим карт, симкарт, сим=, sim=, усим
+휴대폰: гар утас, утас авах, утас нээлгэх, utsaar=, utsaaraa=, utsan=, утсаараа
+비행기표: онгоцны тийз, онгоцны билет, тийз, нислэгийн тийз, нислэг, онгоц, нисэх билет, билет
+공항: онгоцны буудал, нисэх буудал, буудал
+출입국 심사: хил=, хилээр=, хилийн=
+도시: хот=, хотод=, хотын=
+버스: автобус, bus=, автобусны
+택시: такси
+환전: мөнгө солих, валют, ханш, мөнгө солиулах
+송금: мөнгө шилжүүлэх, гуйвуулга, мөнгө явуулах, мөнгө гуйвуулах
+운전면허: жолооны үнэмлэх, жолооны, жолоо
+날씨: цаг агаар, хүйтэн, хүйтрэл, дулаан, хувцас
+식당: ресторан, хоолны газар, зоогийн газар
+여행: аялал, аялах, зорчих, жуулчил*
+물가: үнийн түвшин
+도서관: номын сан
+영주권: байнгын оршин суух, байнгын оршин
+결혼: гэрлэх, гэрлэсэн, гэрлэ*
+가족 초청: гэр бүлээ авчрах, гэр бүлээ урих, хүүхдээ авчрах, гэр бүлээ, ээж аавыгаа урих, аав ээжийгээ урих, урих, ээж аавыгаа урьж, аав ээжийгээ урьж, эцэг эхээ урих, эцэг эхээ урьж, гэр бүлээ урьж
+배우자: эхнэр, нөхөр=, нөхрийн, ханилсан, нөхөртэй, нөхөртэйгөө, эхнэртэйгээ
+보호자: асран хамгаалагч
+미성년자: насанд хүрээгүй
+군대: цэргийн алба, цэрэг
+교수님: багш, профессор
+학자금 대출: сургалтын төлбөрийн зээл, сургалтын зээл, зээл
+부모님: эцэг эх, аав ээж, ээж аав, эх эцэг, эцэг=, эцгийн=, эцгээс, аав=, аавын=, ааваа=, аавтай=, аавд=, аавыг=, ээж
+제 아이: хүү маань, хүү минь, охин маань, охин минь, хүүхэд маань, хүүхэд минь, хүүхдээ, хүүгээ, охиноо, миний хүү, миний охин, манай хүүхэд, манай охин, манай хүү, охин, хүүхэд, дүү маань, дүү минь, миний дүү, манай дүү, дүү=, дүүгийн=, дүүд=, торсон охин, төрсөн охин, ах дүү, эгч=, эгчийн=
+친구: найз
+대신: өмнөөс, төлөөлж, итгэмжлэл, өмнөөс нь, оронд, оронд нь, оронд нь очих
+본인: өөрөө=, өөрийн биеэр, өөрийн=, өөрийнхөө, өөрөө биеэр, өөрийнх=
+이름으로: нэр дээр, нэрээр
+이름: нэр
+나이: нас, насны, насны хязгаар, хэдэн нас
+제한: хязгаар, хязгаарлалт
+
+홈페이지: вебсайт, вэбсайт, вэб сайт, веб сайт, сайт, вэб, веб, албан ёсны хуудас, линк, website, site=
+파일: файл, скан, скандах, pdf=, пдф=
+우편으로: шуудан, шуудангаар, ems=, dhl=, карго
+앱: апп, аппликейшн, аппликэйшн, програм, app=
+계정: аккаунт, акаунт, account
+계정 삭제: бүртгэлээ яаж устгах, бүртгэлээ хэрхэн устгах, бүртгэлээ хаах, аккаунт устгах, акаунт устгах, аккаунтаа устгах, бүртгэлээ устгах, бүртгэл устгах, хаягаа устгах, account устгах
+로그인: нэвтрэх, нэвтэр*, нэвтрэ*, log in, login, логин
+로그아웃: логаут, logout, log out
+비밀번호: нууц үг, нууц дугаар, пин код, password, пасворд
+저장한 자료: хадгалсан мэдээлэл, хадгалсан, миний мэдээлэл
+삭제: устгах, устга*, арилгах
+자료: мэдээлэл, дата
+고치: засах, засварлах
+
+언제까지: хэзээ хүртэл, хэдийг хүртэл, хэдийд хүртэл, хэдэн хүртэл, хэдэнд дуусах, хэзээ дуусах, хэзээ дуус*, хэзээ хаагдах, хэзээ хаа*, хэдийд дуусах, хэдий хүртэл, хэдэн сарын хэдэн хүртэл, сүүлийн хугацаа, эцсийн хугацаа, сүүлийн өдөр, эцсийн өдөр, хугацаа хэзээ дуусах, хугацаа дуусах, хугацаа нь дуусах, deadline, дедлайн, хаагдах хугацаа, дуусах хугацаа, дуусах өдөр, хэдэн хоног үлдсэн, хэд хоног үлдсэн, хугацаа үлдсэн, хэр их хугацаа үлдсэн, амжих, хэзээ хүрэл, хүрэл=
+언제부터: хэзээнээс, хэдийнээс, хэзээ эхлэх, хэзээ эхэл*, хэзээ эхл*, хэдэнд эхлэх, хэдэн сараас, хэдийд эхлэх, хэзээнээс эхлэх, хэзээ нээгдэх, хэзээ нээ*
+오늘: өнөөдөр, өнөөдрийн, өнөөдрөөс
+내일: маргааш
+이번 주: энэ долоо хоног
+언제: хэзээ, хэдийд, хэдэнд, хэдний өдөр, хэдний, хэзээний, ямар өдөр, хэдэн сарын хэдэнд, хэдэн сарын хэдний, хэдэн сард, хэдэн сар болох, хэддүгээр сар, аль сард, ямар сард, хэдэн онд, hezee, хэзэ, хззэ, хэдэн өдөр, хэдэнд
+일정: хуваарь, товч хуваарь, календарь, schedule
+날짜: өдөр, огноо, он сар, өдр*
+기간: хугацаа, хугацаанд
+까지: хүртэл, хүртлэх
+마감: хаагдах, хаагдсан, хаагдчих*
+얼마나 걸려: хэр удах, хэр удаан, хэр уда*, хэр хугацаа, хэр их хугацаа, хэдий хугацаа, хэдий хугацаанд, хэдий хэр хугацаа, хэдий хэр удах, хэдий удах, хэдэн хоног, хэд хоног, хэд хоногийн дараа, хэдэн өдрийн дотор гарах, хэдэн өдөр болох, хэдэн өдөр болж, хэдэн өдөр хүлээх, удах, уддаг, удаж, удна, ямар хугацаа, ямар хугацаанд, хэр хүлээх, хэд хоног болох, хэд хоноод, хэдэн хоноод, хэд хонож, хэр удаан хүлээх, хэдэн долоо хоног, хэдэн долоо хоногийн
+며칠 안에: хэдэн хоногийн дотор, хэд хоногийн дотор, хэдэн өдрийн дотор, хэд хоногийн дотор, хэдэн хоногийн өмнө, хэдэн өдрийн өмнө, хэд хоногийн өмнө
+몇 개월: хэдэн сар, хэдэн сарын
+몇 년: хэдэн жил
+몇 살: хэдэн настай, хэдэн насанд, хэдэн наснаас
+몇 시간: хэдэн цаг, хэдэн цагаар, хэдэн цагийн, хэдэн цаг ажиллах
+몇 시: хэдэн цагт, хэдэн цагаас, хэдэн цагийн үед, хэдэн цагт
+몇 급: хэдэн түвшин, хэддүгээр түвшин, ямар түвшин, хэдэн левел, хэдрэй түвшин, хэд дэх түвшин, аль түвшин, ямар зэрэг, хэдэн зэрэг, түвшин хэд, хэдтэй байх, хэдэн оноо, ямар оноо, хэдэн балл
+몇 퍼센트: хэдэн хувь, хэдэн процент, хэдэн хувийн
+몇 번: хэдэн удаа, хэд удаа
+몇 부: хэдэн хувь хуулбар, хэдэн ширхэг, хэдэн хувь хэрэгтэй, хэдэн хувь өгөх, хэдэн хуудас
+얼마예요: хэдэн сая төгрөг, хэдэн сая вон, хэдэн мянган доллар, хэдэн мянган вон, хэдэн мянган төгрөг, хэдэн төгрөг, хэдэн вон, хэдэн доллар, хэдэн мянга, хэдэн сая, ямар үнэтэй, хэр үнэтэй, хэдээр, хэд= вэ, хэд= бэ, хэд= юм, хэд= байна, хэд= болох, хэд= бол*, хэд= орчим, хэд= гарах, хэд= төлөх, хэр төлбөртэй, хэр их мөнгө, хэдэн мөнгө, хэр хэмжээний мөнгө, хэд= байх, хэд= хэрэгтэй, хэд, хэдий, хэдтэй, ямар төлбөртэй, хичнээн, хэчнээн, олма=, хэдийг
+얼마나: хэр их, хэр, хэр зэрэг, хэр хэмжээний
+어디서: хаана, хаанаас, хаагуур, хаанас, хана=, аль газар
+어디로: хаашаа, хаана руу
+어떻게: яаж, яж, хэрхэн, яах, яаж хийх, ямар аргаар, яавал, ямар байдлаар, яалаа
+왜: яагаад, юунаас болж
+무슨 질문: ямар асуулт, юу асуу*, ямар ямар асуулт, асуулт асуу*
+뭐가 달라요: юу нь өөр, юу өөр, ямар өөрчлөлт, юу өөрчлөгдөх, юу өөрчлөгдсөн, юугаараа өөр
+뭐: юу юу, юуг, юугаар, юуны
+무슨: ямар ямар, ямар, имар=, ямархуу
+어느: аль, алийг нь
+누가: хэн
+차이: ялгаа, ялгаатай, ялгарах
+비교: харьцуул*
+낮은: муу, муутай, доогуур, бага=, багатай, султай, сул=, сулхан
+높은: өндөр, сайтай=
+더 싸: хямд, хямдхан, хямдавтар
+더 좋: дээр вэ=, илүү, илүү дээр, илүү сайн
+
+내년 봄학기: ирэх хавар, дараа жилийн хавар, хойтон хавар
+내년 가을학기: ирэх намар, дараа жилийн намар, хойтон намар
+봄학기: хавар, хаврын, хавраас, хаврын улирал, хаврын семестр
+가을학기: намар, намрын, намраас, намрын улирал, намрын семестр
+여름학기: зун, зуны улирал, зуны семестр
+겨울학기: өвөл=, өвлийн улирал, өвлийн семестр, өвөлжөө*, өвлийн улирал
+올해: энэ жил, энэ онд, энэ оны
+내년: ирэх жил, дараа жил, ирэх онд, ирэх оны, хойтон
+작년: өнгөрсөн жил, ноднин, өнгөрсөн онд
+이번 달: энэ сар
+다음 달: ирэх сар, дараа сар
+지난: өнгөрсөн
+다른: өөр=
+남은: үлдсэн
+이번: энэ удаагийн, энэ удаа
+다음: дараагийн, дараачийн
+첫: эхний
+처음: анх=, анх удаа, анхны, анхлан
+지금: одоо, одоогоор, яг одоо, odoo, одоохондоо
+이미: аль хэдийн, нэгэнт
+아직: одоог хүртэл, хараахан
+따로: тусад, тусад нь, тусдаа
+합쳐 모두: нийт, нийтдээ, нийлээд, бүгд нийлээд, бүгдийг нийлүүл*
+유지기간: хэр удаан байлгах, хэр удаан хадгалах, хэр удаан байх, хэр удаан байрш*, хэдэн сар байлгах, хэдэн сар байх, хэдэн сар хадгалах, хэдэн сар байрш*, хэдэн сарын турш, хэр хугацаанд байлгах, хэр хугацаанд байх, хэдий хугацаанд байх, хэдий хугацаанд байлгах, хэдий хугацаагаар байрш*
+일하기 전에: ажилд орохын өмнө, ажилд орохоосоо өмнө, ажилд орохоос өмнө, ажил эхлэхээс өмнө, ажил хийхээсээ өмнө, ажил хийхээс өмнө
+한 달 넘게: сар гаруй, нэг сар гаруй
+한 달: нэг сар
+달: сар=, сарын=, сард=, сараар=
+일 년: нэг жил, жилд, бүтэн жил, жилийн
+한 학기: нэг улирал, нэг семестр
+일주일: долоо хоног, долоо хоногт, нэг долоо хоног
+수업: хичээл, лекц
+개강: хичээл эхлэх, хичээл эхлэхээс, хичээл эхэлсэн, хичээл эхэлснээс, хичээл эхлэхэд
+시간: цаг, цагийн
+휴일: амралтын өдөр, бямба, ням гараг
+꼭: заавал, зайлшгүй
+최소: хамгийн багадаа, доод тал
+말고: гадна, өөр ямар нэгэн
+얼마 이상: хэдээс дээш, хэдээс доошгүй
+이상: дээш, түүнээс дээш, илүү байх
+조건 뭐 필요해요: ямар шаардлагатай, ямар шаардлага, юу шаардлагатай
+조건: шаардлага, нөхцөл, болзол, шалгуур, тавигдах шаардлага
+자격: эрх, эрхтэй
+없어요: алга, алга болох
+충분해요: хүрэлц*, хангалттай
+필요 없어요: хэрэггүй, шаардлагагүй, заавал биш, шаардахгүй
+상관없어요: хамаагүй, хамаарахгүй
+영향: нөлөө, нөлөөл*
+장점: давуу тал
+주의할 점: анхаарах зүйл
+있어야 해요: байх ёстой, байх шаардлагатай
+필요해요: хэрэгтэй, хэрэгтэйюу, шаардлагатай, шаардах, шаардагдах, шаардаг*, шаардд*, хэрэгтэй юу, хэрэгтэй вэ, хэрэг болох, шаардана, hereg*, хэрэгтэйм, хэрэгтэйб*, хэрэгтэйв*, хэрэгтэйб
+방법: арг, журам, арга зам, зааварчилгаа
+안내: заавар, танилцуулга
+도움: тусламж, туслах, туслаач, тусал*, зөвлөгөө
+멀어요: хол=, холхон, холын=, холоос
+재산: хөрөнгө, хөрөнгийн
+직원: ажилтан, ажилчин
+안전: аюулгүй
+지역: бүс=, бүсэд=, бүсийн=
+손: гар=, гараар=, гараа=
+출신: гарал
+집: гэр=, гэрт=, гэртээ=, гэрийн=, гэрээр=, гэрээс=, гэрээсээ=
+연습: дасгал
+노래: дуу=, дууны=
+전화 호출: дуудлага
+평균: дундаж
+그림: дүрс
+편지: захиа, захидал
+목적: зорилго, зорилт
+승객: зорчигч
+대표: төлөөлөгч
+표시: тэмдэглэл, тэмдэглэгээ
+초청: урьсан=, урьж=, уригдсан, урилт
+평가: үнэлгээ
+관계: хамаарал, хамаатай
+처벌: шийтгэл
+오류: алдаа=, алдаатай=
+인증 코드: баталгаажуулах код, код=
+저녁: орой=, оройн=
+여자: эмэгтэй
+남자: эрэгтэй
+수염: сахал, сахалтай
+불법: хууль бус, хууль бусаар
+운영 시간: ажлын цаг, ажлын цагийн
+카드: карт, картаар, картын
+성적 높은: дүн сайтай, сайн дүн, сайн дүнтэй
+몇 군데: хэдэн их сургууль, хэдэн сургууль, хэдэн газар
+손님: зочин, зочид
+동쪽: зүүн=
+서쪽: баруун=
+백: зуун=, зуу=
+나무: мод=, модон
+충돌: мөргөлдөөн
+지식: мэдлэг
+보충: нөхөн=
+방송: нэвтрүүлэг
+특별한: онцгой
+이론: онол
+대리인: орлогч
+나라: орон=, орны=, орнууд, улс=, улсад=
+고국: эх орон
+병: өвчин, өвчтэй, өвчний
+아침: өглөө, өглөөний
+글: өгүүлэл
+매일: өдөр бүр, өдөр болгон, өдөр тутам
+색: өнгө=, өнгийн=, өнгөөр=
+흰색: цагаан=, цагаан өнгө
+흰 배경: цагаан дэвсгэр
+설날: цагаан сар
+채식: цагаан хоол
+빚: өр=, өртэй=
+방: өрөө=, өрөөний=, өрөөнд=, өрөөтэй=, өрөөнөөс=, өрөөгөө=, өрөөг=
+어제: өчигдөр
+선택: сонголт
+선발: сонгон шалгаруулалт, шалгаруулалт, сонгон=
+듣기: сонсгол
+읽기: уншлага
+생일: төрсөн өдөр, төрсөн он
+열쇠: түлхүүр
+빨래: угаалга
+세탁기: угаалгын машин
+화: уур=
+기후: уур амьсгал
+보호: хамгаалалт
+대답: хариулт
+발: хөл=, хөлийн=
+축구: хөл бөмбөг
+가벼운: хөнгөн=, хөнгөхөн
+버전: хувилбар
+회의: хурал
+손가락: хуруу, хурууны
+식품: хүнс, хүнсний
+언론: хэвлэл
+사용자: хэрэглэгч
+중국어: хятад хэл
+중국: хятад
+일본어: япон хэл
+일본: япон
+러시아어: орос хэл
+러시아: орос
+미국: америк
+능력: чадвар
+자유: чөлөөтэй=, чөлөөт=
+과학: шинжлэх ухаан
+치과: шүд=, шүдний
+경제: эдийн засаг
+통합: нэгдсэн=
+외교: дипломат=
+무효: хүчингүй
+무상: буцалтгүй
+사망: нас барсан, нас барах
+술: архи, дарс=, пиво
+재시험: дахин шалгалт, давтан шалгалт
+졸업 논문: дипломын ажил, төгсөлтийн ажил
+연구: судалгаа, судалгааны ажил
+학생처: оюутны алба
+지도교수: зөвлөх багш, удирдагч багш
+기관: байгууллага
+차액: зөрүү
+국제: олон улсын
+정부: төр=, төрийн=
+물: ус=, усны=
+변호사: хуульч
+스트레스: стресс
+몇 명: хэдэн хүн, хэдэн хүнд, хэдэн хүний, хэдэн хүнийг, хэдэн оюутан, хэдэн хүүхэд, хэдэн хүнтэй, хэдүүлээ
+이 인실: хоёр хүний өрөө
+`;
+var VERBS = `
+예약 취소하/예약 취소해: цаг цуцлах, цагаа цуцлах, захиалга цуцлах, цаг болиулах
+수료하/수료해: дүүргэх
+예약하/예약해: цаг авах, цагаа авах, цаг захиалах, цаг товлох, цаг олох, цаг олдох, захиалах, уулзах цаг авах
+신청하/신청해: мэдүүлэх, хүсэлт гаргах, хүсэлт өгөх, гаргаж өгөх, медүүлэх
+아르바이트 하/아르바이트 해: ажил хийх, цагийн ажил хийх, алба хийх, ажилла*
+접수하/접수해: бүртгүүлэх, бүртгэх
+하/해: хийх, хийлгэх
+지원하/지원해: өргөдөл гаргах, өргөдөл өгөх, өргөдлөө өгөх, өргөдлөө явуулах, элсэх, элсэхийн, элсэж, элсэхэд, апплай, apply, орох хүсэлт, элсэн орох, элсэн суралцах, элс*
+지원받/지원받아: дэмжлэг, дэмжих, даадаг*, даана=, хамрагдах
+서류 내/서류 내: материалаа өгөх, материал өгөх, материал явуулах, материалаа явуулах, материалаа илгээх, материал илгээх, материал тушаах, бичиг баримтаа өгөх, бичиг баримт өгөх, материалаа өг*, материал өг*, материал яв*, материал илг*, материал бүрдүүлж өгөх, материал оруулах, материалаа оруулах, бичиг баримт оруулах
+서류 준비하/서류 준비해: материал бүрдүүлэх, материалаа бүрдүүлэх, материал бүрдүүл*, материалаа бүрдүүл*, материал бэлдэх, материалаа бэлдэх, материал бэлд*, бүрдүүлэх материал, бүрдүүлэх бичиг баримт, бүрдүүлэх баримт
+보내/보내: илгээх, явуулах
+시험 보/시험 봐: шалгалт өгөх, шалгалтаа өгөх, шалгалт өг*, шалгалтаа өг*, топик өгөх, топик өг*, топикт орох, топик шалгалт өгөх
+내/내: өгөх, төлөх, төлөгдөх, тушаах, нааж өгөх, үзүүлэх, бүрдүүлж өгөх
+장학금 받/장학금 받아: тэтгэлэг авах, тэтгэлэг олдох, тэтгэлэг олгох
+받/받아: даруулах, авах, олгох, олгогдох, хүлээж авах, гаргуулах
+떼/떼: гаргаж авах
+나오/나와: гарах
+오토바이 타/오토바이 타: мотоцикл унах, мопед унах
+떨어지/떨어져: унах, тэнцээгүй, тэнцэхгүй, тэнцэхгүй бол, унавал, унах вий, тэнцэлгүй
+합격 보장받/합격 보장받아: тэнцүүл*, оруулж өгөх, оруулж өг*
+합격하/합격해: тэнцэх, элссэн, орсон=
+학교에 넣어 주/학교에 넣어 줘: сургуульд оруулах, сургуульд оруулж өгөх
+들어가/들어가: орох
+다니/다녀: сурах, суралцах, суух
+배우/배워: хэл сурах, солонгос хэл сурах
+가/가: явах, очих, yvah
+오/와: ирэх
+도착하/도착해: хүрэх, газардах, солонгост ирэх, солонгост ирээд, солонгост очоод, солонгост очихоор, ирмэгцээ, очмогц
+가져가/가져가: авчрах, авчир*, авчр*
+확인하/확인해: шалгах, харах, үзэх, хайх, лавлах, лавла*, тодруул*, мэдэж авах
+문의하/문의해: хандах
+조회하/조회해: хариугаа харах, хариугаа шалгах, хариу шалгах, хариу харах, хариугаа мэдэх, хариуг хаанаас, хариугаа үзэх
+환불받/환불받아: буцааж авах, буцаан авах, буцааж өгөх, буцаан өгөх, буцааж олгох, буцаан олгох, буцааж тушаах
+돌아오/돌아와: буцаж ирэх, буцаад ирэх, буцаж орж ирэх, буцаад орж ирэх, эргэж ирэх
+문제 생기/문제 생겨: асуудал гарах, асуудал үүсэх, асуудал болох
+허용되/허용돼: зөвшөөрөх, зөвшөөрөгдөх
+갖추/갖춰: хангах
+서명받/서명받아: гарын үсэг зурах, гарын үсэг зуруулах
+출력하/출력해: хэвлэх, хэвлүүлэх
+증명하/증명해: нотлох
+걸리/걸려: баригдах
+넘기/넘겨: хэтрүүлэх, хэтрэх
+되찾/되찾아: сэргээх
+비행기 타/비행기 타: нисэх
+먹/먹어: идэх
+쓰/써: хэрэглэх, ашиглах
+인정되/인정돼: тооцогдох, хүлээн зөвшөөрөх, хүлээн зөвшөөрөгдөх, хүлээж зөвшөөрөх
+고르/골라: сонгох
+바뀌/바뀌어: өөрчлөгдөх, солигдох
+거절당하/거절당해: татгалзах, татгалзуулах
+귀국하/귀국해: нутаг буцах, монгол буцах, монгол руу буцах
+첨부하/첨부해: хавсаргах
+몽골 다녀오/몽골 다녀와: монгол явж ирэх, монгол руу явж ирэх, нутаг явж ирэх
+발급하/발급해: гаргах
+시작하/시작해: эхлэх, эхэл*, эхл*, нээгдэх
+끝나/끝나: дуусах, дуус*
+준비하/준비해: бэлдэх, бэлд*, бэлтгэх, бэлтгэж, бэлтгэн, зэхэх, бүрдүүлэх, цуглуулах
+작성하/작성해: бөглөх, бөгл*, бичих, бичи*
+연장하/연장해: сунгах, сунга*, сунгуул*
+바꾸/바꿔: болгох, солих, соль=, солиулах, өөрчлөх, шилжүүлэх
+취소하/취소해: цуцлах, болих, болиулах
+미루/미뤄: хойшлуул*, хойшл*
+분실하/분실해: алдах, хаясан=, гээчих*, гээгд*, хаячих*
+잊어버리/잊어버려: мартах, март*
+늦/늦어: хоцрох, хоцор*, хоцр*, оройт*
+기다리/기다려: хүлээх, хүлээ*
+달라/달라: гуйж, нэхэх, нэхэ*, асуугаад
+맡기/맡겨: хадгалуул*, үлдээ*, өгчих гэсэн
+믿/믿어: итгэх, итгэ*, найдвартай, найдаж
+조심하/조심해: болгоомжлох, болгоомжил*, анхаарах, анхаар*, сэрэмжл*
+말하/말해: ярих
+전화하/전화해: залгах, залга*, утасдах
+살/살아: амьдрах, амьдар*, amidrah, amidarh*
+알리/알려: мэдэгдэх, мэдэгд*
+잔고 증명 내/잔고 증명 내: дансаар баталгаа гаргах, баталгаа гаргах, данс харуулах, мөнгө харуулах
+머무/머물러: байж болох*
+유지하/유지해: хадгалах, хадгал*, байлгах, барих, байршуулах
+구하/구해: олох, олдсон=, олж=, олоход, олдо*
+허가받/허가받아: зөвшөөрөл авах, зөвшөөрөл авч, зөвшөөрөл ав*, зөвшөөрөлтэй, зөвшөөрөл олгох
+아프/아파: өвдөх
+결석하/결석해: хичээл таслах, хичээл тасла*, хичээл тасал*, таслах, тасла*, тасалсан=, тасалж=, тасалдаг=, тасалбал=
+내려받/내려받아: татаж авах, татах=, татаж=
+정하/정해: тогтоох
+놀/놀아: тоглох
+떠나/떠나: орхих
+계산하/계산해: тооцоолох, тоолох, тоологдох
+배달하/배달해: хүргэж өгөх, хүргэх, хүргүүлэх
+읽/읽어: унших
+계약하/계약해: гэрээ байгуулах, гэрээ хийх
+요리하/요리해: хоол хийх, хоол хийж, хоолоо хийх
+방문하/방문해: зочлох, зочил*
+데려가/데려가: дагуулах
+압수하/압수해: хураах, хураагдах, хураалгах
+표시하/표시해: тэмдэглэх
+평가하/평가해: үнэлэх
+해당되/해당돼: хамаарах
+논의하/논의해: хэлэлцэх
+시행하/시행해: хэрэгжих, хэрэгжүүлэх
+처벌하/처벌해: шийтгэх
+노력하/노력해: хичээх
+보호하/보호해: хамгаалах
+대답하/대답해: хариулах
+합치/합쳐: нэгдэх
+씻/씻어: угаах
+닫/닫아: хаах
+팔/팔아: худалдах, зарах
+사/사: худалдаж авах, худалдан авах
+급하/급해: яарах, яаран
+옮기/옮겨: зөөх
+`;
+var DROP = `нээлттэй, байгуулах, байгуул*, гараг, гариг, гаригт, гарагт, гхдээ, бхад=, bhad=, бну=, хүсдэг, хүсдэг юм, тулд=, дотроос=, зохих, зохистой, зохион, үүн=, үүнийг=, үүнээс=, үүний=, үүнд=, сайхан, гоё, мундаг, амжуулж, төрсөн=, төрсний, түрүүнд, түрүүлж, дэлгэрэнгүй, дэлгэрүүл*, шилдэг, хувийн, нэртэй, алдартай, буй=, тухайн, тус=, дурын, аливаа, дээрх=, доорх=, эдгээр, сонссон, сонслоо, сонсоод, сонсож, сонсов, нэг зэрэг, таг=, чимээ=, бодогд*, бодож=, гадуур, дотоод, хажуугаар, хажуугаараа, бвал, бвэл, бсан, дөнгөж, хоног=, хоногийн=, хоногт=, жил=, жилийн=, жилд=, асуу*, дахиж, улсын, буцаж=, буцаад=, буцах, боловч, мөртлөө, тохиолдолд, хэвээр, хэвээрээ, хэвийн, үйлчлэх, үйлчилдэг, дунджаар, хэрэг=, хэрэгт=, бнуу, бнаа, мэдку, мэдхгүй, хэтэрхий, дэндүү, орлуулж, орлуулах, сая=, огт, аль болох, бөөнөөрөө, ганцаараа, хоёуланд, хоёуланг, али=, болов уу, шд дээ, нэг=, урьдчилан, урьдчилж, урьдчилаад, шийдэх, шийдвэрлэх, шийдэж, одоохон, хурдан, удахгүй, саяхан, гэтэл, ялангуяа, жишээ нь, жишээлбэл, тухайлбал, түүнчлэн, зэрэг=, гэх мэт, тиймээс, иймээс, ийм=, тэнд, энд=, эндээс, тэндээс, хамгийн, нэлээд, том=, жижиг, олон=, цөөн, бэлэн, амархан, хялбар, яахав, яана, болчих*, тусгай, албан ёсны, албан ёсоор, албан ёсоороо, үнэгүйгээр=, хэд хэдэн, эхнээс, эцэст, эцсийн, төгсгөлд, өөрийн гараар, нэхээд байх, гэсийн, гэсээн, хүнд тусах, учраас, судлах, судалж, хүнд, хүндрэл*, хэцүү, анги, бдаг, bh=, ymaa, бүрэн, сүүлд=, сүүлчийн, сүүлийн, эхлээд, эхэнд, хойш, газар, газр*, болохоор, болсоор, болоод, болон, зөвхөн, дээр*, бүгд, биз=, биздээ, өмнө нь, өмнөх, гэнүү, үнэнүү, үнэн юм, үнэн юмуу, ингэдэг, ингэ*, сайн байна уу, сайн байнуу, сайнуу, сайн уу, байна уу, hi=, hello=, sn=, snuu, sain, сайн=, мэнд, би=, bi=, надад, намайг, миний, минь=, маань=, манай, бид, бидний, та=, таны, танд, танай, тэр=, тэрийг, энэ=, энийг, эд=, нь=, n=, ni=, ч=, л=, бас=, бол=, bol=, болон=, ба=, эсвэл=, буюу, харин, гэхдээ, гэж=, гэсэн, гэдэг, гэх, гэвэл, гээд, гэнэ=, гэнээ, гэлээ, гээч, гж=, юм=, юмаа, юмуу, юмбэ, юмбээ, юмаа, ум=, ym=, yum=, шдэ, шд=, штэ, даа=, дөө=, доо=, дээ=, аа=, өө=, ээ=, за=, яг=, одо=, жаахан, арай, маш=, их=, маш их, нилээд, зарим, ер нь=, ер=, угаасаа, уг нь=, талаар, тухай, талаархи, тухайд, дээр=, дээрээс, доор=, дотор=, дараа=, дараа нь, дараагаар, дахин, дахиад, өмнө=, өмнө нь, үед=, үеэр, үе=, хувьд, хамт=, тал=, тийм, тиймээ, үгүй=, эсэх, эсэхийг, байх=, байхад, байдаг, байдгийг, байна=, байнаа, байгаа, байгаад, байгааг, байсан, байв=, байж=, бна=, бн=, bn=, bna=, bga=, bgaa, bgaag, бга=, бгаа, бгаамбэ, бгаамуу, бгаа юу, байгаамбэ, байгаамуу, байгаав, байхав, байхуу, байхвэ, байдагвэ, байдагбэ, байдаг юм, байдгуу, баймаар, байвал, бий=, бийюу, бий юу, бол уу, бэ=, вэ=, ve=, be=, we=, уу=, үү=, uu=, vv=, юу вэ, юувэ, юубэ, юу юм бэ, мөн, мэдэх үү, мэдэхгүй, мэдмээр, мэдэхийг, мэдэх, мэд=, мэдье, мэдэж, мэддэг, мэдсэн, хүсэж, хүсч, хүсээд, хүссэн, хүсэх, хэлж өгөөч, хэлж өгнө үү, хэлж өгөх, хэлж, хэлээч, хэлэх, хэлээд, зааж өгөөч, зааж өгнө үү, зааж өгөх, зааж, заагаад, өгөөч, өгөөрэй, өгнө үү, асуух юм байна, асуумаар, асуулт, асуух, асуухад, тайлбарлаж, тайлбар, баярлалаа, баярлаа, bayrlalaa, гуйя, пж=, pls=, please, санаа зовж, санаа зовоод, санаа, зовж, зовоод, зовоод, айж, айгаад, айх, сонирх*, сонирхож, бодож, бодсон, бодоод, бодох, бодол, төлөвл*, хүн=, хүмүүс, хүмүүсийн, хүний, хүн бүр, ингээд, ингэж, тэгээд, тгээд, tgd=, тгд=, тэгвэл, тэгэхээр, тэгэхдээ, тэгсэн, тэгэх, гэхээр, учраас, учир, болохоор, шүү, шvv, шалтгаан, хооронд, зүйл, юмнууд, өөр=, өөрт, бусад, өгвөл, хувь хүн, хувь=, аваад, бүх, бүгдийг, бүх юм, бүгдээрээ, хоёр=, хоёул, хоёрын, хоёроос, ганц, түр, шууд, зүгээр, зүгээр л, л даа, санал, болгон, бүр=, тус тус, тус бүр, хэрэв, хэрвээ, хэрвэ, магадгүй, ойлго*, ойлгохгүй, ойлгомжгүй, орчим, гаруй, дахь, дэх, дугаар=, дүгээр, номер, no=, төрлийн, төрөл, ангилал, төдий, төдийгүй, нэмэлт, нэмж, нэмэлтээр, тооцоо, тооцох, тооцно, чинь, шинэ, шинээр, хуучин, мэдээж, магад, арга хэмжээ, гол, голдуу, ихэнх, ихэвчлэн, ихэвчлэнхдээ, үнэхээр, үнэн, үнэн үү, худлаа, худал, зөв, зөв үү, буруу, ok=, ок=, okей, намайг, чи=, чиний, чамд, тэд, тэдэнд, эд нар, шиг, адил, адилхан, яваад, явагд*, явах үед, байнга, үргэлж, өдрийн, өдөрт`;
+var cut = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
+var ENDS = /^(?:n?uud|n?ud|r?ud|h|gui|t[aeu]i|t[aeu]ig|[aeu]s|[aeu]r|ru|lu|in|ig|iig|hi|h[aeu]n|[aeu]|i|n|g|d|t|s|r|y[aeu])*$/;
+var CASE = /^(?:(?:n?[aeu]?ud|quud)?(?:g?i?in|i?n|ni|n?[aeu]|i|[aeu]?ig|g?i?ig|[aeu]?n?[aeu]?[dt]|n?g?i?[aeu][sr]|g?[aeu]?t[aeu]i(?:g|n|h[aeu]n)?|gui(?:g[aeu]r)?|ru|lu|h|i?nh[aeu]?|h[aeu]n|hi)?(?:[aeu]|n|h[aeu]n|[aeu]?ru|u?e|be|yu)?|[gs])$/;
+var ending = (rest, stem2) => (stem2.length < 4 ? CASE : ENDS).test(rest);
+var DO = /^(?:[aeiu]?h[a-z]{0,7}|[aeiu]?n[aeu]?|[aeiu]?[jq]|[aeiu]?s[aeu]?n[a-z]{0,6}|[aeu]?d|[aeu]q[a-z]{0,6}|[aeu]r[a-z]{0,3}|[aeiu]?m[aeu]r[a-z]{0,3}|[aeiu]?d[aeu]?g[a-z]{0,6}|l[aeu]|[bu]?[aeu]l|(?:g?[aeu]{1,2})?gui[a-z]{0,4}|i?y[aeu]|qih[a-z]*|[aeiu]?gd[a-z]*|ul[a-z]*|[aeiu]?c(?:[aeu]n[a-z]{0,4}|imu)|d[iu]n|dimu|qi?h[a-z]*|ql[aeu]|g[aeu]d?)$/;
+var BARE = (b) => b.replace(/[aeiu]/g, "");
+var BOOK = null;
+function book() {
+  if (BOOK) return BOOK;
+  const by = /* @__PURE__ */ new Map(), long = [], bare = /* @__PURE__ */ new Map();
+  const put = (text2, ko, verb) => {
+    const words = text2.split(/\s+/).map((w, i, all) => {
+      const b = bone(w.replace(/[*=]$/, "")), cutH = b.replace(/(?:й|([аэоөуүи])\1)х$/.test(w) ? /h$/ : /[aeiu]?h$/, ""), root2 = verb && i === all.length - 1 && /х$/.test(w) ? cutH.length > 1 ? cutH : b.slice(0, -1) : b;
+      const spelled = w.replace(/[*=]$/, ""), said = pen(verb && i === all.length - 1 ? stem(spelled) : spelled);
+      return { any: w.endsWith("*"), said, pen: penned(said), loose: penned(said, true), only: w.endsWith("=") || !verb && (root2.length < 2 || ASKS.test(root2)), b: root2, short: !verb && !w.endsWith("*") && !/대학교$/.test(ko) && b.length > 3 && /[^aeiu][aeiu][^aeiu]$/.test(b) ? b.slice(0, -2) + b.at(-1) : "" };
+    });
+    const e = { words, ko, verb, len: words.reduce((n, w) => n + w.b.length, 0) }, key = words[0].b.slice(0, 2);
+    by.set(key, [...by.get(key) || [], e]);
+    if (words.length > 1 || words[0].only) return;
+    if (words[0].b.length > 5 && !/대학교$/.test(ko)) long.push(e);
+    const c = BARE(words[0].b);
+    if (c.length > 2 && !verb && !bare.has(c)) bare.set(c, e);
+  };
+  for (const [table, verb] of [[WORDS, false], [VERBS, true]]) for (const row3 of table.split("\n").filter((x) => x.includes(":"))) {
+    const at = row3.indexOf(":"), left = row3.slice(0, at).trim();
+    for (const w of cut(row3.slice(at + 1))) put(w, verb ? left.split("/") : left, verb);
+  }
+  for (const w of cut(DROP.replace(/\n/g, " "))) put(w, "", false);
+  for (const list of by.values()) list.sort((a, b) => b.words.length - a.words.length || b.len - a.len);
+  BOOK = { by, long, bare };
+  return BOOK;
+}
+var fits = (t2, w, verb, sure) => w.only ? t2 === w.b : verb && !w.any && w.b.length < 4 && t2 === w.b ? false : !sure && !verb && w.short && t2.startsWith(w.short) && /^[aeiu]/.test(t2.slice(w.short.length)) && ending(t2.slice(w.short.length), w.short) ? true : t2.startsWith(w.b) && (w.any || t2.length === w.b.length || (verb ? DO.test(t2.slice(w.b.length)) : ending(t2.slice(w.b.length), w.b)) || !sure && w.b.length > 4 && !verb);
+function close(t2, b) {
+  for (let i = 0; i < b.length; i++) if (t2[i] !== b[i]) {
+    const rest = b.slice(i + 1);
+    return i > 0 && [[rest, i + 1], [b.slice(i), i + 1], [rest, i]].some(([x, at]) => t2.startsWith(x, at) && ENDS.test(t2.slice(at + x.length)));
+  }
+  return true;
+}
+var OTHERS = `가천 가톨릭 강남 강릉 강릉원주 강원 건국 건양 경기 경남 경동 경민 경복 경북 경상 경성 경운 경인 경일 경희 계명 계원 고려 고신 공주 광운 광주 구미 국민 군산 군장 극동 금강 금오 기전 김천 나사렛 남부 남서울 단국 대구 대동 대림 대원 대전 대진 덕성 동국 동덕 동명 동서 동서울 동신 동아 동양 동원 동의 루터 마산 명지 목원 목포 문경 배재 백석 백제 부경 부산 부천 비전 삼육 상명 상지 서강 서경 서영 서울 서원 서정 선문 성결 성공회 성균관 성신 세경 세명 세종 세한 송원 수성 수원 숙명 순천 순천향 숭실 신구 신라 신성 신한 아주 안동 안산 안양 여주 연성 연세 영남 영산 영진 예원 오산 용인 우석 우송 울산 위덕 유원 유한 을지 이화 인덕 인제 인천 인하 장신 장안 재능 전남 전주비전 정화 제주 조선 중부 중앙 중원 창신 창원 청강 청암 청운 청주 초당 총신 춘천 충남 충북 충청 평택 포항 한경 한국외국어 한남 한동 한라 한림 한밭 한서 한성 한세 한신 한양 협성 호남 호서 호원 홍익 화성`;
+var FIRST = "k k n t t r m p p s s  j j j k t p h".split(" ");
+var MID = "a e ya ye u e yu ye u ua ue ue yu u uu ue ui yu u ui i".split(" ");
+var LAST = " k k k n n n t r k m r r r p r m p p t t n j j k t p t".split(" ");
+var plain5 = (s) => s.replace(/ng/g, "n").replace(/ei|ae/g, "e").replace(/eu/g, "u").replace(/iu/g, "yu").replace(/dj/g, "j").replace(/l/g, "r").replace(/g/g, "k").replace(/b/g, "p").replace(/d/g, "t").replace(/[qcz]/g, "j").replace(/w/g, "s").replace(/(.)\1+/g, "$1");
+var sound = (name) => plain5([...name].map((c) => {
+  const k = c.charCodeAt(0) - 44032;
+  return FIRST[Math.floor(k / 588)] + MID[Math.floor(k / 28) % 21] + LAST[k % 28];
+}).join(""));
+var AFTER_NAME = /^(?:te(?:hak[a-z]*)?)?(?:i?i?n|i|[aeu]|t|t[aeu]|i?k|[aeu]s|[aeu]r|te)?$/;
+var NAMES = null;
+function otherName(b, alone) {
+  NAMES ??= OTHERS.split(" ").map(sound).sort((x, y) => y.length - x.length);
+  const s = plain5(b);
+  return NAMES.some((n) => (!alone || n.length > 4) && s.startsWith(n) && AFTER_NAME.test(s.slice(n.length)));
+}
+var SISTER = /^(?:erul|mend|bagw|uhan|winjle|dijital|kiber|ui[jwsz]i?[eu]?n|mergejl|pulitehn|healt|s?cien|sien|siber|ciber|digital|educat|teaq)/;
+var PLACE = /^(?:서울|부산|인천|대전|대구|광주|익산|전남)$|대학교$/;
+var STATE = /^(?:u?nd[ei]?sni|ulsin|natiunal|emegtei)/;
+var last = (s) => s.charCodeAt(s.length - 1) - 44032;
+var open = (s) => last(s) % 28 === 0;
+var close0 = (s, k) => open(s) ? s.slice(0, -1) + String.fromCharCode(44032 + last(s) + k) : "";
+var canDo = (v) => close0(v[0], 8) || `${v[0]}을`;
+function conj(v, tail2, next) {
+  const no = (s) => /.하$/.test(v[0]) ? s.replace(/ ?(해|했)/, " 안 $1") : s.replace(/(\S+)$/, "안 $1");
+  const past = `${close0(v[1], 20) || v[1]}어요`;
+  if (next === "can") return `${canDo(v)} 수 있어요`;
+  if (next === "failed") return `못 ${past}`.replace(/^못 (.+)( ?)했어요$/, "$1 못 했어요");
+  if (next === "cannot") return `${canDo(v)} 수 없어요`;
+  if (next === "must") return `${v[1]}야 해요`;
+  if (next === "aim") return `${open(v[0]) ? v[0] : `${v[0]}으`}려면`;
+  if (next === "now") return `${v[0]}는데`;
+  if (next === "was") return `${v[0]}다가`;
+  if (next === "plan") return `${open(v[0]) ? v[0] : `${v[0]}으`}려고 해요`;
+  if (/hgui/.test(tail2)) return no(`${v[1]}요`);
+  if (/gui/.test(tail2)) return no(past);
+  if (/m[aeu]r/.test(tail2)) return `${v[0]}고 싶어요`;
+  if (/s[aeu]n|c[aeu]n|^q?l[aeu]$|^[aeu]q/.test(tail2)) return past;
+  if (/h[aeu]?d/.test(tail2)) return `${canDo(v)} 때`;
+  if (/^[bu][aeu]l$/.test(tail2)) return `${open(v[0]) ? v[0] : `${v[0]}으`}면`;
+  if (/^(?:[aeiu]?[jq]|g?[aeu]d)$/.test(tail2)) return next === "start" ? `${v[0].replace(/하$/, "")} 시작` : `${v[0]}고`;
+  return `${v[1]}요`;
+}
+var CAN = /^(?:bulu?h|bulu?hu?e?|bulu?hin|bulu?hi?m.*|bulnu.*|buldu?g.*|buldi.*|bulumj.*|qad(?!uar)[a-z]*|blnu.*|blh.*|bluh.*)$/;
+var CANNOT = /^(?:bulku|buluhgui|bulhgui|buldugui|blhgui|bluhgui|qad[aeu]?h?gui|qad[aeu]?d[aeu]?gui|bulumjgui|amji?h?gui)[a-z]{0,2}$/;
+var FAILED = (x) => /^(?:qad|amj)(?:s[aeu]n|[aeu]{1,2})gui/.test(x.b) && !/дд|dd/i.test(x.t);
+var NOTYET = /^bul(?:u|s[aeu]n)gui/;
+var MUST = /^(?:yustui.*|heregtei.*|waardlagatai.*|stui)$/;
+var PLAN = /^(?:ges[eui]n|gej|ged|gehe?r|gesi?ge.*|gesim)$/;
+var ASKS = /^(?:uu|u|ue|be|yu|yue|yuube|yuue|um|ume|umbe|uue)$/;
+var NUMERAL = [[1, "neg(?:en)?"], [2, "huyurh?"], [3, "gura?u[aeu]?n?"], [4, "duru+n?"], [5, "taua?n?"], [6, "zurgan?"], [7, "dulu+n?"], [8, "naiman?|naim"], [9, "esu?n?"], [10, "ar(?:au|uan)"], [20, "hurin"], [30, "guqi?n?"], [40, "duqi?n?"], [50, "ta[bu]in?"]].map(([n, re]) => [n, new RegExp(`^(?:${re})(d[aeu]g[aeu]r[a-z]{0,3}|d[ae]hi?)?$`)]);
+var numeral = (b) => {
+  for (const [n, re] of NUMERAL) {
+    const m = String(b || "").match(re);
+    if (m) return { n, ord: Boolean(m[1]) };
+  }
+  return null;
+};
+var UNIT = /^(?:tuuwin|tuwin|leuel|zereg|sar|uda|ulir|semest|jil|hunug|udur|cag|elj|ezlj|uey?|uat|wat|elselt|damja|kurs|angi|nas|huu?i|prucent|say?a|mungan|myangan|dular)/;
+var ORD = /^(?:r|rt|rd|dugar|duger|dugur|dah|deh|daha|dehe|ri|riin|rin|rtei|rtai)$/;
+var LOOK = { д: "D", е: "E", с: "C", ф: "F", г: "G", н: "H", х: "H" };
+var CYR = /[а-яёөү]/gi;
+var HAN = /[가-힣]/g;
+var LAT = /[a-z]/gi;
+var EN_WORD = /\b(?:the|how|what|when|where|which|who|why|is|are|am|do|does|did|can|could|should|will|would|my|for|with|much|many|need|and|of|to|in|on|at|i|it|if|have|get|from)\b/gi;
+var TELL = new Set("хэзээ, хэзээнээс, хэзэ, хэд, хэдэн, хэдэнд, хэр, яаж, яж, ямар, хаана, хаанаас, болох, болно, болохуу, болнуу, болдог, болхуу, хэрэгтэй, байна, байгаа, байхгүй, юу, юуу, уу, вэ, бэ, үү, төлбөр, төлбөрөө, тэтгэлэг, тэтгэлгийн, шалгалт, сургууль, сургуульд, сургуулийн, бүртгэл, бүртгүүлэх, элсэлт, элсэх, ярилцлага, дотуур, байр, байрны, байранд, гарах, гардаг, авах, авч, өгөх, өгөхөд, виз, визний, визэнд, түвшин, хүртэл, материал, бичиг, баримт, данс, дансны, дансанд, үлдэгдэл, мөнгө, төгрөг, оюутан, солонгос, солонгост, монгол, ажил, ажиллах, хийх, хийж, цаг, цагийн, цагаар, сунгах, хариу, хэл, хэлний, бэлтгэл, бэлтгэлийн, гүй, төлөх, явах, ирэх, ирээд, очих, орох, заавал, хугацаа, зардал, үнэ, хичээл, эхлэх, дуусах, төв, төгссөн, тэнцсэн, би, нь, юм, гэж, баймаар, болдог, бичиг, хураамж, курс, бакалавр, магистр, улирал, намар, хавар, луйвар, захиал, цагаа, орчуул, апостил, зөвшөөр, үнэмлэх, элчин, банкны, гадаад, иргэн, шаардлаг, нөхцөл, болзол, устга, бүрдүүл, бэлд, шалга, асуу, мэдээл, анги, төгс, зуучл, эцэг, ээж, охин, апостилт, дугаар, утасны, хаяг, холбоо, ойролцоо, эмнэлэг, онгоцны, сард, жил, өдөр, онд, оны, юуны, өөрчлөгд, хураамж, нууц, анкет, хүүхэд, охин, дансаа, яах, яахуу, цуцла, сунгуул, буцаа, хориотой, татгалз, асуудал, сурах, сурч, амьдрах, магадгүй, тэгээд, миний, манай, надад, хэдийд, хаашаа, хэн, байдаг".split(",").map((x) => bone(x.trim())));
+var TELLS = [...TELL].filter((x) => x.length > 4);
+function isMongolian(text2) {
+  const s = String(text2 ?? ""), n = (re) => (s.match(re) || []).length, cyr = n(CYR), han = n(HAN);
+  if (cyr) return cyr > han;
+  if (!n(LAT) || han * 2 > n(LAT)) return false;
+  const words = s.toLowerCase().match(/[a-zöü'’]+/g) || [], tells = words.filter((w) => (TELL.has(bone(w)) || TELLS.some((x) => bone(w).startsWith(x)) || /.{3}g[uvü]i$/.test(w)) && !/^(?:be|we|hi|us|he|her|go|you|yes|no|yahoo|apostille.*|mongol|mongols|mongolia.*|materials?)$/.test(w)), english = (s.match(EN_WORD) || []).length;
+  const strong = tells.filter((w) => bone(w).length > 3 || /^(?:viz|hed|yaj|ve|uu|hel|bn)$/.test(w)).length;
+  return strong > 0 && tells.length > english || !english && /\d-?\s?(?:gui|güi|tei|oos)\b/i.test(s);
+}
+var AFTER = [
+  [/(^|[\s\d만])(?:원|투그릭|달러) ((?:[^.?]* )?)바꾸\S*/g, "$1환전 $2"],
+  [/(?:와요|왔어요|오고|온|도착해요|도착했어요|도착하고)[,.]? (\d+(?:개월|일|년)|일주일|한 달) 됐어요/g, "온 지 $1 됐어요"],
+  [/(?:원서|서류)( 언제\S*)( 까지)? (?:받아요|받고)(?=[?.]|$)/g, "원서 접수$1$2"],
+  [/(?:원서|서류) 받아요/g, "접수돼요"],
+  [/(통장|잔고 증명) 몇 급/g, "$1 얼마예요"],
+  [/통장 얼마예요/g, "통장 잔고 얼마예요"],
+  [/(토픽(?: 시험)?) 얼마예요/g, "$1 몇 급"],
+  [/(내신 성적 평균|성적) 얼마예요/g, "$1 몇 점"],
+  [/ 에서(?= )/g, "에서"],
+  [/어디서 위치/g, "어디에 있어요"],
+  [/((?:사진|사본|증명서|서류)[^?.]*) 몇 퍼센트/g, "$1 몇 부"],
+  [/((?:외국인등록증|신분증|증명서)[^?.]*) 예약(?=하|해|했|\?|$)/g, "$1 신청"],
+  [/신분증(?= (?:신청|언제|어디서|나와|안 나와|얼마나 걸려))/g, "외국인등록증"],
+  [/((?:비자|[DEF]-\d+)(?: 어떻게)?) 편입/g, "$1 변경"],
+  [/((?:통장|은행|돈|환불)[^.?]*) 편입/g, "$1 입금"],
+  [/(토픽(?: 시험)?) 전형료/g, "$1 응시료"],
+  [/((?:토픽|시험)[^.?]*) 컴퓨터/g, "$1 IBT 컴퓨터"],
+  [/시간 어떻게 (?:받|잡)\S*/g, "예약 어떻게 해요"],
+  [/비자( 신청| 결과| 심사)? (?:언제|며칠|얼마나) (?:돼요|걸려요?|나와요)(?=\?|$)/g, "비자 심사 며칠 걸려요"],
+  [/시험 성적 발표 없(?:어요|이)/g, "토픽 성적 없이"],
+  [/(\d+월) 시작해요 (모집|원서 접수)/g, "$1 입학 $2"],
+  [/(\d+월) ((?:대)?학교) 들어가/g, "$1 입학 $2 들어가"],
+  [/무슨 서류 서류/g, "무슨 서류"],
+  [/비자 신청 신청/g, "비자 신청"],
+  [/신청서 신청서/g, "신청서 양식"],
+  [/어요 있어야 해요/g, "어야 해요"],
+  [/어학당 학부 편입/g, "어학당 학부 진학"],
+  [/번호 얼마예요/g, "번호 몇 번이에요"],
+  [/얼마예요 있어야/g, "얼마 있어야"],
+  [/(는데|다가|려면|고),/g, "$1"],
+  [/(아포스티유|공증|번역)( 꼭)? 해요/g, "$1$2 받아요"],
+  [/(등록금|돈)((?:[^.?]* )?)바꿔요/g, "$1$2송금해요"],
+  [/얼마나 걸려,? 확인해요/g, "심사 기간 얼마나 걸려요"],
+  [/확인해요 기간/g, "심사 기간"],
+  [/잔고 증명 증명서/g, "잔고 증명"],
+  [/등록금 (몇 퍼센트|얼마예요) 감면/g, "등록금 감면 $1"],
+  [/장학금 몇 퍼센트(?! 감면)/g, "장학금 몇 퍼센트 감면"],
+  [/허가받(?=[가-힣])/g, "허가 받"],
+  [/(대|대학교|학부|어학당) 접수(하|해|할|했)/g, "$1 지원$2"],
+  [/(외국인등록증(?: 처음)?) 받을 때/g, "$1 만들 때"],
+  [/(대|대학교|학부) 들어가(면|려면|려고)/g, "$1 입학하$2"],
+  [/(대|대학교|학부) 들어갈/g, "$1 입학할"],
+  [/(비자|외국인등록)( 신청)? 지원해요/g, "$1 신청해요"],
+  [/(외국인등록[^?]*?)신분증/g, "$1외국인등록증"],
+  [/(한국|몽골)에서 (가|와|오|도착)/g, "$1에 $2"]
+];
+function fromMongolian(text2) {
+  if (!isMongolian(text2)) return null;
+  const { by, long, bare } = book();
+  const s = ` ${String(text2)} `.normalize("NFC").replace(/(20\d\d)[./](\d{1,2})(?=[\s-]*(?:р\s+)?(?:сар|sar))/gi, "$1 $2").replace(/([a-zа-яёөү\d])[-‑–—]([дd])(?=\s)/gi, "$1~$2").replace(/([^a-zа-яёөү~])(?:([dд])\s?[-‑–—]?\s?(2|4|10)|([c-hдесфгнх])(?:[-‑–—]?|\s(?=\d+\s*[-‑]?\s*(?:[вv][иi][зз]|vis)))(\d{1,2}))(?=([^\d]))/gi, (m, a, d, n, c, k, z) => `${a} @${d ? "D" : LOOK[c.toLowerCase()] || c}-${n || k}@${/[a-zа-яёөү]/i.test(z) ? "~" : " "}`).replace(/([a-zа-яёөү\d@])\s?[-‑–]\s?(?=[а-яёөүa-z]{1,8}(?:[^а-яёөүa-z]|$))/gi, "$1~");
+  const raw = [...s.replace(/([а-яёөү]{2,})ку(?=[^а-яёөү])/gi, (m, a) => /^(?:мэд|бол|бай|яв|ав|өг|чад|ир|ор|гар|хий)$/i.test(a) ? `${a}ахгүй` : m).matchAll(/@([^@]+)@|[a-zöüа-яёөү'’`]+|[가-힣]+|\d+(?:[.,:/]\d+)*%?|[?？!.,…;:()\n]|~/gi)].map((m) => ({ t: m[1] ? m[1].toUpperCase() : m[0], code: Boolean(m[1]), at: m.index, end: m.index + m[0].length }));
+  const tk = [];
+  for (const x of raw) {
+    const p = tk.at(-1), word = /^[a-zöüа-яёөү]/i.test(x.t) && !x.code;
+    if (x.t === "~") {
+      if (p) p.join = true;
+      continue;
+    }
+    if (p?.join && word && /^[a-zöüа-яёөү]/i.test(p.t) && !p.code && ENDS.test(bone(x.t))) {
+      p.t += x.t;
+      p.join = false;
+      continue;
+    }
+    tk.push({ ...x, word, b: word ? bone(x.t) : "", pen: word ? pen(x.t) : "", glued: Boolean(p && (p.join || p.end === x.at) && /\d$/.test(p.t)) });
+    if (p) p.join = false;
+  }
+  const out = [], push = (x) => {
+    if (x) out.push(x);
+  };
+  const uni = () => /대$|대학교$/.test(out.at(-1) || "");
+  const school = (i) => {
+    const [a, c, d] = [0, 1, 2].map((k) => tk[i + k]?.word ? tk[i + k].b : "");
+    return /^(?:ih|ded)$/.test(a) && /^surg|^sur(?:in|d|as)?$/.test(c) ? 2 : a === "ih" && c === "ded" && /^surg/.test(d) ? 3 : /^(?:is(?:in|d|t|es)?|ihsurg.*|uniuers.*|uniu|kul[aei]j.*|kul[aei]dj.*|cul+eg.*)$/.test(a) ? 1 : 0;
+  };
+  const elsewhere = (i) => {
+    const word = find(i, true), ours = /^(?:전북대|전주대|원광대)$/.test(word?.ko || "");
+    if (STATE.test(tk[i].b) || numeral(tk[i].b) || word && !ours && !PLACE.test(word.ko) && exact3(word, i) && (!word.verb && word.words[0].b.length > 2 || !otherName(tk[i].b))) return 0;
+    let joined = "", bare2 = !word;
+    for (let n = 1; n < 4 && tk[i + n - 1]?.word; n++) {
+      const w = tk[i + n - 1].b;
+      if (!STATE.test(w)) joined += w;
+      const at = school(i + n), plainSchool = /^surg/.test(tk[i + n]?.b || "") ? 1 : 0;
+      if ((at || plainSchool) && !ours && otherName(joined, !at)) return n + (at || plainSchool);
+      if (n > 1 && !STATE.test(w)) bare2 = false;
+      if (at && bare2) return n + at;
+    }
+    if (!ours && otherName(tk[i].b, true) && !word) return 1;
+    if (!ours || /^(?:[aeu]?[dt]|[aeu]s)/.test(tk[i].b.slice(word.words[0].b.length))) return 0;
+    for (let n = 1, known = true; n < 5 && tk[i + n]?.word; n++) {
+      const b = tk[i + n].b, at = school(i + n) || (known && /^surg/.test(b) ? 1 : 0);
+      if (at) return n > 1 && !(!school(i + n) && /^tugs/.test(tk[i + n + 1]?.b || "")) ? n + at : 0;
+      if (STATE.test(b)) {
+        if (n === 1 && school(i + 2)) return 0;
+      } else if (!SISTER.test(b)) {
+        if (find(i + n)) return 0;
+        known = false;
+      }
+    }
+    return 0;
+  };
+  const near3 = (e, i, words = e.words) => Math.min(...words.map((w, k) => {
+    const p = tk[i + k].pen;
+    return p.startsWith(w.said) ? 3 : w.pen.test(p) ? 2 : w.loose.test(p) ? 1 : 0;
+  }));
+  const exact3 = (e, i) => near3(e, i) > 0;
+  const find = (i, sure = false) => {
+    const t2 = tk[i], all = (by.get(t2.b.slice(0, 2)) || []).filter((e) => e.words.length <= tk.length - i && e.words.every((w, k) => tk[i + k].word && fits(tk[i + k].b, w, e.verb && k === e.words.length - 1, sure)));
+    const pick2 = (list) => {
+      const full = list.find((e) => near3(e, i) > 1);
+      return full ? list.find((e) => e.len === full.len && near3(e, i) > 2) || full : list.find((e) => exact3(e, i));
+    };
+    const best = !all.length ? null : pick2(all.filter((e) => e.words.length === all[0].words.length && e.len > all[0].len - 3)) || (near3(all[0], i, all[0].words.slice(0, 1)) ? null : pick2(all)) || all[0];
+    if (best && (best.words.length > 1 || best.words[0].b.length > 5 || /대$|대학교$/.test(best.ko) || !/[а-яёөү]/i.test(t2.t) || exact3(best, i))) return best;
+    if (sure) return null;
+    const miss = t2.b.length > 5 ? long.find((e) => e.words[0].b[0] === t2.b[0] && close(t2.b, e.words[0].b)) : null;
+    if (miss) return miss;
+    const c = BARE(t2.b);
+    if (c.length < 3 || t2.b.length - c.length > (c.length - 1) / 3) return null;
+    return bare.get(c) || (c.length > 4 ? bare.get(c.replace(/[ndgts]$/, "")) : null) || null;
+  };
+  for (let i = 0; i < tk.length; i++) {
+    const x = tk[i], next = tk[i + 1], b = x.b;
+    if (/^\d/.test(x.t)) {
+      i += number2(tk, i, out, find);
+      continue;
+    }
+    if (x.code || !x.word) {
+      push(x.t === "？" ? "?" : x.t);
+      continue;
+    }
+    if (x.glued && ENDS.test(b)) {
+      if (/gui/.test(b)) push("없이");
+      else if (/^t[aeu]i/.test(b)) push("있어요");
+      else if (/^[aeu]s$/.test(b) && tk[i - 1].code) push("에서");
+      continue;
+    }
+    if (/^(?:u?nd[ei]?sni|natiunal)/.test(b)) continue;
+    const name = elsewhere(i);
+    if (name && !/^(?:ch?ungbu|qun[bn])/.test(b)) {
+      const known = find(i, true);
+      push(/대학교$/.test(known?.ko || "") && known.ko !== "대학교" ? known.ko : "다른이름대학교");
+      i += name - 1;
+      continue;
+    }
+    if (ASKS.test(b) && (b !== "yu" || !next || !next.word)) {
+      if (out.length && out.at(-1) !== "?" && !(next && /[?？]/.test(next.t))) push("?");
+      continue;
+    }
+    if (NOTYET.test(b)) {
+      push("안 됐어요");
+      continue;
+    }
+    if (FAILED(x)) {
+      push("못 했어요");
+      continue;
+    }
+    if (CANNOT.test(b)) {
+      push("안 돼요");
+      continue;
+    }
+    if (/급$|토픽$/.test(out.at(-1) || "") && /^(?:hur[jq]|dau(?:[jq]|.*gui))/.test(b) && (/gui/.test(b) || next?.word && (FAILED(next) || CANNOT.test(next.b)))) {
+      push("못 받았어요");
+      if (!/gui/.test(b)) i++;
+      continue;
+    }
+    if (/^hur(?:e|eh|deg|h|s[aeu]n)gui/.test(b)) {
+      push(/급$|토픽$/.test(out.at(-1) || "") ? "못 받았어요" : /h/.test(b.slice(3)) ? "안 돼요" : "안 됐어요");
+      continue;
+    }
+    if (/^hur(?:s[aeu]n|e?h?[ed]|q)/.test(b) && /살$/.test(out.at(-1) || "")) continue;
+    if (/^bul/.test(b) && /\d(?:개월|년|일)$/.test(out.at(-1) || "")) {
+      push("됐어요");
+      continue;
+    }
+    if (/^bulj|^bul$/.test(b) || /^(?:болсон|bolson)/i.test(x.t)) continue;
+    if (CAN.test(b)) {
+      if (!(/^buluh$/.test(b) && next?.word && !ASKS.test(next.b))) push("돼요");
+      continue;
+    }
+    if (/^biw$/.test(b)) {
+      if (next && tk[i + 1 + (next.t === ",")] && (next.t === "," || next.code || next.word && !ASKS.test(next.b))) {
+        push("말고");
+        if (next.t === ",") i++;
+      }
+      continue;
+    }
+    if (/^(?:гээс|гээг|geese|geeg)/i.test(x.t)) {
+      push("분실했어요");
+      continue;
+    }
+    if (/^(?:дотор|dotor)/i.test(x.t)) {
+      if (/몇 |\d/.test(out.at(-1) || "")) push("안에");
+      continue;
+    }
+    if (/^хөлс(?!л)/i.test(x.t)) {
+      push("수수료");
+      continue;
+    }
+    if (/^[уү]лдэ[хнж]/i.test(x.t)) {
+      push("남아요");
+      continue;
+    }
+    if (/^(?:хуул[иь](?!ч)|huuli(?!ch))/i.test(x.t) && !/^bus/.test(next?.b || "")) continue;
+    if (/^ba?i[a-z]{0,4}gui|^bd?h?q?[aeu]?gui/.test(b)) {
+      push("없어요");
+      continue;
+    }
+    if (/^yustui/.test(b)) {
+      push("해야 해요");
+      continue;
+    }
+    const chung = x.t.match(/^(?:ч[уү]нг?|chung?)(б[уү][кг]|bu[kg]|нам|nam)|^cheongju/i);
+    if (chung) {
+      push(!chung[1] ? "청주대학교" : /^[бb]/i.test(chung[1]) ? "충북대학교" : "충남대학교");
+      continue;
+    }
+    const e = find(i);
+    if (!(e?.words.length > 1)) {
+      const one2 = numeral(b), more = one2 && one2.n > 9 && !one2.ord && numeral(next?.b), ten = more && more.n < 10 ? more : null, d = ten ? { n: one2.n + ten.n, ord: ten.ord } : one2, at = i + (ten ? 2 : 1), dah = /^d[ae]hi?$/.test(tk[at]?.b || "");
+      if (d && UNIT.test(tk[at + (dah ? 1 : 0)]?.b || "")) {
+        tk.splice(i, at - i, { ...x, t: String(d.n), word: false }, ...d.ord ? [{ t: "р", word: true, b: "r" }] : []);
+        i += number2(tk, i, out, find);
+        continue;
+      }
+    }
+    const grade2 = /토픽$/.test(out.at(-1) || "") && !(e?.words.length > 1) && !/^(?:q$|uda|sar|jil|hunug|udur)/.test(next?.b || "") && b.match(/^(neg|huyur|gurau?|duru|taua?|zurga)n?(t[aeu]i|gui|d|t|in|iin)?$/);
+    if (grade2) {
+      const { n } = numeral(grade2[1]) || numeral(`${grade2[1]}n`) || {};
+      if (n) {
+        tk.splice(i, 1, { ...x, t: String(n), word: false }, ...grade2[2] ? [{ t: grade2[2], word: true, b: grade2[2] }] : []);
+        i += number2(tk, i, out, find);
+        continue;
+      }
+    }
+    if (!e) {
+      push(b.length > 2 && !numeral(b) ? `q${b}` : "");
+      continue;
+    }
+    const lastOne = tk[i + e.words.length - 1], tail2 = lastOne.b.slice(e.words.at(-1).b.length), after2 = tk[i + e.words.length];
+    i += e.words.length - 1;
+    if (e.verb) {
+      const helper = !after2?.word ? "" : FAILED(after2) ? "failed" : CANNOT.test(after2.b) ? "cannot" : CAN.test(after2.b) && !/s[aeu]n|h[aeu]d/.test(tail2) ? "can" : MUST.test(after2.b) ? "must" : PLAN.test(after2.b) && /h$/.test(lastOne.b) ? "plan" : /^ehl|^ehel/.test(after2.b) && /[jq]$/.test(tail2) ? "start" : /^tuld/.test(after2.b) && /hin$/.test(lastOne.b) ? "aim" : /[jq]$/.test(tail2) && /^b(?:ai)?gad/.test(after2.b) ? "was" : /[jq]$/.test(tail2) && /^(?:bai|bg|bn|bh)/.test(after2.b) ? "now" : "";
+      const sit = e.ko[0] !== "내" || !/^t[u]?pi[kg]|^walgalt/.test(after2?.b || "") ? "" : /h$/.test(lastOne.b) ? "보는" : /s[aeu]n$/.test(lastOne.b) ? "본" : "";
+      push(sit ? sit : conj(e.ko, tail2, helper || (/^uld.*gui/.test(lastOne.b) ? "cannot" : "")));
+      if (helper && helper !== "start") i++;
+      if (helper === "start") i++;
+      if (/어요$/.test(out.at(-1)) && tk[i + 1]?.t === ",") {
+        push(".");
+        i++;
+      }
+      continue;
+    }
+    if (e.ko === "대학교" && uni()) continue;
+    if (/^서울/.test(e.ko) && /^(?:с(?:ү+|уу)|suu)л?l?/i.test(x.t)) continue;
+    push(/^(?:한국|몽골)$/.test(e.ko) && /^(?:[td]|[aeu]s)$/.test(tail2) ? `${e.ko}에서` : e.ko);
+    if (e.ko && (/gui/.test(tail2) || /^ui/.test(tail2) && /g$/.test(e.words.at(-1).b) && /гг[үу]й|ggu?ü?i/i.test(lastOne.t)) && !/없이|무료/.test(e.ko)) push("없이");
+  }
+  let ko = out.filter((x, k) => x !== out[k - 1]).join(" ").replace(/\s+([?.,!])/g, "$1").replace(/\s+/g, " ").trim();
+  for (const [from, to] of AFTER) ko = ko.replace(from, to);
+  return ko;
+}
+function number2(tk, i, out, find) {
+  const n = tk[i].t, v = Number(n), topik = /토픽|TOPIK/i.test(out.at(-1) || "") || /토픽 시험$/.test(out.at(-1) || "");
+  let k = 1, ord = false;
+  if (tk[i + k]?.word && ORD.test(tk[i + k].b)) {
+    ord = true;
+    k++;
+  }
+  const w = tk[i + k], b = w?.word ? w.b : "", w2 = tk[i + k + 1]?.b || "", say2 = (s, more = 1) => {
+    out.push(s);
+    return k - 1 + more;
+  };
+  if (/^(?:tuuwin|tuwin|leuel|tuswin)/.test(b) || /^zereg/.test(b) && v < 7) {
+    out.push(`${n}급`);
+    if (/t[aeu]i/.test(b)) out.push("있어요");
+    if (/gui/.test(b)) out.push("없이");
+    return k;
+  }
+  if (/^(?:elj|ezlj|uey?|uat|wat|elselt|uda|tuirug)/.test(b) && v < 10 && (ord || /^(?:elj|ezlj)/.test(b))) return say2(`${n}차`, /^elselt/.test(b) ? 0 : 1);
+  if (v > 20 && v < 200 && (/^uda/.test(b) || ord && /^t[u]?pi[kg]/.test(b))) return say2(`${n}회`, /^uda/.test(b) ? 1 : 0);
+  if (/^uda/.test(b) && !ord && v < 20) return say2(`${n}번`);
+  if (/^(?:kurs|damja)/.test(b)) return say2(`${n}학년`);
+  if (/^angi/.test(b) && v > 9 && v < 13) return say2("고등학교");
+  if (/^ulir|^semest/.test(b)) return say2(ord ? `${n}학기` : `${n}개 학기`);
+  if (/^sar/.test(b) && v <= 12) {
+    let intake = false;
+    for (let j = i + k + 1; j < i + k + 6 && tk[j]?.word; j++) {
+      if (/^els/.test(tk[j].b)) {
+        intake = !/^sard/.test(b) || v === 3 || v === 9 || /^els[ei]?[hj]|^elsen/.test(tk[j].b);
+        break;
+      }
+      const e = find(j);
+      if (!e || !(/^(?:전북대|전주대|원광대|학부|대학교|학교|어학당|한국어|과정|대학원.*)$/.test(e.ko) || /^angi/.test(tk[j].b))) break;
+      j += e.words.length - 1;
+    }
+    const months = !intake && !ord && !/^(?:sard|saras|sari?nd)/.test(b) && (/^(?:bul|ungur|hur|dutur|umnu|dara|bain|baig|uda|hu|sur|hi)/.test(w2) || b === "sar" && !/^\d/.test(tk[i + k + 1]?.t || ""));
+    return say2(months ? `${n}개월` : intake ? `${n}월 입학` : `${n}월`);
+  }
+  if (/^(?:jil)/.test(b)) return say2(`${n}년`);
+  if (/^(?:un|unii?|und|unih?|uni)$/.test(b) && v > 2e3) return say2(`${n}년`);
+  if (/^dulu/.test(b) && /^hunug/.test(w2)) return say2(`${n}주`, 2);
+  if (/^(?:hunug|udur|udr)/.test(b)) return say2(v === 7 ? "일주일" : `${n}일`);
+  if (/^nas/.test(b)) return say2(`${n}살`);
+  if (/^cag/.test(b)) return say2(`${n}시간`);
+  if (v === 1 && /^uru/.test(b)) return say2("원룸", /^bair/.test(w2) ? 2 : 1);
+  if (/^dauhar/.test(b)) return say2(`${n}층`);
+  if (/^(?:hu(?:t[aeu]i|ii?n?)?|huui.*|prucent.*)$/.test(b)) return say2(v < 10 && /(?:증명서|허가서|서류|사본|사진|여권|원본|신청서|추천서)$/.test(out.at(-1) || "") ? `${n}부` : `${n}%`);
+  if (/^say?a/.test(b)) return say2(`${Math.round(Number(n.replace(",", ".")) * 100)}만`);
+  if (/^(?:unu|bal)/.test(b)) return say2(`${n}점`);
+  if (/^dular|^usd/.test(b)) return say2(`${n}달러`);
+  if (topik && v >= 1 && v <= 6) {
+    const has = /^t[aeu]i/.test(b), none = /^gui/.test(b);
+    out.push(`${n}급`);
+    if (has) out.push("있어요");
+    if (none) out.push("없이");
+    return k - 1 + (has || none ? 1 : 0);
+  }
+  if (topik && v > 20 && v < 200) return say2(`${n}회`, 0);
+  if (v > 2e3 && v < 2100) return say2(`${n}년`, 0);
+  return say2(n, 0);
 }
 
 // experiences/path-app/evidence.mjs
@@ -16856,9 +18023,9 @@ var KO = {
   blank: /알 수 없/,
   none: /급수 장학금이 없어요|장학금은 요강에 없어요/,
   trim(w) {
-    const cut = (s, re) => s.replace(re, (m) => m.length === 1 && s.length < 3 && !Object.hasOwn(KO.syn, s.slice(0, -1)) ? m : "");
-    w = cut(w, /(하려면|하려고|하러|하고|해서|하면|해야|어야|아야|하나요|되나요|있나요|인가요|해요|돼요|봐요|내요|나요|어요|아요|에요|예요|으면|면)$/);
-    return cut(w, /(에서는|에서|으로는|으로|에게|까지|부터|이랑|은|는|이|가|을|를|에|의|로|와|과|도|만|랑)$/) || w;
+    const cut2 = (s, re) => s.replace(re, (m) => m.length === 1 && s.length < 3 && !Object.hasOwn(KO.syn, s.slice(0, -1)) ? m : "");
+    w = cut2(w, /(하려면|하려고|하러|하고|해서|하면|해야|어야|아야|하나요|되나요|있나요|인가요|해요|돼요|봐요|내요|나요|어요|아요|에요|예요|으면|면)$/);
+    return cut2(w, /(에서는|에서|으로는|으로|에게|까지|부터|이랑|은|는|이|가|을|를|에|의|로|와|과|도|만|랑)$/) || w;
   },
   stem: (w) => w.length === 2 && /[은는이가을를에의도만과와로]$/.test(w) ? w[0] : "",
   // 「딸이」의 「딸」
@@ -17551,23 +18718,23 @@ function paperList(it, stale, L9, en) {
   return [...by, ...old.length ? [[L9.again, old]] : []].map(([when, names]) => ({ when: tidy2(when), names }));
 }
 var AWAY = "";
-var CACHE = { key: "", lines: [], words: null };
+var CACHE = { ko: { key: "" }, en: { key: "" } };
 function linesOf(now, en) {
-  const day = seoulDay(now), key = `${day}|${en}`, L9 = en ? EN : KO;
-  if (CACHE.key === key) return CACHE;
+  const day = seoulDay(now), key = day, tongue = en ? "en" : "ko", L9 = en ? EN : KO;
+  if (CACHE[tongue].key === key) return CACHE[tongue];
   const lines3 = [], same2 = /* @__PURE__ */ new Map(), low = (s) => en ? s.toLowerCase() : s, sources2 = buildAskSources(now), items = sources2.items, stale = new Set(sources2.stale);
   const heads = new Map(items.filter((x) => x.id === `prog-${x.program}`).map((x) => [x.program, low((en ? x.lines.en : x.lines.ko).join(" "))])), headOf = (id) => heads.get(id) || "";
   for (const it of items) {
     const texts = en ? it.lines.en : it.lines.ko, raw = String((en ? it.title.en : it.title.ko) || ""), title = tidy2(raw);
     if (!Array.isArray(texts) || !title) continue;
-    const cut = raw.split(L9.tail), about = low(it.kind === "rule" ? raw.split(" · ")[0] : (it.kind === "program" || it.kind === "doc") && cut.length > 1 ? cut.slice(1).join(" ") : raw);
+    const cut2 = raw.split(L9.tail), about = low(it.kind === "rule" ? raw.split(" · ")[0] : (it.kind === "program" || it.kind === "doc") && cut2.length > 1 ? cut2.slice(1).join(" ") : raw);
     const base = { it, title, lowTitle: `${low(title)}${it.id.startsWith("post-scam-") ? L9.scam : ""}`, about, over: allPast(datesIn(texts.join(" ")), day), split: it.kind === "channel" && texts.some((t2, i) => i > 0 && valuesOf(L9.conds.who, low(t2), 1).length), head: false, origin: false, event: false };
     const turns = it.program && it.id.endsWith("-apply") ? valuesOf(L9.conds.round, low(texts.filter((x) => /^.{1,40}?: /.test(x)).join("\n")), 1) : [];
     texts.forEach((text2, i) => {
       const line = tidy2(text2), ll = low(line);
       if (!line || en && /[가-힣]/.test(line)) return;
       same2.set(ll, (same2.get(ll) || 0) + 1);
-      const days = datesIn(line), last = allPast(days, day) ? days.sort().at(-1) : "";
+      const days = datesIn(line), last2 = allPast(days, day) ? days.sort().at(-1) : "";
       const parts2 = ll.replace(/([.!?])\s+/g, "$1\n").split("\n").map((s) => {
         const ds = datesIn(s), gone = ds.length ? allPast(ds, day) : L9.past.test(s);
         const events = ds.length > 1 && s.includes(": ") ? s.split(": ").slice(1).join(": ").split(", ").filter((x) => datesIn(x).length).map((x) => ({ s: x, gone: allPast(datesIn(x), day), last: datesIn(x).sort().at(-1) })) : [];
@@ -17575,14 +18742,14 @@ function linesOf(now, en) {
       });
       const rounds = it.program && it.id.endsWith("-apply") && days.length && !parts2.some((x) => x.label) ? turns : null;
       const least = ll.match(L9.atLeast), dates = it.program && /-apply$|^docs?-/.test(it.id) && (datesIn(line).length || L9.monthly.test(ll));
-      lines3.push({ ...base, i, line, last, rounds, season: dates ? valuesOf(L9.conds.intake, headOf(it.program), 1)[0] || "" : "", entry: dates ? headOf(it.program).match(/20\d\d/)?.[0] || "" : "", least: least ? Number(least[1] || 0) : null, low: ll, parts: parts2, head: it.kind === "channel" && i === 0, origin: it.id.startsWith("docs-visa") && i === 0, event: /^[^:]+: \d{4}-\d{2}-\d{2}[^.]*\.$/.test(ll) });
+      lines3.push({ ...base, i, line, last: last2, rounds, season: dates ? valuesOf(L9.conds.intake, headOf(it.program), 1)[0] || "" : "", entry: dates ? headOf(it.program).match(/20\d\d/)?.[0] || "" : "", least: least ? Number(least[1] || 0) : null, low: ll, parts: parts2, head: it.kind === "channel" && i === 0, origin: it.id.startsWith("docs-visa") && i === 0, event: /^[^:]+: \d{4}-\d{2}-\d{2}[^.]*\.$/.test(ll) });
     });
     const papers = it.id.startsWith("docs-") ? paperList(it, stale, L9, en) : [], words = `${L9.list} ${base.lowTitle}`;
     if (papers.length) lines3.push({ ...base, i: "all", papers, last: "", rounds: null, season: "", entry: "", least: null, line: papers.map((g) => `${g.when}: ${g.names.join(", ")}.`).join(" "), low: words, parts: [{ s: words, events: [], len: 0, label: "", past: 1 }] });
   }
   for (const l of lines3) l.again = same2.get(l.low) > 2;
-  CACHE = { key, lines: lines3, words: null };
-  return CACHE;
+  CACHE[tongue] = { key, lines: lines3, words: null };
+  return CACHE[tongue];
 }
 function spread(q, L9, data, unis) {
   const wordRe = () => {
@@ -17650,11 +18817,11 @@ function asking(s, L9, bare) {
   const full = (x) => x.trim(), all = s.split(/(?<=[?？!])\s*|(?<=(?:[가-힣a-z]{2}|\uE000|[a-z]-\d{1,2}|[가-힣]\))\s?[.。])\s+|(?<=[a-z가-힣]\s?\d{1,4}[.。])\s+(?!\d{1,2}[.])|(?<=[어아해돼되에예고든지네데와워져셔여겨켜춰줘봐써쳐세나까]요|니다)\s+(?!아니면|혹은|또는)(?=\S+\s+\S)|\n+/i).filter(full);
   const marked = all.filter((x) => /[?？]\s*$/.test(x)), shaped = all.filter((x) => L9.asks.some((f) => f.ask.test(x))), on = [marked, shaped, all.slice(-1)].find((x) => x.length) || [];
   if (on.length < all.length && bare(on.join(" "))) return [s, "", ""];
-  const cut = on.map((x) => {
+  const cut2 = on.map((x) => {
     const c = x.split(/(?<=(?:[았었했됐됬렸졌왔갔냈났샀봤셨겼켰혔쳤섰탔잤뺐폈였뒀줬웠있없]는|던)데),?\s+|,\s+(?=(?:how|what|when|where|which|who|why|can|could|do|does|did|is|are|am|should|will|would|may)\b)|(?<=^[^?]{8,}),?\s+(?=(?:(?:but|and|so) )?(?:i|we) (?:still )?(?:do ?n['o]?t|don.t|dont|have no idea|am not sure|wonder|want to know|would like to know|need to know) (?:know |about )?(?:when|how|what|where|which|if)\b)|(?<=^(?:i|my|we)\b[^?]{8,})\s+(?=(?:can|could|do|should) i\b|(?:how|what|when|where|which) (?:much|many|long|is|are|do|does|can|will|should)\b)/i).filter(full);
     return c.length > 1 && !bare(c.at(-1)) ? [c.at(-1), c.slice(0, -1).join(" ")] : [x, ""];
   });
-  return [cut.map((c) => c[0]).join(" "), cut.map((c) => c[1]).join(" "), all.filter((x) => !on.includes(x)).join(" ")];
+  return [cut2.map((c) => c[0]).join(" "), cut2.map((c) => c[1]).join(" "), all.filter((x) => !on.includes(x)).join(" ")];
 }
 function readAsk(q, { L: L9, en, programs, p, data }) {
   const all = data.lines, keys = [...new Set(programs.map((x) => uniKey(x, en)))];
@@ -17682,8 +18849,8 @@ function readAsk(q, { L: L9, en, programs, p, data }) {
   for (const [from, to] of L9.phrase) ask = ask.replace(from, to);
   if (L9.scholar.test(ask)) ask = ask.replace(L9.notGrade, " ");
   const known = (s) => terms(s, L9, { keys, branch: () => false }, all).filter((t2) => t2.n || L9.vital.test(t2.w)), unisIn = (s) => [AWAY, ...keys].filter((k) => s.includes(k)), namesUni = (s) => unisIn(s).length > 0;
-  const plain5 = (s) => programs.reduce((x, y) => x.replace(new RegExp(esc20(courseName(y, en)), "gi"), " "), s.replace(L9.course, " "));
-  const bare = (s) => !known(plain5(s)).some((t2) => !t2.soft && !L9.branch.test(t2.w) || (L9.act.test(t2.w) || L9.taking.test(t2.w)) && (namesUni(s) || (L9.failed.test(text2) || L9.ug.test(s) || L9.lang.test(s)) && L9.asks.some((f) => f.day && f.ask.test(s))));
+  const plain6 = (s) => programs.reduce((x, y) => x.replace(new RegExp(esc20(courseName(y, en)), "gi"), " "), s.replace(L9.course, " "));
+  const bare = (s) => !known(plain6(s)).some((t2) => !t2.soft && !L9.branch.test(t2.w) || (L9.act.test(t2.w) || L9.taking.test(t2.w)) && (namesUni(s) || (L9.failed.test(text2) || L9.ug.test(s) || L9.lang.test(s)) && L9.asks.some((f) => f.day && f.ask.test(s))));
   const text2 = en ? ask.toLowerCase() : ask, [head4, ...sides] = asking(text2, L9, bare), subject = L9.forVisa.test(head4) || known(head4).some((t2) => L9.entity.test(t2.w));
   const wipe = (s, res) => res.reduce((x, re) => x.replace(new RegExp(re.source || re, "gi"), " "), s), uniNames = [AWAY, ...keys.map(esc20)].join("|"), asks = (k) => Object.values(L9.conds[k].is || { x: [L9.conds[k].ask] }).map(([a]) => a), levels = [L9.lang, L9.ug, L9.gr];
   const heads = unisIn(head4), clauses = (s) => unisIn(s).length > 1 ? s.split(new RegExp(`(?=${uniNames})`)) : [s];
@@ -17726,7 +18893,7 @@ function readAsk(q, { L: L9, en, programs, p, data }) {
     const a = L9.d2.test(s), b = L9.d4.test(s);
     return there(s, a && b ? ["both"] : a ? ["D-2"] : b ? ["D-4"] : []);
   })[0], studyVisa = code === "both" ? "" : code || { ug: "D-2", language: "D-4" }[level2] || "";
-  const stage = level2 || (said ? "" : { "D-2": "ug", "D-4": "language" }[studyVisa] || ""), fits = (x) => !stage || x.level === "language" === (stage === "language");
+  const stage = level2 || (said ? "" : { "D-2": "ug", "D-4": "language" }[studyVisa] || ""), fits2 = (x) => !stage || x.level === "language" === (stage === "language");
   const has = (s) => full.includes(en ? s.toLowerCase() : s), course = (x) => courseName(x, en);
   const sole = (x) => course(x).length > 4 && programs.filter((y) => course(y) === course(x)).length === 1;
   const whole = named.filter((x) => has(fullName2(x, en)) || sole(x) && has(course(x)));
@@ -17734,17 +18901,17 @@ function readAsk(q, { L: L9, en, programs, p, data }) {
   const mail2 = L9.mail.test(low) && !L9.forVisa.test(low) && !L9.gks.test(low);
   let focus = null, absent = away ? "name" : noLevel && named.length ? "level" : noLevel || noPlace ? "kind" : "";
   if (named.length && !absent) {
-    focus = named.filter((x) => whole.some((y) => uniKey(y, en) === uniKey(x, en)) ? whole.includes(x) : fits(x)).map((x) => x.id);
+    focus = named.filter((x) => whole.some((y) => uniKey(y, en) === uniKey(x, en)) ? whole.includes(x) : fits2(x)).map((x) => x.id);
     if (!focus.length) {
       absent = "level";
       focus = null;
     }
-  } else if (p && !absent && (L9.self.test(low) || (mail2 || L9.contact.test(clean) && L9.office.test(clean)) && !L9.across.test(low) && fits(p))) {
-    const peers = fits(p) || !L9.selfUni.test(low) ? [p] : programs.filter((x) => uniKey(x, en) === uniKey(p, en) && fits(x));
+  } else if (p && !absent && (L9.self.test(low) || (mail2 || L9.contact.test(clean) && L9.office.test(clean)) && !L9.across.test(low) && fits2(p))) {
+    const peers = fits2(p) || !L9.selfUni.test(low) ? [p] : programs.filter((x) => uniKey(x, en) === uniKey(p, en) && fits2(x));
     if (peers.length) focus = peers.map((x) => x.id);
     else absent = "level";
   }
-  const near3 = lean ? uni.filter(fits).find((x) => stage || x.level !== "language") || null : null;
+  const near3 = lean ? uni.filter(fits2).find((x) => stage || x.level !== "language") || null : null;
   const strip = (s) => {
     let topic = s.replace(L9.course, " ");
     for (const [, c] of wants) if (!c.keep) topic = topic.replace(new RegExp(`(?:${(c.is ? Object.values(c.is).map(([a]) => a) : [c.ask]).map((a) => a.source).join("|")})${L9.after}`, "gi"), " ");
@@ -17753,10 +18920,10 @@ function readAsk(q, { L: L9, en, programs, p, data }) {
     for (const x of whole) for (const name of [fullName2(x, en), ...sole(x) ? [course(x)] : []]) topic = topic.replace(new RegExp(esc20(name), "gi"), " ");
     return topic;
   };
-  const cut = (namesUni(head4) ? [head4, "", ""] : parts2).map(strip);
+  const cut2 = (namesUni(head4) ? [head4, "", ""] : parts2).map(strip);
   const words = (branch) => {
-    const [on, by, rest] = cut.map((s) => terms(s, L9, { keys, branch }, all));
-    if (!on.some((t2) => t2.n && !t2.soft)) return terms([cut[2], cut[1], cut[0]].join(" "), L9, { keys, branch }, all);
+    const [on, by, rest] = cut2.map((s) => terms(s, L9, { keys, branch }, all));
+    if (!on.some((t2) => t2.n && !t2.soft)) return terms([cut2[2], cut2[1], cut2[0]].join(" "), L9, { keys, branch }, all);
     const out = [...on], add = (ts2, soft) => {
       for (const t2 of ts2) if (t2.n && !out.some((x) => x.w === t2.w)) out.push({ ...t2, soft: soft || t2.soft, aside: true });
     };
@@ -17787,16 +18954,16 @@ function readAsk(q, { L: L9, en, programs, p, data }) {
   const deskOnly = Boolean((mail2 || atDesk) && all.some(desk));
   if (deskOnly) ts = only2(reach);
   else if (atDesk && focus) ts = [];
-  const shape = forms.find((f) => !f.way), shapeOnly = !ts.length && Boolean(shape) && !atDesk, number2 = wants.find(([, c]) => c.line);
+  const shape = forms.find((f) => !f.way), shapeOnly = !ts.length && Boolean(shape) && !atDesk, number3 = wants.find(([, c]) => c.line);
   if (shapeOnly) ts = only2([shape.is]);
-  else if (!ts.length && !forms.length && number2) ts = only2([{ test: (s) => valuesOf(number2[1], s, 1).some((x) => number2[2].includes(x)) }]);
+  else if (!ts.length && !forms.length && number3) ts = only2([{ test: (s) => valuesOf(number3[1], s, 1).some((x) => number3[2].includes(x)) }]);
   ts = ts.map((t2) => /^f-\d/i.test(t2.w) ? { ...t2, set: [...t2.set, L9.series], n: all.filter((l) => hit(l.low, [...t2.set, L9.series])).length } : t2);
   const coded = (t2) => /^d-[24]$/i.test(t2.w);
   if (!head4.includes(L9.visa) && focus && ts.some((t2) => t2.n && !t2.soft && !coded(t2))) ts = ts.filter((t2) => !coded(t2));
   else if (!head4.includes(L9.visa) && ts.some((t2) => t2.n && !t2.soft && t2.n <= W.rare && !coded(t2))) ts = ts.map((t2) => coded(t2) ? { ...t2, soft: true } : t2);
   if (ts.some((t2) => L9.fraud.test(t2.w))) forms = forms.filter((f) => f.aim || f.day || f.coin);
   if (ts.some((t2) => L9.fraud.test(t2.w))) ts = ts.map((t2) => L9.fraud.test(t2.w) ? { ...t2, soft: false, aside: false } : { ...t2, soft: true, aside: true });
-  const its = focus || (p && !L9.across.test(low) && fits(p) ? [p.id] : null);
+  const its = focus || (p && !L9.across.test(low) && fits2(p) ? [p.id] : null);
   if (its && L9.scholar.test(low) && !L9.gks.test(low) && !all.some((l) => l.least !== null && its.includes(l.it.program))) ts = ts.filter((t2) => !t2.grade && !/토픽|topik/i.test(t2.w));
   if (ts.length && ts.every((t2) => t2.soft)) ts = ts.map((t2) => ({ ...t2, soft: false }));
   const visa = told((s) => {
@@ -17815,7 +18982,7 @@ function readAsk(q, { L: L9, en, programs, p, data }) {
   const listAsk = L9.docs.test(low) && (!dated || L9.which.test(low)), papers = listAsk && !other && !L9.gks.test(low) && !forms.some((f) => f.aim) && ts.every((t2) => t2.soft || L9.docs.test(t2.w) || L9.whole.test(t2.w)) ? L9.forVisa.test(low) ? "visa" : "school" : "";
   const entries = dated || L9.opens.test(low) ? wants.filter(([k]) => k === "intake" || k === "entry") : [];
   const far = absent || L9.own.test(head4) ? [] : ts.filter((t2) => !t2.aside && L9.far.test(t2.w));
-  return { low, far, forms, dated, mixed: said === "both" || new Set((focus || []).map((id) => id.split("-")[0])).size > 1, focus, near: near3, absent, fits, overview: absent ? "" : overview, across: !focus && L9.across.test(low), ts, shapeOnly, desk: deskOnly ? desk : null, wants, entry: entries, due: papersDue ? due : null, codes, other, stay, studyVisa, grade: grades.length === 1 ? Number(grades[0]) : NaN, listAsk, papers };
+  return { low, far, forms, dated, mixed: said === "both" || new Set((focus || []).map((id) => id.split("-")[0])).size > 1, focus, near: near3, absent, fits: fits2, overview: absent ? "" : overview, across: !focus && L9.across.test(low), ts, shapeOnly, desk: deskOnly ? desk : null, wants, entry: entries, due: papersDue ? due : null, codes, other, stay, studyVisa, grade: grades.length === 1 ? Number(grades[0]) : NaN, listAsk, papers };
 }
 function goOf(it) {
   const sc = String(it.screen || "");
@@ -17828,7 +18995,7 @@ function goOf(it) {
 var PART = /-(apply|costs|scholarship)$|^docs-/;
 var show = ({ it, i, line, title, papers = null }, score) => ({ key: `${it.id}#${i}`, item: it.id, kind: it.kind, program: it.program, line, papers, title, score, checked: it.checked || "", src: it.source || "", go: goOf(it) });
 function scorer(ask, { L: L9, programs, p, rules, all }) {
-  const { low, forms, dated, focus, fits, across, ts, shapeOnly, desk, wants, codes, other, stay, grade: grade2, listAsk } = ask, N = all.length;
+  const { low, forms, dated, focus, fits: fits2, across, ts, shapeOnly, desk, wants, codes, other, stay, grade: grade2, listAsk } = ask, N = all.length;
   const turn = wants.find(([k]) => k === "round")?.[2] || [];
   const w = ts.map((t2) => (t2.n ? Math.log((N + 1) / (1 + t2.n)) : W.unknown) * (t2.aside ? t2.soft ? W.aside : W.before : t2.soft ? W.soft : 1)), sum = (on) => on.reduce((a, x, k) => a + (x && !ts[k].aside ? w[k] : 0), 0), total = sum(w) || 1;
   const hard = (on) => on.filter((x, k) => x && !ts[k].soft).length, core = (on) => on.filter((x, k) => x && !ts[k].soft && !ts[k].aside).length, need = ts.filter((t2) => !t2.soft && !t2.aside).length, known = ts.filter((t2) => t2.n && !t2.soft && !t2.aside).length;
@@ -17870,7 +19037,7 @@ function scorer(ask, { L: L9, programs, p, rules, all }) {
   for (const l of all) if (l.i !== "all") fullest.set(l.it.id, Math.max(fullest.get(l.it.id) || 0, core(either(l))));
   const when = L9.asks.filter((f) => f.day).at(-1), hasDay = (s) => when.is.test(s), dates = new Set(dated ? all.filter((l) => l.it.program && hasDay(l.low) && hard(seen.get(l)[0])).map((l) => l.it.program) : []);
   const visaLine = (it) => it.kind === "rule" || /^docs?-visa-/.test(it.id), visaOf = (it) => it.title.ko.match(/\((D-[24])/)?.[1];
-  const list = (l) => l.i === "all" && !(stay && visaLine(l.it)) && (ask.papers === "visa" ? visaLine(l.it) && (!visaAsk || visaOf(l.it) === visaAsk) : ask.papers === "school" && Boolean(l.it.program) && (focus ? focus.includes(l.it.program) : p && !across && fits(p) ? l.it.program === p.id : fits(programs.find((x) => x.id === l.it.program))));
+  const list = (l) => l.i === "all" && !(stay && visaLine(l.it)) && (ask.papers === "visa" ? visaLine(l.it) && (!visaAsk || visaOf(l.it) === visaAsk) : ask.papers === "school" && Boolean(l.it.program) && (focus ? focus.includes(l.it.program) : p && !across && fits2(p) ? l.it.program === p.id : fits2(programs.find((x) => x.id === l.it.program))));
   const askedOf = (part) => dated ? part.events.filter((e) => ts.some((t2) => !t2.aside && hit(e.s, t2.set))) : [];
   const gone = (l) => {
     const es = l.parts.flatMap(askedOf);
@@ -17879,7 +19046,7 @@ function scorer(ask, { L: L9, programs, p, rules, all }) {
   return { list, gone, score: (l) => {
     const { it, low: ll, lowTitle, about } = l;
     if (making && L9.name.test(ll) && L9.copy.test(ll)) return 0;
-    if (!focus && p && it.program && it.program !== p.id && !across && fits(p) && PART.test(it.id)) return 0;
+    if (!focus && p && it.program && it.program !== p.id && !across && fits2(p) && PART.test(it.id)) return 0;
     if (desk && !desk(l) || l.i === "all" && !listAsk || focus && it.program && !focus.includes(it.program) || (focus || ts.some((t2) => L9.age.test(t2.w))) && !gks && (dated || !L9.scholar.test(low)) && L9.gks.test(lowTitle)) return 0;
     if (ask.far.length && (it.program || dated && it.kind === "channel") && !ask.far.some((t2) => hit(ll, t2.set) || hit(lowTitle, t2.set) || L9.scholar.test(t2.w) && L9.gks.test(lowTitle))) return 0;
     if (making && ask.far.length && it.id.startsWith("doc-") && L9.copied.test(lowTitle)) return 0;
@@ -17913,9 +19080,9 @@ function scorer(ask, { L: L9, programs, p, rules, all }) {
     else if (l.origin) s *= W.originLine;
     const visa = visaOf(it), area = /-(local|metro)$/.test(it.id), owner = it.program ? programs.find((x) => x.id === it.program) : null;
     if (focus) s *= !it.program ? forVisa && visaLine(it) ? 1 : dated && !L9.forVisa.test(low) && visaLine(it) ? W.offVisa : W.offShared : W.focus * (focus.length > 1 && it.program === p?.id ? W.chosen : 1);
-    else if (it.program && p && !across && fits(p)) s *= it.program === p.id ? W.chosen : W.otherProgram;
+    else if (it.program && p && !across && fits2(p)) s *= it.program === p.id ? W.chosen : W.otherProgram;
     else if (it.kind === "rule" && (main || shapeOnly)) s *= !p ? W.moneyRule : fin && it.id === `rule-${fin.id}` ? W.myRule : visa === visaAsk ? area ? W.otherAreaRule : W.myVisaRule : 1;
-    if (!focus && owner && !fits(owner)) s *= W.otherLevel;
+    if (!focus && owner && !fits2(owner)) s *= W.otherLevel;
     if (!it.program && visa && visa !== (visaAsk || "D-2")) s *= visaAsk ? W.otherVisa : W.noVisa;
     if (area && !areaAsk && !programs.some((x) => it.id.endsWith(`-${x.region}`))) s *= W.noRegion;
     if (it.kind === "rule" && !main && !shapeOnly) s *= W.rule;
@@ -17948,9 +19115,20 @@ function scorer(ask, { L: L9, programs, p, rules, all }) {
   } };
 }
 function findEvidence(raw, o = {}) {
-  const en = o.lang === "en", L9 = en ? EN : KO, programs = o.programs || [], data = linesOf(o.now || /* @__PURE__ */ new Date(), en), all = data.lines;
-  const q = maskAsk(String(raw ?? "").trim().slice(0, 2e3)).replaceAll(MASK_TOKEN, L9.masked).slice(0, 500), chosen = programs.find((x) => x.id === o.target) || null;
-  const reply = (hits2, ids = []) => ({ q, hits: hits2, count: programs.length, focus: programs.filter((x) => ids.includes(x.id)).map((x) => fullName2(x, en)).join(", ") });
+  const en = o.lang === "en", { masked } = en ? EN : KO, typed2 = String(raw ?? "").trim().slice(0, 2e3).replace(/(^|[^а-яёөүa-z])([авекмнорстух])(?=[\s\-‑–]?\d{7,8}(?!\d))/gi, (m, a, c) => a + "ABEKMHOPCTYX"["авекмнорстух".indexOf(c.toLowerCase())]);
+  const q = maskAsk(typed2).replaceAll(MASK_TOKEN, masked).replaceAll((en ? KO : EN).masked, masked).slice(0, 500), ko = fromMongolian(q.replaceAll(masked, " "));
+  if (ko === null) return { ...search(q, o), q, mn: false };
+  const r = search(ko, { ...o, lang: "ko", names: o.lang });
+  if (!en) return { ...r, q, mn: true };
+  const lines3 = linesOf(o.now || /* @__PURE__ */ new Date(), true).lines;
+  return { ...r, q, mn: true, hits: r.hits.flatMap((h) => {
+    const l = lines3.find((x) => x.it.id === h.item && `${h.item}#${x.i}` === h.key);
+    return l ? [show(l, h.score)] : [];
+  }) };
+}
+function search(q, o) {
+  const en = o.lang === "en", L9 = en ? EN : KO, programs = o.programs || [], data = linesOf(o.now || /* @__PURE__ */ new Date(), en), all = data.lines, chosen = programs.find((x) => x.id === o.target) || null;
+  const reply = (hits2, ids = []) => ({ hits: hits2, count: programs.length, focus: programs.filter((x) => ids.includes(x.id)).map((x) => fullName2(x, (o.names || o.lang) === "en")).join(", ") });
   const ask = readAsk(q, { L: L9, en, programs, p: chosen, data }), { focus, ts } = ask, p = ask.near || chosen;
   const outside = all.find((l) => l.it.id === "help-programs" && l.i === 1), guide = ask.absent ? outside : null;
   const line = (id, i) => all.find((l) => l.it.id === id && l.i === i);
@@ -18257,13 +19435,13 @@ var inviting = 0;
 function inviteSoon() {
   clearTimeout(inviting);
   if (!me || me.sharing() !== null) return;
-  const page = S.page, on = (...pages) => S.page === page && pages.includes(page), open = (key) => STUDY_ON && !studyLocked() && studyProfile()[key] === null;
+  const page = S.page, on = (...pages) => S.page === page && pages.includes(page), open2 = (key) => STUDY_ON && !studyLocked() && studyProfile()[key] === null;
   inviting = setTimeout(() => {
     if (S.page !== page || document.hidden) return;
     me.invite({ lang: () => state.lang, foot: "mine", slots: {
       [SEATS.goal]: () => on("onboard", "today") && !state.primaryGoal,
-      [SEATS.topik]: () => open("topik") && (on("univ", "cond") || on("today") && state.primaryGoal === "study" && !studyProfile().target),
-      [SEATS.fundsWon]: () => on("cond") && open("fundsWon"),
+      [SEATS.topik]: () => open2("topik") && (on("univ", "cond") || on("today") && state.primaryGoal === "study" && !studyProfile().target),
+      [SEATS.fundsWon]: () => on("cond") && open2("fundsWon"),
       [SEATS.ladder]: () => on("ladder") && !handled.has("ladder"),
       [SEATS.results]: (day) => on("today") && CHANNEL_ON && !studyProfile().dates.some((d) => d.start === day && /^topik/.test(d.id)),
       // 소식에서 같은 발표일을 이미 넣으셨으면 달라지지 않는다
@@ -20684,17 +21862,23 @@ function findItems() {
 }
 var askRow = (raw) => [{ group: VT("nav.ask"), label: VT("find.ask", { q: raw }), icon: "ask", run: () => evidenceAsk(raw, true) }];
 function evNow() {
-  return S.ev && S.ev.owner === ownerKey() ? S.ev : null;
+  const ev = S.ev && S.ev.owner === ownerKey() ? S.ev : null;
+  if (ev && ev.lang !== state.lang) {
+    ev.lang = state.lang;
+    ev.asked = ev.asked.map((r) => r.mn ? evidenceOf(r.q) : r);
+  }
+  return ev;
 }
-function evidenceAsk(raw, open = false) {
+var evidenceOf = (q) => findEvidence(q, { lang: state.lang, programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), target: studyProfile().target, now: /* @__PURE__ */ new Date() });
+function evidenceAsk(raw, open2 = false) {
   const q = String(raw || "").trim();
   if (!q) {
     root.querySelector("#ev-q")?.focus();
     return;
   }
-  const r = findEvidence(q, { lang: state.lang, programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), target: studyProfile().target, now: /* @__PURE__ */ new Date() });
-  S.ev = { owner: ownerKey(), asked: [r, ...evNow()?.asked || []].slice(0, 20), cur: 0 };
-  if (open && S.page !== "ask") {
+  const r = evidenceOf(q);
+  S.ev = { owner: ownerKey(), lang: state.lang, asked: [r, ...evNow()?.asked || []].slice(0, 20), cur: 0 };
+  if (open2 && S.page !== "ask") {
     const b = navBtn("ask");
     run("askOpen", b || { dataset: { page: "ask" } });
   } else render(false);
