@@ -2449,8 +2449,8 @@ function swapAll(v, re, decide) {
   for (const [s, e, rep] of [...hits].reverse()) swapAt(v, s, e, rep);
   return hits.length;
 }
-function maskEach(lines4, hit, part) {
-  const views = lines4.map(maskView);
+function maskEach(lines3, hit2, part) {
+  const views = lines3.map(maskView);
   views.forEach((v, i) => {
     const above = i > 0 ? views[i - 1].q : "";
     const named = (at) => namedBefore(v.q.slice(0, at), above);
@@ -2459,12 +2459,12 @@ function maskEach(lines4, hit, part) {
       const found = swapAll(v, candidateRe(), (m) => {
         const [, letters, sep, digits2] = m, l = onlyLetters(letters), d = onlyDigits(digits2);
         const glued = l === letters && d === digits2, isNamed = named(m.index);
-        const take = () => [0, hit(l, d, original(m))];
+        const take = () => [0, hit2(l, d, original(m))];
         if (!isNamed && /[\t\v\f]/.test(v.kept.slice(m.index, m.index + letters.length + sep.length + 1))) return null;
         if (glued && !/\s/u.test(sep)) return take();
         if (glued && RD_UPPER_RE.test(l)) return isNamed || !dateLike(d) ? take() : null;
         return isNamed || birthLike(d) && !dateLike(d) ? take() : null;
-      }) + swapAll(v, afterLowerRe(), (m) => birthLike(m[2]) ? [0, hit(m[1], m[2], original(m))] : null) + swapAll(v, keyDigitsRe(), (m) => birthLike(m[2]) && !(dateLike(m[2]) && dateLike(/^[ \u00A0]*[\p{Pd}~][ \u00A0]*(\d{8})(?!\d)/u.exec(v.q.slice(m.index + m[0].length))?.[1] ?? "")) ? [m[1].length, hit("", m[2], m[2])] : null);
+      }) + swapAll(v, afterLowerRe(), (m) => birthLike(m[2]) ? [0, hit2(m[1], m[2], original(m))] : null) + swapAll(v, keyDigitsRe(), (m) => birthLike(m[2]) && !(dateLike(m[2]) && dateLike(/^[ \u00A0]*[\p{Pd}~][ \u00A0]*(\d{8})(?!\d)/u.exec(v.q.slice(m.index + m[0].length))?.[1] ?? "")) ? [m[1].length, hit2("", m[2], m[2])] : null);
       if (!found) break;
     }
   });
@@ -2512,7 +2512,7 @@ function maskEach(lines4, hit, part) {
     }
     for (const p of pieces) swapAt(views[p.j], p.from, p.to, part(views[p.j].kept.slice(p.from, p.to)));
   }
-  return views.map((v, i) => v.changed ? v.kept : String(lines4[i]));
+  return views.map((v, i) => v.changed ? v.kept : String(lines3[i]));
 }
 var TOKEN_RE = () => /⟦R(\d{1,3})⟧/g;
 var token = (n) => `⟦R${n}⟧`;
@@ -2520,9 +2520,9 @@ var SERVER_TOKEN = token(0);
 var LATIN_TO_CYR = { A: "А", B: "В", C: "С", E: "Е", H: "Н", K: "К", M: "М", O: "О", P: "Р", T: "Т", X: "Х", Y: "У" };
 var canonRd = (letters, digits2) => [...letters.toUpperCase()].map((c) => LATIN_TO_CYR[c] || c).join("") + digits2;
 var plainBrackets = (line) => String(line).replace(/⟦/g, "[").replace(/⟧/g, "]");
-function maskLines(lines4) {
+function maskLines(lines3) {
   const keys = [], slots = [];
-  const masked = maskEach(lines4.map(plainBrackets), (letters, digits2, whole) => {
+  const masked = maskEach(lines3.map(plainBrackets), (letters, digits2, whole) => {
     const key = canonRd(letters, digits2);
     let n = keys.indexOf(key) + 1;
     if (!n) {
@@ -2538,7 +2538,7 @@ function maskLines(lines4) {
   });
   return { lines: masked, slots };
 }
-var serverMask = (lines4) => maskEach(lines4, () => SERVER_TOKEN, () => SERVER_TOKEN);
+var serverMask = (lines3) => maskEach(lines3, () => SERVER_TOKEN, () => SERVER_TOKEN);
 var tokenRow = (text2) => [...String(text2 ?? "").matchAll(TOKEN_RE())].map((m) => m[0]);
 var sameTokens = (a, b) => {
   const x = tokenRow(a), y = tokenRow(b);
@@ -2663,27 +2663,27 @@ function dateParts(text2) {
 }
 function splitPasted(text2) {
   const raw = String(text2 ?? "").normalize("NFC").replace(/\r\n?/g, "\n");
-  const lines4 = raw.split("\n").map((l) => halfWidth(cellSpaces(l).replace(hiddenAll(), "")).replace(/\s+/g, " ").trim().normalize("NFC")).filter(Boolean);
-  if (!lines4.length) return { error: "empty", lines: [] };
-  if (lines4.length > MAX_LINES) return { error: "lines", lines: lines4 };
-  const sent = maskLines(lines4).lines;
-  if (sent.some((l) => chars(l) > MAX_LINE_CHARS)) return { error: "line", lines: lines4 };
+  const lines3 = raw.split("\n").map((l) => halfWidth(cellSpaces(l).replace(hiddenAll(), "")).replace(/\s+/g, " ").trim().normalize("NFC")).filter(Boolean);
+  if (!lines3.length) return { error: "empty", lines: [] };
+  if (lines3.length > MAX_LINES) return { error: "lines", lines: lines3 };
+  const sent = maskLines(lines3).lines;
+  if (sent.some((l) => chars(l) > MAX_LINE_CHARS)) return { error: "line", lines: lines3 };
   const total = sent.reduce((n, l) => n + chars(l), 0);
-  if (total > MAX_TOTAL_CHARS) return { error: "total", lines: lines4 };
-  if (total < MIN_TOTAL_CHARS) return { error: "short", lines: lines4 };
-  if (!mongolianEnough(sent)) return { error: "language", lines: lines4 };
-  return { error: null, lines: lines4 };
+  if (total > MAX_TOTAL_CHARS) return { error: "total", lines: lines3 };
+  if (total < MIN_TOTAL_CHARS) return { error: "short", lines: lines3 };
+  if (!mongolianEnough(sent)) return { error: "language", lines: lines3 };
+  return { error: null, lines: lines3 };
 }
-function mongolianEnough(lines4) {
-  const text2 = lines4.join(" ").replace(TOKEN_RE(), " ");
+function mongolianEnough(lines3) {
+  const text2 = lines3.join(" ").replace(TOKEN_RE(), " ");
   const letters = text2.match(/\p{L}/gu) || [];
   const cyr = text2.match(/\p{Script=Cyrillic}/gu) || [];
   return letters.length > 0 && cyr.length / letters.length >= MIN_CYRILLIC_SHARE;
 }
-function checkLines(lines4, bad) {
-  if (!Array.isArray(lines4) || !lines4.length || lines4.length > MAX_LINES) bad();
+function checkLines(lines3, bad) {
+  if (!Array.isArray(lines3) || !lines3.length || lines3.length > MAX_LINES) bad();
   let total = 0;
-  for (const line of lines4) {
+  for (const line of lines3) {
     if (typeof line !== "string" || !line || line !== line.trim() || line !== line.normalize("NFC") || line !== halfWidth(line) || /\s{2,}|\n/.test(line) || hasHidden(line)) bad();
     const n = chars(line);
     if (n > MAX_LINE_CHARS) bad();
@@ -2727,11 +2727,11 @@ function validateTranslateReply(data, count) {
   };
   replyHead(data, "translate", bad);
   if (data.status === "done" && data.lines.length !== count) bad();
-  const lines4 = data.lines.map((l, i) => {
+  const lines3 = data.lines.map((l, i) => {
     if (!exactKeys(l, ["i", "ko", "flag"]) || l.i !== i || typeof l.ko !== "string" || !l.ko || chars(l.ko) > MAX_OUT_CHARS || !FLAGS.includes(l.flag)) bad();
     return { i, ko: l.ko, flag: l.flag };
   });
-  return { status: data.status, remaining: data.remaining, prompt: data.prompt, lines: lines4 };
+  return { status: data.status, remaining: data.remaining, prompt: data.prompt, lines: lines3 };
 }
 function validateCheckReply(data, count) {
   const bad = () => {
@@ -2740,11 +2740,11 @@ function validateCheckReply(data, count) {
   replyHead(data, "check", bad);
   if (data.status === "done" && (data.lines.length !== count || typeof data.compared !== "boolean")) bad();
   const compared = data.status === "done" && data.compared === true;
-  const lines4 = data.lines.map((l, i) => {
+  const lines3 = data.lines.map((l, i) => {
     if (!exactKeys(l, ["i", "back", "verdict", "reason"]) || l.i !== i || typeof l.back !== "string" || !l.back || chars(l.back) > MAX_OUT_CHARS || !VERDICTS.includes(l.verdict) || !REASONS.includes(l.reason)) bad();
     return { i, back: l.back, verdict: compared ? l.verdict : "same", reason: compared ? l.reason : "none" };
   });
-  return { status: data.status, remaining: data.remaining, prompt: data.prompt, compared, lines: lines4 };
+  return { status: data.status, remaining: data.remaining, prompt: data.prompt, compared, lines: lines3 };
 }
 function draftRows(source, drafts, checks, slots, hidden) {
   return drafts.map((d, i) => {
@@ -7602,15 +7602,15 @@ function upcomingDates(posts, saved, now = /* @__PURE__ */ new Date()) {
   const rows = [];
   let missing = 0;
   for (const s of saved) {
-    const hit = findDate(posts, s.id);
-    if (!hit) {
+    const hit2 = findDate(posts, s.id);
+    if (!hit2) {
       missing++;
       continue;
     }
-    const d = hit.date, end = endDay(d);
+    const d = hit2.date, end = endDay(d);
     const changed = s.start !== d.start || s.end !== end ? { start: s.start, end: s.end } : null;
     const status = dateStatus(d, now);
-    rows.push({ ...hit, due: status.state === "before" ? d.start : dueDay(d), status, changed });
+    rows.push({ ...hit2, due: status.state === "before" ? d.start : dueDay(d), status, changed });
   }
   const byDue = (a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : 0;
   const gone = (r) => r.status.state === "past" || r.status.state === "cancelled";
@@ -7770,10 +7770,10 @@ function routes(profile2, programs, rules, now = /* @__PURE__ */ new Date()) {
 var POLICY = Object.freeze({
   status: "in-force",
   label: "시행 중",
-  checkedAt: "2026-12-02",
+  checkedAt: "2026-12-25",
   sources: Object.freeze([
     Object.freeze({ title: "Study in Korea 시간제 취업 안내", url: "https://www.studyinkorea.go.kr/ko/life/residenceAndStayInfo.do" }),
-    Object.freeze({ title: "하이코리아 체류민원 자격별 안내 매뉴얼 2026-11-16판", url: "https://www.hikorea.go.kr/board/BoardNtcDetailR.pt?BBS_SEQ=1&BBS_GB_CD=BS10&NTCCTT_SEQ=1062&page=1" }),
+    Object.freeze({ title: "하이코리아 체류민원 자격별 안내 매뉴얼 2026-12-04판", url: "https://www.hikorea.go.kr/board/BoardNtcDetailR.pt?BBS_SEQ=1&BBS_GB_CD=BS10&NTCCTT_SEQ=1062&page=1" }),
     // 법령 열람 기록 날짜는 docs/시즌1_이야기지도_20261104.md §11-4에 따른다.
     Object.freeze({ title: "출입국관리법 제20조 체류자격 외 활동", checkedAt: "2026-11-05", url: "https://www.law.go.kr/lsLinkProc.do?joNo=002000&lsClsCd=L&lsNm=%EC%B6%9C%EC%9E%85%EA%B5%AD%EA%B4%80%EB%A6%AC%EB%B2%95&mode=11" })
   ])
@@ -7784,7 +7784,7 @@ var ANNOUNCEMENT = Object.freeze({
   title: "시간제 취업 허가 기준 개편",
   announcedOn: "2026-10-07",
   effectiveOn: null,
-  checkedAt: "2026-12-02",
+  checkedAt: "2026-12-25",
   url: "https://www.moj.go.kr/bbs/moj/182/611170/artclView.do"
 });
 var CONDITIONS = Object.freeze([
@@ -7887,7 +7887,7 @@ var detailsByReason = {
 };
 var englishSources = {
   "Study in Korea 시간제 취업 안내": "Study in Korea part-time work guide",
-  "하이코리아 체류민원 자격별 안내 매뉴얼 2026-11-16판": "HiKorea residence manual (16 Nov 2026)",
+  "하이코리아 체류민원 자격별 안내 매뉴얼 2026-12-04판": "HiKorea residence manual (4 Dec 2026)",
   "출입국관리법 제20조 체류자격 외 활동": "Immigration Act, Article 20"
 };
 var englishConditions = [
@@ -8038,7 +8038,7 @@ function forYouLines(post2, view) {
     return [{ text: T2.L(`내 조건 4개 중 ${m.okCount}개 맞음. 「확인 필요」는 맞음으로 세지 않아요.`, `${m.okCount} of 4 conditions met. “To check” is not counted as met.`) }];
   }
   if (post2.forYou === "finance") {
-    const lines4 = [];
+    const lines3 = [];
     for (const [visa, name] of [["D-4", T2.L("어학연수(D-4)", "Language training (D-4)")], ["D-2", T2.L("유학(D-2)", "Study (D-2)")]]) {
       const parts2 = [["local", T2.L("지방 대학", "outside Seoul area")], ["metro", T2.L("수도권 대학", "Seoul area")]].map(([region, label2]) => {
         const r = financeRule(T2.rules, visa, region);
@@ -8046,14 +8046,14 @@ function forYouLines(post2, view) {
         const firm = r.inCurrentGuide === true && !r.stale;
         return firm ? `${label2} ${T2.won(r.won)}` : `${label2} ${T2.L("금액 확인 중(비교하지 않음)", "amount being confirmed (not compared)")}`;
       }).filter(Boolean);
-      if (parts2.length) lines4.push({ text: `${name}: ${parts2.join(", ")}` });
+      if (parts2.length) lines3.push({ text: `${name}: ${parts2.join(", ")}` });
     }
-    lines4.push(p.fundsWon === null || p.fundsWon === void 0 ? enter({ ko: "준비한 돈", en: "your funds" }) : { text: T2.L(`내 값: ${T2.won(p.fundsWon)}`, `Yours: ${T2.won(p.fundsWon)}`) });
+    lines3.push(p.fundsWon === null || p.fundsWon === void 0 ? enter({ ko: "준비한 돈", en: "your funds" }) : { text: T2.L(`내 값: ${T2.won(p.fundsWon)}`, `Yours: ${T2.won(p.fundsWon)}`) });
     const proof = proofRule(T2.rules, "D-2");
-    if (proof) lines4.push({ text: T2.L(`잔고 증명서는 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받고, 그 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `The balance certificate must be issued within ${proof.issuedWithinDays} days of the visa application, and the amount kept for at least ${proof.heldDays} days.`) });
+    if (proof) lines3.push({ text: T2.L(`잔고 증명서는 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받고, 그 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `The balance certificate must be issued within ${proof.issuedWithinDays} days of the visa application, and the amount kept for at least ${proof.heldDays} days.`) });
     const waiver = announcedRules(T2.rules, "finance-waiver")[0];
-    if (waiver) lines4.push({ text: T2.L(`계획 발표: TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시행일은 정해지지 않아 대조에 쓰지 않았어요.`, `Announced plan: waiving this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set, so it is not used here.`), plan: true });
-    return lines4;
+    if (waiver) lines3.push({ text: T2.L(`계획 발표: TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시행일은 정해지지 않아 대조에 쓰지 않았어요.`, `Announced plan: waiving this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set, so it is not used here.`), plan: true });
+    return lines3;
   }
   if (post2.forYou === "gksGrade") {
     const c = post2.criteria;
@@ -8075,17 +8075,17 @@ function forYouLines(post2, view) {
       });
     }
     rows.sort((x, y) => x.end < y.end ? -1 : x.end > y.end ? 1 : 0);
-    const lines4 = rows.length ? [{ text: T2.L("지금 목록의 접수 가운데 마감 전에 성적이 나오는 곳이에요.", "Listed applications that close after these results come out:"), lead: true }, ...rows.map((r) => ({ text: r.text }))] : [{ text: T2.L("지금 목록에는 이 성적 발표 뒤에 마감하는 접수가 없어요.", "No listed application closes after these results.") }];
-    lines4.push({ text: T2.L("성적표를 언제까지 내야 하는지는 과정마다 달라요. 요강에서 확인하세요.", "Each program sets its own deadline for score reports. Check the guide.") });
-    return lines4;
+    const lines3 = rows.length ? [{ text: T2.L("지금 목록의 접수 가운데 마감 전에 성적이 나오는 곳이에요.", "Listed applications that close after these results come out:"), lead: true }, ...rows.map((r) => ({ text: r.text }))] : [{ text: T2.L("지금 목록에는 이 성적 발표 뒤에 마감하는 접수가 없어요.", "No listed application closes after these results.") }];
+    lines3.push({ text: T2.L("성적표를 언제까지 내야 하는지는 과정마다 달라요. 요강에서 확인하세요.", "Each program sets its own deadline for score reports. Check the guide.") });
+    return lines3;
   }
   return [];
 }
 function forYouCard(post2, T2) {
-  const lines4 = forYouLines(post2, { T: T2 }).filter((l) => T2.condOn || !l.cond);
-  if (!lines4.length) return "";
-  const cond2 = T2.condOn && lines4.some((l) => l.cond) ? `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건 넣기", "Enter my conditions")}${NEXT}</button>` : "";
-  return `<section class="sx-card butter sx-foryou"><p class="sx-k">${T2.L("내게 해당되나요?", "Does this apply to me?")}</p>${lines4.filter((l) => l.lead).map((l) => `<p class="sx-fy-lead">${esc5(l.text)}</p>`).join("")}<ul>${lines4.filter((l) => !l.lead).map((l) => `<li${l.plan ? ' class="is-plan"' : ""}>${esc5(l.text)}</li>`).join("")}</ul>${cond2}${post2.programId ? `<button type="button" class="sx-link" data-action="univOpen" data-id="${esc5(post2.programId)}">${T2.L("과정 자세히 보기", "See program details")}${NEXT}</button>` : ""}${promise(T2)}</section>`;
+  const lines3 = forYouLines(post2, { T: T2 }).filter((l) => T2.condOn || !l.cond);
+  if (!lines3.length) return "";
+  const cond2 = T2.condOn && lines3.some((l) => l.cond) ? `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건 넣기", "Enter my conditions")}${NEXT}</button>` : "";
+  return `<section class="sx-card butter sx-foryou"><p class="sx-k">${T2.L("내게 해당되나요?", "Does this apply to me?")}</p>${lines3.filter((l) => l.lead).map((l) => `<p class="sx-fy-lead">${esc5(l.text)}</p>`).join("")}<ul>${lines3.filter((l) => !l.lead).map((l) => `<li${l.plan ? ' class="is-plan"' : ""}>${esc5(l.text)}</li>`).join("")}</ul>${cond2}${post2.programId ? `<button type="button" class="sx-link" data-action="univOpen" data-id="${esc5(post2.programId)}">${T2.L("과정 자세히 보기", "See program details")}${NEXT}</button>` : ""}${promise(T2)}</section>`;
 }
 function dateRow(post2, d, T2, saved) {
   const st = dateStatus(d, T2.now), left = leftText(st, T2), on = saved.some((s) => s.id === d.id);
@@ -9698,8 +9698,8 @@ ${both(en, M.fine, "p", "sx-fine")}</div>`;
 }
 var leftLine = (tr, en) => Number.isInteger(tr.remaining) && tr.remaining > 0 ? both(en, [`오늘 ${tr.remaining}장 더 만들 수 있어요.`, `${tr.remaining} left today.`, `Өнөөдөр дахиад ${tr.remaining} хуудас гаргаж болно.`], "p", "sx-fine") : "";
 function countText(text2, en) {
-  const lines4 = String(text2 || "").split(/\r\n?|\n/).filter((l) => l.trim()).length, n = [...String(text2 || "")].length;
-  return en ? `${lines4} lines · ${n.toLocaleString("en-US")} / ${MAX_TOTAL_CHARS.toLocaleString("en-US")} characters` : `${lines4}줄 · ${n.toLocaleString("ko-KR")} / ${MAX_TOTAL_CHARS.toLocaleString("ko-KR")}자`;
+  const lines3 = String(text2 || "").split(/\r\n?|\n/).filter((l) => l.trim()).length, n = [...String(text2 || "")].length;
+  return en ? `${lines3} lines · ${n.toLocaleString("en-US")} / ${MAX_TOTAL_CHARS.toLocaleString("en-US")} characters` : `${lines3}줄 · ${n.toLocaleString("ko-KR")} / ${MAX_TOTAL_CHARS.toLocaleString("ko-KR")}자`;
 }
 function renderDraft(tr, en, rules) {
   const P = (a) => pick3(en, a), L9 = (ko, e) => en ? e : ko;
@@ -9808,9 +9808,9 @@ function checkDocCheckOutput(out, docId, count) {
   const found = [];
   for (const [i, entry2] of out.items.entries()) {
     if (!exactKeys3(entry2, ["key", "lines"]) || entry2.key !== items[i].key) return null;
-    const lines4 = foundLines(entry2.lines, count);
-    if (!lines4) return null;
-    found.push({ key: entry2.key, lines: lines4 });
+    const lines3 = foundLines(entry2.lines, count);
+    if (!lines3) return null;
+    found.push({ key: entry2.key, lines: lines3 });
   }
   return found;
 }
@@ -11982,8 +11982,8 @@ function rowValue(T2, r) {
     const t2 = leftText2(T2, r.left);
     return { show: t2.big + t2.small, say: t2.say };
   }
-  const h = hoursText(r.halves), show = r.cap === null ? hoursUnit(T2, h) : T2.L(`${h} / ${r.cap}시간`, `${h} / ${r.cap} h`);
-  return { show, say: show };
+  const h = hoursText(r.halves), show2 = r.cap === null ? hoursUnit(T2, h) : T2.L(`${h} / ${r.cap}시간`, `${h} / ${r.cap} h`);
+  return { show: show2, say: show2 };
 }
 function heroSub(T2, r) {
   if (r.kind === "work") {
@@ -15264,11 +15264,11 @@ function programDetail(program, T2) {
     state: T2.pair(STATUS[i.status]),
     mnt: i.key === "finance" && i.need !== null ? T2.mnt(i.need) : ""
   }));
-  const lines4 = [{ key: "tuition", label: t2(program.level === "language" ? "cost.tuitionLang" : "cost.tuition"), won: cost.tuition }];
-  lines4.push({ key: "dorm", label: t2("cost.dorm"), sub: cost.dorm !== null && program.dormLabel ? tidy(T2.pick(program.dormLabel)) : "", won: cost.dorm });
-  lines4.push({ key: "living", label: t2("cost.living"), sub: "", won: cost.living });
-  for (const o of cost.oneTimeCosts) lines4.push({ key: `once-${o.kind}`, label: tidy(T2.pick(o.label)), sub: "", won: annualizeWon(o.won, o.period) });
-  if (cost.scholarship) lines4.push({ key: "scholarship", label: t2("cost.scholar"), sub: "", won: -cost.scholarship });
+  const lines3 = [{ key: "tuition", label: t2(program.level === "language" ? "cost.tuitionLang" : "cost.tuition"), won: cost.tuition }];
+  lines3.push({ key: "dorm", label: t2("cost.dorm"), sub: cost.dorm !== null && program.dormLabel ? tidy(T2.pick(program.dormLabel)) : "", won: cost.dorm });
+  lines3.push({ key: "living", label: t2("cost.living"), sub: "", won: cost.living });
+  for (const o of cost.oneTimeCosts) lines3.push({ key: `once-${o.kind}`, label: tidy(T2.pick(o.label)), sub: "", won: annualizeWon(o.won, o.period) });
+  if (cost.scholarship) lines3.push({ key: "scholarship", label: t2("cost.scholar"), sub: "", won: -cost.scholarship });
   const names = cost.missing.map((k) => t2(`cost.${k}Name`));
   const missing = !names.length ? "" : t2("cost.missing", { what: names.length === 2 ? t2("cost.and", { a: names[0], b: names[1] }) : names[0] });
   const rounds = applyRoundsOf(program).map(([a, b], i, all) => ({
@@ -15296,7 +15296,7 @@ function programDetail(program, T2) {
     match,
     fit,
     say: fitSay(match, program, T2),
-    cost: { lines: lines4, total: cost.knownFirstYearWon, totalText: T2.won(cost.knownFirstYearWon), mnt: T2.mnt(cost.knownFirstYearWon), missing, next: cost.nextLevel },
+    cost: { lines: lines3, total: cost.knownFirstYearWon, totalText: T2.won(cost.knownFirstYearWon), mnt: T2.mnt(cost.knownFirstYearWon), missing, next: cost.nextLevel },
     rounds,
     scholar,
     acc,
@@ -15502,9 +15502,9 @@ function jobName(job, T2) {
   for (let m; m = title.match(/^\[([^\]]+)\]\s*/); ) {
     const k = m[1].trim();
     title = title.slice(m[0].length);
-    const hit = Object.hasOwn(CO, k) ? CO[k] : null;
-    if (hit && !co) co = T2.pair(hit);
-    else tags.push(hit ? T2.pair(hit) : k);
+    const hit2 = Object.hasOwn(CO, k) ? CO[k] : null;
+    if (hit2 && !co) co = T2.pair(hit2);
+    else tags.push(hit2 ? T2.pair(hit2) : k);
   }
   const base = co || companyName(s.company, T2);
   const both3 = title.match(/^(.*?)\s*\(([^()]*[가-힣][^()]*)\)\s*$/);
@@ -15881,8 +15881,9 @@ function evidenceHtml(V, ev) {
       return `<p class="who">${esc18(h.title)}${h.checked ? `, ${esc18(t2("checked", { date: V.T.md(h.checked) }))}` : ""}</p>${src || app ? `<p class="go">${src}${app}</p>` : ""}`;
     };
     const gloss2 = (s) => /TOPIK/.test(s) ? `<p class="note gloss">${esc18(t2("q.topik"))}</p>` : "";
+    const said = (h) => h.papers ? `<dl class="dl">${h.papers.map((g) => `<div><dt class="ln">${esc18(g.when)}</dt>${g.names.map((n) => `<dd>${esc18(n)}</dd>`).join("")}</div>`).join("")}</dl>` : `<p class="ln">${esc18(h.line)}</p>`;
     const [first, ...rest] = r.hits;
-    const lead = first ? `<div class="lead-hit"><small>${esc18(t2(first.program ? "q.inGuide" : "q.inNotice"))}</small><p class="ln">${esc18(first.line)}</p>${gloss2(first.line)}${meta(first, true)}</div>` : `<p class="miss">${esc18(t2("q.none"))}</p>`;
+    const lead = first ? `<div class="lead-hit"><small>${esc18(t2(first.program ? "q.inGuide" : "q.inNotice"))}</small>${said(first)}${gloss2(first.line)}${meta(first, true)}</div>` : `<p class="miss">${esc18(t2("q.none"))}</p>`;
     const more = rest.length ? `<details class="more-hits" data-fold="ev-more"><summary>${ico("chev")}<span>${esc18(t2("q.more", { n: rest.length }))}</span></summary><ol class="hits">${rest.map((h) => `<li><p class="ln">${esc18(h.line)}</p>${meta(h, false)}</li>`).join("")}</ol></details>` : "";
     answer = `<article class="ans" aria-label="${esc18(t2("q.count", { n: r.hits.length }))}">${lead}${more}<p class="note">${esc18(t2("q.promise"))}</p><p class="note">${esc18(t2("q.ai"))}</p></article>`;
   }
@@ -16453,45 +16454,530 @@ function createHands(opts) {
 
 // experiences/path-app/evidence.mjs
 var tidy2 = (s) => String(s ?? "").replace(/\s·\s/g, ", ");
+var W = {
+  soft: 0.6,
+  aside: 0.3,
+  before: 0.7,
+  unknown: 2.5,
+  reach: 0.34,
+  // 흔한 말, 딴 문장의 말, 같은 문장에 먼저 적은 사정, 자료에 없는 낱말, 주제어를 적어도 이만큼은 덮어야 답이다
+  line: 0.7,
+  title: 0.45,
+  titled: 0.75,
+  label: 1.15,
+  adjacent: 1.15,
+  cover: 0.3,
+  length: 0.2,
+  // 같은 줄의 딴 문장, 제목, 주제를 모두 담은 글의 제목, 「면접:」 같은 이름표, 이어진 두 낱말, 덮은 몫, 긴 문장
+  notList: 0.7,
+  noShape: 0.45,
+  noSureShape: 0.3,
+  shapeLine: 0.7,
+  // 묻는 꼴이 없는 문장, 걸리는 날을 물었는데 날수가 없는 문장, 꼴이 딴 문장에 있는 줄
+  past: 0.7,
+  ended: 0.95,
+  pastPost: 0.7,
+  closedPost: 0.85,
+  noDate: 0.6,
+  otherEvent: 0.6,
+  otherPart: 0.75,
+  otherLabel: 0.85,
+  // 날짜를 물었을 때: 지난 문장, 「끝났어요」라고 알리는 문장, 다 지난 글, 끝난 접수 글, 그 과정에 날짜가 적힌 줄이 따로 있는데 날짜가 없는 줄, 딴 일의 날짜, 물은 일이 줄의 딴 문장에 있을 때, 「면접:」처럼 딴 일의 이름표가 붙은 문장
+  eventLine: 0.85,
+  nameLine: 0.55,
+  headLine: 0.65,
+  originLine: 0.4,
+  repeated: 0.7,
+  order: 0.06,
+  missing: 0.75,
+  key: 0.7,
+  // 날짜를 묻지 않았을 때 소식의 날짜 줄(「…제출 마감: 12-29」), 서류 이름 줄, 글 제목 줄, 출처 줄, 되풀이 문장, 글의 뒤 줄, 같은 글의 딴 줄보다 주제어를 덜 담은 줄, 가장 드문 주제어(rare 이하)가 빠진 줄
+  focus: 2,
+  offShared: 0.7,
+  offVisa: 0.55,
+  chosen: 1.4,
+  otherProgram: 0.4,
+  grad: 0.85,
+  otherLevel: 0.5,
+  // 이름을 댄 과정(딴 과정의 줄은 아예 뺀다), 과정과 상관없는 글, 비자라는 말 없이 날짜를 물었을 때 비자 서류의 기한, 고른 과정, 고르지 않은 과정, 단계(어학당, 학부)가 다른 과정
+  news: 0.8,
+  help: 0.5,
+  rule: 0.5,
+  moneyRule: 1.2,
+  myRule: 1.8,
+  myVisaRule: 1.3,
+  otherAreaRule: 0.8,
+  noRegion: 0.8,
+  noVisa: 0.95,
+  // 소식, 도움말, 잔고 규칙(주제가 아닐 때, 과정을 안 골랐을 때, 고른 과정의 것, 같은 비자의 것, 딴 지역 것, 지역을 말하지 않았을 때 PATH 대학이 없는 지역 것, 비자를 말하지 않았을 때 D-4의 것)
+  listed: 1.25,
+  doc: 0.8,
+  notPaper: 0.5,
+  rare: 20,
+  notVisa: 0.4,
+  otherVisa: 0.6,
+  otherScope: 0.65,
+  noName: 0.5,
+  blank: 0.6,
+  // 서류 이름을 모은 줄, 이름을 대지 않은 서류, 서류 물음이 아닐 때의 서류(이만큼 드문 낱말로 그 비자 서류를 댔으면 깎지 않는다), 비자를 물었을 때 대학에 내는 서류, 딴 비자, 묻지 않은 갈래(GKS, F 계열), 콕 집은 이름이 없는 줄, 고르지 않은 과정의 「알 수 없어요」
+  cond: 1.35,
+  offCond: 0.3,
+  noCond: 0.8,
+  // 콕 집은 조건이 줄에 맞을 때, 어긋날 때, 줄에 안 적혔을 때
+  theme: 0.8,
+  docTheme: 0.3,
+  floor: 0.4,
+  ratio: 0.45,
+  ownRatio: 0.3
+  // 글의 주제가 물음의 주제일 때, 서류에서 같을 때, 첫 답이 넘어야 할 점수, 첫 답에 견준 나머지 답의 문턱, 고른 과정의 줄에 남겨 주는 문턱
+};
+var MONTH = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
+var UNI_KO = "서울|서울예|서울예술|한국예술종합|서울시립|시립|서울과학기술|서울과기|서울교육|서울교|서울여자|서울여|남서울|고려|연세|성균관|한양|경희|중앙|이화여자|이화여|서강|건국|동국|홍익|국민|숭실|세종|단국|가천|가톨릭|광운|명지|상명|삼육|서경|한성|성신여자|성신여|덕성여자|덕성여|동덕여자|동덕여|숙명여자|숙명여|한국외국어|한국외|부산외국어|부산외|인하|아주|인천|경기|안양|평택|한경|강남|용인|수원|성결|협성|신한|한신|대진|차의과학|을지|강원|강릉원주|한림|상지|한라|경동|충남|충북|공주|한밭|대전|한남|배재|목원|우송|건양|중부|청주|서원|극동|유원|중원|호서|순천향|선문|백석|나사렛|한서|한국교통|교통|한국교원|교원|부산|부경|동아|동의|동서|신라|고신|동명|경성|한국해양|해양|경남|경상국립|창원|인제|가야|영산|울산|경북|대구|대구가톨릭|대구한의|계명|영남|안동|금오공과|금오공|동양|위덕|경일|경운|김천|경주|전남|광주|광주여자|광주여|조선|호남|남부|동신|초당|세한|순천|목포|여수|군산|우석|호원|예원예술|한일장신|예수|군장|제주|한국체육|한체|한국항공|항공|한국공학|한국기술교육|유한|부천|안산|영진전문";
+var UNI_EN = "seoul|korea|yonsei|hanyang|sogang|ewha|konkuk|sungkyunkwan|inha|ajou|dongguk|hongik|kookmin|kyungpook|gyeongbuk|chonnam|jeonnam|chungnam|chungbuk|sunmoon|woosuk|woosong|keimyung|yeungnam|busan|pusan|pukyong|kyung ?hee|chung-?ang|hankuk|sejong|soongsil|gachon|kangwon|gangwon|jeju|incheon|ulsan|daegu|daejeon|gwangju|dong-?a|dankook|hallym|sookmyung|sangmyung|myongji|kwangwoon|sahmyook|catholic|changwon|chosun|honam|hannam|pai ?chai|kunsan|gunsan|mokpo|howon|gyeongsang|hansung|seokyeong|sungshin|duksung|dongduk|sunchon|soonchunhyang|kyonggi|suwon|yongin|andong|kongju|hanbat|hanshin|hoseo|baekseok";
+var unless = (re, change) => [/^[^]+$/, (s) => re.test(s) ? s : change(s)];
+var within = (other, change) => (s) => {
+  const own = other.test(s) ? s.match(/^[^.?!]*/)[0] : s;
+  return change(own) + s.slice(own.length);
+};
+var OTHER_KO = /(GKS|정부\s*초청|알바|아르바이트|시간제|취업|취직|구직|일자리|회사|인턴|교환\s*학생|봉사)|비자|사증|KVAC|체류|허가|연장|외국인\s*등록|등록증|(?:토픽|TOPIK|시험)(?!\s*(?:시험)?\s*(?:을|를|이|가|은|는|도)?\s*(?:[1-6일이삼사오육]\s*급|급수|점수|성적|없|있|안\s|못\s))|장학|기숙사|생활관|보험|통장|계좌|예약|여권|지원금|수강|휴학|복학|자퇴|전과|환불|유심|휴대폰|핸드폰/i;
+var OWN_KO = /원서|입학|모집|편입|대학|학부(?!모)|어학당|[가-힣]대(?=$|[^가-힣]|는|은|가|이|에|도|의|를|을|랑|로|학교)|등록금|학비|수업료|전형/;
+var OTHER_EN = /\b(?:(gks|jobs?|part-time|internships?|exchange|volunteer\w*|(?<!\b(?:does|do|it|process|applications?|that|this) )work(?:ing)?)|visas?|d-?\d+|kvac|dorm\w*|housing|scholarships?|topik(?! ?(?:level |grade )?\d)|permits?|permission|cards?|arc|insurance|passports?|hikorea|exten(?:d|sion)\w*|bank|accounts?|exams?|tests?|transfer\w*|(?:appl(?:y|ying|ied)|applications?)(?: (?:is|are))?(?: due)? for (?:an? |the |my |your |our |his |her |their )?(?!undergrad|bachelor|universit|college|school|program|course|class|degree|admission|enrol|intake|entry|semester|term|year|spring|summer|fall|autumn|winter|march|june|september|december|next|this|20\d\d|first|second|third|round|language|korean?|jbnu|jeonbuk|jeonju|wonkwang|wku|jj|it\b|both|two|three|more|another|other|any|all|one|many|several|different|multiple|private|national|public|foreign|international|freshm|new|stud|institute|major|master|ph|graduate|online|free|son|daughter|child|kid|brother|sister|friend|a\b)[a-z]+)\b/i;
+var OWN_EN = /\b(?:universit\w*|colleges?|schools?|undergrad\w*|admissions?|enrol\w*|jbnu|jeonbuk|jeonju|wonkwang|wku|jj|language (?:course|program|cent)\w*|korean (?:course|class|program)\w*|tuition|semester|intake|freshm\w+)\b/i;
+var onUni = (other, own, mine2, rules, rest) => [/^[^]+$/, (text2) => {
+  const runs = [];
+  let by = 0;
+  for (const s of text2.split(/(?<=[?？!\n]|\.(?!\d)|[가-힣]데,?\s|,\s)/)) {
+    const m = s.match(other);
+    by = m ? m[1] ? 2 : 1 : own.test(s) || by === 1 && mine2.test(s) ? 0 : by;
+    if (runs.length && !runs.at(-1)[0] === !by) runs.at(-1)[1] += s;
+    else runs.push([by, s]);
+  }
+  return runs.map(([away, s]) => (away ? rest : rules).reduce((x, [re, to]) => x.replace(re, to), s)).join("");
+}];
+var ANY_KO = [
+  // 흔한 맞춤법: 「신청햇어요」, 「어떡해 준비해요」
+  [/(?<!무)[햇냇봣왓갓잇엇앗겟됫렷쳣졋](?=어|습|는|나|던|다)/g, (c) => String.fromCharCode(c.charCodeAt(0) + 1)],
+  [/됬/g, "됐"],
+  [/언재/g, "언제"],
+  [/[몆몃]/g, "몇"],
+  [/몇\s?칠|몇일/g, "며칠"],
+  [/(이내|안에?|된|뗀|받은|발급한)\s*[꺼거](?=이?[여어]야)이?[여어]야/g, "$1 것이어야"],
+  [/어떡해|어떻해|어떻케|어떠케|어떻개|어떡게/g, "어떻게"],
+  [/어(떡|떻)하/g, "어떻게 하"],
+  [/(?<![가-힣])머(?=\s|예요|에요|가\s|를\s|해|내)/g, "뭐"],
+  // 「아직 안 늦었나요?」, 「며칠 남았어요?」, 「기간 지났나요?」는 언제까지인지 묻는 말이다
+  unless(/비자[^.?!]*(결과|심사|발급|기간)|체류|유효|만료|여권|보험|(수업|학교|시험|면접|비행기)(에|시간에)?\s*늦|야\s*안\s*늦/, (s) => s.replace(/((하|내)기(에|엔)?(는)?|해도|내도|넣어도|하면|내면)?\s*((이미|벌써|너무|아직|혹시|좀|많이)\s*)*(안\s*늦(었|은|나|겠|어)|늦지(는|도)?\s*않|늦었|늦은\s*(거|건|것|편)|늦나요|늦은가요)(?!는데|지만|으면|다면|고|으니|어서|어도)[가-힣]*(\s*(거|건|것)[가-힣]*)?/g, " 언제까지예요 ").replace(/(며칠|얼마나?|몇\s*(주|달|개월))\s*((이나|정도|더)\s*)*남[가-힣]*/g, " 언제까지예요 ").replace(/(날짜|기간|기한|마감일?)(이|가|은|는|을|를)?\s*((이미|벌써|혹시|아직)\s*)*(안\s*)?(지났|끝났|놓쳤)(?!는데|지만|으면|다면|고|으니|어서|어도)[가-힣]*/g, " 언제까지예요 ")),
+  [/(어디(에다?|로|다)?|누구(에게|한테))\s*(물어|문의|연락|전화)[가-힣]*(\s*(봐|보|해|하|돼|되)[가-힣]*)?/g, "문의처 알려 주세요"],
+  [/한국어\s*능력\s*시험(\s*\(?\s*(TOPIK|토픽)\s*\)?)?/gi, "토픽"],
+  // 「기숙사 신청했는데 결과 언제 나와요?」는 기숙사의 결과를 묻는 말이다. 앞말에 적은 일을 묻는 말로 잇는다
+  [/((?:비자|체류기간|체류)\s*연장|비자|사증|외국인\s*등록증?|GKS|(?:정부\s*초청\s*)?장학금|기숙사|생활관|토픽|TOPIK|한국어능력시험|[가-힣]*보험|통장|여권|유심|휴학|환불|알바|아르바이트|인턴|취업|교환\s*학생|편입|대학원)(?:을|를|은|는|에)?\s*(?:[^.?!]{0,14}\s)?(?:신청|접수|지원|시험|응시|면접)?(?:을|를|은|는)?\s*(?:했|냈|넣었|봤|쳤|해\s*놨|해\s*뒀)(?:는데|어요|습니다|고|음)(?:요)?[,.!]*\s*(?=(?:그럼\s*|그런데\s*|혹시\s*|근데\s*)?(?:결과|발표|합격|승인|허가|배정|선발|(?:언제|며칠|얼마나)[^.?!]{0,8}(?:나와|나오|걸려|걸리|받)))/gi, "$1 "],
+  [/(한국\s*)?(국비|국가)\s*(장학|유학)(금|생)?|(한국\s*)?정부\s*장학(금|생)?/g, " 정부 초청 장학금 "],
+  [/[^.?!]*(GKS|정부\s*초청)[^]*/gi, within(/떨어|탈락|못\s*붙|[가-힣]대(학교)?(?!학?원)|어학당|기숙사|비자/, (s) => (/언제|기간|마감|몇\s*월|며칠|일정|날짜/.test(s) ? s.replace(/(신청|지원|모집)(을|를|은|는|이|가)?(?!서|자|금|대상|조건|자격)/g, " 접수 ") : s).replace(/(혜택|(뭐|뭘|무엇을?)\s*(주|줘|받)|돈[^.?!]{0,8}얼마|얼마[^.?!]{0,8}(주|줘|받))[가-힣]*|(?<=(GKS|장학(금|생)))(이|가|은|는)?\s*(뭐|무엇|뭔|무슨\s*장학금)([예에]요|이에요|인가요?|가요?|죠|지|야)/g, " 생활비 얼마 받아요").replace(/어떻게\s*(받|신청|지원|해|하)[가-힣]*|(신청|지원)\s*(어떻게|방법)[가-힣\s]*/g, "지원 조건").replace(/^(?![^]*(항공|비행기|생활비|등록금|보험|용돈))[^]*$/, (x) => x.replace(/(누가|외국인도|몽골\s*(사람|학생)도|저도|나도)?\s*(받을|지원할|신청할)\s*수\s*있[가-힣]*/g, " 지원 조건")))],
+  unless(/연장|변경|바꾸|바꿔|갱신|거절|떨어|취업|구직|졸업|D-?10|[EFH]-?\d|관광|가족|초청|결혼/i, (s) => s.replace(/(유학|학생|어학연수|연수|한국)?\s*(D-?[24](?:-\d)?)?\s*비자(는|를|을|가)?\s*((신청|발급|받는|준비)(은|는|을)?\s*)?(어떻게(?!\s*(확인|조회|알|됐|되었|나오))|방법|절차|순서)\s*(신청|받|해|하|발급|내|준비|돼|되)?[가-힣\s]*/gi, (m, a, code) => code ? ` ${code} 비자 신청 서류 뭐 내요` : /어학|연수/.test(a || "") ? " D-4 비자 신청 서류 뭐 내요" : " 비자 어디서 신청해요")),
+  [/비자(를|을)?\s*(신청|발급|준비|받)[가-힣]*\s*(때|데|려면)(는|에)?\s*(뭐|뭘|무엇|무얼)[^.?!]*/g, "비자 신청할 때 무슨 서류 내요"],
+  [/(식당|편의점|카페|커피숍|빵집|마트|가게|호텔)(에서|에)?\s*((알바|아르바이트)(를|을)?|일)(?=\s*(을|를|하|해|할|돼|되|가능|구))/g, "아르바이트 "],
+  unless(/장학|기숙사|생활관|학비|등록금|수업료/, (s) => s.replace(/(?<![가-힣])((제일|가장|더)\s*)?(싼|저렴한|좋은|유명한|쉬운)\s*(대학교?|학교|어학당)[^.?!]*|학교\s*추천[가-힣\s]*|(어느|어떤)\s*(대학교?|학교)(가|이)\s*((제일|가장|더)\s*)?(좋|싸|쉬|저렴|유명)[가-힣]*/g, (m) => /어학당/.test(m) ? "어학당 추천해 주세요" : "대학 추천해 주세요")),
+  // 「어디가 더 싸요?」, 「비싸요?」는 얼마인지 묻는 말이다
+  unless(/원룸|자취|보증금|월세|전세|(?<![가-힣])(방|집)(을|를|이|도|은)?\s|짐/, (s) => s.replace(/(?<![가-힣])((더|제일|가장|훨씬|좀|덜|많이|너무)\s*)*(비싸|비싼|싼|저렴|싸(?=요|나|지|죠|게|고|냐|\s|[?？]|$))[가-힣]*(\s*(데|곳|거|것|쪽|편)(?![가-힣]{3})[가-힣]*)?/g, " 얼마예요 ")),
+  [/장학금(을|를)?\s*(제일|가장)?\s*많이\s*(주|줘)[가-힣]*\s*(대학교?|학교)[^.?!]*/g, "장학금 얼마예요"],
+  [/(마감|접수)(이|가|은|는)?\s*(아직\s*)?안\s*(끝난|끝났|지난|된|닫힌)\s*(대학교?|학교|과정|어학당)?[^.?!]*/g, "접수 언제까지예요"],
+  unless(/알바|아르바이트|시간제|얼마나|최대|몇|기간/, (s) => s.replace(/졸업(하고\s*(나서)?|하면|한\s*(뒤|후|다음)(에)?|\s*(뒤|후)(에)?)?(?=[^.?!]{0,14}(취업|취직|일하|일할|일을|일자리|회사))|취업\s*비자(?=\s*(조건|자격|뭐|어떻|받|알려|$))/g, "졸업 뒤 구직 일자리 ")),
+  [/(원서\s*)?(접수|모집)(이|은|는|가|도)?\s*(벌써\s*|이미\s*|다\s*|아직\s*|안\s*)*(끝났|끝난|마감\s*(됐|되었|된|했)|닫혔|닫힌|지났)[가-힣]*/g, "접수 언제까지예요"],
+  [/(토픽|TOPIK)(?![^]*(장학|깎|할인|면제|\d\s*급))[^.?!]{0,12}?((?<![가-힣])|(?<=[때면시]))(돈|비용|시험비|접수비|응시비|가격|수수료|요금)(을|은|이|는|가)?/gi, "토픽 응시료 "],
+  [/시간\s*제한(?=[^가-힣]*$|[^.?!]{0,6}(있|뭐|얼마|몇|어떻|알려))/g, "몇 시간까지"],
+  [/(기숙사|생활관)\s*(돈|비용|비(?=\s|$|는|가|를)|요금)/g, "기숙사비"],
+  [/보험\s*돈/g, "보험료"],
+  [/(등록금|학비|수업료|장학금|기숙사비)\s*(액수|총액)/g, "$1 얼마예요"],
+  [/(등록금|학비|수업료|수강료)(을|를|은|는)?\s*(나눠|나누어|분할|할부)[가-힣]*(\s*(내|납부)[가-힣]*)?/g, "등록금 분할납부"],
+  [/장학금\s*(종류|목록)/g, "장학금"],
+  [/(학비|등록금|수업료)(를|을|이|가)?\s*(할인|감면|깎|면제)[가-힣]*/g, "장학금 "],
+  [/어디(서|에서|에)\s*(살|지내|머물|자야|자요)[가-힣]*/g, "기숙사 있어요"],
+  [/입학식/g, "개강"],
+  [/학교(는|를|에)?\s*언제(부터)?\s*(가|다니|다녀|시작)[가-힣]*|언제부터\s*학교(를|에)?\s*(가|다니|다녀)[가-힣]*/g, "수업 언제 시작해요"],
+  [/인터뷰/g, "면접"],
+  [/한국어\s*(능력|실력)(이|은|도|가)?\s*(부족|낮|모자|없|안\s*좋)[가-힣]*/g, "한국어 못해도"],
+  [/한국어\s*능력(?!\s*(시험|증명))(\s*(조건|자격|수준|기준))?|(필요한|최소|요구하는)\s*(한국어|토픽|TOPIK)\s*(급수|등급|점수|성적)/g, "토픽 몇 급 필요해요"],
+  [/(입학|모집)\s*(조건|자격|요건)|지원\s*(조건|요건)/g, "지원 자격"],
+  [/(등록금|학비|수업료|수강료)(을|를|은|는)?\s*(내는|납부하는)\s*(날짜?|때|시기|기간|기한)(?=\s*(은|는|이|가)?\s*(언제|알려|[?？.]|$))/g, "등록금 언제 내요 "],
+  [/(토픽|TOPIK)(\s*시험)?(을|를)?\s*지원(?=[^.?!]{0,10}(언제|기간|마감|날짜|일정|까지|어떻게|방법))/gi, "$1 접수"],
+  [/(등록금|학비|수업료|수강료)(을|를|은|는)?\s*납부(?=\s*(일|기간|기한|마감|날짜|언제|시작|시기))일?/g, "등록금 언제 내요 "]
+];
+var APPLY_KO = [
+  [/지원(을)?\s*(하고(\s*(나서|나면))?|한\s*(뒤|후|다음))(에는|에|로|부터)?(?=[^.?!]{0,24}(면접|발표|등록금|결과))|합격\s*(하고(\s*(나서|나면))?|하면|되면|한\s*(뒤|후|다음))(에는|에|로|부터)?(?=[^.?!]{0,10}(등록금|학비|수업료|((?<![가-힣])|(?<=[면고뒤후]))돈))/g, " "],
+  [/합격\s*(통보|통지(?!서)|소식|연락)(이|가|은|는|을|를)?(\s*언제)?\s*(와요|오나요|올까요|받아요|받나요|받을)[가-힣\s]*/g, "합격 발표 언제예요"],
+  [/(?:(?<!신)입학\s*)?(?:원서|지원|접수|신청)(?:를|을|서)?\s*(?:접수|신청|지원|제출|쓰|쓸|내|낼|넣|넣을)?\s*(?:하는|하|할|는)?\s*(?:때|데|려면|면)(?:는|에|에는)?\s*(?:돈|비용)[^.?!]*/g, "전형료 얼마예요"],
+  [/^[^]+$/, (s) => s.replace(/(원서|지원서?|접수|입학\s*신청)(을|를|은|는|이|도)?\s*(접수|신청|제출)?(을|를|은|는|이|도)?\s*(어떻게(?!\s*(돼|되|됐|생))|방법|온라인|인터넷|우편|직접\s*(가|내)|방문|어디(에다?|서|로|다)?(?=\s*(내|넣|접수|신청|제출|해|하|지원)))[가-힣]*|(어떻게|어디(에다?|서|로)?|온라인(으로)?|인터넷(으로)?|우편으로)\s*(원서|지원|접수|입학\s*신청)[가-힣]*|서류(를|을|는)?\s*(어떻게|온라인으로|인터넷으로|이메일로|메일로|우편으로|스캔해서)\s*(보내|내|제출|접수|부치)[가-힣]*/g, " 내는방법 어떻게 ")],
+  unless(new RegExp(`서류|발표|결과|면접|인터뷰|등록금|학비|돈|전형료|개강|입학(해|하|할)|필요|무슨|무엇|뭘|뭐\\s*(내|필요|있|준비)|방법`, "i"), (s) => /언제|몇\s*월|며칠|몇일|기간|마감|일정|날짜|늦|(지금|아직)[^.?!데]{0,20}지원/.test(s) ? s.replace(/지원(서|원서)?(을|를|은|는|이)?(?!\s*(했|한\s|한지|해서|할\s*때|하는\s*데|자격|조건|요건|대상|동기|센터|사업|비))/g, " 원서 접수 ") : s),
+  [/(?<=(?:^|대|대학교?|학부|신입학|어학당|과정|센터|학교|학과|입학|유학|연수|학기)(?:에|의)?\s*)신청(을|를|은|는|이)?(?=[^]{0,12}(언제|몇\s*월|며칠|기간|마감|일정|날짜))/g, " 원서 접수 "],
+  [/^(?=[^]*(언제|몇\s*월|까지|기간|마감))[^]+$/, (s) => s.replace(/원서(를|을)?\s*(써|쓰|작성)[가-힣]*/g, "원서 접수 해요")],
+  [/합격\s*(여부|통보|통지(?!서)|소식|결과|자\s*발표일?)|입학\s*결과/g, "합격 발표"],
+  [/언제\s*(합격|붙었)(했는지|는지|을|를)?\s*(알|확인)[가-힣]*(\s*수\s*있[가-힣]*)?|(합격|붙었)(했는지|는지|을|를)?\s*언제\s*(알|확인)[가-힣]*(\s*수\s*있[가-힣]*)?/g, "합격 발표 언제"],
+  unless(/비자|KVAC|토픽|TOPIK|GKS|시험|성적|심사|건강|신체|검사|신청|허가|상담|연습|합격/i, (s) => s.replace(/(?<=(^|[.?!]|대|대학교|학부|신입학|어학당|센터|과정|최종|입학|면접|하고|나서|뒤에?|후에?|차)\s*)(결과(\s*발표)?|발표)/g, "합격 발표")),
+  [/합격\s*(했는지\s*)?(여부\s*)?(를|을)?\s*(?=((어디|어떻)[^.?!]{0,6})?(확인|조회))/g, "합격 발표 "],
+  [/(학교|대학교?|어학당)(를|을)?\s*다니(는\s*데|려면)\s*(돈이?|비용이?)?\s*얼마[가-힣]*\s*(들|필요|있)[가-힣]*/g, "등록금 얼마예요"],
+  unless(new RegExp(`계좌|잔고|은행|시험|번역|공증|아포스티유|인증|비행기|유학원|원서|지원|접수|전형|서류|생활|교재|책|한\\s*달|벌`, "i"), (s) => s.replace(/(?<![가-힣])돈(을|은|이)?\s*얼마(나|를)?\s*(내|들)[가-힣]*/g, "등록금 얼마예요").replace(/(?<![가-힣])돈(을|은)?\s*언제(까지|부터)?\s*(내|납부|보내|입금)[가-힣]*/g, "등록금 언제까지 내요")),
+  [/(?<![가-힣])등록\s*(기간|마감일?|기한|날짜)/g, "등록금 언제 내요 "],
+  [/(지원|입학|접수|신청|원서(를)?\s*(접수|넣|낼|쓸))\s*(할|하는|을)?\s*(때|데)\s*(뭐|뭘|무엇|무얼)(가|를|을|이)?\s*(내|필요|있어야|준비|제출|챙)[가-힣]*|(지원|입학|접수)\s*(하려면|할려면|하려고)\s*(뭐|뭘|무엇|무얼)(가|를|을|이)?\s*(내|필요|있어야|준비|제출|챙)[가-힣]*/g, "무슨 서류 내요"],
+  [/서류\s*도착\s*(날짜|일|기한|마감)/g, "서류 언제까지 내요"],
+  [/^\s*(학교|대학교?|캠퍼스)?(는|가|이|은)?\s*(어디에?\s*(있어요?|있나요?|있죠|있지|[예에]요|인가요?|이에요|이야|야)|위치[가-힣]*|어느\s*(도시|지역|동네)[가-힣]*)[^가-힣]*$/, "이 대학 학교위치"],
+  [/((?:[가-힣]{2,4}대(?:학교)?|어학당|센터)(?:\s*(?:학부|신입학|한국어학당|어학당|캠퍼스))*)(?:는|가|이|은)?\s*(?:학교\s*|캠퍼스\s*)?(?:어디에?\s*(?:있어요?|있나요?|있죠|있지|[예에]요|인가요?|이에요|이야|야)(?![가-힣])|위치[가-힣]*|어느\s*(?:도시|지역|동네)[가-힣]*)/g, "$1 학교위치"],
+  [/^[^]+$/, (s) => s.replace(/^\s*(학교\s*|대학교?\s*)?(?=(전화\s*번호|연락처|문의처|이메일(\s*주소)?)(가|는|이|를|은|좀)?\s*(뭐|알려|어떻게|어디|좀|[?？.]|$))/, "이 대학 ")],
+  unless(/\d\s*(년|월)|전기|후기|봄|여름|가을|겨울|내년|올해|다음/, (s) => s.replace(/(?<![가-힣])입학\s+원서\s*접수/g, "원서 접수"))
+];
+var ANY_EN = [
+  ...Object.entries({ university: "univer[cs]?i?ty|univer[ie]?s[ie]?ty|unversity", scholarship: "schol[aeo]r?ship|scolarship|scholl?arship", dormitory: "dorm[aei]t[aeo]?ry|domitory", tuition: "tution|tuiton|tuision|tutition", document: "doc[aeu]m[ae]nt|dokument", deadline: "dead ?lin|dead line|dedline", application: "aplication|applicaton|applycation", apply: "aply|aplly", certificate: "certificat|sertificate", registration: "registeration|registretion", interview: "interveiw|intervew", language: "langauge|languge|lenguage" }).map(([to, re]) => [new RegExp(`\\b(?!${to}s?\\b)(?:${re})(?=s?\\b)`, "gi"), (m) => /^[A-Z]/.test(m) ? to[0].toUpperCase() + to.slice(1) : to]),
+  // TOPIK에 apply한다는 말은 접수(register)를 가리킨다
+  [/\b(apply(?:ing)?|applications?(?: (?:period|deadline|dates?))?)(?: now| online| in time)? (?:for|to) (?=(?:(?:the|a|an|next|coming|\d+\w*|mongolian?|korean?|pbt|ibt) )*topik\b(?! ?(?:level |grade )?\d))/gi, (m, w) => /^appl(y|ying)$/i.test(w) ? "register for " : `${w.replace(/applications?/i, "registration")} for `],
+  [/\btopik( test| exam| pbt| ibt)? (?:applications?|apply(?:ing)?)\b(?! (?:fee|form|cost|number))/gi, "topik registration"],
+  [/\b(?:is|are) ((?:the |next )*topik)(?: test| exam)? registrations? (?:(?:still|already|now|currently) )*(?:open|closed|over|finished|available|started)\b/gi, "when is $1 registration period"],
+  [/\b(?:(?:am i|are we|is it) )?(?:(?:already|too|still|a bit) )*late to apply for (?=(?:(?:an?|the|my|next|this|d-\d(?:-\d)?|student|study|korean?|part-time) )*(?:gks|visas?|arc|residence card|dorm\w*|housing|scholarships?|permits?|permission|jobs?|insurance)\b)/gi, "what is the deadline to apply for "],
+  [/\bhow (many|much) (more )?(days?|weeks?|months?|time) ((are |is )?(there )?(left|remain(s|ing)?)|do (i|we) (still )?have( left)?)\b( (for|until|till|before)\b)?/gi, "what is the deadline for"],
+  [/\b((am i|are we|is it|it is|it's|is that) ((already|too|still|a bit) )*|(already |too ))late\b(?! ((to|for) (an? |the )?(apply|applying|applications?|admissions?)\b|fee|payment|june|july))( (to|for)\b)?|\b(did|have) (i|we) (already )?miss(ed)?\b( the| my)?/gi, "what is the deadline for"],
+  [/\b(?:i|we)(?:['’]ve| have)? (?:just |already |also )?(?:applied|registered|signed up) for ([^.,?!\n]{2,40}?)(?: (?:last|yesterday|today|recently|two|a|three|few|\d+)\b[^.,?!\n]{0,16})?[.,!]*\s+(?:and |but |so |now )?((?:when|how long)\b[^.?!\n]*)/gi, "$2 for $1"],
+  [/\b(?:can|could|may) (?:i|we) still (apply|register|sign up) for\b/gi, "what is the deadline to $1 for"],
+  [/\b(working |work )?hours? limits?\b|\blimits? (on|for|of) (working |work )?hours?\b/gi, "how many hours work"],
+  [/\b((south )?korean? )?(government|national|state)[- ](sponsored |funded )?scholarships?( program(me)?)?\b|\bglobal korea scholarships?( program(me)?)?\b/gi, "gks"],
+  [/[^.?!]*\bgks\b[^]*/gi, within(/\b(reject\w*|fail\w*|denied|refused|did ?n.?t (get|pass|make)|not (accepted|selected)|jbnu|jeonbuk|jeonju|wonkwang|dorm\w*|visa)\b/i, (s) => s.replace(/\b(requirements?|eligib\w+|criteria|qualif\w+|conditions?)\b|\bwho can (apply|get)\b|\bhow (do|can|should|to)( (i|we|you))? (apply|get|win|receive)\b/gi, "age limit requirement").replace(/\b(final )?results?\b/gi, "final results date").replace(/\b(what (does|do|is|will)|how much (does|do|is|will))\b(?=[^.?!]{0,24}\b(cover|pay|give|include|provide|gks\s*(scholarship\s*)?(\?|$)))|\bbenefits?\b/gi, "stipend tuition airfare").replace(/\b(?:is|are)\b([^.?!]{0,20})\bstill open\b/gi, (m, name) => `${name.trim()} application deadline`))],
+  [/\bwhat (should|do|must|to) (i |we |you )?(do |need to do |have to do )?(first )?(when|after|once|as soon as|upon) (i |we |you )?(arriv\w+|land\w*|get(ting)? (to|in)|com(e|ing) to|enter\w*)( (in|to))?( (south )?korea)?\b/gi, "how do i get a residence card"],
+  [/\bhow (do|can|should|to)( (i|we|you))? (apply for|get|obtain) (a |an |the |my )?((korean?|student|study) )?((d-?[24](-\d)?) )?((korean?|student|study) )?visa\b(?! (exten|renew))/gi, (m, a, b, c, d, e, f, g, h, code) => code ? `what documents for ${code} visa` : "where do i apply for visa"],
+  [/\b(get|buy|need|have) (a |an |my )?((korean|new|local|prepaid) )?(phone( number| plan)?|sim( card)?|mobile( phone)?)\b(?! (of|for|at)\b)/gi, "sim-card"],
+  [/\b(at|in) (a |an |the )?((convenience|grocery|clothing) store|store|restaurant|cafe|coffee shop|shop|supermarket|hotel|bakery)s?\b(?<=\b(work\w*|job)\b[^]*)/gi, " "],
+  [/\bwhen (can|may|could) (i|we|he|she|students?|my \w+) (start )?(working|work|doing|have|get)( (a )?(part-time( (job|work))?|job))?\b(?<=\b(work\w*|job|part-time)\b)/gi, "when can $2 part-time"],
+  unless(/\b(how (many|long|much)|hours?|when|graduat\w*|after|d-?10|e-?7)\b/i, (s) => s.replace(/\b(can|may|could|am i allowed to|is it (ok|okay|possible|legal) to) ((i|we|students?|international students?) )?(also )?(legally )?(work|have a (part-time )?job|get a (part-time )?job|do a (part-time )?job)\b/gi, "part-time work permit")),
+  [/\b(universit(y|ies)|schools?|colleges?|programs?|courses?)( that (accept|take|allow)\w*)?( students| you| me)? without (a |any )?(topik|korean)\b( (score|test|level))?/gi, "can i apply without a korean test score"],
+  [/\b(which|what|any) (universit(y|ies)|schools?|colleges?|programs?|courses?) (is |are |can i |do )?(still )?(open|accepting|taking|apply)\b[^.?!]*/gi, "when is the uni-application period"],
+  unless(/scholarship|dorm|housing|tuition|gks/i, (s) => s.replace(/\b(which|what)( is the)? ((best|cheapest|good|top|easiest) )?(universit(y|ies)|schools?|colleges?) (is|are) (the )?(best|cheapest|good|easiest|better)\b|\b(the )?(best|cheapest|easiest|top) (universit(y|ies)|schools?|colleges?)\b/gi, "which university")),
+  [/\bhow expensive (is|are)\b/gi, "how much $1"],
+  unless(/\b(apartment|rent|flight|ticket|housing off)/i, (s) => s.replace(/\b((is|are|be) )?(the )?((much|a lot|far) )?(cheap(er|est)|(less|more|most|too|very) expensive|pricier)\b/gi, " how much ").replace(/\b(is|are) ([^.?!]{2,40}?) (expensive|pricey)\b/gi, "how much $1 $2")),
+  [/\b(cost of living|living (costs?|expenses?)|how much (is|does) it (cost )?to live|costs? to live)\b/gi, "living-cost"],
+  [/\bhow much (is|does|are|do) (a |the )?topik( (test|exam))?( cost)?\b|\btopik( (test|exam))? (costs?|price)\b/gi, "how much topik test-fee"],
+  [/\b(proof of (funds|finances?)|bank balance|balance|deposit) amount\b/gi, "how much $1"],
+  [/\bpay(ing)? (for )?(the |my )?(?=dorm)/gi, " "],
+  [/\b(tuition|fee) (discount|reduction|waiver)s?\b/gi, "scholarship"],
+  [/\b(when (is|are) (the |my )?)?tuition( fees?)?( payment| payments)?( is| are)? (due( date)?|deadline|period|dates?|schedule)\b/gi, "when do I pay tuition"],
+  [/\b(first day of (the )?(class(es)?|school|semester|term)|(start|beginning) of (the )?(semester|term|classes)|(semester|term|school year|classes|class) (starts?|begins?|starting|beginning)( date)?)\b/gi, "classes start"],
+  [/\binterview (done|held|conducted|like)\b/gi, "interview"],
+  unless(/\bwhen\b/i, (s) => s.replace(/\bvisa (requirements?|eligibility|conditions?|checklist|papers?|paperwork)\b|\bwhat (do|will|would|should) (i|we) need (for|to get) (an? |the |my )?visa\b/gi, "what documents for visa").replace(/\b(requirements?|eligibility) for (an? |the )?(d-?\d(-\d)?) visa\b|\bwhat (do|will|would|should) (i|we) need (for|to get) (an? |the |my )?(d-?\d(-\d)?) visa\b/gi, "what documents for $3$9 visa")),
+  [/\bgks\b([^.?!]{0,16}?)\bapplications?( period)? (start|open|begin)(s|ing)?\b/gi, "gks$1application deadline"],
+  [/\b(is |are )?(a |the )?topik( (score|level|test|certificate))? (is |are )?(required|needed|necessary|mandatory)\b|\b(what|which) (topik|korean)( language)? (level|score) (is |are )?(required|needed|necessary)\b|\brequires? (a |the )?topik\b/gi, "need korean-level"],
+  [/\b(eligibility|(admission|entry|entrance) (requirement|condition|criteria|criterion)s?|requirements? (for|to) (admission|entry|enter|enrol\w*|apply)|(topik|korean( language)?) (requirement|criteria)s?)\b/gi, "need korean-level"],
+  [/(?<!\bvisa )\bpaper ?work\b/gi, "required documents"]
+];
+var APPLY_EN = [
+  [/\b(apply|applying|applications?|admissions?|deadline)\b([^.?!]{0,30}?)\bfor (?:the )?(?:(?:next|this|coming|upcoming) )?(march|june|september|december)\b(?! (?:intake|entry|semester|term|admission|enrol|20\d\d|\d))/gi, "$1$2for $3 intake"],
+  [/\b((is it |am i )(too )?|too )late (to|for) (an? |the )?(apply(ing)?|applications?|admissions?)\b|\b(last day|final date|cut-?off)( date)? (to|for) (apply(ing)?|applications?|admissions?)\b|\bapplications? (is |are )?due\b|\bhow late (can|could|may) (i|we) (still )?apply\b/gi, "when is the application deadline"],
+  [/\b(costs?|pay|paid|charges?) (to|for|when)( (i|we))? (apply|applying|the application)\b/gi, "apply-fee"],
+  [/^[^]+$/, (s) => s.replace(/\bhow (do|can|should|to|must)( (i|we|you|one|students?))? (apply|(submit|send) (my |the |an? )?application)( (online|to|for)\b)?|\bwhere (do|can|should|to)( (i|we|you))? (apply|submit (my |the |an? )?application)|\b(can|may|do|must|should) (i|we) (apply|submit (my |the |an? )?application) (online|in person|by (post|mail|e-?mail))|\bapply (online|in person|by (post|mail|e-?mail))|\bapplication (method|process|procedure|steps?)\b|\bhow (do|can|should|to)( (i|we|you))? (send|submit|mail|deliver) (my |the )?documents?|\b(can|may) (i|we) (e-?mail|scan|post|mail) (my |the )?documents?|\b(can|may) (i|we) (send|submit) (my |the )?documents? (by (post|mail|e-?mail)|online)/gi, " how-to-apply ")],
+  unless(new RegExp(`\\b(refund\\w*|fees?|costs?|documents?|certificates?|transcripts?|results?|interviews?|announce\\w*|letter|accept\\w*|change|cancel|withdraw|edit|how-to-apply|apply-fee)\\b`, "i"), (s) => /\b(when|deadline|until|dates?|period|schedule)\b|\b(still|now) (open|apply)\b|\b(apply|open) (now|today|still)\b|\b(applications?|admissions?) (is |are )?(still )?(open|start|begin)/i.test(s) ? s.replace(/\b(?<!when )(can|could|may) (i|we) (still )?apply( now| today)?\b/gi, "when is the uni-application period").replace(/\b(?<!uni-)(submit(ting)? )?(my |the |an? )?(enroll?ment )?(applications?( form)?|(?<!graduate )admissions?|(?<!\bgraduate )admissions?(?= (period|dates?|schedule|deadline|open|start|begin)))( (period|dates?|schedule|deadline))?\b|\bapply(ing)?\b/gi, "uni-application period") : s),
+  [/\b(know|hear|find out|learn)\b[^?]{0,20}\b(if|whether) (i|we|he|she|my \w+) (got|get|gets|am|was|were|is) (in|accepted|admitted|selected)\b|\bacceptance (announcement|results?|news)\b|\badmission (announcement|decision)\b|\bhear back\b/gi, "uni-results announced"],
+  unless(/\b(visa|kvac|topik|gks|tests?|exams?|medical|health|scores?|practice)\b/i, (s) => s.replace(/\b(?<!uni-)((announce|publish|release) )?((admissions?|final|my|the) )*results?\b(?<!\b(match|game|election|search|blood|football|soccer|exam|test) results?)( (are|is|be|get|come|will be) (announced|released|published|out))?/gi, "uni-results")),
+  [/\bwhat (do|will|would|should) (i|we) need (to apply|for (the |my |an? )?(?=((undergraduate|university|language\w*|institute|course|program) )*(application|admission)s?\b))/gi, "what documents do i need "],
+  [/\b(?<!visa [^?]{0,20})(when are (the |my )?)?(documents?|papers?) (are |is )?due( date)?\b/gi, "when is the document deadline"],
+  [/\bwhere is (the |this |your |my )?(school|university|campus|institute|it)( located)?\b(?! of)|\b(in )?(what|which) (city|town|region|province|area)( of korea)? (is|are) (the |this |your |my )?(school|university|campus|college|institute|it)\b(?! of)[^?.!]*|(?<=^|: )\s*location\b/gi, "this university school-location"],
+  [/\b(?:in )?(?:what|which) (?:city|town|region|province|area)(?: of korea)? (?:is|are) ([^?.!]+?)(?:\s+(?:located|situated|based|in|at)\b[^?.!]*)?(?=[?.!]|$)/gi, "$1 school-location"],
+  [/(?<=^|: )\s*(who|where) (can|should|do) (i|we) (ask|contact|call)\b/gi, "contact"],
+  [/^\s*(phone( number)?|contact( (info|information|details|number))?|e-?mail( address)?)\s*[?.]?\s*$/gi, "this university $1"]
+];
 var KO = {
-  stop: /* @__PURE__ */ new Set(["이", "그", "저", "이거", "과정", "대학", "어떻게", "있어야", "좀", "제가", "저는", "내가", "나는", "수", "할", "하는", "되는", "있는", "있나", "들어갈", "뭐", "무엇"]),
+  stop: /* @__PURE__ */ new Set(["이", "그", "저", "이거", "과정", "대학", "좀", "제가", "저는", "내가", "나는", "저희", "우리", "수", "할", "하는", "되는", "뭐", "무엇", "방법", "다음", "꼭", "지금", "현재", "날짜", "일정", "기간", "기한", "몇", "안내", "정보", "내용", "관련", "설명", "조건", "정도", "보통", "혹시", "제일", "가장", "미리", "먼저", "바로", "따로", "같이", "그냥", "진짜", "정말", "최대", "최소", "올해", "내년", "작년", "이번", "경우", "사람", "가능", "시기", "아들", "딸", "아이", "자녀", "동생", "친구", "엄마", "아빠", "학기", "때", "같은", "자격", "무슨", "어느", "중에", "좀요", "아니", "아니면", "아닌", "근데", "그런데", "그럼", "그러면", "그리고", "만약", "만약에", "얼마나", "오래", "동안", "총", "총액", "합계", "모두", "전부", "전체", "이제", "아직", "이미", "일단", "여기", "거기", "뭐뭐", "전공", "아예", "전혀"]),
+  verb: /^(뭐(야|임|니|냐|지|죠|에요)|뭔가|뭔데|내는|가져|가지고|챙겨|챙기|들고|하는|하고|해서|되는|되요|됩|될|보는|보고(?!서)|인가|이에|예요|이예|에요|입니|합니|에서|으로|까지|부터|가고|가서|그래|그러|걸려|걸리|걸릴|기다려|기다리|기다릴|알려|알고|알아|싶|가요|가야|가면|가나|가려|가는|가서|하나요|하려|하러|해야|해도|해요|했|할까|될까|되나|되면|돼|있어|있나|있는|있을|있다|써야|써도|쓰나|주세요|주나|주는|준다|줘|궁금|부탁|가능|언제|며칠|몇|얼마|어디|어떤|어떻|나와|나오|나온|나올|나서|받|봐|보나|보려|볼|보낼|보내|내야|내나|내려|내면|내도|내요|낼|만들|만드|끝나|바꾸|바꿀|바꿔|바뀌|맞는|맞나|올라가|들어가|들어갈|들어갔|살다|살고|떼|때면|뗀|넣|괜찮|모르|것|이내)/,
+  soft: /^앱$|^붙음$|^처음$|^\d급$|^(신청|접수|확인|제출|발급|취소|시작|조회|준비|필요|사용|문의|등록|지원|방문|신고)(?=$|하|해|받|되|돼|할|했)|^(한국|몽골|유학|유학생|학생|외국인|국내|학교|울란바토르|외국|해외)$/,
   syn: {
+    내는방법: ["온라인으로 접수", "접수 방법은", "온라인 원서", "우편이나 방문으로 내"],
+    학교위치: [/^학교: /],
     한국어: ["한국어", "TOPIK"],
     토픽: ["TOPIK"],
     topik: ["TOPIK"],
     급수: ["한국어 성적", "TOPIK"],
-    없이: ["없어도", "필수가 아니"],
+    없이: ["없어도", "필수가 아니", "몰라도", "필요한 한국어: "],
+    없이도: ["없어도", "필수가 아니", "몰라도", "필요한 한국어: "],
     필요: ["필요", "필수", "없어도"],
-    얼마나: ["#원"],
-    얼마: ["#원"],
-    언제: ["까지", "기간"],
-    돈: ["잔고", "금액"],
+    돈: ["잔고", "금액", "돈"],
+    빼면: ["유지"],
+    빼도: ["유지"],
+    인출: ["유지"],
+    신고: ["신고", "알리세요"],
+    내신: ["성적 평균"],
+    평점: ["성적 평균"],
+    통장: ["통장", "계좌", "잔고"],
+    잔고증명서: ["잔고증명서", "잔고 증명"],
+    잔고증명: ["잔고증명서", "잔고 증명"],
     비용: ["비용", "등록금", "수업료"],
-    졸업증명서: ["졸업(예정)증명서", "졸업증명서", "학력인증"],
+    등록금: ["등록금", "수업료", "수강료"],
+    학비: ["등록금", "수업료", "수강료"],
+    교육비: ["등록금", "수업료", "수강료"],
+    수강료: ["수업료", "수강료", "등록금"],
+    수업료: ["수업료", "등록금", "수강료"],
+    기숙사비: ["기숙사"],
+    장학금: ["장학금", "장학생"],
+    석사: ["석사", "대학원"],
+    박사: ["박사", "대학원"],
+    생활비: ["생활비", "학업장려금"],
+    졸업증명서: ["졸업(예정)증명서", "졸업증명서", "졸업 서류", /학력 ?인증(?! 안내)/],
     성적증명서: ["성적증명서"],
-    등록금: ["등록금", "수업료"],
+    성적: [/성적(?!표|증명)/],
+    온라인: ["온라인", "화상", "동영상"],
+    시간: [/시간(?!제)/],
+    한국: [/한국(?!어)/],
+    왜: ["때문"],
+    성적표: ["성적표", "성적증명서", "성적 발표", "시험 성적", "TOPIK 성적"],
     비자: ["비자", "D-2", "D-4"],
-    마감: ["마감", "접수"],
-    외국: ["외국에"]
+    신청: [/(^|[^리])신청/, "접수"],
+    마감: ["마감", "접수", "기한"],
+    원서: [/원서(?!를 낸|와 함께)/, "온라인으로 접수", "접수 방법", "우편이나 방문"],
+    외국: ["외국에"],
+    합격자: ["합격자", "합격 발표"],
+    결과: ["결과", "발표", "성적이 나", "심사 기간"],
+    개강: ["개강", "수업 시작", "수업은"],
+    수업: ["수업 시작", "수업은", "수업을", "개강"],
+    대학전형: ["대학 전형"],
+    신입생: [/신입(생|학)/],
+    알바: ["아르바이트", "시간제", "일할 수"],
+    아르바이트: ["아르바이트", "시간제", "일할 수"],
+    취직: ["취업", "일자리", "구직"],
+    비회원: ["비회원", "회원가입을 하지 않"],
+    이메일: ["이메일", "@"],
+    연락처: [/\d{3,4}-\d{4}|1345/, "@", "요강 문의처"],
+    전화번호: [/\d{3,4}-\d{4}|1345/, "요강 문의처"],
+    인터넷: ["온라인"],
+    지우: ["지우", "지워", "삭제"],
+    삭제: ["삭제", "지우", "지워"],
+    저장한: ["저장"],
+    자료: ["자료", "데이터"],
+    탈퇴: ["계정을 삭제", "계정 삭제", "계정 지우기"],
+    대신: ["다른 사람", "대리"],
+    대리신청: ["다른 사람", "대리"],
+    환불: ["환불", "돌려"],
+    복사본: ["사본"],
+    나이: ["나이", /세 미만(?!은)/, "이후 출생"],
+    붙음: ["합격"],
+    다음학기: ["다음 학기", "첫 학기에만", "재학생"],
+    비자센터: ["비자센터", "비자신청센터", "KVAC"],
+    울란바토르: ["울란바토르", "몽골"],
+    도착: ["도착", "입국"],
+    입국: ["입국", "도착"],
+    일주일: ["일주일", "한 주", "주당", "주중"],
+    도장: ["도장", "허가"],
+    유학원: ["유학원", "등록한 업체"],
+    브로커: ["유학원", "등록한 업체", "제3자"],
+    사기: ["사기", "믿지", "보장할 수 없"]
   },
+  // 대학 이름과 「말고」를 읽기 전에 바꿀 말
+  early: [...ANY_KO, onUni(OTHER_KO, OWN_KO, /지원(?!금)/, APPLY_KO, [[/합격\s*(여부|통보|통지(?!서)|소식|연락|발표)|(합격|붙었|붙은)(했)?(는지|지)(를|을)?/g, "결과"]]), [/학부모집/g, "학부 모집"], [/(접수|모집|원서)(를|은|는|이|가)?\s*(언제)?(부터)?\s*(시작|열리|열려|열렸|개시)[가-힣]*/g, "접수 언제부터예요"], [/(?<!비자[^]*)((다시|또|재차)\s*(지원|접수|원서\s*접수)|재지원)(?![^]*비자)/g, "접수"], [/(?<=[1-9]차)(에|로|도)?\s*지원/g, " 접수"], [/(전북|전주|원광)\s?((?:의|한의|치|치의|약|수의|간호|공|공과|인문|사범|법|농|상|경상|경영|예술|체육|자연과학|사회과학|생활과학|농업생명과학|의과|한의과|치과|수의과)대)(?!학교)/g, "$1대 $2"], [/학부모(님)?\s*(입니다|이에요|예요|인데요?|이고요?|로서)/g, " "], [/학부모/g, "부모"], [/어학\s*(성적|점수|능력|자격|시험)/g, "한국어 $1"], [/수도권\s*(이|은|는)?\s*(아닌|아니|이외|외|밖|말고|빼고|제외)[가-힣]*/g, "비수도권"]],
+  phrase: [
+    [/(주소|체류지|사는\s*곳)(를|을|이|가|지)?\s*(변경|바꾸|바꿨|바꿀|바뀌|바뀐|바뀔|옮기|옮겼|이전)[가-힣]*|이사(했|하|한|갔|간|가)[^?]{0,40}?신고|여권(번호)?(을|를|이|가)?\s*(새로|바꾸|바꿨|바뀌|바뀐|갱신|재발급|변경)[^?]{0,30}?신고/g, " 변경신고 "],
+    [/아직(도)?\s*(원서\s*)?(지원|접수|신청)\s*(할\s?수|가능|돼|되)[^\s]*/g, " 접수 언제까지 "],
+    [/(?<=GKS[^.?!]{0,60})(비행기\s?(표|값|티켓)|항공권)|(비행기\s?(표|값|티켓)|항공권)(?=[^.?!]{0,60}GKS)/g, "항공료"],
+    [/(?<!\d)(3|6|9|12)월(에|부터)?\s*((?:(?:한국|유학|어학당|어학연수|학부|대학|대학교|[가-힣]{2,5}대|[가-힣]{2,5}대학교)(?:에|으로|를|을|에서)?\s*)*)((가고|가려|가면|갈|들어가|들어갈)[가-힣]*(\s*싶[가-힣]*)?|(시작하|다니)(려[가-힣]*|고\s*싶[가-힣]*|는(?=\s*(학기|과정|수업))))/g, (m, month, by, names) => ` ${month}월 입학 ${names.replace(/한국(에|으로)?|유학/g, " ")} `],
+    [/(\d{1,2})월에\s*(?=입학|개강)/g, "$1월 "],
+    [/(20\d\d)년(에|부터)?\s+([^.?!]{0,14}?)\s*(가고|가려|갈|들어가|들어갈|입학하)[가-힣]*(\s*싶[가-힣]*)?/g, " $1년 입학 $3 "],
+    [/한국(에서|의)?\s*(공부|유학|대학교?)(에|을|를|로)?\s*(가|들어가|들어갈|입학|다니|하)(려면|려고|기\s*(전|위해)|고\s*싶)[가-힣]*/g, " "],
+    [/한국(에|으로)?\s*(유학\s*)?(가려면|갈려면|가려고|가기\s*(전|위해)[가-힣]*|가고\s*싶[가-힣]*)/g, " "],
+    [/원서\s*(를\s*)?(낸|내고|내서|접수한|접수하고|넣은|넣고)\s*(나서|난\s*(뒤|후|다음)|뒤|후|다음)?(에|로|부터)?(?=\s.{0,24}(서류|면접|발표|등록금))/g, " "],
+    [/원서\s*(접수|낼\s*때|내는|제출|신청)?\s*(하는\s*)?(데\s*)?(드는\s*)?(비용|비(?=\s|$|는|가|를)|돈|수수료|요금)|(?<!(토픽|TOPIK|시험|비자|장학금)\s*)(지원|접수)\s*(비용|비(?=\s|$|는|가|를))/g, " 전형료 "],
+    [/비밀번호[를을]?\s*(잊|잃|까먹|분실|모르|몰라|기억|찾|바꾸|바꿀)[^\s]*/g, " 비밀번호 재설정 로그인 "],
+    [/(유학원|브로커|에이전시|대행사)(?=.{0,40}(달라|맡기라|맡겨야|요구|보내라|보내\s*달|믿|보장))/g, "$1 사기 "],
+    [/(통장|계좌)\s*(을|를)?\s*((어떻게|어디서|바로|하나|새로|빨리)\s*)?(개설|만들|만드|열려|열고|열어|틀)[^\s]*|은행\s*(앱|어플)[^\s]*|(어느|어떤|무슨)\s*은행(?!.*(잔고|증명|예치|내역))[^\s]*/g, " 통장개설 "],
+    [/(한국\s*)?비자\s*(신청)?\s*센터/g, " KVAC"],
+    [/시험.{0,12}(뭐|뭘|무엇|무얼)\s*(를|을)?\s*(가져|챙겨|챙기|들고)/g, "신분증 $&"],
+    [/정부\s*초청\s*(외국인\s*)?(유학생\s*|장학생\s*|장학금\s*|장학\s*사업\s*)*(GKS)?/g, "GKS "],
+    [/GKS([^.?!]{0,12}?)\s*장학(금|생)/g, "GKS$1"],
+    [/날자/g, "날짜"],
+    [/등녹/g, "등록"],
+    [/비융/g, "비용"],
+    [/몇\s*월(에|달)?/g, "언제 "],
+    [/몇일/g, "며칠"],
+    [/([가-힣])때(?=\s|$|는|에|마다)/g, "$1 때"],
+    [/(넣어|묶어|놔|가지고|갖고)\s*(둬|두|놔|놓|있)[^\s]*|안\s*빼고/g, " 유지 "],
+    [/(나이|연령)\s*제한/g, "나이"],
+    [/(20\d\d)\s*(년|학년도)?\s*1\s*학기/g, "$1년 봄학기 "],
+    [/(20\d\d)\s*(년|학년도)?\s*2\s*학기/g, "$1년 가을학기 "],
+    [/(?<!(전기|후기)\s*)모집(?=\s|$|을|은|이|일|기간|시작|마감|언제|하)/g, "접수"],
+    [/2\s*학기|(다음|둘째)\s*학기/g, "다음학기"],
+    [/(?<![\d.~-])[3-8]\s*학기/g, " "],
+    [/붙었는데/g, "합격했는데"],
+    [/붙었(어요|습니다)?|붙으면|붙은/g, " 붙음 "],
+    [/대신(?=.{0,20}(신청|접수|가서|가도|제출|낼|내도))/g, "대리신청"],
+    [/합격\s*발표일?/g, "합격 발표"],
+    [/(성적|결과)발표/g, "$1 발표"],
+    [/(접수|시험|마감|개강|면접|신청)일(?=\s|$|은|이|을|도)/g, "$1 날짜"],
+    [/(시험|비자|외국인|원서|서류)(접수|신청|등록)(?=\s|$|은|을|하|일)/g, (m, a, b) => m.startsWith("외국인등록") ? m : `${a} ${b}`],
+    [/(유학원|에이전시|대행사|브로커|학원|학교|친구|선배|아는\s*(사람|언니|오빠|형|누나|동생))(에서|가|이|들이|한테)\s+(?=.{4,}(다던데|라던데|다는데|라는데|다고\s*(하|들)|라고\s*(하|들)|대요|래요))/g, " "],
+    [/잃어\s*버[^\s]*|분실[^\s]*/g, " 분실 "],
+    [/(비자)(가|를|이)?\s*(떨어|탈락|안\s*나왔|못\s*받았)[^\s]*/g, "$1 거절 "],
+    [/(?<!(면접|시험).{0,16})(뭐|뭘|무엇을?|무얼)\s*(를|을)?\s*(가져|가지고|챙겨|챙기|준비해|준비하|들고)(?!.{0,12}(면접|시험))/g, "무슨 서류 $4"],
+    [/(가족|부모님?|엄마|아빠|남편|아내|배우자|아이|동생)(들)?(도|이랑|랑|하고|과|와|을|를)?\s*(다\s*|모두\s*)?(데리고|데려|동반|(같이|함께)\s*(가|갈|오|올|와|살))[^\s]*/g, " 가족동반 "],
+    [/비자\s*(신청|발급|접수|받)[가-힣]*\s*(데|때)?\s*(돈이?|비용이?)?\s*얼마나?\s*(들|내)[가-힣]*/g, "비자 수수료 얼마예요"],
+    [/비자\s*(신청|발급|접수)?\s*(하는\s*)?(데\s*)?(드는\s*)?(비용|비(?=\s|$|는|가|를)|수수료|요금|가격|값)/g, "비자 수수료"],
+    [/비자가?\s*(나왔는지|나온지|나왔나)/g, "비자 결과 $1"],
+    [/(토픽|TOPIK)?\s*몇\s*급[이을은]?(?=\s|$)/gi, " 급수"],
+    [/대학\s+전형/g, "대학전형"],
+    [/유효\s*기간/g, "유효"],
+    [/(한국어|한국말|영어|말|토픽|TOPIK|급)(을|를|은|는|도)?\s*(잘\s*|전혀\s*|하나도\s*|아예\s*)*(못\s*해도|못\s*하는데|못\s*하면|몰라도|모르는데|없어도|없는데)/g, "$1 없이"],
+    [/(토픽|TOPIK)(이|은|는|을|를|도)?\s*(성적이?\s*|점수가?\s*)?((꼭|아예|전혀|하나도|아직)\s*)*(?=필요|있어야|없이|없으면|없는|안\s*(봐|보|내))/g, " 급수 "],
+    [/믿어도|믿을\s*(만|수)|사기인가|사기예요|사기인지|가짜/g, " 사기 "]
+  ],
+  asks: [
+    { ask: /걸려|걸리|걸릴|기다려|기다리|기다릴/, is: /걸려|걸리|심사 기간은/, must: /걸려|걸리|심사 기간|넘어야|\d{4}-\d{2}-\d{2}/, sure: true },
+    { ask: /까지|마감|기한|이내|안에/, is: /까지|안에|마감|기한/, day: true },
+    { ask: /나와|나오|나온|나올|받아요|받나요|받을/, is: /나와|나오|발표(?!일로부터)|심사 기간은|알려 줘|(?<!깎아 )줘요|받을 수/, says: ["나와", "나오"] },
+    { ask: /^(?!.*(학부|학위|대학생|D-?2)).*(지\s*[^\s]{1,4}\s*(달|개월|주|일)?\s*(만에|됐|되|된|지났|밖에|째).*(알바|아르바이트|시간제|일\s?(할|해|을))|(알바|아르바이트|시간제|(?<![가-힣\d])일)(은|는|을|를)?\s*언제부터|언제부터\s*(알바|아르바이트|시간제|일(을|할|해)))/, all: true, is: /개월이 지나야/, must: /개월이 지나야/ },
+    { ask: /(온|왔|입국한?|도착한?)\s*지\s*[^\s]{1,4}\s*(달|개월|주|일)?\s*(됐|되|된|지났|밖에|째)/, all: true, is: /개월이 지나야|\d+일(까지| 안)/ },
+    { ask: /언제|며칠|날짜|일정|기간|부터|[가-힣]일$/, is: /\d\s?월|\d\s?일|\d{4}-\d{2}(?!-\d\d 판)|개월이 지나야|\d\s?개월 안에 발급/, day: true },
+    { ask: /(?<!(기간|시간|길이)(이|은|는|가)?\s*)얼마(?!나?\s*(더\s*)?(걸|기다|오래|자주|있을|머|동안|전))|몇 ?원|(응시료|수수료|전형료|요금|가격|비용)$/, coin: true, is: /\d원|\d[만억] ?원|무료|알 수 없|(장학금|등록금|수업료|기숙사비?|비용|수수료|전형료|보험료)[^.]{0,14}없어요/, must: /\d원|\d[만억] ?원|\d ?%(를)? (깎|감면|할인)|무료|알 수 없|적지 않|(장학금|등록금|수업료|기숙사비?|비용|수수료|전형료|보험료)[^.]{0,14}없어요/ },
+    { ask: /금액/, is: /\d원|\d[만억] ?원/ },
+    { ask: /몇\s?시(?!간)|(영업|운영|근무|상담|업무|여는)\s?시간/, is: /\d{1,2}:\d{2}|\d+시(?!간)/, must: /\d{1,2}:\d{2}|\d+시(?!간)/ },
+    { ask: /몇\s*시간|\d\s?시간|시간\s*(제한|한도)|(알바|아르바이트|일하는|일할 수 있는)\s*시간(?!제)|(최대|주당|한\s*주|일주일).{0,5}시간/, is: /\d+\s?시간/, must: /\d+\s?시간/ },
+    { ask: /며칠\s*(안|이내|동안|내로)/, is: /\d+일|\d+\s?개월 안|닷새|하루/, must: /\d+일|\d+\s?개월 안|닷새|하루/ },
+    { ask: /얼마나?\s*(더\s*)?(오래|있을|머|동안)|몇\s*(년|개월|달|주)/, is: /\d+\s?(년|개월|달|주|시간)(?!\s?\d)|\d+일 (안|이상|동안|이내|넘게)/ },
+    { ask: /어디|곳/, aim: true, is: /에서만|[^월]에서 .{0,14}(접수|신청|받|구|내|이체|볼|봐|발급)|누리집|KVAC(에|로)|관서|창구|topik\.mn|@|병원|보낼 곳|구하는 곳|온라인으로|우편|방문(과|으로)|대학에 내/ },
+    { ask: /필요|급수|조건|자격/, is: /필요|필수|없어도|이상|미만|조건은 없|받아야/ },
+    { ask: /조건|자격/, is: /조건|기준: / },
+    { ask: /어떻게|방법|하려면/, way: true, is: /직접|온라인|방문|이메일로|누리집|통해|로그인|누르|눌러|올려|올린|동영상|전화|없이/ }
+  ],
+  event: /접수|시험|발표|개강|면접/,
+  eventEnd: /(접수|시험|발표|개강|면접)(은|는|이|요|일|날)*$/,
+  vital: /^(분실|재발급|가족동반|병원비?|약국|환불|삭제|탈퇴|대리신청|차이|다른점|유심|휴대폰|핸드폰|원룸|월세|전세|자취방?|운전면허|면허증?|택시|버스|지하철|택배|와이파이|환전|송금|감기|치과|수술|중고|이사|거절|거부|불허|반려|통장개설|분할납부|구급차|경찰서?|영주권?|귀화|지역특화[가-힣]*|변경신고)$/,
+  dateRule: /^날짜 조건: /,
+  monthly: /(?<!\d)\d{1,2}월(?!\s*입학)/,
+  past: /(이었|였|지났)어요/,
+  done: /끝났어요/,
+  blank: /알 수 없/,
+  none: /급수 장학금이 없어요|장학금은 요강에 없어요/,
   trim(w) {
     const cut = (s, re) => s.replace(re, (m) => m.length === 1 && s.length < 3 && !Object.hasOwn(KO.syn, s.slice(0, -1)) ? m : "");
-    w = cut(w, /(해야|어야|아야|하나요|되나요|있나요|인가요|해요|돼요|봐요|내요|나요|어요|아요|에요|예요|으면|면)$/);
-    return cut(w, /(에서는|에서|으로는|으로|에게|까지|부터|은|는|이|가|을|를|에|의|로|와|과|도|만)$/) || w;
+    w = cut(w, /(하려면|하려고|하러|하고|해서|하면|해야|어야|아야|하나요|되나요|있나요|인가요|해요|돼요|봐요|내요|나요|어요|아요|에요|예요|으면|면)$/);
+    return cut(w, /(에서는|에서|으로는|으로|에게|까지|부터|이랑|은|는|이|가|을|를|에|의|로|와|과|도|만|랑)$/) || w;
   },
-  skip: /^(한국어)?학당$|^학부$|^어학$|^어학당$/,
-  lang: /어학|학당|연수|교육센터/,
-  ug: /학부|신입/,
+  stem: (w) => w.length === 2 && /[은는이가을를에의도만과와로]$/.test(w) ? w[0] : "",
+  // 「딸이」의 「딸」
+  noun: /^([가-힣]{2,}?)(하|해|했|할|한|되|돼|됐|된|될|받|시켜)/,
+  entity: /^(kvac|하이코리아|비자센터|gks|topik|토픽|[c-h]-?\d+|uway|사기|브로커|유학원|지우|삭제|탈퇴|환불|대리신청)$/i,
+  scam: " 사기 주의",
+  loose: /.{2,}(요|까|죠|데|서|고|면|자|(하|되|있|없|려|가|오|보|주|쓰|내|던)(는|은)|던|냐고|래요|다고|라고|해도|지만|거나|다가|도록|네|면서|때|한지|는지)$/,
+  count: /^\d+[.\d]*(%|점|살|년|월|일|명|번|시간|개월|학년|만원|원|주)/,
+  least: (n) => Math.max(2, Math.ceil(n / 2)),
+  fresh: /신입(생|학)/g,
+  branch: /^(한국어)?학당$|^학부|^신입학?$|^신입생$|^어학$|^어학당$|^(한국)?어학?연수$|^한국어연수|^석사$|^박사$/,
+  lang: /어학|학당|연수(?!비)|교육센터|한국어(만|를|을|부터)?\s*(배우(러|려|고\s*싶)|공부(하러|하려|하고\s*싶))|한국어\s*(과정|코스|프로그램)|한국어를?\s*배우는\s*(과정|곳|데)|(언어|한국어)\s*교육원/,
+  course: /한국어(만|를|을|부터)?\s*(배우(러|려|고)|공부(하러|하려|하고\s*싶))[가-힣]*|한국어\s*(과정|코스|프로그램)|한국어를?\s*배우는\s*(과정|곳|데)|(언어|한국어)\s*교육원/g,
+  ug: /학부|신입|대학교? (입학|졸업)/,
+  degreeOnly: /학부|대학교? (입학|졸업)/,
+  gr: /대학원|석사|박사/,
+  missing: /대학원|석사|박사/,
+  track: /편입|교환\s?학생/,
+  campus: /모집|입학|원서|학비|등록금|기숙사|장학금|면접/,
+  failed: /떨어졌|떨어져서|불합격|탈락/,
+  since: /왔|입국했|다녔|졸업했|시작했/,
+  did: /(연장|변경)\s?했|바꿨/,
+  gks: /GKS|정부\s?초청/i,
+  d2: /D-?2(?!\d|-[5-9])|유학\s?비자|학부|대학원|석사|박사/i,
+  d4: /D-?4(?!\d|-[2-9])|어학|학당|연수(?!비)|한국어\s*(과정|코스|프로그램)/i,
+  not: () => /[^\s]+\s*(말고|아니고|아니라|아닌|빼고|제외하고)/,
+  left: (k) => new RegExp(`(?:${k})[^.?!\\n]{0,18}?(?:대신|안\\s*가|못\\s*가|떨어|탈락|불합격|마치|마쳤|끝나|끝내|끝냈|졸업(?!\\s*(?:증명|예정|장|식))|수료(?!증)|다니|다녀|다녔|놓치|놓쳐|놓쳤|포기|그만)[^\\s.?!]*\\s+(?=[^.?!\\n]*(?:${k}))`, "g"),
   self: /이\s*(과정|대학|학교)|여기/,
-  across: /있나요|어느|어디|어떤 (과정|대학)/,
+  retry: /다시|재지원|재도전|또\s/,
+  selfUni: /(?<![가-힣])(이\s*(대학|학교)|여기)/,
+  across: /(과정|대학|학교|곳|데|어학당)(은|이|가|도|들)?\s*(있|어디|뭐|몇)|어느\s*(과정|대학|학교|곳|쪽|데|어학당)|어떤\s*(과정|대학|학교)|어디가/,
+  uni: new RegExp(`(?:(?:${UNI_KO}|(?<![가-힣])(?:전북|전주|원광)(?!대|지역|지방|소재|시내|도내|근처)[가-힣]{1,6})\\s?대(?:학교?)?|(?<![가-힣])[고연이홍건외성]대)(?=$|[^가-힣]|은|는|이|가|을|를|에|의|도|만|과|와|랑|나|입학|어학|한국어|학부|신입|국제|기숙|등록|장학|원서|접수|합격|면접|서류|비자|전화|외국|대학원|석사|박사)|[가-힣]{2,}대학교|카이스트|포스텍|유니스트|지스트|한예종`, "g"),
+  notUni: /^(몽골|울란바토르)|^(한국|외국|해외|국립|사립|공립|지방|일반|전문|종합|명문|유명|거점|수도권|여자|년제|우리|저희|다른|같은|어느|어떤|무슨|모든|좋은|원하는|지원한|합격한|목표|희망|인증|우수|협약)+대학교?$/,
+  place: /(서울|인천|경기도?|(?<!비\s?)수도권(?!\s*(밖|외))|부산|대구|대전|광주|울산|제주도?|강원도?|충청도?|경상도?)[가-힣]{0,2}\s*(있는\s*)?((국립|사립|좋은|유명한|4년제)\s*)?(대학(?!로)|어학당|학교)/,
+  // 비자: 물은 비자가 D-2, D-4가 아닌가(code, otherVisa), 한국 안에서 하는 연장(extend)이나 변경(change)인가. 몽골 비자센터의 신규 신청(abroad)과 섞이면 안 된다
+  code: /(?<![A-Za-z])([C-H])-?(\d{1,2}(?!\d)(?:(?:(?<=D-?4)-[2-9]|(?<=D-?2)-[5-9])(?!\d))?)/gi,
+  otherVisa: /관광\s*비자|단기\s*방문|방문\s*비자|부모님?.{0,4}(방문|초청)|가족.{0,3}(초청|동반)|동반\s*비자|배우자|결혼\s*비자|취업\s*비자|초청\s*비자|워킹\s*홀리데이/,
+  series: /F 계열/,
+  extend: /연장|갱신|체류\s?기간.{0,6}(늘|더)/,
+  change: /(체류\s?자격|비자|D-?\d+).{0,14}(변경|전환|바꾸|바꿔|바꿀)/i,
+  abroad: /KVAC|비자센터|비자신청센터|몽골에서(?!\s*(왔|온|오|살다))/i,
+  balance: /잔고|통장|예치|재정/,
+  // 급수: 「TOPIK 4급 이상 기준」 줄은 물은 급수가 채우는 것 가운데 가장 높은 것이 그 학생의 값이다. 급수가 없으면 「모든 신입생 기준」 줄이다
+  atLeast: /TOPIK (\d)급 이상 기준|(모든) 신입생 기준/,
+  grade: /(?<![\d.~-])([1-6])\s?급/g,
+  notGrade: /(토픽|TOPIK)?\s*(?<![\d.~-])[1-6]\s?급(까지)?(은|는|을|를|이|가|도|에|에서)?\s*(떨어|탈락|불합격|실패|못|안\s*(되|돼|나왔|나와))[^\s]*(\s*(땄|따|했|하|봤)[^\s]*)?/g,
+  aimGrade: /(?<![\d.~-])[1-6]\s?급(을|를)?\s*(준비|공부|목표|도전)[^\s]*/g,
+  wasGrade: /(?<![\d.~-])[1-6]\s?급\s*(보다|에서|이었|였|인데|이지만|있는데|있지만|[은이도]\s*안)/g,
+  noGrade: /(토픽|TOPIK|급수|한국어\s?성적)(이|가|은|도)?\s*(없|아직)[^\s]*/i,
+  scholar: /장학/,
+  gradeWord: /^\d급$/,
+  // 조건 갈래. is는 값마다 [물음에서 읽는 식, 줄에서 읽는 식], ask와 line은 숫자가 값인 갈래, when은 그 조건을 볼 물음, keep은 주제에서도 빼지 않는 갈래, after는 뺄 때 함께 빼는 뒷말이다
+  after: "(?:학과|학부|대학교?|대|과|계열|전공|학기|기|차|에|은|는|의|에서|까지|부터|로|도|만|이|가|당|마다)*",
+  conds: {
+    round: { ask: /(?<![\d.])([1-9])\s?차(?!이|량|례)/g, line: /(?<![\d.])([1-9])차/g },
+    topik: { ask: /(1\d\d|\d\d(?=\s?회.{0,12}IBT)|(?<=IBT\s*(?:시험\s*)?(?:제\s*)?)\d\d)\s?회/g, line: /(1\d\d|\d\d)회/g, range: /(\d{2,3})회부터 제?(\d{2,3})회까지/g },
+    term: { when: /얼마|비용|금액|등록금|수업료|수강료|학비|기숙사|\d원|돈/, is: { half: [/(한|첫|매|1)\s?학기|학기\s?(당|마다|별)/, /(한|첫|다음|1) ?학기(에|\(\d+주\))? ?(약 )?\d[\d,]*만? ?원/], year: [/한\s?해|연간|매년|일\s?년|(?<!\d)1\s?년/, /^한 해 /] } },
+    field: { when: /등록금|학비|수업료|수강료|비용|얼마|장학/, is: {
+      eng: [/공대|공학|공과|이공계|컴퓨터|소프트웨어|전자(?=과|공)|기계(?=과|공)|건축|토목|화공/, /공학|공과대학|소프트웨어/],
+      art: [/예대|예술|미술|음악|(?<![가-힣])(음대|미대)|디자인|예능|무용/, /예술|예능|디자인/],
+      sport: [/체대|체육|스포츠|태권도/, /체육/],
+      tour: [/(관광|호텔)\s?(경영|관광|학|과|계열|대(?!사))/, /관광/],
+      med: [/의과학|간호|(?<![가-힣])(의대|약대|치대)|의예|약학|한의/, /의과학/],
+      etc: [/(?<![가-힣])(?!(입|유|어|방|개|휴|복|재|편입|진)학과)(?!(어느|무슨|어떤|모든|다른|같은|여러|희망|지원|관련|인기|이)\s?(학과|전공|계열))[가-힣]{1,12}(학과|계열|전공|생명과학대학)(?!별)|(?<![가-힣])(수의|농|자연|사범|법|생활과학|농업생명과학)대(학)?(?!교|원|사)/, /$^/],
+      human: [/인문|국문(?=과|학)|영문(?=과|학)|사회(과학|복지|계열)|(?<!(관광|호텔)\s?)경영|경상(?=대학|계열)|경제(?=학|과)|무역(?=학|과)|행정(?=학|과)|회계/, /인문|사회|경영|경상/]
+    } },
+    area: { when: /잔고|통장|은행|재정|예치|돈|금액|비자|얼마/, is: { local: [/비\s?수도권|수도권\s*(밖|외)|지방/], metro: [/(?<!비\s?)수도권(?!\s*(밖|외))|서울|인천|경기도?/] } },
+    intake: { is: { spring: [/봄|3월(에)?\s*(신?학기|입학|개강|모집)|전기\s*(모집|입학|전형)/, /봄학기|3월 입학/], summer: [/여름\s*학기|6월(에)?\s*(신?학기|입학|개강|모집)/, /여름학기/], fall: [/가을|9월(에)?\s*(신?학기|입학|개강|모집)|후기\s*(모집|입학|전형)/, /가을학기|9월 입학/], winter: [/겨울\s*학기|12월(에)?\s*(신?학기|입학|개강|모집)/, /겨울학기/] } },
+    who: { keep: true, is: { lang: [/어학당|어학\s?연수|어학원|D-?4(?!\d)/i, /(?<!유학생(과|이나|,)\s?)어학연수생/], degree: [/학부|학위|대학생|대학교?에?\s*(다니|재학)|D-?2(?!\d)/i, /학위과정 학생/] } },
+    entry: { keep: true, ask: /(20\d\d)\s*(?:년|학년도)?\s*(?:\d{1,2}월\s*)?(?=봄|가을|여름|겨울|전기|후기|신?입학|학기|입시|학년도)|(?<!(?:토픽|topik|시험|gks|장학)[^.?!]{0,12})(20\d\d)\s*년도?(?:에|에는)?\s*(?=원서|접수|지원|모집|합격|등록금)/gi, line: /$^/g },
+    year: { keep: true, ask: /(20\d\d)/g, line: /(20\d\d)년/g },
+    country: { keep: true, when: /토픽|TOPIK|시험|\d회/i, is: { kr: [/한국에\s*(와\s*)?(있(어|습|는데|고|지만|음)|살(고|아)|사는데|거주|체류)|한국에서.{0,10}(다니|다녀|재학|공부(하고|해요))|한국에서\s*(보|봐|볼|본|시험|응시)|한국(에서(?!\s*(공부|유학|대학|배우|한국어|일하|살|취업|알바|생활))|\s?국내)[^.?!]{0,14}(토픽|TOPIK|시험|접수|신청|\d회)|한국(?!어)\s*(토픽|TOPIK|시험|접수|\d회)|국내.{0,6}(토픽|TOPIK|시험|접수)/i, /한국(?!어)|국내/], mn: [/몽골(에서|의)?.{0,14}(토픽|TOPIK|시험|접수|신청|\d회)|몽골에서\s*(보|봐|볼|본|시험|응시)|(토픽|TOPIK).{0,12}몽골/i, /몽골/] } }
+  },
+  scope: [[/· 장학금$/, /장학|감면|면제|할인|깎|혜택|전액|공짜|무료|지원금/], [/GKS/, /GKS|장학|정부/i], [/^한국에서 보는/, /한국|국내|110/], [/면제 계획/, /면제|4급/], [/F 계열|사증발급인정서/, /F-?\d|F 계열|인정서|결혼/], [/구직\(D-10\)/, /구직|D-?10|졸업|일자리|취업/]],
+  papers: /서류|증명|여권|사본|원본|사진|신청서|번역|공증|아포스티유|진단서|통장|잔고|예치|소개서|계획서|추천서|가족|확인서|내요|내야|내나|내면|제출/,
+  words: ["언제", "얼마", "얼마나", "어디", "며칠", "무슨", "무엇", "어떻게", "조건", "필요", "가능", "서류", "까지", "부터", "한국", "몽골", "유학생", "학부", "어학당", "원서", "접수", "신청", "합격", "발표", "날짜", "일정"],
+  act: /^(접수|발표|결과|면접|개강|성적)$/,
+  exam: /^시험$/,
+  degree: /^(학부|대학원|석사|박사)$/,
+  docs: /서류|준비물|준비할 것|챙길 것/,
+  which: /무슨|무엇|뭐|뭘|어떤|목록/,
+  whole: /^((유학|입학|어학|연수)?(비자|서류)|입학|원서|지원|모집|유학|필요한?|제출|신청|접수|목록|어학연수|KVAC|비자센터|D-?[24].*)$/i,
+  forVisa: /비자|D-?[24](?!\d)|KVAC/i,
+  intake: /원서 접수: \d/,
+  paperDue: /서류.{0,14}(기한|마감).{0,40}: \d{4}/,
+  paperIn: /서류\s*(접수|제출|도착)/,
+  taking: /^(접수|원서)$/,
+  opens: /원서|접수|모집|지원|신청|입학(?!\s?허가)|마감/,
+  who: "해당자: ",
+  group: (s) => s.replace(/내요\.$/, "내는 서류"),
+  someone: (s) => `${s} 내는 서류`,
+  again: "확인한 지 90일이 지나 다시 확인하고 있는 서류",
+  list: "서류 신청 지원 접수 준비 제출 필요 서류 목록",
+  canI: /(접수|시험|면접|발표|개강)(이|을|도)?\s*(되|돼|해도|안\s*(하|해|봐)|있|없|못)/,
+  age: /^나이$/,
+  fraud: /^사기$/,
+  make: /만들|만드|발급|재발급|신청|처음|외국인\s*등록(?!증)|등록증\s*(서류|하려)/,
+  far: /^(비자|사증|kvac|비자센터|체류.*|연장|외국인등록증?|등록증|토픽|topik|기숙사비?|생활관비?|.*장학금?|gks|알바|아르바이트|시간제|취업|구직|일자리|인턴|.*보험료?|통장.*|계좌|여권|휴학|복학|자퇴|편입|교환학생|대학원|석사|박사|유심|휴대폰)$/i,
+  own: /원서|입학|모집|등록금|학비|수업료|수강료|전형료|합격\s*발표/,
+  copy: /사본/,
+  copied: /(외국인등록증|여권)\s*(앞뒤\s*)?사본/,
+  versus: /^(중에서?|둘|둘중에?|어디|어디가|어디로|어느|어떤|쪽이?|데가?|곳이?|더|제일|가장|좋[가-힣]*|나을[가-힣]*|나아[가-힣]*|나은[가-힣]*|낫[가-힣]*|괜찮[가-힣]*|추천[가-힣]*|비교[가-힣]*|고민[가-힣]*|차이[가-힣]*|달라[가-힣]*|다른[가-힣]*|뭐가|뭐를|갈까요?|갈지|가는|가면|선택[가-힣]*|골라[가-힣]*|고를[가-힣]*|아니면|또는|이랑|랑|하고|어때요?|어떤가요|소개[가-힣]*)$/,
+  opening: /안녕|유학|한국|대학|공부|앱|도와|도움|부터|처음|시작|막막|모르겠|할\s*수/,
+  opener: /^(안녕|안녕하세요|저|저[는도]|나|나[는도]|제가|우리|아들|딸|아이|동생|학생|고등학생|고[1-3](인데)?|몽골|몽골인(데)?|사람|한국|한국(에서|에|으로|의)|유학(을|은|이|도)?|유학생|대학교?(에|를|을|로|도)?|공부(를|는|하러|하고|하려면|하려고|할래요)?|[가하오]고|다니고|들어가고|싶[가-힣]*|[가하]려(면|고|는데)?|들어가려(면|고)?|갈려면|갈래요?|가요?|가나요|들어가요|들어가나요|갈|할|수|있[가-힣]*|어떻게|[뭐무엇]+부터|뭐|뭘|무엇(을|이)?|뭐(가|예요|에요|야)|어디서?부터|먼저|처음(이에요|인데|이라|이라서|으로)?|시작[가-힣]*|준비(를|는|해요?|해야|하나요|할까요|하고|하는)?|필요(한|해요?|한가요|하나요)|해요?|하나요|해야|하면|하죠|할까요|할지|[돼되]요?|되나요|될까요|방법(이|은|을)?|조건(이|은)?|알려|알려줘요?|주세요|줘요?|궁금해요|도와[가-힣]*|도움|줄|해줄|좀|이|앱|앱은|이앱|모르겠어요|잘|그런데|근데|것|게|거|처음부터|막막해요)$/,
+  tuition: "등록금",
+  place0: /^(한국|유학|공부|추천(?!서|인)[가-힣]*)$/,
+  anyCourse: /(어떤|어느|무슨|대학|학교|과정).{0,8}(있|알려|추천|다뤄|나와)|추천|유학.{0,8}(가고|하고)\s*싶/,
+  span: /몇\s*(개월|달|주|년|학기)|기간|얼마나\s*(오래|길|걸|돼|되)/,
   selfWord: "이 과정",
-  masked: "[가린 번호]"
+  masked: "[가린 번호]",
+  name: /^서류: /,
+  avg: 45,
+  gap: 6,
+  visa: "비자",
+  contact: /(전화|연락처|문의처|이메일|메일)(\s*(번호|주소))?(은|는|이|가|을|를|도|좀)?\s*(뭐|무엇|몇|알려|알고|어디|어떻|주세|있|찾|궁금|$)|문의.{0,4}(어디|어떻|누구)/,
+  office: /^(?!.*GKS).*(입학|원서|국제|모집|행정실|기숙사|생활관|장학|등록금|학비)/,
+  reach: ["문의처:"],
+  mail: /(보낼|보내는|부칠|부치는|제출할|우편)\s*(주소|곳|데)|(?<!메일\s*)주소(는|가|를|좀)?\s*(알려|뭐|무엇|어디|어떻|있|$)|어디로\s*(보내|부치|부쳐)|주소.{0,14}(보내|부치|부쳐|제출)|(보내|부치|부쳐|제출).{0,14}주소/,
+  sendTo: ["서류 보낼 곳:"],
+  tail: " · "
 };
 var EN = {
+  en: true,
+  dateRule: /^date rule: /,
   stop: /* @__PURE__ */ new Set([
     "the",
     "a",
     "an",
+    "wait",
+    "waiting",
     "is",
     "are",
     "am",
@@ -16542,6 +17028,7 @@ var EN = {
     "by",
     "as",
     "get",
+    "getting",
     "your",
     "you",
     "program",
@@ -16549,85 +17036,767 @@ var EN = {
     "course",
     "school",
     "university",
+    "uni",
     "college",
     "please",
     "national",
     "take",
-    "there"
+    "taking",
+    "come",
+    "comes",
+    "out",
+    "go",
+    "make",
+    "find",
+    "know",
+    "want",
+    "wants",
+    "send",
+    "next",
+    "long",
+    "date",
+    "dates",
+    "period",
+    "open",
+    "trust",
+    "announced",
+    "must",
+    "not",
+    "son",
+    "daughter",
+    "child",
+    "someone",
+    "enter",
+    "new",
+    "one",
+    "two",
+    "last",
+    "first",
+    "time",
+    "year",
+    "years",
+    "month",
+    "months",
+    "ago",
+    "before",
+    "after",
+    "during",
+    "right",
+    "away",
+    "just",
+    "still",
+    "also",
+    "so",
+    "he",
+    "she",
+    "they",
+    "their",
+    "our",
+    "we",
+    "us",
+    "into",
+    "up",
+    "happens",
+    "give",
+    "having",
+    "be",
+    "fall",
+    "spring",
+    "accepted",
+    "got",
+    "lives",
+    "live",
+    "keep",
+    "him",
+    "his",
+    "her",
+    "them",
+    "recent",
+    "already",
+    "some",
+    "every",
+    "all",
+    "most",
+    "best",
+    "cheap",
+    "hard",
+    "like",
+    "days",
+    "weeks",
+    "hours",
+    "use",
+    "using",
+    "monthly",
+    "max",
+    "maximum",
+    "total",
+    "limit",
+    "why",
+    "again",
+    "but",
+    "dont",
+    "don't",
+    "wonder",
+    "idea",
+    "sure",
+    "ask",
+    "asks",
+    "asked",
+    "hi",
+    "hello",
+    "hey",
+    "dear",
+    "sir",
+    "pls",
+    "plz",
+    "thanks",
+    "thank",
+    "info",
+    "information",
+    "details",
+    "tell",
+    "told",
+    "said",
+    "say",
+    "says",
+    "heard",
+    "true",
+    "same",
+    "correct",
+    "possible",
+    "allowed",
+    "able",
+    "late",
+    "left",
+    "let",
+    "help",
+    "really",
+    "okay",
+    "ok"
   ]),
+  verb: /^(ca|could|do|does|did|has|have|had|is|are|was|were|wo|would|should|must|need)n't$|^cannot$|^(i|you|we|they|he|she|it|that|there)'(m|ve|ll|d|re)$/,
+  soft: /^(apply|application|check|submit|register|registration|issue|start|cancel|contact|app|outside|deadline|requirement|require|required|korea|mongolia|mongolian|student|study|international|abroad|visit|ulaanbaatar|level-\d)$/,
   syn: {
+    job: ["job", /\bwork(s|ing)?\b/],
     korean: ["korean", "topik"],
     topik: ["topik"],
     level: ["topik", "level"],
-    cost: ["tuition", "fee", "#₩"],
-    costs: ["tuition", "fee", "#₩"],
-    money: ["balance", "bank", "#₩"],
+    "korean-level": ["topik", "korean test score"],
+    cost: ["tuition", "fee", /₩\s?\d/],
+    costs: ["tuition", "fee", /₩\s?\d/],
+    price: ["tuition", "fee", /₩\s?\d/],
+    money: ["balance", "proof of funds", /₩\s?\d/],
     fee: ["fee", "tuition"],
     fees: ["fee", "tuition"],
+    "apply-fee": ["application fee", /\bthe (application .{0,14})?fee (is|of) ₩/],
+    "test-fee": ["test fee", "exam fee"],
+    "service-fee": [/visa (and service )?fees?/, "service fee"],
+    pay: ["tuition", "fee", /₩\s?\d/],
     tuition: ["tuition"],
     visa: ["visa", "d-2", "d-4"],
-    deadline: ["deadline", "until", "apply"],
-    when: ["until", "period", "deadline"],
+    deadline: ["deadline", "until", "closed", "within", "must arrive", / due: \d/, /took applications/, /\d{4}-\d{2}-\d{2} to \d/, new RegExp(`\\b${MONTH} \\d+ to `)],
     diploma: ["diploma", "graduation"],
+    "graduation-certificate": ["graduation certificate", "graduation documents", "diploma"],
     graduation: ["graduation"],
     transcript: ["transcript"],
-    bank: ["bank", "balance"],
-    account: ["bank", "balance"],
-    balance: ["balance"],
-    without: ["not required", "without"],
+    bank: ["bank", "balance", "proof of funds"],
+    account: ["account", "balance"],
+    balance: ["balance", "proof of funds"],
+    exam: ["test", "exam"],
+    test: ["test", "exam"],
+    ulaanbaatar: ["ulaanbaatar", "mongolia"],
+    without: ["not required", "without", "korean needed: "],
     required: ["required", "must"],
-    abroad: ["abroad", "overseas", "outside korea"]
+    abroad: ["abroad", "overseas", "outside korea"],
+    phone: ["phone"],
+    "phone-number": [/\d{3,4}-\d{4}|\b1345\b/],
+    "email-address": ["@"],
+    scam: ["scam", "guarantee"],
+    legitimate: ["scam", "legitimate"],
+    legit: ["scam"],
+    fake: ["scam", "false"],
+    guaranteed: ["guarantee", "promise"],
+    agency: ["agency", "agencies"],
+    agent: ["agency", "agencies"],
+    broker: ["agency", "agencies"],
+    foreigner: ["foreigner", "foreign resident"],
+    semester: ["semester", "term", "classes start"],
+    apply: [/appl(y|ication)/],
+    application: [/appl(y|ication)/],
+    dormitory: ["dorm"],
+    dorm: ["dorm"],
+    housing: ["dorm", "housing"],
+    doc: ["document"],
+    "university-track": ["university track"],
+    delete: ["delet", "erase"],
+    admission: ["admission", "admitted", "applying"],
+    registration: [/\bregist(er|ration)/],
+    register: [/\bregist(er|ration)/],
+    work: [/\bwork(s|ing)?\b/, "job"],
+    scholarship: ["scholar"],
+    age: [/under \d\d(?!:)/, "born on"],
+    gpa: ["gpa", "grades", "average of"],
+    relationship: ["relationship", "family relation"],
+    bring: ["bring", /\bids?\b/],
+    allowance: ["stipend", "allowance"],
+    "admission-letter": ["admission letter", "certificate of admission"],
+    login: ["sign in", "signing in", "sign-in"],
+    forgot: ["recovery", "reset", "forgot"],
+    freeze: [/keep the (same )?amount/],
+    frozen: [/keep the (same )?amount/],
+    hold: [/keep the (same )?amount/],
+    book: [/\bbook(ing|ed)?s?\b/, "appointment"],
+    appointment: [/\bbook(ing|ed)?s?\b/, "appointment"],
+    permission: ["permission", "permit"],
+    arc: [/\barc\b/, "residence card"],
+    withdraw: ["stay in", "keep", "held"],
+    report: ["report", "tell the embassy", "contact the embassy"],
+    proxy: ["agency", "applying for you"],
+    "next-semester": ["next semester", "entry semester", "current students"],
+    graduated: [/(?<!under)graduat/],
+    graduate: [/(?<!under)graduat/],
+    graduating: [/(?<!under)graduat/],
+    master: ["master", /(?<!under)graduate (scholar|guideline|program|school|student)/],
+    mongolian: ["mongolia"],
+    online: ["online", "video"],
+    "how-to-apply": ["apply online", "ways to submit", "by post or in person"],
+    "uni-results": [/^results: /, /\bresults \d{4}/],
+    "school-location": [/^school: /],
+    "living-cost": ["living costs"],
+    "uni-application": ["apply online", "ways to submit", "by post or in person", /round \d (applications|runs)/, /^applications?:/, /\bapplications (for|opened)/],
+    "part-time": ["part-time", "may work", "can work"],
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`level-${n}`, [new RegExp(`level ${n}\\b`)]]))
   },
+  early: [...ANY_EN, onUni(OTHER_EN, OWN_EN, /$^/, APPLY_EN, []), [/\buniv\b\.?/gi, "university"], [/\b(outside( of)?|not (in|at)|other than|except( for)?) (the )?(seoul|capital|metropolitan)( (metropolitan )?(area|region|city))?\b/gi, "non-capital area"]],
+  phrase: [
+    [/\bvisa( application| issuance| processing)? (fees?|costs?|price)\b/gi, "visa service-fee"],
+    [/\bhow much (do|does|is|are|will)\b(.{0,20}?)\bvisa (cost|charge)s?\b/gi, "how much $2 visa service-fee"],
+    [/\b(chang(e|ed|ing) (of |my |the )?address|address change|new address|(moved|moving) (house|home|out|to (a |my )?(new|another|different)))\b|\b(new|renewed|changed) (my )?passport\b[^?]{0,40}?\b(report|notify)\b/gi, " change-report "],
+    [/\b(can|could|may) i still apply( (to|for|at)\b)?/gi, " can i application deadline "],
+    [/(?<=\bgks\b[^.?!]{0,60})\b(flight|plane|air) ?(tickets?|fares?|cost)?\b/gi, "airfare"],
+    [/어학당/g, " language institute "],
+    [/학부/g, " undergraduate "],
+    [/\b(forg[oe]t|lost|reset|recover|change|remember)( \w+){0,2} password\b/gi, "login password reset"],
+    [/\b(my |the |an? |some |one )?(agency|agent|broker|friend|teacher|someone|somebody|people) (told|tell|tells|said|say|says)( (me|us))?( that)?\b(?!.{0,60}\b(pay|password|guarantee|promise|passport|bank ?book)\b)/gi, " "],
+    [/\b(bring|carry)\b(?=.{0,30}\b(test|exam|topik)\b)|\btake(?= to (the )?(\w+ )?(test|exam|topik))/gi, "$& ID"],
+    [/\b(for|to) study(ing)? in korea\b/gi, " "],
+    [/\blose my\b|\blost\b/gi, "lost"],
+    [/\bi (stay|stayed|live|lived)( in)? (here|korea)\b/gi, "i in korea"],
+    [/\bwhat (else )?(should|do|must|can) (i|we) (need to |have to )?(bring|prepare|submit|hand in|take(?= (to|with)))\b(?!.*\b(interview|test|exam|topik)\b)/gi, "what documents $2 $3 $5"],
+    [/\b(bring|take|invite) (my |the )?(whole )?(family|parents?|mother|father|wife|husband|spouse|kids?|child(ren)?|brother|sister)\b|\b(family|parents?|wife|husband|spouse) (can |could )?(come|live|stay|go) with me\b/gi, "bring-family"],
+    [/\b(agency|agent|broker)s?\b(?=.{0,60}\b(ask(s|ed|ing)? (me|us|for|my)|pay (first|before)|password|guarantee|promise|trust))/gi, "$1 scam"],
+    [/\bopen(ing)? (an? |my |the )?(korean? )?(bank )?accounts?\b|\bbank(ing)? apps?\b|\b(which|what|best) banks?\b(?!.*\b(balance|certificate|statement|proof|deposit)\b)/gi, "bank-app"],
+    [/\b(first|1st)[ -]round\b/gi, "round 1"],
+    [/\b(second|2nd)[ -]round\b/gi, "round 2"],
+    [/\b(third|3rd)[ -]round\b/gi, "round 3"],
+    [/\b(level|grade)[ -]?([1-6])\b/gi, "level-$2"],
+    [/\btopik[ -]([1-6])\b/gi, "topik level-$1"],
+    [/\b(global korea|korean? government|kgsp) scholarships?( program)?( \(?gks\)?)?/gi, "gks"],
+    [/\bgks([^.?!]{0,30}?) scholarships?\b/gi, "gks$1"],
+    [/\bgks graduate\b/gi, "gks master"],
+    [/\b(topik |test |exam )+fees?\b/gi, "topik test-fee"],
+    [/\b(application|admission|applying|entrance) fees?\b/gi, "apply-fee"],
+    [/university track/gi, "university-track"],
+    [/\bage (limit|restriction|requirement)s?\b/gi, "age"],
+    [/\b(instead of|on behalf of) (him|her|them|me|my \w+)\b/gi, "proxy"],
+    [/\b(2nd|second|next) (semester|term)\b/gi, "next-semester"],
+    [/(?<!(visa|gks|topik|test|exam|scholarship|master|graduate|track|permit) |uni-)\bapplication (deadline|period|dates?)/gi, "uni-application $2"],
+    [/\bgraduate (school|program|degree)/gi, "master"],
+    [/\bwork permit/gi, "permission"],
+    [/(graduation|school leaving) (certificate|diploma)|school diploma/gi, "graduation-certificate"],
+    [/visa (application )?status/gi, "visa result"],
+    [/\bappl(y|ying|ication)\s+(to|for)\s+(an? |the |my )?admissions?\b/gi, "uni-application"],
+    [/\bappl(y|ying|ication)\s+(to|for)\s+(an? |the |my |your |this )?(?=(universit|school|college|program|course|jeon|jbnu|wonk|wku|jj))(?!.{0,40}(dorm|scholar|visa|housing))/gi, "uni-application "],
+    [/\baccept(s|ing)? applications?|(?<!\b(gks|topik|visa|dorm\w*|scholarship)\b[^.?!]*)\b(uni-)?applications?( period)? (start|open|begin)(s|ing)?\b/gi, "uni-application period"],
+    [/\badmission application\b|(?<!\bvisa\b[^]*)\b(re-?apply(ing)?|apply(ing)? again)\b(?![^]*\bvisa\b)/gi, "uni-application"],
+    [/(phone|telephone) number/gi, "phone-number"],
+    [/e-?mail address/gi, "email-address"],
+    [/need (a |any )?topik/gi, "need korean-level"],
+    [/without (a |any )?topik( (score|level|test|certificate))?/gi, "without korean-level"],
+    [/\b(what|which) topik (level|score)|\btopik level (is |do |does )/gi, " korean-level "],
+    [/\b(certificate of admission|(standard )?admission (letter|certificate)|letter of (admission|acceptance)|acceptance letter)\b/gi, "admission-letter"],
+    [/\b(log|sign)(ging|ing)? ?in(to)?\b/gi, "login"],
+    [/\bsim cards?\b/gi, "sim-card"],
+    [/\b(study|studying|learn|learning)( korean)? in korea\b/gi, "$1$2"],
+    [/\b(education|study|school|course)(al)? (fees?|costs?|expenses?)\b/gi, "tuition"],
+    [/\bpart[- ]time( (jobs?|work(ing)?))?\b/gi, "part-time"],
+    [/alien registration/gi, "residence card"],
+    [/\bproof of (funds|finances?)\b/gi, "balance"]
+  ],
+  asks: [
+    { ask: /how long (does|do|will|would)(?! (i|we|you|they|students?) have(?! to wait))|how (long|many (days|weeks)).{0,24}\b(takes?|process\w*)\b|\bwait\b|processing time/, is: /takes? (a month|\d+|more|about|up to)|processing period|over a month/, must: /takes? (a month|\d+|more|about|up to)|processing (period|time)|(over|more than) a month|\d{4}-\d{2}-\d{2}/, sure: true },
+    { ask: /how many hours|\b\d+ ?hours?\b|\bmax(imum)?\b.{0,16}\bhours?|\bhours?\b.{0,8}(limit|per week|a week|can i work)|\bhour limit/, is: /\d+ (weekday |weekend )?hours?/, must: /\d+ (weekday |weekend )?hours?/ },
+    { ask: /how many days/, is: /\d+[ -]days?|\bday\b/, must: /\d+[ -]days?|\bday\b/ },
+    { ask: /how long (can|may|should|must|is|are|to)|how many (weeks|months|years)/, is: /\b(\d+|one|two)[ -](hour|day|week|month|year)s?\b/ },
+    { ask: /how (recent|old|fresh)/, is: /within \d+/ },
+    { ask: /^(?!.*(undergrad|bachelor|degree|d-?2|graduat)).*(\b(\d+|one|two|three|four|five) (days?|weeks?|months?)\b.*\b(part-time|works?|working|jobs?)\b|\bwhen (can|may|could) (i|we|he|she|students?|my \w+) (start )?(work|working|a (part-time )?job|part-time|doing part-time)\b)/, all: true, is: /\d+ months after/, must: /\d+ months after/ },
+    { ask: /\b(came|arrived|here|in korea|been)\b.{0,24}\b\d+ (days|weeks|months?)|\b\d+ (days|weeks|months?) (ago|already|in korea)/, all: true, is: /\d+ months after|within \d+ days/ },
+    { ask: /deadline|until|by when|when should|how long do (i|we|you|they|students?) have(?! to wait)/, is: /deadline|until|within|closed?\b|\bdue\b|must arrive.*\d{4}|by (dec|jan)|\d to \d/, day: true },
+    { ask: /come out|results?\b|announced/, is: /announce|results? (are|will|come)|results?:|results \d{4}|check the result/ },
+    { ask: /\bwhen\b|\bdates?\b|\bperiod\b/, is: new RegExp(`\\d{4}-\\d{2}|\\b(early|mid|late)-${MONTH}|(?<!manual, )\\b${MONTH} \\d|within \\d+|\\d+ (days|weeks|months) after`), day: true },
+    { ask: /how much(?! (time|longer))|^(?!.*\b(how|when|where|what|which|who|why|can|do|does|is|are|will)\b).*\b(fees?|costs?|price)\b/, coin: true, is: /₩\s?\d|\bfree\b|not known|\bno (korean-level )?scholarship/, must: /₩\s?\d|\d ?% off|\bfree\b|not known|not listed|\bno (korean-level )?scholarship/ },
+    { ask: /what time|(opening|working|office|business|operating) hours/, is: /\d{1,2}:\d{2}|\d ?(am|pm)\b/, must: /\d{1,2}:\d{2}|\d ?(am|pm)\b/ },
+    { ask: /\bwhere\b/, aim: true, is: /only at|\bat (the|kvac|topik)|website|log in|by email|center|\boffice\b|kvac|topik\.mn|@|hospital|online/ },
+    { ask: /(?<!when (do|should) (i|we|you|they) )\bneeds?\b|\brequire|\bmust\b|\beligib/, is: /needed|required|\bmust\b|without/ },
+    { ask: /how (do|can|to|should|will)\b/, way: true, is: /\b(apply|check|by email|on the (university )?website|log in|book|online|in person|write to|call|upload|submit|click|go to|press|delete[ds]?|use|yourself|no interview)\b/ }
+  ],
+  event: /registration|test|results|interview/,
+  eventEnd: /^(registration|tests?|(uni-)?results?|interviews?)$/,
+  vital: /^(lost|stolen|reissue|bring-family|hospital|clinic|doctor|medicine|refund|delete|proxy|difference|compare|sim|sim-card|apartment|rent|driver|driving|taxi|bus|subway|wifi|wi-fi|exchange-money|remittance|dentist|restaurant|furniture|reject(ed|ion)?|denied|refus(ed|al)|bank-app|instal?lments?|ambulance|police|citizenship|permanent|change-report)$/,
+  monthly: new RegExp(`\\b${MONTH}\\b(?! (entry|intake))`),
+  past: /\b(were|was)\b/,
+  done: /\b(has closed|have closed|closed (at|on))\b/,
+  blank: /not known/,
+  none: /no korean-level scholarship|lists no scholarship/,
   trim(w) {
-    w = w.replace(/'s$/, "");
-    return w.length > 4 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
+    w = w.replace(/'s$/, "").replace(/^(submit)t(ed|ing)$|^(book|check|register|track|issue|cancel|contact)(ed|ing)$/, "$1$3").replace(/^track$/, "check").replace(/^applying$/, "apply");
+    return w.length > 3 && /[^su]s$/.test(w) ? w.slice(0, -1) : w;
   },
-  skip: /^$/,
-  lang: /language|korean course|institute|cent(er|re)/,
-  ug: /undergrad|bachelor|freshman|degree/,
+  stem: () => "",
+  noun: /^$/,
+  entity: /^(kvac|hikorea|gks|topik|[c-h]-?\d+|uway|scam|legit|legitimate|fake|agency|agent|broker|delete|refund|proxy)$/,
+  scam: " scam alert",
+  loose: /^$/,
+  count: /^\d+$/,
+  least: (n) => Math.max(5, Math.ceil(n * 0.6)),
+  fresh: /\bfreshm[ae]n\b/gi,
+  branch: /^(language|institute|undergraduate|freshm[ae]n|bachelor|degree)$/,
+  course: /\b(korean )?language (cent(er|re)s?|institutes?|schools?|courses?|program(me)?s?|training|class(es)?)\b|\bkorean (courses?|class(es)?|program(me)?s?)\b|\b(learn|study)(ing)? korean( language)?\b/gi,
+  city: /\b(from .{2,20} to|in|near|around|visit|travel to|go to|move to|live in) jeonju\b(?!\s*(univ|undergrad))/gi,
+  not: (keys) => new RegExp(`\\b(instead of|rather than|except( for)?|other than|not) (a |an |the |at |for |in )*(d-?\\d+( visa)?|(${keys.join("|")})( national)?( univ\\w*)?|undergrad\\w*|language (course|program|institute)\\w*)`, "i"),
+  left: (k) => new RegExp(`\\b(?:finish\\w*|complet\\w*|graduat\\w*|leav\\w*|left|quit|miss\\w*|fail\\w*|reject\\w*|stud(?:y|ying|ies)|goes|attend\\w*)\\b[^.?!]{0,30}?(?:${k})[^.?!]{0,30}?(?:,|\\b(?:and|but|so|then|now)\\b)(?=[^.?!]*(?:${k}))`, "gi"),
+  lang: /\b(learn|study)(ing)? korean\b|language (institute|cent|school|course|program|training|class)|\binstitute\b|korean (course|class|program|language cent)/,
+  bareLang: /\blanguage\b(?! (requirement|score|test|level|skill))/,
+  ug: /undergrad|bachelor|freshm[ae]n|(?<!(master|masters|master's|doctor|doctoral|doctorate|ph\.?d\.?) )degree/,
+  degreeOnly: /undergrad|bachelor|degree/,
+  gr: /\bgraduate (school|scholar|program|student|guideline)|\bmaster|\bph\.?\s?d\b|doctora/,
+  missing: /\b(post)?graduate (school|program|student|course|degree|admission|application|tuition)|\bpostgrad|\bmaster|\bph\.?\s?d\b|doctora/,
+  track: /\btransfer (admission|student|application|uni-application)|\bexchange (student|program)/,
+  campus: /admission|tuition|dorm|scholarship|interview|intake/,
+  failed: /\b(fail(ed)?|reject(ed)?|not (accepted|admitted|selected)|didn'?t (pass|get in))\b/,
+  since: /\b(came|arrived|entered|moved|graduated|started|since)\b/,
+  did: /\b(extended|changed)\b/,
+  gks: /gks|government scholar/,
+  d2: /d-?2(?!\d|-[5-9])|undergrad|bachelor|master/,
+  d4: /d-?4(?!\d|-[2-9])|language (institute|cent|school|course|program|training)|korean (course|class|program)/,
   self: /\bthis (program|programme|course|school|university)\b|\bhere\b/,
-  across: /\bwhich\b|\bany (program|programme|course|school|university)\b|\bwhere can\b/,
+  retry: /\bagain\b|\bre-?appl/i,
+  selfUni: /\bthis (school|university)\b/,
+  across: /\bwhich (program|course|school|universit|college|one|institute|of)|\bany (program|course|school|universit)/,
+  uni: new RegExp(`\\buniversity of (?:the )?(?!korea\\b)(?:${UNI_EN}|science|arts)\\b(?: and technology)?|\\b(?:${UNI_EN})(?: (?:national|womans?|women'?s|foreign studies|metropolitan|city|global|cyber|catholic))* (?:university|univ\\b\\.?|uni\\b|college)|\\b(?:kaist|postech|snu|skku|gist|unist|knu|cnu|cbnu|pnu|jnu|hufs|hyu|khu|yonsei|hanyang|sogang|ewha|konkuk|sungkyunkwan|inha|ajou|dongguk|hongik|kookmin|kyungpook|chonnam|chungnam|chungbuk|sunmoon|woosuk|woosong|keimyung|yeungnam|soongsil|dankook|hankuk)\\b|\\b(?:wonkwang|jeonju|jeonbuk) (?:health|digital|vision|kijeon|science|education)(?: (?:science|health|digital))*(?: (?:university|univ\\b\\.?|college))?|\\bjeonju national university(?: of education)?`, "gi"),
+  uniCase: /\bUniversity of (?!Mongolia)[A-Z][a-z'’]+(?:(?: and| of)? [A-Z][a-z'’]+)*|\b(?:[A-Z][a-z'’]+ ){1,4}(?:University|College)\b|\b(?!(?:YOU|MENU|THRU|EDU|EU|MNU)\b)[A-Z]{1,4}U\b/g,
+  anyUni: /^(university|univ\.?|uni|college|the|a|an|my|your|our|this|that|which|what|any|each|every|other|another|is|are|was|does|do|did|can|could|should|will|would|how|when|where|who|why|at|in|for|to|of|from|by|with|and|or|if|korean|national|private|public|state|foreign|international|mongolian|local|regional|top|best|good|new|first|second|apply|applying|application|admissions?|tuition|fees?|scholarships?|dormitory|visa|i|we|he|she|they|please|tell|about|path|certified|accredited|target|chosen|language)$/,
+  place: /\b(universit\w*|colleges?|schools?|institutes?|programs?) (located )?(in|near|around) (the )?(seoul|busan|incheon|daegu|daejeon|gwangju|ulsan|jeju|gyeonggi|capital)|(?<!outside (the )?)\b(seoul|busan|incheon|daegu|daejeon|gwangju|ulsan|jeju|gyeonggi)('s)? (area )?(universit\w*|colleges?|schools?|language)/,
+  code: /(?<![a-z])([c-h])-?(\d{1,2}(?!\d)(?:(?:(?<=d-?4)-[2-9]|(?<=d-?2)-[5-9])(?!\d))?)/gi,
+  otherVisa: /\b(tourist|visitor|short[- ]term|spouse|dependent|family|marriage|parents?'?s?|work|working holiday|employment)\b.{0,12}\bvisa|visa for (my )?(parents|mother|father|family|wife|husband|spouse)/,
+  series: /f-series/,
+  extend: /\bexten(d|sion)|\brenew/,
+  change: /status change|\b(chang(e|ing)|switch(ing)?) .{0,30}(visa|status|d-?\d)/,
+  abroad: /\bkvac\b|visa (application )?cent(er|re)|\b(in|at|inside) (mongolia|ulaanbaatar)\b/,
+  balance: /balance|proof of funds|bank/,
+  atLeast: /with topik level (\d) or higher, the|for (all) freshmen, the/,
+  grade: /\blevel-([1-6])\b/g,
+  notGrade: /\b(fail(ed)?|did(n't| not) (get|pass|reach)|could(n't| not) (get|pass)|ca(n't|nnot) (get|pass))( the| my| a)?( topik)?( test| exam)? level-[1-6]\b/gi,
+  aimGrade: /\b(prepar\w*|study\w*|aim\w*)( for)?( the| my)?( topik)? level-[1-6]\b/gi,
+  wasGrade: /\b(after|from|had|was|than|not|have|has)( an?)?( topik)? level-[1-6]\b/g,
+  noGrade: /\b(no|without( a| any)?|don'?t have( a| any)?) (topik|korean-level)( level| score)?/i,
+  scholar: /scholar/,
+  gradeWord: /^level-\d$/,
+  after: "(?: (?:semester|term|intake|entry|admission|department|major|college|faculty|school|science|sciences|engineering|administration|area|region))*",
+  conds: {
+    round: { ask: /\bround ([1-9])\b/g, line: /\brounds? ([1-9])\b/g },
+    topik: { when: /topik|test|exam|round/, ask: /(?<![\d,₩.-])\b(1\d\d|(?<=\bibt (?:test |exam )?(?:round )?)\d\d|\d\d(?=(?:st|nd|rd|th)? (?:round |test )?ibt\b))(?:st|nd|rd|th)?\b(?!,\d| ?(?:won|krw|days?|hours?|points?|%))/g, line: /(?<![\d,₩.])\b(1\d\d|(?<=\bround )\d\d)(?:st|nd|rd|th)?\b(?![,.]\d|%)/g, range: /\brounds? \(?(\d{2,3})[–-](\d{2,3})/g },
+    term: { when: /how much|cost|fee|tuition|dorm|price|amount/, is: { half: [/\b(per|a|each|one|every|for the first|first|1st) (semester|term)\b|\bsemester (?=fee|tuition|cost)/, /₩[\d,]+ (per|for the first)\b.{0,22}(semester|term)\b/], year: [/\b(per|a|each|one|every) year\b|\bannual(ly)?\b|\byearly\b/, /per year:/] } },
+    field: { when: /tuition|fee|cost|how much|scholar/, is: {
+      eng: [/\b(mechanical |electrical |electronic |civil |chemical )?engineering\b|\bcomputer\b|\bsoftware\b|\barchitecture\b/, /engineering|software/],
+      art: [/\b(fine )?arts?\b|\bmusic\b|\bdesign\b|\bdance\b/, /\barts?\b|design/],
+      sport: [/\bsports?\b|physical education|taekwondo/, /sports/],
+      tour: [/\btourism\b|\bhotel\b/, /tourism/],
+      etc: [/\b(chemistry|biology|physics|math(ematics)?|statistics|veterinary|agricultur\w*|nutrition|culinary|cooking|physical therapy|artificial intelligence|ai|data science|psychology|education(?! (cent|fee|cost|expense))|law|history|philosophy|media|film|beauty|cosmetic\w*|fashion|dental|dentistry|journalism|communication|marketing|accounting|finance|aviation|logistics|animation)\b(?= (tuition|major|department|program|degree|fee|scholarship|student)|\?|$|.{0,30}(tuition|major|fee))/, /$^/],
+      med: [/\bmedical\b|\bnursing\b|\bmedicine\b|\bpharmacy\b/, /medical/],
+      human: [/\bhumanities\b|\bbusiness\b|\beconomics\b|\bcommerce\b|\bsocial (?=science)|\bliterature\b|\btrade major\b/, /humanities|business|commerce/]
+    } },
+    area: { when: /balance|bank|fund|money|visa|how much/, is: { local: [/outside (the )?(seoul|capital)|non-capital|\bregional\b|\bprovinc\w+|countryside/], metro: [/(?<!outside (the )?|non-)\b(seoul|incheon|gyeonggi|capital(?= (area|region)))/] } },
+    intake: { is: { spring: [/\bspring\b|\bmarch( \d{4})? (semester|term|intake|entry|admission|enrol\w*|start|(uni-)?application)|\b(start|enter|go|come|begin|study)(ing)?\b.{0,40}\b(in|from) march\b/, /spring|march 20\d\d|march (entry|intake)/], summer: [/\bsummer (semester|term|intake|entry)|\bjune( \d{4})? (semester|term|intake|entry|admission|enrol\w*|start|(uni-)?application)|\b(start|enter|go|come|begin|study)(ing)?\b.{0,40}\b(in|from) june\b/, /summer/], fall: [/\b(fall|autumn)\b|\bsep(t|tember)?( \d{4})? (semester|term|intake|entry|admission|enrol\w*|start|(uni-)?application)|\b(start|enter|go|come|begin|study)(ing)?\b.{0,40}\b(in|from) sep(t|tember)?\b|\b(intake|entry|admission|start|enrol\w*)( in)? sep(t|tember)?\b/, /\bfall\b|autumn|september (entry|intake)/], winter: [/\bwinter (semester|term|intake|entry)|\bdecember( \d{4})? (semester|term|intake|entry|admission|enrol\w*|start)/, /winter/] } },
+    who: { keep: true, is: { lang: [/language (school|institute|cent(er|re)|training|trainee|student)|d-?4(?!\d)/, /(?<!students and )language trainees/], degree: [/undergrad|bachelor|degree|universit(y|ies) student|d-?2(?!\d)/, /degree students/] } },
+    entry: { keep: true, ask: /\b(20\d\d)\b(?=.{0,12}\b(?:intake|entry|admission|enrol|semester|spring|fall|autumn|academic|uni-(?:application|results)))|(?<=\b(?:spring|fall|autumn|intake|entry|academic year|uni-application period|uni-results(?: announced)?) (?:of |for |in )?(?:the )?)(20\d\d)\b|(?<=\b(?:start|enter|enrol|begin|go|come|study|join)\w*\b[^.?!]{0,30}\b(?:in|from) )(20\d\d)\b/g, line: /$^/g },
+    year: { keep: true, ask: /\b(20\d\d)\b/g, line: /\b(20\d\d)\b/g },
+    country: { keep: true, when: /topik|test|exam|round/, is: { kr: [/\bi( am|'m)?( now| currently| already| still)? in korea\b|(topik|test|exam|round).{0,44}(?<!(study|studying|study korean|learn korean|learning korean|university|universities|live|work) )\b(in|for) korea\b|\bkorea (topik|test|exam)|topik korea/, /(?<!study in )\bkorea\b/], mn: [/mongolia|ulaanbaatar|ulan bator/, /mongolia/] } }
+  },
+  scope: [[/: scholarships?$/, /scholar|waive|waiver|discount|reduc|\bfree\b|\boff\b|benefit|full tuition/], [/gks/, /gks|scholar|government/], [/in korea:/, /in korea|110/], [/plan to waive/, /waive|exempt|level 4/], [/f-series|issuance certificate/, /f-?\d|f-series|issuance|spouse/], [/job-seeker/, /job.?seek|d-?10|graduat|find work|\bjobs?\b/]],
+  papers: /document|certificate|transcript|diploma|passport|cop(y|ies)|photo|translat|notar|apostille|balance|deposit|statement|\bform\b|letter|submit/,
+  words: [],
+  act: /^(registration|register|result|interview|announce|deadline)$/,
+  exam: /^(test|exam)$/,
+  degree: /^(undergraduate|bachelor|master)$/,
+  docs: /document|\bdocs?\b|paperwork|\bpapers\b/,
+  which: /\b(what|which|list)\b/,
+  whole: /^(visa|kvac|d-?[24]\S*|uni-application|application|apply|admission|admissions|document|paperwork|paper|list|enrollment|student|submit|required?|need|bring|prepare)$/,
+  forVisa: /\bvisa\b|\bd-?[24](?!\d)|\bkvac\b/,
+  intake: /applications?: \d/,
+  paperIn: /documents? (submission|registration|application)/,
+  taking: /^(registration|register|application|uni-application)$/,
+  paperDue: /documents?( (deadline|must arrive)|.{0,20} due).{0,70}: \d{4}/,
+  opens: /appl|deadline|intake|(?<!certificate of )admission|enrol/,
+  who: "Who: ",
+  group: (s) => s.replace(/\.$/, ""),
+  someone: (s) => s,
+  again: "Documents being checked again (last checked over 90 days ago)",
+  list: "documents apply application required needed submit prepare document list",
+  canI: /\b(can|could|do|does|is|are|should|must) (i|we|they|there|it|my)\b/,
+  age: /^age$/,
+  fraud: /^scam$/,
+  make: /\b(make|get|getting|obtain|issue|apply for|renew|first|for (a|an|the|my) (new )?(residence card|arc|alien registration))\b/,
+  far: /^(visa|kvac|d-\d+|extension|extend|card|arc|topik|dorm\w*|housing|scholarships?|gks|jobs?|part-time|work(ing)?|permission|permits?|internships?|insurance|bank-app|accounts?|passports?|transfer|exchange|master|leave|loan|sim-card)$/i,
+  own: /\buni-(application|results)|admission|tuition|enrol|intake|apply-fee/i,
+  copy: /\bcop(y|ies)\b/,
+  copied: /(residence card|passport) cop(y|ies)/,
+  versus: /^(or|vs|versus|which|one|better|best|good|compare|comparing|comparison|differences?|between|choose|choosing|choice|pick|select|recommend\w*|national|both|two|the|program|programs|course|courses|school|schools|me|think|more|than|introduce|introduction)$/,
+  opening: /korea|abroad|universit|college|hello|^\s*(hi|hey)\b|help|\bapp\b|start|begin|can you/i,
+  opener: /^(hello|hi|hey|i|i'm|im|i'd|am|we|he|she|you|me|my|our|son|daughter|child|student|a|an|the|this|app|want|wants|would|like|love|hope|to|study|studying|in|at|south|korea|korean|abroad|go|going|come|attend|enter|get|getting|into|university|universities|college|how|can|could|do|does|should|where|what|start|started|starting|begin|first|new|here|help|please|from|mongolia|mongolian|is|are|it|possible|for|tell|about|know|more|need|prepare|preparing|planning|plan|thinking|of|steps?|there|and|but|so|don't|not|sure|with)$/,
+  tuition: "tuition",
+  place0: /^(korea|study|studying|abroad|recommend\w*)$/,
+  anyCourse: /\b(which|what|list|recommend|best|cheapest|easiest|top)\b.{0,24}\b(universit|school|college|program|course)|\bstudy (in korea|abroad)\b/i,
+  span: /how (long|many (weeks|months|terms|years))|duration/,
   selfWord: "this program",
-  masked: "[hidden number]"
+  masked: "[hidden number]",
+  name: /^document: /,
+  avg: 90,
+  gap: 12,
+  visa: "visa",
+  contact: /\b(phone-number|phone|email-address|e-?mail|contact)( details?| info(rmation)?)?( of\b| for\b| to\b|$)|how (can|do|to|should) .{0,8}contact|\bwho (can|do|should|to) .{0,6}(contact|ask|call|e-?mail)\b/,
+  office: /^(?!.*\bgks\b).*(admission|appl(y|ication)|international|enrol|dorm|scholarship|tuition)/,
+  reach: ["contact in the guide:"],
+  mail: /\b(mailing|postal|shipping|street) address|\baddress (for|to) .{0,24}(document|mail|send)|(?<!e-?mail |email-)\baddress of\b|\bwhere .{0,24}\b(send|mail|post)\b/,
+  sendTo: ["send documents to:"],
+  tail: ": "
 };
 var uniKo = (p) => splitProgramName(p).uni.ko;
 var uniKey = (p, en) => en ? splitProgramName(p).uni.en.split(/\s+/)[0].toLowerCase() : `${uniKo(p).slice(0, 2)}대`;
+var courseName = (p, en) => splitProgramName(p).name[en ? "en" : "ko"];
+var fullName2 = (p, en) => `${splitProgramName(p).uni[en ? "en" : "ko"]} ${courseName(p, en)}`.trim();
 var synOf = (L9, w) => Object.hasOwn(L9.syn, w) ? L9.syn[w] : null;
-function terms(q, L9, keys) {
-  const out = [];
-  for (let w of String(q).replace(/[?？!.,()「」"“”‘’]/g, " ").split(/\s+/)) {
-    if (!w) continue;
-    if (L9 === EN) w = w.toLowerCase();
-    if (synOf(L9, w)) {
-      out.push(synOf(L9, w));
-      continue;
-    }
-    w = L9.trim(w);
-    if (synOf(L9, w)) {
-      out.push(synOf(L9, w));
-      continue;
-    }
-    if (L9.stop.has(w) || w.length < 2 || keys.some((u) => w.startsWith(u)) || L9.skip.test(w)) continue;
-    out.push(synOf(L9, w.toLowerCase()) || [w]);
+var esc20 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var hit = (text2, set) => set.some((t2) => typeof t2 === "string" ? text2.includes(t2) : t2.test(text2));
+function near2(s, a, b, gap) {
+  for (let i = s.indexOf(a); i >= 0; i = s.indexOf(a, i + 1)) {
+    const j = s.indexOf(b, i + a.length);
+    if (j >= 0 && j - i - a.length <= gap) return true;
   }
-  return out;
+  return false;
 }
-var has = (text2, t2) => t2 === "#원" ? /\d원/.test(text2) : t2 === "#₩" ? /₩\s?\d/.test(text2) : text2.includes(t2);
-var CACHE = { key: "", lines: [] };
-function lines3(now, en) {
-  const day = new Date(now).toISOString().slice(0, 10), key = `${day}|${en}`;
-  if (CACHE.key === key) return CACHE.lines;
-  const out = [];
-  for (const it of buildAskSources(now).items) {
-    const ls = en ? it.lines.en : it.lines.ko, title = tidy2(en ? it.title.en : it.title.ko);
-    if (!Array.isArray(ls) || !title) continue;
-    ls.forEach((raw, i) => {
-      const line = tidy2(raw);
-      if (line) out.push({ it, i, line, title, low: en ? line.toLowerCase() : line, lowTitle: en ? title.toLowerCase() : title });
-    });
+var MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+var EN_DAY = new RegExp(`\\b(${MONTHS.join("|")}) (\\d{1,2})(?:(?: to |[–-])(?:(${MONTHS.join("|")}) )?(\\d{1,2}))?, (\\d{4})`, "gi");
+function datesIn(s) {
+  const iso2 = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, nth = (w) => MONTHS.indexOf(w.toLowerCase()) + 1;
+  return [
+    ...s.match(/\d{4}-\d{2}-\d{2}/g) || [],
+    ...[...s.matchAll(/(\d{4})년 (\d{1,2})월 (\d{1,2})일(?:부터 (?:(\d{1,2})월 )?(\d{1,2})일까지)?/g)].flatMap(([, y, m, d, m2, d2]) => [iso2(y, m, d), ...d2 ? [iso2(y, m2 || m, d2)] : []]),
+    ...[...s.matchAll(EN_DAY)].flatMap(([, m, d, m2, d2, y]) => [iso2(y, nth(m), d), ...d2 ? [iso2(y, nth(m2 || m), d2)] : []])
+  ];
+}
+var allPast = (ds, day) => ds.length > 0 && ds.every((d) => d < day);
+var valuesOf = (c, s, side) => {
+  if (c.is) return Object.keys(c.is).filter((k) => c.is[k][side]?.test(s));
+  const span = side && c.range ? [...s.matchAll(c.range)].flatMap(([, a, b]) => Array.from({ length: Math.max(0, Math.min(b - a + 1, 20)) }, (_, i) => String(Number(a) + i))) : [];
+  return [...[...s.matchAll(side ? c.line : c.ask)].map((m) => m.slice(1).find(Boolean)), ...span];
+};
+var COND = {
+  round: { on: (l) => !l.rounds, up: 2, none: 0.6, must: true },
+  topik: { up: 2, none: 0.5, same: 2.2, must: true, about: /TOPIK/i },
+  term: { only: /\d원|₩\d/ },
+  field: { none: 0.6, many: true, blind: /(등록금|수업료|장학금)[^.]*\d원|(tuition|scholarship)[^.]*₩\d/ },
+  area: { on: (l) => l.it.kind === "rule", or: (l) => l.it.id.match(/(local|metro)$/)?.slice(1) || [] },
+  intake: { on: (l) => Boolean(l.season), or: (l) => [l.season], must: true },
+  entry: { on: (l) => Boolean(l.entry), or: (l) => [l.entry], must: true },
+  who: { on: (l) => l.split && !l.head, up: 1, same: 2 },
+  year: { on: (l) => l.it.kind === "channel", title: true, only: /$^/ },
+  country: { on: (l) => /TOPIK/i.test(l.title), whole: true, only: /$^/, must: true }
+};
+function otherUnis(ask, programs) {
+  const own = programs.flatMap((x) => [uniKey(x, false), splitProgramName(x).uni.en.toLowerCase(), `${uniKey(x, true)} uni`, `university of ${uniKey(x, true)}`, x.id.split("-")[0]]);
+  return [KO.uni, EN.uni, EN.uniCase].flatMap((re) => ask.match(re) || []).map((s) => s.trim()).filter((s) => !own.some((k) => s.toLowerCase().includes(k)) && !KO.notUni.test(s) && s.toLowerCase().split(/\s+/).some((w) => !EN.anyUni.test(w)));
+}
+function paperList(it, stale, L9, en) {
+  const owner = (x) => x.title.ko.split(" · ")[0].replace(/ 서류$/, ""), by = /* @__PURE__ */ new Map(), old = [];
+  for (const d of allAskSources().filter((x) => x.id.startsWith("doc-") && x.program === it.program && owner(x) === owner(it))) {
+    const ls = en ? d.lines.en : d.lines.ko, who = ls.find((s) => s.startsWith(L9.who)), name = tidy2(ls[0]).replace(/^[^:]+: /, "").replace(/\.$/, "");
+    if (stale.has(d.id)) {
+      old.push(name);
+      continue;
+    }
+    const when = who ? L9.someone(who.slice(L9.who.length).replace(/\.$/, "")) : L9.group(ls[1]);
+    by.set(when, [...by.get(when) || [], name]);
   }
-  CACHE = { key, lines: out };
-  return out;
+  if (!by.size) return [];
+  return [...by, ...old.length ? [[L9.again, old]] : []].map(([when, names]) => ({ when: tidy2(when), names }));
+}
+var AWAY = "";
+var CACHE = { key: "", lines: [], words: null };
+function linesOf(now, en) {
+  const day = seoulDay(now), key = `${day}|${en}`, L9 = en ? EN : KO;
+  if (CACHE.key === key) return CACHE;
+  const lines3 = [], same2 = /* @__PURE__ */ new Map(), low = (s) => en ? s.toLowerCase() : s, sources2 = buildAskSources(now), items = sources2.items, stale = new Set(sources2.stale);
+  const heads = new Map(items.filter((x) => x.id === `prog-${x.program}`).map((x) => [x.program, low((en ? x.lines.en : x.lines.ko).join(" "))])), headOf = (id) => heads.get(id) || "";
+  for (const it of items) {
+    const texts = en ? it.lines.en : it.lines.ko, raw = String((en ? it.title.en : it.title.ko) || ""), title = tidy2(raw);
+    if (!Array.isArray(texts) || !title) continue;
+    const cut = raw.split(L9.tail), about = low(it.kind === "rule" ? raw.split(" · ")[0] : (it.kind === "program" || it.kind === "doc") && cut.length > 1 ? cut.slice(1).join(" ") : raw);
+    const base = { it, title, lowTitle: `${low(title)}${it.id.startsWith("post-scam-") ? L9.scam : ""}`, about, over: allPast(datesIn(texts.join(" ")), day), split: it.kind === "channel" && texts.some((t2, i) => i > 0 && valuesOf(L9.conds.who, low(t2), 1).length), head: false, origin: false, event: false };
+    const turns = it.program && it.id.endsWith("-apply") ? valuesOf(L9.conds.round, low(texts.filter((x) => /^.{1,40}?: /.test(x)).join("\n")), 1) : [];
+    texts.forEach((text2, i) => {
+      const line = tidy2(text2), ll = low(line);
+      if (!line || en && /[가-힣]/.test(line)) return;
+      same2.set(ll, (same2.get(ll) || 0) + 1);
+      const days = datesIn(line), last = allPast(days, day) ? days.sort().at(-1) : "";
+      const parts2 = ll.replace(/([.!?])\s+/g, "$1\n").split("\n").map((s) => {
+        const ds = datesIn(s), gone = ds.length ? allPast(ds, day) : L9.past.test(s);
+        const events = ds.length > 1 && s.includes(": ") ? s.split(": ").slice(1).join(": ").split(", ").filter((x) => datesIn(x).length).map((x) => ({ s: x, gone: allPast(datesIn(x), day) })) : [];
+        return { s, events, len: s.length, label: /^.{1,40}?: /.test(s) ? s.split(": ")[0] : "", past: L9.done.test(s) ? W.ended : gone ? W.past : 1 };
+      });
+      const rounds = it.program && it.id.endsWith("-apply") && days.length && !parts2.some((x) => x.label) ? turns : null;
+      const least = ll.match(L9.atLeast), dates = it.program && /-apply$|^docs?-/.test(it.id) && (datesIn(line).length || L9.monthly.test(ll));
+      lines3.push({ ...base, i, line, last, rounds, season: dates ? valuesOf(L9.conds.intake, headOf(it.program), 1)[0] || "" : "", entry: dates ? headOf(it.program).match(/20\d\d/)?.[0] || "" : "", least: least ? Number(least[1] || 0) : null, low: ll, parts: parts2, head: it.kind === "channel" && i === 0, origin: it.id.startsWith("docs-visa") && i === 0, event: /^[^:]+: \d{4}-\d{2}-\d{2}[^.]*\.$/.test(ll) });
+    });
+    const papers = it.id.startsWith("docs-") ? paperList(it, stale, L9, en) : [], words = `${L9.list} ${base.lowTitle}`;
+    if (papers.length) lines3.push({ ...base, i: "all", papers, last: "", rounds: null, season: "", entry: "", least: null, line: papers.map((g) => `${g.when}: ${g.names.join(", ")}.`).join(" "), low: words, parts: [{ s: words, events: [], len: 0, label: "", past: 1 }] });
+  }
+  for (const l of lines3) l.again = same2.get(l.low) > 2;
+  CACHE = { key, lines: lines3, words: null };
+  return CACHE;
+}
+function spread(q, L9, data, unis) {
+  const wordRe = () => {
+    const key = unis.join("|");
+    if (data.words?.key === key) return data.words.re;
+    const seen = /* @__PURE__ */ new Map();
+    for (const l of data.lines) for (const x of new Set(`${l.low} ${l.lowTitle}`.split(/[^가-힣]+/).map((v) => L9.trim(v)))) if (x.length > 1 && x.length < 9) seen.set(x, (seen.get(x) || 0) + 1);
+    const words = [...unis, ...L9.words, ...Object.keys(L9.syn), ...[...seen].filter(([x, n]) => n > 2 && !L9.verb.test(x)).map(([x]) => x)];
+    data.words = { key, re: new RegExp([...new Set(words)].sort((a, b) => b.length - a.length).map(esc20).join("|"), "g") };
+    return data.words.re;
+  };
+  return q.split(/\s+/).map((w) => {
+    if (w.length < 5 || !/[가-힣]{4}/.test(w)) return w;
+    const heads = w.length > 6 ? [w, w.slice(0, -2), w.slice(0, -3)] : [w];
+    if (data.lines.some((l) => heads.some((s) => l.low.includes(s)))) return w;
+    return (w.match(wordRe()) || []).length > 1 ? w.replace(wordRe(), " $& ") : w;
+  }).join(" ");
+}
+function terms(q, L9, { keys, branch }, all) {
+  const count = (set) => all.reduce((n, l) => n + (hit(l.low, set) ? 1 : 0), 0), out = [];
+  const add = (w, set, verb = false) => {
+    if (!out.some((t2) => t2.w === w)) out.push({ w, set, n: count(set), verb });
+  };
+  for (const word of String(q).replace(/[?？!.,()「」"“”‘’]/g, " ").split(/\s+/)) {
+    const raw = L9.en ? word.toLowerCase() : word;
+    if (!raw || raw.length > 60) continue;
+    if (synOf(L9, raw)) {
+      add(raw, synOf(L9, raw));
+      continue;
+    }
+    const w = !L9.en && raw.match(L9.soft)?.[1] || L9.trim(raw);
+    if (L9.verb.test(raw) || L9.stop.has(w) || L9.stop.has(raw) || L9.stop.has(L9.stem(raw)) || w.length < 2 || keys.some((u) => w.startsWith(u)) || branch(w)) continue;
+    if (synOf(L9, w)) {
+      add(w, synOf(L9, w));
+      continue;
+    }
+    const set = synOf(L9, w.toLowerCase()) || [L9.en ? new RegExp(`\\b${esc20(w)}${w.length < 6 ? "(s|es)?\\b" : ""}`) : w];
+    if (count(set)) {
+      if (!L9.count.test(w) || L9.en) add(w, set);
+      continue;
+    }
+    if (L9.count.test(w)) continue;
+    if (L9.vital.test(w)) {
+      add(w, set);
+      continue;
+    }
+    const spaced = !L9.en && w.length > 2 ? [new RegExp([...w].map(esc20).join(" ?"))] : null;
+    if (spaced && count(spaced)) {
+      add(w, spaced);
+      continue;
+    }
+    const loose = L9.loose.test(raw), noun = raw.match(L9.noun)?.[1];
+    let found = noun && (synOf(L9, noun) || count([noun])) ? noun : "";
+    for (let n = raw.length - 1; !found && n >= L9.least(raw.length); n--) {
+      const s = raw.slice(0, n);
+      if (synOf(L9, s) || count([L9.en ? new RegExp(`\\b${esc20(s)}[a-z]{0,4}\\b`) : s])) found = s;
+    }
+    if (found) {
+      if (!L9.stop.has(found) && !branch(found) && !(!L9.en && L9.verb.test(found))) add(found, synOf(L9, found) || [found], loose && found !== noun && !synOf(L9, found));
+    } else if (!loose) add(w, set);
+  }
+  return out.map((t2) => ({ w: t2.w, set: t2.set, n: t2.n, soft: t2.verb || L9.soft.test(t2.w), grade: L9.gradeWord.test(t2.w), says: [t2.w, ...t2.set.filter((x) => typeof x === "string")] }));
+}
+function asking(s, L9, bare) {
+  const full = (x) => x.trim(), all = s.split(/(?<=[?？!])\s*|(?<=(?:[가-힣a-z]{2}|\uE000|[a-z]-\d{1,2}|[가-힣]\))\s?[.。])\s+|(?<=[a-z가-힣]\s?\d{1,4}[.。])\s+(?!\d{1,2}[.])|(?<=[어아해돼되에예고든지네데와워져셔여겨켜춰줘봐써쳐세나까]요|니다)\s+(?!아니면|혹은|또는)(?=\S+\s+\S)|\n+/i).filter(full);
+  const marked = all.filter((x) => /[?？]\s*$/.test(x)), shaped = all.filter((x) => L9.asks.some((f) => f.ask.test(x))), on = [marked, shaped, all.slice(-1)].find((x) => x.length) || [];
+  if (on.length < all.length && bare(on.join(" "))) return [s, "", ""];
+  const cut = on.map((x) => {
+    const c = x.split(/(?<=(?:[았었했됐됬렸졌왔갔냈났샀봤셨겼켰혔쳤섰탔잤뺐폈였뒀줬웠있없]는|던)데),?\s+|,\s+(?=(?:how|what|when|where|which|who|why|can|could|do|does|did|is|are|am|should|will|would|may)\b)|(?<=^[^?]{8,}),?\s+(?=(?:(?:but|and|so) )?(?:i|we) (?:still )?(?:do ?n['o]?t|don.t|dont|have no idea|am not sure|wonder|want to know|would like to know|need to know) (?:know |about )?(?:when|how|what|where|which|if)\b)|(?<=^(?:i|my|we)\b[^?]{8,})\s+(?=(?:can|could|do|should) i\b|(?:how|what|when|where|which) (?:much|many|long|is|are|do|does|can|will|should)\b)/i).filter(full);
+    return c.length > 1 && !bare(c.at(-1)) ? [c.at(-1), c.slice(0, -1).join(" ")] : [x, ""];
+  });
+  return [cut.map((c) => c[0]).join(" "), cut.map((c) => c[1]).join(" "), all.filter((x) => !on.includes(x)).join(" ")];
+}
+function readAsk(q, { L: L9, en, programs, p, data }) {
+  const all = data.lines, keys = [...new Set(programs.map((x) => uniKey(x, en)))];
+  let ask = q;
+  if (p && q.startsWith(fullName2(p, en))) ask = `${L9.selfWord}${q.slice(fullName2(p, en).length).replace(/^\s*(은|는)/, "은")}`;
+  ask = ask.replaceAll(L9.masked, " ").replace(/(?<=[a-z])’(?=[a-z])/gi, "'").replace(/\bchonbuk\b/gi, "Jeonbuk");
+  for (const [from, to] of L9.early) ask = ask.replace(from, to);
+  for (const s of otherUnis(ask, programs)) ask = ask.replaceAll(s, ` ${AWAY} `);
+  for (const x of programs) {
+    const short2 = uniKo(x).slice(0, 2);
+    ask = ask.replace(new RegExp(`(?<![a-z])(${esc20(x.id.split("-")[0])}u?|${esc20(splitProgramName(x).uni.en)})(?![a-z])`, "gi"), en ? splitProgramName(x).uni.en : `${uniKo(x)} `).replace(new RegExp(`${short2}\\s+대`, "g"), `${short2}대`);
+    if (en) ask = ask.replace(new RegExp(`${short2}대(학교)?`, "g"), ` ${splitProgramName(x).uni.en} `);
+  }
+  if (en) ask = ask.replace(L9.city, " ");
+  else ask = ask.replace(/(?<![a-z])(gks|kvac|topik|uway|pbt|ibt)(?![a-z])/gi, (m) => m.toUpperCase());
+  const no = ask.match(L9.not(keys));
+  if (no) {
+    const tail2 = ask.slice(no.index + no[0].length), moved = !en && keys.some((k) => tail2.includes(k));
+    ask = `${moved ? keys.reduce((s, k) => s.replaceAll(k, " "), ask.slice(0, no.index)) : ask.slice(0, no.index)} ${tail2}`;
+  }
+  const places = [AWAY, ...keys.map(esc20)].join("|");
+  ask = ask.replace(L9.left(places), " ");
+  if (!en) ask = spread(ask, L9, data, programs.flatMap((x) => [uniKo(x), uniKey(x, en)]));
+  ask = ask.replace(/(?<![a-z\d-])([c-h])-?(\d{1,2}(?:(?<=d-?4)-[2-9]|(?<=d-?2)-[5-9])?)(?![\d.%])/gi, (m, a, n) => `${a.toUpperCase()}-${n}${en ? "" : " "}`);
+  for (const [from, to] of L9.phrase) ask = ask.replace(from, to);
+  if (L9.scholar.test(ask)) ask = ask.replace(L9.notGrade, " ");
+  const known = (s) => terms(s, L9, { keys, branch: () => false }, all).filter((t2) => t2.n || L9.vital.test(t2.w)), unisIn = (s) => [AWAY, ...keys].filter((k) => s.includes(k)), namesUni = (s) => unisIn(s).length > 0;
+  const plain5 = (s) => programs.reduce((x, y) => x.replace(new RegExp(esc20(courseName(y, en)), "gi"), " "), s.replace(L9.course, " "));
+  const bare = (s) => !known(plain5(s)).some((t2) => !t2.soft && !L9.branch.test(t2.w) || (L9.act.test(t2.w) || L9.taking.test(t2.w)) && (namesUni(s) || (L9.failed.test(text2) || L9.ug.test(s) || L9.lang.test(s)) && L9.asks.some((f) => f.day && f.ask.test(s))));
+  const text2 = en ? ask.toLowerCase() : ask, [head4, ...sides] = asking(text2, L9, bare), subject = L9.forVisa.test(head4) || known(head4).some((t2) => L9.entity.test(t2.w));
+  const wipe = (s, res) => res.reduce((x, re) => x.replace(new RegExp(re.source || re, "gi"), " "), s), uniNames = [AWAY, ...keys.map(esc20)].join("|"), asks = (k) => Object.values(L9.conds[k].is || { x: [L9.conds[k].ask] }).map(([a]) => a), levels = [L9.lang, L9.ug, L9.gr];
+  const heads = unisIn(head4), clauses = (s) => unisIn(s).length > 1 ? s.split(new RegExp(`(?=${uniNames})`)) : [s];
+  const again = !heads.length && unisIn(sides.join(" ")).length === 1 && (valuesOf(L9.conds.round, head4, 0).length > 0 || L9.retry.test(q));
+  const elsewhere = (s) => heads.length && namesUni(s) && !unisIn(s).some((k) => heads.includes(k));
+  const parts2 = [head4, ...sides.map((side) => side.split(/(?<=[.。!?？])\s+/).flatMap(clauses).map((s) => wipe(s, [
+    L9.docs,
+    // 이미 낸 서류
+    ...L9.failed.test(s) ? [L9.gks, ...asks("round"), ...again ? [] : [uniNames, ...levels]] : elsewhere(s) ? asks("round") : [],
+    // 떨어진 대학, 물은 대학이 아닌 곳의 차수
+    ...L9.since.test(s) ? [...asks("intake"), ...asks("entry"), ...asks("year")] : [],
+    // 이미 온 때
+    ...L9.did.test(s) ? [L9.extend, L9.change] : [],
+    // 이미 한 연장과 변경
+    ...namesUni(head4) ? [uniNames, L9.gks, ...namesUni(s) ? levels : []] : subject ? [AWAY, L9.gks] : []
+  ])).join(" "))];
+  const [, before] = parts2, full = parts2.join(" "), low = namesUni(head4) ? head4 : full, clean = head4.replace(/[?？!.\s]+$/, "");
+  const told = (read) => {
+    for (const s of parts2) {
+      const v = s ? read(s) : [];
+      if (v.length) return v;
+    }
+    return [];
+  };
+  const shapes = (s) => L9.asks.filter((f) => f.ask.test(f.all ? text2 : s));
+  let forms = shapes(clean);
+  if (!forms.length && before) forms = shapes(before);
+  const marks = clean.split(/\s+/);
+  if (!forms.length && (marks.length < 5 && L9.event.test(clean) && !L9.canI.test(clean) || L9.eventEnd.test(marks.at(-1)) && !L9.canI.test(clean))) forms = L9.asks.filter((f) => f.day).slice(-1);
+  const dated = forms.some((f) => f.day);
+  const wants = Object.entries(L9.conds).filter(([, c]) => !c.when || c.when.test(low)).map(([k, c]) => [k, c, told((s) => valuesOf(c, s, 0))]).filter(([, , v]) => v.length);
+  const uni = told((s) => {
+    const own = programs.filter((x) => s.includes(uniKey(x, en)));
+    return own.length ? own : s.includes(AWAY) ? [AWAY] : [];
+  }), away = uni[0] === AWAY, lean = subject && !namesUni(head4), named = away || lean ? [] : uni;
+  const paired = (s) => !namesUni(head4) && s.split(/(?<=[.。!?？])\s+/).some((x) => namesUni(x) && (L9.lang.test(x) || L9.ug.test(x)));
+  const there = (s, v) => v.filter((x) => s === head4 || !named.length || paired(s) || named.some((y) => y.level === "language" === (x === "language" || x === "D-4")));
+  const said = told((s) => there(s, L9.lang.test(s) || named.length && L9.bareLang?.test(s) ? [L9.degreeOnly.test(s) ? "both" : "language"] : L9.ug.test(s) || valuesOf(L9.conds.field, s, 0).length ? ["ug"] : []))[0], level2 = said === "both" ? "" : said || "";
+  const code = told((s) => {
+    const a = L9.d2.test(s), b = L9.d4.test(s);
+    return there(s, a && b ? ["both"] : a ? ["D-2"] : b ? ["D-4"] : []);
+  })[0], studyVisa = code === "both" ? "" : code || { ug: "D-2", language: "D-4" }[level2] || "";
+  const stage = level2 || (said ? "" : { "D-2": "ug", "D-4": "language" }[studyVisa] || ""), fits = (x) => !stage || x.level === "language" === (stage === "language");
+  const has = (s) => full.includes(en ? s.toLowerCase() : s), course = (x) => courseName(x, en);
+  const sole = (x) => course(x).length > 4 && programs.filter((y) => course(y) === course(x)).length === 1;
+  const whole = named.filter((x) => has(fullName2(x, en)) || sole(x) && has(course(x)));
+  const noLevel = !L9.gks.test(low) && (L9.missing.test(head4) || !level2 && L9.missing.test(full)) || L9.track.test(full), noPlace = !uni.length && L9.place.test(low);
+  const mail2 = L9.mail.test(low) && !L9.forVisa.test(low) && !L9.gks.test(low);
+  let focus = null, absent = away ? "name" : noLevel && named.length ? "level" : noLevel || noPlace ? "kind" : "";
+  if (named.length && !absent) {
+    focus = named.filter((x) => whole.some((y) => uniKey(y, en) === uniKey(x, en)) ? whole.includes(x) : fits(x)).map((x) => x.id);
+    if (!focus.length) {
+      absent = "level";
+      focus = null;
+    }
+  } else if (p && !absent && (L9.self.test(low) || (mail2 || L9.contact.test(clean) && L9.office.test(clean)) && !L9.across.test(low) && fits(p))) {
+    const peers = fits(p) || !L9.selfUni.test(low) ? [p] : programs.filter((x) => uniKey(x, en) === uniKey(p, en) && fits(x));
+    if (peers.length) focus = peers.map((x) => x.id);
+    else absent = "level";
+  }
+  const near3 = lean ? uni.filter(fits).find((x) => stage || x.level !== "language") || null : null;
+  const strip = (s) => {
+    let topic = s.replace(L9.course, " ");
+    for (const [, c] of wants) if (!c.keep) topic = topic.replace(new RegExp(`(?:${(c.is ? Object.values(c.is).map(([a]) => a) : [c.ask]).map((a) => a.source).join("|")})${L9.after}`, "gi"), " ");
+    if (L9.scholar.test(low) && !L9.gks.test(low)) topic = topic.replace(L9.noGrade, " ");
+    else if (focus) topic = topic.replace(L9.fresh, " ");
+    for (const x of whole) for (const name of [fullName2(x, en), ...sole(x) ? [course(x)] : []]) topic = topic.replace(new RegExp(esc20(name), "gi"), " ");
+    return topic;
+  };
+  const cut = (namesUni(head4) ? [head4, "", ""] : parts2).map(strip);
+  const words = (branch) => {
+    const [on, by, rest] = cut.map((s) => terms(s, L9, { keys, branch }, all));
+    if (!on.some((t2) => t2.n && !t2.soft)) return terms([cut[2], cut[1], cut[0]].join(" "), L9, { keys, branch }, all);
+    const out = [...on], add = (ts2, soft) => {
+      for (const t2 of ts2) if (t2.n && !out.some((x) => x.w === t2.w)) out.push({ ...t2, soft: soft || t2.soft, aside: true });
+    };
+    add(by, false);
+    add(rest, true);
+    return out;
+  };
+  let ts = words((w) => L9.branch.test(w) && (named.length > 0 || !L9.degree.test(w))).map((t2) => L9.degree.test(t2.w) ? { ...t2, soft: true } : t2);
+  if (dated && ts.some((t2) => L9.act.test(t2.w) && !t2.aside)) ts = ts.map((t2) => ({ ...t2, soft: t2.aside || L9.exam.test(t2.w) || t2.soft && !L9.act.test(t2.w) }));
+  if (!ts.length && forms.some((f) => f.coin) && !wants.some(([k]) => k === "topik" || k === "country")) ts = terms(L9.tuition, L9, { keys, branch: () => false }, all);
+  const vague = (more) => ts.every((t2) => L9.degree.test(t2.w) || L9.place0.test(t2.w) || more && L9.count.test(`1${t2.w}`)), free = !named.length && wants.every(([k]) => k === "who") && !L9.gks.test(low) && !L9.scholar.test(low);
+  const each = text2.toLowerCase().split(/[\s?？!.,~()]+/).filter(Boolean), about = named.length > 0 && each.every((w) => keys.some((k) => w.startsWith(k)) || [L9.opener, L9.versus, L9.branch, L9.lang, L9.ug].some((re) => re.test(w) || re.test(L9.trim(w))));
+  if (about) {
+    ts = [];
+    forms = [];
+  }
+  const said0 = q.toLowerCase().split(/[\s?？!.,~()]+/).filter(Boolean), start = L9.opening.test(q) && said0.every((w) => L9.opener.test(w));
+  const overview = start ? "start" : !free ? "" : level2 === "language" && L9.span.test(low) && vague(true) ? "span" : !forms.every((f) => f.aim) || !vague(false) ? "" : level2 ? "list" : (ts.length ? !p : L9.anyCourse.test(q)) ? "path" : "";
+  if (!ts.length && level2 && !named.length) ts = words(() => false);
+  const turn = wants.find(([k]) => k === "round"), due = (l) => (focus || (p ? [p.id] : [])).includes(l.it.program) && l.season && L9.paperDue.test(l.low) && (!turn || valuesOf(turn[1], l.low, 1).some((x) => turn[2].includes(x)));
+  const papersDue = dated && L9.docs.test(low) && all.some(due);
+  if (!L9.forVisa.test(low)) ts = ts.filter((t2) => t2.n || !L9.failed.test(t2.w));
+  if (papersDue && L9.paperIn.test(low)) ts = ts.filter((t2) => !L9.taking.test(t2.w));
+  if (dated && L9.docs.test(low) && !papersDue) ts = ts.map((t2) => t2.soft || L9.docs.test(t2.w) ? { ...t2, set: [...t2.set, L9.intake] } : t2);
+  if (L9.make.test(low) && ts.some((t2) => t2.n && !t2.soft && t2.n <= W.rare)) ts = ts.map((t2) => L9.docs.test(t2.w) ? { ...t2, soft: true } : t2);
+  const only2 = (set) => [{ w: "", set, n: 1, soft: false, says: [] }];
+  const atDesk = L9.contact.test(clean) && (focus || L9.office.test(clean)), reach = mail2 ? L9.sendTo : L9.reach, desk = (l) => (focus ? focus.includes(l.it.program) : l.it.program) && hit(l.low, reach);
+  const deskOnly = Boolean((mail2 || atDesk) && all.some(desk));
+  if (deskOnly) ts = only2(reach);
+  else if (atDesk && focus) ts = [];
+  const shape = forms.find((f) => !f.way), shapeOnly = !ts.length && Boolean(shape) && !atDesk, number2 = wants.find(([, c]) => c.line);
+  if (shapeOnly) ts = only2([shape.is]);
+  else if (!ts.length && !forms.length && number2) ts = only2([{ test: (s) => valuesOf(number2[1], s, 1).some((x) => number2[2].includes(x)) }]);
+  ts = ts.map((t2) => /^f-\d/i.test(t2.w) ? { ...t2, set: [...t2.set, L9.series], n: all.filter((l) => hit(l.low, [...t2.set, L9.series])).length } : t2);
+  const coded = (t2) => /^d-[24]$/i.test(t2.w);
+  if (!head4.includes(L9.visa) && focus && ts.some((t2) => t2.n && !t2.soft && !coded(t2))) ts = ts.filter((t2) => !coded(t2));
+  else if (!head4.includes(L9.visa) && ts.some((t2) => t2.n && !t2.soft && t2.n <= W.rare && !coded(t2))) ts = ts.map((t2) => coded(t2) ? { ...t2, soft: true } : t2);
+  if (ts.some((t2) => L9.fraud.test(t2.w))) forms = forms.filter((f) => f.aim || f.day || f.coin);
+  if (ts.some((t2) => L9.fraud.test(t2.w))) ts = ts.map((t2) => L9.fraud.test(t2.w) ? { ...t2, soft: false, aside: false } : { ...t2, soft: true, aside: true });
+  const its = focus || (p && !L9.across.test(low) && fits(p) ? [p.id] : null);
+  if (its && L9.scholar.test(low) && !L9.gks.test(low) && !all.some((l) => l.least !== null && its.includes(l.it.program))) ts = ts.filter((t2) => !t2.grade && !/토픽|topik/i.test(t2.w));
+  if (ts.length && ts.every((t2) => t2.soft)) ts = ts.map((t2) => ({ ...t2, soft: false }));
+  const visa = told((s) => {
+    const c = [...s.matchAll(L9.code)].map((m) => [m[1].toUpperCase(), m[2]]);
+    return c.length || L9.otherVisa.test(s) ? [c] : [];
+  })[0] || null, codes = visa || [];
+  const other = visa && !codes.some(([a, n]) => a === "D" && /^[24]$/.test(n)) ? codes : null;
+  const kinds = new Set(stage ? [stage] : programs.filter((x) => (focus || (p ? [p.id] : [])).includes(x.id)).map((x) => x.level));
+  if (!other && kinds.size === 1 && !wants.some(([k]) => k === "who")) wants.push(["who", L9.conds.who, [kinds.has("language") ? "lang" : "degree"]]);
+  const staying = (s) => [L9.extend, L9.change].find((re) => re.test(s)), onVisa = ts.every((t2) => t2.soft || t2.aside || L9.docs.test(t2.w) || L9.whole.test(t2.w) || L9.balance.test(t2.w));
+  const stay = L9.abroad.test(low) ? null : staying(head4) || onVisa && staying(low) || null;
+  const grades = told((s) => {
+    const read = (x) => [...new Set([...x.matchAll(L9.grade)].map((m) => m[1]))], sure = s.replace(L9.aimGrade, " "), now = read(sure.replace(L9.wasGrade, " ")), g = [now, read(sure).slice(-1), read(s).slice(-1)].find((x) => x.length) || [];
+    return g.length || !L9.noGrade.test(s) ? g : ["0"];
+  });
+  const listAsk = L9.docs.test(low) && (!dated || L9.which.test(low)), papers = listAsk && !other && !L9.gks.test(low) && !forms.some((f) => f.aim) && ts.every((t2) => t2.soft || L9.docs.test(t2.w) || L9.whole.test(t2.w)) ? L9.forVisa.test(low) ? "visa" : "school" : "";
+  const entries = dated || L9.opens.test(low) ? wants.filter(([k]) => k === "intake" || k === "entry") : [];
+  const far = absent || L9.own.test(head4) ? [] : ts.filter((t2) => !t2.aside && L9.far.test(t2.w));
+  return { low, far, forms, dated, mixed: said === "both" || new Set((focus || []).map((id) => id.split("-")[0])).size > 1, focus, near: near3, absent, fits, overview: absent ? "" : overview, across: !focus && L9.across.test(low), ts, shapeOnly, desk: deskOnly ? desk : null, wants, entry: entries, due: papersDue ? due : null, codes, other, stay, studyVisa, grade: grades.length === 1 ? Number(grades[0]) : NaN, listAsk, papers };
 }
 function goOf(it) {
   const sc = String(it.screen || "");
@@ -16637,65 +17806,168 @@ function goOf(it) {
   if (it.program) return { action: "univOpen", id: it.program };
   return null;
 }
+var PART = /-(apply|costs|scholarship)$|^docs-/;
+var show = ({ it, i, line, title, papers = null }, score) => ({ key: `${it.id}#${i}`, item: it.id, kind: it.kind, program: it.program, line, papers, title, score, checked: it.checked || "", src: it.source || "", go: goOf(it) });
+function scorer(ask, { L: L9, programs, p, rules, all }) {
+  const { low, forms, dated, focus, fits, across, ts, shapeOnly, desk, wants, codes, other, stay, grade: grade2, listAsk } = ask, N = all.length;
+  const turn = wants.find(([k]) => k === "round")?.[2] || [];
+  const w = ts.map((t2) => (t2.n ? Math.log((N + 1) / (1 + t2.n)) : W.unknown) * (t2.aside ? t2.soft ? W.aside : W.before : t2.soft ? W.soft : 1)), sum = (on) => on.reduce((a, x, k) => a + (x && !ts[k].aside ? w[k] : 0), 0), total = sum(w) || 1;
+  const hard = (on) => on.filter((x, k) => x && !ts[k].soft).length, core = (on) => on.filter((x, k) => x && !ts[k].soft && !ts[k].aside).length, need = ts.filter((t2) => !t2.soft && !t2.aside).length, known = ts.filter((t2) => t2.n && !t2.soft && !t2.aside).length;
+  const musts = forms.filter((f) => f.must), both3 = musts.every((f) => f.coin) && forms.some((f) => f.day), orDay = (s) => both3 && forms.some((f) => f.day && f.is.test(s)), fit = (s) => forms.length ? forms.filter((f) => f.is.test(s)).length / forms.length : 1, noShape = forms.some((f) => f.sure) ? W.noSureShape : W.noShape;
+  const pairs = ts.slice(1).flatMap((t2, k) => ts[k].says.flatMap((a) => t2.says.map((b) => [a, b])));
+  for (const f of forms) for (const b of f.says || []) for (const a of ts.at(-1).says) pairs.push([a, b]);
+  const own = focus ? programs.filter((x) => focus.includes(x.id)) : p ? [p] : [], mainOwn = own.find((x) => x.id === p?.id) || (new Set(own.map((x) => x.visa)).size === 1 ? own[0] : null);
+  const visaAsk = ask.studyVisa || mainOwn?.visa, areaAsk = wants.find(([k]) => k === "area")?.[2][0];
+  const fin = areaAsk || mainOwn?.visa === visaAsk ? financeRule(rules || [], visaAsk, areaAsk || mainOwn?.region) : null;
+  const anyUg = programs.some((x) => x.level !== "language" && ask.fits(x));
+  const gks = L9.gks.test(low), papers = L9.papers.test(low), forVisa = L9.forVisa.test(low) && (!focus || papers && low.includes(L9.visa)), names = ts.filter((t2) => t2.n && L9.entity.test(t2.w));
+  const making = L9.make.test(low) && !L9.copy.test(low), scope = L9.scope.filter(([, re]) => !re.test(low)).map(([re]) => re);
+  const ofCode = ([a, n], s) => new RegExp(`(?<![a-z])${a}-?${n}(?!\\d)`, "i").test(s) || a === "F" && L9.series.test(s), ofOther = (s) => other.some((c) => ofCode(c, s)) || !other.length && L9.otherVisa.test(s);
+  const strict = Boolean(other) && (L9.docs.test(low) || L9.balance.test(low) || musts.length > 0);
+  const best = /* @__PURE__ */ new Map();
+  for (const l of all) if (l.least !== null && l.least <= grade2) best.set(l.it.id, Math.max(best.get(l.it.id) ?? -1, l.least));
+  const entry2 = (!Number.isNaN(grade2) || L9.noGrade.test(low)) && L9.opens.test(low) && !L9.scholar.test(low);
+  const graded = (l) => l.least !== null && !Number.isNaN(grade2), met1 = (l, s, t2) => t2.grade && graded(l) ? best.get(l.it.id) === l.least : hit(s, t2.set);
+  const condOf = (l, s) => wants.reduce((v, [k, c, want]) => {
+    const { on, or, whole, title, up = 0, must, many, blind, only: only2, none, same: same2 = W.cond, about } = COND[k];
+    if (about && !about.test(l.title)) return 0;
+    if (on && !on(l)) return v;
+    const top2 = whole || title ? [...new Set(valuesOf(c, l.lowTitle, 1))] : [], said = top2.length === 1 ? top2 : title ? [] : [s, ...[l.low, l.lowTitle].slice(0, up)].map((x) => valuesOf(c, x, 1)).find((x) => x.length) || [], has = said.length || !or ? said : or(l).filter(Boolean);
+    if (!has.length) return v * (blind?.test(l.low) && !valuesOf(c, l.low, 1).length ? 0 : !only2 || only2.test(s) ? none || W.noCond : 1);
+    if (has.some((x) => want.includes(x))) return v * (c.range && !want.some((x) => new RegExp(`(?<!\\d)${x}(?!\\d)`).test(`${l.low} ${l.lowTitle}`)) ? 1 : same2);
+    return v * (must === true || wants.some(([x]) => x === must) ? 0 : many && new Set(valuesOf(c, l.low, 1)).size > 1 ? W.noCond : W.offCond);
+  }, graded(l) ? best.get(l.it.id) === l.least ? W.cond : W.offCond : 1);
+  const theirs = (l) => wants.some(([k, c, want]) => COND[k].same && (!COND[k].on || COND[k].on(l)) && valuesOf(c, l.low, 1).some((x) => want.includes(x)));
+  const vitals = ts.map((t2, k) => L9.vital.test(t2.w) && !t2.aside ? k : -1).filter((k) => k >= 0), vital = vitals.length ? (l) => {
+    const met = either(l);
+    return vitals.every((k) => met[k]);
+  } : null;
+  const tierOf = (s) => L9.gr.test(s) ? "gr" : L9.ug.test(s) ? "ug" : "", tier = tierOf(low);
+  const seen = new Map(all.map((l) => [l, [ts.map((t2) => met1(l, l.low, t2)), ts.map((t2) => hit(l.lowTitle, t2.set))]])), either = (l) => {
+    const [a, b] = seen.get(l);
+    return a.map((x, k) => x || b[k]);
+  };
+  const key = ts.reduce((a, t2, k) => t2.n && !t2.soft && !t2.aside && t2.n <= W.rare && (a < 0 || t2.n < ts[a].n) ? k : a, -1), fullest = /* @__PURE__ */ new Map();
+  for (const l of all) if (l.i !== "all") fullest.set(l.it.id, Math.max(fullest.get(l.it.id) || 0, core(either(l))));
+  const when = L9.asks.filter((f) => f.day).at(-1), hasDay = (s) => when.is.test(s), dates = new Set(dated ? all.filter((l) => l.it.program && hasDay(l.low) && hard(seen.get(l)[0])).map((l) => l.it.program) : []);
+  const visaLine = (it) => it.kind === "rule" || /^docs?-visa-/.test(it.id), visaOf = (it) => it.title.ko.match(/\((D-[24])/)?.[1];
+  const list = (l) => l.i === "all" && !(stay && visaLine(l.it)) && (ask.papers === "visa" ? visaLine(l.it) && (!visaAsk || visaOf(l.it) === visaAsk) : ask.papers === "school" && Boolean(l.it.program) && (focus ? focus.includes(l.it.program) : p && !across && fits(p) ? l.it.program === p.id : fits(programs.find((x) => x.id === l.it.program))));
+  return { list, score: (l) => {
+    const { it, low: ll, lowTitle, about } = l;
+    if (making && L9.name.test(ll) && L9.copy.test(ll)) return 0;
+    if (!focus && p && it.program && it.program !== p.id && !across && fits(p) && PART.test(it.id)) return 0;
+    if (desk && !desk(l) || l.i === "all" && !listAsk || focus && it.program && !focus.includes(it.program) || (focus || ts.some((t2) => L9.age.test(t2.w))) && !gks && (dated || !L9.scholar.test(low)) && L9.gks.test(lowTitle)) return 0;
+    if (ask.far.length && (it.program || dated && it.kind === "channel") && !ask.far.some((t2) => hit(ll, t2.set) || hit(lowTitle, t2.set) || L9.scholar.test(t2.w) && L9.gks.test(lowTitle))) return 0;
+    if (making && ask.far.length && it.id.startsWith("doc-") && L9.copied.test(lowTitle)) return 0;
+    if (musts.length && !musts.every((f) => f.must.test(ll)) && !orDay(ll) || vital && !vital(l)) return 0;
+    if (l.rounds && turn.length && ![...l.rounds, ...valuesOf(L9.conds.round, ll, 1)].some((x) => turn.includes(x))) return 0;
+    if (other && visaLine(it) || strict && !ofOther(ll) && !ofOther(lowTitle) || stay && (visaLine(it) || !stay.test(ll) || scope.some((re) => re.test(lowTitle)) || !codes.every((c) => ofCode(c, ll)))) return 0;
+    if (ask.studyVisa && it.kind === "channel") {
+      const tag4 = it.title.ko.match(/\(([C-H]-\d+)\)/)?.[1];
+      if (tag4 && tag4 !== ask.studyVisa && !/D-[24]/.test(it.title.ko) && scope.some((re) => re.test(lowTitle))) return 0;
+    }
+    const [inLine, inTop] = seen.get(l), met = either(l), on = ts.map((t2) => hit(about, t2.set)), cover2 = sum(met) / total;
+    const mine2 = Boolean(focus?.includes(it.program)), main = hard(on) > 0, titled = it.kind === "channel" && known > (theirs(l) || names.length && forms.length && fit(ll) === 1 || forms.some((f) => f.all && f.must?.test(ll)) ? 0 : 1) && core(on) === known;
+    if (!hard(inLine) && !titled && !(main && mine2) || hard(met) < Math.min(mine2 ? 1 : 2, need) || cover2 < W.reach) return 0;
+    const inTitle = titled ? W.titled : W.title, lineFit = fit(ll);
+    let s = 0;
+    for (const part of l.parts) {
+      let v = condOf(l, part.s) * ts.reduce((a, t2, k) => a + w[k] * (met1(l, part.s, t2) ? part.label && hit(part.label, t2.set) ? W.label : 1 : Math.max(inLine[k] ? W.line : 0, inTop[k] ? inTitle : 0)), 0);
+      v *= noShape + (1 - noShape) * Math.max(fit(part.s), lineFit * W.shapeLine);
+      const asked = dated ? part.events.filter((e) => ts.some((t2) => !t2.aside && hit(e.s, t2.set))) : [];
+      if (dated || l.event) v *= !asked.length ? part.past : asked.every((e) => e.gone) ? W.past : 1;
+      if (dated && part.label && !ts.some((t2) => hit(part.label, t2.set))) v *= W.otherLabel;
+      if (dated && ts.some((t2, k) => L9.act.test(t2.w) && inLine[k] && !met1(l, part.s, t2))) v *= W.otherPart;
+      if (scope.some((re) => re.test(part.s) && !re.test(lowTitle))) v *= W.otherScope;
+      s = Math.max(s, v / (1 - W.length + W.length * (Math.max(part.len, L9.avg) / L9.avg)));
+    }
+    s *= (W.cover + (1 - W.cover) * cover2) * (l.event && !dated && it.kind === "channel" ? W.eventLine : 1);
+    for (const x of l.head ? [ll] : [ll, about]) if (pairs.some(([a, b]) => near2(x, a, b, L9.gap))) s *= W.adjacent;
+    if (l.i === "all") s *= W.listed * (ask.papers ? 1 : W.notList);
+    else if (L9.name.test(ll)) s *= W.nameLine;
+    else if (l.head) s *= W.headLine;
+    else if (l.origin) s *= W.originLine;
+    const visa = visaOf(it), area = /-(local|metro)$/.test(it.id), owner = it.program ? programs.find((x) => x.id === it.program) : null;
+    if (focus) s *= !it.program ? forVisa && visaLine(it) ? 1 : dated && !L9.forVisa.test(low) && visaLine(it) ? W.offVisa : W.offShared : W.focus * (focus.length > 1 && it.program === p?.id ? W.chosen : 1);
+    else if (it.program && p && !across && fits(p)) s *= it.program === p.id ? W.chosen : W.otherProgram;
+    else if (it.kind === "rule" && (main || shapeOnly)) s *= !p ? W.moneyRule : fin && it.id === `rule-${fin.id}` ? W.myRule : visa === visaAsk ? area ? W.otherAreaRule : W.myVisaRule : 1;
+    if (!focus && owner && !fits(owner)) s *= W.otherLevel;
+    if (!it.program && visa && visa !== (visaAsk || "D-2")) s *= visaAsk ? W.otherVisa : W.noVisa;
+    if (area && !areaAsk && !programs.some((x) => it.id.endsWith(`-${x.region}`))) s *= W.noRegion;
+    if (it.kind === "rule" && !main && !shapeOnly) s *= W.rule;
+    const theme = on.reduce((a, x, k) => a + (x ? w[k] : 0), 0) / w.reduce((a, b) => a + b, 0);
+    if (it.kind === "channel") {
+      const other2 = tierOf(lowTitle);
+      s *= W.news * (1 - W.order * l.i);
+      if (other2 && other2 !== (tier || "ug")) s *= tier ? W.otherLevel : W.grad;
+      if (dated && L9.done.test(lowTitle)) s *= W.closedPost;
+    }
+    if (it.kind === "help" && theme < 0.5) s *= W.help;
+    if (it.id.startsWith("doc-")) {
+      if (!papers && (it.program || !on.some((x, k) => x && !ts[k].soft && ts[k].n <= W.rare))) s *= W.notPaper;
+      else if (!on.some((x, k) => x && !ts[k].soft && ts[k].w !== L9.visa)) s *= W.doc * (l.again ? W.repeated : 1);
+    }
+    if (dated && lineFit === 1 && L9.dateRule.test(ll)) s *= W.cond;
+    if (forVisa && it.program && it.id.startsWith("doc")) s *= W.notVisa;
+    if (gks && !L9.gks.test(ll) && !L9.gks.test(lowTitle)) s *= W.noName;
+    if (entry2 && it.id === `prog-${it.program}` && /topik/i.test(ll)) s *= W.cond;
+    if (names.some((t2) => !hit(ll, t2.set) && !hit(lowTitle, t2.set))) s *= W.noName;
+    if (l.i !== "all" && core(met) < fullest.get(it.id)) s *= W.missing;
+    if (key >= 0 && !met[key]) s *= W.key;
+    if (dated && l.over && !(it.program && it.id.endsWith("-apply"))) s *= W.pastPost;
+    if (known && dates.has(it.program) && !hasDay(ll)) s *= W.noDate;
+    if (dated && ts.some((t2, k) => L9.act.test(t2.w) && !inLine[k]) || ask.due && l.season && !ask.due(l)) s *= W.otherEvent;
+    if (scope.some((re) => re.test(lowTitle))) s *= W.otherScope;
+    if (l.rounds?.some((x) => turn.includes(x))) s *= W.missing;
+    if (!(mine2 && focus.length === 1) && it.program !== p?.id && (L9.blank.test(ll) || anyUg && L9.none.test(ll))) s *= W.blank;
+    return s * (1 + (it.kind === "doc" ? W.docTheme : W.theme) * theme);
+  } };
+}
 function findEvidence(raw, o = {}) {
-  const en = o.lang === "en", L9 = en ? EN : KO;
-  const programs = o.programs || [], now = o.now || /* @__PURE__ */ new Date();
-  const q = maskAsk(String(raw ?? "").trim()).replaceAll(MASK_TOKEN, L9.masked);
-  const p = programs.find((x) => x.id === o.target) || null;
-  let ask = q;
-  if (p) {
-    const nm = splitProgramName(p), full = en ? `${nm.uni.en} ${nm.name.en}` : `${nm.uni.ko} ${nm.name.ko}`;
-    if (full.trim() && q.startsWith(full)) ask = `${L9.selfWord}${q.slice(full.length).replace(/^\s*(은|는)/, "은")}`;
+  const en = o.lang === "en", L9 = en ? EN : KO, programs = o.programs || [], data = linesOf(o.now || /* @__PURE__ */ new Date(), en), all = data.lines;
+  const q = maskAsk(String(raw ?? "").trim().slice(0, 2e3)).replaceAll(MASK_TOKEN, L9.masked).slice(0, 500), chosen = programs.find((x) => x.id === o.target) || null;
+  const reply = (hits2, ids = []) => ({ q, hits: hits2, count: programs.length, focus: programs.filter((x) => ids.includes(x.id)).map((x) => fullName2(x, en)).join(", ") });
+  const ask = readAsk(q, { L: L9, en, programs, p: chosen, data }), { focus, ts } = ask, p = ask.near || chosen;
+  const outside = all.find((l) => l.it.id === "help-programs" && l.i === 1), guide = ask.absent ? outside : null;
+  const line = (id, i) => all.find((l) => l.it.id === id && l.i === i);
+  if (ask.overview) return reply((ask.overview === "start" ? [line("help-programs", 0), line("help-app-what", 0), line("help-app-what", 1)] : ask.overview === "path" ? [line("help-programs", 0)] : programs.filter(ask.fits).sort((a, b) => (b.id === p?.id) - (a.id === p?.id)).slice(0, 4).map((x) => all.find((l) => l.it.id === `prog-${x.id}` && l.i === (ask.overview === "span" ? 1 : 0)))).filter(Boolean).map((l) => show(l, 1)));
+  if (!ts.some((t2) => t2.n)) {
+    if (!focus || ts.length) return reply(guide ? [show(guide, 1)] : []);
+    return reply(all.filter((l) => focus.some((id) => l.it.id === `prog-${id}`) && l.i > 0 && l.i < 5).sort((a, b) => ask.mixed ? a.i - b.i : 0).slice(0, 4).map((l) => show(l, 1)), focus);
   }
-  const low = en ? ask.toLowerCase() : ask, keys = [...new Set(programs.map((x) => uniKey(x, en)))];
-  const ts = terms(ask, L9, keys), all = lines3(now, en), N = all.length;
-  if (!ts.length || !N) return { q, hits: [], count: programs.length, focus: "" };
-  const named = programs.filter((x) => low.includes(uniKey(x, en)));
-  let focus = null;
-  if (named.length) {
-    const lang2 = L9.lang.test(low), ug = L9.ug.test(low);
-    const pick2 = named.filter((x) => lang2 ? x.level === "language" : ug ? x.level !== "language" : true);
-    focus = (pick2.length ? pick2 : named).map((x) => x.id);
-  } else if (p && L9.self.test(low)) focus = [p.id];
-  const across = !focus && L9.across.test(low);
-  const fin = p ? financeRule(o.rules || [], p.visa, p.region) : null;
-  const idf = ts.map((set) => Math.log((N + 1) / (1 + all.filter((l) => set.some((t2) => has(l.low, t2))).length)));
-  const hits = [];
-  for (const { it, i, line, title, low: ll, lowTitle } of all) {
-    let s = 0, inLine = 0, met = 0;
-    ts.forEach((set, k) => {
-      if (set.some((t2) => has(ll, t2))) {
-        s += idf[k];
-        inLine++;
-        met++;
-      } else if (set.some((t2) => has(lowTitle, t2))) {
-        s += idf[k] * 0.4;
-        met++;
-      }
-    });
-    if (!inLine || met < Math.min(2, ts.length)) continue;
-    let mult = 1;
-    if (focus) mult = it.program ? focus.includes(it.program) ? 2 : 0.2 : 0.7;
-    else if (it.program && p && !across) mult = it.program === p.id ? 1.4 : 0.8;
-    else if (it.kind === "rule" && p) mult = fin && it.id === `rule-${fin.id}` ? 1.8 : it.title.ko.includes(`(${p.visa})`) ? 1.3 : it.title.ko.includes("(D-") ? 0.6 : 1;
-    if (it.kind === "channel") mult *= 0.8;
-    hits.push({ key: `${it.id}#${i}`, item: it.id, kind: it.kind, program: it.program, line, title, score: s * mult, checked: it.checked || "", src: it.source || "", go: goOf(it) });
+  const round = ask.wants.find(([k]) => k === "topik");
+  if (round && !all.some((l) => valuesOf(round[1], l.low, 1).some((x) => round[2].includes(x)))) return reply([]);
+  const turn = ask.wants.find(([k]) => k === "round"), of = turn && (ask.dated || ts.some((t2) => L9.taking.test(t2.w))) && !ask.absent ? [...new Set(all.filter((l) => (focus || []).includes(l.it.program) && l.it.id.endsWith("-apply")).flatMap((l) => valuesOf(turn[1], l.low, 1)))] : [];
+  if (of.length && !of.some((x) => turn[2].includes(x))) return reply([], focus);
+  const { score, list } = scorer(ask, { L: L9, programs, p, rules: o.rules, all });
+  let hits = all.map((l) => [l, score(l)]).filter(([, s]) => s > 0).sort(([a, x], [b, y]) => y - x || (a.last && b.last ? b.last.localeCompare(a.last) : 0)).map(([l, s]) => show(l, s));
+  const top2 = hits[0]?.score || 0, lead = (ls) => {
+    const keys = new Set(ls.map((l) => `${l.it.id}#${l.i}`));
+    hits = [...ls.map((l) => show(l, Math.max(top2, 1))), ...hits.filter((h) => !keys.has(h.key))];
+  };
+  if (ask.papers) lead(all.filter(list).sort((a, b) => (b.it.program === p?.id) - (a.it.program === p?.id)));
+  const its = focus || (p && ask.fits(p) ? [p.id] : null), pool = programs.filter((x) => its ? its.includes(x.id) : ask.fits(x)).map((x) => x.id), dated = all.filter((l) => l.season && pool.includes(l.it.program));
+  const same2 = (says) => (l) => ask.entry.every(([k, c, want]) => want.some((x) => k === "entry" ? l.entry === x : l.season === x || says && c.is[x][1].test(l.low)));
+  if (ask.entry.length && outside && !ask.absent && !dated.some(same2(false)) && (its || !ts.some((t2) => L9.entity.test(t2.w)))) {
+    const told = dated.filter(same2(true));
+    if (!told.length || !ask.forms.some((f) => f.coin)) lead(told.length ? told.slice(0, 1) : [...all.filter((l) => its?.some((id) => l.it.id === `prog-${id}`) && l.i === 1), outside]);
   }
-  hits.sort((x, y) => y.score - x.score);
-  const top2 = hits[0]?.score || 0, out = [], per = /* @__PURE__ */ new Map();
+  if (ask.absent) {
+    const led = ask.absent === "level" || !hits.length || Boolean(hits[0].program) || ask.absent === "name" && (hits[0].kind !== "channel" || L9.campus.test(q) && !L9.gks.test(ask.low));
+    hits = hits.filter((h) => !h.program);
+    if (led && guide) lead([guide]);
+  }
+  const out = [], per = /* @__PURE__ */ new Map();
   for (const h of hits) {
-    if (out.length >= 4 || h.score < Math.max(2.5, top2 * 0.45)) break;
+    if (out.length >= 4 || h.score < Math.max(W.floor, top2 * W.ratio)) break;
     const n = per.get(h.item) || 0;
     if (n >= 2) continue;
     per.set(h.item, n + 1);
     out.push(h);
   }
-  const fp = focus ? programs.filter((x) => focus.includes(x.id)) : !across && p && out.some((h) => h.program === p.id) ? [p] : [];
-  const name = (x) => {
-    const v = splitProgramName(x);
-    return en ? `${v.uni.en} ${v.name.en}`.trim() : `${v.uni.ko} ${v.name.ko}`.trim();
-  };
-  return { q, hits: out, count: programs.length, focus: fp.map(name).join(", ") };
+  const mine2 = focus || (p && !ask.across && ask.fits(p) ? [p.id] : []), own = !out.some((h) => mine2.includes(h.program)) && hits.find((h) => mine2.includes(h.program) && h.score >= Math.max(W.floor, top2 * W.ownRatio));
+  if (own) out.splice(3, 1, own);
+  return reply(out, focus || mine2.filter((id) => out.some((h) => h.program === id)));
 }
 
 // experiences/path-app/app.mjs
@@ -16885,7 +18157,7 @@ var DICT = {
 };
 var t = (k) => (DICT[k] || [k, k])[state.lang === "en" ? 1 : 0];
 var pick = (o) => o ? o[state.lang] ?? o.ko : "";
-var esc20 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var esc21 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var goalById = (id) => GOALS.find((g) => g.id === id);
 var oppById = (id) => {
   const demo = OPPORTUNITIES.find((o) => o.id === id);
@@ -16908,7 +18180,7 @@ var SEATS = { goal: "첫 목표", topik: "한국어 급수", fundsWon: "준비�
 var SEAT_FOCUS = { goal: ".goal-choice", topik: '[data-action="studySet"]', fundsWon: "#sx-funds", trip: "#today-arr-date", ladder: '[data-key="topik"]' };
 var handled = /* @__PURE__ */ new Set();
 var seatOf = (key) => handled.has(key) ? null : me?.seat(SEATS[key]) ?? null;
-var whyHtml = (key, seat) => seat ? `<p class="because"><span>${esc20(seat.why(state.lang))}</span><button type="button" class="lk" data-action="meUndo" data-id="${key}">${esc20(me.words(state.lang).undo)}</button></p>` : "";
+var whyHtml = (key, seat) => seat ? `<p class="because"><span>${esc21(seat.why(state.lang))}</span><button type="button" class="lk" data-action="meUndo" data-id="${key}">${esc21(me.words(state.lang).undo)}</button></p>` : "";
 function shownStudy() {
   let profile2 = studyProfile();
   const why = {};
@@ -16948,7 +18220,7 @@ var sharingHtml = () => {
   const on = me?.sharing() ?? null;
   if (on === null) return "";
   const w = me.words(state.lang);
-  return `<p>${esc20(on ? w.on : w.off)}${on ? `. ${t("meNote")}` : ""}</p><button type="button" class="btn-line" data-action="meShare">${esc20(on ? w.stop : w.join)}</button>`;
+  return `<p>${esc21(on ? w.on : w.off)}${on ? `. ${t("meNote")}` : ""}</p><button type="button" class="btn-line" data-action="meShare">${esc21(on ? w.stop : w.join)}</button>`;
 };
 var inviting = 0;
 function inviteSoon() {
@@ -17322,7 +18594,7 @@ function commit(next) {
   if (!session.status().canEdit) {
     const err = session.status().error;
     const m = err ? getAccountErrorMessage(err, state.lang) : state.lang === "en" ? "You can't change data right now. Please check the save status in Profile." : "현재는 자료를 바꿀 수 없어요. 내 정보에서 저장 상태를 확인해 주세요.";
-    S.flash = esc20(m);
+    S.flash = esc21(m);
     say(m);
     return false;
   }
@@ -17334,7 +18606,7 @@ function commit(next) {
   } catch (e) {
     state = mine() || state;
     const m = getAccountErrorMessage(e, state.lang);
-    S.flash = esc20(m);
+    S.flash = esc21(m);
     say(m);
     return false;
   } finally {
@@ -17347,7 +18619,7 @@ function choose(next) {
   if (!canChoose()) {
     const err = session.status().error;
     const m = err ? getAccountErrorMessage(err, state.lang) : state.lang === "en" ? "You can't change data right now. Please check the save status in Profile." : "현재는 자료를 바꿀 수 없어요. 내 정보에서 저장 상태를 확인해 주세요.";
-    S.flash = esc20(m);
+    S.flash = esc21(m);
     say(m);
     return false;
   }
@@ -17359,7 +18631,7 @@ function choose(next) {
   } catch (e) {
     state = mine() || state;
     const m = getAccountErrorMessage(e, state.lang);
-    S.flash = esc20(m);
+    S.flash = esc21(m);
     say(m);
     return false;
   } finally {
@@ -17404,7 +18676,7 @@ function demoBadge(o) {
   if (o?.source === "live") return `<span class="badge">${state.lang === "en" ? "Official job posting" : "공식 채용 공고"}</span>`;
   return `<span class="badge">${t("demo")}</span>`;
 }
-var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc20(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
+var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc21(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
 var findJobEntry = (id) => (jobsFeed.snapshot().jobs || []).find((j) => j.id === id) || (session.document()?.savedJobs || []).find((j) => j.id === id);
 var UNIV_PAGES = ["cond", "univDetail", "univCompare"];
 function hidesSavedStatus() {
@@ -17422,26 +18694,26 @@ function notices(quiet = false, noFlash = false) {
   let h = guestStore || quiet && plainGuest ? "" : renderAccountNotice({ ...accSt, shared: !!me?.sharing() }, state.lang) || "";
   if (hidesSavedStatus() && h.includes('data-state="saved"')) h = "";
   if (blocked) h += `<div class="notice error" role="alert"><p>${t("blocked")}</p><div class="actions"><button type="button" class="secondary" data-action="reset">${t("reset")}</button></div></div>`;
-  h += `<div id="store-note" class="notice error" role="status"${storageError ? "" : " hidden"}><span>${esc20(VT("t.storeFail"))}</span>${guestStore ? ` <button type="button" class="text-button" data-action="accountRetry">${accL("다시 시도", "Retry")}</button>` : ""}</div>`;
+  h += `<div id="store-note" class="notice error" role="status"${storageError ? "" : " hidden"}><span>${esc21(VT("t.storeFail"))}</span>${guestStore ? ` <button type="button" class="text-button" data-action="accountRetry">${accL("다시 시도", "Retry")}</button>` : ""}</div>`;
   h += studyNoticesHtml();
   if (S.flash && !noFlash) h += `<div id="flash" class="notice" role="status">${S.flash}</div>`;
   return `<div class="notices">${h}</div>`;
 }
 function officialList(goal) {
   const list = OFFICIAL_LINKS.filter((l) => goal === "all" || l.goal === goal || l.goal === null);
-  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc20(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc20(pick(l.title))}</b><small>${esc20(pick(l.summary))} · ${t("checked")} ${esc20(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
+  return `<ul class="rows">${list.map((l) => `<li><a class="row" href="${esc21(l.url)}" target="_blank" rel="noopener noreferrer"><span><b><span class="badge official">${t("officialBadge")}</span>${esc21(pick(l.title))}</b><small>${esc21(pick(l.summary))} · ${t("checked")} ${esc21(l.checkedAt)}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>${freshHome(list)}`;
 }
 function freshHome(items) {
   const f = freshText(items, /* @__PURE__ */ new Date());
-  return f ? `<p class="fresh">${esc20(pick(f))}</p>` : "";
+  return f ? `<p class="fresh">${esc21(pick(f))}</p>` : "";
 }
-var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc20(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc20(pick(x.title))}</b><small>${esc20(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
+var toolRows = () => `<ul class="rows">${EXISTING_TOOLS.map((x) => `<li><a class="row" href="${esc21(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc21(pick(x.title))}</b><small>${esc21(pick(x.summary))}</small></span><span class="row-go" aria-hidden="true">${ICON2.out}</span><span class="sr-only"> (${t("openNew")})</span></a></li>`).join("")}</ul>`;
 function explore() {
   const f = S.filter;
-  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc20(pick(goalById(id).description))}</button>`).join("");
+  const filt = ["all", ...GOALS.map((g) => g.id)].map((id) => `<button type="button" class="chip" aria-pressed="${f === id}" data-action="filter" data-id="${id}">${id === "all" ? t("all") : esc21(pick(goalById(id).description))}</button>`).join("");
   const list = OPPORTUNITIES.filter((o) => (f === "all" || o.goal === f) && !(STUDY_ON && o.goal === "study"));
   const full = S.compare.length >= 3;
-  let h = head3(t("exploreTitle"), esc20(VT("nav.explore")), "", t(STUDY_ON && f === "study" ? "exploreT2Study" : "exploreT2")) + ladderCtl.cardHtml();
+  let h = head3(t("exploreTitle"), esc21(VT("nav.explore")), "", t(STUDY_ON && f === "study" ? "exploreT2Study" : "exploreT2")) + ladderCtl.cardHtml();
   h += `<div role="group" aria-label="${t("filter")}" class="chips filters">${filt}</div>`;
   if (["all", "job", "student"].includes(f)) h += jobsHtml(jobsFeed.snapshot());
   if (STUDY_ON && f === "study") h += renderStudyEntry(studyView());
@@ -17449,11 +18721,11 @@ function explore() {
   h += `<details class="practice"${S.practiceOpen ? " open" : ""}><summary><span>${t("practice")}</span><small>${t("demoSub")}</small></summary><p class="meta">${t("demoNote")}</p>`;
   h += `<ul class="rows opp-rows">${list.map((o) => {
     const on = S.compare.includes(o.id);
-    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc20(pick(o.title))}</b><small>${esc20(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
+    return `<li class="opp"><div class="opp-text"><b>${demoBadge(o)}${esc21(pick(o.title))}</b><small>${esc21(pick(o.summary))}</small></div><div class="opp-acts"><button type="button" class="btn-line" data-action="detail" data-id="${o.id}">${t("details")}</button><button type="button" class="chip" aria-pressed="${on}" data-action="compare" data-id="${o.id}"${full && !on ? " disabled" : ""}>${on ? t("compareOn") : t("compareAdd")}</button></div></li>`;
   }).join("")}</ul>`;
   if (full) h += `<p class="meta">${t("compareMax")}</p>`;
   if (S.compare.length) {
-    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc20(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc20(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
+    h += `<div class="sec-h compare-h"><h2>${t("compareTitle")} (${S.compare.length}/3)</h2><button type="button" class="text-button" data-action="clearCompare">${t("clearCompare")}</button></div><div class="compare-grid">${S.compare.map(oppById).map((o) => `<div class="compare-item">${demoBadge(o)}<h3>${esc21(pick(o.title))}</h3><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc21(pick(r))}</li>`).join("")}</ol></div>`).join("")}</div>`;
   }
   h += "</details>";
   h += sec(t("official"), t("offSub"), officialList(f));
@@ -17462,9 +18734,9 @@ function explore() {
 function detail() {
   const o = oppById(S.oppId);
   if (!o) return head3(t("missing")) + `<button type="button" class="btn-line" data-action="nav" data-page="explore">${t("backList")}</button>`;
-  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc20(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc20(pick(o.title))}</span></h1><p class="lead">${esc20(pick(o.summary))}</p>${liveLink(o)}
-<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc20(pick(r))}</li>`).join("")}</ol>
-<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc20(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
+  return `<article class="detail"><button type="button" class="back" data-action="nav" data-page="explore">${ICON2.back}${t("backList")}</button><p class="eyebrow">${demoBadge(o)} ${esc21(pick(goalById(o.goal)?.label))}</p><h1 class="title page-title" tabindex="-1"><span>${esc21(pick(o.title))}</span></h1><p class="lead">${esc21(pick(o.summary))}</p>${liveLink(o)}
+<h2 class="h2">${t("requirements")}</h2><ol class="reqs">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc21(pick(r))}</li>`).join("")}</ol>
+<div class="actions"><button type="button" class="btn" data-action="${o.source === "live" ? "prepareJob" : "prepareThis"}" data-id="${esc21(o.id)}">${t("prepareThis")} ${ICON2.arrow}</button></div></article>
 ${sec(t("official"), t("offSub"), officialList(o.goal))}`;
 }
 var statusHtml = (task) => `<span class="status" data-state="${task.confirmedAt ? "done" : "draft"}">${task.confirmedAt ? t("done") : t("draft")}</span>`;
@@ -17473,9 +18745,9 @@ function tasksHtml() {
   for (const g of GOALS) {
     const ts = state.tasks.filter((x) => x.goal === g.id);
     if (!ts.length) continue;
-    h += sec(esc20(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
+    h += sec(esc21(pick(g.label)), "", `<ul class="rows">${ts.map((x) => {
       const so = oppById(x.sourceId);
-      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc20(x.id)}"><span><b>${demoBadge(so)}${so ? esc20(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
+      return `<li><button type="button" class="row" data-action="openTask" data-id="${esc21(x.id)}"><span><b>${demoBadge(so)}${so ? esc21(pick(so.title)) : t("missing")}</b><small>${statusHtml(x)}</small></span><span class="row-go" aria-hidden="true">${ICON2.arrow}</span></button></li>`;
     }).join("")}</ul>`);
   }
   return h;
@@ -17496,12 +18768,12 @@ function editor2() {
   const st = session.status(), signed = st.signedIn;
   const savedOk = st.canEdit && !st.error;
   let h = `<div class="ed"><aside class="ed-stage" aria-label="${t("source")}" data-goal="${goal}">
-<div class="ed-src"><span class="launch">${t("srcK")}</span><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc20(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc20(o.id)}">${t("reopen")}</button></div></aside>
+<div class="ed-src"><span class="launch">${t("srcK")}</span><b>${t("source")}</b><p>${demoBadge(o)}<span>${esc21(pick(o.title))}</span></p><small>${o.source === "live" ? t("liveNote") : t("srcNote")}</small>${liveLink(o)}<button type="button" class="link" data-action="detail" data-id="${esc21(o.id)}">${t("reopen")}</button></div></aside>
 <div class="ed-main"><button type="button" class="back" data-action="nav" data-page="prepare">${ICON2.back}${t("backPrep")}</button>
-<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc20(pick(o.prompt))}</span></h1>
-<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc20(pick(r))}</li>`).join("")}</ol>
+<p class="eyebrow">${t("edEyebrow")}</p><h1 class="title page-title" tabindex="-1"><span>${esc21(pick(o.prompt))}</span></h1>
+<ol class="reqs" aria-label="${t("requirements")}">${o.requirements.map((r, i) => `<li><b>${i + 1}</b>${esc21(pick(r))}</li>`).join("")}</ol>
 <section class="editor"><div class="field"><label for="body" class="field-label">${t("body")}</label>
-<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc20(task.body)}</textarea>
+<textarea id="body" maxlength="6000" aria-describedby="body-hint edit-err" data-action="body"${S.error === "needBody" ? ' aria-invalid="true"' : ""}>${esc21(task.body)}</textarea>
 <div class="field-meta" id="body-hint"><span class="count" id="count">${countText2(task.body)}</span>${savedOk ? `<span class="saved">${ICON2.check}${signed ? t("savedAccount") : t("savedGuest")}</span>` : ""}</div></div>
 <p id="task-status" class="task-status">${statusHtml(task)}</p>
 <label class="check"><input type="checkbox" id="ack"${task.confirmedAt ? " checked" : ""}><span class="box" aria-hidden="true">${ICON2.check}</span><span>${t("confirmCheck")}</span></label>
@@ -17510,8 +18782,8 @@ function editor2() {
 ${S.flash ? `<div id="flash" class="notice flash-inline" role="status">${S.flash}</div>` : ""}<p class="fine">${t("confirmNote")}</p></section>`;
   if (task.confirmedAt) {
     const nx = getNextTask(state);
-    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc20(task.body)}</div>
-<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc20(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
+    h += `<div id="confirmed-result" class="result"><div class="sec-h"><h2>${t("result")}</h2>${demoBadge(o)}</div><div class="result-body">${esc21(task.body)}</div>
+<div class="actions">${nx && nx.id !== task.id && !nx.confirmedAt ? `<button type="button" class="btn" data-action="openTask" data-id="${esc21(nx.id)}">${t("nextAction")} ${ICON2.arrow}</button>` : ""}<button type="button" class="btn-line" data-action="exploreGoal" data-id="${task.goal}">${t("exploreMore")}</button></div></div>`;
   }
   return h + "</div></div>";
 }
@@ -17537,10 +18809,10 @@ Thank you.` : `안녕하세요.
 감사합니다.`;
 }
 function help() {
-  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc20(l)}</option>`).join("");
+  const opts = [...GOALS.map((g) => [g.id, pick(g.label)]), ["general", t("general")]].map(([id, l]) => `<option value="${id}"${S.help === id ? " selected" : ""}>${esc21(l)}</option>`).join("");
   return head3(t("helpTitle"), t("help"), t("helpLead"), t("helpT2")) + `<div class="field field-inline"><label for="topic" class="field-label">${t("topic")}</label><select id="topic" class="select" data-action="topic">${opts}</select></div>
 <section class="sec"><div class="sec-h"><h2>${t("template")}</h2><button type="button" class="btn-line" data-action="copy">${t("copy")}</button></div>
-${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc20(helpTemplate(S.help))}</pre></section>
+${S.copyMsg ? `<p class="notice${S.copyMsg === "copyFail" ? " error" : ""}" role="status">${t(S.copyMsg)}</p>` : ""}<pre class="result-body" id="tpl">${esc21(helpTemplate(S.help))}</pre></section>
 ${sec(t("official"), t("offSub"), officialList(S.help === "general" ? "none" : S.help))}
 ${sec(t("tools"), t("offSub"), `<p class="meta">${t("toolsLead")}</p>${toolRows()}`)}`;
 }
@@ -17548,12 +18820,12 @@ function profile() {
   const g = goalById(state.primaryGoal);
   const accSt = session.status();
   return head3(t("profileTitle"), "", "", t("profileT2")) + renderAccountPanel({ ...accSt, shared: !!me?.sharing() }, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
-<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc20(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
-<section class="settings-group"><h2 id="me-loc-h">${esc20(VT("me.where"))}</h2><select id="me-loc" class="select" data-action="loc" aria-labelledby="me-loc-h">${["abroad", "korea", "unknown"].map((v) => `<option value="${v}"${(state.location || "unknown") === v ? " selected" : ""}>${esc20(VT(`me.${v}`))}</option>`).join("")}</select></section>
+<section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc21(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
+<section class="settings-group"><h2 id="me-loc-h">${esc21(VT("me.where"))}</h2><select id="me-loc" class="select" data-action="loc" aria-labelledby="me-loc-h">${["abroad", "korea", "unknown"].map((v) => `<option value="${v}"${(state.location || "unknown") === v ? " selected" : ""}>${esc21(VT(`me.${v}`))}</option>`).join("")}</select></section>
 <section class="settings-group"><h2 id="me-lang-h">${t("lang")}</h2><div class="seg" role="group" aria-labelledby="me-lang-h">${[["ko", "한국어"], ["en", "English"]].map(([id, nm]) => `<button type="button" data-action="setLang" data-id="${id}" aria-pressed="${state.lang === "en" === (id === "en")}" lang="${id}">${nm}</button>`).join("")}</div></section>
 <section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t(me?.sharing() ? "studyStoreMe" : "studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t(me?.sharing() ? "settleStoreMe" : "settleStore")}</p>` : ""}${sharingHtml()}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, busy: !!S.consentBusy, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, outdated: studyAcct.snapshot().outdated, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}
 <section class="settings-group"><h2>${t("helpTitle")}</h2><p>${t("helpLead")}</p><div class="acts"><button type="button" class="btn-line" data-action="nav" data-page="help">${t("helpTitle")}</button><a class="btn-line" href="${RESERVE_URL}" target="_blank" rel="noopener noreferrer">${t("reserve")}<span class="sr-only"> (${t("openNew")})</span></a></div></section>
-<section class="settings-group me-photo"><h2>${esc20(VT("me.photo"))}</h2><p>${esc20(VT("me.photoText"))}</p><ul class="credits">${Object.values(PHOTOS).filter((p) => p.credit).map((p) => `<li><a href="${esc20(p.credit.url)}" target="_blank" rel="noopener noreferrer">${esc20(p.credit.file)}<span class="sr-only"> (${t("openNew")})</span></a>, ${esc20(p.credit.by)}, ${esc20(p.credit.license)}</li>`).join("")}</ul></section></div>`;
+<section class="settings-group me-photo"><h2>${esc21(VT("me.photo"))}</h2><p>${esc21(VT("me.photoText"))}</p><ul class="credits">${Object.values(PHOTOS).filter((p) => p.credit).map((p) => `<li><a href="${esc21(p.credit.url)}" target="_blank" rel="noopener noreferrer">${esc21(p.credit.file)}<span class="sr-only"> (${t("openNew")})</span></a>, ${esc21(p.credit.by)}, ${esc21(p.credit.license)}</li>`).join("")}</ul></section></div>`;
 }
 var studyView = () => ({ lang: state.lang, ...shownStudy(), results: seatOf("results"), programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), now: /* @__PURE__ */ new Date(), store: studyStore(), storeNote: studyStoreNote() });
 var condView = () => ({ ...studyView(), persisted: study.persisted(), shared: !!me?.sharing(), text: S.studyText, errors: S.studyErrors });
@@ -17654,10 +18926,10 @@ async function trSend() {
     say(trMsg(split3.error));
     return;
   }
-  const { lines: lines4, slots } = maskLines(split3.lines);
+  const { lines: lines3, slots } = maskLines(split3.lines);
   let body2;
   try {
-    body2 = validateTranslateRequest({ action: "translate", request_id: crypto.randomUUID(), kind: tr.kind, lines: lines4, consent: trConsent(tr) });
+    body2 = validateTranslateRequest({ action: "translate", request_id: crypto.randomUUID(), kind: tr.kind, lines: lines3, consent: trConsent(tr) });
   } catch (err) {
     if (err?.code === "NOT_MONGOLIAN") {
       tr.error = "language";
@@ -17677,7 +18949,7 @@ async function trSend() {
   say(accL("한국어로 옮기는 중이에요. 1분쯤 걸려요. 이 화면을 열어 두세요.", "Translating into Korean. This takes about a minute. Keep this screen open."));
   let reply = null, failed = null;
   try {
-    reply = validateTranslateReply(await session.translate(body2), lines4.length);
+    reply = validateTranslateReply(await session.translate(body2), lines3.length);
   } catch (err) {
     failed = err;
   }
@@ -17691,7 +18963,7 @@ async function trSend() {
     say(trMsg(tr.notice));
     return;
   }
-  Object.assign(tr, { phase: "draft", sent: { lines: lines4, slots, kind: body2.kind }, drafts: reply.lines, rows: draftRows(lines4, reply.lines, null, slots, trHidden()), check: "idle", compared: false, copied: null });
+  Object.assign(tr, { phase: "draft", sent: { lines: lines3, slots, kind: body2.kind }, drafts: reply.lines, rows: draftRows(lines3, reply.lines, null, slots, trHidden()), check: "idle", compared: false, copied: null });
   render(false);
   root.querySelector(".page-title")?.focus();
   say(accL("번역 초안이 나왔어요. 번역본이 아니에요. 이어서 다시 몽골어로 옮겨 비교해요.", "The translation draft is ready. It is not a translation for submission. Next, it is translated back into Mongolian for a check."));
@@ -17868,7 +19140,7 @@ function vv() {
   const iv = Object.keys(INTERVIEW_PROGRAMS)[0] || null;
   const target = studyProfile().target, aim = state.primaryGoal ? null : seatOf("goal"), trip = seatOf("trip");
   const nt = getNextTask(state), task = nt && !nt.confirmedAt ? nt : null, so = task && oppById(task.sourceId);
-  const drafts = state.tasks.length ? `<section class="sec" aria-labelledby="drafts-h"><div class="sec-h"><h2 id="drafts-h">${esc20(VT("work.drafts"))}</h2></div>${task ? `<ul class="items"><li class="item"><button type="button" class="item-t solo" data-action="openTask" data-id="${esc20(task.id)}"><span class="tx"><span class="nm">${so ? esc20(pick(so.title)) : t("missing")}</span><span class="sub">${statusHtml(task)}</span></span></button></li></ul>` : ""}<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="prepare">${esc20(VT("work.prep"))}${ico("fwd")}</button></p></section>` : "";
+  const drafts = state.tasks.length ? `<section class="sec" aria-labelledby="drafts-h"><div class="sec-h"><h2 id="drafts-h">${esc21(VT("work.drafts"))}</h2></div>${task ? `<ul class="items"><li class="item"><button type="button" class="item-t solo" data-action="openTask" data-id="${esc21(task.id)}"><span class="tx"><span class="nm">${so ? esc21(pick(so.title)) : t("missing")}</span><span class="sub">${statusHtml(task)}</span></span></button></li></ul>` : ""}<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="prepare">${esc21(VT("work.prep"))}${ico("fwd")}</button></p></section>` : "";
   return {
     T: T2,
     view,
@@ -17925,7 +19197,7 @@ function screen(V) {
   if (p === "path") {
     const r = road(V.view, V.T), tg = r.target, groups = tg ? docGroups(tg, V.T) : [], i = Math.min(S.docGroup ?? 0, Math.max(0, groups.length - 1));
     const m = tg ? studyToday(r, V.T) : null;
-    const dock = m ? `${m.ics && !m.closed ? `<button type="button" class="btn main" data-action="dateIcs" data-id="${esc20(m.ics)}">${esc20(VT("dock.ics"))}</button>` : ""}${m.source.url ? `<a class="btn line" href="${esc20(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc20(VT("dock.guide"))}<span class="sr-only"> (${esc20(VT("bar.newTab"))})</span></a>` : ""}` : "";
+    const dock = m ? `${m.ics && !m.closed ? `<button type="button" class="btn main" data-action="dateIcs" data-id="${esc21(m.ics)}">${esc21(VT("dock.ics"))}</button>` : ""}${m.source.url ? `<a class="btn line" href="${esc21(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc21(VT("dock.guide"))}<span class="sr-only"> (${esc21(VT("bar.newTab"))})</span></a>` : ""}` : "";
     return { photo: "docs", label: VT("nav.path"), cap: docsCap(V, groups, i), strip: groups.length ? docsStrip(V, groups, i) : "", pane, dock };
   }
   if (p === "arrival") return { photo: "airport", label: VT("nav.arrival"), cap: arrivalCap(V), pane };
@@ -17965,7 +19237,7 @@ function render(focus = true) {
     const sameAccount = ownerAccount(S.tr.owner) !== "" && ownerAccount(S.tr.owner) === ownerAccount(ownerKey());
     if (had) {
       S.tr = null;
-      if (S.page === "translate") S.flash = esc20(trMsg("account"));
+      if (S.page === "translate") S.flash = esc21(trMsg("account"));
     } else S.tr = { ...newTr(S.tr.docId), prog: S.tr.prog, ...S.tr.loginReturn && sameAccount ? { loginReturn: true } : {} };
   }
   if (S.page === "translate" && (!S.tr || !trDoc())) {
@@ -17976,7 +19248,7 @@ function render(focus = true) {
     const had = S.dc.phase !== "edit" || S.dc.text;
     if (had) {
       S.dc = null;
-      if (S.page === "doccheck") S.flash = esc20(dcMsg("account"));
+      if (S.page === "doccheck") S.flash = esc21(dcMsg("account"));
     } else S.dc = { ...newDc(S.dc.docId), prog: S.dc.prog };
   }
   if (S.page === "doccheck" && (!S.dc || !dcDoc())) {
@@ -18531,8 +19803,8 @@ var ACT = {
     say(next.channelsOff.includes(id) ? accL("내 길 새 소식에서 뺐어요.", "Removed from Latest news on My path.") : accL("내 길 새 소식에 보여요.", "Shown in Latest news on My path."));
   },
   dateToggle(el) {
-    const id = el.dataset.id, hit = findDate(CHANNEL_POSTS, id);
-    if (!hit) return;
+    const id = el.dataset.id, hit2 = findDate(CHANNEL_POSTS, id);
+    if (!hit2) return;
     const cur = studyProfile(), now = /* @__PURE__ */ new Date();
     let msg;
     if (cur.dates.some((x) => x.id === id)) {
@@ -18540,7 +19812,7 @@ var ACT = {
       S.dateNote = null;
       msg = accL("다가오는 날에서 뺐어요.", "Removed from Coming up.");
     } else {
-      const st = dateStatus(hit.date, now).state;
+      const st = dateStatus(hit2.date, now).state;
       if (st === "past" || st === "cancelled") return;
       let base = cur;
       if (base.dates.length >= MAX_DATES) base = keepDates(base, base.dates.filter((x) => {
@@ -18548,7 +19820,7 @@ var ACT = {
         const s2 = h && dateStatus(h.date, now).state;
         return h && s2 !== "past" && s2 !== "cancelled";
       }).map((x) => x.id));
-      const r = addDate(base, { id, start: hit.date.start, end: endDay(hit.date) });
+      const r = addDate(base, { id, start: hit2.date.start, end: endDay(hit2.date) });
       if (r.full) {
         S.dateNote = "full";
         msg = dateNoteText();
@@ -18563,11 +19835,11 @@ var ACT = {
     say(msg);
   },
   dateConfirm(el) {
-    const hit = findDate(CHANNEL_POSTS, el.dataset.id);
-    if (!hit) return;
-    studyWrite(confirmDate(studyProfile(), { id: hit.date.id, start: hit.date.start, end: endDay(hit.date) }));
+    const hit2 = findDate(CHANNEL_POSTS, el.dataset.id);
+    if (!hit2) return;
+    studyWrite(confirmDate(studyProfile(), { id: hit2.date.id, start: hit2.date.start, end: endDay(hit2.date) }));
     render(false);
-    const row3 = root.querySelector(`.sx-dayrow-btn[data-date="${hit.date.id}"]`), fold4 = row3 && row3.closest("details");
+    const row3 = root.querySelector(`.sx-dayrow-btn[data-date="${hit2.date.id}"]`), fold4 = row3 && row3.closest("details");
     if (fold4) fold4.open = true;
     (row3 || root.querySelector("#sx-up-h"))?.focus();
     say(accL("바뀐 날짜를 확인했어요.", "Changed date confirmed."));
@@ -18580,13 +19852,13 @@ var ACT = {
     say(accL("글에서 빠진 날을 목록에서 지웠어요.", "Removed dates that are no longer in the posts."));
   },
   dateIcs(el) {
-    const hit = findDate(CHANNEL_POSTS, el.dataset.id);
-    if (!hit) return;
+    const hit2 = findDate(CHANNEL_POSTS, el.dataset.id);
+    if (!hit2) return;
     try {
-      const url = URL.createObjectURL(new Blob([icsText(hit.post, hit.date, state.lang)], { type: "text/calendar;charset=utf-8" }));
+      const url = URL.createObjectURL(new Blob([icsText(hit2.post, hit2.date, state.lang)], { type: "text/calendar;charset=utf-8" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${hit.date.id}.ics`;
+      a.download = `${hit2.date.id}.ics`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -18594,13 +19866,13 @@ var ACT = {
       if (S.dateNote) {
         S.dateNote = null;
         render(false);
-        root.querySelector(`[data-action="dateIcs"][data-id="${hit.date.id}"]`)?.focus();
+        root.querySelector(`[data-action="dateIcs"][data-id="${hit2.date.id}"]`)?.focus();
       }
       say(accL("달력 파일을 내려받았어요. 파일을 열어 달력에 넣으세요.", "Calendar file downloaded. Open it to add the date to your calendar."));
     } catch {
       S.dateNote = "ics";
       render(false);
-      root.querySelector(`[data-action="dateIcs"][data-id="${hit.date.id}"]`)?.focus();
+      root.querySelector(`[data-action="dateIcs"][data-id="${hit2.date.id}"]`)?.focus();
       say(dateNoteText());
     }
   },
@@ -19103,14 +20375,14 @@ function run(action, el) {
   if (!ACT[action] || el?.disabled) return;
   if (STUDY_WRITE_ACTS.has(action) && studyLocked()) {
     const m = studyStoreNote();
-    S.flash = esc20(m);
+    S.flash = esc21(m);
     render(false);
     say(m);
     return;
   }
   const fail5 = (err) => {
     const m = getAccountErrorMessage(err, state.lang);
-    S.flash = esc20(m);
+    S.flash = esc21(m);
     render(false);
     say(m);
   };
@@ -20087,7 +21359,7 @@ root.addEventListener("input", (e) => {
       studyInput(e.target);
     } catch (err) {
       const m = getAccountErrorMessage(err, state.lang);
-      S.flash = esc20(m);
+      S.flash = esc21(m);
       render(false);
       say(m);
     }
@@ -20327,7 +21599,7 @@ if (backView) notedView = JSON.stringify({ pathView: backView });
 render(false);
 void session.init().catch((err) => {
   const m = getAccountErrorMessage(err, state.lang);
-  S.flash = esc20(m);
+  S.flash = esc21(m);
   render(false);
   say(m);
 }).finally(() => {

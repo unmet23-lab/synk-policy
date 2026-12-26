@@ -2,7 +2,7 @@
   "version": 1,
   "product": "path-app",
   "targetUrl": "https://synk.im/path/app/",
-  "builtOn": "bba6d7cd313c7095ad700602c22ff5517c916892",
+  "builtOn": "3b20bc8e3b65830a51dd6fbfd65272a2b31224df",
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
@@ -289,7 +289,7 @@
     },
     {
       "file": "experiences/path-app/evidence.mjs",
-      "sha256": "9536f0372c3e600d0f0231fb83469423ecd943a3e7770529309d8dba6d1d1c8d"
+      "sha256": "7188d2d7063f23af2d55a1bf5d84fd16f0bead162eb648d32c121660230db6e0"
     },
     {
       "file": "experiences/path-app/freshness.mjs",
@@ -401,15 +401,15 @@
     },
     {
       "file": "experiences/path-app/view-ui.mjs",
-      "sha256": "17c9b1028b363a4490904d64d2def26fba630ee8927cd6092e97e61eace05887"
+      "sha256": "6b39c8e70e561fc2c451820c4b88ed3a181ee9c7e9730fd838d5d2c1e39d58ac"
     },
     {
       "file": "experiences/path-app/work-hours-ui.mjs",
-      "sha256": "94903106547555a944ff153c80dd27a2d95257f42176601f045b6b364ecc6703"
+      "sha256": "9b05accd2750380e75b3eea2583600d922bc1fd83fea5d6e6b041cbfcc17cf26"
     },
     {
       "file": "experiences/path-app/work-hours.mjs",
-      "sha256": "0a17f8cbe7bc5ee8b73271b17f28a8593b08f4f149ba7722a7658b79c46afbe1"
+      "sha256": "074fefb31a08760f0c29837f1e372d99208df26ff73d657bd352454946b1ba93"
     },
     {
       "file": "experiences/synk-account/src/core.mjs",
@@ -435,8 +435,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1342784,
-      "sha256": "c217e6e89f25f674a71db7eb7396773efc466589893e2f799dcb212f4a67f43f"
+      "bytes": 1475579,
+      "sha256": "c964cd1a776388e5c3acb3dec62ce48b6fe4d3a171016fddd2e2f6f0a20f188d"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -671,17 +671,17 @@
     {
       "name": "index.html",
       "bytes": 9880,
-      "sha256": "8db8f8c83596335f688cb255fff189f3fc4d320fb85941848c6ad6c09fee8580"
+      "sha256": "f6eb94c8e4bfd3f24c5836c4236632ec6fb5e9ccafb846a33eaa296a121ebcfd"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "c217e6e89f25f674a71db7eb7396773efc466589893e2f799dcb212f4a67f43f"
+      "sha256": "c964cd1a776388e5c3acb3dec62ce48b6fe4d3a171016fddd2e2f6f0a20f188d"
     },
     {
       "file": "index.html",
-      "sha256": "8db8f8c83596335f688cb255fff189f3fc4d320fb85941848c6ad6c09fee8580"
+      "sha256": "f6eb94c8e4bfd3f24c5836c4236632ec6fb5e9ccafb846a33eaa296a121ebcfd"
     },
     {
       "file": "styles.css",
@@ -704,5 +704,5 @@
     "browserVerified": false,
     "deployed": false
   },
-  "seal": "03d19cf7575572a2b63466544232dc4ca0471d33503159ac2c13b5236456f928"
+  "seal": "6cf67cfb74a868bfc498d91ae31b9fe5fdb72f1c00e9fa6a2127d354eeceb66d"
 }
