@@ -1012,6 +1012,9 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
 @container pane (max-width:560px){
   .sx-consent-row{grid-template-columns:minmax(0,1fr);gap:2px}
 }
+@supports not (container-type:inline-size){@media (max-width:600px),(min-width:761px){
+  .sx-consent-row{grid-template-columns:minmax(0,1fr);gap:2px}
+}}
 .sx-on svg{width:16px;height:16px}
 .sx-photo.sx-post-hero{aspect-ratio:21/6}
 .sx-link.sm{min-height:44px;font-size:13.5px}
@@ -1137,10 +1140,26 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
   .sx-docbtn{justify-self:start}
   .sx-prog{width:120px}
 }
+@supports not (container-type:inline-size){@media (max-width:807px),(min-width:761px){
+  /* 폰에서는 큰 글의 높이를 글 길이에 맞춘다(표지 이름 아래에서 글이 시작) */
+  .sx-feature{aspect-ratio:auto}
+  .sx-feature .sx-photo-body{position:relative;display:block;left:auto;right:auto;bottom:auto;padding:92px 18px 18px}
+  .sx-photo.is-hero.sx-post-hero{aspect-ratio:5/2}
+  .sx-post-hero .sx-cover span{font-size:60px}
+  .sx-news{grid-template-columns:1fr}
+  .sx-newsbtn{min-height:0}
+  .sx-dayrow,.sx-dayrow-btn{grid-template-columns:48px minmax(0,1fr) auto;gap:6px 12px}
+  .sx-day{width:48px;height:52px}
+  .sx-day-acts{grid-column:1/-1}
+  .sx-chrow{padding:10px 0}
+  .sx-chrow .sx-show{margin-left:54px}
+  .sx-docrow{grid-template-columns:1fr}
+  .sx-docbtn{justify-self:start}
+  .sx-prog{width:120px}
+}}
 @container pane (max-width:999px){.sx-ulist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@supports not (container-type:inline-size){@media (max-width:1039px),(min-width:761px){.sx-ulist{grid-template-columns:repeat(2,minmax(0,1fr))}}}
 @container pane (max-width:767px){
-  .tabbar{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-  .tabbar button{padding:0;white-space:nowrap}
   .sx-title{font-size:28px;line-height:1.3}
   .sx-lead{font-size:15.5px}
   .sx-h{margin-top:34px;font-size:19px}
@@ -1154,11 +1173,28 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
   .sx-cmp{font-size:14px}
   .sx-cmp th,.sx-cmp td{padding:10px 6px}
 }
+@supports not (container-type:inline-size){@media (max-width:807px),(min-width:761px){
+  .sx-title{font-size:28px;line-height:1.3}
+  .sx-lead{font-size:15.5px}
+  .sx-h{margin-top:34px;font-size:19px}
+  .sx-ulist{grid-template-columns:1fr;gap:30px}
+  .sx-photo.is-hero{aspect-ratio:16/10}
+  .sx-cta{width:100%;min-width:0}
+  .sx-card{padding:20px 18px}
+  .sx-big b{font-size:56px}
+  .sx-hero-num b{font-size:38px}
+  .sx-cmpbar{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .sx-cmp{font-size:14px}
+  .sx-cmp th,.sx-cmp td{padding:10px 6px}
+}}
 @container pane (max-width:360px){
-  .tabbar button{font-size:11px;letter-spacing:-.01em}
   .sx-seg button{font-size:13.5px}
   .sx-facts dd{font-size:14.5px}
 }
+@supports not (container-type:inline-size){@media (max-width:400px){
+  .sx-seg button{font-size:13.5px}
+  .sx-facts dd{font-size:14.5px}
+}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /*  서류 번역 초안(2026-11-24): 몽골어 문장은 화면 글 아래 작은 줄, 「초안」 띠는 모델 글과 떨어진 버터색 띠, 줄은 원문 , 초안 , 역번역을 쌓은 카드  */
 .sx-mn{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.5;color:var(--gray)}
@@ -1222,6 +1258,11 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
   .sx-tr-row{padding-left:30px}
   .sx-choice{display:flex;margin-right:0}
 }
+@supports not (container-type:inline-size){@media (max-width:600px),(min-width:761px){
+  .sx-tr-item,.sx-tr-row dl>div{grid-template-columns:minmax(0,1fr)}
+  .sx-tr-row{padding-left:30px}
+  .sx-choice{display:flex;margin-right:0}
+}}
 
 /*  물어보기 , 사람 연결 , 내 상담(AI상담_설계.md, 2026-11-27). 시안 2판 결: 회색 판, 알약 단추, 사물 비유 없음  */
 
@@ -1332,6 +1373,13 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
   .sx-ask-me,.sx-ask-ai{padding:12px 14px}
   .sx-ask-acts>.sx-cta{flex:1 1 100%}
 }
+@supports not (container-type:inline-size){@media (max-width:600px),(min-width:761px){
+  .sx-sos-card{padding:18px 16px 20px}
+  .sx-sos-list{grid-template-columns:minmax(0,1fr)}
+  .sx-brief-fixed{grid-template-columns:minmax(0,1fr)}
+  .sx-ask-me,.sx-ask-ai{padding:12px 14px}
+  .sx-ask-acts>.sx-cta{flex:1 1 100%}
+}}
 .sx-check small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.5;color:var(--gray)}
 /* 대학 찾기, 내 조건, 내 길 (2026-11-30 유호님 「B 젤리 계산기」 구조 계승, 2026-12-09 대표 홈페이지 흑백 바닥선 적용) */
 .jb{--jb-r-lg:8px;--jb-r-md:8px;--jb-r-sm:6px;--jb-sh:inset 0 0 0 1px var(--line);
@@ -1542,11 +1590,19 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
 @container pane (max-width:767px){
   .jb-doc-body{margin-left:0}
 }
+@supports not (container-type:inline-size){@media (max-width:807px),(min-width:761px){
+  .jb-doc-body{margin-left:0}
+}}
 @container pane (max-width:359px){
   .jb .sx-chip{padding:2px 7px;font-size:12.5px}
   .jb-num{flex-wrap:wrap}
   .jb-num>span{flex:1 0 100%}
 }
+@supports not (container-type:inline-size){@media (max-width:399px){
+  .jb .sx-chip{padding:2px 7px;font-size:12.5px}
+  .jb-num{flex-wrap:wrap}
+  .jb-num>span{flex:1 0 100%}
+}}
 
 /* 정착 동행 1조각 「내 날짜」(2026-11-30 구조 계승, 2026-12-09 대표 홈페이지 순흑 미니멀 표면 적용) */
 .sd,.sd-entry{--sd-bg:#ffffff;--sd-panel:#f5f5f5;--sd-panel-2:#ebebeb;--sd-line:rgba(10,10,10,.12);--sd-ink:#0a0a0a;--sd-dim:#6b6b6b;--sd-urgent:#d93a3f;--sd-urgent-ink:#d93a3f;--sd-done:#0a0a0a;--sd-go:#0a0a0a;--sd-plain:#3d3d3d;
@@ -1591,7 +1647,9 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
 .sd-row-top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-width:0}
 /* 값 자리는 목록 단위로 정한다: 휴대폰 폭에서는 세 줄 모두 이름 아래, 그 위에서는 모두 오른쪽. 영어는 글이 길어 더 넓은 폭부터 아래로 둔다. */
 @container pane (max-width:430px){.sd-row-top{flex-direction:column;align-items:flex-start;flex-wrap:nowrap}}
+@supports not (container-type:inline-size){@media (max-width:470px),(min-width:761px){.sd-row-top{flex-direction:column;align-items:flex-start;flex-wrap:nowrap}}}
 @container pane (max-width:520px){.sd[data-lang=en] .sd-row-top{flex-direction:column;align-items:flex-start;flex-wrap:nowrap}}
+@supports not (container-type:inline-size){@media (max-width:560px),(min-width:761px){.sd[data-lang=en] .sd-row-top{flex-direction:column;align-items:flex-start;flex-wrap:nowrap}}}
 .sd-pick .sd-obj{grid-area:obj}
 .sd-row-main{grid-area:main;flex:1 1 auto;display:grid;gap:1px}
 .sd-row-k,.sd-row-d{overflow-wrap:break-word}
@@ -1673,12 +1731,21 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
 @container pane (max-width:767px){
   .app-shell[data-page=settle] .content{padding:16px 16px 40px}
 }
+@supports not (container-type:inline-size){@media (max-width:807px),(min-width:761px){
+  .app-shell[data-page=settle] .content{padding:16px 16px 40px}
+}}
 @container pane (max-width:360px){
   .sd-hero-n{font-size:54px}
   .sd-obj.is-big{width:64px;height:64px;border-radius:8px}
   .sd-obj.is-big svg{width:30px;height:30px}
   .sd-hero-k,.sd-hero-e{max-width:calc(100% - 80px)}
 }
+@supports not (container-type:inline-size){@media (max-width:400px){
+  .sd-hero-n{font-size:54px}
+  .sd-obj.is-big{width:64px;height:64px;border-radius:8px}
+  .sd-obj.is-big svg{width:30px;height:30px}
+  .sd-hero-k,.sd-hero-e{max-width:calc(100% - 80px)}
+}}
 
 /*  정착 동행 3조각 「주간 안부」(care-ui.mjs, 2026-12-01) 
    1조각 「내 날짜」(.sd)의 검정 판 위에 둔다. 고르는 칸은 fieldset과 실제 라디오 입력이다. 고른 칸은 흰 판과 체크 표시로 알린다.
@@ -1729,6 +1796,7 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
 .cr-sos-list b{font:700 17px/1 var(--font)}
 .cr-sos-list small{font-size:13px;line-height:1.5;color:var(--sd-dim)}
 @container pane (max-width:380px){.cr-opt{flex-basis:100%}}
+@supports not (container-type:inline-size){@media (max-width:420px){.cr-opt{flex-basis:100%}}}
 
 /* 아르바이트 시간, 입학 일정, 계약 수수료 입력 */
 .sx .sx-domain-panel :is(select,input[type=text],input[type=date],input[type=number]){
@@ -1811,6 +1879,11 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
   .sd-arr-item .sd-txt{text-align:left}
   .app-shell[data-page=arrival] .content{padding:16px 16px 64px}
 }
+@supports not (container-type:inline-size){@media (max-width:807px),(min-width:761px){
+  .sd-arr-item :is(.sd-txt,.sd-arr-src){padding:0 12px 0 0}
+  .sd-arr-item .sd-txt{text-align:left}
+  .app-shell[data-page=arrival] .content{padding:16px 16px 64px}
+}}
 
 /*  「일자리 사다리 , 내 기록 한 장」(career-ladder-ui.mjs, 2026-12-04). 유학 화면(.sx)을 잇고 종이는 증서 한 장으로 둔다.  */
 .sx-l-entry{max-width:none;margin:16px 0 0}
@@ -1895,11 +1968,29 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
   .sx-l-picks{padding:18px 0}
   .sx-l-paper{padding:24px 18px 20px}
 }
+@supports not (container-type:inline-size){@media (max-width:807px),(min-width:761px){
+  .app-shell[data-page=ladder] .content{padding-bottom:96px}
+  .sx-l-tabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;border-bottom:0}
+  .sx-l-tabs b{min-height:0}
+  .sx-l-next .sx-cta{padding:12px 24px;line-height:1.4}
+  .sx-l-tabs button{min-height:104px;margin:0;border:1px solid var(--line);border-bottom-width:3px;border-radius:8px}
+  .sx-l-tabs button:last-child{grid-column:1/-1;min-height:0}
+  .sx-l-tabs button[aria-pressed=true]{border-color:var(--gold)}
+  .sx-l-picks,.sx-l-cols,.sx-l-record{grid-template-columns:minmax(0,1fr)}
+  .sx-l-sheet{position:static}
+  .sx-l-picks{padding:18px 0}
+  .sx-l-paper{padding:24px 18px 20px}
+}}
 @container pane (max-width:420px){
   .sx-l-field{grid-template-columns:minmax(0,1fr);gap:0}
   .sx-l-paper dl>div{grid-template-columns:1fr;gap:2px}
   .sx-l-seg button{padding:2px 1px;font-size:13px}
 }
+@supports not (container-type:inline-size){@media (max-width:460px),(min-width:761px){
+  .sx-l-field{grid-template-columns:minmax(0,1fr);gap:0}
+  .sx-l-paper dl>div{grid-template-columns:1fr;gap:2px}
+  .sx-l-seg button{padding:2px 1px;font-size:13px}
+}}
 @media print{
   .app-shell[data-page=ladder] :is(.bar,.tabbar,.notices),.sx-ladder>:not(.sx-l-record),.sx-l-form,.sx-l-sheet>:not(.sx-l-paper){display:none!important}
   /* 새 겉(사진 무대와 떠 있는 흰 판)에서도 「내 기록 한 장」만 첫 장 맨 위부터 찍는다. 화면 높이에 맞춘 틀(100dvh, 넘침 숨김)과
