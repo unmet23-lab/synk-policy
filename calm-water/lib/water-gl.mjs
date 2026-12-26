@@ -127,6 +127,8 @@ precision highp float;
 uniform sampler2D uTop, uLight, uMoon, uWordA, uWordB, uLit, uAir, uBed;
 uniform vec2 uHalf, uDom, uMoonAt, uLean, uWordFade, uWordLoose, uWordRide;
 uniform float uPx, uMoonR, uDawn, uTime, uLook, uLens, uSky, uCloud, uRough, uGlow;
+uniform sampler2D uStones; uniform int uStoneN;
+uniform vec4 uStoneAt[8], uStoneIs[8];                       // 자리 x, y, 반 길이, 돌아간 정도 / 생김새, 드러난 정도, 떠 있는 정도, 밝힌 정도
 in vec2 v; out vec4 o;
 ${NOISE}${TWIG}
 const vec3 MOON = vec3(1.0, 0.985, 0.94);
@@ -167,10 +169,33 @@ vec3 sky(vec2 r, vec2 k0, float lod) {
   return c * mix(0.05, 1.0, twig(k0, max(1.0, lod)));
 }
 float shine(vec2 p) { vec2 b = (p - vec2(0.02, 0.10)) * vec2(0.98, 0.66); return exp(-dot(b, b) * 1.2); }
+// 바닥에 놓인 조약돌. 달빛은 오른쪽 위에서 오므로 그늘은 왼쪽 아래로 진다. 가라앉는 동안에는 돌이 조금 크고 그늘이 멀고 흐리다가, 놓이면서 돌 밑으로 모인다
+vec3 stone(float kind, vec2 m, float part, float lod) {        // m: 돌의 가장 긴 반 길이가 1. part: 0은 색, 2는 테두리. 칸 밖은 비어 있다
+  if (max(abs(m.x), abs(m.y)) > 1.20) return vec3(0.0);
+  float col = mod(kind, 4.0), row = floor(kind / 4.0) + part;
+  return textureLod(uStones, vec2(col + 0.5 + m.x * 0.40, 3.5 - row + m.y * 0.40) / 4.0, lod).rgb;
+}
+vec3 pebbles(vec3 c, vec2 q, float light, float moon) {
+  for (int i = 0; i < uStoneN; i++) {
+    vec4 at = uStoneAt[i], is = uStoneIs[i];
+    vec2 d = q - at.xy; float r = at.z * (1.0 + 0.20 * is.z);
+    if (dot(d, d) > r * r * 5.0) continue;
+    mat2 turn = mat2(cos(at.w), -sin(at.w), sin(at.w), cos(at.w));
+    vec2 off = vec2(0.77, 0.64) * r * (0.17 + 0.95 * is.z);
+    float shade = stone(is.x, turn * (d + off) / (r * 1.03), 2.0, 3.0 + 1.6 * is.z).r;
+    c *= 1.0 - shade * is.y * mix(0.80, 0.34, is.z);
+    float lod = max(0.0, log2(uPx * 102.4 / r) - 0.35), on = stone(is.x, turn * d / r, 2.0, lod).r * is.y;
+    vec3 s = stone(is.x, turn * d / r, 0.0, lod);
+    c = mix(c, s * (MOON * mix(1.0, light, 0.85) * (0.05 + 0.62 * moon * moon) * (1.0 + (is.w > 0.0 ? 1.3 : 0.62) * is.w) + vec3(0.012, 0.020, 0.026)), on);
+  }
+  return c;
+}
 vec3 ground(vec2 q, vec2 push, float light, float wet) {
   vec2 u = q / uDom * 0.5 + 0.5;
   vec4 lit = texture(uLit, u);
-  return mix((lit.rgb * light * uGlow + texture(uAir, u).rgb) * (1.0 - 0.16 * wet), vec3(0.90, 0.891, 0.8225) * lit.a * light, words(q, push));
+  vec3 c = (lit.rgb * light * uGlow + texture(uAir, u).rgb) * (1.0 - 0.16 * wet);
+  if (uStoneN > 0) c = pebbles(c, q, light, lit.a);
+  return mix(c, vec3(0.90, 0.891, 0.8225) * lit.a * light, words(q, push));
 }
 void main() {
   vec2 p = (v * 2.0 - 1.0) * uHalf, at = p / uDom * 0.5 + 0.5;
@@ -262,7 +287,8 @@ export class Picture {
     this.empty = this.tex(gl.R8, 1, 1, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]), gl.LINEAR);
     this.white = this.tex(gl.R8, 1, 1, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([255]), gl.LINEAR);
     this.black = this.tex(gl.RGBA8, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]), gl.LINEAR);
-    this.pics = { moon: this.black, twig: this.white, a: this.empty, b: this.empty };
+    this.pics = { moon: this.black, twig: this.white, a: this.empty, b: this.empty, stones: this.black };
+    this.stoneAt = new Float32Array(32); this.stoneIs = new Float32Array(32);
     this.floor = start(gl, FULL_VS, FLOOR_FS);              // 맡기는 것은 맨 끝에 한다. 짓는 동안 다른 일을 시키면 그 일이 다 지을 때까지 화면을 붙든다
     this.top = start(gl, FULL_VS, TOP_FS);
     this.net = start(gl, NET_VS, NET_FS);
@@ -280,14 +306,14 @@ export class Picture {
     return t;
   }
 
-  /** 그림 하나를 올린다. kind: moon(색과 투명), twig(밝기), a와 b(글 두 벌. 글자와 읽는 차례) */
+  /** 그림 하나를 올린다. kind: moon(색과 투명), stones(돌의 색과 테두리), twig(밝기), a와 b(글 두 벌. 글자와 읽는 차례) */
   put(kind, source) {
     const gl = this.gl;
     const old = this.pics[kind];
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    if (kind === 'moon') gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    if (kind === 'moon' || kind === 'stones') gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
     else if (kind === 'twig') gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, source);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, source);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -350,7 +376,7 @@ export class Picture {
 
   bind(unit, tex, loc) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc, unit); }
 
-  /** s: { dawn 0~1, lean [x,y], fade [a,b], loose [a,b], ride [a,b], wave [셈한 물결, 잔물결], time } */
+  /** s: { stones [{ x, y, r, turn, kind, show, lift, glow }], dawn 0~1, lean [x,y], fade [a,b], loose [a,b], ride [a,b], wave [셈한 물결, 잔물결], time } */
   draw(s) {
     const { gl, water, shape, canvas } = this;
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sim);
@@ -383,6 +409,10 @@ export class Picture {
     this.bind(0, this.topTex, at.uTop); this.bind(1, this.lightTex, at.uLight); this.bind(2, this.pics.moon, at.uMoon);
     this.bind(3, this.pics.twig, at.uTwig); this.bind(4, this.pics.a, at.uWordA); this.bind(5, this.pics.b, at.uWordB);
     this.bind(6, this.floors[0], at.uLit); this.bind(7, this.floors[1], at.uAir); this.bind(8, this.floors[2], at.uBed);
+    this.bind(9, this.pics.stones, at.uStones);
+    const some = this.pics.stones === this.black ? [] : s.stones.filter((e) => e.show > 0.003).slice(0, 8);
+    some.forEach((e, i) => { this.stoneAt.set([e.x, e.y, e.r, e.turn], i * 4); this.stoneIs.set([e.kind, e.show, e.lift, e.glow], i * 4); });
+    gl.uniform1i(at.uStoneN, some.length); gl.uniform4fv(at['uStoneAt[0]'], this.stoneAt); gl.uniform4fv(at['uStoneIs[0]'], this.stoneIs);
     gl.uniform2f(at.uHalf, shape.hx, shape.hy); gl.uniform2f(at.uDom, shape.dx, shape.dy);
     gl.uniform2f(at.uMoonAt, LOOK.moon[0], LOOK.moon[1]); gl.uniform1f(at.uMoonR, LOOK.moon[2]);
     gl.uniform4f(at.uTwigAt, ...LOOK.twig);

@@ -1,5 +1,5 @@
 /* 물 한 그릇. 글과 단추의 값은 SYNK Calm의 방(experiences/synk-calm/styles)에서 그대로 가져왔다 */
-@font-face { font-family: 'SUIT Variable'; src: url('./art/suit.woff2?v=2') format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'SUIT Variable'; src: url('./art/suit.woff2?v=dca205be62f2') format('woff2'); font-weight: 100 900; font-display: block; }
 :root { color-scheme: dark; }
 html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: none; }
 .calm {
@@ -33,6 +33,7 @@ header { position: absolute; z-index: 2; left: calc(var(--l) + 24px); right: cal
 #hint.on { opacity: 1; }
 #again { position: absolute; left: calc(var(--l) + 24px); bottom: calc(var(--b) + 26px); height: 44px; padding: 0 16px; opacity: 0; }
 #again.on { opacity: 1; }
+#days button { position: absolute; width: 44px; height: 44px; padding: 0; border: 0; opacity: 0; pointer-events: none; }   /* 돌 위의 보이지 않는 단추. 글쇠로 짚으면 그 돌이 환해진다 */
 .whole { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-aspect-ratio: 11/10) and (min-width: 600px) {
   header { left: 5.8vw; right: 5.8vw; top: 26px; }
