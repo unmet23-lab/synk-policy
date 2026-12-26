@@ -33,6 +33,12 @@ const code = () => lineOf(plain(S.product), plain(S.option));
    여러 줄을 적는 칸은 거기서부터 줄을 바꾸고, 한 줄 칸은 칸 안에서 밀린다 */
 const pen = document.createElement('canvas').getContext('2d');
 const wide = (text, el, weight) => { const c = getComputedStyle(el); pen.font = `${weight || c.fontWeight} 100px ${c.fontFamily}`; const g = parseFloat(c.letterSpacing) / parseFloat(c.fontSize) || 0; return pen.measureText(text).width + [...text].length * g * 100; };
+// 휴대폰에서 글자를 키워 두면 셈보다 넓게 그려진다. 한 줄 칸은 그려진 폭을 재서 넘친 만큼 더 줄여 끝자리까지 보인다
+const trim = (input) => {
+  const row = input.closest('.q-v'), k = input.clientWidth / input.scrollWidth;
+  if (document.documentElement.classList.contains('big') && k < 0.995) row.style.setProperty('--s', Math.max(0.3, row.style.getPropertyValue('--s') * k * 0.985).toFixed(3));
+};
+const fitNumber = (input) => { input.closest('.q-v').style.setProperty('--s', 1); trim(input); };
 const fitRow = (input) => {
   if (!input.closest('.q-v').clientWidth) return;   // 숨어 있는 동안에는 폭이 0이라 잴 수 없다
   const row = input.closest('.q-v'), tag = $('.q-fact', row), c = getComputedStyle(row), lines = input.tagName === 'TEXTAREA';
@@ -41,7 +47,7 @@ const fitRow = (input) => {
   const need = wide(input.value || input.placeholder, input, input.value ? 800 : 300) * size / 100;
   const least = Math.max(lines ? 18 : 16, size * (lines ? 0.36 : 0.34)) / size;
   row.style.setProperty('--s', Math.max(least, Math.min(1, room / need)).toFixed(3));
-  if (!lines) return;
+  if (!lines) return trim(input);
   input.style.height = ''; row.classList.remove('long');
   if (input.scrollHeight > input.clientHeight * 1.5) { row.classList.add('long'); input.style.height = `${input.scrollHeight}px`; }
 };
@@ -102,6 +108,7 @@ const paint = (from) => {
   $('[data-unit]', mine).textContent = S.unit;
   for (const n of ['product', 'price', 'quantity', 'option', 'extra']) box(n).closest('.q-v').classList.toggle('set', own(n));
   for (const n of ['product', 'option']) fitRow(box(n));
+  for (const n of ['price', 'quantity', 'extra']) fitNumber(box(n));
   box('extra').disabled = !S.option; box('extra').closest('.q-v').classList.toggle('off', !S.option);
   $$('.q-kinds .q-w8', mine).forEach((x) => x.setAttribute('aria-pressed', x.dataset.kind === S.kind));
   const [less, more] = $$('.q-step button', mine); less.disabled = S.quantity < 2; more.disabled = S.quantity >= COUNT;
@@ -204,8 +211,8 @@ if (order) new MutationObserver(() => {
 }).observe(order, { attributes: true, attributeFilter: ['data-n', 'class'] });
 
 // 처음 보일 때 한 번, 업종 셋이 차례로 바뀌어 눌러 볼 수 있는 화면임을 보인다
-new IntersectionObserver(([e], io) => {
-  if (!e.isIntersecting) return;
+new IntersectionObserver((es, io) => {
+  if (!es.pop().isIntersecting) return;
   io.disconnect();
   if (still.matches || touched || quiet) return;
   first = { ...S };

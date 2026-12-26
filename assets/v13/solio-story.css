@@ -521,36 +521,80 @@
 @media (prefers-reduced-motion:reduce){.js-talk .talk,.js-talk .talk.say-it{transition:none}.rooms picture,.sc .tint{transition:none}}
 
 /* 글자를 키워 둔 휴대폰에서도 큰 글씨가 잘리지 않게 한다. 한 줄에 다 서면 그대로 있고, 모자라면 줄을 바꾼다 */
+.big .q-sum small{width:auto;margin-left:.2em;text-align:left;white-space:nowrap}   /* 값 아랫줄로 내려가면 한 줄로 읽힌다 */
+/* 적는 줄은 글자가 커진 만큼 높아지고, 오른쪽 이름표가 접혀 값의 끝자리를 가리지 않는다 */
+.big .q-vals .q-v{flex:1 0 auto;height:auto;padding-top:6px;padding-bottom:6px}
+.big .q-vals .q-v>.q-fact{flex:0 99 auto;line-height:1.25}
+.big .q-ask-in .q-v.q-with{height:auto;padding-top:10px;padding-bottom:10px}
+.big .q-with .q-fact span{white-space:normal}
+.big .qty input{width:calc(.72em*var(--tz))}
 .big .y-won{font-size:calc(var(--s)/var(--tz))}
 .big .y-won.w{font-size:calc(var(--s)*.66/var(--tz))}
 .big .mon b{font-size:calc(clamp(13px,var(--V)*.03,26px)*1.15/var(--tz))}
 @media (min-width:561px) and (orientation:landscape){.big .drafts h2{white-space:normal;font-size:calc(min(2.9vw,5.6vh)/var(--tz));text-wrap:balance}}   /* 두 칸이 나란한 창의 제목은 제 칸을 넘지 않는다 */
+/* 두 칸이 나란한 구역: 큰 글자는 제 칸에 맞춰 덜 키우고, 업종과 단추와 제공 내용은 글이 늘어난 만큼 높아진다. 세로로 돌린 큰 모니터도 두 칸이다 */
+@media (min-width:561px) and (orientation:landscape),(min-width:1101px) and (orientation:portrait){
+  .big .q-kinds{flex-wrap:wrap;height:auto;min-height:max(60px,min(5.6vw,9.8svh));padding-top:6px;padding-bottom:6px}
+  .big .q-kinds .q-w8{font-size:calc(min(1.75vw,3.1svh)*min(1.4,var(--tz))/var(--tz))}
+  .big .q-v>:is(input,textarea,.q-num){font-size:calc(min(4.4vw,8.2svh)*var(--s,1)*min(1.25,var(--tz))/var(--tz))}
+  .big .q-v>.q-hint{font-size:calc(min(4.4vw,8.2svh)*min(1.25,var(--tz)))}
+  .big .q-act{white-space:normal;text-wrap:balance;padding-top:.2em;padding-bottom:.2em;font-size:calc(min(1.95vw,3.6svh)*min(1.4,var(--tz))/var(--tz))}
+  .big .q-what .q-sum{font-size:calc(min(13.2vw,27svh)/var(--tz))}
+  .big .q-steps li{flex:1 0 auto}
+  .big .q-fire{font-size:calc(min(4.4vw,8.2svh)*min(1.4,var(--tz))/var(--tz))}
+  .big .q-v.q-with>b{font-size:calc(min(2.5vw,4.6svh)*min(1.4,var(--tz))/var(--tz))}
+  .big .q-yes{flex-wrap:wrap;padding-top:10px;padding-bottom:6px}
+  .big .q-yes label{flex:1 1 60%}
+  .big .q-yes a{flex:0 1 auto;white-space:normal}
+  #solio-practice .sp-hero .sp-hero-val:not([data-tone="error"]){font-size:calc(min(6.6vw*min(1.25,var(--tz,1)),12vh*min(1.25,var(--tz,1)),(50vw - 2*var(--pad))/var(--n,1)/.54)/var(--tz,1))}
+  .big #solio-practice .sp-hero .sp-hero-val[data-tone="error"]{white-space:normal;font-size:calc(min(4.4vw,8.2vh)*min(1.25,var(--tz))/var(--tz))}
+  /* 이름과 안내가 옆에서 밀어 적는 칸이 사라지지 않게 위아래로 놓는다 */
+  .big #solio-practice .sp-toolbar{display:block;min-height:0;padding:10px var(--pad) 12px}
+  .big #solio-practice .sp-unit-guide{max-width:none;margin:2px 0 0;text-align:left}
+  .big #solio-practice .sp-field{flex:1 0 auto;grid-template-columns:auto 1fr;padding-top:10px;padding-bottom:10px}
+  .big #solio-practice .sp-label{grid-area:1/1;text-align:left}
+  .big #solio-practice .sp-unit-badge{grid-area:1/2}
+  .big #solio-practice .sp-field-meta{grid-area:3/1/4/3;text-align:left}
+  .big #solio-practice .sp-field .sp-input{grid-area:2/1/3/3;font-size:calc(max(22px,min(3.2vw,5.6vh))*min(1.25,var(--tz))/var(--tz))}
+}
+@media (min-width:561px) and (orientation:landscape){
+  .big .purse h2,.big .purse h2 span{white-space:normal}
+  .big .purse h2{font-size:calc(min(4.6vw,8.8svh)*min(1.2,var(--tz))/var(--tz))}
+}
+@media (min-width:1101px) and (orientation:portrait){.big .q-hd{flex-wrap:wrap;gap:0 20px;padding-top:16px;padding-bottom:8px}.big .q-hd p{flex:1 0 100%;order:3;margin:0}}
 @media (max-width:560px),(orientation:portrait){
   .big .ttl,.big .txt h2,.big .txt h2 span,.big .purse h2,.big .purse h2 span{white-space:normal}
   .big .due{grid-template-columns:1fr}
   .big #solio-trial .sum{font-size:calc(min(17.4vw,150px)*1.2/var(--tz))}
-  .big .q-what .q-sum{font-size:calc(min(24vw,190px)*1.15/var(--tz))}
-  .big .q-msg .q-sum{font-size:calc(min(20vw,170px)*1.1/var(--tz))}
-  .big .get .os{font-size:calc(17.8vw*1.15/var(--tz))}
-  .big .q-kinds{flex-wrap:wrap;justify-content:flex-start;gap:0 20px;height:auto;padding-top:8px;padding-bottom:8px}
-  .big .q-kinds .q-w8{min-height:46px}
   .big .won{font-size:calc(16.2vw/var(--tz))}
-  .big .tools .line b{font-size:calc(min(12.6vw,96px)*1.2/var(--tz))}
   .big .drafts h2{white-space:normal}
   .big .tax b{font-size:calc(9.6vw/var(--tz))}
   .big .talk,.big .team .talk{font-size:calc(clamp(23px,4.2vw,38px)/var(--tz))}
   .paints+.faces{grid-template-columns:repeat(3,minmax(0,1fr))}
   .big .faces button{white-space:normal;line-height:1.1}
   #solio-trial .sum{font-size:min(17.4vw,150px)}
-  .q-what .q-sum{font-size:min(24vw,190px)}
-  .big .q-act{white-space:normal;line-height:1.25;font-size:calc(min(4.9vw,34px)*1.2/var(--tz))}
-  .big .q-steps li{flex:1 0 auto}
   .big .dawn .foot h1,.big .dawn .hint{font-size:calc(15px*1.1/var(--tz))}
   .big .dawn .foot .go{font-size:calc(21px*1.04/var(--tz))}
   .big .doors3 button{display:flex;flex-direction:column;height:auto}
   .big .doors3 img{position:static;height:min(22vw,150px)}
   .big .doors3 span{position:static;flex:1;min-height:34px;padding:5px 2px;font-size:calc(clamp(14px,2.4vw,19px)*min(1.35,var(--tz))/var(--tz));line-height:1.25}
+}
+@media (max-width:560px){.big .paints:not(.faces){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 한 칸으로 서는 구역 */
+@media (max-width:560px),(max-width:1100px) and (orientation:portrait){
+  .big .tools .line b{font-size:calc(min(12.6vw,96px)*1.2/var(--tz))}
   .get .os{font-size:17.8vw}
+  .big .get .os{font-size:calc(17.8vw*1.15/var(--tz))}
+  .q-what .q-sum{font-size:min(24vw,190px)}
+  .big .q-what .q-sum{font-size:calc(min(24vw,190px)*1.15/var(--tz))}
+  .big .q-msg .q-sum{font-size:calc(min(20vw,170px)*1.1/var(--tz))}
+  .big .q-kinds{flex-wrap:wrap;justify-content:flex-start;gap:0 20px;height:auto;padding-top:8px;padding-bottom:8px}
+  .big .q-kinds .q-w8{min-height:46px}
+  .big .q-v>:is(input,textarea,.q-num){font-size:calc(min(7.2vw,46px)*var(--s,1)*min(1.3,var(--tz))/var(--tz))}
+  .big .q-v>.q-hint{font-size:calc(min(7.2vw,46px)*min(1.3,var(--tz)))}
+  .big .q-v.q-with>b{font-size:calc(min(5.4vw,36px)*min(1.3,var(--tz))/var(--tz))}
+  .big .q-act{white-space:normal;line-height:1.25;font-size:calc(min(4.9vw,34px)*1.2/var(--tz))}
+  .big .q-steps li{flex:1 0 auto}
   #solio-practice .sp-hero .sp-hero-val:not([data-tone="error"]){font-size:calc(min(14vw,100px,(100vw - 2*var(--pad))/var(--n,1)/.54)/var(--tz,1))}
 }
 /* 넓은 화면에서는 작은 글씨도 화면을 따라 자란다 */
@@ -564,9 +608,15 @@
   .big .cta{white-space:normal}
   .big .drafts h2{white-space:normal;font-size:calc(min(2.9vw,5.6vh)*1.3/var(--tz))}
   .big .talk,.big .team .talk{font-size:calc(22px*1.2/var(--tz))}
+  .big #yuzu .talk{--o:.36}
+  .big .app .pick{flex-wrap:wrap;gap:0 24px;min-height:0;padding:12px var(--pad) 16px}
+  .big .app .pick .fact{flex:1 0 100%}
+  .big .order>.pick{flex-wrap:wrap;gap:0 24px;height:auto;min-height:var(--bar);padding-top:10px;padding-bottom:12px}
+  .big .order .unit{flex:1 0 100%;order:-1}
   .big .year .cap{font-size:calc(15px*1.3/var(--tz))}
   .big .tale .cta{font-size:calc(17px*1.1/var(--tz))}
-  .big .dawn .foot .go{font-size:calc(26px*1.04/var(--tz))}
+  .big .dawn .foot h1,.big .dawn .hint{font-size:calc(15px*1.35/var(--tz))}
+  .big .dawn .foot .go{font-size:calc(min(26px,3.2vw)*1.04/var(--tz));text-wrap:balance}
   .big .team .ttl{font-size:calc(min(6.2vw,52px)*1.08/var(--tz))}
   .big .won{font-size:calc(min(7.6vw,14.4svh)*1.04/var(--tz))}
   .big .next .say{flex-wrap:wrap}
@@ -574,7 +624,6 @@
   .big #solio-trial .sum{font-size:calc(min(14.2vw,23svh)/var(--tz))}
   .big .due button{gap:6px;padding:0 10px;font-size:calc(16px*1.08/var(--tz))}
   .big .q-act{white-space:normal}
-  .big .q-what .q-sum{font-size:calc(min(13.2vw,27svh)/var(--tz))}
   .big .q-msg .q-sum{font-size:calc(min(10.6vw,24svh)/var(--tz))}
   .big .team .say{flex-wrap:wrap}
   .big .team .say>div{width:min(100%,44vw)}

@@ -7,7 +7,7 @@ window.history.replaceState(null, '', window.location.pathname);
 const CHECKOUT_API_URL = 'https://workspace.synk.im/api/store/solio-starter/checkout';
 const PORTONE_SDK_URL = 'https://cdn.portone.io/v2/browser-sdk.js';
 const EXPECTED_ORDER_NAME = '솔리오 AI 업무 환경 세팅';
-const EXPECTED_AMOUNT = 490000;
+const EXPECTED_AMOUNT = 539000;
 const EXPECTED_CURRENCY = 'KRW';
 const EXPECTED_PAY_METHOD = 'CARD';
 const API_TIMEOUT_MS = 15000;
@@ -15,7 +15,7 @@ const SDK_TIMEOUT_MS = 15000;
 const MAX_VALIDITY_MS = 15 * 60 * 1000;
 
 const COPY = Object.freeze({
-  product: '솔리오 AI 업무 환경 세팅은 490,000원 일회성 결제 상품이며 별도 구독이나 월 결제가 없습니다. 로그인한 사업 정보 화면에서 바로 신청할 수 있습니다.',
+  product: '솔리오 AI 업무 환경 세팅은 490,000원에 부가세를 더해 539,000원을 한 번만 결제하며 별도 구독이나 월 결제가 없습니다. 로그인한 사업 정보 화면에서 바로 신청할 수 있습니다.',
   scope: '업종과 상품에 맞춘 5가지 사업 정보 초기 설정, 최근 공고 일부 확인과 손익 계산, 신청 초안과 기기 내 저장, 공고 검토용 맞춤 업무 지침과 준비 목록을 제공합니다. 다시 쓸 수 있는 업무 자료 복사와 첫날, 7일, 30일 방문 시 셀프 점검도 포함됩니다. 제공 내용은 앱에서 텍스트로 복사해 바로 활용할 수 있으며 실제 파일 제공이나 별도 구독은 없습니다.',
   preserve: '기존 무료 정보와 공고 대조 기능, 독자 혜택은 그대로 유지됩니다. 기존에 입력한 정보는 덮어쓰지 않습니다.',
   account: '기기별 정보는 이 PC에만 저장되고 결제는 로그인한 계정에 연결됩니다.',
@@ -500,9 +500,9 @@ function runCheckout() {
       setModeBadge('실제 카드 결제', 'live');
       if (payModeNoteEl) {
         payModeNoteEl.hidden = false;
-        payModeNoteEl.textContent = '실제 카드 결제로 진행되며 승인 시 490,000원이 청구됩니다.';
+        payModeNoteEl.textContent = '실제 카드 결제로 진행되며 승인 시 539,000원이 청구됩니다.';
       }
-      payEl.textContent = '490,000원 실제 카드 결제하기';
+      payEl.textContent = '539,000원 실제 카드 결제하기';
     }
 
     startValidityTimers(validityMs);
