@@ -19117,15 +19117,19 @@ function scorer(ask, { L: L9, programs, p, rules, all }) {
 function findEvidence(raw, o = {}) {
   const en = o.lang === "en", { masked } = en ? EN : KO, typed2 = String(raw ?? "").trim().slice(0, 2e3).replace(/(^|[^а-яёөүa-z])([авекмнорстух])(?=[\s\-‑–]?\d{7,8}(?!\d))/gi, (m, a, c) => a + "ABEKMHOPCTYX"["авекмнорстух".indexOf(c.toLowerCase())]);
   const q = maskAsk(typed2).replaceAll(MASK_TOKEN, masked).replaceAll((en ? KO : EN).masked, masked).slice(0, 500), ko = fromMongolian(q.replaceAll(masked, " "));
-  if (ko === null) return { ...search(q, o), q, mn: false };
-  const r = search(ko, { ...o, lang: "ko", names: o.lang });
-  if (!en) return { ...r, q, mn: true };
-  const lines3 = linesOf(o.now || /* @__PURE__ */ new Date(), true).lines;
-  return { ...r, q, mn: true, hits: r.hits.flatMap((h) => {
-    const l = lines3.find((x) => x.it.id === h.item && `${h.item}#${x.i}` === h.key);
-    return l ? [show(l, h.score)] : [];
-  }) };
+  const by = (said2, lang2) => {
+    if (lang2 === "en" === en) return search(said2, o);
+    const r = search(said2, { ...o, lang: lang2, names: en ? "en" : "ko" }), lines3 = linesOf(o.now || /* @__PURE__ */ new Date(), en).lines;
+    return { ...r, hits: r.hits.flatMap((h) => {
+      const l = lines3.find((x) => `${x.it.id}#${x.i}` === h.key);
+      return l ? [show(l, h.score)] : [];
+    }) };
+  };
+  if (ko !== null) return { ...by(ko, "ko"), q, mn: true };
+  const bare = q.replaceAll(masked, " "), hangul = /[가-힣]/.test(bare), latin = (bare.toLowerCase().match(/[a-z][a-z\d]{2,}/g) || []).some((w) => !BOTH2.test(w)), said = hangul === latin ? o.lang : hangul ? "ko" : "en";
+  return { ...by(said === "en" === en ? q : q.replaceAll(masked, (en ? KO : EN).masked), said), q, mn: false };
 }
+var BOTH2 = /^(?:topik\d*|gks|kvac|jbnu|wku|path|synk|pbt|ibt|arc|visa|hikorea|kiip|online|email)$/;
 function search(q, o) {
   const en = o.lang === "en", L9 = en ? EN : KO, programs = o.programs || [], data = linesOf(o.now || /* @__PURE__ */ new Date(), en), all = data.lines, chosen = programs.find((x) => x.id === o.target) || null;
   const reply = (hits2, ids = []) => ({ hits: hits2, count: programs.length, focus: programs.filter((x) => ids.includes(x.id)).map((x) => fullName2(x, (o.names || o.lang) === "en")).join(", ") });
