@@ -4421,6 +4421,7 @@ var TEXT = {
     retry: "다시 시도",
     notConfigured: "계정 기능이 아직 준비되지 않았습니다.",
     guestMode: "로그인하지 않은 상태입니다. 자료는 이 탭에만 저장되며 탭을 닫으면 사라질 수 있습니다.",
+    guestShared: "로그인하지 않은 상태입니다. 다른 SYNK 앱과 함께 쓰는 것만 이 기기에 남고, 나머지는 탭을 닫으면 사라질 수 있습니다.",
     loading: "계정 자료를 불러오는 중입니다…",
     saved: "계정 저장됨",
     pending: "동기화 대기 중",
@@ -4454,6 +4455,7 @@ var TEXT = {
     retry: "Retry",
     notConfigured: "Account features are not ready yet.",
     guestMode: "You are not signed in. Data is saved in this tab only and may be lost when the tab closes.",
+    guestShared: "You are not signed in. Only what you share with other SYNK apps stays on this device; the rest may be lost when the tab closes.",
     loading: "Loading account data…",
     saved: "Saved to account",
     pending: "Waiting to sync",
@@ -4559,7 +4561,7 @@ function renderAccountNotice(status = {}, lang2 = "ko") {
   const s = status || {};
   const base = stateOf(s);
   const st = base === "guestMode" && (s.error || RETRY_STATUSES.has(s.syncStatus)) ? "failed" : base;
-  let html = `<div class="notice" role="status" data-state="${esc(st)}"><span>${esc(t2[st])}</span>`;
+  let html = `<div class="notice" role="status" data-state="${esc(st)}"><span>${esc(st === "guestMode" && s.shared ? t2.guestShared : t2[st])}</span>`;
   if (!s.signedIn && s.error?.code === "LOCAL_STORAGE_UNAVAILABLE") html = `<div class="notice" role="status" data-state="failed">`;
   if (s.error) html += ` <span class="meta">${esc(getAccountErrorMessage(s.error, lang2))}</span>`;
   if (st === "failed" && canRetry(s) || st === "notConfigured") html += ` ${btn("accountRetry", t2.retry, "text-button")}`;
@@ -4576,7 +4578,7 @@ function renderAccountPanel(status = {}, lang2 = "ko", opts = {}) {
     out.push(`<div class="actions">${btn("accountRetry", t2.retry, "primary")}</div>`);
   } else if (!s.signedIn) {
     out.push(`<p>${esc(t2.intro)}</p><p class="meta">${esc(t2.recovery)}</p>`);
-    out.push(`<p class="notice">${esc(t2.guestMode)}</p>`);
+    out.push(`<p class="notice">${esc(s.shared ? t2.guestShared : t2.guestMode)}</p>`);
     if (s.error) out.push(`<p class="notice">${esc(getAccountErrorMessage(s.error, lang2))}</p>`);
     const gr = (s.error || RETRY_STATUSES.has(s.syncStatus)) && canRetry(s) ? btn("accountRetry", t2.retry) : "";
     out.push(`<div class="actions">${btn("accountSignIn", t2.signIn, "primary")}${gr}</div>`);
@@ -5956,10 +5958,10 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   }
   function dropSettled(id) {
     const consent = JSON.stringify(doc2.consent), profile2 = JSON.stringify(doc2.profile);
-    const mine = (state2) => !!state2.consent && JSON.stringify(state2.consent) === consent;
-    const latest = newestDraft(id, mine), settled = !!latest && JSON.stringify(latest.state.profile) === profile2;
+    const mine2 = (state2) => !!state2.consent && JSON.stringify(state2.consent) === consent;
+    const latest = newestDraft(id, mine2), settled = !!latest && JSON.stringify(latest.state.profile) === profile2;
     const hold = settled && latest.base === status.revision ? latest.key : null;
-    return dropDrafts(id, (state2, base, key) => key !== hold && mine(state2) && (settled || JSON.stringify(state2.profile) === profile2));
+    return dropDrafts(id, (state2, base, key) => key !== hold && mine2(state2) && (settled || JSON.stringify(state2.profile) === profile2));
   }
   function discard() {
     const id = accountId;
@@ -6031,7 +6033,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     return sync;
   }
   async function recoverConflict() {
-    const my = epoch, id = accountId, pendingOp = lastOp, local = status.pending === true || !!lastOp, mine = doc2?.consent ? JSON.stringify(doc2.consent) : null;
+    const my = epoch, id = accountId, pendingOp = lastOp, local = status.pending === true || !!lastOp, mine2 = doc2?.consent ? JSON.stringify(doc2.consent) : null;
     let shown = doc2?.consent ? JSON.stringify(doc2.profile) : null;
     const carriedDraft = status.pending === true && (isOutdated() || carried);
     reapplying = my;
@@ -6074,7 +6076,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
         emit();
         return;
       }
-      if (local && mine && JSON.stringify(doc2.consent) !== mine) {
+      if (local && mine2 && JSON.stringify(doc2.consent) !== mine2) {
         if (!sentHere(id, doc2.consent) && JSON.stringify(doc2.profile) !== shown) consentChanged = true;
         lastOp = null;
         discard();
@@ -6113,7 +6115,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
     }
   }
   async function recoverStale() {
-    const my = epoch, pendingOp = lastOp, local = status.pending === true || !!lastOp, mine = doc2?.consent ? JSON.stringify(doc2.consent) : null;
+    const my = epoch, pendingOp = lastOp, local = status.pending === true || !!lastOp, mine2 = doc2?.consent ? JSON.stringify(doc2.consent) : null;
     const shown = doc2?.consent ? JSON.stringify(doc2.profile) : null;
     try {
       if (!await sync.resolveRemote() || my !== epoch) return;
@@ -6122,7 +6124,7 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
         orphan = lastOp || pendingOp;
         lastOp = null;
         discard();
-      } else if (local && mine && JSON.stringify(doc2.consent) !== mine) {
+      } else if (local && mine2 && JSON.stringify(doc2.consent) !== mine2) {
         if (!sentHere(accountId, doc2.consent) && JSON.stringify(doc2.profile) !== shown) consentChanged = true;
         lastOp = null;
         discard();
@@ -6198,9 +6200,9 @@ function createStudyAccount({ request, storage = globalThis.sessionStorage, onCh
   }
   async function reopen(id) {
     close();
-    const opened = open(id), mine = epoch;
+    const opened = open(id), mine2 = epoch;
     await opened;
-    return mine === epoch && accountId === id;
+    return mine2 === epoch && accountId === id;
   }
   function close() {
     const settled = sweep && accountId && !cleanAfterSave && !isReapplying() && !recovering() && !choosing && !isGiving() && !isRenewing() && !isRemoving();
@@ -8170,18 +8172,28 @@ ${p.note ? `<p class="sx-note is-box">${esc5(T2.pick(p.note))}</p>` : ""}
 ${forYouCard(p, T2)}${dates}${action}</div>`;
 }
 function renderUpcoming(view) {
-  const T2 = ctx(view), saved = T2.profile && T2.profile.dates || [];
-  if (!saved.length) return "";
+  const T2 = ctx(view), saved = T2.profile && T2.profile.dates || [], known = view.results && !saved.some((d) => d.start === view.results.day && /^topik/.test(d.id)) ? view.results : null;
+  if (!saved.length && !known) return "";
   const { upcoming, past, missing } = upcomingDates(T2.posts, saved, T2.now);
   const row3 = (r) => {
     const left = leftText(r.status, T2);
     const changed = r.changed ? `<span class="sx-changed">${T2.L(`날짜가 바뀌었어요(전에 본 날 ${spanText({ kind: r.date.kind, start: r.changed.start, end: r.changed.end }, T2)})`, `Date changed (you saw ${spanText({ kind: r.date.kind, start: r.changed.start, end: r.changed.end }, T2)})`)} <button type="button" class="sx-link sm" data-action="dateConfirm" data-id="${esc5(r.date.id)}">${T2.L("확인했어요", "Got it")}<span class="sr-only"> ${esc5(T2.pick(r.date.label))}</span></button></span>` : "";
     return `<li class="sx-dayrow${r.status.state === "past" || r.status.state === "cancelled" ? " is-gone" : ""}"><button type="button" class="sx-dayrow-btn" data-action="postOpen" data-id="${esc5(r.post.id)}" data-date="${esc5(r.date.id)}">${dayBox(r.date, r.status, T2)}<span class="sx-day-main"><b>${esc5(T2.pick(r.date.label))}</b><small>${esc5(spanText(r.date, T2))} · ${esc5(T2.pick(r.post.title))}</small></span><span class="sx-dleft${near(r.status) ? " is-near" : ""}"><span aria-hidden="true">${esc5(left.shown)}</span><span class="sr-only">${esc5(left.said)}</span></span></button>${changed}</li>`;
   };
+  const knownRow = () => {
+    const d = { kind: "day", start: known.day }, st = dateStatus(d, T2.now);
+    const left = leftText(st, T2);
+    return `<li class="sx-dayrow"><div class="sx-dayrow-btn">${dayBox(d, st, T2)}<span class="sx-day-main"><b>${esc5(known.say)}</b><small>${esc5(spanText(d, T2))}</small></span><span class="sx-dleft${near(st) ? " is-near" : ""}"><span aria-hidden="true">${esc5(left.shown)}</span><span class="sr-only">${esc5(left.said)}</span></span></div><span class="sx-changed"><button type="button" class="lk" data-action="meUndo" data-id="results">${esc5(known.undo)}</button></span></li>`;
+  };
+  const rows = upcoming.map((r) => [dueDay(r.date), row3(r)]);
+  if (known) {
+    const at = rows.findIndex(([day]) => day > known.day);
+    rows.splice(at < 0 ? rows.length : at, 0, [known.day, knownRow()]);
+  }
   const gone = missing ? `<p class="sx-note">${T2.L(`글에서 빠지거나 바뀐 날이 ${missing}개 있어요.`, `${missing} saved date${missing === 1 ? " was" : "s were"} removed or changed in the posts.`)} <button type="button" class="sx-link sm" data-action="datesClean">${T2.L("목록에서 지우기", "Remove from list")}</button></p>` : "";
   const pastList = past.length ? `<details class="sx-past"><summary>${T2.L(`지난 날 ${past.length}개`, `${past.length} past date${past.length === 1 ? "" : "s"}`)}</summary><ul class="sx-days">${past.map(row3).join("")}</ul></details>` : "";
-  return `<section class="sx sx-today" aria-labelledby="sx-up-h"><h2 class="sx-h" id="sx-up-h" tabindex="-1">${T2.L("다가오는 날", "Coming up")}</h2>${storeLine(T2)}
-${upcoming.length ? `<ul class="sx-days">${upcoming.map(row3).join("")}</ul>` : `<p class="sx-note">${T2.L("다가오는 날이 없어요.", "Nothing coming up.")}</p>`}${gone}${pastList}</section>`;
+  return `<section class="sx sx-today" aria-labelledby="sx-up-h"><h2 class="sx-h" id="sx-up-h" tabindex="-1">${T2.L("다가오는 날", "Coming up")}</h2>${saved.length ? storeLine(T2) : ""}
+${rows.length ? `<ul class="sx-days">${rows.map(([, html]) => html).join("")}</ul>` : `<p class="sx-note">${T2.L("다가오는 날이 없어요.", "Nothing coming up.")}</p>`}${gone}${pastList}</section>`;
 }
 var icsEscape = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 function fold(line) {
@@ -9449,13 +9461,13 @@ function visaBody(t2, isNow, c, T2) {
   const { program, plan, set } = t2, s = schedule(t2);
   if (!plan.visaGuide) return `<p>${T2.L("비자 서류는 신청하는 나라의 한국 대사관이나 비자신청센터에서 확인해 주세요.", "Check the visa documents with the Korean embassy or visa center where you will apply.")}</p>`;
   const { place, rules } = set.visa;
-  const mine = set.mine.filter((d) => d.stage === "visa"), only2 = set.notMine.filter((d) => d.stage === "visa");
-  const list = docs(mine, program, T2), rest = only2.length ? onlyLabel(only2.length, T2) : "";
+  const mine2 = set.mine.filter((d) => d.stage === "visa"), only2 = set.notMine.filter((d) => d.stage === "visa");
+  const list = docs(mine2, program, T2), rest = only2.length ? onlyLabel(only2.length, T2) : "";
   return `<p>${T2.L("몽골에서 신청하는 몽골 학생에게 맞는 안내예요.", "For Mongolian students who apply in Mongolia.")}</p>${facts(
     fact(T2, null, T2.L("신청하는 때", "When"), T2.L("표준입학허가서를 받으면 신청해요.", "Apply once you have the standard certificate of admission."), s.notes.visa),
     fact(T2, null, T2.L("신청하는 곳", "Where"), place.say),
     ...rules.filter((r) => r !== place.rule).map((r) => fact(T2, null, T2.L("번역", "Translation"), r))
-  )}${isNow ? `${bar(c, T2)}${c.n === c.total ? allReady(only2, T2) : ""}${list}${rest ? fold2("visa", rest, docs(only2, program, T2)) : ""}` : fold2("visa", T2.L(`비자 서류 ${mine.length}개`, `${mine.length} visa documents`), `${list}${rest ? `<p class="pv-sub">${rest}</p>${docs(only2, program, T2)}` : ""}`)}`;
+  )}${isNow ? `${bar(c, T2)}${c.n === c.total ? allReady(only2, T2) : ""}${list}${rest ? fold2("visa", rest, docs(only2, program, T2)) : ""}` : fold2("visa", T2.L(`비자 서류 ${mine2.length}개`, `${mine2.length} visa documents`), `${list}${rest ? `<p class="pv-sub">${rest}</p>${docs(only2, program, T2)}` : ""}`)}`;
 }
 function steps(t2, stop2, now, T2) {
   const { program, plan, set } = t2, s = schedule(t2), c = stageCounts(set, T2.profile), { L: L9 } = T2;
@@ -9970,11 +9982,13 @@ var ASK_HELP = Object.freeze([
   item2("help-clear-tab", L6("이 탭의 PATH 데이터 지우기", "Clear PATH data in this tab"), lines([
     "로그인하지 않으면 작성 내용은 이 탭에만 저장돼요.",
     "공용 기기라면 사용 후 「내 정보」의 「저장 방식」 칸에서 「이 탭의 PATH 데이터 지우기」로 지워 주세요.",
-    "「내 조건」과 「다가오는 날」은 로그인하지 않으면 계정에 저장되지 않고 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요."
+    "「내 조건」과 「다가오는 날」은 로그인하지 않으면 계정에 저장되지 않고 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.",
+    "다른 SYNK 앱과 함께 쓰기를 켜 두셨다면 한국어 급수, 준비한 돈, 목표, 지금 있는 곳, 입국일은 이 기기의 다른 SYNK 앱에서도 쓰여요. 「저장 방식」 칸의 「따로 쓰기」를 누르면 다른 앱에서 지워져요."
   ], [
     "Without signing in, drafts are saved only in this tab.",
     "On a shared device, clear them when you are done with “Clear PATH data in this tab” in the Storage section of Profile.",
-    "Without signing in, your conditions and upcoming dates are not saved to an account; they stay in this tab only and disappear when you close the tab or sign out."
+    "Without signing in, your conditions and upcoming dates are not saved to an account; they stay in this tab only and disappear when you close the tab or sign out.",
+    "If you turned on sharing across SYNK apps, your Korean level, funds, goal, location and arrival date are also used by other SYNK apps on this device. Press “Turn off” in the Storage section to remove them from the other apps."
   ]), "profile"),
   item2("help-delete-account", L6("SYNK 계정 지우기", "Deleting your SYNK account"), lines([
     "PATH 앱 화면에서는 SYNK 계정을 삭제할 수 없어요.",
@@ -10314,7 +10328,7 @@ function visaDocItems(programs) {
       unclear: !!d.unclear,
       ...docLines(d)
     }));
-    const mine = perProgram.flatMap(({ p, vd: pv }) => pv.docs.filter((d) => d.top).map((d) => entry({
+    const mine2 = perProgram.flatMap(({ p, vd: pv }) => pv.docs.filter((d) => d.top).map((d) => entry({
       ...base,
       id: "doc-" + d.id + "-" + p.id,
       program: p.id,
@@ -10324,7 +10338,7 @@ function visaDocItems(programs) {
       unclear: !!d.unclear,
       ...docLines(d)
     })));
-    return [set, ...rows, ...mine];
+    return [set, ...rows, ...mine2];
   });
 }
 function postItems(posts) {
@@ -10935,8 +10949,8 @@ function createAskController(d) {
     if (ask?.owner) store.save(ask.owner, ask);
   };
   const lastStudent = () => {
-    const a = cur(), typed = maskedQuestion(a.text);
-    if (typed) return typed;
+    const a = cur(), typed2 = maskedQuestion(a.text);
+    if (typed2) return typed2;
     for (let i = a.turns.length - 1; i >= 0; i--) if (a.turns[i].role === "student") return a.turns[i].text;
     return "";
   };
@@ -12140,7 +12154,7 @@ function createSettleController(d) {
   };
   const shows = () => !isEmptySettle(tidySettle(store.get(), today()), today());
   const waiting = () => mismatch2() && shows();
-  const mine = () => mismatch2() ? createSettle() : tidySettle(store.get(), today());
+  const mine2 = () => mismatch2() ? createSettle() : tidySettle(store.get(), today());
   function write(next) {
     if (waiting()) return false;
     if (mismatch2()) {
@@ -12153,7 +12167,7 @@ function createSettleController(d) {
   }
   const view = () => {
     shownDay = today();
-    const settle = mine();
+    const settle = mine2();
     if (ui.inherited && isEmptySettle(settle, shownDay)) ui.inherited = false;
     return { lang: d.lang(), settle, now: d.now(), persisted: store.persisted(), waiting: waiting(), links: d.links ? d.links() : [], ui };
   };
@@ -12175,7 +12189,7 @@ function createSettleController(d) {
     }
     let next;
     try {
-      next = setDate(mine(), key, value2, today());
+      next = setDate(mine2(), key, value2, today());
     } catch {
       ui.errors = { ...ui.errors, [key]: "badDay" };
       ui.draft = { ...ui.draft, [key]: value2 };
@@ -12193,7 +12207,7 @@ function createSettleController(d) {
     const el = q("#sd-in-work"), raw = String((el ? el.value : ui.draft.work) ?? "").trim();
     let next;
     try {
-      if (raw === "" && !badInput(el) && mine().work.cap === null) {
+      if (raw === "" && !badInput(el) && mine2().work.cap === null) {
         ui.errors = { ...ui.errors, work: "needCap" };
         ui.draft = { ...ui.draft, work: raw };
         d.render(false);
@@ -12201,7 +12215,7 @@ function createSettleController(d) {
         return;
       }
       if (badInput(el) || raw !== "" && !/^\d{1,3}$/.test(raw)) throw new RangeError("cap");
-      next = setCap(mine(), raw === "" ? null : Number(raw));
+      next = setCap(mine2(), raw === "" ? null : Number(raw));
     } catch {
       ui.errors = { ...ui.errors, work: "badCap" };
       ui.draft = { ...ui.draft, work: raw };
@@ -12219,7 +12233,7 @@ function createSettleController(d) {
   function addOne(text2, day, backTo) {
     let r;
     try {
-      r = addTask(mine(), { text: text2, day: day || null }, today());
+      r = addTask(mine2(), { text: text2, day: day || null }, today());
     } catch (err) {
       ui.taskError = err?.message === "day" ? "badDay" : "needText";
       d.render(false);
@@ -12279,7 +12293,7 @@ function createSettleController(d) {
     settleUnset(el) {
       const key = el.dataset.id;
       if (!ROW_KEYS.includes(key)) return;
-      if (!write(key === "work" ? clearWork(mine()) : setDate(mine(), key, null, today()))) return;
+      if (!write(key === "work" ? clearWork(mine2()) : setDate(mine2(), key, null, today()))) return;
       ui = { ...ui, edit: null, draft: {}, errors: {}, hero: ui.hero === key ? null : ui.hero, icsNote: null };
       d.render(false);
       focus("sd-edit-" + key);
@@ -12288,18 +12302,18 @@ function createSettleController(d) {
     settleWork(el) {
       const delta = Number(el.dataset.value);
       if (!WORK_STEPS.includes(delta)) return;
-      if (!write(addWork(mine(), delta, today()))) return;
+      if (!write(addWork(mine2(), delta, today()))) return;
       ui.pop = ui.hero !== "work";
       ui.hero = "work";
       ui.icsNote = null;
       const id = el.id;
       d.render(false);
       focus(id, "sd-work-p1", "sd-hero-go");
-      const h = hoursText(workNow(mine(), today()).halves);
+      const h = hoursText(workNow(mine2(), today()).halves);
       savedSay(L9(`이번 주에 적은 시간 ${h}시간`, `${h} hours logged this week`));
     },
     settleIcs(el) {
-      const key = el.dataset.id, day = mine()[key];
+      const key = el.dataset.id, day = mine2()[key];
       if (!DATE_KEYS.includes(key) || !day || day < today()) return;
       let ok = false;
       const url = key === "stayEnd" ? (d.links ? d.links() : [])[0]?.url ?? null : null;
@@ -12342,10 +12356,10 @@ function createSettleController(d) {
       savedSay(L9("할 일을 넣었어요.", "Task added."));
     },
     settleTaskRemove(el) {
-      const id = el.dataset.id, at = mine().tasks.findIndex((t2) => t2.id === id);
+      const id = el.dataset.id, at = mine2().tasks.findIndex((t2) => t2.id === id);
       if (at < 0) return;
       const shown = [...d.root.querySelectorAll(".sd-x")].findIndex((b) => b.dataset?.id === id);
-      if (!write(removeTask(mine(), id))) return;
+      if (!write(removeTask(mine2(), id))) return;
       ui.taskError = null;
       d.render(false);
       const rest = [...d.root.querySelectorAll(".sd-x")];
@@ -12358,7 +12372,7 @@ function createSettleController(d) {
       focus("sd-hero-go");
     },
     settleClear() {
-      if (waiting() || isEmptySettle(mine(), today())) return;
+      if (waiting() || isEmptySettle(mine2(), today())) return;
       if (!d.confirm(L9("이 탭에 넣은 내 날짜와 할 일을 모두 지울까요?", "Remove all the dates and tasks you entered in this tab?"))) return;
       store.clear();
       sync();
@@ -12378,13 +12392,13 @@ function createSettleController(d) {
     },
     cardHtml: () => renderSettleEntry(view()),
     /** 「입국 첫 90일」이 쓴다: 지금 사람의 할 일, 할 일 하나 넣기('added' · 'full' · 'fail'). 화면은 부른 쪽이 그린다. */
-    tasks: () => mine().tasks,
+    tasks: () => mine2().tasks,
     addTask({ text: text2, day, origin, itemId }) {
       sync();
       if (waiting()) return "fail";
       let r;
       try {
-        r = addTask(mine(), { text: text2, day, origin, itemId }, today());
+        r = addTask(mine2(), { text: text2, day, origin, itemId }, today());
       } catch {
         return "fail";
       }
@@ -12394,7 +12408,7 @@ function createSettleController(d) {
     /** 「입국 첫 90일」이 넣은 할 일의 날짜만 바꾼다('updated' · 'fail'). 사용자가 직접 적은 할 일은 바꾸지 않는다. 글과 끝냄 표시는 그대로 둔다. */
     updateTaskDay({ id, day }) {
       sync();
-      const s = mine();
+      const s = mine2();
       if (waiting() || !inRange(day, today()) || !s.tasks.some((t2) => t2.id === id && t2.origin === ARRIVAL_ORIGIN)) return "fail";
       return write({ ...s, tasks: s.tasks.map((t2) => t2.id === id ? { ...t2, day } : t2) }) ? "updated" : "fail";
     },
@@ -12439,10 +12453,10 @@ function createSettleController(d) {
       const a = el?.dataset?.action;
       if (a === "settleTaskToggle") {
         const id = el.dataset.id;
-        if (!write(toggleTask(mine(), id, today()))) return true;
+        if (!write(toggleTask(mine2(), id, today()))) return true;
         d.render(false);
         focus("sd-chk-" + id);
-        const t2 = mine().tasks.find((x) => x.id === id);
+        const t2 = mine2().tasks.find((x) => x.id === id);
         savedSay(t2?.done ? L9("끝냄으로 표시했어요.", "Marked as done.") : L9("끝냄 표시를 풀었어요.", "Marked as not done."));
         return true;
       }
@@ -12721,7 +12735,7 @@ function createCareController(d) {
   let owner = null, phase = "idle", classes = [], classId = null, care = null, seq = 0, ui = freshUi2(), lastBody = null, hidden = false, opened = false;
   let readWeek = null, lastOpen = null, retryAt = 0, findSkip = null;
   const RETRY_MS = 6e4;
-  const me = () => {
+  const me2 = () => {
     const s = d.session.status();
     return s.signedIn && s.accountId ? s.accountId : null;
   };
@@ -12744,8 +12758,8 @@ function createCareController(d) {
   const isOpen = () => opened && !hidden;
   const ready = () => phase === "ready" && !!care;
   const view = () => ({ lang: d.lang(), phase, classes, classId, care, ui: { ...ui } });
-  const still = (ticket2) => ticket2.seq === seq && ticket2.owner === me();
-  const ticket = () => ({ seq: ++seq, owner: me() });
+  const still = (ticket2) => ticket2.seq === seq && ticket2.owner === me2();
+  const ticket = () => ({ seq: ++seq, owner: me2() });
   const notOpenYet = () => L9("이 반은 아직 안부가 열리지 않았어요. 담당 선생님과 반 공유를 켜면 열려요.", "Check-ins are not open for this class yet. They open when class sharing is turned on with your teacher.");
   function hide() {
     phase = "hidden";
@@ -12766,7 +12780,7 @@ function createCareController(d) {
     }
   }
   async function findOpen(skip) {
-    const t2 = { seq, owner: me() };
+    const t2 = { seq, owner: me2() };
     findSkip = null;
     try {
       for (const c of classes) {
@@ -12796,7 +12810,7 @@ function createCareController(d) {
     }
   }
   async function refreshLast() {
-    const t2 = { seq, owner: me() }, id = lastOpen.classId, before = readWeek, was = lastOpen;
+    const t2 = { seq, owner: me2() }, id = lastOpen.classId, before = readWeek, was = lastOpen;
     readWeek = thisWeek();
     const undo = () => {
       if (lastOpen === was) readWeek = before;
@@ -13242,7 +13256,7 @@ function createCareController(d) {
   }
   const weekChanged = () => (ready() || isOpen() && !!lastOpen) && readWeek !== null && readWeek !== thisWeek();
   function sync() {
-    const now = me();
+    const now = me2();
     if (now !== owner) {
       owner = now;
       reset();
@@ -13608,7 +13622,7 @@ ${summary(T2)}${note ? `<p class="sd-arr-note" role="status">${esc15(note)}</p>`
 <p class="sd-fine sd-arr-guide">${T2.L("「내 날짜」는 체류 만료일과 할 일을 한곳에 모아 보는 화면이에요. 필요한 항목만 넣어 두세요.", "“My dates” keeps your stay expiry date and tasks in one place. Add only the items you need.")}</p>
 ${ARRIVAL_GROUPS.map((g) => `<section class="sd-arr-group" data-group="${g.id}" aria-labelledby="sd-arr-g-${g.id}"><h2 class="sd-arr-gh" id="sd-arr-g-${g.id}"${g.id === "first72" ? ' tabindex="-1"' : ""}>${esc15(T2.P(g))}</h2>${g.id === "first72" ? batch(T2) : ""}<ol class="sd-arr-list">${g.ids.map((id) => item3(T2, T2.plan.items.find((m) => m.id === id), view.workPost)).join("")}</ol></section>`).join("")}
 <p class="sd-fine">${T2.P(ARRIVAL_NOTICE)}</p><p class="sd-fine">${T2.L("공식 안내 확인일", "Official guidance checked")} ${dateText(ARRIVAL_CHECKED)}</p>
-<p class="sd-fine"${view.persisted ? "" : ' role="status"'}>${view.persisted ? T2.L("넣은 값은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "Kept in this tab only. It disappears when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요.", "This browser cannot store it, so it is kept on this screen only.")}</p>
+<p class="sd-fine"${view.persisted ? "" : ' role="status"'}>${view.persisted && view.shared ? T2.L("입국일은 이 기기의 다른 SYNK 앱에서도 쓰여요. 완료 표시는 이 탭에만 있고, 탭을 닫거나 로그아웃하면 사라져요.", "Your arrival date is also used by other SYNK apps on this device. Checks stay in this tab only and disappear when you close the tab or sign out.") : view.persisted ? T2.L("넣은 값은 이 탭에만 있어요. 탭을 닫거나 로그아웃하면 사라져요.", "Kept in this tab only. It disappears when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어 지금 화면에서만 기억해요.", "This browser cannot store it, so it is kept on this screen only.")}</p>
 ${isEmptyArrival(view.arrival) ? "" : `<button type="button" class="sd-txt sd-clear" id="sd-arr-clear" data-action="arrivalClear">${T2.L("입국일과 완료 표시 지우기", "Remove date and checks")}</button>`}`;
 }
 function renderArrivalEntry(view) {
@@ -13630,7 +13644,7 @@ function createArrivalController(d) {
     return o !== GUEST_OWNER2 && o !== ownerNow();
   };
   const waiting = () => mismatch2() && store.hasData();
-  const mine = () => mismatch2() ? createArrival() : store.get();
+  const mine2 = () => mismatch2() ? createArrival() : store.get();
   function sync() {
     const now = ownerNow(), saved = store.owner();
     if (saved === now) return false;
@@ -13651,10 +13665,12 @@ function createArrivalController(d) {
       store.clear();
       if (ownerNow() !== GUEST_OWNER2) store.setOwner(ownerNow());
     }
+    const was = mine2().arrivalDate;
     store.set(next);
+    if (next.arrivalDate !== was) d.told?.(next.arrivalDate);
     return true;
   }
-  const view = () => ({ lang: d.lang(), now: d.now(), arrival: mine(), tasks: d.tasks(), persisted: store.persisted(), waiting: waiting(), workPost: d.workPost || null, ui });
+  const view = () => ({ lang: d.lang(), now: d.now(), arrival: mine2(), tasks: d.tasks(), persisted: store.persisted(), shared: !!d.shared?.(), waiting: waiting(), workPost: d.workPost || null, ui });
   function sayDate(next) {
     const n = createArrivalPlan({ arrivalDate: next.arrivalDate, completedIds: next.done, today: today() }).nextLegal;
     d.say(n ? L9(`입국일을 저장했어요. ${n.title.ko} ${n.dueDate}`, `Arrival date saved. ${n.title.en} ${n.dueDate}`) : L9("입국일을 바꿨어요.", "Arrival date updated."));
@@ -13662,7 +13678,7 @@ function createArrivalController(d) {
   function setDay(day, focusId) {
     let next;
     try {
-      next = setArrivalDate(mine(), day, today());
+      next = setArrivalDate(mine2(), day, today());
     } catch {
       ui = { error: true, draft: String(day ?? "") };
       d.render(false);
@@ -13685,10 +13701,14 @@ function createArrivalController(d) {
       const q = QUICK.find((x) => x.id === el.dataset.value);
       if (q) setDay(q.day(today()), el.id);
     },
+    arrivalKnown(el) {
+      setDay(el.dataset.value, "today-arr-date");
+    },
+    // 다른 앱에서 정하신 날을 한 번에 넣는다
     arrivalToggle(el) {
       let next;
       try {
-        next = toggleArrival(mine(), el.dataset.id);
+        next = toggleArrival(mine2(), el.dataset.id);
       } catch {
         return;
       }
@@ -13699,7 +13719,7 @@ function createArrivalController(d) {
       d.say(next.done.includes(el.dataset.id) ? L9("완료로 표시했어요.", "Marked as done.") : L9("완료 표시를 풀었어요.", "Marked as not done."));
     },
     arrivalAdd(el) {
-      const m = createArrivalPlan({ arrivalDate: mine().arrivalDate, completedIds: mine().done, today: today() }).items.find((i) => i.id === el.dataset.id);
+      const m = createArrivalPlan({ arrivalDate: mine2().arrivalDate, completedIds: mine2().done, today: today() }).items.find((i) => i.id === el.dataset.id);
       if (!m || waiting() || m.offset !== null && !m.dueDate) return;
       if (ui.error && m.dueDate) {
         focus("sd-arr-date");
@@ -13715,7 +13735,7 @@ function createArrivalController(d) {
     },
     // 첫 72시간 네 가지를 한 번에: 없으면 넣고, 이 화면이 넣은 것은 날짜를 맞춘다. 할 일이 가득 차거나 실패하면 거기서 멈추고 넣은 수를 그대로 알린다.
     arrivalAdd72() {
-      const a = mine(), plan = createArrivalPlan({ arrivalDate: a.arrivalDate, completedIds: a.done, today: today() });
+      const a = mine2(), plan = createArrivalPlan({ arrivalDate: a.arrivalDate, completedIds: a.done, today: today() });
       if (waiting() || !plan.valid) return;
       if (ui.error) {
         focus("sd-arr-date");
@@ -13740,9 +13760,11 @@ function createArrivalController(d) {
     },
     arrivalClear() {
       if (waiting() || !d.confirm(L9("입국일과 완료 표시를 지울까요?", "Remove your arrival date and checks?"))) return;
+      const was = mine2().arrivalDate;
       store.clear();
       sync();
       ui = {};
+      if (was) d.told?.(null);
       d.render(false);
       focus("sd-arr-date");
       d.say(L9("지웠어요.", "Removed."));
@@ -13754,7 +13776,7 @@ function createArrivalController(d) {
     page: () => renderArrival(view()),
     cardHtml: () => enabled() ? renderArrivalEntry(view()) : "",
     /** 내 길 4걸음이 읽는 입국일과 완료 표시(읽기만 한다). */
-    snapshot: () => mine(),
+    snapshot: () => mine2(),
     /** 넣을 수 없는 날짜를 받은 동안의 까닭 글(없으면 빈 글). 내 길 날짜 칸이 판을 다시 그리지 않고 칸 아래에 붙인다. */
     dateError: () => ui.error ? L9(...DATE_ERR) : "",
     clear() {
@@ -13773,11 +13795,11 @@ function createArrivalController(d) {
       if (el?.dataset?.action !== "arrivalDate") return false;
       const day = String(el.value || "").trim(), partial = Boolean(el.validity?.badInput);
       if (!commit2 && (partial || day && day < "1000")) return true;
-      const nothing = !day && !partial && !mine().arrivalDate;
+      const nothing = !day && !partial && !mine2().arrivalDate;
       let next = null;
       if (!partial && !nothing) {
         try {
-          next = setArrivalDate(mine(), day || null, today());
+          next = setArrivalDate(mine2(), day || null, today());
         } catch {
         }
       }
@@ -14150,7 +14172,7 @@ function renderLadder(view) {
   if (view.waiting) return `<section class="sx sx-wide sx-ladder" aria-labelledby="cl-title"><h1 class="sx-title page-title" id="cl-title" tabindex="-1">${T2.L("일자리까지 남은 칸", "Your path to working in Korea")}</h1><p class="sx-note" role="status">${T2.L("계정을 확인하는 중이에요.", "Checking your account.")}</p></section>`;
   return `<section class="sx sx-wide sx-ladder" aria-labelledby="cl-title"><button type="button" class="sx-back" id="cl-back" data-action="nav" data-page="${from}">${BACK10}${T2.P(FROM[from])}</button>
 <header class="sx-head"><h1 class="sx-title page-title" id="cl-title" tabindex="-1">${T2.L("일자리까지 남은 칸", "Your path to working in Korea")}</h1><p class="sx-lead">${T2.L("현재 상태와 한국어 급수를 고르면 다섯 길의 남은 칸이 바로 바뀌어요.", "Choose your status and Korean level to compare requirements and remaining steps across five visa paths.")}</p></header>
-<div class="sx-l-picks">${stagePick(T2, v.stage)}<div class="sx-l-deg">${seg(T2, "degree", T2.L("최종 학력", "Highest education"), DEGREES, v.degree)}${v.degree && v.degree !== "high" ? seg(T2, "degreePlace", T2.L("학위를 받은 곳", "Where you earned it"), DEGREE_PLACES, v.degreePlace) : ""}</div>${seg(T2, "topik", T2.L("유효한 한국어능력시험(TOPIK) 급수 (발표일 2년 이내)", "TOPIK level (within 2 yrs)"), LIST.topik, v.topik, "", T2.L("", "Test of Proficiency in Korean"))}${seg(T2, "kiip", T2.L("사회통합프로그램(KIIP) 이수 단계", "KIIP completed level"), LIST.kiip, v.kiip, T2.L("사전평가로 배정만 받았다면 배정보다 한 단계 낮춰 고르세요(예: 4단계 배정은 3단계 이수). TOPIK 성적으로 배정받은 단계는 E-7-4 점수에서 KIIP 이수로 세지 않아요.", "If you were only placed by the pre-test, select one level lower (e.g., placed in 4 = completed 3). KIIP placement via TOPIK does not count as KIIP completion for E-7-4 points."), T2.L("", "Korea Immigration & Integration Program"))}</div>
+<div class="sx-l-picks">${stagePick(T2, v.stage)}<div class="sx-l-deg">${seg(T2, "degree", T2.L("최종 학력", "Highest education"), DEGREES, v.degree)}${v.degree && v.degree !== "high" ? seg(T2, "degreePlace", T2.L("학위를 받은 곳", "Where you earned it"), DEGREE_PLACES, v.degreePlace) : ""}</div>${seg(T2, "topik", T2.L("유효한 한국어능력시험(TOPIK) 급수 (발표일 2년 이내)", "TOPIK level (within 2 yrs)"), LIST.topik, v.topik, "", T2.L("", "Test of Proficiency in Korean"))}${view.why || ""}${seg(T2, "kiip", T2.L("사회통합프로그램(KIIP) 이수 단계", "KIIP completed level"), LIST.kiip, v.kiip, T2.L("사전평가로 배정만 받았다면 배정보다 한 단계 낮춰 고르세요(예: 4단계 배정은 3단계 이수). TOPIK 성적으로 배정받은 단계는 E-7-4 점수에서 KIIP 이수로 세지 않아요.", "If you were only placed by the pre-test, select one level lower (e.g., placed in 4 = completed 3). KIIP placement via TOPIK does not count as KIIP completion for E-7-4 points."), T2.L("", "Korea Immigration & Integration Program"))}</div>
 ${result(T2, dx)}${record(T2, view)}</section>`;
 }
 var trackName = (id, l) => {
@@ -14186,6 +14208,7 @@ function createLadderController(d) {
     st.input = normalizeLadder(raw);
     st.note = null;
     st.dirty = true;
+    if (key === "topik") d.touched?.();
     redraw(id);
     const s = diagnoseCareerLadder(st.input).selected;
     if (isLadderEmpty(st.input)) {
@@ -14195,7 +14218,10 @@ function createLadderController(d) {
     d.say(L9(`${trackName(s.id, "ko")}: 남은 칸 ${s.gaps.length}개`, `${trackName(s.id, "en")}: ${s.gaps.length} left`));
   }
   const L9 = (ko, en) => d.lang() === "en" ? en : ko;
-  const view = () => ({ lang: d.lang(), from: d.from?.() ?? "today", input: st.input, keys: st.keys, note: st.note, record: { ...st.input, ...st.text, targetTrack: st.target, date: d.today() } });
+  const view = () => {
+    const known = st.input.topik === null ? d.known?.() ?? null : null, input = known ? { ...st.input, topik: known.value } : st.input;
+    return { lang: d.lang(), from: d.from?.() ?? "today", input, why: known?.why ?? "", keys: st.keys, note: st.note, record: { ...input, ...st.text, targetTrack: st.target, date: d.today() } };
+  };
   const plain5 = () => {
     const v = view();
     return buildCareerOnePager(v.record, v.keys, v.lang).plainText;
@@ -14524,11 +14550,11 @@ function renderCond(view) {
   const fundsText = text2.fundsWon ?? (profile2.fundsWon === null ? "" : String(Math.round(profile2.fundsWon / 1e4)));
   return `<div class="sx jb jb-condpage"><button type="button" class="sx-back" data-action="nav" data-page="univ">${BACK11}${T2.L("대학", "Schools")}</button>
 <header class="sx-head"><h1 class="sx-title page-title" tabindex="-1">${T2.L("내 조건", "My conditions")}</h1><p class="sx-lead">${T2.L("넣거나 바꾸면 갈 수 있는 길과 맞는 과정이 바로 따라 바뀌어요.", "Enter or change a value and the routes and matches update right away.")}</p></header>
-${(store === "blocked" || store === "wait" || store === "renew") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc17(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
-<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc17(T2.topik(profile2.topik))}</b></span>${seg2("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}</div>
+${(store === "blocked" || store === "wait" || store === "renew") && storeNote2 ? `<p class="sx-store is-warn" role="status">${esc17(storeNote2)}</p>` : store === "account" ? `<p class="sx-store" role="status">${T2.L("이 조건은 계정에 저장돼요. 다른 기기에서도 보이고, 내 정보에서 지울 수 있어요.", "These conditions are saved to your account. You can see them on other devices and delete them on the Profile page.")}</p>` : `<p class="sx-store${persisted ? "" : " is-warn"}" role="status">${persisted && view.shared ? T2.L("이 조건은 계정에 저장되지 않아요. 한국어 급수와 준비한 돈은 이 기기의 다른 SYNK 앱에서도 쓰이고, 나머지는 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are not saved to your account. Your Korean level and funds are also used by other SYNK apps on this device; the rest disappears when you close the tab or sign out.") : persisted ? T2.L("이 조건은 이 탭에만 저장돼요. 계정에는 저장되지 않고, 탭을 닫거나 로그아웃하면 사라져요.", "These conditions are kept in this tab only. They are not saved to your account and disappear when you close the tab or sign out.") : T2.L("이 브라우저에서는 저장할 수 없어서 지금 화면에서만 기억해요. 새로 고치면 사라져요.", "This browser cannot store them, so they are remembered on this screen only and are lost on reload.")}</p>`}
+<div class="sx-field"><span class="sx-label">${T2.L("한국어", "Korean")} <b>${esc17(T2.topik(profile2.topik))}</b></span>${seg2("topik", [[0, T2.L("없음", "None")], ...[1, 2, 3, 4, 5, 6].map((v) => [v, T2.L(`${v}급`, `L${v}`)])], T2.L("한국어 급수(TOPIK)", "Korean level (TOPIK)"))}${view.why?.topik || ""}</div>
 <div class="sx-field"><span class="sx-label">${T2.L("학력", "Education")} <b>${esc17(profile2.education ? T2.pair(EDU[profile2.education]) : T2.L("아직 안 넣음", "Not entered"))}</b></span>${seg2("education", Object.keys(EDU).map((k) => [k, T2.pair(EDU[k])]), T2.L("학력", "Education"))}</div>
 ${field2("sx-grade", "gradePct", T2.L("고등학교 성적 평균", "High school grade average"), "%", gradeText)}
-${field2("sx-funds", "fundsWon", T2.L("준비한 돈", "Funds prepared"), T2.L("만 원", "× ₩10,000"), fundsText)}
+${field2("sx-funds", "fundsWon", T2.L("준비한 돈", "Funds prepared"), T2.L("만 원", "× ₩10,000"), fundsText)}${view.why?.fundsWon || ""}
 <p class="sx-fine">${T2.L("누른 칸을 한 번 더 누르면 「아직 안 넣음」으로 돌아가요.", "Press a selected option again to clear it.")}</p>
 <div id="sx-cond-result">${renderCondResult(view)}</div>
 ${promise2(T2)}</div>`;
@@ -15617,10 +15643,10 @@ function frame(sc, F) {
   };
   const other = F.lang === "en" ? "ko" : "en";
   const lang2 = `<button type="button" class="tool lang-btn" data-action="setLang" data-id="${other}" aria-pressed="false" lang="${other}" aria-label="${esc18(t2("bar.lang"))}, ${other === "en" ? "English" : "한국어"}">${ico("globe")}<span class="lbl">${other === "en" ? "English" : "한국어"}</span></button>`;
-  const me = `<button type="button" class="me" data-action="nav" data-page="profile"${cur === "profile" ? ' aria-current="page"' : ""}>${esc18(t2("nav.me"))}</button>${F.signedIn ? "" : `<button type="button" class="me in" data-action="accountSignIn">${esc18(t2("bar.signIn"))}</button>`}`;
+  const me2 = `<button type="button" class="me" data-action="nav" data-page="profile"${cur === "profile" ? ' aria-current="page"' : ""}>${esc18(t2("nav.me"))}</button>${F.signedIn ? "" : `<button type="button" class="me in" data-action="accountSignIn">${esc18(t2("bar.signIn"))}</button>`}`;
   const top2 = `<header class="top"><button type="button" class="brand" data-action="nav" data-page="${F.home}" aria-label="${esc18(t2("bar.home"))}"><span class="mark" aria-hidden="true"></span><span class="w" aria-hidden="true">SYNK</span><b aria-hidden="true">PATH</b></button>
 <nav class="nav" aria-label="${esc18(t2("nav.label"))}">${F.nav.map(navBtn2).join("")}</nav>
-<div class="tools"><button type="button" class="tool find${F.page === "onboard" ? " not-first" : ""}" data-action="find" aria-keyshortcuts="Control+K" aria-label="${esc18(t2("bar.find"))}">${ico("search")}<span class="lbl">${esc18(t2("bar.find"))}</span><kbd>Ctrl K</kbd></button>${lang2}<button type="button" class="tool ask-go" data-action="askOpen" data-page="ask" aria-label="${esc18(t2("nav.ask"))}">${ico("ask")}</button>${me}</div></header>`;
+<div class="tools"><button type="button" class="tool find${F.page === "onboard" ? " not-first" : ""}" data-action="find" aria-keyshortcuts="Control+K" aria-label="${esc18(t2("bar.find"))}">${ico("search")}<span class="lbl">${esc18(t2("bar.find"))}</span><kbd>Ctrl K</kbd></button>${lang2}<button type="button" class="tool ask-go" data-action="askOpen" data-page="ask" aria-label="${esc18(t2("nav.ask"))}">${ico("ask")}</button>${me2}</div></header>`;
   const c = sc.cap || {};
   const cap = `<div class="cap" id="cap">${capHtml(c)}</div>`;
   const tabs = [["today", "nav.today"], ["univ", "nav.univ"], ["path", "nav.path"], ["practice", "nav.practice"]].filter(([p]) => F.nav.some(([q]) => q === p));
@@ -15647,10 +15673,10 @@ function itemRow(key, { kind, ck = "", nm, sub = "", rt = "", more = "", cls = "
   return `<li class="item ${kind}${cls ? ` ${cls}` : ""}${open ? " open" : ""}" data-row="${esc18(key)}" data-kind="${kind}"><div class="item-h${ck ? "" : " noc"}">${ck}<button type="button" class="item-t" data-action="rowOpen" data-id="${esc18(key)}" aria-expanded="${open}" aria-controls="${id}"${label2 ? ` aria-label="${esc18(label2)}"` : ""}><span class="tx"><span class="nm">${nm}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</span>${rt ? `<span class="rt">${rt}</span>` : ""}</button></div>${more ? `<div class="item-more" id="${id}"${open ? "" : " inert"}><div><div class="in">${more}</div></div></div>` : ""}</li>`;
 }
 var GOAL_ROWS = [["study", "ob.study", "ob.studySub", "univ"], ["student", "ob.student", "ob.studentSub", "settle"], ["job", "ob.job", "ob.jobSub", "jobs"]];
-var goalRows = (V, action) => `<ul class="goals" role="list">${GOAL_ROWS.map(([id, k, sub, icon], i) => `<li><button type="button" class="goal-row goal-choice" data-action="${action}" data-id="${id}" data-i="${i}"${V.goal === id ? ' aria-current="true"' : ""}>${ico(icon)}<span class="tx"><b>${esc18(V.t(k))}</b><small>${esc18(V.t(sub))}</small></span>${ico("fwd")}</button></li>`).join("")}</ul>`;
+var goalRows = (V, action) => `<ul class="goals" role="list">${GOAL_ROWS.map(([id, k, sub, icon], i) => `<li><button type="button" class="goal-row goal-choice" data-action="${action}" data-id="${id}" data-i="${i}"${(V.goal ?? V.aim) === id ? ' aria-current="true"' : ""}>${ico(icon)}<span class="tx"><b>${esc18(V.t(k))}</b><small>${esc18(V.t(sub))}</small></span>${ico("fwd")}</button></li>`).join("")}</ul>`;
 function onboardScreen(V) {
   const { t: t2 } = V;
-  const pane = `${head2("", t2("where.h"))}<p class="lead-s">${esc18(t2("ob.lead"))}</p>${goalRows(V, "pickGoal")}
+  const pane = `${head2("", t2("where.h"))}<p class="lead-s">${esc18(t2("ob.lead"))}</p>${V.why?.goal || ""}${goalRows(V, "pickGoal")}
 <div class="quiet-acts"><button type="button" class="lk" data-action="skip">${esc18(t2("ob.browse"))}${ico("fwd")}</button>${V.onboarded ? `<button type="button" class="lk" data-action="cancelOnboard">${esc18(t2("ob.cancel"))}</button>` : ""}${V.signedIn ? "" : `<button type="button" class="lk" data-action="accountSignIn">${esc18(t2("bar.signIn"))}</button>`}</div>`;
   return { photo: "campus", label: t2("ob.capTitle"), cap: { title: t2("ob.capTitle"), sub: esc18(t2("ob.capSub")) }, pane };
 }
@@ -15685,7 +15711,7 @@ function todayScreen(V) {
   const chap = (cur) => chapters(r.steps.map((s2, i2) => ({ action: "roadPeek", id: i2, no: `0${s2.n}`, nm: t2(s2.key), state: [stepState(s2, r.now), i2 === cur ? "peek" : ""].filter(Boolean).join(" "), p: s2.state === "now" ? V.progress ?? 100 : s2.state === "done" ? 100 : 0 })), t2("road.label"));
   const segs = (cur) => `<div class="segs" aria-hidden="true">${r.steps.map((s2, i2) => `<progress class="${[stepState(s2, r.now), i2 === cur ? "peek" : ""].filter(Boolean).join(" ")}" max="100" value="${s2.state === "now" || s2.state === "done" ? 100 : 0}"></progress>`).join("")}</div>`;
   if (!r.now) {
-    const pane = `${head2("", t2("where.h"))}<p class="lead-s">${esc18(t2("where.lead"))}</p>${goalRows(V, "setGoal")}${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`;
+    const pane = `${head2("", t2("where.h"))}<p class="lead-s">${esc18(t2("where.lead"))}</p>${V.why?.goal || ""}${goalRows(V, "setGoal")}${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`;
     return { photo: "campus", label: t2("nav.today"), cap: { over: esc18(t2("road.label")), title: t2("nav.today"), sub: esc18(t2("where.cap")) }, strip: chap(-1), segs: segs(-1), pane };
   }
   const i = r.now - 1, s = r.steps[i];
@@ -15700,7 +15726,7 @@ function levelPane(V) {
   const choices = levelChoices(V.T), rows = startRows(V.T), known = Number.isInteger(V.T.profile.topik);
   const seg2 = `<div class="seg" role="group" aria-label="${esc18(t2("level.group"))}">${choices.map((c) => `<button type="button" data-action="studySet" data-key="topik" data-id="${c.v === null ? "" : c.v}" aria-pressed="${c.on}">${esc18(c.label)}</button>`).join("")}</div>`;
   const list = rows.length ? `<section class="sec" aria-labelledby="start-h">${secH(t2(known ? "level.list" : "level.listAll"), esc18(t2("level.pick")), "start-h")}<ul class="items">${rows.map((p) => `<li class="item prog pick"><button type="button" class="item-t solo" data-action="pathPick" data-id="${esc18(p.id)}"><span class="tx"><span class="nm">${esc18(p.uni)} <span class="lt">${esc18(p.name)}</span></span><span class="sub">${esc18(p.city)}${p.term ? `, ${esc18(p.term)}` : ""}${p.note ? `<span class="rn">${esc18(p.note)}</span>` : ""}</span></span><span class="rt"><span class="du${p.due.cls ? ` ${p.due.cls}` : ""}"><b>${esc18(p.due.close || p.due.text)}</b>${p.due.close ? `<small>${esc18(p.due.text)}</small>` : ""}</span></span></button></li>`).join("")}</ul></section>` : `<p class="empty">${esc18(t2("list.empty"))}</p>`;
-  const pane = `${head2("", t2("level.h"))}<p class="lead-s">${esc18(t2("level.help"))}</p>${seg2}${list}<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="cond">${esc18(t2("level.cond"))}${ico("fwd")}</button></p>${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`;
+  const pane = `${head2("", t2("level.h"))}<p class="lead-s">${esc18(t2("level.help"))}</p>${seg2}${V.why?.topik || ""}${list}<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="cond">${esc18(t2("level.cond"))}${ico("fwd")}</button></p>${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`;
   return { pane, dock: "" };
 }
 function studyPane(V, r) {
@@ -15733,7 +15759,7 @@ function stayPane(V) {
   if (s.ask) {
     const q = [["today", "stay.q0"], ["weeks2", "stay.q1"], ["month1", "stay.q2"]];
     top2 = `${head2("", t2("stay.askH"))}<p class="lead-s">${esc18(t2("stay.askLead"))}</p><div class="date-pick"><label class="lbl" for="today-arr-date">${esc18(t2("stay.date"))}</label><span class="dp">${ico("cal")}<input type="date" id="today-arr-date" data-action="arrivalDate" value=""></span></div>
-<div class="quick" role="group" aria-label="${esc18(t2("stay.quick"))}">${q.map(([id, key], i) => `<button type="button" class="btn sm line" id="today-arr-q${i}" data-action="arrivalQuick" data-value="${id}">${esc18(t2(key))}</button>`).join("")}</div>`;
+<div class="quick" role="group" aria-label="${esc18(t2("stay.quick"))}">${q.map(([id, key], i) => `<button type="button" class="btn sm line" id="today-arr-q${i}" data-action="arrivalQuick" data-value="${id}">${esc18(t2(key))}</button>`).join("")}${V.trip ? `<button type="button" class="btn sm line" data-action="arrivalKnown" data-value="${esc18(V.trip)}">${esc18(V.T.md(V.trip))}</button>` : ""}</div>${V.why?.trip || ""}`;
   } else if (s.next) {
     const late = s.next.overdue || (s.next.days ?? 0) < 0, d = Math.abs(s.next.days ?? 0);
     const count = late ? countBlock(d, t2("today.days", { n: d }), t2("stay.over"), t2("stay.was", { what: s.next.title, date: s.next.date }), "late") : countBlock(d, t2("today.days", { n: d }), t2("stay.until", { what: s.next.title }), t2("stay.by", { date: s.next.date }));
@@ -15778,13 +15804,13 @@ function progRow(p, V) {
   return itemRow(`prog:${p.id}`, { kind: "prog", nm: esc18(p.uni), sub, rt, more: d ? progMore(p, d, V) : '<p class="note">…</p>', cls: [p.mine ? "mine" : "", p.lack ? "lack" : ""].filter(Boolean).join(" "), open });
 }
 function univScreen(V) {
-  const { t: t2 } = V, rows = programRows(V.T), mine = rows.find((r) => r.mine), focus = rows.find((r) => r.id === V.peek) || mine || rows[0];
+  const { t: t2 } = V, rows = programRows(V.T), mine2 = rows.find((r) => r.mine), focus = rows.find((r) => r.id === V.peek) || mine2 || rows[0];
   const choices = levelChoices(V.T), unset = !Number.isInteger(V.T.profile.topik), condOpen = unset || (V.open?.has("cond:level") ?? false);
-  const say2 = `<div class="cond-say"><p class="cs-h"><span>${esc18(t2("level.group"))}</span>${unset ? "" : `<button type="button" class="lk" data-action="rowOpen" data-id="cond:level" aria-expanded="${condOpen}" aria-controls="cond-level">${esc18(t2("say.change"))}${ico("chev")}</button>`}</p><p>${esc18(levelSay(V.T))}</p>
+  const say2 = `<div class="cond-say"><p class="cs-h"><span>${esc18(t2("level.group"))}</span>${unset ? "" : `<button type="button" class="lk" data-action="rowOpen" data-id="cond:level" aria-expanded="${condOpen}" aria-controls="cond-level">${esc18(t2("say.change"))}${ico("chev")}</button>`}</p><p>${esc18(levelSay(V.T))}</p>${V.why?.topik || ""}
 <div class="cond" id="cond-level"${condOpen ? "" : " hidden"}><div class="seg" role="group" aria-label="${esc18(t2("level.group"))}">${choices.map((c) => `<button type="button" data-action="studySet" data-key="topik" data-id="${c.v === null ? "" : c.v}" aria-pressed="${c.on}">${esc18(c.label)}</button>`).join("")}</div><p class="cond-n">${esc18(t2("level.help"))} <button type="button" class="lk" data-action="nav" data-page="cond">${esc18(t2("level.cond"))}${ico("fwd")}</button></p></div></div>`;
   const colh = (label2, first) => `<li class="sub-h prog-h${first ? " first" : ""}"><span>${esc18(label2)}</span><span class="ch">${esc18(t2("list.fee"))}</span><span class="ch">${esc18(t2("list.due"))}</span><span></span></li>`;
   const others = rows.filter((r) => !r.mine);
-  const list = rows.length ? `<ul class="items progs">${mine ? colh(t2("list.mine"), true) + progRow(mine, V) : ""}${others.length ? (mine ? `<li class="sub-h">${esc18(t2("list.rest"))} <span class="num">${others.length}</span></li>` : colh(t2("list.all"), true)) + others.map((r) => progRow(r, V)).join("") : ""}</ul>` : `<p class="empty">${esc18(t2("list.empty"))}</p>`;
+  const list = rows.length ? `<ul class="items progs">${mine2 ? colh(t2("list.mine"), true) + progRow(mine2, V) : ""}${others.length ? (mine2 ? `<li class="sub-h">${esc18(t2("list.rest"))} <span class="num">${others.length}</span></li>` : colh(t2("list.all"), true)) + others.map((r) => progRow(r, V)).join("") : ""}</ul>` : `<p class="empty">${esc18(t2("list.empty"))}</p>`;
   const checked = V.T.programs.map((p3) => p3.checkedAt).sort()[0];
   const notes = `<ul class="notes"><li>${esc18(t2("u.note1", { date: checked ? V.T.md(checked) : "" }))}</li><li>${esc18(t2("u.note2"))}</li></ul>`;
   const n = (V.T.profile.compare || []).length;
@@ -16830,6 +16856,9 @@ var DICT = {
   datesStore: ["「다가오는 날」은 계정에 저장되지 않고 이 탭에만 남아요. 탭을 닫거나 로그아웃하면 사라져요.", "“Coming up” dates are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
   studyStore: ["「내 조건」(한국어, 성적, 준비한 돈)과 「다가오는 날」은 계정에 저장되지 않고 이 탭에만 남아요. 탭을 닫거나 로그아웃하면 사라져요.", "“My conditions” (Korean level, grades, funds) and “Coming up” dates are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
   settleStore: ["「내 날짜」(체류 기간, TOPIK 유효기간, 시간제 취업 시간, 할 일)는 계정에 저장되지 않고 이 탭에만 남아요. 탭을 닫거나 로그아웃하면 사라져요. 「입국 첫 90일」의 입국일과 완료 표시도 마찬가지예요.", "“My dates” (period of stay, TOPIK validity, part-time hours, tasks) are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out. The same goes for your arrival date and checks in “First 90 days”."],
+  meNote: ["한국어 급수, 준비한 돈, 목표, 지금 있는 곳, 입국일은 이 기기의 다른 SYNK 앱에서도 쓰여요. 따로 쓰시면 다른 앱에서 지워져요.", "Your Korean level, funds, goal, location and arrival date are also used by other SYNK apps on this device. Turn this off to remove them from the other apps."],
+  studyStoreMe: ["「내 조건」의 성적과 「다가오는 날」은 계정에 저장되지 않고 이 탭에만 남아요. 탭을 닫거나 로그아웃하면 사라져요.", "Your grades in “My conditions” and “Coming up” dates are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
+  settleStoreMe: ["「내 날짜」(체류 기간, TOPIK 유효기간, 시간제 취업 시간, 할 일)와 「입국 첫 90일」의 완료 표시는 계정에 저장되지 않고 이 탭에만 남아요. 탭을 닫거나 로그아웃하면 사라져요.", "“My dates” (period of stay, TOPIK validity, part-time hours, tasks) and your “First 90 days” checks are not saved to your account; they stay in this tab only and disappear when you close the tab or sign out."],
   toolsLead: ["공식 안내와 별개인 SYNK 페이지예요. 새 탭에서 열리며 PATH 저장 내용과 분리돼요.", "Separate SYNK pages, not official sources. They open in a new tab, apart from PATH data."],
   // 시안 A 확정 문구표(docs/디자인/PATH_클라이언트_20261214/README.md 4절)
   launch: ["2027년 2월 정식 출시 예정", "Official launch planned for February 2027"],
@@ -16871,6 +16900,74 @@ var say = (m) => {
   }, 30);
 };
 var VT = (k, v) => viewText(state.lang)(k, v);
+var me = globalThis.SynkMe?.start("path") ?? null;
+var spoken = me?.lang() ?? null;
+var mine = (doc2 = session.document()) => doc2?.state && spoken && doc2.state.lang !== spoken ? { ...doc2.state, lang: spoken } : doc2?.state;
+var tellMe = (what, v) => me?.pick(what, v);
+var SEATS = { goal: "첫 목표", topik: "한국어 급수", fundsWon: "준비한 돈", trip: "한국에 들어가는 날", results: "성적이 나오는 날", ladder: "일자리 사다리의 급수" };
+var SEAT_FOCUS = { goal: ".goal-choice", topik: '[data-action="studySet"]', fundsWon: "#sx-funds", trip: "#today-arr-date", ladder: '[data-key="topik"]' };
+var handled = /* @__PURE__ */ new Set();
+var seatOf = (key) => handled.has(key) ? null : me?.seat(SEATS[key]) ?? null;
+var whyHtml = (key, seat) => seat ? `<p class="because"><span>${esc20(seat.why(state.lang))}</span><button type="button" class="lk" data-action="meUndo" data-id="${key}">${esc20(me.words(state.lang).undo)}</button></p>` : "";
+function shownStudy() {
+  let profile2 = studyProfile();
+  const why = {};
+  for (const key of ["topik", "fundsWon"]) {
+    const seat = profile2[key] === null && !studyLocked() ? seatOf(key) : null;
+    if (seat) try {
+      profile2 = setField(profile2, key, seat.value);
+      why[key] = whyHtml(key, seat);
+    } catch {
+    }
+  }
+  return { profile: profile2, why };
+}
+function tellKnown() {
+  const p = studyProfile();
+  me?.tell({ aim: byHand.linked ? null : state.primaryGoal, place: state.location !== "unknown" && byHand.place === state.location ? state.location : null, grade: p.topik, fund: S.studyErrors.fundsWon ? null : p.fundsWon, trip: arrivalCtl.snapshot().arrivalDate }, !session.status().accountId);
+}
+var signedOut = () => studySettled && ["signed-out", "unconfigured"].includes(session.status().accountStatus);
+var sharedBefore = me?.sharing() ?? null;
+var toldAs = null;
+function syncMe() {
+  if (!me) return;
+  const account = session.status().accountId || null, on = me.sharing();
+  const left = !account && toldAs !== null && signedOut();
+  if (account) toldAs = account;
+  else if (left) {
+    toldAs = null;
+    me.forget();
+  }
+  if (me.meet() || left || on !== sharedBefore) {
+    sharedBefore = on;
+    handled.clear();
+    tellKnown();
+  }
+}
+var sharingHtml = () => {
+  const on = me?.sharing() ?? null;
+  if (on === null) return "";
+  const w = me.words(state.lang);
+  return `<p>${esc20(on ? w.on : w.off)}${on ? `. ${t("meNote")}` : ""}</p><button type="button" class="btn-line" data-action="meShare">${esc20(on ? w.stop : w.join)}</button>`;
+};
+var inviting = 0;
+function inviteSoon() {
+  clearTimeout(inviting);
+  if (!me || me.sharing() !== null) return;
+  const page = S.page, on = (...pages) => S.page === page && pages.includes(page), open = (key) => STUDY_ON && !studyLocked() && studyProfile()[key] === null;
+  inviting = setTimeout(() => {
+    if (S.page !== page || document.hidden) return;
+    me.invite({ lang: () => state.lang, foot: "mine", slots: {
+      [SEATS.goal]: () => on("onboard", "today") && !state.primaryGoal,
+      [SEATS.topik]: () => open("topik") && (on("univ", "cond") || on("today") && state.primaryGoal === "study" && !studyProfile().target),
+      [SEATS.fundsWon]: () => on("cond") && open("fundsWon"),
+      [SEATS.ladder]: () => on("ladder") && !handled.has("ladder"),
+      [SEATS.results]: (day) => on("today") && CHANNEL_ON && !studyProfile().dates.some((d) => d.start === day && /^topik/.test(d.id)),
+      // 소식에서 같은 발표일을 이미 넣으셨으면 달라지지 않는다
+      [SEATS.trip]: () => on("today") && state.primaryGoal === "student" && !arrivalCtl.snapshot().arrivalDate
+    }, done: () => render(false) });
+  }, 700);
+}
 var state;
 var blocked = false;
 var storageError = false;
@@ -16958,6 +17055,7 @@ function syncStudyOwner() {
   if (now === GUEST_OWNER && !studySettled) return false;
   study.clear();
   if (now !== GUEST_OWNER) study.setOwner(now);
+  byHandSet({ place: null });
   S.studyText = {};
   S.studyErrors = {};
   S.univId = null;
@@ -16985,6 +17083,27 @@ var seenSet = (id) => {
     else tabStorage()?.removeItem(CONSENT_SEEN_KEY);
   } catch {
   }
+};
+var HAND_KEY = "synk-path-by-hand";
+var byHand = (() => {
+  try {
+    return JSON.parse(tabStorage()?.getItem(HAND_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+})();
+var byHandSet = (next) => {
+  if (Object.keys(next).every((k) => (byHand[k] || null) === (next[k] || null))) return;
+  Object.assign(byHand, next);
+  try {
+    tabStorage()?.setItem(HAND_KEY, JSON.stringify(byHand));
+  } catch {
+  }
+};
+var goalPicked = (id) => {
+  byHandSet({ linked: false });
+  handled.add("goal");
+  tellMe("aim", id);
 };
 var CONSENT_REFUSED_KEY = "synk-path-study-consent-refused";
 var refusedGet = () => {
@@ -17122,7 +17241,10 @@ function syncStudyAccount() {
     return;
   }
   void studyAcct.open(id).then(() => {
-    if (studyAcctId === id) render(false);
+    if (studyAcctId === id) {
+      tellKnown();
+      render(false);
+    }
   });
 }
 function studyWrite(next, guard = null) {
@@ -17166,8 +17288,10 @@ function studyNoticesHtml() {
 }
 var session = createPathSession({
   configUrl: "./config.json",
+  storage: tabStorage(),
+  lang: spoken,
   onDocument(doc2) {
-    state = doc2?.state || createInitialState(state?.lang || "ko");
+    state = mine(doc2) || createInitialState(state?.lang || "ko");
     const owner = ownerKey(), ready = !!doc2?.state, onb = !!state.onboarded;
     const changed = activeOwner !== null && (owner !== activeOwner || ready && !hadDoc || wasOnboarded && !onb);
     activeOwner = owner;
@@ -17181,7 +17305,7 @@ var session = createPathSession({
     if (!localMutation) render(false);
   }
 });
-state = session.document()?.state || createInitialState("ko");
+state = mine() || createInitialState("ko");
 hadDoc = !!session.document()?.state;
 var S = { consentAsk: false, consentRefused: false, consentMinor: null, consentGuardian: false, consentBusy: false, consentError: "", consentReturn: null, consentRenew: false, studyChoice: false, page: state.onboarded ? "today" : "onboard", step: 1, draft: null, filter: jobsFilter(state.primaryGoal), compare: [], oppId: null, taskId: null, help: state.primaryGoal || "study", flash: null, copyMsg: null, error: null, scene: null, practiceOpen: false, univId: null, univFilter: "all", studyText: {}, studyErrors: {}, channelId: null, postId: null, dateNote: null, docFull: false, ladderFrom: "today" };
 activeOwner = ownerKey();
@@ -17205,10 +17329,10 @@ function commit(next) {
   localMutation = true;
   try {
     session.updateState(next);
-    state = session.document().state;
+    state = mine();
     return true;
   } catch (e) {
-    state = session.document()?.state || state;
+    state = mine() || state;
     const m = getAccountErrorMessage(e, state.lang);
     S.flash = esc20(m);
     say(m);
@@ -17230,10 +17354,10 @@ function choose(next) {
   localMutation = true;
   try {
     session.updateChoice(next);
-    state = session.document().state;
+    state = mine();
     return true;
   } catch (e) {
-    state = session.document()?.state || state;
+    state = mine() || state;
     const m = getAccountErrorMessage(e, state.lang);
     S.flash = esc20(m);
     say(m);
@@ -17295,7 +17419,7 @@ function notices(quiet = false, noFlash = false) {
   storageError = accSt.error?.code === "LOCAL_STORAGE_UNAVAILABLE";
   const guestStore = storageError && !accSt.signedIn;
   const plainGuest = !accSt.signedIn && !accSt.error;
-  let h = guestStore || quiet && plainGuest ? "" : renderAccountNotice(accSt, state.lang) || "";
+  let h = guestStore || quiet && plainGuest ? "" : renderAccountNotice({ ...accSt, shared: !!me?.sharing() }, state.lang) || "";
   if (hidesSavedStatus() && h.includes('data-state="saved"')) h = "";
   if (blocked) h += `<div class="notice error" role="alert"><p>${t("blocked")}</p><div class="actions"><button type="button" class="secondary" data-action="reset">${t("reset")}</button></div></div>`;
   h += `<div id="store-note" class="notice error" role="status"${storageError ? "" : " hidden"}><span>${esc20(VT("t.storeFail"))}</span>${guestStore ? ` <button type="button" class="text-button" data-action="accountRetry">${accL("다시 시도", "Retry")}</button>` : ""}</div>`;
@@ -17423,16 +17547,16 @@ ${sec(t("tools"), t("offSub"), `<p class="meta">${t("toolsLead")}</p>${toolRows(
 function profile() {
   const g = goalById(state.primaryGoal);
   const accSt = session.status();
-  return head3(t("profileTitle"), "", "", t("profileT2")) + renderAccountPanel(accSt, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
+  return head3(t("profileTitle"), "", "", t("profileT2")) + renderAccountPanel({ ...accSt, shared: !!me?.sharing() }, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
 <section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc20(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
 <section class="settings-group"><h2 id="me-loc-h">${esc20(VT("me.where"))}</h2><select id="me-loc" class="select" data-action="loc" aria-labelledby="me-loc-h">${["abroad", "korea", "unknown"].map((v) => `<option value="${v}"${(state.location || "unknown") === v ? " selected" : ""}>${esc20(VT(`me.${v}`))}</option>`).join("")}</select></section>
 <section class="settings-group"><h2 id="me-lang-h">${t("lang")}</h2><div class="seg" role="group" aria-labelledby="me-lang-h">${[["ko", "한국어"], ["en", "English"]].map(([id, nm]) => `<button type="button" data-action="setLang" data-id="${id}" aria-pressed="${state.lang === "en" === (id === "en")}" lang="${id}">${nm}</button>`).join("")}</div></section>
-<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t("studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t("settleStore")}</p>` : ""}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, busy: !!S.consentBusy, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, outdated: studyAcct.snapshot().outdated, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}
+<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t(me?.sharing() ? "studyStoreMe" : "studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t(me?.sharing() ? "settleStoreMe" : "settleStore")}</p>` : ""}${sharingHtml()}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, busy: !!S.consentBusy, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, outdated: studyAcct.snapshot().outdated, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}
 <section class="settings-group"><h2>${t("helpTitle")}</h2><p>${t("helpLead")}</p><div class="acts"><button type="button" class="btn-line" data-action="nav" data-page="help">${t("helpTitle")}</button><a class="btn-line" href="${RESERVE_URL}" target="_blank" rel="noopener noreferrer">${t("reserve")}<span class="sr-only"> (${t("openNew")})</span></a></div></section>
 <section class="settings-group me-photo"><h2>${esc20(VT("me.photo"))}</h2><p>${esc20(VT("me.photoText"))}</p><ul class="credits">${Object.values(PHOTOS).filter((p) => p.credit).map((p) => `<li><a href="${esc20(p.credit.url)}" target="_blank" rel="noopener noreferrer">${esc20(p.credit.file)}<span class="sr-only"> (${t("openNew")})</span></a>, ${esc20(p.credit.by)}, ${esc20(p.credit.license)}</li>`).join("")}</ul></section></div>`;
 }
-var studyView = () => ({ lang: state.lang, profile: studyProfile(), programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), now: /* @__PURE__ */ new Date(), store: studyStore(), storeNote: studyStoreNote() });
-var condView = () => ({ ...studyView(), persisted: study.persisted(), text: S.studyText, errors: S.studyErrors });
+var studyView = () => ({ lang: state.lang, ...shownStudy(), results: seatOf("results"), programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), now: /* @__PURE__ */ new Date(), store: studyStore(), storeNote: studyStoreNote() });
+var condView = () => ({ ...studyView(), persisted: study.persisted(), shared: !!me?.sharing(), text: S.studyText, errors: S.studyErrors });
 var DATE_NOTES = {
   full: ["다가오는 날이 서른 개라 더 넣을 수 없어요. 다가오는 날에서 하나를 뺀 뒤 넣어 주세요.", "Coming up already has 30 dates. Remove one first."],
   ics: ["이 브라우저에서는 달력 파일을 만들 수 없어요. 날짜를 직접 적어 두세요.", "This browser cannot create the calendar file. Please note the date yourself."]
@@ -17441,7 +17565,11 @@ var dateNoteText = () => DATE_NOTES[S.dateNote] ? accL(...DATE_NOTES[S.dateNote]
 var channelView = () => ({ ...studyView(), posts: CHANNEL_POSTS, condOn: STUDY_ON, persisted: study.persisted(), note: dateNoteText() });
 var channels = () => renderChannels({ ...channelView(), channelId: S.channelId });
 var post = () => renderPost({ ...channelView(), postId: S.postId, workHours: S.workHours });
-var upcomingHtml = () => CHANNEL_ON ? renderUpcoming(channelView()) : "";
+var upcomingHtml = () => {
+  if (!CHANNEL_ON) return "";
+  const v = channelView(), seat = v.results;
+  return renderUpcoming({ ...v, results: seat && { day: seat.value, say: seat.why(state.lang), undo: me.words(state.lang).undo } });
+};
 var univDetail = () => {
   const v = { ...channelView(), programId: S.univId };
   return renderUnivDetail({ ...v, pathPick: renderPathPick(v, STUDY_PROGRAMS.find((p) => p.id === S.univId)) });
@@ -17738,7 +17866,7 @@ var WIDE2 = ["editor", "post", "channels", "translate", "doccheck", "univCompare
 function vv() {
   const view = { ...pathView(), goal: state.primaryGoal }, T2 = viewCtx(view), st = session.status();
   const iv = Object.keys(INTERVIEW_PROGRAMS)[0] || null;
-  const target = studyProfile().target;
+  const target = studyProfile().target, aim = state.primaryGoal ? null : seatOf("goal"), trip = seatOf("trip");
   const nt = getNextTask(state), task = nt && !nt.confirmedAt ? nt : null, so = task && oppById(task.sourceId);
   const drafts = state.tasks.length ? `<section class="sec" aria-labelledby="drafts-h"><div class="sec-h"><h2 id="drafts-h">${esc20(VT("work.drafts"))}</h2></div>${task ? `<ul class="items"><li class="item"><button type="button" class="item-t solo" data-action="openTask" data-id="${esc20(task.id)}"><span class="tx"><span class="nm">${so ? esc20(pick(so.title)) : t("missing")}</span><span class="sub">${statusHtml(task)}</span></span></button></li></ul>` : ""}<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="prepare">${esc20(VT("work.prep"))}${ico("fwd")}</button></p></section>` : "";
   return {
@@ -17749,6 +17877,9 @@ function vv() {
     lang: state.lang,
     goal: state.primaryGoal,
     onboarded: !!state.onboarded,
+    aim: aim?.value ?? null,
+    trip: trip?.value ?? null,
+    why: { ...view.why, goal: whyHtml("goal", aim), trip: whyHtml("trip", trip) },
     open: S.open,
     peek: S.peek,
     signedIn: !!st.signedIn,
@@ -17823,6 +17954,7 @@ function render(focus = true) {
   settleCtl.sync();
   arrivalCtl.sync();
   ladderCtl.sync();
+  syncMe();
   careCtl.sync();
   if (S.page === "care" && (!careOn() || !careCtl.open())) S.page = "today";
   if (!STUDY_ON && (S.page === "univ" || S.page === "path" || UNIV_PAGES.includes(S.page))) S.page = "today";
@@ -17998,6 +18130,7 @@ function go(page) {
     moving = false;
   }
   toTop();
+  inviteSoon();
 }
 var returning = false;
 function ensureTask(oppId) {
@@ -18102,7 +18235,7 @@ var settleCtl = createSettleController({
   confirm: (m) => confirm(m),
   now: () => Date.now(),
   // 시작 직후(studySettled 전)와 계정 확인이 실패한 동안은 로그아웃으로 보지 않는다: 계정 주인의 값을 지우지 않고 가린다.
-  signedOut: () => studySettled && ["signed-out", "unconfigured"].includes(session.status().accountStatus),
+  signedOut,
   links: () => SETTLE_LINKS,
   download(text2, filename, type) {
     const url = URL.createObjectURL(new Blob([text2], { type }));
@@ -18125,7 +18258,9 @@ var arrivalCtl = createArrivalController({
   lang: () => state.lang,
   confirm: (m) => confirm(m),
   now: () => Date.now(),
-  signedOut: () => studySettled && ["signed-out", "unconfigured"].includes(session.status().accountStatus),
+  signedOut,
+  told: (day) => tellMe("trip", day),
+  shared: () => me?.sharing(),
   tasks: () => settleCtl.tasks(),
   addTask: (x) => settleCtl.addTask(x),
   updateTaskDay: (x) => settleCtl.updateTaskDay(x),
@@ -18133,9 +18268,14 @@ var arrivalCtl = createArrivalController({
   workPost: CHANNEL_ON ? "jobs-parttime-d2-d4" : null
 });
 var ladderCtl = createLadderController({
+  known: () => {
+    const seat = seatOf("ladder");
+    return seat && { value: seat.value, why: whyHtml("ladder", seat) };
+  },
+  touched: () => handled.add("ladder"),
   root,
   session,
-  signedOut: () => studySettled && ["signed-out", "unconfigured"].includes(session.status().accountStatus),
+  signedOut,
   render,
   say,
   lang: () => state.lang,
@@ -18165,6 +18305,7 @@ var arrivalHashPending = null;
 function arrivalGoalOn() {
   if (!state.onboarded) {
     if (!choose(updateProfile(state, { primaryGoal: "student", onboarded: true }))) return false;
+    byHandSet({ linked: true });
     S.filter = "student";
     S.help = "student";
   }
@@ -18304,7 +18445,7 @@ var ACT = {
     localMutation = true;
     try {
       session.saveJob(entry2);
-      state = session.document().state;
+      state = mine();
     } finally {
       localMutation = false;
     }
@@ -18315,7 +18456,7 @@ var ACT = {
     localMutation = true;
     try {
       session.removeJob(el.dataset.id);
-      state = session.document().state;
+      state = mine();
     } finally {
       localMutation = false;
     }
@@ -18327,7 +18468,7 @@ var ACT = {
     localMutation = true;
     try {
       session.saveJob(entry2);
-      state = session.document().state;
+      state = mine();
     } finally {
       localMutation = false;
     }
@@ -18444,8 +18585,10 @@ var ACT = {
   studySet(el) {
     const key = el.dataset.key, id = el.dataset.id;
     const value2 = key === "topik" ? id === "" ? null : Number(id) : id;
-    const cur = studyProfile();
-    studyWrite(setField(cur, key, cur[key] === value2 ? null : value2));
+    const cur = studyProfile(), next = cur[key] === value2 ? null : value2;
+    studyWrite(setField(cur, key, next));
+    handled.add(key);
+    if (key === "topik") tellMe("grade", next);
     if (key === "topik" && S.page === "univ") S.open.add("cond:level");
     render(false);
     root.querySelector(`[data-action="studySet"][data-key="${key}"][data-id="${id}"]`)?.focus();
@@ -18456,6 +18599,9 @@ var ACT = {
     studyWrite({ ...createProfile(), compare: cur.compare, dates: cur.dates, channelsOff: cur.channelsOff, target: cur.target, docs: cur.docs });
     S.studyText = {};
     S.studyErrors = {};
+    tellMe("grade", null);
+    tellMe("fund", null);
+    handled.add("topik").add("fundsWon");
     render(false);
     root.querySelector('[data-action="studySet"]')?.focus();
     say(accL("조건을 모두 지웠어요.", "All conditions cleared."));
@@ -18647,8 +18793,12 @@ var ACT = {
       back();
       return;
     }
+    if (me) spoken = id;
     const ok = choose(updateProfile(state, { lang: id }));
-    if (ok) S.flash = null;
+    if (ok) {
+      S.flash = null;
+      me?.pick("lang", id);
+    }
     render(false);
     back();
     if (ok) say(t("langLabel"));
@@ -18668,6 +18818,7 @@ var ACT = {
       render(false);
       return;
     }
+    goalPicked(g.id);
     S.draft = newDraft();
     S.step = 1;
     S.scene = null;
@@ -18693,6 +18844,7 @@ var ACT = {
       render(false);
       return;
     }
+    goalPicked(null);
     S.scene = null;
     S.filter = "all";
     go("today");
@@ -18827,6 +18979,7 @@ var ACT = {
       render(false);
       return;
     }
+    goalPicked(g.id);
     S.filter = jobsFilter(g.id);
     S.help = g.id;
     render();
@@ -18862,6 +19015,18 @@ var ACT = {
     hands?.find();
   },
   undo: () => undoNow(),
+  meUndo(el) {
+    const key = el.dataset.id;
+    seatOf(key)?.undo();
+    render(false);
+    root.querySelector(SEAT_FOCUS[key] || "#pane .page-title")?.focus();
+  },
+  meShare() {
+    me?.share(!me.sharing());
+    render(false);
+    root.querySelector('[data-action="meShare"]')?.focus();
+    say(me?.words(state.lang)[me.sharing() ? "on" : "off"] ?? "");
+  },
   studyCompareClear() {
     const cur = studyProfile();
     if (!cur.compare.length) return;
@@ -19004,7 +19169,7 @@ function undoNow() {
     try {
       if (s.saved) session.removeJob(s.id);
       else session.saveJob(s.entry);
-      state = session.document().state;
+      state = mine();
     } catch {
       ok = false;
     } finally {
@@ -19033,6 +19198,10 @@ function undoNow() {
     return;
   }
   if (s.target) resetPathDraft(studyProfile().target);
+  if (s.keys.includes("topik")) {
+    me?.unpick("grade");
+    if (studyProfile().topik === null) handled.delete("topik");
+  }
   render(false);
   tell(VT("t.undone"));
 }
@@ -19072,7 +19241,7 @@ function stepSide(dir) {
   if (S.page === "univ") {
     const rows = programRows(vv().T);
     if (!rows.length) return false;
-    const i = rows.findIndex((x) => x.id === S.peek), mine = rows.findIndex((x) => x.mine), at = i >= 0 ? i : Math.max(0, mine);
+    const i = rows.findIndex((x) => x.id === S.peek), mine2 = rows.findIndex((x) => x.mine), at = i >= 0 ? i : Math.max(0, mine2);
     const to = Math.max(0, Math.min(rows.length - 1, at + dir));
     if (to === at) return false;
     S.peek = rows[to].id;
@@ -19239,15 +19408,21 @@ function sayStudyCount() {
   say(studyCountSay(studyView()));
 }
 var studySayTimer = null;
+var typed = null;
 function studyInput(el) {
   const key = el.dataset.key;
   if (key !== "gradePct" && key !== "fundsWon") return;
   const v = parseWhole(el.value, 0, key === "gradePct" ? GRADE_MAX : FUNDS_MAX_MAN);
+  if (key === "fundsWon" && typed?.el !== el) typed = { el, was: studyProfile().fundsWon };
   S.studyText = { ...S.studyText, [key]: el.value };
-  if (v === void 0) S.studyErrors = { ...S.studyErrors, [key]: true };
-  else {
+  if (v === void 0) {
+    S.studyErrors = { ...S.studyErrors, [key]: true };
+    if (key === "fundsWon" && !studyLocked() && studyProfile().fundsWon !== typed.was) studyWrite(setField(studyProfile(), key, typed.was));
+  } else {
     const { [key]: _gone, ...rest } = S.studyErrors;
     S.studyErrors = rest;
+    handled.add(key);
+    root.querySelector(`[data-action="meUndo"][data-id="${key}"]`)?.closest(".because")?.remove();
     if (!studyLocked()) studyWrite(setField(studyProfile(), key, v === null ? null : key === "fundsWon" ? v * 1e4 : v));
   }
   const bad = !!S.studyErrors[key];
@@ -19562,6 +19737,7 @@ Object.assign(ACT, {
       S.studyChoice = false;
       studyCompared = null;
       studyAcct.clearNotice();
+      me?.forget();
     }
     S.flash = ok ? accL("계정의 유학 준비 자료를 지웠어요. 이제 넣는 조건은 이 탭에만 남아요.", "Deleted your study data from the account. Conditions you add now stay in this tab only.") : accL("지우지 못했어요. 잠시 뒤 다시 시도해 주세요.", "Could not delete. Please try again later.");
     render(false);
@@ -19768,14 +19944,19 @@ Object.assign(ACT, {
     if (!confirm(accL("이 탭에 저장된 게스트 자료를 지울까요? 계정에 저장된 자료에는 영향이 없습니다.", "Clear the guest data saved in this tab? Data saved in your account is not affected."))) return;
     const r = session.clearGuest();
     if (accOk(r)) {
-      study.clear();
       settleCtl.clearGuest();
       arrivalCtl.clearGuest();
       ladderCtl.clearGuest();
-      S.workHours = {};
-      resetPathDraft(null);
-      S.studyText = {};
-      S.studyErrors = {};
+      if (!session.status().accountId) {
+        study.clear();
+        S.workHours = {};
+        resetPathDraft(null);
+        S.studyText = {};
+        S.studyErrors = {};
+        me?.forget();
+        handled.clear();
+        byHandSet({ linked: false, place: null });
+      }
       S.flash = accL("이 탭의 게스트 자료를 지웠습니다.", "Cleared guest data in this tab.");
       say(S.flash);
     }
@@ -20006,6 +20187,8 @@ root.addEventListener("change", (e) => {
     const v = e.target.value;
     if (v !== state.location) {
       if (canChoose() && choose(updateProfile(state, { location: v }))) {
+        byHandSet({ place: v });
+        tellMe("place", v === "unknown" ? null : v);
         S.draft = newDraft();
         render(false);
         say(`${VT("me.where")}: ${VT(`me.${v}`)}`);
@@ -20014,6 +20197,9 @@ root.addEventListener("change", (e) => {
         root.querySelector('[data-action="loc"]')?.focus();
       }
     }
+  } else if (a === "studyInput" && e.target.dataset.key === "fundsWon") {
+    typed = null;
+    if (!S.studyErrors.fundsWon && !studyLocked()) tellMe("fund", studyProfile().fundsWon);
   } else if (a === "jobBoard") {
     S.jobBoard = e.target.value || "all";
     S.jobPage = 0;
@@ -20119,7 +20305,9 @@ void session.init().catch((err) => {
   if (["signed-out", "unconfigured"].includes(session.status().accountStatus)) trReturnClear();
   const studyCleared = syncStudyOwner(), settleShown = settleOn() && ["today", "settle", "arrival"].includes(S.page);
   const arrivalCleared = arrivalCtl.sync(), ladderCleared = ladderCtl.sync();
+  tellKnown();
   if (flushPendingArrivalHash()) return;
   if (ladderCleared || settleCtl.sync() || arrivalCleared || studyCleared || settleShown) render(false);
+  inviteSoon();
 });
 void jobsFeed.load();
