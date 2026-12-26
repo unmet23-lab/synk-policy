@@ -2,7 +2,7 @@
   "version": 1,
   "product": "path-app",
   "targetUrl": "https://synk.im/path/app/",
-  "builtOn": "79694cbf287555825ccc48fce6fb308986ef9a78",
+  "builtOn": "2e4e2c538fc08de890d1dfdcc92308aa5b1cf1d0",
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
@@ -289,7 +289,7 @@
     },
     {
       "file": "experiences/path-app/evidence.mjs",
-      "sha256": "bfaf573269910c11a25d8252f54372c94f6f5d3a331872910bc24aa5286ba410"
+      "sha256": "e7aa3602e1e3c8082c3459aa9de14dcea93464d4d45d2d4a5ecdca4b85bf1dd9"
     },
     {
       "file": "experiences/path-app/freshness.mjs",
@@ -435,8 +435,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1476256,
-      "sha256": "dd08788fa335398fd1779481f5ec38e2ac152f80e6d58a3977bca941a1cb7a24"
+      "bytes": 1478972,
+      "sha256": "9edb97f05fae7833f825efdba6604c9b7d55b086ae941bb3013ec3c80a851bd2"
     },
     {
       "name": "assets/SUIT-Variable.woff2",
@@ -671,17 +671,17 @@
     {
       "name": "index.html",
       "bytes": 9880,
-      "sha256": "5df4ba643d2f1204342a7339f0daf6e383c9682ea4820f8980d10752bf7d8205"
+      "sha256": "bb9b0ac44e7ad8e0dc934cb2c21172b8f31f7055f3a153d1536e36ddfcd05736"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "dd08788fa335398fd1779481f5ec38e2ac152f80e6d58a3977bca941a1cb7a24"
+      "sha256": "9edb97f05fae7833f825efdba6604c9b7d55b086ae941bb3013ec3c80a851bd2"
     },
     {
       "file": "index.html",
-      "sha256": "5df4ba643d2f1204342a7339f0daf6e383c9682ea4820f8980d10752bf7d8205"
+      "sha256": "bb9b0ac44e7ad8e0dc934cb2c21172b8f31f7055f3a153d1536e36ddfcd05736"
     },
     {
       "file": "styles.css",
@@ -704,5 +704,5 @@
     "browserVerified": false,
     "deployed": false
   },
-  "seal": "d797fe9d68c54c31d85358e3fb52d495ae2cfcfa65a618c71bfe0a155e5b33f7"
+  "seal": "a7ff2c332e7f37b0a313a6c6b03fabc24289417883617a862b30546ed2157a93"
 }
