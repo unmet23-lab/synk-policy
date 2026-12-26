@@ -17956,6 +17956,7 @@ function render(focus = true) {
   ladderCtl.sync();
   syncMe();
   careCtl.sync();
+  backResume();
   if (S.page === "care" && (!careOn() || !careCtl.open())) S.page = "today";
   if (!STUDY_ON && (S.page === "univ" || S.page === "path" || UNIV_PAGES.includes(S.page))) S.page = "today";
   if (!CHANNEL_ON && (S.page === "channels" || S.page === "post")) S.page = "today";
@@ -17965,7 +17966,7 @@ function render(focus = true) {
     if (had) {
       S.tr = null;
       if (S.page === "translate") S.flash = esc20(trMsg("account"));
-    } else S.tr = { ...newTr(S.tr.docId), ...S.tr.loginReturn && sameAccount ? { loginReturn: true } : {} };
+    } else S.tr = { ...newTr(S.tr.docId), prog: S.tr.prog, ...S.tr.loginReturn && sameAccount ? { loginReturn: true } : {} };
   }
   if (S.page === "translate" && (!S.tr || !trDoc())) {
     S.tr = null;
@@ -17976,7 +17977,7 @@ function render(focus = true) {
     if (had) {
       S.dc = null;
       if (S.page === "doccheck") S.flash = esc20(dcMsg("account"));
-    } else S.dc = newDc(S.dc.docId);
+    } else S.dc = { ...newDc(S.dc.docId), prog: S.dc.prog };
   }
   if (S.page === "doccheck" && (!S.dc || !dcDoc())) {
     S.dc = null;
@@ -18073,8 +18074,10 @@ var viewNow = () => {
 };
 var notedView = "";
 var moving = false;
+var backView = null;
 var inPlace = false;
 function noteView() {
+  if (backView) return;
   const v = viewNow(), key = JSON.stringify(v);
   if (key === notedView) return;
   try {
@@ -18082,6 +18085,32 @@ function noteView() {
   } catch {
   }
   notedView = key;
+}
+function takeView(v, newDoc) {
+  const k = VIEW_IDS[v.page];
+  if (k) S[k] = v[k] ?? null;
+  if (newDoc && v.page === "translate") S.tr = { ...newTr(v.docId), prog: v.prog };
+  if (newDoc && v.page === "doccheck") S.dc = { ...newDc(v.docId), prog: v.prog };
+}
+var BACK_SKIP = ["onboard", "studyConsent", "askBrief"];
+function readBackView() {
+  try {
+    if (performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return null;
+    const v = history.state?.pathView;
+    return v && Object.hasOwn({ ...FRONT, ...PAGES }, v.page) && !BACK_SKIP.includes(v.page) ? v : null;
+  } catch {
+    return null;
+  }
+}
+function backResume() {
+  if (!backView) return;
+  const v = backView, st = session.status();
+  if (studySettled && studyAcct.snapshot().phase !== "loading") backView = null;
+  if (!st.loaded || st.canImportGuest || st.signedIn && !session.document()?.state) return;
+  const d = docOf(v.page), newDoc = !!v.docId && (d?.docId !== v.docId || d.prog !== v.prog);
+  if (S.page === v.page && !newDoc) return;
+  takeView(v, newDoc);
+  S.page = v.page;
 }
 var toTop = () => {
   try {
@@ -18105,6 +18134,7 @@ function leaveCheck(page) {
 }
 function go(page) {
   if (!leaveCheck(page)) return;
+  backView = null;
   if (S.page === "path" && page !== "path") S.serviceFees = {};
   if (S.page !== page) {
     dropUndo();
@@ -18398,10 +18428,7 @@ try {
       }
       return;
     }
-    const k = VIEW_IDS[v.page];
-    if (k) S[k] = v[k] ?? null;
-    if (newDoc && v.page === "translate") S.tr = { ...newTr(v.docId), prog: v.prog };
-    if (newDoc && v.page === "doccheck") S.dc = { ...newDc(v.docId), prog: v.prog };
+    takeView(v, newDoc);
     returning = true;
     try {
       go(v.page);
@@ -20293,7 +20320,10 @@ hands = createHands({ doc: document, win: globalThis, root, run, items: findItem
   undoSlot = null;
 } });
 S.draft = newDraft();
+backView = readBackView();
 arrivalHashPending = consumeArrivalHash();
+if (arrivalHashPending) backView = null;
+if (backView) notedView = JSON.stringify({ pathView: backView });
 render(false);
 void session.init().catch((err) => {
   const m = getAccountErrorMessage(err, state.lang);
@@ -20307,7 +20337,7 @@ void session.init().catch((err) => {
   const arrivalCleared = arrivalCtl.sync(), ladderCleared = ladderCtl.sync();
   tellKnown();
   if (flushPendingArrivalHash()) return;
-  if (ladderCleared || settleCtl.sync() || arrivalCleared || studyCleared || settleShown) render(false);
+  if (ladderCleared || settleCtl.sync() || arrivalCleared || studyCleared || settleShown || backView) render(false);
   inviteSoon();
 });
 void jobsFeed.load();
