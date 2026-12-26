@@ -1,4 +1,4 @@
-import { home, profile, care, sureProfile } from './start.js?v=3f67c2778';
+import { home, profile, care, sureProfile } from './start.js?v=f34952590';
 import { order, leads, quote, cash } from './trade.js?v=20261216c';
 import { promo, site } from './create.js';
 import { grants, reviews, guide } from './study.js';
