@@ -10283,10 +10283,12 @@ function programDocItems(p) {
   return [set, ...rows];
 }
 var ALL_FOR_VISA = L7("PATH에서 이 비자로 가는 대학은 모두", "Every university in PATH for this visa is");
+function batchim(ko) {
+  const last = ko.charCodeAt(ko.length - 1);
+  return last >= 44032 && last <= 55203 && (last - 44032) % 28 !== 0;
+}
 function subjectOf(p) {
-  const ko = p.name.ko, last = ko.charCodeAt(ko.length - 1);
-  const batchim = last >= 44032 && last <= 55203 && (last - 44032) % 28 !== 0;
-  return L7(`${ko}${batchim ? "은" : "는"}`, `${p.name.en} is`);
+  return L7(`${p.name.ko}${batchim(p.name.ko) ? "은" : "는"}`, `${p.name.en} is`);
 }
 var accKey = (p) => JSON.stringify([p.accreditation?.status ?? null, p.accreditation?.round ?? null]);
 var resolved = (vd, d, programs) => {
@@ -10380,7 +10382,7 @@ function allAskSources() {
   ];
 }
 function programListItem(programs) {
-  const names = programs.map(fullName);
+  const names = programs.map(fullName), all = names.map((n) => n.ko).join(", ");
   return entry({
     id: "help-programs",
     kind: "help",
@@ -10389,7 +10391,7 @@ function programListItem(programs) {
     checked: programs.map((p) => p.checkedAt).filter(Boolean).sort()[0] ?? null,
     expires: { kst: programs.map((p) => p.checkedAt) },
     screen: "univDetail/" + programs[0].id,
-    ko: [`PATH 앱이 지금 자료를 갖춘 과정은 ${names.map((n) => n.ko).join(", ")}이에요.`, "이 밖의 대학 · 과정은 아직 PATH 자료에 없어요. 그 대학의 공식 모집 요강을 보거나 대학에 물어보세요."],
+    ko: [`PATH 앱이 지금 자료를 갖춘 과정은 ${all}${batchim(all) ? "이에요" : "예요"}.`, "이 밖의 대학 · 과정은 아직 PATH 자료에 없어요. 그 대학의 공식 모집 요강을 보거나 대학에 물어보세요."],
     en: [`The programs PATH has data for right now are: ${names.map((n) => n.en).join(", ")}.`, "Other universities and programs are not in PATH yet. Check that university’s official admissions guide or ask the university."]
   });
 }
@@ -17551,7 +17553,7 @@ function linesOf(now, en) {
       const days = datesIn(line), last = allPast(days, day) ? days.sort().at(-1) : "";
       const parts2 = ll.replace(/([.!?])\s+/g, "$1\n").split("\n").map((s) => {
         const ds = datesIn(s), gone = ds.length ? allPast(ds, day) : L9.past.test(s);
-        const events = ds.length > 1 && s.includes(": ") ? s.split(": ").slice(1).join(": ").split(", ").filter((x) => datesIn(x).length).map((x) => ({ s: x, gone: allPast(datesIn(x), day) })) : [];
+        const events = ds.length > 1 && s.includes(": ") ? s.split(": ").slice(1).join(": ").split(", ").filter((x) => datesIn(x).length).map((x) => ({ s: x, gone: allPast(datesIn(x), day), last: datesIn(x).sort().at(-1) })) : [];
         return { s, events, len: s.length, label: /^.{1,40}?: /.test(s) ? s.split(": ")[0] : "", past: L9.done.test(s) ? W.ended : gone ? W.past : 1 };
       });
       const rounds = it.program && it.id.endsWith("-apply") && days.length && !parts2.some((x) => x.label) ? turns : null;
@@ -17852,7 +17854,12 @@ function scorer(ask, { L: L9, programs, p, rules, all }) {
   const when = L9.asks.filter((f) => f.day).at(-1), hasDay = (s) => when.is.test(s), dates = new Set(dated ? all.filter((l) => l.it.program && hasDay(l.low) && hard(seen.get(l)[0])).map((l) => l.it.program) : []);
   const visaLine = (it) => it.kind === "rule" || /^docs?-visa-/.test(it.id), visaOf = (it) => it.title.ko.match(/\((D-[24])/)?.[1];
   const list = (l) => l.i === "all" && !(stay && visaLine(l.it)) && (ask.papers === "visa" ? visaLine(l.it) && (!visaAsk || visaOf(l.it) === visaAsk) : ask.papers === "school" && Boolean(l.it.program) && (focus ? focus.includes(l.it.program) : p && !across && fits(p) ? l.it.program === p.id : fits(programs.find((x) => x.id === l.it.program))));
-  return { list, score: (l) => {
+  const askedOf = (part) => dated ? part.events.filter((e) => ts.some((t2) => !t2.aside && hit(e.s, t2.set))) : [];
+  const gone = (l) => {
+    const es = l.parts.flatMap(askedOf);
+    return es.length && es.every((e) => e.gone) ? es.map((e) => e.last).sort().at(-1) : "";
+  };
+  return { list, gone, score: (l) => {
     const { it, low: ll, lowTitle, about } = l;
     if (making && L9.name.test(ll) && L9.copy.test(ll)) return 0;
     if (!focus && p && it.program && it.program !== p.id && !across && fits(p) && PART.test(it.id)) return 0;
@@ -17874,7 +17881,7 @@ function scorer(ask, { L: L9, programs, p, rules, all }) {
     for (const part of l.parts) {
       let v = condOf(l, part.s) * ts.reduce((a, t2, k) => a + w[k] * (met1(l, part.s, t2) ? part.label && hit(part.label, t2.set) ? W.label : 1 : Math.max(inLine[k] ? W.line : 0, inTop[k] ? inTitle : 0)), 0);
       v *= noShape + (1 - noShape) * Math.max(fit(part.s), lineFit * W.shapeLine);
-      const asked = dated ? part.events.filter((e) => ts.some((t2) => !t2.aside && hit(e.s, t2.set))) : [];
+      const asked = askedOf(part);
       if (dated || l.event) v *= !asked.length ? part.past : asked.every((e) => e.gone) ? W.past : 1;
       if (dated && part.label && !ts.some((t2) => hit(part.label, t2.set))) v *= W.otherLabel;
       if (dated && ts.some((t2, k) => L9.act.test(t2.w) && inLine[k] && !met1(l, part.s, t2))) v *= W.otherPart;
@@ -17939,8 +17946,15 @@ function findEvidence(raw, o = {}) {
   if (round && !all.some((l) => valuesOf(round[1], l.low, 1).some((x) => round[2].includes(x)))) return reply([]);
   const turn = ask.wants.find(([k]) => k === "round"), of = turn && (ask.dated || ts.some((t2) => L9.taking.test(t2.w))) && !ask.absent ? [...new Set(all.filter((l) => (focus || []).includes(l.it.program) && l.it.id.endsWith("-apply")).flatMap((l) => valuesOf(turn[1], l.low, 1)))] : [];
   if (of.length && !of.some((x) => turn[2].includes(x))) return reply([], focus);
-  const { score, list } = scorer(ask, { L: L9, programs, p, rules: o.rules, all });
-  let hits = all.map((l) => [l, score(l)]).filter(([, s]) => s > 0).sort(([a, x], [b, y]) => y - x || (a.last && b.last ? b.last.localeCompare(a.last) : 0)).map(([l, s]) => show(l, s));
+  const { score, list, gone } = scorer(ask, { L: L9, programs, p, rules: o.rules, all });
+  const ranked = all.map((l) => [l, score(l)]).filter(([, s]) => s > 0).sort(([a, x], [b, y]) => y - x || (a.last && b.last ? b.last.localeCompare(a.last) : 0));
+  if (ask.dated && !turn) for (const id of new Set(ranked.map(([l]) => l.it.id))) {
+    const at = ranked.flatMap(([l], i) => l.it.id === id && gone(l) ? [i] : []), late = at.map((i) => ranked[i][0]).sort((a, b) => gone(b).localeCompare(gone(a)) || b.i - a.i);
+    at.forEach((i, k) => {
+      ranked[i] = [late[k], ranked[i][1]];
+    });
+  }
+  let hits = ranked.map(([l, s]) => show(l, s));
   const top2 = hits[0]?.score || 0, lead = (ls) => {
     const keys = new Set(ls.map((l) => `${l.it.id}#${l.i}`));
     hits = [...ls.map((l) => show(l, Math.max(top2, 1))), ...hits.filter((h) => !keys.has(h.key))];
