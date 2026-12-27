@@ -190,6 +190,8 @@ main{position:absolute;inset:var(--told,0px) 0 0;z-index:2;pointer-events:none}
 .row span{color:#b0b0b0;font-weight:500;text-wrap:balance}
 .row::after{content:'';flex:none;width:11px;height:11px;margin:0 4px 0 auto;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
 .row:focus-visible b{font-weight:800}
+.under{margin:-10px 0 22px;color:#b0b0b0;font-size:16px;font-weight:500;letter-spacing:-.02em;line-height:1.5}
+.under a{padding:8px 0;color:var(--paper);font-weight:700;white-space:nowrap}
 @media (hover:hover){
   .row:hover b,.leg:hover b{font-weight:800}
   .top button:hover,.back:hover,.link:hover,.yes a:hover{font-weight:800}
@@ -324,5 +326,11 @@ main{position:absolute;inset:var(--told,0px) 0 0;z-index:2;pointer-events:none}
   .row{min-height:46px}.row span{display:none}.row b{width:auto;font-size:19px}.after .fact{font-size:14px;margin-bottom:10px}
   .lead{margin-top:6px;font-size:15px}.yes{margin-top:8px;font-size:15px}.yes label{min-height:44px}
   .made{bottom:8px;font-size:12px}
+}
+/* 낮은 노트북 창: 보낸 뒤의 줄 넷과 제목이 함께 들어온다 */
+@media (min-width:1101px) and (min-height:561px) and (max-height:780px){
+  .v-sent{padding:76px var(--pad) 22px;gap:24px}.v-sent .big{font-size:min(5.3vw,8vh);font-size:min(5.3vw,8svh)}
+  .row{min-height:60px}.after .fact{margin-bottom:14px;font-size:16px}
+  .under{margin:-8px 0 12px;font-size:15px}.under a{padding:4px 0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
