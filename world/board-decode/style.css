@@ -155,6 +155,7 @@ html[lang="mn"] .poster h1{font-size:38px;letter-spacing:-.03em}
 .tear-h svg{width:13px;height:13px}
 .fringe{display:flex;margin:0 -18px;border-top:1.5px dashed #b7b3a7}
 .fringe button{flex:1;min-width:0;height:104px;writing-mode:vertical-rl;text-align:center;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--ink);background:var(--paper);border-right:1px solid #d9d5ca;transition:transform var(--m-slow),opacity var(--e-slow);transform-origin:50% 0;overflow:hidden;white-space:nowrap;display:grid;place-items:center;padding:0}
+.fringe button span{writing-mode:vertical-rl}   /* 사파리 17.0까지는 단추에 준 세로쓰기를 그리지 않아 글이 누운 채 「게시판 보」로 잘렸다. 안쪽 글에 주면 그린다(12-27) */
 .fringe button:last-child{border-right:0}
 @media (hover:hover){.fringe button:hover{background:#f3efe2}}
 .fringe button.torn{transform:translateY(46px) rotate(14deg);opacity:0}

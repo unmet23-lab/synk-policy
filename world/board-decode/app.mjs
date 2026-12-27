@@ -65,7 +65,7 @@ function syncModal() {
 function paintIntro() {
   preload(ROUNDS.map((r) => r.board));
   view = 'intro';
-  const strips = Array.from({ length: 6 }, (_, i) => `<button data-tear="${i}" aria-label="${esc(t('lobby.strip'))}">${esc(t('lobby.strip'))}</button>`).join('');
+  const strips = Array.from({ length: 6 }, (_, i) => `<button data-tear="${i}" aria-label="${esc(t('lobby.strip'))}"><span>${esc(t('lobby.strip'))}</span></button>`).join('');
   app.innerHTML = `<section class="intro" id="intro" style="background-image:url(${photo('board-dorm')})">
     <div class="poster"><small>새솔대 학생회관 알림</small><h1>${esc(t('title'))}</h1><p>${esc(t('lobby.sub'))}</p>
       <div class="tear-h">${ICON.down}${esc(t('lobby.tear'))}</div><div class="fringe">${strips}</div></div>

@@ -16,7 +16,7 @@
 .w-roll>.w-roll-t{color:transparent}
 .w-roll>i{position:absolute;left:0;right:0;top:0;height:1.15em;overflow:hidden;font-style:normal;text-align:center;line-height:1.15}
 .w-roll>i::before{content:'0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';display:block;white-space:pre;animation:w-roll var(--rt,1s) cubic-bezier(.2,.8,.2,1) var(--rd,0s) both}
-@keyframes w-roll{from{transform:translateY(0)}to{transform:translateY(calc((10 + var(--d)) * -1.15em))}}
+@keyframes w-roll{from{transform:translateY(0)}to{transform:translateY(calc((10 + var(--d)) * -5%))}}   /* 스무 줄 가운데 한 줄 = 제 높이의 5%. 사파리 17.0까지는 줄 높이 1.15배를 정수 px로 내려 잡아, em으로 굴리면 열아홉 줄에 10px이 밀려 숫자가 잘렸다(12-27) */
 
 /* 숨쉬기 · 깜빡임 받침(튜터 사진) */
 /* transform이 아니라 scale 속성으로: 튜터 사진은 얼굴 확대(transform:scale(1.4))를 이미 쓰고 있어 둘이 겹쳐야 한다 */
