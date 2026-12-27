@@ -52,7 +52,7 @@
   - 솔리오 소개 및 내려받기 https://synk.im/shift/solio/#platform
   - 솔리오 가게 홍보 기능 https://synk.im/shift/shortform/
   - 솔리오 견적 관리: 메일함의 견적 문의를 모아 조건을 읽고 답장 초안과 견적 금액 계산을 준비 https://synk.im/shift/solio/quotes/
-  - 솔리오 사업계획서 AI 검토: 창업 지원사업 기준 일곱 항목 연습 심사와 고친 문장을 넣은 새 파일 https://synk.im/shift/solio/business-plan/
+  - 솔리오 사업계획서 AI 검토: 창업 지원사업 기준 일곱 항목 연습 심사와 가게 자료에 숫자를 맞춘 새 파일 https://synk.im/shift/solio/business-plan/
   - 솔리오 소상공인 지원사업 공고 찾기: 기업마당 최근 공고를 내 업종과 대조하고 준비 목록과 마감 알림 https://synk.im/shift/solio/grants/
   - 솔리오 커뮤니티 https://synk.im/solio/community/
 - **02 LABS** SYNK 모티프(SYNK Motif) 개인화 맥락 기술과 업무 자동화를 연구합니다.
