@@ -679,7 +679,6 @@ body:not(.is-home) .home-orb{display:none}
 #portal-entry[data-lobby=yellow] .portal-alt-row::after{display:none}
 #portal-entry[data-lobby=yellow] .portal-alt-row:hover,#portal-entry[data-lobby=yellow] .portal-alt-row:focus-visible{background:linear-gradient(180deg,#fff 0%,#fdfcfa 48%,#f2f0eb 100%);box-shadow:0 1px 1px rgba(17,17,19,.07),0 10px 18px -10px rgba(17,17,19,.45),inset 0 1px 0 #fff}
 #portal-entry[data-lobby=yellow] .portal-alt-label{font-size:15px;font-weight:600;color:#141414}
-#portal-entry[data-lobby=yellow] .portal-alt-row:is(:hover,:focus-visible) :is(.portal-alt-label,.portal-alt-cue,.portal-alt-arrow){color:#141414}
 #portal-entry[data-lobby=yellow] .portal-alt-cue,#portal-entry[data-lobby=yellow] .portal-alt-arrow{color:rgba(20,20,20,.6)}
 #portal-entry[data-lobby=yellow] .portal-field-label{color:rgba(20,20,20,.72)}
 #portal-entry[data-lobby=yellow] .portal-input{min-height:50px;padding:0 14px;border:0;border-radius:14px;background:rgba(20,20,20,.06);box-shadow:inset 0 1px 2px rgba(17,17,19,.08);color:#141414}
@@ -693,6 +692,11 @@ body:not(.is-home) .home-orb{display:none}
 #portal-entry[data-lobby=yellow] .portal-purpose-meta,#portal-entry[data-lobby=yellow] .portal-purpose-index{color:rgba(20,20,20,.66)}
 #portal-entry[data-lobby=yellow] .portal-purpose-arrow{border-color:rgba(20,20,20,.3);color:#141414}
 #portal-entry[data-lobby=yellow] .portal-interior :is(button,input,a):focus-visible{outline-color:#141414}
+/* 마우스를 올리거나 키보드로 고른 글자(2026-12-27): 뒤에 불리는 portal-entry.css는 어두운 바탕을 기준으로 고르는 글자를 흰색으로 바꾼다. 힘이 같으면 그쪽이 이겨 크림색 카드에서 글자가 사라졌다. 여기서는 #portal-entry를 두 번 적어 늘 먹색이 이기게 한다 */
+#portal-entry#portal-entry[data-lobby=yellow] .portal-alt-row:is(:hover,:focus-visible) :is(.portal-alt-label,.portal-alt-cue,.portal-alt-arrow),#portal-entry#portal-entry[data-lobby=yellow] .portal-purpose-choice:is(:hover,:focus-visible) .portal-purpose-index,#portal-entry#portal-entry[data-lobby=yellow] :is(.portal-secondary-btn,.portal-quiet-btn):is(:hover,:focus-visible),#portal-entry#portal-entry[data-lobby=yellow] .is-resolved-multi .portal-workspace-actions .portal-secondary-btn:is(:hover,:focus-visible) span[aria-hidden="true"]{color:#141414}
+#portal-entry#portal-entry[data-lobby=yellow] .portal-secondary-btn:focus-visible{border-color:#141414;background:rgba(20,20,20,.05)}
+#portal-entry#portal-entry[data-lobby=yellow] .is-resolved-multi .portal-workspace-actions .portal-secondary-btn:is(:hover,:focus-visible){background:transparent;outline-color:#141414}
+#portal-entry#portal-entry[data-lobby=yellow] .portal-purpose-choice:is(:hover,:focus-visible) .portal-purpose-arrow{border-color:#141414;background:#141414;color:#FFFEFA}
 @media (prefers-reduced-motion:no-preference){
   /* 들어올 때 한 번: 출입증이 줄에 매달려 내려와 1.5° 안쪽으로 한 번 흔들리고 선다 */
   #portal-entry[data-lobby=yellow] .portal-interior:not([hidden]) .portal-card{animation:lobby-drop .78s cubic-bezier(.2,.8,.2,1) both}
