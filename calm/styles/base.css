@@ -2,7 +2,7 @@
  * 화면의 주인은 방의 사진이다. 그 위에는 글과 1px 선만 얹는다. 색 판, 그림자 카드, 번지는 빛은 쓰지 않는다. */
 @font-face {
   font-family: 'SUIT Variable';
-  src: url('../assets/fonts/SUIT-Variable.woff2') format('woff2');
+  src: url('/assets/v13/fonts/SUIT.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }

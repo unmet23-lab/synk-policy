@@ -1,7 +1,7 @@
 /* 솔리오 커뮤니티: 종이 바탕과 먹, 가는 선, 넉넉한 여백. 참고사이트 README 5-20절. */
 @font-face {
   font-family: 'SUIT Variable';
-  src: url('./assets/fonts/SUIT-Variable.woff2') format('woff2');
+  src: url('/assets/v13/fonts/SUIT.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
