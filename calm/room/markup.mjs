@@ -1,8 +1,10 @@
 // 방의 뼈대. 모든 방이 한 벌을 나눠 쓴다. 이름과 칸은 방에 들어설 때 껍데기(room/shell.mjs)가 채운다.
-import { RATING_LABELS, UI_COPY, UX_COPY } from '../core/index.mjs';
+import { LIGHT_COPY, UI_COPY, UX_COPY } from '../core/index.mjs';
 import { ASSETS, ICON, NEW_COPY, esc } from '../ui/dom.mjs';
 
 const key = (id, text, more = '') => `<button type="button" class="key ${more}" id="${id}"><span data-label="${esc(text)}">${esc(text)}</span></button>`;
+/** 내일은 가볍게. 고르는 화면과 끝 화면에 하나씩 있고, 눌러 둔 동안 글이 굵다 */
+const tomorrow = `<button type="button" class="key tomorrow" data-tomorrow aria-pressed="false" hidden><span data-label="${LIGHT_COPY.ask}">${LIGHT_COPY.ask}</span></button>`;
 const item = (sheet, text) => `<button type="button" class="menu-item" role="menuitem" data-open-sheet="${sheet}"><span class="menu-label">${esc(text)}</span></button>`;
 
 export const roomMarkup = () => `
@@ -17,14 +19,16 @@ export const roomMarkup = () => `
     </header>
     <div class="say" id="say" role="status" aria-live="polite"><strong></strong><span></span></div>
     <section class="pick" id="pick">
+      ${tomorrow}
       <div class="now"><h1 id="name"></h1><p id="when"></p></div>
+      ${key('others', LIGHT_COPY.others)}
       <div class="len" id="len" role="radiogroup" aria-label="길이"></div>
       <div class="scenes" id="scenes" role="radiogroup" aria-label="지금 어떤 때인가요"></div>
     </section>
     <div class="run"><span id="left" class="num" aria-label="남은 시간"></span><div>${key('pause', UI_COPY.pause)}${key('stop', UI_COPY.stop)}</div></div>
     <section class="end" id="end" aria-label="오늘의 숨">
       <div class="chart" id="chart"><svg aria-hidden="true"></svg><span>처음 숨</span><span>마지막 숨</span></div>
-      <div class="ask" id="ask"><p><label for="answer">${esc(UX_COPY.doneQuestion)}</label><output for="answer" id="answerSay"></output></p><i aria-hidden="true">${RATING_LABELS[1]}</i><input type="range" class="line" id="answer" min="1" max="5" step="1" value="3" /><i aria-hidden="true">${RATING_LABELS[5]}</i></div>
+      ${tomorrow}
       <div class="go">${key('cool', '커튼으로 3분 식히기', 'solid')}${key('again', '한 번 더')}${key('homeBtn', '처음으로')}</div>
     </section>
     <button type="button" class="begin" id="begin"></button>

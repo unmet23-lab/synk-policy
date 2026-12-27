@@ -1,46 +1,40 @@
-// SYNK Calm 로컬 기록, 저장한 소리, 회복 분석, 손님이 고른 것. 이 기기의 브라우저에만 남는다.
+// SYNK Calm이 기억하는 것: 지난 일주일에 쉰 날과 방 이름, 「내일은 가볍게」, 저장한 소리, 손님이 고른 것. 이 기기의 브라우저에만 남는다.
+// 몇 시에 얼마나 쉬었는지는 적지 않고, 어땠는지도 묻지 않는다.
 import { sanitizeLayers, sanitizeMix } from './sound-engine.mjs';
-import { PROTOCOL_IDS, ROOM_IDS, getProtocol } from './protocols.mjs';
+import { PROTOCOL_IDS, ROOM_IDS, getProtocol, getRoom } from './protocols.mjs';
 
-export const STORAGE_KEY = 'synk.calm.v1';
+export const DAYS_KEY = 'synk.calm.days'; // 쉰 날과 그날의 방
+export const STORAGE_KEY = 'synk.calm.v1'; // 판 3까지의 자리. 열어 둔 옛 화면이 또 적을 수 있어, 볼 때마다 위의 자리에 합치고 지운다
 export const CHOICE_KEY = 'synk.calm.choice'; // 고른 소리와 장면. 소리를 고치는 사이 다른 탭이 적은 기록을 덮어쓰지 않게 따로 담는다
-export const HISTORY_LIMIT = 30;
+export const WISH_KEY = 'synk.calm.wish'; // 「내일은 가볍게」를 고른 날. 그 하루가 지나면 지운다
+export const WEEK = 7; // 쉰 날은 오늘까지 이레만 남긴다
 export const PRESET_LIMIT = 5;
-export const DAILY_KEEP_DAYS = 60;
 export const MIN_RECORD_SEC = 30;
 
-const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
+const DAWN_HOUR = 4; // 하루는 새벽 네 시에 바뀐다. 자정을 넘겨 누운 밤은 아직 그날이다
 
-export function toLocalDateKey(input = new Date()) {
-  const d = input instanceof Date ? input : new Date(input);
-  if (Number.isNaN(d.getTime())) return toLocalDateKey(new Date());
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
+const keyOf = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 
 function shiftDateKey(key, days) {
   const [y, m, d] = key.split('-').map(Number);
-  return toLocalDateKey(new Date(y, m - 1, d + days, 12));
+  return keyOf(new Date(y, m - 1, d + days, 12));
 }
 
-function dateLabel(key) {
-  const [y, m, d] = key.split('-').map(Number);
-  const dt = new Date(y, m - 1, d, 12);
-  return WEEKDAY_KO[dt.getDay()] || '';
+/** 새벽 네 시부터 센 하루 */
+export function dayOf(input) {
+  const d = new Date(input);
+  d.setHours(d.getHours() - DAWN_HOUR);
+  return keyOf(d);
 }
 
-/** 판 3. 세 방을 담으며 장면마다 깔리던 소리(mixes)가 손님이 켜는 곁 소리(mix) 하나로 바뀌었다. 옛 mixes는 뜻이 달라 읽지 않는다 */
+/** 판 4. 쉰 시각과 길이와 별점을 적던 칸(daily, streak, history)을 걷고 날짜와 방 이름(days)만 남긴다 */
 export function createDefaultState() {
-  return { version: 3, daily: {}, streak: { count: 0, lastDate: null }, history: [], mix: null, presets: [], prefs: { muted: false, guide: false, scene: {}, length: {} } };
+  return { version: 4, days: {}, mix: null, presets: [], prefs: { muted: false, guide: false, scene: {}, length: {} } };
 }
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-const seconds = (v) => (isNum(v) && v > 0 ? Math.round(v * 10) / 10 : null);
 
 function normalizePrefs(raw) {
   const prefs = createDefaultState().prefs;
@@ -67,30 +61,34 @@ function normalizePreset(raw, idx, old) {
   };
 }
 
+/** 숨을 이끄는 방인지. 유리창처럼 스스로 흐르는 방에 다녀간 것은 어디에도 남기지 않는다 */
+const leads = (id) => ROOM_IDS.includes(id) && !getRoom(id).own;
+
+/** 쉰 날과 그날의 방. 옛 판의 기록에서는 날짜와 방 이름만 옮긴다 */
+function normalizeDays({ days, daily, history }) {
+  const out = {};
+  const told = {};
+  const rest = (day, rooms) => { if (DATE_RE.test(day) && !(rooms.length && rooms.every((id) => getRoom(id)?.own))) out[day] = [...new Set([...(out[day] ?? []), ...rooms.filter(leads)])]; };
+  for (const h of Array.isArray(history) ? history : []) {
+    if (!isObj(h) || !DATE_RE.test(h.date)) continue;
+    told[h.date] = (told[h.date] ?? 0) + 1;
+    const end = new Date(typeof h.endedAt === 'string' ? h.endedAt : NaN);
+    rest(Number.isNaN(end.getTime()) ? h.date : dayOf(end), [h.room]); // 옛 판의 하루는 자정에 바뀌었다
+  }
+  // 하루치 합계에는 때가 없다. 하나하나 적힌 숨으로 다 설명되는 날은 위에서 제 날을 찾았다
+  for (const [day, v] of Object.entries(isObj(daily) ? daily : {})) if (v?.seconds > 0 && !(told[day] >= v.sessions)) rest(day, []);
+  for (const [day, rooms] of Object.entries(isObj(days) ? days : {})) rest(day, Array.isArray(rooms) ? rooms : []);
+  return out;
+}
+
 export function normalizeState(raw) {
   const state = createDefaultState();
   if (!isObj(raw)) return state;
-  if (isObj(raw.daily)) {
-    for (const [k, v] of Object.entries(raw.daily)) {
-      if (DATE_RE.test(k) && isObj(v)) {
-        state.daily[k] = {
-          seconds: isNum(v.seconds) && v.seconds > 0 ? v.seconds : 0,
-          sessions: isNum(v.sessions) && v.sessions > 0 ? Math.floor(v.sessions) : 0,
-        };
-      }
-    }
-  }
-  if (isObj(raw.streak)) {
-    state.streak.count = isNum(raw.streak.count) && raw.streak.count > 0 ? Math.floor(raw.streak.count) : 0;
-    state.streak.lastDate = typeof raw.streak.lastDate === 'string' && DATE_RE.test(raw.streak.lastDate) ? raw.streak.lastDate : null;
-  }
-  if (Array.isArray(raw.history)) {
-    state.history = raw.history.filter(isObj).slice(-HISTORY_LIMIT);
-  }
+  state.days = normalizeDays(raw);
   if (isObj(raw.mix)) state.mix = sanitizeMix(raw.mix);
   state.prefs = normalizePrefs(raw.prefs);
   if (Array.isArray(raw.presets)) {
-    state.presets = raw.presets.map((p, i) => normalizePreset(p, i, raw.version !== 3)).filter(Boolean).slice(0, PRESET_LIMIT);
+    state.presets = raw.presets.map((p, i) => normalizePreset(p, i, !(raw.version >= 3))).filter(Boolean).slice(0, PRESET_LIMIT);
   }
   return state;
 }
@@ -109,23 +107,27 @@ function createMemoryStorage() {
 export function createCalmStorage(storageLike, { now = () => new Date() } = {}) {
   const lasts = typeof storageLike?.getItem === 'function' && typeof storageLike.setItem === 'function'; // 막혀 있으면 이 화면을 열어 둔 동안만 기억한다
   const store = lasts ? storageLike : createMemoryStorage();
-  const today = () => toLocalDateKey(now());
+  const today = () => dayOf(now());
 
   let blind = false; // 방금 저장소를 읽지 못했다. 빈 줄 알고 덮어쓰면 남아 있던 것이 지워진다
   let apart = false; // 고른 것이 따로 담겨 있다
+  let text = null; // 방금 읽은 글 그대로
+  let old = null; // 옛 판의 기록이 남아 있으면 그 글
   function load(key) {
-    let text;
     try { text = store.getItem(key); } catch (_) { blind = true; return undefined; }
     try { return text ? JSON.parse(text) : null; } catch (_) { return null; }
   }
   /** 고른 것을 아직 따로 담지 않은 기기에서는 기록에 함께 있던 것을 쓴다. 읽지 못했을 때는 옛것을 대신 내놓지 않는다 */
   function read() {
     blind = false;
-    const state = normalizeState(load(STORAGE_KEY));
+    const before = load(STORAGE_KEY);
+    old = isObj(before) ? text : null;
+    const state = normalizeState(before);
+    for (const [day, rooms] of Object.entries(normalizeDays({ days: load(DAYS_KEY)?.days }))) state.days[day] = [...new Set([...rooms, ...(state.days[day] ?? [])])];
     const choice = load(CHOICE_KEY);
     apart = choice !== null;
     if (!apart) return state;
-    const { mix, prefs, presets } = normalizeState({ ...choice, version: 3 });
+    const { mix, prefs, presets } = normalizeState({ ...choice, version: 4 });
     return { ...state, mix, prefs, presets };
   }
 
@@ -139,149 +141,69 @@ export function createCalmStorage(storageLike, { now = () => new Date() } = {}) 
     }
   }
   const choose = ({ mix, prefs, presets }) => save(CHOICE_KEY, { mix, prefs, presets });
-  /** 기록에는 기록만 남긴다. 함께 있던 것은 먼저 따로 옮긴다. 그대로 두면 지운 소리가 거기 남는다 */
+  const since = () => shiftDateKey(today(), 1 - WEEK);
+  /** 옛 자리는 쉰 날과 고른 것을 다 옮긴 뒤에만 지운다. 그대로 두면 지운 소리와 쉰 시각이 거기 남는다. 옮기는 사이 열어 둔 옛 화면이 또 적었으면 두고, 다음에 읽을 때 합친다 */
   const write = (state) => {
-    const { version, daily, streak, history } = state;
-    return save(STORAGE_KEY, apart || choose(state) ? { version, daily, streak, history } : state);
+    const days = Object.fromEntries(Object.entries(state.days).filter(([day]) => day >= since()));
+    if (!save(DAYS_KEY, { version: state.version, days })) return false;
+    if (old !== null && (apart || choose(state))) try { if (store.getItem(STORAGE_KEY) === old) store.removeItem(STORAGE_KEY); } catch (_) { /* 다음에 다시 옮긴다 */ }
+    return true;
   };
 
-  function pruneDaily(state, todayKey) {
-    const cutoff = shiftDateKey(todayKey, -DAILY_KEEP_DAYS);
-    for (const k of Object.keys(state.daily)) if (k < cutoff) delete state.daily[k];
+  const ahead = (kept) => (Array.isArray(kept?.light) ? kept.light : []).filter((day) => DATE_RE.test(day) && day >= today());
+  /** 「내일은 가볍게」를 고른 날들. 오늘과 내일 것만 본다 */
+  function wishes() {
+    blind = false;
+    const to = shiftDateKey(today(), 1);
+    return ahead(load(WISH_KEY)).filter((day) => day <= to);
   }
-
-  function streakFor(state, todayKey) {
-    const { count, lastDate } = state.streak;
-    if (!lastDate) return 0;
-    if (lastDate === todayKey || lastDate === shiftDateKey(todayKey, -1)) return count;
-    return 0;
+  function wish(light) {
+    if (blind) return false;
+    if (light.length) return save(WISH_KEY, { light });
+    try { store.removeItem(WISH_KEY); return true; } catch (_) { return false; }
   }
 
   return {
-    key: STORAGE_KEY,
+    key: DAYS_KEY,
     read,
+    today,
 
-    getToday() {
+    /** 앱을 열 때와 돌아왔을 때. 지난 날과, 옛 판이 적어 둔 시각과 길이와 별점을 걷어 낸다 */
+    tidy() {
       const state = read();
+      if (old !== null || Object.keys(state.days).some((day) => day < since())) write(state);
+      const kept = load(WISH_KEY);
+      if (kept && ahead(kept).length !== kept.light?.length) wish(ahead(kept));
+    },
+
+    /** 엿새 전부터 오늘까지. rooms는 그날 쉰 방이고, 쉬지 않은 날은 rested가 false다 */
+    getWeek() {
+      const { days } = read();
       const key = today();
-      const d = state.daily[key] || { seconds: 0, sessions: 0 };
-      return { date: key, seconds: d.seconds, minutes: Math.round(d.seconds / 60), sessions: d.sessions };
+      return Array.from({ length: WEEK }, (_, i) => {
+        const ago = WEEK - 1 - i;
+        const day = shiftDateKey(key, -ago);
+        return { day, ago, rested: Boolean(days[day]), rooms: days[day] ?? [] };
+      });
     },
 
-    getStreak() {
-      return streakFor(read(), today());
-    },
-
-    getHistory() {
-      return read().history.slice();
-    },
-
-    getSummary() {
+    /** 쉰 날과 방 이름을 남긴다. lateSec은 숨이 끝나고 지금까지 지난 초. 30초를 못 채웠거나 저장하지 못했으면 false */
+    recordSession({ room = null, completedSec, lateSec = 0 } = {}) {
+      if (!(completedSec >= MIN_RECORD_SEC) || getRoom(room)?.own) return false;
       const state = read();
-      const key = today();
-      const d = state.daily[key] || { seconds: 0, sessions: 0 };
-      return {
-        date: key,
-        todayMinutes: Math.round(d.seconds / 60),
-        todaySessions: d.sessions,
-        streakDays: streakFor(state, key),
-        history: state.history.slice(),
-      };
+      const rooms = (state.days[dayOf(new Date(now().getTime() - lateSec * 1000))] ??= []);
+      if (leads(room) && !rooms.includes(room)) rooms.push(room);
+      return write(state);
     },
 
-    getAnalytics() {
-      const state = read();
-      const key = today();
-      const last7Days = [];
-      let weeklySeconds = 0;
-      for (let i = 6; i >= 0; i--) {
-        const dk = shiftDateKey(key, -i);
-        const sec = state.daily[dk]?.seconds || 0;
-        weeklySeconds += sec;
-        last7Days.push({
-          dateKey: dk,
-          label: i === 0 ? '오늘' : dateLabel(dk),
-          minutes: Math.round(sec / 60),
-          seconds: sec,
-        });
-      }
-
-      const rated = state.history.filter((h) => isNum(h.rating) && h.rating >= 1 && h.rating <= 5);
-      const avgRating = rated.length
-        ? Math.round((rated.reduce((acc, h) => acc + h.rating, 0) / rated.length) * 10) / 10
-        : null;
-
-      // 답의 평균이 가장 높은 장면과 방. 방이 없던 때의 기록은 장면만으로 센다
-      const combos = new Map();
-      for (const h of rated) {
-        if (!getProtocol(h.protocolId)) continue;
-        const room = ROOM_IDS.includes(h.room) ? h.room : null;
-        const key = `${h.protocolId}/${room}`;
-        const cur = combos.get(key) || { protocolId: h.protocolId, room, sum: 0, count: 0 };
-        cur.sum += h.rating;
-        cur.count += 1;
-        combos.set(key, cur);
-      }
-      const [best] = [...combos.values()].sort((a, b) => b.sum / b.count - a.sum / a.count || b.count - a.count);
-      const bestCombo = best ? { protocolId: best.protocolId, room: best.room, count: best.count, avgRating: Math.round((best.sum / best.count) * 10) / 10 } : null;
-
-      return {
-        weeklyMinutes: Math.round(weeklySeconds / 60),
-        avgRating,
-        ratedCount: rated.length,
-        last7Days,
-        bestCombo,
-        recent: state.history.slice().reverse().slice(0, 8),
-      };
-    },
-
-    /** 세션 결과 기록. 30초 미만은 기록하지 않는다. 저장하지 못했으면 null */
-    recordSession({ protocolId, room = null, durationSec, completedSec, completed = false, endedAt, rating = null, first = null, last = null, dominantLayer = null } = {}) {
-      const sec = isNum(completedSec) ? Math.max(0, completedSec) : 0;
-      if (sec < MIN_RECORD_SEC) return null;
-      const state = read();
-      const endDate = endedAt !== undefined ? new Date(endedAt) : now();
-      const key = toLocalDateKey(endDate);
-      const d = state.daily[key] || { seconds: 0, sessions: 0 };
-      d.seconds += sec;
-      d.sessions += 1;
-      state.daily[key] = d;
-
-      const { lastDate } = state.streak;
-      if (lastDate !== key) {
-        state.streak.count = lastDate === shiftDateKey(key, -1) ? state.streak.count + 1 : 1;
-        state.streak.lastDate = key;
-      } else if (state.streak.count < 1) state.streak.count = 1;
-
-      const cleanRating = isNum(rating) && rating >= 1 && rating <= 5 ? Math.round(rating) : null;
-      const entry = {
-        id: freshId('s'),
-        protocolId: typeof protocolId === 'string' ? protocolId : null,
-        room: ROOM_IDS.includes(room) ? room : null,
-        durationSec: isNum(durationSec) ? durationSec : null,
-        completedSec: Math.round(sec),
-        completed: Boolean(completed),
-        rating: cleanRating,
-        first: seconds(first), // 처음 숨과 마지막 숨의 길이(초)
-        last: seconds(last),
-        dominantLayer: typeof dominantLayer === 'string' ? dominantLayer : null,
-        date: key,
-        endedAt: endDate instanceof Date && !Number.isNaN(endDate.getTime()) ? endDate.toISOString() : null,
-      };
-      state.history.push(entry);
-      if (state.history.length > HISTORY_LIMIT) state.history = state.history.slice(-HISTORY_LIMIT);
-      pruneDaily(state, key);
-      return write(state) ? entry : null;
-    },
-
-    /** 끝 화면의 답(1~5)을 그 숨의 기록에 붙인다. 그사이 다른 탭에서 쉰 숨이 뒤에 쌓였을 수 있어 마지막 줄이 아니라 이름표로 찾는다 */
-    rateSession(id, rating) {
-      if (!id || !isNum(rating) || rating < 1 || rating > 5) return null;
-      const state = read();
-      const entry = state.history.find((h) => h.id === id);
-      if (!entry) return null;
-      entry.rating = Math.round(rating);
-      return write(state) ? { ...entry } : null;
+    /** 오늘이 방 하나만 놓기로 한 날인지 */
+    isLight: () => wishes().includes(today()),
+    isLightTomorrow: () => wishes().includes(shiftDateKey(today(), 1)),
+    /** 내일 하루 방 하나만 놓을지. 다시 열었을 때 기억하지 못할 것이면 false */
+    setLightTomorrow(on) {
+      const next = shiftDateKey(today(), 1);
+      const light = wishes().filter((day) => day !== next);
+      return lasts && wish(on ? [...light, next] : light);
     },
 
     getPresets() {
@@ -341,7 +263,7 @@ export function createCalmStorage(storageLike, { now = () => new Date() } = {}) 
     },
 
     reset() {
-      for (const key of [STORAGE_KEY, CHOICE_KEY]) {
+      for (const key of [DAYS_KEY, STORAGE_KEY, CHOICE_KEY, WISH_KEY]) {
         try {
           if (typeof store.removeItem === 'function') store.removeItem(key); else store.setItem(key, '');
         } catch (_) { /* 무시 */ }

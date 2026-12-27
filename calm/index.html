@@ -15,7 +15,7 @@
   <script>
     // 새 판이 올라온 직후에는 브라우저에 남은 옛 조각 때문에 앱이 멈추거나 옛 앱이 설 수 있다. 그러면 조각을 모두 새로 받아 한 번만 다시 연다
     addEventListener('DOMContentLoaded', () => {
-      if (window.__synkCalmDebug?.shell) return;
+      if (window.__synkCalmDebug?.app?.turn) return; // 이번 판에만 있는 것
       try {
         if (Date.now() - Number(sessionStorage.getItem('synk.calm.renewed')) < 60000) return;
         sessionStorage.setItem('synk.calm.renewed', String(Date.now()));
@@ -71,9 +71,11 @@
   <link rel="modulepreload" href="./room/pace.mjs" />
   <link rel="modulepreload" href="./room/end.mjs" />
   <link rel="modulepreload" href="./room/hills.mjs" />
+  <link rel="modulepreload" href="./room/tomorrow.mjs" />
   <link rel="modulepreload" href="./sheets/sheets.mjs" />
   <link rel="modulepreload" href="./sheets/sound-sheet.mjs" />
   <link rel="modulepreload" href="./sheets/records-sheet.mjs" />
+  <link rel="modulepreload" href="./sheets/water.mjs" />
   <link rel="modulepreload" href="./sheets/science-sheet.mjs" />
   <link rel="modulepreload" href="./ui/menu.mjs" />
   <link rel="modulepreload" href="./ui/back.mjs" />

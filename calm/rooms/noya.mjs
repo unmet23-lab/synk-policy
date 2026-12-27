@@ -40,6 +40,8 @@ function make(host) {
   let mine = 0;
   let sync = 0.4;
   let twitch = 5;
+  let low = host.low ? 1 : 0; // 등을 낮춘 정도
+  let lull = 0; // 등을 만진 뒤 고르릉거리는 때까지
 
   const place = (step) => seats.noya(view, step, plate);
   function look(at) {
@@ -208,9 +210,16 @@ function make(host) {
       host.voice?.breath({ rising, amount, flow, level: when ? 1 : purr, near: S.step === 'lead' ? sync : 0.4, pad: pad() }, when);
     },
     ring() { note(2, 0.05); },
+    /** 등을 낮추거나 되돌렸다. 노야가 귀를 움찔하고 고르릉거린다 */
+    lamp(on) {
+      flick('L', -2);
+      flick('R', 1.7);
+      lull = S.t + 3;
+      note(on ? 0 : 2, 0.06);
+    },
     bell() { [0, 0.7, 1.5].forEach((d, i) => note(3 - i, 0.1 - i * 0.02, d)); },
     swell(dt) {
-      const level = { pick: live() && hand.body ? 0.5 : 0, learn: 0.85, lead: host.paused ? 0 : 1, end: Math.max(0.16, 1 - (S.t - S.since) / 7) }[S.step];
+      const level = { pick: (live() && hand.body) || S.t < lull ? 0.5 : 0, learn: 0.85, lead: host.paused ? 0 : 1, end: Math.max(0.16, 1 - (S.t - S.since) / 7) }[S.step];
       purr = mix(purr, level * (1 - 0.8 * startle), near(dt, 0.5));
     },
 
@@ -283,6 +292,7 @@ function make(host) {
       const m = near(dt, host.dawn ? 1.1 : 0.5);
       tone.light = mix(tone.light, to.light, m);
       for (const key of ['grade', 'tint']) tone[key] = tone[key].map((v, i) => mix(v, to[key][i], m));
+      low = mix(low, host.low ? 1 : 0, near(dt, 0.7));
       const goal = place(S.step);
       const z = host.still ? 1 : near(dt, S.step === 'pick' ? 0.55 : 0.9);
       look(cam.map((v, i) => mix(v, goal[i], z)));
@@ -296,7 +306,7 @@ function make(host) {
         drag: calm ? [0, 0] : [skin.x.a, skin.y.a],
         tip: calm ? [0, 0] : [Math.sin(t * 0.62) * 5 * wag, Math.sin(t * 0.83 + 1) * 3.4 * wag - 1.5],
         earL: clamp(ears.L.a, -0.3, 0.3) * 0.46, earR: clamp(ears.R.a, -0.3, 0.3) * 0.46,
-        light: tone.light * smooth(S.rise) * (S.step === 'end' ? 0.82 : 1), grade: tone.grade, tint: tone.tint,
+        light: tone.light * smooth(S.rise) * (S.step === 'end' ? 0.82 : 1) * (1 - 0.62 * low), grade: tone.grade, tint: tone.tint,
         press: [[...hand.p, plate.finger * 3.3, clamp(dent.a, -0.3, 1.25) * 0.95], [palm.x, palm.y, plate.finger * 5, palm.on * 0.34]],
         lamp: [[hand.p[0], hand.p[1] - 10, 120, 1.5 * Math.max(0, touch)], [palm.x, palm.y - 14, 200, palm.on * (0.66 + 0.66 * S.seen)]],
       });
@@ -338,6 +348,7 @@ export const noya = {
   rise: 3,
   patience: 0,
   swatches: true,
+  tomorrow: true, // 밤에 「내일은 가볍게」를 여쭙는 방
   text: () => null,
   edge: () => '#000000',
   prepare,

@@ -1,6 +1,6 @@
 // 숨을 이끄는 방의 껍데기. 커튼과 가야금과 노야가 함께 쓰는 흐름이다: 고르기 -> 손에서 지금 숨 읽기 -> 이끌기 -> 끝. 유리창은 제 흐름으로 돈다(room/own.mjs).
 // 되풀이, 손끝, 글, 소리 단추는 여기 하나뿐이고 방(rooms/)은 그림과 손의 대답과 소리만 안다. 시계는 세션 셈(core/session-engine.mjs)이 갖는다.
-import { PROTOCOLS, SESSION_STATUS, UI_COPY, at, turnAt, turns } from '../core/index.mjs';
+import { LIGHT_COPY, PROTOCOLS, SESSION_STATUS, UI_COPY, at, turnAt, turns } from '../core/index.mjs';
 import { curtain } from '../rooms/curtain.mjs';
 import { strings } from '../rooms/strings.mjs';
 import { noya } from '../rooms/noya.mjs';
@@ -12,6 +12,7 @@ import { createWords } from './words.mjs';
 import { Ear } from './ear.mjs';
 import { Pace } from './pace.mjs';
 import { mountEnd } from './end.mjs';
+import { mountTomorrow } from './tomorrow.mjs';
 
 const KINDS = { curtain, strings, noya };
 const VIEW = { pick: 'room', learn: 'room', lead: 'session', end: 'done' };
@@ -32,6 +33,14 @@ export function createShell(app) {
   const words = createWords($('say'));
   const ear = new Ear($('mute'));
   const end = mountEnd(app);
+  const tomorrow = mountTomorrow(app, {
+    asks: () => { const hour = new Date().getHours(); return Boolean(kind.tomorrow) && (S.scene === 'sleep' || hour >= 18 || hour < 4); },
+    answer([head, tail], on) {
+      app.device.buzz(on ? [14, 70, 9] : 8);
+      say(head, tail, 5);
+      stir().then(() => room?.lamp?.(on));
+    },
+  });
   const pictures = new Map(); // 고르는 칸의 그림은 한 번만 비춰 본다
 
   /** 지금의 방. t는 방에 든 뒤의 초, u는 이끌기 시작한 뒤의 초 */
@@ -54,12 +63,14 @@ export function createShell(app) {
   let beat = 0;
   let frames = 0;
   let hummed = 0;
+  let steady = []; // 잠깐 띄운 글이 물러나면 돌아올 글
 
   const fresh = () => ({
     step: 'pick', scene: PROTOCOLS[0].id, t: 0, air: 0, since: 0, rise: 0, dawn: 0, dusk: 0,
     breath: 0.1, seen: 0.1, rising: true, flow: 0.3, k: 0, round: 0,
     b: null, u: 0, far: 0, phase: -1, turn: 0, sung: 0, left: -1,
     going: 0, hold: 0, eyes: 0, awake: 0, hush: 0, touched: 0, deaf: 0, paused: false, flat: false,
+    only: false, // 방 하나만 놓은 날. 장면과 길이를 고르게 하지 않는다
   });
   Object.assign(S, fresh());
 
@@ -73,6 +84,11 @@ export function createShell(app) {
   function say(head = '', tail = '', sec = 0, quick = false) {
     words.say(head, tail, quick);
     S.hush = sec ? S.t + sec : 0;
+  }
+  /** 그 단계에 머무는 동안 서 있을 글 */
+  function stay(...lines) {
+    steady = lines;
+    say(...lines);
   }
   /** 소리가 아직 열리지 않은 휴대폰에는 톡 건드려 보라고 알린다. 몇 번 이끌어도 안 열리면 더 조르지 않는다 */
   const hint = (tail) => (S.deaf > 0 && S.deaf < 6 && silent() ? TAP : tail);
@@ -99,6 +115,7 @@ export function createShell(app) {
     get dawn() { return S.t < S.dawn; }, // 첫 화면의 아침 빛에서 고른 장면의 빛으로 천천히 넘어가는 동안
     get voice() { return sound.on && !sound.resting ? sound.room : null; },
     get silent() { return silent(); },
+    get low() { return tomorrow.on; }, // 내일은 가볍게를 눌러 등을 낮췄다
   };
 
   // ---------------------------------------------------------------- 단계
@@ -115,6 +132,7 @@ export function createShell(app) {
     S.since = S.t;
     S.awake = 0;
     S.paused = false;
+    steady = [];
     name(false);
     root.dataset.step = step;
     if (S.flat && !canvas) hangStill(true);
@@ -130,7 +148,7 @@ export function createShell(app) {
     sound.room?.flush();
     sound.engage(false);
     if (document.hidden) sound.rest(0); else sound.rest(REST_MS.pick);
-    if (S.flat) say('소리와 글로 이끌어 드릴게요', '이 기기에서는 움직이는 그림을 그릴 수 없어요. 화면을 누르면 시작합니다'); else say(...kind.words.pick);
+    if (S.flat) stay('소리와 글로 이끌어 드릴게요', '이 기기에서는 움직이는 그림을 그릴 수 없어요. 화면을 누르면 시작합니다'); else stay(...kind.words.pick);
     label();
   }
 
@@ -171,10 +189,11 @@ export function createShell(app) {
     go('end');
     S.b = null;
     const [x, y] = [r.first, r.last];
-    say(r.completed ? kind.words.done : kind.words.half, y - x > 0.25
+    stay(r.completed ? kind.words.done : kind.words.half, y - x > 0.25
       ? `숨이 <span class="num">${x.toFixed(1)}</span>초에서 <b><span class="num">${y.toFixed(1)}</span>초</b>로 길어졌습니다`
       : `<b><span class="num">${y.toFixed(1)}</span>초</b> 숨을 고르게 이어 갔습니다`);
-    end.open(state, kind.id);
+    end.open(state);
+    tomorrow.sync();
     // 밤의 전환은 잦아든 채로 끝난다. 잠든 손님을 끝 음으로 깨우지 않는다
     if (protocol.fades && r.completed) { sound.rest(0); return; }
     const mine = visit;
@@ -208,10 +227,16 @@ export function createShell(app) {
     prompt();
   }
 
+  /** 고르는 화면으로 물러난다. 쉬는 사이에 날이나 때가 바뀌었을 수 있다 */
+  function retreat() {
+    pick();
+    queueMicrotask(app.turn);
+  }
+
   /** 뒤로 가기. 이끄는 중이면 숨을 마치고(30초를 넘겼으면 기록에 남는다) 고르는 화면으로 간다 */
   function back() {
     if (S.step === 'pick') return false;
-    pick();
+    retreat();
     session.stop();
     session.reset();
     return true;
@@ -221,7 +246,7 @@ export function createShell(app) {
   function render(state) {
     if (!room || S.step !== 'lead') return;
     if (state.status === SESSION_STATUS.COMPLETED) close(state);
-    else if (state.status === SESSION_STATUS.IDLE) pick();
+    else if (state.status === SESSION_STATUS.IDLE) retreat();
     else if ((state.status === SESSION_STATUS.PAUSED) !== S.paused) halt(!S.paused);
   }
 
@@ -237,8 +262,9 @@ export function createShell(app) {
   /** 지금 고른 장면과 길이를 글과 칸과 글자 빛깔에 비춘다 */
   function label() {
     const { protocol, chosenSec } = session.getState();
-    put($('name'), protocol.cardTitle);
-    put($('when'), protocol.cardFeeling);
+    put($('name'), S.only ? LIGHT_COPY.title : protocol.cardTitle);
+    put($('when'), S.only ? LIGHT_COPY.why : protocol.cardFeeling);
+    tomorrow.sync();
     const len = $('len');
     const key = protocol.durationsSec.join();
     if (len.dataset.of !== key) {
@@ -408,7 +434,7 @@ export function createShell(app) {
     if (S.t > S.eyes) S.eyes = 0;
     room.swell?.(dt); // 소리의 크기는 그림을 못 그리는 기기에서도 숨을 따라간다
     if (!S.flat) room.step(dt);
-    if (S.hush && S.t > S.hush) { S.hush = 0; if (S.step === 'lead' && S.t >= S.hold) prompt(); else words.say(); }
+    if (S.hush && S.t > S.hush) { S.hush = 0; if (S.step === 'lead' && S.t >= S.hold) prompt(); else words.say(...steady); }
   }
 
   /** 한 장을 그린다 */
@@ -577,7 +603,7 @@ export function createShell(app) {
    * 그 다음에는 자라는 그림이 먼저 움직이게 두고, 무거운 일은 그 뒤에서 잘게 나눠 한다.
    * grown은 첫 화면의 그림이 자라며 들어올 때다. 그 그림이 아침 빛이라 같은 빛에서 시작해 고른 장면으로 넘어간다
    */
-  async function enter(id, { scene, length = null, grown = false } = {}) {
+  async function enter(id, { scene, length = null, grown = false, only = false } = {}) {
     sound.open();
     drop();
     const mine = visit;
@@ -587,11 +613,14 @@ export function createShell(app) {
     session.reset();
     session.selectMode(scene, length);
     const { protocol, mix: layers } = session.getState();
-    Object.assign(S, fresh(), { scene, rise: grown ? 1 : 0, dawn: grown ? 2.6 : 0, dusk: grown && kind.text('focus') && !kind.text(scene) ? 1.2 : 0 });
+    Object.assign(S, fresh(), { scene, only, rise: grown ? 1 : 0, dawn: grown ? 2.6 : 0, dusk: grown && kind.text('focus') && !kind.text(scene) ? 1.2 : 0 });
     root.dataset.room = id;
+    root.dataset.only = String(only);
+    $('others').hidden = !only;
+    tomorrow.sync();
     room = kind.make(host);
     ear.shape(kind.ear);
-    $('pick').setAttribute('aria-label', kind.picking);
+    $('pick').setAttribute('aria-label', only ? LIGHT_COPY.title : kind.picking);
     $('begin').textContent = kind.begin;
     words.say();
     go('pick');
@@ -734,6 +763,7 @@ export function createShell(app) {
   stage.addEventListener('click', () => { if (ready) stir(); });
 
   $('begin').addEventListener('click', begin);
+  $('others').addEventListener('click', () => app.goHome());
   $('stop').addEventListener('click', finish);
   $('pause').addEventListener('click', () => session.togglePause());
   $('mute').addEventListener('click', () => app.mute(!sound.muted));
@@ -795,12 +825,14 @@ export function createShell(app) {
       if (!room) return;
       if (yes) { before = now() / 1000 - 0.016; if (S.step !== 'lead') stir(); } else if (S.step !== 'lead') sound.rest(S.step === 'end' ? 3000 : 0);
     },
+    /** 때가 바뀌었거나 다른 탭에서 내일을 골랐다 */
+    turn() { if (room) tomorrow.sync(); },
     muted(on) { ear.mute(on); if (S.step === 'lead') prompt(); },
     /** 견본 끝 화면(주소의 view=done). 기록에는 남지 않는다 */
     sample() {
       const state = session.getState();
       const { goal } = state.protocol;
-      close({ ...state, lastResult: { completed: true, recorded: true, first: 4.6, last: goal.inn + goal.out, firstBreath: { inn: 2.1, out: 2.5 }, lastBreath: { ...goal } } });
+      close({ ...state, lastResult: { completed: true, first: 4.6, last: goal.inn + goal.out, firstBreath: { inn: 2.1, out: 2.5 }, lastBreath: { ...goal } } });
     },
     get kind() { return kind; },
     get room() { return room; },

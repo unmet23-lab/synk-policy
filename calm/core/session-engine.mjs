@@ -3,7 +3,7 @@
 // 스스로 되풀이하지 않는다. 화면이 그림을 그릴 때마다, 화면이 꺼져 있으면 1초에 한 번 tick()을 부른다.
 import { DEFAULT_PROTOCOL_ID, PROTOCOLS, getCurrentNsdrGuide, getProtocol } from './protocols.mjs';
 import { FIRST, at, fadeAt, plan, wholeBreaths } from './course.mjs';
-import { dominantLayerOf, sanitizeMix } from './sound-engine.mjs';
+import { sanitizeMix } from './sound-engine.mjs';
 
 export const SESSION_STATUS = Object.freeze({
   IDLE: 'idle',
@@ -106,7 +106,8 @@ export function createSessionEngine({
   }
 
   function finish(whole) {
-    const completedSec = clamp(clock(), 0, total());
+    const t = clock();
+    const completedSec = clamp(t, 0, total());
     const done = wholeBreaths(course, completedSec);
     const from = natural ? { inn: natural.period * natural.share, out: natural.period * (1 - natural.share) } : course.list[0];
     const to = done.at(-1) || course.list[0];
@@ -121,14 +122,10 @@ export function createSessionEngine({
       completed: whole,
       first: span(from),
       last: span(to),
-      dominantLayer: dominantLayerOf(mix.layers),
     };
-    const entry = call(storage, 'recordSession', result);
+    call(storage, 'recordSession', { ...result, lateSec: t - completedSec }); // 잠든 휴대폰은 숨이 끝난 것을 아침에야 센다
     lastResult = {
       ...result,
-      id: entry?.id ?? null,
-      recorded: Boolean(entry),
-      rating: null,
       firstBreath: { inn: from.inn, out: from.out },
       lastBreath: { inn: to.inn, out: to.out },
     };
@@ -233,16 +230,6 @@ export function createSessionEngine({
       nsdrEnabled = Boolean(enabled);
       return emit();
     },
-
-    /** 끝 화면에서 고른 답. 기록된 숨에만 붙고, 저장된 답만 남는다 */
-    rateLastSession(rating) {
-      if (!lastResult?.recorded || !isNum(rating) || rating < 1 || rating > 5) return snapshot();
-      const entry = call(storage, 'rateSession', lastResult.id, rating);
-      if (entry) lastResult = { ...lastResult, rating: entry.rating };
-      return emit();
-    },
-
-    getAnalytics: () => call(storage, 'getAnalytics') || { weeklyMinutes: 0, avgRating: null, ratedCount: 0, last7Days: [], bestCombo: null, recent: [] },
 
     getPresets: () => call(storage, 'getPresets') || [],
 

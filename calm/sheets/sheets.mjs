@@ -28,7 +28,7 @@ const call = ([number, name]) => `<a class="call" href="tel:${number}"><b class=
 export const sheetsMarkup = () => `
   <div class="scrim" id="drawerScrim" hidden></div>
   ${sheet('soundDrawer', UX_COPY.soundSpace, `<div class="sheet-body">${soundBody()}</div>`)}
-  ${sheet('recordsDrawer', UX_COPY.records, reading('recordsDrawer', 'recordsDrawerBody'))}
+  ${sheet('recordsDrawer', UX_COPY.records, reading('recordsDrawer', 'recordsDrawerBody'), `<p class="sheet-foot">${esc(UX_COPY.weekKept)}</p>`)}
   ${sheet('scienceModal', UI_COPY.scienceButton, reading('scienceModal', 'scienceBody'), `<p class="sheet-foot">${esc(UX_COPY.scienceFooter)}</p>`)}
   ${sheet('nearSheet', NEAR_COPY.title, `<div class="sheet-body">${NEAR_COPY.calls.map(call).join('')}<p class="part-hint">${esc(NEAR_COPY.always)}<br />${esc(NEAR_COPY.limit)}</p></div>`)}`;
 
@@ -48,8 +48,12 @@ export function mountSheets(app) {
     show, close,
     sync(state) {
       if (open === 'sound') sound.sync(state);
-      if (open === 'records' && state.lastResult) records.render(); // 기록을 펴 둔 사이에 숨이 끝났다
+      if (state.lastResult) api.turn(); // 기록을 펴 둔 사이에 숨이 끝났다
     },
+    /** 펴 둔 기록을 지금에 맞춘다 */
+    turn() { if (open === 'records') records.sync(); },
+    /** 움직임 줄이기를 켜거나 껐다 */
+    still() { if (open === 'records') records.still(); },
     syncExpanded() {
       for (const btn of root.querySelectorAll('[data-open-sheet][aria-expanded]')) btn.setAttribute('aria-expanded', String(btn.dataset.openSheet === open));
     },
@@ -74,7 +78,7 @@ export function mountSheets(app) {
     node.style.transform = '';
     node.hidden = false;
     scrim.hidden = false;
-    if (kind === 'sound') sound.open(); else if (kind === 'records') records.render(); else if (kind === 'science') science.render(app.protocol());
+    if (kind === 'sound') sound.open(); else if (kind === 'records') records.open(); else if (kind === 'science') science.render(app.protocol());
     requestAnimationFrame(() => {
       if (open !== kind) return; // 첫 장을 그리기 전에 닫았다
       scrim.classList.add('is-open');
@@ -90,6 +94,7 @@ export function mountSheets(app) {
   function close({ restoreFocus = true, keepScrim = false } = {}) {
     if (!open) return;
     const node = nodes[open];
+    if (open === 'records') records.close();
     open = null;
     delete root.dataset.sheet;
     node.classList.remove('is-open');
@@ -101,13 +106,14 @@ export function mountSheets(app) {
     }, CLOSE_MS));
     api.syncExpanded();
     if (restoreFocus) {
-      const back = opener && document.contains(opener) && !opener.closest('[inert]') ? opener : app.view === 'done' ? app.shell.end.slider : null; // 보는 사이 숨을 다 마쳤으면 답하는 막대로 간다
+      const back = opener && document.contains(opener) && !opener.closest('[inert]') ? opener : app.view === 'done' ? $('#again') : null; // 보는 사이 숨을 다 마쳤으면 끝 화면의 첫 단추로 간다
       back?.focus({ preventScroll: true });
     }
     opener = null;
     app.paint();
     app.wake();
     app.back?.sync();
+    if (restoreFocus) queueMicrotask(app.turn); // 펴 둔 사이에 날이 바뀌었을 수 있다. 뒤로 가기로 닫았으면 그 일이 다 끝난 뒤에 본다. 그 안에서 방을 놓으면 방까지 닫힌다
   }
 
   scrim.addEventListener('click', () => close());

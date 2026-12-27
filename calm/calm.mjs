@@ -6,7 +6,7 @@
 //   sheets/ 소리, 기록, 근거, 도움 전화 시트             ui/     메뉴, 기기, 뒤로 가기
 //   qa/     시험(node qa/verify-calm.mjs)
 import {
-  PROTOCOLS, createCalmStorage, createSessionEngine, createSoundEngine, detectPlatformContext, getProtocol, getRoom, roomOfScene, sceneOfHour,
+  PROTOCOLS, createCalmStorage, createSessionEngine, createSoundEngine, detectPlatformContext, getProtocol, getRoom, lightOf, roomOfScene, sceneOfHour,
 } from './core/index.mjs';
 import { homeMarkup, mountHome } from './home/home.mjs';
 import { roomMarkup } from './room/markup.mjs';
@@ -42,19 +42,25 @@ export function mountCalm(root) {
   const session = createSessionEngine({ soundEngine: sound, storage, now, byEar: globalThis.__synkCalmClock === undefined });
   const platform = detectPlatformContext(window);
   const prefs = storage.getPrefs();
+  storage.tidy();
+  const alone = !way && !query.get('drawer') && storage.isLight(); // 방 하나만 놓아 드린다. 주소로 고른 방이나 시트가 있으면 그대로 둔다
+  let met = storage.today(); // 앱이 맞이한 날
 
-  root.className = `calm by-hand${way ? ' is-direct' : ''}`; // 방으로 바로 들어온 손님에게는 첫 화면이 스쳐 지나가지 않는다
+  root.className = `calm by-hand${way || alone ? ' is-direct' : ''}`; // 방으로 바로 들어온 손님에게는 첫 화면이 스쳐 지나가지 않는다
   root.dataset.view = 'home';
   root.dataset.step = 'pick';
   root.classList.toggle('has-fine-pointer', window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   root.innerHTML = `${homeMarkup({ platform })}${roomMarkup()}${sheetsMarkup()}`;
   const $ = (id) => root.querySelector(`#${id}`);
 
+  // 움직임 줄이기. 앱을 연 뒤에 켜도 곧바로 따른다. 크롬은 바뀐 값을 누가 먼저 읽어 가면 바뀌었다고 알려 주지 않아서, 그림마다 읽지 않고 알림이 올 때 적어 둔다
   const quiet = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let still = quiet.matches;
+  quiet.addEventListener('change', () => { still = quiet.matches; app.sheets?.still(); });
   const app = {
     root, sound, session, storage, platform, now,
     view: 'home',
-    get still() { return quiet.matches; }, // 움직임 줄이기. 앱을 연 뒤에 켜도 곧바로 따른다
+    get still() { return still; },
     fast: globalThis.__synkCalmClock !== undefined,
     protocol: () => session.getState().protocol,
     /** 장면마다 고른 길이(초). 고른 적이 없으면 그 장면에 권하는 길이 */
@@ -130,7 +136,7 @@ export function mountCalm(root) {
    * 방에 들어선다. scene과 length가 비면 손님이 이 방에서 마지막에 고른 것으로, 처음이면 하루의 때에 맞는 것으로 연다.
    * 소리는 손님이 누른 이 순간에만 열 수 있어서 껍데기가 첫 await 앞에서 소리부터 꽂는다
    */
-  app.enter = async (id, { scene = null, length = null, grow = false, bare = false, start = false } = {}) => {
+  app.enter = async (id, { scene = null, length = null, grow = false, bare = false, start = false, only = false } = {}) => {
     app.sheets.close({ restoreFocus: false });
     const room = getRoom(id);
     const cover = bare ? null : app.home.open(id, grow && app.view === 'home', shell.snap());
@@ -143,7 +149,7 @@ export function mountCalm(root) {
       own.clear();
       const kept = storage.getPrefs();
       const which = scene || kept.scene[id] || room.best || sceneOfHour(new Date().getHours());
-      opened = shell.enter(id, { scene: which, length: length ?? kept.length[which] ?? null, grown: !bare });
+      opened = shell.enter(id, { scene: which, length: length ?? kept.length[which] ?? null, grown: !bare, only });
     }
     if (!(await opened)) return false;
     await cover?.covered;
@@ -151,12 +157,44 @@ export function mountCalm(root) {
     cover?.reveal();
     if (room.own && keyed()) own.focus();
     else if (start && !room.own) shell.begin();
-    else (keyed() ? $('scenes').querySelector('[aria-checked="true"]') : $('room'))?.focus({ preventScroll: true });
+    else (keyed() ? only ? $('others') : $('scenes').querySelector('[aria-checked="true"]') : $('room'))?.focus({ preventScroll: true });
     return true;
+  };
+
+  /** 「내일은 가볍게」를 고른 다음 날. 방을 고르게 하지 않고 하나만 놓는다 */
+  const lay = () => {
+    const { room, scene, length } = lightOf(new Date().getHours());
+    root.classList.add('is-direct');
+    return app.enter(room, { scene, length, bare: true, only: true });
+  };
+  /** 새날을 처음 맞았으면 참 */
+  const dawn = () => {
+    if (met === storage.today()) return false;
+    met = storage.today();
+    return true;
+  };
+  /**
+   * 앱을 열어 둔 채 때가 바뀌었다. 화면에 돌아왔거나, 펴 둔 것을 닫았거나, 덮은 그림이 걷혔거나, 다른 탭에서 무언가를 적은 때에 부른다.
+   * 펴 둔 물결과 노야의 단추를 지금에 맞추고, 새날이면 방 하나를 놓거나 어제 놓은 방을 거둔다. 숨을 쉬는 중이거나 시트를 펴 두었으면 방은 그대로 둔다
+   */
+  app.turn = () => {
+    if (document.hidden) return;
+    if (app.view === 'session') session.tick(); // 휴대폰이 잠든 사이에 다 쉰 숨은 여기서 끝난다
+    storage.tidy();
+    app.sheets.turn();
+    if (app.view === 'session' || own.active) return;
+    shell.turn();
+    if (app.sheets.open || app.home.covered || (app.view === 'room' && shell.S.step !== 'pick')) return;
+    const only = app.view !== 'home' && shell.S.only;
+    const light = storage.isLight();
+    const other = app.view === 'room' && only && light && lightOf(new Date().getHours()).room !== root.dataset.room; // 낮의 방을 놓아 둔 채 밤이 되었다
+    if (!dawn() && !other) return;
+    if (light) { app.menus.hide(); lay(); } else if (only) app.goHome();
   };
 
   app.goHome = () => {
     if (app.view === 'home') return;
+    if (dawn() && storage.isLight()) { lay(); return; } // 화면을 켜 둔 채 새날이 되었다
     const { step } = shell.S;
     app.sheets.close({ restoreFocus: false });
     app.setView('home');
@@ -168,12 +206,12 @@ export function mountCalm(root) {
   /** 한 단계 되돌아간다. 숨을 쉬는 중이거나 끝 화면이면 그 방의 고르는 화면으로, 고르는 화면이면 첫 화면으로. to가 0이면 어디서든 첫 화면까지 */
   app.goBack = (to = 1) => { if (app.view !== 'home' && (!shell.back() || !to)) app.goHome(); };
 
-  /** 저장한 소리를 고르면 섞은 소리가 바뀐다. 아직 숨을 시작하지 않았으면 그 장면으로도 간다. 숨을 이끌지 않는 방에서는 화음과 이어폰 주파수만 그 장면의 것이 된다 */
+  /** 저장한 소리를 고르면 섞은 소리가 바뀐다. 아직 숨을 시작하지 않았으면 그 장면으로도 간다. 방 하나만 놓은 날에는 고르는 칸이 없으니 장면과 길이는 그대로 둔다. 숨을 이끌지 않는 방에서는 화음과 이어폰 주파수만 그 장면의 것이 된다 */
   app.applyPreset = (preset) => {
     session.applyPreset(preset);
     if (app.view === 'home') app.enter(roomOfScene(preset.protocolId), { scene: preset.protocolId });
     else if (own.active) session.selectMode(preset.protocolId);
-    else shell.choose(preset.protocolId);
+    else if (!shell.S.only) shell.choose(preset.protocolId);
   };
   app.mute = (on) => {
     sound.mute(on);
@@ -245,11 +283,11 @@ export function mountCalm(root) {
   // 크롬은 손끝으로 빠르게 쓸고 나면 화면이 아직 미끄러지는 줄 알고, 그사이(길게는 1초) 누른 단추를 삼킨다. 쓰는 움직임을 막으면 미끄러지지 않는다.
   // 시트에서는 한 손가락만 막고, 글은 한 화면에 다 들어갈 때만 막는다. 두 손가락으로 키워 보거나 밀 글이 있는데 막으면 커지지도 밀리지도 않는다. 아이폰은 손길을 막으면 왼쪽 끝을 밀어 뒤로 갈 수 없으니 그대로 둔다
   if (!CSS.supports('-webkit-touch-callout', 'none')) {
-    const still = (e) => { if (e.cancelable) e.preventDefault(); };
+    const hold = (e) => { if (e.cancelable) e.preventDefault(); };
     const one = (e) => e.touches.length < 2 && !(window.visualViewport?.scale > 1.01);
-    $('stage').addEventListener('touchmove', still, { passive: false });
-    for (const at of root.querySelectorAll('.sheet-head')) at.addEventListener('touchmove', (e) => { if (one(e)) still(e); }, { passive: false });
-    for (const at of root.querySelectorAll('.sheet-body')) at.addEventListener('touchmove', (e) => { if (one(e) && at.scrollHeight - at.clientHeight < 2 && !e.target.closest('input')) still(e); }, { passive: false });
+    $('stage').addEventListener('touchmove', hold, { passive: false });
+    for (const at of root.querySelectorAll('.sheet-head')) at.addEventListener('touchmove', (e) => { if (one(e)) hold(e); }, { passive: false });
+    for (const at of root.querySelectorAll('.sheet-body')) at.addEventListener('touchmove', (e) => { if (one(e) && at.scrollHeight - at.clientHeight < 2 && !e.target.closest('input')) hold(e); }, { passive: false });
   }
 
   // 화면이 꺼지거나 다른 앱에 가 있어도 시작한 숨은 소리로 이어진다. 그림이 멈춰 숨을 세는 이가 없으니 1초에 한 번 맞추고, 시간이 다 되면 그때 끝낸다
@@ -260,7 +298,9 @@ export function mountCalm(root) {
     shell.seen(!document.hidden);
     own.seen(!document.hidden);
     if (document.hidden) shell.unseen();
+    app.turn();
   });
+  window.addEventListener('storage', app.turn);
 
   // ---------------------------------------------------------------- 키보드
   window.addEventListener('keydown', (e) => {
@@ -276,14 +316,14 @@ export function mountCalm(root) {
   $('room').setAttribute('aria-hidden', 'true');
   app.paint(BLACK);
   app.home.dress();
-  const direct = way ? app.enter(way, { scene, bare: true, start: wanted === 'session' }).then((ok) => { if (ok && wanted === 'done' && !own.active) shell.sample(); return ok; }) : null;
+  const direct = way ? app.enter(way, { scene, bare: true, start: wanted === 'session' }).then((ok) => { if (ok && wanted === 'done' && !own.active) shell.sample(); return ok; }) : alone ? lay() : null;
   if (query.get('drawer')) Promise.resolve(direct).then((ok) => { if (ok !== false) app.sheets.show(query.get('drawer')); }); // 여는 사이에 나간 방의 시트는 열지 않는다
   app.back = createBack(app);
 
   window.__synkCalmDebug = {
     app, session, sound, storage, shell, own,
     getView: () => app.view, getStep: () => shell.S.step, getOpenDrawer: () => app.sheets.open, isMenuOpen: () => Boolean(app.menus.open),
-    getState: () => session.getState(), getTelemetry: () => sound.getTelemetry(), getAnalytics: () => session.getAnalytics(), getPresets: () => session.getPresets(),
+    getState: () => session.getState(), getTelemetry: () => sound.getTelemetry(), getPresets: () => session.getPresets(),
     getFrameCount: () => shell.frames,
   };
   return { destroy() { clearInterval(unseen); clearTimeout(priming); app.device.letSleep(); own.clear(); shell.destroy(); session.destroy(); sound.destroy(); } };

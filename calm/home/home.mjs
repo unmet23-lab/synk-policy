@@ -1,5 +1,6 @@
 // 첫 화면. 방 하나에 놓인 커튼, 서린 창, 가야금, 고양이가 저마다 그 방의 문이다.
 // 커튼을 누르면 자락이 끝까지 드리우고, 창을 누르면 커튼과 나무가 물러나며 창이 화면 가득 넓어지고, 가야금과 고양이는 놓인 자리에서 다가온다. 그 사이에 진짜 방이 뒤에서 열린다.
+import { UX_COPY } from '../core/index.mjs';
 import { ASSETS, ICON, esc } from '../ui/dom.mjs';
 import { WIDE, hang, readView, seatInFilm, seats } from '../rooms/seats.mjs';
 
@@ -31,7 +32,7 @@ export function homeMarkup({ platform }) {
     <div class="scene" aria-hidden="true"><div class="glass"><div class="mist">${video(frost)}</div><i class="dim"></i></div><div class="dark">${video(strings)}<i class="fade"></i></div>${video(curtain)}<i class="shade"></i>${video(noya)}</div>
     <header class="bar">
       ${back ? `<a class="mark" href="${esc(platform.backHref)}" aria-label="${esc(platform.backLabel)}으로 돌아가기">${ICON.back}${mark}</a>` : `<span class="mark">${mark}</span>`}
-      <button type="button" class="key" id="recordsBtn" data-open-sheet="records" aria-expanded="false"><span data-label="기록">기록</span></button>
+      <button type="button" class="key" id="recordsBtn" data-open-sheet="records" aria-expanded="false"><span data-label="${UX_COPY.records}">${UX_COPY.records}</span></button>
     </header>
     <h1><span>무엇으로 숨을</span> <span>고를까요</span></h1>
     <nav aria-label="방 고르기">${WAYS.map((w) => `<button type="button" class="way ${w.id}" data-room="${w.id}"><span><strong>${w.sense}</strong><em><span>${w.what[0]}</span> <span>${w.what[1]}${ARROW}</span></em></span></button>`).join('')}</nav>
@@ -237,7 +238,7 @@ export function mountHome(app) {
     moves.push(rise);
     if (back) for (const move of [...moves, ...along]) move.currentTime = ms;
     const settled = (list) => Promise.allSettled(list.map((move) => move.finished));
-    const free = () => { if (cover === mine) { cover = null; root.classList.remove('is-covering', 'is-leaving'); } };
+    const free = () => { if (cover !== mine) return; cover = null; root.classList.remove('is-covering', 'is-leaving'); queueMicrotask(app.turn); };
     let path = grow && !app.still; // 되짚을 길이 있는지
     let leaving = false;
     const mine = {

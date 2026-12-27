@@ -54,21 +54,14 @@
 :where(.calm:not(.by-hand)) .fader:has(:focus-visible) :is(.fader-name, .fader-val) { font-weight: 800; }
 .part > .part-title + .fader { margin-top: -6px; }
 
-/* ------------------------------------------------------------------ 이레의 언덕 */
-.week { position: relative; height: 176px; margin: 10px 0 8px; }
-.week svg { position: absolute; left: 0; right: 0; top: 34px; width: 100%; height: 112px; overflow: visible; }
-.week path { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.week-day { position: absolute; top: 0; bottom: 0; width: calc(100% / 7); text-align: center; }
-.week-day:nth-of-type(1) { left: 0; }
-.week-day:nth-of-type(2) { left: calc(100% / 7); }
-.week-day:nth-of-type(3) { left: calc(200% / 7); }
-.week-day:nth-of-type(4) { left: calc(300% / 7); }
-.week-day:nth-of-type(5) { left: calc(400% / 7); }
-.week-day:nth-of-type(6) { left: calc(500% / 7); }
-.week-day:nth-of-type(7) { left: calc(600% / 7); }
-.week-day b { position: absolute; left: 0; right: 0; top: calc(34px + 112px * (1 - var(--up)) - 28px); font-size: 15px; font-weight: 600; line-height: 20px; }
-.week-day i { position: absolute; left: 0; right: 0; bottom: 0; font: 500 14px/20px var(--kr); font-style: normal; letter-spacing: -0.045em; color: var(--ink-2); }
-.is-today i { font-weight: 800; color: #fff; }
+/* ------------------------------------------------------------------ 지난 일주일의 물결. 먼 날은 작고 가까운 날은 크다 */
+#recordsDrawer .sheet-body { display: flex; flex-direction: column; padding-bottom: 0; }
+.week { flex: 1 0 auto; position: relative; min-height: clamp(250px, 56vh, 520px); margin: 6px calc(var(--pad) * -1) 0; touch-action: pan-y pinch-zoom; }
+.week canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.week li { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--y) * 100%); display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: calc(7px + 5px * var(--near)); font-size: calc(14px + 4px * var(--near)); line-height: 1.2; color: var(--ink-3); transform: translateY(-100%); }
+.week li b { font-weight: 350; }
+.week .is-rested { color: #fff; }
+.week .is-rested b { font-weight: 700; }
 
 /* ------------------------------------------------------------------ 저장한 소리 */
 .preset-form { display: flex; gap: 8px; }
@@ -84,22 +77,6 @@
 :where(.calm:not(.by-hand)) .preset-go:focus-visible .preset-name { font-weight: 800; }
 .preset-del { margin-right: -13px; color: var(--ink-2); }
 .preset-del svg { width: 20px; height: 20px; }
-
-/* ------------------------------------------------------------------ 기록 */
-.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 8px 0 30px; }
-.figure { display: grid; gap: 10px; }
-.figure .part-title { color: var(--ink-2); font-weight: 500; font-size: 15px; }
-.figure-num { font: 700 58px/0.95 var(--num); letter-spacing: -0.055em; }
-.figure-num small { margin-left: 5px; font: 500 18px/1 var(--kr); letter-spacing: -0.02em; color: var(--ink-2); }
-.figure-num .is-alone { margin: 0; font: 300 30px/1.6 var(--kr); color: #fff; letter-spacing: -0.05em; }
-.week-title { margin-bottom: 2px; }
-.logs { display: grid; }
-.log { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 16px; padding: 12px 0; border-top: 1px solid var(--rule); }
-.log:first-child { border-top: 0; padding-top: 0; }
-.log-name { font: 600 16px/1.4 var(--kr); }
-.log-rate { grid-column: 2; grid-row: 1 / span 2; align-self: center; font: 500 15px/1.4 var(--kr); }
-.log .part-hint { font-variant-numeric: tabular-nums; }
-.part-say b { font-weight: 750; }
 
 /* ------------------------------------------------------------------ 근거 */
 .science-scene { margin-bottom: 14px; font: 300 40px/1.12 var(--kr); letter-spacing: -0.055em; }

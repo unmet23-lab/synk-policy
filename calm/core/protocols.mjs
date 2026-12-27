@@ -44,14 +44,6 @@ export function getCurrentNsdrGuide(elapsedSec = 0) {
   return NSDR_GUIDES[idx];
 }
 
-export const RATING_LABELS = deepFreeze({
-  1: '아직 묵직함',
-  2: '조금 풀림',
-  3: '한결 편함',
-  4: '차분해짐',
-  5: '맑고 가벼움',
-});
-
 // goal은 닿을 숨(초). 지금 숨에서 출발해 한 번에 10분의 1씩 늘려 간다(core/course.mjs).
 // audioPreset은 손님이 켜는 곁 소리(깊은 폭포 저음, 따뜻한 화음, 이어폰 입체 주파수)의 높이와 떨림이다.
 export const PROTOCOLS = deepFreeze([
@@ -132,6 +124,10 @@ export function sceneOfHour(hour) {
   if (hour < 12) return 'focus';
   return hour < 17 ? 'reset' : 'recover';
 }
+/** 「내일은 가볍게」를 고른 다음 날에 놓는 방 하나. 고를 것이 없게 장면과 길이도 정해 둔다. 밤에는 자는 노야다 */
+export const LIGHT_DAY = deepFreeze({ room: 'curtain', scene: 'reset', length: 180 });
+export const LIGHT_NIGHT = deepFreeze({ room: 'noya', scene: 'sleep', length: 300 });
+export const lightOf = (hour) => (sceneOfHour(hour) === 'sleep' ? LIGHT_NIGHT : LIGHT_DAY);
 /** 그 장면에 권하는 방 */
 export const roomOfScene = (id) => ({ focus: 'strings', sleep: 'noya' }[id] || 'curtain');
 
@@ -142,12 +138,11 @@ export const UI_COPY = deepFreeze({
   binauralLabel: '이어폰 입체 주파수',
   binauralHint: '이어폰 착용 시 좌우 귀에 미세한 주파수 차이를 더합니다',
   scienceButton: '작동 원리와 논문 근거',
-  minutesUnit: '분',
 });
 
 export const UX_COPY = deepFreeze({
   soundSpace: '사운드 공간',
-  records: '회복 기록',
+  records: '지난 일주일',
   presets: '저장한 소리',
   nsdrGuide: '신체 이완 안내',
   nsdrHint: '넷째 숨부터 40초마다 힘을 뺄 곳을 글로 알려 드립니다',
@@ -157,14 +152,22 @@ export const UX_COPY = deepFreeze({
   presetEmpty: '저장한 소리 조합이 아직 없습니다.',
   presetFailed: '이 브라우저에 저장하지 못했습니다.',
   soundCredit: '가야금 소리는 국립국악원이 공공누리 제1유형으로 나눈 산조가야금 녹음(국악기 디지털 음원, 2018)을 다듬어 썼습니다. www.gugak.go.kr',
-  doneQuestion: '지금 머리가 얼마나 차분해졌나요',
-  bestComboLabel: '가장 잘 맞은 조합',
-  bestComboEmpty: '30초 넘게 숨을 이어 간 뒤 끝 화면에서 답을 고르면, 평균이 가장 높은 장면과 방이 여기에 남습니다.',
-  weeklyMinutesLabel: '이번 주 회복 시간',
-  avgCalmLabel: '평균 안정감',
-  recent7DaysLabel: '최근 7일 회복 시간',
-  recentHistoryLabel: '최근 기록',
+  weekRested: '쉰 날의 물결은 잔잔해요',
+  weekEmpty: '30초 넘게 숨을 쉬면 그날의 물결이 놓여요',
+  weekKept: '날짜와 방 이름만 이 기기에 남아요',
   scienceFooter: '위 논문들은 장면 설계에 참고한 외부 연구이며, SYNK Calm 자체를 시험한 것이 아닙니다.',
+});
+
+/** 내일은 가볍게. 밤에 자는 노야 곁에서 누르는 말과, 다음 날 방 하나만 놓인 화면의 말 */
+export const LIGHT_COPY = deepFreeze({
+  ask: '내일은 가볍게',
+  again: '내일도 가볍게', // 오늘이 그날일 때
+  yes: ['내일은 하나만 놓아 둘게요', '고르지 않고 바로 쉬시면 돼요'],
+  no: ['내일도 방을 고르실 수 있어요'],
+  failed: ['내일까지 기억하지 못해요', '이 브라우저가 저장을 막고 있어요'],
+  title: '오늘은 가볍게',
+  why: '말씀하신 대로 하나만 놓아 두었어요',
+  others: '다른 방 보기',
 });
 
 /** 많이 힘든 손님에게 보이는 도움 전화. 두 곳 모두 하루 내내 받는다 */

@@ -66,15 +66,16 @@ export const seats = {
     const play = step === 'learn' || step === 'lead';
     if (phone) {
       const short = h < 740;
-      const pick = w >= 700 ? [204, 214] : short ? [122, w < 300 ? 178 : 156] : [186, 184]; // 태블릿은 글이 크고, 접는 휴대폰의 바깥 화면은 글이 석 줄이다
+      const slim = w < 300 ? 38 : w < 370 ? 20 : 0; // 좁은 화면에서는 장면의 글이 두 줄이 된다
+      const pick = w >= 700 ? [204, 214] : short ? [122, 186 + slim] : [172, 202 + slim]; // 태블릿은 글이 크다
       const [head, foot] = step === 'pick' ? pick : step === 'end' ? (short ? [222, 166] : [294, 190]) : (short ? [70, 40] : [150, 78]);
       const s = Math.min(w / wide * (play ? 1.1 : 1), (h - head - foot - sb) / tall);
       return [Math.max(w - wide * s, 24 - plate.left * s), h - foot - sb - plate.floor * s, s];
     }
     const full = Math.min(w / wide, h * 0.84 / tall);
     if (play) return [w - wide * full * 1.05, h * 0.985 - plate.floor * full * 1.05, full * 1.05];
-    // 글과 단추는 왼쪽 아래에 있다(styles/room.css의 .pick, .ask). 좁은 창에서는 몸이 거기에 걸리지 않게 작아지고, 펼친 접이폰처럼 네모에 가까운 창에서는 옆보다 넓은 그 위로 올라간다
-    const [side, head, foot] = h < 560 ? [28, 96, 146] : [48, 150, 216];
+    // 글과 단추는 왼쪽 아래에 있다(styles/room.css의 .pick, .end). 좁은 창에서는 몸이 거기에 걸리지 않게 작아지고, 펼친 접이폰처럼 네모에 가까운 창에서는 옆보다 넓은 그 위로 올라간다
+    const [side, head, foot] = h < 560 ? [28, 96, w < 560 ? 168 : 146] : [48, 150, 216];
     const beside = (w - side - clamp(w * 0.235, 296, 372) - 18) / (wide - plate.left);
     const above = step === 'pick' ? Math.min(w / wide, (h - head - foot) / tall) : 0;
     const up = above > beside;
