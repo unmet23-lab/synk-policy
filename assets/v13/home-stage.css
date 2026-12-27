@@ -1,0 +1,281 @@
+/* synk.im 홈(/, /en/) 전용. 한 화면에서 장면 넷이 저절로 넘어가고, 크게 누르는 것은 아래 이름 셋뿐이다 */
+@font-face{font-family:'SYNK Sans';src:url(/assets/v13/fonts/SUIT.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url(/assets/v13/fonts/InterTight-Variable.woff2) format('woff2');font-weight:100 900;font-display:swap}
+/* 웹 글꼴이 오기 전이나 못 올 때 윈도우에서 대신 서는 맑은 고딕. 한글 너비를 SUIT에 맞춰 큰 문장이 화면 밖으로 나가지 않는다 */
+@font-face{font-family:'SYNK Sans Local';src:local('Malgun Gothic'),local('맑은 고딕');font-weight:100 500;size-adjust:87.4%}
+@font-face{font-family:'SYNK Sans Local';src:local('Malgun Gothic Bold'),local('맑은 고딕 Bold');font-weight:600 900;size-adjust:87.4%}
+/* 옛 아이폰(iOS 15)은 svh와 cqw를 모른다. 잣대 둘을 여기서만 갈아 끼우고, 아래에서는 --vh와 --cw로만 잰다 */
+:root{
+  --pad:48px;--logo:97px;--vh:1vh;--cw:1vw;
+  --latin:'Inter Tight','SYNK Sans','SUIT','Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --kr:'SYNK Sans','SUIT','Pretendard','SYNK Sans Local','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+}
+@supports (height:1svh){:root{--vh:1svh}}
+@supports (width:1cqw){:root{--cw:1cqw}}
+:root:lang(en){--kr:var(--latin)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--kr);color:#0a0a0a;background:#fff;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+a,button{-webkit-tap-highlight-color:rgba(127,127,127,.24)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+i{font-style:normal}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+
+/* ── 무대: 위는 장면, 아래 흰 띠는 이름 셋. --P는 장면이 서는 높이다 ── */
+.stage{--H:max(100*var(--vh),560px);--band:min(17*var(--vh),150px);--P:calc(var(--H) - var(--band));--ch:calc(var(--P)/100);
+  --text:#fff;--menu:#0a0a0a;--mark:none;
+  position:relative;height:var(--H);overflow:hidden;background:#0a0a0a}
+.scene{position:absolute;inset:0 0 auto;height:var(--P);overflow:hidden;visibility:hidden;container-type:inline-size}
+/* 첫 장면은 늘 밑에 깔려 있다. 스크립트가 없어도 보이고, 읽어 주는 화면에는 언제나 제목이 남는다 */
+.duo,.stage[data-at="1"] .ad,.stage[data-at="2"] .office,.stage[data-at="3"] .hall{visibility:visible}
+.scene img,.scene video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+/* 영상은 첫 장과 똑같은 그림 위에 얹혀 있고, 실제로 돌기 시작할 때 드러난다 */
+.scene video{opacity:0}
+.scene video.on{opacity:1}
+
+/* 장면마다 머리줄과 멈춤 단추의 색이 다르다. mw는 첫 장면에서 메뉴가 희어지는 컷이다 */
+.stage[data-at="0"].mw{--menu:#fff}
+.stage[data-at="1"]{--text:#0a0a0a;--menu:#fff;--mark:invert(1)}
+.stage[data-at="2"]{--text:#0a0a0a;--mark:invert(1)}
+.stage[data-at="3"]{--menu:#fff}
+.top{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;justify-content:space-between;height:88px;padding:0 var(--pad);font-size:calc(15px*min(1,1.15/var(--tz,1)));font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.top .logo{display:block;padding:10px 0}
+.top .logo img{display:block;width:var(--logo);height:auto;filter:var(--mark)}
+.top .what{margin:0 auto 0 28px;font-weight:400;white-space:nowrap}
+.top nav{display:flex;align-items:center;gap:32px;color:var(--menu)}
+.top nav a{padding:13px 0;white-space:nowrap}
+.top .lang{display:flex;align-items:center;gap:14px;margin-left:16px}
+.top .lang a{font-weight:400}
+.top .lang b{font-weight:700}
+.pause{position:absolute;z-index:3;right:calc(var(--pad) - 15px);bottom:calc(var(--band) + 9px);display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:#0a0a0a}
+.stage[data-at="1"] .pause,.stage[data-at="3"] .pause{color:#fff}
+.pause[hidden]{display:none}
+.pause svg{width:14px;height:14px;fill:currentColor}
+.pause .p,.stopped .pause .s{display:none}
+.stopped .pause .p{display:block}
+
+/* 화면 너비에 맞춘 큰 글자는 휴대폰 글자 크기 설정이 키운 배율(--tz, textscale.js가 잰다)로 나눠 제자리에 둔다. 본문은 키우신 만큼 커진다 */
+
+/* 0. 밤과 낮 */
+.duo{--fs:min(10.72*var(--cw),22.8*var(--ch));--foot:62px;display:grid;grid-template-columns:1fr 1fr;background:#0b0b0b}
+.half{position:relative;overflow:hidden}
+/* 그림이 오기 전에도 글이 읽히게 첫 장면과 비슷한 밝기를 먼저 깐다 */
+.night{background:#1d1e22}
+.day{--glow:rgba(255,255,255,.5);--floor:transparent;background:#a69f9c}
+/* 컷마다 자리를 따로 잡아 얼굴이 메뉴와 문장 사이에 오게 한다: 첫 컷과 q는 얼굴 하나, g는 여럿 */
+.night img,.night video{object-position:50% 100%}
+.night.q video{object-position:50% 82%}
+.night.g video{object-position:50% 12%}
+.day img,.day video{object-position:50% 60%}
+.day.q video{object-position:50% 40%}
+.day.g video{object-position:50% 0}
+/* 받침: 밤은 어둠이 짙어지고 낮은 햇빛이 번져, 메뉴와 첫 문장이 어느 컷에서도 읽힌다 */
+.half::after{content:'';position:absolute;inset:0}
+.night::after{background:linear-gradient(rgba(6,9,15,.42),transparent 120px),linear-gradient(transparent 44%,rgba(6,9,15,.4) 76%)}
+.day::after{background:linear-gradient(var(--glow),transparent 120px),linear-gradient(to top,var(--floor) calc(var(--foot) + var(--fs)*.75),transparent calc(var(--foot) + var(--fs)*1.75))}
+.mw .day{--glow:rgba(6,9,15,.42)}
+/* 넓은 창에서는 문장이 옷 위에 놓인다. 여럿이 선 컷에서만 바닥의 햇빛을 문장 높이까지 올린다 */
+@media (min-aspect-ratio:3/2){.day.g{--floor:rgba(255,255,255,.6)}}
+.say{position:absolute;inset:auto 0 var(--foot);display:grid;grid-template-columns:1fr 1fr;align-items:end;font-size:calc(var(--fs)/var(--tz,1));font-weight:700;line-height:1.02;letter-spacing:-.055em;white-space:nowrap}
+.say b,.say i{display:block}
+.say b{font-weight:inherit}
+.say i{font-weight:300;letter-spacing:-.05em}
+.say .n{justify-self:end;padding-right:.115em;color:#fff}
+.say .d{padding-left:.115em}
+.tags{position:absolute;inset:auto 0 0;height:var(--foot);display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:calc(17px*min(1,1.15/var(--tz,1)));font-weight:600;letter-spacing:-.02em}
+.tags p{display:flex;gap:12px;white-space:nowrap}
+.tags span{font-weight:400}
+.tags .n{padding-left:var(--pad);color:#fff}
+.tags .d{padding-left:calc(1.21*var(--cw))}
+
+/* 1. 광고 제작: 같은 병 하나를 두고 왼쪽은 아침, 오른쪽은 밤이다. 경계(--mid)는 병 한가운데에 선다. --W는 자르기 전의 그림 너비다 */
+.ad{background:#b7a393}
+.ad>div{--W:max(100*var(--cw),250*var(--ch));--mid:calc(74.2*var(--cw) - .142*var(--W));position:absolute;inset:0}
+.ad .pm{color:#fff;background:#0c0805;clip-path:inset(0 0 0 var(--mid))}
+.ad img,.ad video{object-position:74.2% 50%}
+.ad .name{position:absolute;left:var(--pad);top:min(15*var(--ch),104px);font-size:calc(min((69.2*var(--cw) - .206*var(--W) - var(--pad))/1.7,28*var(--ch))/var(--tz,1));font-weight:700;letter-spacing:-.06em;line-height:.99;white-space:nowrap}
+.ad .name b{display:block;font-weight:inherit;margin-left:-.045em}
+.ad .cap{position:absolute;left:calc(var(--mid) + 14px);right:calc(var(--pad) + 34px);bottom:20px;text-align:right;font-size:15px;font-weight:500;letter-spacing:-.02em;line-height:1.5}
+.ad .cap b,.ad .cap span{display:block;text-wrap:balance}
+.ad .cap b{font-weight:700}
+/* 옆으로 긴 창에서는 등불의 반사가 이 두 줄 밑까지 내려온다. 밤 쪽 바닥만 어둡게 받친다 */
+@media (min-aspect-ratio:2/1) and (min-height:561px){.ad .pm::after{content:'';position:absolute;right:0;bottom:0;width:560px;height:150px;background:radial-gradient(100% 100% at 72% 100%,rgba(26,12,2,.64) 30%,rgba(26,12,2,0))}.ad .cap{z-index:1}}
+
+/* 2. 솔리오: 사무실이 한눈에 들어온다 */
+.office{background:#a4978a}
+.office img,.office video{object-position:35% 50%}
+
+/* 3. AI 활용 강의: 스크린이 곧 제목 자리다. --fw는 강의실 그림의 너비, --sw는 스크린 너비의 100분의 1이다.
+   그림 속 흰 스크린은 위에서 --fw의 5% 자리에서 시작한다. 그 자리가 머리줄(--bar)과 닿으면 그림을 --top만큼 내린다 */
+.hall{--bar:70px;background:#070708}
+.front{--fw:max(min(100*var(--cw),205*var(--ch)),min(177.78*var(--ch),125*var(--cw)));--sw:calc(.7542*var(--fw)/100);--top:max(0px,var(--bar) - .0504*var(--fw),.6*(var(--P) - .5625*var(--fw)));position:absolute;left:50%;top:var(--top);width:var(--fw);aspect-ratio:16/9;transform:translateX(-50%)}
+/* 내린 만큼 드러나는 천장은 어둠에서 시작한다 */
+.front picture::after{content:'';position:absolute;inset:0 0 auto;height:min(99*var(--top),.05*var(--fw));background:linear-gradient(#070708,rgba(7,7,8,0))}
+/* 그림보다 넓은 창에서는 양 끝이, 정사각형에 가까운 창에서는 아래가 어둠으로 이어진다 */
+@media (max-aspect-ratio:6/5){.front picture::before{content:'';position:absolute;z-index:1;inset:auto 0 0;height:18%;background:linear-gradient(rgba(7,7,8,0),#070708)}}
+@media (min-aspect-ratio:17/10){
+  .front::before,.front::after{content:'';position:absolute;z-index:1;top:0;bottom:0;width:7%}
+  .front::before{left:-1px;background:linear-gradient(90deg,#070708,rgba(7,7,8,0))}
+  .front::after{right:-1px;background:linear-gradient(-90deg,#070708,rgba(7,7,8,0))}
+}
+.screen{position:absolute;z-index:2;left:12.29%;top:11.5%;width:75.42%;height:47.8%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(3.4*var(--sw)) calc(4.4*var(--sw)) calc(2.9*var(--sw))}
+.screen b{margin-left:-.05em;font-size:calc(19*var(--sw)/var(--tz,1));font-weight:700;letter-spacing:-.068em;line-height:.98;white-space:nowrap}
+.screen p{font-size:calc(3.1*var(--sw)/var(--tz,1));font-weight:500;letter-spacing:-.05em;line-height:1.3}
+.screen i{white-space:nowrap}
+
+/* ── 이름 셋. 지금 보이는 장면의 이름이 검게 뒤집힌다 ── */
+.doors{position:absolute;inset:auto 0 0;z-index:3;height:var(--band);display:grid;grid-template-columns:repeat(3,1fr);background:#fff}
+.doors a{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:min(20px,2.6*var(--vh)) var(--pad);border-left:1px solid #0a0a0a}
+.doors a:first-child{border-left:0}
+.doors h2{font-size:calc(min(3.5vw,62px,7.4*var(--vh))/var(--tz,1));font-weight:700;letter-spacing:-.06em;line-height:1.05;white-space:nowrap}
+.doors span{font-size:calc(15px*min(1,1.15/var(--tz,1)));font-weight:500;letter-spacing:-.02em;line-height:1.25;white-space:nowrap}
+.doors a:focus-visible{outline-offset:-9px}
+.stage:not([data-pick])[data-at="1"] .doors a:nth-child(1),.stage:not([data-pick])[data-at="2"] .doors a:nth-child(2),.stage:not([data-pick])[data-at="3"] .doors a:nth-child(3),
+.stage[data-pick="1"] .doors a:nth-child(1),.stage[data-pick="2"] .doors a:nth-child(2),.stage[data-pick="3"] .doors a:nth-child(3){background:#0a0a0a;color:#fff}
+
+/* ── 바닥 ── */
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding:26px var(--pad)}
+.foot .m{font-family:var(--latin);font-size:min(34px,(100*var(--cw) - 2*var(--pad))/5.8/var(--tz,1));font-weight:300;letter-spacing:-.05em;line-height:1.25}
+.legal{font-size:14px;line-height:1.7;letter-spacing:-.015em;text-align:right}
+.legal a{display:inline-block;margin-left:14px;font-weight:600}
+.foot .l2{display:none}
+
+/* 영어는 글자 수가 달라 크기만 따로 잡는다 */
+:lang(en) .duo{--fs:min(8.8*var(--cw),19.7*var(--ch))}
+:lang(en) .say{line-height:.98}
+:lang(en) .say .n{justify-self:start;padding:0 0 0 calc(var(--pad) - .02em)}
+:lang(en) .ad .name{font-size:calc(min((69.2*var(--cw) - .206*var(--W) - var(--pad))/4.7,28*var(--ch))/var(--tz,1));letter-spacing:-.05em}
+:lang(en) .screen b{font-size:calc(17*var(--sw)/var(--tz,1));letter-spacing:-.055em}
+:lang(en) .screen p{letter-spacing:-.02em}
+:lang(en) .doors h2{letter-spacing:-.045em}
+:lang(en) :is(.say b,.ad .name,.screen b,.doors h2){word-spacing:.09em}
+:lang(en) :is(.what,.tags,.cap,.doors span,.legal){letter-spacing:-.01em;word-spacing:.05em}
+
+/* 두 갈래로 선다. 폭 560px까지와 세로로 긴 화면(17/20까지)은 휴대폰 자리, 나머지는 컴퓨터 자리다. 펼친 폴드처럼 정사각형에 가까운 화면은 컴퓨터 자리에 선다 */
+@media (min-width:561px) and (max-width:1180px) and (min-aspect-ratio:17/20){
+  :root{--pad:32px}
+  .top nav{gap:22px}
+  .top .lang{margin-left:6px}
+  .doors span{font-size:calc(15px/var(--tz,1))}
+  .tags{font-size:calc(15px*min(1,1.15/var(--tz,1)))}
+}
+@media (min-width:561px) and (max-width:1020px) and (min-aspect-ratio:17/20){.top .what{display:none}}
+@media (max-aspect-ratio:21/20){.office img,.office video{object-position:54% 50%}}
+/* 칸이 좁거나 창이 낮으면 이름만 띠 가운데에 선다 */
+@media (min-width:561px) and (max-width:1000px) and (min-aspect-ratio:17/20),(min-width:561px) and (max-height:560px){
+  .doors a{justify-content:center}
+  .doors span{display:none}
+  .doors h2{font-size:calc(4.3vw/var(--tz,1))}
+  :lang(en) .doors h2{font-size:calc(3.9vw/var(--tz,1))}
+}
+/* 가로로 누인 휴대폰과 낮은 창. 언어는 바닥으로 내려가 메뉴가 밝은 병 위로 넘어가지 않는다 */
+@media (min-width:561px) and (max-height:560px){
+  .stage{--H:max(100*var(--vh),230px);--band:60px}
+  .top{height:56px}
+  .top .lang{display:none}
+  .foot .l2{display:block}
+  .duo{--foot:46px}
+  .day.g{--floor:rgba(255,255,255,.6)}
+  .ad .name{top:52px}
+  .ad .cap{bottom:12px;font-size:12px}
+  .office img,.office video{object-position:35% 34%}
+  .hall{--bar:48px}
+  .front{--fw:min(100*var(--cw),190*var(--ch))}
+  .front::before,.front::after{content:'';position:absolute;z-index:1;top:0;bottom:0;width:7%}
+  .front::before{left:-1px;background:linear-gradient(90deg,#070708,rgba(7,7,8,0))}
+  .front::after{right:-1px;background:linear-gradient(-90deg,#070708,rgba(7,7,8,0))}
+  .pause{bottom:calc(var(--band) + 1px)}
+  .doors h2,:lang(en) .doors h2{font-size:calc(min(3.5vw,30px)/var(--tz,1))}
+}
+@media (min-width:561px) and (max-width:860px) and (min-aspect-ratio:17/20){.top nav{gap:16px;font-size:calc(14px/var(--tz,1))}}
+@media (min-width:561px) and (max-width:760px) and (min-aspect-ratio:17/20){
+  :root{--pad:20px}
+  .top nav{gap:14px;font-size:calc(13px/var(--tz,1))}
+  .tags span{display:none}
+}
+
+/* ── 휴대폰과 세로로 긴 화면. index.html의 source와 같은 조건이다 ── */
+@media (max-width:560px),(max-aspect-ratio:17/20){
+  :root{--pad:20px;--logo:81px}
+  .stage{--H:max(100*var(--vh),400px);--band:clamp(min(192px,36*var(--vh)),27.7*var(--vh),234px)}
+  .stage[data-at="0"]{--menu:#fff}
+  .top{height:68px}
+  .top .what,.top .lang{display:none}
+  /* 글자를 키운 휴대폰에서도 메뉴는 로고와 겹치기 전까지만 커진다. 메뉴 셋의 너비는 글자 크기의 11.6배다 */
+  .top nav{--menu-gap:18px;--menu-size:14px;gap:var(--menu-gap);font-size:min(var(--menu-size),1.3*var(--menu-size)/var(--tz,1),(100*var(--cw) - 2*var(--pad) - var(--logo) - 16px - 2*var(--menu-gap))/11.6/var(--tz,1))}
+  .pause{right:5px;bottom:calc(var(--band) + 4px)}
+
+  .duo{--fs:min(20.6*var(--cw),13*var(--ch));grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .night img,.night video{object-position:50% 60%}
+  .night.q video{object-position:50% calc(90px - 38.75*var(--cw))}
+  .night.g video{object-position:50% calc(52px - 26*var(--cw))}
+  .day img,.day video{object-position:50% min(0px,var(--P)/2 - 52px - 79*var(--cw))}
+  .day.q video{object-position:50% 0}
+  .day::after{content:none}
+  .say{inset:0;grid-template-columns:1fr;grid-template-rows:1fr 1fr;padding:0 var(--pad)}
+  .say .n{justify-self:start;padding:0 0 .04em}
+  .say .d{align-self:start;padding:.02em 0 0}
+  .sw .say .d{color:#fff}
+  .tags{display:none}
+
+  /* 경계는 로고 오른쪽 끝보다 안으로 들어오지 않는다 */
+  .ad>div{--W:max(100*var(--cw),56.25*var(--ch));--mid:max(.26*var(--W) - .3*(var(--W) - 100*var(--cw)),var(--pad) + var(--logo) + 3px)}
+  .ad img,.ad video{object-position:30% 100%}
+  .ad .name{top:min(78px,17*var(--ch));font-size:calc(min(21*var(--cw),17.5*var(--ch))/var(--tz,1))}
+  .ad .name b{display:inline;margin:0}
+  .ad .cap{bottom:14px;left:calc(var(--mid) + 8px);right:calc(var(--pad) + 30px);font-size:calc(12px*min(1,1.3/var(--tz,1)))}
+
+  /* 짧은 화면일수록 넓게 찍은 판을 써서, 간판과 친구들이 반쯤 잘리는 일이 없다 */
+  .office img,.office video{object-position:71% 0}
+
+  .front{--fw:max(min(100*var(--cw),108*var(--ch)),56.25*var(--ch));--sw:calc(.8982*var(--fw)/100);--top:calc(-6.4*var(--cw));aspect-ratio:9/16}
+  .front picture::before,.front picture::after{content:none}
+  /* 천장 등이 로고와 메뉴를 지나가지 않게 덮는다 */
+  .hall::after{content:'';position:absolute;inset:0 0 auto;height:68px;background:linear-gradient(rgba(7,7,8,.96),rgba(7,7,8,.82) 64%,rgba(7,7,8,0))}
+  .screen{left:5.09%;top:15%;width:89.82%;height:37.4%;padding:calc(5*var(--sw)) calc(5.4*var(--sw)) calc(4.7*var(--sw))}
+  .screen b{font-size:calc(24.6*var(--sw)/var(--tz,1));line-height:1}
+  .screen b i{display:block}
+  .screen p{font-size:calc(5.1*var(--sw)/var(--tz,1));line-height:1.34}
+
+  .doors{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+  .doors a{flex-direction:row;align-items:center;gap:14px;padding:0 var(--pad);border-left:0;border-top:1px solid #0a0a0a}
+  .doors a:first-child{border-top:0}
+  .doors a::after{content:'';flex:none;width:10px;height:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+  .doors h2,:lang(en) .doors h2{font-size:calc(min(8vw,52px)/var(--tz,1))}
+  .doors span{display:none}
+
+  .foot{flex-direction:column;align-items:flex-start;gap:20px}
+  .legal{text-align:left}
+  .legal a{margin:0 18px 0 0;padding:5px 0}
+  .foot .l2{display:block}
+  .foot .l2 a{padding:10px 0}
+
+  :lang(en) .duo{--fs:min(15.6*var(--cw),11.8*var(--ch))}
+  :lang(en) .say .n{padding:0 0 .04em}
+  :lang(en) .ad .name{font-size:calc(14.6*var(--cw)/var(--tz,1))}
+  :lang(en) .screen b{font-size:calc(22*var(--sw)/var(--tz,1))}
+  :lang(en) .screen p{font-size:calc(4.5*var(--sw)/var(--tz,1))}
+}
+/* 솔리오 장면의 판(data-v)은 home-stage.js가 화면 비율로 고른다. 비율을 여기서 다시 재지 않는다: 휴대폰 주소창이 접힐 때 그림만 움직인다 */
+[data-v="p"] .office :is(img,video){object-position:50% 100%}
+/* 아주 긴 화면은 강의실과 사무실이 위에서부터 다 들어온다 */
+[data-v="m"] .office :is(img,video){object-position:50% 0}
+[data-v="m"] .front{--top:0px}
+[data-v="m"] .hall::after{height:90px}
+@media (max-width:380px){
+  :root{--logo:69px}
+  .top nav{--menu-gap:12px;--menu-size:13px}
+}
+/* 폭도 높이도 아주 작은 눕힌 창에서는 이름 셋이 옆으로 선다 */
+@media (max-width:560px) and (max-height:399px){
+  .stage{--H:max(100*var(--vh),230px);--band:52px}
+  .top{height:48px}
+  .ad .name{top:44px}
+  .doors{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr}
+  .doors a{justify-content:center;padding:0 8px;border-top:0;border-left:1px solid #0a0a0a}
+  .doors a:first-child{border-left:0}
+  .doors a::after{content:none}
+  .doors h2,:lang(en) .doors h2{font-size:calc(4vw/var(--tz,1))}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
