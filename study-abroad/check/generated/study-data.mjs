@@ -10,6 +10,7 @@ export const RULE_STATUS = Object.freeze(['in-force', 'announced']);
 export const LEVELS = Object.freeze(['language', 'undergraduate']);
 export const REGIONS = Object.freeze(['local', 'metro']);
 export const VISAS = Object.freeze(['D-2', 'D-4']);
+export const EDUCATIONS = Object.freeze(['highschool', 'highschool-graduated']);
 export const IMAGE_IDS = Object.freeze(['univ-a', 'univ-b', 'univ-c']);
 export const TONES = Object.freeze(['lapis', 'meadow', 'ink', 'coral']);
 import { isDay as isDate, MAX_TOPIK } from './study-shape.mjs';
@@ -31,15 +32,15 @@ const KVAC_D4 = Object.freeze({
 });
 
 export const RULES = Object.freeze([
-  { id: 'finance-d2-local', kind: 'finance', visa: 'D-2', region: 'local', won: 16000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-25' },
-  { id: 'finance-d2-metro', kind: 'finance', visa: 'D-2', region: 'metro', won: 20000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-25' },
-  { id: 'finance-d4-local', kind: 'finance', visa: 'D-4', region: 'local', won: 8000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-25' },
-  { id: 'finance-d4-metro', kind: 'finance', visa: 'D-4', region: 'metro', won: 10000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-25' },
+  { id: 'finance-d2-local', kind: 'finance', visa: 'D-2', region: 'local', won: 16000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-27' },
+  { id: 'finance-d2-metro', kind: 'finance', visa: 'D-2', region: 'metro', won: 20000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-27' },
+  { id: 'finance-d4-local', kind: 'finance', visa: 'D-4', region: 'local', won: 8000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-27' },
+  { id: 'finance-d4-metro', kind: 'finance', visa: 'D-4', region: 'metro', won: 10000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-27' },
   // 몽골에서 신청할 때 잔고 증명서를 내는 방법. 대조에는 쓰지 않고 재정 칸 아래 안내로 보인다.
   { id: 'finance-proof-mn-d2', kind: 'finance-proof', visa: 'D-2', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D2, checkedAt: '2026-12-25' },
   { id: 'finance-proof-mn-d4', kind: 'finance-proof', visa: 'D-4', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D4, checkedAt: '2026-12-25' },
   // 계획 발표: 대조에는 쓰지 않고 안내 글로만 보인다. 시행일이 정해지면 in-force 규칙으로 바꾼다.
-  { id: 'finance-topik4-waiver', kind: 'finance-waiver', topik: 4, status: 'announced', basis: '2026-10-07', source: MOJ_2026, checkedAt: '2026-12-25' }
+  { id: 'finance-topik4-waiver', kind: 'finance-waiver', topik: 4, status: 'announced', basis: '2026-10-07', source: MOJ_2026, checkedAt: '2026-12-27' }
 ].map(Object.freeze));
 
 const L = (ko, en) => Object.freeze({ ko, en });
@@ -214,7 +215,7 @@ export const PROGRAMS = Object.freeze([
       letter: L('등록금을 내고 원본 서류를 모두 낸 뒤에 받아요. 졸업예정자는 졸업증명서와 학력인증서를 낸 뒤에 받아요.', 'You get it after paying tuition and submitting every original document. If you are about to graduate, after submitting the graduation certificate and diploma verification.'),
       visa: L('외국에 있는 합격자는 1월에서 2월 사이에 신청해요.', 'Admitted students abroad apply between January and February.')
     }, '2027-01-20'),
-    accreditation: accredited('certified'), checkedAt: '2026-12-25', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-27', postedAt: '2026-11-21',
     source: { title: L('전북대학교 2027학년도 전기 학부 외국인특별전형 모집요강', 'Jeonbuk National University, Spring 2027 undergraduate international admissions guide'), url: 'https://ioffice.jbnu.ac.kr/bbs/ioffice/5310/401304/artclView.do' }
   },
   {
@@ -271,7 +272,7 @@ export const PROGRAMS = Object.freeze([
       pay: L('이 기간에 내지 않으면 합격이 취소돼요.', 'If you do not pay in this period, you lose your place.'),
       letter: L('대학이 잔고증명서를 확인한 뒤에 줘요.', 'Issued after the university checks your bank balance certificate.')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-25', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-27', postedAt: '2026-11-21',
     source: { title: L('원광대학교 2027학년도 1학기(3월) 외국인 학부 신(편)입학 모집요강', 'Wonkwang University, Spring 2027 undergraduate international admissions guide'), url: 'https://ipsi.wku.ac.kr/detail.do?menuurl=qBExJT7yxTZkr1QAFxkj1g%3D%3D&board_seq=9786' }
   },
   {
@@ -302,7 +303,7 @@ export const PROGRAMS = Object.freeze([
       letter: L('등록금을 낸 뒤에 줘요.', 'Issued after you pay tuition.'),
       start: L('개강하고 7일 안에 한국에 들어오지 못하면 등록이 취소돼요(전쟁 같은 특별한 경우는 빼고).', 'If you cannot enter Korea within 7 days of the first class, your registration is cancelled (except in special cases such as war).')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-25', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-27', postedAt: '2026-11-21',
     source: { title: L('2027학년도 원광대학교 한국문화교육센터 모집요강', 'Wonkwang University Korean Culture Education Center admissions guide, 2027'), url: 'https://kocult.wku.ac.kr/?page_id=842' }
   },
   {
@@ -334,6 +335,64 @@ export const PROGRAMS = Object.freeze([
     }),
     accreditation: accredited('certified'), checkedAt: '2026-12-25', postedAt: '2026-11-21',
     source: { title: L('2027학년도 전주대학교 전기 외국인 신 · 편입학 특별전형 모집요강', 'Jeonju University, Spring 2027 international admissions guide'), url: 'https://www.jj.ac.kr/global/admission/guidelines.do' }
+  },
+  {
+    id: 'khu-lang', example: false, partner: false, name: L('경희대학교 국제교육원', 'Kyung Hee University Institute of International Education'), place: L('서울 동대문', 'Dongdaemun, Seoul'),
+    region: 'metro', level: 'language', visa: 'D-4', majors: L('한 학기 10주', '10 weeks per term'),
+    intake: '2027-spring', term: L('2027년 봄학기', 'Spring term 2027'), image: null, tone: 'lapis',
+    requires: { education: 'highschool-graduated', gradePct: 0, topik: 0 },
+    requiresNote: L('한국어를 전혀 몰라도 지원할 수 있고 배치고사로 반을 정해요. 고등학교 졸업 이상이어야 하며, 고등학교 졸업예정자, 검정고시, 홈스쿨링은 인정하지 않아요. 나이 제한은 없고, 어학연수(D-4-1) 비자를 받으려면 2개 학기 이상 신청해야 해요.',
+      'You can apply with no Korean at all; a placement test sets your class. High school graduation or higher is required; expected graduation, equivalency exams and homeschooling are not accepted. There is no age limit, and D-4-1 visa applicants must register for two or more terms.'),
+    periods: YEARLY_COSTS, semestersPerYear: 4,
+    costs: { tuition: annualizeWon(1850000, 'perSemester', { semestersPerYear: 4 }), dorm: null, living: null },
+    oneTimeCosts: [{ kind: 'application', won: 120000, period: 'oneTime' }],
+    costsNote: L('수업료는 한 학기 1,850,000원이고 한 해 네 학기예요. 지원료는 처음 지원할 때 한 번 120,000원을 내요(2개 학기를 함께 신청해도 1회만 납부). 기숙사는 한 학기 단위로 따로 신청하며 방학 기간 요금이 별도라 한 해 금액을 확정할 수 없어 합계에 넣지 않았어요. 국제교육원 기숙사 안내(iie.khu.ac.kr)의 2026년 가을학기부터 적용된 10주 요금은 창덕안 2인실 1,520,000원, 창덕안 1인실 2,520,000원, 리치빌 1인실 2,170,000원이에요.',
+      'Tuition is ₩1,850,000 per term, four terms a year. The application fee of ₩120,000 is paid once on your first application, even when registering for two terms together. Dormitory housing is applied for term by term with separate vacation fees, so the yearly total is not fixed and is left out of the sum. On the institute dormitory page (iie.khu.ac.kr), 10-week rates from fall 2026 are ₩1,520,000 for a Changdeokan double, ₩2,520,000 for a Changdeokan single and ₩2,170,000 for a Richville single.'),
+    scholarship: [],
+    applyOpens: null, applyRounds: [['2026-12-07', '2027-01-22']],
+    applyNote: L('봄학기 접수는 2026-12-07부터 2027-01-22까지이고 수업은 2027-03-29부터 06-09까지예요. 이어지는 정규과정은 여름학기 접수 2027-03-08부터 04-23까지(2027-06-17 개강), 가을학기 접수 2027-06-07부터 07-23까지(2027-09-29 개강), 겨울학기 접수 2027-09-06부터 10-22까지(2027-12-15 개강)예요.',
+      'Spring term applications run 2026-12-07 to 2027-01-22, and classes run 2027-03-29 to 06-09. Later regular intakes are summer applications 2027-03-08 to 04-23 (classes from 2027-06-17), fall applications 2027-06-07 to 07-23 (classes from 2027-09-29) and winter applications 2027-09-06 to 10-22 (classes from 2027-12-15).'),
+    afterApply: after('2027-03-29', [
+      ['2026-12-07', null, null, null]
+    ], {
+      interview: L('면접 없이 서류로 심사해요.', 'There is no interview; applications are reviewed on documents.'),
+      result: L('서류가 도착한 날부터 약 1주에서 2주(7일에서 14일) 걸려요. 불합격자에게는 따로 알리지 않아요.', 'Takes about 1 to 2 weeks (7 to 14 days) after documents arrive. Unsuccessful applicants are not notified separately.'),
+      pay: L('2027-01-22 접수 마감 뒤 합격 안내를 받으면 2027-03-29 개강 전 지정 기한에 학생 본인 이름으로 납부해요. D-4-1 비자는 2개 학기 이상 등록금을 한꺼번에 내는 것이 원칙이에요.', 'Once admitted after the 2027-01-22 deadline, pay under the student’s own name before classes start on 2027-03-29. D-4-1 visa applicants pay two or more terms upfront as a rule.'),
+      letter: L('등록금 입금이 확인되면 1주에서 2주 안에 발급돼요.', 'Issued within 1 to 2 weeks after tuition payment is confirmed.'),
+      visa: L('서류 접수부터 비자 취득까지 한 달 넘게 걸릴 수 있어 미리 신청해야 해요.', 'Allow a month or more from document submission to receiving the visa.')
+    }),
+    accreditation: accredited('top'), checkedAt: '2026-12-28', postedAt: '2026-12-07',
+    source: { title: L('경희대학교 국제교육원 정규과정 안내', 'Kyung Hee University Institute of International Education regular program guide'), url: 'https://iie.khu.ac.kr/bbs/content.php?co_id=OnCampus&sub_me_code=202010' }
+  },
+  {
+    id: 'sejong-ug', example: false, partner: false, name: L('세종대학교', 'Sejong University'), place: L('서울 광진', 'Gwangjin, Seoul'),
+    region: 'metro', level: 'undergraduate', visa: 'D-2', majors: L('신입학, 외국인 전형', 'Freshman, international admission'),
+    intake: '2027-spring', term: L('2027년 3월 입학', 'March 2027 intake'), image: null, tone: 'meadow',
+    requires: { education: 'highschool', gradePct: 0, topik: 0 },
+    requiresNote: L('대양글로벌칼리지 글로벌자유전공학부는 한국어나 영어 성적 요건 없이 지원할 수 있어요. 창의소프트학부, 예체능대학, 엔터테인먼트콘텐츠학부는 TOPIK 2급 이상, 일반 학과는 3급 이상, 국어국문학과와 미디어커뮤니케이션학과, 경영학부는 4급 이상이에요. 영어 과정은 IELTS 5.5(TOEFL iBT 3.5, 구 59점) 이상이에요. 검정고시와 홈스쿨링은 인정하지 않고, 한국어 과정은 졸업 전까지 TOPIK 4급(예체능 등은 3급) 이상을 따야 해요.',
+      'Global Liberal Studies in Daeyang Global College requires no Korean or English test score. Creative Software, Arts & Physical Education and Entertainment Contents require TOPIK level 2 or higher; most majors require level 3; Korean Language, Media & Communication and Business require level 4. English-track majors require IELTS 5.5 (TOEFL iBT 3.5, old 59) or higher. Equivalency exams and homeschooling are not accepted, and Korean-track students need TOPIK level 4 (level 3 for arts/creative majors) to graduate.'),
+    periods: ENTRY_AWARDS, semestersPerYear: 2, tuitionBySemester: 'equal', scholarshipTerms: 1,
+    costs: { tuition: annualizeWon(4669000, 'perSemester', { semestersPerYear: 2 }), dorm: annualizeWon(1506800, 'perSemester', { semestersPerYear: 2 }), living: null }, dormLabel: L('두 학기, 4인실, 식비 별도', 'Two semesters, quad room, meals extra'),
+    oneTimeCosts: [{ kind: 'application', won: 150000, period: 'oneTime' }],
+    costsNote: L('등록금은 인문사회, 경상호텔관광계열 기준 한 학기 4,669,000원이에요(2026학년도 금액이라 2027학년도에는 인상될 수 있어요). 자연과학대학과 체육학과는 5,521,000원, IT와 첨단융합, 공과계열, 생명과학대학은 6,340,000원, 예체능계열은 6,392,000원이에요. 기숙사는 세종대 원스탑서비스센터 생활 안내(sos.sejong.ac.kr)의 외국인 기숙사 4인 1실 한 학기 1,506,800원 기준이에요(모집요강 15쪽은 6개월 약 160만 원으로 안내해요).',
+      'Tuition is ₩4,669,000 per semester for humanities, social sciences, business and hospitality (2026 figure; 2027 tuition may rise). Natural sciences and physical education are ₩5,521,000; IT, advanced convergence, engineering and life sciences are ₩6,340,000; arts are ₩6,392,000. Dormitory cost is ₩1,506,800 per semester for a quad room on the One-Stop Service Center campus-life page (sos.sejong.ac.kr); page 15 of the guide estimates about ₩1,600,000 for 6 months.'),
+    scholarship: [{ topik: 3, tuitionRate: 0.3 }, { topik: 4, tuitionRate: 0.5 }, { topik: 5, tuitionRate: 0.7 }, { topik: 6, tuitionRate: 1 }],
+    scholarshipNote: L('세종국제장학금 A는 신입생 첫 학기에만 주며, 한국어 과정은 TOPIK 3급 30%, 4급 50%, 5급 70%, 6급 100%를 첫 학기 수업료에서 깎아 줘요. 영어 과정은 IELTS 5.5 이상 30%, 6.5 이상 50%, 8.0 이상 80%예요. 다음 학기부터는 직전 학기 15학점 이상, 평점 3.0 이상이면 성적에 따라 수업료의 20%에서 50%를 받을 수 있어요.',
+      'Sejong International Scholarship A applies to the first semester only: Korean-track freshmen receive 30% off first-semester tuition with TOPIK level 3, 50% with level 4, 70% with level 5 and 100% with level 6. English-track rates are 30% for IELTS 5.5, 50% for 6.5 and 80% for 8.0. From the second semester, students taking at least 15 credits with a 3.0 GPA or higher can receive 20% to 50% off tuition.'),
+    applyOpens: null, applyRounds: [['2026-09-07', '2026-09-21'], ['2026-10-22', '2026-11-13']],
+    applyNote: L('2027년 3월 입학 접수는 2026-11-13에 끝났어요. 9월 입학 요강은 아직 나오지 않았어요.',
+      'Applications for March 2027 closed on 2026-11-13. The guide for September entry has not been published yet.'),
+    afterApply: after('2027-03-02', [
+      ['2026-09-07', null, '2026-11-09', ['2026-11-09', '2026-11-20'], '2026-12-08'],
+      ['2026-10-22', null, '2026-12-23', ['2026-12-23', '2027-01-05'], '2027-01-19']
+    ], {
+      interview: L('온라인으로 올린 서류로 심사해요. 따로 확인이 필요한 지원자에게만 학과에서 사전 온라인 면접을 연락해요.', 'Reviewed on uploaded documents. Only selected applicants are contacted by the department for an online interview.'),
+      result: L('원스탑서비스센터(sos.sejong.ac.kr)에 로그인해서 확인해요. 개별 통지는 하지 않아요.', 'Log in to the One-Stop Service Center (sos.sejong.ac.kr) to check. Applicants are not notified individually.'),
+      pay: L('등록금 납부와 온라인 제출 서류의 원본 우편 도착이 모두 이 기간 마지막 날까지 확인되어야 해요.', 'Both tuition payment and postal arrival of original documents must be confirmed by the last day of this period.'),
+      letter: L('원본 서류와 은행잔고증명원을 확인한 뒤 발표된 날부터 차례로 보내 줘요.', 'Sent in turn from this date after original documents and the bank balance certificate are verified.')
+    }),
+    accreditation: accredited('top'), checkedAt: '2026-12-28', postedAt: '2026-10-22',
+    source: { title: L('세종대학교 2027학년도 전기 학부 외국인 입학 안내', 'Sejong University, Spring 2027 undergraduate international admissions guide'), url: 'https://sos.sejong.ac.kr/kor/admission/guide/univ.do' }
   }
 ].map(p => Object.freeze({
   ...p, requires: Object.freeze(p.requires), costs: Object.freeze(p.costs), scholarship: Object.freeze(p.scholarship.map(Object.freeze)),
@@ -361,12 +420,12 @@ function isAfterApply(a, p) {
   if (!isObj(a) || !isDate(a.starts) || !isObj(a.notes) || !Array.isArray(a.rounds) || !Array.isArray(p.applyRounds)) return false;
   if (!Object.entries(a.notes).every(([k, v]) => AFTER_NOTES.includes(k) && isNote(v))) return false;
   if (a.rounds.length !== p.applyRounds.length) return false;
-  if (a.payAbout !== null && !(isDate(a.payAbout) && a.payAbout < a.starts && a.rounds.every((r) => r && r.pay === null && r.result < a.payAbout))) return false;
+  if (a.payAbout !== null && !(isDate(a.payAbout) && a.payAbout < a.starts && a.rounds.every((r) => r && r.pay === null && (r.result === null || r.result < a.payAbout)))) return false;
   return a.rounds.every((r, i) => {
     const [opens, closes] = p.applyRounds[i];
-    if (!isObj(r) || r.round !== opens || !isDate(r.result)) return false;
+    if (!isObj(r) || r.round !== opens || !(r.result === null || isDate(r.result))) return false;
     if (!(r.interview === null || isSpan(r.interview)) || !(r.pay === null || isSpan(r.pay)) || !(r.letter === null || isDate(r.letter))) return false;
-    const days = [closes, ...(r.interview || []), r.result, ...(r.pay || []), ...(r.letter ? [r.letter] : []), a.starts];
+    const days = [closes, ...(r.interview || []), ...(r.result ? [r.result] : []), ...(r.pay || []), ...(r.letter ? [r.letter] : []), a.starts];
     return days.every((d, j) => j === 0 || days[j - 1] <= d);
   });
 }
@@ -451,7 +510,7 @@ export function validateStudyData(rules, programs) {
     if (p.scholarshipTerms !== undefined && !(Number.isSafeInteger(p.scholarshipTerms) && p.scholarshipTerms > 0 && p.scholarshipTerms <= p.semestersPerYear)) fail('program scholarship terms ' + p.id);
     if ((p.level === 'language') !== (p.visa === 'D-4')) fail('program visa ' + p.id);
     const q = p.requires;
-    if (!isObj(q) || q.education !== 'highschool' || !Number.isInteger(q.gradePct) || q.gradePct < 0 || q.gradePct > 100 || !isLevel(q.topik)) fail('program requires ' + p.id);
+    if (!isObj(q) || !EDUCATIONS.includes(q.education) || !Number.isInteger(q.gradePct) || q.gradePct < 0 || q.gradePct > 100 || !isLevel(q.topik)) fail('program requires ' + p.id);
     const c = p.costs;
     const known = (v) => isWon(v) || (!p.example && v === null);
     if (!isObj(c) || !isWon(c.tuition) || !known(c.dorm) || !known(c.living)) fail('program costs ' + p.id);

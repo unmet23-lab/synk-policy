@@ -7,11 +7,11 @@ import {
   windowText, lineLabel, missingNames, conditionTexts, livingLine, localText, gapSentence, programNotes,
   currencyPatch, proofText, hiddenText, scholarshipPendingText, dataNoteText, conditionsLine, glossaryText,
   hasConditionalScholarship, hasNextPublishedSchedule
-} from './core.mjs?v=327b8b76eea1';
+} from './core.mjs?v=8108505c05f5';
 import {
   LANGS, LANG_NAMES, HTML_LANG, CURRENCIES, t, pickData, dataLang, formatWon, formatWonShort, formatGap, regionName, hashLang
 } from './i18n.mjs?v=ab7985e64e08';
-import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=91261c40d103';
+import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=10450c6ec830';
 
 const root = document.getElementById('app');
 const store = createStore(() => window.sessionStorage);
@@ -52,6 +52,18 @@ let stateRev = 0;
 // 직접 입력칸의 글 그대로(틀린 글도 다시 그릴 때 지우지 않는다). 칩이나 결과로 넘어가면 비운다.
 // 결과 화면 「내 조건」에서 지우거나 틀리게 고친 글도 여기 남겨, 다시 그려도 이전 금액이 칸에 되살아나지 않게 한다.
 let fundsDraft = null;
+// 마지막으로 누른 자리와, 결과 화면을 연 누름. 금액을 두 번 누른 손님의 둘째 누름이 같은 자리에 뜬 결과의 단추(카드 저장, 앱 열기)에 닿지 않게 한다.
+let lastTap = null;
+let openingTap = null;
+root.addEventListener('click', (e) => {
+  const o = openingTap;
+  if (o && e.detail > 0 && state.screen === 'result' && e.timeStamp - o.at < 600 && Math.hypot(e.clientX - o.x, e.clientY - o.y) < 24) {
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  lastTap = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+}, true);
 // 넓은 화면(1024px 이상)에서는 결과 오른쪽 위 「내 조건」을 늘 펼쳐 두고, 좁은 화면에서는 한 줄 요약으로 접는다.
 const WIDE = window.matchMedia('(min-width: 1024px)');
 
@@ -271,6 +283,7 @@ function chooseFunds(manwon) {
   const opening = state.screen !== 'result';
   needFirst = false;
   pendingOpen = false;
+  if (opening) openingTap = lastTap;
   setState({ fundsManwon: manwon, screen: 'result' });
   if (opening) {
     try { if (history.state?.studyCheck !== 'result') history.pushState({ studyCheck: 'result' }, ''); } catch { /* 기록을 못 남겨도 화면은 연다 */ }
@@ -639,12 +652,13 @@ function policySummary(r) {
 function actsContent(r) {
   // 자금이 비면 복사 단추를 막는다(이전 금액이나 빈 금액으로 조건표를 만들지 않는다).
   const noFunds = r.fundsWon === null;
+  const appHref = `${APP_URL}${APP_URL.includes('?') ? '&' : '?'}lang=${encodeURIComponent(state.lang)}`;
   const kids = [
     el('button', {
       type: 'button', id: 'btn-copy', class: 'cta', 'data-key': 'copy', 'data-copy': '', disabled: noFunds,
       'aria-describedby': noFunds ? 'copy-need' : null, onclick: () => { doCopy(); }
     }, icon('copy'), el('span', { text: L('copy') })),
-    el('a', { class: 'cta-2', href: APP_URL, 'data-app': '' }, el('span', { class: 'cta-2-in', text: L('openApp') }), icon('out')),
+    el('a', { class: 'cta-2', href: appHref, 'data-app': '' }, el('span', { class: 'cta-2-in', text: L('openApp') }), icon('out')),
     // 결과 카드(그림 파일)는 이 브라우저에서만 그린다. 자금이 비면 복사처럼 막는다.
     el('button', {
       type: 'button', id: 'btn-card', class: 'cta-card', 'data-key': 'card', disabled: noFunds,

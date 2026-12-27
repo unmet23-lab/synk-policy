@@ -380,8 +380,8 @@ export function hasNextPublishedSchedule(program) {
   const en = program?.applyNote?.en || '';
   const rounds = Array.isArray(program?.applyRounds) ? program.applyRounds : [];
   const lastClose = rounds.length ? rounds[rounds.length - 1][1] : (program?.applyCloses || '');
-  const koMatch = ko.match(/(?:이번 접수를 놓치면|다음\s*학기)[^.]*?접수[^.]*?(\d{4}-\d{2}-\d{2})/);
-  const enMatch = en.match(/(?:if you miss|next term)[^.]*?takes applications from (\d{4}-\d{2}-\d{2})/i);
+  const koMatch = ko.match(/(?:이번 접수를 놓치면|다음\s*학기|이어지는[^.]*?(?:학기|과정)|(?:여름|가을|겨울)학기)[^.]*?접수[^.\d]*?(\d{4}-\d{2}-\d{2})/);
+  const enMatch = en.match(/(?:if you miss|next term|following[^.]*?intakes?)[^.]*?(?:takes applications from|applies)\s*(\d{4}-\d{2}-\d{2})/i);
   const nextDate = koMatch?.[1] || enMatch?.[1] || null;
   if (!nextDate) return false;
   return !lastClose || nextDate > lastClose;
