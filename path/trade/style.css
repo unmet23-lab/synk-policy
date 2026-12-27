@@ -98,7 +98,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 }
 .mini:hover { color: var(--ink); border-color: var(--hair); }
 .mini[aria-pressed='true'] { color: var(--gold); border-color: var(--hair); }
-#btn-sound[aria-pressed='true'] { color: #d4d4d4; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+#btn-sound[aria-pressed='true'] { background: rgba(10, 10, 10, 0.84); border-color: rgba(255, 255, 255, 0.18); color: #d4d4d4; text-decoration: line-through; text-decoration-thickness: 1.5px; }
 
 /* ---------- keyboard prop action: off screen until it has keyboard focus ---------- */
 .sr-action {
