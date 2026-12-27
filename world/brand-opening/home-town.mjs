@@ -90,13 +90,16 @@ export function createHomeTown({container,asset,onPlace=()=>{},obstacle=null,hea
   if(img.getAttribute('src')!==src){edges=null;img.src=src;}
  }
  // 사진 네 가장자리의 색을 작은 캔버스로 읽는다(같은 출처 그림). 낮·저녁·밤 어느 사진이든 손으로 맞춘 색 없이 이어진다.
- function readEdges(){
+ // 옛 사파리(iOS 15)는 그림을 다 풀기 전에 load를 알려 캔버스가 빈 채로 읽힌다. 그 색을 칠하면 양옆이 새까매지니, 풀릴 때까지 다시 읽고 그동안은 때에 맞춘 바탕색을 둔다(12-28).
+ function readEdges(tries=0){
   if(!img.naturalWidth)return;
   const portraitImage=img.naturalHeight>img.naturalWidth,w=portraitImage?18:32,h=portraitImage?32:18;
   try{
    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
    const g=canvas.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);
-   const d=g.getImageData(0,0,w,h).data,px=(x,y)=>{const i=(y*w+x)*4;return `rgb(${d[i]},${d[i+1]},${d[i+2]})`;};
+   const d=g.getImageData(0,0,w,h).data;
+   if(!d[3]||!d[d.length-1]){edges=null;fill();if(tries<40)setTimeout(()=>{if(img.complete&&!edges)readEdges(tries+1);},100);return;}
+   const px=(x,y)=>{const i=(y*w+x)*4;return `rgb(${d[i]},${d[i+1]},${d[i+2]})`;};
    const col=x=>Array.from({length:h},(_,y)=>`${px(x,y)} ${(y/(h-1)*100).toFixed(1)}%`).join(','),row=y=>Array.from({length:w},(_,x)=>`${px(x,y)} ${(x/(w-1)*100).toFixed(1)}%`).join(',');
    edges={left:col(0),right:col(w-1),top:row(0),bottom:row(h-1)};
   }catch{edges=null;}
@@ -110,9 +113,9 @@ export function createHomeTown({container,asset,onPlace=()=>{},obstacle=null,hea
    ?(frame.dataset.fit==='wide'?`linear-gradient(180deg,${edges.left}) left top/${side}px 100% no-repeat,${under}`:`linear-gradient(90deg,${edges.top}) left top/100% ${lid}px no-repeat,${under}`)
    :`linear-gradient(90deg,${edges.top}) left top/100% ${lid}px no-repeat,linear-gradient(180deg,${edges.left}) left ${Math.floor(box.top)}px/${side}px ${tall}px no-repeat,linear-gradient(180deg,${edges.right}) right ${Math.floor(box.top)}px/${side}px ${tall}px no-repeat,${under}`;
  }
- img.addEventListener('load',readEdges);
+ img.addEventListener('load',()=>readEdges());
  // 넓은 화면의 제목과 카드는 왼쪽 한 줄에 함께 산다. 카드는 말이 길면(영어 · 몽골어) 위로 커지니, 닿는 줄만 물러난다 — 아랫줄(진도) 먼저(title),
- // 그래도 닿으면 머리말까지 빼고 제목만 머리말 자리로 올린다(compact), 그 자리도 닿을 때만 다 뺀다(none). 진도는 카드 안에도 있고 글은 화면 읽기에 그대로 남는다(opacity · transform만).
+ // 그래도 닿으면 머리말까지 빼고 제목만 머리말 자리로 올린다(compact), 그 자리도 닿을 때만 다 뺀다(none). 진도는 카드 안에도 있고 글은 화면 읽기에 그대로 남는다(clip-path · transform만).
  // 단계는 레이아웃 값(offsetTop · offsetHeight)으로 재 — 올린 제목이 다음 잼을 바꾸지 않는다. 처음 넓은 화면 카드가 제목 아랫줄을 가렸고, 다 빼던 첫 판은 몽골어 1440에서 제목까지 지웠다(11-09 검수).
  function fitHeading(){
   if(!heading)return;
