@@ -1,6 +1,6 @@
 // The cinema room of the Seoul Gangnam international clinic (patient chart monitor, intake form, care card, extension phone).
 // Room, film and headset code: path-vr-shared/cinema_stage.mjs. Only the colours and switches of this workplace are here.
-import * as THREE from '../vendor/three.module.js?v=2c8503c45fa7';
+import * as THREE from '../vendor/three.module.js?v=8ecd4ee66737';
 import { defineCinemaStage } from '../shared/cinema_stage.mjs?v=2c8503c45fa7';
 
 export {

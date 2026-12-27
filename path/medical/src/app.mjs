@@ -4,7 +4,7 @@
 // Hint languages sit under the Korean lines for international students.
 // The engine is path-vr-shared/workplace_app.mjs; this file names the parts of this workplace.
 import { createMedicalState } from './medical_state.mjs?v=2c8503c45fa7';
-import { createMedicalStage } from './medical_stage.mjs?v=2c8503c45fa7';
+import { createMedicalStage } from './medical_stage.mjs?v=836cd62744c0';
 import { createVoiceMic } from './voice_mic.mjs?v=2c8503c45fa7';
 import { createVrSfx } from './sfx_vr.mjs?v=2c8503c45fa7';
 import * as hints from './hint_lang.mjs?v=2ae0baf676b6';

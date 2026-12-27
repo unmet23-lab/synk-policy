@@ -1,6 +1,6 @@
 // The cinema room of the Yeonnam-dong specialty cafe.
 // Room, film and headset code: path-vr-shared/cinema_stage.mjs. Only the colours and switches of this workplace are here.
-import * as THREE from '../vendor/three.module.js?v=6d08c68a5215';
+import * as THREE from '../vendor/three.module.js?v=8ecd4ee66737';
 import { defineCinemaStage } from '../shared/cinema_stage.mjs?v=6d08c68a5215';
 
 export {

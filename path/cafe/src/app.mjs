@@ -3,7 +3,7 @@
 // regular hand-drip bean grind & gift wrap) and his closing words.
 // The engine is path-vr-shared/workplace_app.mjs; this file names the parts of this workplace.
 import { createCafeState } from './cafe_state.mjs?v=6d08c68a5215';
-import { createCafeStage } from './cafe_stage.mjs?v=6d08c68a5215';
+import { createCafeStage } from './cafe_stage.mjs?v=f0b0f03f5586';
 import { createVoiceMic } from './voice_mic.mjs?v=6d08c68a5215';
 import { createVrSfx } from './sfx_vr.mjs?v=6d08c68a5215';
 import * as hints from './hint_lang.mjs?v=0e1fae4811a6';

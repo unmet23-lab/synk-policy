@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'SUIT';
-  src: url('assets/fonts/SUIT.woff2') format('woff2');
+  src: url('/assets/v13/fonts/SUIT.woff2') format('woff2');
   font-weight: 400 800;
   font-display: swap;
 }

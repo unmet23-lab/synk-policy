@@ -3,7 +3,7 @@
 // and closing debrief.
 // The engine is path-vr-shared/workplace_app.mjs; this file names the parts of this workplace.
 import { createAirportState } from './airport_state.mjs?v=cf1f31238c53';
-import { createAirportStage } from './airport_stage.mjs?v=cf1f31238c53';
+import { createAirportStage } from './airport_stage.mjs?v=94907618f452';
 import { createVoiceMic } from './voice_mic.mjs?v=cf1f31238c53';
 import { createVrSfx } from './sfx_vr.mjs?v=cf1f31238c53';
 import * as hints from './hint_lang.mjs?v=d23e159c87d1';

@@ -1,6 +1,6 @@
 // The cinema room of the IT startup office.
 // Room, film and headset code: path-vr-shared/cinema_stage.mjs. Only the colours and switches of this workplace are here.
-import * as THREE from '../vendor/three.module.js?v=159d3f420f28';
+import * as THREE from '../vendor/three.module.js?v=8ecd4ee66737';
 import { defineCinemaStage } from '../shared/cinema_stage.mjs?v=159d3f420f28';
 
 export {

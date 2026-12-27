@@ -3,7 +3,7 @@
 // regular VIP 5-set gift order) and her closing words.
 // The engine is path-vr-shared/workplace_app.mjs; this file names the parts of this workplace.
 import { createKbeautyState } from './kbeauty_state.mjs?v=ed7d2e9a9ee6';
-import { createKbeautyStage } from './kbeauty_stage.mjs?v=ed7d2e9a9ee6';
+import { createKbeautyStage } from './kbeauty_stage.mjs?v=d34717ab7787';
 import { createVoiceMic } from './voice_mic.mjs?v=ed7d2e9a9ee6';
 import { createVrSfx } from './sfx_vr.mjs?v=ed7d2e9a9ee6';
 import * as hints from './hint_lang.mjs?v=22919d0d6910';
