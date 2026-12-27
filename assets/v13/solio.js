@@ -33,22 +33,27 @@
   const scr = $('.scr'), pics = $$('picture', scr), tabs = $$('.app .pick .w8'), line = $('.app .pick .fact span'), next = $('.n', scr), heard = $('[role=status]', scr);
   // 읽어 주는 이름에는 그림 속 단추의 글 뒤에 여기서 하는 일을 붙인다. 듣는 사람이 정말 보내는 단추로 알지 않게 한다
   const story = [['today', '하나씩 보기'], ['today-1', '보내기, 다음 장면 보기'], ['today-2', '남은 22,000원 받고 건넸어요, 다음 장면 보기'], ['today-3', '다음 장면 보기'], ['today-4', '다시 점검하기, 첫 장면 보기']];
-  let now = 'today', auto = [], used = false, turned = -600;
-  const open = (p) => {
-    if (p === now) return;
-    const a = pics.find((x) => x.dataset.p === now), b = pics.find((x) => x.dataset.p === p);
-    $('img', b).loading = 'eager';
-    pics.forEach((x) => x.classList.remove('was'));
-    a.classList.add('was'); a.classList.remove('on');
-    b.classList.add('on');
-    // 앱처럼 바로 바뀐다. 앞 화면은 새 그림이 다 풀릴 때까지만 밑에 깔아 둔다
-    $('img', b).decode().catch(() => {}).then(() => a.classList.remove('was'));
+  let now = 'today', good = now, auto = [], used = false, turned = -600;      // good: 그림까지 다 선 마지막 화면
+  const turn = (p) => {
     now = p;
+    pics.forEach((x) => { x.classList.toggle('on', x.dataset.p === p); x.classList.toggle('was', x.dataset.p === good && p !== good); });
     const t = p.split('-')[0], i = story.findIndex(([x]) => x === p);
     scr.dataset.v = t; scr.dataset.p = p;
     tabs.forEach((x) => { const on = x.dataset.go === t; x.setAttribute('aria-pressed', on); if (on) line.textContent = x.dataset.f; });
     next.hidden = i < 0;
     if (i >= 0) { next.setAttribute('aria-label', story[i][1]); next.dataset.go = story[(i + 1) % story.length][0]; }
+  };
+  const open = (p) => {
+    const b = pics.find((x) => x.dataset.p === p), i = $('img', b), lost = i.complete && !i.naturalWidth;
+    if (p === now && !lost) return;
+    i.loading = 'eager';
+    if (lost) i.src = i.src;      // 한 번 못 받은 그림은 주소를 다시 넣어야 새로 받는다
+    if (p !== now) turn(p);
+    // 앱처럼 바로 바뀐다. 앞 화면은 새 그림이 다 풀릴 때까지만 밑에 깔아 두고, 그림을 받지 못하면 그 화면과 단추로 되돌린다
+    i.decode().catch(() => {}).then(() => {
+      if (p !== now) return;
+      if (i.naturalWidth) { good = p; pics.forEach((x) => x.classList.remove('was')); } else if (p !== good) { turn(good); turned = -600; if (heard.textContent) tell(); }
+    });
   };
   const tell = () => { heard.textContent = $('.on img', scr).alt; };      // 그림이 바뀐 것을 읽어 주는 도구에도 알린다
   const stop = () => { used = true; auto.forEach(clearTimeout); };

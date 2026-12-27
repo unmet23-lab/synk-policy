@@ -215,7 +215,7 @@ new IntersectionObserver((es, io) => {
   if (!es.pop().isIntersecting) return;
   io.disconnect();
   if (still.matches || touched || quiet) return;
-  first = { ...S };
+  first = kept[S.kind] = { ...S };   // 업종이 저절로 바뀌는 동안 처음 업종을 다시 골라도 앞에서 정한 수량과 토퍼가 남는다
   [['flower', 1500], ['photo', 3000], [null, 4500]].forEach(([k, t]) => auto.push(setTimeout(() => { if (touched) return; demo = !!k; if (k) pick(k); else { Object.assign(S, first); paint(); } }, t)));
 }, { threshold: 0.6 }).observe(mine);
 
