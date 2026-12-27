@@ -161,6 +161,13 @@
 :root[data-host=world] .lobby .hero .sub{display:none}
 :root[data-host=world] .w-title{position:absolute;z-index:4;left:18px;right:18px;bottom:16px;margin:0;display:flex;align-items:baseline;gap:.2em;
   font:900 clamp(62px,21cqw,118px)/.94 var(--w-sans);letter-spacing:-.065em;color:var(--w-ink);text-shadow:0 2px 28px rgba(0,0,0,.34)}
+/* iOS 15(아이폰 6s · 7 · SE 1세대)는 상자 단위 cq를 몰라 사진 폭과 제목 크기가 통째로 버려지고 입구가 빈다. 같은 셈을 입구 폭과 높이로 한 번 더 적는다. */
+@supports not (width:1cqw){
+  :root[data-host=world] .lobby>.hero{--w-box:100vw}
+  :root[data-host=world] .w-art{--aw:max(var(--w-box),calc(var(--hero-h) * .75))}
+  :root[data-host=world] .w-title{font:900 clamp(62px,calc(var(--w-box) * .21),118px)/.94 var(--w-sans)}
+  @media (min-width:760px) and (min-height:501px) and (orientation:landscape){:root[data-host=world] .lobby>.hero{--w-box:47vw}}   /* 두 단으로 나뉘는 넓은 화면의 왼쪽 단 */
+}
 :root[data-host=world] .w-title .w-l{position:relative;display:inline-block;overflow-x:visible;overflow-y:clip;overflow-clip-margin:.12em}
 :root[data-host=world] .w-title .w-w{display:inline-block;will-change:transform}
 /* 「말 랠리」 박자(2.6초 한 바퀴): 공이 「말」과 「랠리」 위를 포물선으로 오가고, 닿을 때마다 그 낱말이 눌렸다 돌아온다 — 말을 주고받는 랠리.

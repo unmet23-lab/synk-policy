@@ -26,6 +26,13 @@ function loadImage(url) {
     im.src = url;
   });
 }
+// 모서리가 둥근 네모를 길에 더한다. 캔버스의 roundRect는 사파리 16.0부터 있어, iOS 15 아이폰에서는 같은 모양을 직접 긋는다.
+function roundRect(c, x, y, w, h, r) {
+  if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
+  const [a, b, d, e] = Array.isArray(r) ? r : [r, r, r, r], k = Math.min(1, w / (a + b), h / (b + d), w / (d + e), h / (e + a));   // 넘치는 모서리는 roundRect처럼 함께 줄인다
+  c.moveTo(x + a * k, y); c.arcTo(x + w, y, x + w, y + h, b * k); c.arcTo(x + w, y + h, x, y + h, d * k);
+  c.arcTo(x, y + h, x, y, e * k); c.arcTo(x, y, x + w, y, a * k); c.closePath();
+}
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 export class Stage {
@@ -166,7 +173,7 @@ export class Stage {
     const glow = c.createLinearGradient(0, g.yJ - 18, 0, g.yJ + 18);
     glow.addColorStop(0, 'rgba(250,250,249,0)'); glow.addColorStop(0.5, 'rgba(250,250,249,.10)'); glow.addColorStop(1, 'rgba(250,250,249,0)');
     c.fillStyle = glow; c.fillRect(x0, g.yJ - 18, x1 - x0, 36);
-    c.fillStyle = '#fafaf9'; c.beginPath(); c.roundRect(x0, g.yJ - 1.5, x1 - x0, 3, 1.5); c.fill();
+    c.fillStyle = '#fafaf9'; c.beginPath(); roundRect(c, x0, g.yJ - 1.5, x1 - x0, 3, 1.5); c.fill();
   }
 
   paintWall(c, g) {
@@ -259,11 +266,11 @@ export class Stage {
     pat.setTransform(new DOMMatrix().scaleSelf(0.5, 0.5));
     c.save();
     c.shadowColor = 'rgba(73,40,25,.38)'; c.shadowBlur = 10; c.shadowOffsetY = 4;
-    c.beginPath(); c.roundRect(x0, g.yJ - h / 2, x1 - x0, h, h / 2);
+    c.beginPath(); roundRect(c, x0, g.yJ - h / 2, x1 - x0, h, h / 2);
     c.fillStyle = pat; c.fill();
     c.restore();
     c.save();   // 위쪽 빛받이·아래쪽 옆면(두께) — 펠트 띠가 바닥에서 도톰하게 보이게
-    c.beginPath(); c.roundRect(x0, g.yJ - h / 2, x1 - x0, h, h / 2); c.clip();
+    c.beginPath(); roundRect(c, x0, g.yJ - h / 2, x1 - x0, h, h / 2); c.clip();
     const lip = c.createLinearGradient(0, g.yJ - h / 2, 0, g.yJ + h / 2);
     lip.addColorStop(0, 'rgba(255,255,255,.35)'); lip.addColorStop(0.35, 'rgba(255,255,255,0)'); lip.addColorStop(1, 'rgba(120,80,50,.22)');
     c.fillStyle = lip; c.fillRect(x0, g.yJ - h / 2, x1 - x0, h);

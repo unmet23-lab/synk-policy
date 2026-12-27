@@ -44,6 +44,13 @@ export const loadImage = (url) => new Promise((res, rej) => { const i = new Imag
 // ── 표지: 사진의 빈 판에 백라이트 판을 입힌다 ──
 const SIGN_FONT = 'SubwaySign';
 function fitFont(ctx, text, weight, size, width, min = 8) { let s = size; ctx.font = `${weight} ${s}px ${SIGN_FONT}`; while (ctx.measureText(text).width > width && s > min) { s -= 1; ctx.font = `${weight} ${s}px ${SIGN_FONT}`; } return s; }
+// 모서리가 둥근 네모를 길에 더한다. 캔버스의 roundRect는 사파리 16.0부터 있어, iOS 15 아이폰에서는 같은 모양을 직접 긋는다.
+function roundRect(c, x, y, w, h, r) {
+  if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
+  const [a, b, d, e] = Array.isArray(r) ? r : [r, r, r, r], k = Math.min(1, w / (a + b), h / (b + d), w / (d + e), h / (e + a));   // 넘치는 모서리는 roundRect처럼 함께 줄인다
+  c.moveTo(x + a * k, y); c.arcTo(x + w, y, x + w, y + h, b * k); c.arcTo(x + w, y + h, x, y + h, d * k);
+  c.arcTo(x, y + h, x, y, e * k); c.arcTo(x, y, x + w, y, a * k); c.closePath();
+}
 function arrowPath(ctx, cx, cy, r, angle) {
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
   ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r * 0.45, 0); ctx.moveTo(r * 0.02, -r * 0.62); ctx.lineTo(r * 0.72, 0); ctx.lineTo(r * 0.02, r * 0.62);
@@ -66,7 +73,7 @@ export function paintSign(ctx, rect, sign) {
     if (sign.exit != null) {
       // 출구 번호: 노란 사각 + 검은 숫자
       const s = h * 0.68, sx = tx, sy = y0 + (h - s) / 2;
-      ctx.fillStyle = '#ffd400'; ctx.beginPath(); ctx.roundRect(sx, sy, s, s, s * 0.14); ctx.fill();
+      ctx.fillStyle = '#ffd400'; ctx.beginPath(); roundRect(ctx, sx, sy, s, s, s * 0.14); ctx.fill();
       if (!blur) { ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${s * 0.78}px ${SIGN_FONT}`; ctx.fillText(String(sign.exit), sx + s / 2, sy + s * 0.53); ctx.textAlign = 'left'; }
       tx += s + h * 0.16;
     } else if (sign.line) {

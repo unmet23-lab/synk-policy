@@ -3,6 +3,14 @@
 // 사진 위, 자막과 판 아래의 층 하나(.story-layer)에 놓고 다음 장면으로 가면 걷는다.
 // 글은 늘 텍스트 노드로 넣는다(h). 차례와 시계는 screen.mjs가 정한다.
 
+// 모서리가 둥근 네모를 길에 더한다. 캔버스의 roundRect는 사파리 16.0부터 있어, iOS 15 아이폰에서는 같은 모양을 직접 긋는다.
+function roundRect(c, x, y, w, h, r) {
+  if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
+  const [a, b, d, e] = Array.isArray(r) ? r : [r, r, r, r], k = Math.min(1, w / (a + b), h / (b + d), w / (d + e), h / (e + a));   // 넘치는 모서리는 roundRect처럼 함께 줄인다
+  c.moveTo(x + a * k, y); c.arcTo(x + w, y, x + w, y + h, b * k); c.arcTo(x + w, y + h, x, y + h, d * k);
+  c.arcTo(x, y + h, x, y, e * k); c.arcTo(x, y, x + w, y, a * k); c.closePath();
+}
+
 /** 글을 낱말마다 묶는다: 줄은 빈칸에서만 바뀌고 「」 뒤의 조사만 아랫줄로 떨어지지 않는다. 글 자체는 그대로다. */
 export const byWord = (h, text) => text.split(' ').flatMap((w, i) => [i ? ' ' : null, h('span', { class: 'w' }, w)]);
 
@@ -460,9 +468,9 @@ export function createLayer({ h, anim, app, before, lang: langNow, home, words }
         glow(rx, ry, rr, [[0, .34 * k], [.4, .12 * k], [1, 0]]);
         const pw = rr * .25, ph = pw * 2.02, edge = pw * .05;
         x.save(); x.globalAlpha = k; x.translate(rx, ry); x.rotate(-.035);
-        x.fillStyle = '#0b0b0d'; x.beginPath(); x.roundRect(-pw / 2 - edge, -ph / 2 - edge, pw + edge * 2, ph + edge * 2, pw * .17); x.fill();
+        x.fillStyle = '#0b0b0d'; x.beginPath(); roundRect(x, -pw / 2 - edge, -ph / 2 - edge, pw + edge * 2, ph + edge * 2, pw * .17); x.fill();
         const face = x.createLinearGradient(0, -ph / 2, 0, ph / 2); face.addColorStop(0, '#fffaf0'); face.addColorStop(1, '#e6dac6');
-        x.fillStyle = face; x.beginPath(); x.roundRect(-pw / 2, -ph / 2, pw, ph, pw * .13); x.fill();
+        x.fillStyle = face; x.beginPath(); roundRect(x, -pw / 2, -ph / 2, pw, ph, pw * .13); x.fill();
         x.restore();
       }
       return moving;

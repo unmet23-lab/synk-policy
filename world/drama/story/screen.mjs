@@ -23,7 +23,7 @@
 //  · 다른 파일은 정적 import, import('…'), new URL('…', import.meta.url) 세 꼴로만 부른다(공개 빌드가 주소를 바꾼다).
 import { BRIDGES, OWN_LINES, branchOf, breakLines, cellKey, endsFormal, familyOff, fillLine, innerLine, itemFor, lineToRetry, myLines, newLineItem, offBranch, pickNewLines, promptOf, rawLines, readMs, roomModel, sceneLines, screensOf, sentenceWith, spokenLines, stillAt, stillBefore, timeScreens, weightOf } from './flow.mjs?v=ec060039fee8';
 import { fan, sceneCount } from './lesson-shape.mjs?v=f0ce1dc564e9';
-import { byWord, createLayer, createShots } from './views.mjs?v=bce2509fe3f3';
+import { byWord, createLayer, createShots } from './views.mjs?v=5012ef1e6c21';
 import { wordsOf } from './words.mjs?v=1d1d29e5416e';
 
 // 화마다 한 줄. n은 화 번호, presentations는 한 판의 보임 수(이야기 장면의 내 줄 + 다시 하기 1 + 처음 보는 대사 2), lesson은 강의를 받는 길이다.

@@ -26,6 +26,13 @@ const GROUND = Object.freeze({ width: 150, length: 190, centerZ: -78, meters: 2.
 const PATH = Object.freeze({ half: 3.7, meters: 7.4 });                                 // 모래빛 길(폭 7.4m), 펠트 한 장이 7.4m를 덮는다
 const CURB = Object.freeze({ width: 0.36, height: 0.13, meters: 2.2 });
 const GRAIN_METERS = 1.6;   // 마을 물건에 깔리는 펠트 결 한 장의 크기
+// 모서리가 둥근 네모를 길에 더한다. 캔버스의 roundRect는 사파리 16.0부터 있어, iOS 15 아이폰에서는 같은 모양을 직접 긋는다.
+function roundRect(c, x, y, w, h, r) {
+  if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
+  const [a, b, d, e] = Array.isArray(r) ? r : [r, r, r, r], k = Math.min(1, w / (a + b), h / (b + d), w / (d + e), h / (e + a));   // 넘치는 모서리는 roundRect처럼 함께 줄인다
+  c.moveTo(x + a * k, y); c.arcTo(x + w, y, x + w, y + h, b * k); c.arcTo(x + w, y + h, x, y + h, d * k);
+  c.arcTo(x, y + h, x, y, e * k); c.arcTo(x, y, x + w, y, a * k); c.closePath();
+}
 const loadImg = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 const color = (hex) => new T.Color(hex);
 
@@ -146,7 +153,7 @@ export async function createWorld(canvas, { reduced = () => false, theme = 'lab'
       const x = w / 2 + lx * px;
       for (let k = 0; k < 2; k++) {
         const y0 = k * h / 2, y1 = y0 + h / 2 * (2.2 / 3.7);
-        g.save(); g.beginPath(); g.roundRect(x - 4.5, y0, 9, y1 - y0, 4.5); g.clip();
+        g.save(); g.beginPath(); roundRect(g, x - 4.5, y0, 9, y1 - y0, 4.5); g.clip();
         if (dusk) { tile(g, coralImg || creamImg, w, h, w / 3); g.fillStyle = 'rgba(249,104,89,.45)'; g.fillRect(0, 0, w, h); }
         else { tile(g, creamImg, w, h, w / 3); g.fillStyle = 'rgba(255,251,242,.55)'; g.fillRect(0, 0, w, h); }
         g.restore();

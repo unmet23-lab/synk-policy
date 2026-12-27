@@ -4,7 +4,7 @@
 // 3D 세계: world-build.js(풍경)·race-gate.js(문제 게이트)·race-car.js(내 차). 다른 게임 링크: links.js. 확인용 관찰: qa-hook.js(?qa).
 // 시험(tests/graphics)이 이 파일에서 화질·크기 함수 원문을 꺼내 가짜 화면으로 돌린다.
 // 그래서 그 함수는 줄 맨 앞의 `function 이름(` 선언으로 두고, 여러 줄이면 닫는 괄호를 줄 맨 앞에 둔다(첫 줄은 `}`로 끝내지 않는다).
-import * as THREE from 'three';
+import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { DRACOLoader } from './vendor/DRACOLoader.js';
 import { WORDS, STAGES, WORD_BY_ID, makeQuestions, loadProgress } from './learning.js';

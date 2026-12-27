@@ -40,6 +40,13 @@ function iceLift(t, k) {
 }
 /** world: 컵 출렁(누른 뒤 t초, 0.36초): 1 → 1.06 → 0.98 → 1. */
 const bumpScale = (t) => (t < 0 || t > 0.36 ? 1 : 1 + 0.08 * Math.sin(Math.PI * t / 0.18) * (1 - t / 0.36));
+// 모서리가 둥근 네모를 길에 더한다. 캔버스의 roundRect는 사파리 16.0부터 있어, iOS 15 아이폰에서는 같은 모양을 직접 긋는다.
+function roundRect(c, x, y, w, h, r) {
+  if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
+  const [a, b, d, e] = Array.isArray(r) ? r : [r, r, r, r], k = Math.min(1, w / (a + b), h / (b + d), w / (d + e), h / (e + a));   // 넘치는 모서리는 roundRect처럼 함께 줄인다
+  c.moveTo(x + a * k, y); c.arcTo(x + w, y, x + w, y + h, b * k); c.arcTo(x + w, y + h, x, y + h, d * k);
+  c.arcTo(x, y + h, x, y, e * k); c.arcTo(x, y, x + w, y, a * k); c.closePath();
+}
 const loadImg = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 
 /** 컵 단면(돌려 깎기용): 바깥 벽 → 둥근 입술 → 안쪽 벽 → 안쪽 바닥. */
@@ -525,7 +532,7 @@ export class FlatStage {
       }
       g.fillStyle = cold ? COLORS.tumbler : COLORS.mug;
       g.strokeStyle = line; g.lineWidth = 1.5;
-      g.beginPath(); g.roundRect(cx - w / 2, base - h, w, h, [4, 4, w * 0.18, w * 0.18]); g.fill(); g.stroke();
+      g.beginPath(); roundRect(g, cx - w / 2, base - h, w, h, [4, 4, w * 0.18, w * 0.18]); g.fill(); g.stroke();
       const kind = liquidOf(c);
       g.fillStyle = kind ? LIQUID[kind] : 'rgba(73,45,30,.12)';
       g.beginPath(); g.ellipse(cx, base - h + 6, w * 0.42, w * 0.11, 0, 0, Math.PI * 2); g.fill();

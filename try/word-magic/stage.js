@@ -8,6 +8,13 @@ const paths={
  ,village:'assets/scenes/village.webp',theatre:'assets/scenes/theatre.webp',terrace:'assets/scenes/terrace.webp'
  ,chestClosed:'assets/objects/chest-closed-v2.webp',chestOpen:'assets/objects/chest-open-v2.webp'
 };
+// 모서리가 둥근 네모를 길에 더한다. 캔버스의 roundRect는 사파리 16.0부터 있어, iOS 15 아이폰에서는 같은 모양을 직접 긋는다.
+function roundRect(c, x, y, w, h, r) {
+  if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
+  const [a, b, d, e] = Array.isArray(r) ? r : [r, r, r, r], k = Math.min(1, w / (a + b), h / (b + d), w / (d + e), h / (e + a));   // 넘치는 모서리는 roundRect처럼 함께 줄인다
+  c.moveTo(x + a * k, y); c.arcTo(x + w, y, x + w, y + h, b * k); c.arcTo(x + w, y + h, x, y + h, d * k);
+  c.arcTo(x, y + h, x, y, e * k); c.arcTo(x, y, x + w, y, a * k); c.closePath();
+}
 export class MagicStage{
  constructor(canvas,hotspots,onSelect){this.canvas=canvas;this.pixelRatio=Math.min(2,Math.max(1.25,globalThis.devicePixelRatio||1));canvas.width=Math.round(W*this.pixelRatio);canvas.height=Math.round(H*this.pixelRatio);this.ctx=canvas.getContext('2d');this.ctx.setTransform(this.pixelRatio,0,0,this.pixelRatio,0,0);this.hotspots=hotspots;this.onSelect=onSelect;this.images={};this.objects=[];this.from=[];this.chapter=0;this.selected=null;this.solved=false;this.started=0;this.frame=0;this.look={scene:'default',frame:'cream'};this.reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;}
  appearance(look){this.look={scene:['default','sunset','night'].includes(look?.scene)?look.scene:'default',frame:['cream','coral','lapis'].includes(look?.frame)?look.frame:'cream'};this.draw(1);}
@@ -21,8 +28,8 @@ export class MagicStage{
  contained(key,x,y,w,h,alpha=1){const im=this.images[key];if(!im)return;const s=Math.min(w/im.width,h/im.height);this.img(key,x+(w-im.width*s)/2,y+(h-im.height*s)/2,im.width*s,im.height*s,alpha);}
  cover(key,x,y,w,h){const im=this.images[key];if(!im)return;const ratio=Math.max(w/im.width,h/im.height),sw=w/ratio,sh=h/ratio;this.ctx.drawImage(im,(im.width-sw)/2,(im.height-sh)*.25,sw,sh,x,y,w,h);}
  shadow(x,y,w,h,strength=.2){const c=this.ctx;c.save();c.translate(x,y);c.scale(w,h);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(27,30,43,${strength})`);g.addColorStop(1,'rgba(27,30,43,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.fill();c.restore();}
- panel(key,x,y,w,h,r=16){const c=this.ctx;c.save();c.beginPath();c.roundRect(x,y,w,h,r);c.clip();this.cover(key,x,y,w,h);c.restore();}
- arch(x,y,w,h){const c=this.ctx;this.shadow(x+w/2,y+h+9,w*.67,19,.22);c.save();c.beginPath();c.roundRect(x,y,w,h,[w/2,w/2,8,8]);c.roundRect(x+49,y+65,w-98,h+4,[(w-98)/2,(w-98)/2,0,0]);c.clip('evenodd');this.cover('lapis',x,y,w,h);c.restore();c.save();c.globalAlpha=.24;c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.roundRect(x+5,y+5,w-10,h-5,[w/2,w/2,4,4]);c.stroke();c.restore();}
+ panel(key,x,y,w,h,r=16){const c=this.ctx;c.save();c.beginPath();roundRect(c,x,y,w,h,r);c.clip();this.cover(key,x,y,w,h);c.restore();}
+ arch(x,y,w,h){const c=this.ctx;this.shadow(x+w/2,y+h+9,w*.67,19,.22);c.save();c.beginPath();roundRect(c,x,y,w,h,[w/2,w/2,8,8]);roundRect(c,x+49,y+65,w-98,h+4,[(w-98)/2,(w-98)/2,0,0]);c.clip('evenodd');this.cover('lapis',x,y,w,h);c.restore();c.save();c.globalAlpha=.24;c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();roundRect(c,x+5,y+5,w-10,h-5,[w/2,w/2,4,4]);c.stroke();c.restore();}
  backdrop(){const c=this.ctx,key=['village','theatre','terrace'][this.chapter]||'village';this.cover(key,0,0,W,H);
   if(this.look.scene!=='default'){c.fillStyle=this.look.scene==='night'?'rgba(19,37,83,.62)':'rgba(244,134,111,.2)';c.fillRect(0,0,W,H);}
   const shade=c.createLinearGradient(0,150,0,H);shade.addColorStop(0,'rgba(255,255,255,0)');shade.addColorStop(1,'rgba(255,255,255,.44)');c.fillStyle=shade;c.fillRect(0,0,W,H);

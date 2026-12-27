@@ -159,6 +159,12 @@
 :root[data-host=world] .lobby>.hero{--hero-h:clamp(400px,calc(100svh - 250px),640px);position:relative;isolation:isolate;container-type:size;display:block;
   height:var(--hero-h);min-height:0;margin:0;padding:0;overflow:hidden;background:var(--w-s1);color:var(--w-ink)}
 :root[data-host=world] .w-art{--aw:max(100cqw,80cqh);position:absolute;left:0;top:calc((100cqh - var(--aw) * 1.25) * .3);width:var(--aw);aspect-ratio:4/5}
+/* iOS 15(아이폰 6s · 7 · SE 1세대)는 상자 단위 cq를 몰라 사진 폭과 제목 크기가 통째로 버려지고 입구가 빈다. 같은 셈을 입구 폭과 높이로 한 번 더 적는다. */
+@supports not (width:1cqw){
+  :root[data-host=world] .lobby>.hero{--w-box:100vw}
+  :root[data-host=world] .w-art{--aw:max(var(--w-box),calc(var(--hero-h) * .8));top:calc((var(--hero-h) - var(--aw) * 1.25) * .3)}
+  @media (min-width:760px) and (min-height:501px) and (orientation:landscape){:root[data-host=world] .lobby>.hero{--w-box:47vw}}   /* 두 단으로 나뉘는 넓은 화면의 왼쪽 단 */
+}
 :root[data-host=world] .w-art>img{position:absolute;inset:0;display:block;width:100%;height:100%}
 :root[data-host=world] .w-art .w-photo{z-index:0}
 :root[data-host=world] .w-art::before,:root[data-host=world] .w-art::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--w-hero-scrim)}
