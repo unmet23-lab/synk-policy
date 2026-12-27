@@ -263,8 +263,7 @@ video[data-src].on,video[data-v].on{opacity:1}
   .one .won{bottom:6px;font-size:13px}
   .one .cap{bottom:12px;font-size:12px}
   .one .cap b{font-size:15px}
-  .credits .by{display:block}
-  .credits .by .go{margin-right:22px}
+  .credits .by{flex-wrap:wrap}
   .hon{padding:12px 14px 12px 18px}
   .hon p{font-size:13px;line-height:1.38}
   .mv{min-height:84px;gap:12px}
@@ -287,7 +286,7 @@ video[data-src].on,video[data-v].on{opacity:1}
   .one .top{padding-top:12px}
 }
 /* 1,000px을 막 넘긴 화면에서는 두 그룹의 이름이 한 줄에 다 서지 못한다 */
-@media (min-width:1001px) and (max-width:1180px) and (orientation:landscape){.credits .by{display:block}.credits .by .go{margin-right:22px}}
+@media (min-width:1001px) and (max-width:1180px) and (orientation:landscape){.credits .by{flex-wrap:wrap}}
 
 /* 휴대폰과 세로로 세운 태블릿 */
 @media (max-width:560px),(orientation:portrait){
@@ -381,7 +380,7 @@ video[data-src].on,video[data-v].on{opacity:1}
   .maker .lead{font-size:min(5vw,34px)}
   .credits{font-size:min(4.3vw,28px)}
   .credits div{grid-template-columns:calc(4.8em*var(--tz,1)) 1fr;gap:12px;padding:6px 0}
-  .credits .by{display:block}
+  .credits .by{flex-wrap:wrap}
 
   .prize{display:block;height:auto}
   .prize article{display:block}
@@ -467,7 +466,7 @@ video[data-src].on,video[data-v].on{opacity:1}
   :lang(en) .notes b{font-size:min(2.15vw,4.2vh);font-size:min(2.15vw,4.2svh)}
   :lang(en) .maker .lead{font-size:min(1.7vw,28px)}
   :lang(en) .credits div{grid-template-columns:calc(8.2em*var(--tz,1)) 1fr}
-  :lang(en) .credits .by{display:block}
+  :lang(en) .credits .by{flex-wrap:wrap}
   :lang(en) .prize article .hon{grid-template-columns:1fr;gap:12px 0;align-content:end}
   :lang(en) .hon h3{font-size:min(4.6vw,8.6vh);font-size:min(4.6vw,8.6svh)}
   :lang(en) .prize .next h3{font-size:min(3.3vw,6.2vh);font-size:min(3.3vw,6.2svh)}
