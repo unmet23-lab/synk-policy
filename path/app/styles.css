@@ -5,6 +5,7 @@
    아래쪽 깊은 화면(.sx, .jb, .sd 따위)은 옛 이름의 색 변수를 흰 판 값으로 이어 받고, 판의 폭에 맞춰 @container pane으로 접는다. */
 @font-face{font-family:'SUIT Variable';src:url('./assets/SUIT-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF,U+FF00-FFEF}
 @font-face{font-family:'Inter Tight';src:url('./assets/InterTight-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url('./assets/InterTight-MN.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0400-04FF,U+20AE}
 @font-face{font-family:'DM Mono';src:url('./assets/DMMono-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
 
 :root{
@@ -260,11 +261,11 @@ li.item>.item-t.solo:hover{background:var(--fill)}
 .item.prog.lack .tx .nm,.item.prog.lack .fee{color:var(--t3)}
 .item.prog .rt{display:grid;grid-template-columns:var(--c-fee) var(--c-due) var(--c-chev);column-gap:var(--c-gap);align-items:baseline;padding-top:0;font-size:15px;color:var(--t1)}
 .item.prog .fee{text-align:right;font-size:16px;font-weight:500;letter-spacing:-.02em}
-.item.prog .du,.item.pick .du{display:grid;justify-items:end;text-align:right}
+.item.prog .du,.item.pick .du{display:grid;justify-items:end;min-width:0;text-align:right}
 .item.prog .du b,.item.pick .du b{font-weight:500;letter-spacing:-.02em}
 .item.prog .du small,.item.pick .du small{margin-top:2px;font-family:var(--kr);font-size:12px;line-height:1.4;color:var(--t3);white-space:normal}
 .item.prog .du.soon small,.item.pick .du.soon small{font-weight:700;color:var(--t1)}
-.item.prog .du.end{font-family:var(--kr);font-size:14px;color:var(--t3)}
+.item.prog .du.end{font-family:var(--kr);font-size:14px;line-height:1.3;color:var(--t3);white-space:normal}
 .item.prog .chev{align-self:start;padding-top:5px;color:var(--t2)}
 .item.prog .chev .i{display:block;width:14px;height:14px;transition:transform var(--quick)}
 .item.prog.open .chev .i{transform:rotate(180deg)}
@@ -2034,3 +2035,106 @@ button.sx-photo:hover .sx-img{transform:scale(1.03)}
 
 /* index.html에 미리 그려 둔 첫 화면. 스크립트를 돌리지 않는 검색 수집기가 읽는 판이라, 스크립트가 켜져 있으면 앱이 그릴 때까지 숨긴다(이미 시작한 사람에게 목표 고르기가 번쩍이지 않게) */
 @media (scripting:enabled){#app>.app-shell[data-pre]{display:none}}
+
+/* ── 2026-12-28: 3개 국어 전환기와 만지는 실물 오브제 3종(계기판, 3포켓 가방 및 1초 발급일 검인기, 3분 리허설 스튜디오) ── */
+.lang-seg{display:inline-flex;align-items:center;border:1px solid var(--line)}
+.lang-seg .lang-btn{width:auto;height:30px;padding:0 8px;font-family:var(--mix);font-size:12px;font-weight:700;letter-spacing:-.01em}
+.lang-seg .lang-btn+.lang-btn{border-left:1px solid var(--line)}
+.lang-seg .lang-btn[aria-pressed="true"]{background:#fff;color:#0a0a0a}
+body.solid .top .lang-seg .lang-btn[aria-pressed="true"]{background:#0a0a0a;color:#fff}
+.sheet-langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0}
+.sheet-langs button{min-height:38px;padding:4px 8px;background:var(--fill);color:var(--t2);font-size:13px;font-weight:700;text-align:center}
+.sheet-langs button[aria-pressed="true"]{background:var(--t1);color:#fff}
+html[lang="mn"] .seg-lv,html[lang="en"] .seg-lv{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:760px){
+  .top .lang-seg{display:inline-flex;margin-right:2px}
+  .top .lang-seg .lang-btn{display:inline-flex;width:auto;height:28px;padding:0 7px;font-size:11.5px}
+  .top .lang-seg .lang-btn .lbl{display:inline}
+}
+@media (max-width:420px){
+  .seg-lv{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:380px){
+  .top .brand b{display:none}
+  .top .lang-seg .lang-btn{height:26px;padding:0 5px;font-size:11px}
+}
+
+/* 오브제 2: 실시간 급수, 등록금, 장학금, 투그릭 계기판 */
+.dial-box{margin-top:20px;padding:16px 0;border-top:1.5px solid var(--t1);border-bottom:1px solid var(--line)}
+.dial-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.dial-prog{font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--t1)}
+.dial-prog .lt{font-weight:400;color:var(--t2)}
+.dial-lv{padding:2px 8px;background:var(--t1);color:#fff;font-family:var(--mix);font-size:11.5px;font-weight:800}
+.dial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:12px}
+.dial-cell{min-width:0;display:grid;align-content:start;gap:2px}
+.dial-cell+.dial-cell{padding-left:14px;border-left:1px solid var(--hair)}
+.dial-k{font-size:12px;font-weight:600;color:var(--t3)}
+.dial-v{font-size:24px;font-weight:800;letter-spacing:-.04em;line-height:1.15;color:var(--t1)}
+.dial-v.is-sec{font-size:20px;font-weight:700;color:var(--t2)}
+.dial-mnt{font-size:13px;font-weight:600;color:var(--t2)}
+.dial-sub{margin-top:3px;font-size:12px;font-weight:700;color:var(--t1)}
+.dial-up{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);font-size:13px}
+.dial-up p{margin:0;color:var(--t1)}
+.dial-up small{color:var(--t2);font-weight:600}
+.dial-intake{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--hair);font-size:12.5px;font-weight:600;color:var(--t2)}
+@container pane (max-width:360px){
+  .dial-grid{grid-template-columns:1fr;gap:10px}
+  .dial-cell+.dial-cell{padding-left:0;padding-top:10px;border-left:0;border-top:1px solid var(--hair)}
+}
+@supports not (container-type:inline-size){@media (max-width:400px){
+  .dial-grid{grid-template-columns:1fr;gap:10px}
+  .dial-cell+.dial-cell{padding-left:0;padding-top:10px;border-left:0;border-top:1px solid var(--hair)}
+}}
+
+/* 오브제 1: 우수인증 비자 서류 간소화 알림 줄, 3포켓 서류 가방, 1초 발급일 검인기 */
+.visa-top-ban{margin:16px 0;padding:12px 14px;border-left:3px solid var(--t1);background:var(--fill)}
+.visa-top-ban b{display:block;font-size:13px;font-weight:800;color:var(--t1)}
+.visa-top-ban p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--t2)}
+.pocket-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:20px 0 8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.pocket-tab{min-height:36px;padding:4px 12px;background:var(--fill);color:var(--t2);font-size:13px;font-weight:700;transition:background var(--quick),color var(--quick)}
+.pocket-tab:hover{background:var(--fill-2);color:var(--t1)}
+.pocket-tab[aria-pressed="true"]{background:var(--t1);color:#fff}
+.stamp-box{margin-top:10px;padding-top:10px;border-top:1px solid var(--hair)}
+.stamp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 8px;font-size:12.5px}
+.stamp-h b{font-weight:800;color:var(--t1)}
+.stamp-h span{color:var(--t3)}
+.stamp-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.stamp-chip{min-height:32px;padding:2px 10px;border:1px solid var(--line-2);background:#fff;color:var(--t1);font-size:12px;font-weight:700;transition:background var(--quick),color var(--quick)}
+.stamp-chip:hover{background:var(--fill)}
+.stamp-chip[aria-pressed="true"]{border-color:var(--t1);background:var(--t1);color:#fff}
+.stamp-pick{display:inline-flex;align-items:center}
+.app-shell input[type=date].stamp-date{min-height:32px;padding:2px 8px;border:1px solid var(--line-2);background:#fff;color:var(--t1);font-family:var(--mix);font-size:12px}
+.stamp-res{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:12.5px}
+.stamp-badge{display:inline-block;padding:2px 8px;font-size:11.5px;font-weight:800;letter-spacing:.01em}
+.stamp-res.is-ok .stamp-badge{background:var(--t1);color:#fff}
+.stamp-res.is-ok .stamp-sub{font-weight:600;color:var(--t1)}
+.stamp-res.is-exp .stamp-badge{border:1.5px solid var(--late);color:var(--late-ink);background:var(--err-tint)}
+.stamp-res.is-exp .stamp-sub{font-weight:600;color:var(--late-ink)}
+
+/* 오브제 3: 무권한 3분 실전 면접 리허설 스튜디오 */
+.reh-studio{margin-top:24px;padding-top:20px;border-top:1.5px solid var(--t1)}
+.reh-k{margin:0;font-size:12px;font-weight:700;color:var(--t3)}
+.reh-studio h2{margin:4px 0 0;font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--t1)}
+.reh-lead{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:var(--t2)}
+.reh-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:14px}
+.reh-step{min-height:36px;background:var(--fill);color:var(--t2);font-size:13px;font-weight:700;text-align:center;transition:background var(--quick),color var(--quick)}
+.reh-step.is-done{box-shadow:inset 0 -2px 0 var(--t1);color:var(--t1)}
+.reh-step[aria-pressed="true"]{background:var(--t1);color:#fff;box-shadow:none}
+.reh-card{margin-top:14px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.reh-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:13px;color:var(--t2)}
+.reh-top b{color:var(--t1)}
+.reh-sec{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--t1)}
+.reh-q{margin:12px 0;font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1.38;color:var(--t1)}
+.reh-tacts{display:flex;flex-wrap:wrap;gap:6px}
+.reh-chips-wrap{margin-top:14px}
+.reh-lbl{margin:0;font-size:12.5px;font-weight:700;color:var(--t2)}
+.reh-chips{display:grid;gap:6px;margin-top:8px}
+.reh-chip{display:flex;align-items:flex-start;gap:8px;width:100%;padding:9px 12px;border:1px solid var(--line);background:var(--fill);color:var(--t1);font-size:13.5px;line-height:1.45;text-align:left;transition:background var(--quick)}
+.reh-chip:hover{background:var(--fill-2)}
+.reh-chip .i{margin-top:3px;width:14px;height:14px}
+.reh-edit{margin-top:14px}
+.reh-edit-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.reh-note{display:block;width:100%;padding:10px 12px;border:1px solid var(--field-line);background:#fff;color:var(--t1);font-size:14px;line-height:1.55;resize:vertical}
+.reh-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.reh-nav{display:flex;gap:6px}
+.reh-done{margin:12px 0 0;padding:10px 12px;background:var(--t1);color:#fff;font-size:13px;font-weight:700}

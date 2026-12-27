@@ -84,10 +84,14 @@ async function createPKCE(cryptoAPI = globalThis.crypto) {
   const challenge = base64url(new Uint8Array(await cryptoAPI.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   return { verifier, state: state2, challenge };
 }
+function screenLanguage() {
+  const lang2 = String(globalThis.document?.documentElement?.lang || "").slice(0, 2).toLowerCase();
+  return ["ko", "en", "mn"].includes(lang2) ? { lang: lang2 } : {};
+}
 async function beginOAuth({ config, product, storage, now = Date.now(), cryptoAPI }) {
   const client = config.clients[product];
   if (!config.configured || !client?.clientId || !client.redirectUri) throw new Error("이 화면의 로그인 설정이 아직 없어요.");
-  const pkce = await createPKCE(cryptoAPI), transaction = { ...pkce, product, clientId: client.clientId, redirectUri: client.redirectUri, createdAt: now };
+  const pkce = await createPKCE(cryptoAPI), transaction = { ...pkce, product, clientId: client.clientId, redirectUri: client.redirectUri, createdAt: now, ...screenLanguage() };
   storage.setItem(`synk.oauth.pending.${product}`, JSON.stringify(transaction));
   const url = new URL("/auth/v1/oauth/authorize", config.supabaseUrl);
   url.search = new URLSearchParams({
@@ -219,7 +223,7 @@ function scopedStorage(storage, accountKey, revision2, guard) {
 var PRODUCTS, nativeSchemes, isLoopback, base64url;
 var init_core = __esm({
   "experiences/synk-account/src/core.mjs"() {
-    PRODUCTS = Object.freeze({ platform: "SYNK 플랫폼", world: "SYNK WORLD", messenger: "SYNK Workspace", care: "SYNK 플레저", path: "SYNK PATH", "path-travel": "SYNK PATH 여행", "path-app": "SYNK PATH" });
+    PRODUCTS = Object.freeze({ platform: "SYNK 플랫폼", world: "SYNK LEVEL", messenger: "SYNK Workspace", care: "SYNK 플레저", path: "SYNK PATH", "path-travel": "SYNK PATH 여행", "path-app": "SYNK PATH" });
     nativeSchemes = /* @__PURE__ */ new Set(["synktalk:", "im.synk.platform:", "im.synk.world:", "im.synk.messenger:", "im.synk.care:"]);
     isLoopback = (hostname) => ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
     base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -4664,7 +4668,7 @@ function createPathSession(options = {}) {
 
 // experiences/path-app/account-ui.mjs
 var esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var L = (lang2) => lang2 === "en" ? "en" : "ko";
+var L = (lang2) => lang2 === "mn" ? "mn" : lang2 !== "ko" && lang2 ? "en" : "ko";
 var TEXT = {
   ko: {
     title: "SYNK ID",
@@ -4698,7 +4702,10 @@ var TEXT = {
     recover: "복구",
     createdAt: "생성",
     clearGuest: "로그인 전 임시 자료 초기화",
-    noDelete: "이 화면에서는 계정을 삭제할 수 없습니다."
+    noDelete: "이 화면에서는 계정을 삭제할 수 없습니다.",
+    backupInfo: "브라우저는 다운로드 완료 여부를 확인할 수 없어요. 백업 파일을 직접 확인한 뒤 눌러 주세요.",
+    backupConfirm: "백업 파일이 저장된 것을 확인했어요",
+    backupConfirmRemote: "백업 파일이 저장된 것을 확인했어요 · 계정 자료 불러오기"
   },
   en: {
     title: "SYNK ID",
@@ -4732,7 +4739,47 @@ var TEXT = {
     recover: "Recover",
     createdAt: "Created",
     clearGuest: "Clear pre-sign-in drafts",
-    noDelete: "Accounts cannot be deleted from this screen."
+    noDelete: "Accounts cannot be deleted from this screen.",
+    backupInfo: "The browser cannot confirm whether the download finished. Check the backup file yourself before confirming.",
+    backupConfirm: "I checked that the backup file is saved",
+    backupConfirmRemote: "I checked that the backup file is saved · load account version"
+  },
+  mn: {
+    title: "SYNK ID",
+    intro: "SYNK ID нэгдсэн бүртгэлээр бүртгүүлж нэвтэрнэ. Имэйл эсвэл Google бүртгэл ашиглаж болно.",
+    recovery: "Нууц үг сэргээх болон бүртгэл сэргээхийг SYNK ID нэгдсэн нэвтрэх хуудсанд хийнэ.",
+    signIn: "SYNK ID-гаар нэвтрэх",
+    signOut: "Гарах",
+    retry: "Дахин оролдох",
+    notConfigured: "Бүртгэлийн хэсэг одоогоор бэлэн болоогүй байна.",
+    guestMode: "Нэвтрээгүй байна. Мэдээлэл зөвхөн энэ таб дээр хадгалагдах бөгөөд табыг хаахад устаж болзошгүй.",
+    guestShared: "Нэвтрээгүй байна. Бусад SYNK апптай хамт хэрэглэх мэдээлэл л энэ төхөөрөмжид үлдэх ба бусад нь табыг хаахад устаж болзошгүй.",
+    loading: "Бүртгэлийн мэдээллийг ачаалж байна…",
+    saved: "Бүртгэлд хадгалагдсан",
+    pending: "Хадгалахаар хүлээж байна",
+    failed: "Ижилсүүлж чадсангүй.",
+    conflict: "Өөр газар өөрчилсөн мэдээлэлтэй зөрчилдөж байна.",
+    unknown: "Төлөвийг шалгаж байна.",
+    readOnly: "Одоогоор энэ мэдээллийг засах боломжгүй.",
+    empty: "Бүртгэлд хадгалсан мэдээлэл алга.",
+    importGuest: "Нэвтрэхээс өмнөх мэдээллийг бүртгэл рүү татах",
+    remoteExists: "Бүртгэлд мэдээлэл аль хэдийн байгаа тул өмнөх мэдээллийг татахгүй. Шаардлагатай бол татаж хадгална уу.",
+    guestBlocked: "Нэвтрэхээс өмнөх мэдээллийг одоо ашиглах боломжгүй.",
+    exportTitle: "Татаж хадгалах",
+    exportCurrent: "Одоогийн дэлгэцийг татах",
+    exportRemote: "Серверийн мэдээллийг татах",
+    exportGuest: "Нэвтрэхээс өмнөх мэдээллийг татах",
+    exportRecovery: "Сэргээх түр мэдээллийг татах",
+    conflictHelp: "Автоматаар дарж бичихгүй. Хоёр талын мэдээллийг татаж хадгалсны дараа сонгоно уу.",
+    useRemote: "Серверийн мэдээллийг ашиглах",
+    draftsTitle: "Сэргээх боломжтой түр мэдээлэл",
+    recover: "Сэргээх",
+    createdAt: "Үүсгэсэн",
+    clearGuest: "Нэвтрэхээс өмнөх түр мэдээллийг арилгах",
+    noDelete: "Энэ дэлгэцээс бүртгэл устгах боломжгүй.",
+    backupInfo: "Хөтөч таталт бүрэн дууссаныг автоматаар шалгах боломжгүй. Нөөц файл хадгалагдсаныг өөрөө шалгасны дараа дарна уу.",
+    backupConfirm: "Нөөц файл хадгалагдсаныг шалгасан",
+    backupConfirmRemote: "Нөөц файл хадгалагдсаныг шалгасан · бүртгэлийн мэдээллийг ачаалах"
   }
 };
 var ERRORS = {
@@ -4771,6 +4818,24 @@ var ERRORS = {
     REVISION_CONFLICT: "Conflicts with changes made elsewhere.",
     AUTH_REQUIRED: "Please sign in again.",
     GENERIC: "Something went wrong. Please try again later."
+  },
+  mn: {
+    JOB_IN_USE: "Энэ зарыг ашиглаж буй бэлтгэлийн мөр байгаа тул устгах боломжгүй. Эхлээд тэр мөрийг устгана уу.",
+    PATH_DOCUMENT_FUTURE_VERSION: "Шинэ хувилбараар хадгалсан мэдээлэл тул энд унших эсвэл дарж бичихгүй. Эх хувийг татаж хадгалах эсвэл аппаа шинэчилнэ үү.",
+    GUEST_SAVE_REQUIRED: "Нэвтрэхээс өмнөх мэдээллийг энэ таб дээр хадгалж чадаагүй тул нэвтрэхийг зогсоолоо. Мэдээллээ татаж авсны дараа дахин оролдоно уу.",
+    GUEST_WRITE_BLOCKED: "Хадгалсан түр мэдээллийг хамгаалахын тулд засах болон татахыг түр хаалаа. Татаж хадгалах эсвэл арилгана уу.",
+    SAVED_JOB_LIMIT: "Хадгалах зарын дээд хэмжээ (100) хэтэрлээ. Хуучин зараас устгаад дахин хадгална уу.",
+    ACCOUNT_CHANGED: "Бүртгэл солигдсон тул үйлдлийг зогсоолоо. Одоогийн бүртгэлээ шалгана уу.",
+    LOCAL_DRAFT_CONFLICT: "Энэ төхөөрөмжид хадгалагдаагүй түр мэдээлэл байна. Татаж авсны дараа түр мэдээлэл эсвэл серверийн мэдээллийг сонгоно уу.",
+    CARE_CLIENT_UPDATE_REQUIRED: "Бүртгэлийн мэдээллийг ашиглахын тулд аппаа шинэчлэх шаардлагатай. Хуудсаа дахин ачаална уу.",
+    INVALID_CARE_STATE: "Бүртгэлийн мэдээллийн хэлбэрийг баталгаажуулж чадаагүй тул засахыг хаалаа. Татаж хадгална уу.",
+    UNSAVED_ACCOUNT_DRAFT: "Бүртгэлд хадгалагдаагүй түр мэдээлэл байна. Эхлээд татаж хадгалах эсвэл сэргээнэ үү.",
+    LOCAL_STORAGE_UNAVAILABLE: "Энэ таб дээр хадгалж чадсангүй. Бичсэн зүйл тань дэлгэц дээр хэвээр байна.",
+    INVALID_PATH_DOCUMENT: "Мэдээллийн хэлбэр буруу байна.",
+    ACCOUNT_LOAD_FAILED: "Бүртгэлийн мэдээллийг ачаалж чадсангүй.",
+    REVISION_CONFLICT: "Өөр газар өөрчилсөн мэдээлэлтэй зөрчилдөж байна.",
+    AUTH_REQUIRED: "Дахин нэвтрэх шаардлагатай.",
+    GENERIC: "Алдаа гарлаа. Түр хүлээгээд дахин оролдоно уу."
   }
 };
 function getAccountErrorMessage(error, lang2 = "ko") {
@@ -4855,10 +4920,8 @@ function renderAccountPanel(status = {}, lang2 = "ko", opts = {}) {
   }
   if (s.guestBlocked) out.push(`<p class="meta">${esc(t2.guestBlocked)}</p>`);
   if (opts && opts.pendingBackup) {
-    const en = L(lang2) === "en";
-    const info = en ? "The browser cannot confirm whether the download finished. Check the backup file yourself before confirming." : "브라우저는 다운로드 완료 여부를 확인할 수 없어요. 백업 파일을 직접 확인한 뒤 눌러 주세요.";
-    const label2 = opts.useRemote ? en ? "I checked that the backup file is saved · load account version" : "백업 파일이 저장된 것을 확인했어요 · 계정 자료 불러오기" : en ? "I checked that the backup file is saved" : "백업 파일이 저장된 것을 확인했어요";
-    out.push(`<div class="notice"><p class="meta">${esc(info)}</p><div class="actions">${btn("accountConfirmBackup", label2, "primary")}</div></div>`);
+    const label2 = opts.useRemote ? t2.backupConfirmRemote : t2.backupConfirm;
+    out.push(`<div class="notice"><p class="meta">${esc(t2.backupInfo)}</p><div class="actions">${btn("accountConfirmBackup", label2, "primary")}</div></div>`);
   }
   const ex = [btn("accountExport", t2.exportCurrent)];
   if (s.signedIn && s.loaded) ex.push(btn("accountExportRemote", t2.exportRemote));
@@ -5214,7 +5277,7 @@ function renderJobs({
   page = 0,
   canEdit = true
 } = {}) {
-  const t2 = T[lang2] || T.ko;
+  const t2 = T[lang2] || (lang2 !== "ko" ? T.en : T.ko);
   const st = feed || { status: "idle", jobs: [], sources: [], error: null };
   const boardSel = board === "all" || BOARDS2.includes(board) ? board : "all";
   const savedMap = /* @__PURE__ */ new Map();
@@ -5343,6 +5406,7 @@ var RULE_STATUS = Object.freeze(["in-force", "announced"]);
 var LEVELS = Object.freeze(["language", "undergraduate"]);
 var REGIONS = Object.freeze(["local", "metro"]);
 var VISAS = Object.freeze(["D-2", "D-4"]);
+var EDUCATIONS = Object.freeze(["highschool", "highschool-graduated"]);
 var IMAGE_IDS = Object.freeze(["univ-a", "univ-b", "univ-c"]);
 var TONES = Object.freeze(["lapis", "meadow", "ink", "coral"]);
 var MOJ_2026 = Object.freeze({
@@ -5770,6 +5834,109 @@ var PROGRAMS = Object.freeze([
     checkedAt: "2026-12-25",
     postedAt: "2026-11-21",
     source: { title: L2("2027학년도 전주대학교 전기 외국인 신 · 편입학 특별전형 모집요강", "Jeonju University, Spring 2027 international admissions guide"), url: "https://www.jj.ac.kr/global/admission/guidelines.do" }
+  },
+  {
+    id: "khu-lang",
+    example: false,
+    partner: false,
+    name: L2("경희대학교 국제교육원", "Kyung Hee University Institute of International Education"),
+    place: L2("서울 동대문", "Dongdaemun, Seoul"),
+    region: "metro",
+    level: "language",
+    visa: "D-4",
+    majors: L2("한 학기 10주", "10 weeks per term"),
+    intake: "2027-spring",
+    term: L2("2027년 봄학기", "Spring term 2027"),
+    image: null,
+    tone: "lapis",
+    requires: { education: "highschool-graduated", gradePct: 0, topik: 0 },
+    requiresNote: L2(
+      "한국어를 전혀 몰라도 지원할 수 있고 배치고사로 반을 정해요. 고등학교 졸업 이상이어야 하며, 고등학교 졸업예정자, 검정고시, 홈스쿨링은 인정하지 않아요. 나이 제한은 없고, 어학연수(D-4-1) 비자를 받으려면 2개 학기 이상 신청해야 해요.",
+      "You can apply with no Korean at all; a placement test sets your class. High school graduation or higher is required; expected graduation, equivalency exams and homeschooling are not accepted. There is no age limit, and D-4-1 visa applicants must register for two or more terms."
+    ),
+    periods: YEARLY_COSTS,
+    semestersPerYear: 4,
+    costs: { tuition: annualizeWon(185e4, "perSemester", { semestersPerYear: 4 }), dorm: null, living: null },
+    oneTimeCosts: [{ kind: "application", won: 12e4, period: "oneTime" }],
+    costsNote: L2(
+      "수업료는 한 학기 1,850,000원이고 한 해 네 학기예요. 지원료는 처음 지원할 때 한 번 120,000원을 내요(2개 학기를 함께 신청해도 1회만 납부). 기숙사는 한 학기 단위로 따로 신청하며 방학 기간 요금이 별도라 한 해 금액을 확정할 수 없어 합계에 넣지 않았어요. 국제교육원 기숙사 안내(iie.khu.ac.kr)의 2026년 가을학기부터 적용된 10주 요금은 창덕안 2인실 1,520,000원, 창덕안 1인실 2,520,000원, 리치빌 1인실 2,170,000원이에요.",
+      "Tuition is ₩1,850,000 per term, four terms a year. The application fee of ₩120,000 is paid once on your first application, even when registering for two terms together. Dormitory housing is applied for term by term with separate vacation fees, so the yearly total is not fixed and is left out of the sum. On the institute dormitory page (iie.khu.ac.kr), 10-week rates from fall 2026 are ₩1,520,000 for a Changdeokan double, ₩2,520,000 for a Changdeokan single and ₩2,170,000 for a Richville single."
+    ),
+    scholarship: [],
+    applyOpens: null,
+    applyRounds: [["2026-12-07", "2027-01-22"]],
+    applyNote: L2(
+      "봄학기 접수는 2026-12-07부터 2027-01-22까지이고 수업은 2027-03-29부터 06-09까지예요. 이어지는 정규과정은 여름학기 접수 2027-03-08부터 04-23까지(2027-06-17 개강), 가을학기 접수 2027-06-07부터 07-23까지(2027-09-29 개강), 겨울학기 접수 2027-09-06부터 10-22까지(2027-12-15 개강)예요.",
+      "Spring term applications run 2026-12-07 to 2027-01-22, and classes run 2027-03-29 to 06-09. Later regular intakes are summer applications 2027-03-08 to 04-23 (classes from 2027-06-17), fall applications 2027-06-07 to 07-23 (classes from 2027-09-29) and winter applications 2027-09-06 to 10-22 (classes from 2027-12-15)."
+    ),
+    afterApply: after("2027-03-29", [
+      ["2026-12-07", null, null, null]
+    ], {
+      interview: L2("면접 없이 서류로 심사해요.", "There is no interview; applications are reviewed on documents."),
+      result: L2("서류가 도착한 날부터 약 1주에서 2주(7일에서 14일) 걸려요. 불합격자에게는 따로 알리지 않아요.", "Takes about 1 to 2 weeks (7 to 14 days) after documents arrive. Unsuccessful applicants are not notified separately."),
+      pay: L2("2027-01-22 접수 마감 뒤 합격 안내를 받으면 2027-03-29 개강 전 지정 기한에 학생 본인 이름으로 납부해요. D-4-1 비자는 2개 학기 이상 등록금을 한꺼번에 내는 것이 원칙이에요.", "Once admitted after the 2027-01-22 deadline, pay under the student’s own name before classes start on 2027-03-29. D-4-1 visa applicants pay two or more terms upfront as a rule."),
+      letter: L2("등록금 입금이 확인되면 1주에서 2주 안에 발급돼요.", "Issued within 1 to 2 weeks after tuition payment is confirmed."),
+      visa: L2("서류 접수부터 비자 취득까지 한 달 넘게 걸릴 수 있어 미리 신청해야 해요.", "Allow a month or more from document submission to receiving the visa.")
+    }),
+    accreditation: accredited("top"),
+    checkedAt: "2026-12-28",
+    postedAt: "2026-12-07",
+    source: { title: L2("경희대학교 국제교육원 정규과정 안내", "Kyung Hee University Institute of International Education regular program guide"), url: "https://iie.khu.ac.kr/bbs/content.php?co_id=OnCampus&sub_me_code=202010" }
+  },
+  {
+    id: "sejong-ug",
+    example: false,
+    partner: false,
+    name: L2("세종대학교", "Sejong University"),
+    place: L2("서울 광진", "Gwangjin, Seoul"),
+    region: "metro",
+    level: "undergraduate",
+    visa: "D-2",
+    majors: L2("신입학, 외국인 전형", "Freshman, international admission"),
+    intake: "2027-spring",
+    term: L2("2027년 3월 입학", "March 2027 intake"),
+    image: null,
+    tone: "meadow",
+    requires: { education: "highschool", gradePct: 0, topik: 0 },
+    requiresNote: L2(
+      "대양글로벌칼리지 글로벌자유전공학부는 한국어나 영어 성적 요건 없이 지원할 수 있어요. 창의소프트학부, 예체능대학, 엔터테인먼트콘텐츠학부는 TOPIK 2급 이상, 일반 학과는 3급 이상, 국어국문학과와 미디어커뮤니케이션학과, 경영학부는 4급 이상이에요. 영어 과정은 IELTS 5.5(TOEFL iBT 3.5, 구 59점) 이상이에요. 검정고시와 홈스쿨링은 인정하지 않고, 한국어 과정은 졸업 전까지 TOPIK 4급(예체능 등은 3급) 이상을 따야 해요.",
+      "Global Liberal Studies in Daeyang Global College requires no Korean or English test score. Creative Software, Arts & Physical Education and Entertainment Contents require TOPIK level 2 or higher; most majors require level 3; Korean Language, Media & Communication and Business require level 4. English-track majors require IELTS 5.5 (TOEFL iBT 3.5, old 59) or higher. Equivalency exams and homeschooling are not accepted, and Korean-track students need TOPIK level 4 (level 3 for arts/creative majors) to graduate."
+    ),
+    periods: ENTRY_AWARDS,
+    semestersPerYear: 2,
+    tuitionBySemester: "equal",
+    scholarshipTerms: 1,
+    costs: { tuition: annualizeWon(4669e3, "perSemester", { semestersPerYear: 2 }), dorm: annualizeWon(1506800, "perSemester", { semestersPerYear: 2 }), living: null },
+    dormLabel: L2("두 학기, 4인실, 식비 별도", "Two semesters, quad room, meals extra"),
+    oneTimeCosts: [{ kind: "application", won: 15e4, period: "oneTime" }],
+    costsNote: L2(
+      "등록금은 인문사회, 경상호텔관광계열 기준 한 학기 4,669,000원이에요(2026학년도 금액이라 2027학년도에는 인상될 수 있어요). 자연과학대학과 체육학과는 5,521,000원, IT와 첨단융합, 공과계열, 생명과학대학은 6,340,000원, 예체능계열은 6,392,000원이에요. 기숙사는 세종대 원스탑서비스센터 생활 안내(sos.sejong.ac.kr)의 외국인 기숙사 4인 1실 한 학기 1,506,800원 기준이에요(모집요강 15쪽은 6개월 약 160만 원으로 안내해요).",
+      "Tuition is ₩4,669,000 per semester for humanities, social sciences, business and hospitality (2026 figure; 2027 tuition may rise). Natural sciences and physical education are ₩5,521,000; IT, advanced convergence, engineering and life sciences are ₩6,340,000; arts are ₩6,392,000. Dormitory cost is ₩1,506,800 per semester for a quad room on the One-Stop Service Center campus-life page (sos.sejong.ac.kr); page 15 of the guide estimates about ₩1,600,000 for 6 months."
+    ),
+    scholarship: [{ topik: 3, tuitionRate: 0.3 }, { topik: 4, tuitionRate: 0.5 }, { topik: 5, tuitionRate: 0.7 }, { topik: 6, tuitionRate: 1 }],
+    scholarshipNote: L2(
+      "세종국제장학금 A는 신입생 첫 학기에만 주며, 한국어 과정은 TOPIK 3급 30%, 4급 50%, 5급 70%, 6급 100%를 첫 학기 수업료에서 깎아 줘요. 영어 과정은 IELTS 5.5 이상 30%, 6.5 이상 50%, 8.0 이상 80%예요. 다음 학기부터는 직전 학기 15학점 이상, 평점 3.0 이상이면 성적에 따라 수업료의 20%에서 50%를 받을 수 있어요.",
+      "Sejong International Scholarship A applies to the first semester only: Korean-track freshmen receive 30% off first-semester tuition with TOPIK level 3, 50% with level 4, 70% with level 5 and 100% with level 6. English-track rates are 30% for IELTS 5.5, 50% for 6.5 and 80% for 8.0. From the second semester, students taking at least 15 credits with a 3.0 GPA or higher can receive 20% to 50% off tuition."
+    ),
+    applyOpens: null,
+    applyRounds: [["2026-09-07", "2026-09-21"], ["2026-10-22", "2026-11-13"]],
+    applyNote: L2(
+      "2027년 3월 입학 접수는 2026-11-13에 끝났어요. 9월 입학 요강은 아직 나오지 않았어요.",
+      "Applications for March 2027 closed on 2026-11-13. The guide for September entry has not been published yet."
+    ),
+    afterApply: after("2027-03-02", [
+      ["2026-09-07", null, "2026-11-09", ["2026-11-09", "2026-11-20"], "2026-12-08"],
+      ["2026-10-22", null, "2026-12-23", ["2026-12-23", "2027-01-05"], "2027-01-19"]
+    ], {
+      interview: L2("온라인으로 올린 서류로 심사해요. 따로 확인이 필요한 지원자에게만 학과에서 사전 온라인 면접을 연락해요.", "Reviewed on uploaded documents. Only selected applicants are contacted by the department for an online interview."),
+      result: L2("원스탑서비스센터(sos.sejong.ac.kr)에 로그인해서 확인해요. 개별 통지는 하지 않아요.", "Log in to the One-Stop Service Center (sos.sejong.ac.kr) to check. Applicants are not notified individually."),
+      pay: L2("등록금 납부와 온라인 제출 서류의 원본 우편 도착이 모두 이 기간 마지막 날까지 확인되어야 해요.", "Both tuition payment and postal arrival of original documents must be confirmed by the last day of this period."),
+      letter: L2("원본 서류와 은행잔고증명원을 확인한 뒤 발표된 날부터 차례로 보내 줘요.", "Sent in turn from this date after original documents and the bank balance certificate are verified.")
+    }),
+    accreditation: accredited("top"),
+    checkedAt: "2026-12-28",
+    postedAt: "2026-10-22",
+    source: { title: L2("세종대학교 2027학년도 전기 학부 외국인 입학 안내", "Sejong University, Spring 2027 undergraduate international admissions guide"), url: "https://sos.sejong.ac.kr/kor/admission/guide/univ.do" }
   }
 ].map((p) => Object.freeze({
   ...p,
@@ -5809,12 +5976,12 @@ function isAfterApply(a, p) {
   if (!isObj4(a) || !isDay(a.starts) || !isObj4(a.notes) || !Array.isArray(a.rounds) || !Array.isArray(p.applyRounds)) return false;
   if (!Object.entries(a.notes).every(([k, v]) => AFTER_NOTES.includes(k) && isNote(v))) return false;
   if (a.rounds.length !== p.applyRounds.length) return false;
-  if (a.payAbout !== null && !(isDay(a.payAbout) && a.payAbout < a.starts && a.rounds.every((r) => r && r.pay === null && r.result < a.payAbout))) return false;
+  if (a.payAbout !== null && !(isDay(a.payAbout) && a.payAbout < a.starts && a.rounds.every((r) => r && r.pay === null && (r.result === null || r.result < a.payAbout)))) return false;
   return a.rounds.every((r, i) => {
     const [opens2, closes] = p.applyRounds[i];
-    if (!isObj4(r) || r.round !== opens2 || !isDay(r.result)) return false;
+    if (!isObj4(r) || r.round !== opens2 || !(r.result === null || isDay(r.result))) return false;
     if (!(r.interview === null || isSpan(r.interview)) || !(r.pay === null || isSpan(r.pay)) || !(r.letter === null || isDay(r.letter))) return false;
-    const days = [closes, ...r.interview || [], r.result, ...r.pay || [], ...r.letter ? [r.letter] : [], a.starts];
+    const days = [closes, ...r.interview || [], ...r.result ? [r.result] : [], ...r.pay || [], ...r.letter ? [r.letter] : [], a.starts];
     return days.every((d, j) => j === 0 || days[j - 1] <= d);
   });
 }
@@ -5897,7 +6064,7 @@ function validateStudyData(rules, programs) {
     if (p.scholarshipTerms !== void 0 && !(Number.isSafeInteger(p.scholarshipTerms) && p.scholarshipTerms > 0 && p.scholarshipTerms <= p.semestersPerYear)) fail4("program scholarship terms " + p.id);
     if (p.level === "language" !== (p.visa === "D-4")) fail4("program visa " + p.id);
     const q = p.requires;
-    if (!isObj4(q) || q.education !== "highschool" || !Number.isInteger(q.gradePct) || q.gradePct < 0 || q.gradePct > 100 || !isLevel(q.topik)) fail4("program requires " + p.id);
+    if (!isObj4(q) || !EDUCATIONS.includes(q.education) || !Number.isInteger(q.gradePct) || q.gradePct < 0 || q.gradePct > 100 || !isLevel(q.topik)) fail4("program requires " + p.id);
     const c = p.costs;
     const known = (v) => isWon(v) || !p.example && v === null;
     if (!isObj4(c) || !isWon(c.tuition) || !known(c.dorm) || !known(c.living)) fail4("program costs " + p.id);
@@ -6841,7 +7008,7 @@ var RENEW_TEXT = Object.freeze({
 });
 var DELETED_TEXT = Object.freeze(["계정의 유학 준비 자료가 다른 곳에서 지워졌어요. 이제 넣는 조건은 이 탭에만 남아요.", "Your study data was deleted from your account elsewhere. Conditions you add now stay in this tab only."]);
 function renderStudyConsent(view) {
-  const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, R = (k) => en ? RENEW[k][1] : RENEW[k][0];
+  const en = view.lang !== "ko" && !!view.lang, L9 = (ko, e) => en ? e : ko, R = (k) => en ? RENEW[k][1] : RENEW[k][0];
   const renew = view.renew === true;
   const minor = view.minor === true || view.minor === false ? view.minor : null, guardian = view.guardian === true;
   const ready = minor === false || minor === true && guardian;
@@ -6871,7 +7038,7 @@ ${whyLine}
 </div>`;
 }
 function renderStudyNotices(view) {
-  const en = view.lang === "en", L9 = (ko, e) => en ? e : ko;
+  const en = view.lang !== "ko" && !!view.lang, L9 = (ko, e) => en ? e : ko;
   const out = [], off = view.busy ? ' disabled aria-disabled="true"' : "";
   if (view.renew) out.push(`<div class="notice" role="status"><p>${L9("동의 내용이 바뀌었어요. 다시 동의해야 계정에 계속 저장할 수 있고, 그동안은 계정에 저장한 조건을 보기만 할 수 있어요.", "Consent has changed, so you need to give consent again to keep saving to your account. Until then, you can only view the conditions saved to your account.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyConsentOpen"${off}>${L9("읽고 정하기", "Read and decide")}</button><button type="button" class="secondary" data-action="studyRenewRefuse"${off}>${esc3(en ? RENEW.refuse[1] : RENEW.refuse[0])}</button></div></div>`);
   if (view.consentChanged) out.push(`<div class="notice" role="status"><p>${L9("이 탭에서 조건을 고치는 사이 다른 기기에서 계정 저장 동의가 바뀌어, 방금 고친 내용은 계정에 올라가지 않았어요. 필요하면 다시 고쳐 주세요.", "While you were editing your conditions in this tab, your account consent changed on another device, so your latest changes were not saved to your account. Please make those changes again if needed.")}</p><div class="actions"><button type="button" class="secondary" data-action="studyNoticeClose">${L9("알겠어요", "OK")}</button></div></div>`);
@@ -6885,7 +7052,7 @@ function renderStudyNotices(view) {
 }
 var NETWORK_CODES = /* @__PURE__ */ new Set(["NETWORK", "OFFLINE", "ACCOUNT_UNAVAILABLE"]);
 function renderStudyAccountSettings(view) {
-  const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, off = view.busy ? ' disabled aria-disabled="true"' : "";
+  const en = view.lang !== "ko" && !!view.lang, L9 = (ko, e) => en ? e : ko, off = view.busy ? ' disabled aria-disabled="true"' : "";
   const box = (body2) => `<section class="settings-group"><h2>${L9("유학 준비 자료", "Study data")}</h2>${body2}</section>`;
   const retry = `<button type="button" class="btn-line" data-action="studyAccountRetry">${L9("다시 시도", "Retry")}</button>`;
   if (view.phase === "consented") {
@@ -7115,7 +7282,151 @@ var JJ_UG = freeze({
     freeze({ round: "2027-01-04", key: "docs", start: "2027-01-15", label: L3("3차 서류 도착 기한(3차 원서를 낸 사람만, 대학 도착 기준)", "Round 3 documents must arrive (round 3 applicants only, arrival at the university)"), say: L3("서류가 대학에 도착해야 해요.", "Your documents must reach the university.") })
   ]
 });
-var PROGRAM_DOCS = freeze({ "jbnu-ug": JBNU_UG, "jbnu-lang": JBNU_LANG, "wku-ug": WKU_UG, "wku-lang": WKU_LANG, "jj-ug": JJ_UG });
+var KHU_LANG = freeze({
+  source: freeze({ title: L3("경희대학교 국제교육원 한국어 정규과정 등록 안내", "Kyung Hee University Institute of International Education: registration and documents"), url: "https://iie.khu.ac.kr/bbs/content.php?co_id=a_120" }),
+  id: "docs-khu-lang",
+  intake: "2027-spring",
+  checkedAt: "2026-12-28",
+  term: L3("2027 봄학기 정규과정 기준(국제교육원 등록 안내)", "Based on the spring 2027 regular program registration page"),
+  how: L3("한국유학종합시스템이나 국제교육원 온라인 접수에서 원서를 낸 뒤, 증빙서류는 접수 마감일까지 우편이나 방문으로 행정실에 도착하게 보내요. 전형료(지원료)는 처음 지원할 때 120,000원이고 제출한 서류는 돌려주지 않아요.", "Submit the online application, then send your supporting documents by post or in person so they reach the administrative office by the application deadline. The application fee is ₩120,000 on first entry, and documents are not returned."),
+  howShort: L3("온라인으로 원서를 내고 서류는 우편이나 방문으로 보내요.", "Apply online, then submit documents by post or in person."),
+  site: "https://www.studyinkorea.go.kr/",
+  mail: L3("02447 서울특별시 동대문구 경희대로 26 경희대학교 국제교육원 행정실 106호", "Rm 106, Institute of International Education, Kyung Hee University, 26 Kyungheedae-ro, Dongdaemun-gu, Seoul 02447, Republic of Korea"),
+  rules: [
+    L3("한국어나 영어가 아닌 서류(최종학력증명서, 은행잔고증명서, 가족관계서류, 공백기 증명서류)는 모두 번역 및 공증을 받아 내요.", "Documents not in Korean or English (diploma, bank balance, family relation and study-gap records) must all be translated and notarized."),
+    L3("D-4-1 비자가 필요한 학생은 2개 학기 이상 신청하고 등록금을 일괄 납부하는 것이 원칙이에요.", "Students who need a D-4-1 visa must apply for two or more terms and pay the tuition upfront as a rule.")
+  ],
+  unclear: [],
+  docs: [
+    doc("khu-lang-form", "apply", L3("온라인 입학 신청서", "Online application form"), { note: L3("온라인 접수 페이지에서 작성해 제출해요.", "Complete and submit on the online application page.") }),
+    doc("khu-lang-passport", "apply", L3("여권 사본", "Passport copy"), {
+      paper: COPY,
+      due: tag("유효기간 2년 이상 권장", "2+ years left advised"),
+      brief: L3("여권 사본 1부예요. 유효기간이 2년 이상 남아 있는 여권을 권장해요.", "One passport copy; at least 2 years of remaining validity is advised."),
+      when: L3("여권 유효기간 2년 이상을 권장해요.", "At least 2 years of passport validity is recommended."),
+      note: L3("여권 사본 1부예요.", "One copy of your passport.")
+    }),
+    doc("khu-lang-grad", "apply", L3("최종학교 졸업증명서(아포스티유 원본)", "Final school graduation certificate (original apostille)"), {
+      paper: L3("원본 2부", "Two originals"),
+      due: tag("마감일 6개월 안 발급", "Within 6 months of close"),
+      brief: L3("아포스티유 원본을 받아요. 2부 가운데 1부는 국제교육원에 내고 1부는 비자 신청 때 영사관에 내요.", "With an original apostille. Submit one original to the institute and keep the other for your visa application."),
+      when: L3("접수 마감일 기준 6개월 안에 발급된 것", "Issued within 6 months of the application deadline"),
+      note: L3("원본 2부예요. 아포스티유 원본(미가입국은 한국 영사확인)을 받아 2부 가운데 1부는 국제교육원에 내고 나머지 1부는 비자 신청 때 영사관에 내요. 고등학교 졸업예정자와 임시 졸업증명서는 받지 않아요.", "Two originals with an original apostille (or Korean consular confirmation). Submit one to the institute and keep the other for your visa application. Expected graduates and provisional certificates are not accepted.")
+    }),
+    doc("khu-lang-bank", "apply", L3("은행잔고증명서", "Bank balance certificate"), {
+      paper: L3("원본 2부", "Two originals"),
+      due: tag("마감일 30일 안 발급", "Within 30 days of close"),
+      brief: L3("본인 명의 1,000만 원 이상, 영문 표기 필수예요. 거래내역서는 안 되고 잔고가 적힌 증명서여야 해요.", "In your own name, ₩10,000,000 or more, in English. Statements are not accepted; the exact balance must be shown."),
+      when: L3("신청 마감일 기준 30일 안에 발급된 것", "Issued within 30 days of the application deadline"),
+      note: L3("원본 2부(1부는 국제교육원, 1부는 비자 신청용)예요. 본인 명의로 1,000만 원 이상이고 영문 표기가 꼭 있어야 해요. 거래내역서는 인정하지 않아요. 본인 명의가 아니면 영문 가족관계증명서 원본이나 번역공증본을 더 내요.", "Two originals (one for the institute, one for the visa). In your own name, ₩10,000,000 or more, in English; transaction histories are not accepted. If the account is not in your name, add an original or notarized English family relation certificate.")
+    }),
+    doc("khu-lang-family", "apply", L3("가족관계증명서, 신분증 사본, 부모 재직 및 소득증명서", "Family relation certificate, ID copies, parents’ employment and income proof"), {
+      paper: ORIGINAL,
+      due: tag("3개월 안 발급", "Issued within 3 months"),
+      brief: L3("정부 발행 가족관계증명서 원본(마감일 3개월 안), 부모와 본인 신분증 사본 각 1부, 부모 재직 및 소득증명서 원본(신청일 3개월 안)을 함께 내요.", "Government family relation certificate (within 3 months of close), ID copies for you and your parents, and parents’ original employment and income certificates (within 3 months of applying)."),
+      when: L3("가족관계증명서는 마감일 기준 3개월 안, 부모 재직증명서와 소득증명서는 신청일 기준 3개월 안에 발급된 것", "Family certificate within 3 months of the deadline; parents’ employment and income certificates within 3 months of applying"),
+      note: L3("법무부 고시 21개국(몽골 포함) 서류예요. 정부 기관이 발급한 가족관계증명서 원본, 부모와 학생 신분증 사본 각 1부, 현재 직장에서 발급한 부모 재직증명서와 소득증명서 원본(한국어나 영어가 아니면 번역공증본과 원본 모두 제출)을 내요.", "For the 21 designated countries including Mongolia: government family relation certificate original, one ID copy each for you and your parents, and original employment and income certificates from your parents’ current workplaces (with notarized translations if not in Korean or English).")
+    }),
+    doc("khu-lang-gap", "apply", L3("공백기간 증명서류", "Proof covering any study gap"), {
+      only: only("올해 졸업생이 아닌 사람만(일본 국적 제외)", "Only if you did not graduate this year (except Japanese nationals)"),
+      paper: ORIGINAL,
+      note: L3("졸업 뒤 경력증명서나 학원 수강증명서 같은 공백 기간 증명서류 원본이에요.", "Original proof covering the gap after graduation, such as an employment or course attendance certificate.")
+    }),
+    doc("khu-lang-arc", "apply", L3("외국인등록증 앞뒤 사본", "Residence card copy (front and back)"), {
+      only: only("한국에 다른 비자로 체류 중인 사람만", "Only if you hold another visa in Korea"),
+      paper: SCAN,
+      note: L3("외국인등록증 앞면과 뒷면을 스캔해 내요.", "Submit a scan of the front and back of your residence card.")
+    }),
+    doc("khu-lang-consent", "admitted", L3("개인정보 수집 동의서", "Personal data consent form"), {
+      from: L3("등록금 고지서(인보이스)를 보낼 때 함께 안내해요.", "Sent with the tuition invoice.")
+    }),
+    doc("khu-lang-health", "admitted", L3("영문 폐결핵 진단서와 홍역 예방접종(또는 항체) 서류", "English TB certificate and measles vaccination (or antibody) record"), {
+      due: tag("폐결핵 개강 2개월 안", "TB test within 2 months"),
+      brief: L3("영문 폐결핵 진단서 1부(개강일 2개월 안 검사)와 영문 홍역 예방접종 서류(또는 양성 항체 결과지) 1부를 스캔해 먼저 내고 나중에 원본을 내요.", "English TB certificate (tested within 2 months of class start) and English measles vaccination or positive antibody record: submit scans first, then originals."),
+      when: L3("폐결핵 검사는 개강일 기준 2개월 안에 받은 것", "TB test taken within 2 months of the first day of classes"),
+      note: L3("영문 폐결핵 진단서 1부와 영문 홍역 예방백신 접종 서류(또는 양성 항체 검사 결과지) 1부예요. 스캔본을 먼저 내고 원본을 제출해요.", "One English TB test certificate and one English measles vaccination certificate (or positive antibody test result). Submit scans first, then the originals.")
+    })
+  ],
+  deadlines: [
+    freeze({ round: "2026-12-07", key: "docs", start: "2027-01-22", label: L3("봄학기 증빙서류 도착 마감", "Spring term supporting documents arrival deadline"), say: L3("모든 증빙서류가 우편이나 방문으로 행정실에 도착해야 해요.", "All supporting documents must reach the administrative office by post or in person.") })
+  ]
+});
+var SEJONG_UG = freeze({
+  source: freeze({ title: L3("세종대학교 2027학년도 전기 학부 외국인 입학 안내", "Sejong University, Spring 2027 undergraduate international admissions guide"), url: "https://sos.sejong.ac.kr/kor/admission/guide/univ.do" }),
+  id: "docs-sejong-ug",
+  intake: "2027-spring",
+  checkedAt: "2026-12-28",
+  term: L3("2027학년도 봄학기(전기) 요강 기준", "Based on the Spring 2027 guide"),
+  how: L3("원스탑서비스센터(sos.sejong.ac.kr)에서 온라인으로 원서를 작성하고 모든 서류를 스캔해 올린 뒤, 최종 합격자만 등록 기간 안에 원본(실물) 서류를 우편으로 보내요. 전형료는 150,000원이에요.", "Apply online at sos.sejong.ac.kr and upload scans of every document; only admitted students mail the physical originals during the registration period. The application fee is ₩150,000."),
+  howShort: L3("온라인으로 스캔본을 올려 접수하고, 합격하면 원본을 우편으로 보내요.", "Upload scans online to apply; mail originals after admission."),
+  site: "https://sos.sejong.ac.kr/",
+  mail: L3("05006 서울시 광진구 능동로 209 세종대학교 학생회관 209호 원스탑서비스센터(입학팀)", "One-Stop Service Center (Admissions), Rm 209, Student Union Building, Sejong University, 209 Neungdong-ro, Gwangjin-gu, Seoul 05006, Republic of Korea"),
+  rules: [
+    L3("한국어나 영어가 아닌 서류는 반드시 영어로 번역공증을 받은 원본을 내야 해요(한국어 번역공증이 아니라 영문 번역공증, 요강 16쪽).", "Documents not in Korean or English must be translated into English (not Korean) and notarized as an original set (guide p. 16)."),
+    L3("모든 제출 서류는 A4 용지 크기가 원칙이며, 착불 우편은 받지 않고 반송해요.", "Submit all physical documents on A4-sized paper; cash-on-delivery mail is refused and returned.")
+  ],
+  unclear: [],
+  docs: [
+    doc("sejong-ug-forms", "apply", L3("입학원서, 학업계획서, 지원자격 심사 신청서, 학력조회 동의서, 체크리스트", "Application form, study plan, eligibility request, verification consent, checklist"), {
+      note: L3("원스탑서비스센터(sos.sejong.ac.kr)에서 온라인 접수 때 작성해 올리고, 합격하면 출력본을 등록 기간에 다른 원본 서류와 함께 우편으로 내요.", "Fill in and upload on sos.sejong.ac.kr when applying; if admitted, print and mail them with your other originals during registration.")
+    }),
+    doc("sejong-ug-passport", "apply", L3("본인 여권 사본", "Your passport copy"), {
+      paper: COPY,
+      brief: L3("A4 용지 크기로 복사해 내요. 여권 크기로 오려 내지 않아요.", "Copy onto A4 paper without cutting it down to passport size."),
+      note: L3("A4 크기로 출력하거나 복사한 사본 1부예요. 임의로 자르면 안 되고 입학 시점에 유효기간이 충분해야 해요.", "One copy printed on A4 paper without trimming, with sufficient validity at entry.")
+    }),
+    doc("sejong-ug-grad", "apply", L3("고등학교 졸업(예정)증명서와 학력인증(아포스티유)", "High school (expected) graduation certificate and apostille"), {
+      paper: ORIGINAL,
+      due: tag("1차 시작일 6개월 안 공증", "Within 6 months of round 1"),
+      brief: L3(`${APOSTILLE.ko} 졸업생은 아포스티유와 영문 번역공증 원본을, 졸업예정자는 졸업예정일이 적힌 증명서의 영문 번역공증 원본을 내요.`, `${APOSTILLE.en} Graduates submit an apostille and notarized English translation; expected graduates submit a notarized English translation showing the graduation date.`),
+      when: L3("학력 번역공증과 아포스티유는 1차 지원 시작일 기준 6개월 안에 발급된 것", "Notarized translation and apostille issued within 6 months of the start of round 1"),
+      note: L3("원서 접수 때 스캔해 올리고 합격 뒤 등록 기간에 원본 1부를 내요. 한국어나 영어가 아닌 서류는 한국어가 아니라 영어로 번역공증을 받아야 해요(요강 16쪽). 졸업예정자는 입학 전까지 최종 졸업증명서를 내야 해요.", "Upload a scan when applying and submit one original during registration after admission. Documents not in Korean or English must be translated into English and notarized (guide p. 16). Expected graduates must submit the final diploma before entry.")
+    }),
+    doc("sejong-ug-transcript", "apply", L3("고등학교 전 학년 성적증명서", "High school transcript (all years)"), {
+      paper: ORIGINAL,
+      due: tag("1차 시작일 6개월 안 공증", "Within 6 months of round 1"),
+      brief: L3("졸업생은 전 학년 성적증명서에 아포스티유(또는 영사확인)와 영문 번역공증을 받고, 졸업예정자는 영문 번역공증을 받아 내요.", "Graduates submit all-years transcripts with an apostille (or consular check) and notarized English translation; expected graduates submit a notarized English translation."),
+      when: L3("1차 지원 시작일 기준 6개월 안에 번역공증 및 아포스티유를 받은 것", "Notarized and apostilled within 6 months of the start of round 1"),
+      note: L3("원서 접수 때 스캔해 올리고 합격 뒤 원본 1부를 내요. 학업 공백 기간이 있으면 증빙서류 원본을 함께 내요.", "Upload a scan when applying and submit one original if admitted. Any study gap requires original supporting documents.")
+    }),
+    doc("sejong-ug-family", "apply", L3("가족관계 증명서류와 부모 여권 사본", "Family relation certificate and parents’ passport copies"), {
+      paper: ORIGINAL,
+      due: tag("1차 시작일 6개월 안 공증", "Within 6 months of round 1"),
+      brief: L3("가족관계 증명서류 원본(영문 번역공증)과 부모 여권 사본 각 1부예요. 부모 여권이 없으면 영문 번역공증된 신분증 사본을 내요.", "Original family relation certificate (notarized in English) and copies of parents’ passports, or notarized English copies of their ID cards."),
+      when: L3("국적 및 가족관계 번역공증은 1차 지원 시작일 기준 6개월 안에 받은 것", "Notarized translation issued within 6 months of the start of round 1"),
+      note: L3("가족관계 증명서류 원본 1부와 부모 여권 사본 각 1부예요. 부모가 이혼하거나 돌아가셨으면 정부 발행 증명서를 더 내요.", "One original family relation document and one passport copy for each parent. Add government certificates if parents are divorced or deceased.")
+    }),
+    doc("sejong-ug-language", "apply", L3("공인 어학능력 성적표", "Official language score report"), {
+      only: only("어학 요건이 있는 학과 지원자나 장학금 신청자만", "Only for majors requiring a score or for scholarship applicants"),
+      paper: COPY,
+      due: tag("개강일 기준 2년 안 취득", "Within 2 years of term start"),
+      brief: L3("온라인 진위 확인이 되는 TOPIK, IELTS, TOEFL iBT, New TEPS 성적표 사본이에요. 글로벌자유전공학부는 어학 성적 없이 지원할 수 있어요.", "Verifiable TOPIK, IELTS, TOEFL iBT or New TEPS score copy. Global Liberal Studies does not require a score to apply."),
+      when: L3("신청 학기 개시일 기준 2년 안에 취득한 성적", "Score obtained within 2 years of the start of the intake semester"),
+      note: L3("온라인 접수 때 문서확인번호를 입력하고 사본 1부를 내요. 세종어학원 한국어과정 2개 학기 이상 수료자는 수료증명서와 성적표 원본을 내요.", "Enter the verification number online and submit one copy. Sejong Korean Language Institute completers (2+ terms) submit original certificates and transcripts.")
+    }),
+    doc("sejong-ug-arc", "apply", L3("외국인등록증 앞뒤 사본", "Residence card copy (front and back)"), {
+      only: only("한국에 살고 있는 사람만", "Only if you live in Korea"),
+      paper: COPY,
+      note: L3("외국인등록증 앞면과 뒷면 복사본 1부예요.", "One copy showing the front and back of your residence card.")
+    }),
+    doc("sejong-ug-portfolio", "apply", L3("포트폴리오 링크(URL)", "Portfolio link (URL)"), {
+      only: only("예체능계열(체육학과 제외) 및 창의소프트학부 지원자만", "Only for Arts (except Physical Education) and Creative Software applicants"),
+      note: L3("USB나 우편물 대신 원서 접수 사이트에 로그인이나 광고 없이 바로 열리는 공개 링크(YouTube, Google Drive, OneDrive, Dropbox, Vimeo)로 올려요.", "Submit as a public link (YouTube, Google Drive, OneDrive, Dropbox or Vimeo) on the application site—no USB or physical copies, and playable without login or ads.")
+    }),
+    doc("sejong-ug-bank", "admitted", L3("은행잔고증명원", "Bank balance certificate"), {
+      paper: ORIGINAL,
+      due: tag("비자 신청 30일 안 발급", "Within 30 days of visa"),
+      brief: L3("합격자만 내요. 본인 명의 2,000만 원(또는 16,000달러) 이상이고, 영어가 아니면 영문 번역공증 원본도 함께 내요.", "Admitted students only: ₩20,000,000 (or USD 16,000) or more in your own name, plus a notarized English translation if not issued in English."),
+      when: L3("비자 또는 사증발급인정서 신청일 기준 30일 안에 발급된 것(유효기간이 적힌 증명서는 최대 6개월까지 인정)", "Issued within 30 days of the visa or confirmation application (up to 6 months if an expiry date is printed)"),
+      note: L3("합격 뒤 안내문에 적힌 기한까지 원스탑서비스센터에 스캔본을 올리고 원본 1부를 우편으로 내요. 본인 명의 2,000만 원(16,000달러) 이상이 원칙이고 불가피할 때만 부모 명의를 인정해요. 통장 사본이나 거래내역서, 계좌 2개 합산은 받지 않아요.", "After admission, upload a scan and mail one original by the date in the admit notice. ₩20,000,000 (USD 16,000) or more in your own name as a rule (a parent’s name only when unavoidable). Bankbook copies, statements and combined accounts are not accepted.")
+    })
+  ],
+  deadlines: [
+    freeze({ round: "2026-09-07", key: "originals", start: "2026-11-20", label: L3("1차 합격자 지원서류 원본 도착 마감", "Round 1 original documents arrival deadline"), say: L3("온라인으로 올린 서류의 원본이 우편으로 대학에 도착해야 해요.", "Originals of your uploaded documents must arrive at the university by post.") }),
+    freeze({ round: "2026-10-22", key: "originals", start: "2027-01-05", label: L3("2차 합격자 지원서류 원본 도착 마감", "Round 2 original documents arrival deadline"), say: L3("온라인으로 올린 서류의 원본이 우편으로 대학에 도착해야 해요.", "Originals of your uploaded documents must arrive at the university by post.") })
+  ]
+});
+var PROGRAM_DOCS = freeze({ "jbnu-ug": JBNU_UG, "jbnu-lang": JBNU_LANG, "wku-ug": WKU_UG, "wku-lang": WKU_LANG, "jj-ug": JJ_UG, "khu-lang": KHU_LANG, "sejong-ug": SEJONG_UG });
 var SPONSOR_CHECK = L3("KVAC 누리집에 「우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내 대학이 여기에 들어가는지, 97만 원이 한 달 소득인지 다른 기준인지 물어보세요.", "KVAC says this does not apply to top-certified universities. Ask whether your university counts, and whether ₩970,000 is a monthly income or another measure.");
 var EXEMPT = L3("KVAC 누리집에 「우수 인증 대학은 해당되지 않음」이라고 적혀 있어요. 내 대학이 여기에 들어가는지 물어보세요.", "KVAC says this does not apply to top-certified universities. Ask whether your university counts.");
 var top = (rest = null, scholar = false) => freeze({ rest, scholar });
@@ -7205,6 +7516,9 @@ var TRANSLATE_DOCS = freeze({
   "wku-lang-transcript": "transcript",
   "jj-ug-grad": "grad",
   "jj-ug-transcript": "transcript",
+  "khu-lang-grad": "grad",
+  "sejong-ug-grad": "grad",
+  "sejong-ug-transcript": "transcript",
   "visa-d2-school": "either",
   "visa-d4-school": "either"
 });
@@ -7946,7 +8260,8 @@ function matchProgram(profile2, program, rules) {
   const p = profile2 || {};
   const need = program.requires;
   const items = [];
-  const edu = p.education === "graduated" || p.education === "expected" ? "ok" : p.education === "none" ? "lack" : "check";
+  const gradOnly = need.education === "highschool-graduated";
+  const edu = p.education === "graduated" || p.education === "expected" && !gradOnly ? "ok" : p.education === "none" || p.education === "expected" && gradOnly ? "lack" : "check";
   items.push({ key: "education", status: edu, need: need.education, mine: p.education ?? null, gap: null, rule: null });
   const grade2 = num(p.gradePct, 0, 100);
   items.push({ key: "grade", status: need.gradePct === 0 ? "ok" : grade2 === null ? "check" : grade2 >= need.gradePct ? "ok" : "lack", need: need.gradePct, mine: grade2, gap: grade2 === null ? null : Math.max(0, need.gradePct - grade2), rule: null });
@@ -8242,7 +8557,7 @@ var ON2 = svg2('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
 var CAL = svg2('<rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/>');
 function ctx(view) {
   const now = view.now || /* @__PURE__ */ new Date();
-  const en = view.lang === "en";
+  const en = view.lang !== "ko" && !!view.lang;
   const L9 = (ko, e) => en ? e : ko;
   const pick2 = (o) => o ? en ? o.en : o.ko : "";
   const won2 = (n) => en ? `₩${n.toLocaleString("en-US")}` : n < 1e4 ? `${n.toLocaleString("ko-KR")}원` : n % 1e4 === 0 ? `${(n / 1e4).toLocaleString("ko-KR")}만 원` : `${Math.floor(n / 1e4).toLocaleString("ko-KR")}만 ${(n % 1e4).toLocaleString("ko-KR")}원`;
@@ -8468,7 +8783,7 @@ function fold(line) {
 }
 var nextDay = (d) => new Date(Date.parse(d + "T00:00:00Z") + 864e5).toISOString().slice(0, 10);
 function icsText(post2, date, lang2, stamp2 = /* @__PURE__ */ new Date()) {
-  const en = lang2 === "en", pick2 = (o) => en ? o.en : o.ko;
+  const en = lang2 !== "ko" && !!lang2, pick2 = (o) => en ? o.en : o.ko;
   const day = endDay(date), compact = (d) => d.replace(/-/g, "");
   const dt = (stamp2 instanceof Date ? stamp2 : new Date(stamp2)).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const name = date.who ? en ? `${pick2(date.label)} (${pick2(date.who)})` : `${pick2(date.who)} ${pick2(date.label)}` : pick2(date.label);
@@ -8830,7 +9145,7 @@ var esc7 = (value2) => String(value2 ?? "").replace(
   (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]
 );
 var pickLang = (lang2) => {
-  const en = lang2 === "en";
+  const en = lang2 !== "ko" && !!lang2;
   return {
     en,
     L: (ko, english) => en ? english : ko,
@@ -9394,7 +9709,1105 @@ var TRACKS = Object.freeze([
   )
 ]);
 var TRACK_IDS = Object.freeze(TRACKS.map((t2) => t2.id));
+var trackOf = (id) => TRACKS.find((t2) => t2.id === id) || null;
+var fixedFollowup = (id, seed = 0) => {
+  const t2 = trackOf(id);
+  return t2.followups[Math.abs(Math.trunc(seed)) % t2.followups.length];
+};
 var BLOCKED = new RegExp("(합격|점수|(?<![가-힣])만점|(?<![가-힣])비자)", "u");
+
+// experiences/path-app/view-text.mjs
+var VIEW_TEXT = Object.freeze({
+  // ── 틀: 머리줄, 메뉴, 더 보기 시트 ──
+  "nav.label": ["PATH 메뉴", "PATH menu", "PATH цэс"],
+  "nav.today": ["내 길", "My path", "Миний зам"],
+  "nav.univ": ["대학", "Schools", "Сургууль"],
+  "nav.path": ["서류", "Documents", "Баримт"],
+  "nav.practice": ["연습", "Practice", "Дадлага"],
+  "nav.arrival": ["정착", "Settling in", "Суурьших"],
+  "nav.explore": ["일자리", "Jobs", "Ажил"],
+  "nav.ask": ["물어보기", "Ask", "Асуух"],
+  "nav.more": ["더 보기", "More", "Бусад"],
+  "nav.news": ["소식", "News", "Мэдээ"],
+  "nav.me": ["내 정보", "Profile", "Миний мэдээлэл"],
+  "bar.home": ["SYNK PATH, 내 길로 가기", "SYNK PATH, go to My path", "SYNK PATH, Миний зам руу очих"],
+  "bar.find": ["찾기", "Search", "Хайх"],
+  "bar.skip": ["본문으로 건너뛰기", "Skip to main content", "Үндсэн хэсэг рүү алгасах"],
+  "more.topik": ["한국어", "Korean", "Солонгос хэл"],
+  "more.edu": ["학력", "Education", "Боловсрол"],
+  "more.unset": ["아직 안 넣음", "Not added yet", "Оруулаагүй"],
+  "more.noTopik": ["급수 없음", "No TOPIK level", "TOPIK түвшингүй"],
+  "more.change": ["내 조건 바꾸기", "Edit my details", "Нөхцөлөө засах"],
+  "more.store": ["지금은 임시로 저장돼요. 로그인하면 다른 기기에서도 볼 수 있어요.", "Saved temporarily for now. Sign in to continue on your other devices.", "Одоогоор түр хадгалагдаж байна. Нэвтэрвэл бусад төхөөрөмж дээрээ үргэлжлүүлж үзэх боломжтой."],
+  "fold.open": ["펼치기", "Show", "Дэлгэх"],
+  "fold.close": ["접기", "Hide", "Хураах"],
+  "close": ["닫기", "Close", "Хаах"],
+  // ── 첫 화면: 목표 세 줄 가운데 하나를 누르면 바로 들어간다 ──
+  "ob.capTitle": ["한국 유학부터 첫 출근까지", "From studying in Korea to your first day at work", "Солонгост суралцахаас эхлээд ажилд орох анхны өдөр хүртэл"],
+  "ob.capSub": ["지금 할 일을 한 걸음씩 짚어 드려요.", "See what to do next, one step at a time.", "Одоо хийх зүйлийг тань алхам алхмаар зааж өгнө."],
+  "ob.lead": ["하나를 누르면 바로 시작해요. 나중에 바꿀 수 있어요.", "Tap one to start right away. You can change it later.", "Нэгийг нь дараад шууд эхлээрэй. Дараа нь сольж болно."],
+  "ob.study": ["한국 유학을 준비하고 있어요", "I want to study in Korea", "Би Солонгост суралцахаар бэлдэж байна"],
+  "ob.studySub": ["내 급수에 맞는 대학, 원서 마감, 낼 서류", "Schools for your TOPIK level, deadlines and documents", "Миний түвшинд тохирох сургууль, бүртгэлийн хугацаа, бүрдүүлэх баримт"],
+  "ob.student": ["한국에서 공부하고 있어요", "I am studying in Korea now", "Би одоо Солонгост суралцаж байна"],
+  "ob.studentSub": ["도착한 뒤 90일 동안 할 일, 체류 기한, 아르바이트", "Your first 90 days, visa dates and part-time work", "Ирсний дараах эхний 90 хоногт хийх зүйл, оршин суух хугацаа, цагийн ажил"],
+  "ob.job": ["한국에서 일하고 싶어요", "I want to work in Korea", "Би Солонгост ажиллахыг хүсэж байна"],
+  "ob.jobSub": ["회사가 올린 공고, 일터에서 쓰는 한국어 연습", "Postings from companies and Korean practice for work", "Компаниудын тавьсан ажлын зар, ажлын байрны солонгос хэлний дадлага"],
+  // ── 내 길: 다섯 걸음 ──
+  "road.label": ["한국 유학 다섯 걸음", "Five steps to Korea", "Солонгост суралцах таван алхам"],
+  "road.now": ["지금 단계", "You are here", "Одоогийн алхам"],
+  "road.prev": ["앞 단계", "Earlier step", "Өмнөх алхам"],
+  "road.next": ["다음 단계", "Coming up", "Дараагийн алхам"],
+  "road.back": ["지금 단계로 돌아가기", "Back to your current step", "Одоогийн алхам руу буцах"],
+  "road.peek": ["이 단계 크게 보기", "View this step", "Энэ алхмыг харах"],
+  "road.open": ["{step} 화면 열기", "Open {step}", "{step} дэлгэцийг нээх"],
+  "step.1": ["대학 고르기", "Choose a school", "Сургуулиа сонгох"],
+  "step.2": ["원서와 서류", "Application documents", "Өргөдөл ба бичиг баримт"],
+  "step.3": ["입학 면접", "Admission interview", "Элсэлтийн ярилцлага"],
+  "step.3r": ["합격 발표", "Admission result", "Элсэлтийн хариу"],
+  "step.4": ["도착 첫 72시간", "First 72 hours in Korea", "Ирсний дараах эхний 72 цаг"],
+  "step.5": ["첫 출근", "First day at work", "Ажилд орох эхний өдөр"],
+  "step.1s": ["대학", "School", "Сургууль"],
+  "step.2s": ["서류", "Documents", "Баримт"],
+  "step.3s": ["면접", "Interview", "Ярилцлага"],
+  "step.3rs": ["발표", "Result", "Хариу"],
+  "step.4s": ["도착", "Arrival", "Ирэх"],
+  "step.5s": ["출근", "Work", "Ажил"],
+  "s1.none": ["한국어 급수를 고르면 급수에 맞는 과정을 바로 보여 드려요.", "Choose your TOPIK level to see programs that fit your level.", "Солонгос хэлний түвшнээ сонговол тохирох хөтөлбөрүүдийг шууд харуулна."],
+  "s1.have": ["{p|을} 골랐어요. {term|이에요}.", "You chose {p}, {term}.", "Та {p} ({term}) хөтөлбөрийг сонголоо."],
+  "s2.before": ["원서 접수는 {range}예요. 그 전에 서류를 다 챙겨 두면 첫날 바로 낼 수 있어요.", "Applications are open {range}. Get your documents ready early so you can apply on day one.", "Өргөдөл хүлээн авах хугацаа {range}. Түүнээс өмнө баримтаа бэлдчихвэл эхний өдөр нь шууд өгч чадна."],
+  "s2.open": ["원서 접수 중이에요. {date}까지 내야 해요.", "Applications are open now. Apply by {date}.", "Өргөдөл авч байна. {date} гэхэд өгөх ёстой."],
+  "s2.none": ["원서와 함께 낼 서류를 미리 챙겨 둬요.", "Gather the documents you need for your application.", "Өргөдөлтэй хамт өгөх бичиг баримтаа урьдчилан бэлдээрэй."],
+  "s3.interview": ["{date}에 면접을 봐요.", "The interview is on {date}.", "{date}-нд ярилцлагатай."],
+  "s3.result": ["{date}에 결과가 나오고 {pay}까지 등록금을 내야 해요.", "Results come out on {date}. Tuition is due by {pay}.", "{date}-нд хариу гарч, {pay} гэхэд сургалтын төлбөрөө төлнө."],
+  "s3.resultOnly": ["{date}에 결과가 나와요.", "Results come out on {date}.", "{date}-нд элсэлтийн хариу гарна."],
+  "s3.none": ["면접과 합격 발표 날짜는 대학이 알려 줘요.", "The school will share the interview and result dates.", "Ярилцлага болон хариу гарах өдрийг их сургуулиас мэдэгдэнэ."],
+  "s3.noneR": ["합격 발표 날짜는 대학이 알려 줘요.", "The school will share the result date.", "Элсэлтийн хариу гарах өдрийг их сургуулиас мэдэгдэнэ."],
+  "s4.text": ["도착하고 3일 안에 할 일이 {n}가지예요. 유심과 교통카드, 숙소 확인서와 긴급번호부터 챙겨요.", "There are {n} things to do in your first three days. Start with a SIM card, a transit card, proof of where you live and emergency numbers.", "Ирснээс хойш эхний 3 хоногт хийх {n} зүйл бий. Эхлээд сим карт, тээврийн карт, оршин суугаа хаягийн тодорхойлолт, яаралтай дугаараа бэлдээрэй."],
+  "s5.student": ["아르바이트를 시작하기 전에 시간제 취업 허가를 받아야 해요.", "You need a part-time work permit before you start a part-time job.", "Цагийн ажил эхлэхээсээ өмнө цагаар хөдөлмөр эрхлэх зөвшөөрөл авах ёстой."],
+  "s5.job": ["회사가 직접 올린 공고를 보고, 일터에서 쓰는 한국어를 미리 말해 봐요.", "See postings straight from companies and practice the Korean you will need at work.", "Компаниудын шууд оруулсан ажлын зарыг үзэж, ажил дээр хэрэглэх солонгос хэлийг урьдчилан ярьж дадлага хийгээрэй."],
+  "go.univ": ["대학과 과정 보기", "See schools and programs", "Сургууль ба хөтөлбөр үзэх"],
+  "go.path": ["서류 챙기러 가기", "Go to my documents", "Баримтаа бүрдүүлэх"],
+  "go.practice": ["면접 연습하러 가기", "Practice the interview", "Ярилцлагад бэлдэх"],
+  "go.arrival": ["도착한 뒤 할 일 보기", "See what to do after you arrive", "Ирсний дараа хийх зүйлс"],
+  "go.explore": ["일자리 보기", "See jobs", "Ажлын зар үзэх"],
+  "go.prepare": ["준비 일정 모두 보기", "See the full schedule", "Бүх хуваарийг үзэх"],
+  // 유학 준비, 과정 있음
+  "today.mine": ["내가 고른 과정", "My program", "Миний сонгосон хөтөлбөр"],
+  "today.applied": ["원서를 냈어요", "Applied", "Өргөдлөө өгсөн"],
+  "today.days": ["일", "{n|day|days}", "хоног"],
+  "docs.apply": ["원서와 함께 낼 서류", "Documents for your application", "Өргөдөлтэй хамт өгөх баримт"],
+  "docs.left": ["{n}개 가운데 {m}개 남았어요", "{m} of {n} left", "Нийт {n}-аас {m} нь дутуу байна"],
+  "docs.all": ["다 챙겼어요", "All ready", "Бүгдийг бэлдсэн"],
+  "docs.got": ["챙긴 서류 {n}개", "{n} {n|document|documents} ready", "Бэлдсэн баримт {n}"],
+  "docs.see": ["서류 모두 보기", "See all documents", "Бүх баримтыг үзэх"],
+  "after.h": ["원서를 낸 뒤", "After you apply", "Өргөдөл өгсний дараа"],
+  "after.src": ["{uni} 모집요강 기준", "Dates from the {uni} guide", "{uni} сургуулийн удирдамжийн дагуу"],
+  "after.docs": ["서류 마감", "Document deadline", "Баримт хүлээн авах эцсийн өдөр"],
+  "after.interview": ["입학 면접", "Interview", "Элсэлтийн ярилцлага"],
+  "after.result": ["합격 발표", "Results", "Элсэлтийн хариу"],
+  "after.pay": ["등록금 마감", "Tuition due", "Төлбөр төлөх хугацаа"],
+  "after.letter": ["표준입학허가서", "Admission letter", "Элсэлтийн урилга"],
+  "after.originals": ["원본 서류 마감", "Originals due", "Эх хувь өгөх хугацаа"],
+  "after.start": ["수업 시작", "Classes start", "Хичээл эхлэх"],
+  "days.left": ["{n}일 남았어요", "{n} {n|day|days} left", "{n} хоног үлдлээ"],
+  "days.today": ["오늘이에요", "Today", "Өнөөдөр"],
+  "days.past": ["지남", "Passed", "Өнгөрсөн"],
+  "news.h": ["새 소식", "Latest news", "Шинэ мэдээ"],
+  "news.src": ["공식 공지 내용이에요", "Based on official notices", "Албан ёсны зарлалд үндэслэсэн"],
+  "news.new": ["새 글", "New", "Шинэ"],
+  "news.all": ["소식 모두 보기", "See all news", "Бүх мэдээг үзэх"],
+  "checked": ["{date} 확인", "Checked {date}", "{date}-нд шалгасан"],
+  "dock.ics": ["마감을 달력에 넣기", "Add the deadline to my calendar", "Хуанлидаа сануулах"],
+  "dock.guide": ["모집요강 원문", "Original guide", "Элсэлтийн эх удирдамж"],
+  // 고른 과정의 접수가 끝남
+  "road.closed": ["이번 원서 접수는 끝났어요", "Applications for this intake have closed", "Энэ удаагийн элсэлтийн бүртгэл дууссан байна"],
+  "closed.sub": ["{date}에 끝났어요. 다음 모집은 대학 공지에서 확인해 주세요.", "Applications closed on {date}. See the school website for the next intake.", "Бүртгэл {date}-нд хаагдсан. Дараагийн элсэлтийг сургуулийн зарлалаас шалгана уу."],
+  "closed.open": ["접수 중이거나 곧 열리는 과정", "Programs open now or opening soon", "Одоо бүртгэж буй болон удахгүй нээгдэх хөтөлбөр"],
+  // 목표를 정하지 않음
+  "where.cap": ["다섯 걸음 가운데 지금 어디인지 알려 주시면 그 걸음부터 열어 드려요.", "Tell us where you are and we will open My path at that step.", "Таван алхмын алинд нь яваагаа сонговол тэр алхмаас эхлэн харуулна."],
+  "where.h": ["지금 어디쯤이세요?", "Where are you now?", "Та одоо аль шатанд явна вэ?"],
+  "where.lead": ["하나를 누르면 그 걸음부터 보여 드려요.", "Tap one to start from that step.", "Нэгийг нь дарвал тэр алхмаас эхлэн харуулна."],
+  // 유학 준비, 과정 없음
+  "level.h": ["한국어 급수가 어떻게 되세요?", "What is your TOPIK level?", "Таны TOPIK түвшин хэд вэ?"],
+  "level.help": ["한국어능력시험(TOPIK) 급수는 1급부터 6급까지 있고 6급이 가장 높아요.", "TOPIK levels run from 1 to 6. Level 6 is the highest.", "Солонгос хэлний түвшин тогтоох шалгалт (TOPIK) 1-ээс 6 хүртэл түвшинтэй бөгөөд 6 нь хамгийн өндөр түвшин юм."],
+  "level.group": ["내 한국어능력시험 급수", "My TOPIK level", "Миний TOPIK түвшин"],
+  "level.unknown": ["모름", "Not sure", "Мэдэхгүй"],
+  "level.none": ["없음", "None", "Байхгүй"],
+  "level.n": ["{n}급", "Level {n}", "{n}-р түвшин"],
+  "level.list": ["급수에 맞는 과정", "Programs that fit your level", "Таны түвшинд тохирох хөтөлбөр"],
+  "level.listAll": ["살펴볼 수 있는 과정", "Programs to explore", "Сонирхож болох хөтөлбөрүүд"],
+  "level.pick": ["누르면 그 과정으로 준비를 시작해요", "Tap one to start preparing for it", "Дарвал тухайн хөтөлбөрийн бэлтгэлийг шууд эхлүүлнэ"],
+  "level.cond": ["내 조건 모두 넣기", "Add all my details", "Бүх нөхцөлөө оруулах"],
+  // 유학 중
+  "stay.askH": ["한국에 언제 도착하세요?", "When do you arrive in Korea?", "Та Солонгост хэзээ очих вэ?"],
+  "stay.askLead": ["날짜를 넣으면 도착한 뒤 90일 동안 할 일의 기한을 알려 드려요. 이미 도착했다면 도착한 날을 넣어 주세요.", "Enter the date to see the deadlines for your first 90 days. If you are already here, enter the day you arrived.", "Огноогоо оруулбал ирсний дараах 90 хоногт амжуулах ажлуудын хугацааг тооцож харуулна. Аль хэдийн ирсэн бол ирсэн өдрөө оруулна уу."],
+  "stay.next": ["가장 가까운 기한", "Your next deadline", "Хамгийн ойрын хугацаа"],
+  "stay.until": ["{what}까지", "until {what}", "{what} хүртэл"],
+  "stay.by": ["{date}까지 해야 해요.", "Do this by {date}.", "{date} гэхэд амжуулах хэрэгтэй."],
+  "stay.clear": ["기한이 있는 일은 다 했어요", "Everything with a deadline is done", "Хугацаатай бүх ажлаа хийж дуусгалаа"],
+  "stay.more": ["함께 챙길 날짜", "Other dates to watch", "Хамт анхаарах огноо"],
+  // 취업 준비
+  "work.h": ["회사가 새로 올린 공고", "New postings from companies", "Компаниудын шинээр тавьсан зар"],
+  "work.lead": ["지원은 회사 채용 페이지에서 직접 해요.", "Apply directly on the company’s careers page.", "Ажилд орох хүсэлтээ тухайн компанийн ажлын байрны хуудсаар шууд илгээнэ."],
+  "work.count": ["공고 {n}건", "{n} {n|posting|postings}", "{n} зар"],
+  "work.all": ["공고 모두 보기", "See all postings", "Бүх зарыг үзэх"],
+  "work.practice": ["일터에서 쓰는 한국어 연습", "Practice Korean for work", "Ажлын байрны солонгос хэлний дадлага"],
+  "work.practiceLead": ["장면 속 손님과 동료에게 소리 내어 말해 봐요.", "Speak out loud to the guests and coworkers in each scene.", "Орчин бүрд үйлчлүүлэгч болон хамт ажиллагсадтайгаа чанга дуугаар ярьж дадлага хийгээрэй."],
+  // ── 대학: 사진 글과 숫자 ──
+  "u.title": ["대학과 과정", "Schools and programs", "Сургууль ба хөтөлбөр"],
+  "u.kindLang": ["어학 과정, {city}", "Korean language program, {city}", "Хэлний бэлтгэл, {city}"],
+  "u.kindUg": ["학부 과정, {city}", "Undergraduate program, {city}", "Бакалаврын хөтөлбөр, {city}"],
+  "u.mineCity": ["내가 고른 과정, {city}", "My program, {city}", "Миний сонгосон хөтөлбөр, {city}"],
+  "fit.full": ["내 조건이 모두 맞아요.", "You meet all requirements.", "Таны бүх нөхцөл шаардлагад нийцэж байна."],
+  "fit.ok": ["한국어 급수와 학력이 맞아요.", "Your TOPIK level and education fit.", "Солонгос хэлний түвшин болон боловсрол тань тохирч байна."],
+  "fit.noLevel": ["한국어 급수는 필요 없고, 학력이 맞아요.", "No TOPIK level is needed, and your education fits.", "TOPIK түвшин шаардахгүй бөгөөд боловсролын нөхцөл тохирч байна."],
+  "fit.unknown": ["조건을 넣으면 바로 맞춰 봐요.", "Add your details to see if you fit.", "Нөхцөлөө оруулбал тэнцэх эсэхийг шууд тулгаж харуулна."],
+  "fit.miss": ["{what|이} 부족해요.", "Below required {what}.", "Шаардлагатай {what} хүрэхгүй байна."],
+  "fit.term": ["{term|이에요}.", "For the {term}.", "{term}."],
+  "stat.end": ["끝", "Closed", "Дууссан"],
+  "stat.endSub": ["이번 접수", "This intake", "Энэ элсэлт"],
+  "stat.until": ["{what}까지", "until {what}", "{what} хүртэл"],
+  "stat.close": ["원서 마감", "applications close", "бүртгэл хаагдах"],
+  "stat.open": ["접수 시작", "applications open", "бүртгэл эхлэх"],
+  "stat.closeN": ["{n}차 원서 마감", "round {n} closes", "{n}-р ээлж хаагдах"],
+  "stat.fee": ["한 학기 등록금", "Tuition per semester", "Нэг улирлын төлбөр"],
+  "stat.level": ["한국어 급수", "TOPIK level", "TOPIK түвшин"],
+  "stat.levelN": ["{n}급 이상", "TOPIK {n}+", "TOPIK {n}+"],
+  "stat.levelNo": ["필요 없음", "Not required", "Шаардахгүй"],
+  "stat.noClose": ["요강에 마감일 없음", "No closing date in guide", "Удирдамжид дуусах өдөр байхгүй"],
+  // 급수 한 문장과 목록
+  "say.unset": ["아래에서 급수를 고르면 맞는 과정을 짚어 드려요.", "Pick a TOPIK level below to see programs that fit.", "Доороос TOPIK түвшнээ сонговол тохирох хөтөлбөрийг ялгаж харуулна."],
+  "say.all": ["TOPIK {n}급이면 {all} 과정 모두 급수가 맞아요.", "TOPIK level {n} fits all {total} programs.", "TOPIK {n}-р түвшинтэй бол бүх {total} хөтөлбөрийн хэлний шаардлагыг хангана."],
+  "say.some": ["TOPIK {n}급이면 {all} 과정 가운데 {k} 곳은 급수가 맞아요.", "TOPIK level {n} fits {fit} of {total} programs.", "TOPIK {n}-р түвшинтэй бол {total} хөтөлбөрөөс {fit} нь танд тохирно."],
+  "say.none": ["TOPIK {n}급으로 지원할 수 있는 과정이 없어요.", "No program here accepts TOPIK level {n}.", "TOPIK {n}-р түвшингээр бүртгүүлэх хөтөлбөр алга."],
+  "say.noAll": ["{all} 과정 모두 급수가 필요 없어요.", "None of the {total} programs need a TOPIK level.", "Бүх {total} хөтөлбөрт TOPIK түвшин шаардлагагүй."],
+  "say.noSome": ["{all} 과정 가운데 {k} 곳은 급수가 필요 없어요.", "{fit} of {total} programs do not need a TOPIK level.", "{total} хөтөлбөрөөс {fit} нь TOPIK түвшин шаардахгүй."],
+  "say.noNone": ["급수가 없으면 지원할 수 있는 과정이 없어요.", "Every program here needs a TOPIK level.", "TOPIK түвшингүйгээр бүртгүүлэх хөтөлбөр алга."],
+  "say.change": ["바꾸기", "Change", "Өөрчлөх"],
+  "list.mine": ["내가 고른 과정", "My program", "Миний сонгосон хөтөлбөр"],
+  "list.rest": ["다른 과정", "Other programs", "Бусад хөтөлбөр"],
+  "list.all": ["과정", "Programs", "Хөтөлбөрүүд"],
+  "list.fee": ["한 학기 등록금", "Tuition per semester", "Нэг улирлын төлбөр"],
+  "list.due": ["원서 마감", "Deadline", "Дуусах өдөр"],
+  "list.empty": ["지금 보여 드릴 과정이 없어요.", "There are no programs to show right now.", "Одоогоор харуулах хөтөлбөр алга."],
+  "due.end": ["접수 끝", "Closed", "Бүртгэл дууссан"],
+  // 좁은 마감 칸에서 「접수」와 「시작」 사이가 아니라 날짜 뒤에서 줄이 바뀌게 붙지 않는 빈칸을 둔다
+  "due.from": ["{date} 접수 시작", "Opens {date}", "{date}-нд эхэлнэ"],
+  "due.today": ["오늘까지", "Today", "Өнөөдөр дуусна"],
+  "due.left": ["{n}일 남음", "{n} {n|day|days} left", "{n} хоног дутуу"],
+  "due.open": ["접수 중", "Open now", "Бүртгэж байна"],
+  "due.check": ["일정 확인 필요", "Check dates", "Хуваарь шалгах"],
+  "due.close": ["{date} 마감", "Closes {date}", "{date}-нд хаагдана"],
+  "row.need": ["TOPIK {n}급 이상 필요", "TOPIK level {n}+ needed", "TOPIK {n}+ шаардлагатай"],
+  "row.needNo": ["급수 없어도 돼요", "No TOPIK needed", "TOPIK шаардахгүй"],
+  "row.lack": ["{what} 부족", "{what} not enough", "{what} хүрэлцэхгүй"],
+  // 위 두 줄(fit.miss, row.lack)의 {what}에 들어가는 말.
+  "lack.topik": ["한국어", "Korean level", "солонгос хэлний түвшин"],
+  "lack.education": ["학력", "education", "боловсрол"],
+  "lack.grade": ["성적", "grades", "сурлагын дүн"],
+  "lack.finance": ["준비한 돈", "funds", "бэлдсэн мөнгө"],
+  "row.picked": ["비교에 넣음", "In comparison", "Харьцуулалтад нэмсэн"],
+  // 펼친 자세히
+  "more.fit": ["내 조건과 맞춰 보기", "How you fit", "Миний нөхцөлтэй тулгах"],
+  "more.fitN": ["{n}가지 가운데 {k}가지 맞음", "{k} of {n} fit", "{n} шалгуураас {k} нь нийцсэн"],
+  "more.cost": ["한 해 비용", "Cost per year", "Жилийн зардал"],
+  "more.costSub": ["대학이 안내한 금액만 더했어요", "Includes only costs the university lists", "Зөвхөн сургуулиас зарласан дүнг нэмсэн"],
+  "more.costSum": ["첫해 합계", "First-year total", "Эхний жилийн нийт дүн"],
+  "more.costNone": ["대학 안내 없음", "Not listed", "Зарлаагүй"],
+  "cost.tuition": ["등록금", "Tuition", "Сургалтын төлбөр"],
+  "cost.tuitionLang": ["수업료", "Tuition", "Сургалтын төлбөр"],
+  "cost.dorm": ["기숙사", "Dormitory", "Дотуур байр"],
+  "cost.living": ["생활비", "Living costs", "Амьжиргааны зардал"],
+  "cost.scholar": ["장학금", "Scholarship", "Тэтгэлэг"],
+  "cost.missing": ["합계에는 {what|이} 빠져 있어요.", "The total does not include {what}.", "Нийт дүнд {what} ороогүй болно."],
+  "cost.and": ["{a|과} {b}", "{a} or {b}", "{a} болон {b}"],
+  "cost.dormName": ["기숙사비", "dormitory fees", "дотуур байрны төлбөр"],
+  "cost.livingName": ["생활비", "living costs", "амьжиргааны зардал"],
+  "more.rounds": ["접수 일정", "Application dates", "Бүртгэлийн хуваарь"],
+  "more.round": ["{n}차 접수", "Round {n}", "{n}-р ээлж"],
+  "more.roundOne": ["접수", "Applications", "Бүртгэл"],
+  "more.roundEnd": ["끝남", "Closed", "Дууссан"],
+  "more.sch": ["신입생 장학금", "Scholarships for new students", "Шинэ элсэгчийн тэтгэлэг"],
+  "more.schUnset": ["급수를 넣으면 내가 받을 금액을 짚어 드려요", "Add your TOPIK level to see yours", "TOPIK түвшнээ оруулбал авах боломжтой тэтгэлгийг харуулна"],
+  "more.schMine": ["내 급수에 맞는 줄이 굵게 보여요", "Your TOPIK level is shown in bold", "Таны түвшинд тохирох мөрийг тодоор харууллаа"],
+  "more.schNone": ["지금 급수로 받는 장학금은 없어요", "No scholarship for your TOPIK level", "Одоогийн түвшинд олгох тэтгэлэг байхгүй"],
+  "sch.level": ["TOPIK {n}급 이상", "TOPIK level {n} or higher", "TOPIK {n} ба түүнээс дээш"],
+  "sch.all": ["신입생 모두", "All new students", "Бүх шинэ элсэгч"],
+  "sch.off": ["첫 {n}학기 동안 {won}씩 덜 내요", "{won} off each of your first {n} semesters", "Эхний {n} улиралд тус бүр {won} хөнгөлнө"],
+  "sch.offFirst": ["첫 학기 등록금에서 {won} 덜 내요", "{won} off your first semester", "Эхний улирлын төлбөрөөс {won} хөнгөлнө"],
+  "more.full": ["과정 자세히 보기", "Full program details", "Хөтөлбөрийн дэлгэрэнгүй"],
+  "act.choose": ["이 과정으로 준비하기", "Prepare for this program", "Энэ хөтөлбөрөөр бэлдэх"],
+  "act.ics": ["마감을 달력에 넣기", "Add the deadline to my calendar", "Хуанлидаа нэмэх"],
+  "act.compare": ["비교에 넣기", "Add to comparison", "Харьцуулалтад нэмэх"],
+  "act.uncompare": ["비교에서 빼기", "Remove from comparison", "Харьцуулалтаас хасах"],
+  "u.note1": ["대학이 공개한 모집 요강을 {date}에 확인했어요.", "From public university admission guides, checked on {date}.", "Их сургуулиудын нийтэлсэн удирдамжийг {date}-нд тулгаж шалгасан."],
+  "u.note2": ["맞춰 본 결과는 참고용이에요. 입학은 대학이 정하고, 비자는 한국 대사관과 출입국사무소가 정해요.", "This check is for reference only. The university decides admission, and the Korean embassy and immigration office decide your visa.", "Энэхүү тооцоо нь лавлах зориулалттай. Элсэлтийг их сургууль, визийг БНСУ-ын Элчин сайдын яам болон Цагаачлалын алба шийдвэрлэнэ."],
+  "u.photo": ["실제 캠퍼스 사진을 바탕으로 AI가 다시 그린 그림이에요.", "An AI image based on a real photo of the campus.", "Сургуулийн бодит зургийг үндэслэн хиймэл оюунаар дахин зурсан зураг."],
+  "u.photoBy": ["원본 사진", "Original photo", "Эх зураг"],
+  // 비교
+  "cmp.title": ["과정 비교", "Compare programs", "Хөтөлбөр харьцуулах"],
+  "cmp.n": ["고른 과정 {n}개", "{n} programs chosen", "Сонгосон {n} хөтөлбөр"],
+  "cmp.cost": ["비용", "Cost", "Зардал"],
+  "cmp.need": ["조건", "Conditions", "Шалгуур"],
+  "cmp.when": ["일정", "Schedule", "Хуваарь"],
+  "cmp.sch": ["내 급수로 받는 장학금", "Scholarship at my level", "Миний түвшний тэтгэлэг"],
+  "cmp.korean": ["한국어 급수", "TOPIK level", "TOPIK түвшин"],
+  "cmp.fit": ["내 조건", "How I fit", "Миний нөхцөл"],
+  "cmp.due": ["다음 마감", "Next deadline", "Дараагийн хугацаа"],
+  "cmp.low": ["첫해에 가장 적게 드는 곳", "Lowest first-year cost", "Эхний жилд хамгийн бага зардалтай"],
+  "cmp.lowFee": ["한 학기 등록금이 가장 적은 곳", "Lowest tuition per semester", "Нэг улирлын төлбөр хамгийн бага"],
+  "cmp.say": ["{p}보다 첫해에 {won} 덜 들어요.", "Costs {won} less than {p} in the first year.", "Эхний жилд {p} сургуулиас {won}-оор бага гарна."],
+  "cmp.sayFee": ["{p}보다 한 학기에 {won} 덜 들어요.", "Costs {won} less than {p} per semester.", "Нэг улиралд {p} сургуулиас {won}-оор бага төлнө."],
+  "cmp.lowKnown": ["생활비 빼고 가장 덜 드는 곳", "Lowest cost without living expenses", "Амьжиргааны зардлыг тооцохгүйгээр хамгийн хямд"],
+  "cmp.sayKnown": ["생활비를 빼면 {p}보다 첫해에 {won} 덜 들어요.", "Costs {won} less than {p} in the first year, excluding living expenses.", "Амьжиргааны зардлыг хасвал эхний жилд {p} сургуулиас {won}-оор бага гарна."],
+  "cmp.same": ["{p|과} 비용이 같아요.", "Costs the same as {p}.", "{p} сургуультай зардал ижил байна."],
+  "cmp.more": ["하나 더 고르면 비교할 수 있어요", "Add one more to compare", "Дахиад нэгийг сонговол зэрэгцүүлж харна"],
+  "cmp.ready": ["비교할 과정 {n}개", "{n} programs to compare", "Харьцуулах {n} хөтөлбөр"],
+  "cmp.clear": ["비우기", "Clear", "Цэвэрлэх"],
+  "cmp.go": ["비교하기", "Compare", "Харьцуулах"],
+  "cmp.back": ["목록으로", "Back to the list", "Жагсаалт руу буцах"],
+  "cmp.note": ["첫해 합계에는 대학이 안내한 금액만 더했어요. 가장 적은 금액은 굵게 보여요.", "The first-year total includes only costs the university lists. The lowest amount is in bold.", "Эхний жилийн дүнд зөвхөн сургуулиас зарласан төлбөрийг нэмсэн. Хамгийн бага дүнг тодоор харуулав."],
+  // ── 실시간 급수, 장학금, 투그릭 계기판(오브제 2) ──
+  "dial.label": ["실시간 등록금과 장학금 계기판", "Live tuition and scholarship meter", "Сургалтын төлбөр ба тэтгэлгийн шууд самбар"],
+  "dial.firstPay": ["첫 학기 실납부 등록금", "First-semester tuition you pay", "Эхний улиралд бодитоор төлөх сургалтын төлбөр"],
+  "dial.saved": ["지금 급수로 첫 학기 {won} 감면", "{won} off your first semester at your level", "Одоогийн түвшнээр эхний улиралд {won} хөнгөлөгдөнө"],
+  "dial.noAward": ["지금 급수로 적용되는 첫 학기 장학금 없음", "No first-semester scholarship at this level", "Одоогийн түвшинд эхний улирлын тэтгэлэг байхгүй"],
+  "dial.firstYear": ["첫해 공개 비용 합계", "Listed first-year total", "Эхний жилийн зарласан нийт зардал"],
+  "dial.nextUp": ["TOPIK {n}급을 따면 첫해 {won} 더 아껴요", "Reach TOPIK {n} to save {won} more in year one", "TOPIK {n}-р түвшинд хүрвэл эхний жилд {won} нэмж хэмнэнэ"],
+  "dial.nextUpClosed": ["이번 모집 성적표 제출 기한은 마감됐어요. 다음 모집에서 TOPIK {n}급을 따면 첫해 {won} 더 아껴요", "This intake’s score deadline has passed. With TOPIK {n} in the next intake, you save {won} more in year one", "Энэ элсэлтийн оноо өгөх хугацаа дууссан. Дараагийн элсэлтэд TOPIK {n}-р түвшинтэй бол эхний жилд {won} нэмж хэмнэнэ"],
+  "dial.levelGo": ["SYNK LEVEL로 급수 올리기", "Raise my TOPIK with SYNK LEVEL", "SYNK LEVEL-ээр түвшнээ ахиулах"],
+  "dial.nextIntake": ["이번 봄 접수는 마감됐지만 같은 요강에 여름, 가을 정규학기 일정이 이어져 있어요.", "Spring intake closed, and summer and fall term dates are listed in the same guide.", "Энэ хаврын бүртгэл хаагдсан ч мөн уг удирдамжид зун, намрын үндсэн улирлын хуваарь үргэлжлэн багтсан байна."],
+  "dial.nextIntakeSummer": ["이번 봄 접수는 마감됐지만 같은 요강에 여름학기 일정이 이어져 있어요.", "Spring intake closed, and summer term dates follow in the same guide.", "Энэ хаврын бүртгэл хаагдсан ч мөн уг удирдамжид зуны улирлын хуваарь үргэлжлэн багтсан байна."],
+  // ── 서류 및 3포켓 가방, 1초 발급일 검인기(오브제 1) ──
+  "d.group": ["서류 묶음 {i}/{n}", "Set {i} of {n}", "Баримтын багц {i}/{n}"],
+  "d.apply": ["원서와 함께 낼 서류", "With your application", "Өргөдөлтэй хамт өгөх"],
+  "d.admitted": ["합격 뒤에 낼 서류", "After you are admitted", "Тэнцсэний дараа өгөх"],
+  "d.visa": ["비자 서류", "For your visa", "Визийн баримт"],
+  "d.applyWhen": ["접수할 때 함께 내요", "Submit these when you apply", "Бүртгүүлэх үедээ хамт өгнө"],
+  "d.admittedWhen": ["합격하면 더 내요", "Submit these once you are admitted", "Тэнцсэний дараа нэмж өгнө"],
+  "d.visaWhen": ["비자를 신청할 때 내요", "Submit these when you apply for a visa", "Виз мэдүүлэх үедээ өгнө"],
+  "d.count": ["{n}개", "{n}", "{n}"],
+  "d.some": ["{n}개 가운데 {m}개 챙겼어요", "{m} of {n} ready", "{n}-аас {m}-ийг бэлдсэн"],
+  "d.unit": ["개", "", ""],
+  "d.leftWord": ["남았어요", "left", "дутуу"],
+  "d.only": ["해당하는 사람만 내는 서류가 {n}개 더 있어요.", "Some applicants need {n} more {n|document|documents}.", "Зөвхөн холбогдох хүмүүс нэмж өгөх {n} баримт бий."],
+  "d.onlyH": ["해당하는 사람만", "For some applicants", "Холбогдох хүмүүст"],
+  "d.mark": ["챙겼어요", "Ready", "Бэлэн"],
+  "d.unmark": ["챙긴 표시 풀기", "Mark as not ready", "Бэлэн тэмдэглэгээг болих"],
+  "d.markLabel": ["{doc} 챙김 표시", "{doc} ready", "{doc} бэлэн болсон"],
+  "d.submit": ["내는 법", "Submit as", "Өгөх хэлбэр"],
+  "d.note": ["알아 둘 것", "Good to know", "Анхаарах зүйл"],
+  "d.askWho": ["서류가 헷갈리면 {who}에 물어보세요.", "If a document is unclear, ask {who}.", "Эргэлзээтэй зүйл байвал {who} хэсгээс лавлаарай."],
+  "d.mine": ["「챙겼어요」는 내가 해 둔 표시예요. 대학이나 한국비자신청센터가 확인한 것은 아니에요.", "“Ready” is your own note. The university and visa center have not checked it.", "«Бэлэн» гэдэг нь таны өөрийн тэмдэглэгээ юм. Их сургууль болон KVAC шалгаж баталгаажуулаагүй болно."],
+  "d.emptyCap": ["과정을 먼저 골라 주세요", "Choose a program first", "Эхлээд хөтөлбөрөө сонгоно уу"],
+  "d.emptyK": ["아직 고른 과정이 없어요", "No program chosen yet", "Одоогоор сонгосон хөтөлбөр алга"],
+  "d.emptyLead": ["과정을 고르면 원서와 함께 낼 서류, 합격 뒤에 낼 서류, 비자 서류를 나눠 보여 드려요.", "Choose a program to see documents you need when you apply, after admission, and for a visa.", "Хөтөлбөрөө сонговол өргөдөлтэй хамт өгөх, тэнцсэний дараа өгөх болон визийн баримтыг ангилж харуулна."],
+  "d.visaHidden": ["비자 서류는 몽골 국적으로 몽골에서 신청할 때만 보여 드려요. 다른 나라라면 그 나라의 한국 대사관에서 확인해 주세요.", "We show visa documents only for Mongolian citizens who apply in Mongolia. For other countries, check with the Korean embassy there.", "Визийн баримтын жагсаалтыг зөвхөн Монгол Улсын иргэн Монголоос виз мэдүүлэх нөхцөлөөр харуулдаг. Өөр улсаас мэдүүлэх бол тухайн улс дахь БНСУ-ын Элчин сайдын яамнаас лавлана уу."],
+  "d.visaPick": ["국적과 신청하는 나라 고르기", "Choose nationality and country", "Иргэншил болон мэдүүлэх улсаа сонгох"],
+  "d.pocketLabel": ["서류 가방 포켓", "Document pockets", "Бичиг баримтын цүнхний халаас"],
+  "d.pocketAll": ["전체 묶음", "All sets", "Бүх багц"],
+  "d.topTitle": ["우수 인증 대학 비자 서류 간소화", "Simplified visa documents (Top accredited)", "Шилдэг магадлан итгэмжлэлтэй их сургуулийн визийн бичиг баримтын хөнгөвчлөл"],
+  "d.topBody": ["{year}년 평가 우수 인증 대학이라 몽골 KVAC 비자 신청 때 자기소개서, 예치증명서, 경비 부담능력 서류 {n}가지를 내지 않아요.", "Top accredited in {year}: KVAC Mongolia waives {n} items (study essay, deposit certificate and sponsor proof).", "{year} оны үнэлгээгээр шилдэг магадлан итгэмжлэлтэй их сургууль тул Монгол дахь KVAC дээр виз мэдүүлэхэд өөрийн танилцуулга (товч намтар), хадгаламжийн баримт, санхүүгийн чадвар нотлох баримт гэсэн {n} бичиг баримтыг шаардахгүй."],
+  "d.stampTitle": ["발급일 1초 검인", "Issue date check", "Олгосон огноог 1 секундэд шалгах"],
+  "d.stampRuleWithin": ["기준일({anchor})로부터 {days}일 안에 발급한 서류여야 해요.", "Must be issued within {days} days before {anchor}.", "Жишиг өдрөөс ({anchor}) өмнөх {days} хоногийн дотор олгосон бичиг баримт байх шаардлагатай."],
+  "d.stampRuleWithinMonths": ["기준일({anchor})로부터 {months}개월 안에 발급한 서류여야 해요.", "Must be issued within {months} {months|month|months} before {anchor}.", "Жишиг өдрөөс ({anchor}) өмнөх {months} сарын дотор олгосон бичиг баримт байх шаардлагатай."],
+  "d.stampRuleSplitFamily": ["가족관계증명서는 {close} 기준 3개월 안, 부모 재직 및 소득증명서는 신청일({today}) 기준 3개월 안에 발급한 서류여야 해요.", "Family relation certificate within 3 months of {close}; parents’ employment and income certificates within 3 months of applying ({today}).", "Гэр бүлийн лавлагааг {close}-өөс өмнөх 3 сарын дотор, эцэг эхийн ажлын газар болон орлогын тодорхойлолтыг бүртгүүлэх өдрөөс ({today}) өмнөх 3 сарын дотор авсан байх шаардлагатай."],
+  "d.stampRulePayWindow": ["합격 뒤 등록 기간({from}~{to}) 안에 발급한 서류여야 해요.", "Must be issued during registration ({from} to {to}) after admission.", "Тэнцсэний дараах бүртгэлийн хугацаанд ({from}–{to}) олгосон бичиг баримт байх шаардлагатай."],
+  "d.stampRuleAfter": ["원서 접수 시작일({date}) 이후에 발급한 서류여야 해요.", "Must be issued on or after {date}.", "Элсэлтийн бүртгэл эхлэх өдрөөс ({date}) хойш олгосон бичиг баримт байх шаардлагатай."],
+  "d.stampHold": ["계좌 잔고는 {days}일 이상 유지해야 해요.", "Keep the balance for at least {days} days.", "Дансны үлдэгдлийг {days} хоногоос доошгүй хугацаанд хадгалсан байх хэрэгтэй."],
+  "d.anchorToday": ["오늘 {date}", "today {date}", "өнөөдөр {date}"],
+  "d.anchorStart": ["개강일 {date}", "class start {date}", "хичээл эхлэх өдөр {date}"],
+  "d.anchorClose": ["접수 마감 {date}", "closing date {date}", "бүртгэл дуусах өдөр {date}"],
+  "d.anchorRound1": ["1차 접수 시작일 {date}", "round 1 opening {date}", "1-р ээлжийн бүртгэл эхлэх өдөр {date}"],
+  "d.anchorOpen": ["접수 시작일 {date}", "opening date {date}", "бүртгэл эхлэх өдөр {date}"],
+  "d.chip.d0": ["오늘 발급", "Today", "Өнөөдөр олгосон"],
+  "d.chip.d10": ["10일 전", "10d ago", "10 хоногийн өмнө"],
+  "d.chip.d25": ["25일 전", "25d ago", "25 хоногийн өмнө"],
+  "d.chip.d50": ["50일 전", "50d ago", "50 хоногийн өмнө"],
+  "d.chip.d120": ["120일 전", "120d ago", "120 хоногийн өмнө"],
+  "d.stampPick": ["직접 날짜 고르기", "Pick issue date", "Олгосон өдрийг өөрөө сонгох"],
+  "d.stampOk": ["제출 가능", "Valid to submit", "Өгч болно"],
+  "d.stampOkSub": ["{date} 발급, 유효기간이 {left}일 남았어요.", "Issued {date}, {left} {left|day|days} of validity left.", "{date}-нд олгосон, хүчинтэй хугацаа {left} хоног үлдсэн байна."],
+  "d.stampOkAnchor": ["{date} 발급, {anchor} 기준 기한 조건에 맞아요.", "Issued {date}, meets the date rule for {anchor}.", "{date}-нд олгосон, {anchor} жишиг хугацааны шаардлагад нийцнэ."],
+  "d.stampOkAfter": ["{date} 발급, 접수 시작일 이후 발급 조건에 맞아요.", "Issued {date}, meets the post-opening date rule.", "{date}-нд олгосон, бүртгэл эхэлснээс хойш олгосон шаардлагад нийцнэ."],
+  "d.stampOkSplit": ["{date} 발급, 가족관계증명서와 부모 재직 및 소득증명서 모두 기한 안에 있어요.", "Issued {date}: valid for both the family certificate and parents’ employment and income proof.", "{date}-нд олгосон: гэр бүлийн лавлагаа болон эцэг эхийн ажлын, орлогын тодорхойлолт аль аль нь хугацаандаа байна."],
+  "d.stampPartial": ["서류별 기한 확인", "Differs by document", "Баримт тус бүрээр шалгах"],
+  "d.stampPartialSub": ["{date} 발급: {okPart}에는 제출 가능하지만, {expPart}에는 다시 발급이 필요해요.", "Issued {date}: valid for {okPart}, but reissue needed for {expPart}.", "{date}-нд олгосон: {okPart} өгч болох ч {expPart} дахин авах шаардлагатай."],
+  "d.stampExpSplit": ["{date} 발급: 가족관계증명서와 부모 재직 및 소득증명서 모두 기준 기한 밖이라 새로 발급받아 주세요.", "Issued {date}: outside the window for both the family certificate and parents’ proof. Please get new copies.", "{date}-нд олгосон: гэр бүлийн лавлагаа болон эцэг эхийн ажлын, орлогын тодорхойлолт аль аль нь хугацаа хэтэрсэн тул шинээр авна уу."],
+  "d.partFamily": ["가족관계증명서", "family relation certificate", "гэр бүлийн лавлагаа"],
+  "d.partParents": ["부모 재직 및 소득증명서", "parents’ employment and income proof", "эцэг эхийн ажлын болон орлогын тодорхойлолт"],
+  "d.stampCheck": ["유효기간 표기 확인", "Check printed expiry", "Хүчинтэй хугацааг шалгах"],
+  "d.stampCheckSub": ["{date} 발급: 기본 30일은 지났지만 증명서에 유효기간이 적혀 있고 신청일에 유효하면 최대 {months}개월까지 인정돼요.", "Issued {date}: past 30 days, but accepted up to {months} months if an expiry date is printed and still valid.", "{date}-нд олгосон: үндсэн 30 хоног өнгөрсөн ч баримт дээр хүчинтэй хугацаа бичигдсэн бол {months} сар хүртэл хүлээн зөвшөөрнө."],
+  "d.stampAfterClose": ["마감 뒤 발급", "Issued after deadline", "Бүртгэл дууссаны дараа олгосон"],
+  "d.stampAfterCloseSub": ["{date} 발급: {anchor} 이후에 발급한 서류예요.", "Issued {date}: issued after {anchor}.", "{date}-нд олгосон: {anchor} өнгөрсний дараа олгосон баримт байна."],
+  "d.stampExp": ["다시 발급 필요", "Reissue needed", "Дахин авах шаардлагатай"],
+  "d.stampExpSub": ["{date} 발급, 기준보다 {over}일 지났어요. 새로 발급받아 주세요.", "Issued {date}, outside the rule by {over} {over|day|days}. Please get a new copy.", "{date}-нд олгосон, жишиг хугацаанаас {over} хоног зөрсөн тул шинээр авна уу."],
+  "d.stampFuture": ["날짜 다시 확인", "Check the date", "Огноогоо дахин шалгана уу"],
+  "d.stampFutureSub": ["오늘 이후 날짜({date})예요. 서류에 적힌 발급일을 확인해 주세요.", "{date} is in the future. Check the issue date printed on your document.", "Ирээдүйн огноо ({date}) байна. Баримт дээрх олгосон өдрийг шалгана уу."],
+  // ── 연습 및 무권한 3분 면접 리허설 스튜디오(오브제 3) ──
+  "p.title": ["연습 장면", "Practice scenes", "Дадлагын орчин"],
+  "p.lead": ["장면 속 상대에게 한국어로 소리 내어 말해 봐요", "Speak Korean out loud to the person in each scene", "Орчин бүрд өөдөөс харсан хүнтэйгээ солонгосоор чанга ярьж дадлага хийгээрэй"],
+  "p.qN": ["면접 질문", "Interview questions", "Ярилцлагын асуулт"],
+  "p.min": ["대략 걸리는 시간", "Estimated time", "Зарцуулах хугацаа"],
+  "p.clips": ["짧은 영상", "Video clips", "Богино бичлэг"],
+  "p.voice": ["소리 내어 말하기", "Speak out loud", "Чанга дуугаар ярих"],
+  "p.how": ["연습 방법", "How you practice", "Бэлдэх арга"],
+  "p.unitQ": ["개", "", ""],
+  "p.unitMin": ["분", "min", "мин"],
+  "p.unitClip": ["편", "", ""],
+  "p.questions": ["{scene} 질문", "{scene} questions", "{scene} асуултууд"],
+  "p.follow": ["답에 따라 이어지는 질문이 달라져요.", "Follow-up questions change with your answers.", "Таны хариултаас шалтгаалан дараагийн асуулт өөрчлөгдөнө."],
+  "p.done": ["다녀왔어요", "Done", "Дуусгасан"],
+  "p.doneN": ["일터 {n}곳 가운데 {m}곳을 다녀왔어요.", "{m} of {n} workplaces done.", "Ажлын {n} орчноос {m}-ийг туршиж үзлээ."],
+  "p.doneNote": ["다녀온 표시는 이 브라우저에만 남아요.", "This stays only in this browser.", "Энэ тэмдэглэгээ зөвхөн энэ хөтөч дээр хадгалагдана."],
+  "p.phrase": ["일터에서 쓰는 표현 듣기", "Listen to workplace phrases", "Ажлын байрны хэллэг сонсох"],
+  "p.interview": ["입학 면접", "Admission interview", "Элсэлтийн ярилцлага"],
+  "p.hotel": ["호텔 프런트", "Hotel front desk", "Зочид буудлын угтах хэсэг"],
+  "p.trade": ["무역 오피스", "Export trade office", "Гадаад худалдааны оффис"],
+  "p.medical": ["병원 코디네이터", "Medical coordinator", "Эмнэлгийн зохицуулагч"],
+  "p.kbeauty": ["K뷰티 매장", "K Beauty store", "Гоо сайхны дэлгүүр"],
+  "p.cafe": ["스페셜티 카페", "Specialty cafe", "Кофе шоп"],
+  "p.startup": ["IT 스타트업", "IT startup office", "Технологийн стартап"],
+  "p.airport": ["인천공항 체크인", "Incheon Airport counter", "Инчон нисэх буудлын бүртгэл"],
+  "p.goInterview": ["면접 연습 시작하기", "Start interview practice", "Ярилцлагын дадлага эхлүүлэх"],
+  "p.goHotel": ["호텔 프런트 체험하기", "Try the front desk", "Угтах хэсэгт дадлага хийх"],
+  "p.goTrade": ["무역 사무실 체험하기", "Try the trading office", "Худалдааны оффист дадлага хийх"],
+  "p.goMedical": ["국제진료실 체험하기", "Try the clinic", "Олон улсын эмнэлэгт дадлага хийх"],
+  "p.goKbeauty": ["뷰티 매장 체험하기", "Try the beauty store", "Гоо сайхны дэлгүүрт дадлага хийх"],
+  "p.goCafe": ["카페 체험하기", "Try the cafe", "Кафед дадлага хийх"],
+  "p.goStartup": ["스타트업 체험하기", "Try the startup", "Стартап оффист дадлага хийх"],
+  "p.goAirport": ["공항 카운터 체험하기", "Try the check-in counter", "Нисэх буудлын бүртгэлд дадлага хийх"],
+  "p.interviewDesc": ["실제 입학 면접 질문 여섯 가지를 면접관 앞에서 미리 연습해요.", "Rehearse six real admission interview questions in front of interviewers.", "Элсэлтийн ярилцлагын бодит зургаан асуултад ярилцлага авагчийн өмнө урьдчилан хариулж бэлдэнэ."],
+  "p.hotelDesc": ["서울 5성급 호텔 로비에서 손님 세 분을 직접 말로 응대해요.", "Greet three guests by voice in the lobby of a five-star Seoul hotel.", "Сөүлийн 5 одтой зочид буудлын хүлээн авах хэсэгт гурван зочинтой ярьж үйлчилнэ."],
+  "p.tradeDesc": ["서울 강남 무역 사무실에서 바이어 응대와 발주 업무를 연습해요.", "Handle buyers and purchase orders in a trading office in Gangnam, Seoul.", "Сөүлийн Каннам дахь худалдааны оффист худалдан авагчтай харилцаж, захиалга бүртгэх дадлага хийнэ."],
+  "p.medicalDesc": ["서울 강남 국제진료실에서 외국인 환자 접수와 차트 확인, 통역 연결을 연습해요.", "Verify charts, calm upset patients and arrange interpretation at a Gangnam clinic.", "Каннам дахь олон улсын эмнэлэгт гадаад өвчтөн бүртгэх, карт шалгах, орчуулга холбох дадлага хийнэ."],
+  "p.kbeautyDesc": ["서울 성수 뷰티 매장에서 민감성 피부 상담과 면세 처리를 연습해요.", "Handle sensitive-skin ingredient checks and tax-free checkout in Seongsu.", "Сонсү дэх гоо сайхны дэлгүүрт эмзэг арьсны зөвлөгөө өгөх, татварын буцаалт хийх дадлага хийнэ."],
+  "p.cafeDesc": ["서울 연남동 카페에서 우유 알레르기 대처, 빠진 주문 처리, 원두 포장을 연습해요.", "Handle oat-milk allergy swaps, missing orders and bean pickups at a Seoul roastery.", "Сөүлийн Ённам дахь кафед сүүний харшилтай захиалга солих, дутуу захиалга шийдэх дадлага хийнэ."],
+  "p.startupDesc": ["서울 성수 스타트업에서 아침 회의와 출시 전 오류 대응, 시연 준비를 연습해요.", "Handle standup spec checks, pre-release bug fixes and demo prep at a Seongsu studio.", "Сонсү дэх технологийн стартапт өглөөний хурал, нээлтийн өмнөх алдаа засах, танилцуулга бэлдэх дадлага хийнэ."],
+  "p.airportDesc": ["인천공항 체크인 카운터에서 보조배터리 분리 안내, 환승 문제 해결, VIP 수속을 연습해요.", "Handle power-bank checks, urgent transfer fixes and VIP boarding at Incheon Airport.", "Инчон нисэх буудлын бүртгэлийн хэсэгт зөөврийн цэнэглэгч шалгах, дамжин нислэг зохицуулах дадлага хийнэ."],
+  // 입학 면접의 세 갈래. 한국어 이름과 첫 질문은 면접 연습 쪽(interview-shape의 TRACKS) 글 그대로이고 시험이 같은지 본다.
+  "iv.motive": ["지원한 이유", "Why you applied", "Элссэн шалтгаан"],
+  "iv.study": ["공부할 계획", "Study plan", "Суралцах төлөвлөгөө"],
+  "iv.life": ["한국 생활", "Life in Korea", "Солонгос дахь амьдрал"],
+  "iv.motiveQ": ["우리 학교에 지원한 이유를 말씀해 주세요.", "Tell us why you applied to our school.", "Манай сургуульд элсэхээр өргөдөл гаргасан шалтгаанаа хэлнэ үү."],
+  "iv.studyQ": ["입학하면 무엇을 어떻게 공부하고 싶습니까?", "What do you want to study once you start, and how?", "Элссэнийхээ дараа юуг, хэрхэн судалж суралцахыг хүсэж байна вэ?"],
+  "iv.lifeQ": ["한국에서 혼자 생활할 때 가장 신경 쓸 것은 무엇입니까?", "What will you focus on most while living on your own in Korea?", "Солонгост ганцаараа амьдрахдаа юунд хамгийн их анхаарах вэ?"],
+  "reh.kicker": ["카메라와 마이크 권한 없이 바로 연습", "Instant practice, no camera or mic permission", "Камер, микрофоны зөвшөөрөлгүй шууд бэлдэх"],
+  "reh.title": ["3분 실전 소리 내어 리허설", "3-minute out-loud rehearsal", "3 минутын бодит мэт дуу гарган бэлдэх сургуулилалт"],
+  "reh.lead": ["질문마다 30초씩 여섯 문항을 한국어로 소리 내어 답해 보세요. 조합한 답변 메모는 이 탭에만 남아요.", "Answer 6 questions out loud in Korean, 30 seconds each. Your notes stay only in this tab.", "6 асуулт тус бүрд 30 секундээр солонгосоор чанга хариулж бэлдээрэй. Угсарсан хариултын тэмдэглэл зөвхөн энэ таб дээр үлдэнэ."],
+  "reh.qKindMain": ["기본 질문", "Main question", "Үндсэн асуулт"],
+  "reh.qKindFollow": ["꼬리 질문", "Follow-up", "Нэмэлт асуулт"],
+  "reh.secLeft": ["{n}초", "{n}s", "{n} сек"],
+  "reh.timerStart": ["30초 타이머 시작", "Start 30s timer", "30 секундийн цаг эхлүүлэх"],
+  "reh.timerPause": ["잠시 멈춤", "Pause", "Түр зогсоох"],
+  "reh.timerReset": ["30초 다시", "Reset 30s", "30 сек дахин эхлэх"],
+  "reh.chipsLabel": ["눌러서 내 한국어 답변 뼈대 조립하기", "Tap to build your Korean answer outline", "Дарж солонгос хариултын бүтцээ угсрах"],
+  "reh.noteLabel": ["내 한국어 답변 노트", "My Korean answer note", "Миний солонгос хариултын тэмдэглэл"],
+  "reh.notePlace": ["위 문장 조각을 누르거나 내 말로 한국어 답변을 적어 소리 내어 읽어 보세요.", "Tap a phrase above or write your own Korean lines to read out loud.", "Дээрх өгүүлбэрийн хэсгээс дарж оруулах эсвэл өөрийн үгээр солонгос хариултаа бичээд чанга уншаарай."],
+  "reh.noteClear": ["노트 비우기", "Clear note", "Тэмдэглэл арилгах"],
+  "reh.spoke": ["소리 내어 답했어요", "Spoke out loud", "Чангаар хариулсан"],
+  "reh.prev": ["이전 질문", "Previous", "Өмнөх асуулт"],
+  "reh.next": ["다음 질문", "Next question", "Дараагийн асуулт"],
+  "reh.doneAll": ["여섯 질문을 모두 소리 내어 완주했어요. 아래 단추로 실제 면접실 영상 연습도 이어 가 보세요.", "All 6 questions rehearsed out loud. Continue in the full video interview room below.", "Бүх 6 асуултад чангаар хариулж дууслаа. Доорх товчоор бодит ярилцлагын өрөө мэт видео бэлтгэлээ ч бас үргэлжлүүлээрэй."],
+  // ── 정착 ──
+  "a.over": ["도착과 정착", "Arriving and settling in", "Ирэх ба суурьших"],
+  "a.title": ["도착한 뒤 할 일", "After you arrive", "Ирсний дараа хийх зүйлс"],
+  "a.n": ["이때 할 일이 {n}가지예요.", "There {n|is|are} {n} {n|thing|things} to do.", "Энэ үед хийх {n} ажил бий."],
+  "a.some": ["이때 할 일 {n}가지 가운데 {m}가지가 남았어요.", "{m} of {n} left to do.", "{n} ажлаас {m} нь үлдсэн байна."],
+  "a.done": ["다 했어요.", "All done.", "Бүгдийг хийсэн."],
+  "a.count": ["{n}가지", "{n}", "{n}"],
+  "a.left": ["{n}가지 가운데 {m}가지 남았어요", "{m} of {n} left", "{n} ажлаас {m} нь үлдсэн"],
+  "a.on": ["{date} 도착 기준 기한이에요.", "Based on your arrival on {date}.", "{date}-нд ирсэн өдрөөр тооцсон хугацаа."],
+  "a.off": ["도착 날짜를 넣으면 도착한 날부터 세는 기한을 알려 드려요.", "Add your arrival date to see deadlines based on that date.", "Ирэх өдрөө оруулбал тухайн өдрөөс тооцох эцсийн хугацааг харуулна."],
+  "a.src": ["법무부 하이코리아 등 공식 안내 기준이에요", "From official guides such as HiKorea", "Хууль зүйн яамны HiKorea зэрэг албан ёсны зааварт үндэслэсэн"],
+  "a.settle": ["체류 기간과 일하는 시간", "Stay dates and work hours", "Оршин суух хугацаа ба ажлын цаг"],
+  "a.settleSub": ["TOPIK 성적과 체류 기간이 끝나는 날, 아르바이트 시간을 챙겨요", "Track your part-time hours and when your TOPIK score and stay expire", "TOPIK оноо болон виз дуусах өдөр, цагийн ажлын цагаа хянаарай"],
+  // ── 일자리 ──
+  "j.over": ["일자리", "Jobs", "Ажлын байр"],
+  "j.cap": ["회사가 직접 올린 공고만 모았어요", "Only postings directly from companies", "Зөвхөн компаниудын шууд тавьсан ажлын зарууд"],
+  "j.capSub": ["{who} 공식 채용 페이지에서 바로 지원해요.", "Apply on the official careers pages of {who}.", "{who} компанийн албан ёсны ажлын хуудсаар шууд хүсэлт илгээнэ."],
+  "j.loading": ["공고를 불러오고 있어요", "Loading postings", "Ажлын зарыг ачаалж байна"],
+  "j.error": ["공고를 불러오지 못했어요", "We could not load postings right now", "Ажлын зарыг ачаалж чадсангүй"],
+  "j.errorSub": ["잠시 뒤에 다시 해 보세요.", "Please try again in a moment.", "Түр хүлээгээд дахин оролдоно уу."],
+  "j.retry": ["다시 시도", "Try again", "Дахин оролдох"],
+  "j.at": ["마지막으로 확인한 때", "Last checked", "Сүүлд шалгасан"],
+  "j.visa": ["비자 지원은 공고마다 달라요. 원문에서 꼭 확인하세요.", "Visa support varies by posting. Always check the original.", "Визийн дэмжлэг зар бүрд өөр тул эх зараас нь заавал шалгаарай."],
+  "j.find": ["회사나 공고 이름으로 찾기", "Search by company or job title", "Компани эсвэл ажлын нэрээр хайх"],
+  "j.all": ["전체", "All", "Бүгд"],
+  "j.saved": ["저장", "Saved", "Хадгалсан"],
+  "j.noMatch": ["맞는 공고가 없어요. 다른 낱말로 찾아보세요.", "No postings match. Try another word.", "Тохирох зар олдсонгүй. Өөр үгээр хайж үзнэ үү."],
+  "j.name": ["원래 공고 이름", "Original title", "Эх зарын гарчиг"],
+  "j.place": ["근무지", "Location", "Байршил"],
+  "j.placeMore": ["{place} 외 {n}곳", "{place} and {n} more", "{place} болон өөр {n} газар"],
+  "j.edited": ["공고 수정", "Posting updated", "Зар шинэчлэгдсэн"],
+  "j.editedAt": ["{date} 수정", "updated {date}", "{date}-нд шинэчилсэн"],
+  "j.unknown": ["적혀 있지 않아요", "Not stated", "Дурдаагүй"],
+  "j.check": ["지원 전에 확인할 것", "Check before you apply", "Хүсэлт илгээхээс өмнө шалгах зүйл"],
+  "j.checkText": ["외국인이 지원할 수 있는지, 비자를 도와주는지, 언제 마감하는지는 원문에서 확인하세요.", "Check the original posting for visa support, the deadline, and whether foreigners can apply.", "Гадаад иргэн өргөдөл гаргах боломжтой эсэх, визийн дэмжлэг болон эцсийн хугацааг эх зараас шалгаарай."],
+  "j.open": ["원문 공고 열기", "Open the original posting", "Эх зарыг нээх"],
+  "j.openS": ["원문", "Original", "Эх зар"],
+  "j.save": ["저장", "Save", "Хадгалах"],
+  "j.savedOn": ["저장했어요", "Saved", "Хадгаллаа"],
+  "j.prepare": ["지원 글 쓰기", "Write my application", "Өргөдлийн ноорог бичих"],
+  "j.practice": ["연습용 예시로 써 보기", "Try with a practice example", "Жишээ загвараар бичиж үзэх"],
+  // ── 물어보기: 모집 요강에서 바로 찾기(AI를 부르지 않는다) ──
+  "q.cap": ["공식 자료에서 근거를 찾아요", "Answers backed by official guides", "Албан ёсны удирдамжаас эх сурвалж хайх"],
+  "q.capSub": ["찾은 문장마다 공식 원문을 달아요.", "Every line links to its official source.", "Олдсон өгүүлбэр бүрд албан ёсны эх сурвалжийг хавсаргана."],
+  "q.h": ["공식 자료에서 찾기", "Search the guides", "Албан ёсны удирдамжаас хайх"],
+  "q.lead": ["로그인 없이 한국어, 영어, 몽골어로 물어보세요. 쓴 글은 밖으로 보내지 않아요.", "Ask in Korean, English or Mongolian, no sign-in needed. What you type is not sent anywhere.", "Нэвтрэлгүйгээр солонгос, англи, монгол хэлээр асуугаарай. Таны бичсэн зүйл гадагш илгээгдэхгүй."],
+  "q.place": ["궁금한 것을 써 보세요", "Type your question", "Асуух зүйлээ бичээрэй"],
+  "q.label": ["질문", "Question", "Асуулт"],
+  "q.send": ["찾기", "Search", "Хайх"],
+  "q.ex1": ["{p|은} 한국어 몇 급이 필요해요?", "What TOPIK level does {p} need?", "{p} хөтөлбөрт TOPIK хэддүгээр түвшин хэрэгтэй вэ?"],
+  "q.ex2": ["잔고 증명은 얼마나 있어야 해요?", "How much do I need in my bank account?", "Дансны үлдэгдлийн тодорхойлолтод хэдэн төгрөг байх ёстой вэ?"],
+  "q.ex3": ["졸업증명서에 아포스티유가 필요해요?", "Does my graduation certificate need an apostille?", "Төгсөлтийн гэрчилгээнд апостиль шаардлагатай юу?"],
+  "q.ex4": ["외국에 있으면 면접은 어떻게 봐요?", "How do I take the interview from abroad?", "Гадаадад байгаа бол ярилцлагад яаж орох вэ?"],
+  "q.inGuide": ["모집 요강에 이렇게 적혀 있어요", "The admissions guide says", "Элсэлтийн удирдамжид ингэж заасан байна"],
+  "q.inNotice": ["공식 안내에 이렇게 적혀 있어요", "The official guide says", "Албан ёсны зааварт ингэж бичсэн байна"],
+  "q.none": ["공식 자료에서 답이 되는 문장을 찾지 못했어요. 대학 이름이나 서류 이름을 넣어 다시 찾아보세요.", "We could not find a line that answers this. Try adding a school or document name.", "Албан ёсны мэдээллээс тохирох өгүүлбэр олдсонгүй. Их сургууль эсвэл бичиг баримтын нэрийг оруулаад дахин хайна уу."],
+  "q.more": ["다른 근거 {n}개 더 보기", "See {n} more {n|source|sources}", "Өөр {n} эх сурвалж үзэх"],
+  "q.topik": ["TOPIK은 한국어능력시험이에요. 6급이 가장 높아요.", "TOPIK is the Test of Proficiency in Korean. Level 6 is the highest.", "TOPIK нь Солонгос хэлний түвшин тогтоох шалгалт бөгөөд 6 нь хамгийн өндөр түвшин юм."],
+  "q.official": ["공식 원문", "Official source", "Албан ёсны эх сурвалж"],
+  "q.inApp": ["PATH에서 보기", "See in PATH", "PATH дээр үзэх"],
+  "q.promise": ["입학과 비자는 대학과 정부 기관이 정해요.", "Universities and governments decide admission and visas.", "Элсэлт болон визийг их сургууль, төрийн эрх бүхий байгууллага шийдвэрлэнэ."],
+  "q.asked": ["이 탭에서 물어본 것", "Asked in this tab", "Энэ цонхонд хайсан асуулт"],
+  "q.count": ["근거 {n}개", "{n} {n|source|sources}", "{n} эх сурвалж"],
+  "q.ai": ["더 자세한 답은 아래에서 AI에게 물어보세요.", "For a fuller answer, ask the AI below.", "Илүү дэлгэрэнгүй хариулт авах бол доор хиймэл оюунаас асуугаарай."],
+  // ── 되돌리기 알림 ──
+  "t.ready": ["{doc|을} 챙겼어요", "{doc} is ready", "«{doc}» баримтыг бэлэн гэж тэмдэглэлээ"],
+  "t.readyLeft": ["{doc|을} 챙겼어요. {n}개 남았어요", "{doc} is ready. {n} left", "«{doc}» бэлэн боллоо. {n} баримт үлдлээ"],
+  "t.readyAll": ["원서와 함께 낼 서류를 다 챙겼어요", "All your application documents are ready", "Өргөдөлтэй хамт өгөх бүх баримтаа бэлдлээ"],
+  "t.unready": ["{doc|을} 남은 서류로 돌렸어요", "{doc} is back on your list", "«{doc}» баримтыг дутуу жагсаалт руу буцаалаа"],
+  "t.applied": ["원서를 냈다고 표시했어요", "Marked as applied", "Өргөдлөө өгсөн гэж тэмдэглэлээ"],
+  "t.unapplied": ["원서를 냈다는 표시를 지웠어요", "Unmarked as applied", "Өргөдөл өгсөн тэмдэглэгээг арилгалаа"],
+  "t.choose": ["내 길을 {p|으로} 바꿨어요", "Set your path to {p}", "Бэлдэх хөтөлбөрөө {p} болголоо"],
+  "t.unchoose": ["{p} 준비를 멈췄어요", "Stopped preparing for {p}", "{p} хөтөлбөрийн бэлтгэлийг зогсоолоо"],
+  "t.level": ["한국어 급수를 {v|으로} 했어요", "Set your TOPIK level to {v}", "TOPIK түвшнээ {v} болголоо"],
+  "t.levelOff": ["한국어 급수를 지웠어요", "Cleared your TOPIK level", "TOPIK түвшнээ арилгалаа"],
+  "t.cond": ["내 조건을 바꿨어요", "Updated your conditions", "Нөхцөлөө шинэчиллээ"],
+  "t.compareOn": ["{p|을} 비교에 넣었어요", "Added {p} to your comparison", "{p} хөтөлбөрийг харьцуулалтад нэмлээ"],
+  "t.compareOff": ["{p|을} 비교에서 뺐어요", "Removed {p} from your comparison", "{p} хөтөлбөрийг харьцуулалтаас хаслаа"],
+  "t.compareFull": ["비교는 세 과정까지예요. 하나를 빼고 넣어 주세요", "You can compare 3 programs. Remove one first", "Дээд тал нь 3 хөтөлбөр харьцуулна. Эхлээд нэгийг нь хасна уу"],
+  "t.compareClear": ["비교할 과정을 비웠어요", "Cleared your comparison", "Харьцуулах жагсаалтыг цэвэрлэлээ"],
+  "t.jobOn": ["공고를 저장했어요", "Posting saved", "Ажлын зарыг хадгаллаа"],
+  "t.jobOff": ["저장한 공고에서 뺐어요", "Removed from saved postings", "Хадгалсан зараас хаслаа"],
+  "t.ics": ["{what} 날짜를 달력 파일로 받았어요", "Saved a calendar file for {what}", "{what} огноог хуанлийн файлаар татлаа"],
+  "t.copied": ["링크를 복사했어요", "Link copied", "Холбоосыг хууллаа"],
+  "t.undo": ["되돌리기", "Undo", "Буцаах"],
+  "t.undone": ["되돌렸어요", "Undone", "Буцаалаа"],
+  "t.undoStale": ["그사이 내용이 바뀌어서 되돌리지 않았어요", "It changed in the meantime, so nothing was undone", "Завсар нь мэдээлэл өөрчлөгдсөн тул буцаасангүй"],
+  "t.undoBlocked": ["지금은 저장할 수 없어서 되돌리지 못했어요", "We cannot save right now, so nothing was undone", "Одоогоор хадгалах боломжгүй тул буцааж чадсангүй"],
+  "t.storeFail": ["이 기기에 저장하지 못했어요. 이 탭을 닫으면 고른 것이 사라져요.", "We could not save on this device. Your choices will be lost when you close this tab.", "Энэ төхөөрөмжид хадгалж чадсангүй. Цонхыг хаавал таны сонголт устах болно."],
+  // ── 찾기 창, 오른쪽 클릭 메뉴, 단축키 ──
+  "find.title": ["찾기", "Search", "Хайх"],
+  "find.place": ["대학, 서류, 할 일 찾기", "Search schools, documents and tasks", "Сургууль, баримт, хийх ажил хайх"],
+  "find.none": ["찾은 결과가 없어요. 대학이나 서류 이름으로 찾아보세요.", "No results. Try a school or document name.", "Илэрц олдсонгүй. Сургууль эсвэл баримтын нэрээр хайна уу."],
+  "find.pick": ["고르기", "Select", "Сонгох"],
+  "find.open": ["열기", "Open", "Нээх"],
+  "find.ask": ["「{q}」 물어보기", "Ask “{q}”", "«{q}» гэж асуух"],
+  "find.gScreen": ["화면", "Screens", "Дэлгэц"],
+  "find.gUniv": ["대학과 과정", "Schools and programs", "Сургууль ба хөтөлбөр"],
+  "find.gDoc": ["서류", "Documents", "Бичиг баримт"],
+  "find.gScene": ["연습", "Practice", "Дадлага"],
+  "find.gTask": ["도착과 정착", "Settling in", "Суурьших"],
+  "find.gNews": ["소식", "News", "Мэдээ"],
+  "find.gJob": ["일자리", "Jobs", "Ажлын байр"],
+  "find.gGuide": ["모집 요강", "Admissions guides", "Элсэлтийн удирдамж"],
+  "menu.label": ["이 항목 메뉴", "Item actions", "Үйлдлийн цэс"],
+  "menu.detail": ["자세히 보기", "Show details", "Дэлгэрэнгүй үзэх"],
+  "menu.less": ["간단히 보기", "Hide details", "Хураангуйлах"],
+  "menu.source": ["공식 자료 열기", "Open official source", "Албан ёсны эх сурвалж нээх"],
+  "menu.copy": ["링크 복사", "Copy link", "Холбоос хуулах"],
+  "keys.title": ["단축키", "Keyboard shortcuts", "Товчлуурын хослол"],
+  "keys.screens": ["화면 바꾸기(내 길부터 물어보기까지)", "Switch screens, from My path to Ask", "Дэлгэц солих (Миний замаас Асуух хүртэл)"],
+  "keys.rows": ["목록 위아래로 이동하기", "Move up and down the list", "Жагсаалтаар дээш доош шилжих"],
+  "keys.mark": ["챙김, 비교, 저장 표시하거나 풀기", "Mark ready, compare, save or clear", "Бэлэн, харьцуулах, хадгалах тэмдэглэгээ хийх"],
+  "keys.enter": ["상세 내용 열고 닫기", "See or hide details", "Дэлгэрэнгүйг нээх ба хаах"],
+  "keys.side": ["걸음, 묶음, 과정, 장면 넘기기", "Go to the next step, set, program or scene", "Алхам, багц, хөтөлбөр, орчин шилжүүлэх"],
+  "keys.undo": ["방금 한 일 되돌리기", "Undo the last action", "Сүүлийн үйлдлийг буцаах"],
+  "keys.find": ["찾기", "Search", "Хайх"],
+  "keys.esc": ["닫거나 지금 단계로 돌아오기", "Close or go back to your current step", "Хаах эсвэл одоогийн алхам руу буцах"],
+  "keys.off": ["한 글자 단축키 끄기", "Turn off single-key shortcuts", "Нэг үсгийн товчлол унтраах"],
+  "keys.on": ["한 글자 단축키 켜기", "Turn on single-key shortcuts", "Нэг үсгийн товчлол асаах"],
+  // ── 깊은 화면의 사진 글 ──
+  "deep.prepare": ["준비 일정", "Schedule", "Бэлтгэлийн хуваарь"],
+  "deep.cond": ["내 조건", "My conditions", "Миний нөхцөл"],
+  "deep.translate": ["번역 초안", "Translation draft", "Орчуулгын ноорог"],
+  "deep.doccheck": ["서류 점검", "Document check", "Баримт шалгах"],
+  "deep.settle": ["내 날짜", "My dates", "Миний огноо"],
+  "deep.care": ["주간 안부", "Weekly check-in", "Долоо хоногийн мэнд мэдэх"],
+  "deep.detail": ["공고 자세히", "Posting details", "Зарын дэлгэрэнгүй"],
+  "deep.editor": ["지원 글 쓰기", "Write my application", "Өргөдөл бичих"],
+  "deep.ladder": ["일자리까지 남은 칸", "Your path to working in Korea", "Солонгост ажиллах хүртэлх шат"],
+  "deep.askBrief": ["사람에게 연결", "Connect to a person", "Ажилтантай холбогдох"],
+  "deep.help": ["도움 받기", "Get help", "Тусламж авах"],
+  "deep.studyConsent": ["계정에 저장", "Save to account", "Бүртгэлд хадгалах"],
+  // ── 내 정보 ──
+  "me.where": ["지금 있는 곳", "Where you are now", "Одоо байгаа газар"],
+  "me.goal": ["내 목표", "My goal", "Миний зорилго"],
+  "me.photo": ["사진 안내", "About the photos", "Зургийн тайлбар"],
+  "me.photoText": ["캠퍼스 사진은 아래 원본을 바탕으로 AI가 다시 그렸어요. 계절과 빛은 실제와 다를 수 있어요.", "The campus images were redrawn by AI from the photos below. The season and light may differ in real life.", "Сургуулийн зургуудыг доорх эх зургаас сэдэвлэн хиймэл оюунаар дахин зурсан. Улирал болон гэрэлтүүлэг нь бодит байдлаас ялгаатай байж болно."],
+  // ── 사진 대체 글 ──
+  "alt.campus": ["봄 아침, 대학 건물로 걸어가는 학생의 뒷모습", "A student walking toward a university building on a spring morning", "Хаврын өглөө их сургуулийн байр луу алхаж яваа оюутан"],
+  "alt.wku": ["봄 아침, 원광대학교 캠퍼스로 걸어가는 학생의 뒷모습", "A student walking into the Wonkwang University campus on a spring morning", "Хаврын өглөө Вонгван их сургуулийн хотхон руу алхаж яваа оюутан"],
+  "alt.jbnu": ["봄 아침, 전북대학교 한옥 정문으로 걸어가는 학생의 뒷모습", "A student walking toward the hanok-style main gate of Jeonbuk National University on a spring morning", "Хаврын өглөө Чонбук үндэсний их сургуулийн төв хаалга руу алхаж яваа оюутан"],
+  "alt.jj": ["봄 아침, 전주대학교 본관으로 걸어가는 학생의 뒷모습", "A student walking toward the main building of Jeonju University on a spring morning", "Хаврын өглөө Чонжү их сургуулийн төв байр луу алхаж яваа оюутан"],
+  // ── 지금 공개 앱에 이미 있는 글을 새 겉으로 옮긴 것 ──
+  "bar.signIn": ["로그인", "Sign in", "Нэвтрэх"],
+  "bar.account": ["내 계정", "My account", "Миний бүртгэл"],
+  "bar.lang": ["언어", "Language", "Хэл"],
+  "ob.browse": ["둘러보기", "Browse first", "Эхлээд танилцах"],
+  "ob.fine": ["목표는 나중에 바꿀 수 있어요.", "You can change your goal later.", "Зорилгоо дараа нь өөрчилж болно."],
+  "me.locHint": ["목표에 맞춰 미리 골라 두었어요. 언제든 바꿀 수 있어요.", "Pre-selected from your goal. You can change it.", "Таны зорилгод нийцүүлэн урьдчилан сонголоо. Хэзээ ч сольж болно."],
+  "me.abroad": ["해외", "Abroad", "Гадаадад"],
+  "me.korea": ["한국", "Korea", "Солонгост"],
+  "me.unknown": ["정하지 않음", "Not decided", "Тодорхойгүй"],
+  "j.off": ["채용 공고 연결을 준비하고 있어요. 현재 공고는 공식 사이트에서 확인해 주세요.", "We are preparing to connect job listings. For current openings, please check the official sites.", "Ажлын зарын холболтыг бэлдэж байна. Одоогийн нээлттэй зарыг албан ёсны сайтаас шалгана уу."],
+  "u.accStale": ["확인한 지 90일이 지났어요. 그사이 새 결과가 나왔을 수 있으니 교육부와 법무부의 최근 발표에서 다시 확인하세요.", "Checked more than 90 days ago. A newer result may be out, so check the latest announcement from the Ministries.", "Шалгаснаас хойш 90 хоног өнгөрсөн байна. Шинэ дүн гарсан байж болзошгүй тул Боловсролын яам болон Хууль зүйн яамны сүүлийн мэдээллээс дахин шалгана уу."],
+  "d.stale": ["확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.", "Шалгаснаас хойш 90 хоног өнгөрсөн тул баримтын жагсаалтыг эх удирдамжаас дахин шалгаарай."],
+  "d.recheck": ["준비 표시 뒤에 서류 요건이 바뀌었어요. 다시 확인해 주세요.", "The document requirements changed after you marked it ready. Check them again.", "Бэлэн гэж тэмдэглэснээс хойш баримтын шаардлага өөрчлөгдсөн байна. Дахин шалгана уу."],
+  "d.full": ["표시가 예순 개라 더 넣을 수 없어요. 다른 과정의 표시를 뺀 뒤 넣어 주세요.", "You already have 60 marks. Remove some from another program first.", "60 тэмдэглэгээ дүүрсэн тул нэмэх боломжгүй. Өөр хөтөлбөрийн тэмдэглэгээнээс хассаны дараа нэмнэ үү."],
+  "d.check": ["서류 점검", "Check this document", "Баримт шалгах"],
+  "d.translate": ["몽골어 서류의 번역 초안 만들기", "Make a translation draft of the Mongolian document", "Монгол баримтын орчуулгын ноорог гаргах"],
+  "d.stop": ["준비 그만하기", "Stop preparing", "Бэлтгэлээ зогсоох"],
+  "d.promise": ["이 목록은 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This list does not promise admission or a visa. The university and immigration office make the final decision.", "Энэхүү жагсаалт нь элсэлт болон виз олгохыг амлахгүй. Эцсийн шийдвэрийг их сургууль болон Цагаачлалын алба гаргана."],
+  "u.detail": ["과정 자세히 보기", "Program details", "Хөтөлбөрийн дэлгэрэнгүй"],
+  // ── 옮기기에서 더한 글(2026-12-16 카본 확정) ──
+  "bar.newTab": ["새 탭에서 열림", "opens in new tab", "шинэ цонхонд нээгдэнэ"],
+  "ob.cancel": ["취소", "Cancel", "Цуцлах"],
+  "stay.date": ["한국에 도착하는 날", "Arrival date", "Солонгост ирэх өдөр"],
+  "stay.quick": ["빠른 설정", "Quick set", "Хурдан сонгох"],
+  "stay.q0": ["오늘", "Today", "Өнөөдөр"],
+  "stay.q1": ["2주 전", "2 weeks ago", "2 долоо хоногийн өмнө"],
+  "stay.q2": ["한 달 전", "A month ago", "1 сарын өмнө"],
+  "stay.over": ["지났어요", "overdue", "хугацаа хэтэрсэн"],
+  "stay.was": ["{what}, {date}까지였어요. 지금이라도 해 두세요.", "{what} was due {date}. Do it as soon as you can.", "{what} хийх хугацаа {date} хүртэл байсан. Аль болох хурдан амжуулаарай."],
+  "work.none": ["지금 올라온 공고가 없어요.", "There are no postings right now.", "Одоогоор нээлттэй ажлын зар алга."],
+  "work.drafts": ["쓰던 지원 준비", "Application drafts", "Бичиж байсан ноорог"],
+  "work.prep": ["지원 준비 모두 보기", "See all drafts", "Бүх нооргийг үзэх"],
+  "p.lobby": ["일터를 VR로 둘러보기", "Explore workplaces in VR", "Ажлын орчныг VR-аар үзэх"],
+  "d.from": ["받는 곳", "Where to get it", "Авах газар"],
+  "d.when": ["내는 때", "When to submit", "Өгөх үе"],
+  "d.ask": ["물어볼 것", "Ask about", "Лавлах зүйл"]
+});
+function tail(word) {
+  const s = String(word ?? "").replace(/[\s)\]」』"'.,]+$/, ""), c = s.slice(-1);
+  const code = c.charCodeAt(0);
+  if (code >= 44032 && code <= 55203) {
+    const j = (code - 44032) % 28;
+    return { on: j > 0, l: j === 8 };
+  }
+  if (/[0-9]/.test(c)) return { on: "013678".includes(c), l: "178".includes(c) };
+  if (/ng$/i.test(s)) return { on: true, l: false };
+  if (/[lmnrLMNR]/.test(c)) return { on: true, l: /[lrLR]/.test(c) };
+  return { on: false, l: false };
+}
+var JOSA = { 을: ["을", "를"], 은: ["은", "는"], 이: ["이", "가"], 과: ["과", "와"], 으로: ["으로", "로"], 이에요: ["이에요", "예요"] };
+function josa(word, kind) {
+  const pair2 = JOSA[kind];
+  if (!pair2) return String(word ?? "");
+  const { on, l } = tail(word);
+  return `${word ?? ""}${on && !(kind === "으로" && l) ? pair2[0] : pair2[1]}`;
+}
+function fill(text2, values = {}) {
+  return String(text2).replace(/\{(\w+)(?:\|([^{}]*))?\}/g, (all, key, how) => {
+    const v = values[key];
+    if (how === void 0) return String(v ?? "");
+    const words = how.split("|");
+    return words.length === 2 ? Number(v) === 1 ? words[0] : words[1] : josa(v, words[0]);
+  });
+}
+function viewText(lang2) {
+  const i = lang2 === "mn" ? 2 : lang2 === "en" ? 1 : 0;
+  return (key, values) => Object.hasOwn(VIEW_TEXT, key) ? fill(VIEW_TEXT[key][i] ?? VIEW_TEXT[key][1], values) : key;
+}
+var KO_COUNT = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+var koCount = (n) => KO_COUNT[n] || String(n);
+
+// experiences/path-app/home-feed.mjs
+var LEVEL_NAME = Object.freeze({
+  undergraduate: Object.freeze({ ko: "학부 신입학", en: "Undergraduate admission" }),
+  language: Object.freeze({ ko: "한국어 과정", en: "Korean language program" })
+});
+var split = (text2, pattern, rest) => {
+  const m = pattern.exec(text2);
+  return m ? [m[1], m[2] || rest] : [text2, rest];
+};
+function splitProgramName(program) {
+  const level2 = LEVEL_NAME[program.level];
+  const [uniKo2, nameKo] = split(program.name.ko, /^(\S+대학교)\s*(.*)$/u, level2.ko);
+  const [uniEn, nameEn] = split(program.name.en, /^(.+? University)(?!\s+[Oo][Ff]\b)\s*(.*)$/u, level2.en);
+  return { uni: { ko: uniKo2, en: uniEn }, name: { ko: nameKo, en: nameEn } };
+}
+function firstTermFee(program) {
+  if (Array.isArray(program.tuitionBySemester)) return Number.isFinite(program.tuitionBySemester[0]) ? program.tuitionBySemester[0] : null;
+  const terms2 = program.semestersPerYear, tuition = program.costs?.tuition;
+  return Number.isInteger(terms2) && terms2 > 0 && Number.isFinite(tuition) ? Math.round(tuition / terms2) : null;
+}
+function applyRoundsOf(program) {
+  const rounds = Array.isArray(program.applyRounds) ? program.applyRounds : [[program.applyOpens ?? null, program.applyCloses ?? null]];
+  return rounds.some(([opens2, closes]) => opens2 || closes) ? rounds.map(([opens2, closes]) => [opens2 ?? null, closes ?? null]) : [];
+}
+
+// experiences/path-app/tactile.mjs
+var LEVEL_APP_URL = "https://synk.im/level/";
+var REHEARSAL_TURN_SEC = 30;
+var STAMP_CHIPS = Object.freeze([
+  Object.freeze({ id: "d0", daysAgo: 0 }),
+  Object.freeze({ id: "d10", daysAgo: 10 }),
+  Object.freeze({ id: "d25", daysAgo: 25 }),
+  Object.freeze({ id: "d50", daysAgo: 50 }),
+  Object.freeze({ id: "d120", daysAgo: 120 })
+]);
+var DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+var dayMs = (iso2) => DAY_RE.test(String(iso2 || "")) ? Date.parse(`${iso2}T00:00:00Z`) : NaN;
+var diffDays = (laterIso, earlierIso) => Math.round((dayMs(laterIso) - dayMs(earlierIso)) / 864e5);
+function shiftDay(iso2, deltaDays) {
+  const ms = dayMs(iso2);
+  if (Number.isNaN(ms) || !Number.isFinite(deltaDays)) return "";
+  return new Date(ms + Math.trunc(deltaDays) * 864e5).toISOString().slice(0, 10);
+}
+function shiftMonths(iso2, deltaMonths) {
+  if (!DAY_RE.test(String(iso2 || "")) || !Number.isFinite(deltaMonths)) return "";
+  const [y, m, d] = iso2.split("-").map(Number);
+  const totalM = y * 12 + (m - 1) + Math.trunc(deltaMonths);
+  const ty = Math.floor(totalM / 12);
+  const tm = (totalM % 12 + 12) % 12;
+  const maxDay = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+  const td = Math.min(d, maxDay);
+  return `${String(ty).padStart(4, "0")}-${String(tm + 1).padStart(2, "0")}-${String(td).padStart(2, "0")}`;
+}
+function rawDocOf(docOrId, program) {
+  const id = typeof docOrId === "string" ? docOrId : docOrId?.id;
+  if (!id) return null;
+  const pd = program && PROGRAM_DOCS[program.id];
+  const fromProg = pd?.docs?.find((d) => d.id === id);
+  if (fromProg) return fromProg;
+  for (const vd of Object.values(VISA_DOCS)) {
+    const hit2 = vd.docs.find((d) => d.id === id);
+    if (hit2) return hit2;
+  }
+  return typeof docOrId === "object" ? docOrId : null;
+}
+function activeCloseDate(program, asOf, roundStart = null) {
+  const rounds = program?.applyRounds || [];
+  if (roundStart) {
+    const matched = rounds.find(([start]) => start === roundStart);
+    if (matched && DAY_RE.test(matched[1])) return matched[1];
+  }
+  for (const [, close2] of rounds) if (DAY_RE.test(close2) && close2 >= asOf) return close2;
+  return rounds.at(-1)?.[1] || asOf;
+}
+function docValidityRule(docOrId, program = null, asOf = "2026-12-28", opts = {}) {
+  const raw = rawDocOf(docOrId, program);
+  if (!raw) return null;
+  if (raw.stage === "visa" && raw.top && program?.accreditation?.status === "top") return null;
+  const koWhen = typeof raw.when === "string" ? raw.when : raw.when?.ko || "";
+  const koDue = Array.isArray(raw.due) ? raw.due.map((x) => typeof x === "string" ? x : x?.ko || "").join(" ") : typeof raw.due === "string" ? raw.due : "";
+  const text2 = `${koWhen} ${koDue}`.trim();
+  if (!text2) return null;
+  if (/남아\s*있|남은\s*여권|입학\s*예정일에\s*유효|유효기간은?\s*\d+년\s*이상/.test(text2)) return null;
+  const roundStart = opts?.roundStart || null;
+  const splitFamily = text2.match(/가족관계증명서는\s*마감일\s*기준\s*(\d+)\s*개월\s*(?:안|이내)[^.]*부모[^.]*신청일\s*기준\s*(\d+)\s*개월\s*(?:안|이내)/);
+  if (splitFamily && program?.applyRounds?.length) {
+    const closeDate = activeCloseDate(program, asOf, roundStart);
+    const famM = Number(splitFamily[1]);
+    const parM = Number(splitFamily[2]);
+    const famRule = Object.freeze({
+      kind: "within",
+      unit: "months",
+      months: famM,
+      maxDays: famM * 30,
+      minDate: shiftMonths(closeDate, -famM),
+      anchorDate: closeDate,
+      anchorKind: "close",
+      holdDays: 0,
+      printedExpiryMonths: 0,
+      payWindows: Object.freeze([])
+    });
+    const parRule = Object.freeze({
+      kind: "within",
+      unit: "months",
+      months: parM,
+      maxDays: parM * 30,
+      minDate: shiftMonths(asOf, -parM),
+      anchorDate: asOf,
+      anchorKind: "today",
+      holdDays: 0,
+      printedExpiryMonths: 0,
+      payWindows: Object.freeze([])
+    });
+    return Object.freeze({
+      ...famRule,
+      parts: Object.freeze([
+        Object.freeze({ id: "family", labelKey: "d.partFamily", rule: famRule }),
+        Object.freeze({ id: "parents", labelKey: "d.partParents", rule: parRule })
+      ])
+    });
+  }
+  if (/원서\s*(?:접수|를\s*낸)\s*뒤에?\s*발급/.test(text2)) {
+    const pickedStart = roundStart && program?.applyRounds?.some(([s]) => s === roundStart) ? roundStart : null;
+    const minDate2 = pickedStart || program?.applyRounds?.[0]?.[0] || asOf;
+    return Object.freeze({ kind: "after", minDate: minDate2, anchorDate: minDate2, anchorKind: "open", holdDays: 0, payWindows: Object.freeze([]) });
+  }
+  let unit = "days";
+  let maxDays = 0;
+  let months = 0;
+  const mDay = text2.match(/(\d+)\s*일\s*(?:안|이내)/);
+  const mWeek = text2.match(/(\d+)\s*주\s*(?:안|이내)/);
+  const mMonth = text2.match(/(\d+)\s*개월\s*(?:안|이내)|유효기간\s*(\d+)\s*개월/);
+  const mYear = text2.match(/(\d+)\s*년\s*(?:안|이내)/);
+  if (mDay) {
+    maxDays = Number(mDay[1]);
+  } else if (mWeek) {
+    maxDays = Number(mWeek[1]) * 7;
+  } else if (mMonth) {
+    unit = "months";
+    months = Number(mMonth[1] || mMonth[2]);
+    maxDays = months * 30;
+  } else if (mYear) {
+    unit = "months";
+    months = Number(mYear[1]) * 12;
+    maxDays = Number(mYear[1]) * 365;
+  }
+  if (!maxDays && !months) return null;
+  const holdMatch = text2.match(/(\d+)\s*일\s*이상\s*유지/);
+  const holdDays = holdMatch ? Number(holdMatch[1]) : 0;
+  const printedMatch = text2.match(/유효기간이\s*적힌[^)]*최대\s*(\d+)\s*개월/);
+  const printedExpiryMonths = printedMatch ? Number(printedMatch[1]) : 0;
+  const needsPayWindow = /합격\s*통보.*등록\s*기간\s*안에?\s*발급/.test(text2);
+  const payRounds = (program?.afterApply?.rounds || []).filter((r) => Array.isArray(r.pay) && r.pay.length === 2 && (!roundStart || r.round === roundStart));
+  const payWindows = needsPayWindow ? Object.freeze(payRounds.map((r) => Object.freeze([r.pay[0], r.pay[1]]))) : Object.freeze([]);
+  let anchorDate = asOf;
+  let anchorKind = "today";
+  if (/1차\s*지원\s*시작일/.test(text2) && program?.applyRounds?.[0]?.[0]) {
+    anchorDate = program.applyRounds[0][0];
+    anchorKind = "round1";
+  } else if (/(?:개강일|신청\s*학기\s*개시일)/.test(text2) && DAY_RE.test(program?.afterApply?.starts || "")) {
+    anchorDate = program.afterApply.starts;
+    anchorKind = "start";
+  } else if (/마감일\s*기준/.test(text2) && program?.applyRounds?.length) {
+    anchorDate = activeCloseDate(program, asOf, roundStart);
+    anchorKind = "close";
+  }
+  const minDate = unit === "months" ? shiftMonths(anchorDate, -months) : shiftDay(anchorDate, -maxDays);
+  return Object.freeze({ kind: "within", unit, months, maxDays, minDate, anchorDate, anchorKind, holdDays, printedExpiryMonths, payWindows });
+}
+function stampDocValidity(rule, issuedDate, asOf = "2026-12-28") {
+  if (!rule || !DAY_RE.test(String(issuedDate || "")) || Number.isNaN(dayMs(issuedDate))) return null;
+  if (issuedDate > asOf) {
+    return Object.freeze({ status: "future", issuedDate, overDays: diffDays(issuedDate, asOf), anchorKind: rule.anchorKind, anchorDate: rule.anchorDate });
+  }
+  if (Array.isArray(rule.parts) && rule.parts.length > 0) {
+    const partResults = Object.freeze(rule.parts.map((p) => Object.freeze({
+      id: p.id,
+      labelKey: p.labelKey,
+      verdict: stampDocValidity(p.rule, issuedDate, asOf)
+    })));
+    const okCount = partResults.filter((p) => p.verdict?.status === "ok").length;
+    if (okCount === partResults.length) {
+      return Object.freeze({
+        status: "ok",
+        issuedDate,
+        parts: partResults,
+        leftDays: Math.min(...partResults.map((p) => p.verdict?.leftDays ?? 0)),
+        anchorKind: "split",
+        anchorDate: rule.anchorDate
+      });
+    }
+    if (okCount > 0) {
+      return Object.freeze({
+        status: "partial",
+        issuedDate,
+        parts: partResults,
+        anchorKind: "split",
+        anchorDate: rule.anchorDate
+      });
+    }
+    const allAfterClose = partResults.every((p) => p.verdict?.status === "after_close");
+    return Object.freeze({
+      status: allAfterClose ? "after_close" : "expired",
+      issuedDate,
+      parts: partResults,
+      overDays: Math.max(1, ...partResults.map((p) => p.verdict?.overDays ?? 1)),
+      anchorKind: "split",
+      anchorDate: rule.anchorDate
+    });
+  }
+  if (rule.kind === "after") {
+    const gap = diffDays(issuedDate, rule.minDate);
+    if (gap >= 0) return Object.freeze({ status: "ok", issuedDate, minDate: rule.minDate, anchorKind: rule.anchorKind, anchorDate: rule.anchorDate, holdDays: 0 });
+    return Object.freeze({ status: "expired", issuedDate, minDate: rule.minDate, overDays: Math.abs(gap), anchorKind: rule.anchorKind, anchorDate: rule.anchorDate, holdDays: 0 });
+  }
+  if (Array.isArray(rule.payWindows) && rule.payWindows.length > 0) {
+    const inPay = rule.payWindows.some(([ps, pe]) => issuedDate >= ps && issuedDate <= pe);
+    if (!inPay) {
+      const [ps, pe] = rule.payWindows[0];
+      const overDays = issuedDate < ps ? diffDays(ps, issuedDate) : diffDays(issuedDate, pe);
+      return Object.freeze({
+        status: "expired",
+        issuedDate,
+        maxDays: rule.maxDays,
+        overDays: Math.max(1, overDays),
+        holdDays: rule.holdDays,
+        anchorKind: rule.anchorKind,
+        anchorDate: rule.anchorDate
+      });
+    }
+  }
+  if (rule.anchorKind === "close" && issuedDate > rule.anchorDate) {
+    return Object.freeze({
+      status: "after_close",
+      issuedDate,
+      maxDays: rule.maxDays,
+      overDays: Math.max(1, diffDays(issuedDate, rule.anchorDate)),
+      holdDays: rule.holdDays,
+      anchorKind: rule.anchorKind,
+      anchorDate: rule.anchorDate
+    });
+  }
+  if (rule.anchorKind === "today") {
+    const lastValidDate = rule.unit === "months" ? shiftMonths(issuedDate, rule.months) : shiftDay(issuedDate, rule.maxDays);
+    if (asOf > lastValidDate) {
+      if (rule.printedExpiryMonths > 0) {
+        const extLastDate = shiftMonths(issuedDate, rule.printedExpiryMonths);
+        if (asOf <= extLastDate) {
+          return Object.freeze({
+            status: "check_expiry",
+            issuedDate,
+            months: rule.printedExpiryMonths,
+            maxDays: rule.maxDays,
+            leftDays: Math.max(0, diffDays(extLastDate, asOf)),
+            holdDays: rule.holdDays,
+            anchorKind: rule.anchorKind,
+            anchorDate: rule.anchorDate
+          });
+        }
+      }
+      return Object.freeze({
+        status: "expired",
+        issuedDate,
+        maxDays: rule.maxDays,
+        overDays: Math.max(1, diffDays(asOf, lastValidDate)),
+        holdDays: rule.holdDays,
+        anchorKind: rule.anchorKind,
+        anchorDate: rule.anchorDate
+      });
+    }
+    return Object.freeze({
+      status: "ok",
+      issuedDate,
+      maxDays: rule.maxDays,
+      usedDays: Math.max(0, diffDays(asOf, issuedDate)),
+      leftDays: Math.max(0, diffDays(lastValidDate, asOf)),
+      lastValidDate,
+      holdDays: rule.holdDays,
+      anchorKind: rule.anchorKind,
+      anchorDate: rule.anchorDate
+    });
+  }
+  const minDate = rule.minDate || (rule.unit === "months" ? shiftMonths(rule.anchorDate, -rule.months) : shiftDay(rule.anchorDate, -rule.maxDays));
+  if (issuedDate < minDate) {
+    if (rule.printedExpiryMonths > 0 && issuedDate >= shiftMonths(rule.anchorDate, -rule.printedExpiryMonths)) {
+      return Object.freeze({
+        status: "check_expiry",
+        issuedDate,
+        months: rule.printedExpiryMonths,
+        maxDays: rule.maxDays,
+        holdDays: rule.holdDays,
+        anchorKind: rule.anchorKind,
+        anchorDate: rule.anchorDate
+      });
+    }
+    return Object.freeze({
+      status: "expired",
+      issuedDate,
+      maxDays: rule.maxDays,
+      overDays: Math.max(1, diffDays(minDate, issuedDate)),
+      holdDays: rule.holdDays,
+      anchorKind: rule.anchorKind,
+      anchorDate: rule.anchorDate
+    });
+  }
+  const span = Math.max(0, diffDays(rule.anchorDate, issuedDate));
+  const leftToAnchor = rule.anchorKind === "close" && asOf <= rule.anchorDate ? diffDays(rule.anchorDate, asOf) : Math.max(0, diffDays(issuedDate, minDate));
+  return Object.freeze({
+    status: "ok",
+    issuedDate,
+    maxDays: rule.maxDays,
+    usedDays: span,
+    leftDays: leftToAnchor,
+    holdDays: rule.holdDays,
+    anchorKind: rule.anchorKind,
+    anchorDate: rule.anchorDate
+  });
+}
+function visaSimplification(program) {
+  const a = program?.accreditation;
+  if (!a || a.status !== "top") return Object.freeze({ simplified: false, round: null, exemptCount: 0, visa: program ? visaFor(program) : null });
+  return Object.freeze({ simplified: true, round: a.round, exemptCount: 3, visa: visaFor(program) });
+}
+function scholarshipDial(program, profile2 = {}, mntRate = MNT_RATE, now = /* @__PURE__ */ new Date()) {
+  if (!program) return null;
+  const hasTopik = Number.isInteger(profile2?.topik) && profile2.topik >= 0 && profile2.topik <= 6;
+  const level2 = hasTopik ? profile2.topik : 0;
+  const rate = mntRateAt(mntRate, now);
+  const toMnt = (w) => w === null || !rate ? null : wonToMnt(w, rate);
+  const fee2 = firstTermFee(program);
+  const steps2 = program.scholarship || [];
+  const currentStep = steps2.filter((s) => s.topik <= level2).at(-1) || null;
+  const yearlyAwardWon = currentStep ? scholarshipAmount(program, currentStep) : 0;
+  const terms2 = Number.isInteger(program.scholarshipTerms) && program.scholarshipTerms > 0 ? program.scholarshipTerms : 1;
+  const firstTermAwardWon = fee2 === null ? 0 : Math.min(fee2, Math.round(yearlyAwardWon / terms2));
+  const firstTermPayWon = fee2 === null ? null : Math.max(0, fee2 - firstTermAwardWon);
+  const cost = programCost({ ...profile2, topik: level2 }, program);
+  const firstYearKnownWon = cost.knownFirstYearWon;
+  const win = applyWindow(program, now);
+  const asOf = new Date(new Date(now).getTime() + 9 * 36e5).toISOString().slice(0, 10);
+  const schNoteKo = program.scholarshipNote?.ko || "";
+  const schDueMatch = schNoteKo.match(/(\d{4}-\d{2}-\d{2})까지\s*성적표/);
+  const scoreDeadlinePassed = win.state === "closed" || Boolean(schDueMatch && schDueMatch[1] < asOf);
+  const next = steps2.find((s) => s.topik > level2) || null;
+  let nextStep = null;
+  if (next) {
+    const nextYearlyWon = scholarshipAmount(program, next);
+    const extraSaveWon = Math.max(0, nextYearlyWon - yearlyAwardWon);
+    if (extraSaveWon > 0) {
+      nextStep = Object.freeze({
+        topik: next.topik,
+        totalAwardWon: nextYearlyWon,
+        extraSaveWon,
+        extraSaveMnt: toMnt(extraSaveWon),
+        scoreDeadlinePassed,
+        url: LEVEL_APP_URL
+      });
+    }
+  }
+  const noteKo = program.applyNote?.ko || "";
+  const openFollow = win.state === "closed" && !/아직 나오지 않았/.test(noteKo);
+  const nextIntakeKind = !openFollow ? null : /(가을학기|겨울학기).*202\d/.test(noteKo) ? "multi" : /여름학기.*202\d/.test(noteKo) ? "summer" : null;
+  const hasLaterIntake = nextIntakeKind !== null;
+  return Object.freeze({
+    programId: program.id,
+    hasTopik,
+    level: level2,
+    firstTermFeeWon: fee2,
+    firstTermFeeMnt: toMnt(fee2),
+    firstTermAwardWon,
+    firstTermAwardMnt: toMnt(firstTermAwardWon),
+    firstTermPayWon,
+    firstTermPayMnt: toMnt(firstTermPayWon),
+    yearlyAwardWon,
+    yearlyAwardMnt: toMnt(yearlyAwardWon),
+    firstYearKnownWon,
+    firstYearKnownMnt: toMnt(firstYearKnownWon),
+    hasScholarshipTable: steps2.length > 0,
+    nextStep,
+    nextIntakeKind,
+    closedWithNextIntake: hasLaterIntake
+  });
+}
+function rehearsalQuestions(seed = 0) {
+  const list = [];
+  TRACKS.forEach((tr, idx) => {
+    list.push(Object.freeze({
+      index: idx * 2,
+      no: idx * 2 + 1,
+      trackId: tr.id,
+      kind: "main",
+      seconds: REHEARSAL_TURN_SEC,
+      questionKo: tr.main
+    }));
+    list.push(Object.freeze({
+      index: idx * 2 + 1,
+      no: idx * 2 + 2,
+      trackId: tr.id,
+      kind: "follow",
+      seconds: REHEARSAL_TURN_SEC,
+      questionKo: fixedFollowup(tr.id, seed)
+    }));
+  });
+  return Object.freeze(list);
+}
+function rehearsalPrompts(trackId, kind, program = null, topik = null) {
+  const uni = program ? splitProgramName(program).uni.ko : "지원하는 대학교";
+  const isLang = program?.level === "language";
+  const lv = Number.isInteger(topik) && topik > 0 ? `TOPIK ${topik}급` : "한국어 기초";
+  const bank = {
+    "motive:main": isLang ? [
+      `저는 ${uni}에서 체계적으로 한국어를 배우고 싶어 지원했습니다.`,
+      "한국어 발음과 글쓰기를 정확히 익혀서 한국 대학 진학까지 이어 가고 싶습니다.",
+      "성실하게 출석하고 매주 배운 표현을 실제 대화로 복습하겠습니다."
+    ] : [
+      `저는 ${uni}의 탄탄한 전공 교육과 유학생 지원 환경에 이끌려 지원했습니다.`,
+      "기초 과목부터 차근차근 익혀 제 전공 분야에서 현장에 강한 인재로 성장하고 싶습니다.",
+      "입학 뒤에도 한국어와 전공 공부를 꾸준히 병행하겠습니다."
+    ],
+    "motive:follow": [
+      "고등학교 때 한국 문화와 산업 사례를 접하면서 한국 유학을 구체적으로 결심했습니다.",
+      `그때부터 매일 한국어 단어를 외우고 ${lv} 실력을 쌓으며 유학을 준비해 왔습니다.`,
+      "직접 현장에서 배우며 두 나라를 잇는 일을 하고 싶습니다."
+    ],
+    "study:main": isLang ? [
+      "첫 학기에는 말하기와 듣기 기초를 단단히 다지고, 다음 학기에는 발표와 작문까지 넓히고 싶습니다.",
+      "수업이 끝난 뒤에는 그날 배운 문법으로 짧은 일기를 쓰며 복습하겠습니다.",
+      "어학 과정을 마친 뒤에는 TOPIK 상위 급수를 따서 학부 과정에 도전하겠습니다."
+    ] : [
+      "1학년에는 전공 기초 과목과 한국어 학술 표현을 빈틈없이 다지겠습니다.",
+      "2학년부터는 팀 프로젝트와 실습 수업에 적극 참여해 실무 역량을 키우고 싶습니다.",
+      "졸업 전까지 TOPIK 4급 이상을 취득하고 전공 자격도 함께 갖추겠습니다."
+    ],
+    "study:follow": [
+      `지금은 매일 한국어 뉴스와 강의를 들으며 ${lv} 수준에서 표현을 넓히고 있습니다.`,
+      "수업에서 모르는 내용이 나오면 먼저 노트에 정리한 뒤 교수님과 조교님께 예의 바르게 질문하겠습니다.",
+      "같이 듣는 학우들과 스터디 모임을 만들어 끝까지 따라가겠습니다."
+    ],
+    "life:main": [
+      "낯선 환경에서도 규칙적인 생활 습관과 건강, 그리고 출석 시간을 가장 먼저 챙기겠습니다.",
+      "기숙사와 학교 규칙을 잘 지키고 다른 나라에서 온 친구들과도 서로 배려하며 지내겠습니다.",
+      "생활비와 학업 시간을 계획표로 나누어 스스로 책임감 있게 관리하겠습니다."
+    ],
+    "life:follow": [
+      "한국에 도착하기 전에 긴급 연락처와 외국인 체류 규칙, 학교 국제처 위치를 미리 숙지해 두겠습니다.",
+      "힘든 일이 생기면 혼자 숨기지 않고 국제처 선생님과 지도교수님, 가족에게 바로 상의하겠습니다.",
+      "작은 어려움이 있어도 꾸준히 소통하며 성실하게 유학 생활을 이어 가겠습니다."
+    ]
+  };
+  return Object.freeze(bank[`${trackId}:${kind}`] || bank["motive:main"]);
+}
+var sharedAudioCtx = null;
+function playTactileTone(kind = "tap", win = globalThis) {
+  try {
+    if (!win || win.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return false;
+    const Ctx = win.AudioContext || win.webkitAudioContext;
+    if (!Ctx) return false;
+    if (!sharedAudioCtx || sharedAudioCtx.state === "closed") sharedAudioCtx = new Ctx();
+    const ctx6 = sharedAudioCtx;
+    if (ctx6.state === "suspended") ctx6.resume?.().catch?.(() => {
+    });
+    const notes = kind === "chord" ? [523.25, 659.25, 783.99] : kind === "ok" ? [523.25, 659.25] : kind === "warn" ? [440, 392] : [587.33];
+    const stepSec = kind === "chord" ? 0.08 : 0.065;
+    const durSec = kind === "chord" ? 0.14 : 0.11;
+    const base = ctx6.currentTime;
+    notes.forEach((freq, i) => {
+      const start = base + i * stepSec;
+      const osc = ctx6.createOscillator();
+      const gain = ctx6.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(1e-4, start);
+      gain.gain.linearRampToValueAtTime(0.038, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(1e-4, start + durSec);
+      osc.connect(gain);
+      gain.connect(ctx6.destination);
+      osc.start(start);
+      osc.stop(start + durSec + 0.01);
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // experiences/path-app/path-ui.mjs
 var esc8 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -9404,19 +10817,81 @@ var BACK3 = svg3('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
 var ON3 = svg3('<path d="m5 10.4 3.2 3.1L15 6.6"/>');
 function ctx2(view) {
   const now = view.now || /* @__PURE__ */ new Date();
-  const en = view.lang === "en";
-  const L9 = (ko, e) => en ? e : ko;
-  const pick2 = (o) => o ? en ? o.en : o.ko : "";
+  const mn = view.lang === "mn";
+  const en = view.lang !== "ko" && !!view.lang;
+  const L9 = (ko, e, m) => mn ? m ?? e : en ? e : ko;
+  const pick2 = (o) => o ? mn ? o.mn ?? o.en : en ? o.en : o.ko : "";
   const asOf = new Date(new Date(now).getTime() + 9 * 36e5).toISOString().slice(0, 10);
   const thisYear = Number(asOf.slice(0, 4));
-  return { now, asOf, en, L: L9, pick: pick2, md: (d) => monthDay(d, en, thisYear), profile: view.profile || {}, programs: view.programs || [], persisted: view.persisted !== false, store: ["account", "renew", "blocked", "wait"].includes(view.store) ? view.store : "tab", storeNote: String(view.storeNote || ""), note: typeof view.note === "string" ? view.note : "" };
+  const md = (d) => {
+    if (!mn || !/^\d{4}-\d{2}-\d{2}$/.test(String(d || ""))) return monthDay(d, en, thisYear);
+    const [y, m, day] = d.split("-").map(Number);
+    return y && y !== thisYear ? `${y} оны ${m}-р сарын ${day}` : `${m}-р сарын ${day}`;
+  };
+  return {
+    now,
+    asOf,
+    en,
+    mn,
+    L: L9,
+    pick: pick2,
+    md,
+    vt: viewText(mn ? "mn" : en ? "en" : "ko"),
+    docPocket: ["all", "apply", "admitted", "visa"].includes(view.docPocket) ? view.docPocket : "all",
+    docStamps: view.docStamps && typeof view.docStamps === "object" ? view.docStamps : {},
+    profile: view.profile || {},
+    programs: view.programs || [],
+    persisted: view.persisted !== false,
+    store: ["account", "renew", "blocked", "wait"].includes(view.store) ? view.store : "tab",
+    storeNote: String(view.storeNote || ""),
+    note: typeof view.note === "string" ? view.note : ""
+  };
 }
-var newTab3 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab")})</span>`;
+var newTab3 = (T2) => `<span class="sr-only"> (${T2.L("새 탭에서 열림", "opens in new tab", "шинэ цонхонд нээгдэнэ")})</span>`;
 var STAGE = {
-  apply: { ko: "원서와 함께", en: "With the application", who: { ko: "대학에 내요", en: "To the university" } },
-  admitted: { ko: "합격 뒤", en: "After admission", who: { ko: "대학에 내요", en: "To the university" } },
-  visa: { ko: "비자", en: "Visa", who: { ko: "비자신청센터(KVAC)에 내요", en: "To the visa center (KVAC)" } }
+  apply: { ko: "원서와 함께", en: "With the application", mn: "Өргөдөлтэй хамт", who: { ko: "대학에 내요", en: "To the university", mn: "Их сургуульд өгнө" } },
+  admitted: { ko: "합격 뒤", en: "After admission", mn: "Тэнцсэний дараа", who: { ko: "대학에 내요", en: "To the university", mn: "Их сургуульд өгнө" } },
+  visa: { ko: "비자", en: "Visa", mn: "Виз", who: { ko: "비자신청센터(KVAC)에 내요", en: "To the visa center (KVAC)", mn: "Виз мэдүүлгийн төвд (KVAC) өгнө" } }
 };
+var stampStorageKey = (program, id) => `${program?.id || ""}:${id}`;
+function renderDocStampControl(docOrId, program, { asOf, md, vt, stamps = {}, roundStart = null }) {
+  const rule = docValidityRule(docOrId, program, asOf, { roundStart });
+  if (!rule) return "";
+  const id = typeof docOrId === "string" ? docOrId : docOrId.id;
+  const sKey = stampStorageKey(program, id);
+  const issued = typeof stamps?.[sKey] === "string" ? stamps[sKey] : "";
+  const verdict = issued ? stampDocValidity(rule, issued, asOf) : null;
+  const anchorKey = { start: "d.anchorStart", close: "d.anchorClose", round1: "d.anchorRound1", open: "d.anchorOpen" }[rule.anchorKind] || "d.anchorToday";
+  const anchor = vt(anchorKey, { date: md(rule.anchorDate) });
+  const withinLine = rule.unit === "months" && rule.months ? vt("d.stampRuleWithinMonths", { anchor, months: rule.months }) : vt("d.stampRuleWithin", { anchor, days: rule.maxDays });
+  const payLine = rule.payWindows?.length ? ` ${vt("d.stampRulePayWindow", { from: md(rule.payWindows[0][0]), to: md(rule.payWindows[0][1]) })}` : "";
+  const ruleLine = Array.isArray(rule.parts) && rule.parts.length === 2 ? vt("d.stampRuleSplitFamily", { close: anchor, today: md(asOf) }) : rule.kind === "after" ? vt("d.stampRuleAfter", { date: md(rule.minDate) }) : `${withinLine}${payLine}${rule.holdDays ? ` ${vt("d.stampHold", { days: rule.holdDays })}` : ""}`;
+  const chips = STAMP_CHIPS.map((c) => {
+    const dt = shiftDay(asOf, -c.daysAgo);
+    return `<button type="button" class="stamp-chip" data-action="docStampChip" data-id="${esc8(id)}" data-date="${esc8(dt)}" aria-pressed="${issued === dt}">${esc8(vt(`d.chip.${c.id}`))}</button>`;
+  }).join("");
+  const picker = `<label class="stamp-pick"><span class="sr-only">${esc8(vt("d.stampPick"))}</span><input type="date" class="stamp-date" data-action="docStampDate" data-id="${esc8(id)}" max="${esc8(asOf)}" value="${esc8(issued)}"></label>`;
+  let res = "";
+  if (verdict?.status === "ok") {
+    const sub = verdict.parts ? vt("d.stampOkSplit", { date: md(issued) }) : rule.kind === "after" ? vt("d.stampOkAfter", { date: md(issued) }) : rule.anchorKind !== "today" ? vt("d.stampOkAnchor", { date: md(issued), anchor }) : vt("d.stampOkSub", { date: md(issued), left: verdict.leftDays });
+    res = `<div class="stamp-res is-ok" role="status"><span class="stamp-badge">${esc8(vt("d.stampOk"))}</span><span class="stamp-sub">${esc8(sub)}</span></div>`;
+  } else if (verdict?.status === "partial" && verdict.parts) {
+    const okPart = verdict.parts.filter((p) => p.verdict?.status === "ok").map((p) => vt(p.labelKey)).join(", ");
+    const expPart = verdict.parts.filter((p) => p.verdict?.status !== "ok").map((p) => vt(p.labelKey)).join(", ");
+    res = `<div class="stamp-res is-exp" role="status"><span class="stamp-badge">${esc8(vt("d.stampPartial"))}</span><span class="stamp-sub">${esc8(vt("d.stampPartialSub", { date: md(issued), okPart, expPart }))}</span></div>`;
+  } else if (verdict?.status === "check_expiry") {
+    res = `<div class="stamp-res is-exp" role="status"><span class="stamp-badge">${esc8(vt("d.stampCheck"))}</span><span class="stamp-sub">${esc8(vt("d.stampCheckSub", { date: md(issued), months: verdict.months }))}</span></div>`;
+  } else if (verdict?.status === "after_close") {
+    const sub = verdict.parts ? vt("d.stampExpSplit", { date: md(issued) }) : vt("d.stampAfterCloseSub", { date: md(issued), anchor });
+    res = `<div class="stamp-res is-exp" role="status"><span class="stamp-badge">${esc8(vt("d.stampAfterClose"))}</span><span class="stamp-sub">${esc8(sub)}</span></div>`;
+  } else if (verdict?.status === "expired") {
+    const sub = verdict.parts ? vt("d.stampExpSplit", { date: md(issued) }) : vt("d.stampExpSub", { date: md(issued), over: verdict.overDays });
+    res = `<div class="stamp-res is-exp" role="status"><span class="stamp-badge">${esc8(vt("d.stampExp"))}</span><span class="stamp-sub">${esc8(sub)}</span></div>`;
+  } else if (verdict?.status === "future") {
+    res = `<div class="stamp-res is-exp" role="status"><span class="stamp-badge">${esc8(vt("d.stampFuture"))}</span><span class="stamp-sub">${esc8(vt("d.stampFutureSub", { date: md(issued) }))}</span></div>`;
+  }
+  return `<div class="stamp-box" data-stamp-doc="${esc8(id)}"><p class="stamp-h"><b>${esc8(vt("d.stampTitle"))}</b><span>${esc8(ruleLine)}</span></p><div class="stamp-row">${chips}${picker}</div>${res}</div>`;
+}
 function planSummary({ plan, program }, T2) {
   if (plan.status !== "available") return { card: T2.L("이 학기 요강 확인이 필요해요.", "Check the guide for this intake.") };
   const post2 = { dates: plan.timeline.filter((d) => d.basis === "guide") };
@@ -9501,26 +10976,29 @@ var PATH_TEXT = Object.freeze({
   full: ["표시가 예순 개라 더 넣을 수 없어요. 다른 과정의 표시를 뺀 뒤 넣어 주세요.", "You already have 60 marks. Remove some from another program first."],
   recheck: ["준비 표시 뒤에 서류 요건이 바뀌었어요. 다시 확인해 주세요.", "The document requirements changed after you marked it ready. Check them again."]
 });
-function docRow(d, T2, done) {
+function docRow(d, T2, done, program, roundStart = null) {
   const on = done.has(d.id);
   const line = (label2, o) => o ? `<p class="sx-doc-line"><b>${label2}</b> ${esc8(T2.pick(o))}</p>` : "";
   const visa = d.stage === "visa";
+  const stamp2 = renderDocStampControl(d, program, { asOf: T2.asOf, md: T2.md, vt: T2.vt, stamps: T2.docStamps, roundStart });
   const recheck = d.needsRecheck ? `<p class="sx-note is-box">${T2.L(...PATH_TEXT.recheck)}</p>` : "";
   const unclear = recheck + (d.unclear ? `<div class="sx-unclear"><p><b>${askLabel(visa, T2)}</b> ${esc8(T2.pick(d.unclear))}</p></div>` : "");
-  const acts = (visa ? "" : `<button type="button" class="sx-link sx-trlink" data-action="dcOpen" data-id="${esc8(d.id)}">${T2.L("서류 점검", "Check this document")}<span class="sr-only"> · ${esc8(T2.pick(d.name))}</span>${GO2}</button>`) + (translateKindOf(d.id) ? `<button type="button" class="sx-link sx-trlink is-tr" data-action="trOpen" data-id="${esc8(d.id)}">${T2.L("몽골어 서류의 번역 초안 만들기", "Make a translation draft of the Mongolian document")}<span class="sr-only"> · ${esc8(T2.pick(d.name))}</span>${GO2}</button>` : "");
-  return `<li class="sx-docrow jb-doc${on ? " is-on" : ""}"><div class="jb-doc-h"><span class="jb-sheet" aria-hidden="true"></span><div class="sx-doc-main"><b class="sx-doc-name">${esc8(T2.pick(d.name))}</b>${T2.en ? `<small class="sx-doc-ko" lang="ko">${esc8(d.name.ko)}</small>` : ""}</div><button type="button" class="sx-btn2 sm sx-docbtn" aria-pressed="${on}" data-action="docToggle" data-id="${esc8(d.id)}"><span class="sx-on">${ON3}</span>${T2.L("준비했어요", "Ready")}<span class="sr-only"> ${esc8(T2.pick(d.name))}</span></button></div><div class="jb-doc-body">${d.only ? `<p class="sx-doc-line"><b>${T2.L("해당자", "Who")}</b> ${esc8(T2.pick(d.only.cond))}</p>` : ""}${line(T2.L("구하는 곳", "Where to get it"), d.from)}${line(T2.L("날짜 조건", "Date rule"), d.when)}${d.note ? `<p class="sx-doc-note">${esc8(T2.pick(d.note))}</p>` : ""}${unclear}${acts ? `<div class="jb-acts">${acts}</div>` : ""}</div></li>`;
+  const acts = (visa ? "" : `<button type="button" class="sx-link sx-trlink" data-action="dcOpen" data-id="${esc8(d.id)}">${T2.L("서류 점검", "Check this document", "Баримтын бичвэр шалгах")}<span class="sr-only"> · ${esc8(T2.pick(d.name))}</span>${GO2}</button>`) + (translateKindOf(d.id) ? `<button type="button" class="sx-link sx-trlink is-tr" data-action="trOpen" data-id="${esc8(d.id)}">${T2.L("몽골어 서류의 번역 초안 만들기", "Make a translation draft of the Mongolian document", "Монгол баримтын орчуулгын ноорог гаргах")}<span class="sr-only"> · ${esc8(T2.pick(d.name))}</span>${GO2}</button>` : "");
+  return `<li class="sx-docrow jb-doc${on ? " is-on" : ""}"><div class="jb-doc-h"><span class="jb-sheet" aria-hidden="true"></span><div class="sx-doc-main"><b class="sx-doc-name">${esc8(T2.pick(d.name))}</b>${T2.en ? `<small class="sx-doc-ko" lang="ko">${esc8(d.name.ko)}</small>` : ""}</div><button type="button" class="sx-btn2 sm sx-docbtn" aria-pressed="${on}" data-action="docToggle" data-id="${esc8(d.id)}"><span class="sx-on">${ON3}</span>${T2.L("준비했어요", "Ready", "Бэлэн")}<span class="sr-only"> ${esc8(T2.pick(d.name))}</span></button></div><div class="jb-doc-body">${d.only ? `<p class="sx-doc-line"><b>${T2.L("해당자", "Who", "Хэнд")}</b> ${esc8(T2.pick(d.only.cond))}</p>` : ""}${line(T2.L("구하는 곳", "Where to get it", "Авах газар"), d.from)}${line(T2.L("날짜 조건", "Date rule", "Огнооны нөхцөл"), d.when)}${d.note ? `<p class="sx-doc-note">${esc8(T2.pick(d.note))}</p>` : ""}${stamp2}${unclear}${acts ? `<div class="jb-acts">${acts}</div>` : ""}</div></li>`;
 }
-function stageBlock(stage, t2, T2, done, counts) {
+function stageBlock(stage, t2, T2, done, counts, activePocket = "all") {
   const docs2 = t2.set.mine.filter((d) => d.stage === stage), folds = t2.set.notMine.filter((d) => d.stage === stage);
   if (!docs2.length && !folds.length) return "";
+  const hide = activePocket !== "all" && activePocket !== stage ? " hidden" : "";
   const src = stage === "visa" ? t2.set.visa : t2.set.program;
+  const roundStart = t2.plan?.round?.start || t2.roundStart || null;
   const c = counts[stage];
   const label2 = stage === "visa" ? `${T2.pick(STAGE.visa)} · ${T2.pick(t2.set.visa.name)}` : T2.pick(STAGE[stage]);
   const head4 = `<div class="sx-stage-head"><h2 class="sx-h" id="sx-stage-${stage}" tabindex="-1">${esc8(label2)}</h2><span class="sx-stage-who">${T2.pick(STAGE[stage].who)}</span></div>`;
-  const meta = `<p class="sx-src"><b>${T2.L("출처", "Source")}</b> <a href="${esc8(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(src.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked")} ${esc8(src.checkedAt)}${stage !== "visa" && t2.set.program.term ? ` · ${esc8(T2.pick(t2.set.program.term))}` : ""}</p>`;
-  const stale = (isStalePost({ checkedAt: src.checkedAt }, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.")}</p>` : "") + (stage === "visa" && accreditationStale(src.accreditation, T2.now) ? `<p class="sx-note is-box" data-stale="accreditation">${T2.L(`이 대학의 교육국제화역량 인증 결과는 ${src.accreditation.checkedAt}에 확인한 뒤 90일이 지났어요. 그사이 새 결과가 나왔을 수 있으니, 아래에서 인증 결과로 낸 결론은 KVAC에 다시 물어보세요.`, `This university’s accreditation result was last checked on ${src.accreditation.checkedAt}, more than 90 days ago. A newer result may be out, so confirm with KVAC any conclusion below that is based on it.`)}</p>` : "");
+  const meta = `<p class="sx-src"><b>${T2.L("출처", "Source", "Эх сурвалж")}</b> <a href="${esc8(src.source.url)}" target="_blank" rel="noopener noreferrer">${esc8(T2.pick(src.source.title))}${newTab3(T2)}</a> · ${T2.L("확인", "checked", "шалгасан")} ${esc8(src.checkedAt)}${stage !== "visa" && t2.set.program.term ? ` · ${esc8(T2.pick(t2.set.program.term))}` : ""}</p>`;
+  const stale = (isStalePost({ checkedAt: src.checkedAt }, T2.now) ? `<p class="sx-note is-box">${T2.L("확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original.", "Шалгаснаас хойш 90 хоног өнгөрсөн байна. Баримтыг эх сурвалжаас дахин шалгана уу.")}</p>` : "") + (stage === "visa" && accreditationStale(src.accreditation, T2.now) ? `<p class="sx-note is-box" data-stale="accreditation">${T2.L(`이 대학의 교육국제화역량 인증 결과는 ${src.accreditation.checkedAt}에 확인한 뒤 90일이 지났어요. 그사이 새 결과가 나왔을 수 있으니, 아래에서 인증 결과로 낸 결론은 KVAC에 다시 물어보세요.`, `This university’s accreditation result was last checked on ${src.accreditation.checkedAt}, more than 90 days ago. A newer result may be out, so confirm with KVAC any conclusion below that is based on it.`)}</p>` : "");
   const rules = stage !== "admitted" && ((src.rules || []).length || (src.unclear || []).length) ? `<ul class="sx-rules">${(src.rules || []).map((r) => `<li>${esc8(T2.pick(r))}</li>`).join("")}${(src.unclear || []).map((r) => `<li class="is-unclear"><b>${askLabel(stage === "visa", T2)}</b> ${esc8(T2.pick(r))}</li>`).join("")}</ul>` : "";
-  const progress = `<div class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-labelledby="sx-stage-${stage} sx-prog-${stage}"></progress><span class="sx-prog-text" id="sx-prog-${stage}">${T2.L(`${c.n}/${c.total} 표시`, `${c.n} of ${c.total} marked`)}</span></div>`;
+  const progress = `<div class="sx-prog-row"><progress class="sx-prog" value="${c.n}" max="${c.total}" aria-labelledby="sx-stage-${stage} sx-prog-${stage}"></progress><span class="sx-prog-text" id="sx-prog-${stage}">${T2.L(`${c.n}/${c.total} 표시`, `${c.n} of ${c.total} marked`, `${c.n}/${c.total} бэлэн`)}</span></div>`;
   let doneMsg = "";
   if (stage === "apply" && c.total > 0 && c.n === c.total) {
     const folded = folds.length, unclear = docs2.filter((d) => d.unclear).length + (t2.set.program.unclear || []).length;
@@ -9528,8 +11006,8 @@ function stageBlock(stage, t2, T2, done, counts) {
     doneMsg = `<p class="sx-note is-box sx-done">${T2.L("원서 서류를 다 표시했어요.", "You have marked all application documents.")}${extra.length ? ` ${T2.L(`${extra.join(", ")}는 따로 확인하세요.`, `Check separately: ${extra.join("; ")}.`)}` : ""} ${T2.L("접수 방법은 요강에서 확인하세요.", "Check how to apply in the guide.")} <a href="${esc8(t2.set.program.source.url)}" target="_blank" rel="noopener noreferrer">${T2.L("요강 보기", "Open the guide")}${newTab3(T2)}</a></p>`;
   }
   const marked = folds.filter((d) => done.has(d.id)).length;
-  const foldedList = folds.length ? `<details class="sx-past sx-folded" data-fold="docs-${stage}"><summary>${T2.L(`해당하는 사람만 내는 서류 ${folds.length}개`, `${folds.length} document${folds.length === 1 ? "" : "s"} only some applicants submit`)}${marked ? T2.L(` · ${marked}개 표시`, ` · ${marked} marked`) : ""}</summary><ul class="sx-docs">${folds.map((d) => docRow(d, T2, done)).join("")}</ul></details>` : "";
-  return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}">${head4}${meta}${stale}${docs2.length ? progress : ""}${rules}${docs2.length ? `<ul class="sx-docs">${docs2.map((d) => docRow(d, T2, done)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
+  const foldedList = folds.length ? `<details class="sx-past sx-folded" data-fold="docs-${stage}"><summary>${T2.L(`해당하는 사람만 내는 서류 ${folds.length}개`, `${folds.length} document${folds.length === 1 ? "" : "s"} only some applicants submit`)}${marked ? T2.L(` · ${marked}개 표시`, ` · ${marked} marked`) : ""}</summary><ul class="sx-docs">${folds.map((d) => docRow(d, T2, done, t2.program, roundStart)).join("")}</ul></details>` : "";
+  return `<section class="sx-stage" aria-labelledby="sx-stage-${stage}"${hide}>${head4}${meta}${stale}${docs2.length ? progress : ""}${rules}${docs2.length ? `<ul class="sx-docs">${docs2.map((d) => docRow(d, T2, done, t2.program, roundStart)).join("")}</ul>` : ""}${foldedList}${doneMsg}</section>`;
 }
 function storeNote(T2) {
   if ((T2.store === "blocked" || T2.store === "wait" || T2.store === "renew") && T2.storeNote) return `<p class="sx-fine">${esc8(T2.storeNote)}</p>`;
@@ -9559,21 +11037,27 @@ function renderPath(view, start = "") {
     return c ? `<i class="${c}"></i>` : "<i></i>";
   }).join("")).join("");
   const stageName = (s) => s === "visa" ? T2.pick(STAGE.visa) : T2.pick(STAGE[s]);
-  const sum = `<section class="jb-card jb-sum" aria-labelledby="jb-sum-h"><div class="jb-dnum"><p class="jb-n" id="jb-sum-h"><span aria-hidden="true"><b>${doneN}</b><small>/${total}</small><em>${T2.L("준비했어요", "ready")}</em></span><span class="sr-only">${T2.L(`꼭 내는 서류 ${total}개 가운데 ${doneN}개를 준비했어요`, `${doneN} of ${total} required documents ready`)}</span></p><span class="jb-due">${esc8(tag4)}</span></div>
+  const sum = `<section class="jb-card jb-sum" aria-labelledby="jb-sum-h"><div class="jb-dnum"><p class="jb-n" id="jb-sum-h"><span aria-hidden="true"><b>${doneN}</b><small>/${total}</small><em>${T2.L("준비했어요", "ready", "бэлэн")}</em></span><span class="sr-only">${T2.L(`꼭 내는 서류 ${total}개 가운데 ${doneN}개를 준비했어요`, `${doneN} of ${total} required documents ready`)}</span></p><span class="jb-due">${esc8(tag4)}</span></div>
 <div class="jb-segs" aria-hidden="true">${segs}</div><ul class="jb-stg">${stages.filter((s) => counts[s].total).map((s) => `<li>${esc8(stageName(s))} <b>${counts[s].n}/${counts[s].total}</b></li>`).join("")}</ul></section>`;
+  const availStages = stages.filter((s) => set.mine.some((d) => d.stage === s) || set.notMine.some((d) => d.stage === s));
+  const activePocket = T2.docPocket !== "all" && availStages.includes(T2.docPocket) ? T2.docPocket : "all";
+  const pocketTabs = availStages.length >= 2 ? `<div class="pocket-tabs" role="group" aria-label="${esc8(T2.vt("d.pocketLabel"))}">${[["all", `${T2.vt("d.pocketAll")} ${doneN}/${total}`], ...availStages.map((s) => [s, `${stageName(s)} ${counts[s].n}/${counts[s].total}`])].map(([id, lbl]) => `<button type="button" class="pocket-tab" data-action="docPocket" data-id="${id}" aria-pressed="${activePocket === id}">${esc8(lbl)}</button>`).join("")}</div>` : "";
+  const visaSimp = visaSimplification(program);
+  const topVisaBanner = Boolean(set.visa) && visaSimp.simplified && !accreditationStale(program.accreditation, T2.now) ? `<div class="visa-top-ban" data-visa-simplified="top"><b>${esc8(T2.vt("d.topTitle"))}</b><p>${esc8(T2.vt("d.topBody", { year: visaSimp.round, n: visaSimp.exemptCount }))}</p></div>` : "";
   return `<div class="sx jb jb-docs">${back}
-<header class="jb-dh"><p class="sx-kicker">${T2.L("준비 중인 과정", "Preparing for")} · ${esc8(T2.pick(program.place))}</p>
-<h1 class="sx-title page-title" tabindex="-1">${esc8(T2.pick(program.name))}${program.level !== "language" ? T2.L(" 학부", " undergraduate") : ""}</h1>
-<p class="jb-dsub">${set.program.term ? `${esc8(T2.pick(set.program.term))} · ` : ""}${T2.L("요강 확인", "guide checked")} ${esc8(set.program.checkedAt)}</p></header>
-${sum}${controls}
+<header class="jb-dh"><p class="sx-kicker">${T2.L("준비 중인 과정", "Preparing for", "Бэлдэж буй хөтөлбөр")} · ${esc8(T2.pick(program.place))}</p>
+<h1 class="sx-title page-title" tabindex="-1">${esc8(T2.pick(program.name))}${program.level !== "language" ? T2.L(" 학부", " undergraduate", " бакалавр") : ""}</h1>
+<p class="jb-dsub">${set.program.term ? `${esc8(T2.pick(set.program.term))} · ` : ""}${T2.L("요강 확인", "guide checked", "шалгасан")} ${esc8(set.program.checkedAt)}</p></header>
+${sum}${topVisaBanner}${controls}
 <p class="sx-lead">${esc8(T2.pick(set.program.how))}</p>${closed}${status}${ask}
 <p class="sx-note">${T2.L(...PATH_TEXT.mark)}</p>
 ${storeNote(T2)}${view.docFull ? `<p class="sx-store is-warn">${T2.L(...PATH_TEXT.full)}</p>` : ""}
 ${renderPlanDates(view, t2, T2)}
 ${interviewCard(program, T2)}
-${["apply", "admitted", "visa"].map((s) => stageBlock(s, t2, T2, done, counts)).join("")}
+${pocketTabs}
+${["apply", "admitted", "visa"].map((s) => stageBlock(s, t2, T2, done, counts, activePocket)).join("")}
 ${renderServiceFeesPanel(view)}
-<div class="sx-row2"><button type="button" class="sx-btn2" data-action="univOpen" data-id="${esc8(program.id)}">${T2.L("과정 자세히 보기", "Program details")}</button><button type="button" class="sx-btn2 line" data-action="pathPick" data-id="${esc8(program.id)}">${T2.L("준비 그만하기", "Stop preparing")}</button></div>
+<div class="sx-row2"><button type="button" class="sx-btn2" data-action="univOpen" data-id="${esc8(program.id)}">${T2.L("과정 자세히 보기", "Program details", "Дэлгэрэнгүй")}</button><button type="button" class="sx-btn2 line" data-action="pathPick" data-id="${esc8(program.id)}">${T2.L("준비 그만하기", "Stop preparing", "Бэлтгэлээ зогсоох")}</button></div>
 <p class="sx-fine">${T2.L("이 목록은 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This list does not promise admission or a visa. The university and immigration office make the final decision.")}</p></div>`;
 }
 function pathPlanSay(view) {
@@ -9917,7 +11401,7 @@ var mnLine = (a) => `<span class="sx-mn" lang="mn">${esc10(a[2])}</span>`;
 var both = (en, a, tag4 = "p", cls = "") => `<${tag4}${cls ? ` class="${cls}"` : ""}><span>${esc10(pick3(en, a))}</span>${mnLine(a)}</${tag4}>`;
 var reasonKeys = (row3) => row3.reasons.flatMap((r) => r === "differs" ? [row3.reason === "term" ? "changed" : row3.reason === "missing" || row3.reason === "added" ? row3.reason : "meaning"] : [r]);
 function renderTranslate(view) {
-  const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, P = (a) => pick3(en, a);
+  const en = view.lang !== "ko" && !!view.lang, L9 = (ko, e) => en ? e : ko, P = (a) => pick3(en, a);
   const tr = view.tr || {};
   const back = `<button type="button" class="sx-back" data-action="trLeave">${BACK4}${L9("내 길", "My path")}</button>`;
   const head4 = `<header class="sx-head"><p class="sx-kicker">${esc10(P(M.kicker))}</p><h1 class="sx-title page-title" id="tr-title" tabindex="-1">${esc10(en ? view.docName?.en : view.docName?.ko)}</h1>${both(en, M.lead, "p", "sx-lead")}</header>`;
@@ -10151,10 +11635,10 @@ var DC_ERROR_TEXT = {
 var pick32 = (en, a) => en ? a[1] : a[0];
 var mnLine2 = (t2) => `<span class="sx-mn" lang="mn">${esc11(t2)}</span>`;
 var both2 = (en, a, tag4 = "p", cls = "") => `<${tag4}${cls ? ` class="${cls}"` : ""}><span>${esc11(pick32(en, a))}</span>${mnLine2(a[2])}</${tag4}>`;
-var dcMarkKey = (lang2, i) => `${lang2 === "en" ? "en" : "ko"}:${i}`;
+var dcMarkKey = (lang2, i) => `${lang2 !== "ko" && !!lang2 ? "en" : "ko"}:${i}`;
 var dcCanSend = (dc) => dc.phase !== "sending" && (dc.age === "adult" || dc.age === "teen" && dc.guardian === true) && dc.agree === true && String(dc.text || "").trim().length > 0;
 function renderDocCheck(view) {
-  const en = view.lang === "en", L9 = (ko, e) => en ? e : ko, P = (a) => pick32(en, a), pick2 = (o) => o ? en ? o.en : o.ko : "";
+  const en = view.lang !== "ko" && !!view.lang, L9 = (ko, e) => en ? e : ko, P = (a) => pick32(en, a), pick2 = (o) => o ? en ? o.en : o.ko : "";
   const { doc: doc2, src } = view, dc = view.dc || {};
   const line = (label2, o) => o ? `<p class="sx-doc-line"><b>${label2}</b> ${esc11(pick2(o))}</p>` : "";
   const head4 = `<button type="button" class="sx-back" data-action="dcLeave">${BACK5}${L9("내 길", "My path")}</button>
@@ -10340,7 +11824,7 @@ function entry(o) {
   EXPIRES.set(it, { utc: (ex.utc || []).filter(Boolean), kst: (ex.kst || []).filter(Boolean) });
   return it;
 }
-var split = (pairs) => ({ ko: pairs.filter(Boolean).map((p) => p.ko), en: pairs.filter(Boolean).map((p) => p.en) });
+var split2 = (pairs) => ({ ko: pairs.filter(Boolean).map((p) => p.ko), en: pairs.filter(Boolean).map((p) => p.en) });
 function ruleItems(rules) {
   return rules.map((r) => {
     let ko, en, title;
@@ -10409,15 +11893,16 @@ function afterLines(p) {
   const a = p.afterApply;
   if (!a) return [];
   const span = ([from, to]) => from === to ? L7(from, from) : L7(`${from}부터 ${to}까지`, `${from} to ${to}`);
-  const rounds = a.rounds.map((r, i) => {
+  const rounds = a.rounds.flatMap((r, i) => {
     const parts2 = [
       r.interview && ["면접", "interview", span(r.interview)],
-      ["합격 발표", "results", L7(r.result, r.result)],
+      r.result && ["합격 발표", "results", L7(r.result, r.result)],
       r.pay && ["등록금", "tuition", span(r.pay)],
       r.letter && ["표준입학허가서", "admission letter", L7(r.letter, r.letter)]
     ].filter(Boolean);
+    if (!parts2.length) return [];
     const head4 = a.rounds.length > 1 ? L7(`${i + 1}차에 원서를 낸 뒤`, `After applying in round ${i + 1}`) : L7("원서를 낸 뒤", "After applying");
-    return L7(`${head4.ko}: ${parts2.map(([ko, , d]) => `${ko} ${d.ko}`).join(", ")}.`, `${head4.en}: ${parts2.map(([, en, d]) => `${en} ${d.en}`).join(", ")}.`);
+    return [L7(`${head4.ko}: ${parts2.map(([ko, , d]) => `${ko} ${d.ko}`).join(", ")}.`, `${head4.en}: ${parts2.map(([, en, d]) => `${en} ${d.en}`).join(", ")}.`)];
   });
   return [
     ...rounds,
@@ -10434,7 +11919,7 @@ function programItems(p) {
     ...base,
     id: "prog-" + p.id,
     title: L7(`${n.ko} · 과정과 지원 조건`, `${n.en}: program and requirements`),
-    ...split([
+    ...split2([
       L7(`학교: ${n.ko}, ${p.place.ko}.`, `School: ${n.en}, ${p.place.en}.`),
       L7(`과정: ${p.majors.ko}${p.term ? `, ${p.term.ko}` : ""}.`, `Program: ${p.majors.en}${p.term ? `, ${p.term.en}` : ""}.`),
       L7(`비자는 ${v.ko}이고, ${g.ko} 대학이에요.`, `The visa is ${v.en}; the university is ${g.en}.`),
@@ -10450,7 +11935,7 @@ function programItems(p) {
     ...base,
     id: "prog-" + p.id + "-costs",
     title: L7(`${n.ko} · 비용`, `${n.en}: costs`),
-    ...split([
+    ...split2([
       L7(`${lang2 ? "한 해 수업료" : "한 해 등록금"}: ${wonKo(c.tuition)}.`, `Tuition per year: ${wonEn(c.tuition)}.`),
       c.dorm === null ? L7("한 해 기숙사비: 요강으로는 알 수 없어 합계에 넣지 않았어요.", "Dormitory per year: not known from the guide, so not included in the total.") : L7(`한 해 기숙사비: ${wonKo(c.dorm)}${p.dormLabel ? `(${p.dormLabel.ko})` : ""}.`, `Dormitory per year: ${wonEn(c.dorm)}${p.dormLabel ? ` (${p.dormLabel.en})` : ""}.`),
       c.living === null ? L7("생활비: 대학이 안내하지 않아 적지 않았어요.", "Living costs: not given by the university, so not listed.") : L7(`한 해 생활비: ${wonKo(c.living)}.`, `Living costs per year: ${wonEn(c.living)}.`),
@@ -10462,7 +11947,7 @@ function programItems(p) {
     ...base,
     id: "prog-" + p.id + "-scholarship",
     title: L7(`${n.ko} · 장학금`, `${n.en}: scholarships`),
-    ...split([...steps2, steps2.length ? null : L7("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship."), p.scholarshipNote || null])
+    ...split2([...steps2, steps2.length ? null : L7("이 과정은 한국어 급수 장학금이 없어요.", "This program has no Korean-level scholarship."), p.scholarshipNote || null])
   });
   const rounds = Array.isArray(p.applyRounds) ? p.applyRounds : [[p.applyOpens ?? null, p.applyCloses ?? null]];
   const many = rounds.length > 1;
@@ -10479,7 +11964,7 @@ function programItems(p) {
     ...base,
     id: "prog-" + p.id + "-apply",
     title: L7(`${n.ko} · 원서 접수와 그 뒤 일정`, `${n.en}: application dates and what follows`),
-    ...split([...roundLines.length ? roundLines : [L7("원서 접수 날짜는 아직 확인하지 못했어요.", "Application dates have not been confirmed yet.")], p.applyNote || null, ...afterLines(p)]),
+    ...split2([...roundLines.length ? roundLines : [L7("원서 접수 날짜는 아직 확인하지 못했어요.", "Application dates have not been confirmed yet.")], p.applyNote || null, ...afterLines(p)]),
     dates
   });
   const accLine = accreditationLine(p);
@@ -10490,12 +11975,12 @@ function programItems(p) {
     source: p.accreditation.source.url,
     checked: p.accreditation.checkedAt,
     expires: { kst: [p.accreditation.checkedAt] },
-    ...split([accLine])
+    ...split2([accLine])
   });
   return [overview, ...accreditation ? [accreditation] : [], costs, scholarship, apply];
 }
 function docLines(d) {
-  return split([
+  return split2([
     L7(`서류: ${d.name.ko}.`, `Document: ${d.name.en}.`),
     STAGE2[d.stage],
     d.only ? L7(`해당자: ${d.only.cond.ko}.`, `Who: ${d.only.cond.en}.`) : null,
@@ -10516,7 +12001,7 @@ function programDocItems(p) {
     id: pd.id,
     title: L7(`${n.ko} · 서류 내는 법`, `${n.en}: how to submit documents`),
     unclear: (pd.unclear || []).length > 0,
-    ...split([
+    ...split2([
       L7(`${pd.term.ko}.`, `${pd.term.en}.`),
       pd.status || null,
       pd.how,
@@ -10575,7 +12060,7 @@ function visaDocItems(programs) {
       ...base,
       id: vd.id,
       title: L7(`${vd.name.ko} 비자 서류 · KVAC 몽골`, `${vd.name.en} visa documents · KVAC Mongolia`),
-      ...split([L7(`${vd.name.ko} 비자 서류는 KVAC 몽골 서류 목록에서 읽었어요.`, `The ${vd.name.en} visa documents are from the KVAC Mongolia list.`), ...vd.rules || []])
+      ...split2([L7(`${vd.name.ko} 비자 서류는 KVAC 몽골 서류 목록에서 읽었어요.`, `The ${vd.name.en} visa documents are from the KVAC Mongolia list.`), ...vd.rules || []])
     });
     const rows = vd.docs.map((d) => entry({
       ...base,
@@ -10609,7 +12094,7 @@ function postItems(posts) {
       checked: p.checkedAt,
       expires: { kst: [p.checkedAt] },
       screen: "post/" + p.id,
-      ...split([
+      ...split2([
         p.title,
         ...p.points,
         p.note || null,
@@ -10685,19 +12170,19 @@ var DEADLINE_KINDS = Object.freeze(["close", "due"]);
 
 // experiences/path-app/emergency.mjs
 var EMERGENCY_CHECKED = "2026-11-27";
-var C = (country, number3, ko, en, mn, whatKo, whatEn, hours, source) => Object.freeze({ country, number: number3, label: Object.freeze({ ko, en, mn }), what: Object.freeze({ ko: whatKo, en: whatEn }), hours, source });
+var C = (country, number3, ko, en, mn, whatKo, whatEn, whatMn, hours, source) => Object.freeze({ country, number: number3, label: Object.freeze({ ko, en, mn }), what: Object.freeze({ ko: whatKo, en: whatEn, mn: whatMn }), hours, source });
 var CONTACTS = Object.freeze([
-  C("MN", "102", "경찰", "Police", "Цагдаа", "범죄 · 위험 신고", "Report a crime or danger", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
-  C("MN", "103", "구급차", "Ambulance", "Түргэн тусламж", "아프거나 다쳤을 때", "Medical emergency", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
-  C("MN", "101", "소방", "Fire", "Гал түймэр унтраах алба", "불이 났을 때", "Fire", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
-  C("MN", "108", "아동 · 청소년 긴급 도움", "Child helpline", "Хүүхдийн тусламжийн утас", "아동 · 청소년 보호 긴급 도움", "Child protection emergency help", null, "https://mlsp.gov.mn/eng/content/detail/2016"),
-  C("KR", "112", "경찰", "Police", "Цагдаа", "범죄 · 위험 신고(영어 · 중국어 통역)", "Report a crime or danger (English, Chinese interpreting)", "24h", "https://www.korea.net/NewsFocus/policies/view?articleId=248494"),
-  C("KR", "119", "화재 · 구조 · 구급", "Fire, rescue, ambulance", "Гал түймэр унтраах, аврах, түргэн тусламж", "불, 사고, 아프거나 다쳤을 때", "Fire, accidents, medical emergencies", "24h", "https://nfa.go.kr/nfa/news/pressrelease/press/?boardId=bbs_0000000000000010&mode=view&cntId=561"),
-  C("KR", "1345", "외국인종합안내센터", "Immigration Contact Center", "Гадаадын иргэдийн лавлах төв", "체류 · 생활 상담(평일 09~22시, 몽골어는 18시까지, 18시 뒤는 한국어 · 영어 · 중국어)", "Stay and daily-life help (weekdays 9:00-22:00; Mongolian until 18:00, then Korean, English and Chinese)", "weekdays 09:00-22:00 (Mongolian until 18:00)", "https://moj.go.kr/immigration/1530/subview.do"),
-  C("KR", "1366", "여성긴급전화", "Women's emergency hotline", "Эмэгтэйчүүдийн яаралтай утас", "가정폭력 · 성폭력 · 스토킹 · 교제폭력", "Domestic or sexual violence, stalking, dating violence", "24h", "https://www.mogef.go.kr/cc/wcc/cc_wcc_f001.do"),
-  C("KR", "109", "자살예방 상담", "Suicide prevention line", "Амиа хорлолтоос сэргийлэх зөвлөгөөний утас", "마음이 너무 힘들 때", "When you feel overwhelmed or unsafe with yourself", null, "https://www.korea.kr/news/policyNewsView.do?newsId=148921874")
+  C("MN", "102", "경찰", "Police", "Цагдаа", "범죄 · 위험 신고", "Report a crime or danger", "Гэмт хэрэг, аюулын дуудлага", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
+  C("MN", "103", "구급차", "Ambulance", "Түргэн тусламж", "아프거나 다쳤을 때", "Medical emergency", "Өвдөх эсвэл гэмтэж бэртэхэд", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
+  C("MN", "101", "소방", "Fire", "Гал түймэр унтраах алба", "불이 났을 때", "Fire", "Гал түймэр гарахад", null, "https://crc.gov.mn/en/information-communication-network-and-service"),
+  C("MN", "108", "아동 · 청소년 긴급 도움", "Child helpline", "Хүүхдийн тусламжийн утас", "아동 · 청소년 보호 긴급 도움", "Child protection emergency help", "Хүүхэд, өсвөр үеийнхнийг хамгаалах яаралтай тусламж", null, "https://mlsp.gov.mn/eng/content/detail/2016"),
+  C("KR", "112", "경찰", "Police", "Цагдаа", "범죄 · 위험 신고(영어 · 중국어 통역)", "Report a crime or danger (English, Chinese interpreting)", "Гэмт хэрэг, аюулын дуудлага (англи, хятад хэлний орчуулгатай)", "24h", "https://www.korea.net/NewsFocus/policies/view?articleId=248494"),
+  C("KR", "119", "화재 · 구조 · 구급", "Fire, rescue, ambulance", "Гал түймэр унтраах, аврах, түргэн тусламж", "불, 사고, 아프거나 다쳤을 때", "Fire, accidents, medical emergencies", "Гал түймэр, осол, өвдөх эсвэл гэмтэхэд", "24h", "https://nfa.go.kr/nfa/news/pressrelease/press/?boardId=bbs_0000000000000010&mode=view&cntId=561"),
+  C("KR", "1345", "외국인종합안내센터", "Immigration Contact Center", "Гадаадын иргэдийн лавлах төв", "체류 · 생활 상담(평일 09~22시, 몽골어는 18시까지, 18시 뒤는 한국어 · 영어 · 중국어)", "Stay and daily-life help (weekdays 9:00-22:00; Mongolian until 18:00, then Korean, English and Chinese)", "Оршин суух болон ахуйн зөвлөгөө (ажлын өдөр 09:00-22:00, монгол хэлээр 18:00 хүртэл, түүнээс хойш солонгос, англи, хятад хэлээр)", "weekdays 09:00-22:00 (Mongolian until 18:00)", "https://moj.go.kr/immigration/1530/subview.do"),
+  C("KR", "1366", "여성긴급전화", "Women's emergency hotline", "Эмэгтэйчүүдийн яаралтай утас", "가정폭력 · 성폭력 · 스토킹 · 교제폭력", "Domestic or sexual violence, stalking, dating violence", "Гэр бүлийн болон бэлгийн хүчирхийлэл, мөрдөн мөшгөлт, болзооны хүчирхийлэл", "24h", "https://www.mogef.go.kr/cc/wcc/cc_wcc_f001.do"),
+  C("KR", "109", "자살예방 상담", "Suicide prevention line", "Амиа хорлолтоос сэргийлэх зөвлөгөөний утас", "마음이 너무 힘들 때", "When you feel overwhelmed or unsafe with yourself", "Сэтгэл санаа маш хүнд байгаа үед", null, "https://www.korea.kr/news/policyNewsView.do?newsId=148921874")
 ]);
-var MN_REVIEWED = false;
+var MN_REVIEWED = true;
 var URGENT_TEXT = Object.freeze({
   ko: "지금 위험하다면 아래 번호로 먼저 연락하세요. 혼자 견디지 않아도 돼요.",
   en: "If you are in danger now, call one of the numbers below first. You do not have to handle this alone.",
@@ -10706,7 +12191,7 @@ var URGENT_TEXT = Object.freeze({
 var urgentText = (lang2) => lang2 === "mn" && !MN_REVIEWED ? URGENT_TEXT.en : URGENT_TEXT[lang2] || URGENT_TEXT.en;
 
 // experiences/path-app/ask-ui.mjs
-var ASK_MN_REVIEWED = false;
+var ASK_MN_REVIEWED = true;
 var ASK_PRIVACY_URL = "https://synk.im/privacy/#path-ask";
 var CASE_PRIVACY_URL = "https://synk.im/privacy/#path-cases";
 var PRIVACY_URL_EN2 = "https://synk.im/privacy/#synk-id-en";
@@ -10909,23 +12394,24 @@ var M3 = {
   markerBtn: ["내 상담 보기", "See my cases", "Миний зөвлөгөөг харах"]
 };
 var KIND_TEXT = { act: "hAct", synk: "hSynk", stuck: "hStuck" };
-var PROFILE_LABEL = { topik: ["TOPIK", "TOPIK"], gradePct: ["고교 성적", "School grades"], fundsWon: ["준비한 돈", "Funds"], education: ["학력", "Education"], target: ["고른 과정", "Picked program"], docs: ["서류 표시", "Document marks"] };
+var PROFILE_LABEL = { topik: ["TOPIK", "TOPIK", "TOPIK"], gradePct: ["고교 성적", "School grades", "Ахлах сургуулийн дүн"], fundsWon: ["준비한 돈", "Funds", "Бэлдсэн мөнгө"], education: ["학력", "Education", "Боловсрол"], target: ["고른 과정", "Picked program", "Сонгосон хөтөлбөр"], docs: ["서류 표시", "Document marks", "Баримтын тэмдэглэгээ"] };
 function tools(view) {
-  const en = view.lang === "en", mn = view.mn ?? ASK_MN_REVIEWED;
-  const P = (a) => en ? a[1] : a[0];
+  const isMn = view.lang === "mn" && ASK_MN_REVIEWED, en = view.lang === "en" || view.lang === "mn";
+  const mn = !isMn && ASK_MN_REVIEWED && (view.mn ?? false);
+  const P = (a) => isMn ? a[2] || a[1] : en ? a[1] : a[0];
   const mnLine3 = (a) => mn && a[2] ? `<span class="sx-mn" lang="mn">${esc12(a[2])}</span>` : "";
   const both3 = (a, tag4 = "p", cls = "", attrs = "") => `<${tag4}${cls ? ` class="${cls}"` : ""}${attrs}><span>${esc12(P(a))}</span>${mnLine3(a)}</${tag4}>`;
-  const L9 = (ko, e) => en ? e : ko;
-  const pickT = (o) => o ? (en ? o.en : o.ko) ?? o.ko : "";
-  return { en, mn, P, mnLine: mnLine3, both: both3, L: L9, pickT };
+  const L9 = (ko, e, m) => isMn ? m ?? e : en ? e : ko;
+  const pickT = (o) => o ? (isMn ? o.mn ?? o.en : en ? o.en : o.ko) ?? o.ko : "";
+  return { en, isMn, mn, P, mnLine: mnLine3, both: both3, L: L9, pickT };
 }
-var ext = (url, label2, L9) => `<a href="${esc12(url)}" target="_blank" rel="noopener noreferrer">${esc12(label2)}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab")})</span></a>`;
+var ext = (url, label2, L9) => `<a href="${esc12(url)}" target="_blank" rel="noopener noreferrer">${esc12(label2)}<span class="sr-only"> (${L9("새 탭에서 열림", "opens in new tab", "шинэ цонхонд нээгдэнэ")})</span></a>`;
 var mail = `<a href="mailto:${HELP_MAIL}">${HELP_MAIL}</a>`;
 var lines2 = (s) => esc12(s).replace(/\n/g, "<br>");
 var cardLang = (askLang) => askLang === "mn" ? MN_REVIEWED ? "mn" : "en" : askLang === "en" ? "en" : "ko";
 var cardTools = (view) => {
   const cl = cardLang(view.askLang || view.lang);
-  return { cl, T: tools({ ...view, lang: cl === "ko" ? "ko" : "en", mn: cl === "mn" }) };
+  return { cl, T: tools({ ...view, lang: cl, mn: false }) };
 };
 function urgentEntry(view) {
   const { T: T2 } = cardTools(view);
@@ -10934,19 +12420,20 @@ function urgentEntry(view) {
 }
 function renderUrgentCard(view) {
   const { T: T2, cl } = cardTools(view), u = view.urgent || {};
+  const pick33 = (a) => cl === "mn" ? a[2] : cl === "ko" ? a[0] : a[1];
   const label2 = (c) => c.label[cl] || c.label.en, what = (c) => c.what[cl] || c.what.en;
-  const hours = (c) => c.hours === "24h" ? cl === "ko" ? "24시간" : "24 hours" : "";
+  const hours = (c) => c.hours === "24h" ? pick33(M3.h24) : "";
   const group = (country, title) => {
     const list = CONTACTS.filter((c) => c.country === country);
-    return `<h3 class="sx-sos-h">${esc12(cl === "ko" ? title[0] : title[1])}</h3><ul class="sx-sos-list">${list.map((c) => `<li><a class="sx-sos" href="tel:${esc12(c.number)}"><b>${esc12(c.number)}</b><span><span class="sx-sos-name">${esc12(label2(c))}</span><small>${esc12(what(c))}${hours(c) ? ` · ${esc12(hours(c))}` : ""}</small></span></a></li>`).join("")}</ul>`;
+    return `<h3 class="sx-sos-h">${esc12(pick33(title))}</h3><ul class="sx-sos-list">${list.map((c) => `<li><a class="sx-sos" href="tel:${esc12(c.number)}"><b>${esc12(c.number)}</b><span><span class="sx-sos-name">${esc12(label2(c))}</span><small>${esc12(what(c))}${hours(c) ? `, ${esc12(hours(c))}` : ""}</small></span></a></li>`).join("")}</ul>`;
   };
   const sources2 = [...new Set(CONTACTS.map((c) => c.source))];
-  const srcFold = `<details class="sx-past" data-fold="sos-src"><summary>${esc12(cl === "ko" ? M3.sosSources[0] : M3.sosSources[1])}</summary><ul class="sx-sos-src">${sources2.map((s) => `<li>${ext(s, new URL(s).hostname, T2.L)}</li>`).join("")}</ul></details>`;
+  const srcFold = `<details class="sx-past" data-fold="sos-src"><summary>${esc12(pick33(M3.sosSources))}</summary><ul class="sx-sos-src">${sources2.map((s) => `<li>${ext(s, new URL(s).hostname, T2.L)}</li>`).join("")}</ul></details>`;
   return `<section class="sx-sos-card" id="ask-urgent" aria-labelledby="ask-urgent-h">
-<div class="sx-h-row"><h2 class="sx-sos-title" id="ask-urgent-h" tabindex="-1" lang="${cl}">${esc12(cl === "ko" ? M3.urgentTitle[0] : M3.urgentTitle[1])}</h2><button type="button" class="sx-btn2 line" data-action="askUrgent">${esc12(T2.P(M3.close))}</button></div>
+<div class="sx-h-row"><h2 class="sx-sos-title" id="ask-urgent-h" tabindex="-1" lang="${cl}">${esc12(pick33(M3.urgentTitle))}</h2><button type="button" class="sx-btn2 line" data-action="askUrgent">${esc12(T2.P(M3.close))}</button></div>
 <p class="sx-sos-text" lang="${cl}">${esc12(urgentText(view.askLang || view.lang))}</p>
 ${group("MN", M3.inMN)}${group("KR", M3.inKR)}
-<p class="sx-src">${esc12(cl === "ko" ? M3.sosChecked[0] : M3.sosChecked[1])} ${esc12(EMERGENCY_CHECKED)}</p>${srcFold}
+<p class="sx-src">${esc12(pick33(M3.sosChecked))} ${esc12(EMERGENCY_CHECKED)}</p>${srcFold}
 ${urgentConnect(view, T2, u)}</section>`;
 }
 function urgentConnect(view, T2, u) {
@@ -11016,9 +12503,9 @@ function chat(view, T2) {
   const ask = view.ask, busy = ask.phase === "sending";
   const langs = [["ko", "한국어", "ko"], ["en", "English", "en"], ["mn", "Монгол", "mn"]];
   const topic = view.topicName ? `<p class="sx-ask-topic"><span><b>${esc12(T2.P(M3.topic))}</b> ${esc12(T2.pickT(view.topicName))}</span><button type="button" class="sx-link" data-action="askTopicOff">${esc12(T2.P(M3.topicOff))}</button></p>` : "";
-  const sends = view.profileFields?.length ? `<small>${esc12(T2.P(M3.profileSends))}: ${esc12(view.profileFields.map((k) => T2.en ? PROFILE_LABEL[k][1] : PROFILE_LABEL[k][0]).join(", "))}</small>` : `<small>${esc12(T2.P(M3.profileNone))}</small>`;
+  const sends = view.profileFields?.length ? `<small>${esc12(T2.P(M3.profileSends))}: ${esc12(view.profileFields.map((k) => T2.P(PROFILE_LABEL[k])).join(", "))}</small>` : `<small>${esc12(T2.P(M3.profileNone))}</small>`;
   const profile2 = `<label class="sx-check sx-ask-switch"><input type="checkbox" role="switch" id="ask-profile" data-action="askProfile"${ask.withProfile ? " checked" : ""}${busy ? " disabled" : ""}><span><span>${esc12(T2.P(M3.withProfile))}</span>${T2.mnLine(M3.withProfile)}<small>${esc12(T2.P(M3.withProfileSub))}</small>${ask.withProfile ? sends : ""}</span></label>`;
-  const log = ask.turns.length ? `<ol class="sx-ask-log" aria-label="${esc12(T2.L("대화", "Conversation"))}">${ask.turns.map((e, i) => e.role === "student" ? `<li class="sx-ask-me"><p class="sx-ask-who">${esc12(T2.P(M3.me))}</p><div class="sx-ask-text">${lines2(e.text).replaceAll(MASK_TOKEN, esc12(T2.L("[가린 번호]", "[hidden number]")))}</div></li>` : aiEntry(view, T2, e, i)).join("")}</ol>` : T2.both(M3.example, "p", "sx-fine");
+  const log = ask.turns.length ? `<ol class="sx-ask-log" aria-label="${esc12(T2.L("대화", "Conversation", "Ярилцлага"))}">${ask.turns.map((e, i) => e.role === "student" ? `<li class="sx-ask-me"><p class="sx-ask-who">${esc12(T2.P(M3.me))}</p><div class="sx-ask-text">${lines2(e.text).replaceAll(MASK_TOKEN, esc12(T2.L("[가린 번호]", "[hidden number]", "[нуусан дугаар]")))}</div></li>` : aiEntry(view, T2, e, i)).join("")}</ol>` : T2.both(M3.example, "p", "sx-fine");
   const hint = ask.notice && !["cleared", "paused"].includes(ask.notice);
   const notice = ask.notice && ask.notice !== "account" && M3[ask.notice] ? `<p class="${["cleared"].includes(ask.notice) ? "sx-store" : "sx-store is-warn"}" id="ask-notice" role="status" tabindex="-1"><span>${esc12(T2.P(M3[ask.notice]))}${hint ? " " + esc12(T2.P(M3.urgentHint)) : ""}</span>${T2.mnLine(hint ? ["", "", [M3[ask.notice][2], M3.urgentHint[2]].filter(Boolean).join(" ")] : M3[ask.notice])}</p>` : "";
   const err = ask.error && M3[ask.error] ? `<p class="sx-err" id="ask-err" role="alert"><span>${esc12(T2.P(M3[ask.error]))}</span>${T2.mnLine(M3[ask.error])}</p>` : "";
@@ -11103,10 +12590,10 @@ function renderCases(view) {
   const list = c.list || [];
   if (!list.length) return note ? wrap(note) : "";
   const one2 = (k) => {
-    const msgs = k.messages.map((m) => `<li class="${m.from === "staff" ? "sx-ask-ai" : "sx-ask-me"}"><p class="sx-ask-who">${esc12(T2.P(m.from === "staff" ? M3.staff : M3.me))}${m.at ? ` · ${esc12(m.at.slice(0, 10))}` : ""}</p><div class="sx-ask-text">${lines2(m.text).replaceAll(MASK_TOKEN, esc12(T2.L("[가린 번호]", "[hidden number]")))}</div></li>`).join("");
+    const msgs = k.messages.map((m) => `<li class="${m.from === "staff" ? "sx-ask-ai" : "sx-ask-me"}"><p class="sx-ask-who">${esc12(T2.P(m.from === "staff" ? M3.staff : M3.me))}${m.at ? ` · ${esc12(m.at.slice(0, 10))}` : ""}</p><div class="sx-ask-text">${lines2(m.text).replaceAll(MASK_TOKEN, esc12(T2.L("[가린 번호]", "[hidden number]", "[нуусан дугаар]")))}</div></li>`).join("");
     const id = k.id, done = k.status === "closed";
     return `<article class="sx-case" aria-labelledby="case-${id}-h"><div class="sx-case-top"><h3 id="case-${id}-h">${esc12(T2.P(M3["k_" + k.kind]))}${k.created_at ? ` · ${esc12(k.created_at.slice(0, 10))}` : ""}</h3><span class="sx-tag ${k.status === "answered" ? "is-ok" : k.status === "closed" ? "wait" : "is-check"}">${esc12(T2.P(M3["st_" + k.status]))}</span></div>
-${k.wants ? `<p class="sx-case-wants">${esc12(k.wants)}</p>` : ""}${k.delete_soon ? `<p class="sx-store is-warn" role="status"><span>${esc12(T2.P(M3.deleteSoon))}${k.delete_at ? ` (${esc12(k.delete_at.slice(0, 10))})` : ""}</span>${T2.mnLine(M3.deleteSoon)}</p>` : ""}${k.earlier ? `<p class="sx-fine">${esc12(T2.L(`앞의 글 ${k.earlier}개는 여기 보이지 않아요. 담당자는 모두 봐요.`, `${k.earlier} earlier messages are not shown here. The staff member sees them all.`))}</p>` : ""}${msgs ? `<ol class="sx-ask-log">${msgs}</ol>` : ""}
+${k.wants ? `<p class="sx-case-wants">${esc12(k.wants)}</p>` : ""}${k.delete_soon ? `<p class="sx-store is-warn" role="status"><span>${esc12(T2.P(M3.deleteSoon))}${k.delete_at ? ` (${esc12(k.delete_at.slice(0, 10))})` : ""}</span>${T2.mnLine(M3.deleteSoon)}</p>` : ""}${k.earlier ? `<p class="sx-fine">${esc12(T2.L(`앞의 글 ${k.earlier}개는 여기 보이지 않아요. 담당자는 모두 봐요.`, `${k.earlier} earlier messages are not shown here. The staff member sees them all.`, `Өмнөх ${k.earlier} зурвас энд харагдахгүй боловч ажилтан бүгдийг харна.`))}</p>` : ""}${msgs ? `<ol class="sx-ask-log">${msgs}</ol>` : ""}
 ${k.unread ? `<div class="sx-row2"><p class="sx-tag is-ok">${esc12(T2.P(M3.unread))}</p><button type="button" class="sx-btn2" data-action="caseRead" data-id="${id}">${esc12(T2.P(M3.readBtn))}</button></div>` : ""}
 ${done ? "" : `<div class="sx-field"><label for="case-text-${id}">${esc12(T2.P(M3.more))}</label>${T2.both(M3.moreNote, "p", "sx-fine")}<textarea id="case-text-${id}" class="sx-tr-text sx-ask-input" rows="2" maxlength="${MAX_NOTE_CHARS}" data-action="caseText" data-id="${id}">${esc12(c.text?.[id] || "")}</textarea><button type="button" class="sx-btn2" data-action="caseSend" data-id="${id}"${String(c.text?.[id] || "").trim() ? "" : " disabled"}>${esc12(T2.P(M3.moreSend))}</button></div>`}
 <details class="sx-past" data-fold="case-del-${id}"><summary>${esc12(T2.P(M3.del))}</summary>${T2.both(M3.delNote, "p", "sx-fine")}<button type="button" class="sx-btn2 line danger" data-action="caseDelete" data-id="${id}">${esc12(T2.P(M3.del))}</button></details></article>`;
@@ -11140,8 +12627,8 @@ function createAskController(d) {
     const st = d.session.status();
     return st.signedIn && st.accountId ? st.accountId : null;
   };
-  const uiLang = () => d.lang() === "en" ? "en" : "ko";
-  const P = (a) => uiLang() === "en" ? a[1] : a[0];
+  const uiLang = () => d.lang() === "mn" ? "mn" : d.lang() === "en" ? "en" : "ko";
+  const P = (a) => uiLang() === "mn" ? a[2] || a[1] : uiLang() === "en" ? a[1] : a[0];
   const q = (sel) => d.root.querySelector(sel);
   const focus = (...sels) => {
     for (const s of sels) {
@@ -11352,7 +12839,7 @@ function createAskController(d) {
       d.say(P(M3[out.notice] || M3.failed));
     } else {
       focus("#ask-text");
-      d.say(uiLang() === "en" ? "The answer is ready." : "답이 왔어요.");
+      d.say(uiLang() === "mn" ? "Хариулт бэлэн боллоо." : uiLang() === "en" ? "The answer is ready." : "답이 왔어요.");
     }
   }
   function toUrgent() {
@@ -11549,7 +13036,7 @@ function createAskController(d) {
     askClear() {
       const a = cur();
       if (a.phase === "sending" || !a.turns.length) return;
-      if (!d.confirm(uiLang() === "en" ? "Clear the conversation in this tab? It is not stored anywhere, so it cannot be restored." : "이 탭의 대화를 지울까요? 어디에도 저장하지 않아 되돌릴 수 없어요.")) return;
+      if (!d.confirm(uiLang() === "mn" ? "Энэ цонхны ярилцлагыг устгах уу? Хаана ч хадгалагддаггүй тул сэргээх боломжгүй." : uiLang() === "en" ? "Clear the conversation in this tab? It is not stored anywhere, so it cannot be restored." : "이 탭의 대화를 지울까요? 어디에도 저장하지 않아 되돌릴 수 없어요.")) return;
       a.turns = [];
       a.notice = "cleared";
       brief = null;
@@ -11581,7 +13068,7 @@ function createAskController(d) {
       return fetchBrief();
     },
     askBriefLeave() {
-      if (brief?.phase === "ready" && brief.got && briefEdits(brief.got.brief.student, brief.draft).length && !d.confirm(uiLang() === "en" ? "Leaving deletes this summary and your edits. Leave?" : "떠나면 이 요약과 고친 줄이 지워져요. 떠날까요?")) return;
+      if (brief?.phase === "ready" && brief.got && briefEdits(brief.got.brief.student, brief.draft).length && !d.confirm(uiLang() === "mn" ? "Гарвал энэ хураангуй болон таны засвар устах болно. Гарах уу?" : uiLang() === "en" ? "Leaving deletes this summary and your edits. Leave?" : "떠나면 이 요약과 고친 줄이 지워져요. 떠날까요?")) return;
       brief = null;
       d.go("ask");
     },
@@ -11735,7 +13222,7 @@ function createAskController(d) {
     async caseDelete(el) {
       const id = el.dataset.id, path2 = casePath(id);
       if (!path2 || !cases) return;
-      if (!d.confirm(`${P(M3.delNote)} ${uiLang() === "en" ? "Delete it?" : "지울까요?"}`)) return;
+      if (!d.confirm(`${P(M3.delNote)} ${uiLang() === "mn" ? "Устгах уу?" : uiLang() === "en" ? "Delete it?" : "지울까요?"}`)) return;
       try {
         await d.session.workspace("DELETE", path2);
         cases.note = "deleted";
@@ -13819,7 +15306,7 @@ var QUICK = Object.freeze([{ id: "today", day: (t2) => t2, ko: "오늘 입국", 
 var KIND = { legal: { ko: "법정 기한", en: "Legal deadline" }, advice: { ko: "권장", en: "Suggested" }, check: { ko: "확인", en: "Check" }, event: { ko: "이사했을 때", en: "If you move" } };
 var ARRIVAL_NOTICE = Object.freeze({ ko: "법정 기한과 예외는 출입국·기관 공고에 따라 달라질 수 있으니 실제 신청 전 하이코리아와 학교 국제처에서 확인하세요.", en: "Deadlines and exceptions can change with official notices. Before you apply, check HiKorea and your school’s international office." });
 var ctx4 = (view) => {
-  const en = view.lang === "en", today = seoulDay(view.now), ui = view.ui || {};
+  const en = view.lang !== "ko" && !!view.lang, today = seoulDay(view.now), ui = view.ui || {};
   return { en, today, ui, L: (ko, e) => en ? e : ko, P: (o) => en ? o.en : o.ko, plan: createArrivalPlan({ arrivalDate: view.arrival.arrivalDate, completedIds: view.arrival.done, today }), tasks: view.tasks || [] };
 };
 var dateText = (d) => d.replaceAll("-", ".");
@@ -14366,7 +15853,8 @@ var GO8 = svg10('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
 var BACK10 = svg10('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
 var CHECK = svg10('<path d="m4.5 10.5 3.6 3.6 7.4-8"/>');
 var FREE2 = { name: "text", nationality: "text", certificates: "text", region: "text", practiceNote: "area" };
-var lang = (view) => ({ en: view.lang === "en", L: (ko, en) => view.lang === "en" ? en : ko, P: (o) => view.lang === "en" ? o.en : o.ko });
+var nonKo = (v) => v.lang !== "ko" && !!v.lang;
+var lang = (view) => ({ en: nonKo(view), L: (ko, en) => nonKo(view) ? en : ko, P: (o) => nonKo(view) ? o.en : o.ko });
 function renderLadderEntry(view) {
   const { L: L9 } = lang(view);
   return `<section class="sx sx-l-entry" aria-label="${L9("일자리까지 남은 칸", "Path to working in Korea")}"><button type="button" class="sx-l-entry-btn" id="cl-entry" data-action="ladderOpen"><span><b>${L9("일자리까지 남은 칸 · 내 기록 한 장", "Path to working in Korea · My one-page record")}</b><small>${L9("로그인 없이 남은 칸을 보고 회사에 보일 한 장을 만들어요.", "See what is left and make a page for employers. No sign-in needed.")}</small></span><span class="sx-go" aria-hidden="true">${GO8}</span></button></section>`;
@@ -14587,39 +16075,40 @@ var svg11 = (p) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" s
 var GO9 = svg11('<path d="M4 10h11.5M11 5.5 15.5 10 11 14.5"/>');
 var BACK11 = svg11('<path d="M12.5 4.5 7 10l5.5 5.5"/>');
 var NEXT2 = svg11('<path d="M7.5 4.5 13 10l-5.5 5.5"/>');
-var STATUS = { ok: ["맞음", "Met"], lack: ["부족", "Short"], check: ["확인 필요", "To check"] };
-var KEY_NAME = { education: ["학력", "Education"], grade: ["성적", "Grades"], topik: ["한국어", "Korean"], finance: ["재정", "Funds"] };
-var EDU = { graduated: ["고등학교 졸업", "Finished high school"], expected: ["졸업 예정", "Graduating soon"], none: ["아직 아님", "Not yet"] };
-var LEVEL = { language: ["어학 과정", "Language program"], undergraduate: ["학부", "Undergraduate"] };
+var STATUS = { ok: ["맞음", "Met", "Тэнцсэн"], lack: ["부족", "Short", "Дутуу"], check: ["확인 필요", "To check", "Шалгах"] };
+var KEY_NAME = { education: ["학력", "Education", "Боловсрол"], grade: ["성적", "Grades", "Дүн"], topik: ["한국어", "Korean", "Солонгос хэл"], finance: ["재정", "Funds", "Санхүү"] };
+var EDU = { graduated: ["고등학교 졸업", "Finished high school", "Ахлах сургууль төгссөн"], expected: ["졸업 예정", "Graduating soon", "Төгсөх гэж байгаа"], none: ["아직 아님", "Not yet", "Хараахан үгүй"] };
+var LEVEL = { language: ["어학 과정", "Language program", "Хэлний бэлтгэл"], undergraduate: ["학부", "Undergraduate", "Бакалавр"] };
 function ctx5(view) {
   const now = view.now || /* @__PURE__ */ new Date();
-  const en = view.lang === "en";
-  const L9 = (ko, e) => en ? e : ko;
-  const pick2 = (o) => o ? en ? o.en : o.ko : "";
-  const pair2 = (a) => en ? a[1] : a[0];
+  const mn = view.lang === "mn";
+  const en = view.lang !== "ko" && !!view.lang;
+  const L9 = (ko, e, m) => mn ? m ?? e : en ? e : ko;
+  const pick2 = (o) => o ? mn ? o.mn ?? o.en : en ? o.en : o.ko : "";
+  const pair2 = (a) => mn ? a[2] ?? a[1] : en ? a[1] : a[0];
   const won2 = (n) => en ? `₩${n.toLocaleString("en-US")}` : n < 1e4 ? `${n.toLocaleString("ko-KR")}원` : n % 1e4 === 0 ? `${(n / 1e4).toLocaleString("ko-KR")}만 원` : `${Math.floor(n / 1e4).toLocaleString("ko-KR")}만 ${(n % 1e4).toLocaleString("ko-KR")}원`;
   const rate = mntRateAt(view.mntRate === void 0 ? MNT_RATE : view.mntRate, now);
   const mnt = (n) => {
     const v = wonToMnt(n, rate);
     if (!v || v < 0) return "";
     const man = Math.round(v / 1e4);
-    return en ? `≈ ₮${(man * 1e4).toLocaleString("en-US")}` : `약 ${man.toLocaleString("ko-KR")}만 투그릭`;
+    return mn ? `≈ ${(man * 1e4).toLocaleString("en-US")} ₮` : en ? `≈ ₮${(man * 1e4).toLocaleString("en-US")}` : `약 ${man.toLocaleString("ko-KR")}만 투그릭`;
   };
-  const topik = (n) => n === null || n === void 0 ? L9("아직 안 넣음", "Not entered") : n === 0 ? L9("성적 없음", "No score yet") : L9(`TOPIK ${n}급`, `TOPIK level ${n}`);
+  const topik = (n) => n === null || n === void 0 ? L9("아직 안 넣음", "Not entered", "Оруулаагүй") : n === 0 ? L9("성적 없음", "No score yet", "Оноогүй") : L9(`TOPIK ${n}급`, `TOPIK level ${n}`, `TOPIK ${n}-р түвшин`);
   const programs = view.programs || PROGRAMS;
   const rules = view.rules || rulesAt(RULES, now);
   const profile2 = view.profile;
   const allExample = programs.length > 0 && programs.every((p) => p.example);
   const anyPartner = programs.some((p) => p.partner === true);
-  const fitText = (n) => allExample ? L9(`개의 예시 과정이 지금 조건에 맞아요 (예시 ${programs.length}개 중)`, `of ${programs.length} example programs fit your conditions`) : L9("개 과정이 지금 조건에 맞아요", n === 1 ? "program fits your conditions" : "programs fit your conditions");
+  const fitText = (n) => allExample ? L9(`개의 예시 과정이 지금 조건에 맞아요 (예시 ${programs.length}개 중)`, `of ${programs.length} example programs fit your conditions`, `жишээ хөтөлбөр таны нөхцөлд тохирч байна (${programs.length}-аас)`) : L9("개 과정이 지금 조건에 맞아요", n === 1 ? "program fits your conditions" : "programs fit your conditions", "хөтөлбөр таны нөхцөлд тохирч байна");
   const needs = countNeeds(programs);
-  const needWord = needs.length === 2 ? L9("성적과 한국어를", "your grades and Korean level") : needs[0] === "gradePct" ? L9("성적을", "your grades") : L9("한국어 급수를", "your Korean level");
+  const needWord = needs.length === 2 ? L9("성적과 한국어를", "your grades and Korean level", "дүн болон солонгос хэлний түвшнээ") : needs[0] === "gradePct" ? L9("성적을", "your grades", "дүнгээ") : L9("한국어 급수를", "your Korean level", "солонгос хэлний түвшнээ");
   const MON4 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const md = (d) => {
     const [, m, day] = d.split("-").map(Number);
-    return L9(`${m}월 ${day}일`, `${MON4[m - 1]} ${day}`);
+    return L9(`${m}월 ${day}일`, `${MON4[m - 1]} ${day}`, `${m}-р сарын ${day}`);
   };
-  return { now, en, L: L9, pick: pick2, pair: pair2, won: won2, rate, mnt, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
+  return { now, en, mn, L: L9, pick: pick2, pair: pair2, won: won2, rate, mnt, topik, programs, rules, profile: profile2, allExample, anyPartner, fitText, needs, needWord, md };
 }
 var mntNote = (T2) => T2.rate ? `<p class="sx-fine" data-mnt-rate="${esc17(T2.rate.rateDate)}">${T2.L(`투그릭은 몽골은행 공식 환율(${T2.md(T2.rate.rateDate)}, 1원에 ${T2.rate.perWon.toFixed(2)}투그릭)로 셈한 대략의 금액이에요. 환율은 날마다 바뀌니, 잔고를 준비할 때는 은행에 그날 금액을 물어보세요.`, `Tugrik amounts are approximate, using the Bank of Mongolia official rate (${T2.md(T2.rate.rateDate)}, ₮${T2.rate.perWon.toFixed(2)} per won). Rates change every day, so ask your bank for that day’s amount when you prepare your balance.`)} <a href="${esc17(T2.rate.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(T2.rate.source.title))}${newTab5(T2)}</a></p>` : "";
 var tag3 = (status, T2) => `<span class="sx-tag is-${status}">${T2.pair(STATUS[status])}</span>`;
@@ -14649,13 +16138,15 @@ var opensLong = (p, T2) => {
 var costLabel = (c, T2) => c.missing.length ? T2.L("확인된 비용의 합", "Confirmed costs") : T2.L("내가 낼 돈", "What you pay");
 var needKorean = (p, T2) => p.requires.topik ? T2.L(`${p.requires.topik}급`, `Level ${p.requires.topik}`) : T2.L("없어도 됨", "None");
 function needText(item4, T2) {
-  if (item4.key === "education") return T2.L("고등학교 졸업", "High school graduation");
-  if (item4.key === "grade") return item4.need === 0 ? T2.L("조건 없음", "No requirement") : T2.L(`평균 ${item4.need}% 이상`, `Average ${item4.need}% or higher`);
-  if (item4.key === "topik") return item4.need === 0 ? T2.L("없어도 됨", "Not required") : T2.L(`TOPIK ${item4.need}급 이상`, `TOPIK level ${item4.need} or higher`);
-  return item4.need === null ? T2.L("기준 확인 필요", "Requirement to be checked") : T2.L(`은행 잔고 ${T2.won(item4.need)}`, `Bank balance of ${T2.won(item4.need)}`);
+  if (item4.key === "education") {
+    return item4.need === "highschool-graduated" ? T2.L("고등학교 졸업(졸업예정 제외)", "High school graduation (expected not accepted)", "Ахлах сургууль төгссөн (төгсөх анги хамаарахгүй)") : T2.L("고등학교 졸업", "High school graduation", "Ахлах сургууль төгссөн");
+  }
+  if (item4.key === "grade") return item4.need === 0 ? T2.L("조건 없음", "No requirement", "Шаардлагагүй") : T2.L(`평균 ${item4.need}% 이상`, `Average ${item4.need}% or higher`, `Дундаж ${item4.need}% ба түүнээс дээш`);
+  if (item4.key === "topik") return item4.need === 0 ? T2.L("없어도 됨", "Not required", "Шаардлагагүй") : T2.L(`TOPIK ${item4.need}급 이상`, `TOPIK level ${item4.need} or higher`, `TOPIK ${item4.need}-р түвшин ба дээш`);
+  return item4.need === null ? T2.L("기준 확인 필요", "Requirement to be checked", "Шалгах шаардлагатай") : T2.L(`은행 잔고 ${T2.won(item4.need)}`, `Bank balance of ${T2.won(item4.need)}`, `Банкны үлдэгдэл ${T2.won(item4.need)}`);
 }
 function mineText(item4, T2) {
-  const none = T2.L("아직 안 넣음", "Not entered");
+  const none = T2.L("아직 안 넣음", "Not entered", "Оруулаагүй");
   if (item4.key === "education") return item4.mine ? T2.pair(EDU[item4.mine]) : none;
   if (item4.key === "grade") return item4.mine === null ? none : `${item4.mine}%`;
   if (item4.key === "topik") return T2.topik(item4.mine);
@@ -14687,7 +16178,8 @@ var MARK = {
   lack: mark('<path d="M4.9 8h6.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),
   check: mark('<path d="M6.3 6.4a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="11.7" r="1" fill="#fff"/>')
 };
-function financeMore(i, T2, visa) {
+function financeMore(i, T2, program) {
+  const visa = program.visa;
   const waiver = announcedRules(T2.rules, "finance-waiver")[0];
   const enter = i.mine === null ? `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("준비한 돈 넣기", "Enter my funds")}${NEXT2}</button>` : "";
   let note = "";
@@ -14696,7 +16188,8 @@ function financeMore(i, T2, visa) {
   } else if (i.status === "lack") note = `<p class="sx-note">${T2.L(`${T2.won(i.gap)}이 더 필요해요.`, `${T2.won(i.gap)} more is needed.`)}</p>`;
   const plan = waiver ? `<p class="sx-note plan"><b>${T2.L("계획 발표", "Announced plan")}</b> ${T2.L(`TOPIK ${waiver.topik}급이 있으면 이 증명을 면제하는 계획이 ${waiver.basis}에 발표됐어요. 시작하는 날은 아직 정해지지 않았어요.`, `A plan to waive this proof for TOPIK level ${waiver.topik} was announced on ${waiver.basis}. No start date has been set.`)} <a href="${esc17(waiver.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(waiver.source.title))}${newTab5(T2)}</a></p>` : "";
   const proof = proofRule(T2.rules, visa);
-  const how = proof ? `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc17(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(proof.source.title))}${newTab5(T2)}</a></p>` : "";
+  const topExempt = program.accreditation?.status === "top" && !accreditationStale(program.accreditation, T2.now);
+  const how = !proof ? "" : topExempt ? `<p class="sx-note">${T2.L(`우수 인증 대학(${program.accreditation.round}년 평가)이라 몽골 KVAC 비자 신청 때는 예치증명서를 내지 않아요. 대학 원서나 합격 단계에 내는 은행잔고증명서의 기준은 서류 화면에서 확인하세요.`, `Top-certified (${program.accreditation.round} review): KVAC Mongolia waives the visa deposit certificate. Check the Documents screen for the bank balance certificate submitted to the university.`, `${program.accreditation.round} оны шилдэг магадлан итгэмжлэлтэй их сургууль тул Монгол дахь KVAC-д виз мэдүүлэхэд хадгаламжийн баримт өгөхгүй. Их сургуульд өгөх банкны үлдэгдлийн тодорхойлолтын нөхцөлийг Баримт хэсгээс шалгаарай.`)} <a href="${esc17(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(proof.source.title))}${newTab5(T2)}</a></p>` : `<p class="sx-note">${T2.L(`몽골에서 신청할 때는 본인이나 부모의 몽골 은행 잔고 증명서를 비자 신청일 기준 ${proof.issuedWithinDays}일 안에 발급받아 내고, 이 금액을 ${proof.heldDays}일 이상 유지해야 해요.`, `When applying in Mongolia, submit a balance certificate from your own or a parent’s Mongolian bank account issued within ${proof.issuedWithinDays} days of the visa application, and keep this amount for at least ${proof.heldDays} days.`)} <a href="${esc17(proof.source.url)}" target="_blank" rel="noopener noreferrer">${esc17(T2.pick(proof.source.title))}${newTab5(T2)}</a></p>`;
   return enter + note + (i.rule ? sourceLine(i.rule, T2) : "") + how + plan;
 }
 function renderUnivDetail(view) {
@@ -14706,7 +16199,7 @@ function renderUnivDetail(view) {
   const m = matchProgram(profile2, p, T2.rules), c = programCost(profile2, p), on = profile2.compare.includes(p.id), full = profile2.compare.length >= MAX_COMPARE && !on;
   const items = m.items.map((i) => {
     let more = "";
-    if (i.key === "finance") more = financeMore(i, T2, p.visa);
+    if (i.key === "finance") more = financeMore(i, T2, p);
     else if (i.status === "check") more = `<button type="button" class="sx-link" data-action="nav" data-page="cond">${T2.L("내 조건에 넣기", "Enter it in my conditions")}${NEXT2}</button>`;
     else if (i.key === "topik" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}급을 더 올리면 맞아요.`, `${i.gap} more level${i.gap === 1 ? "" : "s"} to meet this.`)}</p>`;
     else if (i.key === "grade" && i.status === "lack") more = `<p class="sx-note">${T2.L(`${i.gap}%가 모자라요.`, `${i.gap}% short.`)}</p>`;
@@ -14769,7 +16262,7 @@ ${row3(`<span class="sr-only">${T2.L("비교에서 빼기", "Remove from compare
 <p class="sx-fine">${anyMissing ? T2.L("「확인된 비용의 합」은 연간 금액을 알 수 있는 비용만 더하고 현재 급수의 장학금을 뺀 값이에요. 빠진 비용이 과정마다 다르므로 합계만 보지 말고 항목마다 비교해 보세요.", "“Confirmed costs” adds only the yearly costs that are known and subtracts the scholarship at your current level. Missing costs differ by program, so compare row by row rather than by the total alone.") : T2.L("「내가 낼 돈」은 현재 내 한국어 급수의 장학금을 뺀 값이에요.", "“What you pay” subtracts the scholarship for your current Korean level.")}${list.some((p) => p.example) ? ` ${T2.L("예시 과정의 금액은 실제 대학의 금액이 아니에요.", "Amounts for example programs are not from a real university.")}` : ""}</p>${mntNote(T2)}${promise2(T2)}</div>`;
 }
 function condHint(lang2, key, error) {
-  const en = lang2 === "en", max = key === "gradePct" ? GRADE_MAX : FUNDS_MAX_MAN;
+  const en = lang2 !== "ko" && !!lang2, max = key === "gradePct" ? GRADE_MAX : FUNDS_MAX_MAN;
   if (error) return en ? `Enter a whole number from 0 to ${max.toLocaleString("en-US")}.` : `0부터 ${max.toLocaleString("ko-KR")}까지 소수점 없는 숫자로 적어 주세요.`;
   if (key === "gradePct") return en ? "Your average on a 100-point scale, rounded. Example: 82" : "100점 만점으로 바꾼 평균을 반올림해 적어요. 예: 82";
   return en ? "Money you can show as a bank balance, in units of ₩10,000. Example: 1600" : "잔고 증명에 쓸 수 있는 돈을 만 원 단위로 적어요. 예: 1600";
@@ -14819,587 +16312,41 @@ ${field2("sx-funds", "fundsWon", T2.L("준비한 돈", "Funds prepared"), T2.L("
 ${promise2(T2)}</div>`;
 }
 
-// experiences/path-app/home-feed.mjs
-var LEVEL_NAME = Object.freeze({
-  undergraduate: Object.freeze({ ko: "학부 신입학", en: "Undergraduate admission" }),
-  language: Object.freeze({ ko: "한국어 과정", en: "Korean language program" })
-});
-var split2 = (text2, pattern, rest) => {
-  const m = pattern.exec(text2);
-  return m ? [m[1], m[2] || rest] : [text2, rest];
-};
-function splitProgramName(program) {
-  const level2 = LEVEL_NAME[program.level];
-  const [uniKo2, nameKo] = split2(program.name.ko, /^(\S+대학교)\s*(.*)$/u, level2.ko);
-  const [uniEn, nameEn] = split2(program.name.en, /^(.+? University)(?!\s+[Oo][Ff]\b)\s*(.*)$/u, level2.en);
-  return { uni: { ko: uniKo2, en: uniEn }, name: { ko: nameKo, en: nameEn } };
-}
-function firstTermFee(program) {
-  if (Array.isArray(program.tuitionBySemester)) return Number.isFinite(program.tuitionBySemester[0]) ? program.tuitionBySemester[0] : null;
-  const terms2 = program.semestersPerYear, tuition = program.costs?.tuition;
-  return Number.isInteger(terms2) && terms2 > 0 && Number.isFinite(tuition) ? Math.round(tuition / terms2) : null;
-}
-function applyRoundsOf(program) {
-  const rounds = Array.isArray(program.applyRounds) ? program.applyRounds : [[program.applyOpens ?? null, program.applyCloses ?? null]];
-  return rounds.some(([opens2, closes]) => opens2 || closes) ? rounds.map(([opens2, closes]) => [opens2 ?? null, closes ?? null]) : [];
-}
-
-// experiences/path-app/view-text.mjs
-var VIEW_TEXT = Object.freeze({
-  // ── 틀: 머리줄, 메뉴, 더 보기 시트 ──
-  "nav.label": ["PATH 메뉴", "PATH menu"],
-  "nav.today": ["내 길", "My path"],
-  "nav.univ": ["대학", "Schools"],
-  "nav.path": ["서류", "Documents"],
-  "nav.practice": ["연습", "Practice"],
-  "nav.arrival": ["정착", "Settling in"],
-  "nav.explore": ["일자리", "Jobs"],
-  "nav.ask": ["물어보기", "Ask"],
-  "nav.more": ["더 보기", "More"],
-  "nav.news": ["소식", "News"],
-  "nav.me": ["내 정보", "Profile"],
-  "bar.home": ["SYNK PATH, 내 길로 가기", "SYNK PATH, go to My path"],
-  "bar.find": ["찾기", "Search"],
-  "bar.skip": ["본문으로 건너뛰기", "Skip to main content"],
-  "more.topik": ["한국어", "Korean"],
-  "more.edu": ["학력", "Education"],
-  "more.unset": ["아직 안 넣음", "Not added yet"],
-  "more.noTopik": ["급수 없음", "No TOPIK level"],
-  "more.change": ["내 조건 바꾸기", "Edit my details"],
-  "more.store": ["지금은 임시로 저장돼요. 로그인하면 다른 기기에서도 볼 수 있어요.", "Saved temporarily for now. Sign in to continue on your other devices."],
-  "fold.open": ["펼치기", "Show"],
-  "fold.close": ["접기", "Hide"],
-  "close": ["닫기", "Close"],
-  // ── 첫 화면: 목표 세 줄 가운데 하나를 누르면 바로 들어간다 ──
-  "ob.capTitle": ["한국 유학부터 첫 출근까지", "From studying in Korea to your first day at work"],
-  "ob.capSub": ["지금 할 일을 한 걸음씩 짚어 드려요.", "See what to do next, one step at a time."],
-  "ob.lead": ["하나를 누르면 바로 시작해요. 나중에 바꿀 수 있어요.", "Tap one to start right away. You can change it later."],
-  "ob.study": ["한국 유학을 준비하고 있어요", "I want to study in Korea"],
-  "ob.studySub": ["내 급수에 맞는 대학, 원서 마감, 낼 서류", "Schools for your TOPIK level, deadlines and documents"],
-  "ob.student": ["한국에서 공부하고 있어요", "I am studying in Korea now"],
-  "ob.studentSub": ["도착한 뒤 90일 동안 할 일, 체류 기한, 아르바이트", "Your first 90 days, visa dates and part-time work"],
-  "ob.job": ["한국에서 일하고 싶어요", "I want to work in Korea"],
-  "ob.jobSub": ["회사가 올린 공고, 일터에서 쓰는 한국어 연습", "Postings from companies and Korean practice for work"],
-  // ── 내 길: 다섯 걸음 ──
-  "road.label": ["한국 유학 다섯 걸음", "Five steps to Korea"],
-  "road.now": ["지금 단계", "You are here"],
-  "road.prev": ["앞 단계", "Earlier step"],
-  "road.next": ["다음 단계", "Coming up"],
-  "road.back": ["지금 단계로 돌아가기", "Back to your current step"],
-  "road.peek": ["이 단계 크게 보기", "View this step"],
-  "road.open": ["{step} 화면 열기", "Open {step}"],
-  "step.1": ["대학 고르기", "Choose a school"],
-  "step.2": ["원서와 서류", "Application documents"],
-  "step.3": ["입학 면접", "Admission interview"],
-  "step.3r": ["합격 발표", "Admission result"],
-  "step.4": ["도착 첫 72시간", "First 72 hours in Korea"],
-  "step.5": ["첫 출근", "First day at work"],
-  "step.1s": ["대학", "School"],
-  "step.2s": ["서류", "Documents"],
-  "step.3s": ["면접", "Interview"],
-  "step.3rs": ["발표", "Result"],
-  "step.4s": ["도착", "Arrival"],
-  "step.5s": ["출근", "Work"],
-  "s1.none": ["한국어 급수를 고르면 급수에 맞는 과정을 바로 보여 드려요.", "Choose your TOPIK level to see programs that fit your level."],
-  "s1.have": ["{p|을} 골랐어요. {term|이에요}.", "You chose {p}, {term}."],
-  "s2.before": ["원서 접수는 {range}예요. 그 전에 서류를 다 챙겨 두면 첫날 바로 낼 수 있어요.", "Applications are open {range}. Get your documents ready early so you can apply on day one."],
-  "s2.open": ["원서 접수 중이에요. {date}까지 내야 해요.", "Applications are open now. Apply by {date}."],
-  "s2.none": ["원서와 함께 낼 서류를 미리 챙겨 둬요.", "Gather the documents you need for your application."],
-  "s3.interview": ["{date}에 면접을 봐요.", "The interview is on {date}."],
-  "s3.result": ["{date}에 결과가 나오고 {pay}까지 등록금을 내야 해요.", "Results come out on {date}. Tuition is due by {pay}."],
-  "s3.resultOnly": ["{date}에 결과가 나와요.", "Results come out on {date}."],
-  "s3.none": ["면접과 합격 발표 날짜는 대학이 알려 줘요.", "The school will share the interview and result dates."],
-  "s3.noneR": ["합격 발표 날짜는 대학이 알려 줘요.", "The school will share the result date."],
-  "s4.text": ["도착하고 3일 안에 할 일이 {n}가지예요. 유심과 교통카드, 숙소 확인서와 긴급번호부터 챙겨요.", "There are {n} things to do in your first three days. Start with a SIM card, a transit card, proof of where you live and emergency numbers."],
-  "s5.student": ["아르바이트를 시작하기 전에 시간제 취업 허가를 받아야 해요.", "You need a part-time work permit before you start a part-time job."],
-  "s5.job": ["회사가 직접 올린 공고를 보고, 일터에서 쓰는 한국어를 미리 말해 봐요.", "See postings straight from companies and practice the Korean you will need at work."],
-  "go.univ": ["대학과 과정 보기", "See schools and programs"],
-  "go.path": ["서류 챙기러 가기", "Go to my documents"],
-  "go.practice": ["면접 연습하러 가기", "Practice the interview"],
-  "go.arrival": ["도착한 뒤 할 일 보기", "See what to do after you arrive"],
-  "go.explore": ["일자리 보기", "See jobs"],
-  "go.prepare": ["준비 일정 모두 보기", "See the full schedule"],
-  // 유학 준비, 과정 있음
-  "today.mine": ["내가 고른 과정", "My program"],
-  "today.applied": ["원서를 냈어요", "Applied"],
-  "today.days": ["일", "{n|day|days}"],
-  "docs.apply": ["원서와 함께 낼 서류", "Documents for your application"],
-  "docs.left": ["{n}개 가운데 {m}개 남았어요", "{m} of {n} left"],
-  "docs.all": ["다 챙겼어요", "All ready"],
-  "docs.got": ["챙긴 서류 {n}개", "{n} {n|document|documents} ready"],
-  "docs.see": ["서류 모두 보기", "See all documents"],
-  "after.h": ["원서를 낸 뒤", "After you apply"],
-  "after.src": ["{uni} 모집요강 기준", "Dates from the {uni} guide"],
-  "after.docs": ["서류 마감", "Document deadline"],
-  "after.interview": ["입학 면접", "Interview"],
-  "after.result": ["합격 발표", "Results"],
-  "after.pay": ["등록금 마감", "Tuition due"],
-  "after.letter": ["표준입학허가서", "Admission letter"],
-  "after.originals": ["원본 서류 마감", "Originals due"],
-  "after.start": ["수업 시작", "Classes start"],
-  "days.left": ["{n}일 남았어요", "{n} {n|day|days} left"],
-  "days.today": ["오늘이에요", "Today"],
-  "days.past": ["지남", "Passed"],
-  "news.h": ["새 소식", "Latest news"],
-  "news.src": ["공식 공지 내용이에요", "Based on official notices"],
-  "news.new": ["새 글", "New"],
-  "news.all": ["소식 모두 보기", "See all news"],
-  "checked": ["{date} 확인", "Checked {date}"],
-  "dock.ics": ["마감을 달력에 넣기", "Add the deadline to my calendar"],
-  "dock.guide": ["모집요강 원문", "Original guide"],
-  // 고른 과정의 접수가 끝남
-  "road.closed": ["이번 원서 접수는 끝났어요", "Applications for this intake have closed"],
-  "closed.sub": ["{date}에 끝났어요. 다음 모집은 대학 공지에서 확인해 주세요.", "Applications closed on {date}. See the school website for the next intake."],
-  "closed.open": ["접수 중이거나 곧 열리는 과정", "Programs open now or opening soon"],
-  // 목표를 정하지 않음
-  "where.cap": ["다섯 걸음 가운데 지금 어디인지 알려 주시면 그 걸음부터 열어 드려요.", "Tell us where you are and we will open My path at that step."],
-  "where.h": ["지금 어디쯤이세요?", "Where are you now?"],
-  "where.lead": ["하나를 누르면 그 걸음부터 보여 드려요.", "Tap one to start from that step."],
-  // 유학 준비, 과정 없음
-  "level.h": ["한국어 급수가 어떻게 되세요?", "What is your TOPIK level?"],
-  "level.help": ["한국어능력시험(TOPIK) 급수는 1급부터 6급까지 있고 6급이 가장 높아요.", "TOPIK levels run from 1 to 6. Level 6 is the highest."],
-  "level.group": ["내 한국어능력시험 급수", "My TOPIK level"],
-  "level.unknown": ["모름", "Not sure"],
-  "level.none": ["없음", "None"],
-  "level.n": ["{n}급", "Level {n}"],
-  "level.list": ["급수에 맞는 과정", "Programs that fit your level"],
-  "level.listAll": ["살펴볼 수 있는 과정", "Programs to explore"],
-  "level.pick": ["누르면 그 과정으로 준비를 시작해요", "Tap one to start preparing for it"],
-  "level.cond": ["내 조건 모두 넣기", "Add all my details"],
-  // 유학 중
-  "stay.askH": ["한국에 언제 도착하세요?", "When do you arrive in Korea?"],
-  "stay.askLead": ["날짜를 넣으면 도착한 뒤 90일 동안 할 일의 기한을 알려 드려요. 이미 도착했다면 도착한 날을 넣어 주세요.", "Enter the date to see the deadlines for your first 90 days. If you are already here, enter the day you arrived."],
-  "stay.next": ["가장 가까운 기한", "Your next deadline"],
-  "stay.until": ["{what}까지", "until {what}"],
-  "stay.by": ["{date}까지 해야 해요.", "Do this by {date}."],
-  "stay.clear": ["기한이 있는 일은 다 했어요", "Everything with a deadline is done"],
-  "stay.more": ["함께 챙길 날짜", "Other dates to watch"],
-  // 취업 준비
-  "work.h": ["회사가 새로 올린 공고", "New postings from companies"],
-  "work.lead": ["지원은 회사 채용 페이지에서 직접 해요.", "Apply directly on the company’s careers page."],
-  "work.count": ["공고 {n}건", "{n} {n|posting|postings}"],
-  "work.all": ["공고 모두 보기", "See all postings"],
-  "work.practice": ["일터에서 쓰는 한국어 연습", "Practice Korean for work"],
-  "work.practiceLead": ["장면 속 손님과 동료에게 소리 내어 말해 봐요.", "Speak out loud to the guests and coworkers in each scene."],
-  // ── 대학: 사진 글과 숫자 ──
-  "u.title": ["대학과 과정", "Schools and programs"],
-  "u.kindLang": ["어학 과정, {city}", "Korean language program, {city}"],
-  "u.kindUg": ["학부 과정, {city}", "Undergraduate program, {city}"],
-  "u.mineCity": ["내가 고른 과정, {city}", "My program, {city}"],
-  "fit.full": ["내 조건이 모두 맞아요.", "You meet all requirements."],
-  "fit.ok": ["한국어 급수와 학력이 맞아요.", "Your TOPIK level and education fit."],
-  "fit.noLevel": ["한국어 급수는 필요 없고, 학력이 맞아요.", "No TOPIK level is needed, and your education fits."],
-  "fit.unknown": ["조건을 넣으면 바로 맞춰 봐요.", "Add your details to see if you fit."],
-  "fit.miss": ["{what|이} 부족해요.", "Below required {what}."],
-  "fit.term": ["{term|이에요}.", "For the {term}."],
-  "stat.end": ["끝", "Closed"],
-  "stat.endSub": ["이번 접수", "This intake"],
-  "stat.until": ["{what}까지", "until {what}"],
-  "stat.close": ["원서 마감", "applications close"],
-  "stat.open": ["접수 시작", "applications open"],
-  "stat.closeN": ["{n}차 원서 마감", "round {n} closes"],
-  "stat.fee": ["한 학기 등록금", "Tuition per semester"],
-  "stat.level": ["한국어 급수", "TOPIK level"],
-  "stat.levelN": ["{n}급 이상", "TOPIK {n}+"],
-  "stat.levelNo": ["필요 없음", "Not required"],
-  "stat.noClose": ["요강에 마감일 없음", "No closing date in guide"],
-  // 급수 한 문장과 목록
-  "say.unset": ["아래에서 급수를 고르면 맞는 과정을 짚어 드려요.", "Pick a TOPIK level below to see programs that fit."],
-  "say.all": ["TOPIK {n}급이면 {all} 과정 모두 급수가 맞아요.", "TOPIK level {n} fits all {total} programs."],
-  "say.some": ["TOPIK {n}급이면 {all} 과정 가운데 {k} 곳은 급수가 맞아요.", "TOPIK level {n} fits {fit} of {total} programs."],
-  "say.none": ["TOPIK {n}급으로 지원할 수 있는 과정이 없어요.", "No program here accepts TOPIK level {n}."],
-  "say.noAll": ["{all} 과정 모두 급수가 필요 없어요.", "None of the {total} programs need a TOPIK level."],
-  "say.noSome": ["{all} 과정 가운데 {k} 곳은 급수가 필요 없어요.", "{fit} of {total} programs do not need a TOPIK level."],
-  "say.noNone": ["급수가 없으면 지원할 수 있는 과정이 없어요.", "Every program here needs a TOPIK level."],
-  "say.change": ["바꾸기", "Change"],
-  "list.mine": ["내가 고른 과정", "My program"],
-  "list.rest": ["다른 과정", "Other programs"],
-  "list.all": ["과정", "Programs"],
-  "list.fee": ["한 학기 등록금", "Tuition per semester"],
-  "list.due": ["원서 마감", "Deadline"],
-  "list.empty": ["지금 보여 드릴 과정이 없어요.", "There are no programs to show right now."],
-  "due.end": ["접수 끝", "Closed"],
-  // 좁은 마감 칸에서 「접수」와 「시작」 사이가 아니라 날짜 뒤에서 줄이 바뀌게 붙지 않는 빈칸을 둔다
-  "due.from": ["{date} 접수 시작", "Opens {date}"],
-  "due.today": ["오늘까지", "Today"],
-  "due.left": ["{n}일 남음", "{n} {n|day|days} left"],
-  "due.open": ["접수 중", "Open now"],
-  "due.check": ["일정 확인 필요", "Check dates"],
-  "due.close": ["{date} 마감", "Closes {date}"],
-  "row.need": ["TOPIK {n}급 이상 필요", "TOPIK level {n}+ needed"],
-  "row.needNo": ["급수 없어도 돼요", "No TOPIK needed"],
-  "row.lack": ["{what} 부족", "{what} not enough"],
-  // 위 두 줄(fit.miss, row.lack)의 {what}에 들어가는 말. 문구를 확정할 때 함께 보인 그대로다.
-  "lack.topik": ["한국어", "Korean level"],
-  "lack.education": ["학력", "education"],
-  "lack.grade": ["성적", "grades"],
-  "lack.finance": ["준비한 돈", "funds"],
-  "row.picked": ["비교에 넣음", "In comparison"],
-  // 펼친 자세히
-  "more.fit": ["내 조건과 맞춰 보기", "How you fit"],
-  "more.fitN": ["{n}가지 가운데 {k}가지 맞음", "{k} of {n} fit"],
-  "more.cost": ["한 해 비용", "Cost per year"],
-  "more.costSub": ["대학이 안내한 금액만 더했어요", "Includes only costs the university lists"],
-  "more.costSum": ["첫해 합계", "First-year total"],
-  "more.costNone": ["대학 안내 없음", "Not listed"],
-  // 비용 줄의 이름과 빠진 비용 한 줄은 지금 대학 자세히 화면(study-ui)의 글을 그대로 옮겼다. 새 겉이 그 화면을 대신한다.
-  "cost.tuition": ["등록금", "Tuition"],
-  "cost.tuitionLang": ["수업료", "Tuition"],
-  "cost.dorm": ["기숙사", "Dormitory"],
-  "cost.living": ["생활비", "Living costs"],
-  "cost.scholar": ["장학금", "Scholarship"],
-  "cost.missing": ["합계에는 {what|이} 빠져 있어요.", "The total does not include {what}."],
-  "cost.and": ["{a|과} {b}", "{a} or {b}"],
-  "cost.dormName": ["기숙사비", "dormitory fees"],
-  "cost.livingName": ["생활비", "living costs"],
-  "more.rounds": ["접수 일정", "Application dates"],
-  "more.round": ["{n}차 접수", "Round {n}"],
-  "more.roundOne": ["접수", "Applications"],
-  "more.roundEnd": ["끝남", "Closed"],
-  "more.sch": ["신입생 장학금", "Scholarships for new students"],
-  "more.schUnset": ["급수를 넣으면 내가 받을 금액을 짚어 드려요", "Add your TOPIK level to see yours"],
-  "more.schMine": ["내 급수에 맞는 줄이 굵게 보여요", "Your TOPIK level is shown in bold"],
-  "more.schNone": ["지금 급수로 받는 장학금은 없어요", "No scholarship for your TOPIK level"],
-  "sch.level": ["TOPIK {n}급 이상", "TOPIK level {n} or higher"],
-  "sch.all": ["신입생 모두", "All new students"],
-  "sch.off": ["첫 {n}학기 동안 {won}씩 덜 내요", "{won} off each of your first {n} semesters"],
-  "sch.offFirst": ["첫 학기 등록금에서 {won} 덜 내요", "{won} off your first semester"],
-  "more.full": ["과정 자세히 보기", "Full program details"],
-  "act.choose": ["이 과정으로 준비하기", "Prepare for this program"],
-  "act.ics": ["마감을 달력에 넣기", "Add the deadline to my calendar"],
-  "act.compare": ["비교에 넣기", "Add to comparison"],
-  "act.uncompare": ["비교에서 빼기", "Remove from comparison"],
-  "u.note1": ["대학이 공개한 모집 요강을 {date}에 확인했어요.", "From public university admission guides, checked on {date}."],
-  "u.note2": ["맞춰 본 결과는 참고용이에요. 입학은 대학이 정하고, 비자는 한국 대사관과 출입국사무소가 정해요.", "This check is for reference only. The university decides admission, and the Korean embassy and immigration office decide your visa."],
-  "u.photo": ["실제 캠퍼스 사진을 바탕으로 AI가 다시 그린 그림이에요.", "An AI image based on a real photo of the campus."],
-  "u.photoBy": ["원본 사진", "Original photo"],
-  // 비교
-  "cmp.title": ["과정 비교", "Compare programs"],
-  "cmp.n": ["고른 과정 {n}개", "{n} programs chosen"],
-  "cmp.cost": ["비용", "Cost"],
-  "cmp.need": ["조건", "Conditions"],
-  "cmp.when": ["일정", "Schedule"],
-  "cmp.sch": ["내 급수로 받는 장학금", "Scholarship at my level"],
-  "cmp.korean": ["한국어 급수", "TOPIK level"],
-  "cmp.fit": ["내 조건", "How I fit"],
-  "cmp.due": ["다음 마감", "Next deadline"],
-  "cmp.low": ["첫해에 가장 적게 드는 곳", "Lowest first-year cost"],
-  "cmp.lowFee": ["한 학기 등록금이 가장 적은 곳", "Lowest tuition per semester"],
-  "cmp.say": ["{p}보다 첫해에 {won} 덜 들어요.", "Costs {won} less than {p} in the first year."],
-  "cmp.sayFee": ["{p}보다 한 학기에 {won} 덜 들어요.", "Costs {won} less than {p} per semester."],
-  "cmp.lowKnown": ["생활비 빼고 가장 덜 드는 곳", "Lowest cost without living expenses"],
-  "cmp.sayKnown": ["생활비를 빼면 {p}보다 첫해에 {won} 덜 들어요.", "Costs {won} less than {p} in the first year, excluding living expenses."],
-  "cmp.same": ["{p|과} 비용이 같아요.", "Costs the same as {p}."],
-  "cmp.more": ["하나 더 고르면 비교할 수 있어요", "Add one more to compare"],
-  "cmp.ready": ["비교할 과정 {n}개", "{n} programs to compare"],
-  "cmp.clear": ["비우기", "Clear"],
-  "cmp.go": ["비교하기", "Compare"],
-  "cmp.back": ["목록으로", "Back to the list"],
-  "cmp.note": ["첫해 합계에는 대학이 안내한 금액만 더했어요. 가장 적은 금액은 굵게 보여요.", "The first-year total includes only costs the university lists. The lowest amount is in bold."],
-  // ── 서류 ──
-  "d.group": ["서류 묶음 {i}/{n}", "Set {i} of {n}"],
-  "d.apply": ["원서와 함께 낼 서류", "With your application"],
-  "d.admitted": ["합격 뒤에 낼 서류", "After you are admitted"],
-  "d.visa": ["비자 서류", "For your visa"],
-  "d.applyWhen": ["접수할 때 함께 내요", "Submit these when you apply"],
-  "d.admittedWhen": ["합격하면 더 내요", "Submit these once you are admitted"],
-  "d.visaWhen": ["비자를 신청할 때 내요", "Submit these when you apply for a visa"],
-  "d.count": ["{n}개", "{n}"],
-  "d.some": ["{n}개 가운데 {m}개 챙겼어요", "{m} of {n} ready"],
-  "d.unit": ["개", ""],
-  "d.leftWord": ["남았어요", "left"],
-  "d.only": ["해당하는 사람만 내는 서류가 {n}개 더 있어요.", "Some applicants need {n} more {n|document|documents}."],
-  "d.onlyH": ["해당하는 사람만", "For some applicants"],
-  "d.mark": ["챙겼어요", "Ready"],
-  "d.unmark": ["챙긴 표시 풀기", "Mark as not ready"],
-  "d.markLabel": ["{doc} 챙김 표시", "{doc} ready"],
-  "d.submit": ["내는 법", "Submit as"],
-  "d.note": ["알아 둘 것", "Good to know"],
-  "d.askWho": ["서류가 헷갈리면 {who}에 물어보세요.", "If a document is unclear, ask {who}."],
-  "d.mine": ["「챙겼어요」는 내가 해 둔 표시예요. 대학이나 한국비자신청센터가 확인한 것은 아니에요.", "“Ready” is your own note. The university and visa center have not checked it."],
-  "d.emptyCap": ["과정을 먼저 골라 주세요", "Choose a program first"],
-  "d.emptyK": ["아직 고른 과정이 없어요", "No program chosen yet"],
-  "d.emptyLead": ["과정을 고르면 원서와 함께 낼 서류, 합격 뒤에 낼 서류, 비자 서류를 나눠 보여 드려요.", "Choose a program to see documents you need when you apply, after admission, and for a visa."],
-  "d.visaHidden": ["비자 서류는 몽골 국적으로 몽골에서 신청할 때만 보여 드려요. 다른 나라라면 그 나라의 한국 대사관에서 확인해 주세요.", "We show visa documents only for Mongolian citizens who apply in Mongolia. For other countries, check with the Korean embassy there."],
-  "d.visaPick": ["국적과 신청하는 나라 고르기", "Choose nationality and country"],
-  // ── 연습 ──
-  "p.title": ["연습 장면", "Practice scenes"],
-  "p.lead": ["장면 속 상대에게 한국어로 소리 내어 말해 봐요", "Speak Korean out loud to the person in each scene"],
-  "p.qN": ["면접 질문", "Interview questions"],
-  "p.min": ["대략 걸리는 시간", "Estimated time"],
-  "p.clips": ["짧은 영상", "Video clips"],
-  "p.voice": ["소리 내어 말하기", "Speak out loud"],
-  "p.how": ["연습 방법", "How you practice"],
-  "p.unitQ": ["개", ""],
-  "p.unitMin": ["분", "min"],
-  "p.unitClip": ["편", ""],
-  "p.questions": ["{scene} 질문", "{scene} questions"],
-  "p.follow": ["답에 따라 이어지는 질문이 달라져요.", "Follow-up questions change with your answers."],
-  "p.done": ["다녀왔어요", "Done"],
-  "p.doneN": ["일터 {n}곳 가운데 {m}곳을 다녀왔어요.", "{m} of {n} workplaces done."],
-  "p.doneNote": ["다녀온 표시는 이 브라우저에만 남아요.", "This stays only in this browser."],
-  "p.phrase": ["일터에서 쓰는 표현 듣기", "Listen to workplace phrases"],
-  "p.interview": ["입학 면접", "Admission interview"],
-  "p.hotel": ["호텔 프런트", "Hotel front desk"],
-  "p.trade": ["무역 오피스", "Export trade office"],
-  "p.medical": ["병원 코디네이터", "Medical coordinator"],
-  "p.kbeauty": ["K뷰티 매장", "K Beauty store"],
-  "p.cafe": ["스페셜티 카페", "Specialty cafe"],
-  "p.startup": ["IT 스타트업", "IT startup office"],
-  "p.airport": ["인천공항 체크인", "Incheon Airport counter"],
-  "p.goInterview": ["면접 연습 시작하기", "Start interview practice"],
-  "p.goHotel": ["호텔 프런트 체험하기", "Try the front desk"],
-  "p.goTrade": ["무역 사무실 체험하기", "Try the trading office"],
-  "p.goMedical": ["국제진료실 체험하기", "Try the clinic"],
-  "p.goKbeauty": ["뷰티 매장 체험하기", "Try the beauty store"],
-  "p.goCafe": ["카페 체험하기", "Try the cafe"],
-  "p.goStartup": ["스타트업 체험하기", "Try the startup"],
-  "p.goAirport": ["공항 카운터 체험하기", "Try the check-in counter"],
-  "p.interviewDesc": ["실제 입학 면접 질문 여섯 가지를 면접관 앞에서 미리 연습해요.", "Rehearse six real admission interview questions in front of interviewers."],
-  "p.hotelDesc": ["서울 5성급 호텔 로비에서 손님 세 분을 직접 말로 응대해요.", "Greet three guests by voice in the lobby of a five-star Seoul hotel."],
-  "p.tradeDesc": ["서울 강남 무역 사무실에서 바이어 응대와 발주 업무를 연습해요.", "Handle buyers and purchase orders in a trading office in Gangnam, Seoul."],
-  "p.medicalDesc": ["서울 강남 국제진료실에서 외국인 환자 접수와 차트 확인, 통역 연결을 연습해요.", "Verify charts, calm upset patients and arrange interpretation at a Gangnam clinic."],
-  "p.kbeautyDesc": ["서울 성수 뷰티 매장에서 민감성 피부 상담과 면세 처리를 연습해요.", "Handle sensitive-skin ingredient checks and tax-free checkout in Seongsu."],
-  "p.cafeDesc": ["서울 연남동 카페에서 우유 알레르기 대처, 빠진 주문 처리, 원두 포장을 연습해요.", "Handle oat-milk allergy swaps, missing orders and bean pickups at a Seoul roastery."],
-  "p.startupDesc": ["서울 성수 스타트업에서 아침 회의와 출시 전 오류 대응, 시연 준비를 연습해요.", "Handle standup spec checks, pre-release bug fixes and demo prep at a Seongsu studio."],
-  "p.airportDesc": ["인천공항 체크인 카운터에서 보조배터리 분리 안내, 환승 문제 해결, VIP 수속을 연습해요.", "Handle power-bank checks, urgent transfer fixes and VIP boarding at Incheon Airport."],
-  // 입학 면접의 세 갈래. 한국어 이름과 첫 질문은 면접 연습 쪽(interview-shape의 TRACKS) 글 그대로이고 시험이 같은지 본다.
-  "iv.motive": ["지원한 이유", "Why you applied"],
-  "iv.study": ["공부할 계획", "Study plan"],
-  "iv.life": ["한국 생활", "Life in Korea"],
-  "iv.motiveQ": ["우리 학교에 지원한 이유를 말씀해 주세요.", "Tell us why you applied to our school."],
-  "iv.studyQ": ["입학하면 무엇을 어떻게 공부하고 싶습니까?", "What do you want to study once you start, and how?"],
-  "iv.lifeQ": ["한국에서 혼자 생활할 때 가장 신경 쓸 것은 무엇입니까?", "What will you focus on most while living on your own in Korea?"],
-  // ── 정착 ──
-  "a.over": ["도착과 정착", "Arriving and settling in"],
-  "a.title": ["도착한 뒤 할 일", "After you arrive"],
-  "a.n": ["이때 할 일이 {n}가지예요.", "There {n|is|are} {n} {n|thing|things} to do."],
-  "a.some": ["이때 할 일 {n}가지 가운데 {m}가지가 남았어요.", "{m} of {n} left to do."],
-  "a.done": ["다 했어요.", "All done."],
-  "a.count": ["{n}가지", "{n}"],
-  "a.left": ["{n}가지 가운데 {m}가지 남았어요", "{m} of {n} left"],
-  "a.on": ["{date} 도착 기준 기한이에요.", "Based on your arrival on {date}."],
-  "a.off": ["도착 날짜를 넣으면 도착한 날부터 세는 기한을 알려 드려요.", "Add your arrival date to see deadlines based on that date."],
-  "a.src": ["법무부 하이코리아 등 공식 안내 기준이에요", "From official guides such as HiKorea"],
-  "a.settle": ["체류 기간과 일하는 시간", "Stay dates and work hours"],
-  "a.settleSub": ["TOPIK 성적과 체류 기간이 끝나는 날, 아르바이트 시간을 챙겨요", "Track your part-time hours and when your TOPIK score and stay expire"],
-  // ── 일자리 ──
-  "j.over": ["일자리", "Jobs"],
-  "j.cap": ["회사가 직접 올린 공고만 모았어요", "Only postings directly from companies"],
-  "j.capSub": ["{who} 공식 채용 페이지에서 바로 지원해요.", "Apply on the official careers pages of {who}."],
-  "j.loading": ["공고를 불러오고 있어요", "Loading postings"],
-  "j.error": ["공고를 불러오지 못했어요", "We could not load postings right now"],
-  "j.errorSub": ["잠시 뒤에 다시 해 보세요.", "Please try again in a moment."],
-  "j.retry": ["다시 시도", "Try again"],
-  "j.at": ["마지막으로 확인한 때", "Last checked"],
-  "j.visa": ["비자 지원은 공고마다 달라요. 원문에서 꼭 확인하세요.", "Visa support varies by posting. Always check the original."],
-  "j.find": ["회사나 공고 이름으로 찾기", "Search by company or job title"],
-  "j.all": ["전체", "All"],
-  "j.saved": ["저장", "Saved"],
-  "j.noMatch": ["맞는 공고가 없어요. 다른 낱말로 찾아보세요.", "No postings match. Try another word."],
-  "j.name": ["원래 공고 이름", "Original title"],
-  "j.place": ["근무지", "Location"],
-  "j.placeMore": ["{place} 외 {n}곳", "{place} and {n} more"],
-  "j.edited": ["공고 수정", "Posting updated"],
-  "j.editedAt": ["{date} 수정", "updated {date}"],
-  "j.unknown": ["적혀 있지 않아요", "Not stated"],
-  "j.check": ["지원 전에 확인할 것", "Check before you apply"],
-  "j.checkText": ["외국인이 지원할 수 있는지, 비자를 도와주는지, 언제 마감하는지는 원문에서 확인하세요.", "Check the original posting for visa support, the deadline, and whether foreigners can apply."],
-  "j.open": ["원문 공고 열기", "Open the original posting"],
-  "j.openS": ["원문", "Original"],
-  "j.save": ["저장", "Save"],
-  "j.savedOn": ["저장했어요", "Saved"],
-  "j.prepare": ["지원 글 쓰기", "Write my application"],
-  "j.practice": ["연습용 예시로 써 보기", "Try with a practice example"],
-  // ── 물어보기: 모집 요강에서 바로 찾기(AI를 부르지 않는다) ──
-  "q.cap": ["공식 자료에서 근거를 찾아요", "Answers backed by official guides"],
-  "q.capSub": ["찾은 문장마다 공식 원문을 달아요.", "Every line links to its official source."],
-  "q.h": ["공식 자료에서 찾기", "Search the guides"],
-  "q.lead": ["로그인 없이 한국어, 영어, 몽골어로 물어보세요. 쓴 글은 밖으로 보내지 않아요.", "Ask in Korean, English or Mongolian, no sign-in needed. What you type is not sent anywhere."],
-  "q.place": ["궁금한 것을 써 보세요", "Type your question"],
-  "q.label": ["질문", "Question"],
-  "q.send": ["찾기", "Search"],
-  "q.ex1": ["{p|은} 한국어 몇 급이 필요해요?", "What TOPIK level does {p} need?"],
-  "q.ex2": ["잔고 증명은 얼마나 있어야 해요?", "How much do I need in my bank account?"],
-  "q.ex3": ["졸업증명서에 아포스티유가 필요해요?", "Does my graduation certificate need an apostille?"],
-  "q.ex4": ["외국에 있으면 면접은 어떻게 봐요?", "How do I take the interview from abroad?"],
-  "q.inGuide": ["모집 요강에 이렇게 적혀 있어요", "The admissions guide says"],
-  "q.inNotice": ["공식 안내에 이렇게 적혀 있어요", "The official guide says"],
-  "q.none": ["공식 자료에서 답이 되는 문장을 찾지 못했어요. 대학 이름이나 서류 이름을 넣어 다시 찾아보세요.", "We could not find a line that answers this. Try adding a school or document name."],
-  "q.more": ["다른 근거 {n}개 더 보기", "See {n} more {n|source|sources}"],
-  "q.topik": ["TOPIK은 한국어능력시험이에요. 6급이 가장 높아요.", "TOPIK is the Test of Proficiency in Korean. Level 6 is the highest."],
-  "q.official": ["공식 원문", "Official source"],
-  "q.inApp": ["PATH에서 보기", "See in PATH"],
-  "q.promise": ["입학과 비자는 대학과 정부 기관이 정해요.", "Universities and governments decide admission and visas."],
-  "q.asked": ["이 탭에서 물어본 것", "Asked in this tab"],
-  "q.count": ["근거 {n}개", "{n} {n|source|sources}"],
-  "q.ai": ["더 자세한 답은 아래에서 AI에게 물어보세요.", "For a fuller answer, ask the AI below."],
-  // ── 되돌리기 알림 ──
-  "t.ready": ["{doc|을} 챙겼어요", "{doc} is ready"],
-  "t.readyLeft": ["{doc|을} 챙겼어요. {n}개 남았어요", "{doc} is ready. {n} left"],
-  "t.readyAll": ["원서와 함께 낼 서류를 다 챙겼어요", "All your application documents are ready"],
-  "t.unready": ["{doc|을} 남은 서류로 돌렸어요", "{doc} is back on your list"],
-  "t.applied": ["원서를 냈다고 표시했어요", "Marked as applied"],
-  "t.unapplied": ["원서를 냈다는 표시를 지웠어요", "Unmarked as applied"],
-  "t.choose": ["내 길을 {p|으로} 바꿨어요", "Set your path to {p}"],
-  "t.unchoose": ["{p} 준비를 멈췄어요", "Stopped preparing for {p}"],
-  "t.level": ["한국어 급수를 {v|으로} 했어요", "Set your TOPIK level to {v}"],
-  "t.levelOff": ["한국어 급수를 지웠어요", "Cleared your TOPIK level"],
-  "t.cond": ["내 조건을 바꿨어요", "Updated your conditions"],
-  "t.compareOn": ["{p|을} 비교에 넣었어요", "Added {p} to your comparison"],
-  "t.compareOff": ["{p|을} 비교에서 뺐어요", "Removed {p} from your comparison"],
-  "t.compareFull": ["비교는 세 과정까지예요. 하나를 빼고 넣어 주세요", "You can compare 3 programs. Remove one first"],
-  "t.compareClear": ["비교할 과정을 비웠어요", "Cleared your comparison"],
-  "t.jobOn": ["공고를 저장했어요", "Posting saved"],
-  "t.jobOff": ["저장한 공고에서 뺐어요", "Removed from saved postings"],
-  "t.ics": ["{what} 날짜를 달력 파일로 받았어요", "Saved a calendar file for {what}"],
-  "t.copied": ["링크를 복사했어요", "Link copied"],
-  "t.undo": ["되돌리기", "Undo"],
-  "t.undone": ["되돌렸어요", "Undone"],
-  "t.undoStale": ["그사이 내용이 바뀌어서 되돌리지 않았어요", "It changed in the meantime, so nothing was undone"],
-  "t.undoBlocked": ["지금은 저장할 수 없어서 되돌리지 못했어요", "We cannot save right now, so nothing was undone"],
-  "t.storeFail": ["이 기기에 저장하지 못했어요. 이 탭을 닫으면 고른 것이 사라져요.", "We could not save on this device. Your choices will be lost when you close this tab."],
-  // ── 찾기 창, 오른쪽 클릭 메뉴, 단축키 ──
-  "find.title": ["찾기", "Search"],
-  "find.place": ["대학, 서류, 할 일 찾기", "Search schools, documents and tasks"],
-  "find.none": ["찾은 결과가 없어요. 대학이나 서류 이름으로 찾아보세요.", "No results. Try a school or document name."],
-  "find.pick": ["고르기", "Select"],
-  "find.open": ["열기", "Open"],
-  "find.ask": ["「{q}」 물어보기", "Ask “{q}”"],
-  "find.gScreen": ["화면", "Screens"],
-  "find.gUniv": ["대학과 과정", "Schools and programs"],
-  "find.gDoc": ["서류", "Documents"],
-  "find.gScene": ["연습", "Practice"],
-  "find.gTask": ["도착과 정착", "Settling in"],
-  "find.gNews": ["소식", "News"],
-  "find.gJob": ["일자리", "Jobs"],
-  "find.gGuide": ["모집 요강", "Admissions guides"],
-  "menu.label": ["이 항목 메뉴", "Item actions"],
-  "menu.detail": ["자세히 보기", "Show details"],
-  "menu.less": ["간단히 보기", "Hide details"],
-  "menu.source": ["공식 자료 열기", "Open official source"],
-  "menu.copy": ["링크 복사", "Copy link"],
-  "keys.title": ["단축키", "Keyboard shortcuts"],
-  "keys.screens": ["화면 바꾸기(내 길부터 물어보기까지)", "Switch screens, from My path to Ask"],
-  "keys.rows": ["목록 위아래로 이동하기", "Move up and down the list"],
-  "keys.mark": ["챙김, 비교, 저장 표시하거나 풀기", "Mark ready, compare, save or clear"],
-  "keys.enter": ["상세 내용 열고 닫기", "See or hide details"],
-  "keys.side": ["걸음, 묶음, 과정, 장면 넘기기", "Go to the next step, set, program or scene"],
-  "keys.undo": ["방금 한 일 되돌리기", "Undo the last action"],
-  "keys.find": ["찾기", "Search"],
-  "keys.esc": ["닫거나 지금 단계로 돌아오기", "Close or go back to your current step"],
-  "keys.off": ["한 글자 단축키 끄기", "Turn off single-key shortcuts"],
-  "keys.on": ["한 글자 단축키 켜기", "Turn on single-key shortcuts"],
-  // ── 깊은 화면의 사진 글 ──
-  "deep.prepare": ["준비 일정", "Schedule"],
-  "deep.cond": ["내 조건", "My conditions"],
-  "deep.translate": ["번역 초안", "Translation draft"],
-  "deep.doccheck": ["서류 점검", "Document check"],
-  "deep.settle": ["내 날짜", "My dates"],
-  "deep.care": ["주간 안부", "Weekly check-in"],
-  "deep.detail": ["공고 자세히", "Posting details"],
-  "deep.editor": ["지원 글 쓰기", "Write my application"],
-  "deep.ladder": ["일자리까지 남은 칸", "Your path to working in Korea"],
-  "deep.askBrief": ["사람에게 연결", "Connect to a person"],
-  "deep.help": ["도움 받기", "Get help"],
-  "deep.studyConsent": ["계정에 저장", "Save to account"],
-  // ── 내 정보 ──
-  "me.where": ["지금 있는 곳", "Where you are now"],
-  "me.goal": ["내 목표", "My goal"],
-  "me.photo": ["사진 안내", "About the photos"],
-  "me.photoText": ["캠퍼스 사진은 아래 원본을 바탕으로 AI가 다시 그렸어요. 계절과 빛은 실제와 다를 수 있어요.", "The campus images were redrawn by AI from the photos below. The season and light may differ in real life."],
-  // ── 사진 대체 글 ──
-  "alt.campus": ["봄 아침, 대학 건물로 걸어가는 학생의 뒷모습", "A student walking toward a university building on a spring morning"],
-  "alt.wku": ["봄 아침, 원광대학교 캠퍼스로 걸어가는 학생의 뒷모습", "A student walking into the Wonkwang University campus on a spring morning"],
-  "alt.jbnu": ["봄 아침, 전북대학교 한옥 정문으로 걸어가는 학생의 뒷모습", "A student walking toward the hanok-style main gate of Jeonbuk National University on a spring morning"],
-  "alt.jj": ["봄 아침, 전주대학교 본관으로 걸어가는 학생의 뒷모습", "A student walking toward the main building of Jeonju University on a spring morning"],
-  // ── 지금 공개 앱에 이미 있는 글을 새 겉으로 옮긴 것(app.mjs 사전, path-ui, study-ui의 같은 문장) ──
-  "bar.signIn": ["로그인", "Sign in"],
-  "bar.account": ["내 계정", "My account"],
-  "bar.lang": ["언어", "Language"],
-  "ob.browse": ["둘러보기", "Browse first"],
-  "ob.fine": ["목표는 나중에 바꿀 수 있어요.", "You can change your goal later."],
-  "me.locHint": ["목표에 맞춰 미리 골라 두었어요. 언제든 바꿀 수 있어요.", "Pre-selected from your goal. You can change it."],
-  "me.abroad": ["해외", "Abroad"],
-  "me.korea": ["한국", "Korea"],
-  "me.unknown": ["정하지 않음", "Not decided"],
-  "j.off": ["채용 공고 연결을 준비하고 있어요. 현재 공고는 공식 사이트에서 확인해 주세요.", "We are preparing to connect job listings. For current openings, please check the official sites."],
-  "u.accStale": ["확인한 지 90일이 지났어요. 그사이 새 결과가 나왔을 수 있으니 교육부와 법무부의 최근 발표에서 다시 확인하세요.", "Checked more than 90 days ago. A newer result may be out, so check the latest announcement from the Ministries."],
-  "d.stale": ["확인한 지 90일이 지났어요. 서류는 원문에서 다시 확인하세요.", "This was checked more than 90 days ago. Check the documents in the original."],
-  "d.recheck": ["준비 표시 뒤에 서류 요건이 바뀌었어요. 다시 확인해 주세요.", "The document requirements changed after you marked it ready. Check them again."],
-  "d.full": ["표시가 예순 개라 더 넣을 수 없어요. 다른 과정의 표시를 뺀 뒤 넣어 주세요.", "You already have 60 marks. Remove some from another program first."],
-  "d.check": ["서류 점검", "Check this document"],
-  "d.translate": ["몽골어 서류의 번역 초안 만들기", "Make a translation draft of the Mongolian document"],
-  "d.stop": ["준비 그만하기", "Stop preparing"],
-  "d.promise": ["이 목록은 입학이나 비자를 약속하지 않아요. 마지막 판단은 대학과 출입국이 해요.", "This list does not promise admission or a visa. The university and immigration office make the final decision."],
-  "u.detail": ["과정 자세히 보기", "Program details"],
-  // ── 옮기기에서 더한 글(2026-12-16 카본 확정) ──
-  "bar.newTab": ["새 탭에서 열림", "opens in new tab"],
-  "ob.cancel": ["취소", "Cancel"],
-  "stay.date": ["한국에 도착하는 날", "Arrival date"],
-  "stay.quick": ["빠른 설정", "Quick set"],
-  "stay.q0": ["오늘", "Today"],
-  "stay.q1": ["2주 전", "2 weeks ago"],
-  "stay.q2": ["한 달 전", "A month ago"],
-  "stay.over": ["지났어요", "overdue"],
-  "stay.was": ["{what}, {date}까지였어요. 지금이라도 해 두세요.", "{what} was due {date}. Do it as soon as you can."],
-  "work.none": ["지금 올라온 공고가 없어요.", "There are no postings right now."],
-  "work.drafts": ["쓰던 지원 준비", "Application drafts"],
-  "work.prep": ["지원 준비 모두 보기", "See all drafts"],
-  "p.lobby": ["일터를 VR로 둘러보기", "Explore workplaces in VR"],
-  "d.from": ["받는 곳", "Where to get it"],
-  "d.when": ["내는 때", "When to submit"],
-  "d.ask": ["물어볼 것", "Ask about"]
-});
-function tail(word) {
-  const s = String(word ?? "").replace(/[\s)\]」』"'.,]+$/, ""), c = s.slice(-1);
-  const code = c.charCodeAt(0);
-  if (code >= 44032 && code <= 55203) {
-    const j = (code - 44032) % 28;
-    return { on: j > 0, l: j === 8 };
-  }
-  if (/[0-9]/.test(c)) return { on: "013678".includes(c), l: "178".includes(c) };
-  if (/ng$/i.test(s)) return { on: true, l: false };
-  if (/[lmnrLMNR]/.test(c)) return { on: true, l: /[lrLR]/.test(c) };
-  return { on: false, l: false };
-}
-var JOSA = { 을: ["을", "를"], 은: ["은", "는"], 이: ["이", "가"], 과: ["과", "와"], 으로: ["으로", "로"], 이에요: ["이에요", "예요"] };
-function josa(word, kind) {
-  const pair2 = JOSA[kind];
-  if (!pair2) return String(word ?? "");
-  const { on, l } = tail(word);
-  return `${word ?? ""}${on && !(kind === "으로" && l) ? pair2[0] : pair2[1]}`;
-}
-function fill(text2, values = {}) {
-  return String(text2).replace(/\{(\w+)(?:\|([^{}]*))?\}/g, (all, key, how) => {
-    const v = values[key];
-    if (how === void 0) return String(v ?? "");
-    const words = how.split("|");
-    return words.length === 2 ? Number(v) === 1 ? words[0] : words[1] : josa(v, words[0]);
-  });
-}
-function viewText(lang2) {
-  const i = lang2 === "en" ? 1 : 0;
-  return (key, values) => Object.hasOwn(VIEW_TEXT, key) ? fill(VIEW_TEXT[key][i], values) : key;
-}
-var KO_COUNT = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
-var koCount = (n) => KO_COUNT[n] || String(n);
-
 // experiences/path-app/view-data.mjs
 function viewCtx(view) {
   const S2 = ctx5(view), P = ctx2(view);
-  return { ...S2, P, asOf: P.asOf, t: viewText(S2.en ? "en" : "ko") };
+  const lang2 = view.lang === "mn" ? "mn" : view.lang === "en" ? "en" : "ko";
+  return { ...S2, P, lang: lang2, asOf: P.asOf, t: viewText(lang2) };
+}
+var MN_PROGS = Object.freeze({
+  "jbnu-ug": Object.freeze({ uni: "Чонбук үндэсний их сургууль", name: "Бакалавр", city: "Чонбук муж, Чонжү хот", term: "2027 оны 1-р улирал (3-р сар)" }),
+  "jbnu-lang": Object.freeze({ uni: "Чонбук үндэсний их сургууль", name: "Солонгос хэлний төв", city: "Чонбук муж, Чонжү хот", term: "2027 оны хаврын улирал" }),
+  "wku-ug": Object.freeze({ uni: "Вонгван их сургууль", name: "Бакалавр", city: "Чонбук муж, Иксан хот", term: "2027 оны 1-р улирал (3-р сар)" }),
+  "wku-lang": Object.freeze({ uni: "Вонгван их сургууль", name: "Солонгос соёл, боловсролын төв", city: "Чонбук муж, Иксан хот", term: "2027 оны хаврын улирал" }),
+  "jj-ug": Object.freeze({ uni: "Чонжү их сургууль", name: "Бакалавр", city: "Чонбук муж, Чонжү хот", term: "2027 оны 1-р улирал (3-р сар)" }),
+  "khu-lang": Object.freeze({ uni: "Кёнхи их сургууль", name: "Олон улсын боловсролын хүрээлэн", city: "Сөүл хот, Тундэмүн дүүрэг", term: "2027 оны хаврын улирал (3-р сар)" }),
+  "sejong-ug": Object.freeze({ uni: "Сэжон их сургууль", name: "Бакалавр", city: "Сөүл хот, Кванжин дүүрэг", term: "2027 оны 1-р улирал (3-р сар)" })
+});
+function progNames(program, T2) {
+  const m = T2.mn && MN_PROGS[program.id];
+  const nm = splitProgramName(program);
+  return {
+    uni: m ? m.uni : T2.pick(nm.uni),
+    name: m ? m.name : T2.pick(nm.name),
+    city: m ? m.city : T2.pick(program.place),
+    term: program.term ? m ? m.term : T2.pick(program.term) : ""
+  };
 }
 var tidy = (s) => String(s ?? "").replace(/\s·\s/g, ", ");
 var MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-function dateText2(s, en) {
-  const day = (m, d) => en ? `${MON3[m - 1]} ${d}` : `${m}월 ${d}일`;
+function dateText2(s, en, mn = false) {
+  const day = (m, d) => mn ? `${m}-р сарын ${d}` : en ? `${MON3[m - 1]} ${d}` : `${m}월 ${d}일`;
   const out = String(s ?? "").replace(/(\d{4})-(\d{2})-(\d{2})~(\d{2})-(\d{2})/g, (_, y, m, d, m2, d2) => `${day(+m, +d)}~${day(+m2, +d2)}`).replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, m, d) => day(+m, +d)).replace(new RegExp("(?<![\\d-])(\\d{2})-(\\d{2})(?![\\d-]|\\s*(?:시|時|h\\b|:\\d))", "g"), (all, m, d) => +m >= 1 && +m <= 12 && +d >= 1 && +d <= 31 ? day(+m, +d) : all);
   return en ? out : out.replace(/(\d일)예요/g, "$1이에요");
 }
 var GLOSS = [[/\bIBT(?!\()/, "IBT(컴퓨터 시험)"], [/\bPBT(?!\()/, "PBT(종이 시험)"], [new RegExp("(?<![(\\-A-Za-z])GKS(?![)A-Za-z])"), "정부초청장학생(GKS)"], [new RegExp("(?<![(A-Za-z])KVAC(?![)A-Za-z])"), "한국비자신청센터(KVAC)"]];
 var gloss = (s, en) => en ? String(s ?? "") : GLOSS.reduce((x, [re, to]) => x.replace(re, to), String(s ?? ""));
-var readable = (o, T2) => gloss(dateText2(tidy(T2.pick(o)), T2.en), T2.en);
+var readable = (o, T2) => gloss(dateText2(tidy(T2.pick(o)), T2.en, T2.mn), T2.en);
 var photo = (src, m, [w, h, mw, mh], credit = null) => Object.freeze({ src, m, w, h, mw, mh, credit: credit && Object.freeze(credit) });
 var WIDE = [1536, 1024, 1080, 720];
 var UNI = [1920, 1080, 1080, 608];
@@ -15466,17 +16413,17 @@ function dueCell(round, T2, program = null) {
 }
 var lackOf = (match) => match.items.find((i) => i.status === "lack") || null;
 function programRow(program, T2) {
-  const { t: t2 } = T2, nm = splitProgramName(program), round = nextRound2(program, T2.now);
+  const { t: t2 } = T2, pn = progNames(program, T2), round = nextRound2(program, T2.now);
   const match = matchProgram(T2.profile, program, T2.rules), lack = lackOf(match), need = program.requires.topik, fee2 = firstTermFee(program);
   const note = lack ? t2("row.lack", { what: t2(`lack.${lack.key}`) }) : !Number.isInteger(T2.profile.topik) ? need ? t2("row.need", { n: need }) : t2("row.needNo") : "";
   return {
     id: program.id,
     level: program.level,
     example: !!program.example,
-    uni: T2.pick(nm.uni),
-    name: T2.pick(nm.name),
-    city: T2.pick(program.place),
-    term: program.term ? T2.pick(program.term) : "",
+    uni: pn.uni,
+    name: pn.name,
+    city: pn.city,
+    term: pn.term,
     korean: need,
     fee: fee2,
     feeText: fee2 === null ? "" : T2.won(fee2),
@@ -15569,11 +16516,11 @@ function programDetail(program, T2) {
 function compareData(T2) {
   const list = (T2.profile.compare || []).map((id) => T2.programs.find((p) => p.id === id)).filter(Boolean);
   const cols = list.map((p) => {
-    const c = programCost(T2.profile, p), nm = splitProgramName(p), r = nextRound2(p, T2.now), m = matchProgram(T2.profile, p, T2.rules);
+    const c = programCost(T2.profile, p), pn = progNames(p, T2), r = nextRound2(p, T2.now), m = matchProgram(T2.profile, p, T2.rules);
     return {
       id: p.id,
-      uni: T2.pick(nm.uni),
-      name: T2.pick(nm.name),
+      uni: pn.uni,
+      name: pn.name,
       first: c.knownFirstYearWon,
       missing: c.missing.join(","),
       fee: firstTermFee(p),
@@ -15666,12 +16613,12 @@ function road(view, T2 = viewCtx(view)) {
   return { goal, now, steps: steps2, target, stop: stop2, applied };
 }
 var progName = (target, T2) => {
-  const nm = splitProgramName(target.program);
-  return `${T2.pick(nm.uni)} ${T2.pick(nm.name)}`;
+  const pn = progNames(target.program, T2);
+  return `${pn.uni} ${pn.name}`;
 };
 function stepText(n, r, T2) {
   const { t: t2 } = T2, tg = r.target;
-  if (n === 1) return tg ? t2("s1.have", { p: progName(tg, T2), term: T2.pick(tg.program.term) }) : t2("s1.none");
+  if (n === 1) return tg ? t2("s1.have", { p: progName(tg, T2), term: progNames(tg.program, T2).term }) : t2("s1.none");
   if (n === 2) {
     if (!tg) return t2("s2.none");
     const { start, end } = tg.plan.round || {};
@@ -15693,7 +16640,7 @@ function stepText(n, r, T2) {
 function studyToday(r, T2) {
   const tg = r.target;
   if (!tg) return null;
-  const { t: t2 } = T2, stop2 = r.stop, nm = splitProgramName(tg.program), s = schedule(tg);
+  const { t: t2 } = T2, stop2 = r.stop, pn = progNames(tg.program, T2), s = schedule(tg);
   const closed = stop2.kind === "closed" || stop2.kind === "over";
   const [title, text2] = closed ? [t2("road.closed"), t2("closed.sub", { date: T2.md(tg.plan.round?.end || applyRoundsOf(tg.program).at(-1)?.[1]) })] : heroText(stop2, tg, T2.P);
   const docs2 = tg.set.mine.filter((d) => d.stage === "apply").map((d) => docItem(d, T2, tg.program));
@@ -15701,9 +16648,9 @@ function studyToday(r, T2) {
   const src = tg.set.program.source || tg.program.source;
   return {
     id: tg.program.id,
-    uni: T2.pick(nm.uni),
-    name: T2.pick(nm.name),
-    term: T2.pick(tg.program.term),
+    uni: pn.uni,
+    name: pn.name,
+    term: pn.term,
     photo: uniPhoto(tg.program.id),
     hero: { title, text: closed ? "" : text2, days: !closed && (stop2.phase === "before" || stop2.phase === "during") ? stop2.days : null, today: !closed && stop2.phase === "today", kind: stop2.kind },
     closed,
@@ -15712,7 +16659,7 @@ function studyToday(r, T2) {
     left: docs2.filter((d) => !d.done).length,
     got: docs2.filter((d) => d.done).length,
     after: after2,
-    afterSrc: t2("after.src", { uni: T2.pick(nm.uni) }),
+    afterSrc: t2("after.src", { uni: pn.uni }),
     round: tg.plan.round?.start || null,
     ics: tg.plan.round?.start ? `univ-${tg.program.id}-${tg.plan.round.start}` : null,
     source: { title: T2.pick(src.title), url: src.url, checked: T2.md(tg.set.program.checkedAt || tg.program.checkedAt) }
@@ -15773,8 +16720,8 @@ function jobName(job, T2) {
 function jobPlaces(location2, T2) {
   const raw = String(location2 || "").split(";").map((x) => x.trim()).filter(Boolean);
   const city = raw.some((x) => /^Seoul\b/i.test(x) || /,\s*(South )?Korea$/i.test(x));
-  const list = raw.filter((x) => !(city && /^(South )?Korea$/i.test(x))).map((x) => /^Seoul(, (South )?Korea)?$/i.test(x) ? T2.L("서울", "Seoul") : /^(South )?Korea$/i.test(x) ? T2.L("한국", "Korea") : x);
-  const home = new RegExp(`^(${T2.L("서울|한국", "Seoul|Korea")})$`);
+  const list = raw.filter((x) => !(city && /^(South )?Korea$/i.test(x))).map((x) => /^Seoul(, (South )?Korea)?$/i.test(x) ? T2.L("서울", "Seoul", "Сөүл") : /^(South )?Korea$/i.test(x) ? T2.L("한국", "Korea", "Солонгос") : x);
+  const home = new RegExp(`^(${T2.L("서울|한국", "Seoul|Korea", "Сөүл|Солонгос")})$`);
   return list.filter((x, i, a) => x && a.indexOf(x) === i).sort((a, b) => (home.test(b) ? 1 : 0) - (home.test(a) ? 1 : 0));
 }
 var kstDay = (iso2) => {
@@ -15832,7 +16779,7 @@ function newsRows(T2, n = 3, channelsOff = []) {
     fresh: isNewPost(p, T2.now)
   }));
 }
-var andWords = (words, T2) => words.length < 2 ? words.join("") : T2.en ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : `${words.slice(0, -1).map((w, i, a) => i === a.length - 1 ? josa(w, "과") : w).join(", ")} ${words.at(-1)}`;
+var andWords = (words, T2) => words.length < 2 ? words.join("") : T2.mn ? `${words.slice(0, -1).join(", ")} болон ${words.at(-1)}` : T2.en ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : `${words.slice(0, -1).map((w, i, a) => i === a.length - 1 ? josa(w, "과") : w).join(", ")} ${words.at(-1)}`;
 
 // experiences/path-app/view-ui.mjs
 var esc18 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -15900,8 +16847,9 @@ function frame(sc, F) {
     const page = p === "today" ? F.home : p;
     return `<button type="button" data-action="${p === "ask" ? "askOpen" : "nav"}" data-page="${page}"${cur === p ? ' aria-current="page"' : ""}>${esc18(t2(key))}</button>`;
   };
-  const other = F.lang === "en" ? "ko" : "en";
-  const lang2 = `<button type="button" class="tool lang-btn" data-action="setLang" data-id="${other}" aria-pressed="false" lang="${other}" aria-label="${esc18(t2("bar.lang"))}, ${other === "en" ? "English" : "한국어"}">${ico("globe")}<span class="lbl">${other === "en" ? "English" : "한국어"}</span></button>`;
+  const LANG_BTNS = [["ko", "한글", "한국어"], ["mn", "МН", "Монгол"], ["en", "EN", "English"]];
+  const curLang = F.lang === "mn" ? "mn" : F.lang === "en" ? "en" : "ko";
+  const lang2 = `<div class="lang-seg" role="group" aria-label="${esc18(t2("bar.lang"))}">${LANG_BTNS.map(([id, shortLbl, fullLbl]) => `<button type="button" class="tool lang-btn" data-action="setLang" data-id="${id}" aria-pressed="${curLang === id}" lang="${id}" aria-label="${esc18(t2("bar.lang"))}, ${fullLbl}"><span class="lbl">${shortLbl}</span></button>`).join("")}</div>`;
   const me2 = `<button type="button" class="me" data-action="nav" data-page="profile"${cur === "profile" ? ' aria-current="page"' : ""}>${esc18(t2("nav.me"))}</button>${F.signedIn ? "" : `<button type="button" class="me in" data-action="accountSignIn">${esc18(t2("bar.signIn"))}</button>`}`;
   const top2 = `<header class="top"><button type="button" class="brand" data-action="nav" data-page="${F.home}" aria-label="${esc18(t2("bar.home"))}"><span class="mark" aria-hidden="true"></span><span class="w" aria-hidden="true">SYNK</span><b aria-hidden="true">PATH</b></button>
 <nav class="nav" aria-label="${esc18(t2("nav.label"))}">${F.nav.map(navBtn2).join("")}</nav>
@@ -15979,17 +16927,33 @@ function todayScreen(V) {
   if (r.goal === "student") return { ...base, ...stayPane(V) };
   return { ...base, ...workPane(V) };
 }
+function dialHtml(V, program) {
+  if (!program) return "";
+  const { t: t2 } = V, d = scholarshipDial(program, V.T.profile, void 0, V.T.now);
+  if (!d || d.firstTermPayWon === null) return "";
+  const pn = progNames(program, V.T);
+  const lvText = d.hasTopik ? d.level === 0 ? t2("level.none") : t2("level.n", { n: d.level }) : t2("level.unknown");
+  const savedText = d.firstTermAwardWon > 0 ? t2("dial.saved", { won: V.T.won(d.firstTermAwardWon) }) : d.hasScholarshipTable ? t2("dial.noAward") : "";
+  const payMnt = V.T.mnt(d.firstTermPayWon), yrMnt = V.T.mnt(d.firstYearKnownWon);
+  const nextMnt = d.nextStep ? V.T.mnt(d.nextStep.extraSaveWon) : "";
+  const nextKey = d.nextStep?.scoreDeadlinePassed ? "dial.nextUpClosed" : "dial.nextUp";
+  const next = d.nextStep ? `<div class="dial-up"><p><b>${esc18(t2(nextKey, { n: d.nextStep.topik, won: V.T.won(d.nextStep.extraSaveWon) }))}</b>${nextMnt ? ` <small class="num">${esc18(nextMnt)}</small>` : ""}</p>${extLink(V, d.nextStep.url, t2("dial.levelGo"), "lk dial-go")}</div>` : "";
+  const intake = d.closedWithNextIntake ? `<p class="dial-intake">${esc18(t2(d.nextIntakeKind === "summer" ? "dial.nextIntakeSummer" : "dial.nextIntake"))}</p>` : "";
+  return `<div class="dial-box" role="region" aria-label="${esc18(t2("dial.label"))}" data-dial-program="${esc18(program.id)}"><div class="dial-head"><span class="dial-prog">${esc18(pn.uni)} <span class="lt">${esc18(pn.name)}</span></span><span class="dial-lv">${esc18(lvText)}</span></div><div class="dial-grid"><div class="dial-cell"><span class="dial-k">${esc18(t2("dial.firstPay"))}</span><b class="dial-v num">${esc18(V.T.won(d.firstTermPayWon))}</b>${payMnt ? `<small class="dial-mnt num">${esc18(payMnt)}</small>` : ""}${savedText ? `<small class="dial-sub">${esc18(savedText)}</small>` : ""}</div><div class="dial-cell"><span class="dial-k">${esc18(t2("dial.firstYear"))}</span><b class="dial-v is-sec num">${esc18(V.T.won(d.firstYearKnownWon))}</b>${yrMnt ? `<small class="dial-mnt num">${esc18(yrMnt)}</small>` : ""}</div></div>${next}${intake}</div>`;
+}
 function levelPane(V) {
   const { t: t2 } = V;
   if (!V.studyOn) return { pane: `${head2("", t2("step.1"))}<p class="lead-s">${esc18(t2("list.empty"))}</p>${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`, dock: "" };
   const choices = levelChoices(V.T), rows = startRows(V.T), known = Number.isInteger(V.T.profile.topik);
-  const seg2 = `<div class="seg" role="group" aria-label="${esc18(t2("level.group"))}">${choices.map((c) => `<button type="button" data-action="studySet" data-key="topik" data-id="${c.v === null ? "" : c.v}" aria-pressed="${c.on}">${esc18(c.label)}</button>`).join("")}</div>`;
+  const seg2 = `<div class="seg seg-lv" role="group" aria-label="${esc18(t2("level.group"))}">${choices.map((c) => `<button type="button" data-action="studySet" data-key="topik" data-id="${c.v === null ? "" : c.v}" aria-pressed="${c.on}">${esc18(c.label)}</button>`).join("")}</div>`;
+  const focusProg = rows[0] && V.T.programs.find((x) => x.id === rows[0].id) || V.T.programs[0] || null;
+  const dial = dialHtml(V, focusProg);
   const list = rows.length ? `<section class="sec" aria-labelledby="start-h">${secH(t2(known ? "level.list" : "level.listAll"), esc18(t2("level.pick")), "start-h")}<ul class="items">${rows.map((p) => `<li class="item prog pick"><button type="button" class="item-t solo" data-action="pathPick" data-id="${esc18(p.id)}"><span class="tx"><span class="nm">${esc18(p.uni)} <span class="lt">${esc18(p.name)}</span></span><span class="sub">${esc18(p.city)}${p.term ? `, ${esc18(p.term)}` : ""}${p.note ? `<span class="rn">${esc18(p.note)}</span>` : ""}</span></span><span class="rt"><span class="du${p.due.cls ? ` ${p.due.cls}` : ""}"><b>${esc18(p.due.close || p.due.text)}</b>${p.due.close ? `<small>${esc18(p.due.text)}</small>` : ""}</span></span></button></li>`).join("")}</ul></section>` : `<p class="empty">${esc18(t2("list.empty"))}</p>`;
-  const pane = `${head2("", t2("level.h"))}<p class="lead-s">${esc18(t2("level.help"))}</p>${seg2}${V.why?.topik || ""}${list}<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="cond">${esc18(t2("level.cond"))}${ico("fwd")}</button></p>${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`;
+  const pane = `${head2("", t2("level.h"))}<p class="lead-s">${esc18(t2("level.help"))}</p>${seg2}${V.why?.topik || ""}${dial}${list}<p class="more-row"><button type="button" class="lk" data-action="nav" data-page="cond">${esc18(t2("level.cond"))}${ico("fwd")}</button></p>${extras(V, ["drafts", "cases", "upcoming"])}${newsSec(V)}`;
   return { pane, dock: "" };
 }
 function studyPane(V, r) {
-  const { t: t2 } = V, m = studyToday(r, V.T), doc2 = (d, cls = "") => docRowHtml(V, d, r.target.program, cls);
+  const { t: t2 } = V, m = studyToday(r, V.T), rs = r.target.plan?.round?.start || r.target.roundStart || null, doc2 = (d, cls = "") => docRowHtml(V, d, r.target.program, cls, rs);
   const over = `<span>${esc18(t2("today.mine"))}</span><b>${esc18(m.term)}</b>${m.applied ? `<b class="ok">${esc18(t2("today.applied"))}</b>` : ""}`;
   let top2 = head2(over, m.uni, m.name);
   if (m.closed) {
@@ -16066,7 +17030,7 @@ function univScreen(V) {
   const { t: t2 } = V, rows = programRows(V.T), mine2 = rows.find((r) => r.mine), focus = rows.find((r) => r.id === V.peek) || mine2 || rows[0];
   const choices = levelChoices(V.T), unset = !Number.isInteger(V.T.profile.topik), condOpen = unset || (V.open?.has("cond:level") ?? false);
   const say2 = `<div class="cond-say"><p class="cs-h"><span>${esc18(t2("level.group"))}</span>${unset ? "" : `<button type="button" class="lk" data-action="rowOpen" data-id="cond:level" aria-expanded="${condOpen}" aria-controls="cond-level">${esc18(t2("say.change"))}${ico("chev")}</button>`}</p><p>${esc18(levelSay(V.T))}</p>${V.why?.topik || ""}
-<div class="cond" id="cond-level"${condOpen ? "" : " hidden"}><div class="seg" role="group" aria-label="${esc18(t2("level.group"))}">${choices.map((c) => `<button type="button" data-action="studySet" data-key="topik" data-id="${c.v === null ? "" : c.v}" aria-pressed="${c.on}">${esc18(c.label)}</button>`).join("")}</div><p class="cond-n">${esc18(t2("level.help"))} <button type="button" class="lk" data-action="nav" data-page="cond">${esc18(t2("level.cond"))}${ico("fwd")}</button></p></div></div>`;
+<div class="cond" id="cond-level"${condOpen ? "" : " hidden"}><div class="seg seg-lv" role="group" aria-label="${esc18(t2("level.group"))}">${choices.map((c) => `<button type="button" data-action="studySet" data-key="topik" data-id="${c.v === null ? "" : c.v}" aria-pressed="${c.on}">${esc18(c.label)}</button>`).join("")}</div><p class="cond-n">${esc18(t2("level.help"))} <button type="button" class="lk" data-action="nav" data-page="cond">${esc18(t2("level.cond"))}${ico("fwd")}</button></p></div></div>`;
   const colh = (label2, first) => `<li class="sub-h prog-h${first ? " first" : ""}"><span>${esc18(label2)}</span><span class="ch">${esc18(t2("list.fee"))}</span><span class="ch">${esc18(t2("list.due"))}</span><span></span></li>`;
   const others = rows.filter((r) => !r.mine);
   const list = rows.length ? `<ul class="items progs">${mine2 ? colh(t2("list.mine"), true) + progRow(mine2, V) : ""}${others.length ? (mine2 ? `<li class="sub-h">${esc18(t2("list.rest"))} <span class="num">${others.length}</span></li>` : colh(t2("list.all"), true)) + others.map((r) => progRow(r, V)).join("") : ""}</ul>` : `<p class="empty">${esc18(t2("list.empty"))}</p>`;
@@ -16074,8 +17038,9 @@ function univScreen(V) {
   const notes = `<ul class="notes"><li>${esc18(t2("u.note1", { date: checked ? V.T.md(checked) : "" }))}</li><li>${esc18(t2("u.note2"))}</li></ul>`;
   const n = (V.T.profile.compare || []).length;
   const cmp = n ? `<div class="cmp-bar"><span>${esc18(n >= 2 ? t2("cmp.ready", { n }) : t2("cmp.more"))}</span><button type="button" class="lk" data-action="studyCompareClear">${esc18(t2("cmp.clear"))}</button>${n >= 2 ? `<button type="button" class="btn sm main" data-action="nav" data-page="univCompare">${ico("compare")}${esc18(t2("cmp.go"))}</button>` : ""}</div>` : "";
-  const pane = `${head2("", t2("u.title"))}${say2}${list}${notes}`;
   const p = focus ? V.T.programs.find((x) => x.id === focus.id) : null;
+  const dial = dialHtml(V, p);
+  const pane = `${head2("", t2("u.title"))}${say2}${dial}${list}${notes}`;
   return { photo: focus ? focus.photo : "campus", label: t2("u.title"), cap: p ? univCap(V, focus, p) : { title: t2("u.title") }, strip: p ? univStats(V, focus) : "", pane, dock: cmp };
 }
 function univCap(V, r, p) {
@@ -16092,13 +17057,35 @@ function compareCap(V) {
   const c = compareData(V.T), low = c.cols.find((x) => x.id === c.low);
   return { over: esc18(V.t("cmp.n", { n: c.cols.length })), title: low ? low.uni : V.t("cmp.title"), thin: low ? low.name : "", sub: c.say ? `<b>${esc18(V.t({ first: "cmp.low", known: "cmp.lowKnown", fee: "cmp.lowFee" }[c.basis]))}</b><br>${esc18(c.say)}` : "" };
 }
+function rehearsalStudioHtml(V) {
+  const { t: t2 } = V, qs = rehearsalQuestions(0);
+  const reh = V.reh || { idx: 0, sec: REHEARSAL_TURN_SEC, running: false, notes: {}, spoke: {} };
+  const idx = Number.isInteger(reh.idx) && reh.idx >= 0 && reh.idx < qs.length ? reh.idx : 0;
+  const q = qs[idx];
+  const sec2 = Number.isFinite(reh.sec) ? Math.max(0, Math.min(REHEARSAL_TURN_SEC, reh.sec)) : REHEARSAL_TURN_SEC;
+  const targetProg = V.T.programs.find((p) => p.id === V.T.profile.target) || V.T.programs[0] || null;
+  const prompts = rehearsalPrompts(q.trackId, q.kind, targetProg, V.T.profile.topik);
+  const note = String(reh.notes?.[idx] || "");
+  const spoke = !!reh.spoke?.[idx];
+  const allDone = qs.every((x) => !!reh.spoke?.[x.index]);
+  const steps2 = `<div class="reh-steps" role="group" aria-label="${esc18(t2("reh.title"))}">${qs.map((x) => {
+    const done = !!reh.spoke?.[x.index];
+    return `<button type="button" class="reh-step${done ? " is-done" : ""}" data-action="rehStep" data-id="${x.index}" aria-pressed="${x.index === idx}"><span class="num">0${x.no}</span></button>`;
+  }).join("")}</div>`;
+  const chips = `<div class="reh-chips-wrap"><p class="reh-lbl">${esc18(t2("reh.chipsLabel"))}</p><div class="reh-chips">${prompts.map((line, pi) => `<button type="button" class="reh-chip" lang="ko" data-action="rehChip" data-idx="${pi}">${ico("plus")}<span>${esc18(line)}</span></button>`).join("")}</div></div>`;
+  const editor3 = `<div class="reh-edit"><div class="reh-edit-h"><label class="reh-lbl" for="reh-note">${esc18(t2("reh.noteLabel"))}</label><button type="button" class="lk" data-action="rehClear"${note ? "" : " hidden"}>${esc18(t2("reh.noteClear"))}</button></div><textarea id="reh-note" class="reh-note" rows="3" maxlength="600" lang="ko" data-action="rehNote" placeholder="${esc18(t2("reh.notePlace"))}">${esc18(note)}</textarea></div>`;
+  const navPrev = idx > 0 ? `<button type="button" class="btn sm line" data-action="rehStep" data-id="${idx - 1}">${ico("back")}${esc18(t2("reh.prev"))}</button>` : "";
+  const navNext = idx < qs.length - 1 ? `<button type="button" class="btn sm line" data-action="rehStep" data-id="${idx + 1}">${esc18(t2("reh.next"))}${ico("fwd")}</button>` : "";
+  return `<section class="reh-studio" aria-labelledby="reh-h"><p class="reh-k">${esc18(t2("reh.kicker"))}</p><h2 id="reh-h">${esc18(t2("reh.title"))}</h2><p class="reh-lead">${esc18(t2("reh.lead"))}</p>${steps2}<div class="reh-card"><div class="reh-top"><span><b>${esc18(t2(`iv.${q.trackId}`))}</b>, ${esc18(t2(q.kind === "main" ? "reh.qKindMain" : "reh.qKindFollow"))}</span><b class="reh-sec num" id="reh-sec">${esc18(t2("reh.secLeft", { n: sec2 }))}</b></div><progress class="bar-p reh-bar" id="reh-bar" max="${REHEARSAL_TURN_SEC}" value="${sec2}" aria-hidden="true"></progress><p class="reh-q" lang="ko">${esc18(q.questionKo)}</p><div class="reh-tacts"><button type="button" class="btn sm ${reh.running ? "line" : "main"}" data-action="rehTimer" data-mode="toggle">${esc18(t2(reh.running ? "reh.timerPause" : "reh.timerStart"))}</button><button type="button" class="btn sm line" data-action="rehTimer" data-mode="reset">${esc18(t2("reh.timerReset"))}</button></div></div>${chips}${editor3}<div class="reh-foot"><button type="button" class="btn sm ${spoke ? "main" : "line"}" data-action="rehSpoke" aria-pressed="${spoke}">${ico("check")}${esc18(t2("reh.spoke"))}</button><div class="reh-nav">${navPrev}${navNext}</div></div>${allDone ? `<p class="reh-done" role="status">${esc18(t2("reh.doneAll"))}</p>` : ""}</section>`;
+}
 function practiceScreen(V) {
   const { t: t2 } = V, scenes = practiceScenes(V.T), sel = scenes.find((s) => s.id === V.scene) || (["job", "student"].includes(V.view?.goal) ? scenes[1] : scenes[0]);
   const stamps = V.stamps || {}, work = scenes.filter((s) => s.stampId), doneN = work.filter((s) => stamps[s.stampId]?.doneAt).length;
   const grid = `<ul class="scenes s-first" role="list">${scenes.map((s) => `<li><button type="button" class="scene-row" data-action="scene" data-id="${s.id}" aria-pressed="${s.id === sel.id}"><span class="th"><img class="sc-${s.id}" src="${esc18(s.img)}" alt="" width="${s.w}" height="${s.h}" loading="lazy" decoding="async"></span><b>${esc18(s.name)}</b><small>${esc18(s.place)}</small>${s.stampId && stamps[s.stampId]?.doneAt ? `<i title="${esc18(t2("p.done"))}">${ico("check")}<span class="sr-only">${esc18(t2("p.done"))}</span></i>` : ""}</button></li>`).join("")}</ul>`;
   const qs = sel.questions ? `<ul class="qs">${sel.questions.map((q) => `<li><small>${esc18(q.name)}</small><span>${esc18(q.q)}</span></li>`).join("")}</ul><p class="note">${esc18(t2("p.follow"))}</p>` : "";
+  const studio = sel.id === "interview" ? rehearsalStudioHtml(V) : "";
   const go2 = sel.id === "interview" ? V.interviewId ? `<button type="button" class="btn main" data-action="interviewOpen" data-id="${esc18(V.interviewId)}">${esc18(sel.go)}${ico("fwd")}</button>` : `<a class="btn main" href="${esc18(V.vrUrl(sel.url, sel.langParam))}">${esc18(sel.go)}${ico("fwd")}</a>` : `<a class="btn main" href="${esc18(V.vrUrl(sel.url, sel.langParam))}" target="_blank" rel="noopener noreferrer">${esc18(sel.go)}${ico("ext")}${newTab6(V)}</a>`;
-  const pick2 = `<section class="pick" aria-labelledby="pick-h"><p class="k">${esc18(sel.place)}</p><h2 id="pick-h">${esc18(sel.name)}</h2><p class="desc">${esc18(sel.desc)}</p>${sel.tags.length ? `<p class="meta">${sel.tags.map((x) => `<span>${esc18(x)}</span>`).join("")}</p>` : ""}${qs}</section>`;
+  const pick2 = `<section class="pick" aria-labelledby="pick-h"><p class="k">${esc18(sel.place)}</p><h2 id="pick-h">${esc18(sel.name)}</h2><p class="desc">${esc18(sel.desc)}</p>${sel.tags.length ? `<p class="meta">${sel.tags.map((x) => `<span>${esc18(x)}</span>`).join("")}</p>` : ""}${qs}</section>${studio}`;
   const pane = `${head2("", t2("p.title"))}<p class="lead-s">${esc18(t2("p.lead"))}</p>${grid}${pick2}<p class="note">${esc18(t2("p.doneN", { n: work.length, m: doneN }))} ${esc18(t2("p.doneNote"))}</p>
 <p class="more-row">${extLink(V, V.phraseUrl, t2("p.phrase"))}${extLink(V, V.lobbyUrl, t2("p.lobby"))}</p>`;
   return { photo: `scene-${sel.id}`, label: t2("p.title"), cap: { over: esc18(sel.place), title: sel.name, sub: esc18(sel.desc) }, pane, dock: go2 };
@@ -16118,11 +17105,12 @@ var arrivalCap = (V) => {
 };
 var companies = (V) => andWords([...new Set((V.feed?.jobs || []).map((j) => companyName(j.snapshot?.company, V.T)).filter(Boolean))].slice(0, 2), V.T);
 function moreSheet(V) {
-  const { t: t2 } = V, other = V.lang === "en" ? "ko" : "en";
+  const { t: t2 } = V, curLang = V.lang === "mn" ? "mn" : V.lang === "en" ? "en" : "ko";
   const row3 = (p, key, icon, action = "nav") => `<button type="button" data-action="${action}" data-page="${p}">${ico(icon)}<span>${esc18(t2(key))}</span>${ico("fwd")}</button>`;
+  const langRow = `<div class="sheet-langs" role="group" aria-label="${esc18(t2("bar.lang"))}">${[["ko", "한국어"], ["mn", "Монгол"], ["en", "English"]].map(([id, nm]) => `<button type="button" data-action="setLang" data-id="${id}" aria-pressed="${curLang === id}" lang="${id}">${nm}</button>`).join("")}</div>`;
   const topik = V.T.profile.topik;
   return `<button type="button" class="sheet-scrim" data-action="more" tabindex="-1" aria-label="${esc18(t2("close"))}"></button><div class="sheet on more-sheet" id="more-sheet" role="dialog" aria-label="${esc18(t2("nav.more"))}"><div class="grab"><button type="button" class="lk" data-action="more">${esc18(t2("close"))}</button></div>
-<nav aria-label="${esc18(t2("nav.more"))}">${row3("arrival", "nav.arrival", "settle")}${row3("explore", "nav.explore", "jobs")}${row3("ask", "nav.ask", "ask", "askOpen")}${V.channelOn ? row3("channels", "nav.news", "news") : ""}${row3("profile", "nav.me", "me")}${V.signedIn ? "" : `<button type="button" data-action="accountSignIn">${ico("me")}<span>${esc18(t2("bar.signIn"))}</span>${ico("fwd")}</button>`}<button type="button" data-action="setLang" data-id="${other}" aria-pressed="false" lang="${other}">${ico("globe")}<span>${other === "en" ? "English" : "한국어"}</span>${ico("fwd")}</button></nav>
+<nav aria-label="${esc18(t2("nav.more"))}">${row3("arrival", "nav.arrival", "settle")}${row3("explore", "nav.explore", "jobs")}${row3("ask", "nav.ask", "ask", "askOpen")}${V.channelOn ? row3("channels", "nav.news", "news") : ""}${row3("profile", "nav.me", "me")}${V.signedIn ? "" : `<button type="button" data-action="accountSignIn">${ico("me")}<span>${esc18(t2("bar.signIn"))}</span>${ico("fwd")}</button>`}</nav>${langRow}
 ${V.studyOn ? `<dl class="kv"><div><dt>${esc18(t2("more.topik"))}</dt><dd>${esc18(Number.isInteger(topik) ? topik ? t2("level.n", { n: topik }) : t2("more.noTopik") : t2("more.unset"))}</dd></div></dl><button type="button" class="btn line" data-action="nav" data-page="cond">${esc18(t2("more.change"))}</button>` : ""}
 ${V.signedIn ? "" : `<p class="note">${esc18(t2("more.store"))}</p>`}</div>`;
 }
@@ -16148,7 +17136,7 @@ function evidenceHtml(V, ev) {
     const said = (h) => h.papers ? `<dl class="dl">${h.papers.map((g) => `<div><dt class="ln">${esc18(g.when)}</dt>${g.names.map((n) => `<dd>${esc18(n)}</dd>`).join("")}</div>`).join("")}</dl>` : `<p class="ln">${esc18(h.line)}</p>`;
     const [first, ...rest] = r.hits;
     const lead = first ? `<div class="lead-hit"><small>${esc18(t2(first.program ? "q.inGuide" : "q.inNotice"))}</small>${said(first)}${gloss2(first.line)}${meta(first, true)}</div>` : `<p class="miss">${esc18(t2("q.none"))}</p>`;
-    const mn = !r.mn ? "" : !first ? MN.none : V.lang === "en" ? "" : MN.ko, mnNote = mn ? `<p class="note" lang="mn">${esc18(mn)}</p>` : "";
+    const mn = !r.mn ? "" : !first ? MN.none : V.lang !== "ko" ? "" : MN.ko, mnNote = mn ? `<p class="note" lang="mn">${esc18(mn)}</p>` : "";
     const more = rest.length ? `<details class="more-hits" data-fold="ev-more"><summary>${ico("chev")}<span>${esc18(t2("q.more", { n: rest.length }))}</span></summary><ol class="hits">${rest.map((h) => `<li><p class="ln">${esc18(h.line)}</p>${meta(h, false)}</li>`).join("")}</ol></details>` : "";
     answer = `<article class="ans" aria-label="${esc18(t2("q.count", { n: r.hits.length }))}">${lead}${mnNote}${more}<p class="note">${esc18(t2("q.promise"))}</p><p class="note">${esc18(t2("q.ai"))}</p></article>`;
   }
@@ -16161,12 +17149,13 @@ function photoOf(key) {
   if (String(key).startsWith("scene-")) return scenePhoto(String(key).slice(6));
   return null;
 }
-function docRowHtml(V, d, program, cls = "") {
+function docRowHtml(V, d, program, cls = "", roundStart = null) {
   const { t: t2 } = V, x = docItem(d, V.T, program), key = `doc:${x.id}`, open2 = V.open?.has(key) ?? false;
   const ck = `<button type="button" class="ck" data-action="docToggle" data-id="${esc18(x.id)}" aria-pressed="${x.done}" aria-label="${esc18(t2("d.markLabel", { doc: x.name }))}">${ico("check")}</button>`;
   const dl = [["d.submit", [x.paper, x.due].filter(Boolean).join(", ")], ["d.onlyH", x.only], ["d.from", x.from], ["d.when", x.when], ["d.note", x.note], ["d.ask", x.ask]].filter(([, v]) => v);
+  const stamp2 = renderDocStampControl(d, program, { asOf: V.T.asOf, md: V.T.md, vt: V.t, stamps: V.docStamps, roundStart });
   const acts = `${x.check ? `<button type="button" class="btn sm line" data-action="dcOpen" data-id="${esc18(x.id)}">${esc18(t2("d.check"))}</button>` : ""}${x.translate ? `<button type="button" class="btn sm line" data-action="trOpen" data-id="${esc18(x.id)}">${esc18(t2("d.translate"))}</button>` : ""}`;
-  const more = `${x.recheck ? `<p class="note warn">${esc18(t2("d.recheck"))}</p>` : ""}${dl.length ? `<dl class="dl">${dl.map(([k, v]) => `<div><dt>${esc18(t2(k))}</dt><dd>${esc18(v)}</dd></div>`).join("")}</dl>` : ""}${acts ? `<div class="acts">${acts}</div>` : ""}`;
+  const more = `${x.recheck ? `<p class="note warn">${esc18(t2("d.recheck"))}</p>` : ""}${dl.length ? `<dl class="dl">${dl.map(([k, v]) => `<div><dt>${esc18(t2(k))}</dt><dd>${esc18(v)}</dd></div>`).join("")}</dl>` : ""}${stamp2}${acts ? `<div class="acts">${acts}</div>` : ""}`;
   const name = `${esc18(x.name)}${V.T.en ? ` <small class="ko" lang="ko">${esc18(x.nameKo)}</small>` : ""}`;
   return itemRow(key, { kind: "doc", ck, nm: name, rt: x.tag ? `<span class="tag">${esc18(x.tag)}</span>` : "", more, cls: [x.done ? "done" : "", x.recheck ? "recheck" : "", cls].filter(Boolean).join(" "), open: open2 });
 }
@@ -17967,8 +18956,8 @@ var within = (other, change) => (s) => {
 };
 var OTHER_KO = /(GKS|정부\s*초청|알바|아르바이트|시간제|취업|취직|구직|일자리|회사|인턴|교환\s*학생|봉사)|비자|사증|KVAC|체류|허가|연장|외국인\s*등록|등록증|(?:토픽|TOPIK|시험)(?!\s*(?:시험)?\s*(?:을|를|이|가|은|는|도)?\s*(?:[1-6일이삼사오육]\s*급|급수|점수|성적|없|있|안\s|못\s))|장학|기숙사|생활관|보험|통장|계좌|예약|여권|지원금|수강|휴학|복학|자퇴|전과|환불|유심|휴대폰|핸드폰/i;
 var OWN_KO = /원서|입학|모집|편입|대학|학부(?!모)|어학당|[가-힣]대(?=$|[^가-힣]|는|은|가|이|에|도|의|를|을|랑|로|학교)|등록금|학비|수업료|전형/;
-var OTHER_EN = new RegExp("\\b(?:(gks|jobs?|part-time|internships?|exchange|volunteer\\w*|(?<!\\b(?:does|do|it|process|applications?|that|this) )work(?:ing)?)|visas?|d-?\\d+|kvac|dorm\\w*|housing|scholarships?|topik(?! ?(?:level |grade )?\\d)|permits?|permission|cards?|arc|insurance|passports?|hikorea|exten(?:d|sion)\\w*|bank|accounts?|exams?|tests?|transfer\\w*|(?:appl(?:y|ying|ied)|applications?)(?: (?:is|are))?(?: due)? for (?:an? |the |my |your |our |his |her |their )?(?!undergrad|bachelor|universit|college|school|program|course|class|degree|admission|enrol|intake|entry|semester|term|year|spring|summer|fall|autumn|winter|march|june|september|december|next|this|20\\d\\d|first|second|third|round|language|korean?|jbnu|jeonbuk|jeonju|wonkwang|wku|jj|it\\b|both|two|three|more|another|other|any|all|one|many|several|different|multiple|private|national|public|foreign|international|freshm|new|stud|institute|major|master|ph|graduate|online|free|son|daughter|child|kid|brother|sister|friend|a\\b)[a-z]+)\\b", "i");
-var OWN_EN = /\b(?:universit\w*|colleges?|schools?|undergrad\w*|admissions?|enrol\w*|jbnu|jeonbuk|jeonju|wonkwang|wku|jj|language (?:course|program|cent)\w*|korean (?:course|class|program)\w*|tuition|semester|intake|freshm\w+)\b/i;
+var OTHER_EN = new RegExp("\\b(?:(gks|jobs?|part-time|internships?|exchange|volunteer\\w*|(?<!\\b(?:does|do|it|process|applications?|that|this) )work(?:ing)?)|visas?|d-?\\d+|kvac|dorm\\w*|housing|scholarships?|topik(?! ?(?:level |grade )?\\d)|permits?|permission|cards?|arc|insurance|passports?|hikorea|exten(?:d|sion)\\w*|bank|accounts?|exams?|tests?|transfer\\w*|(?:appl(?:y|ying|ied)|applications?)(?: (?:is|are))?(?: due)? for (?:an? |the |my |your |our |his |her |their )?(?!undergrad|bachelor|universit|college|school|program|course|class|degree|admission|enrol|intake|entry|semester|term|year|spring|summer|fall|autumn|winter|march|june|september|december|next|this|20\\d\\d|first|second|third|round|language|korean?|jbnu|jeonbuk|jeonju|wonkwang|wku|jj|khu|kyung|sejong|it\\b|both|two|three|more|another|other|any|all|one|many|several|different|multiple|private|national|public|foreign|international|freshm|new|stud|institute|major|master|ph|graduate|online|free|son|daughter|child|kid|brother|sister|friend|a\\b)[a-z]+)\\b", "i");
+var OWN_EN = /\b(?:universit\w*|colleges?|schools?|undergrad\w*|admissions?|enrol\w*|jbnu|jeonbuk|jeonju|wonkwang|wku|jj|khu|kyung ?hee|sejong|language (?:course|program|cent)\w*|korean (?:course|class|program)\w*|tuition|semester|intake|freshm\w+)\b/i;
 var onUni = (other, own, mine2, rules, rest) => [/^[^]+$/, (text2) => {
   const runs = [];
   let by = 0;
@@ -18046,7 +19035,7 @@ var APPLY_KO = [
   [/(지원|입학|접수|신청|원서(를)?\s*(접수|넣|낼|쓸))\s*(할|하는|을)?\s*(때|데)\s*(뭐|뭘|무엇|무얼)(가|를|을|이)?\s*(내|필요|있어야|준비|제출|챙)[가-힣]*|(지원|입학|접수)\s*(하려면|할려면|하려고)\s*(뭐|뭘|무엇|무얼)(가|를|을|이)?\s*(내|필요|있어야|준비|제출|챙)[가-힣]*/g, "무슨 서류 내요"],
   [/서류\s*도착\s*(날짜|일|기한|마감)/g, "서류 언제까지 내요"],
   [/^\s*(학교|대학교?|캠퍼스)?(는|가|이|은)?\s*(어디에?\s*(있어요?|있나요?|있죠|있지|[예에]요|인가요?|이에요|이야|야)|위치[가-힣]*|어느\s*(도시|지역|동네)[가-힣]*)[^가-힣]*$/, "이 대학 학교위치"],
-  [/((?:[가-힣]{2,4}대(?:학교)?|어학당|센터)(?:\s*(?:학부|신입학|한국어학당|어학당|캠퍼스))*)(?:는|가|이|은)?\s*(?:학교\s*|캠퍼스\s*)?(?:어디에?\s*(?:있어요?|있나요?|있죠|있지|[예에]요|인가요?|이에요|이야|야)(?![가-힣])|위치[가-힣]*|어느\s*(?:도시|지역|동네)[가-힣]*)/g, "$1 학교위치"],
+  [/((?:[가-힣]{2,4}대(?:학교)?|어학당|센터|국제교육원)(?:\s*(?:학부|신입학|한국어학당|국제교육원|한국문화교육센터|어학당|캠퍼스))*)(?:는|가|이|은)?\s*(?:학교\s*|캠퍼스\s*)?(?:어디에?\s*(?:있어요?|있나요?|있죠|있지|[예에]요|인가요?|이에요|이야|야)(?![가-힣])|위치[가-힣]*|어느\s*(?:도시|지역|동네)[가-힣]*)/g, "$1 학교위치"],
   [/^[^]+$/, (s) => s.replace(/^\s*(학교\s*|대학교?\s*)?(?=(전화\s*번호|연락처|문의처|이메일(\s*주소)?)(가|는|이|를|은|좀)?\s*(뭐|알려|어떻게|어디|좀|[?？.]|$))/, "이 대학 ")],
   unless(/\d\s*(년|월)|전기|후기|봄|여름|가을|겨울|내년|올해|다음/, (s) => s.replace(new RegExp("(?<![가-힣])입학\\s+원서\\s*접수", "g"), "원서 접수"))
 ];
@@ -18063,7 +19052,7 @@ var ANY_EN = [
   [/\b(?:can|could|may) (?:i|we) still (apply|register|sign up) for\b/gi, "what is the deadline to $1 for"],
   [/\b(working |work )?hours? limits?\b|\blimits? (on|for|of) (working |work )?hours?\b/gi, "how many hours work"],
   [/\b((south )?korean? )?(government|national|state)[- ](sponsored |funded )?scholarships?( program(me)?)?\b|\bglobal korea scholarships?( program(me)?)?\b/gi, "gks"],
-  [/[^.?!]*\bgks\b[^]*/gi, within(/\b(reject\w*|fail\w*|denied|refused|did ?n.?t (get|pass|make)|not (accepted|selected)|jbnu|jeonbuk|jeonju|wonkwang|dorm\w*|visa)\b/i, (s) => s.replace(/\b(requirements?|eligib\w+|criteria|qualif\w+|conditions?)\b|\bwho can (apply|get)\b|\bhow (do|can|should|to)( (i|we|you))? (apply|get|win|receive)\b/gi, "age limit requirement").replace(/\b(final )?results?\b/gi, "final results date").replace(/\b(what (does|do|is|will)|how much (does|do|is|will))\b(?=[^.?!]{0,24}\b(cover|pay|give|include|provide|gks\s*(scholarship\s*)?(\?|$)))|\bbenefits?\b/gi, "stipend tuition airfare").replace(/\b(?:is|are)\b([^.?!]{0,20})\bstill open\b/gi, (m, name) => `${name.trim()} application deadline`))],
+  [/[^.?!]*\bgks\b[^]*/gi, within(/\b(reject\w*|fail\w*|denied|refused|did ?n.?t (get|pass|make)|not (accepted|selected)|jbnu|jeonbuk|jeonju|wonkwang|khu|kyung ?hee|sejong|dorm\w*|visa)\b/i, (s) => s.replace(/\b(requirements?|eligib\w+|criteria|qualif\w+|conditions?)\b|\bwho can (apply|get)\b|\bhow (do|can|should|to)( (i|we|you))? (apply|get|win|receive)\b/gi, "age limit requirement").replace(/\b(final )?results?\b/gi, "final results date").replace(/\b(what (does|do|is|will)|how much (does|do|is|will))\b(?=[^.?!]{0,24}\b(cover|pay|give|include|provide|gks\s*(scholarship\s*)?(\?|$)))|\bbenefits?\b/gi, "stipend tuition airfare").replace(/\b(?:is|are)\b([^.?!]{0,20})\bstill open\b/gi, (m, name) => `${name.trim()} application deadline`))],
   [/\bwhat (should|do|must|to) (i |we |you )?(do |need to do |have to do )?(first )?(when|after|once|as soon as|upon) (i |we |you )?(arriv\w+|land\w*|get(ting)? (to|in)|com(e|ing) to|enter\w*)( (in|to))?( (south )?korea)?\b/gi, "how do i get a residence card"],
   [/\bhow (do|can|should|to)( (i|we|you))? (apply for|get|obtain) (a |an |the |my )?((korean?|student|study) )?((d-?[24](-\d)?) )?((korean?|student|study) )?visa\b(?! (exten|renew))/gi, (m, a, b, c, d, e, f, g, h, code) => code ? `what documents for ${code} visa` : "where do i apply for visa"],
   [/\b(get|buy|need|have) (a |an |my )?((korean|new|local|prepaid) )?(phone( number| plan)?|sim( card)?|mobile( phone)?)\b(?! (of|for|at)\b)/gi, "sim-card"],
@@ -18293,9 +19282,9 @@ var KO = {
   count: /^\d+[.\d]*(%|점|살|년|월|일|명|번|시간|개월|학년|만원|원|주)/,
   least: (n) => Math.max(2, Math.ceil(n / 2)),
   fresh: /신입(생|학)/g,
-  branch: /^(한국어)?학당$|^학부|^신입학?$|^신입생$|^어학$|^어학당$|^(한국)?어학?연수$|^한국어연수|^석사$|^박사$/,
-  lang: /어학|학당|연수(?!비)|교육센터|한국어(만|를|을|부터)?\s*(배우(러|려|고\s*싶)|공부(하러|하려|하고\s*싶))|한국어\s*(과정|코스|프로그램)|한국어를?\s*배우는\s*(과정|곳|데)|(언어|한국어)\s*교육원/,
-  course: /한국어(만|를|을|부터)?\s*(배우(러|려|고)|공부(하러|하려|하고\s*싶))[가-힣]*|한국어\s*(과정|코스|프로그램)|한국어를?\s*배우는\s*(과정|곳|데)|(언어|한국어)\s*교육원/g,
+  branch: /^(한국어)?학당$|^국제교육원$|^학부|^신입학?$|^신입생$|^어학$|^어학당$|^(한국)?어학?연수$|^한국어연수|^석사$|^박사$/,
+  lang: /어학|학당|연수(?!비)|교육센터|국제\s*교육원|한국어(만|를|을|부터)?\s*(배우(러|려|고\s*싶)|공부(하러|하려|하고\s*싶))|한국어\s*(과정|코스|프로그램)|한국어를?\s*배우는\s*(과정|곳|데)|(언어|한국어)\s*교육원/,
+  course: /한국어(만|를|을|부터)?\s*(배우(러|려|고)|공부(하러|하려|하고\s*싶))[가-힣]*|한국어\s*(과정|코스|프로그램)|한국어를?\s*배우는\s*(과정|곳|데)|(언어|한국어|국제)\s*교육원/g,
   ug: /학부|신입|대학교? (입학|졸업)/,
   degreeOnly: /학부|대학교? (입학|졸업)/,
   gr: /대학원|석사|박사/,
@@ -18316,7 +19305,7 @@ var KO = {
   across: /(과정|대학|학교|곳|데|어학당)(은|이|가|도|들)?\s*(있|어디|뭐|몇)|어느\s*(과정|대학|학교|곳|쪽|데|어학당)|어떤\s*(과정|대학|학교)|어디가/,
   uni: new RegExp(`(?:(?:${UNI_KO}|(?<![가-힣])(?:전북|전주|원광)(?!대|지역|지방|소재|시내|도내|근처)[가-힣]{1,6})\\s?대(?:학교?)?|(?<![가-힣])[고연이홍건외성]대)(?=$|[^가-힣]|은|는|이|가|을|를|에|의|도|만|과|와|랑|나|입학|어학|한국어|학부|신입|국제|기숙|등록|장학|원서|접수|합격|면접|서류|비자|전화|외국|대학원|석사|박사)|[가-힣]{2,}대학교|카이스트|포스텍|유니스트|지스트|한예종`, "g"),
   notUni: /^(몽골|울란바토르)|^(한국|외국|해외|국립|사립|공립|지방|일반|전문|종합|명문|유명|거점|수도권|여자|년제|우리|저희|다른|같은|어느|어떤|무슨|모든|좋은|원하는|지원한|합격한|목표|희망|인증|우수|협약)+대학교?$/,
-  place: new RegExp("(서울|인천|경기도?|(?<!비\\s?)수도권(?!\\s*(밖|외))|부산|대구|대전|광주|울산|제주도?|강원도?|충청도?|경상도?)[가-힣]{0,2}\\s*(있는\\s*)?((국립|사립|좋은|유명한|4년제)\\s*)?(대학(?!로)|어학당|학교)"),
+  place: /(인천|경기도?|부산|대구|대전|광주|울산|제주도?|강원도?|충청도?|경상도?)[가-힣]{0,2}\s*(있는\s*)?((국립|사립|좋은|유명한|4년제)\s*)?(대학(?!로)|어학당|학교)/,
   // 비자: 물은 비자가 D-2, D-4가 아닌가(code, otherVisa), 한국 안에서 하는 연장(extend)이나 변경(change)인가. 몽골 비자센터의 신규 신청(abroad)과 섞이면 안 된다
   code: new RegExp("(?<![A-Za-z])([C-H])-?(\\d{1,2}(?!\\d)(?:(?:(?<=D-?4)-[2-9]|(?<=D-?2)-[5-9])(?!\\d))?)", "gi"),
   otherVisa: /관광\s*비자|단기\s*방문|방문\s*비자|부모님?.{0,4}(방문|초청)|가족.{0,3}(초청|동반)|동반\s*비자|배우자|결혼\s*비자|취업\s*비자|초청\s*비자|워킹\s*홀리데이/,
@@ -18741,7 +19730,7 @@ var EN = {
     [/(graduation|school leaving) (certificate|diploma)|school diploma/gi, "graduation-certificate"],
     [/visa (application )?status/gi, "visa result"],
     [/\bappl(y|ying|ication)\s+(to|for)\s+(an? |the |my )?admissions?\b/gi, "uni-application"],
-    [/\bappl(y|ying|ication)\s+(to|for)\s+(an? |the |my |your |this )?(?=(universit|school|college|program|course|jeon|jbnu|wonk|wku|jj))(?!.{0,40}(dorm|scholar|visa|housing))/gi, "uni-application "],
+    [/\bappl(y|ying|ication)\s+(to|for)\s+(an? |the |my |your |this )?(?=(universit|school|college|program|course|jeon|jbnu|wonk|wku|jj|khu|kyung|sejong))(?!.{0,40}(dorm|scholar|visa|housing))/gi, "uni-application "],
     [new RegExp("\\baccept(s|ing)? applications?|(?<!\\b(gks|topik|visa|dorm\\w*|scholarship)\\b[^.?!]*)\\b(uni-)?applications?( period)? (start|open|begin)(s|ing)?\\b", "gi"), "uni-application period"],
     [new RegExp("\\badmission application\\b|(?<!\\bvisa\\b[^]*)\\b(re-?apply(ing)?|apply(ing)? again)\\b(?![^]*\\bvisa\\b)", "gi"), "uni-application"],
     [/(phone|telephone) number/gi, "phone-number"],
@@ -18757,13 +19746,15 @@ var EN = {
     [/\bpart[- ]time( (jobs?|work(ing)?))?\b/gi, "part-time"],
     [/alien registration/gi, "residence card"],
     [/\bproof of (funds|finances?)\b/gi, "balance"],
-    // 예약: reserve, schedule, make an appointment는 자료의 booking과 같은 말이고, walk in은 예약 없이 가는 것이다
+    // 예약: reserve, schedule, make an appointment는 자료의 booking과 같은 말이고, walk in은 예약 없이 가는 것이다(KVAC는 예약 공지로 잇는다)
     [/\breserv(e|es|ing|ations?)\b/gi, "booking"],
     [/\breserved\b/gi, "booked"],
-    [/\b(walk(ing)?[- ]?in|just (go|come|show up|turn up|visit))( to| at)?\b(?=.{0,30}\b(immigration|kvac|visa cent(er|re))\b)/gi, "without booking"],
+    [/\b(walk(ing)?[- ]?in|just (go|come|show up|turn up|visit))( to| at)?\b(?=.{0,30}\b(kvac|visa cent(er|re))\b)/gi, "visit booking"],
+    [/\b(walk(ing)?[- ]?in|just (go|come|show up|turn up|visit))( to| at)?\b(?=.{0,30}\bimmigration\b)/gi, "without booking"],
     [/\b(do|must|should) (i|we) (need|have) (to )?(make |get |have )?(an? |any )?(booking|appointment|book)\b|\b(is|are) (an? |any |the )?(booking|appointment)s? (required|needed|necessary|mandatory|compulsory)\b/gi, "visit booking"],
     [/\b((book|booking|schedule|arrange) (an? |my |the )?((immigration|hikorea|kvac|visa cent(er|re)) )?(visit|appointment|time|slot)|(make|get) (an? |my |the )?((immigration|hikorea|kvac|visa cent(er|re)) )?(appointment|booking))\b/gi, "$4$10 visit booking"],
     [/\balready (have|made|got) (an? |my )?(\w+ ){0,2}(booking|appointment)\b|\balready booked\b/gi, "$& valid"],
+    [new RegExp("(?<=\\b(?:kvac|visa cent(?:er|re))\\b[^?]*)\\bwithout (?:an? |the |my |any )?(?=booking|appointment)\\b|\\bwithout (?:an? |the |my |any )?(?=(?:booking|appointment)\\b[^?]*\\b(?:kvac|visa cent(?:er|re))\\b)", "gi"), " "],
     [/\bwithout (?!((an?|the|my|any) )?(korean|topik|language|booking|appointment)\b)(an? |the |my |any )?(?=\w)/gi, " "]
   ],
   asks: [
@@ -18829,7 +19820,7 @@ var EN = {
   uni: new RegExp(`\\buniversity of (?:the )?(?!korea\\b)(?:${UNI_EN}|science|arts)\\b(?: and technology)?|\\b(?:${UNI_EN})(?: (?:national|womans?|women'?s|foreign studies|metropolitan|city|global|cyber|catholic))* (?:university|univ\\b\\.?|uni\\b|college)|\\b(?:kaist|postech|snu|skku|gist|unist|knu|cnu|cbnu|pnu|jnu|hufs|hyu|khu|yonsei|hanyang|sogang|ewha|konkuk|sungkyunkwan|inha|ajou|dongguk|hongik|kookmin|kyungpook|chonnam|chungnam|chungbuk|sunmoon|woosuk|woosong|keimyung|yeungnam|soongsil|dankook|hankuk)\\b|\\b(?:wonkwang|jeonju|jeonbuk) (?:health|digital|vision|kijeon|science|education)(?: (?:science|health|digital))*(?: (?:university|univ\\b\\.?|college))?|\\bjeonju national university(?: of education)?`, "gi"),
   uniCase: /\bUniversity of (?!Mongolia)[A-Z][a-z'’]+(?:(?: and| of)? [A-Z][a-z'’]+)*|\b(?:[A-Z][a-z'’]+ ){1,4}(?:University|College)\b|\b(?!(?:YOU|MENU|THRU|EDU|EU|MNU)\b)[A-Z]{1,4}U\b/g,
   anyUni: /^(university|univ\.?|uni|college|the|a|an|my|your|our|this|that|which|what|any|each|every|other|another|is|are|was|does|do|did|can|could|should|will|would|how|when|where|who|why|at|in|for|to|of|from|by|with|and|or|if|korean|national|private|public|state|foreign|international|mongolian|local|regional|top|best|good|new|first|second|apply|applying|application|admissions?|tuition|fees?|scholarships?|dormitory|visa|i|we|he|she|they|please|tell|about|path|certified|accredited|target|chosen|language)$/,
-  place: new RegExp("\\b(universit\\w*|colleges?|schools?|institutes?|programs?) (located )?(in|near|around) (the )?(seoul|busan|incheon|daegu|daejeon|gwangju|ulsan|jeju|gyeonggi|capital)|(?<!outside (the )?)\\b(seoul|busan|incheon|daegu|daejeon|gwangju|ulsan|jeju|gyeonggi)('s)? (area )?(universit\\w*|colleges?|schools?|language)"),
+  place: new RegExp("\\b(universit\\w*|colleges?|schools?|institutes?|programs?) (located )?(in|near|around) (the )?(busan|incheon|daegu|daejeon|gwangju|ulsan|jeju|gyeonggi)|(?<!outside (the )?)\\b(busan|incheon|daegu|daejeon|gwangju|ulsan|jeju|gyeonggi)('s)? (area )?(universit\\w*|colleges?|schools?|language)"),
   code: new RegExp("(?<![a-z])([c-h])-?(\\d{1,2}(?!\\d)(?:(?:(?<=d-?4)-[2-9]|(?<=d-?2)-[5-9])(?!\\d))?)", "gi"),
   otherVisa: /\b(tourist|visitor|short[- ]term|spouse|dependent|family|marriage|parents?'?s?|work|working holiday|employment)\b.{0,12}\bvisa|visa for (my )?(parents|mother|father|family|wife|husband|spouse)/,
   series: /f-series/,
@@ -18855,7 +19846,7 @@ var EN = {
       art: [/\b(fine )?arts?\b|\bmusic\b|\bdesign\b|\bdance\b/, /\barts?\b|design/],
       sport: [/\bsports?\b|physical education|taekwondo/, /sports/],
       tour: [/\btourism\b|\bhotel\b/, /tourism/],
-      etc: [/\b(chemistry|biology|physics|math(ematics)?|statistics|veterinary|agricultur\w*|nutrition|culinary|cooking|physical therapy|artificial intelligence|ai|data science|psychology|education(?! (cent|fee|cost|expense))|law|history|philosophy|media|film|beauty|cosmetic\w*|fashion|dental|dentistry|journalism|communication|marketing|accounting|finance|aviation|logistics|animation)\b(?= (tuition|major|department|program|degree|fee|scholarship|student)|\?|$|.{0,30}(tuition|major|fee))/, /$^/],
+      etc: [new RegExp("\\b(chemistry|biology|physics|math(ematics)?|statistics|veterinary|agricultur\\w*|nutrition|culinary|cooking|physical therapy|artificial intelligence|ai|data science|psychology|(?<!international )education(?! (cent|fee|cost|expense))|law|history|philosophy|media|film|beauty|cosmetic\\w*|fashion|dental|dentistry|journalism|communication|marketing|accounting|finance|aviation|logistics|animation)\\b(?= (tuition|major|department|program|degree|fee|scholarship|student)|\\?|$|.{0,30}(tuition|major|fee))"), /$^/],
       med: [/\bmedical\b|\bnursing\b|\bmedicine\b|\bpharmacy\b/, /medical/],
       human: [/\bhumanities\b|\bbusiness\b|\beconomics\b|\bcommerce\b|\bsocial (?=science)|\bliterature\b|\btrade major\b/, /humanities|business|commerce/]
     } },
@@ -18915,9 +19906,9 @@ var EN = {
   tail: ": "
 };
 var uniKo = (p) => splitProgramName(p).uni.ko;
-var uniKey = (p, en) => en ? splitProgramName(p).uni.en.split(/\s+/)[0].toLowerCase() : `${uniKo(p).slice(0, 2)}대`;
+var uniKey = (p, en) => en ? splitProgramName(p).uni.en.replace(/\s+(?:National\s+)?University$/i, "").replace(/\s+/g, "").toLowerCase() : `${uniKo(p).slice(0, 2)}대`;
 var courseName = (p, en) => splitProgramName(p).name[en ? "en" : "ko"];
-var fullName2 = (p, en) => `${splitProgramName(p).uni[en ? "en" : "ko"]} ${courseName(p, en)}`.trim();
+var fullName2 = (p, en) => `${en ? splitProgramName(p).uni.en.replace(/\bKyung Hee\b/i, "Kyunghee") : splitProgramName(p).uni.ko} ${courseName(p, en)}`.trim();
 var synOf = (L9, w) => Object.hasOwn(L9.syn, w) ? L9.syn[w] : null;
 var esc20 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 var hit = (text2, set) => set.some((t2) => typeof t2 === "string" ? text2.includes(t2) : t2.test(text2));
@@ -18962,7 +19953,8 @@ function otherUnis(ask, programs) {
 }
 function paperList(it, stale, L9, en) {
   const owner = (x) => x.title.ko.split(" · ")[0].replace(/ 서류$/, ""), by = /* @__PURE__ */ new Map(), old = [];
-  for (const d of allAskSources().filter((x) => x.id.startsWith("doc-") && x.program === it.program && owner(x) === owner(it))) {
+  const isVisa = it.id.startsWith("docs-visa-");
+  for (const d of allAskSources().filter((x) => x.id.startsWith("doc-") && x.id.startsWith("doc-visa-") === isVisa && x.program === it.program && owner(x) === owner(it))) {
     const ls = en ? d.lines.en : d.lines.ko, who = ls.find((s) => s.startsWith(L9.who)), name = tidy2(ls[0]).replace(/^[^:]+: /, "").replace(/\.$/, "");
     if (stale.has(d.id)) {
       old.push(name);
@@ -18973,6 +19965,33 @@ function paperList(it, stale, L9, en) {
   }
   if (!by.size) return [];
   return [...by, ...old.length ? [[L9.again, old]] : []].map(([when, names]) => ({ when: tidy2(when), names }));
+}
+function programVisaPapers(program, stale, L9, en) {
+  if (!program) return null;
+  const vd = visaDocsFor(program), by = /* @__PURE__ */ new Map(), old = [];
+  const stageLine = en ? "To the visa center (KVAC)." : "비자신청센터(KVAC)에 내요.";
+  for (const d of vd.docs) {
+    const name = tidy2(en ? d.name.en : d.name.ko);
+    if (stale.has(`doc-${d.id}`) || d.top && stale.has(`doc-${d.id}-${program.id}`)) {
+      old.push(name);
+      continue;
+    }
+    const when = d.only ? L9.someone(tidy2(en ? d.only.cond.en : d.only.cond.ko)) : L9.group(stageLine);
+    by.set(when, [...by.get(when) || [], name]);
+  }
+  if (!by.size) return null;
+  return [...by, ...old.length ? [[L9.again, old]] : []].map(([when, names]) => ({ when: tidy2(when), names }));
+}
+function withVisaPapers(hit2, visaProgIds, programs, stale, en) {
+  const ids = Array.isArray(visaProgIds) ? visaProgIds : visaProgIds ? [visaProgIds] : [];
+  if (!ids.length || !hit2?.key?.startsWith("docs-visa-") || !hit2.key.endsWith("#all")) return hit2;
+  const wantVisa = hit2.item === "docs-visa-d4-1" ? "D-4" : "D-2";
+  const candidates = programs.filter((x) => ids.includes(x.id) && x.visa === wantVisa);
+  if (!candidates.length || new Set(candidates.map((x) => x.accreditation?.status || "")).size !== 1) return hit2;
+  const matched = candidates[0];
+  const papers = programVisaPapers(matched, stale, en ? EN : KO, en);
+  if (!papers) return hit2;
+  return { ...hit2, papers, line: papers.map((g) => `${g.when}: ${g.names.join(", ")}.`).join(" "), visaProgram: matched.id };
 }
 var AWAY = "";
 var CACHE = { ko: { key: "" }, en: { key: "" } };
@@ -19005,7 +20024,7 @@ function linesOf(now, en) {
     if (papers.length) lines3.push({ ...base, i: "all", papers, last: "", rounds: null, season: "", entry: "", least: null, line: papers.map((g) => `${g.when}: ${g.names.join(", ")}.`).join(" "), low: words, parts: [{ s: words, events: [], len: 0, label: "", past: 1 }] });
   }
   for (const l of lines3) l.again = same2.get(l.low) > 2;
-  CACHE[tongue] = { key, lines: lines3, words: null };
+  CACHE[tongue] = { key, lines: lines3, stale, words: null };
   return CACHE[tongue];
 }
 function spread(q, L9, data, unis) {
@@ -19084,13 +20103,13 @@ function readAsk(q, { L: L9, en, programs, p, data }) {
   const all = data.lines, keys = [...new Set(programs.map((x) => uniKey(x, en)))];
   let ask = q;
   if (p && q.startsWith(fullName2(p, en))) ask = `${L9.selfWord}${q.slice(fullName2(p, en).length).replace(/^\s*(은|는)/, "은")}`;
-  ask = ask.replaceAll(L9.masked, " ").replace(new RegExp("(?<=[a-z])’(?=[a-z])", "gi"), "'").replace(/\bchonbuk\b/gi, "Jeonbuk");
+  ask = ask.replaceAll(L9.masked, " ").replace(new RegExp("(?<=[a-z])’(?=[a-z])", "gi"), "'").replace(/\bchonbuk\b/gi, "Jeonbuk").replace(/\bkyung[- ]?hee\b/gi, "Kyunghee");
   for (const [from, to] of L9.early) ask = ask.replace(from, to);
   for (const s of otherUnis(ask, programs)) ask = ask.replaceAll(s, ` ${AWAY} `);
   for (const x of programs) {
-    const short2 = uniKo(x).slice(0, 2);
-    ask = ask.replace(new RegExp(`(?<![a-z])(${esc20(x.id.split("-")[0])}u?|${esc20(splitProgramName(x).uni.en)})(?![a-z])`, "gi"), en ? splitProgramName(x).uni.en : `${uniKo(x)} `).replace(new RegExp(`${short2}\\s+대`, "g"), `${short2}대`);
-    if (en) ask = ask.replace(new RegExp(`${short2}대(학교)?`, "g"), ` ${splitProgramName(x).uni.en} `);
+    const short2 = uniKo(x).slice(0, 2), enFull = splitProgramName(x).uni.en.replace(/\bKyung Hee\b/i, "Kyunghee");
+    ask = ask.replace(new RegExp(`(?<![a-z])(${esc20(enFull)}|${esc20(splitProgramName(x).uni.en)}|${esc20(x.id.split("-")[0])}u?)(?![a-z])`, "gi"), en ? enFull : `${uniKo(x)} `).replace(new RegExp(`${short2}\\s+대`, "g"), `${short2}대`);
+    if (en) ask = ask.replace(new RegExp(`${short2}대(학교)?`, "g"), ` ${enFull} `);
   }
   if (en) ask = ask.replace(L9.city, " ");
   else ask = ask.replace(new RegExp("(?<![a-z])(gks|kvac|topik|uway|pbt|ibt)(?![a-z])", "gi"), (m) => m.toUpperCase());
@@ -19228,7 +20247,8 @@ function readAsk(q, { L: L9, en, programs, p, data }) {
     return c.length || L9.otherVisa.test(s) ? [c] : [];
   })[0] || null, codes = visa || [];
   const other = visa && !codes.some(([a, n]) => a === "D" && /^[24]$/.test(n)) ? codes : null;
-  const kinds = new Set(stage ? [stage] : programs.filter((x) => (focus || (p ? [p.id] : [])).includes(x.id)).map((x) => x.level));
+  const entityAsk = !L9.forVisa.test(head4) && known(head4).some((t2) => L9.entity.test(t2.w));
+  const kinds = new Set(stage ? [stage] : programs.filter((x) => (focus || (p && !entityAsk ? [p.id] : [])).includes(x.id)).map((x) => x.level));
   if (!other && kinds.size === 1 && !wants.some(([k]) => k === "who")) wants.push(["who", L9.conds.who, [kinds.has("language") ? "lang" : "degree"]]);
   const staying = (s) => [L9.extend, L9.change].find((re) => re.test(s)), onVisa = ts.every((t2) => t2.soft || t2.aside || L9.docs.test(t2.w) || L9.whole.test(t2.w) || L9.balance.test(t2.w));
   const stay = L9.abroad.test(low) ? null : staying(head4) || onVisa && staying(low) || null;
@@ -19376,10 +20396,10 @@ function findEvidence(raw, o = {}) {
   const q = maskAsk(typed2).replaceAll(MASK_TOKEN, masked).replaceAll((en ? KO : EN).masked, masked).slice(0, 500), ko = fromMongolian(q.replaceAll(masked, " "));
   const by = (said2, lang2) => {
     if (lang2 === "en" === en) return search(said2, o);
-    const r = search(said2, { ...o, lang: lang2, names: en ? "en" : "ko" }), lines3 = linesOf(o.now || /* @__PURE__ */ new Date(), en).lines;
+    const r = search(said2, { ...o, lang: lang2, names: en ? "en" : "ko" }), data = linesOf(o.now || /* @__PURE__ */ new Date(), en);
     return { ...r, hits: r.hits.flatMap((h) => {
-      const l = lines3.find((x) => `${x.it.id}#${x.i}` === h.key);
-      return l ? [show(l, h.score)] : [];
+      const l = data.lines.find((x) => `${x.it.id}#${x.i}` === h.key);
+      return l ? [withVisaPapers(show(l, h.score), h.visaProgram, o.programs || [], data.stale, en)] : [];
     }) };
   };
   if (ko !== null) return { ...by(ko, "ko"), q, mn: true };
@@ -19415,7 +20435,45 @@ function search(q, o) {
     const keys = new Set(ls.map((l) => `${l.it.id}#${l.i}`));
     hits = [...ls.map((l) => show(l, Math.max(top2, 1))), ...hits.filter((h) => !keys.has(h.key))];
   };
-  if (ask.papers) lead(all.filter(list).sort((a, b) => (b.it.program === p?.id) - (a.it.program === p?.id)));
+  if (ask.papers) {
+    lead(all.filter(list).sort((a, b) => (b.it.program === p?.id) - (a.it.program === p?.id)));
+    if (ask.papers === "visa") {
+      const vIds = focus?.length ? focus : chosen ? [chosen.id] : [];
+      if (vIds.length) hits = hits.map((h) => withVisaPapers(h, vIds, programs, data.stale, en));
+    }
+  } else {
+    const topTargets = (focus?.length ? programs.filter((x) => focus.includes(x.id)) : chosen ? [chosen] : []).filter((x) => x.accreditation?.status === "top" && (!ask.studyVisa || x.visa === ask.studyVisa));
+    const topHitIsWaiverTarget = /^(?:doc-visa-d[24]-(?:essay|deposit|sponsor)|rule-finance-proof-mn|post-visa-funds-proof)/.test(hits[0]?.item || "");
+    const asksVisaScope = !ask.other && !ask.stay && !ask.forms.some((f) => f.coin) && hits.length > 0 && (Boolean(focus?.length) || topHitIsWaiverTarget) && /비자|kvac|사증|visa/i.test(q);
+    if (topTargets.length && asksVisaScope) {
+      const kinds = [];
+      if (/자기소개서|self[- ]?intro|study essay/i.test(q)) kinds.push("essay");
+      if (/예치|잔고|30일|유지|deposit|balance|hold|freeze/i.test(q)) kinds.push("deposit");
+      if (/경비\s*부담|부담\s*능력|부모.*소득|유학경비|sponsor/i.test(q)) kinds.push("sponsor");
+      if (kinds.length) {
+        const waiverLines = [];
+        const dropItems = /* @__PURE__ */ new Set();
+        for (const tp of topTargets) {
+          const vk = tp.visa === "D-4" ? "d4" : "d2";
+          for (const kd of kinds) {
+            const specificId = `doc-visa-${vk}-${kd}-${tp.id}`;
+            const commonId = `doc-visa-${vk}-${kd}`;
+            const wLine = all.find((l) => l.it.id === specificId && /내지 않아요|do not need this document/i.test(l.line));
+            if (wLine) {
+              waiverLines.push(wLine);
+              dropItems.add(specificId);
+              dropItems.add(commonId);
+            }
+          }
+        }
+        if (waiverLines.length) {
+          const keepKeys = new Set(waiverLines.map((l) => `${l.it.id}#${l.i}`));
+          hits = hits.filter((h) => keepKeys.has(h.key) || !dropItems.has(h.item) && !(kinds.includes("deposit") && (/^rule-finance-proof-mn/.test(h.item) || h.item === "post-visa-funds-proof")));
+          lead(waiverLines);
+        }
+      }
+    }
+  }
   const its = focus || (p && ask.fits(p) ? [p.id] : null), pool = programs.filter((x) => its ? its.includes(x.id) : ask.fits(x)).map((x) => x.id), dated = all.filter((l) => l.season && pool.includes(l.it.program));
   const same2 = (says) => (l) => ask.entry.every(([k, c, want]) => want.some((x) => k === "entry" ? l.entry === x : l.season === x || says && c.is[x][1].test(l.low)));
   if (ask.entry.length && outside && !ask.absent && !dated.some(same2(false)) && (its || !ts.some((t2) => L9.entity.test(t2.w)))) {
@@ -19625,8 +20683,8 @@ var DICT = {
   trackPick: ["목표를 고르면 첫 화면이 그 준비에 맞춰집니다.", "Pick a goal and your first screen will match it."],
   homeMore: ["내 준비 한눈에", "My preparation at a glance"]
 };
-var t = (k) => (DICT[k] || [k, k])[state.lang === "en" ? 1 : 0];
-var pick = (o) => o ? o[state.lang] ?? o.ko : "";
+var t = (k) => (DICT[k] || [k, k])[state.lang !== "ko" ? 1 : 0];
+var pick = (o) => o ? state.lang === "mn" ? o.mn ?? o.en ?? o.ko : state.lang === "en" ? o.en ?? o.ko : o.ko : "";
 var esc21 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var goalById = (id) => GOALS.find((g) => g.id === id);
 var oppById = (id) => {
@@ -19642,8 +20700,38 @@ var say = (m) => {
   }, 30);
 };
 var VT = (k, v) => viewText(state.lang)(k, v);
+var docLangOf = (s) => s?.lang === "mn" ? session.document()?.state?.lang === "ko" ? "ko" : "en" : s?.lang === "en" ? "en" : "ko";
+var forDocWrite = (s) => s?.lang === "mn" ? { ...s, lang: docLangOf(s) } : s;
+var patchProfile = (s, patch) => updateProfile(forDocWrite(s), patch);
+var patchTask = (s, input) => upsertTask(forDocWrite(s), input);
+var sealTask = (s, taskId) => confirmTask(forDocWrite(s), taskId);
+var SCHOOL_ISSUED_VISA_DOCS = /* @__PURE__ */ new Set(["visa-d2-admission", "visa-d2-bizreg", "visa-d4-admission", "visa-d4-bizreg", "visa-d4-plan"]);
 var me = globalThis.SynkMe?.start("path") ?? null;
-var spoken = me?.lang() ?? null;
+var TAB_LANG_KEY = "synk-path-ui-lang";
+var tabSpokenGet = () => {
+  try {
+    const v = globalThis.sessionStorage?.getItem(TAB_LANG_KEY);
+    return ["ko", "mn", "en"].includes(v) ? v : null;
+  } catch {
+    return null;
+  }
+};
+var tabSpokenSet = (v) => {
+  try {
+    if (v) globalThis.sessionStorage?.setItem(TAB_LANG_KEY, v);
+    else globalThis.sessionStorage?.removeItem(TAB_LANG_KEY);
+  } catch {
+  }
+};
+var urlLang = (() => {
+  try {
+    const q = new URLSearchParams(globalThis.location?.search || "").get("lang");
+    return ["ko", "mn", "en"].includes(q) ? q : null;
+  } catch {
+    return null;
+  }
+})();
+var spoken = urlLang ?? me?.lang() ?? tabSpokenGet() ?? null;
 var mine = (doc2 = session.document()) => doc2?.state && spoken && doc2.state.lang !== spoken ? { ...doc2.state, lang: spoken } : doc2?.state;
 var tellMe = (what, v) => me?.pick(what, v);
 var SEATS = { goal: "첫 목표", topik: "한국어 급수", fundsWon: "준비한 돈", trip: "한국에 들어가는 날", results: "성적이 나오는 날", ladder: "일자리 사다리의 급수" };
@@ -19742,9 +20830,19 @@ var ownerAccount = (key) => {
   return s.slice(s.indexOf(":") + 1);
 };
 var jobsFilter = (g) => g && g !== "study" ? g : "all";
+var newReh = () => ({ idx: 0, sec: REHEARSAL_TURN_SEC, running: false, notes: {}, spoke: {} });
+var rehTimerId = null;
+function stopRehTimer() {
+  if (rehTimerId) {
+    clearInterval(rehTimerId);
+    rehTimerId = null;
+  }
+  if (S?.reh) S.reh.running = false;
+}
 function resetForDoc(doc2) {
   cancelComposition();
   pendingBackup = null;
+  stopRehTimer();
   S.workHours = {};
   resetPathDraft(null);
   S.tr = null;
@@ -19760,6 +20858,9 @@ function resetForDoc(doc2) {
   S.more = false;
   S.ev = null;
   S.docGroup = null;
+  S.docPocket = "all";
+  S.docStamps = {};
+  S.reh = newReh();
   S.filter = jobsFilter(state.primaryGoal);
   S.help = state.primaryGoal || "study";
   if (!doc2?.state) S.page = "profile";
@@ -20031,7 +21132,7 @@ function studyNoticesHtml() {
 var session = createPathSession({
   configUrl: "./config.json",
   storage: tabStorage(),
-  lang: spoken,
+  lang: spoken === "ko" ? "ko" : spoken ? "en" : null,
   onDocument(doc2) {
     state = mine(doc2) || createInitialState(state?.lang || "ko");
     const owner = ownerKey(), ready = !!doc2?.state, onb = !!state.onboarded;
@@ -20059,6 +21160,9 @@ S.peek = null;
 S.more = false;
 S.ev = null;
 S.docGroup = null;
+S.docPocket = "all";
+S.docStamps = {};
+S.reh = newReh();
 function commit(next) {
   if (!next) return false;
   if (!session.status().canEdit) {
@@ -20133,7 +21237,7 @@ function readVrStamps() {
   }
 }
 var vrUrl = (base, addLang = true) => {
-  if (!addLang || state.lang !== "en") return base;
+  if (!addLang || state.lang === "ko") return base;
   const hashIdx = base.indexOf("#");
   const head4 = hashIdx >= 0 ? base.slice(0, hashIdx) : base;
   const hash = hashIdx >= 0 ? base.slice(hashIdx) : "";
@@ -20143,10 +21247,10 @@ var sceneById = (id) => PATH_SCENES.find((x) => x.id === id);
 var sec = (title, sub, body2, cls = "") => `<section class="sec${cls ? ` ${cls}` : ""}"><div class="sec-h"><h2>${title}</h2>${sub ? `<span>${sub}</span>` : ""}</div>${body2}</section>`;
 var head3 = (title, eyebrow, lead, title2) => `<header class="page-head">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1 class="title page-title" tabindex="-1"><span>${title}</span>${title2 ? ` <span class="title-2">${title2}</span>` : ""}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</header>`;
 function demoBadge(o) {
-  if (o?.source === "live") return `<span class="badge">${state.lang === "en" ? "Official job posting" : "공식 채용 공고"}</span>`;
+  if (o?.source === "live") return `<span class="badge">${state.lang !== "ko" ? "Official job posting" : "공식 채용 공고"}</span>`;
   return `<span class="badge">${t("demo")}</span>`;
 }
-var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc21(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang === "en" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
+var liveLink = (o) => o?.source === "live" && o.url ? `<p><a href="${esc21(o.url)}" target="_blank" rel="noopener noreferrer">${state.lang !== "ko" ? "View original posting (opens in new tab)" : "원문 공고 보기 (새 탭)"}</a></p>` : "";
 var findJobEntry = (id) => (jobsFeed.snapshot().jobs || []).find((j) => j.id === id) || (session.document()?.savedJobs || []).find((j) => j.id === id);
 var UNIV_PAGES = ["cond", "univDetail", "univCompare"];
 function hidesSavedStatus() {
@@ -20229,7 +21333,7 @@ function prepare() {
   const rest = tasksHtml() || (start ? "" : `<p class="empty">${t("noTasks")}</p><div class="actions"><button type="button" class="btn" data-action="nav" data-page="explore">${t("exploreTitle")} ${ICON2.arrow}</button></div>`);
   return head3(t("prepareTitle"), t("prepare"), "", t("prepareT2")) + start + ladderCtl.cardHtml() + rest;
 }
-var countText2 = (v) => `${String(v || "").length.toLocaleString(state.lang === "en" ? "en-US" : "ko-KR")} / 6,000${state.lang === "en" ? "" : "자"}`;
+var countText2 = (v) => `${String(v || "").length.toLocaleString(state.lang !== "ko" ? "en-US" : "ko-KR")} / 6,000${state.lang !== "ko" ? "" : "자"}`;
 function editor2() {
   const task = state.tasks.find((x) => x.id === S.taskId);
   const o = task && oppById(task.sourceId);
@@ -20260,7 +21364,7 @@ ${S.flash ? `<div id="flash" class="notice flash-inline" role="status">${S.flash
 function helpTemplate(topic) {
   const g = goalById(topic);
   const subj = g ? pick(g.label) : t("general");
-  return state.lang === "en" ? `Hello,
+  return state.lang !== "ko" ? `Hello,
 I am contacting you about: ${subj}.
 My current location: ${t(state.location || "unknown")}.
 
@@ -20292,8 +21396,8 @@ function profile() {
   return head3(t("profileTitle"), "", "", t("profileT2")) + renderAccountPanel({ ...accSt, shared: !!me?.sharing() }, state.lang, { pendingBackup: !!pendingBackup && !!accSt.canConfirmBackup && pendingBackup.owner === ownerKey(), useRemote: !!pendingBackup?.useRemote }) + `<div class="settings">
 <section class="settings-group"><h2>${t("goal")}</h2><p>${g ? esc21(pick(g.label)) : t("none")}</p><button type="button" class="btn-line" data-action="changeGoal">${t("changeGoal")}</button></section>
 <section class="settings-group"><h2 id="me-loc-h">${esc21(VT("me.where"))}</h2><select id="me-loc" class="select" data-action="loc" aria-labelledby="me-loc-h">${["abroad", "korea", "unknown"].map((v) => `<option value="${v}"${(state.location || "unknown") === v ? " selected" : ""}>${esc21(VT(`me.${v}`))}</option>`).join("")}</select></section>
-<section class="settings-group"><h2 id="me-lang-h">${t("lang")}</h2><div class="seg" role="group" aria-labelledby="me-lang-h">${[["ko", "한국어"], ["en", "English"]].map(([id, nm]) => `<button type="button" data-action="setLang" data-id="${id}" aria-pressed="${state.lang === "en" === (id === "en")}" lang="${id}">${nm}</button>`).join("")}</div></section>
-<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang === "en" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t(me?.sharing() ? "studyStoreMe" : "studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t(me?.sharing() ? "settleStoreMe" : "settleStore")}</p>` : ""}${sharingHtml()}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, busy: !!S.consentBusy, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, outdated: studyAcct.snapshot().outdated, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}
+<section class="settings-group"><h2 id="me-lang-h">${esc21(VT("bar.lang"))}</h2><div class="seg" role="group" aria-labelledby="me-lang-h">${[["ko", "한국어"], ["mn", "Монгол"], ["en", "English"]].map(([id, nm]) => `<button type="button" data-action="setLang" data-id="${id}" aria-pressed="${state.lang === id}" lang="${id}">${nm}</button>`).join("")}</div></section>
+<section class="settings-group"><h2>${t("storage")}</h2>${accSt.signedIn ? `<p>${state.lang !== "ko" ? "Syncs to your account. Please check the save status above." : "계정에 동기화합니다. 위의 저장 상태를 확인해 주세요."}</p>` : `<p>${t("storageText")}</p><button type="button" class="btn-line danger" data-action="clear">${t("clear")}</button>`}${STUDY_ON ? studyStore() === "tab" ? `<p>${t(me?.sharing() ? "studyStoreMe" : "studyStore")}</p>` : "" : CHANNEL_ON ? `<p>${t("datesStore")}</p>` : ""}${settleOn() ? `<p>${t(me?.sharing() ? "settleStoreMe" : "settleStore")}</p>` : ""}${sharingHtml()}</section>${STUDY_ON && accSt.signedIn ? renderStudyAccountSettings({ lang: state.lang, busy: !!S.consentBusy, phase: studyAcct.snapshot().phase, consent: studyAcct.snapshot().consent, outdated: studyAcct.snapshot().outdated, store: studyStore(), errorCode: studyAcct.snapshot().error?.code || null }) : ""}
 <section class="settings-group"><h2>${t("helpTitle")}</h2><p>${t("helpLead")}</p><div class="acts"><button type="button" class="btn-line" data-action="nav" data-page="help">${t("helpTitle")}</button><a class="btn-line" href="${RESERVE_URL}" target="_blank" rel="noopener noreferrer">${t("reserve")}<span class="sr-only"> (${t("openNew")})</span></a></div></section>
 <section class="settings-group me-photo"><h2>${esc21(VT("me.photo"))}</h2><p>${esc21(VT("me.photoText"))}</p><ul class="credits">${Object.values(PHOTOS).filter((p) => p.credit).map((p) => `<li><a href="${esc21(p.credit.url)}" target="_blank" rel="noopener noreferrer">${esc21(p.credit.file)}<span class="sr-only"> (${t("openNew")})</span></a>, ${esc21(p.credit.by)}, ${esc21(p.credit.license)}</li>`).join("")}</ul></section></div>`;
 }
@@ -20320,12 +21424,14 @@ function resetPathDraft(target) {
   S.admission = {};
   S.serviceFees = {};
   S.prepStep = null;
+  S.docPocket = "all";
+  S.docStamps = {};
   S.pathDraftTarget = target;
 }
 function pathView() {
   const view = channelView();
   if (S.pathDraftTarget !== view.profile.target) resetPathDraft(view.profile.target);
-  return { ...view, admission: S.admission, serviceFees: S.serviceFees, docFull: S.docFull };
+  return { ...view, admission: S.admission, serviceFees: S.serviceFees, docFull: S.docFull, docPocket: S.docPocket, docStamps: S.docStamps };
 }
 var prepView = () => ({ ...pathView(), step: S.prepStep, admission: { ...S.admission, nationality: S.admission.nationality || "MN", visaApplicationCountry: S.admission.visaApplicationCountry || "MN" } });
 var path = () => {
@@ -20354,8 +21460,8 @@ var translate = () => {
   const found = trDoc();
   return renderTranslate({ lang: state.lang, signedIn: session.status().signedIn === true, docName: found?.doc.name, rules: found?.rules || [], kindChoice: Boolean(S.tr && translateKindChoice(S.tr.docId)), tr: S.tr || {} });
 };
-var trMsg = (key) => (ERROR_TEXT[key] || ERROR_TEXT.unavailable)[state.lang === "en" ? 1 : 0];
-var trHidden = () => state.lang === "en" ? "[hidden number]" : "[가린 번호]";
+var trMsg = (key) => (ERROR_TEXT[key] || ERROR_TEXT.unavailable)[state.lang === "mn" ? 2 : state.lang === "en" ? 1 : 0];
+var trHidden = () => state.lang !== "ko" ? "[hidden number]" : "[가린 번호]";
 var newTr = (docId) => ({
   owner: ownerKey(),
   docId,
@@ -20376,7 +21482,7 @@ var newTr = (docId) => ({
   onlyFlagged: false,
   seq: 0
 });
-var trConsent = (tr) => ({ v: TRANSLATE_CONSENT_VERSION, age: tr.age, guardian: tr.age === "teen", lang: state.lang === "en" ? "en" : "ko" });
+var trConsent = (tr) => ({ v: TRANSLATE_CONSENT_VERSION, age: tr.age, guardian: tr.age === "teen", lang: state.lang !== "ko" ? "en" : "ko" });
 var trCanSend = (tr) => tr.phase !== "sending" && (tr.age === "adult" || tr.age === "teen" && tr.guardian) && tr.agree === true && String(tr.text || "").trim().length > 0;
 function trFailKey(err) {
   const code = err?.code || "";
@@ -20448,7 +21554,7 @@ var doccheck = () => {
   const found = dcDoc();
   return found ? renderDocCheck({ lang: state.lang, signedIn: session.status().signedIn === true, now: /* @__PURE__ */ new Date(), doc: found.doc, src: found.src, programName: found.program.name, dc: S.dc }) : "";
 };
-var dcMsg = (key) => (DC_ERROR_TEXT[key] || DC_ERROR_TEXT.unavailable)[state.lang === "en" ? 1 : 0];
+var dcMsg = (key) => (DC_ERROR_TEXT[key] || DC_ERROR_TEXT.unavailable)[state.lang === "mn" ? 2 : state.lang === "en" ? 1 : 0];
 var newDc = (docId) => ({ owner: ownerKey(), docId, text: "", age: null, guardian: false, agree: false, phase: "edit", error: null, notice: null, remaining: null, rows: null, marks: /* @__PURE__ */ new Set(), seq: 0 });
 async function dcSend() {
   const dc = S.dc;
@@ -20468,7 +21574,7 @@ async function dcSend() {
       request_id: crypto.randomUUID(),
       doc: dc.docId,
       lines: maskLines(split3.lines).lines,
-      consent: { v: DOC_CHECK_CONSENT_VERSION, age: dc.age, guardian: dc.age === "teen", lang: state.lang === "en" ? "en" : "ko" }
+      consent: { v: DOC_CHECK_CONSENT_VERSION, age: dc.age, guardian: dc.age === "teen", lang: state.lang !== "ko" ? "en" : "ko" }
     });
   } catch {
     dc.notice = "unavailable";
@@ -20627,12 +21733,15 @@ function vv() {
     signedIn: !!st.signedIn,
     feed: jobsFeed.snapshot(),
     arrival: arrivalCtl.snapshot(),
+    docPocket: S.docPocket,
+    docStamps: S.docStamps,
+    reh: S.reh,
     channelOn: CHANNEL_ON,
     studyOn: STUDY_ON,
     stamps: readVrStamps(),
     scene: S.scene,
     vrUrl,
-    interviewId: INTERVIEW_PROGRAMS[target] ? target : iv,
+    interviewId: target ? INTERVIEW_PROGRAMS[target] ? target : null : iv,
     phraseUrl: vrUrl(VR_PHRASEBOOK_URL),
     lobbyUrl: vrUrl(VR_HUB_URL),
     ev: evNow(),
@@ -20665,7 +21774,10 @@ function screen(V) {
   if (FRONT[p]) return FRONT[p](V);
   const pane = p === "ask" ? askCtl.page(evidenceHtml(V, evNow())) : PAGES[p]();
   if (p === "path") {
-    const r = road(V.view, V.T), tg = r.target, groups = tg ? docGroups(tg, V.T) : [], i = Math.min(S.docGroup ?? 0, Math.max(0, groups.length - 1));
+    const r = road(V.view, V.T), tg = r.target, groups = tg ? docGroups(tg, V.T) : [];
+    const pocketIdx = S.docPocket !== "all" ? groups.findIndex((g) => g.key === S.docPocket) : -1;
+    const rawGroup = pocketIdx >= 0 ? pocketIdx : S.docGroup ?? 0;
+    const i = Math.min(rawGroup, Math.max(0, groups.length - 1));
     const m = tg ? studyToday(r, V.T) : null;
     const dock = m ? `${m.ics && !m.closed ? `<button type="button" class="btn main" data-action="dateIcs" data-id="${esc21(m.ics)}">${esc21(VT("dock.ics"))}</button>` : ""}${m.source.url ? `<a class="btn line" href="${esc21(m.source.url)}" target="_blank" rel="noopener noreferrer">${esc21(VT("dock.guide"))}<span class="sr-only"> (${esc21(VT("bar.newTab"))})</span></a>` : ""}` : "";
     return { photo: "docs", label: VT("nav.path"), cap: docsCap(V, groups, i), strip: groups.length ? docsStrip(V, groups, i) : "", pane, dock };
@@ -20862,8 +21974,8 @@ var toTop = () => {
 };
 function leaveCheck(page) {
   if (S.page === "translate" && page !== "translate") {
-    if (S.tr?.phase === "draft" && !confirm(state.lang === "en" ? "Leaving this page deletes the draft. It is not stored anywhere. Leave?" : "이 화면을 떠나면 초안이 지워져요. 어디에도 저장하지 않아요. 떠날까요?")) return false;
-    if (S.tr?.phase === "sending" && !confirm(state.lang === "en" ? "The draft is still being made. If you leave, it is discarded and one of today’s 10 may still be used. Leave?" : "초안을 만드는 중이에요. 지금 떠나면 초안은 버려지고 오늘 한 장이 쓰일 수 있어요. 떠날까요?")) return false;
+    if (S.tr?.phase === "draft" && !confirm(state.lang !== "ko" ? "Leaving this page deletes the draft. It is not stored anywhere. Leave?" : "이 화면을 떠나면 초안이 지워져요. 어디에도 저장하지 않아요. 떠날까요?")) return false;
+    if (S.tr?.phase === "sending" && !confirm(state.lang !== "ko" ? "The draft is still being made. If you leave, it is discarded and one of today’s 10 may still be used. Leave?" : "초안을 만드는 중이에요. 지금 떠나면 초안은 버려지고 오늘 한 장이 쓰일 수 있어요. 떠날까요?")) return false;
     S.tr = null;
     trReturnClear();
   } else if (S.page === "doccheck" && page !== "doccheck") {
@@ -20880,6 +21992,7 @@ function go(page) {
   if (S.page === "path" && page !== "path") S.serviceFees = {};
   if (S.page !== page) {
     dropUndo();
+    stopRehTimer();
     S.peek = null;
     S.docGroup = null;
   }
@@ -20909,7 +22022,7 @@ function ensureTask(oppId) {
   const o = oppById(oppId);
   if (!o || !session.status().canEdit) return null;
   const id = o.goal + "-" + o.id;
-  if (!state.tasks.some((x) => x.id === id) && !commit(upsertTask(state, { id, goal: o.goal, sourceId: o.id, body: "" }))) return null;
+  if (!state.tasks.some((x) => x.id === id) && !commit(patchTask(state, { id, goal: o.goal, sourceId: o.id, body: "" }))) return null;
   return id;
 }
 function jobsHtml(feed) {
@@ -21076,7 +22189,7 @@ var ARRIVAL_HASHES = ["#arrival72", "#arrival"];
 var arrivalHashPending = null;
 function arrivalGoalOn() {
   if (!state.onboarded) {
-    if (!choose(updateProfile(state, { primaryGoal: "student", onboarded: true }))) return false;
+    if (!choose(patchProfile(state, { primaryGoal: "student", onboarded: true }))) return false;
     byHandSet({ linked: true });
     S.filter = "student";
     S.help = "student";
@@ -21357,7 +22470,10 @@ var ACT = {
     const cur = studyProfile(), next = cur[key] === value2 ? null : value2;
     studyWrite(setField(cur, key, next));
     handled.add(key);
-    if (key === "topik") tellMe("grade", next);
+    if (key === "topik") {
+      tellMe("grade", next);
+      playTactileTone("tap");
+    }
     if (key === "topik" && S.page === "univ") S.open.add("cond:level");
     render(false);
     root.querySelector(`[data-action="studySet"][data-key="${key}"][data-id="${id}"]`)?.focus();
@@ -21383,7 +22499,11 @@ var ACT = {
       studyWrite(setTarget(cur, null).profile);
       msg = accL("이 과정 준비를 그만했어요. 서류 표시는 남겨 둬요.", "Stopped preparing for this program. Your marks are kept.");
     } else {
-      const set = docsFor(program, cur), keep = [...(set ? set.all : []).map((d) => d.id), ...cur.docs.map((d) => d.id).filter(isAppliedMark)];
+      const set = docsFor(program, cur);
+      const keep = [
+        ...(set ? set.all : []).map((d) => d.id).filter((docId) => !SCHOOL_ISSUED_VISA_DOCS.has(docId)),
+        ...cur.docs.map((d) => d.id).filter(isAppliedMark)
+      ];
       const drop = cur.docs.filter((d) => !keep.includes(d.id)).length;
       if (drop && !confirm(accL(`앞 과정에서 표시한 서류 ${drop}개를 지우고 이 과정으로 바꿀까요?`, `Remove ${drop} mark${drop === 1 ? "" : "s"} from the previous program and switch to this one?`))) return;
       studyWrite(setTarget(cur, id, keep).profile);
@@ -21510,6 +22630,7 @@ var ACT = {
       return;
     }
     S.docFull = false;
+    playTactileTone(r.on ? "ok" : "tap");
     const next = studyWrite(r.profile), t2 = pathTarget({ ...S.page === "prepare" ? prepView() : pathView(), profile: next });
     render(false);
     const btn2 = root.querySelector(`[data-action="docToggle"][data-id="${id}"]`), fold4 = btn2 && btn2.closest("details");
@@ -21552,31 +22673,42 @@ var ACT = {
     say(n === before ? accL("세 곳까지 담을 수 있어요.", "You can compare up to 3.") : n < before ? accL(`비교에서 뺐어요. 지금 ${n}곳을 담았어요.`, `Removed from compare. ${n} in compare now.`) : accL(`비교에 담았어요. 지금 ${n}곳을 담았어요.`, `Added to compare. ${n} in compare now.`));
   },
   setLang(el) {
-    const id = el.dataset.id === "en" ? "en" : "ko";
+    const id = ["ko", "mn", "en"].includes(el.dataset.id) ? el.dataset.id : "ko";
     const back = () => {
       const same2 = root.querySelector(`[data-action="setLang"][data-id="${id}"]`);
-      (same2 && same2.offsetParent !== null ? same2 : root.querySelector('[data-action="setLang"][aria-pressed="false"]') || same2)?.focus();
+      (same2 && same2.offsetParent !== null ? same2 : root.querySelector('[data-action="setLang"][aria-pressed="true"]') || same2)?.focus();
     };
     if (!canChoose()) {
       render(false);
       back();
       return;
     }
-    if (me) spoken = id;
-    const ok = choose(updateProfile(state, { lang: id }));
+    const prevSpoken = spoken;
+    spoken = id;
+    const ok = choose(patchProfile(state, { lang: id === "ko" ? "ko" : "en" }));
+    if (!ok) spoken = prevSpoken;
     if (ok) {
       S.flash = null;
+      tabSpokenSet(id);
       me?.pick("lang", id);
+      try {
+        const u = new URL(globalThis.location.href);
+        if (u.searchParams.has("lang")) {
+          u.searchParams.set("lang", id);
+          globalThis.history?.replaceState?.(globalThis.history.state, "", u.pathname + u.search + u.hash);
+        }
+      } catch {
+      }
     }
     render(false);
     back();
-    if (ok) say(t("langLabel"));
+    if (ok) say(VT("bar.lang"));
   },
   pickGoal(el) {
     const g = goalById(el.dataset.id);
     if (!g || !canChoose()) return;
     const location2 = state.location && state.location !== "unknown" ? state.location : g.defaultLocation;
-    const next = updateProfile(state, {
+    const next = patchProfile(state, {
       primaryGoal: g.id,
       onboarded: true,
       location: location2,
@@ -21609,7 +22741,7 @@ var ACT = {
   },
   skip() {
     if (!canChoose()) return;
-    if (!choose(updateProfile(state, { onboarded: true, primaryGoal: null }))) {
+    if (!choose(patchProfile(state, { onboarded: true, primaryGoal: null }))) {
       render(false);
       return;
     }
@@ -21636,7 +22768,7 @@ var ACT = {
   },
   finish() {
     if (!session.status().canEdit || !S.draft.primaryGoal) return;
-    if (!commit(updateProfile(state, { ...S.draft, onboarded: true }))) {
+    if (!commit(patchProfile(state, { ...S.draft, onboarded: true }))) {
       render(false);
       return;
     }
@@ -21704,7 +22836,7 @@ var ACT = {
       render(false);
       return;
     }
-    const next = confirmTask(state, S.taskId);
+    const next = sealTask(state, S.taskId);
     if (!next) return;
     if (!commit(next)) {
       render(false);
@@ -21735,6 +22867,7 @@ var ACT = {
   // 장면 전환 줄: 고른 장면만 큰 무대로 올린다(저장하지 않는 화면 상태)
   scene(el) {
     if (!sceneById(el.dataset.id)) return;
+    if (el.dataset.id !== "interview") stopRehTimer();
     S.scene = el.dataset.id;
     render(false);
     root.querySelector(`[data-action="scene"][data-id="${el.dataset.id}"]`)?.focus();
@@ -21744,7 +22877,7 @@ var ACT = {
   setGoal(el) {
     const g = goalById(el.dataset.id);
     if (!g || !canChoose()) return;
-    if (state.primaryGoal !== g.id && !choose(updateProfile(state, { primaryGoal: g.id }))) {
+    if (state.primaryGoal !== g.id && !choose(patchProfile(state, { primaryGoal: g.id }))) {
       render(false);
       return;
     }
@@ -21770,9 +22903,121 @@ var ACT = {
   docGroup(el) {
     const i = Number(el.dataset.id);
     if (!Number.isInteger(i) || i < 0) return;
+    S.docPocket = "all";
     S.docGroup = i;
     render(false);
     showDocGroup(i);
+  },
+  docPocket(el) {
+    const id = el.dataset.id;
+    if (!["all", "apply", "admitted", "visa"].includes(id)) return;
+    S.docPocket = id;
+    if (id !== "all") {
+      const V = vv(), r = road(V.view, V.T), groups = r.target ? docGroups(r.target, V.T) : [];
+      const gi = groups.findIndex((g) => g.key === id);
+      if (gi >= 0) S.docGroup = gi;
+    }
+    playTactileTone("tap");
+    render(false);
+    root.querySelector(`[data-action="docPocket"][data-id="${id}"]`)?.focus();
+  },
+  docStampChip(el) {
+    const id = el.dataset.id, date = el.dataset.date;
+    if (!id || !date) return;
+    const V = vv(), tg = road(V.view, V.T).target, prog = tg?.program || STUDY_PROGRAMS.find((p) => p.id === studyProfile().target) || null;
+    const sKey = stampStorageKey(prog, id);
+    const nextDateVal = S.docStamps[sKey] === date ? "" : date;
+    S.docStamps = { ...S.docStamps, [sKey]: nextDateVal };
+    const roundStart = tg?.plan?.round?.start || tg?.roundStart || null;
+    const rule = nextDateVal ? docValidityRule(id, prog, V.T.asOf, { roundStart }) : null;
+    const verdict = rule ? stampDocValidity(rule, nextDateVal, V.T.asOf) : null;
+    playTactileTone(!verdict ? "tap" : verdict.status === "ok" ? "ok" : "warn");
+    render(false);
+    root.querySelector(`[data-action="docStampChip"][data-id="${id}"][data-date="${date}"]`)?.focus();
+    if (verdict) say(VT(verdict.status === "ok" ? "d.stampOk" : verdict.status === "expired" ? "d.stampExp" : "d.stampFuture"));
+  },
+  rehStep(el) {
+    const idx = Number(el.dataset.id), qs = rehearsalQuestions(0);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= qs.length) return;
+    stopRehTimer();
+    S.reh = { ...S.reh || newReh(), idx, sec: REHEARSAL_TURN_SEC, running: false };
+    playTactileTone("tap");
+    render(false);
+    root.querySelector(`.reh-steps [data-action="rehStep"][data-id="${idx}"]`)?.focus();
+  },
+  rehTimer(el) {
+    const mode = el.dataset.mode || "toggle";
+    if (!S.reh) S.reh = newReh();
+    if (mode === "reset") {
+      stopRehTimer();
+      S.reh.sec = REHEARSAL_TURN_SEC;
+      playTactileTone("tap");
+      render(false);
+      root.querySelector('[data-action="rehTimer"][data-mode="reset"]')?.focus();
+      return;
+    }
+    if (S.reh.running) {
+      stopRehTimer();
+      playTactileTone("tap");
+      render(false);
+      root.querySelector('[data-action="rehTimer"][data-mode="toggle"]')?.focus();
+      return;
+    }
+    if (S.reh.sec <= 0) S.reh.sec = REHEARSAL_TURN_SEC;
+    S.reh.running = true;
+    playTactileTone("tap");
+    render(false);
+    root.querySelector('[data-action="rehTimer"][data-mode="toggle"]')?.focus();
+    rehTimerId = setInterval(() => {
+      if (!S.reh || S.page !== "practice") {
+        stopRehTimer();
+        return;
+      }
+      S.reh.sec = Math.max(0, S.reh.sec - 1);
+      const secEl = root.querySelector("#reh-sec"), barEl = root.querySelector("#reh-bar");
+      if (secEl) secEl.textContent = VT("reh.secLeft", { n: S.reh.sec });
+      if (barEl) barEl.value = S.reh.sec;
+      if (S.reh.sec <= 0) {
+        stopRehTimer();
+        playTactileTone("ok");
+        const btn2 = root.querySelector('[data-action="rehTimer"][data-mode="toggle"]');
+        if (btn2) btn2.textContent = VT("reh.timerStart");
+      }
+    }, 1e3);
+  },
+  rehChip(el) {
+    if (!S.reh) S.reh = newReh();
+    const qs = rehearsalQuestions(0), q = qs[S.reh.idx] || qs[0];
+    const effProfile = shownStudy().profile;
+    const targetProg = STUDY_PROGRAMS.find((p) => p.id === effProfile.target) || STUDY_PROGRAMS[0] || null;
+    const prompts = rehearsalPrompts(q.trackId, q.kind, targetProg, effProfile.topik);
+    const line = prompts[Number(el.dataset.idx)];
+    if (!line) return;
+    const cur = String(S.reh.notes[S.reh.idx] || "").trim();
+    const next = cur ? cur.includes(line) ? cur : `${cur}
+${line}` : line;
+    S.reh.notes = { ...S.reh.notes, [S.reh.idx]: next.slice(0, 600) };
+    playTactileTone("tap");
+    render(false);
+    root.querySelector("#reh-note")?.focus();
+  },
+  rehClear() {
+    if (!S.reh) return;
+    S.reh.notes = { ...S.reh.notes, [S.reh.idx]: "" };
+    playTactileTone("tap");
+    render(false);
+    root.querySelector("#reh-note")?.focus();
+  },
+  rehSpoke() {
+    if (!S.reh) S.reh = newReh();
+    const qs = rehearsalQuestions(0), idx = S.reh.idx;
+    const on = !S.reh.spoke[idx];
+    S.reh.spoke = { ...S.reh.spoke, [idx]: on };
+    const allDone = on && qs.every((q) => !!S.reh.spoke[q.index]);
+    playTactileTone(allDone ? "chord" : on ? "ok" : "tap");
+    render(false);
+    root.querySelector('[data-action="rehSpoke"]')?.focus();
+    if (allDone) say(VT("reh.doneAll"));
   },
   more() {
     S.more = !S.more;
@@ -21998,11 +23243,15 @@ function stepSide(dir) {
     return i !== cur && peekStep(i);
   }
   if (S.page === "path") {
+    const V = vv(), r = road(V.view, V.T), groups = r.target ? docGroups(r.target, V.T) : [];
     const n = root.querySelectorAll('[data-action="docGroup"]').length;
     if (!n) return false;
-    const cur = Math.min(S.docGroup ?? 0, n - 1), i = Math.max(0, Math.min(n - 1, cur + dir));
+    const pocketIdx = S.docPocket !== "all" ? groups.findIndex((g) => g.key === S.docPocket) : -1;
+    const cur = Math.min(pocketIdx >= 0 ? pocketIdx : S.docGroup ?? 0, n - 1);
+    const i = Math.max(0, Math.min(n - 1, cur + dir));
     if (i === cur) return false;
     S.docGroup = i;
+    if (S.docPocket !== "all" && groups[i]) S.docPocket = groups[i].key;
     render(false);
     showDocGroup(i, false);
     return true;
@@ -22019,7 +23268,9 @@ function stepSide(dir) {
   }
   if (S.page === "practice") {
     const list = practiceScenes(vv().T), i = Math.max(0, list.findIndex((x) => x.id === S.scene));
-    S.scene = list[(i + dir + list.length) % list.length].id;
+    const nextScene = list[(i + dir + list.length) % list.length].id;
+    if (nextScene !== "interview") stopRehTimer();
+    S.scene = nextScene;
     render(false);
     return true;
   }
@@ -22065,8 +23316,18 @@ function openDoc(id) {
     root.querySelector(`[data-action="rowOpen"][data-id="doc:${id}"]`)?.focus();
     return;
   }
-  go("path");
-  root.querySelector(`[data-action="docToggle"][data-id="${id}"]`)?.focus();
+  const V = vv(), r = road(V.view, V.T), tg = r.target, doc2 = tg?.set?.all?.find((d) => d.id === id);
+  if (doc2) {
+    const groups = tg ? docGroups(tg, V.T) : [];
+    const gi = groups.findIndex((g) => g.key === doc2.stage);
+    if (S.docPocket !== "all" && S.docPocket !== doc2.stage) S.docPocket = doc2.stage;
+    if (gi >= 0) S.docGroup = gi;
+  }
+  if (S.page !== "path") go("path");
+  else render(false);
+  const btn2 = root.querySelector(`[data-action="docToggle"][data-id="${id}"]`), fold4 = btn2 && btn2.closest("details");
+  if (fold4) fold4.open = true;
+  btn2?.focus();
 }
 function findItems() {
   const V = vv(), { t: t2 } = V, out = [];
@@ -22130,7 +23391,7 @@ function evNow() {
   }
   return ev;
 }
-var evidenceOf = (q) => findEvidence(q, { lang: state.lang, programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), target: studyProfile().target, now: /* @__PURE__ */ new Date() });
+var evidenceOf = (q) => findEvidence(q, { lang: state.lang === "ko" ? "ko" : "en", programs: STUDY_PROGRAMS, rules: rulesAt(RULES, /* @__PURE__ */ new Date()), target: studyProfile().target, now: /* @__PURE__ */ new Date() });
 function evidenceAsk(raw, open2 = false) {
   const q = String(raw || "").trim();
   if (!q) {
@@ -22228,7 +23489,7 @@ function saveBody(body2) {
   if (!task) return false;
   if (task.body === body2) return true;
   if (!session.status().canEdit) return false;
-  let next = upsertTask(state, { id: task.id, goal: task.goal, sourceId: task.sourceId, body: body2 });
+  let next = patchTask(state, { id: task.id, goal: task.goal, sourceId: task.sourceId, body: body2 });
   if (!next) return false;
   if (task.confirmedAt) next = { ...next, tasks: next.tasks.map((x) => x.id === task.id ? { ...x, confirmedAt: null } : x) };
   if (!commit(next)) return false;
@@ -22271,7 +23532,7 @@ function requestCurrentBackup(useRemote, name) {
   if (snap && snap.backupToken) pendingBackup = { snap, useRemote, owner: ownerKey() };
   return !!pendingBackup;
 }
-var accL = (ko, en) => state.lang === "en" ? en : ko;
+var accL = (ko, en, mn) => state.lang === "mn" ? mn ?? en : state.lang !== "ko" ? en : ko;
 var accOk = (r) => r !== false && r?.ok !== false;
 var accStamp = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
 function consentBackPage() {
@@ -22313,7 +23574,8 @@ async function renewConsent() {
   S.consentBusy = "save";
   S.consentError = "";
   render(false);
-  const id = studyAcctId, ok = await studyAcct.renew({ minor: S.consentMinor, lang: state.lang === "en" ? "en" : "ko" });
+  const consentLang = ["ko", "en", "mn"].includes(state.lang) ? state.lang : "en";
+  const id = studyAcctId, ok = await studyAcct.renew({ minor: S.consentMinor, lang: consentLang });
   S.consentBusy = false;
   if (id !== studyAcctId) return;
   const sn = studyAcct.snapshot();
@@ -22378,7 +23640,8 @@ Object.assign(ACT, {
     S.consentBusy = "save";
     S.consentError = "";
     render(false);
-    const id = studyAcctId, sent = tabStudyProfile(), ok = await studyAcct.give({ profile: sent, minor: S.consentMinor, lang: state.lang === "en" ? "en" : "ko" });
+    const consentLang = ["ko", "en", "mn"].includes(state.lang) ? state.lang : "en";
+    const id = studyAcctId, sent = tabStudyProfile(), ok = await studyAcct.give({ profile: sent, minor: S.consentMinor, lang: consentLang });
     S.consentBusy = false;
     if (id !== studyAcctId) return;
     if (ok === "exists") {
@@ -22723,6 +23986,10 @@ Object.assign(ACT, {
       arrivalCtl.clearGuest();
       ladderCtl.clearGuest();
       if (!session.status().accountId) {
+        stopRehTimer();
+        S.reh = newReh();
+        S.docStamps = {};
+        tabSpokenSet(null);
         study.clear();
         S.workHours = {};
         resetPathDraft(null);
@@ -22800,6 +24067,14 @@ root.addEventListener("input", (e) => {
   if (askCtl.input(e.target)) return;
   if (settleCtl.input(e.target)) return;
   if (ladderCtl.input(e.target)) return;
+  if (e.target.dataset.action === "rehNote") {
+    if (!S.reh) S.reh = newReh();
+    const val = String(e.target.value || "").slice(0, 600);
+    S.reh.notes = { ...S.reh.notes, [S.reh.idx]: val };
+    const clr = root.querySelector('[data-action="rehClear"]');
+    if (clr) clr.hidden = !val;
+    return;
+  }
   if (e.target.dataset.action === "trText") {
     if (!S.tr || S.tr.phase === "sending") return;
     S.tr.text = e.target.value;
@@ -22961,7 +24236,7 @@ root.addEventListener("change", (e) => {
   if (a === "loc") {
     const v = e.target.value;
     if (v !== state.location) {
-      if (canChoose() && choose(updateProfile(state, { location: v }))) {
+      if (canChoose() && choose(patchProfile(state, { location: v }))) {
         byHandSet({ place: v });
         tellMe("place", v === "unknown" ? null : v);
         S.draft = newDraft();
@@ -22985,6 +24260,19 @@ root.addEventListener("change", (e) => {
     S.jobPage = 0;
     render(false);
     root.querySelector('[data-action="savedJobs"]')?.focus();
+  } else if (a === "docStampDate") {
+    const id = e.target.dataset.id, date = String(e.target.value || "");
+    if (!id) return;
+    const V = vv(), tg = road(V.view, V.T).target, prog = tg?.program || STUDY_PROGRAMS.find((p) => p.id === studyProfile().target) || null;
+    const sKey = stampStorageKey(prog, id);
+    S.docStamps = { ...S.docStamps, [sKey]: date };
+    const roundStart = tg?.plan?.round?.start || tg?.roundStart || null;
+    const rule = date ? docValidityRule(id, prog, V.T.asOf, { roundStart }) : null;
+    const verdict = rule ? stampDocValidity(rule, date, V.T.asOf) : null;
+    playTactileTone(!verdict ? "tap" : verdict.status === "ok" ? "ok" : "warn");
+    render(false);
+    root.querySelector(`[data-action="docStampDate"][data-id="${id}"]`)?.focus();
+    if (verdict) say(VT(verdict.status === "ok" ? "d.stampOk" : verdict.status === "expired" ? "d.stampExp" : "d.stampFuture"));
   } else if (a === "topic") {
     S.help = e.target.value;
     S.copyMsg = null;
