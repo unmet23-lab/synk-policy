@@ -62,9 +62,9 @@ void main(){
   vec2 q0=q; for(int i=0;i<2;i++){ vec2 d=q-press[i].xy; q+=d*press[i].w*.17*exp(-dot(d,d)/(press[i].z*press[i].z)*.8); }
   { vec2 d=q0-press[0].xy; q-=drag*exp(-dot(d,d)/(press[0].z*press[0].z)*.42); }
   vec2 p=q; for(int i=0;i<4;i++) p=q-shift(p);
-  vec2 gx=dFdx(p/size),gy=dFdy(p/size);                                                    // 아래에서 먼저 돌아가는 점이 있으면 그 곁의 점은 그림을 얼마나 줄여 읽을지 셈하지 못한다. 아이폰에서는 사진의 가장자리에 실선이 섰다
+  vec2 u=vec2(min(p.x,size.x-1.),p.y)/size; vec3 col=texture(plateT,u).rgb;                  // 사진은 먼저 돌아가는 점이 생기기 전에 읽는다. 뒤에서 읽으면 그 곁의 점이 그림을 얼마나 줄여 읽을지 셈하지 못해, 아이폰에서는 사진의 가장자리에 희미한 실선이 선다
   if(p.x<0.||p.y<0.||p.y>size.y){ o=vec4(0.,0.,0.,1.); return; } p.x=min(p.x,size.x-1.);
-  vec2 u=p/size; vec3 pt=texture(partT,u).rgb; float M=smoothstep(.25,.85,pt.b); vec3 col=textureGrad(plateT,u,gx,gy).rgb; if(M<=0.&&col.b<=.00002){ o=vec4(0.,0.,0.,1.); return; } vec3 F=texture(faceT,u).rgb; vec2 nx=(F.rg*2.-1.)*vec2(1.,-1.);
+  vec3 pt=texture(partT,u).rgb; float M=smoothstep(.25,.85,pt.b); if(M<=0.&&col.b<=.00002){ o=vec4(0.,0.,0.,1.); return; } vec3 F=texture(faceT,u).rgb; vec2 nx=(F.rg*2.-1.)*vec2(1.,-1.);
   vec3 N0=normalize(vec3(nx,sqrt(max(.03,1.-dot(nx,nx))))); vec2 g=vec2(0.); float ao=1.;
   for(int i=0;i<2;i++){ float R=press[i].z; vec2 d=(q0-press[i].xy)/R; float r2=dot(d,d); g+=press[i].w*(1.9*exp(-r2*1.5)-.16*exp(-r2*.40))*d; ao*=1.-.42*clamp(press[i].w,0.,1.)*exp(-r2*1.7); }
   vec3 N=normalize(vec3(N0.xy/N0.z-g,1.)); vec3 L=normalize(key.xyz);
