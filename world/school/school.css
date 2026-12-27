@@ -1,6 +1,6 @@
 /* 새솔대학교 학교 화면 — 승인 시안 2판(v2.css)을 그대로 잇는다. 사진 위에는 글을 얹지 않고, 글은 아래 띠(넓은 화면은 왼쪽 판)에 모은다.
    간격: 가장자리 20, 그 밖 4의 배수. 글 단계: 제목 30 · 자리 22 · 말 17 · 줄 16 · 화면 언어 12.5. 바깥 글꼴을 부르지 않는다. */
-@font-face{font-family:'SUIT Variable';src:url(assets/fonts/SUIT-Variable.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'SUIT Variable';src:url(../brand-opening/assets/SUIT.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:'Inter Tight';src:url(assets/fonts/InterTight-Latin-Regular.woff2) format('woff2');font-weight:100 549;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20A9}
 @font-face{font-family:'Inter Tight';src:url(assets/fonts/InterTight-Latin-SemiBold.woff2) format('woff2');font-weight:550 649;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20A9}
 @font-face{font-family:'Inter Tight';src:url(assets/fonts/InterTight-Latin-Bold.woff2) format('woff2');font-weight:650 1000;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20A9}

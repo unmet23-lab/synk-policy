@@ -6,7 +6,7 @@
  * 3차(10-14): 문제 글자가 화면의 주인공(포스터 900) · HUD는 닫기 + 「03 / 10」 · 판정은 아래에서 올라오는 어두운 띠 하나 ·
  * 결과는 한 장(도장 카드 인화지 + 큰 한글 한 줄 + 오늘 만난 글자 + 다시 볼 글자 하나 + 얻은 것 + 흰 알약 하나) · PC는 두 단.
  */
-@font-face{font-family:SUIT;src:url(assets/fonts/SUIT-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:SUIT;src:url(../brand-opening/assets/SUIT.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* 라틴·숫자는 synk.im·WORLD와 같은 Inter Tight(SYNK Latin). 가운뎃점(U+00B7)은 한글 높이에 맞는 SUIT로 둔다. */
 @font-face{font-family:"World Latin";src:url(assets/fonts/SYNKLatin-Regular.woff2) format("woff2");font-weight:100 549;font-display:swap;unicode-range:U+0020-007E,U+00A0-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2010-2024,U+2026-2027,U+2030-203A,U+20A9,U+20AC,U+2122,U+2212}
 @font-face{font-family:"World Latin";src:url(assets/fonts/SYNKLatin-SemiBold.woff2) format("woff2");font-weight:550 649;font-display:swap;unicode-range:U+0020-007E,U+00A0-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2010-2024,U+2026-2027,U+2030-203A,U+20A9,U+20AC,U+2122,U+2212}

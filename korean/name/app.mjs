@@ -10,15 +10,15 @@ import {
 } from './gift-form.mjs';
 
 function markSave() {
-  import('./core-action.mjs').then(module => module.sendCoreAction('name_hangul_card_save')).catch(() => {});}
+  import('./core-action.mjs?v=bc7b661d612e').then(module => module.sendCoreAction('name_hangul_card_save')).catch(() => {});}
 function markReserve() {
-  import('./core-action.mjs').then(module => module.sendCoreAction('name_hangul_to_reserve')).catch(() => {});}
+  import('./core-action.mjs?v=bc7b661d612e').then(module => module.sendCoreAction('name_hangul_to_reserve')).catch(() => {});}
 function markGift() {
-  import('./core-action.mjs').then(module => module.sendCoreAction('name_hangul_gift_quote')).catch(() => {});}
+  import('./core-action.mjs?v=bc7b661d612e').then(module => module.sendCoreAction('name_hangul_gift_quote')).catch(() => {});}
 function markGiftSent() {
-  import('./core-action.mjs').then(module => module.sendCoreAction('name_hangul_gift_sent')).catch(() => {});}
+  import('./core-action.mjs?v=bc7b661d612e').then(module => module.sendCoreAction('name_hangul_gift_sent')).catch(() => {});}
 function markShare() {
-  import('./core-action.mjs').then(module => module.sendCoreAction('name_hangul_card_share')).catch(() => {});}
+  import('./core-action.mjs?v=bc7b661d612e').then(module => module.sendCoreAction('name_hangul_card_share')).catch(() => {});}
 
 const TEXT_CHOOSE_ACTION = 'Энэ бичиглэлийг сонгоё';
 const TEXT_REJECT_DEFAULT = 'Энэ нэрийг энд хөрвүүлэх боломжгүй байна.';

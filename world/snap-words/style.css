@@ -1,5 +1,5 @@
 /* 찰칵 낱말 — 겉(설계 3 · 7절). 앱 화면 결: 어두운 바탕 · 유리 · 흰 알약. 11-04 유호님이 시안 A 「폰 카메라」를 고르셨다. */
-@font-face{font-family:SUIT;src:url(assets/fonts/SUIT-Variable.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:SUIT;src:url(../brand-opening/assets/SUIT.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{
   --bg:#060709;--ink:#fafaf9;--ink-2:rgba(250,250,249,.76);--ink-3:rgba(250,250,249,.56);--line:rgba(255,255,255,.12);
   --glass:rgba(16,17,21,.62);--glass-strong:rgba(12,13,17,.84);--glass-edge:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.09),0 12px 32px rgba(0,0,0,.32);
