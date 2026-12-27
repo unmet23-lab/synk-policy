@@ -48,7 +48,7 @@
   var topicByKey = Object.create(null);
   var selectedOrder = [];
   var primaryKey = '';
-  var taskDirectAuto = false, pageReady = false;
+  var taskDirectAuto = false, pageReady = false, areaOff = false;
 
   function endCopula(word) {
     return word ? word + '입니다' : '';
@@ -490,16 +490,19 @@
     }
   }
 
-  function syncModeArea() {
+  // 뒤로 돌아왔을 때 브라우저가 적던 지역을 되살리도록, 지역 칸은 손님이 온라인으로 바꾸셨을 때만(picked) 잠그고 비운다.
+  // 느린 기기에서는 pageshow가 지난 뒤에 되살아나기도 하고 그때는 알림이 오지 않아, 아래 1초 확인이 칸을 다시 연다(12-27).
+  function syncModeArea(picked) {
     var isVisit = modeSelect.value === 'visit';
     areaWrap.hidden = !isVisit;
-    // 뒤로 돌아왔을 때 브라우저가 적던 지역을 되살리도록, 화면이 다 뜨기 전에는 지역 칸을 잠그거나 비우지 않는다
-    var isOpen = getKstToday() >= OPEN_DATE;
-    areaInput.disabled = pageReady ? !(isVisit && isOpen) : !isOpen;
-    if (!isVisit && pageReady) {
+    if (isVisit) {
+      areaOff = false;
+    } else if (picked) {
+      areaOff = true;
       areaInput.value = '';
       areaInput.removeAttribute('aria-invalid');
     }
+    areaInput.disabled = areaOff || getKstToday() < OPEN_DATE;
   }
 
   function updateSubmitButtonState() {
@@ -631,7 +634,7 @@
 
   modeSelect.addEventListener('change', function () {
     clearError();
-    syncModeArea();
+    syncModeArea(true);
   });
 
   taskSelect.addEventListener('change', function () {
@@ -819,6 +822,7 @@
 
   window.setInterval(function () {
     syncTimeState(false);
+    if (areaWrap.hidden === (modeSelect.value === 'visit')) syncModeArea();
   }, 1000);
 
   initTopics();
