@@ -1,4 +1,4 @@
-// synk.im 홈(/, /en/): 보일 때만 도는 영상, 컷에 맞춰 바뀌는 글자 색, 멈춤 단추, 소리와 함께 보는 창
+// synk.im 홈(/, /en/): 보일 때만 도는 영상, 컷에 맞춰 바뀌는 글자 색, 멈춤 단추, 서울 하루의 낮과 밤, 소리와 함께 보는 창
 (() => {
   const root = document.documentElement;
   const all = (s, el = document) => [...el.querySelectorAll(s)];
@@ -91,6 +91,30 @@
       else b.playbackRate = Math.abs(gap) < 0.02 ? 1 : 1 + Math.max(-0.12, Math.min(0.12, gap));
     }, 400);
   });
+
+  /* ── 서울 하루: 내려가는 만큼 낮과 밤의 경계가 지나간다. 한가운데에서는 「서울」과 「하루」 사이에 오래 머문다 ── */
+  const seoul = document.querySelector('.seoul');
+  if (seoul) {
+    let due = 0, last = '';
+    const pass = () => {
+      due = 0;
+      const r = seoul.getBoundingClientRect(), far = innerHeight + r.height;
+      // 아래에서 막 들어올 때 -1, 한가운데 0, 위로 다 나갈 때 1
+      const u = calm.matches ? 0 : Math.max(-1, Math.min(1, (innerHeight - r.top) * 2 / far - 1));
+      const x = (50 - 42 * u * Math.sqrt(Math.abs(u))).toFixed(2) + '%';
+      if (x !== last) seoul.style.setProperty('--x', last = x);
+    };
+    const ask = () => { due = due || requestAnimationFrame(pass); };
+    for (const e of ['scroll', 'resize']) addEventListener(e, ask, { passive: true });
+    calm.addEventListener('change', ask);
+    pass();
+    // 제목이 그림 속에 있어, 밤 그림이 오기 전에는 「서울 하루」가 다 보이는 낮을 통째로 둔다
+    const night = seoul.querySelector('.pm img');
+    if (!night.naturalWidth) {
+      seoul.classList.add('wait');
+      night.addEventListener('load', () => seoul.classList.remove('wait'));
+    }
+  }
 
   /* ── 소리와 함께 전체 보기. 스크립트가 없거나 새 탭으로 열면 링크 그대로 작품 쪽으로 간다 ── */
   const box = document.querySelector('.player');

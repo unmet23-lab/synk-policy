@@ -87,6 +87,16 @@ video[data-src].on{opacity:1}
 .office img,.office video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .office .fact{position:absolute;right:var(--pad);top:30px}
 
+/* 2-1. 서울 하루. 같은 서울을 낮과 밤으로 이어 붙인다. 내려갈수록 경계(--x)가 왼쪽으로 지나가 하루가 저문다.
+   제목은 그림 속에 있다. --low는 그 글자의 아래 끝(칸 너비에 견준 값)이고, 한 줄 글은 거기서 12px은 떨어진다. 글자를 키워 자리가 모자라면 칸이 그만큼 길어진다 */
+.seoul{--x:50%;--low:44.9%;position:relative;display:grid;overflow:hidden;background:#f3f3f3}
+.seoul>div{grid-area:1/1;display:grid}
+.seoul .pm{background:#141414;color:#fff;clip-path:inset(0 0 0 var(--x));transition:opacity .4s}
+.seoul.wait .pm{opacity:0}
+.seoul picture,.seoul .fact{grid-area:1/1}
+.seoul img{display:block;width:100%;height:auto;aspect-ratio:2/1}
+.seoul .fact{align-self:end;padding:calc(var(--low) + 12px) var(--pad) 24px;text-wrap:balance}
+
 /* 3. 수상작 두 편을 낮은 한 줄에 둔다. 화면의 반, 4분의 1, 4분의 1로 나누고 높이는 가로 영상 한 편이 반쪽에 꼭 맞는 만큼이다 */
 .prize{display:grid;grid-template-columns:1fr 1fr;height:28.125vw;background:#fff}
 .prize>a{position:relative;overflow:hidden}
@@ -140,8 +150,8 @@ video[data-src].on{opacity:1}
 }
 
 /* 키보드로 고른 큰 칸은 안쪽 테로 알린다. 밝은 장면과 어두운 장면 어디서나 보이게 두 겹이다 */
-.half:focus-visible,.office:focus-visible,.prize>a:focus-visible,.pals:focus-visible,.end>a:focus-visible,.pair>a:focus-visible{outline:0}
-.half:focus-visible::before,.office:focus-visible::before,.prize>a:focus-visible::before,.pals:focus-visible::before,.end>a:focus-visible::before,.pair>a:focus-visible::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #0a0a0a}
+.half:focus-visible,.office:focus-visible,.seoul:focus-visible,.prize>a:focus-visible,.pals:focus-visible,.end>a:focus-visible,.pair>a:focus-visible{outline:0}
+.half:focus-visible::before,.office:focus-visible::before,.seoul:focus-visible::before,.prize>a:focus-visible::before,.pals:focus-visible::before,.end>a:focus-visible::before,.pair>a:focus-visible::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #0a0a0a}
 .end>a{position:relative}
 
 /* 소리와 함께 전체를 보는 창 */
@@ -183,6 +193,7 @@ video[data-src].on{opacity:1}
 /* 가로로 누인 휴대폰 */
 @media (max-height:560px) and (orientation:landscape){
   .duo{min-height:300px}
+  .seoul .fact{padding-bottom:14px}
   .cine h2{top:16px}
   .cine .fact{bottom:14px}
   .tall .t{padding:16px var(--pad) 14px}
@@ -242,6 +253,7 @@ video[data-src].on{opacity:1}
   .duo .pause{bottom:42px;right:5px}
   .office{aspect-ratio:1000/1666}
   .office .fact{right:auto;left:var(--pad);top:12px}
+  .seoul .fact{padding-bottom:14px}
   .prize h2{font-size:calc(4.4vw/var(--tz,1))}
   .cine h2{top:16px}
   .cine .fact{bottom:14px}
@@ -269,6 +281,8 @@ video[data-src].on{opacity:1}
 }
 /* 휴대폰에서는 두 편이 위아래로 선다. 세로로 세운 태블릿은 PC처럼 나란히 둔다 */
 @media (max-width:560px),(max-width:599px) and (orientation:portrait){
+  .seoul{--low:111.4%}
+  .seoul img{aspect-ratio:3/4}
   .prize{grid-template-columns:1fr;height:auto}
   .prize>a{height:56.25vw}
   /* 글씨를 키운 휴대폰에서는 수상작 칸이 글만큼 길어진다 */
