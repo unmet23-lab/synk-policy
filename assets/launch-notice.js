@@ -146,6 +146,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     if (game) new MutationObserver(update).observe(game, { attributes: true, attributeFilter: ['hidden'] });
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update);
+    // 사파리는 붙인 직후의 첫 재기에서 띠의 겉을 빼먹는다. 높이가 바뀌면 다시 잰다.
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(update)).observe(host);
     addEventListener('load', update, { once: true });
   };
 
