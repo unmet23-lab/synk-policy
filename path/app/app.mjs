@@ -719,7 +719,7 @@ var EXISTING_TOOLS = [
   },
   {
     id: "travel",
-    title: { ko: "SYNK 여행 체험", en: "SYNK travel experience" },
+    title: { ko: "서울 하루", en: "A Day in Seoul" },
     summary: { ko: "다른 페이지에서 열려요. 이 앱의 저장 내용과 분리돼요.", en: "Opens as a separate page. Kept apart from this app’s saved data." },
     url: "https://synk.im/try/travel/"
   },
