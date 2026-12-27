@@ -322,6 +322,7 @@
           refNode.parentNode.insertBefore(nameCard, refNode);
         }
         nameCard.hidden = !ribbonOn;
+        $('.rs-head')?.classList.toggle('has-card', ribbonOn); // 띠가 있으면 첫 칸을 그만큼 낮춘다(reserve.css)
       }
     }
     document.title = t.title;
@@ -335,7 +336,7 @@
     $$('.rs-app > span').forEach(s => { s.dataset.label = s.textContent; });
     $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
     const notice = $('#notice');
-    if (notice) notice.hidden = !state.notice;
+    if (notice) { notice.hidden = !state.notice; $('.rs-head')?.classList.toggle('has-notice', state.notice); }
     $$('[data-world]').forEach(a => a.setAttribute('href', playUrl(state.lang, state.from)));
     markPicked(false);
     showErrors();
@@ -1111,6 +1112,21 @@
     panels.forEach(p => { ro.observe(p); $$('.pn-in > *', p).forEach(el => ro.observe(el)); });
   }
 
+  /** 상자 단위(cqw, cqh)와 @container를 모르는 브라우저(사파리는 16.0부터 안다)에서 상자마다 폭과 높이의 1%를 재서 --cw, --ch에 두고, 앱 칸의 모양을 알린다.
+   * iOS 15에서 더 올라가지 못하는 아이폰 6s, 7, SE와 옛 아이패드에서 칸의 그림이 통째로 사라져 있었다(12-28). 아는 브라우저에서는 아무것도 하지 않는다. */
+  function measureBoxes() {
+    if (!window.CSS || CSS.supports('width', '1cqw') || typeof ResizeObserver !== 'function') return;
+    const ro = new ResizeObserver(list => {
+      for (const { target: box, contentRect: { width, height } } of list) {
+        box.style.setProperty('--cw', `${width / 100}px`);
+        box.style.setProperty('--ch', `${height / 100}px`);
+        box.classList.toggle('is-tall', width <= height * 0.75);
+        box.classList.toggle('is-slim', width <= 470);
+      }
+    });
+    $$('.sc, .s-stage, .ms, .tri > .pn').forEach(box => ro.observe(box));
+  }
+
   /** 두 칸의 움직임: 화면에 반쯤 보일 때만 몽글 칸에 불을 켠다(.run). 칸에 영상이 있으면 그때만 받아 돌린다. 움직임 줄이기면 그대로 둔다. */
   function watchPanels() {
     const panels = $$('.pn');
@@ -1407,6 +1423,7 @@
     // 고르기 칸 폭은 창 폭 · 글꼴 받기 · 화면 언어에 따라 바뀐다. 바뀔 때마다 젤리를 제자리에 다시 둔다.
     if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => markPicked(false)); $$('.rs-app').forEach(l => ro.observe(l)); }
     else addEventListener('resize', () => markPicked(false), { passive: true });
+    measureBoxes();
     watchPanels();
     watchTextBottom();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames, () => {});
