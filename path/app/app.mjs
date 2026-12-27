@@ -625,7 +625,7 @@ var OFFICIAL_LINKS = [
     summary: { ko: "한국 유학 공식 안내 사이트예요. 세부 조건은 원문에서 직접 확인하세요.", en: "Official guide to studying in Korea. Check details on the original site." },
     source: "official",
     url: "https://www.studyinkorea.go.kr/",
-    checkedAt: "2026-12-25",
+    checkedAt: "2026-12-27",
     summaryOnly: true
   },
   {
@@ -635,7 +635,7 @@ var OFFICIAL_LINKS = [
     summary: { ko: "고용과 채용 관련 공공 서비스예요. PATH와 연동되어 있지 않아요.", en: "Public employment service. Not connected to PATH." },
     source: "official",
     url: "https://www.work24.go.kr/",
-    checkedAt: "2026-12-25",
+    checkedAt: "2026-12-27",
     summaryOnly: true
   },
   {
@@ -645,7 +645,7 @@ var OFFICIAL_LINKS = [
     summary: { ko: "외국인 체류 관련 공공 안내예요. 본인 상황은 원문과 공식 문의로 확인하세요.", en: "Public information on stay in Korea for foreign nationals. Confirm your case via the original source and official inquiry." },
     source: "official",
     url: "https://www.hikorea.go.kr/",
-    checkedAt: "2026-12-25",
+    checkedAt: "2026-12-27",
     summaryOnly: true
   }
 ];
@@ -5358,15 +5358,15 @@ var KVAC_D4 = Object.freeze({
   url: "https://www.visaforkorea.mn/ko/korean-language-trainee-d-4-1"
 });
 var RULES = Object.freeze([
-  { id: "finance-d2-local", kind: "finance", visa: "D-2", region: "local", won: 16e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-25" },
-  { id: "finance-d2-metro", kind: "finance", visa: "D-2", region: "metro", won: 2e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-25" },
-  { id: "finance-d4-local", kind: "finance", visa: "D-4", region: "local", won: 8e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-25" },
-  { id: "finance-d4-metro", kind: "finance", visa: "D-4", region: "metro", won: 1e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-25" },
+  { id: "finance-d2-local", kind: "finance", visa: "D-2", region: "local", won: 16e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-27" },
+  { id: "finance-d2-metro", kind: "finance", visa: "D-2", region: "metro", won: 2e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-27" },
+  { id: "finance-d4-local", kind: "finance", visa: "D-4", region: "local", won: 8e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-27" },
+  { id: "finance-d4-metro", kind: "finance", visa: "D-4", region: "metro", won: 1e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-27" },
   // 몽골에서 신청할 때 잔고 증명서를 내는 방법. 대조에는 쓰지 않고 재정 칸 아래 안내로 보인다.
   { id: "finance-proof-mn-d2", kind: "finance-proof", visa: "D-2", issuedWithinDays: 14, heldDays: 30, status: "in-force", basis: "2026-11-21", source: KVAC_D2, checkedAt: "2026-12-25" },
   { id: "finance-proof-mn-d4", kind: "finance-proof", visa: "D-4", issuedWithinDays: 14, heldDays: 30, status: "in-force", basis: "2026-11-21", source: KVAC_D4, checkedAt: "2026-12-25" },
   // 계획 발표: 대조에는 쓰지 않고 안내 글로만 보인다. 시행일이 정해지면 in-force 규칙으로 바꾼다.
-  { id: "finance-topik4-waiver", kind: "finance-waiver", topik: 4, status: "announced", basis: "2026-10-07", source: MOJ_2026, checkedAt: "2026-12-25" }
+  { id: "finance-topik4-waiver", kind: "finance-waiver", topik: 4, status: "announced", basis: "2026-10-07", source: MOJ_2026, checkedAt: "2026-12-27" }
 ].map(Object.freeze));
 var L2 = (ko, en) => Object.freeze({ ko, en });
 var ACCREDIT_STATUS = Object.freeze(["top", "certified", "unlisted", "restricted"]);
@@ -5561,7 +5561,7 @@ var PROGRAMS = Object.freeze([
       visa: L2("외국에 있는 합격자는 1월에서 2월 사이에 신청해요.", "Admitted students abroad apply between January and February.")
     }, "2027-01-20"),
     accreditation: accredited("certified"),
-    checkedAt: "2026-12-25",
+    checkedAt: "2026-12-27",
     postedAt: "2026-11-21",
     source: { title: L2("전북대학교 2027학년도 전기 학부 외국인특별전형 모집요강", "Jeonbuk National University, Spring 2027 undergraduate international admissions guide"), url: "https://ioffice.jbnu.ac.kr/bbs/ioffice/5310/401304/artclView.do" }
   },
@@ -5661,7 +5661,7 @@ var PROGRAMS = Object.freeze([
       letter: L2("대학이 잔고증명서를 확인한 뒤에 줘요.", "Issued after the university checks your bank balance certificate.")
     }),
     accreditation: accredited("certified"),
-    checkedAt: "2026-12-25",
+    checkedAt: "2026-12-27",
     postedAt: "2026-11-21",
     source: { title: L2("원광대학교 2027학년도 1학기(3월) 외국인 학부 신(편)입학 모집요강", "Wonkwang University, Spring 2027 undergraduate international admissions guide"), url: "https://ipsi.wku.ac.kr/detail.do?menuurl=qBExJT7yxTZkr1QAFxkj1g%3D%3D&board_seq=9786" }
   },
@@ -5714,7 +5714,7 @@ var PROGRAMS = Object.freeze([
       start: L2("개강하고 7일 안에 한국에 들어오지 못하면 등록이 취소돼요(전쟁 같은 특별한 경우는 빼고).", "If you cannot enter Korea within 7 days of the first class, your registration is cancelled (except in special cases such as war).")
     }),
     accreditation: accredited("certified"),
-    checkedAt: "2026-12-25",
+    checkedAt: "2026-12-27",
     postedAt: "2026-11-21",
     source: { title: L2("2027학년도 원광대학교 한국문화교육센터 모집요강", "Wonkwang University Korean Culture Education Center admissions guide, 2027"), url: "https://kocult.wku.ac.kr/?page_id=842" }
   },
@@ -7007,7 +7007,7 @@ var WKU_UG = freeze({
   source: freeze({ title: L3("원광대학교 2027학년도 1학기(3월) 외국인 학부 신(편)입학 모집요강(안)", "Wonkwang University, Spring 2027 undergraduate international admissions guide (draft)"), url: "https://ipsi.wku.ac.kr/detail.do?menuurl=qBExJT7yxTZkr1QAFxkj1g%3D%3D&board_seq=9786" }),
   id: "docs-wku-ug",
   intake: "2027-spring",
-  checkedAt: "2026-12-25",
+  checkedAt: "2026-12-27",
   term: L3("2027학년도 1학기 요강 기준", "Based on the Spring 2027 guide"),
   ask: L3("원광대 국제교류과(063-850-5843, 요강 문의처)", "Wonkwang University Office of International Affairs (+82-63-850-5843, from the guide)"),
   how: L3("요강에 적힌 접수 방법은 국제교류과 방문과 우편이에요. 전형료는 100,000원이고 돌려주지 않아요.", "The guide lists two ways to submit: in person or by post to the Office of International Affairs. The fee is ₩100,000 and is not refunded."),
@@ -7296,7 +7296,7 @@ var POSTS = Object.freeze([
       "The schedule may change if something unavoidable happens, so check topik.mn again before you register. Rounds 110 and 113 are not on the Mongolia schedule. For questions, phone +976 7755-0855, Monday to Friday (09:00–17:00 during registration, 11:00–17:00 at other times)."
     ),
     source: { title: L4("몽골 TOPIK 시행처(topik.mn) 2027년 시험 일정", "TOPIK organizer in Mongolia (topik.mn): 2027 test schedule"), url: "https://topik.mn/Home/Content/3" },
-    checkedAt: "2026-12-25",
+    checkedAt: "2026-12-27",
     postedAt: "2026-12-25",
     dates: [
       { id: "topik-pbt111-apply-mn", kind: "apply", start: "2027-01-18", end: "2027-01-22", label: L4("PBT 제111회 접수(몽골)", "PBT round 111 registration (Mongolia)") },
