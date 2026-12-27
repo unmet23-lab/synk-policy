@@ -3,7 +3,7 @@
 // 손님이 적은 일 이름, 시간, 돈, 고른 길은 이 기기에만 둔다. 서버로는 방문과 행동 이름 일곱만 나간다.
 import * as C from './core.mjs?v=b30d235e3e8d';
 import { makeOnce } from './core-action.mjs?v=d5e7cfc6d3cd';
-import { COPY } from './data.mjs?v=288feaea8bd3';
+import { COPY } from './data.mjs?v=63f647959940';
 
 const doc = document;
 const main = doc.getElementById('main');

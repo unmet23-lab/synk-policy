@@ -95,7 +95,7 @@ try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("lan
 // - 한 벌의 스크립트가 세 언어판(ko /ai/book/ · en /ai/book/en/ · mn /ai/book/mn/)을 맡는다. 브라우저에서는 <html lang>에 맞는
 //   문구 묶음(copy_en.mjs · copy_mn.mjs)을 불러 useLocale로 바꾸고, node(시험 · 빌드)는 useLocale을 직접 부른다. 기본은 한국어판.
 // 서버 계약: workspace.synk.im /api/store/* (docs/마케팅/온라인마케팅지도/engagement/company/book-store-routes.mjs)
-import * as KO from './copy.mjs?v=c2c2a69428';
+import * as KO from './copy.mjs?v=de04722368';
 
 /** 지금 언어판의 문구 · 설정(live binding). useLocale만 바꾼다. */
 export let COPY, UI, KEEP, LOCALE, BOOK_ID;
@@ -107,7 +107,7 @@ export function useLocale(pack) {
 }
 useLocale(KO);
 /** <html lang> → 문구 묶음(같은 폴더의 공용 파일. 빌드가 ?v= 지문을 붙인다) */
-export const LOCALE_PACKS = Object.freeze({ en: './copy_en.mjs?v=aadaceafa4', mn: './copy_mn.mjs?v=7f21ad1afa' });
+export const LOCALE_PACKS = Object.freeze({ en: './copy_en.mjs?v=a557883fad', mn: './copy_mn.mjs?v=7f21ad1afa' });
 
 export const DEFAULT_API = 'https://workspace.synk.im';
 export const CONSENT_VERSION = '2026-12-v1';
