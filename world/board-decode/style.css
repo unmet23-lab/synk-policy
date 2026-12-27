@@ -154,8 +154,8 @@ html[lang="mn"] .poster h1{font-size:38px;letter-spacing:-.03em}
 .tear-h{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:var(--coral);margin-bottom:6px}
 .tear-h svg{width:13px;height:13px}
 .fringe{display:flex;margin:0 -18px;border-top:1.5px dashed #b7b3a7}
-.fringe button{flex:1;min-width:0;height:104px;writing-mode:vertical-rl;text-align:center;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--ink);background:var(--paper);border-right:1px solid #d9d5ca;transition:transform var(--m-slow),opacity var(--e-slow);transform-origin:50% 0;overflow:hidden;white-space:nowrap;display:grid;place-items:center;padding:0}
-.fringe button span{writing-mode:vertical-rl}   /* 사파리 17.0까지는 단추에 준 세로쓰기를 그리지 않아 글이 누운 채 「게시판 보」로 잘렸다. 안쪽 글에 주면 그린다(12-27) */
+.fringe button{flex:1;min-width:0;min-height:104px;writing-mode:vertical-rl;text-align:center;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--ink);background:var(--paper);border-right:1px solid #d9d5ca;transition:transform var(--m-slow),opacity var(--e-slow);transform-origin:50% 0;overflow:hidden;white-space:nowrap;display:grid;place-items:center;padding:6px 0}
+.fringe button span{writing-mode:vertical-rl}   /* 사파리 17.0까지는 단추에 준 세로쓰기를 그리지 않아 글이 누운 채 「게시판 보」로 잘렸다. 안쪽 글에 주면 그린다(12-27). 아이폰은 세로글의 글자 사이가 넓어 「게시판 보기」가 88px라, 높이를 묶지 않고 글에 맞춰 늘린다 */
 .fringe button:last-child{border-right:0}
 @media (hover:hover){.fringe button:hover{background:#f3efe2}}
 .fringe button.torn{transform:translateY(46px) rotate(14deg);opacity:0}
@@ -227,7 +227,7 @@ html[lang="mn"] .poster h1{font-size:38px;letter-spacing:-.03em}
   .opt{min-height:42px;padding:7px 11px;font-size:13.5px}
   .bb{font-size:13.5px}
   .scraps{display:none}
-  .fringe button{height:84px}
+  .fringe button{min-height:84px}
   .poster h1{font-size:42px}
 }
 html.reduced *,html.reduced *::before,html.reduced *::after{animation-duration:150ms!important;animation-delay:0ms!important;transition-duration:150ms!important}
