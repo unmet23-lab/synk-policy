@@ -105,11 +105,11 @@ export function orderReadings(no) {
 
 function hasOrderReading(display, compact, reading) {
   if (!reading) return false;
-  if (!/\D/.test(reading)) return new RegExp(`(?<!\\d)${reading}(?!\\d)`).test(display);
+  if (!/\D/.test(reading)) return new RegExp(`(?:^|\\D)${reading}(?!\\d)`).test(display);
   if (reading.length <= 2) {
     // Guard 2-syllable Korean readings (e.g. 백일/백이/백삼) so nouns like 피드백이/여백이/공백이/롤백이
     // or standalone 100 ("글자 수가 백이 넘습니다") never false-match as a ticket number.
-    const withSuffix = new RegExp(`(?<![가-힣])${reading}\\s*(?:번|호|티켓|으로|로)(?=$|\\s|[가-힣])`);
+    const withSuffix = new RegExp(`(?:^|[^가-힣])${reading}\\s*(?:번|호|티켓|으로|로)(?=$|\\s|[가-힣])`);
     const withPrefix = new RegExp(`(?:티켓|번호|sp|에스피)\\s*${reading}(?=$|\\s|번|호|티켓|으로|로|에|를|을|는|은|도|만|요|입니다|이에요|예요)`);
     return withSuffix.test(display) || withPrefix.test(display);
   }

@@ -1,6 +1,6 @@
 // "My live shift record" card: one 1080 x 1350 PNG made in the browser with Canvas 2D.
 // No library, nothing sent anywhere. buildRecordCardModel() is pure so Node can check every line.
-import { common, durationText, normalizeLang, personName, tr } from './i18n_hints.mjs?v=5';
+import { common, durationText, normalizeLang, personName, tr } from './i18n_hints.mjs?v=07bdb3b6baf7';
 
 export const CARD_W = 1080;
 export const CARD_H = 1350;

@@ -174,7 +174,7 @@ export function captureCandidates(text, { person = null, now = new Date() } = {}
       const quoteStart = Math.max(0, mention.index - 1500);
       events.push({ personId: person?.id ?? '', type, title, date: mention.date, time: time.time, location, calendar, lunarLeapMonth, sourceQuote: block.slice(quoteStart, quoteStart + 4000), cautions });
     }
-    for (const line of block.split(/\n|(?<=[.!?。！？])\s+/u).map(value => value.trim()).filter(Boolean)) {
+    for (const line of block.replace(/([.!?。！？])\s+/gu, '$1\n').split('\n').map(value => value.trim()).filter(Boolean)) {
       if (/(?:답장|연락).{0,25}(?:안\s*해도|하지\s*않아도|괜찮|부담|천천히)|(?:나이|이모지|존댓말|반말).{0,25}(?:말아|말고|싫|좋|편|빼|넣|써|쓰지)|(?:좋아해|좋아하|싫어해|싫어하|불편해|부르지\s*말|불러\s*줘|불러줘)/u.test(line)) {
         memories.push({ text: line.slice(0, 1000), kind: 'preference', sourceQuote: line.slice(0, 4000) });
       } else if (/(?:기억해|기억할|잊지\s*말|함께\s*갔|같이\s*갔|함께\s*했던|좋아하는\s*것)/u.test(line)) {

@@ -15,7 +15,9 @@ const POLARITY = /없|않|아니|아닙|못(?:하|했|해|도|돌)|안(?:하|했
 const CARE_ACTION = /식사|이동|간병|부축|돌봄/gu;
 const AMBIGUOUS = /아니요|정정|제가아니|내가아니|뜻은아니|뜻은아닙|없지(?:는)?않|(?:것|거|듯)같|(?:봤|았|었|했)을수도|만약|(?:돌봤다|도왔다|했다|있다|없다)면|돌본다면|(?:다는|라는).{0,16}(?:얘기|말|문장)|(?:다고|라고)(?:들었|말했|합니다)/gu;
 const OTHER = /(?:동료|친구|남편|아내|배우자|딸|아들|어머니|아버지|씨|선생님)(?:이|가|는|은)/gu;
-const DAMAGED = /\uFFFD|[ㄱ-ㅎㅏ-ㅣ]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/gu;
+// Whole emoji are consumed first, so only group 1 is damage. Safari before 16.4 cannot parse lookbehind, and with the u flag it still
+// matches the second half of an emoji.
+const DAMAGED = /[\uD800-\uDBFF][\uDC00-\uDFFF]|(\uFFFD|[ㄱ-ㅎㅏ-ㅣ]|[\uD800-\uDFFF])/g;
 
 function tokens(text) {
   return [...text.matchAll(/\S+/gu)].map(match => ({ word: match[0], start: match.index, end: match.index + match[0].length }));
@@ -83,7 +85,7 @@ export function assessVoiceAnswer(result, { turn = 1, availableClipIds = DEFAULT
   const excerpt = shortSpan(wordList, basis.start, basis.end);
   if (!rawText.trim()) return output('retry', issue('empty', { start: 0, end: rawText.length }, '말소리가 들리지 않았어요. 다시 답해 주세요.'));
   if (result?.truncated) return output('retry', issue('truncated', shortSpan(wordList, Math.max(0, rawText.length - 120)), '답이 길어서 끝까지 알아듣지 못했어요. 짧게 나눠 다시 말해 주세요.'));
-  const damaged = [...rawText.matchAll(DAMAGED)][0];
+  const damaged = [...rawText.matchAll(DAMAGED)].find(match => match[1]);
   if (damaged) {
     const span = shortSpan(wordList, damaged.index, damaged.index + damaged[0].length);
     return output(confirmed(span) ? 'retry' : 'clarify', issue('damaged', span, '이 부분이 말한 그대로 적혔나요?'));

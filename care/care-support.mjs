@@ -58,8 +58,11 @@ export function applyPreferenceCandidate(personInput, candidate, { confirmed = f
 
 function dateMentions(text, today, expectedDate = null) {
   const dates = [];
-  const pattern = /(?<!\d)(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})(?!\d)|(?<!\d)(?:(\d{4})\s*년\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일/gu;
+  // The trailing \d+ swallows any other run of digits, so a date never starts in the
+  // middle of a longer number. Safari before 16.4 cannot parse a lookbehind at all.
+  const pattern = /(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})(?!\d)|(?:(\d{4})\s*년\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일|\d+/gu;
   for (const match of text.matchAll(pattern)) {
+    if (!match[2] && !match[5]) continue;
     const explicitYear = match[1] || match[4], year = explicitYear || (expectedDate || today).slice(0, 4);
     const parsed = dateValue(year, match[2] || match[5], match[3] || match[6]);
     // A written lunar date is not a Gregorian event occurrence. In particular,
@@ -69,8 +72,9 @@ function dateMentions(text, today, expectedDate = null) {
     dates.push({ quote: match[0], start: match.index, end: match.index + match[0].length, value: parsed,
       valid: lunar ? month >= 1 && month <= 12 && day >= 1 && day <= 30 : isDate(parsed), uncertain: lunar || !explicitYear, calendar: lunar ? 'lunar' : 'solar' });
   }
-  for (const match of text.matchAll(/(?<![가-힣])(?:오늘|내일|모레)(?![가-힣])/gu)) {
+  for (const match of text.matchAll(/[가-힣]+/gu)) {
     const offset = { 오늘: 0, 내일: 1, 모레: 2 }[match[0]];
+    if (offset === undefined) continue;
     dates.push({ quote: match[0], start: match.index, end: match.index + match[0].length, value: new Date(Trail.date(today) + offset * DAY).toISOString().slice(0, 10), valid: true, uncertain: true });
   }
   return dates;
@@ -79,9 +83,10 @@ function promiseMentions(text) {
   // Explicit endings only, including common polite commitments. A marker is a
   // review cue, never proof of intent or speaker identity (including quotations).
   // Direct 안/못 and question endings are excluded; this is not a negation parser.
-  const pattern = /(?<![가-힣])(?:(안|못)[ \t]+)?(?:꼭[ \t]*)?(?:(?:찾아갈|갈|참석할|보내줄|보낼|송금할|사줄|도와줄|전화할|연락할|챙겨줄)게(?:요)?|(?:찾아뵐|(?:보내|사|도와|전화|연락|챙겨)[ \t]*드릴)게(?:요)?|(?:찾아가|가|찾아뵙|참석하|보내|송금하|전화하|연락하|(?:보내|사|도와|전화|연락|챙겨)[ \t]*드리)겠습니다)(?![가-힣])/gu;
+  // The last branch swallows any other Hangul word, so a promise never starts mid-word.
+  const pattern = /(?:(안|못)[ \t]+)?(?:꼭[ \t]*)?((?:찾아갈|갈|참석할|보내줄|보낼|송금할|사줄|도와줄|전화할|연락할|챙겨줄)게(?:요)?|(?:찾아뵐|(?:보내|사|도와|전화|연락|챙겨)[ \t]*드릴)게(?:요)?|(?:찾아가|가|찾아뵙|참석하|보내|송금하|전화하|연락하|(?:보내|사|도와|전화|연락|챙겨)[ \t]*드리)겠습니다)(?![가-힣])|[가-힣]+/gu;
   return [...text.matchAll(pattern)]
-    .filter(match => !match[1] && !/^[ \t]*[?？]/u.test(text.slice(match.index + match[0].length)))
+    .filter(match => match[2] && !match[1] && !/^[ \t]*[?？]/u.test(text.slice(match.index + match[0].length)))
     .map(match => ({ quote: match[0], start: match.index, end: match.index + match[0].length }));
 }
 

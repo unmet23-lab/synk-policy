@@ -25,7 +25,7 @@
     },
     {
       "file": "experiences/relationship-care/care-features.mjs",
-      "sha256": "f493b01ff79218c4784fac37e4640068163601a7be7189c69fe7e34acb9ec06a"
+      "sha256": "c5d0796aca8bafaa680457911f682873ad88466e025bb0b15cf6cd669f227777"
     },
     {
       "file": "experiences/relationship-care/care-sync.mjs",
@@ -69,7 +69,7 @@
     },
     {
       "file": "experiences/relationship-care/care-support.mjs",
-      "sha256": "5f4754b9e72d79a6be6ac5c895c93b9a74fff58a2092788392e27c409dd1aa6f"
+      "sha256": "b28252c500bf93bd3a35c1b224fcf16994a1f67790bb988b88e08e930e556bb0"
     },
     {
       "file": "experiences/relationship-care/care-followup.js",
@@ -335,8 +335,8 @@
   "files": [
     {
       "name": "index.html",
-      "bytes": 57090,
-      "sha256": "3f870765caae2852afb99946b83401293fa622ce9a06e93991869c3135f659b5"
+      "bytes": 57884,
+      "sha256": "55fd3d07d08f870669743b9f89ba880164037d208005a0441e36ef9bc66e409e"
     },
     {
       "name": "style.css",
@@ -360,8 +360,8 @@
     },
     {
       "name": "care-features.mjs",
-      "bytes": 13439,
-      "sha256": "f493b01ff79218c4784fac37e4640068163601a7be7189c69fe7e34acb9ec06a"
+      "bytes": 13456,
+      "sha256": "befb825c256b4c257a7fbf373b424f48539da0818d529a37dfe0fd1c2e84abdb"
     },
     {
       "name": "care-sync.mjs",
@@ -415,8 +415,8 @@
     },
     {
       "name": "care-support.mjs",
-      "bytes": 13646,
-      "sha256": "f5db96d74d3d4d785139c3acc16801a05e3a7ba42c28f0d141998d96ba5fdcf0"
+      "bytes": 13949,
+      "sha256": "2b346abeed4c310d8f26532851cedd8233ed0c3df216bde90a7d2c0a689ce1ca"
     },
     {
       "name": "care-followup.js",

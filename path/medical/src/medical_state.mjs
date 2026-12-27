@@ -143,10 +143,10 @@ export function matchVoiceApproval(text, {
   if (b.fail) return b.fail;
   const { display, compact } = b;
   const goal = String(target).replace(/\D/g, '');
-  const targetSaid = orderReadings(goal).some((r) => (/\D/.test(r) ? compact.includes(r) : new RegExp(`(?<!\\d)${r}(?!\\d)`).test(display)));
+  const targetSaid = orderReadings(goal).some((r) => (/\D/.test(r) ? compact.includes(r) : new RegExp(`(?:^|\\D)${r}(?!\\d)`).test(display)));
   if (!targetSaid) {
     const others = wrongOrders.map((x) => String(x).replace(/\D/g, '')).filter((x) => x && x !== goal);
-    const otherDigits = others.some((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(display));
+    const otherDigits = others.some((n) => new RegExp(`(?:^|\\D)${n}(?!\\d)`).test(display));
     const otherSpoken = others.flatMap(orderReadings).some((r) => /\D/.test(r) && compact.includes(r));
     if (otherDigits || otherSpoken) return { matched: false, reason: 'wrong-order', text: display, hits: [] };
   }

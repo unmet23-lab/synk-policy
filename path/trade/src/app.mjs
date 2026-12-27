@@ -34,8 +34,8 @@ import {
   tr,
   voiceHintView,
   withLang
-} from './i18n_hints.mjs?v=5';
-import { buildRecordCardModel, downloadRecordCard, shareRecordCard, formatCardDate } from './record_card.mjs?v=999085d6addf';
+} from './i18n_hints.mjs?v=07bdb3b6baf7';
+import { buildRecordCardModel, downloadRecordCard, shareRecordCard, formatCardDate } from './record_card.mjs?v=eb871f23173e';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);

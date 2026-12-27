@@ -226,6 +226,259 @@ var init_core = __esm({
   }
 });
 
+// experiences/path-app/old-safari.mjs
+var TIMES = /(?:([*+?])|\{(\d+)(?:(,)(\d*))?\})(\??)/y;
+var GROUP = /\((?:\?(?:([:=!])|<([=!])|<([A-Za-z_$][\w$]*)>))?/y;
+var EDGE = /\^|\$|\\[bB]/y;
+var ONE = /\\(?:u[\da-f]{4}|x[\da-f]{2}|c[a-z]|[^])|\[(?:\\[^]|[^\]\\])*\]|[^]/iy;
+var ONE_U = /\\(?:u\{[\da-f]+\}|u[\da-f]{4}|x[\da-f]{2}|c[a-z]|p\{[^}]*\}|[^])|\[(?:\\[^]|[^\]\\])*\]|[^]/iuy;
+function compile(Native, src, flags) {
+  const u = flags.includes("u"), lines = flags.includes("m"), each = flags.replace(/[gmy]/g, "");
+  const bad = () => new SyntaxError(`Invalid regular expression: /${src}/${flags}`);
+  if (/[dv]/.test(flags)) throw bad();
+  let text2 = "", end = 0, at = 0, count = 0;
+  const from = [], to = [], open = [], names = [], cuts = [];
+  const high = (i) => (text2.charCodeAt(i) & 64512) === 55296, low = (i) => (text2.charCodeAt(i) & 64512) === 56320;
+  const step = (i, back) => back ? i <= 0 ? -1 : i - (u && low(i - 1) && high(i - 2) ? 2 : 1) : i >= text2.length ? -1 : i + (u && high(i) && low(i + 1) ? 2 : 1);
+  const hold = (a, b) => b > a ? [from.slice(a + 1, b + 1), to.slice(a + 1, b + 1)] : null;
+  const put = (a, held) => {
+    if (held) for (let j = 0; j < held[0].length; j++) {
+      from[a + 1 + j] = held[0][j];
+      to[a + 1 + j] = held[1][j];
+    }
+  };
+  const take = (re) => {
+    re.lastIndex = at;
+    const got = re.exec(src);
+    if (got) at = re.lastIndex;
+    return got;
+  };
+  function tester(raw) {
+    if (raw.length === 1 && !each.includes("i") && !".*+?{}]".includes(raw)) return (c) => c === raw;
+    const re = new Native(`^(?:${raw})$`, each), seen = /* @__PURE__ */ new Map();
+    return (c) => {
+      let hit = seen.get(c);
+      if (hit === void 0) seen.set(c, hit = re.test(c));
+      return hit;
+    };
+  }
+  const isWord = tester("\\w"), word = (i) => i >= 0 && i < text2.length && isWord(text2[i]);
+  const atEnd = (i) => lines && /[\n\r\u2028\u2029]/.test(text2[i]);
+  const edges = { "^": (i) => i === 0 || atEnd(i - 1), $: (i) => i === text2.length || atEnd(i), "\\b": (i) => word(i - 1) !== word(i), "\\B": (i) => word(i - 1) === word(i) };
+  function ways() {
+    const list = [row()];
+    while (src[at] === "|") {
+      at++;
+      list.push(row());
+    }
+    if (list.length === 1) return list[0];
+    return (k, back) => {
+      const all = list.map((way) => way(k, back));
+      return (i) => {
+        for (const way of all) if (way(i)) return true;
+        return false;
+      };
+    };
+  }
+  function row() {
+    const list = [];
+    while (at < src.length && src[at] !== "|" && src[at] !== ")") list.push(piece());
+    return (k, back) => (back ? list : [...list].reverse()).reduce((next2, part) => part(next2, back), k);
+  }
+  function piece() {
+    const start2 = at, first = count, cut = cuts.length, edge = take(EDGE);
+    if (edge) {
+      const is = edges[edge[0]];
+      return (k) => (i) => is(i) && k(i);
+    }
+    const group = take(GROUP);
+    if (!group) {
+      const raw = take(u ? ONE_U : ONE)[0];
+      if (/^\\[1-9k]/.test(raw)) throw bad();
+      return repeat2(one(tester(raw)), first);
+    }
+    const [, ahead, behind, name] = group;
+    if (src[at] === "?") throw bad();
+    const no = ahead || behind ? 0 : ++count;
+    if (name) names.push([name, no]);
+    const body = ways();
+    if (src[at++] !== ")") throw bad();
+    if (behind || ahead === "!" && cuts.length > cut) cuts.splice(cut, Infinity, [start2, at]);
+    if (behind) return look(body, behind === "!", true, first, count);
+    return repeat2(no ? capture(body, no) : ahead === ":" ? body : look(body, ahead === "!", false, first, count), first);
+  }
+  function one(is) {
+    const part = (k, back) => (i) => {
+      const j = step(i, back);
+      return j >= 0 && is(back ? text2.slice(j, i) : text2.slice(i, j)) && k(j);
+    };
+    return Object.assign(part, { is });
+  }
+  function capture(body, no) {
+    return (k, back) => {
+      const run2 = body((j) => {
+        const f = from[no], t = to[no], i = open[no];
+        from[no] = back ? j : i;
+        to[no] = back ? i : j;
+        if (k(j)) return true;
+        from[no] = f;
+        to[no] = t;
+        return false;
+      }, back);
+      return (i) => {
+        const was = open[no];
+        open[no] = i;
+        if (run2(i)) return true;
+        open[no] = was;
+        return false;
+      };
+    };
+  }
+  function look(body, not, behind, a, b) {
+    return (k) => {
+      const run2 = body(() => true, behind);
+      return (i) => {
+        const held = hold(a, b);
+        if (run2(i) !== not && k(i)) return true;
+        put(a, held);
+        return false;
+      };
+    };
+  }
+  function repeat2(part, first) {
+    const times = take(TIMES);
+    if (!times) return part;
+    const [, sign, least, comma, most, lazy] = times, last = count, { is } = part;
+    const min = sign ? Number(sign === "+") : Number(least), max = sign ? sign === "?" ? 1 : Infinity : !comma ? min : most ? Number(most) : Infinity;
+    if (is) return (k, back) => (i) => {
+      let n = 0;
+      const more = () => {
+        const j = n < max ? step(i, back) : -1;
+        if (j < 0 || !is(back ? text2.slice(j, i) : text2.slice(i, j))) return false;
+        i = j;
+        n++;
+        return true;
+      };
+      while (n < min) if (!more()) return false;
+      if (lazy) {
+        while (!k(i)) if (!more()) return false;
+        return true;
+      }
+      while (more()) ;
+      while (!k(i)) {
+        if (n-- <= min) return false;
+        i = step(i, !back);
+      }
+      return true;
+    };
+    return (k, back) => {
+      let n = 0, begun = -1;
+      const again = part((j) => !(n > min && j === begun) && turn(j), back);
+      const turn = (i) => {
+        const was = n, before = begun;
+        if (lazy && was >= min && k(i)) return true;
+        if (was < max) {
+          const held = hold(first, last);
+          for (let c = first + 1; c <= last; c++) from[c] = to[c] = void 0;
+          n = was + 1;
+          begun = i;
+          if (again(i)) return true;
+          n = was;
+          begun = before;
+          put(first, held);
+        }
+        return !lazy && was >= min && k(i);
+      };
+      return (i) => {
+        const was = n, before = begun;
+        n = 0;
+        begun = -1;
+        if (turn(i)) return true;
+        n = was;
+        begun = before;
+        return false;
+      };
+    };
+  }
+  const whole = ways();
+  if (at < src.length) throw bad();
+  const run = whole((i) => {
+    end = i;
+    return true;
+  }, false);
+  const loose = cuts.reduceRight((s, [a, b]) => s.slice(0, a) + "(?:)" + s.slice(b), src);
+  return {
+    src,
+    loose,
+    next: new Native(loose, `${each}${lines ? "m" : ""}g`),
+    here: new Native(loose, `${each}${lines ? "m" : ""}y`),
+    match(s, i) {
+      text2 = s;
+      for (let c = 1; c <= count; c++) from[c] = to[c] = void 0;
+      if (u && low(i) && high(i - 1) || !run(i)) return null;
+      const out = [s.slice(i, end)];
+      for (let c = 1; c <= count; c++) out.push(from[c] === void 0 ? void 0 : s.slice(from[c], to[c]));
+      const groups = names.length ? Object.assign(/* @__PURE__ */ Object.create(null), Object.fromEntries(names.map(([name, no]) => [name, out[no]]))) : void 0;
+      return { out: Object.assign(out, { index: i, input: s, groups }), end };
+    }
+  };
+}
+function withLookbehind(Native) {
+  const made = /* @__PURE__ */ new Map();
+  const programOf = (src, flags) => {
+    const key = `${flags}/${src}`;
+    if (!made.has(key)) made.set(key, compile(Native, src, flags));
+    return made.get(key);
+  };
+  class Lookbehind extends Native {
+    constructor(p, f) {
+      const flags = String(f ?? p.flags ?? ""), program = programOf(String(p.source ?? p), flags);
+      super(program.loose, flags);
+      Object.defineProperty(this, "program", { value: program });
+    }
+    get source() {
+      return this.program.src;
+    }
+    exec(value) {
+      const s = String(value), { program, sticky } = this, keep = sticky || this.global, find = sticky ? program.here : program.next;
+      for (let i = keep ? this.lastIndex : 0; i <= s.length; ) {
+        find.lastIndex = i;
+        const near = find.exec(s);
+        if (!near) break;
+        const got = program.match(s, near.index);
+        if (got) {
+          if (keep) this.lastIndex = got.end;
+          return got.out;
+        }
+        if (sticky) break;
+        i = near.index + (this.unicode && s.codePointAt(near.index) > 65535 ? 2 : 1);
+      }
+      if (keep) this.lastIndex = 0;
+      return null;
+    }
+  }
+  const build = (p, f) => {
+    if (p instanceof Lookbehind) return new Lookbehind(p, f);
+    try {
+      return new Native(p, f);
+    } catch (error) {
+      if (!/\(\?<[=!]/.test(p?.source ?? p)) throw error;
+      return new Lookbehind(p, f);
+    }
+  };
+  return new Proxy(Native, {
+    construct: (_, [p, f]) => build(p, f),
+    apply: (_, __, [p, f]) => p instanceof Native && f === void 0 ? p : build(p, f)
+  });
+}
+var knows = true;
+try {
+  knows = new RegExp("(?<!a)b").test("cb");
+} catch {
+  knows = false;
+}
+if (!knows) globalThis.RegExp = withLookbehind(RegExp);
+
 // experiences/path-vr/interview/study/app.mjs
 import { chooseFilmSources, resolveFilmClipUrl } from "../film-player.mjs";
 import { createVoiceInput, voiceError } from "../voice.mjs";
@@ -283,7 +536,7 @@ var plain = (v) => {
 var exactKeys = (v, keys) => plain(v) && Object.keys(v).length === keys.length && keys.every((k) => Object.hasOwn(v, k));
 var chars = (s) => [...s].length;
 var hangulShare = (s) => {
-  const letters = s.match(/\p{L}/gu) || [];
+  const letters = s.match(new RegExp("\\p{L}", "gu")) || [];
   return letters.length ? (s.match(/[가-힣]/gu) || []).length / letters.length : 0;
 };
 function cleanAnswer(text2) {
@@ -321,7 +574,7 @@ function validateReviewRequest(body) {
   });
   return { ...headCopy(body), answers };
 }
-var BLOCKED = /(합격|점수|(?<![가-힣])만점|(?<![가-힣])비자)/u;
+var BLOCKED = new RegExp("(합격|점수|(?<![가-힣])만점|(?<![가-힣])비자)", "u");
 function followupOk(q) {
   return typeof q === "string" && q === q.trim() && q !== "" && chars(q) <= MAX_FOLLOWUP_CHARS && !HIDDEN_RE.test(q) && !/\s{2,}/.test(q) && hangulShare(q) >= 0.8 && /[?.]$/.test(q) && !/[?.!。！？].*[?.!。！？]/.test(q) && !BLOCKED.test(q) && !/[<>{}[\]"“”]/.test(q);
 }

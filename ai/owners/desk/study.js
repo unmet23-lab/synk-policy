@@ -193,11 +193,16 @@ function splitGrantNotices(rawText) {
   return splitAllGrantNotices(rawText).slice(0, MAX_GRANT_NOTICES);
 }
 
+// 한 줄을 「다.」「요.」 같은 말끝마다 나눈다. iOS 16.3까지의 사파리는 정규식의 뒤돌아보기를 몰라, 그것이 있으면 이 파일째 멈춘다.
+function splitEndings(line) {
+  return line.replace(/([다요함음임됨]\.)\s+/g, '$1\n').split('\n').map((s) => s.trim()).filter(Boolean);
+}
+
 function extractSentences(block) {
   const lines = splitLines(block);
   const result = [];
   for (const line of lines) {
-    const parts = line.split(/(?<=[다요함음임됨]\.)\s+/).map((s) => s.trim()).filter(Boolean);
+    const parts = splitEndings(line);
     for (const part of parts) result.push(part);
   }
   return result;
@@ -529,7 +534,7 @@ function splitScheduleRange(line) {
     if (/(마감|까지|기한|종료)/.test(left) && !/(기간|일정|시작|개시|오픈|부터)/.test(left) && !rp.hasFullDate && !rp.hasPartialDate) return null;
     return [left, right];
   }
-  const fromMatch = /(.*?(?:(?:19|20)?\d{2}\s*[.\-/]\s*\d{1,2}\s*[.\-/]\s*\d{1,2}\.?|(?<!\d)\d{1,2}\s*[.\-/]\s*\d{1,2}\.?|(?<!\d)\d{1,2}\s*일|(?<!\d)\d{1,2}\s*시|(?<!\d)\d{1,2}\s*분|(?<!\d)\d{1,2}\s*\x3a\s*\d{2}|\([월화수목금토일]\)|[월화수목금토일]요일))\s*부터\s*(.+)/.exec(line);
+  const fromMatch = /(.*?(?:(?:19|20)?\d{2}\s*[.\-/]\s*\d{1,2}\s*[.\-/]\s*\d{1,2}\.?|(?:^|(?!\d).)(?:\d{1,2}\s*[.\-/]\s*\d{1,2}\.?|\d{1,2}\s*[일시분]|\d{1,2}\s*\x3a\s*\d{2})|\([월화수목금토일]\)|[월화수목금토일]요일))\s*부터\s*(.+)/m.exec(line);
   if (fromMatch) return [fromMatch[1], fromMatch[2]];
   const pairMatch = /(.*?(?:시작|개시|오픈)[^,;\/|\n]*?\d[^,;\/|\n]*?)\s*(?:[,;\/]|\s+)\s*((?:(?:접수|신청|모집|제출)\s*)?(?:마감|기한|종료).*)/.exec(line);
   if (pairMatch) return [pairMatch[1], pairMatch[2]];
@@ -554,7 +559,7 @@ function collectScheduleLines(rawLines) {
   }
   const expanded = [];
   for (const line of merged) {
-    const parts = line.split(/(?<=[다요함음임됨]\.)\s+/).map((s) => s.trim()).filter(Boolean);
+    const parts = splitEndings(line);
     for (const part of parts) expanded.push(part);
   }
   const scheduleLabelRe = /((?:접수|신청|모집|제출)\s*(?:기간|기한|마감|일정|일시|시작|개시)|(?:마감|종료)\s*(?:일시|기한|일(?!\s*현재)))/;
@@ -1240,7 +1245,8 @@ function classifySingleReview(rawLine) {
   const base = stripNegatedNegatives(rawLine);
   const hasContrast = /(?:[가-힣](?:지만|는데|은데|한데|던데|으나)\s|(?:^|\s)(?:하지만|그런데|근데|다만|그러나|반면)\s)/.test(base);
   const clauses = base
-    .split(/(?:[.!?;,]+|(?<=[가-힣](?:지만|는데|은데|한데|던데|으나|했고|았고|었고|였고|하고|좋고|있고|없고))\s+|\s+(?=(?:하지만|그런데|근데|다만|그러나|반면)\s))/)
+    .replace(/([가-힣](?:지만|는데|은데|한데|던데|으나|했고|았고|었고|였고|하고|좋고|있고|없고))(?=\s)/g, '$1\n')
+    .split(/[.!?;,\n]+|\s+(?=(?:하지만|그런데|근데|다만|그러나|반면)\s)/)
     .map((c) => applyNegatedPositives(c).trim())
     .filter(Boolean);
 

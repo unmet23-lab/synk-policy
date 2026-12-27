@@ -39,7 +39,7 @@ const words=text=>plain(text).replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filt
 const SPOKEN=[
  {word:'진짜',re:/진짜(?![가-힣])|진짜로/g,suggest:'정말·매우'},
  {word:'엄청',re:/엄청(?!나|난|나게)/g,suggest:'매우·상당히'},
- {word:'되게',re:/(?<![가-힣])되게(?! ?(하|만들|되))(?= ?[가-힣])/g,suggest:'매우'},
+ {word:'되게',re:/되게(?! ?(하|만들|되))(?= ?[가-힣])/g,test:(m,value)=>!/[가-힣]/.test(value[m.index-1]??''),suggest:'매우'},
  {word:'근데',re:/(^|[\s,.])근데(?![가-힣])/g,suggest:'그런데·그러나'},
  {word:'그치만',re:/그치만/g,suggest:'그렇지만'},
  {word:'맨날',re:/맨날/g,suggest:'늘·매일'},
@@ -125,7 +125,7 @@ export function blankContext(item,blankId){
   const before=line.slice(0,index).map(p=>typeof p==='string'?p:' ').join(''),after=line.slice(index+1).map(p=>typeof p==='string'?p:' ').join('');
   const sentenceStart=Math.max(before.lastIndexOf('. '),before.lastIndexOf('? '),before.lastIndexOf('! '));
   const lead=before.slice(sentenceStart+1).trim(),tailEnd=after.search(/[.?!](\s|$)/);
-  return {before:lead,after:tailEnd<0?after.trim():after.slice(0,tailEnd).trim(),next:tailEnd<0?'':after.slice(tailEnd+1).trim().split(/(?<=[.?!])\s/)[0]||'',endsSentence:tailEnd===0};
+  return {before:lead,after:tailEnd<0?after.trim():after.slice(0,tailEnd).trim(),next:tailEnd<0?'':after.slice(tailEnd+1).trim().replace(/([.?!])\s[^]*/,'$1'),endsSentence:tailEnd===0};
  }
  return {before:'',after:'',next:'',endsSentence:true};
 }

@@ -132,8 +132,8 @@ export function matchVoiceCheckin(text, {
   const assigned = String(assignedRoom);
   const assignedSaid = roomReadings(assigned).some((r) => compact.includes(r));
   if (!assignedSaid) {
-    const displayNoTime = normalizeSpeech(String(text ?? '').replace(/(?<!\d)\d{1,2}\s*:\s*\d{2}(?!\d)/g, ' '));
-    const otherDigits = (displayNoTime.match(/(?<!\d)\d{3,4}(?!\d)/g) || []).some((n) => n !== assigned);
+    const displayNoTime = normalizeSpeech(String(text ?? '').replace(/(^|\D)\d{1,2}\s*:\s*\d{2}(?!\d)/g, '$1 '));
+    const otherDigits = (displayNoTime.match(/\d+/g) || []).some((n) => /^\d{3,4}$/.test(n) && n !== assigned);
     const otherSpoken = wrongRooms.filter((r) => String(r) !== assigned).flatMap(roomReadings)
       .some((r) => /\D/.test(r) && compact.includes(r));
     if (otherDigits || otherSpoken) return { matched: false, reason: 'wrong-room', text: display, hits: [] };

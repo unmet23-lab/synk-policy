@@ -683,7 +683,7 @@ const TEXT = {
 const CLOSING = Object.freeze({ mn: 'дүгнэлт', en: 'wrap-up', vi: 'tổng kết', zh: '总结', uz: 'yakuni' });
 
 // Inside a Chinese sentence a Latin name keeps a space on its Latin side only: 对买家 Ian 的.
-const zhInline = (s) => String(s).replace(/^(?=[A-Za-z0-9])/, ' ').replace(/(?<=[A-Za-z0-9])$/, ' ');
+const zhInline = (s) => String(s).replace(/^(?=[A-Za-z0-9])/, ' ').replace(/[A-Za-z0-9]$/, '$& ');
 
 // Korean lines with a number or a name inside: [pattern, (lang, match) => text].
 const PATTERNS = [
