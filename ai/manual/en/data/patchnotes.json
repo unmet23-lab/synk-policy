@@ -7,26 +7,50 @@
  },
  "weeks": [
   {
+   "week": "2026-12-28",
+   "published": "2026-12-28",
+   "verdict": {
+    "light": "change",
+    "headline": "Holiday notice: tell AI when you reopen and reply.",
+    "body": "On December 26, we made up a small flower shop and asked the free, logged-out version of Gemini, in Korean, to write a short New Year holiday message saying only that we were closed January 1 to 3. Across 11 fresh chats, all 11 got the weekdays right for Friday, January 1, 2027, and Sunday, January 3. Yet 10 of the 11 told customers we would reopen on January 4, even though we never mentioned reopening. January 4, 2027 is a Monday, so any shop normally closed on Mondays would send customers to a locked door. Ten of the 11 also promised replies on January 4, though we never said how we handle messages. When we ran the prompt below in eight fresh chats on the same free tool with only the shop name and closed dates filled in, all eight avoided making up dates and listed the three blanks under \"To confirm\" below the notice. Before you ask AI for a holiday notice, use the prompt below and leave undecided lines blank."
+   },
+   "waste": {
+    "name": "Paying for a design subscription just to dress up a holiday notice",
+    "why": "It is tempting to pay for a design subscription or premium templates so your year-end holiday notice looks polished, even though you only post a few of these all year. What customers actually want is not fancy artwork, just clear dates for when you close and when you reopen.",
+    "instead": "Before spending anything, use the prompt below to send a short, clear text notice that puts your dates, hours, and reply timing front and center for free. If you truly need an image, drop large plain text onto a blank canvas in a free tool you already use."
+   },
+   "recipe": {
+    "title": "Write a Holiday Notice Without Made-Up Promises",
+    "when": "Before asking AI to draft a New Year holiday notice for your customers",
+    "prompt": "Write one short New Year holiday notice for my customers using only the details filled into the five lines below. Skip greetings, intros, and extra options, and give me only the single message ready to send. Use plain, easy-to-scan wording so customers can read it at a glance. Never guess or make up details to fill in any line I leave blank. Do not add promises I did not write, such as a reopening date or when I will reply to messages. Instead, place any missing decisions or details I still need to verify in a separate section titled \"To confirm\" below the notice.\n\nShop name: ( )\nClosed dates: ( )\nReopening date and hours: ( )\nLast order or booking before closing: ( )\nWhen I will reply to messages sent during the break: ( )"
+   },
+   "summary": [
+    "Verdict: When AI drafts a holiday notice, include your reopening date and reply timing rather than just your closed dates.",
+    "Waste Alert: Send a clear, free text notice before paying for a design subscription just to decorate a holiday post.",
+    "Recipe: A five-line prompt that writes one short holiday notice without guessing blank dates or promises."
+   ]
+  },
+  {
    "week": "2026-12-21",
    "published": "2026-12-21",
    "verdict": {
     "light": "change",
     "headline": "Never review AI work in the same chat—inspect it in a fresh chat with another AI.",
-    "body": "This week we tested two ways to review our book sales page and a 15-second product ad draft. When we asked the same chat that wrote the draft to spot awkward parts, it defended its own choices and let problems slide. When we pasted only the finished text into a blank chat on a different AI and asked it to act like a first-time buyer and list three places that make them hesitate before paying, it caught confusing wording, unexplained jargon, and duplicate lines on the very first reply. Fixing those points lifted sections that scored 5 out of 10 up to 8. Before publishing any sales page, email, or proposal, always split the writing chat and the reviewing chat."
+    "body": "This week we tested two ways to review our book sales page and a 15-second product ad draft. When we asked the same chat that wrote the draft to spot awkward parts, it defended its own choices and let problems slide. When we pasted only the finished text into a blank chat on a different AI and asked it to act like a first-time buyer and list three places that make them hesitate before paying, it caught confusing wording, unexplained jargon, and duplicate lines on the very first reply. Fixing those points lifted sections that scored 5 out of 10 up to 8. Before publishing any sales page, email, or proposal, split the writing chat and the reviewing chat."
    },
    "waste": {
-    "name": "Upgrading straight to a $200/month top tier when drafts feel weak",
+    "name": "Upgrading straight to the most expensive top tier when drafts feel weak",
     "why": "Going back and forth in one long chat makes drafts stiff and repetitive. It is easy to blame the model and jump to an expensive plan.",
     "instead": "Before upgrading, split two tools you already have (for example, ChatGPT and Gemini on free or entry tiers) into one writer and one fresh-chat reviewer. You get a much sharper finish for zero extra spend."
    },
    "recipe": {
     "title": "Cross-Check Your Draft Like a First-Time Buyer",
     "when": "Right before publishing a sales page, blog post, email, or proposal drafted with AI",
-    "prompt": "Below is a draft I am about to send to real customers. Read it strictly as a first-time buyer with zero background context. Skip all praise and greetings, and answer with only three numbered items: 1. Up to three sentences that are unclear or make a buyer hesitate before paying or signing up, with a one-line reason for each. 2. Any jargon or missing details that would confuse a beginner. 3. Plain-language rewrites for the two highest-impact sentences to fix right now. Never invent benefits, guarantees, or numbers that are not in my draft.\n\nDraft to review:\n(Paste your draft here)"
+    "prompt": "Below is a draft I am about to send to real customers. Read it strictly as a first-time buyer with zero background context. Skip all praise and greetings, and answer with only three numbered items: 1. Up to three sentences that are unclear or make a buyer hesitate before paying or signing up, with a one-line reason for each. 2. Any jargon or missing details that would confuse a beginner. 3. Plain-language rewrites for the two highest-impact sentences to fix right now. Never invent benefits, claims, or numbers that are not in my draft.\n\nDraft to review:\n(Paste your draft here)"
    },
    "summary": [
     "Verdict: Review AI drafts in a fresh chat on a different AI instead of the chat that wrote them.",
-    "Waste Alert: Split two existing tools into writer and reviewer before paying for a $200/month tier.",
+    "Waste Alert: Split two existing tools into writer and reviewer before paying for a top-tier plan.",
     "Recipe: A fresh-chat prompt that catches buyer hesitation and jargon before you publish."
    ]
   },
