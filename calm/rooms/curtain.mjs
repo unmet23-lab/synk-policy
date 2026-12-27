@@ -4,8 +4,10 @@ import { readBreaths } from '../core/course.mjs';
 import { WindSound, prepare, warm } from '../sound/wind.mjs';
 import { pause } from './gl.mjs';
 import { Cloth, SHADERS } from './cloth.mjs';
+import { hemOf } from './seats.mjs';
 
 const ART = new URL('../assets/curtain/', import.meta.url).href;
+const SILL = new URL('../assets/home/sill.webp', import.meta.url).href;
 
 // 네 장면은 창밖의 네 때다. bright는 천에 드는 빛, ink는 그림자의 빛깔, sun은 해가 오는 쪽, sharp는 그림자의 흐린 정도, bell은 숨이 갈릴 때의 맑은 소리, edge는 화면 위아래 끝에 닿는 천의 색이다
 const TIME = {
@@ -23,6 +25,7 @@ function make(host) {
   let holds = []; // 누른 때와 뗀 때로 잰 숨
   let level = 0;
   let press = 0;
+  let hem = null; // 첫 화면에서 자락이 닿은 높이. 손을 대면 천이 화면 끝까지 드리운다
 
   const reading = () => readBreaths(holds);
   const bell = (rising, size, when) => host.voice?.chime(TIME[host.scene].bell * (rising ? 0.75 : 1), size, when);
@@ -30,7 +33,7 @@ function make(host) {
   return {
     async open(canvas, art) {
       engine = new Cloth(canvas);
-      await Promise.all([engine.build(), engine.load(ART, art)]);
+      await Promise.all([engine.build(), engine.load(ART, art), S.front && engine.pave(SILL).catch(() => {})]);
     },
     load: (art) => engine.load(ART, art),
     fit() { engine.resize(view.w, view.h, view.dpr); },
@@ -57,7 +60,7 @@ function make(host) {
       const s = 0.2;
       engine.place = view.phone ? [-330 * s, -470 * s, s] : [-900 * s, -190 * s, s];
       const { sharp, shade, sun, bright, ink, dim, lamp } = TIME[id];
-      Object.assign(engine.look, { swell: 0.3, wind: 0, sharp, shade, sun, bright, ink, dim, lamp });
+      Object.assign(engine.look, { swell: 0.3, wind: 0, sharp, shade, sun, bright, ink, dim, lamp, edge: [0, 0, 0, 0] });
       engine.render(0);
     },
 
@@ -120,6 +123,13 @@ function make(host) {
       tone.haze = mix(tone.haze, S.step === 'end' ? 1 : 0, near(dt, 0.9));
       const { still } = host;
       const { w, h, phone } = view;
+      // 첫 화면에서는 자락이 마루 위에 걸려 있고, 손을 대면 천이 화면 끝까지 드리운다
+      const seat = hemOf(view);
+      const low = h + 90;
+      const goal = S.step === 'pick' && seat ? seat.at : low;
+      hem = hem === null || still ? goal : mix(hem, goal, near(dt, goal === low ? 0.36 : 0.34));
+      const hung = S.front && hem < low - 8;
+      const far = hung && seat ? clamp((low - hem) / (low - seat.at)) : 0; // 멀리서 볼 때는 주름이 깊고 나뭇잎이 또렷하다
       engine.step(Math.min(0.034, dt), S.air, {
         swell: S.seen,
         gust: still ? 0.1 : 0.34 + 0.55 * S.flow,
@@ -128,13 +138,16 @@ function make(host) {
       Object.assign(L, {
         swell: S.seen,
         wind: still ? 0.1 : 0.3 + 0.75 * S.flow,
-        sharp: tone.sharp, shade: tone.shade, sun: tone.sun, ink: tone.ink, dim: tone.dim, lamp: tone.lamp, haze: tone.haze,
+        sharp: tone.sharp * (1 - 0.62 * far), shade: tone.shade * (1 + 0.12 * far), sun: tone.sun, ink: tone.ink, dim: tone.dim, lamp: tone.lamp, haze: tone.haze,
         bright: tone.bright.map((v) => v * smooth(S.rise)),
         poke: [finger.x, finger.y, press, 58 * Math.min(1.5, Math.min(w, h) / 390) ** 0.5],
         // 글이 놓이는 자리는 그늘과 주름을 옅게 둔다
-        quiet: phone ? (S.step === 'pick' ? [170, 190, 9999] : [185, 100, 9999])
-          : S.step === 'pick' ? [300, 290, w * 0.48] : [330, S.step === 'end' ? 330 : 130, w * 0.48],
+        quiet: phone ? (S.step === 'pick' ? [170, view.shelf ? 1 : 190, 9999] : [185, 100, 9999])
+          : S.step === 'pick' ? [300, view.shelf ? 1 : 290, w * 0.48] : [330, S.step === 'end' ? 330 : 130, w * 0.48],
       });
+      L.edge = hung ? [1, hem, 0.1, seat?.wide ?? 11] : [0, 0, 0, 0];
+      if (hung && seat) L.ground = seat.ground;
+      if (hung) L.ground[1] = hem - 16;
       host.voice?.rub(finger.down ? Math.hypot(finger.vx, finger.vy) : 0, finger.x / w);
       engine.render(S.air);
     },

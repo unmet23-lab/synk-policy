@@ -211,6 +211,8 @@ export function createSoundEngine({ AudioContextClass, onCut = null } = {}) {
   let muted = false;
   let fade = 1;
   let breathAt = null; // 앞 숨을 받은 때(소리 장치의 시계)
+  let tickAt = -1; // 소리 장치의 시계를 마지막으로 본 값과, 그 값이 바뀐 때
+  let tickedAt = 0;
   let nap = null;
   let before = ''; // 소리 장치의 앞 상태
   let halting = false; // 장치를 앱이 스스로 재우는 중
@@ -629,6 +631,13 @@ export function createSoundEngine({ AudioContextClass, onCut = null } = {}) {
     getMix: () => ({ ...mix, layers: { ...mix.layers } }),
     /** 방의 소리가 지금 나고 있는지 */
     get on() { return ctx?.state === 'running'; },
+    /** 켜져 있다는 소리 장치의 시계가 정말 가고 있는지. 아이폰은 드물게 켜져 있다면서 시계가 서 있다. 장마다 물어야 멎은 것을 안다 */
+    get flowing() {
+      if (ctx?.state !== 'running') { tickAt = -1; return false; }
+      const now = performance.now();
+      if (ctx.currentTime !== tickAt) { tickAt = ctx.currentTime; tickedAt = now; }
+      return now - tickedAt < 1200;
+    },
     /** 손님이 듣고 있는 숨의 소리. at은 소리 장치가 지나온 초, on은 지금 나고 있는지. 들을 소리가 없거나 아직 한 번도 나지 않았으면 null */
     get heard() { return ctx && rang && loud() ? { on: ctx.state === 'running', at: ctx.currentTime } : null; },
     /** 다시 켜 봐도 소리가 나지 않아 기다리는 중인지 */

@@ -1,7 +1,7 @@
 // SYNK Calm이 기억하는 것: 지난 일주일에 쉰 날과 방 이름, 「내일은 가볍게」, 저장한 소리, 손님이 고른 것. 이 기기의 브라우저에만 남는다.
 // 몇 시에 얼마나 쉬었는지는 적지 않고, 어땠는지도 묻지 않는다.
 import { sanitizeLayers, sanitizeMix } from './sound-engine.mjs';
-import { PROTOCOL_IDS, ROOM_IDS, getProtocol, getRoom } from './protocols.mjs';
+import { PROTOCOL_IDS, ROOM_IDS, getProtocol, getRoom, restsIn } from './protocols.mjs';
 
 export const DAYS_KEY = 'synk.calm.days'; // 쉰 날과 그날의 방
 export const STORAGE_KEY = 'synk.calm.v1'; // 판 3까지의 자리. 열어 둔 옛 화면이 또 적을 수 있어, 볼 때마다 위의 자리에 합치고 지운다
@@ -61,14 +61,13 @@ function normalizePreset(raw, idx, old) {
   };
 }
 
-/** 숨을 이끄는 방인지. 유리창처럼 스스로 흐르는 방에 다녀간 것은 어디에도 남기지 않는다 */
-const leads = (id) => ROOM_IDS.includes(id) && !getRoom(id).own;
+const leads = (id) => restsIn(getRoom(id));
 
 /** 쉰 날과 그날의 방. 옛 판의 기록에서는 날짜와 방 이름만 옮긴다 */
 function normalizeDays({ days, daily, history }) {
   const out = {};
   const told = {};
-  const rest = (day, rooms) => { if (DATE_RE.test(day) && !(rooms.length && rooms.every((id) => getRoom(id)?.own))) out[day] = [...new Set([...(out[day] ?? []), ...rooms.filter(leads)])]; };
+  const rest = (day, rooms) => { if (DATE_RE.test(day) && !(rooms.length && rooms.every((id) => getRoom(id) && !leads(id)))) out[day] = [...new Set([...(out[day] ?? []), ...rooms.filter(leads)])]; };
   for (const h of Array.isArray(history) ? history : []) {
     if (!isObj(h) || !DATE_RE.test(h.date)) continue;
     told[h.date] = (told[h.date] ?? 0) + 1;
@@ -189,7 +188,7 @@ export function createCalmStorage(storageLike, { now = () => new Date() } = {}) 
 
     /** 쉰 날과 방 이름을 남긴다. lateSec은 숨이 끝나고 지금까지 지난 초. 30초를 못 채웠거나 저장하지 못했으면 false */
     recordSession({ room = null, completedSec, lateSec = 0 } = {}) {
-      if (!(completedSec >= MIN_RECORD_SEC) || getRoom(room)?.own) return false;
+      if (!(completedSec >= MIN_RECORD_SEC) || (getRoom(room) && !leads(room))) return false;
       const state = read();
       const rooms = (state.days[dayOf(new Date(now().getTime() - lateSec * 1000))] ??= []);
       if (leads(room) && !rooms.includes(room)) rooms.push(room);

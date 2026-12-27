@@ -37,7 +37,7 @@ void main(){
     float row=(float(i)+.5)*32.; vec2 T=vec2(size.x,384.);
     vec3 still=r<15.?texture(stT,vec2(q.x,row+d)/T).rgb:vec3(0.);
     vec3 mean=texture(meT,vec2(X,(float(i)+.5)/12.)).rgb;
-    float k=smoothstep(.5,1.8,A); vec3 blur=vec3(0.); if(k>0.){ float t=float(i)*1.7+time*(.9+.07*float(i)); blur=mean*pow(max(0.,veil(d,a,max(h*.40,.60*px),vec2(t,1.3+t*1.61))),.80)*1.5; } vec3 s=mix(still,blur,k);
+    float k=smoothstep(.5,1.8,A); vec3 blur=vec3(0.); if(k>0.){ float t=float(i)*1.7+time*(.9+.07*float(i)),wide=smoothstep(1.,4.,A/max(h*.4,.6*px)); blur=mean*pow(max(0.,veil(d,a,max(h*.40,.60*px),vec2(t,1.3+t*1.61))),mix(.80,1.25,wide))*mix(1.4,2.9,wide); } vec3 s=mix(still,blur,k);
     S+=s*((il*.90+.18+near*.55)*mix(.14,1.,vib[i].w)+body[i].z*1.45);
   }
   col*=shade; float top=(1.-smoothstep(quiet.x*.80,quiet.x*1.55,c.y))*(1.-smoothstep(quiet.z*.82,quiet.z*1.35,c.x)),low=smoothstep(view.y-quiet.y*1.7,view.y-quiet.y*.7,c.y); col*=mix(1.,quiet.w,max(top,low));

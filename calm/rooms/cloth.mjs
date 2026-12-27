@@ -6,8 +6,9 @@ import { drape } from './seats.mjs';
 
 const FS = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D clothT, leaf0, leaf1, leaf2, highT; uniform vec2 size, view, grid; uniform vec3 place; uniform float swell, wind, time, sharp, shade;
-uniform vec3 sun, bright, ink, dim, lamp; uniform vec2 root, bars, room; uniform vec4 pane, poke, edge; uniform float haze, fold; uniform vec3 quiet; // poke: 손끝의 자리, 누른 힘, 닿은 폭 / edge: 자락(1 아랫단, 2 오른쪽 끝), 자리, 물결, 단의 폭
+uniform sampler2D clothT, leaf0, leaf1, leaf2, highT, floorT; uniform vec2 size, view, grid; uniform vec3 place; uniform float swell, wind, time, sharp, shade;
+uniform vec3 sun, bright, ink, dim, lamp; uniform vec2 root, bars, room; uniform vec4 pane, poke, edge; uniform vec4 ground; uniform float haze, fold; uniform vec3 quiet; // ground: 자락 아래에 보이는 마루의 자리(왼쪽, 위, 너비, 높이). 너비가 0이면 비워 둔다
+// poke: 손끝의 자리, 누른 힘, 닿은 폭 / edge: 자락(1 아랫단, 2 오른쪽 끝), 자리, 물결, 단의 폭
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 // 그물의 높이를 매끈하게 읽는다
@@ -33,7 +34,7 @@ void main(){
   vec3 col=bright*crease*lit*(1.+(weave-1.)*(.85+.35*(1.-swell))); col*=mix(vec3(1.),ink/max(ink.r,max(ink.g,ink.b)),clamp((1.-lit*crease)*2.,0.,.8)); col*=mix(dim*(1.+.05*swell+.13*still),lamp*(1.+.06*swell)*(1.035-.07*s.y),sun1)*(1.+(.06+.05*swell)*bloom*(1.-.6*sun1)); col=mix(col,col*ink,sh);
   col=mix(col,.86+.135*(1.-exp(-(col-.86)/.135)),step(.86,col));
   // 자락. 주름의 앞뒤를 따라 물결치고, 두 겹으로 접어 박은 단은 빛이 덜 비친다. 그 바깥은 비워 둔다
-  if(edge.x>.5){ bool low=edge.x<1.5; vec2 at=low?vec2(c.x,edge.y):vec2(edge.y,c.y); float dz=high(at/view)+(low?(pleat(at).x-.5)*fold*.62:0.); float line=edge.y+dz*edge.z+(low?5.*sin(c.x/fold*.8+.7):7.*sin(c.y/view.y*4.4+time*.42)+4.*sin(c.y/view.y*11.-time*.31)); float dist=low?line-c.y:line-c.x; float hem=1.-smoothstep(edge.w-.7,edge.w+.7,dist),sew=exp(-(dist-edge.w)*(dist-edge.w)/1.1); col*=mix(1.,.80,hem)*(1.-.16*sew)*(1.-.42*exp(-max(dist,0.)/1.8)); col*=smoothstep(-.6,.6,dist); }
+  if(edge.x>.5){ bool low=edge.x<1.5; vec2 at=low?vec2(c.x,edge.y):vec2(edge.y,c.y); float dz=high(at/view)+(low?(pleat(at).x-.5)*fold*.24:0.); float line=edge.y+dz*edge.z+(low?2.8*sin(c.x/fold*2.1+.7+.25*sin(time*.31))+1.7*sin(c.x/fold*1.17+2.+time*.23):7.*sin(c.y/view.y*4.4+time*.42)+4.*sin(c.y/view.y*11.-time*.31)); float dist=low?line-c.y:line-c.x; float hem=1.-smoothstep(edge.w-.7,edge.w+.7,dist),sew=exp(-(dist-edge.w)*(dist-edge.w)/1.1); col*=low?mix(vec3(1.),vec3(.865,.905,.955),hem)*(1.-.075*sew)*(1.-.12*exp(-max(dist,0.)/1.1)):vec3(1.)*mix(1.,.80,hem)*(1.-.16*sew)*(1.-.42*exp(-max(dist,0.)/1.8)); float in1=smoothstep(-.6,.6,dist); vec3 wood=vec3(0.); if(ground.z>.5&&in1<1.){ vec2 f=(c-ground.xy)/ground.zw; wood=texture(floorT,clamp(f,.002,.998)).rgb*bright*(1.55+.40*swell)*(1.-.70*exp(-max(-dist,0.)/(ground.w*.15)))*step(f.y,1.); } col=mix(wood,col,in1); }
   o=vec4(col+(hash(gl_FragCoord.xy+fract(time)*61.)-.5)/255.,1.);
 }`;
 // 햇살이 든 자리(사진 속 좌표). box는 왼쪽, 오른쪽, 위, 아래
@@ -54,7 +55,7 @@ export class Cloth {
     this.look = {
       swell: 0, wind: 0.3, sharp: 0.15, shade: 1, haze: 0,
       sun: [0.42, -0.34, 0.84], bright: [0.97, 0.975, 0.985], ink: [0.52, 0.55, 0.6], dim: [0.8, 0.82, 0.85], lamp: [1, 1, 1],
-      quiet: [180, 100, 9999], poke: [0, 0, 0, 60], edge: [0, 0, 0, 0],
+      quiet: [180, 100, 9999], poke: [0, 0, 0, 60], edge: [0, 0, 0, 0], ground: [0, 0, 0, 1],
     };
   }
 
@@ -79,6 +80,16 @@ export class Cloth {
       if (cloth) gl.generateMipmap(gl.TEXTURE_2D);
       bitmap.close?.();
     });
+  }
+
+  /** 자락 아래에 깔 마루 그림. 첫 화면에서만 쓰니 그때 받는다 */
+  async pave(url) {
+    const { gl } = this;
+    const bitmap = await picture(url);
+    if (gl.isContextLost()) return;
+    this.held[5] = texture(gl, 5);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, bitmap);
+    bitmap.close?.();
   }
 
   resize(w, h, dpr) {
@@ -181,7 +192,7 @@ export class Cloth {
     gl.viewport(...(this.port || [0, 0, this.canvas.width, this.canvas.height]));
     gl.activeTexture(gl.TEXTURE4);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.gx, this.gy, gl.RED, gl.FLOAT, this.z);
-    ['clothT', 'leaf0', 'leaf1', 'leaf2', 'highT'].forEach((key, i) => gl.uniform1i(u[key], i));
+    ['clothT', 'leaf0', 'leaf1', 'leaf2', 'highT', 'floorT'].forEach((key, i) => gl.uniform1i(u[key], i));
     const pane = PANE[this.name];
     gl.uniform2f(u.size, ...this.size);
     gl.uniform2f(u.view, this.w, this.h);
@@ -195,7 +206,7 @@ export class Cloth {
     gl.uniform1f(u.fold, this.fold);
     for (const key of ['swell', 'wind', 'sharp', 'shade', 'haze']) gl.uniform1f(u[key], L[key]);
     for (const key of ['sun', 'bright', 'ink', 'dim', 'lamp', 'quiet']) gl.uniform3f(u[key], ...L[key]);
-    for (const key of ['poke', 'edge']) gl.uniform4f(u[key], ...L[key]);
+    for (const key of ['poke', 'edge', 'ground']) gl.uniform4f(u[key], ...L[key]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

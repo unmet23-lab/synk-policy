@@ -108,13 +108,16 @@ export const PROTOCOLS = deepFreeze([
   },
 ]);
 
-/** 방 넷. best는 처음 들어왔을 때 골라 둘 장면이다. 커튼은 하루의 때를 따른다. own은 숨을 이끌지 않는 방이라 장면도 기록도 없다(room/own.mjs) */
+/** 방 다섯. best는 처음 들어왔을 때 골라 둘 장면이다. 커튼은 하루의 때를 따른다. own은 제 흐름대로 가는 방이라 고를 장면이 없고(room/own.mjs), 다녀간 것도 남기지 않는다. 그 가운데 숨을 이끄는 방(rests)은 쉰 날로 남긴다 */
 export const ROOMS = deepFreeze([
   { id: 'curtain', name: '커튼', best: null },
   { id: 'window', name: '유리창', best: null, own: true },
   { id: 'strings', name: '가야금', best: 'focus' },
   { id: 'noya', name: '노야', best: 'sleep' },
+  { id: 'water', name: '물그릇', best: null, own: true, rests: true },
 ]);
+/** 쉰 날로 남는 방인지. 유리창에 다녀간 것은 어디에도 남기지 않는다 */
+export const restsIn = (room) => Boolean(room) && (!room.own || Boolean(room.rests));
 export const ROOM_IDS = Object.freeze(ROOMS.map((r) => r.id));
 export const getRoom = (id) => ROOMS.find((r) => r.id === id) || null;
 
@@ -154,7 +157,7 @@ export const UX_COPY = deepFreeze({
   soundCredit: '가야금 소리는 국립국악원이 공공누리 제1유형으로 나눈 산조가야금 녹음(국악기 디지털 음원, 2018)을 다듬어 썼습니다. www.gugak.go.kr',
   weekRested: '쉰 날의 물결은 잔잔해요',
   weekEmpty: '30초 넘게 숨을 쉬면 그날의 물결이 놓여요',
-  weekKept: '날짜와 방 이름만 이 기기에 남아요',
+  weekKept: '쉰 날과 조약돌은 이 기기에만 남아요',
   scienceFooter: '위 논문들은 장면 설계에 참고한 외부 연구이며, SYNK Calm 자체를 시험한 것이 아닙니다.',
 });
 

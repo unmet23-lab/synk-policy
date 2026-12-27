@@ -100,6 +100,6 @@ export function createDevice(app) {
       if (wanted()) keepAwake(); else letSleep();
     },
     toggleFull, letSleep,
-    buzz(ms = 8) { try { navigator.vibrate?.(ms); } catch (_) { /* 진동이 없는 기기 */ } },
+    buzz(ms = 8) { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch (_) { /* 진동이 없는 기기 */ } },
   };
 }

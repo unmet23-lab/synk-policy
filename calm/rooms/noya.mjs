@@ -3,9 +3,10 @@ import { clamp, mix, near, smooth } from '../room/math.mjs';
 import { Meter } from '../core/course.mjs';
 import { PurrSound, prepare, warm } from '../sound/purr.mjs';
 import { Noya, SHADERS } from './noya-gl.mjs';
-import { seats } from './seats.mjs';
+import { GROUND, seats } from './seats.mjs';
 
 const ART = new URL('../assets/noya/', import.meta.url).href;
+const FLOOR = (art) => new URL(`../assets/home/ground${art === 'pc' ? '-pc' : ''}.webp`, import.meta.url).href;
 
 // 네 장면은 어둠 속에 드는 네 가지 빛이다. chord는 고르릉 아래에 깔리는 화음
 const LIGHT = {
@@ -42,6 +43,7 @@ function make(host) {
   let twitch = 5;
   let low = host.low ? 1 : 0; // 등을 낮춘 정도
   let lull = 0; // 등을 만진 뒤 고르릉거리는 때까지
+  let floor = null; // 첫 화면에서 노야가 누운 마루에 드는 빛(0~1). 손을 대면 방이 어두워지고 노야만 남는다
 
   const place = (step) => seats.noya(view, step, plate);
   function look(at) {
@@ -119,11 +121,11 @@ function make(host) {
   return {
     async open(canvas, art) {
       engine = new Noya(canvas);
-      await Promise.all([engine.build(), engine.load(ART, art)]);
+      await Promise.all([engine.build(), engine.load(ART, art), S.front && engine.pave(FLOOR(art), GROUND[art]).catch(() => {})]);
       plate = engine.plate;
     },
     async load(art) {
-      await engine.load(ART, art);
+      await Promise.all([engine.load(ART, art), S.front && engine.pave(FLOOR(art), GROUND[art]).catch(() => {})]);
       plate = engine.plate;
     },
     fit() {
@@ -144,7 +146,7 @@ function make(host) {
       engine.corner(w, h, k);
       engine.put(-box[0] * s, -box[1] * s, s);
       const { light, grade, tint } = LIGHT[id];
-      Object.assign(engine.look, { breath: 0.3, light: light * 1.5, grade, tint });
+      Object.assign(engine.look, { breath: 0.3, light: light * 1.5, grade, tint, under: [0, 0, 0] });
       engine.render(0);
     },
 
@@ -293,6 +295,9 @@ function make(host) {
       tone.light = mix(tone.light, to.light, m);
       for (const key of ['grade', 'tint']) tone[key] = tone[key].map((v, i) => mix(v, to[key][i], m));
       low = mix(low, host.low ? 1 : 0, near(dt, 0.7));
+      const here = S.step === 'pick' && view.shelf ? 1 : 0;
+      floor = floor === null || host.still ? here : mix(floor, here, near(dt, 0.55));
+      L.under = tone.grade.map((v) => mix(1, v, 0.22) * smooth(S.rise) * floor * (0.9 + 0.2 * S.seen));
       const goal = place(S.step);
       const z = host.still ? 1 : near(dt, S.step === 'pick' ? 0.55 : 0.9);
       look(cam.map((v, i) => mix(v, goal[i], z)));

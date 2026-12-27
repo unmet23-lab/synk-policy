@@ -67,11 +67,11 @@ uniform sampler2D uFrom; void main() { o = vec4(texture(uFrom, uv).rgb, 1.); }`;
 
 // 눈에 보이는 창
 const VIEW_FS = HEAD + `
-uniform sampler2D uState, uWords, uNight, uNear, uFar, uNoise; uniform vec2 uSize, uSway; uniform vec4 uCover, uBell, uLook; uniform float uShut, uLight, uTime; uniform vec3 uFall;
+uniform sampler2D uState, uWords, uNight, uNear, uFar, uNoise; uniform vec2 uSize, uSway, uLip; uniform vec4 uCover, uBell, uLook; uniform float uShut, uLight, uTime, uThin; uniform vec3 uFall; // uThin: 김이 얇아 밤이 부옇게 비치는 정도(첫 화면)
 float edge;
 float high(vec2 u) {
   float h = texture(uState, u).g;
-  if (uShut < 1.) { float w = texture(uWords, u).r, k = (w - (edge - .061)) / .046; h = max(h, exp(-k * k) * step(.004, w) * smoothstep(.12, .95, texture(uNoise, vec2(u.x, 1. - u.y) * uSize / 74.).g) * 1.15 * (1. - uShut)); }
+  if (uShut < 1.) { float w = texture(uWords, u).r, k = (w - (edge - .061)) / uLip.x; h = max(h, exp(-k * k) * step(.004, w) * smoothstep(.12, .95, texture(uNoise, vec2(u.x, 1. - u.y) * uSize / 74.).g) * uLip.y * (1. - uShut)); }
   return h;
 }
 // 창밖의 눈: 멀고 가까운 세 겹. 칸마다 많아야 한 송이라 빽빽해지지 않는다. uFall: 흐른 시간, 크기, 짙기
@@ -103,15 +103,17 @@ void main() {
   vec2 cell = uSize * e, g = vec2(high(uv + vec2(e.x, 0.)) - high(uv - vec2(e.x, 0.)), high(uv - vec2(0., e.y)) - high(uv + vec2(0., e.y))) * .5 / cell;
   vec2 smear = (vec2(texture(uNoise, p / 90.).g, texture(uNoise, p / 90. + .5).g) - .5) * wet;
   vec3 night = texture(uNight, beyond(p - g * uLook.x + smear * 5.)).rgb, near = texture(uNear, uv).rgb, far = texture(uFar, uv).rgb;
-  night = mix(night, near, .86 * open); // 처음 글의 획에는 밤이 흐리게만 비친다. 풍경과 처마 끝이 또렷이 비치면 글자에 얼룩이 묻은 것처럼 보인다
+  float thin = uThin * smoothstep(.20, .42, p.y / uSize.y + (big.r - .5) * .16) * (.86 + .28 * big.g); vec3 haze = near / (1. + thin * 5. * max(0., dot(near, vec3(.4, .5, .1)) - .06));
+  night = mix(night, haze * mix(1., .42, thin), .86 * open); // 처음 글의 획에는 밤이 흐리게만 비친다. 풍경과 처마 끝이 또렷이 비치면 글자에 얼룩이 묻은 것처럼 보인다
   night += far * .035; if (fog < .9 && uFall.z > 0.) night += vec3(.80, .88, 1.) * flakes(p - g * uLook.x);
   // 김: 한 겹의 아주 작은 물방울이 바깥의 빛을 흩는다. 지붕의 눈과 불 켜진 창이 부옇게 비치고, 얇아질수록 고운 알갱이가 되어 스러진다
   float yy = p.y / uSize.y, x = uv.x * 2. - 1., shape = smoothstep(-.20, .40, yy) * (1. - .70 * smoothstep(.62, 1.04, yy)) * (1. - .20 * x * x);
   float thick = fog * (1. - .7 * min(1., film)); thick = clamp(thick + (tiny.b - .5) * .55 * thick * (1. - thick), 0., 1.);
   float a = 1. - exp(-thick * thick * 3.8);
   vec3 amb = vec3(.80, .90, 1.04) * uLook.y * shape * (.90 + .20 * big.r) * (.975 + .05 * streak);
+  amb *= 1. - .62 * thin;
   vec3 lamp = far * 2.6; lamp /= 1. + .8 * max(0., dot(lamp, vec3(.4, .5, .1)) - .30);
-  vec3 veil = (amb + lamp + near * .55 * (1. - .6 * thick)) * (1. + (tiny.b - .5) * uLook.w);
+  vec3 veil = (amb + lamp * (1. - .30 * thin) + haze * mix(.55 * (1. - .6 * thick), 1.8, thin)) * (1. + (tiny.b - .5) * uLook.w);
   vec3 c = mix(night, veil, a);
   // 가에 모인 물: 왼쪽 위에서 드는 옅은 빛을 받는 쪽은 밝고 반대쪽은 어둡다. 불 켜진 창 가까이에서는 그 빛을 머금는다
   float lit = dot(-g, vec2(-.51, -.86)); vec3 glow = vec3(.80, .90, 1.) * (.05 + uLook.y * 1.5 * shape) + far * 6.;
@@ -271,8 +273,8 @@ export class Pane {
       gl.blitFramebuffer(0, 0, old.w, old.h, 0, 0, sw, sh, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     }
     for (const sheet of [old, this.next, this.touch, this.words, this.near, this.far]) this.discard(sheet);
-    const line = () => this.sheet(sw, sh, gl.R8, gl.RED, gl.UNSIGNED_BYTE);
-    Object.assign(this, { now, next, touch: line(), words: line() });
+    const line = (fine = 1) => this.sheet(sw * fine, sh * fine, gl.R8, gl.RED, gl.UNSIGNED_BYTE);
+    Object.assign(this, { now, next, touch: line(), words: line(2) }); // 처음 글은 한 번만 그리니 두 배로 곱게 둔다. 성기면 획 둘레의 물빛이 계단처럼 끊긴다
     if (!old) this.forget(1);
     const { size, bell, lamp } = NIGHTS[art];
     const q = clamp(lamp * z / 61, 0.75, 3.4); // 불빛이 화면에 크게 보일수록 그만큼 넓게 번진다. 화면이 커도 같은 빛으로 보인다
@@ -350,7 +352,7 @@ export class Pane {
   }
 
   /** 처음부터 적혀 있는 한마디 */
-  write(list) { this.rub(this.words, list); }
+  write(list, lip = [0.046, 1.15]) { this.lip = lip; this.rub(this.words, list); } // lip은 획 둘레에 모인 물의 너비와 도드라짐. 가는 획에 좁고 또렷하게 두면 흰 테두리가 끊겨 보인다
 
   /** 손끝이 남긴 것을 그림 장치에서 모두 지운다. 번갈아 쓰는 판 둘과 문지르던 판, 토막을 담던 자리까지다. fog는 남길 김(1 하얗게 서린 창, 0 다 걷힌 밤) */
   forget(fog) {
@@ -387,7 +389,7 @@ export class Pane {
    * shut은 처음 글이 닫힌 정도, sway는 풍경의 종과 물고기가 기운 정도, snow는 창밖 눈의 짙기다.
    * grain은 버거운 기기에서 성기게 그리는 정도(1이면 그대로). 그림판의 크기는 건드리지 않는다. 바꾸는 순간 화면이 비는 브라우저가 있다
    */
-  draw({ light, shut, sway, snow, time }, grain = 1) {
+  draw({ light, shut, sway, snow, time, thin: haze = 0 }, grain = 1) {
     const { gl, canvas } = this;
     const [w, h] = [Math.round(canvas.width * grain), Math.round(canvas.height * grain)];
     const thin = grain < 0.999;
@@ -396,12 +398,14 @@ export class Pane {
     const u = this.onto(thin ? this.small : null, this.view);
     [[this.now.t, u.uState], [this.words.t, u.uWords], [this.pics[this.art], u.uNight], [this.near.t, u.uNear], [this.far.t, u.uFar], [this.dust, u.uNoise]].forEach(([t, at], i) => this.bind(i, t, at));
     gl.uniform2f(u.uSize, this.w, this.h);
+    gl.uniform2f(u.uLip, ...this.lip);
     gl.uniform4f(u.uCover, ...this.cover);
     gl.uniform4f(u.uBell, ...this.bell);
     gl.uniform2f(u.uSway, ...sway);
     gl.uniform4f(u.uLook, ...LOOK);
     gl.uniform1f(u.uShut, shut);
     gl.uniform1f(u.uLight, light);
+    gl.uniform1f(u.uThin, haze);
     gl.uniform1f(u.uTime, time % 97);
     gl.uniform3f(u.uFall, time % 3600, clamp(Math.min(this.w, this.h) / 600, 1, 1.5), snow);
     this.fill();

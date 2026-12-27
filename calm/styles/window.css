@@ -7,13 +7,13 @@
 }
 .own { position: absolute; inset: 0; background-repeat: no-repeat; }
 .own canvas { position: absolute; inset: 0; }
-.own .hint { position: absolute; left: calc(var(--safe-l) + 24px); right: calc(var(--safe-r) + 24px); bottom: calc(var(--safe-b) + 82px); font-size: 16px; font-weight: 400; letter-spacing: -0.035em; color: var(--soft); text-shadow: var(--halo); pointer-events: none; opacity: 0; transition: opacity 0.7s; }
-.own .hint.on { opacity: 1; }
+.own .hint { position: absolute; left: calc(var(--safe-l) + 24px); right: calc(var(--safe-r) + 24px); bottom: calc(var(--safe-b) + 82px); font-size: 16px; font-weight: 400; letter-spacing: -0.035em; color: var(--soft); text-shadow: var(--halo); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.7s, visibility 0s 0.7s; }
+.own .hint.on { opacity: 1; visibility: visible; transition: opacity 0.7s; } /* 거둔 안내는 화면 읽기에서도 빠진다 */
 .own .help { position: absolute; left: calc(var(--safe-l) + 24px); bottom: calc(var(--safe-b) + 24px); height: 44px; padding: 0 14px; font-weight: 400; background: rgba(12, 14, 14, 0.18); --hair: rgba(255, 255, 255, 0.34); }
 .own.is-leaving :is(.hint, .help) { opacity: 0; transition: opacity 0.15s; }
 .calm[data-ready="false"] .own :is(.hint, .help) { visibility: hidden; }
-/* 숨을 이끌지 않는 방에는 숨의 기록과 근거가 없다 */
-.calm[data-step="own"] .menu :is([data-open-sheet="records"], [data-open-sheet="science"]) { display: none; }
+/* 숨을 이끌지 않는 방에는 숨의 기록과 근거가 없고, 물그릇에는 장면마다 다른 근거가 없다 */
+.calm[data-room="window"] .menu [data-open-sheet="records"], .calm[data-step="own"] .menu [data-open-sheet="science"] { display: none; }
 
 /* 도움 전화 시트 */
 .call { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 18px 0 17px; border-top: 1px solid var(--rule); touch-action: manipulation; }

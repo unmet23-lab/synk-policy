@@ -4,7 +4,7 @@ import { LIGHT_COPY, PROTOCOLS, SESSION_STATUS, UI_COPY, at, turnAt, turns } fro
 import { curtain } from '../rooms/curtain.mjs';
 import { strings } from '../rooms/strings.mjs';
 import { noya } from '../rooms/noya.mjs';
-import { fine, pause, rehearse } from '../rooms/gl.mjs';
+import { copyOf, fine, pause, rehearse } from '../rooms/gl.mjs';
 import { artOf, hang, readView } from '../rooms/seats.mjs';
 import { put } from '../ui/dom.mjs';
 import { clamp, ease, mix, near } from './math.mjs';
@@ -57,6 +57,7 @@ export function createShell(app) {
   let visit = 0; // 방에 든 차례. 늦게 온 그림이 다른 방에 놓이지 않게 한다
   let ready = false;
   let fitting = false;
+  let cut = false; // 방을 여는 사이에 그림 장치가 끊겼다
   let lostAt = -Infinity;
   let raf = 0;
   let before = 0;
@@ -71,13 +72,14 @@ export function createShell(app) {
     b: null, u: 0, far: 0, phase: -1, turn: 0, sung: 0, left: -1,
     going: 0, hold: 0, eyes: 0, awake: 0, hush: 0, touched: 0, deaf: 0, paused: false, flat: false,
     only: false, // 방 하나만 놓은 날. 장면과 길이를 고르게 하지 않는다
+    front: false, // 첫 화면으로 서 있다. 고르는 칸 대신 첫 화면의 글과 선반이 놓인다
   });
   Object.assign(S, fresh());
 
   /** 손님이 소리를 껐는지. 방의 소리만 0으로 내려도 눈을 감고는 따라올 수 없다 */
   const hushed = () => sound.muted || !(sound.getMix().layers.breathWave > 0);
   /** 눈을 감고도 따라올 소리가 나는지 */
-  const audible = () => sound.on && !hushed();
+  const audible = () => sound.flowing && !hushed();
   const silent = () => !sound.on && !sound.muted;
 
   // ---------------------------------------------------------------- 글
@@ -136,7 +138,7 @@ export function createShell(app) {
     name(false);
     root.dataset.step = step;
     if (S.flat && !canvas) hangStill(true);
-    app.setView(VIEW[step]);
+    app.setView(step === 'pick' && S.front ? 'home' : VIEW[step]);
   }
 
   /** 고르는 화면 */
@@ -304,8 +306,13 @@ export function createShell(app) {
     }
     const got = S.flat ? null : pictures.get(key);
     const box = $('scenes');
+    const of = got ? key : 'words';
+    if (box.dataset.of === of) return; // 창의 크기만 바뀌었다. 같은 칸을 다시 지으면 거기 있던 초점이 사라진다
+    const at = box.contains(document.activeElement) ? document.activeElement.dataset.id : '';
+    box.dataset.of = of;
     box.classList.toggle('is-words', !got);
     box.innerHTML = PROTOCOLS.map((p) => `<button type="button" role="radio" data-id="${p.id}" data-label="${p.cardTitle}" aria-label="${p.cardTitle}, ${p.cardFeeling}"${got ? ` style="background-image:url(${got[p.id]})"` : ''}>${got ? '' : p.cardTitle}</button>`).join('');
+    if (at) box.querySelector(`[data-id="${at}"]`).focus({ preventScroll: true });
   }
 
   function choose(id) {
@@ -430,7 +437,8 @@ export function createShell(app) {
     S.breath = mix(S.breath, want, near(dt, tau));
     // 그림이 따라갈 숨. 움직임 줄이기를 켠 손님에게는 숨을 시작하기 전과 마친 뒤의 그림이 멈춰 있고, 소리만 숨을 쉰다
     S.seen = app.still ? mix(S.seen, S.step === 'pick' || S.step === 'end' ? 0 : S.breath, near(dt, 0.2)) : S.breath;
-    if (S.eyes && !audible()) { S.eyes = S.hold = 0; prompt(); } // 눈을 감아도 된다고 알리는 사이에 소리를 껐다
+    const heard = audible(); // 시계가 멎은 것을 알려면 장마다 묻는다
+    if (S.eyes && !heard) { S.eyes = S.hold = 0; prompt(); } // 눈을 감아도 된다고 알리는 사이에 소리를 껐거나 소리가 멎었다
     if (S.t > S.eyes) S.eyes = 0;
     room.swell?.(dt); // 소리의 크기는 그림을 못 그리는 기기에서도 숨을 따라간다
     if (!S.flat) room.step(dt);
@@ -473,10 +481,10 @@ export function createShell(app) {
     for (let left = dt; left > 0.0005; left -= STEP_SEC) step(Math.min(left, STEP_SEC));
     if (live && !S.paused) sing(live);
     if (real - hummed > 0.033 && !S.paused) { hummed = real; room.hum({ rising: S.rising, amount: S.breath, flow: S.flow }, 0); }
+    // 첫 화면의 그림이 자라는 동안에는 두 화면이 함께 돌아 느리다. 다 걷힌 뒤부터 이 기기의 빠르기를 잰다. 그림판의 크기를 바꾸면 그림이 지워지니 꼭 그리기 전에 바꾼다
+    if (!S.flat && !app.fast && !app.cover.on && pace.tick(gap / every)) { measure(); room.fit(); }
     paint(dt);
     frames += 1;
-    // 첫 화면의 그림이 자라는 동안에는 두 화면이 함께 돌아 느리다. 다 걷힌 뒤부터 이 기기의 빠르기를 잰다
-    if (!S.flat && !app.fast && !app.home.covered && pace.tick(gap / every)) { measure(); room.fit(); }
   }
 
   // ---------------------------------------------------------------- 자리
@@ -518,12 +526,9 @@ export function createShell(app) {
   // ---------------------------------------------------------------- 그림판
   /** 지금 보이는 그림 한 장. 다른 방으로 곧바로 건너갈 때, 새 그림이 떠오르는 동안 밑에 깔아 둔다 */
   function snap() {
-    if (!ready || S.flat || app.view === 'home') return null;
+    if (!ready || S.flat || (app.view === 'home' && !S.front)) return null;
     room.draw(0.001);
-    const c = document.createElement('canvas');
-    [c.width, c.height] = [canvas.width, canvas.height];
-    c.getContext('2d').drawImage(canvas, 0, 0);
-    return c;
+    return copyOf(canvas);
   }
 
   function plate() {
@@ -534,11 +539,28 @@ export function createShell(app) {
     c.addEventListener('webglcontextlost', (e) => {
       if (c !== canvas) return; // 방을 나오며 스스로 놓은 그림판
       e.preventDefault();
-      relight();
+      if (ready) relight(); else cut = true;
     });
     canvas = c;
     stage.replaceChildren(c);
     return c;
+  }
+
+  /** 방의 그림을 처음 연다. 짜는 사이에 그림 장치가 끊기면 한 번 더 연다. 느린 휴대폰은 앱을 막 열어 바쁠 때 끊었다가 곧 다시 준다 */
+  async function hangRoom(name) {
+    const mine = visit;
+    for (let left = 1; ; left -= 1) {
+      cut = false;
+      try {
+        await room.open(plate(), name);
+        if (!cut || mine !== visit) return;
+        throw new Error('그림 장치가 끊겼습니다');
+      } catch (error) {
+        if (mine !== visit || !left || !(cut || canvas.getContext('webgl2')?.isContextLost())) throw error;
+        await pause(250);
+        if (mine !== visit) throw error;
+      }
+    }
   }
 
   /** 그림 장치가 끊겼다. 숨과 소리는 그대로 두고 그림만 한 번 다시 연다 */
@@ -563,7 +585,7 @@ export function createShell(app) {
   function hangStill(slide = false) {
     stage.classList.toggle('is-sliding', slide);
     const { left, top, width, height } = hang(kind.id, view, S.step);
-    Object.assign(stage.style, { backgroundImage: `url(${app.home.stillOf(kind.id)})`, backgroundPosition: `${left}px ${top}px`, backgroundSize: `${width}px ${height}px` });
+    Object.assign(stage.style, { backgroundImage: `url(${app.cover.stillOf(kind.id)})`, backgroundPosition: `${left}px ${top}px`, backgroundSize: `${width}px ${height}px` });
   }
 
   /** 끝내 그리지 못하는 기기에서는 멈춘 그림 위에서 글과 소리로 이끈다 */
@@ -603,7 +625,7 @@ export function createShell(app) {
    * 그 다음에는 자라는 그림이 먼저 움직이게 두고, 무거운 일은 그 뒤에서 잘게 나눠 한다.
    * grown은 첫 화면의 그림이 자라며 들어올 때다. 그 그림이 아침 빛이라 같은 빛에서 시작해 고른 장면으로 넘어간다
    */
-  async function enter(id, { scene, length = null, grown = false, only = false } = {}) {
+  async function enter(id, { scene, length = null, grown = false, only = false, front = false } = {}) {
     sound.open();
     drop();
     const mine = visit;
@@ -613,7 +635,7 @@ export function createShell(app) {
     session.reset();
     session.selectMode(scene, length);
     const { protocol, mix: layers } = session.getState();
-    Object.assign(S, fresh(), { scene, only, rise: grown ? 1 : 0, dawn: grown ? 2.6 : 0, dusk: grown && kind.text('focus') && !kind.text(scene) ? 1.2 : 0 });
+    Object.assign(S, fresh(), { scene, only, front, rise: grown ? 1 : 0, dawn: grown ? 2.6 : 0, dusk: grown && kind.text('focus') && !kind.text(scene) ? 1.2 : 0 });
     root.dataset.room = id;
     root.dataset.only = String(only);
     $('others').hidden = !only;
@@ -633,7 +655,7 @@ export function createShell(app) {
     if (mine !== visit) return false;
     try {
       const name = art();
-      await room.open(plate(), name);
+      await hangRoom(name);
       if (mine !== visit) return false;
       drawn = name;
       room.tint(grown ? 'focus' : scene);
@@ -652,28 +674,17 @@ export function createShell(app) {
     pick();
     ready = true;
     root.dataset.ready = 'true';
+    if (cut && canvas) relight();
     before = now() / 1000 - 0.016;
     frames = 0;
     raf = requestAnimationFrame(frame);
+    if (early) { try { stage.setPointerCapture(early.pointerId); } catch (_) { /* 이미 놓인 손가락 */ } press(early); early = null; }
     while (frames < 5 && mine === visit) await new Promise((done) => { requestAnimationFrame(done); });
     if (mine !== visit) return false;
     if (!S.flat && (drawn !== art() || hung !== `${view.w} ${view.h}`)) await fit(); // 여는 사이에 창이 바뀌었다
     if (mine !== visit) return false;
     setTimeout(() => { if (mine === visit) { app.paint(); stock(S.scene); } }, 600);
     return true;
-  }
-
-  /** 방을 나선다. 소리는 물러나며 닫히고 그림판은 첫 화면이 다시 덮은 뒤 놓는다 */
-  function leave() {
-    visit += 1; // 아직 열리던 방은 여기서 멈춘다
-    cancelAnimationFrame(raf); // 물러나는 그림은 있던 자리에 서 있다. 고르는 자리로 움직이면 줄어드는 그림과 어긋나 둘로 보인다
-    finger.down = false;
-    session.reset();
-    sound.leave();
-    S.step = 'pick';
-    words.say();
-    const mine = visit;
-    setTimeout(() => { if (mine === visit && app.view === 'home') drop(); }, 600);
   }
 
   // ---------------------------------------------------------------- 손끝 ── 먼저 닿은 손가락 하나만 따른다
@@ -739,6 +750,12 @@ export function createShell(app) {
     lead({ n: 0 });
   }
 
+  // 첫 화면의 물건이 다 놓이기 전에 댄 손. 그대로 대고 있으면 놓이는 순간 그 손길부터 받는다. 덮은 그림 위에 댄 손도 같다
+  let early = null;
+  const late = ({ pointerId, pointerType, clientX, clientY }) => ({ pointerId, pointerType, clientX, clientY });
+  window.addEventListener('pointerdown', (e) => { if (!early && !ready && app.view === 'home' && !(e.button > 0) && !e.target.closest?.('button, a, .sheet, .scrim, .menu')) early = late(e); }, { passive: true });
+  window.addEventListener('pointermove', (e) => { if (early?.pointerId === e.pointerId) early = late(e); }, { passive: true });
+  for (const name of ['pointerup', 'pointercancel']) window.addEventListener(name, (e) => { if (early?.pointerId === e.pointerId) early = null; }, { capture: true });
   stage.addEventListener('pointerdown', (e) => {
     if (!ready || others(e) || e.button > 0) return;
     try { stage.setPointerCapture(e.pointerId); } catch (_) { /* 이미 놓인 손가락 */ }
@@ -799,18 +816,19 @@ export function createShell(app) {
 
   return {
     S, finger, view, end, words, ear,
-    enter, leave, pick, lead, begin, choose, finish, back, render, key, label, fit, stir, prompt, chores, snap,
+    enter, pick, lead, begin, choose, finish, back, render, key, label, fit, stir, prompt, chores, snap,
     /** 숨을 이끌지 않는 방(room/own.mjs)이 들어온다. 이 껍데기의 방을 곧바로 놓는다 */
     clear() {
       visit += 1;
       if (!room) return;
+      stay(); // 제 흐름대로 가는 방은 이 글을 쓰지 않는다. 두면 앞 방의 안내가 그 위에 겹쳐 남는다
       S.step = 'pick';
       session.reset();
       drop();
     },
     /** 메뉴나 시트를 여는 동안에는 이끄는 중에도 조작을 거두지 않는다. 고르는 화면에서 닫으면 소리를 섞느라 잡아 둔 스피커를 놓는다 */
     keep(on) {
-      if (S.step === 'lead') { if (!S.paused) S.awake = on ? Infinity : S.t + 3; } else if (!on && S.step === 'pick') { sound.engage(false); stir(); }
+      if (S.step === 'lead') { if (!S.paused) S.awake = on ? Infinity : S.t + 3; } else if (!on && S.step === 'pick') { if (room) sound.engage(false); stir(); } // 유리창과 물그릇(room/own.mjs)은 스피커를 스스로 쥔다. 메뉴를 닫았다고 놓으면 눈 감고 듣던 물소리가 끊긴다
     },
     /** 화면이 꺼졌거나 다른 앱에 가 있는 동안 1초에 한 번 부른다 */
     unseen() {

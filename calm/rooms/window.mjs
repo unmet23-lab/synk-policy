@@ -3,7 +3,7 @@
 // 적은 말은 그림판 위의 김으로만 있다. 저장하지도, 보내지도, 읽지도 않고, 다른 앱에 다녀오면 곧바로 지운다.
 import { clamp, mix, near } from '../room/math.mjs';
 import { PaneSound, prepare } from '../sound/pane.mjs';
-import { fine, pause } from './gl.mjs';
+import { copyOf, fine, pause } from './gl.mjs';
 import { artOf, readView, seats } from './seats.mjs';
 import { Pane, SHADERS, warm } from './window-gl.mjs';
 import { drip, trace } from './window-script.mjs';
@@ -63,7 +63,8 @@ class Frost {
       clearTimeout(this.waiting);
       this.waiting = setTimeout(() => this.fit().catch((e) => { if (!this.over) tools.fail(e); }), 160);
     };
-    this.ready = this.light();
+    this.front = readView(tools.root).shelf > 0;
+    this.ready = this.first();
   }
 
   // ---------------------------------------------------------------- 그림판
@@ -84,12 +85,26 @@ class Frost {
     c.addEventListener('webglcontextlost', (e) => {
       if (c !== this.canvas || this.over) return; // 방을 나오며 스스로 놓은 그림판
       e.preventDefault();
-      this.relight();
+      if (this.raf) this.relight(); else this.cut = true;
     });
     this.canvas?.remove();
     this.canvas = c;
     this.place.prepend(c);
     return c;
+  }
+
+  /** 첫 장을 그린다. 짜는 사이에 그림 장치가 끊기면 한 번 더 연다 */
+  async first() {
+    this.cut = false;
+    try { await this.light(); } catch (error) {
+      if (this.over || !(this.cut || this.pane?.gl.isContextLost())) throw error;
+      this.pane = null;
+      await pause(250);
+      if (this.over) return;
+      await this.light();
+      return;
+    }
+    if (this.cut && !this.over) await this.relight();
   }
 
   async light() {
@@ -132,7 +147,7 @@ class Frost {
     const view = readView(tools.root);
     try { await pane.load(artOf(view)); } catch (error) { if (pane === this.pane && artOf(readView(tools.root)) === artOf(view)) throw error; } // 그사이 돌려서 쓰지 않게 된 그림이거나 그림판이 바뀌었으면 괜찮다
     if (this.over || pane !== this.pane) return;
-    const { w, h, phone } = readView(tools.root);
+    const { w, h, phone, shelf } = readView(tools.root);
     if (w !== view.w || h !== view.h) { await this.fit(); return; } // 받는 사이에 창이 또 바뀌었다
     this.best = Math.min(window.devicePixelRatio || 1, Math.max(w, h) > 1100 ? 1.6 : 2.4);
     Object.assign(this, { w, h, short: Math.min(w, h) });
@@ -142,7 +157,13 @@ class Frost {
     const size = phone ? Math.min(w * 0.222, h * 0.125) : Math.min(h * 0.142, w * 0.1);
     const [x, y] = phone ? [(w - size * 3.16) / 2, h * 0.222] : [Math.max(48, w * 0.105), Math.max(58, h * 0.168)]; // 납작한 창에서도 위 줄 아래에 적는다
     const r = clamp(size * 0.066, 4.6, 11);
-    pane.write([...trace(['적으면', '걷혀요'], { x, y, size, r }), ...drip(x + size * 3.08, y + size * 2.26, size * 0.62, r * 0.3, 4)]);
+    if (shelf) { // 첫 화면에는 할 일을 적은 두 줄이 이미 있다. 창에는 한 글자만, 불 켜진 창 위에 적어 글자 사이로 그 불빛이 비치게 한다. 자리는 그림에 매여 있어, 먼저 거는 멈춘 그림(front-window)의 글자와 꼭 겹친다
+      const [ox, oy, s] = seats.window(view);
+      const [lx, ly, long] = phone ? [213, 1040, 306] : [862, 440, 213];
+      const [bx, by, big] = [ox + lx * s, oy + ly * s, long * s];
+      const br = clamp(big * 0.047, 3, 14);
+      pane.write([...trace(['휴'], { x: bx, y: by, size: big, r: br }), ...drip(bx + big * 0.69, by + big * 1.02, big * 0.26, br * 0.34, 4)], [0.11, 0.42]);
+    } else pane.write([...trace(['적으면', '걷혀요'], { x, y, size, r }), ...drip(x + size * 3.08, y + size * 2.26, size * 0.62, r * 0.3, 4)]);
     if (this.raf) this.draw(); // 크기를 고친 그림판은 비어 있다. 다음 장을 기다리지 않는다
     canvas.classList.remove('is-away');
   }
@@ -290,7 +311,7 @@ class Frost {
     S.now += dt;
     S.quiet += dt;
     if (S.light < 1) S.light = rise(0, 1.3, S.t);
-    S.shut = S.used ? Math.min(1, S.shut + dt / 1.5) : 1 - rise(0.5, 2.3, S.now);
+    S.shut = S.used ? Math.min(1, S.shut + dt / 1.5) : this.front ? 0 : 1 - rise(0.5, 2.3, S.now); // 첫 화면의 창에는 멈춘 그림에서부터 글자가 적혀 있다
     for (const [id, h] of this.hands) {
       h.speed += (h.went / dt / this.short - h.speed) * near(dt, 0.05);
       h.went = 0;
@@ -419,7 +440,7 @@ class Frost {
 
   draw() {
     const { S, tools, pane, pacing } = this;
-    pane.draw({ light: S.light, shut: S.shut, sway: S.sway, snow: tools.still ? 0 : 1, time: S.t }, pacing.grain);
+    pane.draw({ light: S.light, shut: S.shut, sway: S.sway, snow: tools.still ? 0 : 1, time: S.t, thin: this.front ? 1 - S.shut : 0 }, pacing.grain);
   }
 
   // ---------------------------------------------------------------- 되풀이
@@ -500,6 +521,13 @@ class Frost {
 
   /** 글쇠로 온 손님이 설 자리 */
   focus() { (this.canvas?.isConnected ? this.canvas : this.place.querySelector('.help')).focus({ preventScroll: true }); }
+
+  /** 지금 보이는 그림 한 장. 다른 물건으로 건너갈 때 밑에 깐다 */
+  snap() {
+    if (this.held || !this.pane) return null;
+    this.draw();
+    return copyOf(this.canvas);
+  }
 
   /** 방을 나선다. 물러나는 그림은 있던 자리에 서 있다 */
   leave() {

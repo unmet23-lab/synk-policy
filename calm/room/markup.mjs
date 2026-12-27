@@ -34,6 +34,7 @@ export const roomMarkup = () => `
     <button type="button" class="begin" id="begin"></button>
   </main>
   <div class="menu" id="moreMenu" role="menu" aria-label="${NEW_COPY.more}" inert hidden>
+    <button type="button" class="menu-item" role="menuitem" id="choiceBtn" hidden><span class="menu-label">때와 길이 고르기</span></button>
     ${item('sound', UX_COPY.soundSpace)}
     <button type="button" class="menu-item" role="menuitemcheckbox" id="guideBtn" aria-checked="false" hidden><span class="menu-text"><span class="menu-label">${esc(UX_COPY.nsdrGuide)}</span><span class="menu-hint">${esc(UX_COPY.nsdrHint)}</span></span><span class="switch" aria-hidden="true"><span></span></span></button>
     ${item('records', UX_COPY.records)}

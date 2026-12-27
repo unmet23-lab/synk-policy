@@ -1,15 +1,17 @@
-// SYNK Calm. 방 하나에 커튼, 서린 창, 가야금, 자는 고양이가 있다. 커튼과 가야금과 고양이에서는 손의 빠르기에서 지금 숨을 읽고 그 숨에서 출발해 조금씩 길어지게 이끈다.
-// 서린 창에서는 숨을 이끌지 않는다. 적으면 김이 걷히고 적은 말은 남지 않는다.
-//   core/   숨의 차례표, 소리 장치, 세션, 저장, 문구     home/   첫 화면
-//   room/   방의 껍데기 둘. shell은 고르기, 읽기, 이끌기, 끝을 함께 쓰는 방, own은 스스로 흐르는 방
-//   rooms/  네 방의 그림과 손의 대답                     sound/  네 방의 소리
+// SYNK Calm. 물건 다섯이 저마다 방이다. 커튼과 가야금과 자는 고양이에서는 손의 빠르기에서 지금 숨을 읽고 그 숨에서 출발해 조금씩 길어지게 이끈다.
+// 물그릇에서는 손의 기울기에서 숨을 읽고, 눈을 감고 물소리를 따라가게 이끈다. 서린 창에서는 숨을 이끌지 않는다. 적으면 김이 걷히고 적은 말은 남지 않는다.
+//   core/   숨의 차례표, 소리 장치, 세션, 저장, 문구     home/   첫 화면과, 방으로 넘어가는 사이의 그림
+//   room/   방의 껍데기 둘. shell은 고르기, 읽기, 이끌기, 끝을 함께 쓰는 방, own은 제 흐름대로 가는 방(유리창, 물그릇)
+//   rooms/  방마다의 그림과 손의 대답                    sound/  방마다의 소리
 //   sheets/ 소리, 기록, 근거, 도움 전화 시트             ui/     메뉴, 기기, 뒤로 가기
 //   qa/     시험(node qa/verify-calm.mjs)
 import {
   PROTOCOLS, createCalmStorage, createSessionEngine, createSoundEngine, detectPlatformContext, getProtocol, getRoom, lightOf, roomOfScene, sceneOfHour,
 } from './core/index.mjs';
-import { homeMarkup, mountHome } from './home/home.mjs';
+import { mountCover } from './home/cover.mjs';
+import { frontMarkup, mountFront } from './home/front.mjs';
 import { roomMarkup } from './room/markup.mjs';
+import { Stones } from './rooms/water-stones.mjs';
 import { createOwn } from './room/own.mjs';
 import { createShell } from './room/shell.mjs';
 import { mountSheets, sheetsMarkup } from './sheets/sheets.mjs';
@@ -50,7 +52,7 @@ export function mountCalm(root) {
   root.dataset.view = 'home';
   root.dataset.step = 'pick';
   root.classList.toggle('has-fine-pointer', window.matchMedia('(hover: hover) and (pointer: fine)').matches);
-  root.innerHTML = `${homeMarkup({ platform })}${roomMarkup()}${sheetsMarkup()}`;
+  root.innerHTML = `${roomMarkup()}${frontMarkup({ platform })}${sheetsMarkup()}`;
   const $ = (id) => root.querySelector(`#${id}`);
 
   // 움직임 줄이기. 앱을 연 뒤에 켜도 곧바로 따른다. 크롬은 바뀐 값을 누가 먼저 읽어 가면 바뀌었다고 알려 주지 않아서, 그림마다 읽지 않고 알림이 올 때 적어 둔다
@@ -59,6 +61,7 @@ export function mountCalm(root) {
   quiet.addEventListener('change', () => { still = quiet.matches; app.sheets?.still(); });
   const app = {
     root, sound, session, storage, platform, now,
+    stones: new Stones(localStore(), () => app.turn()), // 물그릇에 모은 조약돌. 지난 일주일에도 같은 돌이 놓이고, 펴 둔 채 숨을 마쳤으면 그 자리에서 놓인다
     view: 'home',
     get still() { return still; },
     fast: globalThis.__synkCalmClock !== undefined,
@@ -66,6 +69,11 @@ export function mountCalm(root) {
     /** 장면마다 고른 길이(초). 고른 적이 없으면 그 장면에 권하는 길이 */
     lengthOf: (scene) => storage.getPrefs().length[scene] ?? null,
     remember: (partial) => storage.savePrefs(partial),
+    /** 지난 이레와 그날의 조약돌. 물 한 그릇만 따로 여는 쪽(synk.im/calm-water)에서 모은 돌에는 쉰 날이 적혀 있지 않다. 돌이 놓인 날은 물그릇에서 쉰 날이다 */
+    week() {
+      const kinds = new Map(app.stones.load().shown().map(({ d, kind }) => [d, kind]));
+      return storage.getWeek().map((d) => (kinds.has(d.day) ? { ...d, stone: kinds.get(d.day), rested: true, rooms: d.rooms.includes('water') ? d.rooms : [...d.rooms, 'water'] } : { ...d, stone: null }));
+    },
   };
 
   // ---------------------------------------------------------------- 화면 바깥의 빛: 상태 줄과 주소창이 화면의 위아래 끝을 따른다
@@ -78,7 +86,8 @@ export function mountCalm(root) {
   app.paint = (color = app.tint) => {
     app.tint = color;
     const dark = root.classList.contains('is-direct') && root.dataset.ready !== 'true'; // 주소로 바로 들어온 방은 검은 데서 빛이 든다
-    let ends = app.view === 'home' ? [app.home.light, BLACK] : dark ? [BLACK, BLACK] : Array.isArray(color) ? color : [color, color]; // 위와 아래의 빛깔이 다른 방은 둘을 준다
+    let ends = dark ? [BLACK, BLACK] : Array.isArray(color) ? color : [color, color]; // 위와 아래의 빛깔이 다른 방은 둘을 준다
+    if (app.view === 'home') ends = [ends[0], BLACK]; // 첫 화면의 아래는 언제나 까만 선반이다
     if (app.sheets?.open) ends = [app.sheets.low ? shade(ends[0]) : SHEET, SHEET];
     if (rims.length && rims.every((rim, i) => rim.dataset.color === ends[i])) return;
     if (bar) [bar.content] = ends;
@@ -99,9 +108,18 @@ export function mountCalm(root) {
   window.addEventListener('pointerdown', () => root.classList.add('by-hand'), { capture: true, passive: true });
   window.addEventListener('keydown', () => root.classList.remove('by-hand'), { capture: true });
   const keyed = () => !root.classList.contains('by-hand');
+  /** 글쇠로 온 손님을 새 화면의 그 자리에 세운다. 막 떠오르는 단추는 몇 장이 지나야 초점을 받고, 느린 기기에서는 더 걸린다 */
+  const stand = (view, find, left = 12) => {
+    if (keyed() && left) setTimeout(() => {
+      const node = app.view === view && find();
+      if (!node || document.activeElement === node) return;
+      node.focus({ preventScroll: true });
+      if (document.activeElement !== node) stand(view, find, left - 1);
+    }, 80);
+  };
 
   // ---------------------------------------------------------------- 부품
-  app.home = mountHome(app);
+  app.cover = mountCover(app);
   app.hold = () => app.shell?.keep(true);
   app.wake = () => { if (!app.sheets?.open && !app.menus?.open) app.shell?.keep(false); };
   app.sheets = mountSheets(app);
@@ -110,17 +128,19 @@ export function mountCalm(root) {
   app.shell = createShell(app);
   app.own = createOwn(app);
   const { shell, own } = app;
+  app.front = mountFront(app);
+  /** 지금 무대에 보이는 그림 한 장. 다음 그림이 그 위로 떠오른다 */
+  app.snap = () => shell.snap() ?? own.snap() ?? app.front.pond.snap();
 
   // ---------------------------------------------------------------- 화면 바꾸기: home 첫 화면, room 고르기, session 이끄는 숨, done 끝
   app.setView = (next) => {
     if (next === app.view) return;
     app.view = next;
     root.dataset.view = next;
-    if (next === 'home') root.classList.remove('is-direct');
-    for (const [node, on] of [[$('home'), next === 'home'], [$('room'), next !== 'home']]) {
-      node.toggleAttribute('inert', !on);
-      node.setAttribute('aria-hidden', String(!on));
-    }
+    if (next === 'home') { root.classList.remove('is-direct'); app.front.refresh(); }
+    app.front.node.toggleAttribute('inert', next !== 'home'); // 방은 언제나 첫 화면 뒤에 살아 있다. 첫 화면인 동안 방의 글과 단추는 보이지 않아 짚이지도 않는다
+    app.front.node.setAttribute('aria-hidden', String(next !== 'home'));
+    if (next === 'home') stand('home', app.front.mine);
     app.paint();
     app.menus.hide();
     app.sheets.syncExpanded();
@@ -134,27 +154,30 @@ export function mountCalm(root) {
 
   /**
    * 방에 들어선다. scene과 length가 비면 손님이 이 방에서 마지막에 고른 것으로, 처음이면 하루의 때에 맞는 것으로 연다.
+   * front면 첫 화면의 무대에 올려만 두고, dive면 덮는 그림 없이 첫 화면의 물그릇으로 다가가며 연다(home/pond.mjs).
    * 소리는 손님이 누른 이 순간에만 열 수 있어서 껍데기가 첫 await 앞에서 소리부터 꽂는다
    */
-  app.enter = async (id, { scene = null, length = null, grow = false, bare = false, start = false, only = false } = {}) => {
+  app.enter = async (id, { scene = null, length = null, bare = false, start = false, only = false, front = false, dive = false } = {}) => {
     app.sheets.close({ restoreFocus: false });
     const room = getRoom(id);
-    const cover = bare ? null : app.home.open(id, grow && app.view === 'home', shell.snap());
+    if (front || dive) delete root.dataset.choose; else root.dataset.choose = 'true'; // 첫 화면을 거치지 않고 바로 들어온 방에는 선반이 없다. 물건은 고르는 칸을 비켜 선다(rooms/seats.mjs)
+    const cover = bare || dive ? null : app.cover.open(id, app.snap());
     $('room').setAttribute('aria-label', room.own ? room.name : '숨 고르기');
     let opened;
     if (room.own) {
       shell.clear();
-      opened = own.enter(id, { grown: !bare });
+      opened = own.enter(id, { grown: !bare, front });
     } else {
       own.clear();
       const kept = storage.getPrefs();
       const which = scene || kept.scene[id] || room.best || sceneOfHour(new Date().getHours());
-      opened = shell.enter(id, { scene: which, length: length ?? kept.length[which] ?? null, grown: !bare, only });
+      opened = shell.enter(id, { scene: which, length: length ?? kept.length[which] ?? null, grown: !bare, only, front });
     }
     if (!(await opened)) return false;
     await cover?.covered;
-    if (app.view === 'home') return false; // 자라는 동안 되돌아갔다
+    if (app.view === 'home' && !front) return false; // 여는 동안 되돌아갔다
     cover?.reveal();
+    if (front) return true;
     if (room.own && keyed()) own.focus();
     else if (start && !room.own) shell.begin();
     else (keyed() ? only ? $('others') : $('scenes').querySelector('[aria-checked="true"]') : $('room'))?.focus({ preventScroll: true });
@@ -182,9 +205,10 @@ export function mountCalm(root) {
     if (app.view === 'session') session.tick(); // 휴대폰이 잠든 사이에 다 쉰 숨은 여기서 끝난다
     storage.tidy();
     app.sheets.turn();
-    if (app.view === 'session' || own.active) return;
+    app.front.refresh();
+    if (app.view === 'session' || (own.active && app.view !== 'home')) return; // 첫 화면에 세워 둔 유리창은 아직 들어간 방이 아니다
     shell.turn();
-    if (app.sheets.open || app.home.covered || (app.view === 'room' && shell.S.step !== 'pick')) return;
+    if (app.sheets.open || app.cover.on || (app.view === 'room' && shell.S.step !== 'pick')) return;
     const only = app.view !== 'home' && shell.S.only;
     const light = storage.isLight();
     const other = app.view === 'room' && only && light && lightOf(new Date().getHours()).room !== root.dataset.room; // 낮의 방을 놓아 둔 채 밤이 되었다
@@ -195,12 +219,9 @@ export function mountCalm(root) {
   app.goHome = () => {
     if (app.view === 'home') return;
     if (dawn() && storage.isLight()) { lay(); return; } // 화면을 켜 둔 채 새날이 되었다
-    const { step } = shell.S;
+    delete root.dataset.choose;
     app.sheets.close({ restoreFocus: false });
-    app.setView('home');
-    own.leave();
-    shell.leave();
-    app.home.back(root.dataset.room, step);
+    if (own.active || !shell.S.front) app.front.back(); else if (!shell.back()) shell.pick(); // 첫 화면에서 바로 시작한 방은 그대로 두고 그 위의 글과 선반만 돌아온다
     prime(400);
   };
   /** 한 단계 되돌아간다. 숨을 쉬는 중이거나 끝 화면이면 그 방의 고르는 화면으로, 고르는 화면이면 첫 화면으로. to가 0이면 어디서든 첫 화면까지 */
@@ -226,8 +247,11 @@ export function mountCalm(root) {
   function guide() {
     const { protocol, nsdrEnabled } = session.getState();
     $('guideBtn').hidden = !protocol.guided || own.active;
+    $('choiceBtn').hidden = own.active || app.view === 'room' || shell.S.only; // 방 하나만 놓은 날에는 고를 것이 없다
     $('guideBtn').setAttribute('aria-checked', String(nsdrEnabled));
   }
+  // 첫 화면은 때와 길이를 묻지 않고 바로 시작한다. 바꾸고 싶은 손님은 여기서 고르는 칸을 연다
+  $('choiceBtn').addEventListener('click', () => { app.menus.hide(); shell.S.front = false; root.dataset.choose = 'true'; window.dispatchEvent(new Event('resize')); if (!shell.back()) shell.pick(); stand('room', () => $('scenes').querySelector('[aria-checked="true"]')); });
   $('guideBtn').addEventListener('click', () => {
     const on = !session.getState().nsdrEnabled;
     session.setNsdrEnabled(on);
@@ -251,7 +275,7 @@ export function mountCalm(root) {
   let chores = null;
   function prime(ms) {
     clearTimeout(priming);
-    chores ||= [() => app.home.stock(), () => sound.prime(), ...shell.chores(), ...own.chores()];
+    chores ||= [() => app.cover.stock(), () => sound.prime(), ...shell.chores(), ...own.chores()];
     const next = async () => {
       if (app.view !== 'home' || !chores.length) return;
       await chores.shift()();
@@ -259,7 +283,6 @@ export function mountCalm(root) {
     };
     priming = setTimeout(() => (window.requestIdleCallback || setTimeout)(next), ms);
   }
-  app.lit = () => { app.paint(); prime(2600); };
   // 전화나 다른 앱이 세운 소리는 손님이 손을 떼면 다시 켠다. 휴대폰은 누르는 순간이 아니라 떼는 순간에 소리를 허락한다
   const revive = () => { if (!document.hidden && app.view !== 'home') shell.stir(); };
   for (const name of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(name, revive, { capture: true, passive: true });
@@ -267,7 +290,7 @@ export function mountCalm(root) {
 
   // ---------------------------------------------------------------- 두 번 톡톡
   // 첫 손길에 화면이 바뀌면, 버릇처럼 곧바로 뒤따른 둘째 손길은 같은 자리에 새로 놓인 것을 누른다. 그 손길은 흘려보낸다
-  const place = () => [app.view, shell.S.step, app.sheets.open, app.menus.open].join();
+  const place = () => [app.view, app.front.now, shell.S.step, app.sheets.open, app.menus.open].join();
   let was = '';
   let first = null; // 화면을 바꾼 손길
   let twice = false;
@@ -306,17 +329,15 @@ export function mountCalm(root) {
   window.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape' && (app.menus.open || app.sheets.open)) { if (app.menus.open) app.menus.hide({ restoreFocus: true }); else app.sheets.close(); return; }
-    if (app.menus.open || app.sheets.open || app.view === 'home') return;
+    if (app.menus.open || app.sheets.open) return;
     if (e.key === 'f' || e.key === 'F') { e.preventDefault(); app.device.toggleFull(); return; }
+    if (app.view === 'home' && app.front.key(e)) return;
     (own.active ? own : shell).key(e);
   });
 
   // ---------------------------------------------------------------- 처음 화면
-  $('room').setAttribute('inert', '');
-  $('room').setAttribute('aria-hidden', 'true');
   app.paint(BLACK);
-  app.home.dress();
-  const direct = way ? app.enter(way, { scene, bare: true, start: wanted === 'session' }).then((ok) => { if (ok && wanted === 'done' && !own.active) shell.sample(); return ok; }) : alone ? lay() : null;
+  const direct = way ? app.enter(way, { scene, bare: true, start: wanted === 'session' }).then((ok) => { if (ok && wanted === 'done' && !own.active) shell.sample(); return ok; }) : alone ? lay() : app.front.open().then((ok) => { app.paint(); prime(2600); return ok; });
   if (query.get('drawer')) Promise.resolve(direct).then((ok) => { if (ok !== false) app.sheets.show(query.get('drawer')); }); // 여는 사이에 나간 방의 시트는 열지 않는다
   app.back = createBack(app);
 

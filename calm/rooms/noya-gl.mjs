@@ -40,7 +40,7 @@ in vec2 uv; out vec4 o;
 uniform sampler2D plateT, moveT, partT, faceT, stateT, whoT; uniform sampler2DArray pileT;
 uniform vec2 size, view; uniform vec3 place; uniform vec4 center; uniform float breath, follow, time, tile, grain;
 uniform vec2 headMove, tipMove, sway, lean, drag; uniform vec4 earL, earR; uniform vec4 press[2]; uniform vec4 lamp[2]; uniform vec3 grade, lampTint; uniform vec4 key; // 빛: 온 쪽 x, y, 높이, 숨 따라 차오르는 몫
-uniform float light, sheen;
+uniform float light, sheen; uniform sampler2D groundT; uniform vec4 ground; uniform vec3 under; // ground: 노야가 누운 마루와 벽의 자리(그림 픽셀), under: 거기에 드는 빛. 0이면 어둠뿐이다
 const float PI=3.14159265;
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 vec2 shift(vec2 p){
@@ -54,17 +54,19 @@ vec2 fibre(vec2 nap,vec2 p){
   vec2 A=texture(pileT,vec3(t,k)).rg,B=texture(pileT,vec3(t,mod(k+1.,float(${PILES})))).rg; return mix(A*A,B*B,vec2(smoothstep(0.,1.,f),smoothstep(.22,.78,f)))*vec2(3.2,2.9);
 }
 float strand(vec2 nap,vec2 p){ return fibre(nap,p).r; }
+vec3 back(vec2 q){ if(under.g<=0.) return vec3(0.); vec2 u=(q-ground.xy)/ground.zw; if(u.x<0.||u.y<0.||u.y>1.) return vec3(0.); return textureLod(groundT,vec2(min(u.x,.999),u.y*.499),0.).rgb*under; } // 위 절반은 마루와 벽, 아래 절반은 털끝까지 살린 오림판이다
+float cut(vec2 p){ if(under.g<=0.) return 1.; vec2 u=clamp((p-ground.xy)/ground.zw,.002,.998); return textureLod(groundT,vec2(u.x,.5+u.y*.5),0.).r; }
 // 사진에 든 빛과 같은 쪽에서 오는 빛의 세기
 float glow(vec3 N,vec3 L){ float d=dot(N,L); return .16+.95*smoothstep(-.40,.95,d)+.85*pow(1.-clamp(N.z,0.,1.),2.4)*smoothstep(-.25,.6,d); }
 void main(){
-  vec2 c=vec2(uv.x,1.-uv.y)*view; vec2 q=(c-place.xy)/place.z;
+  vec2 c=vec2(uv.x,1.-uv.y)*view; vec2 q=(c-place.xy)/place.z; vec3 bg=back(q); bg+=(hash(gl_FragCoord.xy+fract(time)*61.)-.5)/235.*smoothstep(0.,.02,bg.g);
   float near=texture(faceT,clamp(q/size,.001,.999)).b; q+=sway*(near-.55);
   vec2 q0=q; for(int i=0;i<2;i++){ vec2 d=q-press[i].xy; q+=d*press[i].w*.17*exp(-dot(d,d)/(press[i].z*press[i].z)*.8); }
   { vec2 d=q0-press[0].xy; q-=drag*exp(-dot(d,d)/(press[0].z*press[0].z)*.42); }
   vec2 p=q; for(int i=0;i<4;i++) p=q-shift(p);
   vec2 u=vec2(min(p.x,size.x-1.),p.y)/size; vec3 col=texture(plateT,u).rgb;                  // 사진은 먼저 돌아가는 점이 생기기 전에 읽는다. 뒤에서 읽으면 그 곁의 점이 그림을 얼마나 줄여 읽을지 셈하지 못해, 아이폰에서는 사진의 가장자리에 희미한 실선이 선다
-  if(p.x<0.||p.y<0.||p.y>size.y){ o=vec4(0.,0.,0.,1.); return; } p.x=min(p.x,size.x-1.);
-  vec3 pt=texture(partT,u).rgb; float M=smoothstep(.25,.85,pt.b); if(M<=0.&&col.b<=.00002){ o=vec4(0.,0.,0.,1.); return; } vec3 F=texture(faceT,u).rgb; vec2 nx=(F.rg*2.-1.)*vec2(1.,-1.);
+  if(p.x<0.||p.y<0.||p.y>size.y){ o=vec4(bg,1.); return; } p.x=min(p.x,size.x-1.);
+  vec3 pt=texture(partT,u).rgb; float M=smoothstep(.25,.85,pt.b); if(M<=0.&&col.b<=.00002){ o=vec4(bg,1.); return; } vec3 F=texture(faceT,u).rgb; vec2 nx=(F.rg*2.-1.)*vec2(1.,-1.);
   vec3 N0=normalize(vec3(nx,sqrt(max(.03,1.-dot(nx,nx))))); vec2 g=vec2(0.); float ao=1.;
   for(int i=0;i<2;i++){ float R=press[i].z; vec2 d=(q0-press[i].xy)/R; float r2=dot(d,d); g+=press[i].w*(1.9*exp(-r2*1.5)-.16*exp(-r2*.40))*d; ao*=1.-.42*clamp(press[i].w,0.,1.)*exp(-r2*1.7); }
   vec3 N=normalize(vec3(N0.xy/N0.z-g,1.)); vec3 L=normalize(key.xyz);
@@ -100,7 +102,7 @@ void main(){
   // 밝은 쪽만 부드럽게 눕힌다
   vec3 hi=max(col-.62,0.); col=min(col,.62)+hi/(1.+hi*2.4);
   vec3 e=mix(col*12.92,1.055*pow(max(col,1e-5),vec3(1./2.4))-.055,step(.0031308,col));
-  o=vec4(e+(hash(gl_FragCoord.xy+fract(time)*61.)-.5)/210.*smoothstep(0.,.02,e.b),1.);
+  o=vec4(e+(hash(gl_FragCoord.xy+fract(time)*61.)-.5)/210.*smoothstep(0.,.02,e.b)*mix(1.,.5+.5*cut(p),step(.001,under.g))+bg*(1.-cut(p)),1.);
 }`;
 
 const STATE = 0.75; // 쓰다듬은 자국을 적어 두는 그림의 크기(사진에 견준 몫)
@@ -121,7 +123,7 @@ export class Noya {
     this.look = {
       breath: 0, follow: 0, lean: [0, 0], earL: 0, earR: 0, tip: [0, 0], sway: [0, 0], drag: [0, 0],
       press: [[0, 0, 60, 0], [0, 0, 60, 0]], lamp: [[0, 0, 150, 0], [0, 0, 150, 0]],
-      grade: [1, 1, 1], tint: [1, 1, 1], key: [-0.55, -0.7, 0.3, 0.42], light: 1, swell: [0.016, 0.058], grain: 0.08, sheen: 0.6,
+      grade: [1, 1, 1], tint: [1, 1, 1], key: [-0.55, -0.7, 0.3, 0.42], light: 1, swell: [0.016, 0.058], grain: 0.08, sheen: 0.6, under: [0, 0, 0],
     };
   }
 
@@ -193,6 +195,17 @@ export class Noya {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, state, 0);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('자국을 적을 자리를 만들지 못했습니다');
     this.smooth();
+  }
+
+  /** 노야가 누운 마루와 벽. 첫 화면에서만 쓰니 그때 받는다. box는 그림이 담은 자리(그림 픽셀의 왼쪽, 위, 너비, 높이) */
+  async pave(url, box) {
+    const { gl } = this;
+    const bitmap = await picture(url);
+    if (gl.isContextLost()) return;
+    this.tex(7);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, bitmap);
+    bitmap.close?.();
+    this.ground = box;
   }
 
   /** 열여섯 방향으로 심은 털. 한 장에 네 칸씩 네 줄로 놓인 그림을 층층이 쌓는다 */
@@ -306,7 +319,7 @@ export class Noya {
     const ear = (a) => [Math.cos(a) - 1, Math.sin(a)];
     gl.useProgram(p);
     gl.bindVertexArray(this.full);
-    ['plateT', 'moveT', 'partT', 'faceT', 'stateT', 'pileT', 'whoT'].forEach((key, i) => gl.uniform1i(u[key], i));
+    ['plateT', 'moveT', 'partT', 'faceT', 'stateT', 'pileT', 'whoT', 'groundT'].forEach((key, i) => gl.uniform1i(u[key], i));
     gl.uniform2f(u.size, ...P.size);
     gl.uniform2f(u.view, this.w, this.h);
     gl.uniform3f(u.place, ...this.place);
@@ -320,6 +333,8 @@ export class Noya {
     gl.uniform3f(u.grade, ...L.grade);
     gl.uniform3f(u.lampTint, ...L.tint);
     gl.uniform4f(u.key, ...L.key);
+    gl.uniform4f(u.ground, ...(this.ground || [0, 0, 1, 1]));
+    gl.uniform3f(u.under, ...(this.ground ? L.under : [0, 0, 0]));
     gl.uniform1f(u.time, time);
     gl.uniform1f(u.tile, 1 / 250);
     for (const key of ['lean', 'sway', 'drag']) gl.uniform2f(u[key], ...L[key]);

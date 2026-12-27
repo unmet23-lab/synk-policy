@@ -1,0 +1,29 @@
+/* 물 한 그릇. 말은 그릇 바닥에 새기고, 화면에는 안내 한 줄과 「처음부터」만 놓는다(rooms/water.mjs). 11/10은 그 파일의 WIDE와 같은 금이다 */
+.calm[data-room="water"] {
+  --soft: rgba(255, 255, 255, 0.86);
+  --plate: rgba(12, 14, 14, 0.3);
+  --halo: 0 0 22px rgba(6, 10, 10, 0.6);
+}
+/* 첫 화면의 물그릇으로 다가가는 동안에는 뒤에서 기다리고, 나설 때는 온 길을 되짚는 그 그릇 위로 걷힌다 */
+[data-room="water"] .own { transition: opacity 0.3s; }
+.is-diving .own { opacity: 0; }
+[data-room="water"] .own.is-leaving { opacity: 0; pointer-events: none; transition: opacity 0.6s; }
+.basin { position: absolute; inset: 0; touch-action: none; }
+[data-room="water"] .top { transition-duration: 0.6s; }
+.calm[data-dim="on"] .top { opacity: 0.16; transition-duration: 5s; } /* 눈을 감고 있는 동안 화면과 함께 어두워진다. 톡 건드리면 돌아온다 */
+[data-room="water"] .own .hint { bottom: calc(var(--safe-b) + 30px); }
+.again { position: absolute; left: calc(var(--safe-l) + 24px); bottom: calc(var(--safe-b) + 26px); height: 44px; padding: 0 16px; opacity: 0; transition: background 0.25s, transform 0.25s var(--give), opacity 0.6s; }
+.again.on { opacity: 1; }
+.days button { position: absolute; width: 44px; height: 44px; opacity: 0; pointer-events: none; } /* 돌 위의 보이지 않는 단추. 글쇠로 짚으면 그 돌이 환해진다 */
+@media (max-aspect-ratio: 11/10) and (min-width: 600px) {
+  [data-room="water"] .own .hint, .again { left: 5.8vw; bottom: 48px; }
+  [data-room="water"] .own .hint { font-size: 20px; }
+}
+@media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 11/10) and (min-width: 600px) { [data-room="water"] .own .hint, .again { bottom: calc(var(--safe-b) + 20px); } } /* 네모에 가까우면 물가의 흰 선이 낮게 내려온다. 안내를 그 아래에 둔다 */
+@media (min-aspect-ratio: 11/10) {
+  [data-room="water"] .own .hint, .again { left: calc(var(--vh, 1vh) * 15); bottom: calc(var(--vh, 1vh) * 30); } /* --vh는 지금 보이는 높이의 100분의 1이다. 주소창이 떠 있는 아이폰에서는 1vh가 그보다 커서 단추가 글을 덮는다 */
+  .again { height: 42px; padding: 0 14px; font-size: 16.5px; }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 560px) {
+  [data-room="water"] .own .hint, .again { left: calc(var(--vh, 1vh) * 25); bottom: calc(var(--vh, 1vh) * 22); }
+}

@@ -10,8 +10,28 @@ const DRAG = 1.5; // 잦아드는 빠르기
 const REACH = 26; // 손끝이 닿는 높이(px)
 const WAKE = 0.13; // 펼 때 줄마다 늦게 일렁이는 틈(초)
 const MOON = 0.6; // 달빛이 모이는 자리(0~1)
+const CELL = 256; // 돌 그림(assets/water/stones.webp) 한 칸의 크기. 위 두 줄은 돌의 빛깔, 아래 두 줄은 그 테두리다
 
-/** rows는 { y: 0~1, near: 0~1, rested }. near는 가까운 정도로, 가까운 물결일수록 굵고 크게 흔들린다 */
+/** 돌 여덟을 테두리대로 오린다. 그림을 못 받으면 돌 없이 물결만 있다 */
+let cut = null;
+const pebbles = () => (cut ||= (async () => {
+  const pic = Object.assign(new Image(), { src: './assets/water/stones.webp' });
+  await pic.decode();
+  return Array.from({ length: 8 }, (_, k) => {
+    const at = [(k % 4) * CELL, Math.floor(k / 4) * CELL];
+    const c = Object.assign(document.createElement('canvas'), { width: CELL, height: CELL });
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(pic, at[0], at[1] + 2 * CELL, CELL, CELL, 0, 0, CELL, CELL);
+    const edge = x.getImageData(0, 0, CELL, CELL).data;
+    x.drawImage(pic, ...at, CELL, CELL, 0, 0, CELL, CELL);
+    const face = x.getImageData(0, 0, CELL, CELL);
+    for (let i = 0; i < edge.length; i += 4) face.data[i + 3] = edge[i];
+    x.putImageData(face, 0, 0);
+    return c;
+  });
+})().catch(() => { cut = null; return null; }));
+
+/** rows는 { y: 0~1, near: 0~1, rested, stone }. near는 가까운 정도로, 가까운 물결일수록 굵고 크게 흔들린다. stone은 그날 놓인 조약돌의 생김새(0~7)이고 없으면 null이다 */
 export function createWater(canvas, { still, buzz }) {
   const paper = canvas.getContext('2d');
   let rows = [];
@@ -20,6 +40,7 @@ export function createWater(canvas, { still, buzz }) {
   let before = 0;
   let t = 0;
   let left = 0;
+  let stones = null;
 
   /** 물마루 아래로 흩어진 빛 가닥. 달 아래에서 길고 밝고, 멀어질수록 짧고 옅다 */
   function scatter({ near }, i) {
@@ -90,6 +111,14 @@ export function createWater(canvas, { still, buzz }) {
     paper.fill();
   }
 
+  /** 그날의 조약돌. 물마루 바로 아래에 잠겨 있고, 그 위로 달빛이 지나간다 */
+  function lay({ near, stone, at, ...row }, air) {
+    const u = 0.31 + 0.035 * Math.sin(stone * 2.4);
+    const size = 34 + 26 * near; // 칸의 너비. 돌은 그 가운데 열에 여덟쯤을 채운다
+    paper.globalAlpha = 0.62 + 0.3 * near;
+    paper.drawImage(stones[stone], u * w - size / 2, at * h + 5 + 5 * near + level({ near, ...row }, u, air) * 0.35 - size * 0.24, size, size);
+  }
+
   function paint() {
     paper.setTransform(dpr, 0, 0, dpr, 0, 0);
     paper.clearRect(0, 0, w, h);
@@ -98,6 +127,7 @@ export function createWater(canvas, { still, buzz }) {
     for (const row of rows) {
       if (!row.rested) continue;
       const { near } = row;
+      if (stones && row.stone !== null) lay(row, air);
       strand(row, air, { u: 0.5, long: 1.04, drop: 0, thick: 0.9 + 0.7 * near, alpha: 0.34 + 0.2 * near }); // 물마루
       for (const g of row.glints) {
         const lit = 0.5 + 0.5 * Math.sin(air * g.pace + g.phase);
@@ -134,7 +164,12 @@ export function createWater(canvas, { still, buzz }) {
     /** 톡 건드렸다. 돌 하나 떨어진 듯 퍼진다 */
     tap(x, y) { touch(x, y - 12, x, y); },
     lift() { for (const row of rows) row.held = false; },
-    lay(list) { t = 0; rows = list.map(make); if (still()) paint(); }, // 멈춰 있는 물결은 다시 그려 줄 장이 없다
+    lay(list) {
+      t = 0;
+      rows = list.map(make);
+      if (list.some((row) => row.stone !== null)) pebbles().then((made) => { stones = made; if (still()) paint(); });
+      if (still()) paint(); // 멈춰 있는 물결은 다시 그려 줄 장이 없다
+    },
     fit() {
       [w, h] = [canvas.clientWidth, canvas.clientHeight];
       dpr = Math.min(3, window.devicePixelRatio || 1);

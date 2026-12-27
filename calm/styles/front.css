@@ -1,0 +1,106 @@
+/* 첫 화면. 물건 하나가 화면을 채우고, 글은 두 줄, 나머지 물건은 아래의 까만 선반에 작은 모습 그대로 놓인다.
+ * 눈이 가는 차례대로 빛이 든다: 큰 물건, 두 줄, 선반의 왼쪽부터 오른쪽 */
+.calm { --shelf: calc(128px + var(--safe-b)); }
+.front { position: absolute; inset: 0; z-index: 5; pointer-events: none; color: var(--fg); transition: opacity 0.5s, visibility 0.5s, color 0.25s; }
+.calm:not([data-view="home"]) .front { opacity: 0; visibility: hidden; }
+
+/* 유리창 앞의 나무 창틀. 오른쪽 기둥과 아래 틀만 보인다. 창에 손을 대면 창 앞으로 다가서며 화면 밖으로 물러난다 */
+.calm { --rail: 44px; --stile: 34px; }
+.sash { position: absolute; left: 0; right: 0; top: 0; bottom: var(--shelf); overflow: hidden; opacity: 0; transition: opacity 0.42s, transform 0.9s var(--go); transform-origin: 40% 70%; }
+.sash::before { content: ''; position: absolute; inset: 0; border: 0 solid transparent; border-width: 0 var(--stile) var(--rail) 0; border-image: url('../assets/home/sash.webp') 0 104 131 0 stretch; }
+.sash::after { content: ''; position: absolute; right: var(--stile); bottom: var(--rail); left: 0; top: 0; background: linear-gradient(0deg, rgba(8, 9, 14, 0.42), transparent 22px), linear-gradient(270deg, rgba(8, 9, 14, 0.36), transparent 20px); } /* 창틀이 유리에 드리운 그늘 */
+.sash i { display: none; }
+[data-thing="window"] .sash { opacity: 1; }
+.calm:not([data-view="home"]) .sash { transform: scale(1.14); }
+
+/* 방은 언제나 뒤에 살아 있다. 첫 화면인 동안에는 방의 글과 단추만 물러나 있다 */
+.calm[data-view="home"] .room > :not(.stage), .calm[data-view="home"] .own :is(.hint, .help) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: none !important; } /* 서서히 물러나면 돌아오는 첫 화면의 이름과 둘로 겹쳐 보인다 */
+
+.mark { position: absolute; left: 24px; top: calc(var(--safe-t) + 9px); height: 48px; display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 300; letter-spacing: -0.02em; }
+.mark img { display: block; height: 13px; width: auto; }
+.mark svg { width: 22px; height: 22px; margin: 0 -4px 0 -8px; stroke-width: 1.6; }
+a.mark { padding-right: 10px; pointer-events: auto; }
+.calm:where(:not(.by-hand)) a.mark:focus-visible { font-weight: 700; }
+.calm:where(:not(.by-hand)) a.mark:focus-visible svg { stroke-width: 3; }
+.mark .lt, [data-tone="light"] .mark .dk { display: none; }
+[data-tone="light"] .mark .lt { display: block; }
+.front .past { --hair: color-mix(in srgb, currentColor 30%, transparent); position: absolute; right: 24px; top: calc(var(--safe-t) + 14px); pointer-events: auto; }
+[data-thing="window"] .front .past.past { right: calc(var(--stile) + 12px); } /* 창틀에 걸치지 않게 유리 위에 놓는다 */
+.front h1 { position: absolute; left: 24px; right: 24px; top: calc(var(--safe-t) + 68px); font-size: min(9.4vw, 42px); line-height: 1.2; letter-spacing: -0.045em; white-space: nowrap; transition: opacity 0.5s, transform 0.8s var(--go); }
+.front h1 span { display: block; font-weight: 300; letter-spacing: -0.05em; }
+.front h1 strong { display: block; font-weight: 780; }
+.front h1.is-away { opacity: 0; transform: translateY(6px); transition-duration: 0.22s; }
+
+.shelf { position: absolute; left: 0; right: 0; bottom: 0; height: var(--shelf); padding: 0 16px var(--safe-b); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #000; color: #fff; pointer-events: auto; transition: background-color 0.3s; }
+.calm[data-thing="curtain"] .shelf { background: transparent; transition: opacity 0.4s 0.36s; } /* 자락 아래는 이미 어두운 마루다. 천이 끝까지 드리울 때 까만 판이 천 위에 비치지 않게 하고, 되돌아올 때는 천이 올라간 뒤에 나타난다 */
+.calm[data-thing="curtain"]:not([data-view="home"]) .shelf { opacity: 0; transition: opacity 0.12s; }
+.shelf::before { content: ''; pointer-events: none; position: absolute; left: 0; right: 0; bottom: 100%; height: 44px; background: linear-gradient(0deg, #000, rgba(0, 0, 0, 0.62) 34%, transparent); transition: opacity 0.42s; } /* 무대의 마루가 선반의 어둠으로 이어진다 */
+[data-thing="curtain"] .shelf::before { opacity: 0; } /* 커튼에는 어두워지는 마루가 이미 그 끝을 맡는다 */
+[data-thing="window"] .shelf::before { height: 26px; } /* 창에서는 창틀의 아랫변만 어둠에 잠긴다 */
+[data-thing="strings"] .shelf::before { height: 72px; }
+.shelf button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 16px; font-size: 14.5px; font-weight: 400; letter-spacing: -0.035em; color: rgba(255, 255, 255, 0.74); transition: color 0.4s; }
+.shelf img { display: block; flex: none; width: 74px; height: 74px; margin-bottom: 1px; transform-origin: 50% 91%; transform: scale(0.92); opacity: 0.8; transition: transform 0.7s var(--give), opacity 0.4s; -webkit-user-drag: none; }
+.shelf [aria-current] { color: #fff; font-weight: 750; }
+.shelf [aria-current] img { transform: scale(1.08); opacity: 1; }
+.shelf button:active img { transform: scale(0.95); opacity: 1; }
+.has-fine-pointer .shelf button:not([aria-current]):hover { color: #fff; }
+.has-fine-pointer .shelf button:not([aria-current]):hover img { transform: scale(0.98); opacity: 1; }
+
+.pond { position: absolute; inset: 0; cursor: pointer; background-repeat: no-repeat; }
+
+/* 물건을 바꾸거나 방으로 들어가는 사이에 덮는 그림(home/cover.mjs) */
+.cover { position: absolute; inset: 0; z-index: 4; overflow: hidden; transition: opacity 0.7s; }
+.cover :is(div, img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover.is-gone { opacity: 0; pointer-events: none; }
+
+@media (max-height: 700px) and (max-aspect-ratio: 79999/100000) {
+  .calm { --shelf: calc(108px + var(--safe-b)); }
+  .front h1 { top: calc(var(--safe-t) + 54px); font-size: min(9.2vw, 36px); }
+  .front .past { top: calc(var(--safe-t) + 9px); }
+  .mark { top: calc(var(--safe-t) + 4px); }
+  .shelf button { padding-bottom: 11px; font-size: 13.5px; }
+  .shelf img { width: 64px; height: 64px; }
+}
+@media (max-aspect-ratio: 79999/100000) and (min-width: 700px) {
+  .calm { --shelf: 190px; --rail: 68px; --stile: 54px; }
+  .mark { left: 48px; top: 24px; font-size: 18px; }
+  .mark img { height: 15px; }
+  .front .past { right: 48px; top: 30px; }
+  .front h1 { left: 48px; top: 96px; font-size: 64px; }
+  .shelf { padding: 0 40px; }
+  .shelf button { padding-bottom: 28px; font-size: 19px; }
+  .shelf img { width: 112px; height: 112px; }
+}
+@media (min-aspect-ratio: 4/5) {
+  .calm { --shelf: clamp(128px, 20.5vh, 218px); --rail: clamp(34px, 5.4vh, 58px); --stile: clamp(38px, 6vh, 64px); }
+  .sash::before { border-image-source: url('../assets/home/sash-pc.webp'); }
+  .sash i { display: block; position: absolute; left: 78%; top: 0; bottom: calc(var(--rail) - 3px); width: calc(var(--rail) * 0.5); box-shadow: 0 0 16px rgba(8, 9, 14, 0.4); background: url('../assets/home/sash-bar.webp') 0 0 / 100% 100%; }
+  .mark { left: 48px; top: 28px; font-size: 17px; }
+  .mark img { height: 14px; }
+  .front .past { right: 48px; top: 32px; }
+  .front h1 { left: 48px; right: auto; top: clamp(74px, 12vh, 150px); font-size: clamp(34px, min(5vw, 8.4vh), 92px); line-height: 1.16; }
+  .shelf { padding: 0 max(24px, 17vw); }
+  .shelf [aria-current] img { transform: scale(1.12); }
+  .shelf button { padding-bottom: calc(var(--shelf) * 0.115); font-size: clamp(14.5px, calc(var(--shelf) * 0.1), 21px); }
+  .shelf img { width: calc(var(--shelf) * 0.62); height: calc(var(--shelf) * 0.62); margin-bottom: 0; }
+}
+@media (min-aspect-ratio: 4/5) and (max-height: 559px) {
+  .calm { --shelf: 92px; --rail: 26px; --stile: 32px; }
+  .mark { left: 28px; top: 4px; font-size: 13.5px; }
+  .mark img { height: 12px; }
+  .front .past { right: 24px; top: 8px; }
+  .front h1 { left: 28px; top: 56px; font-size: 32px; }
+  .shelf button { padding-bottom: 8px; font-size: 13px; }
+  .shelf img { width: 60px; height: 60px; }
+}
+
+/* 처음 열면 큰 물건에 빛이 들고, 두 줄이 떠오르고, 선반의 물건이 왼쪽부터 하나씩 켜진다 */
+@media (prefers-reduced-motion: no-preference) {
+  .front :is(.mark, .past, h1, .shelf button) { animation: lit 1.1s ease-out both; }
+  .front h1 { animation: rise-in 1.2s 0.7s var(--go) both; }
+  .front :is(.mark, .past) { animation-delay: 1.1s; }
+  .front .shelf button { animation-delay: calc(1.2s + 0.13s * var(--i)); }
+}
+.shelf button:nth-child(1) { --i: 0; } .shelf button:nth-child(2) { --i: 1; } .shelf button:nth-child(3) { --i: 2; } .shelf button:nth-child(4) { --i: 3; } .shelf button:nth-child(5) { --i: 4; }
+@keyframes lit { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

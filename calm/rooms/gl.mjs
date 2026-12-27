@@ -64,6 +64,14 @@ export async function rehearse(list) {
   } catch (_) { /* 못 짓는 기기는 방에서 다시 해 보고 멈춘 그림으로 이끈다 */ } finally { if (gl) closeGL(gl); }
 }
 
+/** 그림판에 지금 그려진 것을 한 장 뜬다. 그림 장치는 장이 넘어가면 그린 것을 지우니, 그린 바로 뒤에 부른다 */
+export function copyOf(canvas) {
+  const c = document.createElement('canvas');
+  [c.width, c.height] = [canvas.width, canvas.height];
+  c.getContext('2d').drawImage(canvas, 0, 0);
+  return c;
+}
+
 /** 그림판의 결을 맞춘다. 같은 값을 다시 적어도 그림 장치는 자리를 새로 잡느라 멈칫하므로 달라졌을 때만 적는다 */
 export function fine(canvas, w, h, dpr) {
   const [x, y] = [Math.round(w * dpr), Math.round(h * dpr)];

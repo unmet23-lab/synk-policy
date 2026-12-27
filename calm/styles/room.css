@@ -1,9 +1,8 @@
 /* 방의 글과 조작. 사진 위에 글과 1px 선만 얹는다.
  * data-step: pick 고르기, learn 손에서 지금 숨 읽기, lead 이끌기, end 끝. data-awake는 조작이 나와 있는 때다 */
-.room { position: absolute; inset: 0; background: var(--ground); color: var(--fg); opacity: 0; visibility: hidden; transition: color 0.8s, opacity 0.3s, visibility 0.3s; }
-.calm:not([data-view="home"]) .room { opacity: 1; visibility: visible; transition: color 0.8s; } /* 물러날 때만 서서히다. 서서히 나타나면 걷히는 그림 뒤로 검은 바탕이 비친다 */
-/* 덮는 그림이 다 덮기 전에는 뒤에서 열리는 방이 비치지 않게 한다. visibility로 숨기면 들어서는 순간의 초점을 받지 못한다 */
-.calm.is-covering .room { opacity: 0; transition: none; }
+.room { position: absolute; inset: 0; background: var(--ground); color: var(--fg); transition: color 0.3s; }
+/* 덮는 그림이 다 덮기 전에는 뒤에서 열리는 방이 비치지 않게 한다. visibility로 숨기면 들어서는 순간의 초점을 받지 못한다. 걷힐 때는 이미 다 밝은 방이 있어야 하므로 서서히 밝아지지 않는다 */
+.calm.is-covering .room { opacity: 0; }
 /* 주소로 바로 들어온 방은 검은 데서 빛이 든다 */
 .calm.is-direct .room { background: #000; }
 .stage { position: absolute; inset: 0; background-repeat: no-repeat; touch-action: none; }
@@ -106,7 +105,7 @@
 @keyframes draw { to { stroke-dashoffset: 0; } }
 /* 방이 다 열릴 때까지 앞 방의 글과 그리다 만 그림이 비치지 않게 한다 */
 .calm[data-ready="false"] :is(.top, .pick, .run, .end) { opacity: 0; pointer-events: none; transition-duration: 0.2s; }
-.calm[data-ready="false"] .stage canvas { visibility: hidden; }
+.calm[data-ready="false"] .stage canvas:not(.pond canvas) { visibility: hidden; } /* 첫 화면의 물그릇은 다가가는 동안에도 보인다 */
 .begin { position: absolute; left: calc(var(--safe-l) + 24px); bottom: 4px; padding: 4px 8px !important; font-size: 14px; background: var(--off) !important; color: var(--fg); opacity: 0; pointer-events: none; }
 .begin:focus-visible { opacity: 1; }
 /* 밝은 천 위의 글자는 천에 찍힌 듯 올 사이로 비친다 */

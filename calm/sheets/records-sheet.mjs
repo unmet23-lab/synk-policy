@@ -1,4 +1,4 @@
-// 지난 일주일. 물결 일곱 줄이 하루씩이고 오늘이 가장 가까이 온다. 쉰 날은 잔잔한 물결이고, 쉬지 않은 날은 빈자리다. 세거나 견주지 않는다.
+// 지난 일주일. 물결 일곱 줄이 하루씩이고 오늘이 가장 가까이 온다. 쉰 날은 잔잔한 물결이고, 쉬지 않은 날은 빈자리다. 물그릇에 조약돌이 놓인 날에는 그 물결 아래에 같은 돌이 잠겨 있다. 세거나 견주지 않는다.
 import { UX_COPY, getRoom } from '../core/index.mjs';
 import { esc, put } from '../ui/dom.mjs';
 import { createWater } from './water.mjs';
@@ -17,16 +17,16 @@ export function mountRecords(app) {
   let shown = '';
 
   function lay() {
-    const week = app.storage.getWeek();
+    const week = app.week();
     const key = JSON.stringify(week);
     if (key === shown) return;
     shown = key;
     put(body.querySelector('.week-say'), week.some((d) => d.rested) ? UX_COPY.weekRested : UX_COPY.weekEmpty);
     // 먼 물결은 촘촘하고 가까운 물결은 벌어진다
-    const rows = week.map((d, i) => { const near = i / (week.length - 1); return { near, y: FIRST + (LAST - FIRST) * near ** 1.2, rested: d.rested }; });
+    const rows = week.map((d, i) => { const near = i / (week.length - 1); return { near, y: FIRST + (LAST - FIRST) * near ** 1.2, rested: d.rested, stone: d.stone }; });
     list.innerHTML = week.map((d, i) => {
       const rooms = d.rooms.map((id) => getRoom(id).name).join(', ');
-      return `<li class="${d.rested ? 'is-rested' : ''}" style="--y:${rows[i].y.toFixed(4)};--near:${rows[i].near.toFixed(3)}"><b>${nameOf(d)}</b><span>${esc(rooms)}</span><span class="whole">${d.rested ? '쉬었어요' : '빈자리'}</span></li>`;
+      return `<li class="${d.rested ? 'is-rested' : ''}" style="--y:${rows[i].y.toFixed(4)};--near:${rows[i].near.toFixed(3)}"><b>${nameOf(d)}</b><span>${esc(rooms)}</span><span class="whole">${d.rested ? `쉬었어요${d.stone === null ? '' : '. 조약돌이 놓였어요'}` : '빈자리'}</span></li>`;
     }).join('');
     water.lay(rows);
   }
