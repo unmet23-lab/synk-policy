@@ -346,10 +346,24 @@ function recordUnanswered() {
 function recordResultText() { for (const t of state.session?.records || []) if (t.presentationId) learn('help', t.presentationId, 'text'); }
 
 /* ── 화면 ── */
+// 카페 문을 빠르게 두 번 누르면 둘째 누름이 방금 온 재료에 닿아 첫 컵에 설탕이 들어갔다. 새 화면이 그려지고 0.5초 동안은 그 화면을 연 누름과 같은 자리에 온 누름을 버린다.
+// 두 누름의 시각 차로는 가리지 못한다: 작업대를 짓느라 화면이 멈추면 웹킷은 밀린 누름에 처리한 때를 찍어, 0.1초 사이가 1.5초로 나온다.
+const SETTLE = 500, SAME_SPOT = 28;   // 밀리초 · 픽셀(손가락은 같은 자리를 두 번 눌러도 조금 벌어진다)
+let settledAt = 0, lastPress = null, opener = null;   // opener: 지금 화면을 연 누름의 자리. 자판으로 열었거나 저절로 온 화면(결과)에는 없다
+const settling = () => performance.now() < settledAt;
+document.addEventListener('click', (e) => {
+  if (!e.isTrusted) return;   // 코드가 누른 것
+  const at = e.detail ? { x: e.clientX, y: e.clientY } : null;   // 자판으로 누른 것에는 자리가 없다
+  if (at && opener && settling() && Math.hypot(at.x - opener.x, at.y - opener.y) < SAME_SPOT) { e.preventDefault(); e.stopImmediatePropagation(); }
+  else lastPress = at;
+}, true);
 function switchScreen(screen) {
   state.screen = screen;
   for (const id of ['lobby', 'game', 'results']) $('#' + id).hidden = id !== screen;
   window.scrollTo({ top: 0, behavior: 'instant' });
+  opener = screen === 'results' ? null : lastPress;
+  settledAt = Infinity;
+  requestAnimationFrame(() => requestAnimationFrame(() => { settledAt = performance.now() + SETTLE; }));
 }
 function tip(text, ms = 0) {
   const n = $('#tip');
@@ -976,7 +990,7 @@ document.addEventListener('keydown', (e) => {
   else if (code === 'KeyQ' || key === 'q') { e.preventDefault(); addCup(); }
   else if (code === 'KeyR' || key === 'r') { e.preventDefault(); if (ticket() && !state.celebrating) playTicket(ticket()); }
   else if (key === 'backspace') { e.preventDefault(); removeCup(); }
-  else if (key === ' ' || code === 'Space') { e.preventDefault(); serve(); }
+  else if (key === ' ' || code === 'Space') { e.preventDefault(); if (!settling()) serve(); }   // 문 단추를 스페이스로 두 번 눌러도 빈 컵이 나가지 않는다
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state.screen === 'game' && !state.paused) pause(); });
 window.addEventListener('pagehide', () => { audio.stop(); if (state.screen === 'game' && !state.paused) pause(); });

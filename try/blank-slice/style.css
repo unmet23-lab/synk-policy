@@ -49,6 +49,7 @@
 .log .sent{display:block;font:700 15px/1.45 var(--sans)}
 .log .sent b{padding:0 .15em;border-radius:5px;background:var(--marker)}
 
+@media (max-width:440px){.game-bar .logo-mini{display:none}}   /* 좁은 폰: 작은 로고를 빼야 이름표 셋 뒤의 멈춤 단추가 화면 안에 다 들어온다 */
 @media (min-width:960px){
   .sentence{top:20px;padding:16px 26px 20px}
 }

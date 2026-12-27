@@ -408,11 +408,13 @@
   :root[data-host=world] .card{min-height:74px;padding:21px 6px 9px;font-size:clamp(13.5px,3.7vw,16px)}
   :root[data-host=world] .wait-title{display:none}
 }
+@media (max-width:374px){:root[data-host=world] .game-bar .pill{gap:4px;padding:0 7px}}   /* 좁은 폰: 점수가 길어져도 멈춤 단추가 화면 안에 다 들어온다 */
 @media (max-width:359px){
   :root[data-host=world] .lobby .hero-copy{left:16px}
   :root[data-host=world] .res-hero{padding:90px 16px 16px}
-  :root[data-host=world] .game-bar .pill{padding:0 7px}
+  :root[data-host=world] .game-bar .pill{padding:0 5px}
   :root[data-host=world] .game-bar .pill small{font-size:11.5px}
+  :root[data-host=world] .game-bar .pill :is(b,.w-roll){font-size:15px}   /* 보이는 숫자는 굴림 층(.w-roll)이다 */
 }
 @media (prefers-reduced-motion:reduce){
   :root[data-host=world] :is(.felt-cta,.chip-btn,.card,.w-dots li,.w-stamp){transition:none}
