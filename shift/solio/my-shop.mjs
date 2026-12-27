@@ -20,13 +20,13 @@ const MONEY = 9999999, COUNT = 999, CODE = 'SOLIO-QUOTE-1 ';
 const kept = {};   // 업종을 바꿨다가 돌아오면 넣던 값이 그대로 있다
 const mine = $('.mine'), care = $('.care'), form = $('.q-vals', mine), box = (n) => form.elements[n];
 const S = { kind: 'cake', ...KINDS.cake };
-const edited = {}, byHand = (n, kind = S.kind) => (edited[kind] ||= new Set()).add(n);   // 손님이 이 구역에서 손댄 칸. 업종마다 따로 적는다
+const given = {};  // 앞 체험에서 이어받은 예시 수량과 토퍼. 손님이 고쳤는지는 업종의 처음 값에 이것을 얹은 예시와 견준다
 let touched = false, chose = false, demo = false, quiet = false, first = null, auto = [], shown = 43000, tick = 0, speak = 0, last = '', read = '';
 const SEND = $('[data-sent]', mine).textContent;
 const total = () => (S.price + (S.option ? S.extra : 0)) * S.quantity;
 // 보이지 않는 글자와 짝을 잃은 글자는 받는 쪽이 거절한다. 싣기 전에 뺀다
 const plain = (t) => t.replace(/[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/gu, '').replace(/\s+/g, ' ').trim();
-const lineOf = (product, option) => CODE + JSON.stringify({ industry: S.kind, product, price: product ? S.price : 0, quantity: product ? S.quantity : 1, option, extra: option ? S.extra : 0 });
+const lineOf = (product, option, s = S) => CODE + JSON.stringify({ industry: s.kind, product, price: product ? s.price : 0, quantity: product ? s.quantity : 1, option, extra: option ? s.extra : 0 });
 const code = () => lineOf(plain(S.product), plain(S.option));
 
 /* 긴 글은 칸 안에 들어오게 글자를 줄이되 읽히는 크기에서 멈춘다. 16px보다 작은 칸을 누르면 아이폰이 화면을 키운다.
@@ -78,7 +78,7 @@ const mirror = (el) => { el.parentNode.dataset.v = el.value || (el.inputMode ===
 /* 답장: 금액 앞뒤가 각각 온전한 문장이라, 복사하면 그대로 보낼 수 있는 글이 된다 */
 const own = (n) => S[n] !== KINDS[S.kind][n];
 // 손님이 고친 값이 있나. 예시로 넣어 둔 상품과 값, 위 체험에서 이어진 수량만으로는 앱에도 상담에도 싣지 않는다
-const theirs = () => own('product') || own('price') || [...(edited[S.kind] || [])].some(own);
+const theirs = () => { const ex = { kind: S.kind, ...KINDS[S.kind], ...given[S.kind] }; return code() !== lineOf(ex.product, ex.option, ex); };
 // 답장에서 굵은 글은 지금 적는 칸과 손님이 고친 칸이다. 왼쪽의 뒤집힌 줄이 답장의 어디로 들어가는지 보인다
 let here = 'product';
 const word = (t, n) => { if (!own(n) && here !== n) return t; const e = document.createElement('b'); e.textContent = t; return e; };
@@ -137,9 +137,9 @@ for (const t of ['pointerdown', 'focusin']) $('.q-acts', mine).addEventListener(
 $('.q-rows', mine).addEventListener('focusin', (e) => { const f = $('input', e.target.closest('.q-v')); here = f.name; paint(e.target === f ? f.name : undefined); });
 $('.q-rows', mine).addEventListener('focusout', (e) => { if (!e.currentTarget.contains(e.relatedTarget)) { here = ''; paint(); } });
 $$('.q-kinds .q-w8', mine).forEach((x) => x.addEventListener('click', () => { use(); chose = true; pick(x.dataset.kind); }));
-$$('.q-step button', mine).forEach((x) => x.addEventListener('click', () => { use(); byHand('quantity'); S.quantity = Math.min(COUNT, Math.max(1, S.quantity + Number(x.dataset.d))); paint(); }));
+$$('.q-step button', mine).forEach((x) => x.addEventListener('click', () => { use(); S.quantity = Math.min(COUNT, Math.max(1, S.quantity + Number(x.dataset.d))); paint(); }));
 for (const n of ['product', 'option']) {
-  box(n).addEventListener('input', () => { use(); byHand(n); const v = box(n).value.replace(/\s+/g, ' ').trim(); if (v || n === 'option') { S[n] = v; paint(n); } else { mirror(box(n)); fitRow(box(n)); } });
+  box(n).addEventListener('input', () => { use(); const v = box(n).value.replace(/\s+/g, ' ').trim(); if (v || n === 'option') { S[n] = v; paint(n); } else { mirror(box(n)); fitRow(box(n)); } });
   box(n).addEventListener('blur', () => paint());
 }
 for (const n of ['price', 'quantity', 'extra']) {
@@ -149,7 +149,7 @@ for (const n of ['price', 'quantity', 'extra']) {
   el.addEventListener('focus', () => { fresh = true; el.select(); });
   el.addEventListener('click', () => { if (fresh && el.selectionStart === el.selectionEnd) el.select(); fresh = false; });
   el.addEventListener('input', () => {
-    use(); byHand(n);
+    use();
     const right = el.value.length - el.selectionStart, digits = el.value.replace(/\D/g, '');
     const v = Math.min(max, Number(digits || 0));
     el.value = digits ? fmt(v) : '';
@@ -170,10 +170,11 @@ $('.q-copy', mine).addEventListener('click', async (e) => {
 });
 
 /* 휴대폰에서는 PC 앱을 열 수 없다. 값이 실린 주소를 자기에게 보내 두고 PC에서 이어 연다. 값은 주소의 # 뒤에만 실려 서버로 가지 않는다.
+   ex에는 앞 체험에서 이어받은 예시의 수량과 토퍼(1, 0)를 적는다. PC도 같은 예시와 견줘 손님이 고친 견적만 싣는다.
    복사가 막힌 브라우저(앱 안의 창)에서는 주소를 보이고 골라 둔다. 길게 눌러 손으로 복사한다 */
 const url = $('[data-url]', mine);
 $('[data-send]', mine).addEventListener('click', async () => {
-  const to = `${location.origin}/shift/solio/#q=${encodeURIComponent(code())}`;
+  const ex = given[S.kind], to = `${location.origin}/shift/solio/#q=${encodeURIComponent(code())}${ex ? `&ex=${ex.quantity}.${ex.option ? 1 : 0}` : ''}`;
   let ok = false;
   try { await navigator.clipboard.writeText(to); ok = true; } catch { /* 아래에서 주소를 보인다 */ }
   url.hidden = ok; url.value = ok ? '' : to;
@@ -186,13 +187,13 @@ const back = () => {
   // 옛 견적 계산기의 주소(#quote-nail)는 그 업종으로 바꿔 놓는다. 업종이 없는 주소(#own-quote, #solio-quote)는 이 구역의 자리표가 받는다
   const old = /^#quote-(\w+)$/.exec(location.hash)?.[1];
   if (old && Object.hasOwn(KINDS, old)) { if (old === read) return false; read = old; use(); chose = true; pick(old); mine.scrollIntoView(); return true; }
-  const m = /[#&]q=([^&]+)/.exec(location.hash);
-  if (!m || m[1] === read) return false;
-  read = m[1];
+  const m = /[#&]q=([^&]+)(?:&ex=(\d+)\.([01]))?/.exec(location.hash);
+  if (!m || m[0] === read) return false;
+  read = m[0];
   try {
     const d = JSON.parse(decodeURIComponent(m[1]).replace(CODE, '')), k = Object.hasOwn(KINDS, d.industry) && KINDS[d.industry];
     if (!k) return false;
-    use(); chose = true; for (const n of ['quantity', 'option', 'extra']) byHand(n, d.industry);
+    use(); chose = true; given[d.industry] = m[2] && { quantity: Number(m[2]), option: m[3] > 0 ? k.option : '' };   // ex가 없으면 업종의 처음 값과 견준다
     const option = String(d.option || '').slice(0, 60);
     Object.assign(S, { kind: d.industry }, k, { product: String(d.product || k.product).slice(0, 60), option, price: num(d.price, 0, MONEY, k.price), extra: option ? num(d.extra, 0, MONEY, k.extra) : k.extra, quantity: num(d.quantity, 1, COUNT, 1) });
     paint();
@@ -206,7 +207,8 @@ const order = $('.order');
 if (order) new MutationObserver(() => {
   if (touched) return;
   auto.forEach(clearTimeout); demo = false;
-  Object.assign(S, { kind: 'cake' }, KINDS.cake, { quantity: Number(order.dataset.n) || 1 }, order.classList.contains('top1') ? {} : { option: '' });
+  given.cake = { quantity: Number(order.dataset.n) || 1, option: order.classList.contains('top1') ? KINDS.cake.option : '' };
+  Object.assign(S, { kind: 'cake' }, KINDS.cake, given.cake);
   paint();
 }).observe(order, { attributes: true, attributeFilter: ['data-n', 'class'] });
 
