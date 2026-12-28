@@ -328,7 +328,10 @@
     document.title = t.title;
     const desc = $('meta[name="description"]');
     if (desc) desc.setAttribute('content', t.description);
-    $$('[data-t]').forEach(el => { const v = t[el.dataset.t]; if (typeof v === 'string') el.innerHTML = keep(v); });
+    $$('[data-t]').forEach(el => {
+      const key = state.sending && el.id === 'f-submit' ? 'sending' : el.dataset.t;
+      if (typeof t[key] === 'string') el.innerHTML = keep(t[key]);
+    });
     $$('[data-t-attr]').forEach(el => el.dataset.tAttr.split(',').forEach(pair => { const [attr, key] = pair.split(':'); if (t[key] != null) el.setAttribute(attr, t[key]); }));
     $$('[data-app-name]').forEach(el => { const a = C.APPS.find(x => x.id === el.dataset.appName); if (a) el.textContent = a[state.lang]; });
     fitNames();
@@ -551,14 +554,18 @@
     btn.disabled = true;
     btn.textContent = t.sending;
     let done = null;
+    let timer;
     try {
-      await fetch(C.FORM.action, { method: 'POST', mode: 'no-cors', body: buildPayload(v) });
+      const stop = new AbortController();
+      timer = setTimeout(() => stop.abort(), 20000);
+      await fetch(C.FORM.action, { method: 'POST', mode: 'no-cors', body: buildPayload(v), signal: stop.signal });
       done = { email: String(v.email || '').trim(), interests: v.interests.slice(), pick: v.pick };
       for (const id of done.interests) state.submitted[id] = done;
       if (fresh) signupTracker.send();
     } catch (x) {
       state.sendErr = 'errSend';
     } finally {
+      clearTimeout(timer);
       state.sending = false;
       syncRadios();
       btn.disabled = false;
@@ -567,7 +574,7 @@
     // 잠금을 푼 뒤에 화면을 바꾼다(enter는 보내는 동안 아무것도 하지 않는다).
     if (done) { enter('done', done); $('#done-title').focus(); return; }
     render();
-    live(t.errSend);
+    live(T().errSend);
     btn.focus();
   }
 

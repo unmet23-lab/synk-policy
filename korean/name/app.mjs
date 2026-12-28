@@ -82,11 +82,10 @@ let shareFile = null;
 let shareVersion = 0;
 let isSharing = false;
 let giftSent = false;
-let giftEditAgainTimer = 0;
 let giftPanelHeightTimer = 0;
 let giftInteracted = false;
 let isGiftSubmitting = false;
-let lastSubmittedEmail = '';
+let lastSubmittedQuote = null;
 let isPointerFocusing = false;
 let pendingFocusControl = null;
 let pointerFocusTimer = 0;
@@ -575,7 +574,7 @@ function resetGiftFormFields() {
   setGiftFieldError(giftSubmitErrorEl, '');
 }
 
-function holdGiftPanelHeight(ms = 450) {
+function holdGiftPanelHeight() {
   if (!giftPanel || giftPanel.hidden || typeof giftPanel.getBoundingClientRect !== 'function') {
     return;
   }
@@ -588,34 +587,34 @@ function holdGiftPanelHeight(ms = 450) {
   if (giftPanelHeightTimer) {
     clearTimeout(giftPanelHeightTimer);
   }
+  // 폼 높이를 풀 때 버튼 위치도 바뀐다. 누르는 도중에 움직이지 않도록 함께 푼다.
+  if (giftSent && giftEditAgainBtn) {
+    giftEditAgainBtn.disabled = true;
+  }
   giftPanelHeightTimer = setTimeout(() => {
     giftPanelHeightTimer = 0;
     if (giftPanel) {
       giftPanel.style.minHeight = '';
     }
-  }, ms);
+    if (giftEditAgainBtn) {
+      giftEditAgainBtn.disabled = false;
+    }
+  }, 450);
 }
 
 function showGiftSent() {
   markGiftSent();
+  renderGiftSent();
+}
+
+function renderGiftSent() {
   giftSent = true;
-  if (giftEditAgainTimer) {
-    clearTimeout(giftEditAgainTimer);
-    giftEditAgainTimer = 0;
-  }
-  if (giftEditAgainBtn) {
-    giftEditAgainBtn.disabled = true;
-    giftEditAgainTimer = setTimeout(() => {
-      giftEditAgainTimer = 0;
-      giftEditAgainBtn.disabled = false;
-    }, 350);
-  }
-  holdGiftPanelHeight(450);
+  holdGiftPanelHeight();
   if (giftForm) {
     giftForm.hidden = true;
   }
   if (giftSentEmailEl) {
-    giftSentEmailEl.textContent = lastSubmittedEmail;
+    giftSentEmailEl.textContent = lastSubmittedQuote.email;
   }
   if (giftSentEl) {
     giftSentEl.hidden = false;
@@ -665,7 +664,7 @@ async function handleGiftSubmit(event) {
   }
 
   giftInteracted = true;
-  holdGiftPanelHeight(450);
+  holdGiftPanelHeight();
   setGiftFieldError(giftSubmitErrorEl, '');
   const todayISO = localTodayISO();
   if (giftDateInput) {
@@ -712,43 +711,50 @@ async function handleGiftSubmit(event) {
     return;
   }
 
-  const params = buildGiftQuoteParams(check.normalized);
-  const submittedEmail = check.normalized.email;
+  // 다시 적기에서 직전 접수와 같은 내용이면 전송과 완료 집계를 반복하지 않는다.
+  const quote = check.normalized;
+  if (lastSubmittedQuote &&
+      lastSubmittedQuote.email.toLowerCase() === quote.email.toLowerCase() &&
+      lastSubmittedQuote.budget === quote.budget &&
+      lastSubmittedQuote.currency === quote.currency &&
+      lastSubmittedQuote.date === quote.date) {
+    renderGiftSent();
+    return;
+  }
+  const params = buildGiftQuoteParams(quote);
 
   isGiftSubmitting = true;
   setGiftFormDisabled(true);
 
+  let timer;
   try {
+    const stop = new AbortController();
+    timer = setTimeout(() => stop.abort(), 20000);
     await fetch(GIFT_FORM_URL, {
       method: 'POST',
       mode: 'no-cors',
+      signal: stop.signal,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
       },
       body: params.toString(),
     });
-    isGiftSubmitting = false;
-    setGiftFormDisabled(false);
-    lastSubmittedEmail = submittedEmail;
-    showGiftSent();
   } catch {
-    isGiftSubmitting = false;
-    setGiftFormDisabled(false);
     setGiftFieldError(giftSubmitErrorEl, TEXT_GIFT_SEND_ERROR);
     ensureGiftControlVisible(giftSubmitErrorEl);
+    return;
+  } finally {
+    clearTimeout(timer);
+    isGiftSubmitting = false;
+    setGiftFormDisabled(false);
   }
+  lastSubmittedQuote = quote;
+  showGiftSent();
 }
 
 function handleGiftEditAgain() {
-  if (isGiftSubmitting) {
+  if (isGiftSubmitting || !giftSent || giftEditAgainBtn?.disabled) {
     return;
-  }
-  if (giftEditAgainTimer) {
-    clearTimeout(giftEditAgainTimer);
-    giftEditAgainTimer = 0;
-  }
-  if (giftEditAgainBtn) {
-    giftEditAgainBtn.disabled = false;
   }
   giftSent = false;
   if (giftSentEl) {

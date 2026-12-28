@@ -114,6 +114,7 @@ function mount(doc, win) {
     resubmit: false,
     prevEmail: '',
     lastEmail: '',
+    lastInterests: '',
   };
   const live = $('live');
   const say = (msg) => { if (live) { live.textContent = ''; win.setTimeout(() => { live.textContent = msg; }, 30); } };
@@ -180,9 +181,20 @@ function mount(doc, win) {
     };
   }
 
+  function showDone() {
+    fillDone(state.lastEmail);
+    form.hidden = true;
+    $('done').hidden = false;
+    const shareOut = $('share-state');
+    shareOut.dataset.mode = '';
+    shareOut.textContent = '';
+    $('done-title').focus();
+    say(T().doneTitle);
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (state.sending) return;
+    if (state.sending || form.hidden) return;
     const v = values();
     const key = validate({ ...v, openedAt: state.openedAt, now: Date.now() });
     if (key) {
@@ -195,31 +207,38 @@ function mount(doc, win) {
       return;
     }
     showError(null);
+    // 같은 주소라도 분야가 바뀌면 정정이다. 둘 다 그대로면 앞 접수만 보여 준다.
+    const interests = v.interests.join(',');
+    if (state.resubmit && state.lastEmail.toLowerCase() === v.email.toLowerCase() && state.lastInterests === interests) {
+      showDone();
+      return;
+    }
     state.sending = true;
     const sub = $('f-submit');
-    sub.disabled = true;
+    const controls = [...form.querySelectorAll('input:enabled, button:enabled')];
+    for (const el of controls) el.disabled = true;
     sub.textContent = T().sending;
+    let timer;
     try {
-      await win.fetch(FORM.action, { method: 'POST', mode: 'no-cors', body: buildPayload(v) });
+      const stop = new AbortController();
+      timer = win.setTimeout(() => stop.abort(), 20000);
+      await win.fetch(FORM.action, { method: 'POST', mode: 'no-cors', body: buildPayload(v), signal: stop.signal });
       state.lastEmail = v.email;
-      fillDone(v.email);
-      form.hidden = true;
-      $('done').hidden = false;
-      const shareOut = $('share-state');
-      shareOut.dataset.mode = '';
-      shareOut.textContent = '';
-      $('done-title').focus();
-      say(T().doneTitle);
+      state.lastInterests = interests;
+      showDone();
     } catch {
       showError('errSend');
     } finally {
+      win.clearTimeout(timer);
       state.sending = false;
-      sub.disabled = false;
+      for (const el of controls) el.disabled = false;
       sub.textContent = T().submit;
     }
+    if (!form.hidden) sub.focus();
   });
 
   $('again').addEventListener('click', () => {
+    if (state.sending || !form.hidden) return;
     state.resubmit = true;
     state.prevEmail = state.lastEmail;
     state.openedAt = Date.now();

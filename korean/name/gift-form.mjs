@@ -47,7 +47,7 @@ export function localTodayISO(now = new Date()) {
 
 export function normalizeBudget(raw) {
   if (typeof raw === 'number') {
-    if (!Number.isFinite(raw) || !Number.isInteger(raw)) {
+    if (!Number.isSafeInteger(raw)) {
       return '';
     }
     const text = String(raw);
@@ -56,8 +56,11 @@ export function normalizeBudget(raw) {
   if (typeof raw !== 'string') {
     return '';
   }
-  const cleaned = raw.trim().replace(/[\s,]+/g, '');
-  return /^[1-9]\d*$/.test(cleaned) ? cleaned : '';
+  // 쉼표를 소수점으로 쓰는 분의 12,40을 1,240으로 보내지 않는다.
+  const value = raw.trim();
+  if (/^[1-9]\d*$/.test(value)) return value;
+  if (!/^[1-9]\d{0,2}([, \u00a0\u202f])\d{3}(?:\1\d{3})*$/.test(value)) return '';
+  return value.replace(/[, \u00a0\u202f]/g, '');
 }
 
 export function formatBudgetPreview(raw, currency) {
@@ -66,7 +69,8 @@ export function formatBudgetPreview(raw, currency) {
   if (!digits || !GIFT_FORM_CURRENCIES.includes(code)) {
     return '';
   }
-  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const first = digits.length % 3 || 3;
+  const grouped = digits.slice(0, first) + digits.slice(first).replace(/\d{3}/g, ',$&');
   return `${grouped} ${code}`;
 }
 
