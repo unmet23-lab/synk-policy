@@ -51,6 +51,8 @@ body{background:var(--b);color:var(--a)}
 .room .hd{position:absolute;z-index:2;left:0;right:0;top:0}
 /* 휴대폰에서 글자를 키워 두면(textscale.js가 --tz를 적는다) 설명이 길어진다. 그때는 사무실 위에 따로 선다 */
 :root[style*="--tz"] .room .hd{position:static}
+/* 영어 설명은 글자가 많아, 좁은 가로 창에서는 벽의 큰 글까지 내려온다. 그 폭에서도 사무실 위에 따로 선다 */
+@media (max-width:880px) and (orientation:landscape){:lang(en) .room .hd{position:static;padding-top:14px;padding-bottom:14px}}
 /* 칸의 높이(--h)는 낮은 창에서도 560px보다 작아지지 않는다. 그래서 그림은 창의 비율과 함께 폭도 보고 고른다 */
 .ofc{--h:max(560px,100*var(--sv) - 84px);position:relative;display:block;height:calc(100vh - 84px);height:calc(100svh - 84px);min-height:560px;overflow:hidden;background:#c8b9a8}
 .shifted .ofc{background:#2a3140}
@@ -61,12 +63,9 @@ body{background:var(--b);color:var(--a)}
 @media (max-aspect-ratio:6/5),(max-width:740px){.ofc img{object-position:14% 100%}}
 /* 옆으로 아주 길고 낮은 창에서는 벽의 간판이 머리줄 높이까지 올라온다. 설명은 간판 앞에서 줄을 바꾼다 */
 @media (min-aspect-ratio:11/5) and (min-width:1101px){.room .hd p{max-width:calc(54.5vw - var(--pad) - 150px)}}
-.ofc-say{position:absolute;left:var(--pad);top:max(96px,12.5vh);top:max(96px,12.5svh);margin-left:-.03em;font-family:'SYNK Sans','SYNK Sans Local',var(--kr);font-size:calc(min(4.8vw,7.6*var(--sv))/var(--tz,1));font-weight:300;letter-spacing:-.062em;line-height:1.17;white-space:nowrap}
+.ofc-say{position:absolute;left:var(--pad);top:max(96px,12.5vh);top:max(96px,12.5svh);margin-left:-.03em;font-family:'SYNK Sans','SYNK Sans Local',var(--kr);font-size:calc(min(4.8vw,7.6*var(--sv))*var(--e,1)/var(--tz,1));font-weight:300;letter-spacing:-.062em;line-height:1.17;white-space:nowrap}
 .ofc-say b{display:block;font-weight:800}
 @media (max-aspect-ratio:18/25){.ofc img{object-position:50% 100%}.ofc-say{top:96px}}
-/* 영어 쪽은 앱 창을 보인다. Shift를 누르면 앱도 어두운 화면과 밝은 화면이 바뀐다 */
-.win{position:relative;display:block;margin:0 var(--pad);aspect-ratio:2560/1601;border-radius:12px;overflow:hidden}
-.win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 0}
 .under{display:flex;align-items:center;gap:26px;min-height:84px;padding:0 var(--pad);font-size:17px;font-weight:600;letter-spacing:-.02em}
 .under .fact{margin-right:auto;font-weight:500}
 .under .ib,.pf-help .ib{display:inline-block}
@@ -118,9 +117,8 @@ html[style*="--tz"] .motif{height:auto;min-height:100vh;min-height:100svh;row-ga
 .end .marks{position:relative}
 .end .marks .v{position:absolute;left:0;top:0}
 
-.win:focus-visible,.ofc:focus-visible,.rows a:focus-visible{outline:0}
+.ofc:focus-visible,.rows a:focus-visible{outline:0}
 .ofc:focus-visible::after{content:'';position:absolute;inset:0;z-index:3;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #0a0a0a}
-.win:focus-visible::before{content:'';position:absolute;inset:0;z-index:5;border-radius:12px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #0a0a0a}
 .rows a:focus-visible{box-shadow:inset 6px 0 0 var(--a);padding-left:.12em}
 
 /* 영어는 글자 수가 달라 크기만 따로 잡는다 */
@@ -133,6 +131,10 @@ html[style*="--tz"] .motif{height:auto;min-height:100vh;min-height:100svh;row-ga
 :lang(en) .motif{--n1:1;--n2:2;--f:min(8vw,14.6*var(--sv))}
 :lang(en) .rows{font-size:calc(min(5.5vw,15*var(--sv))/var(--tz,1));line-height:1.2}
 :lang(en) .pick .w8{letter-spacing:-.03em;word-spacing:.04em}
+/* 글자 수가 많은 만큼 줄여, 벽의 간판 앞에서 한국어와 같은 자리에 끝난다 */
+:lang(en) .ofc-say{--e:.77;letter-spacing:-.054em;word-spacing:.03em}
+:lang(en) .under .fact{text-wrap:pretty}
+#platform>.under .fact{text-wrap:balance}
 
 /* 낮은 가로 화면에서도 세 칸이 저마다 한 화면에 든다 */
 @media (max-height:599px) and (orientation:landscape){
@@ -171,11 +173,10 @@ html[style*="--tz"] .motif{height:auto;min-height:100vh;min-height:100svh;row-ga
   .foot{height:auto;bottom:10px;flex-wrap:wrap;gap:0 20px}
   .foot .fact{flex:1 0 100%;font-size:15px}
   .keys .pause{margin-left:auto}
-  .win{margin:0;border-radius:0;aspect-ratio:1062/1290}
   .room .hd{position:static}
   .ofc{height:auto;min-height:0;aspect-ratio:1200/2100}
   .ofc img{object-position:50% 100%}
-  .ofc-say{top:min(9vw,60px);font-size:calc(8.9vw/var(--tz,1))}
+  .ofc-say{top:min(9vw,60px);font-size:calc(8.9vw*var(--e,1)/var(--tz,1))}
   .under{flex-wrap:wrap;min-height:0;gap:0 22px;padding:14px var(--pad) 18px}
   .under .fact{flex:1 0 100%;font-size:15px}
   .two .br{display:block}

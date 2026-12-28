@@ -5,8 +5,8 @@
   const scenes = all('.scene'), names = stage.querySelector('.doors'), doors = all('.doors a'), button = stage.querySelector('.pause');
   const films = scenes.map((s) => all('video[data-src]', s)), loops = films.flat();
   // 첫 장면은 영상의 첫 컷 둘을 다 보여 주고, 나머지는 읽을 만큼만 머문다
-  // 솔리오가 깨어나는 장면(data-cues)은 빛이 종이로 잦아들기 직전에 넘긴다
-  const STAY = [6500, 4500, scenes[2].dataset.cues ? 4400 : 4500, 4500];
+  // 솔리오가 깨어나는 장면은 빛이 종이로 잦아들기 직전에 넘긴다
+  const STAY = [6500, 4500, 4400, 4500];
   // 움직임 줄이기나 데이터 절약을 켠 손님에게는 그림만 보이고, 단추를 누르면 그때 받는다
   const calm = matchMedia('(prefers-reduced-motion:reduce)'), net = navigator.connection;
   let saving = !!(net && net.saveData), stopped = calm.matches || saving;
@@ -160,7 +160,7 @@
   addEventListener('pageshow', (e) => { if (e.persisted) reread(); });
 
   /* ── 컷이 바뀌는 순간 글자 색도 함께 바뀐다. data-cues='[[시작 초, "클래스"], …]' ── */
-  [stage, ...all('.half'), ...all('.office[data-cues]')].forEach((box) => {
+  [stage, ...all('.half'), ...all('.office')].forEach((box) => {
     // 솔리오 장면의 컷은 그 위에 얹힌 머리줄의 색을 바꾼다
     const page = box.matches('.office') ? stage : box;
     // 글자가 얹힌 낮의 영상을 따른다

@@ -352,7 +352,7 @@ function applyShift(payload) {
   if (list) rec.targets.forEach((item) => list.append(el('li', {}, item)));
   const text = rec.targets.length
     ? condOf(rec.labels) + '에 맞춘 첫 자동화 추천 3가지입니다.'
-    : '진단에서 고르신 조건을 이어받았으니, PC 앱을 내려받거나 3분 웹 체험을 먼저 해 보세요.';
+    : '방금 고르신 내용에 맞춰 준비해 두었으니, 바로 PC 앱을 내려받거나 3분 웹 체험을 먼저 해 보세요.';
   const get = el('a', { class: 'btn', href: '#platform' }, 'PC 앱 내려받기');
   const try3 = el('a', { class: 'btn ghost', href: rec.oneTaskHref }, '3분 웹 체험 먼저 해 보기');
   frame('60초 진단 이어받기', text, [get, try3], false, list);
