@@ -26,7 +26,8 @@ button{-webkit-tap-highlight-color:transparent}
 .bar-in{display:flex;align-items:center;gap:16px;width:min(1200px,calc(100% - 48px));height:64px;margin:0 auto}
 .brand{display:inline-flex;align-items:center;gap:10px;flex:none;text-decoration:none;border-radius:6px}
 .brand img{height:24px;width:auto}
-.brand-sub{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--mute);padding-left:10px;border-left:1px solid var(--line-2)}
+/* iOS 15는 이 글자의 폭을 조금 모자라게 잡아 PATH를 두 줄로 꺾는다 */
+.brand-sub{white-space:nowrap;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--mute);padding-left:10px;border-left:1px solid var(--line-2)}
 .bar-title{margin-left:auto;font-size:14px;font-weight:600;color:var(--ink-2)}
 .room{width:min(1200px,calc(100% - 48px));margin:0 auto;padding:44px 0 0}
 

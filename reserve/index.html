@@ -24,7 +24,17 @@
 <link rel="stylesheet" href="reserve.css?v=515353f2c238">
 <script src="/assets/me/me.js" defer></script>
 <script src="copy.js?v=04d1d9cef55d" defer></script>
-<script src="app.js?v=4a92eadaac96" defer></script>
+<script src="app.js?v=ca41c94b40f1" defer></script>
+<script>
+// app.js가 오기 전에 폼이나 소개에서 누른 앱을 적어 둔다. 그래야 솔리오의 추천과 링크가 바꾸지 않는다(12-28)
+addEventListener('click', function early(e) {
+  if (document.documentElement.classList.contains('js')) return removeEventListener('click', early);
+  var key = e.target.closest('.rs-app,a[data-pick]'), box = document.querySelector('.rs-apps');
+  if (!key || !box) return;
+  box.dataset.picked = 1;
+  if (key.dataset.pick) box.querySelector('[value=' + key.dataset.pick + ']').checked = true;
+});
+</script>
 </head>
 <body>
 <header class="rs-head">

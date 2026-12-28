@@ -1,17 +1,4 @@
 /* /ai/, /en/ai/ 전용. 바탕은 pages.css */
-/* 주소 줄이 나온 창 높이의 1%. 모르는 단위(iOS 15.0~15.3의 svh)가 변수에 그대로 들어가면 그 변수로 잡은 높이가 통째로 사라져 따로 뺐다 */
-:root{--sv:1svh}
-@supports not (height:1svh){:root{--sv:1vh}}
-/* 맨 아래 큰 글자와 메일 주소(pages.css, pagenav.css). svh를 var()와 함께 적은 줄은 iOS 15.0~15.3이 읽지도 버리지도 못해 본문 크기로 작아졌다.
-   두 파일에서 그 줄이 서는 창에만 같은 셈을 vh로 다시 적는다(휴대폰과 세운 아이패드는 창 폭으로만 셈해 괜찮다). .big은 글자를 키워 둔 휴대폰이다 */
-@supports not (height:1svh){
-  @media (min-width:560.02px) and (orientation:landscape),(min-width:1100.02px){
-    .end .big{font-size:calc(min(8.1vw,17vh)/var(--tz,1))}
-    :lang(en) .end .big{font-size:calc(min(6.7vw,15vh)/var(--tz,1))}
-    .end .mail{font-size:calc(min(7.7vw,16vh)/var(--tz,1))}
-  }
-  @media (orientation:landscape){.big .end .mail{font-size:calc(min(7.7vw,16vh)/var(--tz,1))}}
-}
 /* 영상은 첫 장과 똑같은 그림 위에 얹혀 있고, 실제로 돌기 시작할 때 드러난다 */
 video[data-v],video[data-day-w]{opacity:0}
 video.on{opacity:1}
@@ -212,7 +199,8 @@ video.on{opacity:1}
 .cur-list::before{content:'';position:absolute;z-index:1;left:0;bottom:0;width:calc(100%/6);height:8px;background:#0a0a0a;transform:translate3d(calc(var(--c)*100%),0,0);transition:transform .95s var(--e)}
 .cur-row{display:flex;flex-direction:column;justify-content:space-between;gap:4px;width:100%;height:100%;padding:14px 12px 20px 24px}
 .cur-list .first .cur-row{padding-left:var(--pad)}
-.cur-row .t{font-size:var(--fl);font-weight:300;letter-spacing:-.055em;line-height:1.24}
+/* 글꼴을 못 받아 이름이 제 칸을 넘어도, 넘은 글자를 누르면 옆 강의가 아니라 그 강의가 열리게 글을 옆 칸 위에 둔다(12-28) */
+.cur-row .t{position:relative;z-index:1;font-size:var(--fl);font-weight:300;letter-spacing:-.055em;line-height:1.24}
 .cur-row .t span{display:grid;white-space:nowrap}
 .cur-row .t span::after{content:attr(data-w);height:0;overflow:hidden;visibility:hidden;font-weight:800}
 .cur-row .tm{font-size:15px;font-weight:500;letter-spacing:-.02em}
@@ -725,6 +713,9 @@ video.on{opacity:1}
   .study .head{display:block}
   .study .head .seg{margin-top:16px}
   .study .head .seg button,:lang(en) .study .head .seg button{padding:0 14px;font-size:16px}
+  /* 여섯 강의가 한 줄에 서면 「내 도구 만들기」의 끝 글자가 옆 칸에 걸려, 누르면 옆 강의가 열렸다(12-28) */
+  .study{--fl:15px}
+  .cur-row{padding-left:12px}
   .cur-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-left:28px}
   .cur-stage>*{grid-area:auto!important}
   .cur-out li{font-size:17px}

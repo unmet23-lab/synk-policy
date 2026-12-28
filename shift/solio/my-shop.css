@@ -42,7 +42,7 @@ label.q-v{cursor:text}
 .q-v textarea{display:block;resize:none;overflow:hidden}
 .q-v.long{min-height:auto;padding-top:18px;padding-bottom:18px}
 .q-v.long>textarea{line-height:1.42;letter-spacing:-.045em}
-.q-v>:is(input,textarea),.q-v>.q-num,.q-v>b{flex:1 1 auto;min-width:0;margin:0 0 0 -.045em;font-size:calc(min(4.4vw,8.2vh)*var(--s,1));font-size:calc(min(4.4vw,8.2svh)*var(--s,1));font-weight:300;letter-spacing:-.06em;line-height:1.24;font-variant-numeric:tabular-nums}
+.q-v>:is(input,textarea),.q-v>.q-num,.q-v>b{flex:1 1 auto;min-width:0;margin:0 0 0 -.045em;font-size:calc(min(4.4vw,8.2*var(--sv))*var(--s,1));font-weight:300;letter-spacing:-.06em;line-height:1.24;font-variant-numeric:tabular-nums}
 .q-v>.q-num{display:flex;align-items:baseline;white-space:nowrap}
 /* 폭은 글자를 따라가되 이름표 앞에서 멈춘다. 더 긴 글은 칸 안에서 밀린다 */
 .q-mir{display:inline-grid;grid-template-columns:minmax(0,1fr);flex:0 1 auto;min-width:0}
@@ -88,7 +88,7 @@ label.q-v{cursor:text}
 @media (hover:hover){.q-kinds:hover .q-w8:not(:hover){opacity:.5}}
 
 /* 답장이 그대로 큰 글이 된다. 금액은 혼자 서고 자릿수에 맞춰 칸을 채운다 */
-.q-msg .q-body{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:min(1vw,1.8svh) 0 min(1.6vw,2.8svh)}
+.q-msg .q-body{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:min(1vw,1.8*var(--sv)) 0 min(1.6vw,2.8*var(--sv))}
 .q-msg .q-sum{font-size:min(10.6vw,24vh);font-size:min(10.6vw,24svh);line-height:1.06;transition:font-size .3s}
 .q-next{flex:none;display:flex;align-items:center;gap:0 26px;min-height:56px;padding:0 var(--pad)}
 .q-next .q-fact{flex:none;width:50%;margin-left:auto;padding:0 0 0 var(--pad);font-size:15px;font-weight:400;text-wrap:balance}
@@ -107,11 +107,11 @@ a.q-act.q-main[href^="#"]::after{transform:translateY(-.12em) rotate(135deg)}
 /* 맡기기: 값 하나, 받는 것 넷. 조건은 신청 단추 바로 위에 둔다 */
 .q-what .q-sum{display:flex;flex-wrap:wrap;align-items:baseline;align-items:last baseline;justify-content:space-between;font-size:min(13.2vw,27vh);font-size:min(13.2vw,27svh);line-height:1.14}
 .q-sum small{width:min-content;font-size:clamp(17px,1.2vw,22px);font-weight:600;letter-spacing:-.02em;line-height:1.4;text-align:right;white-space:normal}
-.q-steps{flex:1;display:flex;flex-direction:column;list-style:none;margin:min(1.2vw,2svh) var(--pad) 0}
+.q-steps{flex:1;display:flex;flex-direction:column;list-style:none;margin:min(1.2vw,2*var(--sv)) var(--pad) 0}
 .q-steps li{flex:1 1 0;display:flex;align-items:center;min-height:48px;border-top:1px solid rgba(255,255,255,.28);font-size:min(1.95vw,3.5vh);font-size:min(1.95vw,3.5svh);font-weight:300;letter-spacing:-.05em;line-height:1.35}
 .q-steps li:last-child{border-bottom:1px solid rgba(255,255,255,.28)}
 .q-steps b{font-weight:800}
-.q-terms{flex:none;margin:0 var(--pad);padding:min(1.4vw,2.3svh) 0;border-bottom:1px solid rgba(255,255,255,.28);font-size:min(1.32vw,22px);letter-spacing:-.035em;line-height:1.6;text-wrap:pretty}
+.q-terms{flex:none;margin:0 var(--pad);padding:min(1.4vw,2.3*var(--sv)) 0;border-bottom:1px solid rgba(255,255,255,.28);font-size:min(1.32vw,22px);letter-spacing:-.035em;line-height:1.6;text-wrap:pretty}
 .q-foot{flex:none;display:flex;align-items:center;height:min(10.4vw,19vh);height:min(10.4vw,19svh);min-height:76px;padding:0 var(--pad);font-size:min(1.95vw,3.5vh);font-size:min(1.95vw,3.5svh);font-weight:600;letter-spacing:-.05em;transition:background-color .2s,color .2s}
 .q-foot::after{content:'';flex:none;margin:0 .4em 0 auto;width:.5em;height:.5em;border:solid currentColor;border-width:.09em .09em 0 0;transform:rotate(45deg)}
 .q-foot:focus-visible{outline:2px solid currentColor;outline-offset:-8px}
@@ -149,7 +149,7 @@ a.q-act.q-main[href^="#"]::after{transform:translateY(-.12em) rotate(135deg)}
 /* 복사가 막힌 브라우저에서만 보이는 주소 */
 .q-url{display:block;width:100%;min-height:48px;margin:8px 0 6px;padding:0 12px;border:1px solid #0a0a0a;border-radius:0;background:#fff;color:#0a0a0a;font:inherit;font-size:16px}
 .q-url:focus{outline:2px solid #0a0a0a;outline-offset:-2px}
-.q-after{flex:none;margin:0 var(--pad);padding:min(1.6vw,2.6svh) 0 min(1.8vw,3svh);border-top:1px solid rgba(10,10,10,.28);font-size:min(1.32vw,22px);letter-spacing:-.035em;line-height:1.6}
+.q-after{flex:none;margin:0 var(--pad);padding:min(1.6vw,2.6*var(--sv)) 0 min(1.8vw,3*var(--sv));border-top:1px solid rgba(10,10,10,.28);font-size:min(1.32vw,22px);letter-spacing:-.035em;line-height:1.6}
 /* 단추의 높이는 최소 높이다. 글자를 키워 두 줄이 되면 그만큼 높아져 위아래 글을 덮지 않는다 */
 .q-fire{flex:none;display:flex;align-items:center;min-height:max(76px,min(10.4vw,19vh));min-height:max(76px,min(10.4vw,19svh));padding:.1em var(--pad);line-height:1.2;background:#fed027;color:#0a0a0a;font-size:min(4.4vw,8.2vh);font-size:min(4.4vw,8.2svh);font-weight:800;letter-spacing:-.06em;transition:background-color .2s,color .2s}
 .q-fire::after{content:'';flex:none;margin:0 .2em 0 auto;width:.34em;height:.34em;border:solid currentColor;border-width:.07em .07em 0 0;transform:rotate(45deg)}

@@ -67,7 +67,7 @@
   .scr[data-p=today-4]{--h:600}
 }
 /* 머리 줄과 고르는 줄 사이에 화면이 한눈에 들어오게 폭을 줄인다. 넘치면 맨 아래의 노란 단추가 고르는 줄 밑으로 숨는다 */
-@media (min-aspect-ratio:1/1){.scr{width:min(100%,calc((100vh - 140px)*var(--r)));width:min(100%,calc((100svh - 140px)*var(--r)));margin:0 auto}}
+@media (min-aspect-ratio:1/1){.scr{width:min(100%,calc((100*var(--sv) - 140px)*var(--r)));margin:0 auto}}
 .scr picture{position:absolute;inset:0 0 auto;opacity:0;visibility:hidden}
 .scr picture.on{opacity:1;visibility:visible;z-index:1}
 .scr img{width:100%;height:auto}
@@ -84,12 +84,12 @@
 .fold>.in.bare{padding:0}
 
 /* 3. 주문 무대: 수량과 토퍼를 바꾸면 케이크와 금액이 함께 바뀐다. 답장을 누르면 같은 칸이 아래로 이어진다 */
-.order{--W:min(36vw,58vh);--W:min(36vw,58svh);--k:1;--bar:88px;position:relative;background:#0a0a0a;color:#fff}
+.order{--W:min(36vw,58*var(--sv));--k:1;--bar:88px;position:relative;background:#0a0a0a;color:#fff}
 .order[data-n="2"]{--k:.76}
 .order[data-n="3"]{--k:.67}
 .order[data-n="4"]{--k:.6}
 .order[data-n="5"]{--k:.516}
-.show{position:relative;height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));min-height:calc(620px - var(--bar));overflow:hidden}
+.show{position:relative;height:calc(100*var(--sv) - var(--bar));min-height:calc(620px - var(--bar));overflow:hidden}
 .ask{padding:0 var(--pad);margin:.1em 0 0 -.03em;font-size:min(3.2vw,5.6vh);font-size:min(3.2vw,5.6svh);font-weight:300;letter-spacing:-.05em;line-height:1.36}
 .ask span{display:block}
 .ask b{font-weight:800}
@@ -129,7 +129,7 @@
 @media (max-width:560px),(max-width:1100px) and (orientation:portrait){
   .dawn picture,.dawn video{height:calc(100% - 132px)}
   /* 벽 글자의 가운데가 늘 화면 가운데에 온다. 아주 긴 휴대폰은 따로 잡은 그림을 위에 맞춘다 */
-  .dawn{--s:max(100vh - 132px,468px);--s:max(100svh - 132px,468px)}
+  .dawn{--s:max(100*var(--sv) - 132px,468px)}
   .dawn picture img,.dawn video{object-position:clamp(min(0px,100vw - var(--s)*1.0753),50vw - var(--s)*.495,0px) 50%}
   .dawn .foot{height:132px;flex-wrap:wrap;align-content:center;gap:0 22px;background:#fff;font-size:15px}
   .n3.dawn .foot{background:#0a0a0a}
@@ -154,7 +154,7 @@
   .app .pick{position:static}
   .app .pick .fact{min-height:4.5em}
   /* 케이크는 금액과 수량 단추가 한 화면에 함께 보이는 크기로 줄어든다. 328px과 42.3vw는 그 위아래 글이 쓰는 높이다 */
-  .order{--W:clamp(60vw,100svh - 328px - 42.3vw,80vw)}
+  .order{--W:clamp(60vw,100*var(--sv) - 328px - 42.3vw,80vw)}
   .order[data-n="2"]{--k:.66}
   .order[data-n="3"]{--k:.57}
   .order[data-n="4"]{--k:.53}
@@ -193,3 +193,9 @@
   .scr[data-p=today-4]{--w:460;--h:776}
 }
 @media (max-width:1100px) and (max-aspect-ratio:1/2){.dawn picture img,.dawn video{object-position:clamp(min(0px,100vw - var(--s)*.578),20px - var(--s)*.0347,0px) 0}}
+/* 상자 단위(cqw)를 모르는 브라우저. 사파리는 16.0부터 알아서, iOS 15에서는 앱 화면의 누를 자리가 크기 0이 되어 다음 장면으로 넘어가지 못했다(12-28).
+   앱 화면의 폭(--sw)을 창 크기로 셈해 그 한 픽셀(--u)을 준다. @media를 밖에 두어야 글자를 키운 화면에서 pagenav.js가 함께 고친다 */
+@supports not (width:1cqw){.scr{--sw:100vw;--u:calc(var(--sw)/1440)}}
+@media (min-aspect-ratio:1/1){@supports not (width:1cqw){.scr{--sw:min(100vw,(100*var(--sv) - 140px)*var(--r))}}}
+@media (max-width:560px),(max-width:1100px) and (orientation:portrait){@supports not (width:1cqw){.scr{--u:calc(var(--sw)/834)}}}
+@media (max-width:560px){@supports not (width:1cqw){.scr{--u:calc(var(--sw)/460)}}}

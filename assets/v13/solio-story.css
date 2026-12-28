@@ -2,7 +2,7 @@
    바탕은 pages.css, 차례 띠는 pagenav.css, 첫 화면과 앱 화면은 solio.css */
 @font-face{font-family:SolioPen;src:url(/assets/v13/fonts/pen-20261226.woff2) format('woff2');font-display:swap}
 @font-face{font-family:SolioSerif;src:url(/assets/v13/fonts/serif-20261225.woff2) format('woff2');font-display:swap}
-.tale{--room:calc(100vh - var(--nav));--room:calc(100svh - var(--nav));overflow:hidden}
+.tale{--room:calc(100*var(--sv) - var(--nav));overflow:hidden}
 .ttl{font-weight:800;font-size:min(5.3vw,10.4vh);font-size:min(5.3vw,10.4svh);letter-spacing:-.06em;line-height:1.08;margin-left:-.04em;white-space:nowrap}
 .ttl span{display:block;font-weight:300}
 .tale .lead{font-size:20px;font-weight:500;letter-spacing:-.03em;line-height:1.6;text-wrap:pretty}
@@ -26,8 +26,9 @@
 .js-talk .talk{scale:.55;opacity:0;transition:scale .18s,opacity .14s}
 .js-talk .talk.say-it{scale:1;opacity:1;transition:scale .46s cubic-bezier(.2,1.75,.4,1),opacity .12s}
 
-/* 움직이는 자리만 얹는 영상. --e*는 가장자리를 푸는 폭이고, 그림 끝에 닿는 쪽은 0이다 */
-.tale .loop{--el:3%;--er:3%;--et:3%;--eb:3%;position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);opacity:0;max-width:none;object-fit:fill;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--el),#000 calc(100% - var(--er)),transparent),linear-gradient(transparent,#000 var(--et),#000 calc(100% - var(--eb)),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 var(--el),#000 calc(100% - var(--er)),transparent),linear-gradient(transparent,#000 var(--et),#000 calc(100% - var(--eb)),transparent);mask-composite:intersect}
+/* 움직이는 자리만 얹는 영상. --e*는 가장자리를 푸는 폭이고, 그림 끝에 닿는 쪽은 0이다.
+   겹치는 법은 겹마다 적는다. 하나만 적으면 iOS 15가 맨 아래 겹까지 빈 바탕과 겹쳐 영상이 통째로 사라진다(12-28) */
+.tale .loop{--el:3%;--er:3%;--et:3%;--eb:3%;position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);opacity:0;max-width:none;object-fit:fill;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--el),#000 calc(100% - var(--er)),transparent),linear-gradient(transparent,#000 var(--et),#000 calc(100% - var(--eb)),transparent);-webkit-mask-composite:source-in,source-over;mask:linear-gradient(90deg,transparent,#000 var(--el),#000 calc(100% - var(--er)),transparent),linear-gradient(transparent,#000 var(--et),#000 calc(100% - var(--eb)),transparent);mask-composite:intersect,add}
 .tale .loop.on{opacity:1}
 .tale .loop[data-once]{transition:opacity .16s}
 .tale .set img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -41,7 +42,7 @@
 .team .set{position:absolute;left:-1.8%;right:-1.8%;bottom:-3.4%;aspect-ratio:1.6}
 .team .say{position:relative;z-index:2;display:flex;justify-content:space-between;gap:20px 40px;padding:min(7vh,60px) var(--pad) 0;pointer-events:none}
 .team .say a{pointer-events:auto}
-.team .ttl{font-size:min(6.9vw,12.6vh,(var(--H) - 29.2vw - 120px)/2.2);font-size:min(6.9vw,12.6svh,(var(--H) - 29.2vw - 120px)/2.2)}
+.team .ttl{font-size:min(6.9vw,12.6*var(--sv),(var(--H) - 29.2vw - 120px)/2.2)}
 .team .say>div{width:min(33vw,460px);padding-top:min(1.1vw,18px)}
 .team .acts{margin-top:22px}
 .door{position:absolute;z-index:3;left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
@@ -55,18 +56,19 @@
 .sc .txt>div{width:100%}
 .sc h2,.purse h2{font-weight:800;letter-spacing:-.06em;line-height:1.14;margin-left:-.03em;white-space:nowrap}
 .sc h2 span,.purse h2 span{display:block;font-weight:300}
-.sc .txt h2{font-size:min(11.6cqw,9vh);font-size:min(11.6cqw,9svh)}
+/* 제목은 글 칸의 폭을 따른다. 상자 단위(cqw)를 모르는 iOS 15에서는 본문 크기로 줄어, 장면마다 글 칸의 폭(--t)을 창 크기로 셈해 앞에 적어 둔다(12-28) */
+.sc .txt h2{font-size:min(.116*var(--t),9*var(--sv));font-size:min(11.6cqw,9vh);font-size:min(11.6cqw,9svh)}
 .sc .txt .lead{max-width:25em;margin-top:22px}
-#mongle{--L:max(100% - var(--W),var(--W)*-.075)}
+#mongle{--L:max(100% - var(--W),var(--W)*-.075);--t:calc(100vw - var(--pad) - var(--W)*.548 - max(100vw - var(--W),var(--W)*-.075))}
 #mongle .txt{left:calc(var(--L) + var(--W)*.548);right:var(--pad)}
 #mongle .talk{--tx:21%;--ty:35.8%;--o:.6}
 #mongle .hot{position:absolute;left:29.2%;top:34.6%;width:13.4%;height:34%;cursor:zoom-in}
-#moru{--L:min(0px,max(100% - var(--W),100% - 26px - var(--W)*.966))}
+#moru{--L:min(0px,max(100% - var(--W),100% - 26px - var(--W)*.966));--t:calc(var(--W)*.452 - var(--pad) + min(0px,max(100vw - var(--W),100vw - 26px - var(--W)*.966)))}
 #moru .txt{left:var(--pad);right:calc(100% - var(--L) - var(--W)*.452)}
 #moru .talk{--tx:57.6%;--ty:30.4%}
-#bito{--L:max(100% - var(--W),var(--W)*-.07);background:#a97f5f}
+#bito{--L:max(100% - var(--W),var(--W)*-.07);--t:calc(100vw - var(--pad) - var(--W)*.462 - max(100vw - var(--W),var(--W)*-.07));background:#a97f5f}
 #bito .txt{left:calc(var(--L) + var(--W)*.462);right:var(--pad);bottom:26%}
-#bito .txt h2{font-size:min(10.4cqw,9vh);font-size:min(10.4cqw,9svh)}
+#bito .txt h2{font-size:min(.104*var(--t),9*var(--sv));font-size:min(10.4cqw,9vh);font-size:min(10.4cqw,9svh)}
 #bito .txt .lead{max-width:24em}
 #bito .talk{--tx:28.6%;--ty:39%;rotate:1.3deg}
 .tale .lead .l{display:block}
@@ -128,6 +130,8 @@
 @media (hover:hover){.due button:not([aria-pressed=true]):hover{background:#0a0a0a;color:#fff}}
 .purse .set{position:relative;overflow:hidden;container-type:size;background:#b7aea1}
 .purse .set .in{--W:max(100cqw,calc(100cqh*.9278));position:absolute;left:calc((100cqw - var(--W))*.5);top:calc((100cqh - var(--W)/.9278)*.3);width:var(--W);height:calc(var(--W)/.9278)}
+/* 상자 단위를 모르는 iOS 15에서는 책상 그림이 크기 0이 된다. 칸의 폭은 창의 반, 높이(--sh)는 이 구역의 높이다(12-28) */
+@supports not (width:1cqw){.purse .set .in{--sh:max(var(--room),600px);--W:max(50vw,var(--sh)*.9278);left:calc((50vw - var(--W))*.5);top:calc((var(--sh) - var(--W)/.9278)*.3)}}
 .purse .set .coin{inset:auto;left:var(--x);top:var(--y);width:var(--w);height:var(--h);opacity:0;-webkit-mask:radial-gradient(closest-side,#000 82%,transparent);mask:radial-gradient(closest-side,#000 82%,transparent)}
 .purse[data-n="1"] .c1,.purse[data-n="2"] .c2{opacity:1}
 #yuzu .talk{--tx:31%;--ty:25.5%;--o:.84;rotate:-2.2deg}
@@ -168,6 +172,10 @@
 /* 홍보 밑그림: 왼쪽은 넣은 사진과 문장, 오른쪽 벽에는 앱이 만든 카드 석 장과 15초 시안이 걸린다 */
 .drafts{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:#0a0a0a;overflow:auto;overscroll-behavior:contain}
 .drafts[open]{animation:mb .3s}
+/* 창을 모르는 사파리(15.3까지)는 닫힌 창도 화면 가득 펼친다. 거기서는 감춰 두었다가 .flat으로 띠보다 위에 연다 */
+:is(.drafts,.mailbox):not([open]){display:none}
+:is(.drafts,.mailbox).flat{z-index:80}
+.mailbox.flat{background:rgba(10,10,10,.92)}   /* ::backdrop과 한 줄에 적으면 그 사파리가 줄째 버린다 */
 .drafts .in{--h:min(70vh,41vw);--g:min(1.5vw,26px);display:grid;grid-template-columns:minmax(0,31fr) minmax(0,69fr);min-height:100%}
 .drafts .src,.drafts .out{min-width:0;padding:min(13vh,126px) var(--pad) 48px}
 .drafts .out{display:grid;grid-template-columns:minmax(0,calc(var(--h)*1.04 + 2*var(--g))) calc(var(--h)*.5625);align-content:start;justify-content:start;column-gap:min(1.8vw,32px);background:#bdb4a7}
@@ -215,7 +223,7 @@
 .next .ttl{font-size:min(4.7vw,9.2vh);font-size:min(4.7vw,9.2svh)}
 .next .ttl span{display:inline}
 .next .own{align-items:center;padding:26px var(--pad)}
-.next .own h3{font-size:min(3vw,6svh);font-weight:800;letter-spacing:-.06em;line-height:1.2;word-break:keep-all}
+.next .own h3{font-size:min(3vw,6*var(--sv));font-weight:800;letter-spacing:-.06em;line-height:1.2;word-break:keep-all}
 .doors3{display:flex;flex:none;gap:12px}
 .doors3 button{position:relative;width:176px;height:140px;overflow:hidden;color:#0a0a0a}
 .doors3 img{position:absolute;inset:0 0 34px;width:100%;height:calc(100% - 34px);object-fit:cover}
@@ -238,8 +246,8 @@
 .soon p{margin-top:.35em;font-size:clamp(14px,1.18vw,23px);font-weight:500;letter-spacing:-.025em;line-height:1.5;word-break:keep-all;text-wrap:balance}
 
 /* 차례 띠가 붙은 뒤의 높이: 이 쪽의 다른 구역도 띠를 뺀 화면에 맞춘다 */
-@media (min-width:1101px),(min-width:561px) and (orientation:landscape){.show{height:calc(100vh - var(--bar) - var(--nav));height:calc(100svh - var(--bar) - var(--nav))}}
-.mine,.care{min-height:max(100vh - var(--nav),640px);min-height:max(100svh - var(--nav),640px)}
+@media (min-width:1101px),(min-width:561px) and (orientation:landscape){.show{height:calc(100*var(--sv) - var(--bar) - var(--nav))}}
+.mine,.care{min-height:max(100*var(--sv) - var(--nav),640px)}
 
 /* 가로로 넓고 낮은 화면 */
 @media (max-height:780px) and (min-width:1001px) and (orientation:landscape){
@@ -247,7 +255,7 @@
   .mailbox .came{padding-bottom:16px;font-size:18px}
   .mailbox article{min-height:0;padding:26px 34px 24px}
   .mailbox article p{margin-top:14px;font-size:19px}
-  .mailbox article .amt{font-size:min(5vw,9.6svh)}
+  .mailbox article .amt{font-size:min(5vw,9.6*var(--sv))}
   .mailbox .sig{padding-top:18px}
   .mailbox .note{padding-top:14px;font-size:16px}
   /* 말풍선이 설 자리를 비운다: 글과 단추를 위로 모은다 */
@@ -259,13 +267,13 @@
   .team .talk{font-size:25px;padding:8px 15px 7px}
   .purse .book{gap:14px;padding:min(5vh,40px) var(--pad) 26px}
   .purse .lead{margin-top:12px}
-  .won{font-size:min(9.6vw,16.4svh);margin-bottom:4px}
+  .won{font-size:min(9.6vw,16.4*var(--sv));margin-bottom:4px}
   .tax{margin-bottom:12px;padding-top:8px}
   .due{margin-top:6px}
   .due button{min-height:58px}
   .sc.night{--T:192px}
   .sc.night .txt{padding-top:14px;padding-bottom:16px}
-  .sc.night .txt h2{font-size:min(4vw,7.6svh)}
+  .sc.night .txt h2{font-size:min(4vw,7.6*var(--sv))}
   .four{margin-top:12px}
   .four>div{padding-top:8px}
 }
@@ -318,7 +326,7 @@
   .sc{--V:max(var(--room),100vw/2.3)}
   .sc .txt{bottom:6%}
   #bito .txt{bottom:10%}
-  .sc .txt h2,#bito .txt h2{font-size:min(9.6cqw,40px)}
+  .sc .txt h2,#bito .txt h2{font-size:min(.096*var(--t),40px);font-size:min(9.6cqw,40px)}
   .sc .txt .lead{margin-top:8px}
   .paints{margin-top:12px;gap:6px}
   .paints button{min-height:42px;font-size:15px}
@@ -343,13 +351,14 @@
   .four dt{font-size:19px}
   .purse{height:max(var(--room),346px)}
   .purse{height:auto;min-height:max(var(--room),346px)}
+  .purse .set .in{--sh:max(var(--room),346px)}
   .purse .book{padding:14px var(--pad) 14px;gap:6px}
-  .purse h2{font-size:min(4.2vw,8svh)}
+  .purse h2{font-size:min(4.2vw,8*var(--sv))}
   .purse .lead{margin-top:4px;font-size:14px;line-height:1.5}
   .purse .cap{font-size:14px;line-height:1.4}
-  .won{font-size:min(7.6vw,14.4svh);line-height:1.06;margin-bottom:0}
+  .won{font-size:min(7.6vw,14.4*var(--sv));line-height:1.06;margin-bottom:0}
   .tax{margin-bottom:2px;padding-top:2px}
-  .tax b{font-size:min(3.2vw,6.4svh)}
+  .tax b{font-size:min(3.2vw,6.4*var(--sv))}
   .due{margin-top:4px}
   .due button{min-height:44px;font-size:16px;padding:0 10px}
   .next .say{padding:26px var(--pad) 18px}
@@ -534,15 +543,15 @@
 @media (min-width:561px) and (orientation:landscape){.big .drafts h2{white-space:normal;font-size:calc(min(2.9vw,5.6vh)/var(--tz));text-wrap:balance}}   /* 두 칸이 나란한 창의 제목은 제 칸을 넘지 않는다 */
 /* 두 칸이 나란한 구역: 큰 글자는 제 칸에 맞춰 덜 키우고, 업종과 단추와 제공 내용은 글이 늘어난 만큼 높아진다. 세로로 돌린 큰 모니터도 두 칸이다 */
 @media (min-width:561px) and (orientation:landscape),(min-width:1101px) and (orientation:portrait){
-  .big .q-kinds{flex-wrap:wrap;height:auto;min-height:max(60px,min(5.6vw,9.8svh));padding-top:6px;padding-bottom:6px}
-  .big .q-kinds .q-w8{font-size:calc(min(1.75vw,3.1svh)*min(1.4,var(--tz))/var(--tz))}
-  .big .q-v>:is(input,textarea,.q-num){font-size:calc(min(4.4vw,8.2svh)*var(--s,1)*min(1.25,var(--tz))/var(--tz))}
-  .big .q-v>.q-hint{font-size:calc(min(4.4vw,8.2svh)*min(1.25,var(--tz)))}
-  .big .q-act{white-space:normal;text-wrap:balance;padding-top:.2em;padding-bottom:.2em;font-size:calc(min(1.95vw,3.6svh)*min(1.4,var(--tz))/var(--tz))}
-  .big .q-what .q-sum{font-size:calc(min(13.2vw,27svh)/var(--tz))}
+  .big .q-kinds{flex-wrap:wrap;height:auto;min-height:max(60px,min(5.6vw,9.8*var(--sv)));padding-top:6px;padding-bottom:6px}
+  .big .q-kinds .q-w8{font-size:calc(min(1.75vw,3.1*var(--sv))*min(1.4,var(--tz))/var(--tz))}
+  .big .q-v>:is(input,textarea,.q-num){font-size:calc(min(4.4vw,8.2*var(--sv))*var(--s,1)*min(1.25,var(--tz))/var(--tz))}
+  .big .q-v>.q-hint{font-size:calc(min(4.4vw,8.2*var(--sv))*min(1.25,var(--tz)))}
+  .big .q-act{white-space:normal;text-wrap:balance;padding-top:.2em;padding-bottom:.2em;font-size:calc(min(1.95vw,3.6*var(--sv))*min(1.4,var(--tz))/var(--tz))}
+  .big .q-what .q-sum{font-size:calc(min(13.2vw,27*var(--sv))/var(--tz))}
   .big .q-steps li{flex:1 0 auto}
-  .big .q-fire{font-size:calc(min(4.4vw,8.2svh)*min(1.4,var(--tz))/var(--tz))}
-  .big .q-v.q-with>b{font-size:calc(min(2.5vw,4.6svh)*min(1.4,var(--tz))/var(--tz))}
+  .big .q-fire{font-size:calc(min(4.4vw,8.2*var(--sv))*min(1.4,var(--tz))/var(--tz))}
+  .big .q-v.q-with>b{font-size:calc(min(2.5vw,4.6*var(--sv))*min(1.4,var(--tz))/var(--tz))}
   .big .q-yes{flex-wrap:wrap;padding-top:10px;padding-bottom:6px}
   .big .q-yes label{flex:1 1 60%}
   .big .q-yes a{flex:0 1 auto;white-space:normal}
@@ -559,7 +568,7 @@
 }
 @media (min-width:561px) and (orientation:landscape){
   .big .purse h2,.big .purse h2 span{white-space:normal}
-  .big .purse h2{font-size:calc(min(4.6vw,8.8svh)*min(1.2,var(--tz))/var(--tz))}
+  .big .purse h2{font-size:calc(min(4.6vw,8.8*var(--sv))*min(1.2,var(--tz))/var(--tz))}
 }
 @media (min-width:1101px) and (orientation:portrait){.big .q-hd{flex-wrap:wrap;gap:0 20px;padding-top:16px;padding-bottom:8px}.big .q-hd p{flex:1 0 100%;order:3;margin:0}}
 @media (max-width:560px),(orientation:portrait){
@@ -618,13 +627,13 @@
   .big .dawn .foot h1,.big .dawn .hint{font-size:calc(15px*1.35/var(--tz))}
   .big .dawn .foot .go{font-size:calc(min(26px,3.2vw)*1.04/var(--tz));text-wrap:balance}
   .big .team .ttl{font-size:calc(min(6.2vw,52px)*1.08/var(--tz))}
-  .big .won{font-size:calc(min(7.6vw,14.4svh)*1.04/var(--tz))}
+  .big .won{font-size:calc(min(7.6vw,14.4*var(--sv))*1.04/var(--tz))}
   .big .next .say{flex-wrap:wrap}
   .big .doors3 span{font-size:calc(15px*1.04/var(--tz))}
-  .big #solio-trial .sum{font-size:calc(min(14.2vw,23svh)/var(--tz))}
+  .big #solio-trial .sum{font-size:calc(min(14.2vw,23*var(--sv))/var(--tz))}
   .big .due button{gap:6px;padding:0 10px;font-size:calc(16px*1.08/var(--tz))}
   .big .q-act{white-space:normal}
-  .big .q-msg .q-sum{font-size:calc(min(10.6vw,24svh)/var(--tz))}
+  .big .q-msg .q-sum{font-size:calc(min(10.6vw,24*var(--sv))/var(--tz))}
   .big .team .say{flex-wrap:wrap}
   .big .team .say>div{width:min(100%,44vw)}
   .big .sc.below .txt{grid-template-columns:minmax(0,1fr)}

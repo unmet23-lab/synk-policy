@@ -8,6 +8,10 @@
   --kr:'SYNK Sans','SUIT','Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
 }
 :root:lang(en){--kr:var(--latin)}
+/* 주소 줄이 나온 창 높이의 1%. svh를 모르는 iOS 15.0~15.3은 svh가 var()와 한 줄에 있거나 변수에 그대로 들어가면 앞줄의 vh로 되돌아가지 못하고 그 높이와 글자 크기를 통째로 잃는다.
+   엔터테인먼트와 스튜디오의 첫 장면이 그래서 사라졌다(12-28). var()와 함께 쓰거나 변수에 담을 때는 svh 대신 이 값에 곱한다 */
+:root{--sv:1svh}
+@supports not (height:1svh){:root{--sv:1vh}}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
 html.watching{overflow:hidden}
@@ -65,7 +69,7 @@ h1,h2,h3{font-weight:inherit;font-size:inherit}
 /* 한 줄에 하나, 가리킨 줄만 뒤집힌다. summary면 그 자리에서 아래로 펼쳐진다 */
 .line{display:grid;grid-template-columns:50vw 1fr auto;align-items:center;padding:0 var(--pad);height:min(8.4vw,15.2vh);height:min(8.4vw,15.2svh);min-height:64px;color:var(--a);list-style:none;cursor:pointer}
 .line::-webkit-details-marker{display:none}
-.line b{font-weight:300;font-size:calc(min(6.6vw,12vh)/var(--tz,1));font-size:calc(min(6.6vw,12svh)/var(--tz,1));letter-spacing:-.06em;line-height:1.1;margin-left:-.045em;white-space:nowrap}
+.line b{font-weight:300;font-size:calc(min(6.6vw,12*var(--sv))/var(--tz,1));letter-spacing:-.06em;line-height:1.1;margin-left:-.045em;white-space:nowrap}
 .line .fact{font-weight:500}
 .line::after{content:'';grid-column:3;width:13px;height:13px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-right:4px}
 summary.line::after{transform:rotate(135deg);margin-top:-7px}
@@ -109,7 +113,7 @@ summary.line::after{transform:rotate(135deg);margin-top:-7px}
 .get>*{display:flex;flex-direction:column;justify-content:space-between;gap:min(8vw,15vh);gap:min(8vw,15svh);padding:30px var(--pad) 24px;min-width:0;position:relative}
 .get .k{background:var(--a);color:var(--b)}
 .get .w{background:var(--b);color:var(--a);border-top:1px solid var(--a)}
-.get .os{font-family:var(--latin);font-weight:700;font-size:calc(min(9.6vw,20vh)/var(--tz,1));font-size:calc(min(9.6vw,20svh)/var(--tz,1));letter-spacing:-.06em;line-height:1.05;margin-left:-.045em}
+.get .os{font-family:var(--latin);font-weight:700;font-size:calc(min(9.6vw,20*var(--sv))/var(--tz,1));letter-spacing:-.06em;line-height:1.05;margin-left:-.045em}
 .get .f{display:flex;align-items:flex-end;flex-wrap:wrap;gap:4px 34px}
 .get .f .fact{margin-right:auto;font-weight:500}
 .get .f a{display:grid;grid-template-columns:auto auto;justify-content:start;font-size:34px;font-weight:600;letter-spacing:-.05em;min-height:0;gap:0 10px}
@@ -125,7 +129,7 @@ summary.line::after{transform:rotate(135deg);margin-top:-7px}
 /* 상담 */
 .help{background:var(--a);color:var(--b);padding-bottom:22px}
 .help .line{color:var(--b);height:min(6.3vw,12vh);height:min(6.3vw,12svh)}
-.help .line b{font-size:calc(min(4.6vw,8.6vh)/var(--tz,1));font-size:calc(min(4.6vw,8.6svh)/var(--tz,1))}
+.help .line b{font-size:calc(min(4.6vw,8.6*var(--sv))/var(--tz,1))}
 .help .line:focus-visible,.help [open]>summary.line{background:var(--b);color:var(--a)}
 @media (hover:hover){.help .line:hover{background:var(--b);color:var(--a)}}
 /* 상담 칸 아래의 작은 안내 */
@@ -157,8 +161,8 @@ summary.line::after{transform:rotate(135deg);margin-top:-7px}
 .end .k{background:var(--a);color:var(--b)}
 .end .w{background:var(--b);color:var(--a)}
 .end .fact{text-wrap:balance}
-.end .big{font-weight:700;letter-spacing:-.06em;line-height:1.05;font-size:calc(min(8.1vw,17vh)/var(--tz,1));font-size:calc(min(8.1vw,17svh)/var(--tz,1));margin-left:-.045em;white-space:nowrap}
-.end .mail{align-self:flex-start;font-family:var(--latin);font-weight:300;letter-spacing:-.065em;font-size:calc(min(7.7vw,16vh)/var(--tz,1));font-size:calc(min(7.7vw,16svh)/var(--tz,1));line-height:1.05;margin-left:-.04em;white-space:nowrap}
+.end .big{font-weight:700;letter-spacing:-.06em;line-height:1.05;font-size:calc(min(8.1vw,17*var(--sv))/var(--tz,1));margin-left:-.045em;white-space:nowrap}
+.end .mail{align-self:flex-start;font-family:var(--latin);font-weight:300;letter-spacing:-.065em;font-size:calc(min(7.7vw,16*var(--sv))/var(--tz,1));line-height:1.05;margin-left:-.04em;white-space:nowrap}
 .end nav{text-wrap:balance;margin:0 -26px -4px 0;font-size:17px;font-weight:600;letter-spacing:-.02em}
 .end nav a{display:inline-block;vertical-align:top;margin:0 26px 4px 0;padding:6px 0}
 .end nav .m-only{display:none}
@@ -180,10 +184,10 @@ summary.line::after{transform:rotate(135deg);margin-top:-7px}
 .end>a:focus-visible::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #0a0a0a}
 
 /* 영어는 글자 수가 달라 크기만 따로 잡는다 */
-:lang(en) .end .big{font-size:calc(min(6.7vw,15vh)/var(--tz,1));font-size:calc(min(6.7vw,15svh)/var(--tz,1));letter-spacing:-.045em;word-spacing:.06em}
+:lang(en) .end .big{font-size:calc(min(6.7vw,15*var(--sv))/var(--tz,1));letter-spacing:-.045em;word-spacing:.06em}
 :lang(en) .line b,:lang(en) .get .os{letter-spacing:-.045em;word-spacing:.05em}
-:lang(en) .line b{font-size:calc(min(4.9vw,12vh)/var(--tz,1));font-size:calc(min(4.9vw,12svh)/var(--tz,1))}
-:lang(en) .help .line b{font-size:calc(min(3.9vw,8.6vh)/var(--tz,1));font-size:calc(min(3.9vw,8.6svh)/var(--tz,1))}
+:lang(en) .line b{font-size:calc(min(4.9vw,12*var(--sv))/var(--tz,1))}
+:lang(en) .help .line b{font-size:calc(min(3.9vw,8.6*var(--sv))/var(--tz,1))}
 :lang(en) .tools .line .fact{letter-spacing:-.015em}
 :lang(en) .qa summary,:lang(en) .get .f a,:lang(en) .fold .sf :is(.sf-title,.sf-result,.sf-btn){letter-spacing:-.03em;word-spacing:.04em}
 :lang(en) .fact,:lang(en) .hd,:lang(en) .more,:lang(en) .end nav,:lang(en) .end .about,:lang(en) .legal,:lang(en) .fine,:lang(en) .foot-bottom,:lang(en) .faq-a{letter-spacing:-.01em;word-spacing:.05em}

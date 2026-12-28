@@ -98,10 +98,19 @@
     });
   };
   const EASE = 'cubic-bezier(.2,.8,.2,1)';
+  // 창을 모르는 사파리(15.3까지)에서는 같은 상자를 그 자리에서 펼치고 접는다
+  const known = (box) => {
+    if (!box || box.showModal) return box;
+    const turn = (on) => { box.open = on; box.toggleAttribute('open', on); };
+    box.classList.add('flat');
+    box.showModal = () => turn(true);
+    box.close = () => { turn(false); box.dispatchEvent(new Event('close')); };
+    return box;
+  };
 
   /* ── 몽글의 편지 두 통. 첫 편지는 책상 위에 놓인 자리에서 커진다 ── */
-  const mail = $('.mailbox');
-  if (mail && mail.showModal) {
+  const mail = known($('.mailbox'));
+  if (mail) {
     const first = $('article', mail), spot = $('#mongle .hot');
     sheet(mail, $$('[data-letters]'), 'article,.x,.came,.note', () => {
       if (stopped || still.matches) return [];
@@ -112,8 +121,8 @@
   }
 
   /* ── 노야의 홍보 밑그림. 넣은 사진 한 장이 카드 석 장과 시안으로 날아가 붙고, 문장이 그 아래 나타난다 ── */
-  const drafts = $('.drafts');
-  if (drafts && drafts.showModal) {
+  const drafts = known($('.drafts'));
+  if (drafts) {
     const clip = $('video', drafts), key = $('.pause', drafts), photo = $('.give img', drafts), made = $$('.cards img,.clip', drafts);
     const play = (on) => {
       key.classList.toggle('held', !on); key.setAttribute('aria-label', on ? key.dataset.stop : key.dataset.play);

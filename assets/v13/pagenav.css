@@ -45,7 +45,7 @@ html.watching .pnav{visibility:hidden}
   .huge .study .head .seg button:not(.pause){font-size:calc(17px*1.45/var(--tz))}
   .huge .crew .seg button:not(.pause){font-size:calc(min(4.4vw,28px)*1.3/var(--tz))}
 }
-@media (max-width:1000px) and (orientation:landscape){.big .end .big{font-size:calc(6.7vw/var(--tz))}.big .end .mail{font-size:calc(min(7.7vw,16vh)/var(--tz));font-size:calc(min(7.7vw,16svh)/var(--tz))}.big :is(.nw,.cta,.go),.big .line b,.big .end nav a,.big .hd h2{white-space:normal}.big main .line{height:auto!important;padding-top:10px;padding-bottom:10px}.big main .line b{min-width:0;padding-right:20px}.big .top nav{font-size:calc(14px*1.14/var(--tz))}.big .top .logo{flex:none}}
+@media (max-width:1000px) and (orientation:landscape){.big .end .big{font-size:calc(6.7vw/var(--tz))}.big .end .mail{font-size:calc(min(7.7vw,16*var(--sv))/var(--tz))}.big :is(.nw,.cta,.go),.big .line b,.big .end nav a,.big .hd h2{white-space:normal}.big main .line{height:auto!important;padding-top:10px;padding-bottom:10px}.big main .line b{min-width:0;padding-right:20px}.big .top nav{font-size:calc(14px*1.14/var(--tz))}.big .top .logo{flex:none}}
 /* 넓은 화면에서는 작은 글씨도 화면을 따라 자란다 */
 @media (min-width:1700px){
   :root{--nav:clamp(52px,3.1vw,76px)}

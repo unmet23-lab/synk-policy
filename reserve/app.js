@@ -859,7 +859,9 @@
   /** 묻는 동안(솔리오 칸 하나가 첫 화면을 다 쓰는 동안)이면 html에 g-ask를 단다. 넓은 화면의 위 줄 언어 단추가 검은 칸 위에서 흰색이 된다. */
   function syncAsk() {
     const tri = $('.tri');
-    document.documentElement.classList.toggle('g-ask', Boolean(tri && tri.classList.contains('g') && !tri.dataset.pick));
+    const asking = Boolean(tri && tri.classList.contains('g') && !tri.dataset.pick);
+    document.documentElement.classList.toggle('g-ask', asking);
+    if (!asking) fitNames(); // 묻는 동안 두 앱 칸은 숨어 있어 이름 폭이 0이다. 그사이 글꼴이 오거나 언어가 바뀌었을 수 있어, 칸이 나타날 때 잰다(12-28)
   }
 
   /** 차례가 바뀔 때 화면을 잇는다(reserve.css .vt). kind는 done(추천) · again(다시 묻기) · skip(질문 없이 보기).
@@ -1086,10 +1088,12 @@
    *  두 칸 판에서 재지 않아 WORLD 그림이 칸 아래에만 붙고 두 배우와 조명이 글 뒤로 들어갔다(12-07 qa31).
    *  reserve.css가 WORLD 두 배우와 몽글 간판을 이 아래에 놓는다(좁은 칸에서도 글이 그림의 주인공을 덮지 않게). 표(.pn-pick)는 칸 위끝에 따로 붙어 빼고 잰다. */
   /** 칸 이름(.pn-in b)이 꺾쇠까지 한 줄에 들어갈 글자 크기를 CSS가 고르도록, 이름 폭이 글자 크기의 몇 배인지 재서 --fit에 둔다.
-   * 이름표나 화면 언어가 바뀌거나 글꼴을 받은 뒤에 다시 잰다(재기 전에는 CSS가 옛 이름 SYNK WORLD의 6.6을 쓴다). */
-  function fitNames() {
+   * 이름표나 화면 언어가 바뀌거나 숨어 있던 칸이 나타날 때 재고, 그 이름의 글꼴이 온 뒤에 한 번 더 잰다(재기 전에는 CSS가 옛 이름 SYNK WORLD의 6.6을 쓴다).
+   * 한 번 더 재지 않으면 대신 쓰던 글꼴의 폭이 남아 이름이 두 줄로 꺾인다. document.fonts.ready는 글을 그리기 전이면 곧바로 끝나 늦은 글꼴을 기다려 주지 않는다(12-28). */
+  function fitNames(got) {
     $$('.pn-in b').forEach(b => {
-      const size = parseFloat(getComputedStyle(b).fontSize);
+      const c = getComputedStyle(b), size = parseFloat(c.fontSize);
+      if (!got && document.fonts && document.fonts.load) document.fonts.load(`${c.fontWeight} 16px ${c.fontFamily}`, b.textContent).then(() => fitNames(true), () => {});
       if (!size) return;
       const s = b.style, ws = s.whiteSpace, w = s.width;
       s.whiteSpace = 'nowrap';
@@ -1104,9 +1108,12 @@
   function watchTextBottom() {
     const panels = $$('.tri > .pn-w, .tri > .pn-m');
     if (!panels.length || typeof ResizeObserver !== 'function') return;
-    let raf = 0;
+    let raf = 0, wide = 0;
     const measure = () => {
       raf = 0;
+      // 휴대폰을 돌려 칸 폭이 바뀌면 이름부터 다시 잰다. 폭 480px부터는 이름을 간판 앞에서 꺾어 재므로, 그 값이 남으면 세웠을 때 두 줄로 꺾인다(12-28).
+      const now = panels.reduce((sum, p) => sum + p.clientWidth, 0);
+      if (now !== wide) { wide = now; fitNames(true); }
       for (const p of panels) {
         const top = p.getBoundingClientRect().top;
         let b = 0;
@@ -1424,6 +1431,8 @@
     // 추천으로 이미 골라진 칸을 사람이 다시 누르면 값이 같아 input · change가 나지 않는다. 누른 것만으로 사람이 고른 것으로 친다(검수 GB2).
     const apps = $('.rs-apps');
     if (apps) apps.addEventListener('click', e => { const l = e.target && e.target.closest && e.target.closest('.rs-app'); if (l) appPick($('input', l)); });
+    // 이 스크립트가 늦게 와도 그 전에 누른 앱은 사람이 고른 것이다. index.html의 머리가 폼의 앱과 소개의 「이 앱 소식 받기」를 누른 것만 적어 두므로 새로고침이 되살린 고름과 섞이지 않는다(12-28).
+    if (apps && apps.dataset.picked) state.userPicked = true;
     $('#share').addEventListener('click', share);
     $('#again').addEventListener('click', again);
     $$('[data-pick]').forEach(a => a.addEventListener('click', pickFromPanel));
@@ -1433,11 +1442,10 @@
     measureBoxes();
     watchPanels();
     watchTextBottom();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames, () => {});
     tourWorld();
     walkMongle();
     guideStart();
-    const want = PAGE === 'main' && wantedApp(location.search);
+    const want = PAGE === 'main' && !state.userPicked && wantedApp(location.search);
     if (want) { state.userPicked = true; enter('form', want); $('#signup').scrollIntoView({ block: 'start' }); formFocus(false).focus({ preventScroll: true }); }
     // 발의 큰 synk는 홈 v12처럼 칸이 20% 넘게 보일 때 아래에서 올라온다(그 전에는 숨겨, 폼 아래로 「k」 기둥만 검은 네모로 걸려 보이지 않게 — 12-07 맹검).
     const mark = $('.rs-mark');

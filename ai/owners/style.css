@@ -88,10 +88,11 @@ button, input, select, textarea { font: inherit; letter-spacing: inherit; color:
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
+  /* iOS 15는 맨 밑 겹에도 합치는 법을 걸어 사진을 통째로 지운다. 밑 겹은 그냥 얹도록 겹마다 적고, 가림이 한 겹인 휴대폰에서는 되돌린다(12-28) */
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30%), linear-gradient(to bottom, transparent 0, #000 14%, #000 44%, transparent 72%);
-  -webkit-mask-composite: source-in;
+  -webkit-mask-composite: source-in, source-over;
   mask-image: linear-gradient(to right, transparent 0, #000 30%), linear-gradient(to bottom, transparent 0, #000 14%, #000 44%, transparent 72%);
-  mask-composite: intersect;
+  mask-composite: intersect, add;
 }
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 28px var(--pad); max-width: 1340px; margin: 0 auto; }
 .brand-link { display: inline-flex; align-items: center; min-height: 44px; }
@@ -285,7 +286,7 @@ input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (max-width: 760px) {
   .site-header { position: absolute; left: 0; right: 0; top: 0; z-index: 2; padding: 14px var(--pad); background: linear-gradient(to bottom, rgba(10, 10, 10, .78), rgba(10, 10, 10, 0)); }
   .brand-link img { height: 22px; }
-  .intro-photo { position: relative; top: 0; z-index: 0; width: 100%; height: auto; aspect-ratio: 16 / 11; object-position: 82% 40%; -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
+  .intro-photo { position: relative; top: 0; z-index: 0; width: 100%; height: auto; aspect-ratio: 16 / 11; object-position: 82% 40%; -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); -webkit-mask-composite: source-over; mask-composite: add; }
   .intro-body { margin-top: -28px; padding-top: 0; padding-bottom: 26px; position: relative; }
   .eyebrow { margin-bottom: 12px; font-size: 12px; }
   .intro h1 { font-size: clamp(31px, 8.6vw, 40px); line-height: 1.16; }

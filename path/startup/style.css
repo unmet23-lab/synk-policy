@@ -818,6 +818,7 @@ html, body { background: #0a0a0a; color: #ffffff; }
 .brand-logo-svg { display: block; height: 20px; width: auto; }
 .brand-lockup .kicker,
 .brand-lockup .brand-badge {
+  white-space: nowrap; /* iOS 15는 이 글자의 폭을 조금 모자라게 잡아 PATH를 두 줄로 꺾는다 */
   font-family: 'SYNK Latin', 'InterTight', sans-serif;
   font-weight: 600;
   font-size: 12px;
