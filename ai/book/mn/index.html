@@ -80,8 +80,59 @@
 }
 </script>
 <link rel="preload" href="../fonts/InterTight-Variable.woff2?v=1dcfd7cf59" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../book.css?v=e3fe8bee3f">
-<script type="module" src="../book.mjs?v=ca3fe096d0"></script>
+<link rel="stylesheet" href="../book.css?v=60f1ca4a31">
+<script id="book-open-intent">
+// 주문 창을 불러오는 동안 마지막 열기 요청만 기억한다. 주문과 결제 누름은 받지 않는다.
+(() => {
+  const state = document.documentElement.dataset;
+  let opener, point, cancelled = false;
+  function cancel() {
+    opener?.removeAttribute('aria-busy');
+    opener = null;
+    point = null;
+    cancelled = true;
+  }
+  function remember(event) {
+    cancel();
+    if (event.defaultPrevented || state.ready === '1' || state.localeError === '1') return;
+    opener = event.target.closest?.('button[data-open-checkout]');
+    opener?.setAttribute('aria-busy', 'true');
+    if (opener && event.detail) point = { clientX: event.clientX, clientY: event.clientY };
+  }
+  function key(event) { if (event.key === 'Escape' || event.key === 'Tab') cancel(); }
+  function onVisibility() { if (document.visibilityState === 'hidden') cancel(); }
+  function unavailable(event) {
+    if (event.target?.id !== 'book-module') return;
+    document.dispatchEvent(new Event('book-ready'));
+    const offerReload = () => {
+      for (const button of document.querySelectorAll('button[data-open-checkout]')) {
+        button.textContent = 'Дахин ачаалах';
+        button.addEventListener('click', () => window.location.reload());
+      }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', offerReload, { once: true });
+    else offerReload();
+  }
+  window.addEventListener('error', unavailable, true);
+  document.addEventListener('click', remember);
+  document.addEventListener('keydown', key);
+  window.addEventListener('pagehide', cancel);
+  document.addEventListener('visibilitychange', onVisibility);
+  document.addEventListener('book-ready', (event) => {
+    if (event.detail) {
+      if (opener) event.detail.pending = { button: opener, point };
+      else if (cancelled) event.detail.pending = null;
+    }
+    cancel();
+    window.removeEventListener('error', unavailable, true);
+    document.removeEventListener('click', remember);
+    document.removeEventListener('keydown', key);
+    window.removeEventListener('pagehide', cancel);
+    document.removeEventListener('visibilitychange', onVisibility);
+  }, { once: true });
+})();
+</script>
+<script type="module" src="../book.mjs?v=ca98b7ec8c" id="book-module"></script>
 </head>
 <body data-locale="mn">
 <a class="skip" href="#main">Гол агуулга руу алгасах</a>

@@ -179,6 +179,62 @@ export function preserveLocalApiOnLangLinks(doc, { search = '', hostname = '' } 
   return n;
 }
 
+// 준비 중 누른 단추가 있으면 창만 연다. click을 재생하거나 주문서를 제출하지 않는다.
+export function takeCheckoutOpener(doc) {
+  const direct = new URLSearchParams(doc.defaultView?.location?.search).get('open') === 'checkout';
+  const detail = { pending: direct ? {} : null };
+  doc.dispatchEvent?.(new CustomEvent('book-ready', { detail }));
+  return detail.pending;
+}
+
+// 같은 자리에 새로 나타난 요금제나, 닫은 창 밑의 구매 단추로 두 번째 누름이 새지 않게 한다.
+// 누른 채로 시간이나 거리 경계를 넘어도 손을 떼는 것까지 한 동작이다.
+export function guardCheckoutOpening(doc, now = () => performance.now()) {
+  let point, blocked = false;
+  const guard = (event) => {
+    const click = event.type === 'click';
+    if (event.button > 0 || (click && !event.detail)) return;
+    if (event.type === 'pointerdown') blocked = false;
+    if (!blocked) {
+      if (!point) return;
+      if (now() >= point.until || Math.hypot(point.x - event.clientX, point.y - event.clientY) >= 28) {
+        point = null;
+        return;
+      }
+      const onSheet = !!event.target.closest?.('#checkout, [data-close-checkout]');
+      if (onSheet === point.closing) return;
+    }
+    blocked = !click;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  // click만 거르면 먼저 일어난 mousedown이 초점을 다른 상품으로 옮긴다.
+  for (const kind of ['pointerdown', 'mousedown', 'click']) doc.addEventListener(kind, guard, true);
+  doc.addEventListener('pointercancel', () => { blocked = false; }, true);
+  doc.addEventListener('keydown', () => { point = null; }, true);
+  return (press, closing = false) => {
+    blocked = false;
+    point = press && { x: press.clientX, y: press.clientY, until: now() + 600, closing };
+  };
+}
+
+// 주문서와 언어판 오류 안내에서 같은 순서로 키보드를 쓴다.
+function bindCheckoutKeys(doc, sheet, close) {
+  doc.addEventListener('keydown', (e) => {
+    if (!sheet || doc.documentElement.dataset.sheet !== '1' || e.defaultPrevented) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
+    const controls = [...sheet.querySelectorAll('button,[href],input,select,textarea,[tabindex]')]
+      .filter(el => el.tabIndex >= 0 && !el.disabled && !el.closest('[hidden],[inert]') && el.getClientRects().length);
+    if (!controls.length) return;
+    const i = controls.indexOf(doc.activeElement);
+    const next = i < 0 ? (e.shiftKey ? controls.length - 1 : 0)
+      : (i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length;
+    e.preventDefault();
+    controls[next].focus();
+  });
+}
+
 /* ---------- 언어판 문구 묶음을 못 불러왔을 때 ---------- */
 /** 언어판(en · mn) 문구 묶음 적재 실패 안내 — 문구 파일을 못 불렀으니 여기 고정해 둔다. */
 export const LOCALE_LOAD_FAIL = Object.freeze({
@@ -218,11 +274,28 @@ export function lockLocaleLoadFailure(lang, doc = globalThis.document, reload = 
     reloadBtn.addEventListener('click', (e) => { e.preventDefault(); reload(); });
   }
   // 시트 열기 · 닫기 최소 동작(안내를 볼 수 있게)
-  const open = () => { if (!sheet) return; html.dataset.sheet = '1'; sheet.inert = false; sheet.removeAttribute('inert'); reloadBtn?.focus?.({ preventScroll: true }); };
-  const close = () => { if (!sheet || html.dataset.sheet !== '1') return; html.dataset.sheet = '0'; sheet.inert = true; sheet.setAttribute('inert', ''); };
-  for (const b of doc.querySelectorAll('[data-open-checkout]')) b.addEventListener('click', (e) => { e.preventDefault(); open(); });
+  let opener;
+  const protect = guardCheckoutOpening(doc);
+  const open = (button, press) => {
+    if (!sheet) return;
+    opener = button;
+    protect(press);
+    html.dataset.sheet = '1'; sheet.inert = false; sheet.removeAttribute('inert');
+    const body = doc.querySelector('[data-qa=sheet-body]');
+    if (body && alertBox) body.scrollTop += alertBox.getBoundingClientRect().top - body.getBoundingClientRect().top - 16;
+    reloadBtn?.focus?.({ preventScroll: true });
+  };
+  const close = (event) => {
+    if (!sheet || html.dataset.sheet !== '1') return;
+    protect(event?.detail ? event : null, true);
+    html.dataset.sheet = '0'; sheet.inert = true; sheet.setAttribute('inert', '');
+    opener?.focus?.({ preventScroll: true });
+  };
+  for (const b of doc.querySelectorAll('[data-open-checkout]')) b.addEventListener('click', (e) => { e.preventDefault(); open(b, e.detail ? e : null); });
   for (const b of doc.querySelectorAll('[data-close-checkout]')) b.addEventListener('click', close);
-  doc.addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.dataset.sheet === '1') { e.preventDefault(); close(); } });
+  bindCheckoutKeys(doc, sheet, close);
+  const earlyOpener = takeCheckoutOpener(doc);
+  if (earlyOpener) open(earlyOpener.button, earlyOpener.point);
   return { lang: msg === LOCALE_LOAD_FAIL[lang] ? lang : 'en', text: msg.text, reload: msg.reload };
 }
 
@@ -767,40 +840,32 @@ function boot() {
   }
 
   /* --- 시트 열고 닫기 --- */
-  const focusables = () => $$('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])', sheet).filter((el) => !el.disabled && !el.closest('[hidden]') && el.offsetParent !== null);
   let openedAt = 0;
-  /** 구매 단추를 두 번 누르면 두 번째 누름이 바탕이나 닫기, 결제 단추에 떨어진다. 연 뒤 0.6초는 넘긴다. */
+  /** 주문 제출은 창을 연 뒤 0.6초가 지난 뒤에 받는다. */
   const justOpened = () => Date.now() - openedAt < 600;
-  function open() {
+  const protect = guardCheckoutOpening(document);
+  function open(opener = earlyOpener?.button, press = earlyOpener?.point) {
     if (html.dataset.sheet === '1') return;
     openedAt = Date.now();
-    lastFocus = document.activeElement;
+    protect(press);
+    lastFocus = opener || document.activeElement;
     html.dataset.sheet = '1';
     sheet.inert = false;
     sheet.removeAttribute('inert');
     requestAnimationFrame(() => (!result.hidden ? result : locked && !retryBtn.hidden ? retryBtn : $('[data-qa=opt][aria-pressed=true]') || $('[data-qa=sheet-x]')).focus({ preventScroll: true }));
   }
-  function close() {
+  function close(event) {
     // 결제 · 확인 중에는 닫지 않는다(영수증이나 확인 경고가 닫힌 시트 안에 묻히지 않게)
     if (html.dataset.sheet !== '1' || busy) return;
+    protect(event?.detail ? event : null, true);
     html.dataset.sheet = '0';
     sheet.inert = true;
     sheet.setAttribute('inert', '');
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
-  $$('[data-open-checkout]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(); }));
-  $$('[data-close-checkout]').forEach((b) => b.addEventListener('click', () => { if (!justOpened()) close(); }));
-  document.addEventListener('keydown', (e) => {
-    if (html.dataset.sheet !== '1') return;
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-    if (e.key === 'Tab') {
-      const f = focusables();
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !sheet.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && (document.activeElement === last || !sheet.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
-    }
-  });
+  $$('[data-open-checkout]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(b, e.detail ? e : null); }));
+  $$('[data-close-checkout]').forEach((b) => b.addEventListener('click', close));
+  bindCheckoutKeys(document, sheet, close);
 
   /* --- 입력 --- */
   form.addEventListener('click', (e) => {
@@ -969,7 +1034,7 @@ function boot() {
     paint();
   });
 
-  const q = new URLSearchParams(entrySearch);
+  const earlyOpener = takeCheckoutOpener(document);
   if (resume) {
     // 복귀 주소의 rt(영수증 열쇠)는 도착 즉시 주소창에서 지운다 — 값은 entrySearch로 들고 간다
     scrubUrl(['rt']);
@@ -982,7 +1047,7 @@ function boot() {
     lockForm(pendingConfirm);
     setBusy(true, UI.busyLive);
     retryPendingConfirm(deps, pendingConfirm).then((out) => { setBusy(false); render(out); });
-  } else if (!receiptOnly && q.get('open') === 'checkout') {
+  } else if (!receiptOnly && earlyOpener) {
     open();
   }
   html.dataset.ready = '1';
