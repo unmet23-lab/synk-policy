@@ -11501,7 +11501,10 @@ var DOC_CHECKS = Object.freeze({
   "wku-lang-grad": GRAD,
   "wku-lang-transcript": TRANSCRIPT_LAST,
   "jj-ug-grad": GRAD,
-  "jj-ug-transcript": TRANSCRIPT_HS
+  "jj-ug-transcript": TRANSCRIPT_HS,
+  "khu-lang-grad": GRAD,
+  "sejong-ug-grad": GRAD,
+  "sejong-ug-transcript": TRANSCRIPT_HS
 });
 var docCheckItems = (docId) => Object.hasOwn(DOC_CHECKS, docId) ? DOC_CHECKS[docId] : null;
 var docCheckKind = (docId) => docId.endsWith("-transcript") ? "transcript" : "grad";
@@ -17780,8 +17783,8 @@ var WORDS = `
 성균관대학교: сонгюнгван, сонкюнкван, сунгкюнкван, skku=
 부산대학교: пусаны их сургууль, пусаны үндэсний, бусаны их сургууль, пусан их сургууль
 인하대학교: инха
-경희대학교: кёнхи, кёнгхи, кюнхи, kyung hee
-세종대학교: сэжун, сэжон, sejong
+경희대: кёнхи, кёнгхи, кюнхи, kyung hee, kyunghee
+세종대: сэжун, сэжон, sejong
 중앙대학교: чунан, жунанг, chungang
 동국대학교: донгук, донгүг
 건국대학교: конкук, гонгук, конгук
@@ -18469,7 +18472,7 @@ function close(t2, b) {
   }
   return true;
 }
-var OTHERS = `가천 가톨릭 강남 강릉 강릉원주 강원 건국 건양 경기 경남 경동 경민 경복 경북 경상 경성 경운 경인 경일 경희 계명 계원 고려 고신 공주 광운 광주 구미 국민 군산 군장 극동 금강 금오 기전 김천 나사렛 남부 남서울 단국 대구 대동 대림 대원 대전 대진 덕성 동국 동덕 동명 동서 동서울 동신 동아 동양 동원 동의 루터 마산 명지 목원 목포 문경 배재 백석 백제 부경 부산 부천 비전 삼육 상명 상지 서강 서경 서영 서울 서원 서정 선문 성결 성공회 성균관 성신 세경 세명 세종 세한 송원 수성 수원 숙명 순천 순천향 숭실 신구 신라 신성 신한 아주 안동 안산 안양 여주 연성 연세 영남 영산 영진 예원 오산 용인 우석 우송 울산 위덕 유원 유한 을지 이화 인덕 인제 인천 인하 장신 장안 재능 전남 전주비전 정화 제주 조선 중부 중앙 중원 창신 창원 청강 청암 청운 청주 초당 총신 춘천 충남 충북 충청 평택 포항 한경 한국외국어 한남 한동 한라 한림 한밭 한서 한성 한세 한신 한양 협성 호남 호서 호원 홍익 화성`;
+var OTHERS = `가천 가톨릭 강남 강릉 강릉원주 강원 건국 건양 경기 경남 경동 경민 경복 경북 경상 경성 경운 경인 경일 계명 계원 고려 고신 공주 광운 광주 구미 국민 군산 군장 극동 금강 금오 기전 김천 나사렛 남부 남서울 단국 대구 대동 대림 대원 대전 대진 덕성 동국 동덕 동명 동서 동서울 동신 동아 동양 동원 동의 루터 마산 명지 목원 목포 문경 배재 백석 백제 부경 부산 부천 비전 삼육 상명 상지 서강 서경 서영 서울 서원 서정 선문 성결 성공회 성균관 성신 세경 세명 세한 송원 수성 수원 숙명 순천 순천향 숭실 신구 신라 신성 신한 아주 안동 안산 안양 여주 연성 연세 영남 영산 영진 예원 오산 용인 우석 우송 울산 위덕 유원 유한 을지 이화 인덕 인제 인천 인하 장신 장안 재능 전남 전주비전 정화 제주 조선 중부 중앙 중원 창신 창원 청강 청암 청운 청주 초당 총신 춘천 충남 충북 충청 평택 포항 한경 한국외국어 한남 한동 한라 한림 한밭 한서 한성 한세 한신 한양 협성 호남 호서 호원 홍익 화성`;
 var FIRST = "k k n t t r m p p s s  j j j k t p h".split(" ");
 var MID = "a e ya ye u e yu ye u ua ue ue yu u uu ue ui yu u ui i".split(" ");
 var LAST = " k k k n n n t r k m r r r p r m p p t t n j j k t p t".split(" ");
@@ -18620,7 +18623,7 @@ function fromMongolian(text2) {
     return /^(?:ih|ded)$/.test(a) && /^surg|^sur(?:in|d|as)?$/.test(c) ? 2 : a === "ih" && c === "ded" && /^surg/.test(d) ? 3 : /^(?:is(?:in|d|t|es)?|ihsurg.*|uniuers.*|uniu|kul[aei]j.*|kul[aei]dj.*|cul+eg.*)$/.test(a) ? 1 : 0;
   };
   const elsewhere = (i) => {
-    const word = find(i, true), ours = /^(?:전북대|전주대|원광대)$/.test(word?.ko || "");
+    const word = find(i, true), ours = /^(?:전북대|전주대|원광대|경희대|세종대)$/.test(word?.ko || "");
     if (STATE.test(tk[i].b) || numeral(tk[i].b) || word && !ours && !PLACE.test(word.ko) && exact3(word, i) && (!word.verb && word.words[0].b.length > 2 || !otherName(tk[i].b))) return 0;
     let joined = "", bare2 = !word;
     for (let n = 1; n < 4 && tk[i + n - 1]?.word; n++) {
@@ -18756,6 +18759,10 @@ function fromMongolian(text2) {
       push("해야 해요");
       continue;
     }
+    if (/^khu(?:iin|giin|in|d|t|gaas|aas|ees|ruu)?$/i.test(x.t)) {
+      push("경희대");
+      continue;
+    }
     const chung = x.t.match(/^(?:ч[уү]нг?|chung?)(б[уү][кг]|bu[kg]|нам|nam)|^cheongju/i);
     if (chung) {
       push(!chung[1] ? "청주대학교" : /^[бb]/i.test(chung[1]) ? "충북대학교" : "충남대학교");
@@ -18837,7 +18844,7 @@ function number2(tk, i, out, find) {
         break;
       }
       const e = find(j);
-      if (!e || !(/^(?:전북대|전주대|원광대|학부|대학교|학교|어학당|한국어|과정|대학원.*)$/.test(e.ko) || /^angi/.test(tk[j].b))) break;
+      if (!e || !(/^(?:전북대|전주대|원광대|경희대|세종대|학부|대학교|학교|어학당|한국어|과정|대학원.*)$/.test(e.ko) || /^angi/.test(tk[j].b))) break;
       j += e.words.length - 1;
     }
     const months = !intake && !ord && !/^(?:sard|saras|sari?nd)/.test(b) && (/^(?:bul|ungur|hur|dutur|umnu|dara|bain|baig|uda|hu|sur|hi)/.test(w2) || b === "sar" && !/^\d/.test(tk[i + k + 1]?.t || ""));
@@ -18947,8 +18954,8 @@ var W = {
   // 글의 주제가 물음의 주제일 때, 서류에서 같을 때, 첫 답이 넘어야 할 점수, 첫 답에 견준 나머지 답의 문턱, 고른 과정의 줄에 남겨 주는 문턱
 };
 var MONTH = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
-var UNI_KO = "서울|서울예|서울예술|한국예술종합|서울시립|시립|서울과학기술|서울과기|서울교육|서울교|서울여자|서울여|남서울|고려|연세|성균관|한양|경희|중앙|이화여자|이화여|서강|건국|동국|홍익|국민|숭실|세종|단국|가천|가톨릭|광운|명지|상명|삼육|서경|한성|성신여자|성신여|덕성여자|덕성여|동덕여자|동덕여|숙명여자|숙명여|한국외국어|한국외|부산외국어|부산외|인하|아주|인천|경기|안양|평택|한경|강남|용인|수원|성결|협성|신한|한신|대진|차의과학|을지|강원|강릉원주|한림|상지|한라|경동|충남|충북|공주|한밭|대전|한남|배재|목원|우송|건양|중부|청주|서원|극동|유원|중원|호서|순천향|선문|백석|나사렛|한서|한국교통|교통|한국교원|교원|부산|부경|동아|동의|동서|신라|고신|동명|경성|한국해양|해양|경남|경상국립|창원|인제|가야|영산|울산|경북|대구|대구가톨릭|대구한의|계명|영남|안동|금오공과|금오공|동양|위덕|경일|경운|김천|경주|전남|광주|광주여자|광주여|조선|호남|남부|동신|초당|세한|순천|목포|여수|군산|우석|호원|예원예술|한일장신|예수|군장|제주|한국체육|한체|한국항공|항공|한국공학|한국기술교육|유한|부천|안산|영진전문";
-var UNI_EN = "seoul|korea|yonsei|hanyang|sogang|ewha|konkuk|sungkyunkwan|inha|ajou|dongguk|hongik|kookmin|kyungpook|gyeongbuk|chonnam|jeonnam|chungnam|chungbuk|sunmoon|woosuk|woosong|keimyung|yeungnam|busan|pusan|pukyong|kyung ?hee|chung-?ang|hankuk|sejong|soongsil|gachon|kangwon|gangwon|jeju|incheon|ulsan|daegu|daejeon|gwangju|dong-?a|dankook|hallym|sookmyung|sangmyung|myongji|kwangwoon|sahmyook|catholic|changwon|chosun|honam|hannam|pai ?chai|kunsan|gunsan|mokpo|howon|gyeongsang|hansung|seokyeong|sungshin|duksung|dongduk|sunchon|soonchunhyang|kyonggi|suwon|yongin|andong|kongju|hanbat|hanshin|hoseo|baekseok";
+var UNI_KO = "서울|서울예|서울예술|한국예술종합|서울시립|시립|서울과학기술|서울과기|서울교육|서울교|서울여자|서울여|남서울|고려|연세|성균관|한양|중앙|이화여자|이화여|서강|건국|동국|홍익|국민|숭실|단국|가천|가톨릭|광운|명지|상명|삼육|서경|한성|성신여자|성신여|덕성여자|덕성여|동덕여자|동덕여|숙명여자|숙명여|한국외국어|한국외|부산외국어|부산외|인하|아주|인천|경기|안양|평택|한경|강남|용인|수원|성결|협성|신한|한신|대진|차의과학|을지|강원|강릉원주|한림|상지|한라|경동|충남|충북|공주|한밭|대전|한남|배재|목원|우송|건양|중부|청주|서원|극동|유원|중원|호서|순천향|선문|백석|나사렛|한서|한국교통|교통|한국교원|교원|부산|부경|동아|동의|동서|신라|고신|동명|경성|한국해양|해양|경남|경상국립|창원|인제|가야|영산|울산|경북|대구|대구가톨릭|대구한의|계명|영남|안동|금오공과|금오공|동양|위덕|경일|경운|김천|경주|전남|광주|광주여자|광주여|조선|호남|남부|동신|초당|세한|순천|목포|여수|군산|우석|호원|예원예술|한일장신|예수|군장|제주|한국체육|한체|한국항공|항공|한국공학|한국기술교육|유한|부천|안산|영진전문";
+var UNI_EN = "seoul|korea|yonsei|hanyang|sogang|ewha|konkuk|sungkyunkwan|inha|ajou|dongguk|hongik|kookmin|kyungpook|gyeongbuk|chonnam|jeonnam|chungnam|chungbuk|sunmoon|woosuk|woosong|keimyung|yeungnam|busan|pusan|pukyong|chung-?ang|hankuk|soongsil|gachon|kangwon|gangwon|jeju|incheon|ulsan|daegu|daejeon|gwangju|dong-?a|dankook|hallym|sookmyung|sangmyung|myongji|kwangwoon|sahmyook|catholic|changwon|chosun|honam|hannam|pai ?chai|kunsan|gunsan|mokpo|howon|gyeongsang|hansung|seokyeong|sungshin|duksung|dongduk|sunchon|soonchunhyang|kyonggi|suwon|yongin|andong|kongju|hanbat|hanshin|hoseo|baekseok";
 var unless = (re, change) => [/^[^]+$/, (s) => re.test(s) ? s : change(s)];
 var within = (other, change) => (s) => {
   const own = other.test(s) ? s.match(/^[^.?!]*/)[0] : s;
@@ -19098,7 +19105,7 @@ var KO = {
   verb: /^(뭐(야|임|니|냐|지|죠|에요)|뭔가|뭔데|내는|가져|가지고|챙겨|챙기|들고|하는|하고|해서|되는|되요|됩|될|보는|보고(?!서)|인가|이에|예요|이예|에요|입니|합니|에서|으로|까지|부터|가고|가서|가도|와도|그래|그러|걸려|걸리|걸릴|기다려|기다리|기다릴|알려|알고|알아|싶|가요|가야|가면|가나|가려|가는|가서|하나요|하려|하러|해야|해도|해요|했|할까|될까|되나|되면|돼|있어|있나|있는|있을|있다|써야|써도|쓰나|주세요|주나|주는|준다|줘|궁금|부탁|가능|언제|며칠|몇|얼마|어디|어떤|어떻|나와|나오|나온|나올|나서|받|봐|보나|보려|볼|보낼|보내|내야|내나|내려|내면|내도|내요|낼|만들|만드|끝나|바꾸|바꿀|바꿔|바뀌|맞는|맞나|올라가|들어가|들어갈|들어갔|살다|살고|떼|때면|뗀|넣|괜찮|모르|것|이내)/,
   soft: /^앱$|^붙음$|^처음$|^\d급$|^(신청|접수|확인|제출|발급|취소|시작|조회|준비|필요|사용|문의|등록|지원|방문|신고)(?=$|하|해|받|되|돼|할|했)|^(한국|몽골|유학|유학생|학생|외국인|국내|학교|울란바토르|외국|해외)$/,
   syn: {
-    내는방법: ["온라인으로 접수", "접수 방법은", "온라인 원서", "우편이나 방문으로 내"],
+    내는방법: ["온라인으로 접수", "온라인으로 원서", "접수 방법은", "온라인 원서", "우편이나 방문"],
     학교위치: [/^학교: /],
     한국어: ["한국어", "TOPIK"],
     토픽: ["TOPIK"],
@@ -19179,7 +19186,7 @@ var KO = {
     사기: ["사기", "믿지", "보장할 수 없"]
   },
   // 대학 이름과 「말고」를 읽기 전에 바꿀 말
-  early: [...ANY_KO, onUni(OTHER_KO, OWN_KO, /지원(?!금)/, APPLY_KO, [[/합격\s*(여부|통보|통지(?!서)|소식|연락|발표)|(합격|붙었|붙은)(했)?(는지|지)(를|을)?/g, "결과"]]), [/학부모집/g, "학부 모집"], [/(접수|모집|원서)(를|은|는|이|가)?\s*(언제)?(부터)?\s*(시작|열리|열려|열렸|개시)[가-힣]*/g, "접수 언제부터예요"], [new RegExp("(?<!비자[^]*)((다시|또|재차)\\s*(지원|접수|원서\\s*접수)|재지원)(?![^]*비자)", "g"), "접수"], [new RegExp("(?<=[1-9]차)(에|로|도)?\\s*지원", "g"), " 접수"], [/(전북|전주|원광)\s?((?:의|한의|치|치의|약|수의|간호|공|공과|인문|사범|법|농|상|경상|경영|예술|체육|자연과학|사회과학|생활과학|농업생명과학|의과|한의과|치과|수의과)대)(?!학교)/g, "$1대 $2"], [/학부모(님)?\s*(입니다|이에요|예요|인데요?|이고요?|로서)/g, " "], [/학부모/g, "부모"], [/어학\s*(성적|점수|능력|자격|시험)/g, "한국어 $1"], [/수도권\s*(이|은|는)?\s*(아닌|아니|이외|외|밖|말고|빼고|제외)[가-힣]*/g, "비수도권"]],
+  early: [...ANY_KO, onUni(OTHER_KO, OWN_KO, /지원(?!금)/, APPLY_KO, [[/합격\s*(여부|통보|통지(?!서)|소식|연락|발표)|(합격|붙었|붙은)(했)?(는지|지)(를|을)?/g, "결과"]]), [/학부모집/g, "학부 모집"], [/(접수|모집|원서)(를|은|는|이|가)?\s*(언제)?(부터)?\s*(시작|열리|열려|열렸|개시)[가-힣]*/g, "접수 언제부터예요"], [new RegExp("(?<!비자[^]*)((다시|또|재차)\\s*(지원|접수|원서\\s*접수)|재지원)(?![^]*비자)", "g"), "접수"], [new RegExp("(?<=[1-9]차)(에|로|도)?\\s*지원", "g"), " 접수"], [/(전북|전주|원광|경희|세종)\s?((?:의|한의|치|치의|약|수의|간호|공|공과|인문|사범|법|농|상|경상|경영|예술|체육|자연과학|사회과학|생활과학|농업생명과학|의과|한의과|치과|수의과)대)(?!학교)/g, "$1대 $2"], [/학부모(님)?\s*(입니다|이에요|예요|인데요?|이고요?|로서)/g, " "], [/학부모/g, "부모"], [/어학\s*(성적|점수|능력|자격|시험)/g, "한국어 $1"], [/수도권\s*(이|은|는)?\s*(아닌|아니|이외|외|밖|말고|빼고|제외)[가-힣]*/g, "비수도권"]],
   phrase: [
     [/(주소|체류지|사는\s*곳)(를|을|이|가|지)?\s*(변경|바꾸|바꿨|바꿀|바뀌|바뀐|바뀔|옮기|옮겼|이전)[가-힣]*|이사(했|하|한|갔|간|가)[^?]{0,40}?신고|여권(번호)?(을|를|이|가)?\s*(새로|바꾸|바꿨|바뀌|바뀐|갱신|재발급|변경)[^?]{0,30}?신고/g, " 변경신고 "],
     [/아직(도)?\s*(원서\s*)?(지원|접수|신청)\s*(할\s?수|가능|돼|되)[^\s]*/g, " 접수 언제까지 "],
@@ -19303,7 +19310,7 @@ var KO = {
   retry: /다시|재지원|재도전|또\s/,
   selfUni: new RegExp("(?<![가-힣])(이\\s*(대학|학교)|여기)"),
   across: /(과정|대학|학교|곳|데|어학당)(은|이|가|도|들)?\s*(있|어디|뭐|몇)|어느\s*(과정|대학|학교|곳|쪽|데|어학당)|어떤\s*(과정|대학|학교)|어디가/,
-  uni: new RegExp(`(?:(?:${UNI_KO}|(?<![가-힣])(?:전북|전주|원광)(?!대|지역|지방|소재|시내|도내|근처)[가-힣]{1,6})\\s?대(?:학교?)?|(?<![가-힣])[고연이홍건외성]대)(?=$|[^가-힣]|은|는|이|가|을|를|에|의|도|만|과|와|랑|나|입학|어학|한국어|학부|신입|국제|기숙|등록|장학|원서|접수|합격|면접|서류|비자|전화|외국|대학원|석사|박사)|[가-힣]{2,}대학교|카이스트|포스텍|유니스트|지스트|한예종`, "g"),
+  uni: new RegExp(`(?:(?:${UNI_KO}|(?<![가-힣])(?:전북|전주|원광|경희|세종)(?!대|지역|지방|소재|시내|도내|근처|국제)[가-힣]{1,6})\\s?대(?:학교?)?|(?<![가-힣])[고연이홍건외성]대)(?=$|[^가-힣]|은|는|이|가|을|를|에|의|도|만|과|와|랑|나|입학|어학|한국어|학부|신입|국제|기숙|등록|장학|원서|접수|합격|면접|서류|비자|전화|외국|대학원|석사|박사)|[가-힣]{2,}대학교|카이스트|포스텍|유니스트|지스트|한예종`, "g"),
   notUni: /^(몽골|울란바토르)|^(한국|외국|해외|국립|사립|공립|지방|일반|전문|종합|명문|유명|거점|수도권|여자|년제|우리|저희|다른|같은|어느|어떤|무슨|모든|좋은|원하는|지원한|합격한|목표|희망|인증|우수|협약)+대학교?$/,
   place: /(인천|경기도?|부산|대구|대전|광주|울산|제주도?|강원도?|충청도?|경상도?)[가-힣]{0,2}\s*(있는\s*)?((국립|사립|좋은|유명한|4년제)\s*)?(대학(?!로)|어학당|학교)/,
   // 비자: 물은 비자가 D-2, D-4가 아닌가(code, otherVisa), 한국 안에서 하는 연장(extend)이나 변경(change)인가. 몽골 비자센터의 신규 신청(abroad)과 섞이면 안 된다
@@ -19817,7 +19824,7 @@ var EN = {
   retry: /\bagain\b|\bre-?appl/i,
   selfUni: /\bthis (school|university)\b/,
   across: /\bwhich (program|course|school|universit|college|one|institute|of)|\bany (program|course|school|universit)/,
-  uni: new RegExp(`\\buniversity of (?:the )?(?!korea\\b)(?:${UNI_EN}|science|arts)\\b(?: and technology)?|\\b(?:${UNI_EN})(?: (?:national|womans?|women'?s|foreign studies|metropolitan|city|global|cyber|catholic))* (?:university|univ\\b\\.?|uni\\b|college)|\\b(?:kaist|postech|snu|skku|gist|unist|knu|cnu|cbnu|pnu|jnu|hufs|hyu|khu|yonsei|hanyang|sogang|ewha|konkuk|sungkyunkwan|inha|ajou|dongguk|hongik|kookmin|kyungpook|chonnam|chungnam|chungbuk|sunmoon|woosuk|woosong|keimyung|yeungnam|soongsil|dankook|hankuk)\\b|\\b(?:wonkwang|jeonju|jeonbuk) (?:health|digital|vision|kijeon|science|education)(?: (?:science|health|digital))*(?: (?:university|univ\\b\\.?|college))?|\\bjeonju national university(?: of education)?`, "gi"),
+  uni: new RegExp(`\\buniversity of (?:the )?(?!korea\\b)(?:${UNI_EN}|science|arts)\\b(?: and technology)?|\\b(?:${UNI_EN})(?: (?:national|womans?|women'?s|foreign studies|metropolitan|city|global|cyber|catholic))* (?:university|univ\\b\\.?|uni\\b|college)|\\b(?:kaist|postech|snu|skku|gist|unist|knu|cnu|cbnu|pnu|jnu|hufs|hyu|yonsei|hanyang|sogang|ewha|konkuk|sungkyunkwan|inha|ajou|dongguk|hongik|kookmin|kyungpook|chonnam|chungnam|chungbuk|sunmoon|woosuk|woosong|keimyung|yeungnam|soongsil|dankook|hankuk)\\b|\\b(?:wonkwang|jeonju|jeonbuk|kyung ?hee|sejong) (?:health|digital|vision|kijeon|science|education|cyber)(?: (?:science|health|digital))*(?: (?:university|univ\\b\\.?|college))?|\\bjeonju national university(?: of education)?`, "gi"),
   uniCase: /\bUniversity of (?!Mongolia)[A-Z][a-z'’]+(?:(?: and| of)? [A-Z][a-z'’]+)*|\b(?:[A-Z][a-z'’]+ ){1,4}(?:University|College)\b|\b(?!(?:YOU|MENU|THRU|EDU|EU|MNU)\b)[A-Z]{1,4}U\b/g,
   anyUni: /^(university|univ\.?|uni|college|the|a|an|my|your|our|this|that|which|what|any|each|every|other|another|is|are|was|does|do|did|can|could|should|will|would|how|when|where|who|why|at|in|for|to|of|from|by|with|and|or|if|korean|national|private|public|state|foreign|international|mongolian|local|regional|top|best|good|new|first|second|apply|applying|application|admissions?|tuition|fees?|scholarships?|dormitory|visa|i|we|he|she|they|please|tell|about|path|certified|accredited|target|chosen|language)$/,
   place: new RegExp("\\b(universit\\w*|colleges?|schools?|institutes?|programs?) (located )?(in|near|around) (the )?(busan|incheon|daegu|daejeon|gwangju|ulsan|jeju|gyeonggi)|(?<!outside (the )?)\\b(busan|incheon|daegu|daejeon|gwangju|ulsan|jeju|gyeonggi)('s)? (area )?(universit\\w*|colleges?|schools?|language)"),
@@ -20406,7 +20413,7 @@ function findEvidence(raw, o = {}) {
   const bare = q.replaceAll(masked, " "), hangul = /[가-힣]/.test(bare), latin = (bare.toLowerCase().match(/[a-z][a-z\d]{2,}/g) || []).some((w) => !BOTH2.test(w)), said = hangul === latin ? o.lang : hangul ? "ko" : "en";
   return { ...by(said === "en" === en ? q : q.replaceAll(masked, (en ? KO : EN).masked), said), q, mn: false };
 }
-var BOTH2 = /^(?:topik\d*|gks|kvac|jbnu|wku|path|synk|pbt|ibt|arc|visa|hikorea|kiip|online|email)$/;
+var BOTH2 = /^(?:topik\d*|gks|kvac|jbnu|wku|khu|path|synk|pbt|ibt|arc|visa|hikorea|kiip|online|email)$/;
 function search(q, o) {
   const en = o.lang === "en", L9 = en ? EN : KO, programs = o.programs || [], data = linesOf(o.now || /* @__PURE__ */ new Date(), en), all = data.lines, chosen = programs.find((x) => x.id === o.target) || null;
   const reply = (hits2, ids = []) => ({ hits: hits2, count: programs.length, focus: programs.filter((x) => ids.includes(x.id)).map((x) => fullName2(x, (o.names || o.lang) === "en")).join(", ") });
