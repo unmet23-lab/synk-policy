@@ -629,7 +629,7 @@ var OFFICIAL_LINKS = [
     summary: { ko: "한국 유학 공식 안내 사이트예요. 세부 조건은 원문에서 직접 확인하세요.", en: "Official guide to studying in Korea. Check details on the original site." },
     source: "official",
     url: "https://www.studyinkorea.go.kr/",
-    checkedAt: "2026-12-27",
+    checkedAt: "2026-12-29",
     summaryOnly: true
   },
   {
@@ -639,7 +639,7 @@ var OFFICIAL_LINKS = [
     summary: { ko: "고용과 채용 관련 공공 서비스예요. PATH와 연동되어 있지 않아요.", en: "Public employment service. Not connected to PATH." },
     source: "official",
     url: "https://www.work24.go.kr/",
-    checkedAt: "2026-12-27",
+    checkedAt: "2026-12-29",
     summaryOnly: true
   },
   {
@@ -649,7 +649,7 @@ var OFFICIAL_LINKS = [
     summary: { ko: "외국인 체류 관련 공공 안내예요. 본인 상황은 원문과 공식 문의로 확인하세요.", en: "Public information on stay in Korea for foreign nationals. Confirm your case via the original source and official inquiry." },
     source: "official",
     url: "https://www.hikorea.go.kr/",
-    checkedAt: "2026-12-27",
+    checkedAt: "2026-12-29",
     summaryOnly: true
   }
 ];
@@ -5422,10 +5422,10 @@ var KVAC_D4 = Object.freeze({
   url: "https://www.visaforkorea.mn/ko/korean-language-trainee-d-4-1"
 });
 var RULES = Object.freeze([
-  { id: "finance-d2-local", kind: "finance", visa: "D-2", region: "local", won: 16e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-27" },
-  { id: "finance-d2-metro", kind: "finance", visa: "D-2", region: "metro", won: 2e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-27" },
-  { id: "finance-d4-local", kind: "finance", visa: "D-4", region: "local", won: 8e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-27" },
-  { id: "finance-d4-metro", kind: "finance", visa: "D-4", region: "metro", won: 1e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-27" },
+  { id: "finance-d2-local", kind: "finance", visa: "D-2", region: "local", won: 16e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-29" },
+  { id: "finance-d2-metro", kind: "finance", visa: "D-2", region: "metro", won: 2e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: MOJ_2026, checkedAt: "2026-12-29" },
+  { id: "finance-d4-local", kind: "finance", visa: "D-4", region: "local", won: 8e6, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-29" },
+  { id: "finance-d4-metro", kind: "finance", visa: "D-4", region: "metro", won: 1e7, status: "in-force", basis: "2023-07-03", inCurrentGuide: true, source: KVAC_D4, checkedAt: "2026-12-29" },
   // 몽골에서 신청할 때 잔고 증명서를 내는 방법. 대조에는 쓰지 않고 재정 칸 아래 안내로 보인다.
   { id: "finance-proof-mn-d2", kind: "finance-proof", visa: "D-2", issuedWithinDays: 14, heldDays: 30, status: "in-force", basis: "2026-11-21", source: KVAC_D2, checkedAt: "2026-12-25" },
   { id: "finance-proof-mn-d4", kind: "finance-proof", visa: "D-4", issuedWithinDays: 14, heldDays: 30, status: "in-force", basis: "2026-11-21", source: KVAC_D4, checkedAt: "2026-12-25" },
@@ -7610,7 +7610,7 @@ var POSTS = Object.freeze([
       "The schedule may change if something unavoidable happens, so check topik.mn again before you register. Rounds 110 and 113 are not on the Mongolia schedule. For questions, phone +976 7755-0855, Monday to Friday (09:00–17:00 during registration, 11:00–17:00 at other times)."
     ),
     source: { title: L4("몽골 TOPIK 시행처(topik.mn) 2027년 시험 일정", "TOPIK organizer in Mongolia (topik.mn): 2027 test schedule"), url: "https://topik.mn/Home/Content/3" },
-    checkedAt: "2026-12-28",
+    checkedAt: "2026-12-29",
     postedAt: "2026-12-25",
     dates: [
       { id: "topik-pbt111-apply-mn", kind: "apply", start: "2027-01-18", end: "2027-01-22", label: L4("PBT 제111회 접수(몽골)", "PBT round 111 registration (Mongolia)") },
@@ -7662,7 +7662,7 @@ var POSTS = Object.freeze([
       L4("제111회 PBT 한국 국내 접수는 2027년 1월 26일부터 2월 1일까지예요. 이 기간은 몽골 접수에 적용되지 않아요.", "Registration for PBT round 111 in Korea runs from January 26 to February 1, 2027. These dates apply only to tests in Korea.")
     ],
     source: { title: L4("TOPIK 누리집 「2027년 한국어능력시험 시행계획 공고」", "TOPIK site: 2027 TOPIK administration plan"), url: "https://www.topik.go.kr/TWINFO/TWINFO0011.do?bbsId=BBSMSTR00076&nttId=140003" },
-    checkedAt: "2026-12-25",
+    checkedAt: "2026-12-29",
     postedAt: "2026-11-21",
     dates: [],
     forYou: null,
@@ -7689,7 +7689,7 @@ var POSTS = Object.freeze([
       "If the English name on your ID differs at all from the one on your test ticket, you cannot take the test, and mobile IDs are not accepted. This post covers the test held in Korea; all times are Korean time (KST). Tests taken in Mongolia are registered separately at topik.mn."
     ),
     source: { title: L4("TOPIK 누리집 「제110회 한국어능력시험(TOPIK) 접수 안내[대한민국]」(2026-12-01)", "TOPIK site: Round 110 TOPIK registration notice for Korea (2026-12-01)"), url: "https://www.topik.go.kr/TWINFO/TWINFO0011.do?bbsId=BBSMSTR00076&nttId=140265" },
-    checkedAt: "2026-12-25",
+    checkedAt: "2026-12-29",
     postedAt: "2026-12-01",
     dates: [
       { id: "topik-110-kr-reg", kind: "apply", start: "2026-12-08", end: "2026-12-14", label: L4("제110회 TOPIK 접수(한국)", "TOPIK round 110 registration (Korea)") },
