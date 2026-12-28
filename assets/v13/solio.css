@@ -40,47 +40,44 @@
 .diag-actions .btn[href^="#"]::after{transform:rotate(135deg);margin-top:-5px}
 @media (hover:hover){.diag-actions>*:hover{font-weight:800}}
 
-/* 2. 앱을 틀 없이 실제 크기로 펼친다. 앱 안의 탭과 노란 단추를 누르면 앱처럼 바뀐다.
-   자리는 그림을 찍은 앱 창의 픽셀로 적는다(--u가 그 한 픽셀). --tx, --ty는 「오늘」 탭의 왼쪽과 위, --x, --y, --w, --h는 그림마다 지금 누를 한 곳이다 */
+/* 2. 앱을 틀 없이 실제 크기로 펼친다. 노란 단추를 누르면 앱처럼 바뀐다.
+   자리는 그림을 찍은 앱 창의 픽셀로 적는다(--u가 그 한 픽셀). --x, --y, --w, --h는 그림마다 지금 누를 한 곳이다 */
 .app{background:#fff}
-.scr{position:relative;container-type:inline-size;aspect-ratio:1440/812;overflow:hidden;background:#f4f5f7;--u:calc(100cqw/1440);--tx:293;--ty:10;--b:32}
-.scr[data-v=today]{--b:0}
-.scr[data-p=today]{--x:588;--y:734;--w:144;--h:56}
-.scr[data-p=today-1]{--x:931;--y:667;--w:344;--h:54}
-.scr[data-p=today-2]{--x:931;--y:534;--w:344;--h:54}
-.scr[data-p=today-3]{--x:903;--y:332;--w:400;--h:216}
-.scr[data-p=today-4]{--x:1196;--y:756;--w:107;--h:36}
+.scr{--r:1.773;position:relative;container-type:inline-size;aspect-ratio:1440/812;overflow:hidden;background:#fff;--u:calc(100cqw/1440)}
+.scr[data-p=today]{--x:0;--y:695;--w:360;--h:73}
+.scr[data-p=today-1]{--x:975;--y:576;--w:413;--h:56}
+.scr[data-p=today-2]{--x:975;--y:528;--w:413;--h:56}
+.scr[data-p=today-3]{--x:975;--y:387;--w:413;--h:56}
+.scr[data-p=today-4]{--x:0;--y:0;--w:1440;--h:812}
 /* 브라우저 줄만큼 낮아진 화면에서도 노란 단추가 아래의 고르는 줄에 가리지 않게, 넓은 화면일수록 낮은 앱 창을 건다 */
 @media (min-aspect-ratio:8/5){
-  .scr{aspect-ratio:2;--ty:7}
-  .scr[data-p=today]{--x:557;--y:642}
-  .scr[data-p=today-1]{--y:580}
-  .scr[data-p=today-2]{--y:486}
-  .scr[data-p=today-3]{--y:286}
-  .scr[data-p=today-4]{--y:664}
+  .scr{aspect-ratio:2;--r:2}
+  .scr[data-p=today]{--x:0;--y:608;--w:360;--h:68}
+  .scr[data-p=today-1]{--x:975;--y:576;--w:413;--h:56}
+  .scr[data-p=today-2]{--x:975;--y:528;--w:413;--h:56}
+  .scr[data-p=today-3]{--x:975;--y:387;--w:413;--h:56}
+  .scr[data-p=today-4]{--h:720}
 }
-@media (min-aspect-ratio:37/20){
-  .scr{aspect-ratio:2.4;--ty:4}
-  .scr[data-p=today]{--x:434;--y:522}
-  .scr[data-p=today-1]{--y:460}
-  .scr[data-p=today-2]{--y:424}
-  .scr[data-p=today-3]{--y:222}
-  .scr[data-p=today-4]{--y:544}
+@media (min-aspect-ratio:7/4){
+  .scr{aspect-ratio:2.4;--r:2.4}
+  .scr[data-p=today]{--x:0;--y:501;--w:360;--h:60}
+  .scr[data-p=today-1]{--x:966;--y:483;--w:431;--h:49}
+  .scr[data-p=today-2]{--x:966;--y:442;--w:431;--h:49}
+  .scr[data-p=today-3]{--x:966;--y:313;--w:431;--h:49}
+  .scr[data-p=today-4]{--h:600}
 }
-/* 옆으로 아주 긴 모니터와 눕힌 휴대폰에서는 화면이 고르는 줄까지 한눈에 들어오게 폭을 줄인다 */
-@media (min-aspect-ratio:21/10){.scr{width:min(100%,calc((100vh - 88px)*2.4));width:min(100%,calc((100svh - 88px)*2.4));margin:0 auto}}
+/* 머리 줄과 고르는 줄 사이에 화면이 한눈에 들어오게 폭을 줄인다. 넘치면 맨 아래의 노란 단추가 고르는 줄 밑으로 숨는다 */
+@media (min-aspect-ratio:1/1){.scr{width:min(100%,calc((100vh - 140px)*var(--r)));width:min(100%,calc((100svh - 140px)*var(--r)));margin:0 auto}}
 .scr picture{position:absolute;inset:0 0 auto;opacity:0;visibility:hidden}
-.scr picture.was{opacity:1;visibility:visible}
 .scr picture.on{opacity:1;visibility:visible;z-index:1}
 .scr img{width:100%;height:auto}
 .scr button{position:absolute;z-index:2;border-radius:calc(8*var(--u))}
-.scr .t{top:calc(var(--ty)*var(--u));height:calc(62*var(--u))}
-.scr .t[data-go=today]{left:calc((var(--tx) - 16)*var(--u));width:calc((54 + var(--b))*var(--u))}
-.scr .t[data-go=office]{left:calc((var(--tx) + 38 + var(--b))*var(--u));width:calc(64*var(--u))}
-.scr .t[data-go=shop]{left:calc((var(--tx) + 102 + var(--b))*var(--u));width:calc(72*var(--u))}
 .scr .n{left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));border-radius:calc(12*var(--u));transition:background-color .2s}
 .scr .n[hidden]{display:none}
-@media (hover:hover){.scr:not([data-p=today-3]) .n:hover{background:rgba(10,10,10,.06)}}
+.scr[data-p=today-4] .n{border-radius:0;outline-offset:-6px}
+.scr.wait,.scr.wait .n{cursor:progress}
+.scr.wait:not([data-p=today-4]) .n{background:rgba(10,10,10,.12);box-shadow:inset 0 0 0 1.5px rgba(10,10,10,.36)}
+@media (hover:hover){.scr:not([data-p=today-4]) .n:hover{background:rgba(10,10,10,.06)}}
 .app .pick{position:sticky;bottom:0;z-index:3;background:#fff}
 
 /* 펼친 칸이 제 안에서 가장자리까지 쓰는 경우 */
@@ -144,16 +141,16 @@
   .diag-bar{flex-direction:column;gap:14px;padding:24px var(--pad) 20px}
   .diag-label,.diag-text,.diag-actions{font-size:15px}
   .diag-list{margin-top:12px;font-size:21px}
-  /* 세로로 세운 태블릿은 834, 휴대폰은 460 폭의 앱 창이다. 저녁 그림에서는 「다시 점검하기」가 더 아래에 있어, 그 아래의 글 어디를 눌러도 처음으로 돌아간다 */
-  .scr{aspect-ratio:834/980;--u:calc(100cqw/834);--tx:235;--ty:14}
-  .scr[data-p=today]{--x:79;--y:908;--w:676}
-  .scr[data-p=today-1],.scr[data-p=today-2]{--x:79;--y:870;--w:676}
-  .scr[data-p=today-3]{--x:79;--y:604;--w:676;--h:218}
-  .scr[data-p=today-4]{--x:0;--y:584;--w:834;--h:396}
+  /* 세로로 세운 태블릿은 834, 휴대폰은 460 폭으로 잰다. 저녁 그림은 어디를 눌러도 처음으로 돌아간다 */
+  .scr{aspect-ratio:834/980;--u:calc(100cqw/834)}
+  .scr[data-p=today]{--x:0;--y:860;--w:209;--h:82}
+  .scr[data-p=today-1]{--x:520;--y:481;--w:282;--h:49}
+  .scr[data-p=today-2]{--x:520;--y:442;--w:282;--h:49}
+  .scr[data-p=today-3]{--x:520;--y:318;--w:282;--h:49}
+  .scr[data-p=today-4]{--w:834;--h:980}
   .scr button{-webkit-tap-highlight-color:transparent}
-  .scr[data-p=today-4] .n{outline-offset:-6px}
   .scr[data-p=today-4] .n:hover{background:none}
-  .scr:not([data-p=today-3],[data-p=today-4]) button:active{background:rgba(10,10,10,.08)}
+  .scr:not([data-p=today-4]) button:active{background:rgba(10,10,10,.08)}
   .app .pick{position:static}
   .app .pick .fact{min-height:4.5em}
   /* 케이크는 금액과 수량 단추가 한 화면에 함께 보이는 크기로 줄어든다. 328px과 42.3vw는 그 위아래 글이 쓰는 높이다 */
@@ -187,10 +184,12 @@
   .tick{min-height:48px}
 }
 @media (max-width:560px){
-  .scr{aspect-ratio:460/776;--u:calc(100cqw/460);--tx:16;--ty:60}
-  .scr[data-p=today]{--x:16;--y:704;--w:428;--h:56}
-  .scr[data-p=today-1],.scr[data-p=today-2]{--x:16;--y:666;--w:428;--h:54}
-  .scr[data-p=today-3]{--x:16;--y:440;--w:428;--h:218}
-  .scr[data-p=today-4]{--x:0;--y:418;--w:460;--h:358}
+  .scr{aspect-ratio:460/776;--u:calc(100cqw/460)}
+  .scr[data-p=today]{--x:0;--y:624;--w:230;--h:54}
+  .scr[data-p=today] .n::after{content:'열기 ↗';position:absolute;right:calc(12*var(--u));top:50%;transform:translateY(-50%);padding:calc(5*var(--u)) calc(10*var(--u));border-radius:calc(7*var(--u));background:#f6c624;color:#0a0a0a;font-size:calc(12*var(--u));font-weight:800;letter-spacing:-.03em;line-height:1;pointer-events:none}
+  .scr[data-p=today-1]{--x:37;--y:660;--w:386;--h:56}
+  .scr[data-p=today-2]{--x:37;--y:660;--w:386;--h:56}
+  .scr[data-p=today-3]{--x:37;--y:613;--w:386;--h:56}
+  .scr[data-p=today-4]{--w:460;--h:776}
 }
 @media (max-width:1100px) and (max-aspect-ratio:1/2){.dawn picture img,.dawn video{object-position:clamp(min(0px,100vw - var(--s)*.578),20px - var(--s)*.0347,0px) 0}}

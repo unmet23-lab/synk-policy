@@ -29,41 +29,58 @@
   document.addEventListener('visibilitychange', run);
   mark(); run();
 
-  /* 앱: 앱 안의 탭과 노란 단추, 아래의 세 낱말이 같은 화면을 연다. 「오늘」은 앱처럼 아침 인사에서 시작해 카드를 한 장씩 끝내고 저녁까지 간다 */
+  /* 앱: 노란 단추와 아래의 세 낱말이 화면을 연다. 「오늘」은 앱처럼 밤사이 온 것에서 시작해 하나씩 끝내고 저녁달까지 간다 */
   const scr = $('.scr'), pics = $$('picture', scr), tabs = $$('.app .pick .w8'), line = $('.app .pick .fact span'), next = $('.n', scr), heard = $('[role=status]', scr);
   // 읽어 주는 이름에는 그림 속 단추의 글 뒤에 여기서 하는 일을 붙인다. 듣는 사람이 정말 보내는 단추로 알지 않게 한다
-  const story = [['today', '하나씩 보기'], ['today-1', '보내기, 다음 장면 보기'], ['today-2', '남은 22,000원 받고 건넸어요, 다음 장면 보기'], ['today-3', '다음 장면 보기'], ['today-4', '다시 점검하기, 첫 장면 보기']];
-  let now = 'today', good = now, auto = [], used = false, turned = -600;      // good: 그림까지 다 선 마지막 화면
+  const story = [['today', '오늘 결재 열기, 다음 장면 보기'], ['today-1', '답장 복사하기, 다음 장면 보기'], ['today-2', '남은 22,000원 받고 건넸어요, 다음 장면 보기'], ['today-3', '확인했어요, 다음 장면 보기'], ['today-4', '닫기, 첫 장면 보기']];
+  let now = 'today', job = null, auto = [], used = false, turned = -600;      // now: 보이는 화면, job: 그림을 기다리는 일 하나(p: 열 화면, self: 저절로 넘기는 것)
+  const mark3 = (p) => tabs.forEach((x) => { const on = x.dataset.go === p.split('-')[0]; x.setAttribute('aria-pressed', on); if (on) line.textContent = x.dataset.f; });
   const turn = (p) => {
     now = p;
-    pics.forEach((x) => { x.classList.toggle('on', x.dataset.p === p); x.classList.toggle('was', x.dataset.p === good && p !== good); });
-    const t = p.split('-')[0], i = story.findIndex(([x]) => x === p);
-    scr.dataset.v = t; scr.dataset.p = p;
-    tabs.forEach((x) => { const on = x.dataset.go === t; x.setAttribute('aria-pressed', on); if (on) line.textContent = x.dataset.f; });
+    pics.forEach((x) => x.classList.toggle('on', x.dataset.p === p));
+    const i = story.findIndex(([x]) => x === p);
+    scr.dataset.v = p.split('-')[0]; scr.dataset.p = p;
     next.hidden = i < 0;
     if (i >= 0) { next.setAttribute('aria-label', story[i][1]); next.dataset.go = story[(i + 1) % story.length][0]; }
   };
-  const open = (p) => {
-    const b = pics.find((x) => x.dataset.p === p), i = $('img', b), lost = i.complete && !i.naturalWidth;
-    if (p === now && !lost) return;
+  // 그림이 다 풀릴 때까지 기다린다. 못 받은 그림은 주소를 다시 넣어 새로 받고, 기다리는 사이 화면을 돌려 다른 크기의 그림으로 바뀌면 그 그림을 이어 기다린다
+  const ready = async (i, live) => {
     i.loading = 'eager';
-    if (lost) i.src = i.src;      // 한 번 못 받은 그림은 주소를 다시 넣어야 새로 받는다
-    if (p !== now) turn(p);
-    // 앱처럼 바로 바뀐다. 앞 화면은 새 그림이 다 풀릴 때까지만 밑에 깔아 두고, 그림을 받지 못하면 그 화면과 단추로 되돌린다
-    i.decode().catch(() => {}).then(() => {
-      if (p !== now) return;
-      if (i.naturalWidth) { good = p; pics.forEach((x) => x.classList.remove('was')); } else if (p !== good) { turn(good); turned = -600; if (heard.textContent) tell(); }
-    });
+    if (i.complete && !i.naturalWidth) i.src = i.src;
+    for (;;) {
+      const was = i.currentSrc;
+      try { await i.decode(); return true; } catch { await new Promise((ok) => setTimeout(ok, 50)); }
+      if (!live() || (i.complete && i.currentSrc === was)) return i.complete && i.naturalWidth > 0;
+    }
+  };
+  // 고른 낱말은 바로 바뀌고, 그림과 노란 단추는 새 그림이 다 풀렸을 때 함께 바뀐다. 그사이 다시 누르셔도 같은 화면을 기다리고, 그림을 받지 못하면 보던 화면에 그대로 있다
+  const wait = (on) => {
+    scr.classList.toggle('wait', on);
+    if (on) { scr.setAttribute('aria-busy', 'true'); next.setAttribute('aria-busy', 'true'); }
+    else { scr.removeAttribute('aria-busy'); next.removeAttribute('aria-busy'); }
+  };
+  const open = async (p, self) => {
+    if (job && job.p === p && (self || !job.self)) return;
+    const mine = job = { p, self }, i = $('img', pics.find((x) => x.dataset.p === p)), at = performance.now(), cached = p === now && i.naturalWidth > 0;
+    mark3(p);
+    wait(!self && !cached);
+    const ok = cached || await ready(i, () => job === mine);
+    if (job !== mine) return;
+    job = null; wait(false);
+    if (!ok) { mark3(now); return; }
+    if (p !== now) { turn(p); if (self || performance.now() - at > 600) turned = performance.now(); }
+    if (!self) tell();
   };
   const tell = () => { heard.textContent = $('.on img', scr).alt; };      // 그림이 바뀐 것을 읽어 주는 도구에도 알린다
-  const stop = () => { used = true; auto.forEach(clearTimeout); };
+  const stop = () => { used = true; auto.forEach(clearTimeout); if (job && job.self) { job = null; wait(false); mark3(now); } };      // 저절로 넘기려고 기다리던 그림도 함께 거둔다
   $$('.app [data-go]').forEach((x) => x.addEventListener('click', (e) => {
     stop();
-    if (x !== next || e.timeStamp - turned > 600) open(x.dataset.go);      // 저절로 넘어간 바로 뒤의 누름은 앞 화면의 단추를 누른 것이고, 그 다음 화면은 이미 열려 있다
-    tell();
+    if (x !== next || e.timeStamp - turned > 600) open(x.dataset.go);      // 저절로 넘어가거나 늦게 바뀐 바로 뒤의 누름은 앞 화면의 단추를 누른 것이고, 그 다음 화면은 이미 열려 있다
+    else tell();
   }));
-  // 누르러 온 마우스나 키보드 초점 밑에서 화면이 바뀌지 않게 한다
-  next.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') stop(); });
+  // 누르러 온 마우스나 키보드 초점 밑에서 화면이 바뀌지 않게 한다. 단추가 커지며 가만히 있던 마우스에 닿은 것은 누르러 오신 것이 아니다
+  let spot = '';
+  document.addEventListener('pointermove', (e) => { const here = e.screenX + ',' + e.screenY; if (e.target === next && e.pointerType === 'mouse' && here !== spot) stop(); spot = here; }, { passive: true });
   $('.app').addEventListener('focusin', stop);
   // 처음 보일 때 한 번, 하루를 아침부터 저녁까지 넘겨 눌러 볼 수 있는 화면임을 보인다
   new IntersectionObserver((es, io) => {
@@ -71,7 +88,7 @@
     io.disconnect();
     $$('img', scr).forEach((i) => { i.loading = 'eager'; });
     if (still.matches || phone.matches || used) return;
-    [['today-1', 2400], ['today-2', 5800], ['today-3', 8200], ['today-4', 10800], ['today', 14200]].forEach(([p, t]) => auto.push(setTimeout(() => { open(p); turned = performance.now(); }, t)));
+    [['today-1', 2400], ['today-2', 5800], ['today-3', 8200], ['today-4', 10800], ['today', 14200]].forEach(([p, t]) => auto.push(setTimeout(() => open(p, true), t)));
   }, { threshold: 0.6 }).observe(scr);
 
   /* 주문 무대: 케이크 42,000원, 토퍼 1,000원. 수량은 단추로도, 숫자를 바로 적어서도 바꾼다 */
