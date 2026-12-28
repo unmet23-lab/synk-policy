@@ -359,7 +359,9 @@ test('배경 위의 단추와 서울행 본문은 찍되 보조 캔버스와 별
       '<iframe style="position:absolute;top:120px;left:150px;width:90px;height:70px"></iframe></body>');
     const layer = req.url === '/reserve/play/'
       ? '<iframe class="pl-story on" src="' + (wrongFrame ? '/other/' : '/world/seoul-arrival/') + '"></iframe>'
-      : '<canvas ' + (req.url === '/calm/' ? 'class="stage"' : 'id="' + (req.url === '/world/subway-rush/' ? 'gl' : 'stage') + '"') + '></canvas><button>시작</button>';
+      : req.url === '/calm/' ? '<div class="stage" id="stage"><canvas></canvas></div><canvas class="stage"></canvas><button>시작</button>'
+      : req.url === '/calm-water/' ? '<canvas id="bowl" aria-hidden="true"></canvas><button>소리 켜기</button>'
+      : '<canvas id="' + (req.url === '/world/subway-rush/' ? 'gl' : 'stage') + '"></canvas><button>시작</button>';
     res.end('<!doctype html><meta name="viewport" content="width=device-width">' +
       '<style>body{background:#123456}canvas,iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:green}' +
       'button{position:absolute;left:0;top:0;width:180px;height:100px;background:white} .other{top:360px;width:90px;height:70px}</style>' +
@@ -371,7 +373,7 @@ test('배경 위의 단추와 서울행 본문은 찍되 보조 캔버스와 별
   t.after(() => fs.rmSync(shotsDir, {recursive: true, force: true}));
   const view = await browser.newPage();
   t.after(() => view.context().close());
-  for (const route of ['/path/airport/', '/world/subway-rush/', '/calm/', '/reserve/play/']) {
+  for (const route of ['/path/airport/', '/world/subway-rush/', '/calm/', '/calm-water/', '/reserve/play/']) {
     const result = await capturePage({browser, base: 'http://127.0.0.1:' + server.address().port,
       route, device: VISUAL_DEVICES.find(d => d.key === 'mobile'), shotsDir});
     assert.ok(result.shot, JSON.stringify(result));
