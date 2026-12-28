@@ -18,6 +18,14 @@
 .hero-ball{position:absolute;right:33%;top:30%;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf3,#f6dc8f 70%);box-shadow:0 8px 12px -6px rgba(120,60,40,.45)}
 .hero-art .hero-mongle{width:min(34%,180px)}
 
+/* 휴대폰과 낮은 창의 놀이 화면: 로그인 띠를 낮춘다. 저장 안내가 두세 줄이 되어도 놀이 자리를 덜 가져가게 글과 단추를 한 흐름으로 잇는다(주문 폭주와 같은 규칙) */
+@media (max-width:600px),(max-height:700px){
+  body.playing>.synk-play-account[data-phase=guest]{padding:6px 12px}
+  body.playing>.synk-play-account[data-phase=guest]>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.playing>.synk-play-account:not([data-phase=guest]){display:block;padding:6px 14px 7px;font-size:12px;line-height:1.35}
+  body.playing>.synk-play-account:not([data-phase=guest])>span{margin-right:6px}
+  body.playing>.synk-play-account:not([data-phase=guest])>a{padding:9px 0;white-space:nowrap}
+}
 /* 게임 */
 .fx{position:absolute;inset:0;z-index:2;pointer-events:none}
 .speech{position:absolute;z-index:3;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;margin:0;padding:11px 16px 12px;border-radius:999px;background:rgba(255,253,248,.96);box-shadow:var(--shadow-paper)}
@@ -65,6 +73,26 @@
 .wait-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 @keyframes waitIn{from{opacity:0}to{opacity:1}}
 @media (min-width:960px){.game .wait{left:24px;transform:none;width:min(380px,calc(100% - 48px));justify-items:start;text-align:left}.game .wait-title,.game .wait-tools{justify-content:flex-start}}
+.game .explain{max-height:calc(100% - 34px);overflow:auto;overscroll-behavior:contain}   /* 긴 해설이 낮은 화면에서 위 막대 밑으로 들어가지 않게. 모자라면 판 안에서 민다 */
+@media (max-height:640px){.game .explain{gap:6px;padding:12px 14px}.explain .x-why{margin:4px 0}}
+/* 아주 낮은 세로 화면(아이폰 SE 1세대의 사파리 320×454): 해설 판을 위아래로 넓혀 「다음 공」까지 보인다 */
+@media (max-height:520px) and (orientation:portrait){
+  .game .explain{bottom:8px;max-height:calc(100% - 16px);gap:4px;padding:10px 14px}
+  .game .explain>.x-why{margin:0}
+  .game .explain>.felt-cta{position:sticky;bottom:0;min-height:50px}
+}
+/* 가로로 눕힌 휴대폰: 해설과 기다림 안내는 글 옆에 단추를 세운다. 해설이 길어 밀어 읽을 때도 「다음 공」은 늘 보이고, 무대가 낮으면 두 안내를 위로 올려 대답 카드와 번호에 겹치지 않게 한다 */
+@media (max-height:500px) and (min-width:560px){
+  .game .explain{width:min(720px,calc(100% - 24px));bottom:8px;max-height:calc(100% - 16px);grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;padding:9px 14px 10px}
+  .game .explain>*{grid-column:1}
+  .game .explain>.x-why{margin:0}
+  .game .explain>.x-tools{grid-area:1/2/3/3;flex-wrap:nowrap}
+  .game .explain>.felt-cta{grid-area:3/2/5/3;align-self:end;position:sticky;bottom:0;min-height:50px}
+  :root:not([data-host=world]) .wait{top:clamp(8px,calc(100% - 210px),64px);width:min(640px,calc(100% - 28px));grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;justify-items:start;padding:8px 14px;text-align:left}
+  :root:not([data-host=world]) .wait-title{justify-content:flex-start}
+  :root:not([data-host=world]) .tip{top:clamp(8px,calc(100% - 176px),64px)}
+  :root:not([data-host=world]) .wait-tools{grid-column:2;grid-row:1/span 2;flex-wrap:nowrap}
+}
 .x-line{margin:0;font:700 15px/1.45 var(--sans);color:var(--ink-2)}
 .x-answer{margin:0;font:800 19px/1.45 var(--sans)}
 .x-answer b{padding:0 .2em;border-radius:6px;background:var(--marker)}

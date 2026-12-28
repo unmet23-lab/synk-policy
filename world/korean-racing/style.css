@@ -83,6 +83,14 @@ dialog.course-dialog{width:min(920px,calc(100% - 20px));max-height:min(860px,cal
 .course-pages .chip-btn:disabled{visibility:hidden}
 
 /* ── 레이스: 3D 해안도로 위에 위 카드(문제·연습·드라이브·안내) · 차선 답 꼬리표 · 아래 조작 단추와 부스터 ── */
+/* 휴대폰과 낮은 창의 놀이 화면: 로그인 띠를 낮춘다. 저장 안내가 두세 줄이 되어도 놀이 자리를 덜 가져가게 글과 단추를 한 흐름으로 잇는다(주문 폭주와 같은 규칙) */
+@media (max-width:600px),(max-height:700px){
+  body.playing>.synk-play-account[data-phase=guest]{padding:6px 12px}
+  body.playing>.synk-play-account[data-phase=guest]>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.playing>.synk-play-account:not([data-phase=guest]){display:block;padding:6px 14px 7px;font-size:12px;line-height:1.35}
+  body.playing>.synk-play-account:not([data-phase=guest])>span{margin-right:6px}
+  body.playing>.synk-play-account:not([data-phase=guest])>a{padding:9px 0;white-space:nowrap}
+}
 body.playing{overflow:hidden}
 .race .arena{background:#d9c9b4}
 .race .arena::after{display:none}   /* 바닥은 3D 도로가 그린다 */
@@ -93,9 +101,10 @@ body.playing{overflow:hidden}
 .course-line i{display:block;width:0;height:100%;background:var(--coral)}
 .speed-pill b i{margin-left:2px;font-style:normal;font-size:10.5px;opacity:.75}
 
-.top-stack{position:absolute;z-index:4;left:12px;right:12px;top:10px;display:grid;justify-items:center;gap:8px;pointer-events:none}
-.top-stack>*{pointer-events:auto}
-.demo-tag{justify-self:center}
+/* 위 카드 칸의 아래 끝은 차선 꼬리표의 윗선이다. 글이나 자막을 펼친 카드는 이 칸을 넘지 않는다 */
+.top-stack{position:absolute;z-index:4;left:12px;right:12px;top:10px;bottom:calc(100% - var(--lane-top,52%));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.top-stack>*{flex:none;pointer-events:auto}
+.top-stack>.tip{pointer-events:none}   /* 잠깐 떴다 사라지는 안내가 밑의 차선 꼬리표를 누르지 못하게 막지 않는다 */
 /* 문제 카드(종이): 듣기 → 고르기 → 답. 기울이지 않는다 */
 .qcard{width:min(520px,100%);margin:0;padding:12px 14px 12px;display:grid;gap:6px;animation:cardIn .26s var(--ease) both}
 .q-head{display:flex;align-items:center;gap:8px;min-height:30px}
@@ -110,10 +119,14 @@ body.playing{overflow:hidden}
 .qcard[data-result=miss] .q-ask{color:var(--ink)}
 .qcard[data-result=miss] .q-ask b{padding:0 .2em;border-radius:6px;background:var(--marker)}
 .q-passage{margin:0;padding:9px 12px 10px;border-radius:12px;background:var(--cream);font:700 15.5px/1.5 var(--sans);white-space:pre-line}
-.q-caption{margin:0;padding:7px 11px 8px;border-radius:12px;background:var(--cream);font:600 14px/1.45 var(--sans);color:var(--ink-2);
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.q-caption{margin:0;padding:7px 11px 8px;border-radius:12px;background:var(--cream);font:600 14px/1.45 var(--sans);color:var(--ink-2)}
 .q-hint{margin:0;font:600 13px/1.45 var(--sans);color:var(--ink-2)}
-.q-tools{display:flex;flex-wrap:wrap;gap:6px}
+/* 글이나 자막을 펼친 카드(hud.js가 data-open을 적는다): 칸보다 긴 글은 카드 안에서 민다. 자막은 펼친 글과 같은 문장이라 함께 보이지 않는다 */
+.qcard[data-open]{flex:0 1 auto;min-height:0;grid-template-rows:auto auto minmax(0,1fr)}
+.qcard[data-open]>.q-passage,.qcard[data-open]>.q-caption{overflow:auto;overscroll-behavior:contain}
+.qcard[data-open=text]>.q-caption{display:none}
+.qcard>.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.2));mask-image:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.2))}   /* 아래에 글이 더 있다 */
+.q-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .q-tools .chip-btn{min-height:36px;padding:0 13px 3px;font-size:13px}
 .qcard[data-phase=answer] .q-tools{display:none}
 .qcard[data-phase=answer] .q-tools:has(#feedback-continue:not([hidden])){display:flex}
@@ -122,6 +135,7 @@ body.playing{overflow:hidden}
 @keyframes cardIn{from{opacity:0}to{opacity:1}}
 @keyframes dots{0%,100%{opacity:.3}50%{opacity:1}}
 .race .tip{position:static;transform:none;width:auto;max-width:min(520px,100%);padding:9px 15px 10px;font-size:14px}
+.demo-tag{margin:0}   /* 문단의 기본 여백이 문제 카드를 차선 꼬리표 쪽으로 밀지 않게 */
 
 /* 첫 플레이 조작 연습 */
 .tutorial-card{width:min(440px,100%);margin:0;padding:12px 14px 12px;display:grid;gap:6px}
@@ -273,6 +287,19 @@ body.playing{overflow:hidden}
   .course-grid{gap:12px 6px}
   .ct-title{font-size:14px}
 }
+/* 낮은 화면에서 글이나 자막을 펼치면 도움말을 접고 단추를 문제 번호 옆으로 올려 글 자리를 넓힌다 */
+@media (max-height:700px){
+  .qcard[data-open]{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+  .qcard[data-open]>*{grid-column:1/-1}
+  .qcard[data-open]>.q-head{grid-area:1/1}
+  .qcard[data-open]>.q-tools{grid-area:1/2;flex-wrap:nowrap}
+  .qcard[data-open]>.q-hint{display:none}
+}
+@media (max-height:700px) and (max-width:359px){   /* 단추 셋이 문제 번호 옆 한 줄에 들게 */
+  .qcard[data-open] .q-ear{display:none}
+  .qcard[data-open]>.q-tools{gap:4px}
+  .qcard[data-open]>.q-tools .chip-btn{padding-left:10px;padding-right:10px}
+}
 @media (max-height:600px){
   /* 키 작은 휴대폰(320×568): 게이트 발치와 차 지붕 사이가 좁다 → 낮은 꼬리표(방향 글은 자리로 알 수 있어 뺀다) */
   .lane-tags{top:calc(var(--lane-top,52%) + 3px)}
@@ -281,12 +308,58 @@ body.playing{overflow:hidden}
   .lane-tag .say{font-size:14px}
   .lane-tag.picture .say{font-size:20px}
   .game-bar{padding:7px 10px}
+  :root:not([data-host=world]) body.playing>.synk-play-account:not([data-phase=guest])~.game>.game-bar{padding-top:3px;padding-bottom:3px}
   .game-bar .pill{padding:2px 9px 5px}
   .game-bar .disc-btn{width:38px;height:38px}
   .qcard{gap:4px}
   .q-ask{font-size:16.5px}
   .q-hint{font-size:12.5px}
   .q-tools .chip-btn{min-height:34px}
+  /* 문제 카드와 그 아래 안내가 차선 꼬리표를 덮지 않게 여백을 줄인다(WORLD는 제자리) */
+  :root:not([data-host=world]) .top-stack{top:6px;gap:5px}
+  :root:not([data-host=world]) .qcard{padding:9px 13px 10px}
+  :root:not([data-host=world]) .q-head{min-height:26px}
+  :root:not([data-host=world]) .race .tip{padding:6px 13px 7px}
+}
+/* 가로로 눕힌 휴대폰: 문제 번호와 물음을 한 줄로 잇고 출발 단추를 오른쪽 화살표 옆에 둬, 차선 꼬리표가 덮이지 않게 */
+@media (max-height:500px) and (min-width:560px){
+  .qcard{grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px}
+  .qcard>*{grid-column:1/-1}
+  .qcard>.q-head{grid-column:1}
+  .qcard>.q-ask{grid-column:2/-1;align-self:center}
+  .qcard>.q-hint{grid-column:1/3;align-self:center}
+  .qcard>.q-tools{grid-column:3;flex-wrap:nowrap}
+  .qcard[data-phase=answer]>.q-ask{grid-column:2}   /* 풀이 때는 단추를 정답 옆에 두고 풀이 글이 폭을 다 쓴다 */
+  .qcard[data-phase=answer]>.q-tools{grid-row:1}
+  .qcard[data-phase=answer]>.q-hint{grid-column:1/-1}
+  .qcard[data-open]{width:min(640px,100%);grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+  .qcard[data-open]>.q-ask{grid-area:1/2}
+  .qcard[data-open]>.q-tools{grid-area:1/3}
+  :root:not([data-host=world]) .qcard{padding:7px 13px 8px}
+  :root:not([data-host=world]) .qcard[data-open]{row-gap:4px;padding:5px 13px 7px}
+  :root:not([data-host=world]) .qcard[data-open]>.q-passage,:root:not([data-host=world]) .qcard[data-open]>.q-caption{padding:3px 12px 4px}
+  /* 연습 안내와 드라이브 카드도 같은 짜임: 글은 왼쪽, 단추는 오른쪽 */
+  .tutorial-card,.cruise-card{width:min(560px,100%);align-items:center;gap:4px 10px}
+  .tutorial-card{grid-template-columns:auto minmax(0,1fr) auto}
+  .tutorial-card>.t-head{display:contents}
+  .t-head>.tag{grid-area:1/1}
+  .tutorial-card>h2{grid-area:1/2;margin:0}
+  .t-dots{grid-area:1/3;justify-self:end}
+  .tutorial-card>p{grid-area:2/1/auto/3}
+  .tutorial-card>.t-actions{grid-area:2/3;flex-wrap:nowrap;margin:0}
+  .t-actions .chip-btn{min-height:34px}
+  .cruise-card{grid-template-columns:minmax(0,1fr) auto}
+  .cruise-card>.chip-btn{grid-area:1/2;justify-self:end;margin:0}
+  .cruise-card>.cruise-action{grid-area:2/2;width:210px;margin:0}
+  .t-actions .felt-cta{flex:0 0 210px;min-width:210px}   /* 사파리는 칸의 폭을 셈할 때 최소 폭만 본다 */
+  :is(.t-actions,.cruise-action) .felt-cta{min-height:50px}
+  :root:not([data-host=world]) :is(.tutorial-card,.cruise-card){padding:7px 13px 8px}
+  :root:not([data-host=world]) .steer-btn.go{right:74px;bottom:0}
+  :root:not([data-host=world]) .game-bar{z-index:3}
+  :root:not([data-host=world]) .race .tip{position:fixed;left:6px;bottom:auto;max-width:calc(100% - 280px);margin-top:-30px;transform:translateY(-50%);background:var(--cream)}   /* 잠깐 뜨는 안내는 위 막대의 이름 자리에 겹쳐, 답 꼬리표와 단추를 덮지 않게 */
+  /* 자동 시연 표시는 위 막대의 빈 곳에. 안내가 뜨는 동안에는 안내가 그 자리까지 덮는다 */
+  :root:not([data-host=world]) .demo-tag{position:fixed;right:256px;margin-top:-30px;transform:translateY(-50%);padding:4px 9px 6px;font-size:11px}
+  :root:not([data-host=world]) .demo-tag:not([hidden])~.tip{right:256px;max-width:none;text-align:center}
 }
 
 /* ── 넓은 화면 ── */
@@ -294,8 +367,7 @@ body.playing{overflow:hidden}
   .hero-art{height:400px}
   .hero-art .hero-mongle{width:min(30%,170px);right:-10px;bottom:-20px}
   .start-card h2{font-size:28px}
-  .top-stack{left:24px;right:auto;top:18px;width:min(480px,calc(100% - 48px));justify-items:start}
-  .demo-tag{justify-self:start}
+  .top-stack{left:24px;right:auto;top:18px;width:min(480px,calc(100% - 48px));align-items:flex-start}
   .qcard{padding:16px 18px 15px;gap:8px}
   .q-ask{font-size:22px}
   .q-passage{font-size:16.5px}

@@ -30,6 +30,7 @@ export const sprite = (id) => SPRITES[id];
 // 놓인 물건이 앉는 높이(가구 그림 높이에서 아래부터의 비율): 상자·쓰레기통은 안에서 삐죽, 책상·서랍은 윗면,
 // 선반은 가운데 칸(꼭대기에 두면 작은 화면에서 칠판 이름표에 닿는다)
 const SEAT = { box: 0.42, bin: 0.5, table: 0.8, shelf: 0.58, drawer: 0.97 };
+const PLACED = 0.66;   // 가구와 칠판에 놓인 물건의 그림 폭(단위의 배수)
 
 // 배치: [u, v, 크기]. 가구·바닥 소품·친구의 v는 그림 아래 끝(바닥에 닿는 곳), 크기는 단위(unit) 배수의 그림 폭.
 // 선생님은 [u, v, 키]. cols·rows는 단위를 정하는 가로·세로 칸 수. 세 줄: 뒤(선반·서랍) · 가운데(상자·책상·쓰레기통) · 앞(종이·유주·노야·리본).
@@ -173,7 +174,14 @@ export class StoryStage {
     const tagH = parseFloat(css.getPropertyValue('--tag-h')) || 26, tagLift = parseFloat(css.getPropertyValue('--tag-lift')) || 9;
     const [bx0, by0, bx1, by1] = ROOM.board;
     const board = { x: ox + bx0 * dw, y: oy + by0 * dh, w: (bx1 - bx0) * dw, h: (by1 - by0) * dh };
-    return { W, H, h, dw, dh, ox, oy, floorY, floorH, unit, layout, L, tagH, tagLift, board };
+    // 줄마다 가장 낮은 자리. 무대가 낮으면 가운데 줄과 뒤 줄을 위로 올려, 어느 이름표든 가운데를 누르면 그 물건이 잡히게 한다(앞에 선 그림이 뒤의 이름표를 덮으면 엉뚱한 것이 잡힌다)
+    const tail = tagH - tagLift, clear = tagH / 2 - tagLift + 3, front = h - tail - 3;   // tail: 그림 아래 끝에서 이름표 아래 끝까지, clear: 이름표 가운데가 드러나는 데까지
+    // 뒤 줄은 가운데 줄의 이름표 두 칸(가구와 거기 놓인 물건)과, 놓인 물건 가운데 가장 키 큰 꽃 그림을 비켜 선다
+    const two = Math.max(2 * tagH + 3, tagH + 3 + PLACED * unit * artRatio('flowers') + clear);
+    // 가운데 줄은 쓰레기통 바로 앞의 리본 그림을 비켜 선다. 그러다 뒤 줄이 벽 위로 떠오르면 쓰레기통 이름표 가운데가 드러나는 데서 멈춘다
+    const ribbon = Math.min(floorY + L.spots.ribbon[1] * floorH, front) - L.spots.ribbon[2] * unit * artRatio('ribbon');
+    const middle = Math.min(floorY + L.spots.box[1] * floorH, Math.max(ribbon - tail, Math.min(floorY + two, ribbon - clear))), back = middle - two;
+    return { W, H, h, dw, dh, ox, oy, floorY, floorH, unit, layout, L, tagH, tagLift, board, lowest: { front, middle, back } };
   }
 
   layout() {
@@ -188,17 +196,17 @@ export class StoryStage {
     Object.assign(b.style, { left: `${geo.board.x}px`, top: `${geo.board.y}px`, width: `${geo.board.w}px`, height: `${geo.board.h}px` });
     this.home = {};
     for (const id of [...FURNITURE, ...FRIENDS]) this.home[id] = this.spot(id);
-    // 선생님: 발이 닿는 곳(넓은 화면은 문 앞)에 키만큼. 이름표 없이 이야기에만 나온다
+    // 선생님: 발이 닿는 곳(넓은 화면은 문 앞)에 키만큼. 이름표 없이 이야기에만 나온다. 늘 서랍보다 뒤에 서서, 서랍에 놓인 물건의 이름표를 가리지 않는다
     const [tu, tv, tk] = geo.L.teacher, feet = geo.floorY + tv * geo.floorH;
-    Object.assign(this.nodes.teacher.style, { left: `${tu * geo.W}px`, top: `${feet}px`, width: `${(tk * geo.unit) / artRatio('teacher')}px`, zIndex: String(Math.round(feet)) });
+    Object.assign(this.nodes.teacher.style, { left: `${tu * geo.W}px`, top: `${feet}px`, width: `${(tk * geo.unit) / artRatio('teacher')}px`, zIndex: String(Math.round(Math.min(feet, this.home.drawer.y - 1))) });
     for (const id of [...FURNITURE, ...FRIENDS]) this.put(id, this.home[id]);
     if (this.game) this.update(this.game);
   }
 
-  /** 바닥 자리: 그림 아래 끝 가운데(x, y)와 그림 폭 w. 이름표가 판 아래로 내려가지 않게 아래 끝을 막는다. */
+  /** 바닥 자리: 그림 아래 끝 가운데(x, y)와 그림 폭 w. 이름표가 판 아래로 내려가거나 앞줄 이름표에 덮이지 않게 줄마다 아래 끝을 막는다. */
   spot(id) {
     const g = this.geo, [u, v, k] = g.L.spots[id];
-    return { x: u * g.W, y: Math.min(g.floorY + v * g.floorH, g.h - (g.tagH - g.tagLift) - 3), w: k * g.unit };
+    return { x: u * g.W, y: Math.min(g.floorY + v * g.floorH, g.lowest[v < 0.4 ? 'back' : v < 0.8 ? 'middle' : 'front']), w: k * g.unit };
   }
 
   /** 물건 하나가 차지하는 폭: 이름표와 그림 중 넓은 쪽(이름표는 실제로 잰다) */
@@ -232,11 +240,11 @@ export class StoryStage {
     if (!dest || dest === 'floor') return { ...this.spot(id), z: Math.round(this.spot(id).y) };
     const siblings = PROPS.filter((k) => scene[k] === dest), i = siblings.indexOf(id);
     if (dest === 'board') {
-      const b = g.board, w = Math.min(g.unit * 0.66, b.h * 0.42);
+      const b = g.board, w = Math.min(g.unit * PLACED, b.h * 0.42);
       const xs = this.lineUp(siblings, b.x + b.w / 2, w, { lo: b.x + 6, hi: b.x + b.w - 6 });
-      return { x: xs[i], y: b.y + b.h * 0.6, w, z: 60 + i };
+      return { x: xs[i], y: b.y + Math.min(b.h * 0.6, b.h - g.tagH), w, z: 60 + i };   // 칠판이 낮으면 조금 올려 「칠판」 이름표와 닿지 않게
     }
-    const f = this.home[dest], fh = f.w * artRatio(dest), w = g.unit * 0.66;
+    const f = this.home[dest], fh = f.w * artRatio(dest), w = g.unit * PLACED;
     const xs = this.lineUp(siblings, f.x, w);
     // 놓인 물건의 이름표가 가구 이름표에 닿지 않게, 앉는 높이는 이름표 높이보다 낮아지지 않는다
     const seat = Math.max(SEAT[dest] * fh, g.tagH + 3);
@@ -344,26 +352,29 @@ export class StoryStage {
   async act(actor, object, destination, result, scene) {
     if (!this.geo || !this.nodes[actor] || !this.nodes[object]) return;
     this.busy = true;
-    const a = this.nodes[actor], p = this.nodes[object], home = this.home[actor];
+    const a = this.nodes[actor], p = this.nodes[object];
+    // 옮기는 사이 휴대폰을 돌리거나 저장 안내가 떠 무대가 바뀔 수 있어, 갈 자리와 돌아올 자리는 그때그때 읽는다
+    const home = () => this.home[actor], dest = () => this.propSpot(object, scene);
     const start = { x: parseFloat(p.style.left), y: parseFloat(p.style.top) - (this.geo.tagH - this.geo.tagLift) };
-    const dest = this.propSpot(object, scene);
     const step = this.reduced ? 1 : 380;
     this.face(actor, 'focus');
     a.style.transition = `left ${step}ms ease-in-out, top ${step}ms ease-in-out`;
-    this.put(actor, this.beside(start, home.w), 1900);
+    this.put(actor, this.beside(start, home().w), 1900);
     await delay(step);
     p.classList.add('carried');
     p.style.transition = `left ${step + 120}ms ease-in-out, top ${step + 120}ms ease-in-out`;
-    this.put(object, { ...dest, y: dest.y - 8 }, 2000);
-    this.put(actor, this.beside(dest, home.w), 1900);
+    const over = dest();
+    this.put(object, { ...over, y: over.y - 8 }, 2000);
+    this.put(actor, this.beside(over, home().w), 1900);
     await delay(step + 120);
     p.classList.remove('carried');
-    this.put(object, dest, dest.z);
+    const down = dest();
+    this.put(object, down, down.z);
     this.face(actor, result.correct ? 'happy' : 'body');
     if (result.correct) this.sparkle(object);
     else if (object === 'paper' && destination === 'bin') this.paperBurst();
     a.style.transition = `left ${this.reduced ? 1 : 320}ms ease-in-out, top ${this.reduced ? 1 : 320}ms ease-in-out`;
-    this.put(actor, home);
+    this.put(actor, home());
     await delay(this.reduced ? 1 : 320);
     a.style.transition = ''; p.style.transition = '';
     this.busy = false;

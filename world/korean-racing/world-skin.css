@@ -124,7 +124,7 @@
 
 
 /* ── 레이스 화면: 3D가 틀을 꽉 채우고 글은 그 위에 ── */
-:root[data-host=world] #game{position:fixed;inset:0;background:#000;overflow:hidden}
+:root[data-host=world] #game{position:relative;background:#000;overflow:hidden}
 :root[data-host=world] #game .arena{position:absolute;inset:0;height:auto;min-height:0;margin:0;border-radius:0;background:#000;box-shadow:none}
 :root[data-host=world] .logo-tag,:root[data-host=world] .logo-mini,:root[data-host=world] .game-title{display:none}
 
@@ -153,6 +153,26 @@
 :root[data-host=world] .qcard[data-result=miss] .q-ask b{background:none;color:var(--w-check-text)}
 :root[data-host=world] .tutorial-card h2,:root[data-host=world] .cruise-card strong{font:660 18px/1.35 var(--w-sans);color:var(--w-ink)}
 :root[data-host=world] .race .tip{background:var(--w-ink);color:var(--w-on-ink);border-radius:999px;box-shadow:0 14px 36px rgba(0,0,0,.35);font:550 14px/1.45 var(--w-sans)}
+/* 작은 휴대폰과 가로 화면: 저장 안내가 떠 놀이 자리가 줄어도 문제 카드와 안내가 차선 꼬리표를 덮지 않게 여백을 줄인다 */
+@media (max-height:600px){
+  :root[data-host=world] .top-stack{top:calc(max(10px,env(safe-area-inset-top)) + 53px);gap:5px}
+  :root[data-host=world] .qcard{gap:4px;padding:9px 14px 10px}
+  :root[data-host=world] .q-head{min-height:24px}
+  :root[data-host=world] .q-passage{padding:6px 12px 7px}
+  :root[data-host=world] .race .tip{padding:6px 14px 7px}
+}
+@media (max-height:700px) and (max-width:359px){:root[data-host=world] .qcard[data-open]>.q-tools .chip-btn{padding:0 10px}}
+/* 아주 낮은 화면(아이폰 SE 1세대의 사파리 320×454, 눕힌 휴대폰)에 저장 안내까지 뜨면 도움말을 접어 차선 꼬리표를 비운다. 답한 뒤의 풀이도 같은 칸에 나오니 그때는 접지 않는다 */
+@media (max-height:520px) and (orientation:portrait),(max-height:340px) and (min-width:560px){:root[data-host=world] .synk-play-account:is([data-phase=offline],[data-phase=conflict],[data-phase=stopped])~.game .qcard:not([data-phase=answer])>.q-hint{display:none}}
+@media (max-height:340px) and (min-width:560px){   /* 접은 자리로 단추를 올려 카드를 한 줄로 */
+  :root[data-host=world] .synk-play-account:is([data-phase=offline],[data-phase=conflict],[data-phase=stopped])~.game .qcard:not([data-phase=answer])>.q-ask{grid-column:2}
+  :root[data-host=world] .synk-play-account:is([data-phase=offline],[data-phase=conflict],[data-phase=stopped])~.game .qcard:not([data-phase=answer])>.q-tools{grid-row:1}
+  :root[data-host=world] .synk-play-account:is([data-phase=offline],[data-phase=conflict],[data-phase=stopped])~.game .steer-btn.go{width:58px;height:58px}   /* 가운데 답의 글자를 가리지 않게 */
+  :root[data-host=world] .synk-play-account:is([data-phase=offline],[data-phase=conflict],[data-phase=stopped])~.game{--go:58px}
+  :root[data-host=world] .synk-play-account:is([data-phase=offline],[data-phase=conflict],[data-phase=stopped])~.game .qcard[data-open]{row-gap:2px;padding:3px 14px 4px}   /* 펼친 글이 한 줄은 넘게 보이게 */
+  :root[data-host=world] .synk-play-account:is([data-phase=offline],[data-phase=conflict],[data-phase=stopped])~.game .qcard[data-open] .chip-btn{min-height:32px;height:32px}
+}
+@media (max-height:600px) and (max-width:559px){:root[data-host=world] .race .tip{position:fixed;left:12px;right:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112px);width:fit-content;margin:0 auto}}
 
 @media (min-width:900px){:root[data-host=world] .game-bar{left:50%;right:auto;width:560px;transform:translateX(-50%)}:root[data-host=world] .top-stack{left:50%;right:auto;width:560px;transform:translateX(-50%)}:root[data-host=world] .demo-tag{text-shadow:0 1px 8px rgba(0,0,0,.5)}}
 /* 차선 답 꼬리표: 유리 칩 셋. 같은 꼴 · 같은 색(색으로 답이 풀리면 안 된다) */
@@ -164,6 +184,18 @@
 :root[data-host=world] .lane-tag.chosen{transform:translateY(-3px);background:var(--w-ink);filter:none}
 :root[data-host=world] .lane-tag.chosen :is(.dir,.say){color:var(--w-on-ink)}
 :root[data-host=world] .lane-tag.right::after{right:-4px;top:-8px;width:24px;height:24px;border-radius:50%;background:var(--w-led-ok) var(--w-check) center/14px no-repeat}
+/* 가로 화면: 문제 카드와 닿지 않게 꼬리표를 낮춘다 */
+@media (max-height:500px) and (min-width:560px){
+  :root[data-host=world] .lane-tags{top:calc(var(--lane-top,52%) + 2px)}
+  :root[data-host=world] .lane-tag{min-height:46px;padding:4px 8px 6px}
+  :root[data-host=world] .qcard[data-open]{column-gap:10px;padding:6px 14px 7px}
+  :root[data-host=world] .qcard[data-open]>.q-passage,:root[data-host=world] .qcard[data-open]>.q-caption{padding:3px 12px 4px;line-height:1.45}
+  :root[data-host=world] .game-bar{z-index:3}   /* 위 막대에 띄우는 안내가 막대의 흐린 유리 뒤로 들어가지 않게 */
+  :root[data-host=world] .race .tip{position:absolute;inset:-29px 64px auto auto;max-width:calc(100% - 300px);transform:translateY(-50%)}   /* 잠깐 뜨는 안내는 비어 있는 위 막대 가운데에 */
+  :root[data-host=world] .demo-tag{position:absolute;inset:-29px 64px auto auto;transform:translateY(-50%);font-size:12px}   /* 자동 시연 표시도 같은 자리에. 안내가 뜨면 그 뒤로 가려진다 */
+  :root[data-host=world] .demo-tag:not([hidden])~.tip{min-width:200px;text-align:center}
+  :root[data-host=world] :is(.tutorial-card,.cruise-card){padding:7px 14px 8px}
+}
 :root[data-host=world] .race .pop{color:var(--w-ink);text-shadow:0 2px 18px rgba(0,0,0,.55);font:680 24px/1.2 var(--w-sans);letter-spacing:-.02em}
 
 /* 조작: 손잡이 위에 놓인 단추 — ← 왼쪽 손잡이, → 오른쪽 손잡이, ↑ 가운데 스템 위. 글자 대신 화살표 마스크, 유리 원 */
@@ -182,6 +214,8 @@
 :root[data-host=world] .boost-note{font:550 11.5px/1.2 var(--w-sans);color:var(--w-ink);text-shadow:0 1px 6px rgba(0,0,0,.6)}
 :root[data-host=world] .boost-track{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.28);box-shadow:none;overflow:hidden}
 :root[data-host=world] .boost-track i{display:block;height:100%;background:var(--w-ink);border-radius:3px;box-shadow:none;background-image:none}
+/* 가로 화면: 질주 계기를 왼쪽 단추와 출발 단추 사이로 옮겨 차선 꼬리표와 닿지 않게 */
+@media (max-height:500px) and (min-width:560px){:root[data-host=world] .boost{left:calc(25% + 22px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 23px);width:min(150px,22%)}}
 
 /* 질주: 화면 가장자리만 옅게 어두워진다(가운데 글자 · 게이트는 그대로). 흔들림 · 번쩍임 없음 */
 :root[data-host=world] #arena::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 82% at 50% 46%,transparent 58%,rgba(6,10,20,.46) 100%);opacity:0;transition:opacity .5s var(--w-ease)}
@@ -194,6 +228,8 @@
 
 /* 연습은 멈춤선이 가까워 꼬리표 자리가 다르다 */
 :root[data-host=world] .tutorial .lane-tags{top:calc(var(--lane-top-practice,var(--lane-top,52%)) + 6px)}
+/* 가로 화면에서는 출발 단추가 가운데 그림을 덮지 않게 단추 위로 올린다(단추 높이 + 꼬리표 46px + 틈 4px) */
+@media (max-height:500px) and (min-width:560px){:root[data-host=world] .tutorial .lane-tags{top:min(calc(var(--lane-top-practice,var(--lane-top,52%)) + 2px),calc(100% - max(14px,env(safe-area-inset-bottom)) - var(--go,74px) - 50px))}}
 
 /* 상대 이름표 · 말풍선: 머리 위에 작게(8~45m 안에서만, ride-play.mjs) */
 :root[data-host=world] .w-tag{position:absolute;z-index:2;left:0;top:0;display:grid;justify-items:center;gap:4px;pointer-events:none;will-change:transform}

@@ -97,6 +97,7 @@ function after(ms, fn) {
 
 const show = (id) => {
   for (const s of ['lobby', 'game', 'results']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'game');   // 놀이 화면은 맨 위의 로그인 띠를 뺀 나머지 높이만 쓴다(kit/lab.css)
   stage?.setActive(id === 'game');
   window.scrollTo(0, 0);
 };

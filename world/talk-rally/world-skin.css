@@ -228,7 +228,7 @@
 :root[data-host=world] .lobby-foot p{margin:0}
 
 /* ── 시합: 사진 한 장면(화면 전체) 위에 유리 캡슐 · 목소리 막대 · 대답 카드 ── */
-:root[data-host=world] .game{position:relative;height:100svh;min-height:0;padding:0;background:var(--w-panel);overflow:hidden}
+:root[data-host=world] .game{position:relative;padding:0;background:var(--w-panel);overflow:hidden}
 :root[data-host=world] .game-bar{position:absolute;z-index:7;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 0;background:none;border:0;pointer-events:none;border-radius:0;box-shadow:none}
 :root[data-host=world] .game-bar>*{pointer-events:auto}
 :root[data-host=world] .game-bar>.game-title{display:none}
@@ -303,6 +303,8 @@
 
 /* 해설: 아래에서 올라오는 진한 판 — 태오의 놓침 표정이 위에 보인다 */
 :root[data-host=world] .explain{position:absolute;z-index:7;left:8px;right:8px;bottom:max(10px,env(safe-area-inset-bottom));top:auto;transform:none;width:auto;max-width:640px;margin:0 auto;max-height:62%;overflow:auto;padding:16px 16px 14px;border-radius:22px;background:var(--w-glass-strong);box-shadow:var(--w-glass-edge);color:var(--w-ink);display:grid;gap:7px;animation:none}
+/* 낮은 화면: 저장 안내가 떠 자리가 줄어도 해설과 「다음 공」이 밀지 않고 다 보이게 위 막대 아래까지 쓴다 */
+@media (max-height:640px){:root[data-host=world] .explain{max-height:calc(100% - 66px)}}
 :root[data-host=world] .explain[hidden]{display:none}
 :root[data-host=world] .explain .kicker.ko{color:var(--w-ink-3);font-size:13px}
 :root[data-host=world] .x-line{color:var(--w-ink-2);font:550 14.5px/1.45 var(--w-sans)}
@@ -312,6 +314,8 @@
 :root[data-host=world] .x-why b{color:var(--w-ink);font-weight:650}
 :root[data-host=world] .x-tools .chip-btn{min-height:40px;padding:0 14px;font-size:13.5px}
 :root[data-host=world] .explain #btn-next{margin-top:4px;min-height:52px}
+/* 눕힌 휴대폰: 글 옆에 단추를 세운 낮은 판(짜임은 style.css). 태오가 더 보이고 「다음 공」이 접히지 않는다 */
+@media (max-height:500px) and (min-width:560px){:root[data-host=world] .explain{max-width:720px;gap:3px 14px;padding:10px 14px 11px}:root[data-host=world] .explain #btn-next{margin-top:0;min-height:50px}}
 
 /* ── 결과: 태오가 손바닥을 내미는 포스터 · 큰 숫자 · 주고받기 점 ── */
 :root[data-host=world] .results{position:relative;min-height:100svh;padding:0 0 28px;background:var(--w-panel)}

@@ -58,17 +58,25 @@ let feedback = null;   // 판의 쪽지: {type: wrong|right|hint|tip|undo, text,
 let activeId = null;   // 지금 판에 크게 보이는 부탁
 let notes = [], coinRound = null, coinState = 'idle', practiceFocus = null, gentleShown = null;
 
+let stored = null;   // 이 탭이 마지막으로 읽거나 쓴 저장본. 저장 칸의 글이 이와 다르면 다른 탭이 그사이 저장한 것이다
 function loadSaved() {
   saved = null;
-  try { const raw = STORAGE ? JSON.parse(localStorage.getItem(STORAGE)) : null; if (raw?.game && new StoryGame().restore(raw.game)) saved = raw; } catch { /* 저장 없음 */ }
+  try { stored = STORAGE ? localStorage.getItem(STORAGE) : null; const raw = JSON.parse(stored); if (raw?.game && new StoryGame().restore(raw.game)) saved = raw; } catch { /* 저장 없음 */ }
+}
+// 이 저장본이 지금 판보다 부탁을 더 마쳤는가. core.mjs에 두면 공개 직후 옛 core를 가진 브라우저에서 이름을 못 찾아 게임이 열리지 않는다
+function savedAhead(raw, game) {
+  try { return JSON.parse(raw).game.completedIds.length > game.completedIds.length; } catch { return false; }
 }
 function persist() {
   // 맞춤 연습은 한 장면짜리 판이라 하던 이야기의 저장본을 덮지 않는다.
   if (practiceFocus) return;
   try {
     const scope = learning.progressScope();
-    if (!learning.assignment() && STORAGE && scope.persistent && scope.key === STORAGE)
-      localStorage.setItem(STORAGE, JSON.stringify({ version: 2, game: game.snapshot(), notes: notes.slice(-60), coinRound, coinPaid: coinState === 'done' }));
+    if (learning.assignment() || !STORAGE || !scope.persistent || scope.key !== STORAGE) return;
+    const now = JSON.stringify({ version: 2, game: game.snapshot(), notes: notes.slice(-60), coinRound, coinPaid: coinState === 'done' }), there = localStorage.getItem(STORAGE);
+    // 바뀐 것이 없으면 다시 쓰지 않고, 다른 탭이 부탁을 더 마쳐 두었으면 그 진도를 덮지 않는다
+    if (now === stored || there !== stored && savedAhead(there, game)) return;
+    localStorage.setItem(STORAGE, now); stored = now;
   } catch { /* 저장이 막힌 브라우저 */ }
 }
 function rememberLine(line) {
@@ -87,6 +95,7 @@ const stage = new StoryStage($('#stage'), { onActor: selectActor, onObject: sele
 /* ── 화면 ── */
 function show(id) {
   for (const s of ['lobby', 'game', 'results']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'game');   // 놀이 화면은 맨 위의 로그인 띠를 뺀 나머지 높이만 쓴다(kit/lab.css)
   window.scrollTo(0, 0);
 }
 const playing = () => ['play', 'review'].includes(game.phase);
@@ -195,6 +204,7 @@ async function start(resume = false, practiceId = null) {
   gentleShown = null;   // 이 입구에서 다시 그릴 때만 유지한다. 판을 하고 돌아온 입구는 저장된 기록을 보고 같은 부탁을 다시 권하지 않는다.
   practiceFocus = !target && !resume ? practiceId : null;
   stage.reset(); teacherVisible = false;
+  const shown = saved; loadSaved(); if (resume) saved ??= shown;   // 입구를 연 뒤 다른 탭에서 더 했으면 거기서부터 잇는다
   if (resume && saved && game.restore(saved.game)) {
     notes = Array.isArray(saved.notes) ? saved.notes.filter((n) => n && typeof n.text === 'string' && typeof n.speaker === 'string').map(migrateNote).slice(-60) : [];
     teacherVisible = game.phase !== 'opening' || game.dialogueIndex >= 3;
@@ -715,13 +725,16 @@ window.addEventListener('keydown', (e) => {
   e.preventDefault();
   if (game.held && !busy) cancelHeld(); else pause();
 });
-window.addEventListener('pagehide', (event) => { persist(); voice.stop(); audio.suspend(); if (!event.persisted) learning.dispose(); });
+// 입구에서 그냥 나갈 때는 저장하지 않는다. 아직 이어 하지 않은 빈 판이 저장본을 덮어 「이어 하기」가 처음부터 시작된다.
+window.addEventListener('pagehide', (event) => { if (started) persist(); voice.stop(); audio.suspend(); if (!event.persisted) learning.dispose(); });
 window.addEventListener('pageshow', (event) => { if (event.persisted) { if (audio.enabled) void audio.start(); accountStatus(); } });
 let fitFrame = 0;
-window.addEventListener('resize', () => {
+const refit = () => {
   cancelAnimationFrame(fitFrame);
   fitFrame = requestAnimationFrame(() => { if (started && playing()) { fitText($('#ask-line'), { maxLines: 2, minPx: 15 }); fitNote(); } });
-});
+};
+window.addEventListener('resize', refit);
+new ResizeObserver(refit).observe($('#ask-middle'));   // 낮은 화면에서 저장 안내가 떠 판이 줄 때
 document.fonts?.ready.then(() => { if (started && playing()) fitText($('#ask-line'), { maxLines: 2, minPx: 15 }); });
 
 // 확인용 읽기 전용 상태(WORLD 교사 화면 시험이 읽는다). 게임을 진행하거나 풀지 않는다.

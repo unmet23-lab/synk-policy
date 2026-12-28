@@ -150,6 +150,7 @@ function after(ms, fn) {
 const show = (id) => {
   world?.screen(id);   // WORLD: 바꾸는 순간 바탕색으로 덮고 새 화면이 그려진 뒤 걷는다
   for (const s of ['lobby', 'game', 'results']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'game');   // 놀이 화면은 맨 위의 로그인 띠를 뺀 나머지 높이만 쓴다(kit/lab.css)
   stage?.setActive(id === 'game');
   window.scrollTo(0, 0);
 };

@@ -28,6 +28,14 @@
 .account-actions{display:flex;flex-wrap:wrap;gap:8px}
 .account-actions .chip-btn{min-height:38px;padding:0 14px 3px;font-size:13px}
 
+/* 휴대폰과 낮은 창의 놀이 화면: 로그인 띠를 낮춘다. 저장 안내가 두세 줄이 되어도 놀이 자리를 덜 가져가게 글과 단추를 한 흐름으로 잇는다(주문 폭주와 같은 규칙) */
+@media (max-width:600px),(max-height:700px){
+  body.playing>.synk-play-account[data-phase=guest]{padding:6px 12px}
+  body.playing>.synk-play-account[data-phase=guest]>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.playing>.synk-play-account:not([data-phase=guest]){display:block;padding:6px 14px 7px;font-size:12px;line-height:1.35}
+  body.playing>.synk-play-account:not([data-phase=guest])>span{margin-right:6px}
+  body.playing>.synk-play-account:not([data-phase=guest])>a{padding:9px 0;white-space:nowrap}
+}
 /* ── 게임: 교실(위) + 종이 판(아래). 휴대폰은 판이 교실 아래를 살짝 덮는다(그 아래에는 아무것도 두지 않는다) ── */
 .game{--sheet-h:278px}
 .play{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
@@ -211,6 +219,19 @@ dialog.journal .fine{margin:4px 0 10px}
   .note-body b{font-size:13.5px}
   .note-body p{font-size:13px}
 }
+/* 세로 화면이 낮으면 교실에 이름표 네 줄이 설 높이부터 지키고, 모자란 만큼은 아래 판이 줄어 쪽지를 짧게 보인다(app.mjs fitNote) */
+@media (max-height:640px) and (orientation:portrait){
+  .scene{min-height:182px}
+  .sheet{flex-shrink:1;min-height:0}
+}
+@media (max-height:520px) and (orientation:portrait){   /* 아이폰 SE 1세대의 사파리(320×454) */
+  .game{--sheet-h:222px}
+  .sheet{padding:9px 14px max(8px,env(safe-area-inset-bottom))}
+  .beat,.ask{gap:4px}
+  .ask-head,.ask-tab{min-height:28px}
+  .ask-line{font-size:17px;line-height:1.34}
+  .sheet-tools .chip-btn{min-height:36px}
+}
 
 /* ── 휴대폰·태블릿 입구: 시작 단추가 첫 화면에 들어오게 그림을 줄인다 ── */
 @media (max-width:959px){.hero-art{height:min(52vw,300px)}}
@@ -277,8 +298,13 @@ dialog.journal .fine{margin:4px 0 10px}
   .voice-status{position:static;width:auto;height:auto;clip:auto;white-space:normal;margin-top:10px;font:600 12.5px/1.4 var(--sans);color:var(--muted)}
 }
 /* 가로로 누운 휴대폰: 판을 오른쪽에 둔다 */
-@media (min-width:600px) and (max-width:959px) and (orientation:landscape) and (max-height:560px){
+@media (min-width:560px) and (max-width:959px) and (orientation:landscape) and (max-height:560px){
   .play{flex-direction:row}
   .sheet{width:min(44vw,340px);height:auto;margin:0;border-radius:22px 0 0 0;box-shadow:-12px 0 26px -16px rgba(73,45,30,.5)}
   .game-title{display:none}
+  /* 좁은 판: 차례는 번호가 알려 주니 화살표를 빼, 「고르기」와 고른 이름이 줄임표로 잘리지 않게 */
+  .step{gap:4px;padding-right:0}
+  .step:not(:last-child)::after{display:none}
+  .step-badge{width:32px;height:32px}
+  .step-text b{font-size:13px}
 }

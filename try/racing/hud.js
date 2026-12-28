@@ -24,15 +24,25 @@ export function showQuestion({ phase, tag, ask, passage = null, caption = null, 
   $('#feedback-continue').hidden = true;
   $('#q-tag').textContent = tag;
   $('#prompt').textContent = ask;
-  $('#question-passage').hidden = !passage;
-  if (passage) $('#question-passage').textContent = passage;
-  $('#voice-caption').hidden = !caption;
-  if (caption) $('#voice-caption').textContent = caption;
+  if (passage || caption) box.dataset.open = passage ? 'text' : 'caption'; else delete box.dataset.open;   // 카드가 차선 꼬리표를 덮지 않게 줄이는 모양 규칙이 읽는다(style.css)
+  for (const [node, text] of [[$('#question-passage'), passage], [$('#voice-caption'), caption]]) {
+    node.hidden = !text;
+    if (text && node.textContent !== text) { node.textContent = text; node.scrollTop = 0; }
+  }
   $('#question-help').textContent = help;
   const toggle = $('#question-toggle');
   toggle.hidden = false;
   toggle.textContent = expanded ? '접기' : '글로 보기';
   toggle.setAttribute('aria-expanded', String(expanded));
+  markMore();
+}
+
+/** 펼친 글이나 자막이 카드에 다 들어가지 않으면(낮은 화면의 긴 글) 아래 끝을 옅게 해 더 있음을 알리고, 끝까지 밀면 거둔다. 8px 안쪽은 글이 아니라 여백만 넘친 것이다. */
+let textWatch = null;
+function markMore() {
+  const texts = [$('#question-passage'), $('#voice-caption')];
+  if (!textWatch && globalThis.ResizeObserver) { textWatch = new ResizeObserver(markMore); for (const node of texts) { textWatch.observe(node); node.addEventListener('scroll', markMore, { passive: true }); } }
+  for (const node of texts) node.classList.toggle('more', node.scrollTop + node.clientHeight < node.scrollHeight - 8);
 }
 
 /** 판정 뒤: 맞으면 펠트 체크와 ‘맞았어요!’, 틀리면 종이 쪽지에 정답과 이유(빨간 X는 쓰지 않는다). 잠시 뒤 접는다. */
@@ -40,6 +50,7 @@ export function answerQuestion({ ok, word, why = '', hold = 4200 }) {
   const box = card();
   box.hidden = false;
   box.dataset.phase = 'answer';
+  delete box.dataset.open;
   box.dataset.result = ok ? 'ok' : 'miss';
   box.classList.remove('narrating');
   $('#question-toggle').hidden = true;
@@ -58,6 +69,7 @@ export function hideQuestion() {
   box.hidden = true;
   $('#feedback-continue').hidden = true;
   box.dataset.phase = 'idle';
+  delete box.dataset.open;
   delete box.dataset.result;
   box.classList.remove('narrating');
 }
