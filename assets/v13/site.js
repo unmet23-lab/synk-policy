@@ -136,6 +136,8 @@
     const pickPath = (a) => {
       if (!a || a.tagName !== 'A' || a.hasAttribute('download') || a.hasAttribute('target') || (a.target && a.target !== '_self')) return '';
       const raw = (a.getAttribute('href') || '').trim();
+      // 영문 홈의 솔리오는 SHIFT의 설치 구역을 가리킨다. 링크는 그대로 두고 문서만 준비한다.
+      if (here === '/en/' && raw === '/en/shift/#platform' && a.closest('.doors')) return '/en/shift/';
       if (!raw || raw.includes('?') || raw.includes('#')) return '';
       try { const u = new URL(raw, location.href); return u.origin === location.origin && !u.search && !u.hash && u.pathname !== here && ALLOW.has(u.pathname) ? u.pathname : ''; }
       catch { return ''; }
@@ -224,7 +226,10 @@
     const runIdle = () => {
       idleId = 0; if (!canRun()) return;
       const gnb = [...document.querySelectorAll('#gnb > a[href]')], picks = [];
-      if (here === '/' || here === '/en/') { collect([...document.querySelectorAll('.service')], 3, picks); collect(gnb, picks.length + 3, picks); }
+      if (here === '/' || here === '/en/') {
+        collect([...document.querySelectorAll('.doors > a[href]')], 3, picks);
+        collect(gnb, 3, picks);
+      }
       else {
         const subs = [...document.querySelectorAll('.dv-subnav')];
         if (subs.length) {
