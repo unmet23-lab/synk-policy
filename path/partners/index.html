@@ -220,14 +220,18 @@
     <section class="block qr-block" aria-labelledby="qr-title">
       <h2 id="qr-title" class="block-title" data-copy="qrTitle">스마트폰 카메라로 스캔해 바로 열어 보세요</h2>
       <div class="qrs">
-        <figure class="qr">
-          <div id="qr-lobby" class="qr-code"></div>
-          <figcaption><strong data-copy="qrLobbyLabel">학생 체험 로비 바로 열기</strong><span id="qr-lobby-url" class="qr-url">https://synk.im/path/vr/</span></figcaption>
-        </figure>
-        <figure class="qr">
-          <div id="qr-reserve" class="qr-code"></div>
-          <figcaption><strong data-copy="qrReserveLabel">기관 시범 도입 문의 남기기</strong><span id="qr-reserve-url" class="qr-url">https://synk.im/path/partners/ask/</span></figcaption>
-        </figure>
+        <a data-link="lobby" href="/path/vr/" aria-labelledby="qr-lobby-label">
+          <figure class="qr">
+            <div id="qr-lobby" class="qr-code"></div>
+            <figcaption><strong id="qr-lobby-label" data-copy="qrLobbyLabel">학생 체험 로비 바로 열기</strong><span id="qr-lobby-url" class="qr-url">https://synk.im/path/vr/</span></figcaption>
+          </figure>
+        </a>
+        <a data-link="reserve" href="/path/partners/ask/" aria-labelledby="qr-reserve-label">
+          <figure class="qr">
+            <div id="qr-reserve" class="qr-code"></div>
+            <figcaption><strong id="qr-reserve-label" data-copy="qrReserveLabel">기관 시범 도입 문의 남기기</strong><span id="qr-reserve-url" class="qr-url">https://synk.im/path/partners/ask/</span></figcaption>
+          </figure>
+        </a>
       </div>
     </section>
     </div>
