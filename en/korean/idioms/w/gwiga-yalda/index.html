@@ -48,8 +48,13 @@
 .idiom-say .btn.ghost[aria-pressed=true]{background:#0b0b0b;color:#fff;border-color:#0b0b0b}
 .idiom-dict-head{font-family:var(--kr);font-size:19px;font-weight:700;letter-spacing:-.03em;margin-top:24px}
 .idiom-dict{font-family:var(--kr);font-size:18px;font-weight:400;line-height:1.65;letter-spacing:-.02em;margin-top:8px;word-break:keep-all}
-.idiom-src{font-family:var(--kr);font-size:14px;font-weight:400;line-height:1.6;color:#555;margin-top:16px}
-.idiom-src a{color:#0a0a0a}
+.idiom-src{font-family:var(--kr);font-size:14px;font-weight:400;line-height:max(24px,1.6em);color:var(--soft);margin-top:16px}
+.idiom-ref{display:inline-block;max-width:100%;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+.idiom-src a{color:var(--ink);font-weight:700;display:inline-block;vertical-align:top;max-width:100%;overflow-wrap:anywhere}
+.idiom-ref a{display:inline;padding-block:max(0px,12px - .5em)}
+.idiom-ref a span{white-space:nowrap}
+@media (hover:hover){.idiom-src a:hover{background:var(--ink);color:var(--paper)}}
+.idiom-src a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .idiom-go{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px 40px}
 .idiom-go .btns{margin-top:0}
 .idiom-near{margin-top:48px}
@@ -121,7 +126,7 @@
       <h2 id="dict-t">Korean dictionary definition</h2>
       <p class="idiom-dict-head" lang="ko">귀가 얇다[엷다]</p>
       <p class="idiom-dict" lang="ko">남의 말을 쉽게 받아들인다.</p>
-      <p class="idiom-src">Quoted word for word from the Standard Korean Language Dictionary. Source: <a href="https://stdict.korean.go.kr/search/searchView.do?word_no=525543&amp;searchKeywordTo=3" target="_blank" rel="noopener" lang="ko">표준국어대사전(국립국어원)</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/" target="_blank" rel="license noopener">CC BY-SA 2.0 KR</a></p>
+      <p class="idiom-src">Quoted word for word from the Standard Korean Language Dictionary. Source: <span class="idiom-ref"><a href="https://stdict.korean.go.kr/search/searchView.do?word_no=525543&amp;searchKeywordTo=3" target="_blank" rel="noopener" lang="ko">표준국어대사전<wbr><span>(국립국어원)</span></a>,</span> <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/" target="_blank" rel="license noopener">CC BY-SA 2.0 KR</a></p>
     </div>
   </div>
 </section>
