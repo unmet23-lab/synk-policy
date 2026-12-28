@@ -260,6 +260,7 @@ let visual = null, a11y = null, extended = null;
       diffDir: path.join(out, 'extended')}).catch(error => { fail('추가 화면', error.message); return null; });
     try {
       ({visual, a11y} = await runVisualCheck({browser, base, routes, staticPaths, baselineDir: '.github/site-check/baseline', shotsDir: 'site-check-shots', diffDir: path.join(out, 'visual'),
+        waitForExtra: () => extra,
         odiff, axeSource, env: {chromium: browser.version(), os: process.env.ImageOS || process.platform}, commit: process.env.GITHUB_SHA || null,
         run: process.env.GITHUB_RUN_ID ? Number(process.env.GITHUB_RUN_ID) : null, log: console.log,
         onCritical: x => { const [route, device] = x.key.split('|'); fail('접근성', `${route} ${deviceName(device)}: 새 ${IMPACT_NAME.critical} 위반 ${x.id} ${x.was}→${x.count}곳 ${x.targets.slice(0, 2).join(' , ')}`); }}));

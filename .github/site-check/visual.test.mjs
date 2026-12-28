@@ -588,3 +588,55 @@ test('모바일 홈 전체 촬영에서 터치 배치와 아래쪽 내용을 보
   assert.equal(p.axeError, null);
   assert.equal(p.unstable, false);
 });
+
+test('Calm 두 화면은 다른 촬영이 모두 끝난 뒤 하나씩 찍고 검사 결과의 순서를 지킨다', async t => {
+  if (!browser || !axeSource) return t.skip('플레이라이트나 axe-core가 없다');
+  let active = 0, max = 0, extraDone = false;
+  const observed = [];
+  const tracked = {async newContext(options) {
+    max = Math.max(max, ++active);
+    const context = await browser.newContext(options);
+    context.once('close', () => { active--; });
+    return context;
+  }};
+  const server = http.createServer((req, res) => {
+    observed.push([req.url, active, extraDone]);
+    res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+    res.end('<!doctype html><html lang="ko"><title>촬영</title><link rel="icon" href="data:,"><main><h1>고요</h1></main></html>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-serial-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const routes = ['/calm-water/', '/care/', '/calm/'], shotsDir = path.join(root, 'shots');
+  const {visual} = await runVisualCheck({browser: tracked, base: 'http://127.0.0.1:' + server.address().port,
+    routes, baselineDir: path.join(root, 'base'), shotsDir, diffDir: path.join(root, 'diff'), axeSource,
+    waitForExtra: async () => {
+      assert.equal(active, 0);
+      await new Promise(resolve => setImmediate(resolve));
+      extraDone = true;
+    }});
+  assert.deepEqual(visual.errors, []);
+  assert.equal(max, 2, '일반 화면은 두 기기를 함께 찍는다');
+  assert.deepEqual(observed.filter(([url]) => url === '/care/').map(row => row[2]), [false, false]);
+  for (const route of ['/calm-water/', '/calm/']) {
+    assert.deepEqual(observed.filter(([url]) => url === route), [[route, 1, true], [route, 1, true]]);
+  }
+  assert.equal(visual.checked, 6);
+  const json = file => JSON.parse(fs.readFileSync(path.join(shotsDir, file), 'utf8'));
+  assert.deepEqual(Object.keys(json('manifest.json').shots), routes);
+  assert.deepEqual(Object.keys(json('axe.json')), VISUAL_DEVICES.flatMap(d => routes.map(r => r + '|' + d.key)));
+  assert.match(fs.readFileSync(new URL('./check.mjs', import.meta.url), 'utf8'), /waitForExtra: \(\) => extra\b/);
+});
+
+test('Calm 촬영 중에도 오류는 기기별로 처음 요청한 주소 순서에 맞춰 기록한다', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-order-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const routes = ['/calm-water/', '/care/', '/calm/'];
+  const browser = {async newContext() { throw Error('촬영 실패'); }};
+  const {visual, a11y} = await runVisualCheck({browser, base: 'http://127.0.0.1:9', routes,
+    shotsDir: path.join(root, 'shots'), baselineDir: path.join(root, 'base'), diffDir: path.join(root, 'diff')});
+  assert.equal(visual.checked, 0);
+  assert.equal(a11y.checked, 0);
+  assert.deepEqual(visual.errors, VISUAL_DEVICES.flatMap(d => routes.map(r => r + ' ' + d.name + ': Error: 촬영 실패')));
+});

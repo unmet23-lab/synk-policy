@@ -417,7 +417,7 @@ export function summaryLines(visual, a11y) {
  * 6단계 전체: 쪽마다 찍고 기준과 견준다. 기준 폴더에 manifest.json이 없으면 견주지 않고 이 회차 캡처만 남긴다.
  * 반환 {visual, a11y} — result.json에 그대로 싣는다. 새 치명 위반은 onCritical로 알린다(점검 실패).
  */
-export async function runVisualCheck({browser, base, routes, staticPaths, baselineDir, shotsDir, diffDir, odiff, axeSource, env = {}, commit = null, run = null, log = () => {}, onCritical = () => {}}) {
+export async function runVisualCheck({browser, base, routes, staticPaths, baselineDir, shotsDir, diffDir, odiff, axeSource, env = {}, commit = null, run = null, log = () => {}, onCritical = () => {}, waitForExtra = () => {}}) {
   fs.rmSync(shotsDir, {recursive: true, force: true});
   fs.mkdirSync(shotsDir, {recursive: true});
   const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
@@ -425,11 +425,11 @@ export async function runVisualCheck({browser, base, routes, staticPaths, baseli
   const baseAxe = read(path.join(baselineDir, 'axe.json'));
   // One isolated page per device at a time. Merge in device order, not completion order.
   const failed = new Set();
-  const lanes = await Promise.all(VISUAL_DEVICES.map(async device => {
+  const lanes = VISUAL_DEVICES.map(device => {
     const pages = [], errors = [], retries = [];
-    for (const route of routes) await capture(route);
-    return {pages, errors, retries};
-    async function capture(route) {
+    return {pages, errors, retries, capture};
+    async function capture(index) {
+      const route = routes[index];
       try {
         const opts = {browser, base, route, device, shotsDir, axeSource, odiff, staticPaths};
         let p = await capturePage(opts);
@@ -443,7 +443,7 @@ export async function runVisualCheck({browser, base, routes, staticPaths, baseli
             fs.mkdirSync(path.dirname(evidence), {recursive: true});
             fs.copyFileSync(path.join(shotsDir, p.shot.file), evidence);
             const record = {route, device: device.key, first, layerError: p.layerError, firstAxe: p.axe, recovered: false};
-            retries.push(record);
+            retries[index] = record;
             await new Promise(resolve => setTimeout(resolve, 1500));
             p = await capturePage({...opts, readOnly: true});
             record.recovered = !p.network.bad.length && !p.network.writeRequests.length && !p.unstable && !p.axeError;
@@ -458,11 +458,23 @@ export async function runVisualCheck({browser, base, routes, staticPaths, baseli
           fs.writeFileSync(file, JSON.stringify(p.axe));
           p.axe = null;
         }
-        pages.push(p);
+        pages[index] = p;
       }
-      catch (error) { failed.add(`${route}|${device.key}`); errors.push(`${route} ${device.name}: ${String(error).split('\n')[0].slice(0, 200)}`); }
+      catch (error) { failed.add(`${route}|${device.key}`); errors[index] = `${route} ${device.name}: ${String(error).split('\n')[0].slice(0, 200)}`; }
     }
+  });
+  // 같은 Chromium에서 SwiftShader로 물과 고양이를 그리면 옆 탭의 촬영까지 늦어진다.
+  // 일반 쪽은 기기별로 함께 돌고, 두 방은 추가 촬영까지 끝난 뒤 하나씩 연다.
+  const ordinary = [], separate = [];
+  routes.forEach((route, i) => (route === '/calm/' || route === '/calm-water/' ? separate : ordinary).push(i));
+  await Promise.all(lanes.map(async lane => {
+    for (const i of ordinary) await lane.capture(i);
   }));
+  if (separate.length) {
+    await waitForExtra();
+    for (const lane of lanes) for (const i of separate) await lane.capture(i);
+  }
+  // flatMap은 빈 칸을 건너뛰므로 성공한 기록, 오류, 재시도 모두 원래 주소 순서로 남는다.
   const pages = lanes.flatMap(x => x.pages), errors = lanes.flatMap(x => x.errors), retries = lanes.flatMap(x => x.retries);
   const visual = {baseline: baseline ? {commit: baseline.commit, run: baseline.run, createdAt: baseline.createdAt} : null, run, checked: pages.length,
     same: 0, tiny: [], changed: [], layout: [], missing: [], unstable: [], removed: [], errors, retries, envChanged: null,
