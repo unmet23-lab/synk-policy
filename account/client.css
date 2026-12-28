@@ -577,3 +577,8 @@ html[data-platform-portal-boot="true"] .client-portal-orb:empty::after,html[data
   .sc .wp-where::before,.sc.world-app #world-games>.wp-save::before{forced-color-adjust:none;background:CanvasText}
   .sc :is(.wp-tab,.wp-skill)[aria-pressed="true"]:focus-visible,.sc.world-app .world-preference-choices .sb-btn[aria-pressed="true"]:focus-visible,.sc.world-app .game-links>button[data-rec]:focus-visible{outline:3px solid Highlight;outline-offset:4px}
 }
+@font-face{font-family:'SYNK Mongolian';src:url('./assets/SYNKLatin-Regular.woff2') format('woff2');font-weight:100 549;font-display:swap;unicode-range:U+0020-007E,U+00A0-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2010-2024,U+2026-2027,U+2030-203A,U+20A9,U+20AC,U+2122,U+2212}
+@font-face{font-family:'SYNK Mongolian';src:url('./assets/SYNKLatin-SemiBold.woff2') format('woff2');font-weight:550 1000;font-display:swap;unicode-range:U+0020-007E,U+00A0-00B6,U+00B8-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2010-2024,U+2026-2027,U+2030-203A,U+20A9,U+20AC,U+2122,U+2212}
+@font-face{font-family:'SYNK Mongolian';src:url('./assets/SYNKCyrillic-Regular.woff2') format('woff2');font-weight:100 549;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:'SYNK Mongolian';src:url('./assets/SYNKCyrillic-SemiBold.woff2') format('woff2');font-weight:550 1000;font-display:swap;unicode-range:U+0400-052F,U+2116}
+.sc:lang(mn){--sans:'SYNK Mongolian','SYNK Sans',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
