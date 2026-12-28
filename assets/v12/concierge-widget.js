@@ -193,8 +193,10 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
     :host {
       all: initial;
       position: fixed;
-      right: max(22px, env(safe-area-inset-right));
-      bottom: max(22px, env(safe-area-inset-bottom));
+      --ask-right: max(22px, env(safe-area-inset-right));
+      --ask-bottom: max(22px, env(safe-area-inset-bottom));
+      right: var(--ask-right);
+      bottom: var(--ask-bottom);
       z-index: 2147482000;
       font-family: "SUIT Variable", "SUIT", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
       --gx: 0px;
@@ -202,8 +204,8 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
     }
     @media (max-width: 640px) {
       :host {
-        right: max(16px, env(safe-area-inset-right));
-        bottom: ${dockOffset ? 'max(84px, calc(env(safe-area-inset-bottom) + 76px))' : 'max(16px, env(safe-area-inset-bottom))'};
+        --ask-right: max(16px, env(safe-area-inset-right));
+        --ask-bottom: ${dockOffset ? 'max(84px, calc(env(safe-area-inset-bottom) + 76px))' : 'max(16px, env(safe-area-inset-bottom))'};
       }
     }
     .wrap {
@@ -323,7 +325,13 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
       .eye { animation: none; }
     }
     .fallback {
-      width: min(300px, calc(100vw - 32px));
+      box-sizing: border-box;
+      width: min(334px, calc(100vw - var(--ask-right) - max(16px, env(safe-area-inset-left))));
+      max-height: calc(100vh - var(--ask-bottom) - max(12px, env(safe-area-inset-top)));
+      max-height: calc(100dvh - var(--ask-bottom) - max(12px, env(safe-area-inset-top)));
+      overflow: auto;
+      overscroll-behavior: contain;
+      overflow-wrap: anywhere;
       padding: 16px;
       border-radius: 16px;
       border: 1px solid rgba(243, 241, 236, 0.16);
@@ -434,7 +442,7 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
     host.style.setProperty('--gx', '0px');
     host.style.setProperty('--gy', '0px');
   };
-  if (!reduceMotion && window.matchMedia?.('(hover: hover)').matches) {
+  if (!failed && !reduceMotion && window.matchMedia?.('(hover: hover)').matches) {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('mouseleave', onPointerLeave, { passive: true });
   }
@@ -464,14 +472,21 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
       if (failed) {
         cleanupListeners();
         host.remove();
-        document.querySelector('[data-synk-ask]')?.focus({ preventScroll: true });
+        document.querySelector('[data-synk-ask]')?.focus();
         return;
       }
       wrap.classList.remove('is-loading');
       tip.textContent = t.tip;
       btn.disabled = false;
       shadow.replaceChildren(style, wrap);
+      btn.focus({ preventScroll: true });
     };
+    box.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented) return;
+      e.preventDefault();
+      e.stopPropagation();
+      x.click();
+    });
     head.append(h, x);
 
     const body = document.createElement('p');
@@ -503,7 +518,9 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
     links.append(retry, aEmail, aFit);
     box.append(head, body, links);
     shadow.append(box);
-    if (failed) retry.focus({ preventScroll: true }); // 단추는 꼬리말에, 상자는 화면 구석에 있어 자판 쓰는 분의 자리를 옮겨 준다
+    // 늦게 온 실패 안내가 다른 칸에 적고 있는 글이나 다른 링크의 초점을 빼앗지 않는다.
+    const active = document.activeElement;
+    if (!active || active === document.body || active === host || active.hasAttribute('data-synk-ask')) retry.focus();
   };
 
   const openWidget = async () => {
