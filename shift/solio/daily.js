@@ -9,6 +9,7 @@ const ACTIONS = new Set([
 ]);
 const TASKS = { setup: 'solio_setup', marketing: 'solio_marketing', company: 'solio_company' };
 const CAKE_PAGE = '/shift/solio/';
+const CALC_PAGE = '/shift/solio/practice/'; // 소개 안에 있던 손익계산 체험. 지금도 소개와 한 쪽으로 센다
 const OFF_KEY = 'synk.count.off', SKIP_KEY = 'synk.visit.skip', KEY_PREFIX = 'synk.daily:';
 const VIEW_MS = 4000, KST_MS = 9 * 60 * 60 * 1000;
 
@@ -18,7 +19,7 @@ const isVisible = () => !document.prerendering && document.visibilityState === '
 const currentPage = () => {
   try {
     const page = window.location.origin === ORIGIN ? pageOf(window.location.href) : '';
-    return PAGES.has(page) ? page : '';
+    return page === CALC_PAGE ? CAKE_PAGE : PAGES.has(page) ? page : '';
   } catch { return ''; }
 };
 const hasFlag = (getStore) => {
@@ -77,8 +78,11 @@ const httpUrl = (raw) => {
 const actionsForLink = (link) => {
   const raw = (link.getAttribute('href') || '').trim();
   if (!raw) return null;
-  if (link.matches('a[href="#platform"]')) return ['solio_download'];
-  if (link.matches('a[href="#solio-consult"]')) return ['solio_consult'];
+  // 이 쪽이나 소개의 두 자리로 가는 링크. 들어온 곳(?from=)과 세지 않기(?nocount=)가 붙어 있어도 같은 자리다
+  const to = httpUrl(raw);
+  const spot = to && to.origin === window.location.origin && (to.pathname === window.location.pathname || to.pathname === CAKE_PAGE) ? to.hash : '';
+  if (spot === '#platform') return ['solio_download'];
+  if (spot === '#solio-consult') return ['solio_consult'];
   if (link.matches('a.sc-link[data-solio-task]')) {
     const task = TASKS[link.getAttribute('data-solio-task') || ''];
     return task && /^mailto:hello@synk\.im(?:$|[?#])/i.test(raw) ? ['solio_task', 'solio_contact', task] : null;

@@ -126,11 +126,12 @@ function recommendAcademy(payload) {
   return { tabId, courseId, courseTitle: COURSE_TITLES[courseId], oneTaskHref, labels: labelsOf(p) };
 }
 
-/** 진단 조건으로 /shift/solio/ 의 기능 단추, 첫 자동화 대상 3개, 3분 체험 주소를 고른다 */
+/** 진단 조건으로 /shift/solio/ 에서 먼저 열 예시 사업(만드는 일, 찾아가는 일, 회사), 첫 자동화 대상 3개, 3분 체험 주소를 고른다 */
+const SHIFT_SHOPS = { store: 'biz-lamp', brand: 'biz-lamp', solo: 'biz-piano', org: 'biz-paddy' };
 function recommendSolio(payload) {
   const p = sanitizePayload(payload);
-  const { role, bottleneck } = p;
-  const tabId = bottleneck === 'ad' ? 'st-tab-2' : bottleneck === 'skill' ? 'st-tab-3' : 'st-tab-1';
+  const { role } = p;
+  const tabId = SHIFT_SHOPS[role] || '';
   const oneTaskHref = role === 'store' ? '/shift/ai-one-task/?role=shop&task=reply'
     : role === 'brand' ? '/shift/ai-one-task/?role=shop&task=promo' : '/shift/ai-one-task/?role=office&task=report';
   return { tabId, targets: (SHIFT_TARGETS[role] || []).slice(), oneTaskHref, labels: labelsOf(p) };
@@ -345,13 +346,13 @@ function applyAcademy(payload) {
 
 function applyShift(payload) {
   const rec = recommendSolio(payload);
-  const tab = document.getElementById(rec.tabId);
+  const tab = rec.tabId ? document.getElementById(rec.tabId) : null;
   if (tab) tab.click();
   const list = rec.targets.length ? el('ul', { class: 'diag-list' }) : null;
   if (list) rec.targets.forEach((item) => list.append(el('li', {}, item)));
   const text = rec.targets.length
     ? condOf(rec.labels) + '에 맞춘 첫 자동화 추천 3가지입니다.'
-    : '진단 조건에 맞는 솔리오 기능을 먼저 열어 두었습니다.';
+    : '진단에서 고르신 조건을 이어받았으니, PC 앱을 내려받거나 3분 웹 체험을 먼저 해 보세요.';
   const get = el('a', { class: 'btn', href: '#platform' }, 'PC 앱 내려받기');
   const try3 = el('a', { class: 'btn ghost', href: rec.oneTaskHref }, '3분 웹 체험 먼저 해 보기');
   frame('60초 진단 이어받기', text, [get, try3], false, list);

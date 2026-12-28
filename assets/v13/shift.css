@@ -1,4 +1,7 @@
 /* /shift/, /en/shift/ 전용. 바탕은 pages.css */
+/* 웹 글꼴이 오기 전이나 못 올 때 윈도우에서 대신 서는 맑은 고딕. 한글 너비를 SUIT에 맞춰 큰 제목의 끝 글자가 잘리지 않는다(홈의 home-stage.css와 같다) */
+@font-face{font-family:'SYNK Sans Local';src:local('Malgun Gothic'),local('맑은 고딕');font-weight:100 500;size-adjust:87.4%}
+@font-face{font-family:'SYNK Sans Local';src:local('Malgun Gothic Bold'),local('맑은 고딕 Bold');font-weight:600 900;size-adjust:87.4%}
 /* Shift 키 하나로 쪽 전체의 검은색과 흰색이 바뀐다. 모든 칸은 --a와 --b 두 색만 쓴다 */
 .shifted{--a:#fff;--b:#0a0a0a}
 body{background:var(--b);color:var(--a)}
@@ -43,11 +46,30 @@ body{background:var(--b);color:var(--a)}
 .foot kbd{font:inherit;font-family:var(--latin);display:inline-block;width:1.35em}
 .keys .pause{margin-right:-15px}
 
-/* 2. 솔리오: 실제 앱 창. Shift를 누르면 앱도 어두운 화면과 밝은 화면이 바뀐다 */
+/* 2. 솔리오: 여섯 부서의 사무실이 칸을 가득 채우고, Shift를 누르면 밤이 된다 */
+.room{position:relative}
+.room .hd{position:absolute;z-index:2;left:0;right:0;top:0}
+/* 휴대폰에서 글자를 키워 두면(textscale.js가 --tz를 적는다) 설명이 길어진다. 그때는 사무실 위에 따로 선다 */
+:root[style*="--tz"] .room .hd{position:static}
+/* 칸의 높이(--h)는 낮은 창에서도 560px보다 작아지지 않는다. 그래서 그림은 창의 비율과 함께 폭도 보고 고른다 */
+.ofc{--h:max(560px,100*var(--sv) - 84px);position:relative;display:block;height:calc(100vh - 84px);height:calc(100svh - 84px);min-height:560px;overflow:hidden;background:#c8b9a8}
+.shifted .ofc{background:#2a3140}
+.ofc picture{position:absolute;inset:0}
+.ofc img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:62% 45%}
+/* 가로가 조금 짧은 창은 오른쪽이 비지 않는 데까지 밀어 왼쪽 끝의 몽글부터 보이고, 정사각형에 가까운 창과 세워 둔 모니터는 여섯이 다 보이는 그림을 아래에 맞춰 쓴다 */
+@media (max-aspect-ratio:31/20),(max-width:870px){.ofc img{object-position:max(-.2775*var(--h),100vw - 2*var(--h)) 45%}}
+@media (max-aspect-ratio:6/5),(max-width:740px){.ofc img{object-position:14% 100%}}
+/* 옆으로 아주 길고 낮은 창에서는 벽의 간판이 머리줄 높이까지 올라온다. 설명은 간판 앞에서 줄을 바꾼다 */
+@media (min-aspect-ratio:11/5) and (min-width:1101px){.room .hd p{max-width:calc(54.5vw - var(--pad) - 150px)}}
+.ofc-say{position:absolute;left:var(--pad);top:max(96px,12.5vh);top:max(96px,12.5svh);margin-left:-.03em;font-family:'SYNK Sans','SYNK Sans Local',var(--kr);font-size:calc(min(4.8vw,7.6*var(--sv))/var(--tz,1));font-weight:300;letter-spacing:-.062em;line-height:1.17;white-space:nowrap}
+.ofc-say b{display:block;font-weight:800}
+@media (max-aspect-ratio:18/25){.ofc img{object-position:50% 100%}.ofc-say{top:96px}}
+/* 영어 쪽은 앱 창을 보인다. Shift를 누르면 앱도 어두운 화면과 밝은 화면이 바뀐다 */
 .win{position:relative;display:block;margin:0 var(--pad);aspect-ratio:2560/1601;border-radius:12px;overflow:hidden}
 .win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 0}
 .under{display:flex;align-items:center;gap:26px;min-height:84px;padding:0 var(--pad);font-size:17px;font-weight:600;letter-spacing:-.02em}
 .under .fact{margin-right:auto;font-weight:500}
+.under .ib,.pf-help .ib{display:inline-block}
 .under a{padding:10px 0;white-space:nowrap}
 
 /* 3. 모티프: 같은 두 문장의 순서가 바뀐다 */
@@ -96,7 +118,8 @@ html[style*="--tz"] .motif{height:auto;min-height:100vh;min-height:100svh;row-ga
 .end .marks{position:relative}
 .end .marks .v{position:absolute;left:0;top:0}
 
-.win:focus-visible,.rows a:focus-visible{outline:0}
+.win:focus-visible,.ofc:focus-visible,.rows a:focus-visible{outline:0}
+.ofc:focus-visible::after{content:'';position:absolute;inset:0;z-index:3;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #0a0a0a}
 .win:focus-visible::before{content:'';position:absolute;inset:0;z-index:5;border-radius:12px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #0a0a0a}
 .rows a:focus-visible{box-shadow:inset 6px 0 0 var(--a);padding-left:.12em}
 
@@ -149,6 +172,10 @@ html[style*="--tz"] .motif{height:auto;min-height:100vh;min-height:100svh;row-ga
   .foot .fact{flex:1 0 100%;font-size:15px}
   .keys .pause{margin-left:auto}
   .win{margin:0;border-radius:0;aspect-ratio:1062/1290}
+  .room .hd{position:static}
+  .ofc{height:auto;min-height:0;aspect-ratio:1200/2100}
+  .ofc img{object-position:50% 100%}
+  .ofc-say{top:min(9vw,60px);font-size:calc(8.9vw/var(--tz,1))}
   .under{flex-wrap:wrap;min-height:0;gap:0 22px;padding:14px var(--pad) 18px}
   .under .fact{flex:1 0 100%;font-size:15px}
   .two .br{display:block}

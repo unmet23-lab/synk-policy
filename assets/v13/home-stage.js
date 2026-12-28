@@ -5,13 +5,16 @@
   const scenes = all('.scene'), names = stage.querySelector('.doors'), doors = all('.doors a'), button = stage.querySelector('.pause');
   const films = scenes.map((s) => all('video[data-src]', s)), loops = films.flat();
   // 첫 장면은 영상의 첫 컷 둘을 다 보여 주고, 나머지는 읽을 만큼만 머문다
-  const STAY = [6500, 4500, 4500, 4500];
+  // 솔리오가 깨어나는 장면(data-cues)은 빛이 종이로 잦아들기 직전에 넘긴다
+  const STAY = [6500, 4500, scenes[2].dataset.cues ? 4400 : 4500, 4500];
   // 움직임 줄이기나 데이터 절약을 켠 손님에게는 그림만 보이고, 단추를 누르면 그때 받는다
   const calm = matchMedia('(prefers-reduced-motion:reduce)'), net = navigator.connection;
   let saving = !!(net && net.saveData), stopped = calm.matches || saving;
   // held는 지금 고르고 있는 이름을 고른 차례대로 담는다([['mouse', 장면], ['key', 장면]]). finger는 이름에 마지막으로 닿은 것이 손가락인지다
   let at = 0, held = [], finger = false, timer = 0, turn = 0;
-  const after = (i) => (i + 1) % scenes.length;
+  // 넘어가는 차례. 회원이 고르신 것에 맞춰 known.js가 stage의 data-line에 적어 두면 그 차례로, 없으면 적힌 차례로 넘어간다
+  const line = () => (stage.dataset.line ? stage.dataset.line.split(',').map(Number) : scenes.map((_, i) => i));
+  const after = (i) => line()[(line().indexOf(i) + 1) % scenes.length];
 
   /* ── 그림의 판 ── */
   // 화면 비율에 맞는 판을 고른다. 솔리오 장면의 판은 stage의 data-v에 적어 css도 같은 것을 따른다.
@@ -42,14 +45,14 @@
     if (v.dataset.now === url) return;
     const time = v.currentTime;
     v.dataset.now = url;
-    v.classList.remove('on');
+    v.classList.remove('on', 'lost');
     v.muted = true;
     v.preload = 'auto';
     v.src = url;
     if (time) v.addEventListener('loadedmetadata', () => { v.currentTime = time % v.duration; }, { once: true });
   };
   const clear = (v) => {
-    v.classList.remove('on');
+    v.classList.remove('on', 'lost');
     delete v.dataset.now;
     v.removeAttribute('src');
     v.load();
@@ -64,14 +67,19 @@
   };
   // 다음 장면의 영상은 지금 장면이 다 돌기 시작한 뒤에 미리 받는다
   const ahead = () => { if (!stopped && films[at].every((v) => v.classList.contains('on'))) films[after(at)].forEach(load); };
-  loops.forEach((v) => v.addEventListener('playing', () => { v.classList.add('on'); ahead(); }));
+  loops.forEach((v) => {
+    v.addEventListener('playing', () => { v.classList.remove('cued'); v.classList.add('on'); ahead(); });
+    v.addEventListener('error', () => { v.classList.add('lost'); still(); });
+  });
 
   /* ── 장면 넘기기 ── */
   // 그림이 다 펼쳐진 장면만 세운다. 느린 통신에서도, 그림을 못 받아도 빈 장면이 나오지 않는다
-  const whole = (i) => all('img', scenes[i]).every((m) => m.complete && m.naturalWidth);
+  // .lit는 영상이 돌지 않을 때만 받는 그림이라 세지 않는다
+  const stills = (i) => all('picture:not(.lit) img', scenes[i]);
+  const whole = (i) => stills(i).every((m) => m.complete && m.naturalWidth);
   // 기다리는 사이에 화면을 돌리면 그림이 다른 판으로 바뀐다. 그때는 새 그림을 다시 기다린다
-  const ready = (i, left = 5) => Promise.all(all('img', scenes[i]).map((m) => m.decode().catch(() => {})))
-    .then(() => whole(i) || (left > 0 && all('img', scenes[i]).some((m) => !m.complete) && ready(i, left - 1)));
+  const ready = (i, left = 5) => Promise.all(stills(i).map((m) => m.decode().catch(() => {})))
+    .then(() => whole(i) || (left > 0 && stills(i).some((m) => !m.complete) && ready(i, left - 1)));
   const wait = () => {
     clearTimeout(timer);
     const mine = ++turn;
@@ -79,8 +87,21 @@
     const go = (i, left) => ready(i).then((ok) => { if (mine === turn) { if (ok) show(i); else if (left) go(after(i), left - 1); else wait(); } });
     timer = setTimeout(() => go(after(at), scenes.length), STAY[at]);
   };
+  // 사업 여럿을 이어 붙인 영상은 떠날 때 다음 사업의 첫 컷으로 넘겨 둔다. 다시 오면 그 사업이 처음부터 깨어난다.
+  // 아침이 밝기 전(한 사업의 앞 4분의 1)에 떠났으면 아직 못 보신 것이라 같은 사업의 처음으로 되돌린다
+  const leaf = (v) => { const cut = +v.dataset.cut; if (cut && v.duration) { v.currentTime = (Math.floor(v.currentTime / cut + 0.75) % Math.max(1, Math.round(v.duration / cut))) * cut; v.classList.add('cued'); } };
+  // 영상을 받지 못했거나, 멈춘 채 고른 장면이라 돌지 않는 손님께는 다 갖춰진 그림(.lit)을 그때 받아, 다 온 뒤에 세운다
+  const idle = () => films[at].some((v) => v.matches('.lost') || (stopped && v.matches(':not(.on),.cued')));
+  const still = () => {
+    const m = scenes[at].querySelector('.lit img');
+    if (!m || !idle()) { stage.classList.remove('still'); return; }
+    m.loading = 'eager';
+    m.decode().then(() => { if (idle() && scenes[at].contains(m)) stage.classList.add('still'); }, () => {});
+  };
   const show = (i) => {
+    if (i !== at) { films[at].forEach(leaf); stage.classList.remove('melt'); }
     at = i;
+    still();
     stage.dataset.at = i;
     delete stage.dataset.pick;
     loops.forEach((v) => { drop(v, i); run(v); });
@@ -133,12 +154,15 @@
     sort();
     loops.forEach((v) => { if (v.dataset.now && v.dataset.now !== fit(v) && (stopped || !films[at].includes(v))) clear(v); });
     films[at].forEach(run);
+    still();
   }, { passive: true });
   document.addEventListener('visibilitychange', again);
   addEventListener('pageshow', (e) => { if (e.persisted) reread(); });
 
   /* ── 컷이 바뀌는 순간 글자 색도 함께 바뀐다. data-cues='[[시작 초, "클래스"], …]' ── */
-  [stage, ...all('.half')].forEach((box) => {
+  [stage, ...all('.half'), ...all('.office[data-cues]')].forEach((box) => {
+    // 솔리오 장면의 컷은 그 위에 얹힌 머리줄의 색을 바꾼다
+    const page = box.matches('.office') ? stage : box;
     // 글자가 얹힌 낮의 영상을 따른다
     const v = box.querySelector('.day video') || box.querySelector('video'), cues = JSON.parse(box.dataset.cues);
     const kinds = [...new Set(cues.flatMap((c) => c[1].split(' ')))];
@@ -148,9 +172,11 @@
       // 영상이 아직 안 보일 때는 밑에 깔린 첫 장에 맞춘다
       while (i && (cues[i][0] > t + 0.012 || !v.classList.contains('on'))) i--;
       if (i === last) return;
+      // 빛이 번지는 동안에만 머리줄 색을 잇는다. 장면이 넘어가는 순간에는 그림과 함께 끊어 바뀐다
+      if (last >= 0 && scenes[at] === box) stage.classList.add('melt');
       last = i;
-      box.classList.remove(...kinds);
-      box.classList.add(...cues[i][1].split(' '));
+      page.classList.remove(...kinds);
+      page.classList.add(...cues[i][1].split(' '));
     };
     paint(0);
     if (v.requestVideoFrameCallback) {

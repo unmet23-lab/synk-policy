@@ -239,10 +239,10 @@ const CSS_TEXT = `
 
 const PRESETS = [
   {
-    id: 'cake',
-    name: '케이크 공방',
+    id: 'lamp',
+    name: '조명 공방',
     unit: '개',
-    guide: '케이크 한 개를 기준으로 채운 예시 값입니다. 숫자를 바꾸면 바로 다시 계산합니다.',
+    guide: '조명 한 개를 기준으로 채운 예시 값입니다. 숫자를 바꾸면 바로 다시 계산합니다.',
     labels: {
       price: '개당 판매 가격',
       qty: '월 판매 수량',
@@ -250,9 +250,9 @@ const PRESETS = [
       fixedCost: '월 고정비'
     },
     defaults: {
-      price: '38000',
-      qty: '120',
-      unitCost: '13000',
+      price: '68000',
+      qty: '60',
+      unitCost: '24000',
       fixedCost: '1800000'
     }
   },
@@ -632,6 +632,7 @@ export function initSolioPractice(sectionEl) {
     });
     btn.addEventListener('click', () => {
       selectPreset(i);
+      remember();
     });
     presetButtons.push(btn);
     presetBar.appendChild(btn);
@@ -681,6 +682,7 @@ export function initSolioPractice(sectionEl) {
 
     inputEl.addEventListener('input', () => {
       renderCalculation(false);
+      remember();
     });
 
     const fieldWrap = el('div', { className: 'sp-field' }, [labelEl, rowEl, metaEl]);
@@ -697,6 +699,7 @@ export function initSolioPractice(sectionEl) {
   resetBtn.addEventListener('click', () => {
     applyDefaults(PRESETS[currentPresetIndex]);
     renderCalculation(false);
+    remember();
   });
 
   const actionsRow = el('div', { className: 'sp-actions' }, [resetBtn]);
@@ -751,21 +754,22 @@ export function initSolioPractice(sectionEl) {
     'aria-atomic': 'true'
   }, [heroBlock, msgEl, metricsTable]);
 
+  const came = globalThis.location?.search || ''; // 들어온 곳(?from=)과 세지 않기(?nocount=)를 소개로 이어 준다
   const appLink = el('a', {
     className: 'sp-btn sp-btn-primary',
-    href: '#platform',
+    href: `/shift/solio/${came}#platform`,
     text: '무료 앱 받기'
   });
 
   const consultLink = el('a', {
     className: 'sp-btn sp-btn-ghost',
-    href: '#solio-consult',
+    href: `/shift/solio/${came}#solio-consult`,
     text: '유료 맞춤 설정 상담'
   });
 
   const orderBox = el('div', { className: 'sp-order' }, [
     el('div', { className: 'sp-order-text' }, [
-      el('h4', { className: 'sp-order-h', text: COPY.orderHeading }),
+      el('h2', { className: 'sp-order-h', text: COPY.orderHeading }),
       el('p', { className: 'sp-order-p', text: COPY.orderNotice })
     ]),
     el('div', { className: 'sp-links' }, [appLink, consultLink])
@@ -802,6 +806,20 @@ export function initSolioPractice(sectionEl) {
 
     applyDefaults(preset);
     renderCalculation(false);
+  }
+
+  // 앱 받기나 상담을 보고 뒤로 오면 고치던 업종과 값으로 돌아온다. 값은 이 탭의 방문 기록에만 남는다
+  function remember() {
+    try { history.replaceState({ ...(history.state || {}), solioPractice: { i: currentPresetIndex, v: readRawInputs() } }, ''); } catch { /* 막힌 기록 */ }
+  }
+
+  function recall() {
+    let was = null;
+    try { was = history.state && history.state.solioPractice; } catch { /* 막힌 기록 */ }
+    if (!was || !PRESETS[was.i] || !was.v) return false;
+    selectPreset(was.i);
+    for (const key of FIELD_ORDER) if (typeof was.v[key] === 'string') fieldRefs[key].inputEl.value = was.v[key];
+    return true;
   }
 
   function readRawInputs() {
@@ -855,6 +873,7 @@ export function initSolioPractice(sectionEl) {
     }
   }
 
+  recall();
   renderCalculation(false);
   return { selectPreset, renderCalculation };
 }

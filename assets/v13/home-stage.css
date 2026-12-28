@@ -38,6 +38,10 @@ i{font-style:normal}
 .stage[data-at="0"].mw{--menu:#fff}
 .stage[data-at="1"]{--text:#0a0a0a;--menu:#fff;--mark:invert(1)}
 .stage[data-at="2"]{--text:#0a0a0a;--mark:invert(1)}
+/* 솔리오의 밤에는 희고, 사업계획서에서 번진 빛이 머리줄에 닿으면 검어진다. melt는 그 빛이 번지는 동안에만 붙는다 */
+.melt :is(.top a,.top span,.pause){transition:color .3s}
+.melt .top img{transition:filter .3s}
+.stage[data-at="2"].dusk:not(.still){--text:#fff;--menu:#fff;--mark:none}
 .stage[data-at="3"]{--menu:#fff}
 .top{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;justify-content:space-between;height:88px;padding:0 var(--pad);font-size:calc(15px*min(1,1.15/var(--tz,1)));font-weight:600;letter-spacing:-.02em;color:var(--text)}
 .top .logo{display:block;padding:10px 0}
@@ -49,7 +53,7 @@ i{font-style:normal}
 .top .lang a{font-weight:400}
 .top .lang b{font-weight:700}
 .pause{position:absolute;z-index:3;right:calc(var(--pad) - 15px);bottom:calc(var(--band) + 9px);display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:#0a0a0a}
-.stage[data-at="1"] .pause,.stage[data-at="3"] .pause{color:#fff}
+.stage[data-at="1"] .pause,.stage[data-at="2"].dusk:not(.still) .pause,.stage[data-at="3"] .pause{color:#fff}
 .pause[hidden]{display:none}
 .pause svg{width:14px;height:14px;fill:currentColor}
 .pause .p,.stopped .pause .s{display:none}
@@ -261,6 +265,18 @@ i{font-style:normal}
 [data-v="p"] .office :is(img,video){object-position:50% 100%}
 /* 아주 긴 화면은 강의실과 사무실이 위에서부터 다 들어온다 */
 [data-v="m"] .office :is(img,video){object-position:50% 0}
+/* 한국어의 솔리오 장면(data-cues가 있는 것): 잠든 사무실이 사업계획서 한 장으로 깨어난다. 영상이 돌지 않는 손님께는 다 갖춰진 아침(.lit)을 보인다.
+   넓은 그림은 아래를 맞추되 벽 글자의 머리(그림 폭의 8.4%)보다 더 자르지 않고, 세로 그림은 뒷줄 친구들의 머리가 상단 메뉴에 닿을 만큼은 자르지 않는다.
+   영어 장면까지 이 그림으로 바뀌면 [data-cues]를 떼고 위의 옛 자리 규칙을 걷는다 */
+.office[data-cues]{background:#2b303b}
+.office .lit{display:none}
+.still .office .lit{display:block}
+.office[data-cues] :is(img,video){object-position:56% 62%;object-position:56% max(-8.4vw,100%)}
+/* 휴대폰과 세로 화면, 그리고 정사각형에 가까운 창(여섯이 다 보이는 그림)은 아래를 맞춘다 */
+@media (max-width:560px),(max-aspect-ratio:13/10){.office[data-cues] :is(img,video){object-position:50% 100%}}
+[data-v="q"] .office[data-cues] :is(img,video){object-position:50% 100%}
+:is([data-v="m"],[data-v="p"],[data-v="s"]) .office[data-cues] :is(img,video){object-position:50% 100%;object-position:50% max(-80vw,100%)}
+@media (max-width:560px){:is([data-v="m"],[data-v="p"],[data-v="s"]) .office[data-cues] :is(img,video){object-position:50% 100%;object-position:50% max(-71vw,100%)}}
 [data-v="m"] .front{--top:0px}
 [data-v="m"] .hall::after{height:90px}
 @media (max-width:380px){
