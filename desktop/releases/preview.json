@@ -2,40 +2,40 @@
   "schemaVersion": 1,
   "product": "platform",
   "channel": "preview",
-  "version": "0.6.52",
-  "releaseId": "platform-preview-0.6.52",
-  "buildId": "20261228.2",
-  "publishedAt": "2026-12-27T18:49:07.234Z",
-  "sourceHash": "b56efe642fe4a80a1695262cec2649a3af311625a0ca348ff88d477e7a0d8a16",
+  "version": "0.6.53",
+  "releaseId": "platform-preview-0.6.53",
+  "buildId": "20261228.4",
+  "publishedAt": "2026-12-28T05:20:50.263Z",
+  "sourceHash": "89a54108b41975dbbe5a991141d94aeb09caa80c17326561e03c55538a9d4a8b",
   "artifacts": [
     {
       "platform": "win32",
       "arch": "x64",
-      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.6.52/SYNK-Platform-Preview-0.6.52-Signal-win-x64.exe",
-      "bytes": 278011392,
-      "sha256": "563462b989a3d88b995f98079449ef2673b74ab8308a1e7c97a6c4e8b78af337",
-      "asarSHA256": "d9e6e0ed8710db6789c38b314ba964483aef2ecd9afdb5a6a6853c67b35a941e"
+      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.6.53/SYNK-Platform-Preview-0.6.53-Signal-win-x64.exe",
+      "bytes": 282233856,
+      "sha256": "7f13dcdf1600130129c55cd4b20cb2390956838f34fc57d927c1a7b4fafefb83",
+      "asarSHA256": "586aaf649c56fc809bdff441804d4cdf7f6e8ed017e24496e99e33a620ad21fc"
     },
     {
       "platform": "darwin",
       "arch": "arm64",
-      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.6.52/SYNK-Platform-Preview-0.6.52-Signal-mac-arm64.dmg",
-      "bytes": 256429546,
-      "sha256": "856c069a9dd7fa3159de066d58fc5465b0a4ad00d7ca3ac4381fa359b519c88f",
-      "asarSHA256": "61bc77c22dad51d7b01aa8386de61a03acdd49cb6ee621a664cb260276f9821f"
+      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.6.53/SYNK-Platform-Preview-0.6.53-Signal-mac-arm64.dmg",
+      "bytes": 260708267,
+      "sha256": "4396073bb730baad553a5c9da11631f43be420c62bfc65f7ad67ec5c449d0a4a",
+      "asarSHA256": "b6f76c24eb375400eb8578d1df85e996a80aa95d2c7b6ae262f196fa315f07d1"
     },
     {
       "platform": "darwin",
       "arch": "x64",
-      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.6.52/SYNK-Platform-Preview-0.6.52-Signal-mac-x64.dmg",
-      "bytes": 265919209,
-      "sha256": "ea8cdc6b86f6f7395b6f9e60b32320fa4510a87d27c7f41a6fa6b3759035c714",
-      "asarSHA256": "34a2e4c2877ae2e84de5dbd554a1cb9591b8551d8736fb90812eec05d9ca70a7"
+      "url": "https://github.com/unmet23-lab/synk-policy/releases/download/platform-preview-0.6.53/SYNK-Platform-Preview-0.6.53-Signal-mac-x64.dmg",
+      "bytes": 270216994,
+      "sha256": "98199ec84545e3e557582be83e3cf20efcc5f397bc46a0e8848a0c01575ed1db",
+      "asarSHA256": "7dd7cae9bde1e2aa2b0f044501b05cd519b03bf84fea2b71e4e50e2f1b0ea0ad"
     }
   ],
   "signature": {
     "alg": "ed25519",
     "keyId": "5880c54d9101974c",
-    "value": "mgFLn/tKFKKizI5IDCBrsvEGOuIGub/w1VoBE3bf8WhUYzjBv8ui8v+p9upcePxlWlf31iTWU0bY1WkBpKbDDg=="
+    "value": "vL2Z1PPnWkrWLL7EqANCJ4giM9DVlbmF53TIfrk1JQkBtTYRRIXx8gFMW03dyCTo1k0tOpNNgIxc6H854LyqCA=="
   }
 }
