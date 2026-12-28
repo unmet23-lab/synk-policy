@@ -240,6 +240,13 @@
 :root[data-host=world] #lobby .start-options{grid-column:1;margin:10px 0 0}
 :root[data-host=world] #lobby .synk-collection-line{grid-column:2;align-self:end;display:flex;align-items:center;min-height:44px;margin:0;font:500 13px/1.3 var(--w-sans);color:var(--w-ink-2)}
 :root[data-host=world] #lobby .world-status{margin:8px 0 0}
+/* 준비 문구가 사라져도 코스와 출발 단추는 손가락 밑에서 움직이지 않게 한다. 실패 시 다시 열기는 원래 줄에 둔다. */
+:root[data-host=world] #lobby .world-status:not(.warn){order:-1;margin:0 0 8px}
+/* 세로 화면은 복습 문장이 길어도 준비 전후에 같은 여백을 둔다. */
+@media (max-aspect-ratio:1/1){
+  :root[data-host=world] #lobby .world-status:not(.warn){min-height:3.2em}
+  :root[data-host=world] #lobby .world-status[hidden]{display:block!important;visibility:hidden}
+}
 /* 가로로 넓은 화면: 사진을 오른쪽에 세로로 통째로 두고(얼굴 · 헬멧이 잘리거나 글에 덮이지 않게), 글과 단추는 왼쪽 어두운 쪽에 */
 @media (min-aspect-ratio:1/1){
   :root[data-host=world] #lobby{background-image:none}
@@ -248,6 +255,7 @@
   :root[data-host=world] #lobby .sound-toggle{background:rgba(24,16,14,.5)}
   :root[data-host=world] #lobby .hero{margin-top:auto;margin-bottom:18px}
   :root[data-host=world] #lobby .plan{margin-right:0;margin-bottom:auto}
+  :root[data-host=world] #lobby .world-status:not(.warn){position:absolute;top:100%;left:0;right:0;margin:8px 0 0}
 }
 /* 가로 화면에서 높이가 720px 이하(1440×900의 WORLD 틀은 656px)면 간격만 줄여 복습 안내 · 단추 줄 · 준비 안내까지 첫 화면에 담는다. 그림 · 카드 크기는 그대로 */
 @media (min-aspect-ratio:1/1) and (max-height:720px){
@@ -257,6 +265,16 @@
   :root[data-host=world] #lobby #l-reason{margin-top:4px}
   :root[data-host=world] #lobby .w-bikes{margin:4px 0}
   :root[data-host=world] #lobby .world-status{margin-top:2px}
+}
+/* 짧은 화면에서도 준비 안내와 단추를 함께 보여 준다. */
+@media (max-height:630px){
+  :root[data-host=world] #lobby .hero h1{font-size:clamp(34px,9vw,54px)}
+  :root[data-host=world] #lobby .lede{margin-top:4px;font-size:18px}
+  :root[data-host=world] #lobby .lede br{display:none}
+}
+@media (min-aspect-ratio:1/1) and (max-width:1060px){
+  :root[data-host=world] #lobby::before{width:min(76vh,46vw)}
+  :root[data-host=world] #lobby .synk-collection-line{text-shadow:0 1px 3px #000,0 1px 6px #000;color:var(--w-ink)}
 }
 @media (min-aspect-ratio:1/1) and (max-height:520px){
   :root[data-host=world] #lobby{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
@@ -276,6 +294,46 @@
   :root[data-host=world] #lobby .start-options{margin-top:6px}
   :root[data-host=world] #lobby .start-options .chip-btn{min-height:36px}
   :root[data-host=world] #lobby .synk-collection-line{min-height:36px}
+}
+
+/* 복습할 문제가 있으면 안내와 단추가 두 줄 더 있다. 작은 화면에서도 단추 자리는 확보한다. */
+@media (min-height:521px) and (max-height:780px){
+  :root[data-host=world] #lobby:has(#l-reason.returning) .hero h1{font-size:clamp(34px,9vw,54px)}
+  :root[data-host=world] #lobby:has(#l-reason.returning) .lede{margin-top:4px;font-size:18px}
+  :root[data-host=world] #lobby:has(#l-reason.returning) .lede br{display:none}
+}
+@media (max-height:780px){
+  :root[data-host=world] #lobby .start-card:has(.returning){row-gap:4px}
+  :root[data-host=world] #lobby #l-reason.returning{margin-top:0;font-size:13px;line-height:1.4}
+  :root[data-host=world] #lobby .returning~.w-bikes{margin:2px 0}
+  :root[data-host=world] #lobby .returning~:is(#start,#return-practice){min-height:48px;margin-top:0}
+  :root[data-host=world] #lobby .returning~.start-options{margin-top:0}
+}
+@media (max-height:635px){
+  :root[data-host=world] #lobby .returning~.w-bikes .w-bike{min-height:44px;padding:5px 0;gap:0;align-content:center}
+  :root[data-host=world] #lobby .returning~.w-bikes img{display:none}
+}
+
+@media (min-aspect-ratio:1/1) and (max-height:440px){
+  :root[data-host=world] #lobby .topbar{position:absolute;top:max(6px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:auto}
+  :root[data-host=world] #lobby .topbar .kicker{display:none}
+}
+
+@media (min-width:540px) and (max-height:380px){
+  :root[data-host=world] #lobby .start-card:has(.returning){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+  :root[data-host=world] #lobby .returning~:is(#start,#return-practice){grid-column:auto;gap:4px;padding:0 6px;font-size:14px}
+  :root[data-host=world] #lobby .returning~.synk-collection-line{justify-self:end}
+  :root[data-host=world] #lobby .returning~.start-options{gap:6px}
+  :root[data-host=world] #lobby .returning~.start-options .chip-btn{padding:0 10px}
+}
+
+@media (min-width:540px) and (max-height:350px){
+  :root[data-host=world] #lobby .hero-copy{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  :root[data-host=world] #lobby .hero h1{font-size:26px}
+  :root[data-host=world] #lobby .lede{margin:0;font-size:14px}
+}
+@media (min-aspect-ratio:1/1) and (max-width:740px){
+  :root[data-host=world] #lobby::before{-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.25) 32%,#000 64%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.25) 32%,#000 64%)}
 }
 
 /* 자전거 고르기: 사진 카드 둘. 고른 쪽은 흰 테두리(입구 · 멈춤 창 공통) */
