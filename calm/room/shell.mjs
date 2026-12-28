@@ -26,6 +26,14 @@ const TAP = '화면을 톡 건드리면 소리가 켜집니다';
 /** 지금까지 바뀐 것이 화면에 나간 뒤. 숨은 화면에는 장이 나가지 않으니 오래 기다리지 않는다 */
 const shown = () => Promise.race([new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); }), pause(150)]);
 
+// 큰 화면에서 그림이 늦으면 픽셀 비율이 1인 PC에서도 그릴 점을 줄인다.
+// 짧은 쪽은 540개, 아주 큰 화면은 원래 폭의 60%까지 지킨다. 글자와 손의 좌표는 그대로다.
+export function canvasScale({ w, h, phone }, sharp, ratio, quality) {
+  const base = Math.max(1, Math.min(phone ? sharp.phone : sharp.wide, ratio));
+  const floor = phone ? 1 : Math.min(1, Math.max(0.6, 540 / Math.min(w, h)));
+  return Math.max(floor, base * quality);
+}
+
 export function createShell(app) {
   const { root, sound, session, now } = app;
   const $ = (id) => root.querySelector(`#${id}`);
@@ -491,8 +499,7 @@ export function createShell(app) {
   const art = () => artOf(view);
   function measure() {
     Object.assign(view, readView(root));
-    const { sharp } = kind;
-    view.dpr = Math.max(1, Math.min(view.phone ? sharp.phone : sharp.wide, window.devicePixelRatio || 1) * pace.quality);
+    view.dpr = canvasScale(view, kind.sharp, window.devicePixelRatio || 1, pace.quality);
   }
   /** 창의 크기가 바뀌었다. 세로와 가로는 그림이 다르다 */
   async function fit() {
