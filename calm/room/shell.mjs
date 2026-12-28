@@ -455,7 +455,7 @@ export function createShell(app) {
 
   /** 한 장을 그린다 */
   function paint(dt) {
-    if (!S.flat) room.draw(dt);
+    if (!S.flat) room.draw(dt, true); // 반복하는 장만 건너뛸 수 있다. 크기를 바꾼 직후와 방을 옮길 때 찍는 한 장은 꼭 그린다.
     const { thin, wave } = kind.type;
     if (S.step === 'learn' || S.step === 'lead') words.ride({ k: S.b ? S.b.k : S.rising ? S.breath : 1 - S.breath, rising: S.rising, amount: S.breath, thin, wave });
     else words.ride({ amount: S.step === 'pick' ? S.seen / kind.idle.pick[2] : 1, thin });

@@ -30,6 +30,8 @@ function make(host) {
   const palm = { last: null, x: 0, y: 0, on: 0, speed: 0, beat: 0 }; // 보이지 않는 손
   const hand = { p: [0, 0], body: false, who: 0, ear: '', last: null, far: 0 }; // 손님의 손이 닿은 자리
   let engine = null;
+  const firstTouch = finger.at;
+  let resting = false;
   let plate = null;
   let cam = [0, 0, 1];
   let meter = new Meter();
@@ -129,6 +131,7 @@ function make(host) {
       plate = engine.plate;
     },
     fit() {
+      resting = false; // 크기가 바뀌거나 그림 장치를 다시 열면 그림판이 비어 있다
       engine.resize(view.w, view.h, view.dpr);
       look(place(S.step));
       palm.last = null;
@@ -287,7 +290,7 @@ function make(host) {
       }
     },
 
-    draw(dt) {
+    draw(dt, repeat = false) {
       const t = S.air;
       const L = engine.look;
       const to = LIGHT[host.scene];
@@ -322,7 +325,13 @@ function make(host) {
         voice.hand(0, { speed: hand.body && finger.seen > 1 ? speed * (finger.down ? 1 : 0.35) : 0, up: clamp(-finger.vy / 260, -1, 1), x: finger.x / view.w, press: finger.down ? 1 : 0.5 });
         voice.hand(1, { speed: palm.last ? palm.speed * palm.on : 0, up: S.rising ? 1 : -1, x: engine.to(palm.x, palm.y)[0] / view.w, press: 0.55 });
       }
-      engine.render(S.air);
+      // 움직임을 줄인 첫 화면은 빛이 다 든 한 장을 그대로 둔다. 소리와 손길은 매번 읽는다.
+      // 손이 한 번이라도 지나갔거나 숨을 시작했으면 털이 되살아나는 동안에도 계속 그린다.
+      const quiet = calm && S.front && S.step === 'pick' && S.since === 0 && S.air === 0 && S.rise === 1
+        && finger.at === firstTouch && !finger.down && !finger.over && !engine.queue.length
+        && follow < 0.00001 && Math.abs(tone.light - to.light) < 0.00001 && Math.abs(low - Number(host.low)) < 0.00001;
+      if (!repeat || !quiet || !resting) engine.render(S.air);
+      resting = quiet;
     },
 
     destroy() { engine?.destroy(); engine = null; },
