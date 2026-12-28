@@ -294,7 +294,16 @@ function make(host) {
       const t = S.air;
       const L = engine.look;
       const to = LIGHT[host.scene];
-      const m = near(dt, host.dawn ? 1.1 : 0.5);
+      // 움직임을 줄이고 이미 다 열린 첫 화면에 들어왔으면, 선택한 빛과 잠든 자세부터 그린다.
+      // 일반 모드와 방에 들어간 뒤의 빛, 손길이 먼저 닿은 화면은 원래 속도로 이어 간다.
+      const stillFront = host.still && S.front && S.step === 'pick' && S.since === 0 && S.air === 0 && S.rise === 1
+        && finger.at === firstTouch && !finger.down && !finger.over && !engine.queue.length;
+      const first = floor === null && stillFront;
+      if (first) {
+        S.seen = 0;
+        follow = 0;
+      }
+      const m = first ? 1 : near(dt, host.dawn ? 1.1 : 0.5);
       tone.light = mix(tone.light, to.light, m);
       for (const key of ['grade', 'tint']) tone[key] = tone[key].map((v, i) => mix(v, to[key][i], m));
       low = mix(low, host.low ? 1 : 0, near(dt, 0.7));
@@ -327,9 +336,7 @@ function make(host) {
       }
       // 움직임을 줄인 첫 화면은 빛이 다 든 한 장을 그대로 둔다. 소리와 손길은 매번 읽는다.
       // 손이 한 번이라도 지나갔거나 숨을 시작했으면 털이 되살아나는 동안에도 계속 그린다.
-      const quiet = calm && S.front && S.step === 'pick' && S.since === 0 && S.air === 0 && S.rise === 1
-        && finger.at === firstTouch && !finger.down && !finger.over && !engine.queue.length
-        && follow < 0.00001 && Math.abs(tone.light - to.light) < 0.00001 && Math.abs(low - Number(host.low)) < 0.00001;
+      const quiet = stillFront && follow < 0.00001 && Math.abs(tone.light - to.light) < 0.00001 && Math.abs(low - Number(host.low)) < 0.00001;
       if (!repeat || !quiet || !resting) engine.render(S.air);
       resting = quiet;
     },
