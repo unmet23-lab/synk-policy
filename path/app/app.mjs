@@ -7610,7 +7610,7 @@ var POSTS = Object.freeze([
       "The schedule may change if something unavoidable happens, so check topik.mn again before you register. Rounds 110 and 113 are not on the Mongolia schedule. For questions, phone +976 7755-0855, Monday to Friday (09:00–17:00 during registration, 11:00–17:00 at other times)."
     ),
     source: { title: L4("몽골 TOPIK 시행처(topik.mn) 2027년 시험 일정", "TOPIK organizer in Mongolia (topik.mn): 2027 test schedule"), url: "https://topik.mn/Home/Content/3" },
-    checkedAt: "2026-12-27",
+    checkedAt: "2026-12-28",
     postedAt: "2026-12-25",
     dates: [
       { id: "topik-pbt111-apply-mn", kind: "apply", start: "2027-01-18", end: "2027-01-22", label: L4("PBT 제111회 접수(몽골)", "PBT round 111 registration (Mongolia)") },
