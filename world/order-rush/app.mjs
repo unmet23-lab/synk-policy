@@ -360,6 +360,7 @@ document.addEventListener('click', (e) => {
 function switchScreen(screen) {
   state.screen = screen;
   for (const id of ['lobby', 'game', 'results']) $('#' + id).hidden = id !== screen;
+  document.body.classList.toggle('playing', screen === 'game');   // 놀이 화면은 맨 위의 로그인 띠를 뺀 나머지 높이만 쓴다(style.css)
   window.scrollTo({ top: 0, behavior: 'instant' });
   opener = screen === 'results' ? null : lastPress;
   settledAt = Infinity;
@@ -994,8 +995,9 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state.screen === 'game' && !state.paused) pause(); });
 window.addEventListener('pagehide', () => { audio.stop(); if (state.screen === 'game' && !state.paused) pause(); });
+// 창 크기가 바뀌거나 계정 띠가 뜨고 지면 손님 칸의 높이가 달라진다 — 말풍선 글자를 다시 맞춘다
 let fitTimer = 0;
-window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitBubble, 120); });
+for (const change of ['resize', 'synk:play-account-change']) window.addEventListener(change, () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitBubble, 120); });
 
 // 학습 기록 지우기: WORLD 계정이면 계정 설정에서 하므로 숨긴다. 새 길로 정해진 판에는(코치를 열지 못한 판도) 이 화면의 기록 지우기가 없다
 // (「나」의 연습 기록 비우기). 판을 다시 정해 길이 바뀌면(again) 기록의 자리 글도 처음 글로 되돌려 다시 그린다.

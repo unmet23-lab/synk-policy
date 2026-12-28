@@ -31,8 +31,23 @@
 .fine.warn{color:var(--coral-deep);font-weight:700}
 
 /* ── 영업: 계산대(위) + 컵 작업대(아래), 넓은 화면은 두 칸 ── */
+/* 맨 위의 로그인 띠를 뺀 나머지 높이만 쓴다(말의 리듬, 바람길과 같은 방식). 띠만큼 밀려 휴대폰에서 서빙 단추가 화면 밖으로 나갔다.
+ * 세로 화면에서는 계산대가 --low에서 --tall까지 먼저 자라고 남는 높이를 작업대가 갖는다. 그래도 모자란 낮은 화면은 자르지 않고 쪽을 민다. */
+body.playing{display:flex;flex-direction:column;height:100svh}
+body.playing>.synk-play-account{flex:none}
+body.playing>.game{flex:1 0 auto;height:auto}
+body.playing>.game>.game-bar{flex:none}
+/* 휴대폰과 낮은 화면에서 놀이 중에는 손님의 로그인 띠를 링크 한 줄로 줄인다(글은 읽기 프로그램에 남는다). 새 띠(play-common/account-client.mjs)는 휴대폰에서 스스로 이렇게 하지만, synk.im의 WORLD에 나가 있는 묶음은 아직 세 줄(95px)이다 */
+@media (max-width:600px),(max-height:700px){
+  body.playing>.synk-play-account[data-phase=guest]{padding:6px 12px}
+  body.playing>.synk-play-account[data-phase=guest]>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* 로그인한 사람의 저장 안내는 두 언어라 길다. 단추를 따로 줄 세우지 않고 글 끝에 이어 붙여, 다 보이면서도 낮게 둔다 */
+  body.playing>.synk-play-account:not([data-phase=guest]){display:block;padding:6px 14px 7px;font-size:12px;line-height:1.35}
+  body.playing>.synk-play-account:not([data-phase=guest])>span{margin-right:6px}
+  body.playing>.synk-play-account:not([data-phase=guest])>a{padding:9px 0;white-space:nowrap}
+}
 .play{flex:1;min-height:0;display:flex;flex-direction:column}
-.counter-scene{--counter:clamp(30px,15%,96px);flex:0 0 auto;height:clamp(150px,calc(100svh - 560px),300px)}
+.counter-scene{--counter:clamp(30px,15%,96px);--low:140px;--tall:clamp(150px,calc(100svh - 560px),300px);flex:1000 0 var(--low);max-height:var(--tall)}
 .counter-scene::after{content:none}
 .counter{position:absolute;z-index:2;left:0;right:0;bottom:0;height:var(--counter);
   background:linear-gradient(rgba(249,104,89,.3),rgba(249,104,89,.3)),url(kit/felt/tex-coral.webp) 0 0/150px 150px,var(--coral);
@@ -60,6 +75,7 @@
 .b-note{margin:0;padding:8px 12px 9px;border-radius:12px;background:var(--coral-wash);font:800 calc(var(--say) - 1px)/1.42 var(--sans);color:#5c2318}
 .b-note small{display:block;margin-top:2px;font:600 13px/1.4 var(--sans);color:var(--ink-2)}
 .b-note.thanks{padding:0 30px 0 0;background:none;font:800 var(--say)/1.4 var(--sans);color:var(--ink)}
+.b-line,.b-note{transition:none}   /* 동작 줄이기에서는 kit/lab.css가 모든 전환을 0.01ms로 켜, 글자를 줄이고 바로 재는 fitBubble이 한 박자 옛 크기를 읽는다 */
 .b-tools{display:flex;flex-wrap:wrap;gap:6px 8px}
 .b-tools .chip-btn{min-height:38px;padding:0 14px 3px;font-size:13.5px}
 /* 기다림 막대(점심 러시): 남은 만큼 — 넉넉하면 초록, 반쯤 버터, 얼마 안 남으면 코랄 */
@@ -85,7 +101,7 @@
 .counter-scene .pop{z-index:5}
 
 /* 컵 작업대: 컵 탭 → 작업대 창(3D) → 재료 쿠션 3×2 → 서빙 */
-.station{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--cream)}
+.station{flex:1 0 auto;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--cream)}
 .cup-row{display:flex;align-items:center;gap:6px;min-height:40px}
 .cup-tabs{display:flex;gap:6px}
 .cup-row .chip-btn{min-height:38px;padding:0 14px 3px;font-size:14px}
@@ -141,7 +157,8 @@
 
 /* ── 높이가 낮은 휴대폰(667px 이하): 계산대·재료·서빙 단추를 낮춘다 ── */
 @media (max-height:700px) and (max-width:959px){
-  .counter-scene{height:clamp(140px,calc(100svh - 470px),220px)}
+  .counter-scene{--tall:clamp(140px,calc(100svh - 470px),220px)}
+  .bench{min-height:70px}
   .ingredients{--ing-h:62px;--ing-img:32px;gap:8px}
   .ing{font-size:14px;padding-bottom:11px}
   .cup-row{min-height:36px}
@@ -151,6 +168,18 @@
   .station{gap:6px;padding-top:8px}
   .bubble{--say:clamp(14px,4vw,18px);padding:10px 12px 11px;gap:6px}
   .b-tools .chip-btn{min-height:34px;font-size:13px;padding:0 12px 3px}
+}
+/* 더 낮은 휴대폰(아이폰 SE의 사파리는 553px): 로그인 띠에 내준 높이를 재료와 서빙 단추가 조금씩 나눠 낸다 — 손님 말풍선과 컵은 가려지지 않게 */
+@media (max-height:600px) and (max-width:959px){
+  .ingredients{--ing-h:56px}
+  .serve{min-height:48px}
+  /* 속도 안내는 컵 위가 아니라 컵 왼쪽에 붙인다 — 낮은 작업대에서 컵 이름과 맞닿아 컵을 덮지 않게(WORLD의 안내는 제자리) */
+  :root:not([data-host=world]) .flow-line{left:8px;top:5px;transform:none;max-width:calc(50% - 44px);padding:4px 10px 5px;border-radius:12px;font-size:12.5px;line-height:1.3;text-align:left;word-break:keep-all}
+  .cup-desc{bottom:5px}
+  /* 저장 안내가 떠 있는 동안에는 재료와 작업대가 조금 더 비켜 서빙 단추를 화면 안에 남긴다(계정 쪽의 게임 틀은 560px다) */
+  :root:not([data-host=world]) body.playing>.synk-play-account:not([data-phase=guest])~.game .ingredients{--ing-h:50px}
+  :root:not([data-host=world]) body.playing>.synk-play-account:not([data-phase=guest])~.game .bench{min-height:66px}
+  :root:not([data-host=world]) body.playing>.synk-play-account:not([data-phase=guest])~.game>.game-bar{padding-block:4px}
 }
 /* 게임 바: 375px 휴대폰에서 멈춤 단추가 밀려나지 않게 작은 로고는 뺀다(게임 이름은 남긴다) */
 @media (max-width:379px){.game-bar .logo-mini{display:none}}
@@ -195,7 +224,7 @@
   .mode b{font-size:18px}
   .mode small{font-size:13px}
   .play{flex-direction:row}
-  .counter-scene{--counter:clamp(80px,15%,128px);flex:1 1 auto;height:auto}
+  .counter-scene{--counter:clamp(80px,15%,128px);flex:1 1 auto;max-height:none}
   .guest{left:4%;width:42%;top:auto;height:min(82%,520px)}
   /* 말풍선은 손님 머리 옆에서 시작한다(손님 그림 윗변 + 5%) */
   .bubble{--say:clamp(19px,1.7vw,25px);left:47%;right:5%;top:max(24px,calc(100% - min(82%,520px) + 5%));max-height:none;

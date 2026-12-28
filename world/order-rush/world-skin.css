@@ -281,15 +281,16 @@
 :root[data-host=world] #pause:active{transform:scale(.94)}
 
 /* 무대: 손님이 없을 때는 싱크타운 카페 홀, 손님이 오면 계산대 너머의 그 손님(얼굴 두 장 · 카메라 다가감은 world-play.mjs) */
-:root[data-host=world] .counter-scene{height:clamp(230px,calc(100svh - 434px),540px);background:url(assets/world/hall.webp) 50% 40%/cover no-repeat,var(--w-s1)}
+:root[data-host=world] .counter-scene{--low:190px;--tall:clamp(230px,calc(100svh - 434px),540px);background:url(assets/world/hall.webp) 50% 40%/cover no-repeat,var(--w-s1)}
 :root[data-host=world] .counter-scene::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(6,7,9,.42) 0,rgba(6,7,9,0) 22%,rgba(6,7,9,0) 50%,rgba(6,7,9,.55) 100%)}
 :root[data-host=world] .counter-scene::after,:root[data-host=world] .counter{display:none}
 :root[data-host=world] .guest{position:absolute;z-index:1;inset:0;width:auto;height:auto;margin:0;overflow:hidden}
 :root[data-host=world] .guest .w-cam{position:absolute;inset:0;transform-origin:50% 28%}
 :root[data-host=world] .guest .w-cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;filter:none}
 :root[data-host=world] .guest:is(.enter,.leave){animation:none}
-/* 말풍선: 무대 아래쪽 어두운 유리 한 장. 상태는 앞 LED — 듣는 중 청금석 막대 · 내 차례 메도우 · 다름 코랄 글 · 받음 체크 */
-:root[data-host=world] .bubble{--say:clamp(17px,4.6vw,21px);left:12px;right:12px;top:auto;bottom:12px;max-height:calc(58% - 12px);gap:8px;padding:12px 14px 14px;border-radius:20px;
+/* 말풍선: 무대 아래쪽 어두운 유리 한 장. 상태는 앞 LED — 듣는 중 청금석 막대 · 내 차례 메도우 · 다름 코랄 글 · 받음 체크
+ * 저장 안내 띠가 떠서 무대가 낮아져도 보통 때의 높이(--talk)는 지킨다. 위의 손님 수와 멈춤 단추는 덮지 않는다(70px) */
+:root[data-host=world] .bubble{--say:clamp(17px,4.6vw,21px);--talk:142px;left:12px;right:12px;top:auto;bottom:12px;max-height:max(calc(58% - 12px),min(var(--talk),calc(100% - 70px)));gap:8px;padding:12px 14px 14px;border-radius:20px;
   background:var(--w-glass-dark);box-shadow:var(--w-glass-edge);-webkit-backdrop-filter:var(--w-blur);backdrop-filter:var(--w-blur);color:var(--w-ink);overflow:hidden}
 :root[data-host=world] .bubble::before{content:none}
 :root[data-host=world] .bubble.right::after{content:'';position:absolute;right:14px;top:14px;width:22px;height:22px;background:var(--w-led-ok);filter:none;animation:none;
@@ -481,7 +482,6 @@
 }
 @media (min-width:960px){
   :root[data-host=world] .game-bar{right:clamp(440px,40vw,600px)}   /* 유리 캡슐 띠는 왼쪽 무대 위에만 — 오른쪽 작업대의 컵 줄을 덮지 않게 */
-  :root[data-host=world] .counter-scene{height:auto}
   :root[data-host=world] .guest .w-cam img{object-position:50% 20%}
   :root[data-host=world] .bubble{--say:clamp(19px,1.6vw,24px);left:20px;right:auto;width:min(560px,calc(100% - 40px));top:auto;bottom:20px;max-height:48%;padding:16px 18px 18px;border-radius:22px}
   :root[data-host=world] .menu-card{right:20px;top:auto;bottom:20px;width:min(250px,28%)}
@@ -512,7 +512,7 @@
 }
 /* 키 낮은 휴대폰(667px 이하): 무대 · 작업대 · 재료 카드를 낮춘다 */
 @media (max-height:700px) and (max-width:959px){
-  :root[data-host=world] .counter-scene{height:clamp(200px,calc(100svh - 400px),300px)}
+  :root[data-host=world] .counter-scene{--low:170px;--tall:clamp(200px,calc(100svh - 400px),300px)}
   :root[data-host=world] .station{--bench-min:100px}
   :root[data-host=world] .ingredients{--ing-h:74px;--ing-drop:6px;gap:6px}
   :root[data-host=world] .ing{font-size:13.5px}
@@ -520,13 +520,19 @@
   :root[data-host=world] .ing .no{top:6px}
   :root[data-host=world] .ing::after{top:5px;right:5px}
   :root[data-host=world] .serve{min-height:50px}
-  :root[data-host=world] .bubble{--say:clamp(15px,4.2vw,18px);padding:10px 12px 12px;gap:6px}
+  :root[data-host=world] .bubble{--say:clamp(15px,4.2vw,18px);--talk:104px;padding:10px 12px 12px;gap:6px}
   :root[data-host=world] .station{gap:8px}
+}
+/* 낮은 화면에서 저장 안내 띠가 떠 있는 동안에는 재료와 서빙이 조금 비켜 서빙 단추를 화면 안에 남긴다(띠의 꼴은 style.css) */
+@media (max-height:640px) and (max-width:959px){
+  :root[data-host=world] body.playing>.synk-play-account:is([data-phase=offline],[data-phase=conflict],[data-phase=stopped])~.game .ingredients{--ing-h:62px}
+  :root[data-host=world] body.playing>.synk-play-account:is([data-phase=offline],[data-phase=conflict],[data-phase=stopped])~.game .serve{min-height:48px}
 }
 /* 가로 휴대폰(키 낮음): 무대 왼쪽 · 작업대 오른쪽 */
 @media (min-width:560px) and (max-height:500px){
+  :root[data-host=world] .game{flex-shrink:1;min-height:0}   /* 이 화면은 작업대 칸이 스스로 밀린다(아래 overflow) */
   :root[data-host=world] .play{flex-direction:row}
-  :root[data-host=world] .counter-scene{flex:1 1 auto;height:auto}
+  :root[data-host=world] .counter-scene{flex:1 1 auto;max-height:none}
   :root[data-host=world] .station{flex:0 0 min(400px,52%);border-top:0;border-left:1px solid var(--w-line);overflow:auto}
   :root[data-host=world] .game-bar{right:min(400px,52%)}
   :root[data-host=world] .bubble{max-height:calc(100% - 70px)}
