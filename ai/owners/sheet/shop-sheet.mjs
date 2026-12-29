@@ -24,9 +24,10 @@ const ROWS = [
   ['rival', '견주는 곳', '손님이 우리 가게 대신 가는 곳은 어디인가요?', '역 앞 대형 빵집, 옆 동네 주문 케이크 가게', 600, '', '', '', '경쟁사 경쟁대안 대안두곳 경쟁가게와대안 경쟁가게 경쟁업체 경쟁매장 대신가는곳'],
   ['terms', '운영 조건', '여는 시간, 예약 등 꼭 알릴 점은 무엇인가요?', '화요일부터 토요일 12시에서 19시, 이틀 전 저녁 6시 마감, 매장 수령, 주문 마감 전까지 환불', 1000, 'promise.terms', '', 'rules', '운영 운영안내 운영정보 마감한도환불 예약과배송및매장규칙 영업조건 제공방식과조건 이용안내 매장안내 안내사항 유의사항 주의사항 공지사항 매장규칙'],
 ];
-export const LINES = Object.freeze(ROWS.map(([id, label, ask, eg, max, solio, pulse, desk, also]) =>
-  Object.freeze({id, label, ask, eg, max, solio, pulse, desk, also: Object.freeze(also.split(' '))})));
-export const IDS = Object.freeze(LINES.map(l => l.id));
+// 회원 카드처럼 상호 비교만 쓰는 앱의 번들에서는 아래 표 생성을 뺄 수 있다.
+export const LINES = /* @__PURE__ */ (() => Object.freeze(ROWS.map(([id, label, ask, eg, max, solio, pulse, desk, also]) =>
+  Object.freeze({id, label, ask, eg, max, solio, pulse, desk, also: Object.freeze(also.split(' '))}))))();
+export const IDS = /* @__PURE__ */ (() => Object.freeze(LINES.map(l => l.id)))();
 export const TITLE = '우리 가게 한 장';
 
 const BAD = /[\p{Cc}\p{Cs}\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]/gu;
@@ -43,6 +44,13 @@ export function cleanSheet(input) {
   return out;
 }
 export const countLines = sheet => Object.keys(cleanSheet(sheet)).length;
+// 수업과 책에서 낱장으로 나온 가상 자료도 연습장 안에서만 받는다. 열여섯 칸은 그대로 쓴다.
+export const exerciseSheet = sheet => /^연습용\s+\S/u.test(String(sheet?.name || '').trim());
+export const exerciseText = text => /우리\s*가게\s*한\s*장\s*[(（]\s*[a-z][a-z0-9-]{0,29}@\d+\s+\d+회\s*[)）]/iu.test(text)
+  || String(text).split(/\r?\n/).some(line=>{
+    const [label,value]=line.split(/[:：\t]/u,2);
+    return /^\s*[*_]*연습용\s+\S/u.test(value||'') && NAMES.get(labelOf(label.replace(/^\s*[\d.번)>\s*-]+/u,'')))==='name';
+  });
 
 /** 사람이 읽고 AI에게도 그대로 붙일 수 있는 글. 한 칸 안의 줄은 두 칸 들여 적어, 다시 읽을 때 그 칸의 글로 남는다 */
 export function sheetText(sheet, {date = ''} = {}) {
@@ -51,7 +59,7 @@ export function sheetText(sheet, {date = ''} = {}) {
 }
 
 const plainLabel = s => s.normalize('NFC').replace(/[^\p{L}\p{N}]/gu, '');
-const NAMES = new Map(LINES.flatMap(l => [l.label, ...l.also].map(name => [plainLabel(name), l.id])));
+const NAMES = /* @__PURE__ */ (() => new Map(LINES.flatMap(l => [l.label, ...l.also].map(name => [plainLabel(name), l.id]))))();
 // 가게마다 다른 약속의 이름. 이름까지 운영 조건 줄에 담는다(「배달: 하지 않는다」).
 const TERMS = new Set(('배달 배송 할인 마감 주문마감 환불 취소 교환 상품문제 수령 받아가는법 예약 예약안내 예약바꾸기 예약변경 영업시간 영업일 휴무일 쉬는날 주말문의 주차 오는길 위치 주소 결제 포장 준비물 소요시간'
   + ' 영업 영업안내 운영시간 이용시간 시간 마감시간 입실 퇴실 체크인 체크아웃 오픈 오픈시간 여는시간 여는날 브레이크타임 라스트오더 마지막주문 휴무 휴일 정기휴무 정기휴일 주문 주문방법 주문기한 예약방법 예약금 배달지역 배달비 배송비 택배 택배비 픽업 방문수령 찾아오는길 찾아오는법 오시는길 결제방법 교환환불 환불규정 취소규정 단체 단체주문 대량주문 좌석 반려동물 보관 보관방법 유통기한 알레르기 와이파이 화장실 주차장 주차안내 주차요금 제작기간 배송기간 배송안내 최소주문').split(' '));
@@ -140,9 +148,9 @@ function elsewhere(line, id) {
 
 /* 수업 활동지를 사진으로 찍어 글로 옮긴 것. 열여섯 줄 말고 인쇄된 문장은 아래가 전부다(줄마다의 이름, 묻는 말, 보기는 ROWS에 있다).
  * 활동지의 문장을 바꾸면 여기도 바꾼다. 다르면 시험이 알린다 */
-const PRINTED = ['1번부터 번호 차례대로 채웁니다.', '3번은 비워 두었다가 16번까지 채운 뒤에 적습니다.', '지금 모르는 것은 「확인 필요」라고 적습니다.', '손님 이름과 전화번호는 적지 않습니다.', '작은 글씨는 연습용으로 지어낸 연두지붕 케이크 공방의 보기입니다.', '10번부터는 뒤쪽에 있습니다.',
+const PRINTED = /* @__PURE__ */ (() => ['1번부터 번호 차례대로 채웁니다.', '3번은 비워 두었다가 16번까지 채운 뒤에 적습니다.', '지금 모르는 것은 「확인 필요」라고 적습니다.', '손님 이름과 전화번호는 적지 않습니다.', '작은 글씨는 연습용으로 지어낸 연두지붕 케이크 공방의 보기입니다.', '10번부터는 뒤쪽에 있습니다.',
   '손님에게 바로 보낼 답장 셋', '7번의 손님 말 셋을 왼쪽에 옮겨 적고, 답이 있는 번호를 찾아 한두 문장, 길어도 세 문장으로 씁니다.', '휴대폰에 늘 쓰던 AI가 있는 분만 활동지 앞뒤를 사진 찍어 올리고 아래 말을 적습니다.', '사진 두 장은 우리 가게 이야기를 적은 종이야.', '둘째 손님 문자에 보낼 답장을 세 문장 안으로 써 줘.', '종이에 없는 값과 약속은 쓰지 마.',
-  '셋째 답장은 사진을 다시 올리지 않고 위 글에서 「둘째」만 「셋째」로 바꿔 적습니다.', '받은 답장은 한 장과 맞춰 보고 고쳐 휴대폰 메모장에 저장합니다.', '답장 칸에는 「휴대폰」이라고 적습니다.', '1번부터 16번까지 빈 번호가 없습니다.', '5번 값과 16번 시간을 숫자로 적었습니다.', '답장 셋을 다 썼고 값, 날짜, 약속이 모두 한 장에 있습니다.', '휴대폰에 옮기려면 synk.im/ai/owners/sheet/ 를 열고 「여섯 줄 적기」와 「적은 글 모아 보기」를 차례로 누릅니다.'].map(plainLabel);
+  '셋째 답장은 사진을 다시 올리지 않고 위 글에서 「둘째」만 「셋째」로 바꿔 적습니다.', '받은 답장은 한 장과 맞춰 보고 고쳐 휴대폰 메모장에 저장합니다.', '답장 칸에는 「휴대폰」이라고 적습니다.', '1번부터 16번까지 빈 번호가 없습니다.', '5번 값과 16번 시간을 숫자로 적었습니다.', '답장 셋을 다 썼고 값, 날짜, 약속이 모두 한 장에 있습니다.', '휴대폰에 옮기려면 synk.im/ai/owners/sheet/ 를 열고 「여섯 줄 적기」와 「적은 글 모아 보기」를 차례로 누릅니다.'].map(plainLabel))();
 const ASIDE = plainLabel('16번까지 채운 뒤에 적습니다.'); // 한 줄 소개의 이름 옆에 붙은 말
 // 낱말만 홀로 인쇄된 자리와, 표로 옮기며 붙인 머리줄(「번호 항목 적은 내용」)
 const only = words => new RegExp(`^[\\s(（]*(?:(?:${words})[\\s/·|:：*()（）-]*)+$`, 'u');
@@ -585,6 +593,8 @@ function readRows(all) {
 export function readSheetText(text, left) {
   const labeled = row => /^[^\p{L}\p{N}]*\d{1,2}[\s.):번*]/u.test(row) || NAMES.has(labelOf((PAIR.exec(row) ?? LOOSE.exec(row) ?? (row.length < 60 && HEAD.exec(row)))?.[1] ?? '')), count = part => untable(part).split('\n').filter(labeled).length;
   let whole = String(text ?? '').slice(0, 40000).normalize('NFC').replace(/\r\n?/g, '\n'), aside = '';
+  // 두 장을 한 번에 붙이면 처음 쓴 가게 이름에 뒤의 가상 가격이 붙을 수 있다.
+  const exercise = exerciseText(whole);
   const boxes = whole.split(/^[ \t>]*```.*$/m), fenced = boxes.filter((part, k) => k % 2 && k < boxes.length - 1), inside = fenced.some(part => count(part) > 2) ? fenced.filter(count) : []; // 앞면과 뒷면을 글 상자 둘로 나눠 주기도 한다
   if (inside.length) { const outside = boxes.filter(part => !inside.includes(part)).join('\n'); if (count(inside.join('\n')) >= count(outside)) { whole = inside.join('\n\n'); aside = outside; } }
   const notes = [], all = untable(whole.replace(/^[ \t>]*```.*$/gm, '').replace(/`/g, '')
@@ -606,6 +616,10 @@ export function readSheetText(text, left) {
     out[id] = kept.join('\n');
   }
   extra.push(...notes, ...`${all.slice(more)}\n${untable(aside)}`.split('\n').map(row => clean(row, true)).filter(Boolean));
+  if (exercise && !exerciseSheet(out)) {
+    if (left) left.push('연습용 한 장과 다른 가게의 글을 나누어 붙여 주세요.');
+    return {};
+  }
   // 칸의 한도를 넘어 잘리는 글도 빠진 글이다
   if (left) left.push(...extra, ...LINES.map(({ id, max }) => [...tidy(out[id], Infinity)].slice(max).join('').replace(/\s+/g, ' ').trim()).filter(row => LETTER.test(row)));
   return cleanSheet(out);
@@ -814,10 +828,77 @@ function settled(id, text, unpriced, note) {
   if (costs) for (const row of rows) for (let i = row.length - 2; i >= 0; i--) if (row[i + 1].gone) drop([row[i]], nameOnly);
   return rows.map(row => row.filter(bit => !bit.gone).map(bit => bit.said).join('').replace(/\uE002/g, '').replace(/[\s,/·ㆍ、;]+$/u, '').replace(/^\s*(?:[-*•]|\d{1,2}[.)])$/u, '')).join('\n');
 }
+// 가격과 약속에 붙은 기간은 자료를 적은 날과 다르다. 양 끝 날짜는 포함한다.
+// 날짜만 있는 행사, 달력에 없는 날과 서로 어긋나는 기간은 직원이 확인하기 전까지 쓰지 않는다.
+export const koreaDay = (ms = Date.now()) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
+export function calendarDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+// 연도판 상품(다이어리 2026 - 1.5만원)과 날짜를 구별한다. 웹 사본은 구형 모바일에서도 읽어야 한다.
+const stampedDay = /(?:19|20)\d{2}\s*(?:년\s*\d{1,2}\s*월\s*|([./-])\s*\d{1,2}\s*\1\s*)\d{1,2}(?!\d|\s*(?:,\d{3}|[천만]?원|[천만]\s*원))\s*일?/gu;
+export function dateScope(line, asOf = koreaDay()) {
+  let text = String(line ?? '').replace(/(\d{1,2}\s*(?:월\s*|[./-]\s*)\d{1,2}\s*일?)\s*\.?\s*(?:\([월화수목금토일](?:요일)?\)\s*)?(?=부터|까지|종료|마감|시작|[~∼～–])/gu, '$1');
+  // 앞에서 밝힌 연도(또는 월)를 뒤의 날짜에서만 생략한 기간이다. 연도를 전혀 쓰지 않으면 추정하지 않는다.
+  const [first] = text.matchAll(stampedDay);
+  if (first) {
+    const at = first.index + first[0].length;
+    // “1일부터 10% 할인”, “1일부터 2인 기준”에서 뒤의 수는 날짜가 아니다.
+    const rest = text.slice(at);
+    // 월과 일이 함께 있거나 ‘일’로 끝나면 그 뒤의 품목명과 구분할 수 있다.
+    const end = /^\s*(?:부터|[~∼～–-])\s*(?:(\d{1,2})\s*(?:월|[./-])\s*)?(\d{1,2})(?!\d)(\s*일)?/u.exec(rest);
+    const suffix = end && rest.slice(end[0].length);
+    const dateEnd = end && (/^\s*(?:까지|종료|마감|이전|한정|적용|행사|특가|판매|할인|이벤트|예약분|[)\]。;]|[.,](?!\d)|$)/u.test(suffix)
+      || ((end[1] || end[3]) && /^\s/u.test(suffix) && !/^\s*(?:동안|간|[천만]?원|%|％)/u.test(suffix)));
+    if (dateEnd) {
+      const [year, month] = first[0].match(/\d+/g);
+      text = text.slice(0, at) + '~' + year + '-' + (end[1] || month) + '-' + end[2] + text.slice(at + end[0].length);
+    }
+  }
+  const dates = [...text.matchAll(stampedDay)];
+  if (!dates.length) {
+    const short = /(?:^|[^\d])(?:\d{1,2}\s*월\s*\d{1,2}\s*일|(?:0?[1-9]|1[0-2])[./-]\d{1,2}\s*(?:(?:부터|[~∼～–-])\s*(?:\d{1,2}[./-])?\d{1,2}(?!\d|\s*(?:[천만]?원|,\d{3}|[.]\d|[a-zA-Z]+|%|％|인|박|개|장|호|명|시|분|회|세트))|까지|부터|종료|마감))/u;
+    const month = /(?:^|[^\d])(?:0?[1-9]|1[0-2])\s*월\s*(?:말|까지|부터|종료|마감|한정|특가|행사|할인|이벤트|예약분|동안|중(?:\s*한정|에만|\b|(?=[\s)\]]|$))|(?:주말|평일|초|말)\s*한정|에만)/u;
+    return {state:short.test(text)||month.test(text)?'check':'plain',text};
+  }
+  let from = '', to = '', unclear = !calendarDay(asOf);
+  for (const [i, hit] of dates.entries()) {
+    const day = hit[0].match(/\d+/g).map(n => n.padStart(2, '0')).join('-');
+    const after = text.slice(hit.index + hit[0].length).trimStart();
+    const between = i ? text.slice(dates[i-1].index + dates[i-1][0].length, hit.index) : '';
+    if (!calendarDay(day)) unclear = true;
+    // 시작일 뒤의 지속 기간은 종료일의 일자가 아니다. 계산 기준을 확인할 때까지 한정가를 보류한다.
+    if (/^부터\s*(?:\d+\s*(?:일|주|개월)|하루|이틀|사흘|일주일)\s*(?:간|동안)/u.test(after)) unclear = true;
+    if (/^(?:부터|시작|개시|이후|[~∼～–-])/.test(after) && !from) from = day;
+    else if ((/^(?:까지|종료|마감|이전)/.test(after) || /^\s*(?:부터|[~∼～–-])\s*$/.test(between)) && !to) to = day;
+    else unclear = true;
+  }
+  const state = unclear || (from && to && from > to) ? 'check'
+    : from && asOf < from ? 'future' : to && asOf > to ? 'past' : 'valid';
+  const bare = text.replace(new RegExp(stampedDay.source + String.raw`\s*(?:부터|시작|개시|이후|까지|종료|마감|이전|[~∼～–-])?`, 'gu'), ' ')
+    .replace(/\(\s*\)|\[\s*\]/g, '').replace(/\s+/g, ' ').trim();
+  return {state, from, to, text: bare};
+}
+
+// 날짜와 같은 줄의 조건을 떼어내면 일반 판매가로 둔갑한다. 다운로드해 나중에도 쓰는 파일은 기간 한정 줄을 통째로 보류한다.
+export function datedSheet(input, {asOf, evergreen = false} = {}) {
+  const s = cleanSheet(input);
+  for (const field of ['price', 'goods', 'terms', 'line']) {
+    if (!s[field] || !/\d\s*(?:년|월|[./-])/.test(s[field])) continue;
+    const rows = s[field].split(/\n|(?:\s+\/\s+)|[;；]/u);
+    const value = rows.filter(row => {
+      const {state} = dateScope(row, asOf);
+      return state === 'plain' || (!evergreen && state === 'valid');
+    }).join('\n').trim();
+    if (value) s[field] = value; else delete s[field];
+  }
+  return s;
+}
 /** 확인이 끝난 말만 남긴 한 장. 적힌 글을 사실로 옮겨 쓰는 코드(광고의 특징과 값, 손님께 드리는 답)가 이것을 읽는다. 저장하거나 사람에게 보일 때는 적은 그대로 둔다.
  * 「확인 필요」가 든 마디와 그 앞에 나란히 적은 이름, 그 뒤에 적은 메모를 빼고, 그 말로 시작한 줄은 그 칸의 아랫줄까지 뺀다. 그 말만 따로 적었으면 바로 앞의 말이 모르는 것이다.
  * 품목의 값을 모르면 이름 없는 값도 뺀다. 무엇의 값인지 모른다. 헷갈리면 뺀다: 모르는 것을 사실로 쓰느니 빈칸이 낫다 */
-export const sureSheet = sheet => sift(sheet).sure;
+export const sureSheet = (sheet, options = {}) => datedSheet(sift(sheet).sure, options);
 /** 아직 모른다고 적은 것의 이름을 줄마다 모은다. 손님이 그것을 물으셨는지 볼 때 쓴다. 할 일로 적은 말의 낱말은 넣지 않는다 */
 export const openNames = sheet => sift(sheet).names;
 function sift(sheet) {
@@ -838,4 +919,88 @@ export function sheetFrom(to, fields) {
   const out = {}, seen = new Set();
   for (const l of LINES) if (l[to] && !seen.has(l[to])) { seen.add(l[to]); out[l.id] = fields?.[l[to]]; }
   return cleanSheet(out);
+}
+
+// 소속이 없던 한 장끼리 빈칸을 채울 때만 쓴다. 다른 가게 이름이나 다른 상품이면 멈춘다.
+// 지점과 프로젝트는 이름으로 구별할 수 없으므로 아래 보관처부터 나눈다.
+const identity = x => typeof x === 'string' ? x.normalize('NFC').trim().replace(/\s+/g, ' ') : '';
+// 구판에는 별도 지점 칸이 없다. 명시한 지점이 다르면 보류하되 같은 지점의 가격 정정은 받을 수 있다.
+// 같은 표시만으로 같은 사업체라는 결론을 내리거나 다른 회원 자료를 열지 않는다.
+const ordinaryPoint = /^(?:편의점|음식점|백화점|서점|정육점|소매점|도매점|판매점|대리점|제과점|가맹점|평점|별점|강점|장점|단점|시점|초점|종점|출발점|시작점|끝점|기준점|유의점|특이점|중점|요점|주의점|특장점|차이점|차별점|소구점|이점|문제점|개선점|공통점|관점|만점|접점|지점|전문점|상점|매장점|\d+점)$|(?:전문점|평점|별점|평점\d+점)$/u;
+export function branchMarks(s) {
+  const marks = new Set();
+  for (const {id} of LINES) {
+    const line = identity(s?.[id]);
+    if (!line) continue;
+    // “매장명: 성수”처럼 별도 필드가 없던 문의도 식별한다.
+    for (const m of line.matchAll(/(?:지점|매장|분원|지사)(?:명|이름)?(?:\s*[:：=]\s*|[은는]\s+(?=[가-힣A-Za-z\d_ -]+(?:입니다|이에요|이며|이고)))([가-힣A-Za-z\d_-]+(?:\s+[가-힣A-Za-z\d_-]+)*)/gu)) {
+      // 서울 강남과 서울 성수, 강남 1호와 강남 2호를 첫 단어 하나로 합치지 않는다.
+      const name = m[1].split(/(?:입니다|이에요|이며|이고|에서)(?=\s|$)|\s+(?:(?:오전|오후|오늘|내일|당일|주말|평일|[월화수목금토일]요일|매장|직접|방문|배달|택배|영업|수령|가격|예약|휴무|영업시간)(?:에|은|는|만)?(?:\s|$)|\d+(?:시|원))/u,1)[0].trim();
+      if (name && !/^(?:직접|방문|매장|가게|수령|휴무|오전|오후|예약|하루|오늘|배달|택배|주말|평일|[월화수목금토일]요일|당일|\d+시)$/u.test(name)) marks.add(name);
+    }
+    for (const m of line.matchAll(/(?:^|[^\p{L}\d])([가-힣A-Za-z\d]+(?:\s+(?:지점|본점|직영점|가맹점|매장|\d+호점)|점|지사|분원|센터))(?=입니다|이에요|이고|이며|에서|으로|에|엔|은|는|의|만|까지|도|을|이|과|부터|쪽|처럼|[^\p{L}\d]|$)/gu)) {
+      if (ordinaryPoint.test(m[1]) || /^(?:당일|방문|직접|(?:당일|오전|오후|아침|점심|저녁|오늘|내일|주말|평일|[월화수목금토일]요일)(?:에|에도|에는)|예약|주문|후|뒤|없이|오늘|내일|평일|휴일|주말|[월화수목금토일]요일|모든|해당|각|이|첫|다른|직접|저희|우리|전|인근|가까운|전국|해당하는|방문|수령) (?:매장|지점|가맹점)$/u.test(m[1])) continue;
+      const tail = line.slice(m.index+m[0].length).split(/[,/;。]/u,1)[0];
+      const except = /^(?:에서는|에서|은|는|만)?\s*(?:(?:수령|판매|구매|예약|접수)\s*)?(?:제외|불가|안\s*(?:됨|함|돼|됩|되))/u.test(tail);
+      marks.add((except ? '!' : '') + m[1]);
+    }
+  }
+  return [...marks].join('|');
+}
+// 처음 여는 빈 칸이나 개인 말투만 있는 카드에는 비교할 가게가 아직 없다.
+const hasShopFacts = s => LINES.some(({id}) => id !== 'tone' && identity(s?.[id]));
+export const differentShop = (one, two) =>
+  (hasShopFacts(one) && hasShopFacts(two) && branchMarks(one) !== branchMarks(two)) || ['name', 'goods'].some(k => {
+  const a = identity(one?.[k]), b = identity(two?.[k]);
+  return !!(a && b && a !== b);
+});
+export const sameShop = (one, two) => !!(identity(one?.name) && identity(two?.name)) && !differentShop(one, two);
+
+// 이 기기 안에서만 쓰는 보관처. 회원 카드의 16줄이나 솔리오와 PULSE에 건네는 글에는 들어가지 않는다.
+// 로그인 번호는 이 기기의 보관칸을 나누는 데만 쓰며, 다른 계정에 접근할 권한을 주지 않는다.
+export const SHOP_KEY = 'synk_shop_sheet_v1';
+export const SHOP_SESSION = 'sb-qiwxeddwwnzkwalpsuty-auth-token';
+export const SHOP_KINDS = Object.freeze(['shop', 'branch', 'project', 'practice']);
+// 기기 사이에서 같은 업무 사본을 가리키는 난수다. 개인 식별자, 로그인, 접근 권한으로 쓰지 않는다.
+const copyId = id => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id);
+export function assignmentOf(value) {
+  if (!value || !copyId(value.company) || (value.branch !== '' && !copyId(value.branch)) ||
+    (value.project !== '' && !copyId(value.project)) || Object.keys(value).length !== 3) return null;
+  const ids = [value.company,value.branch,value.project].filter(Boolean);
+  if (new Set(ids).size !== ids.length) return null;
+  return { company: value.company, branch: value.branch, project: value.project };
+}
+const firstShop = () => ({ id: 'main', kind: 'shop', label: '', parent: '' });
+/** read는 보관칸 이름으로 문자열 또는 null을 돌려준다. 계정이나 선택이 불분명하면 옛 칸을 대신 읽지 않는다. */
+export function shopSpace(read) {
+  try {
+    const auth = read(SHOP_SESSION), who = auth == null ? null : JSON.parse(auth)?.user?.id;
+    if (auth != null && (typeof who !== 'string' || !who.trim() || who.length > 160)) return null;
+    const owner = who ? ':@' + encodeURIComponent(who) : '';
+    const list = 'synk_shop_spaces_v1' + owner;
+    const raw = read(list), data = raw == null ? { v: 1, active: 'main', rooms: [firstShop()] } : JSON.parse(raw);
+    if (data?.v !== 1 || !Array.isArray(data.rooms) || !data.rooms.length) return null;
+    const rooms = [], seen = new Set();
+    for (const room of data.rooms) {
+      const { id, kind, label, parent } = room;
+      if (seen.has(id) || typeof id !== 'string' || !(rooms.length ? /^[a-f0-9]{32}$/.test(id) : id === 'main') ||
+          !SHOP_KINDS.includes(kind) || typeof label !== 'string' || [...label].length > 80 ||
+          (kind === 'branch' || kind === 'project' ? !seen.has(parent) : parent !== '')) return null;
+      if (id === 'main' && kind !== 'shop') return null;
+      const assigned = assignmentOf(room.assigned);
+      if (room.assigned !== undefined && (!assigned || kind !== 'shop' || room.ref !== undefined)) return null;
+      if (room.ref !== undefined && !copyId(room.ref)) return null;
+      if (parent) {
+        const parentRoom = rooms.find(r => r.id === parent);
+        if (parentRoom.assigned || (parentRoom.kind !== 'shop' && !(kind === 'project' && parentRoom.kind === 'branch'))) return null;
+      }
+      rooms.push({ id, kind, label, parent, ...(assigned ? {assigned} : {}), ...(room.ref ? {ref:room.ref} : {}) }); seen.add(id);
+    }
+    const room = rooms.find(r => r.id === data.active);
+    if (!room) return null;
+    const suffix = owner + (room.id === 'main' ? '' : ':' + room.id);
+    return { ...room, rooms, list, owner, suffix, isolated: rooms.length > 1,
+      sheet: SHOP_KEY + suffix, desk: 'synk_owners_desk_v1' + suffix, task: 'synk.aiOneTask.v1' + suffix,
+      wiped: 'synk_shop_sheet_wiped' + suffix, held: 'synk_shop_sheet_in' + suffix };
+  } catch { return null; }
 }

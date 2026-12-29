@@ -1,6 +1,6 @@
 // 다른 서비스에서 알려 주신 것으로 업무실을 맞춰 열고, 여기서 고르신 것을 함께 쓰는 상자에 적는다.
 // 가게 정보는 「이 기기에 저장」을 켜신 분의 것만 적는다. 손님과 주문, 매출은 이 기기에만 둔다고 약속한 것이라 어디에도 적지 않는다.
-import { sheetFrom } from '../sheet/shop-sheet.mjs?v=20261226a';
+import { sheetFrom } from '../sheet/shop-sheet.mjs?v=b17d28526';
 import { deskTerms } from '../sheet/store.mjs';
 
 export const me = [globalThis.SynkMe?.start('office')].find((box) => box?.hello); // 앞 판의 me.js가 브라우저에 남아 있으면(공개 뒤 10분) 못 받은 것으로 치고 연다

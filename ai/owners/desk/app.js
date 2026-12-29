@@ -1,5 +1,5 @@
-import { home, profile, care, sureProfile, profileFromSheet } from './start.js?v=01ec2e832';
-import { me, fillProfile, forget, heldShop, tellShop } from './known.js?v=20261227a';
+import { home, profile, care, sureProfile, profileFromSheet } from './start.js?v=fcc3683fd';
+import { me, fillProfile, forget, heldShop, tellShop } from './known.js?v=810c7443d';
 import { order, leads, quote, cash } from './trade.js?v=20261216c';
 import { promo, site } from './create.js';
 import { grants, reviews, guide } from './study.js';
