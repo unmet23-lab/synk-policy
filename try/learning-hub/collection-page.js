@@ -9,10 +9,9 @@ const gameList=[
  ['blank-slice','빈칸 베기','빈칸에 맞는 표현을 고르는 한 판','blank-slice','sparkle','문장의 빈칸에 알맞은 표현을 골라 베어요. 모은 기록을 확인하고 다음 한 판으로 이어 가요.','']
 ];
 const beginnerShops=[
- ['magic','말의 마법사','Word Magic','새 소품에 배운 말을 써 보고 사진으로 남겨요.','Try familiar words on new toys, then take a photo.','/try/word-magic/?shop=1','word-magic',['magic-scene','magic-frame','magic-toys']],
- ['order','첫 가게','Your First Shop','세 친구의 주문을 듣고 소풍을 완성해요.','Listen, serve three friends, and enjoy a picnic.','/try/order-rush/beginner.html?shop=1','order-rush',['order-stall','order-tray','order-playset']]
+ ['magic','말의 마법사','Word Magic','새 소품에 배운 말을 써 보고 사진으로 남겨요.','Try familiar words on new toys, then take a photo.','/try/word-magic/?shop=1','word-magic',['magic-scene','magic-frame','magic-toys']]
 ];
-const shopArt={magic:['/try/word-magic/assets/objects/rabbit.webp','/try/word-magic/assets/objects/camera.webp'],order:['/try/learning-hub/assets/mongle-smile.webp','/try/order-rush/beginner-assets/beginner/bread.webp']};
+const shopArt={magic:['/try/word-magic/assets/objects/rabbit.webp','/try/word-magic/assets/objects/camera.webp']};
 for(const [id,name,en,copy,copyEn,href] of beginnerShops){const card=document.createElement('article');card.className='beginner-shop-card';card.dataset.beginnerShop=id;card.innerHTML=`<span class="beginner-card-art art-${id}" aria-hidden="true"><img src="${shopArt[id][0]}" alt="" width="140" height="186"><img class="art-companion" src="${shopArt[id][1]}" alt="" width="80" height="80"></span><h3>${name}<span lang="en">${en}</span></h3><p>${copy}<br><span lang="en">${copyEn}</span></p><div class="shop-play-owned" hidden><span class="owned-play-label">내가 모은 놀이 · <span lang="en">Yours to play</span></span><a class="shop-use"><img alt="" width="52" height="52"><span><b></b><span lang="en"></span></span></a></div><span class="shop-goal" role="status"></span><span class="shop-owned"></span><a class="shop-visit" href="${href}"><strong>상점에서 골라 보기 · <span lang="en">Visit shop</span> →</strong></a>`;document.getElementById('beginner-shop-cards').append(card);}
 function updateOwnedPlay(card,id,state){
  const owned=state.items.filter(item=>item.owned&&item.price>0),host=card.querySelector('.shop-play-owned'),link=host.querySelector('a');
@@ -22,8 +21,6 @@ function updateOwnedPlay(card,id,state){
   item=(state.goal?.owned&&state.goal)||owned.find(i=>i.id==='magic-toys-picnic')||owned.find(i=>i.equipped)||owned[0];
   href=`/try/word-magic/?play=lab&item=${encodeURIComponent(item.id)}`;
   const picnic=item.id==='magic-toys-picnic';ko=picnic?'내 소풍 실험실 열기':'내 마법 실험실 열기';en=picnic?'Play with my picnic toys':'Open my magic playground';image=picnic?'/try/word-magic/assets/objects/bear.webp':shopArt.magic[1];
- }else if(id==='order'){
-  item=owned.find(i=>i.id==='order-playset-picnic');href=item?'/try/order-rush/beginner.html?play=picnic':'/try/order-rush/beginner.html';ko=item?'친구들과 소풍하기':'내 가게에서 놀기';en=item?'Play my picnic':'Play in my shop';image=item?'/try/order-rush/beginner-assets/picnic/rolled-mat.webp':shopArt.order[1];
  }
  link.href=href;link.dataset.ownedPlay=item?.id||id;link.querySelector('b').textContent=ko;link.querySelector('[lang=en]').textContent=en;link.querySelector('img').src=image;
 }
@@ -43,7 +40,7 @@ async function updateBeginnerShops(){
   translation.textContent=!state.available?'':!goal?(count?'Your play things are ready whenever you are.':'Choose something to play with.'):`${goal.nameEn} · ${state.owned?'Yours! Ready to use.':state.affordable?'Ready to buy.':`${state.remaining} more coins to go.`}`;
   status.append(line,translation);status.hidden=!state.available;
   const next=card.querySelector('.shop-next');next.hidden=!state.available||!goal||state.owned||state.affordable;
-  if(!next.hidden){const coins=route?.kind==='first-shop'?'15~25':route?.potentialCoins;next.querySelector('p>span:first-child').textContent=route?.available?(route.kind==='magic-practice'?`오늘 첫 실험 보상 ${coins}코인 · 두 말로 놀이`:`아직 받지 않은 첫 완주 보상 ${coins}코인 · 도움 무료`):route?.description||'학습은 계속 무료예요. 다음 놀이를 직접 골라요.';next.querySelector('p>[lang=en]').textContent=route?.available?(route.kind==='magic-practice'?`Today’s one-time experiment reward: ${coins} coins.`:`First completion reward: ${coins} coins. Help is free.`):route?.descriptionEn||'Learning stays free. Choose your next activity.';const link=next.querySelector('a');link.href=route?.href||'/try/learning-hub/#beginner-title';link.textContent=route?`${route.label} · ${route.labelEn} →`:'다음 무료 학습 고르기 · Choose my next free activity →';}
+  if(!next.hidden){const coins=route?.potentialCoins;next.querySelector('p>span:first-child').textContent=route?.available?(route.kind==='magic-practice'?`오늘 첫 실험 보상 ${coins}코인 · 두 말로 놀이`:`아직 받지 않은 첫 완주 보상 ${coins}코인 · 도움 무료`):route?.description||'학습은 계속 무료예요. 다음 놀이를 직접 골라요.';next.querySelector('p>[lang=en]').textContent=route?.available?(route.kind==='magic-practice'?`Today’s one-time experiment reward: ${coins} coins.`:`First completion reward: ${coins} coins. Help is free.`):route?.descriptionEn||'Learning stays free. Choose your next activity.';const link=next.querySelector('a');link.href=route?.href||'/try/learning-hub/#beginner-title';link.textContent=route?`${route.label} · ${route.labelEn} →`:'다음 무료 학습 고르기 · Choose my next free activity →';}
   updateOwnedPlay(card,id,state);
  });
 }

@@ -78,7 +78,7 @@ var SynkCollectionEconomy=(()=>{var j=Object.defineProperty;var ee=Object.getOwn
       if((wallet.dailyRaceCounts[date]||0)>=module.REWARDS.dailyRaceLimit)return closed('daily-limit','오늘 받을 수 있는 코인 보상 10번을 다 받았어요. 놀이는 계속할 수 있고, 코인은 내일 다시 모여요.','You have received all 10 shared rewards today. Play freely now; rewards return tomorrow.');
       // Guidance must not advance the playing game's observed CAS base.
       const read=key=>{if(status?.mode==='account'&&!bridge.readRecord)throw Error('read-only-record-unavailable');const raw=bridge?.readRecord?bridge.readRecord(key):store.getItem(key);if(!raw)return null;try{return JSON.parse(raw);}catch{return null;}};
-      const magic=read('synk.word-magic.progress.v1'),order=read('synk.order-rush.beginner.v1');
+      const magic=read('synk.word-magic.progress.v1');
       const chapters=['size','doors','sky'];
       const completed=new Set(magic?.version===1&&Array.isArray(magic.completed)?magic.completed:[]);
       let unlocked=2;for(let i=0;i<3;i++){if(Array.from({length:6},(_,n)=>`${chapters[i]}-${n+1}`).some(id=>!completed.has(id))){unlocked=i;break;}}
@@ -86,13 +86,7 @@ var SynkCollectionEconomy=(()=>{var j=Object.defineProperty;var ee=Object.getOwn
       const chapter=chapterIndex<0?null:{available:true,reason:null,href:gamePath('word-magic',`?chapter=${chapterIndex}`),label:`마법 모험 ${chapterIndex+1}장 이어하기`,labelEn:`Continue magic chapter ${chapterIndex+1}`,description:'이 장의 사건 6개와 소리 확인 2개를 마치면 처음 한 번 15코인을 받아요. 도움은 언제든 써도 돼요.',descriptionEn:'Finish six discoveries and two sound checks for this chapter’s first 15-coin reward. Help is always free.',potentialCoins:15,kind:'magic-chapter',chapterIndex};
       const introduced=magic?.version===1&&Array.isArray(magic.introduced)&&magic.introduced.some(id=>chapters.includes(id));
       const practice=introduced&&!claimed(`beginner-practice:word-magic:${date}`)?{available:true,reason:null,href:gamePath('word-magic','?play=lab'),label:'배운 말로 실험하기 · 오늘 +5',labelEn:'Play with familiar words · today +5',description:'소리를 듣고 두 말·두 물건으로 서로 다른 변화 3번을 만들어요. 오늘 한 번 5코인을 받을 수 있어요.',descriptionEn:'Listen and make three different changes using two words and two objects for today’s one-time 5-coin reward.',potentialCoins:5,kind:'magic-practice'}:null;
-      const validOrder=order?.version===1&&Number.isInteger(order.seed)&&order.seed>=1&&order.seed<=1e12;
-      const finished=validOrder&&Array.isArray(order.completed)&&[0,1,2,3].every(i=>order.completed.includes(i));
-      const orderId=validOrder&&module.safeKey(order.roundId)&&order.roundId.length<180?order.roundId:null;
-      const voiceId=/^(?:water|bread|apple)(?:-please)?$|^(?:bread|apple)-[123]$|^count-[123]$/;
-      const orderReady=!finished||(orderId&&Array.isArray(order.records)&&order.records.filter(r=>r&&!r.demo&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<4&&typeof r.voice==='string'&&voiceId.test(r.voice)).slice(0,300).length===27);
-      const story=orderReady&&(!orderId||!claimed(orderId))?{available:true,reason:null,href:gamePath('order-rush','beginner.html'),label:finished?'첫 영업 보상 다시 시도하기':'우리 가게 첫 영업 이어하기',labelEn:finished?'Retry the first-shop reward':'Continue my first shop',description:'첫 영업의 네 장을 끝까지 마치면 15~25코인을 한 번 받아요. 주문을 다시 듣거나 도움을 써도 기본 완주 보상은 받을 수 있어요.',descriptionEn:'Finish the four first-shop chapters for a one-time 15–25-coin reward. Replays and help keep the base completion reward available.',potentialCoins:25,kind:'first-shop'}:null;
-      return (game==='order-rush'?story||chapter||practice:chapter||practice||story)||closed('no-route','입문 모험의 완주 보상과 오늘의 실험 보상을 모두 받았어요. 복습과 자유 놀이는 계속 무료예요.','You have collected the beginner adventure rewards and today’s experiment reward. Review and free play stay free.');
+      return chapter||practice||closed('no-route','이번 코인은 다 모았어요. 날이 바뀌거나 새 장이 열리면 다시 받아요.','You collected all coins for now. Earn more tomorrow or when a new chapter opens.');
     }catch{return closed('storage-unavailable','저장된 기록을 읽지 못해 보상 안내를 못 불러왔어요. 잠시 뒤 다시 열어 주세요. 배우는 건 언제나 무료예요.','Couldn’t read your saved records, so reward guidance didn’t load. Please open it again later. Learning stays free.');}
   }
   async function catalog(game){try{return (await economy()).SHOP_ITEMS.filter(item=>game===undefined||item.game===game).map(item=>({...item}));}catch{return [];}}
