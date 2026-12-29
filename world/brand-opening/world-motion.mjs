@@ -77,6 +77,13 @@ export function squish(el){
  animate(el,[{scale:'1 1'},{scale:'1.1 .86',offset:.18},{scale:'.95 1.08',offset:.42},{scale:'1.02 .98',offset:.68},{scale:'1 1'}],{duration:640,easing:'cubic-bezier(.3,.7,.3,1)'});
 }
 
+/** 몸이 바뀌는 사진(몽글): 새 몸짓이 눌린 채 나타나 통 펴진다. 사진이 툭 바뀌는 대신 몸이 변하는 것처럼 이어 준다.
+ * 끝 칸을 적지 않아, 그때 숨 쉬던 크기(w-breathe)로 이어져 끝에서 튀지 않는다. */
+export function reshape(el){
+ if(!el||!motionOn())return;
+ animate(el,[{scale:'1.1 .86'},{scale:'.95 1.08',offset:.32},{scale:'1.02 .98',offset:.64}],{duration:460,easing:'cubic-bezier(.3,.7,.3,1)'});
+}
+
 /** 단추 젤리: 누르면 쏙 들어갔다가 놓으면 통 튀어나온다. base는 단추가 원래 가진 transform(이름표처럼 자리 잡기에 쓰는 경우). */
 export function bindPress(root,selector,{base=()=>'',target=b=>b}={}){
  if(!root)return()=>{};let held=null;
