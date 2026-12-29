@@ -1,0 +1,242 @@
+/* 회사 소개(/founder/, /en/founder/)의 새 짜임: 한 문장 → 하루 → 두 사업부와 여섯 팀 → (솔리오와 모티프는 profile.css) → 상영과 수상 → 문의 */
+.ab h2:focus{outline:0} /* 낱말로 넘어온 뒤 낭독기가 읽을 자리일 뿐 누르는 것이 아니다 */
+.ab-big{font-family:var(--kr);font-weight:300;letter-spacing:-.055em;line-height:1.1;text-wrap:balance}
+.ab-big>*{display:block}
+.ab-big b{font-weight:800}
+:lang(en) .ab-big,:lang(en) .ab-line h1{letter-spacing:-.042em;word-spacing:.03em}
+.ab-go{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-family:var(--kr);font-size:17px;font-weight:700;letter-spacing:-.02em}
+.ab-go i{font-style:normal;transition:transform .3s var(--ease)}
+.ab-go:hover i{transform:translateX(5px)}
+.ab-pause{display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:inherit}
+.ab-pause[hidden]{display:none}
+.ab-pause svg{width:14px;height:14px;fill:currentColor}
+.ab-pause .p,.ab-stopped .ab-pause .s{display:none}
+.ab-stopped .ab-pause .p{display:block}
+
+/* 1. 한 문장. 낱말 앞의 작은 화면이 곧 그 장면이다 */
+.ab-line{position:relative;min-height:100vh;min-height:100svh;padding:104px var(--pad) 100px;display:flex;align-items:center;background:#fff;color:#0a0a0a}
+.ab-line .top{color:#0a0a0a}
+.ab-line h1{font-family:var(--kr);font-size:calc(min(8.05vw,15.2vh)/var(--tz,1));font-weight:300;letter-spacing:-.06em;line-height:1.24;margin-left:-.03em}
+.ab-w{font-weight:800;color:inherit}
+.ab-w,.ab-n{white-space:nowrap}
+:lang(en) .ab-line h1{font-size:calc(min(6.5vw,12.6vh)/var(--tz,1));line-height:1.22}
+.ab-w i{font-style:normal;font-weight:300}
+.ab .t{display:inline-block;position:relative;overflow:hidden;background:#0a0a0a}
+.ab .t>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.ab-w .t{vertical-align:-.1em;width:1.42em;height:.86em;margin-right:.13em}
+@media (hover:hover){.ab-w:hover .t>*,.ab-foot a:hover .t>*{transform:scale(1.14)}}
+.ab-foot{position:absolute;left:var(--pad);right:var(--pad);bottom:24px;display:flex;align-items:center;gap:20px;font-family:var(--kr);font-size:17px;letter-spacing:-.02em}
+.ab-foot a{display:flex;align-items:center;gap:14px;min-height:44px}
+.ab-foot b{font-weight:700}
+.ab-foot .t{width:76px;height:43px;flex:none}
+.ab-foot .ab-pause{margin-left:auto}
+.ab-foot .mail{font-family:var(--mix);font-weight:700}
+
+/* 2. 하루. 스크립트가 있을 때만 무대를 붙잡아 두고 내리는 만큼 시간이 간다 */
+.ab-win{position:relative;background:#0a0a0a;color:#fff}
+.ab-sky{position:relative;aspect-ratio:16/9;overflow:hidden}
+.ab-sky>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.ab-open{padding:48px var(--pad)}
+.ab-open p{margin-top:18px;font-family:var(--kr);font-size:20px;font-weight:500;line-height:1.55;letter-spacing:-.02em}
+.ab-clock,.ab-live,.ab-tape{display:none}
+.ab-desk img{display:block;width:100%;height:auto}
+.ab-say{padding:28px var(--pad) 56px}
+.ab-desk .n{font-family:var(--mix);font-variant-numeric:tabular-nums;font-weight:200;font-size:84px;letter-spacing:-.06em;line-height:1}
+.ab-desk .n.w{font-family:var(--kr);font-size:54px}
+:lang(en) .ab-desk .n.w{font-size:44px}
+.ab-desk h2{font-size:38px;line-height:1.2}
+.ab-desk p{font-family:var(--kr);font-size:18px;font-weight:500;line-height:1.6;letter-spacing:-.02em;text-wrap:balance}
+
+.js .ab-day{height:calc(396 * 1vh + 100vh)}
+.js .ab-stage{position:sticky;top:0;height:100vh;overflow:hidden;overflow:clip;background:#fff;--bar:0px}
+@supports (height:100dvh){.js .ab-stage{--bar:calc(100vh - 100dvh)}}
+.js .ab-line{position:absolute;inset:0 0 var(--bar);z-index:1;min-height:0}
+.js .ab-line:has(.top.open){z-index:5}
+.js .ab-win{position:absolute;inset:0;z-index:2;pointer-events:none;clip-path:inset(100%)} /* 스크립트가 자리를 잡기 전에는 문장을 덮지 않는다 */
+.js .ab-win:not(.full) :is(.ab-tape,.ab-open){pointer-events:none}
+.js .ab-win.full{pointer-events:auto}
+.js .ab-sky{position:absolute;inset:0;aspect-ratio:auto}
+.js .ab-sky img{opacity:0;transition:opacity .25s linear}
+.js .ab-sky img.on{opacity:1}
+.js .ab-sky::after{content:'';position:absolute;inset:0;opacity:0;background:linear-gradient(#0a0a0ad9,#0a0a0ab8 42%,#0a0a0a00 62%,#0a0a0a00 74%,#0a0a0acc);transition:opacity .5s linear}
+.js .full .ab-sky::after{opacity:1}
+.js .full.roll .ab-sky::after{opacity:.5}
+.js :is(.ab-open,.ab-clock){position:absolute;z-index:3;left:0;right:0;text-align:center;transition:opacity .45s var(--ease),transform .7s var(--ease)}
+.js .ab-open{top:clamp(72px,11vh,120px);padding:0 var(--pad);opacity:0;transform:translateY(24px);visibility:hidden}
+.js .ab-open h2{font-size:calc(min(6.2vw,11.6vh)/var(--tz,1))}
+.js .full .ab-open{opacity:1;transform:none;visibility:visible}
+.js .full.roll .ab-open{opacity:0;transform:translateY(-34px);visibility:hidden;transition:opacity .35s,transform .5s var(--ease),visibility 0s .4s}
+.js .ab-clock{display:block;top:clamp(72px,11vh,112px);opacity:0;transform:scale(.86);pointer-events:none}
+.ab-clock span{display:block;margin-bottom:14px;font-family:var(--kr);font-size:26px;font-weight:700;letter-spacing:-.04em}
+.ab-clock b{display:block;font-family:var(--mix);font-variant-numeric:tabular-nums;font-weight:200;font-size:min(15.6vw,25vh);letter-spacing:-.06em;line-height:.86}
+.js .roll .ab-clock{opacity:1;transform:none}
+.js .near .ab-clock{opacity:0;transform:scale(1.12)}
+.js .ab-desk{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;padding-bottom:calc(92px + var(--bar));background:#0a0a0a;opacity:0;visibility:hidden;transition:opacity .45s linear,visibility 0s .45s}
+.js .ab-desk.on{opacity:1;visibility:visible;transition:opacity .45s linear}
+.js .ab-desk picture{flex:0 1 68vh;min-height:0;overflow:hidden} /* 글이 길거나 글씨를 키우셨으면 그림이 자리를 내준다 */
+.js .ab-desk img{height:100%;object-fit:cover;object-position:72% 50%;transform:scale(1.09);transform-origin:70% 50%;transition:transform 1.3s var(--ease)}
+.js .ab-desk.on img{transform:none}
+.js .ab-say{flex:1 0 auto;padding:18px var(--pad);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);gap:32px;align-items:center}
+/* 시간 줄: 한가운데 바늘은 서 있고 하루가 지나간다 */
+.js .ab-tape{display:block;position:absolute;z-index:6;left:0;right:0;bottom:var(--bar);height:92px;overflow:hidden;opacity:0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:opacity .4s}
+.js .full .ab-tape{opacity:1}
+.ab-tape:active{cursor:grabbing}
+.ab-tape:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.ab-tape::before{content:'';position:absolute;z-index:2;left:50%;top:0;width:2px;height:58px;margin-left:-1px;background:#fff}
+.ab-tape canvas{position:absolute;inset:0;width:100%;height:100%}
+.full .ab-tape.hint canvas{animation:ab-sway 1.5s .7s var(--ease) 2}
+@keyframes ab-sway{35%{transform:translateX(-34px)}70%{transform:translateX(14px)}}
+.js .ab-live{display:block;position:absolute;z-index:6;left:0;right:0;bottom:calc(104px + var(--bar));text-align:center;font-family:var(--kr);font-size:18px;font-weight:600;letter-spacing:-.02em;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+.ab-live b{font-family:var(--mix);font-variant-numeric:tabular-nums;font-weight:700}
+.ab-live span{font-weight:400}
+.js .full:not(.roll) .ab-live{opacity:1;visibility:visible;transition:opacity .3s}
+
+/* 3. 두 사업부와 여섯 팀: 왼쪽 줄을 가리키면 오른쪽에 그 팀이 만든 것이 뜬다 */
+.ab-teams{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff;color:#0a0a0a}
+.ab-list{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(24px,4vh,52px);min-height:100vh;padding:clamp(48px,7vh,96px) var(--pad) clamp(32px,5vh,72px)}
+.ab-list>h2{font-size:calc(min(4vw,7.4vh)/var(--tz,1))}
+.ab-motto{margin-top:calc(clamp(24px,4vh,52px)*-1 + 12px);font-family:var(--kr);font-size:20px;font-weight:500;line-height:1.5;letter-spacing:-.02em}
+.ab-div{font-family:var(--kr);font-size:16px;font-weight:700;letter-spacing:-.02em;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ab-div a:hover{opacity:.6}
+.ab-list ul+.ab-div{margin-top:clamp(18px,2.6vh,34px)}
+.ab-list li a{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 16px;align-items:baseline;padding:clamp(8px,1.15vh,15px) 0;border-bottom:1px solid var(--line)}
+.ab-list .pf-team{font-family:var(--logo);font-size:13px;font-weight:600;letter-spacing:.12em;color:#555}
+.ab-list strong{font-family:var(--kr);font-size:calc(clamp(20px,min(1.72vw,3.1vh),33px)/var(--tz,1));font-weight:300;line-height:1.28;letter-spacing:-.045em;transition:font-weight .3s}
+.ab-list a.on strong{font-weight:800}
+/* 굵어질 자리를 미리 잡아 두어, 고를 때 줄이 바뀌거나 아래가 밀리지 않는다 */
+.ab-list strong{display:grid;text-wrap:balance}
+:lang(en) .ab-list strong{letter-spacing:-.03em}
+.ab-list strong::after{content:attr(data-t) / '';height:0;overflow:hidden;visibility:hidden;font-weight:800}
+.ab-list .org-desc{grid-column:2;font-size:16px;color:#555;margin-top:2px}
+.ab-show{position:sticky;top:0;height:100vh;overflow:hidden;background:#0a0a0a}
+.ab-show>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0s .4s}
+.ab-show>.on{opacity:1;z-index:1;transition:opacity .4s linear}
+
+/* 솔리오 칸은 profile.css. 새 짜임에서는 흰 칸 바로 다음이라 그대로 화면을 채운다 */
+
+/* 4. 상영과 수상 */
+.ab-film{position:relative;height:100vh;overflow:hidden;background:#0a0a0a;color:#fff}
+.ab-film>:is(video,img){width:100%;height:100%;object-fit:cover}
+.ab-film::after{content:'';position:absolute;inset:32% 0 0;background:linear-gradient(#0a0a0a00,#0a0a0a8c 46%,#0a0a0a)}
+.ab-film h2{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:44px;font-size:calc(min(7vw,13vh)/var(--tz,1))}
+.ab-film .ab-pause{position:absolute;z-index:3;right:calc(var(--pad) - 15px);bottom:40px}
+.ab-proof{padding:10px var(--pad) clamp(88px,12vh,140px);background:#0a0a0a;color:#fff}
+.ab-proof>p{max-width:36em;margin-bottom:56px;font-family:var(--kr);font-size:20px;font-weight:500;line-height:1.6;letter-spacing:-.02em}
+.ab-proof li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) auto;gap:32px;align-items:baseline;padding:26px 0;border-top:1px solid rgba(255,255,255,.14);font-family:var(--kr);font-size:18px;line-height:1.55;letter-spacing:-.02em}
+.ab-proof li:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+.ab-proof b{font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1.25}
+.ab-proof b a{display:inline-flex;align-items:baseline;gap:.4em}
+.ab-proof b i{font-style:normal;font-weight:400;font-size:.72em;transition:transform .3s var(--ease)}
+.ab-proof b a:hover i{transform:translateX(5px)}
+.ab-proof .ab-n{font-style:normal}
+.ab-proof time{font-family:var(--mix);font-size:16px}
+
+/* 5. 문의 */
+.ab-end{display:flex;flex-direction:column;justify-content:space-between;gap:48px;min-height:86vh;padding:clamp(88px,12vh,140px) var(--pad) clamp(56px,8vh,96px);background:#fff;color:#0a0a0a}
+.ab-end h2{font-size:calc(min(6.6vw,12vh)/var(--tz,1))}
+.ab-mail{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 40px}
+.ab-mail>a:first-child{font-family:var(--mix);font-size:calc(min(8.4vw,15vh)/var(--tz,1));font-weight:200;line-height:1;letter-spacing:-.06em}
+
+/* 낱말을 누르면 작은 화면이 그대로 커져 다음 장면을 덮었다가 걷힌다 */
+.ab-fly{position:fixed;inset:0;z-index:90;overflow:hidden;clip-path:inset(var(--t) var(--r) var(--b) var(--l));transition:clip-path .62s var(--ease),opacity .4s linear}
+.ab-fly img{width:100%;height:100%;object-fit:cover;transform:translate(var(--x),var(--y)) scale(var(--s));transition:transform .62s var(--ease)}
+.ab-fly.on{clip-path:inset(0)}
+.ab-fly.on img{transform:none}
+.ab-fly .big{position:absolute;inset:0;opacity:0;transition:transform .62s var(--ease),opacity .2s linear}
+.ab-fly .big.come{opacity:1}
+.ab-fly.off{opacity:0;pointer-events:none} /* 덮고 있는 동안에는 밑에 가려진 메뉴가 눌리지 않는다 */
+
+/* 낮은 노트북 화면: 여섯 팀이 제목부터 마지막 줄까지 한 화면에 들게 조인다 */
+@media (min-width:1101px) and (min-height:521px) and (max-height:940px){
+  .ab-list{gap:20px;padding-top:36px;padding-bottom:22px}
+  .ab-list>h2,:lang(en) .ab-list>h2{font-size:calc(min(3.3vw,5.8vh)/var(--tz,1))}
+  .ab-motto{margin-top:-10px;font-size:18px}
+  .ab-list ul+.ab-div{margin-top:12px}
+  .ab-list li a{grid-template-columns:96px minmax(0,1fr);gap:0 12px;padding:6px 0}
+  .ab-list .org-desc{margin-top:0;line-height:1.4}
+}
+@media (min-width:701px) and (max-width:1100px){
+  .js .ab-say{grid-template-columns:minmax(0,2fr) minmax(0,3fr) minmax(0,3fr);gap:20px}
+  .ab-desk .n{font-size:56px}.ab-desk .n.w,:lang(en) .ab-desk .n.w{font-size:34px}
+  .ab-desk h2{font-size:27px}:lang(en) .ab-desk h2{font-size:23px}.ab-desk p{font-size:16px}
+  .ab-list li a{grid-template-columns:minmax(0,1fr)}.ab-list .org-desc{grid-column:1}
+}
+/* 머리줄이 단추로 바뀌는 너비. 흰 바탕이라 단추와 로고를 검게, 펼치면 다시 희게 */
+@media (max-width:860px){
+  .ab-line .top .menu{color:#0a0a0a;border-color:rgba(10,10,10,.34)}
+  .ab-line .top.open{color:#fff}
+  .ab-line .top.open .menu{color:#fff;border-color:rgba(255,255,255,.4)}
+  .ab-line .top.open .logo img{filter:invert(1)}
+}
+@media (max-width:700px) and (min-height:521px),(max-aspect-ratio:4/5){
+  .ab-line{align-items:flex-end;padding:84px var(--pad) 104px}
+  .ab-line h1{font-size:calc(min(10.3vw,6.6vh)/var(--tz,1));line-height:1.4}
+  :lang(en) .ab-line h1{font-size:calc(min(10.2vw,6.2vh)/var(--tz,1));line-height:1.26}
+  :lang(en) .ab-w{white-space:normal}
+  .ab-foot{bottom:16px;gap:0 10px;flex-wrap:wrap;font-size:calc(16px*min(1,1.2/var(--tz,1)))} /* 글씨를 키우셔도 메일 주소가 끝까지 보인다 */
+  .ab-foot .d{display:none}
+  .ab-foot .t{width:58px;height:36px}
+  .js .ab-open{top:84px;text-align:left}
+  .js .ab-open h2{font-size:calc(min(8.7vw,6.2vh)/var(--tz,1))}
+  :lang(en) .ab-big>*{text-wrap:balance}
+  .ab-open p{font-size:16px;margin-top:14px}
+  .js .ab-clock{top:92px}
+  .ab-clock b{font-size:min(34vw,24vh)}
+  .ab-clock span{font-size:20px;margin-bottom:10px}
+  .js .ab-desk{padding-bottom:calc(82px + var(--bar))}
+  .js .ab-desk picture{flex-basis:min(111vw,56vh)}
+  .js .ab-desk img{object-position:50% 50%}
+  .js .ab-say{padding:14px var(--pad);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px}
+  .ab-desk .n{font-size:46px}.ab-desk .n.w,:lang(en) .ab-desk .n.w{font-size:32px}
+  .ab-desk h2{font-size:calc(27px/var(--tz,1))}
+  .ab-desk p{font-size:16px}
+  .js .ab-tape{height:82px}.ab-tape::before{height:48px}
+  .js .ab-live{bottom:calc(92px + var(--bar));font-size:16px}
+  /* 휴대폰에서는 그림이 위에 붙어 있고, 지나가는 줄의 작품으로 바뀐다 */
+  .ab-teams{display:flex;flex-direction:column-reverse}
+  .ab-show{height:38vh;flex:none;z-index:2}
+  .ab-list{scroll-margin-top:38vh;min-height:0;padding:36px var(--pad) 64px;gap:28px}
+  .ab-list>h2{font-size:calc(min(9.4vw,56px)/var(--tz,1))}
+  :lang(en) .ab-list>h2{font-size:calc(min(8.2vw,56px)/var(--tz,1))}
+  .ab-motto{margin-top:-16px;font-size:17px}
+  .ab-list li a{grid-template-columns:minmax(0,1fr);gap:4px;padding:18px 0}
+  .ab-list .org-desc{grid-column:1}
+  .ab-list strong{font-size:calc(24px/var(--tz,1))}
+  .ab-film{height:62vh}
+  .ab-film h2{font-size:calc(min(9.6vw,60px)/var(--tz,1));bottom:24px;right:var(--pad)}
+  .ab-film .ab-pause{top:12px;bottom:auto;right:8px}
+  .ab-proof>p{font-size:16px;margin-bottom:36px}
+  .ab-proof li{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0;font-size:16px}
+  .ab-proof b{grid-column:1/-1;font-size:22px}
+  .ab-end{min-height:70vh}
+  .ab-end h2{font-size:calc(min(10.4vw,64px)/var(--tz,1))}
+  :lang(en) .ab-end h2{font-size:calc(min(8.6vw,64px)/var(--tz,1))}
+  .ab-mail>a:first-child{font-size:calc(min(12.6vw,80px)/var(--tz,1))}
+}
+/* 작은 휴대폰: 책상 그림을 낮춰 글 자리를 낸다 */
+@media (max-aspect-ratio:4/5) and (max-height:640px){
+  .js .ab-say{gap:6px}
+  .ab-desk .n{font-size:34px}.ab-desk .n.w,:lang(en) .ab-desk .n.w{font-size:26px}
+  .ab-desk h2{font-size:calc(23px/var(--tz,1))}
+}
+/* 가로로 눕힌 휴대폰: 책상 그림은 오른쪽 반, 글은 왼쪽 반 */
+@media (min-aspect-ratio:4/5) and (max-height:520px){
+  .ab-line{padding:68px var(--pad) 60px}
+  .ab-line h1,:lang(en) .ab-line h1{font-size:calc(min(6.5vw,12.4vh)/var(--tz,1))}
+  :lang(en) .ab-line h1{font-size:calc(min(6vw,11vh)/var(--tz,1))}
+  .ab-foot{bottom:8px;gap:12px;font-size:calc(16px*min(1,1.2/var(--tz,1)))}
+  .ab-foot .d{display:none}
+  .js .ab-open{top:52px}
+  .js .ab-open h2{font-size:calc(min(6.2vw,13vh)/var(--tz,1))}
+  .ab-open p{margin-top:10px;font-size:16px}
+  .js .ab-tape{height:70px}.ab-tape::before{height:40px}
+  .js .ab-live{bottom:calc(76px + var(--bar));font-size:16px}
+  .js .ab-desk{flex-direction:row-reverse;padding-bottom:calc(70px + var(--bar))}
+  .js .ab-desk picture{flex:0 0 52%}
+  .js .ab-say{flex:1 1 0;min-width:0;padding:8px 16px 8px var(--pad);display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;gap:6px}
+  .ab-desk .n{font-size:calc(40px/var(--tz,1))}.ab-desk .n.w,:lang(en) .ab-desk .n.w{font-size:calc(28px/var(--tz,1))}
+  .ab-desk h2,:lang(en) .ab-desk h2{font-size:calc(min(25px,3.4vw)/var(--tz,1))}
+  .ab-desk p,.ab-desk .ab-go{font-size:calc(16px*min(1,1.2/var(--tz,1)))}
+  .ab-list li a{grid-template-columns:minmax(0,1fr)}.ab-list .org-desc{grid-column:1}
+}
+@media (prefers-reduced-motion:reduce){.ab-tape.hint canvas{animation:none!important}}
