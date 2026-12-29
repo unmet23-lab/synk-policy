@@ -874,3 +874,4 @@ if (QA) {
     fitCards: () => fitCards(),   // qa/cards-fit.cjs: 모든 대답을 카드에 넣어 볼 때
   };
 }
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

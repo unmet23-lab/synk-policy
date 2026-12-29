@@ -56,7 +56,7 @@ export class MusicPlayer {
 
   /** 소리 문맥 하나. 재워 둔 문맥이 있으면 그것을 — 아이폰이 끼어들어 interrupted가 된 문맥은 resume이 풀리지 않을 수 있어 버린다. */
   openContext(options) {
-    const spare = this.spare;
+    const spare = this.spare || globalThis.SynkEarlyStart?.sound();   // 앱보다 먼저 누르셨으면 그 누름에 연 문맥도 재워 둔 것처럼 이어 쓴다(kit/early-start.js)
     this.spare = null;
     if (spare?.state === 'suspended' || spare?.state === 'running') {
       this.reopened = spare;

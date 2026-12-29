@@ -791,3 +791,4 @@ if (QA) {
     }),
   };
 }
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

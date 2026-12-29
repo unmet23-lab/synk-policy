@@ -32,7 +32,7 @@ export function setVoiceOn(value) {
 export async function unlock() {
   try {
     if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctx = globalThis.SynkEarlyStart?.sound() || new (window.AudioContext || window.webkitAudioContext)();   // 앱보다 먼저 누르셨으면 그 누름에 연 소리(kit/early-start.js)
       master = ctx.createGain(); master.gain.value = enabled ? 0.9 : 0; master.connect(ctx.destination);
       voiceBus = ctx.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
       await Promise.all(Object.entries(FILES).map(async ([k, url]) => {

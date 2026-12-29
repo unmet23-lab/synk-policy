@@ -5,7 +5,7 @@
 // 시험(app-learning.test.mjs)이 이 파일을 가짜 DOM에서 그대로 돌린다: 처음 읽을 때는 getElementById·createElement만 쓴다.
 import { TRACKS, LEVELS, RoundState } from './core.mjs';
 // 5-3 게임에서 바뀐 의존 모듈은 판 표시(?v=)로 부른다 — 공개 직후 10분 섞임 창에 새 앱이 캐시의 옛 판을 받지 않게(검수 GC1 · F1). 이 모듈을 다시 고치면 공개 도구가 토큰을 내용 해시로 바꾼다.
-import { MusicPlayer } from './audio.mjs?v=atlas-53';
+import { MusicPlayer } from './audio.mjs?v=a25f845c19bb';
 import { Stage } from './stage.mjs';
 import { josa } from './kit/josa.mjs';
 import { rhythmItem, FLOW_RHYTHM, timingObservation, timingSummary, assignmentTracks, assignmentTrack, rhythmTargetLabel, nextTrackLine, RHYTHM_CANDIDATES, missedRhythm, returnLine } from './personalization.mjs';
@@ -964,7 +964,7 @@ function refreshStorageText() {
 }
 // 새 길: 셸 창의 코치를 받는 동안 곡 고르기는 먼저 그리고(추천 · 기록 안내 없이 — 코치를 부르지 않는다), 받은 뒤 아래에서 추천과 기록 안내를
 // 그린다. 받는 사이 곡을 시작했으면 입구는 돌아올 때 그린다. 꺼진 판은 지금 차례 그대로다.
-if (nextOpening) { renderTracks(); renderRecommendation(true); syncSettings(); await nextOpening; }
+if (nextOpening) { renderTracks(); renderRecommendation(true); syncSettings(); globalThis.SynkEarlyStart?.wired(); await nextOpening; }
 // 옛 코치의 저장 알림만 듣는다(새 길의 겉에는 syncPort가 없다) — 한 번만 건다. 처음 연 길이 옛 길이면 여기서, 판을 다시 정한 뒤 다시 연 길이
 // 옛 길이면 그때(reopenIfRetired) 듣는다(다시 보기 GA4). 꺼진 판은 지금처럼 이 자리에서 한 번 건다.
 function listenStorage() {
@@ -1037,4 +1037,5 @@ if(globalThis.parent&&globalThis.parent!==globalThis)void import('../brand-openi
  gameTutor=connectGameTutor('rhythm',{onHelp:()=>pause(),onPracticeComplete:()=>{if(state.screen==='game'&&state.round)void resume();else void start();},onResumeAfterHelp:()=>{if(state.screen==='game'&&state.round)void resume();}});
  tutorEvent(state.screen==='game'?(state.paused?'paused':'playing'):state.screen==='results'?'finish':'lobby');
 }).catch(()=>{});
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)
 import { recordTrialStarted } from '../social-conversion.mjs';

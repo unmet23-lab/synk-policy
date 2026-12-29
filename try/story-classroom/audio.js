@@ -86,7 +86,7 @@ export class StoryAudio {
     const generation = ++this._generation;
     try {
       if (!this.context) {
-        this.context = new Context();
+        this.context = globalThis.SynkEarlyStart?.sound() || new Context();   // 앱보다 먼저 누르셨으면 그 누름에 연 소리(kit/early-start.js)
         this._master = this.context.createGain();
         this._master.gain.value = this.volume;
         this._master.connect(this.context.destination);

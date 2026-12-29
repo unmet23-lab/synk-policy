@@ -88,7 +88,7 @@ let audio = null, master = null, voiceGain = null, voiceBank = null, sound = tru
 function audioInit() {
   if (!audio || audio.state === 'closed') {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    audio = new AC(); master = audio.createGain(); master.gain.value = 0.13; master.connect(audio.destination);
+    audio = globalThis.SynkEarlyStart?.sound() || new AC(); master = audio.createGain(); master.gain.value = 0.13; master.connect(audio.destination);
     voiceGain = audio.createGain(); voiceGain.gain.value = sound ? 0.88 : 0; voiceGain.connect(audio.destination);
     voiceBank = new InstructionAudio(audio, voiceGain, master, undefined, onVoice);
     audio.onstatechange = () => { if (running && !paused && !model?.finished && audio.state !== 'running') pause(); };
@@ -793,4 +793,5 @@ if(WORLD&&globalThis.parent&&globalThis.parent!==globalThis)void import('../bran
  gameTutor=connectGameTutor('runner',{onHelp:()=>{pause();if(listeningCheck.open){listeningCheck.interrupt();tutorEvent('paused');}},onPracticeComplete:()=>{if(listeningCheck.open)return;if(screen==='game'&&running&&!model?.finished)void resume();else void start();},onResumeAfterHelp:()=>{if(screen==='game'&&running&&!model?.finished)void resume();}});
  if(screen==='game'&&running&&!model?.finished)tutorEvent(paused?'paused':'playing');else if(screen==='results')tutorEvent('finish',{completed:model?.reason==='tour'});else tutorEvent('lobby');
 }).catch(()=>{});
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)
 import { recordTrialStarted } from '/social-conversion.js';

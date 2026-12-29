@@ -1047,3 +1047,4 @@ if (QA) {
     voices: () => [...qaVoice], voiceTimes: () => qaVoiceAt.map((x) => [...x]), tutorial: () => ({ on: tut.on, step: tutStep()?.id || null }),
     world: () => worldPlay?.state() || null };
 }
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

@@ -49,7 +49,7 @@ export class MusicPlayer {
 
   async prepare(track, questions = []) {
     this.stop();
-    const context = new AudioContext({ latencyHint: 'interactive' });   // 누른 순간에 만든다(자동 재생 규칙)
+    const context = globalThis.SynkEarlyStart?.sound() || new AudioContext({ latencyHint: 'interactive' });   // 누른 순간에 만든다(자동 재생 규칙)
     this.context = context; this.abort = new AbortController();
     await context.resume();
     this.master = context.createGain(); this.master.gain.value = 0.7;

@@ -230,7 +230,7 @@ let renderedFrames = 0, skippedPausedFrames = 0;
 // 소리는 처음부터 켜진 것으로 보인다(round.soundEnabled 처음 값 true, 실제 소리는 첫 단추를 누른 뒤에 연다). 시작 전에 끄면 그대로 꺼진 채 달린다.
 let audio = null, motor = null, motorGain = null, windGain = null;
 let syncSoundToggles = () => {};
-const coastRadio = createCoastRadio({ getContext: () => audio, onUnavailable: () => { $('cruise-track').textContent = '♫ 해안선 · 눌러서 음악 켜기'; } });
+const coastRadio = createCoastRadio({ getContext: () => audio, createAudio: () => globalThis.SynkEarlyStart?.media() || new Audio(), onUnavailable: () => { $('cruise-track').textContent = '♫ 해안선 · 눌러서 음악 켜기'; } });
 const deviceGraphics = { coarsePointer: matchMedia('(pointer: coarse)').matches, memoryGB: navigator.deviceMemory || 8, cores: navigator.hardwareConcurrency || 8 };
 // 제작용 캡처 주소(?capture=4k): DPR 1 컴퓨터에서 실제 픽셀을 더 그린다. 답·주행·저장·보상은 바꾸지 않는다.
 const capture4k = new URLSearchParams(location.search).get('capture') === '4k';
@@ -952,9 +952,9 @@ async function ensureAudio() {
   if (!round.soundEnabled) return;
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
-  if (!audio && worldHost) { audio = new AudioContext(); rig?.attachAudio(audio); void ridePlay?.loadVoices(); }
+  if (!audio && worldHost) { audio = globalThis.SynkEarlyStart?.sound() || new AudioContext(); rig?.attachAudio(audio); void ridePlay?.loadVoices(); }
   if (!audio) {
-    audio = new AudioContext(); motor = audio.createOscillator(); motor.type = 'sawtooth'; motor.frequency.value = 65;
+    audio = globalThis.SynkEarlyStart?.sound() || new AudioContext(); motor = audio.createOscillator(); motor.type = 'sawtooth'; motor.frequency.value = 65;
     const filter = audio.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 330;
     motorGain = audio.createGain(); motorGain.gain.value = 0; motor.connect(filter); filter.connect(motorGain); motorGain.connect(audio.destination); motor.start();
     const buffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate), data = buffer.getChannelData(0);
@@ -1272,3 +1272,4 @@ watchStorage();
 renderLobby();
 if (new URLSearchParams(location.search).get('garage') === '1') openGarage();
 init();
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

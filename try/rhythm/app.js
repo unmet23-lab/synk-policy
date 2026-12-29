@@ -4,7 +4,7 @@
 // → 곡이 끝나면 결과(문장 다시 듣기·새 문장 확인·공통 코인). 코인은 곡을 끝까지 마쳤을 때만 받는다.
 // 시험(app-learning.test.js)이 이 파일을 가짜 DOM에서 그대로 돌린다: 처음 읽을 때는 getElementById·createElement만 쓴다.
 import { TRACKS, LEVELS, RoundState } from './core.js?v=a277e6f601a5';
-import { MusicPlayer } from './audio.js';
+import { MusicPlayer } from './audio.js?v=9f06f0ae63fd';
 import { Stage } from './stage.js';
 import { josa } from './kit/josa.js';
 import { rhythmItem, FLOW_RHYTHM, timingObservation, timingSummary, assignmentTracks, assignmentTrack, rhythmTargetLabel, nextTrackLine, RHYTHM_CANDIDATES, missedRhythm, returnLine } from './personalization.js?v=0d5532fcd148';
@@ -865,4 +865,5 @@ if(WORLD&&globalThis.parent&&globalThis.parent!==globalThis)void import('/world/
  gameTutor=connectGameTutor('rhythm',{onHelp:()=>pause(),onPracticeComplete:()=>{if(state.screen==='game'&&state.round)void resume();else void start();},onResumeAfterHelp:()=>{if(state.screen==='game'&&state.round)void resume();}});
  tutorEvent(state.screen==='game'?(state.paused?'paused':'playing'):state.screen==='results'?'finish':'lobby');
 }).catch(()=>{});
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)
 import { recordTrialStarted } from '/social-conversion.js';

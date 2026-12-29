@@ -19,7 +19,7 @@ const TONES = {
 export class CafeAudio {
   constructor(onState) {
     this.onState = onState;
-    this.element = new Audio();
+    this.element = globalThis.SynkEarlyStart?.media() || new Audio();   // 앱보다 먼저 누르셨으면 그 누름에 열어 둔 요소(kit/early-start.js)
     this.element.preload = 'auto';
     this.busy = false;
     this.token = 0;
@@ -41,7 +41,7 @@ export class CafeAudio {
   }
 
   unlock() {
-    if (!this.context) { const C = window.AudioContext || window.webkitAudioContext; if (C) this.context = new C(); }
+    if (!this.context) { const C = window.AudioContext || window.webkitAudioContext; if (C) this.context = globalThis.SynkEarlyStart?.sound() || new C(); }
     this.context?.resume().catch(() => {});
   }
 

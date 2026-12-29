@@ -5,7 +5,7 @@
 import { StoryGame, migrateNote } from './core.js';
 import { EPISODE } from './story.js';
 import { StoryStage, names, sprite } from './stage.js';
-import { StoryAudio } from './audio.js';
+import { StoryAudio } from './audio.js?v=311c11629937';
 import { StoryVoice } from './voice.js';
 import { VOICE_LINE_BY_ID, voiceForMission } from './voice-lines.js';
 import { createStoryLearning, skillReport, assignmentMissions, storyTargetLabel, missionMetadata, SKILL_LABELS, returnLine } from './learning.js?v=9575db596e44';
@@ -779,3 +779,4 @@ if (QA) {
     geometry: () => stage.geo && { layout: stage.geo.layout, unit: stage.geo.unit, floorY: stage.geo.floorY, h: stage.geo.h, W: stage.geo.W },
   };
 }
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

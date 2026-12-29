@@ -5,7 +5,7 @@ import { ITEMS, PRACTICE, SKILL_LABEL, KIND_LABEL } from './content.js';
 import { parts, filled, readBlank, shuffled, composeRound, pointsFor, scoreRound, hangTime, readDelay } from './core.js?v=95cb2ccf5b5e';
 import { josa } from './kit/josa.js';
 import { GAME_ID, rankItems, createReadingConfirmation, skillReport, assignmentItems, assignmentLabel, FLOW_SLICE, FLOW_WORDS, sliceObservation, missedPractice } from './learning.js?v=a8500a70de0c';
-import * as sound from './audio.js';
+import * as sound from './audio.js?v=401d2aef76e6';
 import { swingPower } from './sfx.js';
 import { createStage, FEEL } from './stage.js';
 
@@ -647,3 +647,4 @@ if (QA) {
     }),
   };
 }
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

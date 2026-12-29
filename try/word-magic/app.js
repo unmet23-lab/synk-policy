@@ -1,6 +1,6 @@
 import {SPELLS,CHAPTERS,PUZZLES,LAB_SETS} from './content.js';
 import {clone,SAVE_KEY,initialProgress,restoreProgress,restoreResume,tutorialObject,unlockedChapter,availableSpells,transform,isSolved,complete,nextUnfinished,solution,checkpointRound,checkpointView,checkAnswer,chapterProgress,nextAwaitingCheck} from './core.js';
-import {VoiceBank} from './audio.js';
+import {VoiceBank} from './audio.js?v=e6d285a2f79c';
 import {MagicStage} from './stage.js';
 import {MagicLearning} from './learning.js';
 import {MagicShop} from './shop.js';
@@ -289,3 +289,4 @@ const assets=stage.load().then(()=>{heroStage.images=stage.images;heroStage.set(
 $('#launch-use').onclick=launchPlay;$('#launch-shop').onclick=()=>{launch.dismissed=true;renderLaunch();shop.open($('#lobby-shop'));};$('#launch-dismiss').onclick=()=>{launch.dismissed=true;renderLaunch();$('#start').focus({preventScroll:true});};$('#resume-adventure').onclick=()=>begin(nextUnfinished(saved),false,true);
 if(query.get('shop')==='1')shop.open($('#lobby-shop'));else if(launch.requested)shop.refresh().then(()=>{launch.checked=true;renderLaunch();});
 if(new URLSearchParams(location.search).has('qa'))globalThis.__wordMagic={state:()=>clone({...state,photoURL:null}),solution:()=>solution(PUZZLES[state.sceneIndex]),scene:()=>clone(PUZZLES[state.sceneIndex]),checkpoint:()=>clone(state.check)};
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

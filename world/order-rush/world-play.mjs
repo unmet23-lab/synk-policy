@@ -124,7 +124,7 @@ export function createWorldPlay({ audio, stage = () => null, cupLabel = () => ''
   function early() {
     if (!audio.context) {
       const C = window.AudioContext || window.webkitAudioContext;
-      if (C) { try { audio.context = new C({ latencyHint: 'interactive' }); } catch { /* 손짓 때 audio.unlock()이 만든다 */ } }
+      if (C) { try { audio.context = globalThis.SynkEarlyStart?.sound() || new C({ latencyHint: 'interactive' }); } catch { /* 손짓 때 audio.unlock()이 만든다 */ } }
     }
     if (ensure()) music?.preload('calm');
     warm(['assets/world/bench.webp', 'assets/world/close.webp', 'assets/world/hall.webp', ...ING.map((k) => `assets/world/ingredients/${k}.webp`)]);

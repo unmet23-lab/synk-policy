@@ -6,7 +6,7 @@
 import { ITEMS, PRACTICE, SKILL_LABEL, KIND_LABEL } from './content.js?v=2296ead93ddc';
 import { shuffled, composeRound, pointsFor, isSmash, scoreRound, flightTime, swipeLane } from './core.js?v=dd5ce509a4a0';
 import { GAME_ID, rankItems, createExchange, skillReport, FLOW_RALLY, FLOW_WORDS, rallyObservation, missedPractice, hasEarlierRecord } from './learning.js?v=07b41b29bc60';
-import * as sound from './audio.js';
+import * as sound from './audio.js?v=dcdf61a015d0';
 import { swingPower } from './sfx.js';
 import { createStage, LANES, WALL_SRC } from './stage.js';
 import { fitText, preloadImages } from './kit/lab.js';
@@ -696,3 +696,4 @@ if (QA) {
     fitCards: () => fitCards(),   // qa/cards-fit.cjs: 모든 대답을 카드에 넣어 볼 때
   };
 }
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

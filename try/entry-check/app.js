@@ -3,7 +3,7 @@ import { VENUES, CAST, SKILL_LABEL } from './content.js';
 import { TUTORIAL, TUTORIAL_CASES, VOICE_ID } from './narration.js';
 import { koreanTime, minutes, venueById, activeRules, memoActive, judge, composeShift, scoreShift, unlocked, itemLabel } from './core.js';
 import { GAME_ID, caseMetadata, rankCases, recommendVenue, answerPayload, skillReport, FLOW_ENTRY, magnifierAfter, FLOW_WORDS, assignmentCases, assignmentVenues, entryTargetLabel, missedPractice, shiftPlan, soloGuestPlan } from './learning.js?v=f3f8772383bf';
-import * as sound from './audio.js';
+import * as sound from './audio.js?v=c1f9029db625';
 import { fitText, preloadImages } from './kit/lab.js';
 import { josa } from './kit/josa.js';
 import { choiceId, choiceCorrection, immediateCheck, followUpResult } from './correction.js';
@@ -931,3 +931,4 @@ if (QA) {
     progress: () => JSON.parse(JSON.stringify(progress)), summary: () => atlas((c) => c.summary()),
     voices: () => [...qaVoice], voiceTimes: () => qaVoiceAt.map((x) => [...x]), tutorial: () => ({ on: tut.on, step: tutStep()?.id || null }) };
 }
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

@@ -41,7 +41,7 @@ export async function unlock() {
   try {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      ctx = new AC({ latencyHint: 'interactive' });
+      ctx = globalThis.SynkEarlyStart?.sound() || new AC({ latencyHint: 'interactive' });   // 앱보다 먼저 누르셨으면 그 누름에 연 소리(kit/early-start.js)
       bus = createBus(ctx); bus.out.gain.value = enabled ? 1 : 0;
       loading = loadKit(ctx, buffers);
     }

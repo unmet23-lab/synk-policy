@@ -8,7 +8,7 @@ import {
   pressureOf, describeChanges, easierSuggestion, closingObservation, assignmentOrders, orderTargetLabel, delayedOrders,
 } from './learning.js';
 import { CafeStage, FlatStage } from './stage.js';
-import { CafeAudio } from './audio.js';
+import { CafeAudio } from './audio.js?v=f767f5f59b8e';
 import { customerOf, customerName, cupLabel } from './cafe.js';
 import { $, $$, el, esc, preloadImages, bindSoundToggles } from './kit/lab.js';
 
@@ -902,3 +902,4 @@ if (QA) {
     sound: (on) => { audio.setOn(on); },
   };
 }
+globalThis.SynkEarlyStart?.ready();   // 단추를 다 이었다: 그 전에 누르신 시작을 지금 낸다(kit/early-start.js)

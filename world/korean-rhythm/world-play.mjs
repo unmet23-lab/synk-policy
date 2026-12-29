@@ -5,7 +5,7 @@
 import { createSfx } from './world-sfx.mjs';
 import * as fx from './world-fx.mjs';
 // app.mjs와 같은 주소로 부른다 — 한 모듈(곡 · 문장 소리 캐시를 나눠 갖지 않게, 검수 GC1).
-import { loadRecording } from './audio.mjs?v=atlas-53';
+import { loadRecording } from './audio.mjs?v=a25f845c19bb';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

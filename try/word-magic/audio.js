@@ -6,7 +6,7 @@ export class VoiceBank{
   // Resume in the initiating click's synchronous section. Do not spend its user activation
   // on manifest/image fetches before asking mobile browsers to unlock the AudioContext.
   const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)throw Error('unsupported');
-  this.context ||=new C();const resumed=this.context.resume();resumed.catch(()=>{});
+  this.context ||=globalThis.SynkEarlyStart?.sound()||new C();const resumed=this.context.resume();resumed.catch(()=>{});
   if(this.ready){await resumed;return;}
   const r=await fetch(new URL('./audio/manifest.json',import.meta.url),{cache:'no-cache'});if(!r.ok)throw Error('manifest');
   const m=await r.json();if(m.approved!==true)throw Error('unapproved');
