@@ -17,6 +17,44 @@ import {
 import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=effd2f84a495';
 
 const app = document.getElementById('app');
+
+/* ── 이미 아는 것 ──
+   다른 SYNK 서비스에서 알려 주신 것은 골라 두고 남은 것만 여쭙는다. 아는 것이 없거나 me.js를 못 받았으면 처음부터 네 가지를 묻는다 */
+const me = [globalThis.SynkMe?.start('quote')].find((box) => box?.hello); // 앞 판의 me.js가 브라우저에 남아 있으면(공개 뒤 10분) 못 받은 것으로 치고 연다
+const lang = document.documentElement.lang;
+/** 물음마다 함께 쓰는 상자의 축 */
+const KNOWN = { cat: 'job', budget: 'budget', feel: 'look' };
+/** 골라 두었을 뿐 아직 손님이 고르시지 않은 물음. 저장하지 않아, 다음에 열 때는 그때 아는 것으로 다시 고른다 */
+let given = [];
+/** 손님이 손수 고르신 물음. 진단에서 넘어온 것과 골라 둔 것은 여기 없다. 함께 쓰기를 켜시면 이것만 알려 드린다 */
+let byHand = [];
+/** 이 창에서 「처음부터」를 누르셨는가. 결과를 다시 보실 때까지는 새로 고치셔도 골라 두지 않는다 */
+const HAND = 'synk.quote.hand';
+const keepHand = () => { try { window.sessionStorage.setItem(HAND, JSON.stringify(byHand)); } catch { /* 저장이 막혔으면 이 화면에서만 안다 */ } };
+const readHand = () => { try { return JSON.parse(window.sessionStorage.getItem(HAND)) ?? []; } catch { return []; } };
+/** 이 창에서 고르신 것은 함께 쓰기를 켜신 분만 상자에 적힌다(play-common/me의 TAB) */
+const tellHand = () => me?.tell(Object.fromEntries(byHand.filter((key) => state.pick[key]).map((key) => [KNOWN[key], key === 'feel' ? [state.pick.feel] : state.pick[key]])), true);
+function suggest() {
+  given = byHand.includes('reset') ? [] : Object.keys(KNOWN).filter((key) => {
+    const id = state.pick[key] ? null : me?.seat(KNOWN[key])?.value;
+    const next = cleanPick({ ...state.pick, [key]: id });
+    if (!id || !next[key]) return false;
+    state = { ...state, pick: next };
+    return true;
+  });
+}
+const blank = (pick) => cleanPick({ ...pick, ...Object.fromEntries(given.map((key) => [key, null])) });
+/** 누구의 무엇으로 골라 두었는지 한 줄. 원래대로를 누르시면 그 물음만 비우고 다시 여쭙는다 */
+const helloLine = () => me?.hello({ slots: given.filter((key) => state.pick[key]).map((key) => KNOWN[key]), lang, done: () => {
+  state = { ...state, pick: blank(state.pick), screen: 'pick' };
+  given = [];
+  save();
+  renderPick();
+} });
+const again = () => { state = { ...state, pick: blank(state.pick) }; tellHand(); suggest(); paint(); };
+const footLine = () => me?.foot({ lang, done: again });
+/** 다른 서비스에서 알려 주신 것이 있는데 함께 쓸지 아직 여쭙지 않았으면 한 번 여쭙는다 */
+const invite = () => me?.invite({ lang, slots: Object.fromEntries(Object.entries(KNOWN).map(([key, axis]) => [axis, () => !state.pick[key]])), done: again });
 const A = COPY.audit;
 
 /** 진단 인계 답을 기다리는 사이에 손님이 직접 고른 칸 이름(처음부터는 'reset'). 늦게 온 답은 여기 없는 칸만 채운다 */
@@ -62,7 +100,7 @@ let cardBusy = false;
 /* 진단서: 적던 칸과 만든 진단서. 이 창의 기억에만 두고 저장하지 않는다 */
 let auditState = freshAuditState();
 
-const save = () => store.save(state);
+const save = () => store.save(given.length ? { ...state, pick: blank(state.pick) } : state);
 
 function top() {
   return h('header', { class: 'top' },
@@ -75,7 +113,7 @@ function top() {
 }
 
 function show(...nodes) {
-  app.replaceChildren(...nodes);
+  app.replaceChildren(...nodes.filter(Boolean));
 }
 
 /** 다시 그린 뒤에도 방금 누른 칸에 초점을 돌려준다 */
@@ -155,6 +193,8 @@ function choose(key, id, { fromArrow = false } = {}) {
     openResult();
     return;
   }
+  given = given.filter((k) => k !== key);
+  if (KNOWN[key]) { byHand = [...new Set([...byHand, key])]; keepHand(); me?.pick(KNOWN[key], key === 'feel' ? [id] : id); }
   state = { ...state, pick: cleanPick({ ...state.pick, [key]: id, ...(key === 'cat' && id !== 'product' ? { ind: null } : {}) }) };
   copySeq += 1;
   cardSeq += 1;
@@ -197,6 +237,7 @@ function renderPick() {
       h('section', { class: 'intro pick-intro' },
         h('h1', { id: 'pick-title', tabindex: '-1' }, COPY.h1),
         h('p', { class: 'lead' }, COPY.lead),
+        helloLine(),
         h('div', { class: 'progress' },
           h('p', { class: 'progress-text' }, h('b', {}, `${doneCount()} / ${QUESTIONS.length}`), ` ${COPY.selected}`),
           progressBar('progress-bar'),
@@ -212,6 +253,7 @@ function renderPick() {
             q.key === 'budget' ? budgetHint() : null))),
         seeResultButton(),
         storeLine(),
+        footLine(),
         diagBack())),
   );
 }
@@ -288,6 +330,7 @@ function renderResult(fresh) {
     top(),
     h('section', { class: 'intro result-intro' },
       h('h1', { tabindex: '-1', id: 'result-title' }, `${COPY.resultTitle} ${labelOf(CATEGORIES, r.pick.cat)}`)),
+    helloLine(),
     changeBox(r.pick),
     h('div', { class: 'result-grid' },
       h('article', { class: 'pick-card', 'aria-labelledby': 'main-name' },
@@ -359,6 +402,9 @@ function resetAll() {
 }
 
 function restart() {
+  given = []; // 처음부터 다시 고르겠다고 하셨으니 골라 두지 않는다
+  byHand = ['reset'];
+  keepHand();
   userTouched.add('reset');
   handoffNote = '';
   resetAll();
@@ -619,6 +665,9 @@ async function takeDiagnosisHandoff() {
     if (handoff.code) state = { ...state, sourceHandoffCode: handoff.code };
     auditState = auditAfterPick(auditState, before, pick).audit;
     handoffNote = '';
+    given = given.filter((key) => !open.includes(key)); // 진단에서 넘기신 것이 먼저다
+    byHand = byHand.filter((key) => !open.includes(key));
+    keepHand();
   }
   save();
   // 고르는 중이면 방금 누른 칸에 초점을 돌려준다
@@ -627,13 +676,22 @@ async function takeDiagnosisHandoff() {
   return true;
 }
 
+/** 결과까지 보셨으면 새로 고친 뒤에도 결과로 연다. 골라 둔 물음은 적어 두지 않아, 저장한 것만으로는 다 찬 줄 모른다 */
+const shown = () => { try { return JSON.parse(window.sessionStorage.getItem(STORE_KEY)).screen === 'result'; } catch { return false; } };
+
 function start() {
   store = makeStore(() => window.sessionStorage, STORE_KEY);
+  const back = shown();
   state = store.load();
   dropRevokedHandoff();
   takeDiagnosisHandoff();
+  byHand = readHand();
+  tellHand();
+  suggest();
+  if (back && isComplete(state.pick)) state = { ...state, screen: 'result' };
   // 저장된 결과로 돌아온 손님은 보던 자리를 지키고, #audit로 온 손님만 진단서 칸으로 데려간다
   paint(wantsAudit);
+  invite();
   // 다른 탭(진단 화면)에서 동의를 철회하면 그 코드로 채운 값을 바로 지운다
   window.addEventListener('storage', (e) => {
     if (e.key !== null && e.key !== HANDOFF_REVOKED_KEY) return;
@@ -645,4 +703,5 @@ function start() {
   });
 }
 
+await me?.ready({ keep: true }); // 로그인하셨으면 계정에 있는 것까지 받고 연다. 길어도 2초다
 start();

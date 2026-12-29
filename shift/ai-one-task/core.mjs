@@ -114,12 +114,17 @@ const FROM_SHEET = {
   promo: { voice: (s) => s.tone },
   adCopy: { avoid: (s) => s.avoid, voice: (s) => s.tone },
 };
-export function fromSheet(taskId, getStorage) {
+/** 이 일의 빈칸이 가게 한 장에서 받아 가는 줄. 이 줄들은 빈칸에 적힌 것만 말하고, 부탁하는 글 끝에 따로 붙이지 않는다 */
+export const sheetKeys = (taskId) => ({ reply: ['name', 'line', 'type', 'goods', 'price', 'terms'], promo: ['tone'], adCopy: ['avoid', 'tone'] }[taskId] ?? []);
+/** known은 다른 SYNK 서비스에서 알려 주신 가게 이야기. 이 기기의 한 장에 적힌 줄이 먼저고, 비어 있는 줄만 채운다 */
+export function fromSheet(taskId, getStorage, known = {}) {
   try {
-    const raw = JSON.parse(getStorage().getItem('synk_shop_sheet_v1'));
-    if (raw?.v !== 1 || !ownTask(taskId)) return {};
+    let own = {};
+    try { const raw = JSON.parse(getStorage().getItem('synk_shop_sheet_v1')); if (raw?.v === 1) own = raw.sheet; } catch { /* 한 장이 없거나 읽을 수 없다 */ }
+    if (!ownTask(taskId)) return {};
+    const sheet = { ...known, ...Object.fromEntries(Object.entries(own).filter(([, v]) => v)) };
     const long = new Set(TASKS[taskId].fields.filter((f) => f.long).map((f) => f.key));
-    return Object.fromEntries(Object.entries(FROM_SHEET[taskId] || {}).map(([k, pick]) => [k, (long.has(k) ? clean : oneLine)(pick(raw.sheet))]).filter(([, v]) => v));
+    return Object.fromEntries(Object.entries(FROM_SHEET[taskId] || {}).map(([k, pick]) => [k, (long.has(k) ? clean : oneLine)(pick(sheet))]).filter(([, v]) => v));
   } catch { return {}; }
 }
 /** 이 실습에 적은 글만. 한 장에서 옮겨 와 손대지 않은 칸까지 저장하면, 한 장을 고치거나 지운 뒤에도 옛 글이 나온다 */

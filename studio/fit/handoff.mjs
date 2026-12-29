@@ -152,9 +152,13 @@ export function parseDiagnosisHandoff(search, storage = null, now = Date.now(), 
   return { code, source: fromStore ? 'storage' : 'query', pick: filterPick(raw) };
 }
 
-/** 넘어온 값을 지금 고른 값 위에 얹는다(넘어온 칸만 바꾸고 나머지는 그대로) */
-export function applyDiagnosisHandoff(pick, handoff) {
-  const merged = { ...(pick || {}), ...(handoff?.pick || {}) };
+/** 넘어온 칸 가운데 채울 칸. 답을 기다리는 사이 손님이 직접 고른 칸(touched)은 뺀다. 업종은 갈래를 제품으로 고르셨을 때만 받는다 */
+export const openKeys = (pick, handoff, touched = new Set()) => Object.keys(handoff?.pick || {})
+  .filter((k) => !touched.has(k) && !(k === 'ind' && touched.has('cat') && pick?.cat !== 'product'));
+
+/** 넘어온 값을 지금 고른 값 위에 얹는다(채울 칸만 바꾸고 나머지는 그대로) */
+export function applyDiagnosisHandoff(pick, handoff, touched) {
+  const merged = { ...(pick || {}), ...Object.fromEntries(openKeys(pick, handoff, touched).map((k) => [k, handoff.pick[k]])) };
   return typeof core.cleanPick === 'function' ? core.cleanPick(merged) : merged;
 }
 

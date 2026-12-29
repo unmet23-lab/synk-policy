@@ -1,19 +1,60 @@
-/* 영문 60초 진단 화면(/en/diagnosis/): 네 물음, 1순위 경로와 사다리, 영문 실물 준비서 1장, 동의 기반 이어받기.
-   흐름, 보안, 동의, 철회, 1회 소비는 한국어 experiences/boss-diagnosis/app.js와 같다. */
+/* 60초 진단 화면: 네 물음, 1순위 경로와 사다리, 실물 준비서 1장, 동의 기반 이어받기.
+   한국어와 영문 화면이 함께 쓰는 정본이다. 언어마다 다른 글, 주소, 흐름 값은 data.mjs에만 두고,
+   고친 뒤 node experiences/boss-diagnosis/sync-en.mjs로 영문 폴더에 옮긴다. */
 import {
-  COPY, QUESTIONS, PATHS, STORE_KEY, HANDOFF_SESSION_KEY, STUDIO_FIT_STORE_KEY, STUDIO_FIT_EN_STORE_KEY, AI_HANDOFF_STORE_KEY,
-  SOLIO_HANDOFF_STORE_KEY,
-} from './data.mjs?v=f2ffc8e823b8';
+  COPY, QUESTIONS, PATHS, STORE_KEY, HANDOFF_SESSION_KEY, AI_HANDOFF_STORE_KEY, SOLIO_HANDOFF_STORE_KEY, FLOW,
+} from './data.mjs?v=59db9abcd81b';
 import {
   cleanPick, isComplete, recommendLadder, buildDeliverable, buildHandoffPayload, makeStore, freshState, firstOpenStep,
   idempotencyKeyOf, nextUrlOf, newNonce, withdrawnState, addOrphan, dropOrphan, expiresAtOf, deliverableMailHref,
-} from './core.mjs?v=d7931cfa73cc';
+} from './core.mjs?v=f358045a7cf1';
 import {
   requestHandoff, withdrawHandoff, handoffRequestBody, writeSessionRecord, markRevoked, HANDOFF_ENDPOINT, HANDOFF_WITHDRAW_URL,
-} from './handoff-client.mjs?v=aabe1165ebb4';
-import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=8ad846ca8c20';
+} from './handoff-client.mjs?v=618c8fd63adc';
+import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=51a1d7a9b415';
 
 const app = document.getElementById('app');
+
+/* ── 이미 아는 것 ──
+   다른 SYNK 서비스에서 알려 주신 것은 골라 두고 남은 것만 여쭙는다. 아는 것이 없거나 me.js를 못 받았으면 처음부터 네 가지를 묻는다 */
+const me = [globalThis.SynkMe?.start('check')].find((box) => box?.hello); // 앞 판의 me.js가 브라우저에 남아 있으면(공개 뒤 10분) 못 받은 것으로 치고 연다
+const lang = document.documentElement.lang;
+/** 물음마다 함께 쓰는 상자의 축 */
+const KNOWN = { role: 'job', bottleneck: 'chore', budget: 'budget' };
+/** 골라 두었을 뿐 아직 손님이 고르시지 않은 물음. 이 브라우저에 적지 않아, 다음에 열 때는 그때 아는 것으로 다시 고른다 */
+let given = [];
+/** 이 창에서 「처음부터 다시」를 누르셨는가. 결과를 다시 보실 때까지는 새로 고치셔도 골라 두지 않는다 */
+const FRESH = 'synk.check.fresh';
+const fresh = (on) => { const s = sessionStore(); try { if (on === undefined) return s.getItem(FRESH) === '1'; if (on) s.setItem(FRESH, '1'); else s.removeItem(FRESH); } catch { /* 저장이 막혔으면 이 화면에서만 비운다 */ } return on === true; };
+function suggest() {
+  given = fresh() ? [] : Object.keys(KNOWN).filter((key) => {
+    const id = state.pick[key] ? null : me?.seat(KNOWN[key])?.value;
+    if (!id || !cleanPick({ [key]: id })[key]) return false;
+    state = { ...state, pick: { ...state.pick, [key]: id } };
+    return true;
+  });
+  if (given.length && state.screen === 'pick') state = { ...state, step: Math.min(firstOpenStep(state.pick), QUESTIONS.length - 1) };
+}
+/** 이 물음 뒤에 여쭐 것이 남았는가. 골라 둔 물음은 건너뛴다. 없으면 -1 */
+const nextOpen = (step) => QUESTIONS.findIndex((q, i) => i > step && !given.includes(q.key));
+const blank = (keys) => Object.fromEntries(keys.map((key) => [key, null]));
+/** 누구의 무엇으로 골라 두었는지 한 줄. 원래대로를 누르시면 그 물음만 비우고 다시 여쭙는다 */
+const helloLine = () => me?.hello({ slots: given.filter((key) => state.pick[key]).map((key) => KNOWN[key]), lang, done: () => {
+  stopInflight();
+  state = { ...state, pick: cleanPick({ ...state.pick, ...blank(given) }), screen: 'pick' };
+  given = [];
+  state = { ...state, step: firstOpenStep(state.pick) };
+  save();
+  renderPick(null, true);
+} });
+const footLine = () => me?.foot({ lang, done: () => {
+  state = { ...state, pick: cleanPick({ ...state.pick, ...blank(given) }) };
+  suggest();
+  state = { ...state, step: Math.min(state.step, firstOpenStep(state.pick)) }; // 비운 물음이 앞에 있으면 거기부터 다시 여쭙는다
+  paint();
+} });
+/** 다른 서비스에서 알려 주신 것이 있는데 함께 쓸지 아직 여쭙지 않았으면 한 번 여쭙는다 */
+const invite = () => me?.invite({ lang, slots: Object.fromEntries(Object.entries(KNOWN).map(([key, axis]) => [axis, () => !state.pick[key]])), done: () => { suggest(); paint(); } });
 
 /** 작은 요소 만들기. 글은 늘 textContent로 넣는다 */
 function h(tag, attrs = {}, ...kids) {
@@ -52,17 +93,17 @@ let seq = 0;
 /** 진행 중인 발급 요청(다시 고르기, 동의 해제 때 멈춘다) */
 let inflight = null;
 
-const save = () => store.save(state);
+const save = () => store.save(given.length ? { ...state, pick: { ...state.pick, ...blank(given) } } : state);
 
-function show(...nodes) { app.replaceChildren(...nodes); }
+function show(...nodes) { app.replaceChildren(...nodes.filter(Boolean)); }
 
 function top() {
   return h('header', { class: 'top' },
-    h('a', { class: 'brand', href: '/en/', 'aria-label': 'SYNK' },
+    h('a', { class: 'brand', href: COPY.homeHref, 'aria-label': 'SYNK' },
       h('img', { src: '/assets/v13/img/synk-master-dark.svg', alt: 'SYNK', width: '97', height: '24', decoding: 'async' })),
     h('span', { class: 'top-links' },
       h('a', { class: 'top-link', href: COPY.quoteHref }, COPY.quoteLink),
-      h('a', { class: 'top-link lang', href: COPY.koHref, hreflang: 'ko', lang: 'ko' }, COPY.koLink)));
+      h('a', { class: 'top-link lang', href: COPY.langHref, hreflang: COPY.langCode, lang: COPY.langCode }, COPY.langLink)));
 }
 
 function focusTitle(id) {
@@ -184,11 +225,14 @@ function gridKey(e) {
 }
 
 function choose(key, id) {
-  if (state.pick[key] === id) { document.querySelector(`[data-key="${CSS.escape(`${key}:${id}`)}"]`)?.focus({ preventScroll: true }); return; }
+  if (state.pick[key] === id && !given.includes(key)) { document.querySelector(`[data-key="${CSS.escape(`${key}:${id}`)}"]`)?.focus({ preventScroll: true }); return; }
+  const same = state.pick[key] === id; // 골라 둔 것을 손수 다시 누르셨으면 그때부터 손님이 고르신 것이다
   stopInflight();
-  retireHandoff(state.handoff, state.pick);
+  if (!same) retireHandoff(state.handoff, state.pick);
   withdrawMsg = '';
-  state = { ...state, pick: cleanPick({ ...state.pick, [key]: id }), handoff: null, consent: false, nonce: newNonce() };
+  given = given.filter((k) => k !== key);
+  if (KNOWN[key]) me?.pick(KNOWN[key], key === 'bottleneck' ? [id] : id); // 힘든 일은 여기서 하나만 고르신다. 바꾸시면 앞의 것은 거둔다
+  state = { ...state, pick: cleanPick({ ...state.pick, [key]: id }), ...(same ? {} : { handoff: null, consent: false, nonce: newNonce() }) };
   save();
   renderPick(`${key}:${id}`);
 }
@@ -196,14 +240,16 @@ function choose(key, id) {
 function go(delta) {
   const q = QUESTIONS[state.step];
   if (delta > 0 && !state.pick[q.key]) return;
-  if (delta > 0 && state.step === QUESTIONS.length - 1) {
+  const to = delta > 0 ? nextOpen(state.step) : Math.max(state.step + delta, 0);
+  if (to < 0) {
     if (!isComplete(state.pick)) { state = { ...state, step: firstOpenStep(state.pick) }; save(); renderPick(); return; }
     state = { ...state, screen: 'result' };
+    fresh(false);
     save();
     renderResult(true);
     return;
   }
-  state = { ...state, step: Math.min(Math.max(state.step + delta, 0), QUESTIONS.length - 1) };
+  state = { ...state, step: to };
   save();
   renderPick(null, true);
 }
@@ -213,6 +259,8 @@ function restart() {
   withdrawMsg = '';
   const old = state.handoff;
   const oldPick = state.pick;
+  given = []; // 처음부터 다시 고르겠다고 하셨으니 골라 두지 않는다
+  fresh(true);
   state = { ...freshState(), nonce: newNonce(), orphans: state.orphans || [] };
   retireHandoff(old, oldPick);
   save();
@@ -223,14 +271,16 @@ function renderPick(focusKey = null, focusQuestion = false, focusId = null) {
   app.className = 'screen-pick';
   const q = QUESTIONS[Math.min(Math.max(state.step, 0), QUESTIONS.length - 1)];
   const value = state.pick[q.key];
-  const last = state.step === QUESTIONS.length - 1;
+  const last = nextOpen(state.step) < 0;
   const any = Object.values(state.pick).some(Boolean);
+  const sorted = q.key === 'mode' ? me?.order(null, q.list) : null; // 이루고 싶다고 하신 것에 맞는 방식부터
   document.title = COPY.title;
   show(
     top(),
     h('section', { class: 'intro' },
       h('h1', {}, COPY.h1),
-      h('p', { class: 'lead' }, COPY.lead)),
+      h('p', { class: 'lead' }, COPY.lead),
+      helloLine()),
     h('section', { class: 'ask', 'aria-labelledby': 'q-title' },
       h('div', { class: 'progress' },
         h('p', { class: 'progress-text', 'aria-live': 'polite' }, `${state.step + 1} / ${QUESTIONS.length}`),
@@ -240,7 +290,7 @@ function renderPick(focusKey = null, focusQuestion = false, focusId = null) {
         }, h('span', { style: `width:${((state.step + 1) / QUESTIONS.length) * 100}%` }))),
       h('h2', { class: 'q-title', id: 'q-title', tabindex: '-1' }, h('span', { class: 'q-no' }, q.no), ' ', q.title),
       h('div', { class: 'grid', role: 'radiogroup', 'aria-labelledby': 'q-title', onkeydown: gridKey },
-        q.list.map((o, i) => {
+        (sorted?.items ?? q.list).map((o, i) => {
           const on = value === o.id;
           return h('button', {
             type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false',
@@ -248,6 +298,7 @@ function renderPick(focusKey = null, focusQuestion = false, focusId = null) {
             class: `cell${on ? ' on' : ''}`, 'data-key': `${q.key}:${o.id}`, onclick: () => choose(q.key, o.id),
           }, h('span', { class: 'cell-label' }, o.label), h('span', { class: 'cell-sub' }, o.sub));
         })),
+      sorted?.used ? me.line(sorted, { lang, done: () => renderPick(null, true) }) : null,
       withdrawMsg ? h('p', { class: 'handoff-status', id: 'withdraw-done', role: 'status', 'aria-live': 'polite', tabindex: '-1' }, withdrawMsg) : null,
       h('div', { class: 'nav' },
         state.step > 0 ? h('button', { type: 'button', class: 'ghost', onclick: () => go(-1) }, COPY.prev) : h('span'),
@@ -255,6 +306,7 @@ function renderPick(focusKey = null, focusQuestion = false, focusId = null) {
           type: 'button', class: 'primary', 'aria-disabled': value ? null : 'true', onclick: () => go(1),
         }, last ? COPY.finish : COPY.next)),
       any ? h('button', { type: 'button', class: 'text-btn', onclick: restart }, COPY.restart) : null),
+    footLine(),
   );
   if (focusKey) document.querySelector(`[data-key="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
   else if (focusQuestion) focusTitle('q-title');
@@ -365,12 +417,14 @@ function removeFitStoreIfMatched(tab, key, codes) {
   if (saved?.sourceHandoffCode && codes.includes(saved.sourceHandoffCode)) removeKey(tab, key);
 }
 
-/** 철회가 끝나면 이 브라우저에 남은 진단 흔적을 지운다(이어받기 기록, 철회한 코드로 채운 견적 값, 진단 답변) */
+/** 철회가 끝나면 이 브라우저에 남은 진단 흔적을 지운다(이어받기 기록, 견적 화면 값, 진단 답변). 견적 값의 범위는 FLOW가 정한다 */
 function wipeBrowserRecords(codes = []) {
   for (const tab of [sessionStore(), localStore()]) {
     removeKey(tab, HANDOFF_SESSION_KEY);
-    removeFitStoreIfMatched(tab, STUDIO_FIT_STORE_KEY, codes);
-    removeFitStoreIfMatched(tab, STUDIO_FIT_EN_STORE_KEY, codes);
+    for (const key of FLOW.fitStoreKeys) {
+      if (FLOW.keepOwnFit) removeFitStoreIfMatched(tab, key, codes);
+      else removeKey(tab, key);
+    }
     removeKey(tab, AI_HANDOFF_STORE_KEY);
     removeKey(tab, SOLIO_HANDOFF_STORE_KEY);
     removeKey(tab, STORE_KEY);
@@ -420,6 +474,7 @@ async function issue(r, hp) {
   }
   if (inflight === ctrl) inflight = null;
   if (my !== seq || out.mode === 'aborted' || ctrl?.signal.aborted) { discardLate(out); return; }
+  given = []; // 이 답으로 넘기셨으니, 골라 둔 것도 이제 손님이 고르신 것이다. 받는 사이에 그만두시면 그대로 골라 둔 것이다
   busy = false;
   note = '';
   const { payload, pendingRecovery, sessionSaved, ...kept } = out;
@@ -442,8 +497,7 @@ async function withdraw(r, hp) {
   if (busy || !state.handoff) return;
   busy = true;
   // 앞선 안내(복사됨, 이전 철회 실패)를 지워 포커스가 가는 #handoff-status가 진행 중 문구만 읽게 한다
-  note = COPY.withdrawing;
-  withdrawMsg = '';
+  if (FLOW.singleStatus) { note = COPY.withdrawing; withdrawMsg = ''; }
   const my = ++seq;
   const hnd = state.handoff;
   const pendingRecovery = recoveryOf(hnd, state.pick);
@@ -473,6 +527,8 @@ async function withdraw(r, hp) {
   let orphans = entry ? dropOrphan(state.orphans, entry) : state.orphans;
   if (out.handoffCode) orphans = orphans.filter((o) => o.handoffCode !== out.handoffCode);
   // 메모리 상태까지 완전히 처음으로: 늦게 끝난 대기 목록 정리가 save()를 불러도 이전 답변이 다시 저장되지 않는다
+  given = [];
+  me?.forget(); // 진단 답변을 모두 지우겠다고 약속했으니 함께 쓰는 상자에 적은 것도 지운다
   state = withdrawnState({ orphans });
   wipeBrowserRecords(codes);
   renderPick(null, false, 'withdraw-done');
@@ -483,8 +539,7 @@ function markUsed() {
   const hnd = state.handoff;
   if (!hnd || hnd.cleared || hnd.used) return;
   // 뒤로 가기(bfcache)로 돌아왔을 때 옛 「복사됨」 안내가 #handoff-status에 남지 않게 비운다
-  note = '';
-  withdrawMsg = '';
+  if (FLOW.singleStatus) { note = ''; withdrawMsg = ''; }
   state = { ...state, handoff: { ...hnd, used: true }, consent: false, nonce: newNonce() };
   save();
 }
@@ -556,8 +611,8 @@ function handoffSection(r, hp, localReady = null) {
   if (withdrawFailed) {
     // 철회를 요청한 코드: 이동 단추, 코드 복사 없이 정직한 안내와 다시 시도만 둔다(다시 소비되지 않게)
     parts.push(h('div', { class: 'code-box' },
-      // 진행 중 문구는 #handoff-status 한 곳에서만 읽는다
-      busy ? null : h('p', { class: 'local-note' }, COPY.withdrawPending),
+      // singleStatus면 진행 중 문구를 #handoff-status 한 곳에서만 읽는다
+      busy && FLOW.singleStatus ? null : h('p', { class: 'local-note' }, busy ? COPY.withdrawing : COPY.withdrawPending),
       h('div', { class: 'row' },
         h('button', {
           type: 'button', class: 'primary', id: 'withdraw-retry', 'aria-disabled': busy ? 'true' : null, onclick: () => withdraw(r, hp),
@@ -617,16 +672,18 @@ function renderResult(fresh, focusId = null) {
       h('p', { class: 'badge' }, r.badge),
       h('h1', { id: 'result-title', tabindex: '-1' }, r.title),
       h('p', { class: 'desc' }, r.desc),
+      helloLine(),
       h('div', { class: 'row' },
         heroCta(r, p, localReady),
         r.sub ? h('a', { class: 'sub-link', href: r.sub.href }, r.sub.label) : null),
       h('dl', { class: 'why' },
         h('div', {}, h('dt', {}, COPY.whyPrefix), h('dd', {}, r.reason)),
-        h('div', {}, h('dt', {}, `${COPY.secondPrefix}: ${r.secondLabel}`), h('dd', {}, r.secondReason)))),
+        h('div', {}, h('dt', {}, `${COPY.secondPrefix}${COPY.secondSep}${r.secondLabel}`), h('dd', {}, r.secondReason)))),
     ladderSection(r),
     deliverableSection(r, d),
     handoffSection(r, hp, localReady),
     h('div', { class: 'foot' }, h('button', { type: 'button', class: 'text-btn', onclick: restart }, COPY.restart)),
+    footLine(),
   );
   if (fresh) focusTitle('result-title');
   else if (focusId) document.getElementById(focusId)?.focus({ preventScroll: false });
@@ -637,19 +694,31 @@ function paint() {
   else renderPick();
 }
 
+/** 결과까지 보셨으면 다시 열 때도 결과로 연다. 골라 둔 물음은 적어 두지 않아, 저장한 것만으로는 다 찬 줄 모른다 */
+const shown = () => { try { return JSON.parse(localStore().getItem(STORE_KEY)).screen === 'result'; } catch { return false; } };
+
 function start() {
   store = makeStore(safeStorage('localStorage'), STORE_KEY, sessionStore);
+  const back = shown();
   state = store.load();
+  me?.tell(Object.fromEntries(Object.entries(KNOWN).map(([key, axis]) => [axis, state.pick[key]])));
+  suggest();
+  if (back && isComplete(state.pick)) state = { ...state, screen: 'result' };
   paint();
+  invite();
   flushOrphans();
   // 연결이 돌아오면 철회 대기 목록을 다시 거둔다
   window.addEventListener('online', () => { flushOrphans(); });
   // 견적 화면에서 뒤로 돌아왔을 때(페이지 보관): 저장된 상태(사용 표시 등)로 다시 그린다
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted || busy) return;
+    const back = shown();
     state = store.load();
+    suggest();
+    if (back && isComplete(state.pick)) state = { ...state, screen: 'result' };
     paint();
   });
 }
 
+await me?.ready({ keep: true }); // 로그인하셨으면 계정에 있는 것까지 받고 연다. 길어도 2초다
 start();

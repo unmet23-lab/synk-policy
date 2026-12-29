@@ -1,8 +1,8 @@
 import { ROLES, TASKS, PAIR, TRIED_ON } from './data.mjs?v=885619fc6554';
 import {
   localDateKey, roleById, tasksFor, examplesFor, fillPrompt, parseMinutes, compare, formatMinutes,
-  addRun, totals, streak, lastRunOf, setDraft, minutesSince, makeStore, lectureLink, pickFromSearch, openTaskState, fromSheet, ownValues,
-} from './core.mjs?v=515af5c183d4';
+  addRun, totals, streak, lastRunOf, setDraft, minutesSince, makeStore, lectureLink, pickFromSearch, openTaskState, fromSheet, sheetKeys, ownValues,
+} from './core.mjs?v=f83f43a24a14';
 import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=4';
 
 const app = document.getElementById('app');
@@ -38,6 +38,19 @@ function chevron() {
   return svg;
 }
 
+/* 이미 아는 것.
+   다른 SYNK 서비스에서 알려 주신 하는 일과 손이 많이 가는 일로 분야를 골라 두고 맞는 업무부터 보인다. 아는 것이 없거나 me.js를 못 받았으면 처음부터 고르시게 한다.
+   여기서 고르신 분야와 업무는 함께 쓰는 상자에 적는다. 빈칸에 적으신 글은 이 기기에만 둔다고 약속했으니 적지 않는다 */
+const me = [globalThis.SynkMe?.start('task')].find((box) => box?.hello); // 앞 판의 me.js가 브라우저에 남아 있으면(공개 뒤 10분) 못 받은 것으로 치고 연다
+/** 업무마다 어떤 분께 맞는가. 값은 함께 쓰는 상자의 말이다 */
+const FOR = {
+  report: { chore: ['papers'], goal: ['quality'] }, minutes: { chore: ['meeting'] }, email: { chore: ['mail'] }, table: { chore: ['data', 'routine'] },
+  reply: { chore: ['reply'] }, promo: { chore: ['ad', 'growth'] }, adCopy: { chore: ['ad'], goal: ['video'] }, notice: { chore: ['papers'] }, script: { chore: ['papers'] },
+};
+const knownRole = () => roleById(me?.seat('하는 일')?.value)?.id ?? null;
+const knownTask = () => { const id = me?.seat('먼저 할 일')?.value; return roleById(knownRole())?.tasks.includes(id) ? id : null; };
+const redraw = () => go(view);
+
 let store;
 let state;
 let view = { name: 'intro' };
@@ -55,7 +68,7 @@ function top(backTo) {
 }
 
 function show(...nodes) {
-  app.replaceChildren(...nodes);
+  app.replaceChildren(...nodes.filter(Boolean));
   window.scrollTo(0, 0);
 }
 
@@ -64,11 +77,15 @@ function renderIntro() {
   const t = totals(state);
   const last = state.last && TASKS[state.last.task] ? state.last : null;
   const draft = state.draft;
+  const fresh = !draft && !last;
+  const role = fresh ? knownRole() : null;
+  const task = fresh ? knownTask() : null;
   show(
     top(null),
     h('section', { class: 'intro' },
       h('h1', {}, '오늘 할 일 1가지,', h('br'), 'AI로 시간 단축하기'),
       h('p', { class: 'lead' }, '메모 1줄과 조건만 더해도 AI의 답변이 달라집니다.'),
+      me?.hello({ slots: role ? ['하는 일', task ? '먼저 할 일' : null] : [], done: redraw }),
       h('div', { class: 'pair' },
         h('figure', { class: 'case bad' },
           h('figcaption', {}, '그냥 질문했을 때'),
@@ -82,13 +99,17 @@ function renderIntro() {
           h('p', { class: 'got' }, PAIR.good.got))),
       draft
         ? h('button', { type: 'button', class: 'primary', onclick: () => openTask(draft.role, draft.task, draft.values) }, `작성 중이던 「${TASKS[draft.task].title}」 이어서 하기`)
-        : h('button', { type: 'button', class: 'primary', onclick: () => go({ name: 'pick' }) }, '내 업무로 시작하기'),
+        : task
+          ? h('button', { type: 'button', class: 'primary', onclick: () => openTask(role, task) }, `「${TASKS[task].title}」 시작하기`)
+          : h('button', { type: 'button', class: 'primary', onclick: () => go({ name: 'pick' }) }, '내 업무로 시작하기'),
+      task ? h('button', { type: 'button', class: 'quiet', onclick: () => go({ name: 'pick' }) }, '다른 업무 선택') : null,
       draft ? h('button', { type: 'button', class: 'quiet', onclick: () => go({ name: 'pick' }) }, '다른 업무 선택') : null,
       !draft && last ? h('button', { type: 'button', class: 'quiet', onclick: () => openTask(last.role, last.task) }, `지난번 「${TASKS[last.task].title}」 다시 하기`) : null,
       store.ok ? null : storageNote(),
       h('p', { class: 'tried' }, `${dateKo(TRIED_ON)}에 두 프롬프트를 ChatGPT에 입력해 받은 실제 답변입니다.`),
       t.count ? h('p', { class: 'sofar' }, sofarLine(t)) : null,
-      store.ok ? h('p', { class: 'note' }, '입력 내용과 시간 기록은 이 사이트 서버로 전송되지 않으며 이 기기에만 저장됩니다.') : null),
+      store.ok ? h('p', { class: 'note' }, '입력 내용과 시간 기록은 이 사이트 서버로 전송되지 않으며 이 기기에만 저장됩니다.') : null,
+      me?.foot({ done: redraw })),
   );
 }
 
@@ -107,17 +128,20 @@ const dateKo = (key) => `${Number(key.slice(5, 7))}월 ${Number(key.slice(8))}�
 
 /* ── 고르기: 내 일 → 오래 걸리는 일 하나 ───────────────────────── */
 function renderPick() {
-  const roleId = view.role || null;
+  const known = view.role ? null : knownRole();
+  const roleId = view.role || known;
+  const sorted = roleId ? me?.order('먼저 보일 일', tasksFor(roleId).map((t) => ({ ...t, for: FOR[t.id] }))) : null;
   const groove = h('div', { class: 'groove', role: 'radiogroup', 'aria-label': '내 일' },
     ROLES.map((r) => h('button', {
       type: 'button', role: 'radio', class: `pill${r.id === roleId ? ' on' : ''}`, 'aria-checked': r.id === roleId ? 'true' : 'false',
-      onclick: () => { view = { name: 'pick', role: r.id }; renderPick(); focusTasks(); },
+      onclick: () => { me?.pick('job', r.id); view = { name: 'pick', role: r.id }; renderPick(); focusTasks(); },
     }, r.label)));
   const list = roleId
     ? h('div', { class: 'tasks', id: 'tasks' },
       h('h2', {}, '가장 시간이 오래 걸리는 업무 1가지를 선택하세요'),
-      h('ul', { class: 'task-list' }, tasksFor(roleId).map((t) => h('li', {},
-        h('button', { type: 'button', class: 'task', onclick: () => openTask(roleId, t.id) },
+      sorted?.used ? me.line(sorted, { done: redraw }) : null,
+      h('ul', { class: 'task-list' }, (sorted?.items ?? tasksFor(roleId)).map((t) => h('li', {},
+        h('button', { type: 'button', class: 'task', onclick: () => { me?.did({ act: 'save', topic: t.id }); openTask(roleId, t.id); } },
           h('span', { class: 'task-title' }, t.title),
           h('span', { class: 'task-sub' }, t.sub),
           h('span', { class: 'task-end' },
@@ -130,6 +154,7 @@ function renderPick() {
     h('section', { class: 'pick' },
       h('h1', {}, '담당 분야를 선택하세요'),
       groove,
+      known ? me.line(me.seat('하는 일'), { done: redraw }) : null,
       list),
   );
   window.scrollTo(0, roleId ? keepY : 0);
@@ -145,11 +170,13 @@ function focusTasks() {
 /* ── 빈칸 채우기 → 복사 → 붙여 넣기 → 시간 재기 ───────────────── */
 /** 일 열기. hold(주소로 바로 연 때)면 저장된 다른 일의 초안은 손님이 이 일에서 적기 전까지 그대로 둔다 */
 function openTask(roleId, taskId, values, { hold = false } = {}) {
-  const sheet = roleId === 'shop' ? fromSheet(taskId, () => window.localStorage) : {};
+  const told = roleId === 'shop' ? me?.seat('가게와 말투') : null;
+  const local = roleId === 'shop' ? fromSheet(taskId, () => window.localStorage) : {};
+  const sheet = told ? fromSheet(taskId, () => window.localStorage, told.value) : local;
   const had = { ...(state.kept[taskId] || {}), ...(values || {}) }; // 이 실습에 적어 둔 글이 한 장보다 먼저다
   const opened = openTaskState(state, { role: roleId, task: taskId, values: had }, { hold });
   if (!opened.held) { state = opened.state; save(); }
-  go({ name: 'fill', role: roleId, task: taskId, draft: opened.draft, took: Object.fromEntries(Object.entries(sheet).filter(([k]) => !had[k])) });
+  go({ name: 'fill', role: roleId, task: taskId, draft: opened.draft, took: Object.fromEntries(Object.entries(sheet).filter(([k]) => !had[k])), told: Object.keys(sheet).some((k) => !had[k] && sheet[k] !== local[k]) });
 }
 
 function renderFill() {
@@ -167,17 +194,28 @@ function renderFill() {
   const preview = h('div', { class: 'prompt', id: 'prompt', role: 'region', tabindex: '0', 'aria-label': '완성된 프롬프트' });
   const copyNote = h('p', { id: 'copy-note', class: 'copy-note', 'aria-live': 'polite' });
   const sheetNote = h('p', { class: 'hint' });
+  // 다른 서비스에서 알려 주신 가게 이야기로 채웠으면 어디서 온 것인지 말하고, 원래대로를 누르시면 그 칸을 비운다
+  const toldNote = view.told ? me?.line(me.seat('가게와 말투'), { done: () => openTask(roleId, taskId, own(), { hold: true }) }) : null; // 주소로 바로 연 일이면 저장된 다른 일의 초안은 그대로 둔다
+  // 이름과 하는 일처럼 이미 알려 주신 것은 부탁하는 글 끝에 함께 적는다. 빈칸으로 벌써 들어간 줄은 두 번 적지 않는다
+  // 이 화면에서 방금 고르신 분야뿐이거나, 주소로 다른 분야의 업무를 여셨으면 덧붙이지 않는다
+  const all = me?.brief('부탁하기'), about = all?.why('ko') && (knownRole() ?? roleId) === roleId ? all : null;
+  // 빈칸이 이미 말하는 줄은 빼 둔다. 빈칸을 고치셨는데 옛 값이 글 끝에 다시 붙으면 안 된다
+  const shopTold = about?.facts.find((f) => f.axis === 'shop')?.value ?? {}, spoken = sheetKeys(taskId).map((k) => shopTold[k]).filter(Boolean);
+  const extra = (about?.lines ?? []).filter((l) => !spoken.includes(l.slice(l.indexOf(': ') + 2)));
+  const aboutText = (text) => { const lines = extra.filter((l) => !text.includes(l.slice(l.indexOf(': ') + 2))); return lines.length ? `\n\n요청하는 사람 정보:\n${lines.join('\n')}` : ''; };
   const after = h('div', { class: 'after', id: 'after' });
   let invalidField = null;
 
   const paint = () => {
     const p = fillPrompt(taskId, values);
+    const more = aboutText(p.text);
+    if (more) { p.parts.push({ text: more }); p.text += more; }
     preview.replaceChildren(...p.parts.map((part) => (part.field
       ? h('span', { class: part.empty ? 'hole' : 'filled' }, part.empty ? `「${part.text}」` : part.text)
       : part.text)));
     exampleBtn.textContent = hasInput() ? '입력 초기화' : '예시로 채우기';
     const from = task.fields.filter((f) => took[f.key] && values[f.key] === took[f.key]);
-    sheetNote.hidden = !from.length;
+    sheetNote.hidden = !from.length || Boolean(toldNote);
     if (from.length) sheetNote.textContent = `우리 가게 한 장에서 ${from.length === 1 ? `「${from[0].label.replace(/ \(.*\)$/, '')}」` : '두'} 칸을 채웠습니다.`;
     return p;
   };
@@ -290,11 +328,13 @@ function renderFill() {
       h('p', { class: 'lead' }, '입력한 내용은 이 사이트 서버에 저장되지 않습니다. 아래 프롬프트를 ChatGPT에 직접 붙여 넣을 때만 전달되므로 주민등록번호나 비밀번호 같은 민감한 정보는 제외하고 입력하세요.'),
       store.ok ? null : storageNote(),
       sheetNote,
+      toldNote,
       fields,
       exampleBtn,
       h('p', { class: 'step' }, '2  프롬프트를 복사해 ChatGPT에 붙여 넣습니다'),
       baMini(task),
       preview,
+      extra.length ? me.line(about, { done: () => openTask(roleId, taskId, own(), { hold: true }) }) : null,
       copyBtn,
       copyNote,
       h('div', { class: 'paste' },
@@ -461,6 +501,7 @@ function nextHelp() {
 function clearAll() {
   if (!confirm('이 기기에 저장된 기록과 입력 내용을 모두 삭제합니다.')) return;
   store.clear();
+  me?.forget(); // 이 기기의 기록을 모두 지우겠다고 말씀드렸으니, 함께 쓰는 상자에 적은 것도 지운다
   state = store.load();
   go({ name: 'intro' });
 }
@@ -502,6 +543,7 @@ function go(next) {
 function start() {
   store = makeStore(() => window.localStorage);
   state = store.load();
+  me?.tell({ job: state.last?.role }); // 지난번에 고르신 분야
   // ?role=shop&task=adCopy처럼 들어오면 그 일을 바로 연다. 같은 일을 하던 중이면(AI 대화창에 다녀와 새로 열린 때) 적던 칸을 되살리고,
   // 다른 일의 초안이 저장돼 있으면 이 일에서 실제로 적기 전까지 그 초안을 덮지 않는다(hold)
   const asked = pickFromSearch(location.search);
@@ -516,6 +558,9 @@ function start() {
     } catch { /* 일부 브라우저/파일 경로는 무시 */ }
   } else if (asked) go({ name: 'pick', role: asked.role });
   else go({ name: 'intro' });
+  // 다른 서비스에서 알려 주신 것이 있는데 함께 쓸지 아직 여쭙지 않았으면 한 번 여쭙는다
+  me?.invite({ slots: { '하는 일': () => !asked && !state.last && !state.draft, '먼저 할 일': () => !asked && !state.last && !state.draft }, done: redraw });
 }
 
+await me?.ready({ keep: true }); // 로그인하셨으면 계정에 있는 것까지 받고 연다. 길어도 2초다
 start();

@@ -1,7 +1,7 @@
 /* 오늘 할 일 1가지, AI로 시간 단축하기 — SYNK Flagship Design Floor */
 @font-face {
   font-family: "SHIFT One Task";
-  src: url(./assets/suit-one-task.woff2?v=0065b9962043) format("woff2");
+  src: url(./assets/suit-one-task.woff2?v=3eaf479e8599) format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -835,3 +835,8 @@ details.tried-box summary {
     padding-right: 24px;
   }
 }
+
+/* 이미 아는 것으로 골라 두었을 때의 한 줄(함께 쓰는 상자가 그린다) */
+.synk-me { margin: 12px 0 0; }
+.lead + .synk-me { margin: -14px 0 18px; }
+.tasks .synk-me { margin: 0 0 10px; }

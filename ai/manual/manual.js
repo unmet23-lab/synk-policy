@@ -418,7 +418,7 @@
     return ((book && book.lab && book.lab.tasks) || []).find(t => t.id === id) || null;
   }
 
-  function buildLab(book, taskId, values) {
+  function buildLab(book, taskId, values, about) {
     const lab = book && book.lab;
     const t = labTask(book, taskId);
     if (!lab || !t) return '';
@@ -428,6 +428,7 @@
       const x = cleanValue(own(values, f.key) ? values[f.key] : '');
       out.push(`- ${f.label}: ${x || `[${F.empty}]`}`);
     }
+    for (const line of about || []) out.push(`- ${line}`);
     out.push('', `[${F.make}]`, ...t.make.map((m, i) => `${i + 1}. ${m}`));
     out.push('', `[${F.rules}]`, `- ${F.kit}`);
     for (const id of t.rules) { const r = lab.rules.find(x => x.id === id); if (r) out.push(`- ${r.text}`); }
@@ -1050,6 +1051,44 @@
     const KEY = C.STORE.lab;
     const read = () => readLab(getStored(KEY), B);
     let st = read();
+    const box = window.SynkMe ? window.SynkMe.start('manual') : null, me = box && box.hello ? box : null; // 앞 판의 me.js가 브라우저에 남아 있으면(공개 뒤 10분) 못 받은 것으로 치고 연다
+    const LANG = C.LANG === 'en' ? 'en' : 'ko';
+    let first = getStored(KEY) === null;
+    const NEED = {
+      'shop-detail': ['ad'], 'shop-review': ['reply'], 'shop-sns': ['ad', 'growth'], 'shop-notice': ['reply'],
+      'plan-compare': ['data', 'growth'], 'plan-minutes': ['meeting'], 'plan-ad': ['ad'], 'plan-weekly': ['papers'],
+      'office-sheet': ['data'], 'office-notice': ['papers', 'mail'], 'office-reply': ['reply', 'mail'], 'office-summary': ['papers'],
+    };
+    const AIM = { 'dev-landing': ['mvp'], 'dev-feature': ['mvp'], 'dev-ship': ['quality'] };
+    const tasksOf = role => {
+      const items = lab.tasks.filter(t => t.role === role).map(t => ({ id: t.id, task: t, for: { chore: NEED[t.id] || [], goal: AIM[t.id] || [] } }));
+      const o = me ? me.order('먼저 보일 실습', items) : null;
+      return { tasks: (o ? o.items : items).map(x => x.task), line: o && o.used ? me.line(o, { lang: LANG, done: () => refit() }) : null };
+    };
+    const story = () => (me ? me.seat('가게 이야기') : null);
+    const EMPTY = `${KEY}.empty`, emptied = new Set((() => { try { return JSON.parse(store.getItem(EMPTY)) || []; } catch (e) { return []; } })());
+    const keepEmpty = () => { try { if (emptied.size) store.setItem(EMPTY, JSON.stringify([...emptied])); else store.removeItem(EMPTY); } catch (e) { /* 저장이 막혔으면 이 화면에서만 안다 */ } };
+    const valuesOf = t => {
+      const own1 = ownGet(st.drafts, t.id) || {}, shop = t.role === 'shop' && story();
+      if (!shop) return own1;
+      const from = { shop: shop.value.name, tone: shop.value.tone, buyer: shop.value.who }, out = {};
+      for (const f of t.fields) if (from[f.key] && !emptied.has(`${t.id}.${f.key}`)) out[f.key] = clipRaw(from[f.key]);
+      return Object.assign(out, own1);
+    };
+    const aboutOf = t => {
+      const told = story(), own1 = ownGet(st.drafts, t.id) || {};
+      if (LANG !== 'ko' || t.role !== 'shop' || !told || (own1.shop && own1.shop !== told.value.name)) return [];
+      const b = me.brief('실습 부탁');
+      return b ? b.lines.filter(x => /^(가게가 하는 일|한 줄 소개|파는 것|값|운영 조건): /.test(x)).map(x => x.replace(/\n/g, ' ')) : [];
+    };
+    const filled = t => Object.assign({}, st, { drafts: Object.assign({}, st.drafts, { [t.id]: valuesOf(t) }) });
+    const suggest = () => {
+      if (!first || !me) return;
+      const s = me.seat('직무'), role = s && lab.roles.some(r => r.id === s.value) ? s.value : lab.roles[0].id;
+      st.role = role; st.task = tasksOf(role).tasks[0].id;
+    };
+    const used = () => { if (me) me.did({ act: 'save', topic: st.task }); };
+    suggest();
     const msg = h('p', { class: 'mn-labmsg', hidden: true });
     const delMsg = h('li', { class: 'mn-labmsg mn-labdelmsg', hidden: true, tabindex: '-1' });
     const say = (text, bad, at = msg) => { at.textContent = text; at.hidden = false; if (bad) at.dataset.state = 'fail'; else delete at.dataset.state; };
@@ -1088,6 +1127,8 @@
     bar.append(...rtabs);
     const tabFor = role => rtabs.find(b => b.id === `lr-${role}`);
 
+    const meTop = h('div', { class: 'mn-me' }), meTask = h('div', { class: 'mn-me' }), meField = h('div', { class: 'mn-me' }), meFoot = h('div', { class: 'mn-me' });
+    const putLine = (box, line) => box.replaceChildren(...(line ? [line] : []));
     const taskList = h('div', { class: 'mn-labtasks' });
     const fieldList = h('div', { class: 'mn-labfields' });
     const pre = h('pre', { class: 'mn-prompt mn-labprompt', id: 'lab-prompt', tabindex: '0', 'aria-labelledby': 'lab-prompt-k' });
@@ -1098,30 +1139,34 @@
     const fullNote = h('p', { class: 'mn-cap mn-labfull', text: T.labFull, hidden: true });
     const wipe = h('button', { type: 'button', class: 'mn-textbtn mn-labwipe', text: T.labWipe });
     const panel = h('div', { id: 'lab-panel', role: 'tabpanel', 'aria-labelledby': `lr-${st.role}`, class: 'mn-labpanel' },
-      h('fieldset', { class: 'mn-labset' }, h('legend', { class: 'mn-labk', text: T.labTask }), taskList),
-      h('fieldset', { class: 'mn-labset' }, h('legend', { class: 'mn-labk', text: lab.frame.situation }), fieldList,
+      h('fieldset', { class: 'mn-labset' }, h('legend', { class: 'mn-labk', text: T.labTask }), meTask, taskList),
+      h('fieldset', { class: 'mn-labset' }, h('legend', { class: 'mn-labk', text: lab.frame.situation }), meField, fieldList,
         h('p', { class: 'mn-cap mn-labnote', text: fill(T.labFieldsNote, { empty: lab.frame.empty }) }), warn),
       h('div', { class: 'mn-labblock' }, h('h3', { class: 'mn-labk', id: 'lab-prompt-k', text: T.labPrompt }),
-        h('div', { class: 'mn-promptbox' }, pre, h('div', { class: 'mn-promptbar' }, copyButton(() => pre.textContent, pre, T.labPrompt), saveBtn), msg)),
+        h('div', { class: 'mn-promptbox' }, pre, h('div', { class: 'mn-promptbar' }, copyButton(() => { used(); return pre.textContent; }, pre, T.labPrompt), saveBtn), msg)),
       h('div', { class: 'mn-labblock' }, h('h3', { class: 'mn-labk', id: 'lab-steps-k', text: T.labSteps }), stepList, h('div', { class: 'mn-checkfoot' }, stepStatus)),
       h('div', { class: 'mn-labblock' }, h('h3', { class: 'mn-labk', id: 'lab-saved-k', text: T.labSavedTitle }), savedList, fullNote,
-        h('div', { class: 'mn-labfoot' }, foot, wipe)));
-    root.replaceChildren(bar, panel);
+        h('div', { class: 'mn-labfoot' }, foot, wipe), meFoot));
+    root.replaceChildren(meTop, bar, panel);
 
     const link = (href, text) => h('a', { class: 'mn-steplink arr', href, text, onclick: e => { e.preventDefault(); go(href, true); } });
     const paintTasks = () => {
-      taskList.replaceChildren(...lab.tasks.filter(t => t.role === st.role).map(t => {
+      const list = tasksOf(st.role);
+      putLine(meTask, list.line);
+      taskList.replaceChildren(...list.tasks.map(t => {
         const id = `lt-${t.id}`;
         const r = h('input', { type: 'radio', name: 'lab-task', id, value: t.id });
         r.checked = t.id === st.task;
-        r.addEventListener('change', () => { if (r.checked) { commit(() => { st.task = t.id; }); paintTask(); } });
+        r.addEventListener('change', () => { if (r.checked) { first = false; commit(() => { st.task = t.id; }); paintTask(); } });
         return h('div', { class: 'mn-labtask' }, r, h('label', { for: id }, h('b', { text: t.name }), h('span', { text: t.gain })));
       }));
     };
-    const paintPrompt = () => { fillPrompt(pre, buildLab(B, st.task, ownGet(st.drafts, st.task) || {})); };
+    const paintPrompt = () => { const t = taskOf(st.task); fillPrompt(pre, buildLab(B, st.task, valuesOf(t), aboutOf(t))); };
     const paintFields = () => {
       const t = taskOf(st.task);
-      const d = ownGet(st.drafts, t.id) || {};
+      const d = valuesOf(t);
+      const from = t.role === 'shop' ? story() : null;
+      putLine(meField, from && (aboutOf(t).length || t.fields.some(f => ownGet(d, f.key) && !ownGet(ownGet(st.drafts, t.id) || {}, f.key))) ? me.line(from, { lang: LANG, done: () => refit() }) : null);
       fieldList.replaceChildren(...t.fields.map(f => {
         const id = `lf-${f.key}`;
         const inp = h('input', { type: 'text', id, maxlength: String(LAB_MAX * 2), autocomplete: 'off', enterkeyhint: 'next', placeholder: fill(T.labHint, { hint: f.hint }) });
@@ -1129,6 +1174,9 @@
         inp.addEventListener('input', e => {
           const v = clipRaw(inp.value);
           if (v !== inp.value && !e.isComposing) inp.value = v;
+          first = false;
+          if (v.trim()) emptied.delete(`${t.id}.${f.key}`); else emptied.add(`${t.id}.${f.key}`);
+          keepEmpty();
           commit(() => {
             const cur = ownGet(st.drafts, t.id) || (st.drafts[t.id] = {});
             if (v.trim()) cur[f.key] = v; else delete cur[f.key];
@@ -1141,7 +1189,7 @@
       }));
     };
     const syncFields = skip => {
-      const d = ownGet(st.drafts, st.task) || {};
+      const d = valuesOf(taskOf(st.task));
       for (const inp of $$('input', fieldList)) {
         if (inp === skip) continue;
         const v = ownGet(d, inp.id.slice(3)) || '';
@@ -1168,7 +1216,7 @@
             const cur = new Set((ownGet(st.done, t.id) || {}).steps || []);
             if (box.checked) cur.add(i); else cur.delete(i);
             if (cur.size) st.done[t.id] = { sig: stepsSig(t), steps: [...cur].sort((a, b) => a - b) }; else delete st.done[t.id];
-            st.saved = syncSavedDone(B, st, t.id);
+            st.saved = syncSavedDone(B, filled(t), t.id);
           });
           syncSteps();
         });
@@ -1200,12 +1248,17 @@
       }));
     };
     const paintTask = () => { paintFields(); paintPrompt(); paintSteps(); };
-    const paintAll = () => { paintTasks(); paintTask(); paintSaved(); };
+    const paintMe = () => {
+      if (!me) return;
+      putLine(meTop, me.hello({ slots: first ? ['직무'] : [], lang: LANG, done: () => refit() }));
+      putLine(meFoot, me.foot({ lang: LANG, done: () => refit() }));
+    };
+    const paintAll = () => { paintMe(); paintTasks(); paintTask(); paintSaved(); };
 
     const jt = jellyTabs(bar, rtabs, b => {
       const role = b.id.slice(3);
       const changed = role !== st.role;
-      if (changed) commit(() => { st.role = role; st.task = (lab.tasks.find(t => t.role === role) || {}).id; });
+      if (changed) { first = false; if (me) me.tell({ job: role }); commit(() => { st.role = role; st.task = (tasksOf(role).tasks[0] || {}).id; }); }
       panel.setAttribute('aria-labelledby', b.id);
       paintAll();
       if (changed) live(fill(T.labRolePicked, { role: roleName(role), task: taskOf(st.task).name }));
@@ -1214,7 +1267,7 @@
       const t = taskOf(e.task);
       adopt();
       const x = st.saved.find(y => y.task === e.task && sameValues(y.values, e.values)) || e;
-      if (!asking(btn) && labUnsaved(B, st, t.id, x)) { ask(btn, T.labLoadConfirm, fill(T.labLoadAsk, { name: t.name })); return; }
+      if (!asking(btn) && labUnsaved(B, ownGet(st.drafts, t.id) || ownGet(st.done, t.id) ? filled(t) : st, t.id, x)) { ask(btn, T.labLoadConfirm, fill(T.labLoadAsk, { name: t.name })); return; }
       disarm();
       commit(() => {
         st.role = t.role; st.task = t.id;
@@ -1241,9 +1294,10 @@
       disarm();
       let r = null;
       const ok = commit(() => {
-        r = saveLab(st.saved, { task: t.id, values: labValues(t, ownGet(st.drafts, t.id)), at: localDay(), done: ownGet(st.done, t.id) || null });
+        r = saveLab(st.saved, { task: t.id, values: labValues(t, valuesOf(t)), at: localDay(), done: ownGet(st.done, t.id) || null });
         st.saved = r.saved;
       });
+      used();
       paintSaved();
       const text = !store || !ok ? T.labNoStore : r.dropped ? T.labSavedDropped : T.labSaved;
       say(text, !store || !ok);
@@ -1261,6 +1315,8 @@
       disarm(); hush();
       if (store) try { store.removeItem(KEY); } catch (e) { /* 아래에서 빈 상태로 그린다 */ }
       st = readLab(null, B);
+      if (me) me.forget();
+      first = true; emptied.clear(); keepEmpty(); suggest();
       jt.pick(tabFor(st.role), false, true);
       live(T.labWiped);
     });
@@ -1273,7 +1329,12 @@
       else adopt();
       syncFields(null); paintPrompt(); syncSteps(); paintSaved();
     });
+    function refit() { suggest(); jt.pick(tabFor(st.role), false, true); }
     paintAll();
+    if (me) {
+      me.ready().then(ok => { if (ok) refit(); });
+      me.invite({ lang: LANG, slots: { '직무': v => first && v !== st.role, '가게 이야기': () => st.role === 'shop' && !Object.keys(ownGet(st.drafts, st.task) || {}).length }, done: () => refit() });
+    }
   }
 
   function renderMail() {
