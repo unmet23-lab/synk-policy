@@ -25,4 +25,12 @@
     mailLinks[i].target = "_blank";
     mailLinks[i].rel = "noopener noreferrer";
   }
+
+  var rawFrom = String(new URLSearchParams(window.location.search || "").get("from") || "").trim().toLowerCase();
+  if (/^[a-z0-9][a-z0-9-]{0,39}$/.test(rawFrom)) {
+    var ownerLinks = document.querySelectorAll('a[href="/ai/owners/"], a[href="/ai/owners/desk/"], a[href="/ai/owners/coach/"]');
+    for (var oi = 0; oi < ownerLinks.length; oi++) {
+      ownerLinks[oi].setAttribute("href", ownerLinks[oi].getAttribute("href") + "?from=" + encodeURIComponent(rawFrom));
+    }
+  }
 })();

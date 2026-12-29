@@ -33,7 +33,21 @@ try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("lan
   const today = () => {
     try { return K.today(); } catch (e) { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
   };
-  const desk = () => { try { return K.desk(S.t); } catch (e) { return '/ai/owners/'; } };
+  const rawCoachFrom = (() => { try { return String(new URLSearchParams(location.search || '').get('from') || '').trim().toLowerCase(); } catch (e) { return ''; } })();
+  const validCoachFrom = /^[a-z0-9][a-z0-9-]{0,39}$/.test(rawCoachFrom) ? rawCoachFrom : '';
+  const withCoachFrom = (href) => {
+    if (!validCoachFrom || typeof href !== 'string') return href;
+    const h = href.indexOf('#');
+    const pathPart = h >= 0 ? href.slice(0, h) : href;
+    const hashPart = h >= 0 ? href.slice(h) : '';
+    return `${pathPart}${pathPart.includes('?') ? '&' : '?'}from=${encodeURIComponent(validCoachFrom)}${hashPart}`;
+  };
+  const desk = () => { try { return withCoachFrom(K.desk(S.t)); } catch (e) { return withCoachFrom('/ai/owners/'); } };
+  if (validCoachFrom) {
+    document.querySelectorAll('a[href="/ai/owners/"], a[href="/ai/owners/desk/"]').forEach((a) => {
+      a.setAttribute('href', withCoachFrom(a.getAttribute('href')));
+    });
+  }
   const dl = (text, type, name) => {
     const url = URL.createObjectURL(new Blob([text], { type }));
     const a = mk('a');

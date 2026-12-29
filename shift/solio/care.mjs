@@ -31,6 +31,13 @@ const care = $('.care'), send = $('.q-ask-in', care), got = $('.q-got', care), e
 const mail = $('#ask-email', send), memo = $('#ask-memo', send), agree = $('#ask-agree', send), fire = $('.q-fire', send), note = $('[data-after]', send);
 const NOTE = note.textContent, FIRE = fire.textContent, FAIL = ['보내지 못했고 내용은 그대로입니다. 다시 눌러도 안 되면 ', 'hello@synk.im', '으로 메일을 보내면 됩니다.'];
 const from = fromKey(location.search), opened = Date.now();
+if (from && from !== 'solio') {
+  for (const a of document.querySelectorAll('a[href^="/reserve/solio/"]')) {
+    const u = new URL(a.getAttribute('href'), location.origin);
+    u.searchParams.set('from', from);
+    a.setAttribute('href', u.pathname + u.search + u.hash);
+  }
+}
 let busy = false, again = false, before = '';
 send.noValidate = true; // 스크립트가 안 뜬 때는 브라우저가 이메일과 동의를 확인하고, 뜬 뒤에는 칸 옆에 우리 글로 알린다
 for (const t of ['pointerdown', 'focusin']) send.addEventListener(t, () => care.classList.add('used'), { once: true, passive: true });

@@ -49,6 +49,14 @@
   var selectedOrder = [];
   var primaryKey = '';
   var taskDirectAuto = false, pageReady = false, areaOff = false;
+  var rawFrom = String(new URLSearchParams(window.location.search || '').get('from') || '').trim().toLowerCase();
+  var incomingFrom = /^[a-z0-9][a-z0-9-]{0,39}$/.test(rawFrom) ? rawFrom : '';
+  if (incomingFrom) {
+    var pathLinks = document.querySelectorAll('a[href="/ai/owners/desk/"], a[href="/ai/owners/first/"]');
+    for (var li = 0; li < pathLinks.length; li++) {
+      pathLinks[li].setAttribute('href', pathLinks[li].getAttribute('href') + '?from=' + encodeURIComponent(incomingFrom));
+    }
+  }
 
   function endCopula(word) {
     return word ? word + '입니다' : '';
@@ -755,6 +763,9 @@
     }
     if (customTask.value) {
       lines.push('실습 과제 ' + customTask.value);
+    }
+    if (incomingFrom) {
+      lines.push('들어온 곳: ' + incomingFrom);
     }
 
     var emailTrimmed = emailInput.value.trim(); emailInput.value = emailTrimmed;

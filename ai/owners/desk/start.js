@@ -1,5 +1,11 @@
-import { cleanSheet, sheetTo, sureSheet, openNames, namesIn } from '../sheet/shop-sheet.mjs?v=20261226a';
+import { cleanSheet, sheetTo, sureSheet, openNames, namesIn } from '../sheet/shop-sheet.mjs?v=d09017770';
 import { deskTerms, loadSheet } from '../sheet/store.mjs';
+
+function deskFromPath(base) {
+  if (typeof location !== 'object') return base;
+  const raw = String(new URLSearchParams(location.search || '').get('from') || '').trim().toLowerCase();
+  return /^[a-z0-9][a-z0-9-]{0,39}$/.test(raw) ? `${base}?from=${encodeURIComponent(raw)}` : base;
+}
 
 const TASKS = {
   order: {
@@ -816,7 +822,7 @@ export function home(ctx) {
             <p id="home-res-err" class="error" hidden></p>
             <div class="today-actions">
               <button type="button" class="today-sub is-strong" id="home-copy-summary">한 문장 복사</button>
-              <a class="today-link" href="/ai/owners/">수업 신청 열기</a>
+              <a class="today-link" href="${deskFromPath('/ai/owners/')}">수업 신청 열기</a>
             </div>
           </div>
           <div class="today-tools">
@@ -1250,6 +1256,8 @@ export function profile(ctx) {
 
   const savedProf = ctx.state?.profile || {};
   const initialIndustry = savedProf.industry || (INDUSTRY_HINTS[ctx.state?.answers?.industry] ? ctx.state.answers.industry : '');
+  const rawDeskFrom = typeof location === 'object' ? String(new URLSearchParams(location.search || '').get('from') || '').trim().toLowerCase() : '';
+  const sheetGoHref = /^[a-z0-9][a-z0-9-]{0,39}$/.test(rawDeskFrom) ? `../sheet/?from=${encodeURIComponent(rawDeskFrom)}` : '../sheet/?from=desk';
 
   root.innerHTML = `
     <h2>가게 비서 설정과 맞춤 답장</h2>
@@ -1261,7 +1269,7 @@ export function profile(ctx) {
         </div>
         <form id="prof-form" class="stack" novalidate>
           <div class="actions">
-            <a class="go" data-sheet-go href="../sheet/?from=desk" hidden>가게 이야기 먼저 적기</a>
+            <a class="go" data-sheet-go href="${sheetGoHref}" hidden>가게 이야기 먼저 적기</a>
             <button type="button" id="prof-sample">예시 채우기</button>
             <button type="button" id="prof-clear">새로 쓰기</button>
             <button type="button" id="prof-restore" hidden>저장된 내 정보 불러오기</button>
@@ -1536,7 +1544,7 @@ export function profile(ctx) {
       <div class="item stack">
         <div class="row">
           <strong>솔리오 업무 폴더용 파일 내려받기</strong>
-          <a class="link" href="/shift/solio/">솔리오 업무 폴더 열기</a>
+          <a class="link" href="${deskFromPath('/shift/solio/')}">솔리오 업무 폴더 열기</a>
         </div>
         <p class="muted">내보낼 내용이 있는 파일만 내려받을 수 있으며, 솔리오 업무 폴더에 넣어 이어서 쓸 수 있습니다. 가게정보.csv에는 솔리오에서 지원하는 영업시간과 확인 가능한 정수 가격, 배송, 예약안내, 환불, 주차 규칙만, 문의.csv에는 별칭과 날짜, 질문 주제만 기기에 내보내며 문의 원문은 포함하지 않습니다.</p>
         <p id="prof-dl-err" class="error" hidden></p>

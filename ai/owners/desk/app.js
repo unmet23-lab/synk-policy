@@ -1,4 +1,4 @@
-import { home, profile, care, sureProfile } from './start.js?v=f34952590';
+import { home, profile, care, sureProfile } from './start.js?v=6d76d8afe';
 import { order, leads, quote, cash } from './trade.js?v=20261216c';
 import { promo, site } from './create.js';
 import { grants, reviews, guide } from './study.js';
@@ -26,6 +26,12 @@ const PAGES = [
 
 const PAGE_MAP = new Map(PAGES.map((p) => [p.id, p]));
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const rawDeskFrom = String(new URLSearchParams(window.location.search || '').get('from') || '').trim().toLowerCase();
+if (/^[a-z0-9][a-z0-9-]{0,39}$/.test(rawDeskFrom)) {
+  for (const link of document.querySelectorAll('a[href="/ai/owners/"], a[href="/shift/solio/"]')) {
+    link.setAttribute('href', `${link.getAttribute('href')}?from=${encodeURIComponent(rawDeskFrom)}`);
+  }
+}
 
 const dom = {
   pageNum: document.getElementById('page-num'),

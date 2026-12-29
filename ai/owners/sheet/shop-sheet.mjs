@@ -37,7 +37,7 @@ const tidy = (v, max) => [...String(v ?? '').normalize('NFC').replace(/\r\n?|[\u
 export function cleanSheet(input) {
   const out = {};
   if (input && typeof input === 'object') for (const {id, max} of LINES) {
-    const v = Object.hasOwn(input, id) && typeof input[id] === 'string' ? tidy(input[id], max) : '';
+    const v = Object.prototype.hasOwnProperty.call(input, id) && typeof input[id] === 'string' ? tidy(input[id], max) : '';
     if (v) out[id] = v;
   }
   return out;
@@ -276,7 +276,7 @@ function readPaper(all) {
     const name = plainLabel(l.label), from = p + plainLabel(m[0]).length, to = from + name.length, body = row.slice(m[0].length).replace(/^[^\p{L}\p{N}]+/u, '');
     const head = /^[^:：\t]{1,60}(?=[:：\t])/.exec(body)?.[0] ?? '', key = plainLabel(head);
     if (flat.startsWith(name, from) && edge(to)) {
-      const more = /^[^\p{L}\p{N}(（]*(?:[(（][^)）]*[)）][^\p{L}\p{N}]*|\/[^:：\t(（]*)$/u.test(head.slice(head.indexOf(l.label.at(-1)) + 1)), end = more ? from + key.length : to; // 「파는 것(하는 일):」의 괄호까지 이름이다. 「값 (부가세 포함) 장미:」의 장미는 답이다
+      const more = /^[^\p{L}\p{N}(（]*(?:[(（][^)）]*[)）][^\p{L}\p{N}]*|\/[^:：\t(（]*)$/u.test(head.slice(head.indexOf(l.label[l.label.length - 1]) + 1)), end = more ? from + key.length : to; // 「파는 것(하는 일):」의 괄호까지 이름이다. 「값 (부가세 포함) 장미:」의 장미는 답이다
       (rest[end] === HOLE || /^[\s*_)\]」』]*(?:$|[:：|\t(（–—=-])/u.test(tail(end)) ? tags : loosely).push([p, end, m[1] - 1]);
     } else if (key.includes(name) && key.length < name.length + 7 && !known(key)) tags.push([p, from + key.length, m[1] - 1]);
     else if (!sure && !head && body.length < 40 && plainLabel(body).endsWith(name) && (ONLY[m[1] - 1].test(plainLabel(body)) || !alone(p, m[1] - 1))) tags.push([p, from + plainLabel(body).length, m[1] - 1]); // 「10. 손님에게 바라는 행동」
@@ -290,7 +290,7 @@ function readPaper(all) {
     heads.forEach((p, h) => {
       const m = NUMBER.exec(rowAt(p)), i = m ? m[1] - 1 : -1, above = heads[h - 1];
       if (!LINES[i] || rest[p] === HOLE || tags.some(t => t[2] === i) || /^\d+\s*$/.test(rowAt(p))) return; // 숫자만 있는 줄은 값에 적은 「커트」 아래의 「8」이다
-      const k = tags.findIndex(t => t[0] > p), around = [tags.at(k < 0 ? -1 : k - 1), tags[k]];
+      const k = tags.findIndex(t => t[0] > p), around = [tags[k < 0 ? tags.length - 1 : k - 1], tags[k]];
       if (k && around[0][2] > i || around[1]?.[2] < i) return;
       if (h && Number(NUMBER.exec(rowAt(above))?.[1]) === i && !tags.some(t => t[0] === above) && !odd.includes(above)) return; // 답에 적은 번호 목록이 이어진다
       const end = place(p + m[1].length + (m[2] ? 1 : 0), i, inline);
@@ -306,9 +306,9 @@ function readPaper(all) {
     for (const p of heads) {
       if (rest[p] === HOLE) continue;
       const row = rowAt(p), m = NUMBER.exec(row), i = m ? m[1] - 1 : -1;
-      if (i >= 0 && i < LINES.length && (tags.length ? i > tags.at(-1)[2] : !i || i === 9)) tags.push([p, p + m[1].length + (m[2] ? 1 : 0), i]);
+      if (i >= 0 && i < LINES.length && (tags.length ? i > tags[tags.length - 1][2] : !i || i === 9)) tags.push([p, p + m[1].length + (m[2] ? 1 : 0), i]);
       else if (!tags.length) { const name = plainLabel((PAIR.exec(row) ?? (row.length < 60 && HEAD.exec(row)))?.[1] ?? ''); titled ||= NAMES.has(name) || TERMS.has(name) || MEMO.test(row); } // 「이용 안내」 아래의 번호 목록이다
-      else if ((NAMES.get(plainLabel((PAIR.exec(row) ?? LOOSE.exec(row))?.[1] ?? '')) ?? LINES[tags.at(-1)[2]].id) !== LINES[tags.at(-1)[2]].id) others++;
+      else if ((NAMES.get(plainLabel((PAIR.exec(row) ?? LOOSE.exec(row))?.[1] ?? '')) ?? LINES[tags[tags.length - 1][2]].id) !== LINES[tags[tags.length - 1][2]].id) others++;
     }
     const said = tags.map(([, to]) => tail(to).replace(/^[\s.):：*|–—-]+/, '')), sums = said.map(row => AMOUNT.test(row));
     // 「6. 계좌번호: …」처럼 우리 번호와 맞지 않는 이름표를 단 줄이 있으면 번호만 붙인 메모장 글이다. 「4. 메뉴: 장미」의 이름표는 번호와 맞는다. vague: 이름표인지 첫 낱말인지 모른다
@@ -320,7 +320,7 @@ function readPaper(all) {
     });
     if (others > 1 || off > 1 || off && own > 1 || (off + vague) * 2 > said.length) return null;
     if (titled || tags.length < 5 || sums.filter(Boolean).length * 2 > tags.length || tags.some(([, , i], k) => i < 3 && sums[k])) return null;
-    if (own < 3 && tags.at(-1)[2] < tags.length && !(tags.length > 8 && sums[4]) && !said.some(row => nil(row) || /^[「"'[(（]?확인 필요/.test(row)) && !/우리 ?가게 ?한 ?장|보낼 ?답장|내 ?답장/.test(all)) return null;
+    if (own < 3 && tags[tags.length - 1][2] < tags.length && !(tags.length > 8 && sums[4]) && !said.some(row => nil(row) || /^[「"'[(（]?확인 필요/.test(row)) && !/우리 ?가게 ?한 ?장|보낼 ?답장|내 ?답장/.test(all)) return null;
     const inline = said.filter(row => PAIR.test(row) || LOOSE.test(row)).length * 2 > said.length;
     tags = tags.map(([p, to, i], k) => [p, own > 2 || NAMES.get(plainLabel(PAIR.exec(said[k])?.[1] ?? '')) === LINES[i].id ? place(to, i, inline) : to, i]); // 「4. 메뉴: 장미」의 제 이름표
     odd.push(...tags.filter(t => t[1] < 0).map(t => t[0])); tags = tags.filter(t => t[1] >= 0);
@@ -340,9 +340,9 @@ function readPaper(all) {
   /** 인쇄된 두 줄 사이에 답이 끼어 나뉜 글. 조각을 모두 찾았을 때만 걷어 낸다 */
   const split = (want, from, to) => {
     const hits = [];
-    for (let more = want; more; more = more.slice(hits.at(-1)[1] - hits.at(-1)[0])) {
+    for (let more = want; more; more = more.slice(hits[hits.length - 1][1] - hits[hits.length - 1][0])) {
       let n = more.length, hit = null;
-      while (n >= Math.min(4, more.length) && !(hit = find(more.slice(0, n), hits.at(-1)?.[1] ?? from, to))) n--;
+      while (n >= Math.min(4, more.length) && !(hit = find(more.slice(0, n), hits[hits.length - 1]?.[1] ?? from, to))) n--;
       if (!hit || hits.length > 3) return null;
       hits.push(hit);
     }
@@ -429,7 +429,7 @@ function readPaper(all) {
   // 요약과 전체를 잇달아 적거나, 사진마다 따로 옮겨 이어 붙이거나, 끝에서 한 번호를 다시 말한 글이 있다. 같은 번호는 한 묶음의 것만 읽는다:
   // 답이 셋 넘는 묶음 가운데 그 번호에 답이 있는 것, 다음은 답이 더 많은 것, 다음은 번호가 더 많은 것
   const runs = [], best = new Map(); let top = LINES.length;
-  for (const part of parts) if (part.i >= 0) { if (part.i < top) runs.push([]); runs.at(-1).push(part); top = part.i; }
+  for (const part of parts) if (part.i >= 0) { if (part.i < top) runs.push([]); runs[runs.length - 1].push(part); top = part.i; }
   for (const run of runs) {
     const full = run.filter(part => part.rows.length).length;
     for (const part of run) { part.run = run; part.rank = (full > 2 && part.rows.length ? 99 : 0) + full + run.length / 99; if (!(best.get(part.i)?.rank >= part.rank)) best.set(part.i, part); }
@@ -447,7 +447,7 @@ function readPaper(all) {
   const isNumbered = parts.map(part => part.i >= 0), first = isNumbered.indexOf(true), until = isNumbered.lastIndexOf(true), placed = answered.filter(part => !part.end).length;
   const doubt = parts.some((part, k) => k <= until && (part.i >= 0 ? !part.said || part.off : part.extra.length && !part.echo && (k > first || k === first - 1 && (airy || !parts[first].fresh))));
   // 첫 번호 바로 위에 답의 이름표나 「(빈칸)」이 붙어 있으면 답을 저마다 제 번호 위에 적은 글이다. 표시가 없으면 마지막 번호가 비었는지로 안다
-  const lead = all.slice(0, at[marks[first]] ?? 0).split('\n').at(-2) ?? '', above = LETTER.test(lead) && (nil(bare(lead)) || clean(lead, true) && (MINE.test(lead) || mark(lead) === '-' || !roomy && !numbered.at(-1).said && lead.length < 30 && !/[.:：!?]\s*$/.test(lead)));
+  const leadLines = all.slice(0, at[marks[first]] ?? 0).split('\n'), lead = leadLines[leadLines.length - 2] ?? '', above = LETTER.test(lead) && (nil(bare(lead)) || clean(lead, true) && (MINE.test(lead) || mark(lead) === '-' || !roomy && !numbered[numbered.length - 1].said && lead.length < 30 && !/[.:：!?]\s*$/.test(lead)));
   // 한쪽의 마지막 번호에 제자리에 적힌 답보다 많은 줄이 있으면 몰아 적은 것이다. 묻는 말이 없는 글은 사람이나 AI가 정리한 것이라 줄이 섞여 읽히지는 않는다
   const crowded = part => part.end && part.rows.length > placed + (part.mine ? 1 : 0);
   const vague = (part, near) => near > 1 && (above || part.off || doubt && (part.stray || crowded(part) || sure && !(near === 2 ? roomy || told : loose && told)));
