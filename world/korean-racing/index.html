@@ -23,6 +23,11 @@
 </head>
 <body>
 <p id="sr-live" class="sr" aria-live="polite"></p>
+<!-- 놀이 칸의 이름. 칸에 aria-label로 적으면 크롬 번역이 그 안에 나중에 뜨는 안내와 풀이를 번역하지 않는다 -->
+<span id="arena-name" hidden>해안도로 레이스. 문제를 듣고 답이 있는 차선으로 옮겨 통과해요.</span>
+<span id="tutorial-name" hidden>첫 플레이 조작 연습</span>
+<span id="cruise-name" hidden>완주 후 드라이브</span>
+<span id="lanes-name" hidden>차선별 답 고르기</span>
 
 <!-- 입구 -->
 <main id="lobby" class="screen lobby">
@@ -111,7 +116,7 @@
     <span class="course-line" aria-hidden="true"><i id="progress"></i></span>
   </header>
 
-  <section class="arena race-arena" id="arena" aria-label="해안도로 레이스. 문제를 듣고 답이 있는 차선으로 옮겨 통과해요.">
+  <section class="arena race-arena" id="arena" aria-labelledby="arena-name">
     <div id="world" class="world" aria-hidden="true"></div>
     <div id="cruise-loop" class="cruise-loop" aria-hidden="true"></div>
 
@@ -124,7 +129,7 @@
           <span id="voice-status" class="sr" role="status">음성 안내</span>
         </div>
         <p class="q-ask" id="prompt" aria-live="polite">잘 들어 보세요</p>
-        <p class="q-passage" id="question-passage" hidden></p>
+        <p class="q-passage" id="question-passage" translate="no" hidden></p>
         <p class="q-caption" id="voice-caption" hidden></p>
         <p class="q-hint" id="question-help">끝까지 들은 뒤에 길을 골라요</p>
         <div class="q-tools" id="q-tools">
@@ -135,7 +140,7 @@
         </div>
       </section>
 
-      <section class="tutorial-card paper" id="tutorial-hud" aria-label="첫 플레이 조작 연습" hidden>
+      <section class="tutorial-card paper" id="tutorial-hud" aria-labelledby="tutorial-name" hidden>
         <div class="t-head"><span class="tag" id="tutorial-step">조작 연습 · 1 / 4</span><span class="t-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
         <h2 id="tutorial-title" role="status" aria-live="polite">왼쪽으로 움직여 봐요</h2>
         <p id="tutorial-hint">← 단추 또는 A 키</p>
@@ -147,7 +152,7 @@
         </div>
       </section>
 
-      <section class="cruise-card paper" id="cruise-banner" aria-label="완주 후 드라이브" hidden>
+      <section class="cruise-card paper" id="cruise-banner" aria-labelledby="cruise-name" hidden>
         <strong role="status">모든 문제를 마쳤어요!</strong>
         <p>해안선을 따라 천천히 달리며 쉬어요. 준비되면 결과를 봐요.</p>
         <button id="cruise-track" class="chip-btn" type="button" aria-label="시티팝 해안선 재생">♫ 해안선</button>
@@ -159,7 +164,7 @@
       <p class="tip" id="toast" role="status" aria-live="polite" hidden></p>
     </div>
 
-    <div class="lane-tags" id="lane-choices" role="group" aria-label="차선별 답 고르기" hidden></div>
+    <div class="lane-tags" id="lane-choices" role="group" aria-labelledby="lanes-name" hidden></div>
     <p class="pop" id="pop" hidden aria-hidden="true"></p>
 
     <div class="boost" id="boost-meter">

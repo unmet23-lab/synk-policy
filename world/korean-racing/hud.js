@@ -1,21 +1,23 @@
 // 레이스 화면(3D 해안도로 위)을 그린다 — 문제 카드, 차선 답 꼬리표, 정답 글자, 화면 읽기 안내.
 // 언제 무엇을 보일지(흐름·판정)는 app.js가 정하고, 여기서는 종이 카드와 펠트 꼬리표에 글을 얹기만 한다.
 import { $, el, esc, fitText } from './kit/lab.mjs';
+import { ko, koIn } from './kit/ko.mjs';
 
 const card = () => $('#question');
 const lanes = () => $('#lane-choices');
 
 /** 화면 읽기 프로그램에 한 줄 알린다(같은 글도 다시 읽히게 비웠다가 넣는다). */
-export function announce(text) {
+export function announce(...parts) {
   const live = $('#sr-live');
   if (!live) return;
   live.textContent = '';
-  requestAnimationFrame(() => { live.textContent = text; });
+  requestAnimationFrame(() => { live.replaceChildren(...parts); });
 }
 
 /* ── 문제 카드: 듣기(listening) → 고르기(choose) → 답(answer). 기울이지 않는 종이 카드 ── */
-let answerTimer = 0;
-export function showQuestion({ phase, tag, ask, passage = null, caption = null, help = '', expanded = false }) {
+let answerTimer = 0, captioned = null;
+/** korean: ask 안에서 브라우저가 번역하지 않게 묶을 한국어(묻는 문장이나 낱말). 둘레의 안내는 번역된다. captionWord: 안내로 시작하는 자막이면 그 끝에 오는 낱말. 없으면 자막이 통째로 한국어 문제다. */
+export function showQuestion({ phase, tag, ask, korean = null, passage = null, caption = null, captionWord = null, help = '', expanded = false }) {
   clearTimeout(answerTimer);
   const box = card();
   box.hidden = false;
@@ -23,11 +25,15 @@ export function showQuestion({ phase, tag, ask, passage = null, caption = null, 
   delete box.dataset.result;
   $('#feedback-continue').hidden = true;
   $('#q-tag').textContent = tag;
-  $('#prompt').textContent = ask;
+  if (korean) { const [before, after = ''] = ask.split(korean); $('#prompt').replaceChildren(before, ko(korean), after); } else $('#prompt').textContent = ask;
   if (passage || caption) box.dataset.open = passage ? 'text' : 'caption'; else delete box.dataset.open;   // 카드가 차선 꼬리표를 덮지 않게 줄이는 모양 규칙이 읽는다(style.css)
-  for (const [node, text] of [[$('#question-passage'), passage], [$('#voice-caption'), caption]]) {
-    node.hidden = !text;
-    if (text && node.textContent !== text) { node.textContent = text; node.scrollTop = 0; }
+  const text = $('#question-passage'), said = $('#voice-caption');
+  text.hidden = !passage;
+  if (passage && text.textContent !== passage) { text.textContent = passage; text.scrollTop = 0; }
+  said.hidden = !caption;
+  if (caption && captioned !== caption) {   // 번역되면 화면 글이 달라진다. 마지막에 넣은 자막과 견줘야 같은 자막을 되풀이해 넣지 않는다
+    const at = captionWord ? Math.max(0, caption.lastIndexOf(captionWord)) : 0;
+    captioned = caption; said.replaceChildren(caption.slice(0, at), ko(caption.slice(at))); said.scrollTop = 0;
   }
   $('#question-help').textContent = help;
   const toggle = $('#question-toggle');
@@ -45,8 +51,8 @@ function markMore() {
   for (const node of texts) node.classList.toggle('more', node.scrollTop + node.clientHeight < node.scrollHeight - 8);
 }
 
-/** 판정 뒤: 맞으면 펠트 체크와 ‘맞았어요!’, 틀리면 종이 쪽지에 정답과 이유(빨간 X는 쓰지 않는다). 잠시 뒤 접는다. */
-export function answerQuestion({ ok, word, why = '', hold = 4200 }) {
+/** 판정 뒤: 맞으면 펠트 체크와 ‘맞았어요!’, 틀리면 종이 쪽지에 정답과 이유(빨간 X는 쓰지 않는다). 잠시 뒤 접는다. korean: why 안에서 번역하지 않을 말(고른 답, 지문). */
+export function answerQuestion({ ok, word, why = '', korean = [], hold = 4200 }) {
   const box = card();
   box.hidden = false;
   box.dataset.phase = 'answer';
@@ -54,13 +60,13 @@ export function answerQuestion({ ok, word, why = '', hold = 4200 }) {
   box.dataset.result = ok ? 'ok' : 'miss';
   box.classList.remove('narrating');
   $('#question-toggle').hidden = true;
-  $('#prompt').innerHTML = ok ? `맞았어요! ${esc(word)}` : `정답: <b>${esc(word)}</b>`;
+  $('#prompt').innerHTML = ok ? `맞았어요! <span translate="no">${esc(word)}</span>` : `정답: <b translate="no">${esc(word)}</b>`;
   $('#question-passage').hidden = true;
   $('#voice-caption').hidden = true;
-  $('#question-help').textContent = why;
+  $('#question-help').replaceChildren(...koIn(why, ...korean));
   clearTimeout(answerTimer);
   if (hold !== null) answerTimer = setTimeout(hideQuestion, hold);
-  announce(`${ok ? '맞았어요' : '정답은'} ${word}. ${why}`);
+  announce(`${ok ? '맞았어요' : '정답은'} `, ko(word), '. ', ...koIn(why, ...korean));
 }
 
 export function hideQuestion() {
@@ -88,8 +94,10 @@ export function setLanes(list, { picture = false, onPick } = {}) {
       const button = el('button', `lane-tag${picture ? ' picture' : ''}`);
       button.type = 'button';
       button.dataset.word = id;
-      button.setAttribute('aria-label', `${DIRECTIONS[i]} · ${text}`);
-      button.append(el('span', 'dir', DIRECTIONS[i]), el('span', 'say', text));
+      const dir = el('span', 'dir', DIRECTIONS[i]), say = el('span', 'say', text); say.setAttribute('translate', 'no');
+      dir.id = `lane-dir-${i}`; say.id = `lane-say-${i}`;
+      button.setAttribute('aria-labelledby', `${dir.id} ${say.id}`);   // aria-label로 적으면 크롬 번역이 안쪽의 길 이름을 번역하지 않는다
+      button.append(dir, say);
       button.addEventListener('click', () => onPick?.(id, button));
       return button;
     }));

@@ -30,12 +30,13 @@ import { startAssetLoad, prepareFirstFrame } from './startup.js';
 import { createWorldBuilder, seededRandom } from './world-build.js';
 import { buildGate, disposeGateMeshes } from './race-gate.js';
 import { prepareCar, shadowPlane } from './race-car.js';
-import { createLobby, ALL_COURSES } from './lobby.js?v=9575db596e44';
+import { createLobby, ALL_COURSES } from './lobby.js?v=fc3d866ba5f8';
 import * as hud from './hud.js';
 import { renderResults } from './results.js';
 import { showScreen, currentScreen, openDialog, closeDialog } from './screens.js';
 import { wireGameLinks } from './links.js';
 import { bindSoundToggles } from './kit/lab.js';
+import { koIn } from './kit/ko.js';
 import { installQaHook } from './qa-hook.js';
 import { createRaceController, LANES } from './race-controller.js';
 
@@ -613,7 +614,7 @@ function renderTutorial() {
     complete: ['출발 준비 끝!', tutorialSaved ? '이제 고른 코스에서 달려 봐요' : '이번 화면에서는 연습 완료 · 저장이 제한돼 있어요'],
   }[step];
   $('tutorial-step').textContent = step === 'complete' ? '조작 연습 완료' : `조작 연습 · ${number} / 4`;
-  $('tutorial-title').textContent = copy[0]; $('tutorial-hint').textContent = copy[1];
+  $('tutorial-title').replaceChildren(...koIn(copy[0], '사과')); $('tutorial-hint').replaceChildren(...koIn(copy[1], '사과'));   // 사과는 이 연습의 정답이다
   [...$('tutorial-hud').querySelectorAll('.t-dots i')].forEach((dot, i) => dot.classList.toggle('done', i < number));
   for (const id of ['left', 'right', 'go']) $(id).classList.toggle('tutorial-target', step === 'steer-left' && id === 'left' || step === 'steer-right' && id === 'right' || step === 'choose' && id === 'go');
   $('go').hidden = step !== 'choose' || tutorialVoicePending;

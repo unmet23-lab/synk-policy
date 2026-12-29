@@ -3,7 +3,7 @@
 // 한 판의 상태(state)는 이 컨트롤러가 만들고 갖는다. app.js는 3D 장면·튜토리얼·입구·차고·입력을 맡고 그 상태를 읽는다.
 // 화면·소리·3D·학습·저장은 아래 포트로만 부른다. 기존 coast-drive·race-pacing·driving·garage·learning·personalization
 // 모듈을 그대로 쓰고, 새 게임 엔진을 만들지 않는다.
-import { STAGES, WORD_BY_ID, PROGRESS_KEY, loadProgress as readProgress, recordRound as recordProgress, answerFeedback } from './learning.js';
+import { STAGES, WORD_BY_ID, PROGRESS_KEY, loadProgress as readProgress, recordRound as recordProgress, answerFeedback, feedbackKorean } from './learning.js';
 import { campaignUnlocked, recommendedStage, medalFor } from './campaign.js';
 import { finaleUnlocked } from './finales.js';
 import { resolveContact, shieldContact, comboShield } from './driving.js';
@@ -15,6 +15,7 @@ import { questionNarration } from './question-audio.js';
 import { ROAD_END } from './course.js';
 import { ALL_COURSES, labelStage } from './lobby.js';
 import { LANES, CAR_TRACK, OFFSET_LIMIT, OFFSET_EDGE, STEER_RATE, displaySpeed, laneOf, gateWait, targetSpeed, listeningRoll, rivalBandFactor } from './lane-core.js';
+import { koIn, named } from './kit/ko.mjs';
 
 export { LANES };
 // THREE.MathUtils와 같은 식(브라우저 판과 숫자가 같도록).
@@ -54,7 +55,9 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
   const s = createRaceState(state), { $, hud } = view, learn = (action, fallback = null) => learning.learn(action, fallback), words = track.words;
   const awardRace = rewards.awardRace || awardCoins, recordRound = rewards.recordRound || recordProgress, loadProgress = rewards.loadProgress || readProgress;
 
-  function setText(node, value) { value = String(value); if (node.textContent !== value) node.textContent = value; }
+  // 번역된 쪽에서는 화면 글이 넣은 글과 다르다. 화면이 아니라 마지막에 넣은 글과 견줘야 매 순간 한국어로 되돌려 깜박이지 않는다
+  const shown = new WeakMap();
+  function setText(node, value) { value = String(value); if (shown.get(node) === value) return; shown.set(node, value); node.textContent = value; }
   function silence() { sound.narrator.cancel(); sound.quiet(); }
   function syncCoastRadio() {
     // WORLD 자전거 판은 레이스 동안에도 낮게 깔고 도착 뒤에 앞으로 나온다(track.raceMusic). LAB은 드라이브 때만.
@@ -63,7 +66,7 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
     $('cruise-track').textContent = coastRadio.snapshot().blocked ? '♫ 해안선 · 눌러서 음악 켜기' : s.soundEnabled ? '♫ SYNK CITY POP · 해안선' : '♫ 해안선 · 소리 켜기';
   }
   function speak(ids, text, kind = 'comment', interrupt = false, presentationId = null) { if (s.soundEnabled) sound.speak(ids, text, kind, { interrupt, presentationId }); }
-  function showToast(message, seconds = 2.5) { $('toast').textContent = message; $('toast').hidden = false; s.toastTime = seconds; }
+  function showToast(message, seconds = 2.5) { $('toast').replaceChildren(...koIn(message, ...named(message))); $('toast').hidden = false; s.toastTime = seconds; }
   const isUnlocked = stage => (stage.finale ? finaleUnlocked(s.progress, stage) : campaignUnlocked(s.progress, stage));
 
   /* ── 문제 카드와 차선 고르기 ── */
@@ -110,18 +113,20 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
     if (tutorial.active() || !gate?.announced || gate.judged) return;
     const q = gate.q, reading = q.mode === 'reading', fallback = !s.soundEnabled || s.narrationUnavailable, campaign = !!s.selectedStage.campaign;
     const heardAll = gate.readyAt != null, kind = reading ? '읽기' : q.mode === 'picture' ? '그림' : '듣기';
-    let ask, help;
+    let ask, help, korean = null;
     if (s.questionExpanded) {
       ask = campaign ? q.prompt : q.mode === 'picture' ? `“${q.word}” 그림이 있는 길을 찾아요` : `들은 단어: “${q.word}”`;
+      korean = campaign ? q.prompt : `“${q.word}”`;
       help = reading ? '지문을 읽고 답이 있는 길로 가요. 고르는 동안 기다릴게요.' : fallback ? '소리 대신 글로 열었어요. 답 꼬리표를 누르면 그 길로 가요.'
         : words.expandedHelp;
     } else if (!heardAll) { ask = '잘 들어 보세요'; help = '문제와 세 길의 답을 차례로 들려줘요.'; }
     else {
       ask = campaign ? q.prompt : q.mode === 'picture' ? '들은 단어의 그림이 있는 길로 가요' : '들은 단어가 있는 길로 가요';
+      if (campaign) korean = q.prompt;
       help = campaign ? '답이 있는 길로 옮기고 ↑로 출발해요. 고를 때까지 기다려요.' : '게이트를 지날 때 있는 길이 답이 돼요.';
     }
-    hud.showQuestion({ phase: heardAll || s.questionExpanded ? 'choose' : 'listening', tag: `${kind} ${s.gateIndex + 1} / ${s.questionBank.length}`, ask,
-      passage: s.questionExpanded && campaign ? q.passage : null, caption: s.subtitlesOn && !reading ? q.spoken : null, help, expanded: s.questionExpanded });
+    hud.showQuestion({ phase: heardAll || s.questionExpanded ? 'choose' : 'listening', tag: `${kind} ${s.gateIndex + 1} / ${s.questionBank.length}`, ask, korean,
+      passage: s.questionExpanded && campaign ? q.passage : null, caption: s.subtitlesOn && !reading ? q.spoken : null, captionWord: campaign ? null : q.word, help, expanded: s.questionExpanded });
   }
   function narrateQuestion(interrupt = false) {
     const gate = s.gate;
@@ -290,8 +295,8 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
       : `${need}문제 이상 맞히면 통과예요. 놓친 문제를 다시 들어 봐요.`;
     // 낱말 문제에는 id가 없다: 정답 낱말로 찾는다(예전 결과 화면은 이 경우 첫 문제만 찾았다).
     const questions = s.answers.map(a => { const q = s.questionBank.find(item => a.id ? item.id === a.id : item.answer === a.answer) || {};
-      return { prompt: q.id ? q.prompt : q.mode === 'picture' ? '들은 단어의 그림 고르기' : '들은 단어 고르기', answer: q.word, chosen: a.correct ? null : WORD_BY_ID[a.chosen]?.word, correct: a.correct,
-        why: [q.id ? [q.passage ? `${q.mode === 'reading' ? '지문' : '들은 말'}: ${q.passage.replace(/\n/g, ' · ')}` : '', q.explanation || ''].filter(Boolean).join(' — ') : '', a.recheck?.line].filter(Boolean).join(' ') }; });
+      return { prompt: q.id ? q.prompt : q.mode === 'picture' ? '들은 단어의 그림 고르기' : '들은 단어 고르기', korean: !!q.id, answer: q.word, chosen: a.correct ? null : WORD_BY_ID[a.chosen]?.word, correct: a.correct,
+        passage: q.id && q.passage ? q.passage.replace(/\n/g, ' · ') : '', why: [q.id ? [q.passage ? `${q.mode === 'reading' ? '지문' : '들은 말'}: ${q.passage.replace(/\n/g, ' · ')}` : '', q.explanation || ''].filter(Boolean).join(' — ') : '', a.recheck?.line].filter(Boolean).join(' ') }; });
     const nextReason = !next ? '마지막 코스까지 왔어요. 메달을 더 모으거나 어휘 연습을 달려 봐요.' : !demo && !isUnlocked(next) ? `${need}문제 이상 맞히면 다음 코스가 열려요. 이 코스를 한 번 더 달려 봐요.`
       : `다음: ${labelStage(next)}`;
     return { kicker: labelStage(s.selectedStage), demo, correct: s.correct, total, medal, passed: !demo && passed, rank, bestCombo: s.bestCombo, collisions: s.collisions, coinText, note, questions, rewards: rewardsList, plain, learning: learningLine, nextReason, listen: i => listenAgain(s.answers[i]) };
@@ -347,7 +352,7 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
     const nextNote = follow?.status === 'new' ? ' 비슷한 새 문제로 한 번 더 확인해 봐요.' : follow?.status === 'unavailable' ? ' 비슷한 새 문제가 없어서 원래 코스대로 이어 달려요.' : '';
     // WORLD(track.stopForReview 거짓)는 틀려도 멈추지 않는다: 해설을 달리면서 보여 주고 다음 문제가 나오면 걷는다. 판정 · 기록은 같다.
     const holdStill = reviewing && track.stopForReview;
-    hud.answerQuestion({ ok: success, word: gate.q.word, why: [answerFeedback(gate.q, chosen), gate.recheck?.line, nextNote].filter(Boolean).join(' '), hold: holdStill ? null : reviewing ? 9000 : 4200 });
+    hud.answerQuestion({ ok: success, word: gate.q.word, why: [answerFeedback(gate.q, chosen), gate.recheck?.line, nextNote].filter(Boolean).join(' '), korean: feedbackKorean(gate.q, chosen), hold: holdStill ? null : reviewing ? 9000 : 4200 });
     gate.reviewing = holdStill;
     if (holdStill) {
       s.velocity = 0; s.inputs.left = s.inputs.right = false;

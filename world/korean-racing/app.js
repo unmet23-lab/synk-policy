@@ -37,9 +37,10 @@ import { renderResults } from './results.js';
 import { showScreen, currentScreen, openDialog, closeDialog } from './screens.js';
 import { wireGameLinks } from './links.js';
 import { bindSoundToggles } from './kit/lab.mjs';
+import { koIn } from './kit/ko.mjs';
 import { installQaHook } from './qa-hook.js';
 // 5-3 게임에서 바뀐 의존 모듈은 판 표시(?v=)로 부른다 — 공개 직후 10분 섞임 창에 새 앱이 캐시의 옛 판을 받지 않게(검수 GC1 · F1). 이 모듈을 다시 고치면 공개 도구가 토큰을 내용 해시로 바꾼다.
-import { createRaceController, LANES } from './race-controller.js?v=atlas-53';
+import { createRaceController, LANES } from './race-controller.js?v=5795ede6df5f';
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
@@ -774,7 +775,7 @@ function renderTutorial() {
     complete: ['출발 준비 끝!', tutorialSaved ? '이제 고른 코스에서 달려 봐요' : '이번 화면에서는 연습 완료 · 저장이 제한돼 있어요'],
   }[step];
   $('tutorial-step').textContent = step === 'complete' ? '조작 연습 완료' : `조작 연습 · ${number} / 4`;
-  $('tutorial-title').textContent = copy[0]; $('tutorial-hint').textContent = copy[1];
+  $('tutorial-title').replaceChildren(...koIn(copy[0], '사과')); $('tutorial-hint').replaceChildren(...koIn(copy[1], '사과'));   // 사과는 이 연습의 정답이다
   [...$('tutorial-hud').querySelectorAll('.t-dots i')].forEach((dot, i) => dot.classList.toggle('done', i < number));
   for (const id of ['left', 'right', 'go']) $(id).classList.toggle('tutorial-target', step === 'steer-left' && id === 'left' || step === 'steer-right' && id === 'right' || step === 'choose' && id === 'go');
   $('go').hidden = step !== 'choose' || tutorialVoicePending;

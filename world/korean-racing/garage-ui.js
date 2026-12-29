@@ -3,6 +3,7 @@
 // 종이 판 위의 펠트 쿠션 카드(장착 = 크림 칼선 + 펠트 체크, 보는 중 = 들뜸), 코인 알약, 펠트 단추. 3D 미리보기 캔버스는 app.js가 #garage-world에 넣는다.
 import { SHOP_ITEMS, VEHICLES, FINALE_REWARDS, emptyGarage, buyItem, equipItem, setWish, dailyMission } from './garage.js';
 import { josa } from './kit/josa.mjs';
+import { koIn } from './kit/ko.mjs';
 
 // 말 랠리 칸(2026-10-07): 같은 지갑으로 사는 말 랠리의 라켓·공. 차에는 입히지 않아서 3D 미리보기는 장착한 차 그대로다.
 const CATEGORIES = [
@@ -154,7 +155,8 @@ export function createGarageUI({ onPreview = () => {}, onEquip = () => {}, onClo
     $('garage-wish-progress').style.clipPath = `inset(0 ${(100 - fill).toFixed(1)}% 0 0)`;
     const mission = dailyMission(readProgress(), Date.now(), garage);
     $('garage-mission-title').textContent = mission.completed ? '오늘의 미션 완료' : mission.title;
-    $('garage-mission-note').textContent = mission.completed ? '오늘의 15코인을 받았어요. 내일 새 미션이 열려요.' : mission.description;
+    const note = mission.completed ? '오늘의 15코인을 받았어요. 내일 새 미션이 열려요.' : mission.description;
+    $('garage-mission-note').replaceChildren(...koIn(note, mission.kind === 'correction' ? note.match(/“[^”]*”/)?.[0] : ''));   // 놓친 낱말이나 문장. 코스 이름은 번역된다
     $('garage-mission').hidden = mission.completed;
     setNotice(message, messageKind);
     if (focusTarget && !focused.isConnected) {

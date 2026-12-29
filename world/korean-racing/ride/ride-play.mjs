@@ -68,7 +68,7 @@ export function setupRidePlay({ document: doc = document, rig, camera, narrator,
   const { afterLobby } = lobby;
   const arena = doc.getElementById('arena'), v = new camera.position.constructor();
   const tags = rig.rivals.map((r) => {
-    const el = doc.createElement('div'); el.className = 'w-tag'; el.hidden = true; el.setAttribute('aria-hidden', 'true');
+    const el = doc.createElement('div'); el.className = 'w-tag'; el.hidden = true; el.setAttribute('aria-hidden', 'true'); el.setAttribute('translate', 'no');   // 친구의 이름과 한국어 말
     const name = doc.createElement('span'); name.className = 'w-tag-name'; name.textContent = RIDERS[r.who].name;
     const say = doc.createElement('span'); say.className = 'w-tag-say'; say.hidden = true;
     el.append(say, name); arena.append(el);

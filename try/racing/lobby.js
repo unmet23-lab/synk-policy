@@ -1,6 +1,7 @@
 // 레이싱 입구 — 오늘의 레이스 카드, 코스 고르기 창(문장 도전 18코스 · 어휘 연습 400스테이지), 공통 코인 줄, 함께 달릴 친구.
 // 코스를 바꾸고 레이스를 시작하는 일은 app.js가 맡는다(api). 여기서는 app.js가 주는 지금 상태(api.view())를 그리기만 한다.
 import { $, $$, el } from './kit/lab.js';
+import { koIn, named } from './kit/ko.js';
 import { CAMPAIGN, CHAPTERS, medalFor } from './campaign.js';
 import { FINALES } from './finales.js';
 import { STAGES, WORD_BY_ID, reviewStage } from './learning.js';
@@ -10,6 +11,7 @@ export const ALL_COURSES = CHAPTERS.flatMap((ch) => [...CAMPAIGN.filter((s) => s
 const PAGE = 12;
 const stageSize = (s) => (s.campaign ? s.items.length : s.words.length);
 const pad = (n) => String(n).padStart(3, '0');
+const wordsOf = (s, n) => s.words.slice(0, n).map((id) => WORD_BY_ID[id].word).join(' · ');
 
 /** 코스 이름표(결과 화면 머리글에도 쓴다): 어휘 스테이지는 번호를 붙인다. */
 export const labelStage = (s) => (s.number && !s.campaign ? `${pad(s.number)} · ${s.title}` : s.title);
@@ -61,7 +63,7 @@ export function createLobby(api) {
   // 안내와 맞춤 연습 단추는 늘 함께 바뀐다. 같은 글은 다시 쓰지 않아(화면 읽기가 또 읽지 않게) 다른 단추의 포커스·안내를 건드리지 않고, 누르고 있던 단추가 사라질 때만 시작 단추로 옮긴다.
   function renderReturn(v) {
     const reason = $('#l-reason'), text = reasonFor(v), button = $('#return-practice'), hide = !v.returnPlan || !!v.target || returnCourse(v);
-    if (reason.textContent !== text) reason.textContent = text;
+    if (reason.textContent !== text) reason.replaceChildren(...koIn(text, ...named(text), v.stage.campaign ? '' : wordsOf(v.stage, 3)));
     if (hide && !button.hidden && document.activeElement === button) $('#start').focus({ preventScroll: true });
     button.hidden = hide;
   }
@@ -85,7 +87,7 @@ export function createLobby(api) {
     if (s.review) return '지난 레이스에서 놓친 것부터 다시 만나요.';
     if (s.finale) return `챕터에서 익힌 표현을 새 문장으로 만나요. 넷 이상 맞히면 ${s.reward.title} 보상을 받아요.`;
     if (s.campaign) return `${CHAPTERS[s.chapter - 1].goal}를 연습해요. ${v.progress.stages[s.id]?.cleared ? '이미 통과한 코스라 메달을 더 모아요.' : '넷 이상 맞히면 다음 코스가 열려요.'}`;
-    return `${s.words.slice(0, 3).map((id) => WORD_BY_ID[id].word).join(' · ')} … 다섯 단어를 듣고 골라요.`;
+    return `${wordsOf(s, 3)} … 다섯 단어를 듣고 골라요.`;
   }
 
   /** 공통 코인 줄(입구): 보유 코인. 저장 공간을 읽을 수 없으면 ‘코인저장불가’(다른 게임과 같은 말). */
@@ -143,12 +145,13 @@ export function createLobby(api) {
     button.dataset.stage = s.id;
     button.setAttribute('aria-pressed', String(picked));
     const total = stageSize(s), medals = progress ? medalFor(progress.bestScore, total) : 0;
-    const sub = s.finale ? `새 문장 5개 · ${s.reward.title}` : s.campaign ? CHAPTERS[s.chapter - 1].goal : s.words.map((id) => WORD_BY_ID[id].word).join(' · ');
-    const status = el('span', 'ct-status');
+    const sub = s.finale ? `새 문장 5개 · ${s.reward.title}` : s.campaign ? CHAPTERS[s.chapter - 1].goal : wordsOf(s);
+    const about = el('span', 'ct-sub', sub), status = el('span', 'ct-status');
+    if (!s.finale && !s.campaign) about.setAttribute('translate', 'no');   // 배우는 낱말만 늘어놓은 줄
     status.append(...[1, 2, 3].map((i) => el('i', i <= medals ? 'on' : '')),
       el('span', '', !unlocked ? (s.finale ? '두 코스를 통과하면 열려요' : '앞 코스를 통과하면 열려요')
         : progress ? `최고 ${progress.bestScore} / ${total}${progress.cleared ? ' · 통과' : ''}` : `${total}문제 · 처음 도전`));
-    button.append(el('span', 'ct-meta', stageMeta(s)), el('strong', 'ct-title', labelStage(s)), el('span', 'ct-sub', sub), status);
+    button.append(el('span', 'ct-meta', stageMeta(s)), el('strong', 'ct-title', labelStage(s)), about, status);
     if (s.finale) button.append(el('span', 'ct-flag', '결승'));
     button.setAttribute('aria-label', `${labelStage(s)}, ${stageMeta(s)}, ${status.textContent}${picked ? ', 지금 고른 코스' : ''}`);
     button.addEventListener('click', () => { closeDialog(dialog); api.select(s); });
