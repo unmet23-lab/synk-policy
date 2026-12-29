@@ -18,13 +18,13 @@
         eyebrow: 'Hotel Front-Desk Practice',
         title: 'Calm Hotel Front-Desk Practice',
         lead: 'Review the clues for a checkout billing question and a shift handover, choose the most reliable action, and practice the exact words to say on duty.',
-        principleNotice: 'Core principle: hold and verify facts first—never mention another room number to a guest, never assume a billing error or assign fault before checking, and never state an unfinished task as already done.',
+        principleNotice: 'Core principle: hold and verify facts first. Never mention another room number to a guest, never assume a billing error or assign fault before checking, and never state an unfinished task as already done.',
         stepProgress: function (idx, total, statusText) {
-          return 'Scenario ' + idx + ' of ' + total + ' · ' + statusText;
+          return 'Scenario ' + idx + ' of ' + total + '. ' + statusText;
         },
         statuses: {
           choosing: 'Pick the most appropriate response from the three choices below.',
-          recommendedSelected: 'Reliable choice—this response protects accuracy, calmness, and trust.',
+          recommendedSelected: 'Reliable choice. This response protects accuracy, calmness, and trust.',
           cautionSelected: 'This choice can cause confusion or distress. Review the specific reason below and try again.',
           completed: 'You have completed both front-desk practice scenarios.'
         },
@@ -55,17 +55,17 @@
         scenarios: [
           {
             id: 'checkout_1105_1150',
-            scenarioTitle: 'Scenario 1 · Room 1105 Checkout Bill & Room 1150 Minibar Slip',
+            scenarioTitle: 'Scenario 1. Room 1105 Checkout Bill & Room 1150 Minibar Slip',
             situation: 'At checkout, the guest from Room 1105 reviews the bill and says they never used the minibar. Looking at the paperwork, you see two documents together: the Room 1105 bill and an attached minibar slip marked Room 1150.',
             clues: [
               {
-                tag: 'Clue 1 · Room 1105 Checkout Bill',
-                main: 'Guest Room: 1105 · Minibar charge listed on invoice',
+                tag: 'Clue 1. Room 1105 Checkout Bill',
+                main: 'Guest Room: 1105, Minibar charge listed on invoice',
                 detail: 'The departing guest calmly states that nobody opened or used the minibar during the stay.'
               },
               {
-                tag: 'Clue 2 · Room 1150 Minibar Slip',
-                main: 'Slip Room Number: 1150 · Attached to the Room 1105 bill',
+                tag: 'Clue 2. Room 1150 Minibar Slip',
+                main: 'Slip Room Number: 1150, Attached to the Room 1105 bill',
                 detail: 'The room numbers differ (1105 vs. 1150). Never mention another room number to the guest or assume a billing error before checking the original voucher.'
               }
             ],
@@ -75,7 +75,7 @@
             options: [
               {
                 id: 'hold_and_verify',
-                label: 'Hold payment, check the original voucher, confirm with a supervisor, and correct the bill and apologize after verification—without mentioning another room number',
+                label: 'Hold payment, check the original voucher, confirm with a supervisor, and correct the bill and apologize after verification, without mentioning another room number',
                 isRecommended: true,
                 reason: 'Holding payment first avoids an unverified charge while protecting privacy by not mentioning another room number to the guest. You check the original voucher and confirm with a supervisor before deciding whether the charge is wrong, then correct the bill, reconfirm with the guest, and apologize.',
                 staffLine: 'I will put the payment on hold first while we check the minibar item you mentioned. I will verify the original voucher right away and confirm with my supervisor; once confirmed, we will correct the bill if needed, review the updated statement with you, and sincerely apologize for the inconvenience.'
@@ -92,23 +92,23 @@
                 label: 'Mention the other room number to the guest, assume a wrong charge by the night shift before checking, or question the guest first',
                 isRecommended: false,
                 reason: 'Mentioning another room number to the guest exposes room information, and assuming a billing error, blaming a coworker, or doubting the guest before checking the original voucher damages trust. Hold payment, check the original voucher, and confirm with a supervisor before correcting and apologizing.',
-                staffLine: 'A slip for Room 1150 is mixed in here, so the night clerk billed you wrong—or are you certain nobody in your room opened the minibar?'
+                staffLine: 'A slip for Room 1150 is mixed in here, so the night clerk billed you wrong. Or are you certain nobody in your room opened the minibar?'
               }
             ]
           },
           {
             id: 'shift_handover',
-            scenarioTitle: 'Scenario 2 · Shift Handover (Pending Heating Check · Completed Towels)',
+            scenarioTitle: 'Scenario 2. Shift Handover (Pending Heating Check, Completed Towels)',
             situation: 'It is shift change time at the front desk. Two guest requests came in earlier: extra towel delivery for one room has already been completed, while a heating inspection request for another room is still unfinished.',
             clues: [
               {
-                tag: 'Handover Clue 1 · Towel Delivery Completed',
-                main: 'Status: Completed · Extra towels delivered to the room',
+                tag: 'Handover Clue 1. Towel Delivery Completed',
+                main: 'Status: Completed, Extra towels delivered to the room',
                 detail: 'No further room visit is needed; record clearly as a finished item so work is not duplicated.'
               },
               {
-                tag: 'Handover Clue 2 · Heating Check Pending',
-                main: 'Status: Pending · Heating inspection not yet finished',
+                tag: 'Handover Clue 2. Heating Check Pending',
+                main: 'Status: Pending, Heating inspection not yet finished',
                 detail: 'Requires the incoming shift to verify inspection progress and update the guest once confirmed.'
               }
             ],
@@ -128,7 +128,7 @@
                 label: 'Separate the completed towel delivery from the pending heating check, and hand over the check-and-update action clearly',
                 isRecommended: true,
                 reason: 'Drawing a clear boundary between finished towel delivery and the unfinished heating check ensures the incoming staff tracks the inspection and informs the guest accurately.',
-                staffLine: 'Here is our shift handover. The extra towel delivery request is completed. In the other room, the heating check request is still pending—please confirm the inspection status and update the guest as soon as it is checked.'
+                staffLine: 'Here is our shift handover. The extra towel delivery request is completed. In the other room, the heating check request is still pending. Please confirm the inspection status and update the guest as soon as it is checked.'
               },
               {
                 id: 'promise_done_soon',

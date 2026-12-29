@@ -1,0 +1,211 @@
+{
+ "tool": "prompts",
+ "path": "/prompts/",
+ "builtAt": "2026-12-29T08:16:52.779Z",
+ "items": [
+  "mug-limit",
+  "mackerel-count",
+  "clerk-lip-check",
+  "spring-title-timing",
+  "unused-files-count",
+  "song-from-lyrics",
+  "video-background-remove",
+  "photo-zoom-check",
+  "layered-photo-video",
+  "number-call-screen",
+  "bedtime-voice-story",
+  "bead-eyes-stay",
+  "tilt-photo-depth",
+  "receipt-split",
+  "phone-width-check",
+  "photo-to-moving-video",
+  "armless-character-motion",
+  "reasons-not-to-buy",
+  "isolate-voice-from-noise",
+  "remove-photo-background",
+  "blurry-photo-4x",
+  "photo-to-3d-web",
+  "pdf-merge-one-line",
+  "handwritten-budget-excel",
+  "long-chat-summary",
+  "insta-insights-five",
+  "homepage-no-ai-look",
+  "instructions-to-skill",
+  "audio-to-text-local",
+  "pdf-to-text",
+  "site-visits-real",
+  "assistant-long-chat",
+  "automation-done-count",
+  "money-screen-exact-price",
+  "drive-move-same-files",
+  "ai-score-vs-views",
+  "deadline-submit-check",
+  "recheck-ai-video-picks",
+  "state-change-line",
+  "silent-gaps-bgm",
+  "outlier-not-top-views",
+  "my-object-homepage",
+  "webtoon-season-line",
+  "only-light-night",
+  "move-dont-delete-cleanup",
+  "camera-locked-move-in-edit",
+  "voice-crackle-check",
+  "no-made-up-reviews",
+  "approve-before-post",
+  "one-object-homepage",
+  "actions-minutes",
+  "still-time",
+  "disk-writes",
+  "trendy-motion"
+ ],
+ "files": {
+  "assets/DMMono-400.woff2": {
+   "bytes": 5848,
+   "sha256": "a04f4ebd976dad6a5b83508bbaa6bebac082c1ebc19c3d5a923d9f12f4732504"
+  },
+  "assets/DMMono-500.woff2": {
+   "bytes": 5932,
+   "sha256": "58287ca6a87b3e29d61f81d16de67d28db9e903f2d0ab7d3a73e044fc03e58cb"
+  },
+  "assets/favicon-32.png": {
+   "bytes": 2310,
+   "sha256": "b8c3f86ea746b58ef3fc4110755453c426db133aff38c5a4df9649b2487419f9"
+  },
+  "assets/favicon.svg": {
+   "bytes": 36634,
+   "sha256": "97ba5bb6e0c7036515a819ca5c71bae24b41a09eecf24fc66ded64abdf66bedf"
+  },
+  "assets/InterTight-400.woff2": {
+   "bytes": 18168,
+   "sha256": "b05d6a024c31a06d0e29881f84ed4719aa0f45e46b9d9295d1246a9658289329"
+  },
+  "assets/InterTight-500.woff2": {
+   "bytes": 18712,
+   "sha256": "4507e811b263dd9e119d82134d7dd51526a4d550a4e47ee815854a01bc46c4d8"
+  },
+  "assets/InterTight-700.woff2": {
+   "bytes": 18680,
+   "sha256": "e50c43780f95750d53a434731f49ed14251fd1038a757deabdcb9982b566566e"
+  },
+  "assets/logo-synk.webp": {
+   "bytes": 21096,
+   "sha256": "efb78cd8a1102f943919cfcc112de1d9dde6b785ba62a652f17c515bd392c041"
+  },
+  "assets/SUIT-subset.woff2": {
+   "bytes": 184108,
+   "sha256": "b3dc4c5d37b5a7702f1b5c49b7593ba01b79e33213cb91c0d98082ac5801ba60"
+  },
+  "assets/synk-master-dark.svg": {
+   "bytes": 39762,
+   "sha256": "a6bb83e830fde79013ed1017cf53abfb9978a49157cea56acca3f8f9ffb439d1"
+  },
+  "assets/synk-master-white.svg": {
+   "bytes": 39762,
+   "sha256": "93fda4452fe066e2c6f5860a762ebbca53f1cddb883eb954a7b8422ed8490c22"
+  },
+  "index.html": {
+   "bytes": 294628,
+   "sha256": "61e082436341d7f93c48b9c545a7cd1af6097ab1a5c5f68a52f019701a9ee139"
+  },
+  "og.png": {
+   "bytes": 79549,
+   "sha256": "1dd117d956c46eabd6a33270f006549f806cb59c5321d7ad2c9d0d096f77325b"
+  },
+  "pdf/armless-character-motion.pdf": {
+   "bytes": 3523620,
+   "sha256": "13c959c44f8b084e2451a51a7e19cc469b22880adbcb464356e328c08cf77035"
+  },
+  "pdf/bead-eyes-stay.pdf": {
+   "bytes": 2015558,
+   "sha256": "31568dc6287af9b526a6074a01f52a375c997d3fac8b7acd1a460ff3fa2ca132"
+  },
+  "pdf/bedtime-voice-story.pdf": {
+   "bytes": 1601628,
+   "sha256": "fdf6de52bcb2126ffaaf051c7e53b07b9bf52ccaa4366efb4966495a914316e7"
+  },
+  "pdf/blurry-photo-4x.pdf": {
+   "bytes": 1953298,
+   "sha256": "25f2770f3cd2e6765885c2b022920696c8573d327f73aaa287c30e79ab730aa0"
+  },
+  "pdf/clerk-lip-check.pdf": {
+   "bytes": 1459123,
+   "sha256": "5d06dd2d6d1b094f8d0003567a6148e90411b523e9493247a9b03f61745375cc"
+  },
+  "pdf/handwritten-budget-excel.pdf": {
+   "bytes": 4254104,
+   "sha256": "ec26fd3f956e257233a5f121f5cebe0097637fe7f9a55be7a6e2f14d6eaf0550"
+  },
+  "pdf/isolate-voice-from-noise.pdf": {
+   "bytes": 1722750,
+   "sha256": "0f2db0e939440e43547a754bd758019d9ee177abe5da9b456aad89e11b9c2ce5"
+  },
+  "pdf/layered-photo-video.pdf": {
+   "bytes": 2125590,
+   "sha256": "9209c7010b010156c1270887508ef83060f466789b750c5b47d86491a05e4bdf"
+  },
+  "pdf/mackerel-count.pdf": {
+   "bytes": 5258404,
+   "sha256": "203c0bc0786efd1825602d3980f8dc7c623cd1abaaa3e78c5262a79589add340"
+  },
+  "pdf/mug-limit.pdf": {
+   "bytes": 615120,
+   "sha256": "11285d31b738f9b21f79637ae2a67f903a6762206a031aeefb630a7ec345cdc3"
+  },
+  "pdf/number-call-screen.pdf": {
+   "bytes": 705371,
+   "sha256": "8f551b21b0bfc86eb5e7a69c94e6dde3faaf65489fbfa741089e407dc655f139"
+  },
+  "pdf/pdf-merge-one-line.pdf": {
+   "bytes": 1290934,
+   "sha256": "6a7269fc6294cfae0a62226b0f447864b2ed24c6b2d1d15ef67bc6664645dcbe"
+  },
+  "pdf/phone-width-check.pdf": {
+   "bytes": 1192638,
+   "sha256": "701dd60db84a80db8e116c7dac9deccf55af3580fffe8f38159a660f9779979d"
+  },
+  "pdf/photo-to-3d-web.pdf": {
+   "bytes": 1127858,
+   "sha256": "276a7cb34c95a04a6ef70613e4f2e0e6f9c36a75e01d1d6722266775b8391442"
+  },
+  "pdf/photo-to-moving-video.pdf": {
+   "bytes": 5492927,
+   "sha256": "e9777817ff4f1e036c99e2ee1db1fde125f1f358071ae5d4231aa4b94cc2937d"
+  },
+  "pdf/photo-zoom-check.pdf": {
+   "bytes": 1858193,
+   "sha256": "2f440dbbd22bed5cebdbafd7d2939a72a2991a795182dfb13f6b8cb16825f2e8"
+  },
+  "pdf/reasons-not-to-buy.pdf": {
+   "bytes": 1795580,
+   "sha256": "2f1e13519ea48d19cd9ec56e0b8e4f75f2acbc5b161417a7dfe89d7bffbdbdd3"
+  },
+  "pdf/receipt-split.pdf": {
+   "bytes": 1218121,
+   "sha256": "bddb42f1129b65fb6c31012558430e4e0ad8ae757407e5e248c4f08da1316a69"
+  },
+  "pdf/remove-photo-background.pdf": {
+   "bytes": 1905307,
+   "sha256": "04d8b707a5cbe980922a244ad5c2686d37d7a5b8a3d6d660fdec5df3e2286bf9"
+  },
+  "pdf/song-from-lyrics.pdf": {
+   "bytes": 809841,
+   "sha256": "be1e7a4753869714bc46a39ee8e64a7ae840bc634413e7c14e65acad027263eb"
+  },
+  "pdf/spring-title-timing.pdf": {
+   "bytes": 2085158,
+   "sha256": "82afbd8a924547ce0c6d8ebec49f0f8853647f70fefd190f1918f4782f85432c"
+  },
+  "pdf/tilt-photo-depth.pdf": {
+   "bytes": 1350153,
+   "sha256": "5727632fb9e7633e2e11a25b206e5c81543faf6ef26729e3a81bb2845d7a6c47"
+  },
+  "pdf/unused-files-count.pdf": {
+   "bytes": 889537,
+   "sha256": "07cbf4513042cb7507c4c93b97af7ce60fb3cdd6049778904cbe0fb0a4d0b841"
+  },
+  "pdf/video-background-remove.pdf": {
+   "bytes": 1025910,
+   "sha256": "ea95ad1b3cb16068561d9c7495b8a5358947143d6ce1901da150e7da3c394089"
+  }
+ }
+}

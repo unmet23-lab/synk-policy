@@ -110,22 +110,22 @@
     },
     en: {
       eyebrow: 'Name Souvenir Sample',
-      title: 'Name Gift · Hangul Preview & Free Quote Inquiry',
+      title: 'Name Gift: Hangul Preview & Free Quote Inquiry',
       lead: 'Explore two free virtual previews of Mongolian names in Hangul, and see the guide below if you would like a paid custom Hangul PDF.',
       langGroupLabel: 'Display language',
       langBaseLabel: 'English',
       langSwitchNote: 'Switch to Монгол to read the Hangul spelling notes and quote guide in Mongolian. The existing form below is not in Mongolian.',
       selectorHeading: 'Choose a Virtual Name & Preferred Spelling',
-      privacyTag: 'No personal names collected · Virtual sample selection only',
+      privacyTag: 'No personal names collected (virtual sample selection only)',
       nameGroupLabel: 'Choose virtual name',
       spellingGroupLabel: 'Choose preferred spelling',
       previewHeading: 'Two Free Virtual Preview Cards',
       previewNotice: 'These two cards are free virtual previews to help you see how the names look. Selecting a spelling updates both cards at once.',
-      posterHeader: 'Hangul Typography Poster · Free Sample',
+      posterHeader: 'Hangul Typography Poster (Free Sample)',
       posterSourceLabel: 'Original Name',
       posterSyllableLabel: 'Syllables',
       posterAriaPrefix: 'Hangul typographic poster preview:',
-      traceHeader: 'Hangul Tracing Card · Free Sample',
+      traceHeader: 'Hangul Tracing Card (Free Sample)',
       traceLegendGhost: 'Faint guide',
       traceLegendBlank: 'Blank box',
       traceAriaPrefix: 'Syllable-by-syllable Hangul tracing card preview:',
@@ -144,22 +144,22 @@
     },
     mn: {
       eyebrow: 'Дурсгалын хангил жишээ',
-      title: 'Нэрийн бэлэг · Хангил урьдчилсан харагдац ба үнэгүй үнийн санал',
+      title: 'Нэрийн бэлэг: Хангил урьдчилсан харагдац ба үнэгүй үнийн санал',
       lead: 'Монгол нэр хангил үсгээр хэрхэн харагдахыг хоёр үнэгүй жишээнээс хараад, хүсвэл тусгай хангил PDF-ийн үнийн саналыг үнэгүй асууж болно.',
       langGroupLabel: 'Хэл сонгох',
       langBaseLabel: baseLang === 'en' ? 'English' : '한국어',
       langSwitchNote: 'Хангил бичиглэлийн тайлбар болон үнийн саналын зааврыг монгол хэлээр харуулж байна. Доорх бэлэн маягт монгол хэлээр биш юм.',
       selectorHeading: 'Хийсвэр нэр ба хангил бичиглэл сонгох',
-      privacyTag: 'Хувийн мэдээлэл цуглуулахгүй · Жинхэнэ хувийн нэр авахгүй',
+      privacyTag: 'Хувийн мэдээлэл цуглуулахгүй (жинхэнэ хувийн нэр авахгүй)',
       nameGroupLabel: 'Жишээ монгол нэр сонгох',
       spellingGroupLabel: 'Хангил бичиглэл сонгох',
       previewHeading: 'Үнэгүй урьдчилсан харагдац (хоёр карт)',
       previewNotice: 'Доорх хоёр карт нь зөвхөн ойлгоход туслах үнэгүй хийсвэр урьдчилсан харагдац юм. Бичиглэл сонгоход хоёр карт зэрэг өөрчлөгдөнө.',
-      posterHeader: 'Хангил тифо постер · Үнэгүй жишээ',
+      posterHeader: 'Хангил тифо постер (Үнэгүй жишээ)',
       posterSourceLabel: 'Эх монгол нэр',
       posterSyllableLabel: 'Үеийн бүтэц',
       posterAriaPrefix: 'Хангил постер урьдчилсан харагдац:',
-      traceHeader: 'Хангил дагаж бичих карт · Үнэгүй жишээ',
+      traceHeader: 'Хангил дагаж бичих карт (Үнэгүй жишээ)',
       traceLegendGhost: 'Бүдэг загвар',
       traceLegendBlank: 'Хоосон нүд',
       traceAriaPrefix: 'Хангил үеэр дагаж бичих картын харагдац:',
@@ -596,7 +596,7 @@
     posterOriginLabelEl.textContent = copyDict.posterSourceLabel;
     posterOriginValEl.textContent = preview.sourceName;
     posterSylLabelEl.textContent = copyDict.posterSyllableLabel;
-    posterSylValEl.textContent = syllables.join(' · ');
+    posterSylValEl.textContent = syllables.join(' / ');
     posterHintEl.textContent = hintText;
 
     waveDot.setAttribute('cx', opt.waveX);
@@ -693,7 +693,7 @@
       const isSelected = item.id === activePreview.id;
       entry.button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       const chosenForItem = getSelectedOption(item);
-      entry.sub.textContent = ' · ' + chosenForItem.hangul;
+      entry.sub.textContent = ' / ' + chosenForItem.hangul;
     }
 
     nameNoteEl.textContent = activePreview.note[state.lang] || activePreview.note[baseLang];

@@ -16,7 +16,11 @@ const DASH_RE = /\s*[\u2014\u2013]\s*/g;
 const REMOVED_MARK = '\uE001';
 
 const PURE_FEE_ITEM_RE =
-  /^(?:(?:기본|추가|별도|왕복|편도)\s*)?(?:배송비|배달비|택배비|퀵비|출장비|주차\s*요금|주차비|포장비|예약금|보증금|선입금|계약금|선금|위약금|부가세|환불|취소)(?:은|는|이|가|도)?(?:\s*(?:별도|포함|무료|추가))?$/u;
+  /^(?:(?:기본|추가|별도|왕복|편도)\s*)?(?:배송비|배달비|택배비|퀵비|출장비|주차\s*요금|주차비|포장비|예약금|보증금|선입금|계약금|선금|위약금|부가세|환불|취소|수수료|할인|잔금|잔액)(?:은|는|이|가|도)?(?:\s*(?:별도|포함|무료|추가))?$/u;
+const NON_PRODUCT_RULE_ITEM_RE =
+  /(?:^(?:최소\s*(?:주문|금액|결제|수량)|주문\s*최소)(?:\s*(?:금액|수량|기준))?$|(?:배송비|배달비|택배비|퀵비|출장비|주차\s*요금|주차비|포장비|할인|수수료|잔금|잔액|위약금|보증금|예약금|선입금|계약금)(?:액|비|율|금)?$)/u;
+const PRODUCT_INCLUDE_HINT_RE =
+  /(?:포함|무료\s*배송|할인\s*(?:세트|패키지|구성|특선|메뉴|상품|코스))/u;
 const UNSURE_LINE = /(?:추가\s*)?확인이?\s*필요|모르겠|모름|미정|미확정|상의\s*후|협의|(?:시세|길이|크기|인원|일정|상태|모발)[^\n,/;]*변동|별도\s*협의|가격\s*변동(?!\s*없는)|변동\s*가능|\?\s*$/u;
 const UNSURE_CLAUSE_RE = /(?:추가\s*)?확인이?\s*필요|모르겠|모름|미정|미확정|상의\s*후|협의|변동(?!\s*없는)|상이|알아보|\?\s*$/u;
 const HOURS_HINT = /(?:영업|운영)\s*시간|(?:월|화|수|목|금|토|일|평일|주말|매일|연중)\S*\s*\d{1,2}\s*(?:시|:)|휴무|무휴|\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}/u;
@@ -24,7 +28,7 @@ const CUTOFF_HINT = /(?:전날|당일|하루\s*전|이틀\s*전|사흘\s*전|\d+
 const REFUND_HINT = /(?:환불|취소|변경|위약금|반환|돌려드|돌려받|노쇼)/u;
 const PICKUP_HINT = /(?:매장\s*수령|방문\s*수령|직접\s*수령|픽업|택배|배송|배달)/u;
 const DEPOSIT_WORD = /(?:예약금|보증금|선입금|계약금|선금)/u;
-const CONTACT_ONLY = /^(?:전화|연락처|문의|상담|담당자?|카톡|카카오톡|인스타|인스타그램|메일|이메일|계좌|입금|사업자(?:등록)?번호|예금주)[\s:：]/u;
+const CONTACT_ONLY = /^(?:(?:카톡|카카오톡|인스타|인스타그램)(?:[\s:：]|$)|(?:전화(?:번호)?|연락처|휴대폰|핸드폰|문의|상담|담당자?명?|예약자명|입금자명|예금주명?|수령인명|주문자명|메일|이메일|계좌\s*번호|입금\s*계좌|정산\s*계좌|카드\s*번호|주민(?:등록)?번호|외국인(?:등록)?번호|사업자(?:등록)?번호|주소|소재지)\s*[:：])/u;
 const SHOP_LABEL_PREFIX = /^(?:상호명?|가게명|매장명|브랜드명?)\s*[:：]\s*/u;
 
 const PRICE_TOKEN_SRC =
@@ -35,10 +39,18 @@ const START_SUFFIX_SRC = '(?:\\s*(?:부터|이상)|\\s*[~∼～](?!\\s*\\d))';
 
 const DEPOSIT_BASIS_SRC = '(?:(?:총\\s*금액|총액|주문\\s*금액|결제\\s*금액|전체\\s*금액|상품\\s*금액)의?\\s*)?';
 const DEPOSIT_VAL_SRC = `(?:(\\d{1,2}|100)\\s*(?:%|퍼센트)|(${PRICE_TOKEN_SRC})|(절반|반액))`;
-const DEPOSIT_NEG_BEFORE_RE =
-  /(?:예약금|보증금|선입금|계약금|선금)(?:은|는|이|을|도)?\s*(?:없[음어요이시]|없이|안\s*(?:받|내|하셔도|해도)|받지\s*않|내지\s*(?:않|마)|하지\s*않|(?:내실|낼|입금하실|입금할)?\s*필요(?:\s*없|가?\s*없|하지\s*않)|면제|불필요|제외|(?:^|\s)0\s*원)/u;
-const DEPOSIT_NEG_TAIL_RE =
-  /^\s*(?:은|는|이|을|를|도|만|까지)?\s*(?:입금\s*)?(?:없[음어요이시]|없이|안\s*(?:받|내|하셔도|해도)|받지\s*않|내지\s*(?:않|마)|하지\s*않|(?:내실|낼|입금하실|입금할)?\s*필요(?:\s*없|가?\s*없|하지\s*않)|면제|불필요|제외|환불|반환|돌려|공제|차감|소멸|몰수|위약금|미만|초과|이하)/u;
+const COND_NEG_END_SRC = '(?:으?면|으?시면|(?:으?실|으?신|으?시는|는|은|을)\\s*(?:경우|시|때))';
+const PAY_NEED_NO_SRC =
+  '(?:(?:(?:입금|송금|이체|납부|결제)(?:하|해)?\\s*(?:실|주실|하실|할)?|(?:내|보내|받|넣|주)(?:실|으실)?|낼|보낼|받을|넣을|줄|할)\\s*)?필요(?:\\s*없|가?\\s*없|하지\\s*않)';
+const DEPOSIT_EXEMPT_CORE_SRC = `(?:(?:입금|송금|이체|납부|결제)\\s*)?(?:없[음어요습니시]|없이|안\\s*(?:(?:받|내|보내|넣|주|줘|하|해)(?!${COND_NEG_END_SRC})|(?:받을|낼|보낼|넣을|줄|할)(?!\\s*(?:경우|시|때)))|(?:받|내|보내|넣|주|하|(?:입금|송금|이체|납부|결제)하)지\\s*(?:않(?!${COND_NEG_END_SRC})|마)|${PAY_NEED_NO_SRC}|면제|불필요|제외)`;
+const DEPOSIT_NEG_BEFORE_RE = new RegExp(
+  `(?:예약금|보증금|선입금|계약금|선금)(?:은|는|이|을|도)?\\s*(?:${DEPOSIT_EXEMPT_CORE_SRC}|(?:^|\\s)0\\s*원)`,
+  'u'
+);
+const DEPOSIT_NEG_TAIL_RE = new RegExp(
+  `^\\s*(?:은|는|이|을|를|도|만|까지)?\\s*(?:${DEPOSIT_EXEMPT_CORE_SRC}|환불|반환|돌려|공제|차감|소멸|몰수|위약금|미만|초과|이하)`,
+  'u'
+);
 const DEPOSIT_RANGE_BEFORE_RE =
   /(?:\d[\d,\s.]*(?:%|퍼센트|만\s*원?|천\s*원?|백\s*원?|원)?)\s*(?:[~∼～]|-|에서|부터)\s*$/u;
 const DEPOSIT_REFUND_BEFORE_RE =
@@ -47,59 +59,309 @@ const DEPOSIT_RANGE_TAIL_RE = /^\s*(?:[~∼～]|-|에서|부터)\s*(?:₩\s*)?\d
 const PURE_BALANCE_CLAUSE_RE =
   /^(?:잔금|잔액|나머지)(?:은|는|이)?\s*(?:\d{1,2}|100)\s*(?:%|퍼센트)(?:\s*(?:현장\s*결제|수령\s*시\s*결제|방문\s*결제|결제|납부|입금))?$/u;
 
-const RRN_OR_CARD_RE =
-  /(?:^|[^0-9])(?:\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[\s-]*[1-8]\d{6}|\d{4}[\s.-]*\d{6}[\s.-]*\d{5}|(?:\d{4}[\s.-]*){3}\d{4})(?=$|[^0-9])/;
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
-const BIZNO_HYPHEN_RE = /(^|[^0-9-])(\d{3}-\d{2}-\d{5})(?=$|[^0-9-])/g;
-const BIZNO_LABELED_RE = /((?:사업자등록번호|사업자번호)[ \t]*[:：]?[ \t]*)(\d{10})(?=$|[^0-9])/g;
-const BANK_NAMES_SRC =
-  '(?:국민|신한|우리|하나|농협|기업|산업|수협|카카오뱅크|카뱅|카카오|토스뱅크|토뱅|토스|케이뱅크|케뱅|SC제일|제일|씨티|대구|부산|경남|광주|전북|제주|새마을금고|새마을|신협|우체국|IBK|KB|NH)(?:은행|뱅크)?';
-const BANK_ACC_RE = new RegExp(
-  `(${BANK_NAMES_SRC}[ \\t]*(?:계좌(?:번호)?)?[ \\t]*[:：]?[ \\t]*)(\\d[\\d -]{7,20}\\d)(?=$|[^0-9-])`,
-  'g'
-);
-const LABELED_ACC_RE = new RegExp(
-  `((?:입금\\s*계좌|정산\\s*계좌|계좌\\s*번호|계좌)(?:[ \\t]+${BANK_NAMES_SRC})?[ \\t]*[:：]?[ \\t]*)(\\d[\\d -]{7,20}\\d)(?=$|[^0-9-])`,
-  'g'
-);
-const PHONE_RE =
-  /(^|[^0-9+-])(\+82[-\s.)]*(?:0?1[016789]|0?2|0?[3-6]\d|0?70)(?:[-\s.)]*\(\s*\d{3,4}\s*\)[-\s.]*|[-\s.)]*\d{3,4}[-\s.]*)\d{4}|\(?0(?:1[016789]|2|[3-6]\d|70|50\d?)\)?(?:[-\s.)]*\(\s*\d{3,4}\s*\)[-\s.]*|[-\s.)]*\d{3,4}[-\s.]*)\d{4}|1(?:5(?:22|44|66|77|88|99)|6(?:44|61|66|68|70|88)|8(?:11|33|55|66|77|99))[-\s.]?\d{4})(?=$|[^0-9원만천백-])/g;
-const GENERIC_ACC_RE = /(^|[^0-9-])(\d{3,6}-\d{2,6}-\d{4,8}|\d{2,6}-\d{2,6}-\d{2,6}-\d{2,6})(?=$|[^0-9-])/g;
+const EMBEDDED_PAYLOAD_LINK_RE =
+  /(?:https?:\/\/[^\s"'<>]*\/confirm\/?#[A-Za-z0-9_-]+|\/confirm\/?#[A-Za-z0-9_-]+|https?:\/\/[^\s"'<>]*#sheet=[A-Za-z0-9_-]+|#sheet=[A-Za-z0-9_-]+|synk-solio:sheet\?s=[A-Za-z0-9_-]+)/gu;
+const RRN_SCAN_RE =
+  /(?:^|[^\d])((?:\d{6}-|\d{2}(?:(?:0[13578]|1[02])(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)(?:0[1-9]|[12]\d|30)|02(?:0[1-9]|1\d|2\d))(?:[ \t]*[-./_][ \t]*|[ \t]*))[1-8]\d{6})(?!\d)/g;
+const RRN_LABEL_SCAN_RE =
+  /((?:주민|외국인)[ \t]*(?:등록)?[ \t]*번호\s*[:：]?\s*)(\d{6}(?:[ \t]*[-./_][ \t]*|[ \t]*)[1-8]\d{6})(?!\d)/g;
+const EMAIL_RE =
+  /[A-Za-z0-9._%+-]+@[A-Za-z0-9가-힣-]+(?:\.[A-Za-z0-9가-힣-]+)*(?:\.[A-Za-z]{2,}|\.[Xx][Nn]--[A-Za-z0-9-]{2,}|\.(?:한국|닷컴|닷넷))/g;
+const BIZNO_DELIM_RE =
+  /(^|[^0-9.-]|[^0-9][.-])(\d{3}[ \t]*-[ \t]*\d{2}[ \t]*-[ \t]*\d{5}|\d{3}\.\d{2}\.\d{5}|\d{3}[ \t]+\d{2}[ \t]+\d{5})(?!\d|[.-]\d)/g;
+const BIZNO_LABELED_RE =
+  /((?:사업자[ \t]*(?:등록)?[ \t]*번호)[ \t]*[:：]?[ \t]*)(\d{3}[ \t.-]*\d{2}[ \t.-]*\d{5})(?!\d)/g;
 
-const ADDR_UNITS = '분|초|시|시간|일|번(?!길|지)|개|원|만|천|백|명|인|인분|등|위|년|월|주|잔|판|배|%|퍼|도|가지|장|곳|세트|종|대|회|차|단계|살|세|탄|편|컷|벌|켤레|포인트|kg|g|L|ml';
-const ADDR_TAIL_SRC =
-  '(?:(?:\\s*,\\s*|\\s+)(?:\\(\\s*)?(?:(?:\\d{1,4}|[가-힣A-Z])동(?:\\s*\\d{1,4}호)?|(?:지하\\s*)?\\d{1,3}층(?:\\s*\\d{1,4}호)?|\\d{1,4}호)(?:\\s*\\))?)*';
+const BANK_CORE_SRC =
+  '(?:국민|신한|우리|하나|농협|기업|산업|수협|카카오뱅크|카뱅|카카오|토스뱅크|토뱅|토스|케이뱅크|케뱅|축협|SC제일|제일|씨티|대구|부산|경남|광주|전북|제주|새마을금고|새마을|신협|우체국|IBK|KB|NH)';
+const ACC_UNIT_GUARD_SRC =
+  '(?!\\d|[.-]\\d|(?:개|명|건|원|만원|천원|만|천|백|회|차|일|월|년|시|분|초|박|층|호|동|박스|상자|봉지|병|팩|인분|%))';
+const ACC_HOLDER_BEFORE_SRC =
+  '(?:[ \\t]+(?:\\((?:예금주[ \\t]*[:：]?[ \\t]*)?[가-힣]{2,4}\\)|예금주[ \\t]*[:：]?[ \\t]*[가-힣]{2,4}|(?!(?:회사|행사|매장|지점|본점|주문|예약|입금|결제|은행|계좌)(?![가-힣]))[가-힣]{2,4}))?';
+const ACC_HOLDER_AFTER_SRC =
+  '(?:[ \\t]+(?:\\((?:예금주[ \\t]*[:：]?[ \\t]*)?[가-힣]{2,4}\\)|예금주[ \\t]*[:：]?[ \\t]*[가-힣]{2,4}|(?!(?:[가-힣]{0,2}(?:하는|되는|있는|없는|같은|좋은)|계좌(?:번호)?|은행|입금|송금|이체|결제|선입금|선결제|선불|후불|착불|전액|전날(?:까지)?|전일|당일|익일|평일|주말|이번(?:주|달)?|다음(?:주|달)?|오늘|내일|모레|어제|오전|오후|현장|현금|무통장|예약금|보증금|계약금|위약금|잔금|수수료|부가세|별도|포함|제외|무료|유료|할인|취소|환불|변경|수령|픽업|배송|발송|방문|매장|출장|회사|행사|지점|본점|지사|본사|공장|창고|사무실|센터|문의|전화|연락처|휴대폰|핸드폰|담당자?|대표(?:자|이사)?|매니저|사업자|주문|예약|카드|확인|안내|완료|확정|필수|가능|불가|입니다|이에요|예요|으로|부터|까지|만원|천원)(?![가-힣]))(?![가-힣]{1,3}(?:까지|부터|에서|으로|에게|한테|처럼|보다|마다|밖에)(?![가-힣]))[김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구라민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부][가-힣]{1,3}(?=$|[^가-힣A-Za-z0-9])))?';
+const ACC_NUM_BODY_SRC =
+  `(\\d{2,6}${ACC_UNIT_GUARD_SRC}(?:(?:[ \\t]*-[ \\t]*|[ \\t]+)\\d{2,7}${ACC_UNIT_GUARD_SRC}){1,3}|\\d[\\d-]{7,15}\\d${ACC_UNIT_GUARD_SRC})(?:번(?!길|지|[가-힣]))?`;
+
+const BANK_ACC_FOLD_RE = new RegExp(
+  `(${BANK_CORE_SRC}(?:은행|뱅크)?(?:[ \\t]+계좌(?:번호)?)?)${ACC_HOLDER_BEFORE_SRC}[ \\t]*[:：]?[ \\t]*(?:\\r?\\n[ \\t]*)?${ACC_NUM_BODY_SRC}${ACC_HOLDER_AFTER_SRC}${ACC_UNIT_GUARD_SRC}`,
+  'g'
+);
+const LABELED_ACC_FOLD_RE = new RegExp(
+  `((?:입금\\s*계좌|정산\\s*계좌|계좌\\s*번호|계좌))(?:[ \\t]*[:：]?[ \\t]*${BANK_CORE_SRC}(?:은행|뱅크)?)?${ACC_HOLDER_BEFORE_SRC}[ \\t]*[:：]?[ \\t]*(?:\\r?\\n[ \\t]*)?${ACC_NUM_BODY_SRC}${ACC_HOLDER_AFTER_SRC}${ACC_UNIT_GUARD_SRC}`,
+  'g'
+);
+const PHONE_SEP_SRC = '(?:[ \\t]*[-.)][ \\t]*(?:\\r?\\n[ \\t]*)?|[ \\t]*\\r?\\n[ \\t]*|[ \\t]+)';
+const PHONE_MID_SRC =
+  `(?:[ \\t.-]*(?:\\r?\\n[ \\t]*)?\\(\\s*\\d{3,4}\\s*\\)[ \\t.-]*(?:\\r?\\n[ \\t]*)?|${PHONE_SEP_SRC}?\\d{3,4}${PHONE_SEP_SRC}?)`;
+const PHONE_FOLD_RE = new RegExp(
+  `(^|[^0-9+-])((?:\\+82|00[1-9]?82)${PHONE_SEP_SRC}?(?:\\(0\\)|0)?(?:1[016789]|2|[3-6]\\d|70|80|50\\d?)${PHONE_MID_SRC}\\d{4}|82(?:${PHONE_SEP_SRC}(?:\\(0\\)|0)?(?:1[016789]|2|[3-6]\\d|70|80|50\\d?)${PHONE_MID_SRC}\\d{4}|1[016789]\\d{7,8})|\\(?0(?:1[016789]|2|[3-6]\\d|70|80|50\\d?)\\)?${PHONE_MID_SRC}\\d{4}|1(?:5(?:22|33|44|66|77|88|99)|6(?:00|44|60|61|66|68|70|88)|8(?:00|11|33|55|66|77|99))${PHONE_SEP_SRC}?\\d{4}(?![ \\t]*(?:원|만원|천원|만|천|백|개|매|장|부|권|명|인분|인|건|세트|박스|상자|봉지|봉|병|팩|캔|컵|포|통|줄|묶음|송이|다발|바구니|조각|접시|그릇|마리|채|대|회|차|종|가지|벌|켤레|포인트|박|일|월|년|시(?:간)?|분|초|층|호|번|평|세|살|%|(?:cm|mm|km|m|kg|g|ml|l)(?![A-Za-z]))|[ \\t]+(?:사이|까지|정도|가량|이상|이하|미만|전후|내외)))(?!\\d|-\\d)`,
+  'g'
+);
+const GENERIC_ACC_FOLD_RE =
+  /(^|[^0-9.-]|[^0-9][.-])(\d{3,6}[ \t]*-[ \t]*\d{2,6}[ \t]*-[ \t]*\d{4,8}|\d{2,6}[ \t]*-[ \t]*\d{2,6}[ \t]*-[ \t]*\d{2,6}[ \t]*-[ \t]*\d{1,6})(?!\d|[.-]\d)/g;
+
+const ADDR_UNITS =
+  '분|초|시(?:간)?|일|개월|번(?!길|지)|개|건|원|만원|천원|만|천|백|명|인|인분|등|위|년|월|주|잔|판|배|%|퍼|도|가지|장|곳|세트|종|대|회|차|단계|살|세|탄|편|컷|벌|켤레|포인트|박스|상자|봉지|봉|병|팩|캔|컵|포|통|줄|묶음|송이|다발|바구니|조각|접시|그릇|마리|채|권|매|씩|kg|g|L|ml|cm|mm|km|m';
+const KR_SIGUNGU_ALT =
+  '강남구|강동구|강북구|강서구|관악구|광진구|구로구|금천구|노원구|도봉구|동대문구|동작구|마포구|서대문구|서초구|성동구|성북구|송파구|양천구|영등포구|용산구|은평구|종로구|중구|중랑구|금정구|남구|동구|동래구|부산진구|북구|사상구|사하구|서구|수영구|연제구|영도구|해운대구|달서구|수성구|계양구|남동구|미추홀구|부평구|연수구|광산구|대덕구|유성구|권선구|기흥구|단원구|덕양구|동남구|동안구|마산합포구|마산회원구|만안구|분당구|상당구|상록구|서북구|서원구|성산구|소사구|수정구|수지구|영통구|오정구|완산구|원미구|의창구|일산동구|일산서구|장안구|중원구|진해구|처인구|청원구|팔달구|흥덕구|덕진구|서울시|부산시|대구시|인천시|대전시|울산시|세종시|세종특별자치시|제주시|서귀포시|여주시|강릉시|거제시|경산시|경주시|계룡시|고양시|공주시|과천시|광명시|광양시|광주시|구리시|구미시|군산시|군포시|김제시|김천시|김포시|김해시|나주시|남양주시|남원시|논산시|당진시|동두천시|동해시|목포시|문경시|밀양시|보령시|부천시|사천시|삼척시|상주시|서산시|성남시|속초시|수원시|순천시|시흥시|아산시|안동시|안산시|안성시|안양시|양산시|양주시|여수시|영주시|영천시|오산시|용인시|원주시|의왕시|의정부시|이천시|익산시|전주시|정읍시|제천시|진주시|창원시|천안시|청주시|춘천시|충주시|태백시|통영시|파주시|평택시|포천시|포항시|하남시|화성시|가평군|강진군|강화군|거창군|고령군|고성군|고창군|고흥군|곡성군|괴산군|구례군|군위군|금산군|기장군|남해군|단양군|달성군|담양군|무안군|무주군|보성군|보은군|봉화군|부안군|부여군|산청군|서천군|성주군|순창군|신안군|양구군|양양군|양평군|여주군|연천군|영광군|영덕군|영동군|영암군|영양군|영월군|예산군|예천군|옹진군|완도군|완주군|울릉군|울주군|울진군|음성군|의령군|의성군|인제군|임실군|장성군|장수군|장흥군|정선군|증평군|진도군|진안군|진천군|창녕군|청도군|청송군|청양군|칠곡군|태안군|평창군|함안군|함양군|함평군|합천군|해남군|홍성군|홍천군|화순군|화천군|횡성군';
 const SIDO_SRC =
-  '(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|제주|충청?[남북]|전라?[남북]|경상?[남북])(?:특별자치시|특별자치도|특별시|광역시|시|도)?';
-const KNOWN_CITIES_SRC =
-  '(?:제주|서귀포|성남|수원|고양|용인|창원|청주|천안|전주|안산|남양주|안양|화성|평택|의정부|파주|시흥|김포|광명|군포|이천|양주|오산|구리|안성|포천|의왕|하남|여주|과천|춘천|원주|강릉|충주|제천|공주|보령|아산|서산|논산|당진|군산|익산|정읍|남원|김제|목포|여수|순천|나주|광양|포항|경주|김천|안동|구미|영주|영천|상주|문경|경산|진주|통영|사천|김해|밀양|거제|양산)시';
-const ROAD_ADDR_ADMIN_SRC = `(?:${SIDO_SRC}\\s+(?:(?:${KNOWN_CITIES_SRC}|[가-힣]{1,4}(?:군|구))\\s+){0,2}|(?:${KNOWN_CITIES_SRC}|[가-힣]{1,4}(?:군|구))\\s+)(?:[가-힣0-9]{1,6}(?:읍|면|동)\\s+)?`;
-const ROAD_ADDR_RE = new RegExp(
-  `(?:${ROAD_ADDR_ADMIN_SRC}[가-힣0-9]{1,12}(?:로|길)(?:(?:\\s*\\d+\\s*(?:번?길|번안길|길))?\\s*\\d+(?:-\\d+)?|\\s*\\d+\\s*(?:번?길|번안길|길)\\s*\\d+(?:-\\d+)?)|[가-힣0-9]{2,12}(?:로|길)(?:(?:\\s*\\d+\\s*(?:번?길|번안길|길))?\\s+\\d+(?:-\\d+)?|\\s*\\d+\\s*(?:번?길|번안길|길)\\s*\\d+(?:-\\d+)?))(?![\\d-]|,\\d|(?:\\s*(?:${ADDR_UNITS})))${ADDR_TAIL_SRC}`,
+  '(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|제주|충청?[남북]|전라?[남북]|경상?[남북]|충청?[남북]도|전라?[남북]도|경상?[남북]도)(?:특별자치시|특별자치도|특별시|광역시|시|도)?';
+const NON_ROAD_WORD_SRC =
+  '(?:추가로|따로|새로|별도로|이후로|앞으로|뒤로|바로|서로|스스로|무료로|유료로|택배로|배달로|전화로|문자로|카톡으로|메일로|카드로|현금으로|계좌로|선물로|기본으로|최소로|최대로|그대로|반대로|제대로|실제로|임시로|수시로|참고로)';
+const STREET_PAREN_NON_DONG =
+  '(?:[가-힣]{0,6}(?:냉동|해동|변동|작동|진동|분리|정리|처리|수리|관리|조리|격리)|[가-힣0-9]{0,6}(?:불가|추가|가능|특가|단가|원가|정가)|유동|이동|공동|자동|수동|가동|연동|합동|행동|대리|유리|고리|자리|거리|소리|머리|허리|필수|금지|요망|주의|확인|문의|연락|배달|배송|택배|방문|수령|포장|보관|제외|별도|무료|유료)';
+const STREET_PAREN_ITEM =
+  `(?:(?!${STREET_PAREN_NON_DONG}(?:[,)\\s]|$))(?:(?:제?[ \\t]*)?(?:\\d{1,4}|[A-Za-z]{1,2}|[가나다라마바사아자차카타파하])동|(?:지하[ \\t]*|B)?\\d{1,3}층|(?:[A-Za-z]?-?)?\\d{1,5}호|[가-힣]{1,8}\\d{1,2}가|[가-힣]{1,6}\\d{0,2}(?:동|리)(?:[ \\t]+\\d+(?:-\\d+)?(?:번지)?)?|[가-힣A-Za-z0-9]{1,20}(?:아파트|빌라|오피스텔|타워|빌딩|맨션|연립|주택|하우스|상가|센터|플라자|스퀘어|파크|캐슬|자이|푸르지오|래미안|힐스테이트|아이파크|더샵|롯데캐슬)))`;
+const STREET_PAREN_GROUP = `(?:,?(?:[ \\t]*\\r?\\n[ \\t]*|[ \\t]*)\\(\\s*${STREET_PAREN_ITEM}(?:(?:,[ \\t]*|[ \\t]*)${STREET_PAREN_ITEM})*\\s*\\))?`;
+const ADDR_NL_SEP = '(?:,?[ \\t]*\\r?\\n[ \\t]*|,?[ \\t]+)';
+const ADDR_OPT_SEP = '(?:,?[ \\t]*\\r?\\n[ \\t]*|,?[ \\t]*)';
+const STREET_ADDR_TAIL =
+  `${STREET_PAREN_GROUP}(?:${ADDR_NL_SEP}(?:[가-힣A-Za-z0-9]{1,20}(?:아파트|빌라|오피스텔|타워|빌딩|맨션|연립|주택|하우스|상가|센터|플라자|스퀘어|파크|캐슬|자이|푸르지오|래미안|힐스테이트|아이파크|더샵|롯데캐슬)|[가-힣A-Za-z0-9]{1,16}(?=[ \\t]+(?:[가-힣A-Za-z]{1,2}|\\d{1,4})동(?:[ \\t,0-9]|$)|,?[ \\t]+(?:\\d{1,3}층[ \\t]*)?\\d{1,5}호)))?${STREET_PAREN_GROUP}(?:${ADDR_NL_SEP}(?:제?[ \\t]*)?(?:[가-힣A-Za-z]{1,4}|\\d{1,4})동)?(?:${ADDR_OPT_SEP}(?:지하[ \\t]*|B)?\\d{1,3}층)?(?:${ADDR_OPT_SEP}(?:[A-Za-z]?-?)?\\d{1,5}호)?${STREET_PAREN_GROUP}`;
+const ADMIN_ROAD_ADDR_RE = new RegExp(
+  `(?:${SIDO_SRC}\\s+(?:[가-힣]{1,5}(?:시|군|구)\\s+){0,2}|(?:${KR_SIGUNGU_ALT})\\s+(?:[가-힣0-9]{1,6}(?:구|읍|면|동)\\s+)?)(?!${NON_ROAD_WORD_SRC}\\s)[가-힣0-9.]{1,12}(?:로|길)(?:\\s*\\d+\\s*(?:번길|번안길|안길|길)\\s*\\d+|\\s*\\d+(?:\\s*(?:번길|번안길|안길|길)\\s*\\d+)?)(?:-\\d+)?(?![\\d-]|,\\d|(?:${ADDR_UNITS})(?![가-힣A-Za-z]))${STREET_ADDR_TAIL}`,
+  'gu'
+);
+const BARE_ROAD_ADDR_RE = new RegExp(
+  `(?!${NON_ROAD_WORD_SRC}\\s)[가-힣0-9]{2,12}(?:로|길)(?:\\s*\\d+\\s*(?:번길|번안길|안길|길)\\s*\\d+|\\s+\\d+)(?:-\\d+)?(?![\\d-]|,\\d|(?:[ \\t]*(?:${ADDR_UNITS})(?![가-힣A-Za-z])))${STREET_ADDR_TAIL}`,
   'gu'
 );
 const JIBUN_ADDR_RE = new RegExp(
-  `(?:${SIDO_SRC}\\s+(?:${KNOWN_CITIES_SRC}|[가-힣]{1,5}(?:시|군|구))\\s+|(?:${KNOWN_CITIES_SRC}|[가-힣]{1,4}(?:구|군))\\s+)(?:[가-힣0-9]{1,8}(?:동|읍|면|리)|[가-힣]{1,6}\\d+가)\\s+\\d+(?:-\\d+)?(?:번지)?(?![\\d-]|,\\d|(?:\\s*(?:${ADDR_UNITS})))${ADDR_TAIL_SRC}`,
+  `(?:${SIDO_SRC}\\s+(?:[가-힣]{1,5}(?:시|군|구)\\s+)+|(?:${KR_SIGUNGU_ALT})\\s+)(?:[가-힣0-9]{1,8}(?:동|읍|면|리)|[가-힣]{1,6}\\d+가)\\s+\\d+(?:-\\d+)?(?:번지)?(?![\\d-]|,\\d|(?:${ADDR_UNITS})(?![가-힣A-Za-z]))${STREET_ADDR_TAIL}`,
+  'gu'
+);
+const LABELED_JIBUN_ADDR_RE = new RegExp(
+  `((?:픽업\\s*주소|배송지|수령지|받는\\s*곳|보낼\\s*곳|소재지|사업장|주소)[ \\t]*[:：][ \\t]*)(?:[가-힣0-9]{1,8}(?:동|읍|면|리)|[가-힣]{1,6}\\d+가)\\s+\\d+(?:-\\d+)?(?:번지)?(?![\\d-]|,\\d|(?:${ADDR_UNITS})(?![가-힣A-Za-z]))${STREET_ADDR_TAIL}`,
   'gu'
 );
 
 const PERSON_STOP =
-  /^(?:키워드|특징|가격|금액|품목|매장|가게|공방|식당|카페|고객층|기술|제품군|분야|연락처|성함|상품|상품권|메뉴|메뉴판|제품|서비스|이사|사례|기업|브랜드|고객|업종|사업|아이템|작품|모델|성과|지표|이미지|번호|전화|메일|주소|경력|약력|소개|인사|역할|직함|한명|한분|본인|자신|혼자|이력|포함|안내|문의|케이크|원두|김밥|김치|도시락|꽃다발|꽃바구니|상담|음식|디저트|쿠키|마카롱|타르트|베이글|샌드위치|샐러드|파스타|국밥|냉면|밀면|치킨|피자|떡볶이|반찬|한우|한과|한식|백반|전골|강정|송편|홍차|세트|코스|수업|클래스|패키지|촬영|시술|관리)$/;
-const COLON_PERSON_RE =
-  /((?:대표이사명?|대표자명?|공동대표명?|창업자명?|대표명|대표|사장님?|원장님?|성명|담당자명?|담당|예금주명?|예금주|입금자명?|수취인)[ \t]*[:：][ \t]*)([가-힣]{2,5})(?=$|[\s,/)])/g;
-const ROLE_PERSON_RE =
-  /((?:대표이사명?|대표자명?|공동대표명?|창업자명?|창업자|대표명|담당자명?|담당자|예금주명?|예금주|입금자명?|수취인|사장|성명)[ \t]+)([가-힣]{2,4})(?=$|[\s,/)])/g;
-const BARE_REP_PERSON_RE =
-  /((?:^|[\s,/(])대표[ \t]+)([김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구라민진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용][가-힣]{1,3})(?=$|[\s,/)])/g;
+  /^(?:키워드|특징|가격|금액|품목|매장|가게|공방|식당|카페|고객층|기술|제품군|분야|연락처|성함|상품|상품권|메뉴|메뉴판|제품|서비스|이사|사례|기업|브랜드|고객|업종|사업|아이템|작품|모델|성과|지표|이미지|번호|전화|메일|주소|경력|약력|소개|인사|역할|직함|한명|한분|본인|자신|혼자|이력|포함|변경|확인|부재|불일치|일치|서명|사정|이름|요청|직접|대리|동반|방문|입장|수령|픽업|배송|재배송|발송|입금|송금|결제|취소|환불|교환|반품|예약|주문|접수|신청|등록|지정|선택|동의|필수|불가|가능|금지|제한|원칙|기준|전용|우선|한정|제외|명의|정보|내역|문의|상담|안내|연락|전원|일동|미만|이상|이하|초과|이내|외|외에|외에는|없음|미정|별도|동일|누락|오류|착오|지연|변심|과실|귀책|부담|책임|신분증|신분|실명|한글|영문|현장|사전|사후|당일|전일|전날|익일|평일|주말|연중|오전|오후|야간|새벽|미입금|미결제|미수령|미방문|미확인|선입금|선결제|선불|후불|착불|완납|전액|잔금|예약금|보증금|계약금|위약금|수수료|배송비|배달비|택배비|출장비|추가금|현금|카드|무통장|영수증|세금계산서|현금영수증|지참|제시|작성|기재|입력|표기|자동|즉시|추가|기본|일반|개인|법인|단체|학생|성인|보호자|동반자|대리인|원장|원장님|사장|사장님|선생님|실장님|디자이너|직강|추천|특선|선물|답례품|스티커|볼펜|수건|족발|돈까스|순대국|떡케이크|수제청|필라테스|커트|컷|염색|펌|레슨|케이크|원두|김밥|김치|도시락|꽃다발|꽃바구니|음식|디저트|쿠키|마카롱|타르트|베이글|샌드위치|샐러드|파스타|국밥|냉면|밀면|치킨|피자|떡볶이|반찬|한우|한과|한식|백반|전골|강정|송편|홍차|세트|코스|수업|클래스|패키지|촬영|시술)$/;
+const FIRM_STOP =
+  /^(?:주민등록번호|주민번호|외국인등록번호|외국인번호|설립|전환|형태|법인|입니다|이며|이고|예정|등기|등록|사업계획서|계획서|제안서|보고서|소개서|문서|대표|대표이사|대표자|담당자|창업자|임원|직원|팀장|개요|소개|현황|전략|계획|내용|목차|요약|당사|본사|자사|귀사|우리|확보|발굴|관리|유치|만족|확대|목록|계약|정보|대상|명단|후보)$/;
+const KR_SURNAME_HEAD_RE =
+  /^[김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구라민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부]/u;
+const PERSON_TOKEN_SRC =
+  '(?:(?:[가-힣]{2,10}|[A-Z][A-Za-z]+(?:[ \\t]+[A-Z][A-Za-z]+){1,2})(?:\\([^()]{1,12}\\))?(?![ \\t]*[:：]))';
+const PERSON_SEP_SRC = '(?:[ \\t]*(?:[,，\\/\\u00b7\\u30fb\\u318d\\u119e][ \\t]*|(?:및|와|과)[ \\t]+))';
+const ROLE_CHAIN_PERSON_RE = new RegExp(
+  `((?:대표원장님?|원장님?|사장님?|담당)[ \\t]*[:：][ \\t]*|(?:대표이사명?|대표자명?|공동대표명?|창업자명?|창업자|대표명|대표|성명|담당자명?|예약자명?|입금자명?|예금주명?|수령인명?|주문자명?|수취인)(?:[ \\t]*[:：][ \\t]*|[ \\t]+))(${PERSON_TOKEN_SRC}(?:${PERSON_SEP_SRC}${PERSON_TOKEN_SRC})*)(?=$|[\\s,/.)\\]])`,
+  'gu'
+);
+const COLON_FIRM_RE =
+  /((?:회사명|기업명|상호명|업체명|법인명|고객사|거래처|협력사|납품처|상호)[ \t]*[:：][ \t]*)((?:주식회사|유한회사|㈜|\(주\))?[ \t]*[가-힣A-Za-z0-9&]{2,24}(?:[ \t]+[A-Za-z&][A-Za-z0-9&]{0,15}){0,4})/gu;
+const CORP_PREFIX_RE =
+  /(^|[^가-힣A-Za-z0-9])((?:주식회사|유한회사|합자회사|사단법인|재단법인|㈜|\(주\)|\(유\))[ \t]*[가-힣A-Za-z0-9&]{2,20}(?:[ \t]+[A-Za-z&][A-Za-z0-9&]{0,15}){0,3})/gu;
+const CORP_SUFFIX_RE =
+  /(^|[^가-힣A-Za-z0-9])((?!(?:당일|익일|전일|평일|주말|무료|유료|별도|추가|기본|현장|방문|매장|택배|배송|배달|수령|픽업|예약|주문|결제|입금|송금|환불|취소|변경|가능|불가|안내|문의)\s)[가-힣A-Za-z0-9&]{2,20}[ \t]*(?:㈜|\(주\)|\(유\)|주식회사|유한회사))/gu;
 const MARK_LABEL_CLEAN_RE = new RegExp(
-  `(?:(?:택배비|배송비|예약금)\\s*입금|배송\\s*문의|픽업\\s*주소|전화(?:번호)?|연락처|문의|담당자명?|담당자?|성명|대표이사명?|대표자명?|공동대표명?|창업자명?|대표명|대표자?|사장님?|예금주명?|예금주|계좌(?:번호)?|입금\\s*계좌|입금|사업자(?:등록)?번호|배송지|수령지|주소|위치)?[ \\t]*[:：-]?[ \\t]*${REMOVED_MARK}+`,
+  `(?:(?:택배비|배송비|예약금)\\s*입금|배송\\s*문의|픽업\\s*주소|신원\\s*메모|신원|아멕스|카드(?:번호)?|주민(?:등록)?번호|외국인(?:등록)?번호|전화(?:번호)?|연락처|휴대폰|핸드폰|팩스|이메일|메일|문의|상담|담당자명?|담당자?|성명|예약자명?|입금자명?|예금주명?|수령인명?|주문자명?|대표이사명?|대표자명?|공동대표명?|창업자명?|대표명|대표자?|대표원장님?|원장님?|사장님?|회사명|기업명|상호명|업체명|법인명|고객사|거래처|협력사|납품처|계좌(?:번호)?|입금\\s*계좌|정산\\s*계좌|입금은?|사업자(?:등록)?번호|배송지|수령지|받는\\s*곳|보낼\\s*곳|소재지|주소|위치)?[ \\t]*[:：-]?[ \\t]*${REMOVED_MARK}+(?:[ \\t]*(?:[,，\\/]|및|와|과)[ \\t]*${REMOVED_MARK}+)*`,
   'gu'
 );
 const TRAILING_EMPTY_COLON_RE =
-  /(?:^|[\s,/])(?:전화(?:번호)?|연락처|문의|담당자?|성명|예금주|계좌(?:번호)?|입금\s*계좌|사업자(?:등록)?번호|배송지|수령지|주소|위치)\s*[:：]\s*(?=[,/\n]|$)/gu;
+  /(?:^|[\s,/])(?:(?:전화(?:번호)?|연락처|휴대폰|핸드폰|팩스|이메일|메일|문의|상담|담당자?명?|성명|예약자명?|입금자명?|예금주명?|수령인명?|주문자명?|회사명|기업명|상호명|업체명|법인명|고객사|거래처|협력사|납품처|계좌(?:번호)?|입금\s*계좌|정산\s*계좌|카드(?:번호)?|주민(?:등록)?번호|외국인(?:등록)?번호|사업자(?:등록)?번호|배송지|수령지|받는\s*곳|보낼\s*곳|소재지|주소|위치)\s*[:：]\s*|(?:계좌번호|입금계좌|정산계좌|카드번호|주민(?:등록)?번호|외국인(?:등록)?번호|사업자(?:등록)?번호)\s*)(?=[,/\n]|$)/gu;
+
+const K256_HOST = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+function sha256HexSync(str) {
+  const bytes = new TextEncoder().encode(String(str));
+  const len = bytes.length;
+  const padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
+  padded.set(bytes);
+  padded[len] = 0x80;
+  const view = new DataView(padded.buffer);
+  const bits = len * 8;
+  view.setUint32(padded.length - 8, Math.floor(bits / 0x100000000));
+  view.setUint32(padded.length - 4, bits >>> 0);
+  const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+  const W = new Uint32Array(64);
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < padded.length; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = view.getUint32(off + i * 4);
+    for (let j = 16; j < 64; j++) {
+      const s0 = rotr(W[j - 15], 7) ^ rotr(W[j - 15], 18) ^ (W[j - 15] >>> 3);
+      const s1 = rotr(W[j - 2], 17) ^ rotr(W[j - 2], 19) ^ (W[j - 2] >>> 10);
+      W[j] = (W[j - 16] + s0 + W[j - 7] + s1) >>> 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let t = 0; t < 64; t++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K256_HOST[t] + W[t]) >>> 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  let hex = '';
+  for (let k = 0; k < 8; k++) hex += H[k].toString(16).padStart(8, '0');
+  return hex;
+}
+
+function stripRawNul(text) {
+  return String(text ?? '').replace(/\u0000/g, '');
+}
+
+function foldPii(str) {
+  const raw = stripRawNul(str);
+  let out = '';
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c >= 0xff01 && c <= 0xff5e) out += String.fromCharCode(c - 0xfee0);
+    else if (c === 0x3000 || c === 0x00a0) out += ' ';
+    else if ((c >= 0x2010 && c <= 0x2015) || c === 0x2212) out += '-';
+    else out += raw.charAt(i);
+  }
+  return out;
+}
+
+function normalizePii(str) {
+  return stripRawNul(str)
+    .normalize('NFKC')
+    .replace(/[\u2010-\u2015\u2212]/g, '-');
+}
+
+function isLuhnValid(digits) {
+  if (digits.length < 14 || digits.length > 16 || /^(\d)\1+$/.test(digits)) return false;
+  let sum = 0;
+  let alt = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let n = digits.charCodeAt(i) - 48;
+    if (n < 0 || n > 9) return false;
+    if (alt) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    alt = !alt;
+  }
+  return sum % 10 === 0;
+}
+
+function isCardBin(digits) {
+  if (digits.length === 15) return /^3[47]\d{13}$/.test(digits);
+  if (digits.length === 14) return /^3(?:0[0-5]|[689]\d)\d{11}$/.test(digits);
+  if (digits.length === 16) {
+    return /^(?:4\d{3}|5[1-5]\d{2}|2(?:22[1-9]|2[3-9]\d|[3-6]\d{2}|7[01]\d|720)|3(?:5(?:2[89]|[3-8]\d)|0[0-5]\d|[689]\d{2})|6(?:011|2\d{2}|4[4-9]\d|5\d{2})|94\d{2})\d{12}$/.test(
+      digits
+    );
+  }
+  return false;
+}
+
+function findSensitiveSpans(folded) {
+  const spans = [];
+  if (!folded) return spans;
+  RRN_LABEL_SCAN_RE.lastIndex = 0;
+  let m;
+  while ((m = RRN_LABEL_SCAN_RE.exec(folded)) !== null) {
+    spans.push([m.index, m.index + m[0].length]);
+  }
+  RRN_SCAN_RE.lastIndex = 0;
+  while ((m = RRN_SCAN_RE.exec(folded)) !== null) {
+    const start = m.index + (m[0].length - m[1].length);
+    spans.push([start, m.index + m[0].length]);
+  }
+  const tokens = [];
+  const tokRe = /\d+/g;
+  while ((m = tokRe.exec(folded)) !== null) {
+    tokens.push({ start: m.index, end: m.index + m[0].length, text: m[0] });
+  }
+  for (let i = 0; i < tokens.length; i++) {
+    let digits = '';
+    const lens = [];
+    let prevEnd = tokens[i].start;
+    for (let j = i; j < tokens.length; j++) {
+      if (j > i) {
+        const sep = folded.slice(prevEnd, tokens[j].start);
+        if (!/^(?:[ \t]*[-.][ \t]*|[ \t]+)$/.test(sep)) break;
+      }
+      digits += tokens[j].text;
+      lens.push(tokens[j].text.length);
+      prevEnd = tokens[j].end;
+      if (digits.length > 16) break;
+      if (digits.length >= 14 && digits.length <= 16) {
+        const shape = lens.join('-');
+        const prevAdj = i > 0 && /^[ \t]*[-.][ \t]*$/.test(folded.slice(tokens[i - 1].end, tokens[i].start));
+        const nextAdj = j + 1 < tokens.length && /^[ \t]*[-.][ \t]*$/.test(folded.slice(tokens[j].end, tokens[j + 1].start));
+        let ok = false;
+        if (!prevAdj && !nextAdj && !/^(?:19|20)\d{2}/.test(digits) && (shape === '4-4-4-4' || shape === '4-6-5' || shape === '4-6-4')) {
+          ok = isCardBin(digits) || isLuhnValid(digits);
+        } else {
+          ok = isCardBin(digits) && isLuhnValid(digits);
+        }
+        if (ok) spans.push([tokens[i].start, tokens[j].end]);
+      }
+    }
+  }
+  if (spans.length <= 1) return spans;
+  spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const merged = [spans[0].slice()];
+  for (let k = 1; k < spans.length; k++) {
+    const cur = spans[k];
+    const top = merged[merged.length - 1];
+    if (cur[0] <= top[1]) top[1] = Math.max(top[1], cur[1]);
+    else merged.push(cur.slice());
+  }
+  return merged;
+}
+
+function replaceSensitiveSpans(src, rep) {
+  const spans = findSensitiveSpans(foldPii(src));
+  if (!spans.length) return src;
+  let out = '';
+  let last = 0;
+  for (let i = 0; i < spans.length; i++) {
+    out += src.slice(last, spans[i][0]) + rep;
+    last = spans[i][1];
+  }
+  return out + src.slice(last);
+}
+
+export function hasSensitiveIdOrCard(raw) {
+  for (const s of [foldPii(raw), normalizePii(raw)]) {
+    if (s && findSensitiveSpans(s).length > 0) return true;
+  }
+  return false;
+}
+
+function replaceViaFold(src, re, fn) {
+  const f = foldPii(src);
+  let res = '';
+  let last = 0;
+  re.lastIndex = 0;
+  let m;
+  while ((m = re.exec(f)) !== null) {
+    const rep = typeof fn === 'function' ? fn(...m, m.index, f) : fn;
+    if (rep === m[0]) continue;
+    if (typeof fn !== 'function' && rep.indexOf('$1') === 0 && m.length > 1) {
+      res += src.slice(last, m.index + m[1].length) + rep.slice(2);
+    } else if (typeof fn === 'function' && m.length > 1 && rep.indexOf(m[1]) === 0) {
+      res += src.slice(last, m.index + m[1].length) + rep.slice(m[1].length);
+    } else {
+      res += src.slice(last, m.index) + rep;
+    }
+    last = m.index + m[0].length;
+  }
+  return last ? res + src.slice(last) : src;
+}
+
+function isPersonStop(word) {
+  if (!word) return true;
+  if (PERSON_STOP.test(word)) return true;
+  return word.length >= 3 && /(?:시|중|전|후)$/u.test(word) && PERSON_STOP.test(word.slice(0, -1));
+}
 
 function cleanProse(text) {
-  return String(text ?? '')
+  return stripRawNul(text)
     .normalize('NFC')
     .replace(/\r\n?/g, '\n')
     .replace(MIDDOT_RE, ', ')
@@ -108,33 +370,91 @@ function cleanProse(text) {
     .trim();
 }
 
-/** 공개 확인 링크와 답장 카드에 개인 연락처, 계좌, 신원번호, 도로명 주소가 실리지 않게 걷어 낸다. */
+/** 공개 확인 링크와 답장 카드에 개인 연락처, 계좌, 신원번호, 카드번호, 도로명 주소, 거래처명이 실리지 않게 걷어 낸다. */
 export function sanitizePublicTerms(raw, maxLen = 180) {
-  const source = String(raw ?? '').trim();
+  const source = stripRawNul(raw).trim();
   if (!source) return '';
-  const safeLines = source
-    .replace(/\r\n?/g, '\n')
-    .split('\n')
-    .filter((line) => !RRN_OR_CARD_RE.test(line));
-  if (!safeLines.length) return '';
 
-  let out = safeLines.join('\n');
-  out = out.replace(ROAD_ADDR_RE, REMOVED_MARK);
+  let out = source.replace(/\r\n?/g, '\n');
+  out = out.replace(EMBEDDED_PAYLOAD_LINK_RE, REMOVED_MARK);
+  out = replaceSensitiveSpans(out, REMOVED_MARK);
+  out = out.replace(ADMIN_ROAD_ADDR_RE, REMOVED_MARK);
+  out = out.replace(BARE_ROAD_ADDR_RE, REMOVED_MARK);
   out = out.replace(JIBUN_ADDR_RE, REMOVED_MARK);
-  out = out.replace(EMAIL_RE, REMOVED_MARK);
-  out = out.replace(BIZNO_HYPHEN_RE, `$1${REMOVED_MARK}`);
-  out = out.replace(BIZNO_LABELED_RE, REMOVED_MARK);
-  out = out.replace(LABELED_ACC_RE, REMOVED_MARK);
-  out = out.replace(BANK_ACC_RE, REMOVED_MARK);
-  out = out.replace(PHONE_RE, `$1${REMOVED_MARK}`);
-  out = out.replace(GENERIC_ACC_RE, `$1${REMOVED_MARK}`);
-  out = out.replace(COLON_PERSON_RE, (full, _pre, person) => (PERSON_STOP.test(person) ? full : REMOVED_MARK));
-  out = out.replace(ROLE_PERSON_RE, (full, _pre, person) => (PERSON_STOP.test(person) ? full : REMOVED_MARK));
-  out = out.replace(BARE_REP_PERSON_RE, (full, pre, person) => {
-    if (PERSON_STOP.test(person)) return full;
-    const leadChar = /^[\s,/(]/.test(pre) ? pre[0] : '';
-    return `${leadChar}${REMOVED_MARK}`;
+  out = out.replace(LABELED_JIBUN_ADDR_RE, `$1${REMOVED_MARK}`);
+  out = replaceViaFold(out, EMAIL_RE, REMOVED_MARK);
+  out = replaceViaFold(out, BIZNO_DELIM_RE, `$1${REMOVED_MARK}`);
+  out = replaceViaFold(out, BIZNO_LABELED_RE, REMOVED_MARK);
+  out = replaceViaFold(out, LABELED_ACC_FOLD_RE, (full, _pre, numPart) => {
+    const digits = String(numPart || '').replace(/\D/g, '');
+    return digits.length >= 9 && digits.length <= 16 ? REMOVED_MARK : full;
   });
+  out = replaceViaFold(out, BANK_ACC_FOLD_RE, (full, _pre, numPart) => {
+    const compact = String(numPart || '').replace(/\s+/g, '');
+    const digits = compact.replace(/\D/g, '');
+    if (digits.length < 9 || digits.length > 16) return full;
+    if (/^(?:19|20)\d{2}-(?:0?[1-9]|1[0-2])-/.test(compact)) return full;
+    return REMOVED_MARK;
+  });
+  out = replaceViaFold(out, PHONE_FOLD_RE, (full, lead, ph, off, whole) => {
+    const t = String(ph || '').trim();
+    const before = String(whole || '').slice(Math.max(0, off - 18), off + lead.length);
+    const hasContactLabel = /(?:전화(?:번호)?|연락처|휴대폰|핸드폰|문의|상담|고객센터|대표번호|콜센터|팩스|ARS)\s*[:：-]?\s*$/i.test(before);
+    if (/^1[568]\d{6}$/.test(t) && !hasContactLabel) return full;
+    if (/^(?:1600|1800)\D+(?:1[6-9]|2\d)(?:00|30)$/.test(t) && !hasContactLabel) return full;
+    return `${lead}${REMOVED_MARK}`;
+  });
+  out = replaceViaFold(out, GENERIC_ACC_FOLD_RE, (full, lead, cand, off, whole) => {
+    const compact = cand.replace(/\s+/g, '');
+    const dLen = compact.replace(/\D/g, '').length;
+    if (dLen < 10 || dLen > 14) return full;
+    if (/^(?:19|20)\d{2}-/.test(compact)) return full;
+    if (/^\d{2}(?:(?:0[13578]|1[02])(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)(?:0[1-9]|[12]\d|30)|02(?:0[1-9]|1\d|2\d))-\d{2}-\d{3,4}$/.test(compact)) {
+      return full;
+    }
+    const before = String(whole || '').slice(Math.max(0, off - 20), off + lead.length);
+    if (/(?:주문|예약|접수|고객|회원|상품|품목|운송장|송장|등기|승인|인증|일련|모델|시리얼|바코드|관리|문서|청구|영수증)[ \t]*(?:번호|코드|No\.?|#)?[ \t]*[:：#-]?[ \t]*$/i.test(before)) {
+      return full;
+    }
+    return `${lead}${REMOVED_MARK}`;
+  });
+  out = out.replace(ROLE_CHAIN_PERSON_RE, (full, pre, chain) => {
+    const hasColon = /[:：]/.test(pre);
+    const roleTrim = pre.trim();
+    const stepRe = new RegExp(`^(${PERSON_TOKEN_SRC})((?:${PERSON_SEP_SRC}${PERSON_TOKEN_SRC})*)$`, 'u');
+    const headMatch = stepRe.exec(String(chain || ''));
+    if (!headMatch) return full;
+    const firstRaw = headMatch[1];
+    const firstNoParen = firstRaw.replace(/\([^()]*\)$/, '');
+    const firstStem = firstNoParen.replace(/(?:님|씨)?(?:은|는|이|가|의|와|과|을|를|도|에게|에서|에|께|(?:으로|로)만?|랑|까지|부터|만)?$/u, '');
+    if (!firstStem || isPersonStop(firstNoParen) || isPersonStop(firstStem)) return full;
+    if (!hasColon && /^(?:대표|예약자|입금자|예금주|수령인|주문자)$/u.test(roleTrim)) {
+      if (
+        !/(?:님|씨)$/u.test(firstNoParen) &&
+        (firstStem.length < 2 || firstStem.length > 3 || /(?:으로|로)만?$/u.test(firstNoParen) || !KR_SURNAME_HEAD_RE.test(firstStem))
+      ) {
+        return full;
+      }
+    }
+    let rest = headMatch[2] || '';
+    const nextPairRe = new RegExp(`^(${PERSON_SEP_SRC})(${PERSON_TOKEN_SRC})([\\s\\S]*)$`, 'u');
+    while (rest) {
+      const nm = nextPairRe.exec(rest);
+      if (!nm) break;
+      const candNoParen = nm[2].replace(/\([^()]*\)$/, '');
+      const candStem = candNoParen.replace(/(?:님|씨)?(?:은|는|이|가|의|와|과|을|를|도|에게|에서|에|께|(?:으로|로)만?|랑|까지|부터|만)?$/u, '');
+      if (!candStem || isPersonStop(candNoParen) || isPersonStop(candStem)) break;
+      rest = nm[3] || '';
+    }
+    return `${REMOVED_MARK}${rest}`;
+  });
+  out = out.replace(COLON_FIRM_RE, (full, _pre, firm) => {
+    const bare = String(firm || '').replace(/^(?:주식회사|유한회사|㈜|\(주\))[ \t]*/u, '').trim();
+    return !bare || FIRM_STOP.test(bare) ? full : REMOVED_MARK;
+  });
+  out = out.replace(CORP_PREFIX_RE, `$1${REMOVED_MARK}`);
+  out = out.replace(CORP_SUFFIX_RE, `$1${REMOVED_MARK}`);
+  out = replaceSensitiveSpans(out, REMOVED_MARK);
 
   out = out.replace(/\(\s*\uE001+\s*\)|\[\s*\uE001+\s*\]/g, REMOVED_MARK);
   out = out.replace(MARK_LABEL_CLEAN_RE, ' ');
@@ -146,10 +466,11 @@ export function sanitizePublicTerms(raw, maxLen = 180) {
       .replace(TRAILING_EMPTY_COLON_RE, ' ')
   )
     .split('\n')
-    .map((line) => line.replace(/^[,/\s]+|[,/\s]+$/g, '').trim())
+    .map((line) => line.replace(TRAILING_EMPTY_COLON_RE, '').replace(/^[,/\s]+|[,/\s]+$/g, '').trim())
     .filter(Boolean)
     .join('\n');
 
+  if (!cleaned || hasSensitiveIdOrCard(cleaned)) return '';
   if (cleaned.length <= maxLen) return cleaned;
   const sliced = cleaned.slice(0, maxLen);
   const cut = Math.max(sliced.lastIndexOf('\n'), sliced.lastIndexOf(', '), sliced.lastIndexOf(' '));
@@ -165,6 +486,46 @@ function sanitizeShopName(raw) {
     .replace(/\(\s*\)|\[\s*\]/g, '')
     .replace(/^[,/\s:：-]+|[,/\s:：-]+$/g, '')
     .trim();
+}
+
+function legacySanitizeShopName(raw) {
+  const base = String(raw ?? '').replace(SHOP_LABEL_PREFIX, '').trim();
+  if (!base) return '';
+  if (/^대표\s+[가-힣]{1,6}$/u.test(base)) return cleanProse(base);
+  let out = base;
+  out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g, REMOVED_MARK);
+  out = out.replace(/(^|[^0-9-])(\d{3}-\d{2}-\d{5})(?=$|[^0-9-])/g, `$1${REMOVED_MARK}`);
+  out = out.replace(/((?:사업자등록번호|사업자번호)[ \t]*[:：]?[ \t]*)(\d{10})(?=$|[^0-9])/g, REMOVED_MARK);
+  out = out.replace(/(^|[^0-9+-])(\+82[-\s.)]*(?:0?1[016789]|0?2|0?[3-6]\d|0?70)[-\s.)]*\d{3,4}[-\s.]*\d{4}|\(?0(?:1[016789]|2|[3-6]\d|70|50\d?)\)?[-\s.)]*\d{3,4}[-\s.]*\d{4}|1(?:5(?:22|44|66|77|88|99)|6(?:44|61|66|68|70|88)|8(?:11|33|55|66|77|99))[-\s.]?\d{4})(?=$|[^0-9원만천백-])/g, `$1${REMOVED_MARK}`);
+  out = out.replace(/(^|[^0-9-])(\d{3,6}-\d{2,6}-\d{4,8}|\d{2,6}-\d{2,6}-\d{2,6}-\d{2,6})(?=$|[^0-9-])/g, `$1${REMOVED_MARK}`);
+  out = out.replace(/((?:대표이사명?|대표자명?|공동대표명?|창업자명?|대표명|대표|사장님?|원장님?|성명|담당자명?|담당|예금주명?|예금주|입금자명?|수취인)[ \t]*[:：][ \t]*)([가-힣]{2,5})(?=$|[\s,/)])/g, REMOVED_MARK);
+  out = out.replace(/\(\s*\uE001+\s*\)|\[\s*\uE001+\s*\]/g, REMOVED_MARK);
+  out = out.replace(/(?:문의|전화(?:번호)?|연락처|대표|사업자(?:등록)?번호|계좌)?[ \t]*[:：-]?[ \t]*\uE001+/gu, ' ');
+  out = cleanProse(out.replace(/\(\s*\)|\[\s*\]/g, ''))
+    .replace(SHOP_LABEL_PREFIX, '')
+    .replace(/\(\s*\)|\[\s*\]/g, '')
+    .replace(/^[,/\s:：-]+|[,/\s:：-]+$/g, '')
+    .trim();
+  return out || '우리 가게';
+}
+
+function computeStoreIdentity(rawName, finalShopName) {
+  const defaultKey = sha256HexSync('우리 가게').slice(0, 12);
+  const trimmed = stripRawNul(rawName).replace(SHOP_LABEL_PREFIX, '').trim();
+  const isGenericFallback = finalShopName === '우리 가게' && trimmed && trimmed !== '우리 가게';
+  const primaryKey = isGenericFallback
+    ? sha256HexSync(cleanProse(trimmed) || trimmed).slice(0, 12)
+    : sha256HexSync(finalShopName).slice(0, 12);
+  const candidates = new Set();
+  if (trimmed) {
+    for (const cand of [finalShopName, legacySanitizeShopName(trimmed), cleanProse(trimmed), trimmed]) {
+      if (!cand) continue;
+      if (isGenericFallback && cand === '우리 가게') continue;
+      const k = sha256HexSync(cand).slice(0, 12);
+      if (k !== primaryKey && !(isGenericFallback && k === defaultKey)) candidates.add(k);
+    }
+  }
+  return { storeKey: primaryKey, legacyStoreKeys: [...candidates].slice(0, 5) };
 }
 
 export function parseWonAmount(raw) {
@@ -212,10 +573,17 @@ function cleanItemLabel(raw) {
     .replace(/\s*[:：=~-]+\s*$/u, '')
     .replace(/\(\s*(?:기본|대표|추천)?\s*\)$/u, '')
     .trim();
-  if (/^(?:가격|값|금액|메뉴|상품|품목|대표\s*가격|기본\s*가격)\s*[:：-]\s*/u.test(label)) {
-    label = label.replace(/^(?:가격|값|금액|메뉴|상품|품목|대표\s*가격|기본\s*가격)\s*[:：-]\s*/u, '').trim();
+  if (/^(?:가격|값|금액|메뉴|상품|품목|대표\s*가격|기본\s*가격|문의|상담|담당자?|연락처|전화)\s*[:：-]\s*/u.test(label)) {
+    label = label.replace(/^(?:가격|값|금액|메뉴|상품|품목|대표\s*가격|기본\s*가격|문의|상담|담당자?|연락처|전화)\s*[:：-]\s*/u, '').trim();
   }
   return [...label].slice(0, 36).join('').trim();
+}
+
+function isNonProductRuleItem(item) {
+  if (!item) return true;
+  if (PURE_FEE_ITEM_RE.test(item)) return true;
+  if (PRODUCT_INCLUDE_HINT_RE.test(item)) return false;
+  return NON_PRODUCT_RULE_ITEM_RE.test(item);
 }
 
 function parsePricePairsFromLine(line) {
@@ -226,7 +594,8 @@ function parsePricePairsFromLine(line) {
     .map((part) => part.trim())
     .filter(Boolean);
 
-  const feeParenRe = /\((?:[^)]*(?:배송비|배달비|택배비|퀵비|출장비|주차\s*요금|주차비|포장비|예약금|보증금|선입금|계약금|선금|부가세|VAT)[^)]*)\)/giu;
+  const feeParenRe =
+    /\((?:[^)]*(?:배송비|배달비|택배비|퀵비|출장비|주차\s*요금|주차비|포장비|예약금|보증금|선입금|계약금|선금|부가세|VAT|할인|수수료|최소\s*주문)[^)]*)\)/giu;
   const combinedRe = new RegExp(`(${PRICE_RANGE_SRC})|(${PRICE_TOKEN_SRC})(${START_SUFFIX_SRC})?`, 'gu');
 
   for (const rawSeg of segments) {
@@ -239,14 +608,20 @@ function parsePricePairsFromLine(line) {
       const m = matches[mi];
       const head = seg.slice(cursor, m.index).trim();
       const nextIndex = mi + 1 < matches.length ? matches[mi + 1].index : seg.length;
-      const tailNote = seg.slice(m.index + m[0].length, nextIndex).trim();
+      const rawTail = seg.slice(m.index + m[0].length, nextIndex);
+      const tailNote = rawTail.trim();
       cursor = m.index + m[0].length;
 
       if (UNSURE_CLAUSE_RE.test(head)) continue;
+      const postFeeMatch = /^\s*(?:할인|수수료|감면|차감|공제|적립|페이백|캐시백)(?:액|금|비)?(?=$|[\s,/;.)])/u.exec(rawTail);
+      if (postFeeMatch && !/^\s*할인\s*(?:세트|패키지|구성|특선|메뉴|상품|코스)(?=$|[\s,/;.)])/u.test(rawTail)) {
+        cursor += postFeeMatch[0].length;
+        continue;
+      }
 
       const item = cleanItemLabel(head.replace(/\([^)]*\)/g, ' '));
-      if (!item || /^\d+$/.test(item) || /^(?:총|합계|최소|최대|약|평균)$/u.test(item)) continue;
-      if (PURE_FEE_ITEM_RE.test(item)) continue;
+      if (!item || /^\d+$/.test(item) || /^(?:총|합계|최소|최대|약|평균|잔금|잔액|수수료|할인|입금|계좌|결제|송금|이체)$/u.test(item)) continue;
+      if (isNonProductRuleItem(item)) continue;
 
       const isRange = Boolean(m[1]);
       const parsedWon = isRange ? 0 : parseWonAmount(m[2]);
@@ -276,7 +651,7 @@ export function extractPriceCatalog(sheet) {
   const seen = new Map();
   for (const { item, price, startPrice = 0 } of candidates) {
     const cleanItem = sanitizePublicTerms(item, 36);
-    if (!cleanItem || PURE_FEE_ITEM_RE.test(cleanItem)) continue;
+    if (!cleanItem || isNonProductRuleItem(cleanItem)) continue;
     const key = cleanItem.replace(/\s+/g, '').toLowerCase();
     if (!seen.has(key)) {
       seen.set(key, {
@@ -295,7 +670,7 @@ export function extractPriceCatalog(sheet) {
     const names = sure.goods
       .split(/\n|,(?!\d{3}(?!\d))|\//u)
       .map((v) => sanitizePublicTerms(cleanItemLabel(v), 36))
-      .filter((v) => v.length >= 2 && v.length <= 36 && !PURE_FEE_ITEM_RE.test(v));
+      .filter((v) => v.length >= 2 && v.length <= 36 && !isNonProductRuleItem(v));
     for (const name of names.slice(0, 6)) {
       const key = name.replace(/\s+/g, '').toLowerCase();
       if (!seen.has(key)) {
@@ -485,6 +860,7 @@ function stripDepositPhraseFromClause(clause) {
   after = after.replace(/^\s*(?:및|그리고|뒤|후)\s+(?=\S)/u, ' ');
   let joined = cleanProse(`${before} ${after}`).replace(/^[,/\s]+|[,/\s]+$/g, '').trim();
   if (/^\([^()]+\)$/.test(joined)) joined = joined.slice(1, -1).trim();
+  joined = joined.replace(/^(?:카드|신용\s*카드|체크\s*카드|계좌(?:이체)?|무통장|현금|송금|결제|예약|주문|입금|안내|조건|배송지|수령지)\s*[:：]\s*$/u, '').trim();
   return joined;
 }
 
@@ -502,37 +878,196 @@ function joinTermsPreservingStrict(clauses, maxLen) {
   return sanitizePublicTerms(ordered.join(', '), maxLen);
 }
 
+function splitTermsClauses(raw) {
+  const src = String(raw || '').replace(/\r\n?/g, '\n');
+  const out = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '(' || ch === '[') {
+      depth++;
+      cur += ch;
+      continue;
+    }
+    if (ch === ')' || ch === ']') {
+      if (depth > 0) depth--;
+      cur += ch;
+      continue;
+    }
+    if (depth === 0) {
+      if (ch === '\n' || ch === ';') {
+        if (cur.trim()) out.push(cur.trim());
+        cur = '';
+        continue;
+      }
+      if (ch === ',') {
+        const rest = src.slice(i + 1);
+        if (!/^\d{3}(?!\d)/.test(rest)) {
+          if (cur.trim()) out.push(cur.trim());
+          cur = '';
+          continue;
+        }
+      }
+      if (ch === '/') {
+        const prevCh = i > 0 ? src[i - 1] : '';
+        const nextCh = i + 1 < src.length ? src[i + 1] : '';
+        const isNumericRatioOrDate = /\d/.test(prevCh) && /\d/.test(nextCh);
+        const isUrlSlash = prevCh === ':' || prevCh === '/' || nextCh === '/' || /[A-Za-z]/.test(prevCh) && /[A-Za-z]/.test(nextCh);
+        if (!isNumericRatioOrDate && !isUrlSlash) {
+          if (cur.trim()) out.push(cur.trim());
+          cur = '';
+          continue;
+        }
+      }
+      if (ch === '.' && i + 1 < src.length && /\s/.test(src[i + 1])) {
+        const afterSpace = src.slice(i + 1).replace(/^\s+/, '');
+        if (/^[가-힣A-Za-z0-9]/.test(afterSpace)) {
+          if (cur.trim()) out.push(cur.trim());
+          cur = '';
+          continue;
+        }
+      }
+    }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+const METHOD_CLAUSE_RE =
+  /^(?:(계좌\s*이체|무통장(?:\s*입금)?|계좌|송금)|(현금(?:\s*결제)?)|(신용\s*카드(?:\s*결제)?)|(체크\s*카드(?:\s*결제)?)|(카드(?:\s*결제)?)|(간편\s*결제|페이))(?:(?:\s*결제|\s*입금)?\s*시|[은는이가도]|\s*[:：]|\s+)(.+)$/u;
+const BARE_EXEMPT_TAIL_RE = new RegExp(
+  `^(?:예약금|보증금|선입금|계약금|선금)?(?:은|는|이|도)?\\s*(?:${DEPOSIT_EXEMPT_CORE_SRC}|0\\s*원)`,
+  'u'
+);
+const BARE_DEPOSIT_VAL_TAIL_RE = new RegExp(
+  `^\\s*${DEPOSIT_BASIS_SRC}${DEPOSIT_VAL_SRC}(?:\\s*(?:입금|송금|결제|선입금|선결제))?\\s*$`,
+  'u'
+);
+
+function parseImplicitMethodDepositTail(clause, tailText) {
+  const bm = BARE_DEPOSIT_VAL_TAIL_RE.exec(tailText);
+  if (!bm) return null;
+  let kind = '';
+  let value = 0;
+  if (bm[1]) {
+    const rate = Number(bm[1]);
+    if (rate > 0 && rate <= 100) {
+      kind = 'percent';
+      value = rate;
+    }
+  } else if (bm[2]) {
+    const fixed = parseWonAmount(bm[2]);
+    if (fixed) {
+      kind = 'fixed';
+      value = fixed;
+    }
+  } else if (bm[3]) {
+    kind = 'percent';
+    value = 50;
+  }
+  if (!kind) return null;
+  const cond = extractDepositCondition(clause, clause.indexOf(tailText));
+  if (cond.unknownOnly) return null;
+  return {
+    kind,
+    value,
+    cond: cond.hasCondition ? { days: cond.days, minAmount: cond.minAmount, minCount: cond.minCount } : null,
+  };
+}
+
+function preScrubMultilineSpans(rawTerms) {
+  let out = stripRawNul(rawTerms);
+  if (!out) return '';
+  out = out.replace(ADMIN_ROAD_ADDR_RE, REMOVED_MARK);
+  out = out.replace(BARE_ROAD_ADDR_RE, REMOVED_MARK);
+  out = out.replace(JIBUN_ADDR_RE, REMOVED_MARK);
+  out = out.replace(LABELED_JIBUN_ADDR_RE, `$1${REMOVED_MARK}`);
+  out = replaceViaFold(out, PHONE_FOLD_RE, (full, lead, ph, off, whole) => {
+    const t = String(ph || '').trim();
+    const before = String(whole || '').slice(Math.max(0, off - 18), off + lead.length);
+    const hasContactLabel = /(?:전화(?:번호)?|연락처|휴대폰|핸드폰|문의|상담|고객센터|대표번호|콜센터|팩스|ARS)\s*[:：-]?\s*$/i.test(before);
+    if (/^1[568]\d{6}$/.test(t) && !hasContactLabel) return full;
+    if (/^(?:1600|1800)\D+(?:1[6-9]|2\d)(?:00|30)$/.test(t) && !hasContactLabel) return full;
+    return `${lead}${REMOVED_MARK}`;
+  });
+  return out;
+}
+
 export function extractDepositAndTerms(sheet) {
   const sure = sureSheet(sheet);
-  const explicitTerms = String(sure.terms || '')
-    .split(/\n|,(?!\d{3}(?!\d))|\s\/\s|\.\s+(?=[가-힣A-Za-z0-9])/u)
+  const explicitTerms = splitTermsClauses(preScrubMultilineSpans(sure.terms))
     .map((line) => line.trim())
     .filter((line) => line && !UNSURE_LINE.test(line))
     .map((line) => sanitizePublicTerms(line, 140).replace(/[.。]+$/u, '').trim())
     .filter((line) => line.length >= 2 && !CONTACT_ONLY.test(line) && !UNSURE_LINE.test(line));
 
   const uniq = [...new Set(explicitTerms)];
-  const depositRules = [];
+  const anyDepositContext = uniq.some((c) => Boolean(parseDepositRuleFromClause(c)) || DEPOSIT_WORD.test(c));
+  const methodRules = new Map();
+  const methodDepositClauses = new Set();
+  const addMethodSig = (mKey, sig, clause) => {
+    if (!methodRules.has(mKey)) methodRules.set(mKey, []);
+    methodRules.get(mKey).push(sig);
+    methodDepositClauses.add(clause);
+  };
   for (const clause of uniq) {
+    const mm = METHOD_CLAUSE_RE.exec(clause);
+    if (!mm) continue;
+    const mKey = mm[1]
+      ? 'bank'
+      : mm[2]
+        ? 'cash'
+        : mm[3]
+          ? 'credit_card'
+          : mm[4]
+            ? 'debit_card'
+            : mm[5]
+              ? 'card'
+              : 'pay';
+    const tailText = String(mm[7] || '').trim();
     const parsed = parseDepositRuleFromClause(clause);
     if (parsed) {
-      depositRules.push({
-        kind: parsed.kind,
-        value: parsed.value,
-        label: parsed.label,
-        ...(parsed.summaryLabel && parsed.summaryLabel !== parsed.label ? { summaryLabel: parsed.summaryLabel } : {}),
-        ...(parsed.cond ? { cond: parsed.cond } : {}),
-      });
+      const condSig = parsed.cond ? JSON.stringify(parsed.cond) : 'all';
+      addMethodSig(mKey, `${parsed.kind}:${parsed.value}:${condSig}`, clause);
+    } else if (DEPOSIT_WORD.test(clause) || BARE_EXEMPT_TAIL_RE.test(tailText)) {
+      addMethodSig(mKey, 'none', clause);
+    } else if (anyDepositContext) {
+      const implicit = parseImplicitMethodDepositTail(clause, tailText);
+      if (implicit) {
+        const condSig = implicit.cond ? JSON.stringify(implicit.cond) : 'all';
+        addMethodSig(mKey, `${implicit.kind}:${implicit.value}:${condSig}`, clause);
+      }
+    }
+  }
+  const methodGroupSigs = [...methodRules.values()].map((list) => [...new Set(list)].sort().join('|'));
+  const hasConflictingMethodDeposit = methodRules.size > 1 && new Set(methodGroupSigs).size > 1;
+
+  const depositRules = [];
+  if (!hasConflictingMethodDeposit) {
+    for (const clause of uniq) {
+      const parsed = parseDepositRuleFromClause(clause);
+      if (parsed) {
+        depositRules.push({
+          kind: parsed.kind,
+          value: parsed.value,
+          label: parsed.label,
+          ...(parsed.summaryLabel && parsed.summaryLabel !== parsed.label ? { summaryLabel: parsed.summaryLabel } : {}),
+          ...(parsed.cond ? { cond: parsed.cond } : {}),
+        });
+      }
     }
   }
   const depositRule = depositRules[0] || null;
   const depositSummaryText = depositRules.map((r) => r.summaryLabel || r.label).join(', ');
+  const stripClause = hasConflictingMethodDeposit ? (c) => c : stripDepositPhraseFromClause;
 
   const nonDepositExplicit = [
     ...new Set(
       uniq
         .filter((c) => !(depositRule && PURE_BALANCE_CLAUSE_RE.test(c)))
-        .map(stripDepositPhraseFromClause)
+        .map(stripClause)
         .filter((c) => c.length >= 2 && !(depositRule && PURE_BALANCE_CLAUSE_RE.test(c)))
     ),
   ];
@@ -541,12 +1076,15 @@ export function extractDepositAndTerms(sheet) {
   const pickupClauses = nonDepositExplicit.filter((c) => PICKUP_HINT.test(c)).slice(0, 2);
   const cutoffClauses = nonDepositExplicit.filter((c) => CUTOFF_HINT.test(c) && !REFUND_HINT.test(c)).slice(0, 2);
   const refundClauses = nonDepositExplicit.filter((c) => REFUND_HINT.test(c));
-  const unparsedDepositClauses = nonDepositExplicit.filter((c) => DEPOSIT_WORD.test(c));
+  const unparsedDepositClauses = nonDepositExplicit.filter(
+    (c) => DEPOSIT_WORD.test(c) || (hasConflictingMethodDeposit && (methodDepositClauses.has(c) || METHOD_CLAUSE_RE.test(c)))
+  );
 
   const hoursText = hoursClauses.join(', ');
   const pickupText = pickupClauses.join(', ');
   const cutoffText = cutoffClauses.join(', ');
   const refundText = refundClauses.join(', ');
+  const conflictDepositText = hasConflictingMethodDeposit ? unparsedDepositClauses.join(', ') : '';
 
   const publicClauses = [...new Set([...unparsedDepositClauses, ...pickupClauses, ...cutoffClauses, ...refundClauses])];
   const fallbackClauses = nonDepositExplicit.filter((c) => !HOURS_HINT.test(c));
@@ -560,6 +1098,7 @@ export function extractDepositAndTerms(sheet) {
     depositRule,
     depositRules,
     depositSummaryText,
+    conflictDepositText,
     hoursText,
     cutoffText,
     refundText,
@@ -589,7 +1128,8 @@ export function buildSolioPasteBlock(sheet, items = [], rules = {}) {
     `가격    ${inlinePrices || sanitizePublicTerms(sure.price || '', 300) || '확인 필요'}`,
   ];
   if (extraPrices.length) lines.push('', '가격표에 더 붙일 줄', ...extraPrices);
-  const depSummary = rules.depositSummaryText || rules.depositRule?.summaryLabel || rules.depositRule?.label;
+  const depSummary =
+    rules.depositSummaryText || rules.depositRule?.summaryLabel || rules.depositRule?.label || rules.conflictDepositText;
   const opParts = [...new Set([depSummary, rules.hoursText, rules.cutoffText, rules.refundText, rules.pickupText].filter(Boolean))];
   if (opParts.length) lines.push('', '영업시간과 운영 기준', `  ${opParts.join(', ')}`);
   return `${lines.join('\n')}\n`;
@@ -710,10 +1250,13 @@ export async function buildWalletOpening(sheet, { date = '', from = '' } = {}) {
   const pasteFallbackRequired = !candidateAppUrl || candidateAppUrl.length > SOLIO_URL_MAX;
   const solioAppUrl = pasteFallbackRequired ? '' : candidateAppUrl;
   const shopName = finalSheet.name || '우리 가게';
+  const { storeKey, legacyStoreKeys } = computeStoreIdentity(raw.name || '', shopName);
   const quickReplies = buildQuickReplies({ sheet: sure, items, rules });
 
   return {
     shopName,
+    storeKey,
+    legacyStoreKeys,
     adProduct: '',
     webSheetUrl,
     solioAppUrl,
@@ -732,14 +1275,50 @@ export async function buildWalletOpening(sheet, { date = '', from = '' } = {}) {
   };
 }
 
+function sanitizeWebSheetUrl(raw) {
+  if (raw === undefined || raw === null) return WEB_SHEET_ORIGIN;
+  const str = String(raw).trim();
+  if (!str) return '';
+  try {
+    const parsed = new URL(str);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return '';
+    return parsed.href;
+  } catch {
+    return '';
+  }
+}
+
+function sanitizeSolioAppUrl(raw) {
+  const str = String(raw ?? '').trim();
+  if (!str) return '';
+  return /^synk-solio:sheet\?s=[A-Za-z0-9_-]+$/.test(str) ? str : '';
+}
+
+function safeRegexForScript(re) {
+  return safeJsonForScript(re.source)
+    .replace(/\u00b7/g, '\\\\u00b7')
+    .replace(/\u2014/g, '\\\\u2014')
+    .replace(/\u2013/g, '\\\\u2013');
+}
+
 export function renderWalletHtml(opening) {
   const shopName = String(opening?.shopName || '우리 가게').trim();
+  const safeStoreKey =
+    typeof opening?.storeKey === 'string' && /^[0-9a-f]{12}$/.test(opening.storeKey)
+      ? opening.storeKey
+      : sha256HexSync(shopName).slice(0, 12);
+  const safeWebSheetUrl = sanitizeWebSheetUrl(opening?.webSheetUrl);
+  const safeSolioAppUrl = sanitizeSolioAppUrl(opening?.solioAppUrl);
   const statePayload = {
     shopName,
+    storeKey: safeStoreKey,
+    legacyStoreKeys: Array.isArray(opening?.legacyStoreKeys)
+      ? opening.legacyStoreKeys.filter((k) => typeof k === 'string' && /^[0-9a-f]{12}$/.test(k))
+      : [],
     adProduct: opening?.adProduct || '',
-    webSheetUrl: opening?.webSheetUrl || WEB_SHEET_ORIGIN,
-    solioAppUrl: opening?.solioAppUrl || '',
-    pasteFallbackRequired: Boolean(opening?.pasteFallbackRequired),
+    webSheetUrl: safeWebSheetUrl,
+    solioAppUrl: safeSolioAppUrl,
+    pasteFallbackRequired: Boolean(opening?.pasteFallbackRequired) || !safeSolioAppUrl,
     sheetText: opening?.sheetText || '',
     pasteText: opening?.pasteText || '',
     items: Array.isArray(opening?.items) ? opening.items : [],
@@ -755,6 +1334,7 @@ export function renderWalletHtml(opening) {
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
@@ -1107,7 +1687,7 @@ a{color:inherit;text-decoration:none}
   ]);
   var DATA = JSON.parse(document.getElementById('solio-room-data').textContent);
   var CONFIRM_BASE = 'https://synk.im/shift/solio/confirm/#';
-  var STORE_KEY = 'synk_solio_wallet_v1_' + simpleKey(DATA.shopName);
+  var STORE_KEY = 'synk_solio_wallet_v1_' + (DATA.storeKey && /^[0-9a-f]{12}$/.test(DATA.storeKey) ? DATA.storeKey : simpleKey(DATA.shopName));
   function sha256Hex(str){
     var bytes = new TextEncoder().encode(String(str));
     var len = bytes.length, padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
@@ -1144,87 +1724,368 @@ a{color:inherit;text-decoration:none}
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin).split('+').join('-').split('/').join('_').replace(/=+$/,'');
   }
-  function fromBase64Url(tok){
+  function base64UrlToBytes(tok){
     try {
       var b64 = String(tok || '').split('-').join('+').split('_').join('/');
       while (b64.length % 4) b64 += '=';
       var bin = atob(b64), bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
+      return bytes;
+    } catch (_e) { return null; }
+  }
+  function fromBase64Url(tok){
+    try {
+      var bytes = base64UrlToBytes(tok);
+      return bytes ? new TextDecoder().decode(bytes) : '';
     } catch (_e) { return ''; }
   }
-  function walletHasSensitiveIdOrCard(str){
-    var s = String(str || '');
-    if (!s) return false;
-    if (/(?:^|[^0-9])\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])[\\s-]*[1-8]\\d{6}(?=$|[^0-9])/.test(s)) return true;
-    if (/(?:^|[^0-9])(?:\\d{4}[\\s.-]*\\d{6}[\\s.-]*\\d{5}|(?:\\d{4}[\\s.-]*){3}\\d{4})(?=$|[^0-9])/.test(s)) return true;
+  function inflateRawUtf8(src){
+    if (!src || !src.length) return '';
+    try {
+      var pos = 0, bitBuf = 0, bitCnt = 0, out = [], maxOut = 40000;
+      function bits(n){
+        while (bitCnt < n){
+          if (pos >= src.length) throw 1;
+          bitBuf |= src[pos++] << bitCnt;
+          bitCnt += 8;
+        }
+        var v = bitBuf & ((1 << n) - 1);
+        bitBuf >>>= n; bitCnt -= n;
+        return v;
+      }
+      function buildTree(lens){
+        var counts = new Int32Array(16), offs = new Int32Array(16), maxB = 0, i;
+        for (i = 0; i < lens.length; i++) if (lens[i]){ counts[lens[i]]++; if (lens[i] > maxB) maxB = lens[i]; }
+        var code = 0;
+        for (i = 1; i <= 15; i++){ code = (code + counts[i - 1]) << 1; offs[i] = code; }
+        var map = {};
+        for (i = 0; i < lens.length; i++){
+          var l = lens[i];
+          if (l){ map[(l << 16) | offs[l]] = i; offs[l]++; }
+        }
+        return { map: map, maxB: maxB };
+      }
+      function decodeSym(tree){
+        var c = 0;
+        for (var l = 1; l <= tree.maxB; l++){
+          c = (c << 1) | bits(1);
+          var hit = tree.map[(l << 16) | c];
+          if (hit !== undefined) return hit;
+        }
+        throw 1;
+      }
+      var LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+      var LEXT = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+      var DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+      var DEXT = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+      var CLORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+      var bfinal = 0;
+      while (!bfinal){
+        bfinal = bits(1);
+        var btype = bits(2);
+        if (btype === 0){
+          bitBuf = 0; bitCnt = 0;
+          if (pos + 4 > src.length) throw 1;
+          var len = src[pos] | (src[pos + 1] << 8); pos += 4;
+          if (pos + len > src.length || out.length + len > maxOut) throw 1;
+          for (var s = 0; s < len; s++) out.push(src[pos++]);
+        } else if (btype === 1 || btype === 2){
+          var litTree, distTree, i;
+          if (btype === 1){
+            var fl = new Int32Array(288), fd = new Int32Array(32);
+            for (i = 0; i <= 143; i++) fl[i] = 8;
+            for (i = 144; i <= 255; i++) fl[i] = 9;
+            for (i = 256; i <= 279; i++) fl[i] = 7;
+            for (i = 280; i <= 287; i++) fl[i] = 8;
+            for (i = 0; i < 32; i++) fd[i] = 5;
+            litTree = buildTree(fl); distTree = buildTree(fd);
+          } else {
+            var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+            var clens = new Int32Array(19);
+            for (i = 0; i < hclen; i++) clens[CLORD[i]] = bits(3);
+            var cTree = buildTree(clens), allLens = [];
+            while (allLens.length < hlit + hdist){
+              var sym = decodeSym(cTree);
+              if (sym < 16) allLens.push(sym);
+              else if (sym === 16){
+                var prev = allLens[allLens.length - 1] || 0, rep = bits(2) + 3;
+                while (rep--) allLens.push(prev);
+              } else if (sym === 17){
+                var z1 = bits(3) + 3; while (z1--) allLens.push(0);
+              } else {
+                var z2 = bits(7) + 11; while (z2--) allLens.push(0);
+              }
+            }
+            litTree = buildTree(allLens.slice(0, hlit));
+            distTree = buildTree(allLens.slice(hlit, hlit + hdist));
+          }
+          for (;;){
+            var v = decodeSym(litTree);
+            if (v === 256) break;
+            if (v < 256){
+              if (out.length >= maxOut) throw 1;
+              out.push(v);
+            } else {
+              var li = v - 257, cpLen = LBASE[li] + (LEXT[li] ? bits(LEXT[li]) : 0);
+              var di = decodeSym(distTree), cpDist = DBASE[di] + (DEXT[di] ? bits(DEXT[di]) : 0);
+              if (cpDist > out.length || out.length + cpLen > maxOut) throw 1;
+              for (var k = 0; k < cpLen; k++) out.push(out[out.length - cpDist]);
+            }
+          }
+        } else throw 1;
+      }
+      return new TextDecoder().decode(new Uint8Array(out));
+    } catch (_e) { return ''; }
+  }
+  function decodeSheetCode(tok){
+    var list = [];
+    if (!tok) return list;
+    if (tok.length > 1 && tok.charAt(0) === 'a'){
+      var aStr = fromBase64Url(tok.slice(1));
+      if (aStr) list.push(aStr.split('\\u001f').join('\\n'));
+    } else if (tok.length > 1 && tok.charAt(0) === 'b'){
+      var bBytes = base64UrlToBytes(tok.slice(1));
+      var bStr = inflateRawUtf8(bBytes);
+      if (bStr) list.push(bStr.split('\\u001f').join('\\n'));
+    }
+    var rawStr = fromBase64Url(tok);
+    if (rawStr && rawStr.indexOf('\\ufffd') < 0) list.push(rawStr.split('\\u001f').join('\\n'));
+    return list;
+  }
+  function walletNormalizePii(str){
+    var s = String(str || '').replace(/\\u0000/g, '');
+    if (s.normalize) s = s.normalize('NFKC');
+    return s.replace(/[\\u2010-\\u2015\\u2212]/g, '-');
+  }
+  function walletFoldPii(str){
+    var raw = String(str || '').replace(/\\u0000/g, ''), out = '';
+    for (var i = 0; i < raw.length; i++){
+      var c = raw.charCodeAt(i);
+      if (c >= 0xff01 && c <= 0xff5e) out += String.fromCharCode(c - 0xfee0);
+      else if (c === 0x3000 || c === 0x00a0) out += ' ';
+      else if ((c >= 0x2010 && c <= 0x2015) || c === 0x2212) out += '-';
+      else out += raw.charAt(i);
+    }
+    return out;
+  }
+  function walletIsLuhnValid(digits){
+    if (digits.length < 14 || digits.length > 16 || /^(\\d)\\1+$/.test(digits)) return false;
+    var sum = 0, alt = false;
+    for (var i = digits.length - 1; i >= 0; i--){
+      var n = digits.charCodeAt(i) - 48;
+      if (n < 0 || n > 9) return false;
+      if (alt){ n *= 2; if (n > 9) n -= 9; }
+      sum += n; alt = !alt;
+    }
+    return sum % 10 === 0;
+  }
+  function walletIsCardBin(digits){
+    if (digits.length === 15) return /^3[47]\\d{13}$/.test(digits);
+    if (digits.length === 14) return /^3(?:0[0-5]|[689]\\d)\\d{11}$/.test(digits);
+    if (digits.length === 16){
+      return /^(?:4\\d{3}|5[1-5]\\d{2}|2(?:22[1-9]|2[3-9]\\d|[3-6]\\d{2}|7[01]\\d|720)|3(?:5(?:2[89]|[3-8]\\d)|0[0-5]\\d|[689]\\d{2})|6(?:011|2\\d{2}|4[4-9]\\d|5\\d{2})|94\\d{2})\\d{12}$/.test(digits);
+    }
     return false;
   }
-  var WALLET_PERSON_STOP = /^(?:키워드|특징|가격|금액|품목|매장|가게|공방|식당|카페|고객층|기술|제품군|분야|연락처|성함|상품|상품권|메뉴|메뉴판|제품|서비스|이사|사례|기업|브랜드|고객|업종|사업|아이템|작품|모델|성과|지표|이미지|번호|전화|메일|주소|경력|약력|소개|인사|역할|직함|한명|한분|본인|자신|혼자|이력|포함|안내|문의|케이크|원두|김밥|김치|도시락|꽃다발|꽃바구니|상담|음식|디저트|쿠키|마카롱|타르트|베이글|샌드위치|샐러드|파스타|국밥|냉면|밀면|치킨|피자|떡볶이|반찬|한우|한과|한식|백반|전골|강정|송편|홍차|세트|코스|수업|클래스|패키지|촬영|시술|관리)$/;
-  var WALLET_FIRM_STOP = /^(?:주민등록번호|주민번호|외국인등록번호|외국인번호|설립|전환|형태|법인|입니다|이며|이고|예정|등기|등록|사업계획서|계획서|제안서|보고서|소개서|문서|대표|대표이사|대표자|담당자|창업자|임원|직원|팀장|개요|소개|현황|전략|계획|내용|목차|요약|당사|본사|자사|귀사|우리|확보|발굴|관리|유치|만족|확대|목록|계약|정보|대상|명단|후보)$/;
-  var WALLET_PHONE_RE = /(^|[^0-9+-])(\\+82[-\\s.)]*(?:0?1[016789]|0?2|0?[3-6]\\d|0?70)(?:[-\\s.)]*\\(\\s*\\d{3,4}\\s*\\)[-\\s.]*|[-\\s.)]*\\d{3,4}[-\\s.]*)\\d{4}|\\(?0(?:1[016789]|2|[3-6]\\d|70|50\\d?)\\)?(?:[-\\s.)]*\\(\\s*\\d{3,4}\\s*\\)[-\\s.]*|[-\\s.)]*\\d{3,4}[-\\s.]*)\\d{4}|1(?:5(?:22|44|66|77|88|99)|6(?:44|61|66|68|70|88)|8(?:11|33|55|66|77|99))[-\\s.]?\\d{4})(?=$|[^0-9원만천백-])/g;
-  var WALLET_BANK_RE = /((?:국민|신한|우리|하나|농협|기업|산업|수협|카카오뱅크|카뱅|카카오|토스뱅크|토뱅|토스|케이뱅크|케뱅|SC제일|제일|씨티|대구|부산|경남|광주|전북|제주|새마을금고|새마을|신협|우체국|IBK|KB|NH)(?:은행|뱅크)?[ \\t]*(?:계좌(?:번호)?)?[ \\t]*[:：]?[ \\t]*)(\\d[\\d -]{7,20}\\d)(?=$|[^0-9-])/g;
-  var WALLET_ACC_LABEL_RE = /((?:입금\\s*계좌|정산\\s*계좌|계좌\\s*번호|계좌)[ \\t]*[:：]?[ \\t]*)(\\d[\\d -]{7,20}\\d)(?=$|[^0-9-])/g;
-
-  var WALLET_ROAD_ADDR_RE = /(?:(?:(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|제주|충청?[남북]|전라?[남북]|경상?[남북])(?:특별자치시|특별자치도|특별시|광역시|시|도)?\\s+(?:[가-힣]{1,5}(?:시|군|구)\\s+){0,2}|[가-힣]{1,5}(?:시|군|구)\\s+)(?:[가-힣0-9]{1,6}(?:읍|면|동)\\s+)?[가-힣0-9]{1,12}(?:로|길)(?:(?:\\s*\\d+\\s*(?:번?길|번안길|길))?\\s*\\d+(?:-\\d+)?|\\s*\\d+\\s*(?:번?길|번안길|길)\\s*\\d+(?:-\\d+)?)|[가-힣0-9]{2,12}(?:로|길)(?:(?:\\s*\\d+\\s*(?:번?길|번안길|길))?\\s+\\d+(?:-\\d+)?|\\s*\\d+\\s*(?:번?길|번안길|길)\\s*\\d+(?:-\\d+)?))(?![\\d-]|,\\d|(?:\\s*(?:분|초|시|시간|일|번(?!길|지)|개|원|만|천|백|명|인|인분|등|위|년|월|주|잔|판|배|%|퍼|도|가지|장|곳|세트|종|대|회|차|단계|살|세|탄|편|컷|벌|켤레|포인트|kg|g|L|ml)))(?:(?:\\s*,\\s*|\\s+)(?:\\(\\s*)?(?:(?:\\d{1,4}|[가-힣A-Z])동(?:\\s*\\d{1,4}호)?|(?:지하\\s*)?\\d{1,3}층(?:\\s*\\d{1,4}호)?|\\d{1,4}호)(?:\\s*\\))?)*/g;
-  var WALLET_JIBUN_ADDR_RE = /(?:(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|제주|충청?[남북]|전라?[남북]|경상?[남북])(?:특별자치시|특별자치도|특별시|광역시|시|도)?\\s+[가-힣]{1,5}(?:시|군|구)\\s+|(?:(?:제주|서귀포|성남|수원|고양|용인|창원|청주|천안|전주|안산|남양주|안양|화성|평택|의정부|파주|시흥|김포|광명|군포|이천|양주|오산|구리|안성|포천|의왕|하남|여주|과천|춘천|원주|강릉|충주|제천|공주|보령|아산|서산|논산|당진|군산|익산|정읍|남원|김제|목포|여수|순천|나주|광양|포항|경주|김천|안동|구미|영주|영천|상주|문경|경산|진주|통영|사천|김해|밀양|거제|양산)시|[가-힣]{1,4}(?:구|군))\\s+)(?:[가-힣0-9]{1,8}(?:동|읍|면|리)|[가-힣]{1,6}\\d+가)\\s+\\d+(?:-\\d+)?(?:번지)?(?![\\d-]|,\\d|(?:\\s*(?:분|초|시|시간|일|번(?!길|지)|개|원|만|천|백|명|인|인분|등|위|년|월|주|잔|판|배|%|퍼|도|가지|장|곳|세트|종|대|회|차|단계|살|세|탄|편|컷|벌|켤레|포인트|kg|g|L|ml)))(?:(?:\\s*,\\s*|\\s+)(?:\\(\\s*)?(?:(?:\\d{1,4}|[가-힣A-Z])동(?:\\s*\\d{1,4}호)?|(?:지하\\s*)?\\d{1,3}층(?:\\s*\\d{1,4}호)?|\\d{1,4}호)(?:\\s*\\))?)*/g;
+  function walletIsCardMatch(raw){
+    var trimmed = String(raw || '').trim();
+    var digits = trimmed.replace(/\\D/g, '');
+    if (digits.length < 14 || digits.length > 16) return false;
+    if (!/[\\s.-]/.test(trimmed)) return walletIsCardBin(digits) && walletIsLuhnValid(digits);
+    if (/^(?:19|20)\\d{2}/.test(digits)) return false;
+    var groups = trimmed.split(/[\\s.-]+/), cleanGroups = [], shape = '';
+    for (var gi = 0; gi < groups.length; gi++) if (groups[gi]) cleanGroups.push(groups[gi]);
+    shape = cleanGroups.map(function(g){ return g.length; }).join('-');
+    if (shape === '4-4-4-4' || shape === '4-6-5' || shape === '4-6-4'){
+      return walletIsCardBin(digits) || walletIsLuhnValid(digits);
+    }
+    if (digits.length === 16){
+      var allMult4 = true;
+      for (var mj = 0; mj < cleanGroups.length; mj++){
+        var gl = cleanGroups[mj].length;
+        if (gl !== 4 && gl !== 8 && gl !== 12){ allMult4 = false; break; }
+      }
+      if (allMult4) return walletIsCardBin(digits) && walletIsLuhnValid(digits);
+    }
+    return false;
+  }
+  var WALLET_RRN_SCAN_RE = /(?:^|[^\\d])((?:\\d{6}-|\\d{2}(?:(?:0[13578]|1[02])(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)(?:0[1-9]|[12]\\d|30)|02(?:0[1-9]|1\\d|2\\d))(?:[ \\t]*[-.\\/_][ \\t]*|[ \\t]*))[1-8]\\d{6})(?!\\d)/g;
+  var WALLET_RRN_LABEL_SCAN_RE = /(?:주민|외국인)[ \\t]*(?:등록)?[ \\t]*번호\\s*[:：]?\\s*(\\d{6}(?:[ \\t]*[-.\\/_][ \\t]*|[ \\t]*)[1-8]\\d{6})(?!\\d)/g;
+  function walletFindSensitiveSpans(folded){
+    var spans = [], m;
+    if (!folded) return spans;
+    WALLET_RRN_LABEL_SCAN_RE.lastIndex = 0;
+    while ((m = WALLET_RRN_LABEL_SCAN_RE.exec(folded)) !== null) spans.push([m.index, m.index + m[0].length]);
+    WALLET_RRN_SCAN_RE.lastIndex = 0;
+    while ((m = WALLET_RRN_SCAN_RE.exec(folded)) !== null) spans.push([m.index + (m[0].length - m[1].length), m.index + m[0].length]);
+    var tokens = [], tokRe = /\\d+/g;
+    while ((m = tokRe.exec(folded)) !== null) tokens.push({ start: m.index, end: m.index + m[0].length, text: m[0] });
+    for (var i = 0; i < tokens.length; i++){
+      var digits = '', lens = [], prevEnd = tokens[i].start;
+      for (var j = i; j < tokens.length; j++){
+        if (j > i){
+          var sep = folded.slice(prevEnd, tokens[j].start);
+          if (!/^(?:[ \\t]*[-.][ \\t]*|[ \\t]+)$/.test(sep)) break;
+        }
+        digits += tokens[j].text;
+        lens.push(tokens[j].text.length);
+        prevEnd = tokens[j].end;
+        if (digits.length > 16) break;
+        if (digits.length >= 14 && digits.length <= 16){
+          var shape = lens.join('-');
+          var prevAdj = i > 0 && /^[ \\t]*[-.][ \\t]*$/.test(folded.slice(tokens[i - 1].end, tokens[i].start));
+          var nextAdj = j + 1 < tokens.length && /^[ \\t]*[-.][ \\t]*$/.test(folded.slice(tokens[j].end, tokens[j + 1].start));
+          var ok = (!prevAdj && !nextAdj && !/^(?:19|20)\\d{2}/.test(digits) && (shape === '4-4-4-4' || shape === '4-6-5' || shape === '4-6-4'))
+            ? (walletIsCardBin(digits) || walletIsLuhnValid(digits))
+            : (walletIsCardBin(digits) && walletIsLuhnValid(digits));
+          if (ok) spans.push([tokens[i].start, tokens[j].end]);
+        }
+      }
+    }
+    return spans;
+  }
+  function walletHasSensitiveIdOrCard(str){
+    var list = [walletFoldPii(str), walletNormalizePii(str)];
+    for (var li = 0; li < list.length; li++){
+      if (list[li] && walletFindSensitiveSpans(list[li]).length > 0) return true;
+    }
+    return false;
+  }
+  function walletReplaceViaFold(src, re, fn){
+    var f = walletFoldPii(src), res = '', last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(f)) !== null){
+      var rep = typeof fn === 'function' ? fn.apply(null, m.concat([m.index, f])) : fn;
+      if (rep === m[0]) continue;
+      if (typeof fn !== 'function' && rep.indexOf('$1') === 0 && m.length > 1) res += src.slice(last, m.index + m[1].length) + rep.slice(2);
+      else if (typeof fn === 'function' && m.length > 1 && rep.indexOf(m[1]) === 0) res += src.slice(last, m.index + m[1].length) + rep.slice(m[1].length);
+      else res += src.slice(last, m.index) + rep;
+      last = m.index + m[0].length;
+    }
+    return last ? res + src.slice(last) : src;
+  }
+  var WALLET_PERSON_STOP = /^(?:키워드|특징|가격|금액|품목|매장|가게|공방|식당|카페|고객층|기술|제품군|분야|연락처|성함|상품|상품권|메뉴|메뉴판|제품|서비스|이사|사례|기업|브랜드|고객|업종|사업|아이템|작품|모델|성과|지표|이미지|번호|전화|메일|주소|경력|약력|소개|인사|역할|직함|한명|한분|본인|자신|혼자|이력|포함|변경|확인|부재|불일치|일치|서명|사정|이름|요청|직접|대리|동반|방문|입장|수령|픽업|배송|재배송|발송|입금|송금|결제|취소|환불|교환|반품|예약|주문|접수|신청|등록|지정|선택|동의|필수|불가|가능|금지|제한|원칙|기준|전용|우선|한정|제외|명의|정보|내역|문의|상담|안내|연락|전원|일동|미만|이상|이하|초과|이내|외|외에|외에는|없음|미정|별도|동일|누락|오류|착오|지연|변심|과실|귀책|부담|책임|신분증|신분|실명|한글|영문|현장|사전|사후|당일|전일|전날|익일|평일|주말|연중|오전|오후|야간|새벽|미입금|미결제|미수령|미방문|미확인|선입금|선결제|선불|후불|착불|완납|전액|잔금|예약금|보증금|계약금|위약금|수수료|배송비|배달비|택배비|출장비|추가금|현금|카드|무통장|영수증|세금계산서|현금영수증|지참|제시|작성|기재|입력|표기|자동|즉시|추가|기본|일반|개인|법인|단체|학생|성인|보호자|동반자|대리인|원장|원장님|사장|사장님|선생님|실장님|디자이너|직강|추천|특선|선물|답례품|스티커|볼펜|수건|족발|돈까스|순대국|떡케이크|수제청|필라테스|커트|컷|염색|펌|레슨|케이크|원두|김밥|김치|도시락|꽃다발|꽃바구니|음식|디저트|쿠키|마카롱|타르트|베이글|샌드위치|샐러드|파스타|국밥|냉면|밀면|치킨|피자|떡볶이|반찬|한우|한과|한식|백반|전골|강정|송편|홍차|세트|코스|수업|클래스|패키지|촬영|시술)$/;
+  function walletIsPersonStop(w){
+    return WALLET_PERSON_STOP.test(w) || (w.length >= 3 && /(?:시|중|전|후)$/.test(w) && WALLET_PERSON_STOP.test(w.slice(0, -1)));
+  }
+  var WALLET_FIRM_STOP = new RegExp(${safeRegexForScript(FIRM_STOP)});
+  var WALLET_BANK_ACC_RE = new RegExp(${safeRegexForScript(BANK_ACC_FOLD_RE)}, 'g');
+  var WALLET_LABELED_ACC_RE = new RegExp(${safeRegexForScript(LABELED_ACC_FOLD_RE)}, 'g');
+  var WALLET_PHONE_RE = new RegExp(${safeRegexForScript(PHONE_FOLD_RE)}, 'g');
+  var WALLET_ADMIN_ROAD_RE = new RegExp(${safeRegexForScript(ADMIN_ROAD_ADDR_RE)}, 'g');
+  var WALLET_BARE_ROAD_RE = new RegExp(${safeRegexForScript(BARE_ROAD_ADDR_RE)}, 'g');
+  var WALLET_JIBUN_RE = new RegExp(${safeRegexForScript(JIBUN_ADDR_RE)}, 'g');
+  var WALLET_LABELED_JIBUN_RE = new RegExp(${safeRegexForScript(LABELED_JIBUN_ADDR_RE)}, 'g');
+  var WALLET_ROLE_PERSON_RE = new RegExp(${safeRegexForScript(ROLE_CHAIN_PERSON_RE)}, 'g');
+  var WALLET_STEP_PERSON_RE = new RegExp(${safeRegexForScript(new RegExp(`^(${PERSON_TOKEN_SRC})((?:${PERSON_SEP_SRC}${PERSON_TOKEN_SRC})*)$`))});
+  var WALLET_NEXT_PERSON_RE = new RegExp(${safeRegexForScript(new RegExp(`^(${PERSON_SEP_SRC})(${PERSON_TOKEN_SRC})([\\s\\S]*)$`))});
+  var WALLET_COLON_FIRM_RE = new RegExp(${safeRegexForScript(COLON_FIRM_RE)}, 'g');
+  var WALLET_CORP_PREFIX_RE = new RegExp(${safeRegexForScript(CORP_PREFIX_RE)}, 'g');
+  var WALLET_CORP_SUFFIX_RE = new RegExp(${safeRegexForScript(CORP_SUFFIX_RE)}, 'g');
 
   function sanitizePublicItemName(raw){
-    var s = String(raw || '').trim();
+    var s = String(raw || '').replace(/\\u0000/g, '').trim();
     if (!s || walletHasSensitiveIdOrCard(s)) return '';
-    var mark = '\\uE001';
-    var out = s.replace(WALLET_ROAD_ADDR_RE, mark);
-    out = out.replace(WALLET_JIBUN_ADDR_RE, mark);
-    out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}/g, mark);
-    out = out.replace(/(^|[^0-9-])(\\d{3}-\\d{2}-\\d{5})(?=$|[^0-9-])/g, '$1' + mark);
-    out = out.replace(WALLET_ACC_LABEL_RE, mark);
-    out = out.replace(WALLET_BANK_RE, mark);
-    out = out.replace(WALLET_PHONE_RE, '$1' + mark);
-    out = out.replace(/(^|[^0-9-])(\\d{3,6}-\\d{2,6}-\\d{4,8}|\\d{2,6}-\\d{2,6}-\\d{2,6}-\\d{2,6})(?=$|[^0-9-])/g, '$1' + mark);
-    out = out.replace(/((?:대표이사명?|대표자명?|공동대표명?|창업자명?|대표명|대표|사장님?|원장님?|성명|담당자명?|담당|예금주명?|예금주|입금자명?|수취인)[ \\t]*[:：][ \\t]*)([가-힣]{2,5})(?=$|[\\s,/)])/g, function(full, _p, person){
-      return WALLET_PERSON_STOP.test(person) ? full : mark;
-    });
-    out = out.replace(/((?:대표이사명?|대표자명?|공동대표명?|창업자명?|창업자|대표명|담당자명?|담당자|예금주명?|예금주|입금자명?|수취인|사장|성명)[ \\t]+)([가-힣]{2,4})(?=$|[\\s,/)])/g, function(full, _p, person){
-      return WALLET_PERSON_STOP.test(person) ? full : mark;
-    });
-    out = out.replace(/\\(\\s*\\uE001+\\s*\\)|\\[\\s*\\uE001+\\s*\\]/g, mark);
-    out = out.replace(/(?:픽업\\s*주소|전화(?:번호)?|연락처|문의|담당자명?|담당자?|성명|대표이사명?|대표자명?|공동대표명?|창업자명?|대표명|예금주명?|예금주|계좌(?:번호)?|입금\\s*계좌|입금|사업자(?:등록)?번호|배송지|수령지|주소|위치)?[ \\t]*[:：-]?[ \\t]*\\uE001+/g, ' ');
-    out = out.replace(/\\(\\s*\\)|\\[\\s*\\]/g, ' ').replace(/\\s+/g, ' ').replace(/^[,/\\s:：-]+|[,/\\s:：-]+$/g, '').trim();
-    return out.slice(0, 48).trim();
+    var cleaned = sanitizeWalletDraftText(s, s);
+    if (!cleaned || cleaned === '남기지 않음') return '';
+    cleaned = cleaned.replace(/(?:(?:국민|신한|우리|하나|농협|기업|산업|수협|카카오뱅크|카뱅|카카오|토스뱅크|토뱅|토스|케이뱅크|케뱅|축협|SC제일|제일|씨티|대구|부산|경남|광주|전북|제주|새마을금고|새마을|신협|우체국|IBK|KB|NH)(?:은행|뱅크)?(?:[ \\t]+계좌(?:번호)?)?|입금\\s*계좌|정산\\s*계좌|계좌\\s*번호|계좌)[ \\t]*[:：]?[ \\t]*\\[계좌\\]/g, ' ');
+    cleaned = cleaned.replace(/(?:픽업\\s*주소|전화(?:번호)?|연락처|휴대폰|핸드폰|팩스|이메일|메일|문의|상담|담당자명?|담당자?|성명|예약자명?|입금자명?|예금주명?|수령인명?|주문자명?|대표이사명?|대표자명?|공동대표명?|창업자명?|대표명|대표|대표원장님?|원장님?|사장님?|회사명|기업명|상호명|업체명|법인명|고객사|거래처|협력사|납품처|계좌(?:번호)?|입금\\s*계좌|정산\\s*계좌|입금은?|사업자(?:등록)?번호|배송지|수령지|받는\\s*곳|보낼\\s*곳|소재지|주소|위치)?[ \\t]*[:：-]?[ \\t]*\\[(?:주문확인링크|가게한장링크|이메일|사업자번호|계좌|연락처|주소|사람|회사)\\](?:[ \\t]*(?:[,，\\/]|및|와|과)[ \\t]*\\[(?:사람|회사)\\])*/g, ' ');
+    cleaned = cleaned.replace(/\\[(?:주문확인링크|가게한장링크|이메일|사업자번호|계좌|연락처|주소|사람|회사)\\]/g, ' ');
+    cleaned = cleaned.replace(/\\(\\s*\\)|\\[\\s*\\]/g, ' ').replace(/\\s+/g, ' ').replace(/^[,/\\s:：-]+|[,/\\s:：-]+$/g, '').trim();
+    return cleaned.slice(0, 48).trim();
   }
 
   function sanitizeWalletDraftText(rawText, rawItem){
-    var text = String(rawText || '').trim();
-    if (!text) return '';
-    if (walletHasSensitiveIdOrCard(text) || walletHasSensitiveIdOrCard(rawItem)) return '남기지 않음';
-    var hashRe = /\\/confirm\\/#([A-Za-z0-9_-]+)/g, hm;
+    var rawClean = String(rawText || '').replace(/\\u0000/g, '').trim();
+    var itemClean = String(rawItem || '').replace(/\\u0000/g, '').trim();
+    if (!rawClean) return '';
+    if (walletHasSensitiveIdOrCard(rawClean) || walletHasSensitiveIdOrCard(itemClean)) return '남기지 않음';
+    var text = walletFoldPii(rawClean);
+    var hashRe = /\\/confirm\\/?#([A-Za-z0-9_-]+)/g, hm;
     while ((hm = hashRe.exec(text)) !== null){
       var decoded = fromBase64Url(hm[1]);
       if (decoded && walletHasSensitiveIdOrCard(decoded)) return '남기지 않음';
     }
-    var out = text.replace(/\\/confirm\\/#[A-Za-z0-9_-]+/g, '/confirm/#[주문확인링크]');
-    out = out.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}/g, '[이메일]');
-    out = out.replace(/(^|[^0-9-])(\\d{3}-\\d{2}-\\d{5})(?=$|[^0-9-])/g, '$1[사업자번호]');
-    out = out.replace(/((?:사업자등록번호|사업자번호)[ \\t]*[:：]?[ \\t]*)(\\d{10})(?=$|[^0-9])/g, '$1[사업자번호]');
-    out = out.replace(WALLET_BANK_RE, '$1[계좌]');
-    out = out.replace(WALLET_ACC_LABEL_RE, '$1[계좌]');
-    out = out.replace(WALLET_PHONE_RE, '$1[연락처]');
-    out = out.replace(/(^|[^0-9-])(\\d{3,6}-\\d{2,6}-\\d{4,8}|\\d{2,6}-\\d{2,6}-\\d{2,6}-\\d{2,6})(?=$|[^0-9-])/g, '$1[계좌]');
-    out = out.replace(/((?:대표이사명|대표이사|대표자명|대표자|공동대표명|공동대표|창업자명|창업자|대표명|대표|성명|담당자명|담당자|예금주)(?:[ \\t]*[:：][ \\t]*|[ \\t]+))((?:[가-힣]{2,10}|[A-Z][A-Za-z]+(?:[ \\t]+[A-Z][A-Za-z]+){1,2})(?:[ \\t]*(?:[,，\\/\\u00b7\\u30fb\\u318d][ \\t]*|(?:및|와|과)[ \\t]+)(?:[가-힣]{2,10}|[A-Z][A-Za-z]+(?:[ \\t]+[A-Z][A-Za-z]+){1,2}))*)/g, function(full, pre, chain){
-      var first = String(chain || '').split(/[ \\t,，\\/\\u00b7\\u30fb\\u318d]+/)[0] || '';
-      if (WALLET_PERSON_STOP.test(first)) return full;
-      var maskedChain = String(chain || '').replace(/[가-힣]{2,10}|[A-Z][A-Za-z]+(?:[ \\t]+[A-Z][A-Za-z]+){1,2}/g, function(tok){
-        if (/^(?:및|와|과)$/.test(tok) || WALLET_PERSON_STOP.test(tok)) return tok;
-        return '[사람]';
-      });
-      return pre + maskedChain;
+    var sheetRe = /(?:#sheet=|synk-solio:sheet\\?s=)([A-Za-z0-9_-]+)/g, sm;
+    while ((sm = sheetRe.exec(text)) !== null){
+      var sList = decodeSheetCode(sm[1]);
+      for (var si = 0; si < sList.length; si++){
+        if (sList[si] && walletHasSensitiveIdOrCard(sList[si])) return '남기지 않음';
+      }
+    }
+    var out = rawClean
+      .replace(/\\/confirm\\/?#[A-Za-z0-9_-]+/g, '/confirm/#[주문확인링크]')
+      .replace(/#sheet=[A-Za-z0-9_-]+/g, '#sheet=[가게한장링크]')
+      .replace(/synk-solio:sheet\\?s=[A-Za-z0-9_-]+/g, 'synk-solio:sheet?s=[가게한장링크]');
+    out = walletReplaceViaFold(out, /[A-Za-z0-9._%+-]+@[A-Za-z0-9가-힣-]+(?:\\.[A-Za-z0-9가-힣-]+)*(?:\\.[A-Za-z]{2,}|\\.[Xx][Nn]--[A-Za-z0-9-]{2,}|\\.(?:한국|닷컴|닷넷))/g, '[이메일]');
+    out = walletReplaceViaFold(out, /(^|[^0-9.-]|[^0-9][.-])(\\d{3}[ \\t]*-[ \\t]*\\d{2}[ \\t]*-[ \\t]*\\d{5}|\\d{3}\\.\\d{2}\\.\\d{5}|\\d{3}[ \\t]+\\d{2}[ \\t]+\\d{5})(?!\\d|[.-]\\d)/g, '$1[사업자번호]');
+    out = walletReplaceViaFold(out, /((?:사업자[ \\t]*(?:등록)?[ \\t]*번호)[ \\t]*[:：]?[ \\t]*)(\\d{3}[ \\t.-]*\\d{2}[ \\t.-]*\\d{5})(?!\\d)/g, '$1[사업자번호]');
+    out = walletReplaceViaFold(out, WALLET_LABELED_ACC_RE, function(full, labelPart, numPart){
+      var digits = String(numPart || '').replace(/\\D/g, '');
+      if (digits.length < 9 || digits.length > 16) return full;
+      return labelPart + ' [계좌]';
     });
-    out = out.replace(/((?:(?:회사명|기업명|상호명|업체명|법인명|고객사|거래처|협력사|납품처)(?:[ \\t]*[:：][ \\t]*|[ \\t]+)|상호[ \\t]*[:：][ \\t]*))((?:주식회사|㈜|\\(주\\))?[ \\t]*[가-힣A-Za-z0-9&]{2,20}(?:[ \\t]+[A-Z][A-Za-z0-9&]*){0,4})/g, function(full, pre, firm){
-      var bare = String(firm || '').replace(/^(?:주식회사|㈜|\\(주\\))[ \\t]*/, '').trim();
+    out = walletReplaceViaFold(out, WALLET_BANK_ACC_RE, function(full, bankPart, numPart){
+      var compact = String(numPart || '').replace(/\\s+/g, '');
+      var digits = compact.replace(/\\D/g, '');
+      if (digits.length < 9 || digits.length > 16) return full;
+      if (/^(?:19|20)\\d{2}-(?:0?[1-9]|1[0-2])-/.test(compact)) return full;
+      return bankPart + ' [계좌]';
+    });
+    out = walletReplaceViaFold(out, WALLET_PHONE_RE, function(full, lead, ph, off, whole){
+      var t = String(ph || '').trim();
+      var before = String(whole || '').slice(Math.max(0, off - 18), off + lead.length);
+      var hasLabel = /(?:전화(?:번호)?|연락처|휴대폰|핸드폰|문의|상담|고객센터|대표번호|콜센터|팩스|ARS)\\s*[:：-]?\\s*$/i.test(before);
+      if (/^1[568]\\d{6}$/.test(t) && !hasLabel) return full;
+      if (/^(?:1600|1800)\\D+(?:1[6-9]|2\\d)(?:00|30)$/.test(t) && !hasLabel) return full;
+      return lead + '[연락처]';
+    });
+    out = walletReplaceViaFold(out, /(^|[^0-9.-]|[^0-9][.-])(\\d{3,6}[ \\t]*-[ \\t]*\\d{2,6}[ \\t]*-[ \\t]*\\d{4,8}|\\d{2,6}[ \\t]*-[ \\t]*\\d{2,6}[ \\t]*-[ \\t]*\\d{2,6}[ \\t]*-[ \\t]*\\d{1,6})(?!\\d|[.-]\\d)/g, function(full, lead, cand, off, whole){
+      var compact = cand.replace(/\\s+/g, '');
+      var dLen = compact.replace(/\\D/g, '').length;
+      if (dLen < 10 || dLen > 14) return full;
+      if (/^(?:19|20)\\d{2}-/.test(compact)) return full;
+      if (/^\\d{2}(?:(?:0[13578]|1[02])(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)(?:0[1-9]|[12]\\d|30)|02(?:0[1-9]|1\\d|2\\d))-\\d{2}-\\d{3,4}$/.test(compact)) return full;
+      var before = String(whole || '').slice(Math.max(0, off - 20), off + lead.length);
+      if (/(?:주문|예약|접수|고객|회원|상품|품목|운송장|송장|등기|승인|인증|일련|모델|시리얼|바코드|관리|문서|청구|영수증)[ \\t]*(?:번호|코드|No\\.?|#)?[ \\t]*[:：#-]?[ \\t]*$/i.test(before)) return full;
+      return lead + '[계좌]';
+    });
+    out = out.replace(WALLET_ADMIN_ROAD_RE, '[주소]');
+    out = out.replace(WALLET_BARE_ROAD_RE, '[주소]');
+    out = out.replace(WALLET_JIBUN_RE, '[주소]');
+    out = out.replace(WALLET_LABELED_JIBUN_RE, '$1[주소]');
+    out = out.replace(WALLET_ROLE_PERSON_RE, function(full, pre, chain){
+      var hasColon = /[:：]/.test(pre);
+      var roleTrim = pre.trim();
+      var headMatch = WALLET_STEP_PERSON_RE.exec(String(chain || ''));
+      if (!headMatch) return full;
+      var firstRaw = headMatch[1];
+      var first = firstRaw.replace(/\\([^()]*\\)$/, '');
+      var firstStem = first.replace(/(?:님|씨)?(?:은|는|이|가|의|와|과|을|를|도|에게|에서|에|께|(?:으로|로)만?|랑|까지|부터|만)?$/, '');
+      if (!firstStem || walletIsPersonStop(first) || walletIsPersonStop(firstStem)) return full;
+      if (!hasColon && /^(?:대표|예약자|입금자|예금주|수령인|주문자)$/.test(roleTrim) && /^[가-힣]+$/.test(first)){
+        if (!/(?:님|씨)$/.test(first) && (firstStem.length < 2 || firstStem.length > 3 || /(?:으로|로)만?$/.test(first) || !/^[김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구라민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부]/.test(firstStem))) return full;
+      }
+      var maskedPrefix = '[사람]';
+      var rest = headMatch[2] || '';
+      while (rest){
+        var nm = WALLET_NEXT_PERSON_RE.exec(rest);
+        if (!nm) break;
+        var baseTok = nm[2].replace(/\\([^()]*\\)$/, '');
+        var stem = baseTok.replace(/(?:님|씨)?(?:은|는|이|가|의|와|과|을|를|도|에게|에서|에|께|(?:으로|로)만?|랑|까지|부터|만)?$/, '');
+        if (!stem || walletIsPersonStop(baseTok) || walletIsPersonStop(stem)) break;
+        maskedPrefix += nm[1] + '[사람]';
+        rest = nm[3] || '';
+      }
+      return pre + maskedPrefix + rest;
+    });
+    out = out.replace(WALLET_COLON_FIRM_RE, function(full, pre, firm){
+      var bare = String(firm || '').replace(/^(?:주식회사|유한회사|㈜|\\(주\\))[ \\t]*/, '').trim();
       if (!bare || WALLET_FIRM_STOP.test(bare)) return full;
       return pre + '[회사]';
     });
-    out = out.replace(/(^|[^가-힣A-Za-z0-9])((?:주식회사|유한회사|㈜|\\(주\\))\\s*[가-힣A-Za-z0-9&]{2,20}|[가-힣A-Za-z0-9&]{2,20}\\s*(?:㈜|\\(주\\)|주식회사|유한회사))/g, '$1[회사]');
+    out = out.replace(WALLET_CORP_PREFIX_RE, '$1[회사]');
+    out = out.replace(WALLET_CORP_SUFFIX_RE, '$1[회사]');
     return out;
   }
   function randomHex16(){
@@ -1339,11 +2200,40 @@ a{color:inherit;text-decoration:none}
   }
 
   function loadOrders(){
+    var primary = [];
     try {
       var raw = localStorage.getItem(STORE_KEY);
       var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (_e) { return []; }
+      if (Array.isArray(parsed)) primary = parsed;
+    } catch (_e) { primary = []; }
+    var extraKeys = [];
+    if (DATA.shopName && DATA.shopName !== '우리 가게' && DATA.shopName.normalize){
+      var altForms = [DATA.shopName.normalize('NFC'), DATA.shopName.normalize('NFKC')];
+      for (var ai = 0; ai < altForms.length; ai++){
+        extraKeys.push('synk_solio_wallet_v1_' + simpleKey(altForms[ai]));
+      }
+    }
+    if (Array.isArray(DATA.legacyStoreKeys)){
+      for (var li = 0; li < DATA.legacyStoreKeys.length; li++){
+        if (DATA.legacyStoreKeys[li]) extraKeys.push('synk_solio_wallet_v1_' + DATA.legacyStoreKeys[li]);
+      }
+    }
+    var seenKeys = {};
+    seenKeys[STORE_KEY] = true;
+    for (var ki = 0; ki < extraKeys.length; ki++){
+      var altKey = extraKeys[ki];
+      if (!seenKeys[altKey]){
+        seenKeys[altKey] = true;
+        try {
+          var altRaw = localStorage.getItem(altKey);
+          var altParsed = altRaw ? JSON.parse(altRaw) : [];
+          if (Array.isArray(altParsed) && altParsed.length){
+            primary = mergeOrderLists(primary, altParsed);
+          }
+        } catch (_e2) {}
+      }
+    }
+    return mergeOrderLists(primary, []);
   }
   function mergeOrderLists(diskList, memList){
     var byId = {}, orderIds = [];
@@ -1850,9 +2740,14 @@ a{color:inherit;text-decoration:none}
   }
 
   var webLink = document.getElementById('link-web-sheet');
-  webLink.href = DATA.webSheetUrl;
+  if (DATA.webSheetUrl && /^https:\\/\\//i.test(DATA.webSheetUrl)){
+    webLink.href = DATA.webSheetUrl;
+  } else {
+    webLink.removeAttribute('href');
+    webLink.hidden = true;
+  }
   var appLink = document.getElementById('link-solio-app');
-  if (DATA.solioAppUrl && !DATA.pasteFallbackRequired){
+  if (DATA.solioAppUrl && !DATA.pasteFallbackRequired && /^synk-solio:sheet\\?s=[A-Za-z0-9_-]+$/.test(DATA.solioAppUrl)){
     appLink.href = DATA.solioAppUrl;
     appLink.hidden = false;
   }

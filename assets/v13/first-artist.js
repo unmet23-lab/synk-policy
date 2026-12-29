@@ -61,30 +61,30 @@
           return "Read " + otherGroupName + "'s story";
         },
         restartBtn: "Read again from Episode 1",
-        endingHeading: "Episode 2 Finale · Where the Night Settles",
+        endingHeading: "Episode 2 Finale, Where the Night Settles",
         copyBtn: "Copy story excerpt",
         groups: [
           {
             id: "rivet",
             name: "RIVET",
             seriesTitle: "Small Warmth at the Rainy Studio Door",
-            ending: "Hand warmers and throat drops from beside the amp, a cleared hallway and a shared jacket, hot fish-cake soup for the whole crew, and a rare smile caught in the rain—four small gestures come together into the warmest take of the night.",
+            ending: "Hand warmers and throat drops from beside the amp, a cleared hallway and a shared jacket, hot fish-cake soup for the whole crew, and a rare smile caught in the rain. Four small gestures come together into the warmest take of the night.",
             members: [
-              { key: "Karin", name: "Karin", role: "Leader · Visual · Performer" },
-              { key: "Rea", name: "Rea", role: "Main Vocal · Center" },
-              { key: "Rui", name: "Rui", role: "Main Rapper · Main Dancer" },
-              { key: "Yunseul", name: "Yunseul", role: "Visual · Lead Vocal" }
+              { key: "Karin", name: "Karin", role: "Leader, Visual, Performer" },
+              { key: "Rea", name: "Rea", role: "Main Vocal, Center" },
+              { key: "Rui", name: "Rui", role: "Main Rapper, Main Dancer" },
+              { key: "Yunseul", name: "Yunseul", role: "Visual, Lead Vocal" }
             ],
             episodes: [
               {
                 num: "1",
-                title: "Episode 1 · Rainy Practice Room",
-                situation: "On a night of pouring rain before filming a new short reel, the four members gather in the practice room—each bringing a small item and an idea of her own.",
+                title: "Episode 1: Rainy Practice Room",
+                situation: "On a night of pouring rain before filming a new short reel, the four members gather in the practice room, each bringing a small item and an idea of her own.",
                 lines: [
                   {
                     memberKey: "Karin",
                     action: "Takes assorted throat drops and hand warmers from her bag, lining them up neatly beside the amp.",
-                    dialogue: "Skip the chatter—just the essentials. Take care of your throats first, then we'll run the reel one more time."
+                    dialogue: "Skip the chatter, just the essentials. Take care of your throats first, then we'll run the reel one more time."
                   },
                   {
                     memberKey: "Rea",
@@ -99,29 +99,29 @@
                   {
                     memberKey: "Yunseul",
                     action: "Waves a vinyl sleeve decorated with an old comedy meme sticker, eyes sparkling by the doorway.",
-                    dialogue: "Wait a second! Opening the reel with this comedy face would be hilarious! Oh right—should we record the rain at the door too?"
+                    dialogue: "Wait a second! Opening the reel with this comedy face would be hilarious! Oh right, should we record the rain at the door too?"
                   }
                 ]
               },
               {
                 num: "2",
-                title: "Episode 2 · Guests Under the Eaves",
+                title: "Episode 2: Guests Under the Eaves",
                 situation: "Moments later, the front door opens to a rain-soaked staff member returning from an errand, while a tiny neighborhood puppy shelters under the eaves with its owner.",
                 lines: [
                   {
                     memberKey: "Karin",
                     action: "Lets a faint smile slip at Yunseul's comedy sticker, then presses the hand warmers and throat drops from the amp into the wet staff member's hands.",
-                    dialogue: "Never mind the smile—warm your hands first. We'll eat something hot and wrap for tonight."
+                    dialogue: "Never mind the smile, warm your hands first. We'll eat something hot and wrap for tonight."
                   },
                   {
                     memberKey: "Rea",
                     action: "Her voice jumps half an octave at the sight of the little puppy under the eaves as she grins at both its owner and the staff.",
-                    dialogue: "Aww, the little one got rained on! Come on, hot fish-cake soup for the whole crew tonight—let's do it right!"
+                    dialogue: "Aww, the little one got rained on! Come on, hot fish-cake soup for the whole crew tonight, let's do it right!"
                   },
                   {
                     memberKey: "Rui",
                     action: "Quietly drapes the jacket from the chair over the rain-soaked staff member's shoulders and holds open the door to the cleared hallway.",
-                    dialogue: "Oh, nice and clear. Keep the jacket on—let's head right in."
+                    dialogue: "Oh, nice and clear. Keep the jacket on, let's head right in."
                   },
                   {
                     memberKey: "Yunseul",
@@ -136,17 +136,17 @@
             id: "noctin",
             name: "NOCTIN",
             seriesTitle: "A Desk of 92-Degree Coffee and Yuzu Tea at Dawn",
-            ending: "Four cups of 92-degree pour-over coffee, sweet tarts saved beside the warm light, and a quiet mug of yuzu tea meet on Doha's untangled desk—turning a tense dawn session into shared rest.",
+            ending: "Four cups of 92-degree pour-over coffee, sweet tarts saved beside the warm light, and a quiet mug of yuzu tea meet on Doha's untangled desk, turning a tense dawn session into shared rest.",
             members: [
-              { key: "Taehyuk", name: "Taehyuk", role: "Leader · Main Vocal" },
+              { key: "Taehyuk", name: "Taehyuk", role: "Leader, Main Vocal" },
               { key: "Kyle", name: "Kyle", role: "Visual Center" },
-              { key: "Jayden", name: "Jayden", role: "Main Rapper · Performer" },
-              { key: "Doha", name: "Doha", role: "Lead Vocal · Producer" }
+              { key: "Jayden", name: "Jayden", role: "Main Rapper, Performer" },
+              { key: "Doha", name: "Doha", role: "Lead Vocal, Producer" }
             ],
             episodes: [
               {
                 num: "1",
-                title: "Episode 1 · Studio Before the Final Take",
+                title: "Episode 1: Studio Before the Final Take",
                 situation: "In the quiet tension before dawn's final vocal recording, each of the four members prepares his corner of the room in his own calm way.",
                 lines: [
                   {
@@ -157,12 +157,12 @@
                   {
                     memberKey: "Kyle",
                     action: "Watches the water-drop shadows on a clear glass, then sets a small box of sweet tarts by the edge of the table.",
-                    dialogue: "This light is lovely. No need to rush—shall we share something sweet once we finish?"
+                    dialogue: "This light is lovely. No need to rush. Shall we share something sweet once we finish?"
                   },
                   {
                     memberKey: "Jayden",
                     action: "Drills a razor-sharp 0.1-second beat cut in front of the mirror while sparing a quick glance at the jar of yuzu tea on the shelf.",
-                    dialogue: "Off by 0.1 seconds. Running it again. Enough talk—right now."
+                    dialogue: "Off by 0.1 seconds. Running it again. Enough talk, right now."
                   },
                   {
                     memberKey: "Doha",
@@ -173,7 +173,7 @@
               },
               {
                 num: "2",
-                title: "Episode 2 · After the Recording Light Goes Out",
+                title: "Episode 2: After the Recording Light Goes Out",
                 situation: "Once the final line lands cleanly and the recording light dims, each quiet gesture finds its place side by side on Doha's neat desk.",
                 lines: [
                   {
@@ -498,7 +498,7 @@
         for (let l = 0; l < ep.lines.length; l += 1) {
           if (ep.lines[l].memberKey === activeMember.info.key) {
             linesOut.push(
-              ep.title + " · " + activeMember.info.name + ': \u201C' + ep.lines[l].dialogue + "\u201D"
+              ep.title + " / " + activeMember.info.name + ': \u201C' + ep.lines[l].dialogue + "\u201D"
             );
           }
         }
