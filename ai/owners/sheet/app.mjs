@@ -3,11 +3,11 @@
  * 지금 묻는 줄에서 나온 구절만 진하게 남아 내 글이 어디에 쓰이는지 보인다. 왼쪽 빈 칸의 흐린 보기도 같은 가게가 적은 글이라 둘이 한 쌍이다.
  * 줄과 읽는 법은 shop-sheet.mjs, 이 기기에 두는 일은 store.mjs, 보내는 일은 send.mjs가 한다. 여기는 화면만 다룬다.
  * 들어오는 길: ?from=<보낸 곳>, #sheet=<다른 화면이 넘긴 한 장>. 둘 다 읽은 뒤 주소에서 한 장을 지운다. */
-import { LINES, cleanSheet, countLines, differentShop, exerciseSheet, packSheet, readSheetText, sheetText, unpackSheet } from './shop-sheet.mjs?v=f9c4be6f1';
-import { addSpace, canKeep, forgetSheet, fromDesk, giveWork, heldSheet, holdSheet, loadSheet, mergeSheet, orderBook, putSheet, readHandoff, readWork, sameSheet, shareLines, space, STAFF, switchSpace, takeWork, wiped, workFields, writeWork } from './store.mjs?v=23a89a415';
-import { NEED, check, fromKey, send, snsFrom } from './send.mjs?v=fc936a7fa';
+import { LINES, cleanSheet, countLines, differentShop, exerciseSheet, packSheet, readSheetText, sheetText, unpackSheet } from './shop-sheet.mjs?v=3575d90a8';
+import { addSpace, canKeep, forgetSheet, fromDesk, giveWork, heldSheet, holdSheet, loadSheet, mergeSheet, orderBook, putSheet, readHandoff, readWork, sameSheet, shareLines, space, STAFF, switchSpace, takeWork, wiped, workFields, writeWork } from './store.mjs?v=f0901fb7c';
+import { NEED, check, fromKey, send, snsFrom } from './send.mjs?v=4a3a7a69f';
 import { dropSecondPress } from './press.mjs';
-import { downloadReplyWallet } from './wallet.mjs?v=7aa46ced7';
+import { downloadReplyWallet } from './wallet.mjs?v=e385ff243';
 
 const $ = (s, root = document) => root.querySelector(s), $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -25,8 +25,23 @@ const HOW = '한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열�
 const app = $('.app'), cam = $('.cam'), start = $('.start'), firstName = $('#first-name');
 const from = fromKey(location.search), sns = snsFrom(window);
 const here = space(), kept = loadSheet(), practice = here?.kind === 'practice';
-/* before: 붙여서 바뀐 줄 { id: { was, now } }, left: 붙인 글에서 어느 줄에도 넣지 않은 글, lost: 다른 화면을 보는 사이에 보내지 못했다, saved: 이 기기에 남았다 */
+/* before: 붙여서 바뀐 줄 { id: { was, now } }, left: 붙인 글에서 어느 줄에도 넣지 않은 글, lost: 다른 화면을 보는 사이에 도착한 안내, saved: 이 기기에 남았다 */
 const S = { view: 'open', at: 0, sheet: kept?.sheet ?? (wiped() ? null : fromDesk()) ?? {}, sent: kept?.sent ?? null, got: null, left: [], picked: {}, before: null, look: 'strip', email: '', typed: false, lost: false, saved: !!here && canKeep() };
+// 전송 당시 주소는 이 탭의 메모리에만 남긴다. 방문 기록에는 주소 대신 그 화면의 번호만 둔다.
+let receipt = null, shop = {}, step = 0;
+function visitState() {
+  const state = { view: S.view, at: S.at };
+  if (S.view === 'sent' && receipt) state.step = receipt.step;
+  return state;
+}
+// 같은 탭에서 글자를 고치는 동안에는 연락처만 비운다. 다른 가게를 열거나
+// 한 장을 지우면 기다리던 요청도 끊어, 새 사람에게 앞사람의 결과를 보이지 않는다.
+function clearContact(editing = false) {
+  if (!editing) shop = {};
+  receipt = null; S.lost = false;
+  email.value = S.email = $('[data-sent-to]').textContent = '';
+  toPulse.href = PULSE; toSolio.href = SOLIO;
+}
 
 dropSecondPress(() => `${S.view} ${S.at}`);
 
@@ -105,21 +120,22 @@ addEventListener('pagehide', () => { if (timer) keep(); });
 function edit(id, value) {
   const v = tidy(id, value);
   if (v === (S.sheet[id] || '')) return;
-  cancelSharing(id === 'name' || id === 'goods');
+  if (id === 'name') shop.again = false;
+  cancelSharing(id === 'name' || id === 'goods', true);
   if (v) S.sheet[id] = v; else delete S.sheet[id];
   edits[id] = v; later();
 }
 /** 다른 창에서 적거나 지운 줄을 이 화면에도 옮긴다. 이 화면에서 적고 있는 줄은 그대로다 */
 function follow(sheet) {
   if (sameSheet(sheet, S.sheet)) { S.sheet = sheet; return; }
-  cancelSharing(sheet.name !== S.sheet.name || sheet.goods !== S.sheet.goods);
+  cancelSharing(sheet.name !== S.sheet.name || sheet.goods !== S.sheet.goods || differentShop(sheet, S.sheet));
   if (S.view === 'send') sendErr.textContent = '적은 내용이 바뀌었습니다. 한 장을 다시 확인한 뒤 동의해 주세요.';
   S.sheet = sheet;
   if (S.view === 'open') drawOpen();
   if (S.view === 'ask' && tidy(FIRST[S.at], answer.value) !== (sheet[FIRST[S.at]] || '')) drawAsk();
   if (S.view === 'sheet') fillRows();
   if (S.view === 'clash') drawClash();
-  if (S.view === 'sent') drawSent();
+  if (S.view === 'sent') show('sheet', { push: false });
   paint();
 }
 function pull() {
@@ -144,12 +160,28 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { pu
 /* ---- 화면 바꾸기 ---- */
 let torn = false; // 다른 화면이 넘긴 한 장이 도중에 잘려 읽지 못했다
 const TONE = { open: 'night', sent: 'night' };
-const LOST = '인터넷이 끊겨 보내지 못했지만 적은 글은 그대로 남아 있습니다.', told_ = $('.told');
-/** 저장이 되는지에 따라 달라지는 말과, 다른 화면을 보는 사이에 보내지 못했다는 알림 */
+const LOST = '적으신 한 장이 잘 갔는지 바로 확인되지 않았습니다. 내용은 화면에 그대로 있으니 다시 시도하거나 hello@synk.im으로 메일 주세요.', told_ = $('.told');
+const CHANGED = '보내는 중에 내용이 바뀌어 고치기 전 한 장만 보냈고, 바뀐 내용은 아직 보내지 않았습니다.';
+function reportLoss(el, note) {
+  if (!note) { el.textContent = ''; return; }
+  if (note === CHANGED) el.textContent = CHANGED;
+  else {
+    const address = 'hello@synk.im', [before, after] = LOST.split(address);
+    const link = document.createElement('a');
+    link.href = 'mailto:' + address;
+    link.textContent = address;
+    el.replaceChildren(before, link, after);
+  }
+  // 작은 화면에서 안내가 두세 줄 늘어도 다음에 누를 단추까지 보인다.
+  if (el === sendErr) { const form = el.closest('form'); form.scrollTop = form.scrollHeight; }
+}
+/** 저장 여부와 앞 화면으로 간 사이에 생긴 전송 결과를 안내한다. */
 function told() {
   for (const e of $$('[data-if]')) e.hidden = (e.dataset.if === 'saved') !== S.saved;
-  const on = S.lost && S.view !== 'send';
-  if (told_.hidden === on) { told_.hidden = !on; $('p', told_).textContent = on ? LOST : ''; }
+  const on = !!S.lost && S.view !== 'send', text = $('p', told_);
+  if (told_.hidden === on || (on && text.textContent !== S.lost)) {
+    told_.hidden = !on; reportLoss(text, on && S.lost);
+  }
   app.style.setProperty('--told', on ? `${told_.offsetHeight}px` : '0px');
 }
 function show(view, { at = S.at, push = true, focus = true, still = false } = {}) {
@@ -166,7 +198,8 @@ function show(view, { at = S.at, push = true, focus = true, still = false } = {}
   if (!here) $('[data-spaces]').hidden = true;
   ({ open: drawOpen, ask: drawAsk, sheet: drawSheet, paste: drawPaste, clash: drawClash, send: drawSend, sent: drawSent })[view]();
   legs(); paint(); lamp(); told();
-  if (push && moved) history.pushState({ view, at: S.at }, ''); else history.replaceState({ view, at: S.at }, '');
+  if (moved && view === 'sent') $('.v-sent .after').scrollTop = 0;
+  if (push && moved) history.pushState(visitState(), ''); else history.replaceState(visitState(), '');
   aim(still);
   const v = $(`[data-v="${view}"]`);
   if (moved && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
@@ -177,9 +210,10 @@ function show(view, { at = S.at, push = true, focus = true, still = false } = {}
 }
 addEventListener('popstate', e => {
   const st = e.state;
-  if (!st) { history.replaceState({ view: S.view, at: S.at }, ''); return; } // 주소의 # 뒤만 바뀌었다
+  if (!st) { history.replaceState(visitState(), ''); return; } // 주소의 # 뒤만 바뀌었다
   // 다 고른 뒤에 앞으로 가서 고르기 화면을 만나거나, 새로 고쳐 메일 주소를 잊은 뒤에 보낸 뒤 화면을 만나면 한 장으로 돌린다
-  show(st.view === 'clash' && !clashes().length || st.view === 'sent' && !S.email ? 'sheet' : st.view, { at: st.at, push: false });
+  const stale = st.view === 'sent' && (!receipt || st.step !== receipt.step || S.sent?.at !== receipt.at || !sameSheet(receipt.sheet, S.sheet));
+  show(st.view === 'clash' && !clashes().length || stale ? 'sheet' : st.view, { at: st.at, push: false });
 });
 $('.skip').addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
 const back = () => history.back();
@@ -383,7 +417,7 @@ $('[data-wipe-yes]').addEventListener('click', () => {
   if (switched()) return;
   if (here && !forgetSheet(undefined,here) && (S.saved || loadSheet() || onFile)) { $('[data-sheet-note]').textContent = '이 기기의 저장본을 지우지 못했습니다.'; return; }
   S.sheet = {}; baseline = {}; edits = {}; S.sent = null; S.before = null; S.got = null; S.left = []; S.lost = false; clearTimeout(timer); timer = 0;
-  S.email = email.value = ''; agree.checked = false;
+  clearContact(); agree.checked = false;
   $('.handoff').open = false; $('.handoff div').replaceChildren();
   onFile = null; for (const el of $$('input',details)) el.value = '';
   details.open = false; detailMessage.textContent = ''; $('[data-staff]').checked = false;
@@ -400,9 +434,9 @@ async function copy(text) {
   t.remove(); return ok;
 }
 const handoff = $('.handoff'), chosen = $('div', handoff), status = $('p', handoff);
-function cancelSharing(identityChanged) {
+function cancelSharing(identityChanged, editing = false) {
   agree.checked = false;
-  if (identityChanged) email.value = S.email = '';
+  if (identityChanged) { clearContact(editing); told(); }
   if (handoff.open) {
     handoff.open = false;
     chosen.replaceChildren();
@@ -556,7 +590,7 @@ $('[data-settle]').addEventListener('click', () => settle({ push: false }));
 /* 보내기 */
 const email = $('#email'), agree = $('#agree'), sendErr = $('#send-err'), fire = $('[data-fire]');
 let busy = false;
-function drawSend() { email.value = S.email; sendErr.textContent = S.lost ? LOST : ''; S.lost = false; for (const e of [email, agree]) e.removeAttribute('aria-invalid'); }
+function drawSend() { email.value = S.email; reportLoss(sendErr, S.lost); S.lost = false; for (const e of [email, agree]) e.removeAttribute('aria-invalid'); }
 email.addEventListener('input', () => { S.email = email.value; sendErr.textContent = ''; email.removeAttribute('aria-invalid'); });
 agree.addEventListener('change', () => { sendErr.textContent = ''; agree.removeAttribute('aria-invalid'); });
 $('.v-send .card').addEventListener('submit', async e => {
@@ -573,7 +607,7 @@ $('.v-send .card').addEventListener('submit', async e => {
       return;
     }
   }
-  const put = { sheet: { ...S.sheet }, email: email.value.trim(), agree: agree.checked, from, sns, again: !!S.sent, separate: !!here?.isolated }, wrong = check(put);
+  const put = { sheet: { ...S.sheet }, email: email.value.trim(), agree: agree.checked, from, sns, again: !!(S.sent || shop.again), separate: !!here?.isolated }, wrong = check(put);
   if (wrong === 'need') { lack(); return; }
   if (wrong === 'practice') { sendErr.textContent = '연습용 가게는 문의로 보낼 수 없습니다. 연습장에 붙여 넣어 주세요.'; return; }
   if (wrong) {
@@ -581,15 +615,40 @@ $('.v-send .card').addEventListener('submit', async e => {
     sendErr.textContent = wrong === 'email' ? '메일 주소를 바르게 적어야 합니다.' : '동의 항목을 눌러야 보낼 수 있습니다.';
     at.setAttribute('aria-invalid', 'true'); at.focus(); return;
   }
+  // 두 창의 전송 순서는 응답이 도착한 때가 아니라 보내기를 누른 때로 정한다.
+  const sending = shop, at = Math.max(Date.now(), (S.sent?.at ?? 0) + 1);
   busy = true; fire.setAttribute('aria-disabled', 'true'); fire.textContent = '보내고 있습니다'; sendErr.textContent = '';
-  const ok = await send(put);
-  busy = false; fire.removeAttribute('aria-disabled'); fire.textContent = '보내기';
-  if (switched() || !sameSheet(put.sheet, S.sheet)) {
-    if (S.view === 'send') sendErr.textContent = ok ? '고치기 전 한 장이 접수됐습니다. 바뀐 내용은 보내지 않았습니다.' : LOST;
+  email.readOnly = agree.disabled = true;
+  let ok;
+  try { ok = await send(put); }
+  finally {
+    email.readOnly = agree.disabled = busy = false;
+    fire.removeAttribute('aria-disabled'); fire.textContent = '보내기';
+  }
+  if (switched() || sending !== shop) return;
+  if (S.saved) pull();
+  if (sending !== shop || !countLines(S.sheet) || S.sent?.at >= at) return;
+  // 같은 화면에서 메뉴를 고치는 동안에는 결과만 알린다. 앞서 보낸 내용과
+  // 주소를 다른 상품의 저장본에 붙이지 않는다.
+  const changed = differentShop(put.sheet, S.sheet);
+  if (changed) {
+    if (!put.sheet.name || put.sheet.name !== S.sheet.name || put.sheet.goods === S.sheet.goods ||
+        differentShop({ ...put.sheet, goods: S.sheet.goods }, S.sheet)) return;
+    if (ok) shop.again = true;
+  }
+  const sent = { at, sheet: put.sheet };
+  if (ok && !changed) {
+    agree.checked = false; S.sent = sent; keep();
+    if (sending !== shop || S.sent?.at > at) return;
+  }
+  if (!ok || !sameSheet(put.sheet, S.sheet)) {
+    const note = ok ? CHANGED : LOST;
+    if (S.view === 'send') reportLoss(sendErr, note);
+    else { S.lost = note; told(); aim(true); }
     return;
   }
-  if (!ok) { if (S.view === 'send') sendErr.textContent = LOST; else if (countLines(S.sheet)) { S.lost = true; told(); aim(true); } return; }
-  S.sent = { at: Date.now(), sheet: put.sheet }; S.left = []; S.email = put.email; agree.checked = false; keep();
+  S.left = []; S.email = put.email;
+  receipt = { ...sent, email: put.email, step: performance.timeOrigin + '/' + ++step };
   show('sent', { push: false });
 });
 /** 광고를 맡기실 분은 같은 한 장을 들고 PULSE 의뢰서로 간다. 새 의뢰를 받기 시작하는 때부터 보인다 */
@@ -604,7 +663,7 @@ toSolio.addEventListener('click', async () => {
   $('span', solioSays).textContent = text; solioSays.hidden = false; solioSays.scrollIntoView({ block: 'nearest' });
 });
 function drawSent() {
-  $('[data-sent-to]').textContent = S.email;
+  $('[data-sent-to]').textContent = receipt.email;
   const sheet = S.sheet; toPulse.hidden = Date.now() < PULSE_OPENS; toSolio.href = SOLIO; solioSays.hidden = true;
   packSheet(sheet).then(code => {
     if (sheet !== S.sheet) return;
@@ -633,7 +692,7 @@ vv?.addEventListener('resize', size); vv?.addEventListener('scroll', size); addE
 async function carried() {
   const code = /^#sheet=([\w-]*)/.exec(location.hash)?.[1]; // 옮기다 뒤에 붙은 마침표나 빈칸은 지나친다
   if (code === undefined) return undefined;
-  history.replaceState({ view: S.view, at: S.at }, '', location.pathname + location.search);
+  history.replaceState(visitState(), '', location.pathname + location.search);
   return unpackSheet(code);
 }
 function welcome(sheet, opt) {

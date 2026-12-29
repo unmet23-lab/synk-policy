@@ -288,6 +288,16 @@
   const nameCardTracker = createNameCardTracker();
   const signupTracker = createNameCardTracker({ action: 'reserve_signup_done', sentKey: 'synk.reserve.signup_done.sent' });
 
+  // 안내문에 미리 적어 둔 주소만 연결한다. 신청자가 쓴 값은 링크에 넣지 않는다.
+  function withContact(el, text) {
+    const address = 'hello@synk.im', [before, after] = text.split(address);
+    if (after === undefined) { el.textContent = text; return; }
+    const contact = document.createElement('a');
+    contact.href = 'mailto:' + address;
+    contact.textContent = address;
+    el.replaceChildren(before, contact, after);
+  }
+
   function render() {
     const t = T();
     document.documentElement.lang = t.htmlLang;
@@ -330,7 +340,8 @@
     if (desc) desc.setAttribute('content', t.description);
     $$('[data-t]').forEach(el => {
       const key = state.sending && el.id === 'f-submit' ? 'sending' : el.dataset.t;
-      if (typeof t[key] === 'string') el.innerHTML = keep(t[key]);
+      if (key === 'doneHelp') withContact(el, t[key]);
+      else if (typeof t[key] === 'string') el.innerHTML = keep(t[key]);
     });
     $$('[data-t-attr]').forEach(el => el.dataset.tAttr.split(',').forEach(pair => { const [attr, key] = pair.split(':'); if (t[key] != null) el.setAttribute(attr, t[key]); }));
     $$('[data-app-name]').forEach(el => { const a = C.APPS.find(x => x.id === el.dataset.appName); if (a) el.textContent = a[state.lang]; });
@@ -344,7 +355,7 @@
     markPicked(false);
     showErrors();
     const se = $('#send-error');
-    se.textContent = state.sendErr ? t[state.sendErr] : '';
+    withContact(se, state.sendErr ? t[state.sendErr] : '');
     se.hidden = !state.sendErr;
     showShare();
     const top = $('.rs-sign-say .rs-try');

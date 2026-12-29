@@ -23,8 +23,8 @@
 <link rel="preload" href="img/world-drama.webp?v=13448600a1b7" as="image" fetchpriority="high">
 <link rel="stylesheet" href="reserve.css?v=515353f2c238">
 <script src="/assets/me/me.js" defer></script>
-<script src="copy.js?v=04d1d9cef55d" defer></script>
-<script src="app.js?v=ca41c94b40f1" defer></script>
+<script src="copy.js?v=12b6c5fe322b" defer></script>
+<script src="app.js?v=d74ab449da5b" defer></script>
 <script>
 // app.js가 오기 전에 폼이나 소개에서 누른 앱을 적어 둔다. 그래야 솔리오의 추천과 링크가 바꾸지 않는다(12-28)
 addEventListener('click', function early(e) {
@@ -248,9 +248,10 @@ addEventListener('click', function early(e) {
         <noscript><p class="rs-note">이 화면은 JavaScript가 필요합니다. hello@synk.im으로 「SYNK 사전예약」이라고 메일을 보내 주셔도 됩니다.</p></noscript>
       </form>
       <div class="rs-done" id="done" hidden>
-        <h2 class="rs-card-title" id="done-title" tabindex="-1" data-t="doneTitle">사전예약이 접수되었습니다</h2>
+        <h2 class="rs-card-title" id="done-title" tabindex="-1" data-t="doneTitle">사전예약 신청을 보냈습니다</h2>
         <p class="rs-done-body" id="done-body"></p>
         <p class="rs-note" data-t="note">확인 메일은 따로 보내지 않습니다. 광고 메일도 보내지 않습니다.</p>
+        <p class="rs-note" data-t="doneHelp">접수 확인이 필요하면 hello@synk.im으로 메일 주세요.</p>
         <a class="rs-try" id="done-go" data-world href="/reserve/play/?lang=ko" hidden><span data-t="go">SYNK LEVEL 드라마 회화 미리 해 보기</span> <span class="arr" aria-hidden="true">→</span></a>
         <div class="rs-done-acts">
           <button class="rs-pill" id="share" type="button" data-t="share">친구에게 보내기</button>

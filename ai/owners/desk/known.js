@@ -1,7 +1,7 @@
 // 다른 서비스에서 알려 주신 것으로 업무실을 맞춰 열고, 여기서 고르신 것을 함께 쓰는 상자에 적는다.
 // 가게 정보는 「이 기기에 저장」을 켜신 분의 것만 적는다. 손님과 주문, 매출은 이 기기에만 둔다고 약속한 것이라 어디에도 적지 않는다.
-import { sheetFrom, sameShop } from '../sheet/shop-sheet.mjs?v=f9c4be6f1';
-import { deskTerms, loadSheet, space, wiped } from '../sheet/store.mjs?v=23a89a415';
+import { sheetFrom, sameShop } from '../sheet/shop-sheet.mjs?v=3575d90a8';
+import { deskTerms, loadSheet, space, wiped } from '../sheet/store.mjs?v=f0901fb7c';
 
 // 계정의 구판 가게 카드는 하나뿐이다. 보관처가 여럿이면 어느 쪽인지 짐작해서 읽거나 적지 않는다.
 const initial = space();

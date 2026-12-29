@@ -196,7 +196,12 @@ main{position:absolute;inset:var(--told,0px) 0 0;z-index:2;pointer-events:none}
 .yes :checked+i::after{opacity:1}
 .yes :focus-visible+i{outline:2px solid var(--ink);outline-offset:3px}
 .yes a{padding:10px 0;font-size:15px;font-weight:600;color:var(--soft)}
+/* 좁은 창에서는 남은 높이만 비워 둔다. 안내가 떠도 방금 누른 자리에 메일 주소가 오지 않는다. */
+.v-send .err{flex:0 1 calc(4.2em + 12px);line-height:1.4}
+.v-send .err:not(:empty){margin-top:0;padding-top:12px}
 
+.v-sent .after{min-height:0;overflow:hidden auto;overscroll-behavior:contain}
+.after .fact a,.told a,.err a{text-decoration:underline;text-underline-offset:2px}
 .after .fact{margin-bottom:30px;font-weight:500;text-wrap:pretty}
 .after .fact b{display:block;font-weight:800}
 .row{display:flex;align-items:center;gap:24px;width:100%;min-height:84px;border-top:1px solid #4a4a4a;letter-spacing:-.02em;font-size:17px}
@@ -280,7 +285,7 @@ main{position:absolute;inset:var(--told,0px) 0 0;z-index:2;pointer-events:none}
 }
 @media (max-width:560px) and (max-height:699px){
   .app[data-view=ask]:not([data-low]) .stage .made{display:none}
-  .v-sent .window{min-height:40px}
+  .v-sent .window{min-height:0}
   .v-sent .row{min-height:56px}
 }
 /* 키가 큰 휴대폰과 태블릿은 종이 셋이 한눈에 들어온다. 하나씩 고르는 줄을 접는다 */
@@ -293,6 +298,7 @@ main{position:absolute;inset:var(--told,0px) 0 0;z-index:2;pointer-events:none}
   .app[data-tone=paper]{--band:clamp(80px,calc(var(--vh,100dvh) - 640px),62vw)}
   .app:is([data-view=sheet],[data-view=paste],[data-view=clash]){--band:80px}
   .top{height:80px;font-size:16px}
+  .v-sent{padding-top:88px}
   .told{inset:max(var(--band),80px) 0 auto}
   .fact,.start .fact{font-size:20px}
   .start .fire{min-height:72px;font-size:22px}
@@ -346,8 +352,8 @@ main{position:absolute;inset:var(--told,0px) 0 0;z-index:2;pointer-events:none}
   .made{bottom:8px;font-size:12px}
 }
 /* 낮은 노트북 창: 보낸 뒤의 줄 넷과 제목이 함께 들어온다 */
-@media (min-width:1101px) and (min-height:561px) and (max-height:780px){
-  .v-sent{padding:76px var(--pad) 22px;gap:24px}.v-sent .big{font-size:min(5.3vw,8vh);font-size:min(5.3vw,8svh)}
+@media (min-width:561px) and (orientation:landscape) and (min-height:561px) and (max-height:780px){
+  .v-sent{padding:88px var(--pad) 22px;gap:24px}.v-sent .big{font-size:min(5.3vw,8vh);font-size:min(5.3vw,8svh)}
   .row{min-height:60px}.after .fact{margin-bottom:14px;font-size:16px}
   .under{margin:-8px 0 12px;font-size:15px}.under a{padding:4px 0}
 }

@@ -1,6 +1,6 @@
-import { cleanSheet, differentShop, sheetTo, sureSheet, openNames, namesIn } from '../sheet/shop-sheet.mjs?v=f9c4be6f1';
-import { deskTerms, loadSheet } from '../sheet/store.mjs?v=23a89a415';
-import { me, fillProfile, knownAnswers, tellAnswer } from './known.js?v=7b3d92abc';
+import { cleanSheet, differentShop, sheetTo, sureSheet, openNames, namesIn } from '../sheet/shop-sheet.mjs?v=3575d90a8';
+import { deskTerms, loadSheet } from '../sheet/store.mjs?v=f0901fb7c';
+import { me, fillProfile, knownAnswers, tellAnswer } from './known.js?v=06f681268';
 
 function deskFromPath(base) {
   if (typeof location !== 'object') return base;

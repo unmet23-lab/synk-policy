@@ -29,7 +29,7 @@ const fitRow = (input) => {
 
 const care = $('.care'), send = $('.q-ask-in', care), got = $('.q-got', care), err = $('#care-err', care);
 const mail = $('#ask-email', send), memo = $('#ask-memo', send), agree = $('#ask-agree', send), fire = $('.q-fire', send), note = $('[data-after]', send);
-const NOTE = note.textContent, FIRE = fire.textContent, FAIL = ['보내지 못했고 내용은 그대로입니다. 다시 눌러도 안 되면 ', 'hello@synk.im', '으로 메일을 보내면 됩니다.'];
+const NOTE = note.textContent, FIRE = fire.textContent, FAIL = ['신청이 잘 갔는지 바로 확인되지 않았습니다. 적으신 내용은 화면에 그대로 있으니 다시 시도하거나 ', 'hello@synk.im', '으로 메일 주세요.'];
 const from = fromKey(location.search), opened = Date.now();
 if (from && from !== 'solio') {
   for (const a of document.querySelectorAll('a[href^="/reserve/solio/"]')) {
@@ -46,7 +46,7 @@ const tell = (el, text) => { const tag = $('.q-fact', el.closest('.q-v')); tag.d
 // 동의와 보내기의 일은 단추 바로 위 한 줄에 적는다
 const warn = (...x) => { note.replaceChildren(...(x.length ? x : [NOTE])); note.classList.toggle('bad', x.length > 0); err.textContent = note.classList.contains('bad') ? note.textContent : ''; };
 const calm = () => { if (mail.closest('.q-v').classList.contains('bad')) tell(mail, ''); agree.closest('.q-yes').classList.remove('bad'); agree.removeAttribute('aria-invalid'); if (note.classList.contains('bad')) warn(); };
-// 보내지 못했을 때 여는 메일에는 늘 지금 적힌 내용을 담는다
+// 결과를 확인할 수 없어 메일을 여는 경우에는 지금 적힌 업무를 담는다.
 const letter = () => { const x = $('a', note), m = memo.value.trim(); if (x) x.href = `mailto:${FAIL[1]}?subject=${encodeURIComponent('솔리오 맞춤 설정 상담')}${m ? `&body=${encodeURIComponent(`맡길 주문 업무: ${m}`)}` : ''}`; };
 for (const el of [mail, memo]) {
   const mark = () => { el.closest('.q-v').classList.toggle('set', !!el.value.trim()); fitRow(el); };
@@ -63,12 +63,16 @@ send.addEventListener('submit', async (e) => {
   if (wrong === 'agree') { warn('개인정보 이용에 동의해야 합니다.'); agree.closest('.q-yes').classList.add('bad'); agree.setAttribute('aria-invalid', 'true'); agree.focus(); return; }
   if (wrong) { warn('잠시 뒤에 다시 눌러 주세요.'); return; }
   busy = true; fire.setAttribute('aria-disabled', 'true'); fire.textContent = '보내는 중';
-  const ok = await ask(put);
+  mail.readOnly = memo.readOnly = agree.disabled = true;
+  let ok;
+  try { ok = await ask(put); }
+  finally { mail.readOnly = memo.readOnly = agree.disabled = false; }
   busy = false; fire.removeAttribute('aria-disabled'); fire.textContent = FIRE;
   if (!ok) {
     const x = document.createElement('a');
     x.textContent = FAIL[1];
     warn(FAIL[0], x, FAIL[2]); letter();
+    if (fire.getBoundingClientRect().bottom > innerHeight) fire.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     return;
   }
   before = put.email;

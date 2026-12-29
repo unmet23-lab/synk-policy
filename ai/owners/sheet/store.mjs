@@ -1,7 +1,7 @@
 /* 사장님이 적은 「우리 가게 한 장」을 이 기기에 두고 꺼낸다.
  * synk.im의 다른 화면(사장님 업무실, 60초 견적 진단)도 이 파일로 같은 한 장을 읽는다. 열쇠와 꼴을 바꾸면 그 화면들도 함께 고친다.
  * 이 기기에만 둔다. 어디로도 보내지 않는다. */
-import { assignmentOf, cleanSheet, countLines, differentShop, exerciseSheet, sheetFrom, SHOP_KEY, SHOP_KINDS, shopSpace } from './shop-sheet.mjs?v=f9c4be6f1';
+import { assignmentOf, cleanSheet, countLines, differentShop, exerciseSheet, sheetFrom, SHOP_KEY, SHOP_KINDS, shopSpace } from './shop-sheet.mjs?v=3575d90a8';
 
 export const KEY = SHOP_KEY;
 /* 저장을 막아 둔 브라우저에서는 저장소를 부르기만 해도 오류가 난다. 그때는 저장소가 없는 것으로 친다 */

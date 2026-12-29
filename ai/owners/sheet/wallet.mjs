@@ -3,7 +3,7 @@
  * - 구형 아이폰(iOS 15.0 이상 사파리) 호환을 위해 뒤보기 정규식과 새 전용 함수를 쓰지 않는다.
  * - 확인이 끝난 사실(sureSheet)만 품목, 가격, 운영 조건, 바로 답장에 싣고 개인 연락처와 신원번호는 걷어 낸다. */
 
-import { branchMarks, cleanSheet, countLines, dateScope, datedSheet, packSheet, sheetText, sureSheet } from './shop-sheet.mjs?v=20261230a';
+import { branchMarks, cleanSheet, countLines, dateScope, datedSheet, packSheet, sheetText, sureSheet } from './shop-sheet.mjs?v=3575d90a8';
 
 export const WEB_SHEET_ORIGIN = 'https://synk.im/ai/owners/sheet/';
 export const SOLIO_APP_BASE = 'synk-solio:sheet?s=';

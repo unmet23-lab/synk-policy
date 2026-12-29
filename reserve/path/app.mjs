@@ -9,7 +9,7 @@
  *   다시 등록: ...   (이메일을 고쳐 다시 보낸 때만)
  * 기록: 이 기기에는 아무것도 남기지 않는다.
  */
-import { FORM, INTERESTS, LANGS, COPY } from './copy.mjs?v=602d2e87c013';
+import { FORM, INTERESTS, LANGS, COPY } from './copy.mjs?v=2027e77cbe9a';
 
 export const PUBLIC_URL = 'https://synk.im/reserve/path/';
 export const DEFAULT_FROM = 'path-reserve';
@@ -120,13 +120,24 @@ function mount(doc, win) {
   const say = (msg) => { if (live) { live.textContent = ''; win.setTimeout(() => { live.textContent = msg; }, 30); } };
   const T = () => COPY[state.lang];
 
+  // 안내문에 미리 적어 둔 주소만 연결한다. 신청자가 쓴 값은 링크에 넣지 않는다.
+  function withContact(el, text) {
+    const address = 'hello@synk.im', [before, after] = text.split(address);
+    if (after === undefined) { el.textContent = text; return; }
+    const contact = doc.createElement('a');
+    contact.href = 'mailto:' + address;
+    contact.textContent = address;
+    el.replaceChildren(before, contact, after);
+  }
+
   function apply() {
     const t = T();
     doc.documentElement.lang = t.htmlLang;
     doc.title = t.title;
     for (const el of doc.querySelectorAll('[data-t]')) {
       const k = el.getAttribute('data-t');
-      if (k in t) el.textContent = t[k];
+      if (k === 'doneHelp') withContact(el, t[k]);
+      else if (k in t) el.textContent = t[k];
     }
     for (const el of doc.querySelectorAll('[data-t-attr]')) {
       for (const pair of el.getAttribute('data-t-attr').split(';')) {
@@ -144,7 +155,7 @@ function mount(doc, win) {
     if (shareOut && shareOut.dataset.mode === 'copied') shareOut.textContent = t.copied;
     else if (shareOut && shareOut.dataset.mode === 'url') shareOut.textContent = shareUrl(state.lang);
     const err = $('send-error');
-    if (err && err.dataset.key) err.textContent = t[err.dataset.key] || '';
+    if (err && err.dataset.key) withContact(err, t[err.dataset.key] || '');
     const sub = $('f-submit');
     if (sub) sub.textContent = state.sending ? t.sending : t.submit;
   }
@@ -161,7 +172,7 @@ function mount(doc, win) {
   function showError(key, field, focusTarget = field) {
     const err = $('send-error');
     err.dataset.key = key || '';
-    err.textContent = key ? T()[key] : '';
+    withContact(err, key ? T()[key] : '');
     err.hidden = !key;
     for (const el of form.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
     if (field) field.setAttribute('aria-invalid', 'true');

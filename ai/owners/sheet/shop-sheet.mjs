@@ -947,6 +947,14 @@ export function branchMarks(s) {
       // “성수 매장”과 “성수매장”은 같고, “오후 3시 매장 수령”에서 3시는 지점명이 아니다.
       const mark = m[1].replace(/(점|매장|지사|분원|센터) 매장$/u,'$1').replace(/\s+매장$/u,'매장');
       const prefix = mark.replace(/\s*(?:매장|지점|가맹점)$/u,'');
+      // 영업 조건의 “폐점 30분 전”, “예약 확정 뒤에만 매장 수령”은 지점명이 아니다.
+      // 붙여 쓴 상호와 따로 적은 매장명은 그대로 비교한다.
+      if (id === 'terms') {
+        const next = line.slice(m.index + m[0].length).trimStart();
+        if (/^(?:개점|폐점)$/u.test(mark) && /^(?:전|후|시각|시간|직전|직후|\d+\s*(?:시간|분))/u.test(next)) continue;
+        if (/\s+매장$/u.test(m[1]) && /^(?:수령|방문|결제|픽업)/u.test(next) &&
+            /^(?:되고|사이|오직|모두|시|(?:앞|뒤|전|후|내|이후|이전)에만|\d+시간(?:동안|까지|이내)?)$/u.test(prefix)) continue;
+      }
       if (ordinaryPoint.test(mark) || (prefix !== mark && (
         /^(?:당일|오전|오후|아침|점심|저녁|오늘|내일|주말|평일|휴일|[월화수목금토일]요일|(?:오전|오후)?\d+(?:시(?:반|\d+분)?|분|원|만원|개|일|주|명|건))(?:에|에도|에는|은|는|에만|만|부터|까지)?$/u.test(prefix) ||
         (/^\d+$/u.test(prefix) && /^[,：:]/u.test(m[0])) ||
