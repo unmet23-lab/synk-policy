@@ -3,7 +3,7 @@
  * 받는 쪽: tools/문의답장/핵심.mjs가 첫 줄 표시로 이 문의를 알아보고 세 가지를 쓴다. 첫 줄 표시와 줄 이름은 받는 쪽과 함께 고친다.
  * 첫 줄 이름이 「이름」이 아니라 「가게 이름」인 까닭: 받는 쪽은 「이름:」 줄을 사람 이름으로 보고 답장에서 지운다. */
 import { FORM, WAIT_MS, validEmail, snsFrom } from '../../../shift/solio/ask.mjs';
-import { LINES, cleanSheet, countLines, exerciseSheet } from './shop-sheet.mjs?v=20261229c';
+import { LINES, cleanSheet, countLines, exerciseSheet } from './shop-sheet.mjs?v=f9c4be6f1';
 
 export { validEmail, snsFrom };
 export const MARKER = '[오늘 세 가지]';

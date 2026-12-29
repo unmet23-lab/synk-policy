@@ -1,7 +1,7 @@
 /* 사장님이 적은 「우리 가게 한 장」을 이 기기에 두고 꺼낸다.
  * synk.im의 다른 화면(사장님 업무실, 60초 견적 진단)도 이 파일로 같은 한 장을 읽는다. 열쇠와 꼴을 바꾸면 그 화면들도 함께 고친다.
  * 이 기기에만 둔다. 어디로도 보내지 않는다. */
-import { assignmentOf, cleanSheet, countLines, differentShop, exerciseSheet, sheetFrom, SHOP_KEY, SHOP_KINDS, shopSpace } from './shop-sheet.mjs?v=20261229c';
+import { assignmentOf, cleanSheet, countLines, differentShop, exerciseSheet, sheetFrom, SHOP_KEY, SHOP_KINDS, shopSpace } from './shop-sheet.mjs?v=f9c4be6f1';
 
 export const KEY = SHOP_KEY;
 /* 저장을 막아 둔 브라우저에서는 저장소를 부르기만 해도 오류가 난다. 그때는 저장소가 없는 것으로 친다 */
@@ -26,6 +26,52 @@ export function switchSpace(id, box = store('localStorage'), expected) {
 }
 /** 이름을 바꿔도 번호는 그대로다. 같은 상호라도 새 지점이나 프로젝트는 빈 장으로 시작한다. */
 const freshId = () => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+// 장부 번호는 이 기기의 한 장과 함께 저장하고, 개인 계정과 지점 번호는 파일로 내보내지 않는다.
+const bookId = id => typeof id === 'string' && /^[0-9a-f]{32}$/.test(id);
+export function orderBook(expected, box = store('localStorage'), shown) {
+  const here = space(box);
+  if (!here || here.kind === 'practice' || expected?.sheet !== here.sheet) return null;
+  try {
+    const wiped = box.getItem(here.wiped);
+    let saved = box.getItem(here.sheet);
+    const record = saved === null ? null : JSON.parse(saved);
+    if (saved !== null && (record?.v !== 1 || !countLines(cleanSheet(record.sheet)))) return null;
+    // 업무실에서 처음 온 글은 한 장에 자동으로 복사하지 않는다. 이때만 번호 한 개를 따로 둔다.
+    const deferred = !record && wiped !== '1';
+    const deskRaw = deferred ? box.getItem(here.desk) : null;
+    const desk = deskRaw === null ? null : fromDesk(box);
+    const key = here.sheet + ':wallet';
+    let pending = deferred ? box.getItem(key) : null;
+    if (shown && (record ? !sameSheet(shown,record.sheet) :
+      !deferred || (desk ? !sameSheet(shown,desk) : pending !== null))) return null;
+    // 압축하거나 내려받는 사이에 글을 바꾸거나 지웠다면 앞서 열어 둔 파일은 내보내지 않는다.
+    const ready = () => {
+      try {
+        return current(here,box) && box.getItem(here.sheet) === saved && box.getItem(here.wiped) === wiped &&
+          (!deferred || (box.getItem(here.desk) === deskRaw && box.getItem(key) === pending));
+      } catch { return false; }
+    };
+    const known = record ? record.bookId : desk && pending;
+    const id = bookId(known) ? known : freshId();
+    let kept = id === known;
+    if ((record || desk) && !kept) {
+      if (!ready()) return null;
+      try {
+        if (record) {
+          const next = JSON.stringify({...record,bookId:id});
+          box.setItem(here.sheet,next);
+          saved = next;
+        } else {
+          box.setItem(key,id);
+          pending = id;
+        }
+        kept = true;
+      } catch { /* 저장이 안 되면 새 파일에만 쓰고 옛 이름으로 찾지 않는다. */ }
+    }
+    if (!ready()) return null;
+    return { id, saved:kept, numbered:here.isolated || !!here.owner, ready };
+  } catch { return null; }
+}
 export function addSpace(kind, title, box = store('localStorage'), seed = null, assigned = null, expected) {
   const old = space(box), label = cleanSheet({ name: title }).name;
   if (expected !== undefined && (!expected || expected.sheet !== old?.sheet)) return null;
@@ -131,9 +177,9 @@ export function takeWork(text,title,box = store('localStorage'),expected) {
 export function loadSheet(box = store('localStorage')) {
   return readAt(box,space(box));
 }
-function readAt(box,here) {
+function readAt(box,here,source) {
   try {
-    const raw = JSON.parse(box.getItem(here.sheet));
+    const raw = JSON.parse(source === undefined ? box.getItem(here.sheet) : source);
     if (!raw || raw.v !== 1) return null;
     const sheet = cleanSheet(raw.sheet);
     if (!countLines(sheet)) return null;
@@ -148,21 +194,64 @@ function readAt(box,here) {
 export function saveSheet(input, box = store('localStorage')) {
   return writeAt(input,box,space(box));
 }
-function writeAt({ sheet, sent = null, at = Date.now(), removed = [] },box,here) {
-  try { box.setItem(here.sheet, JSON.stringify({ v: 1, sheet: cleanSheet(sheet), at, ...(removed.length ? {removed} : {}), ...(sent ? { sent: { at: sent.at, sheet: cleanSheet(sent.sheet) } } : {}) })); return true; }
-  catch { return false; }
+function writeAt({ sheet, sent = null, at = Date.now(), removed = [] },box,here,replace = false,source) {
+  try {
+    const previous = box.getItem(here.sheet);
+    if (source !== undefined && previous !== source) return false;
+    const next = cleanSheet(sheet), before = JSON.parse(previous ?? null);
+    // 교체가 실패해도 이전 주문을 그대로 열 수 있게 번호와 한 장을 한 번에 바꾼다.
+    const key = here.sheet + ':wallet';
+    const pending = previous === null && box.getItem(here.wiped) !== '1' ? box.getItem(key) : null;
+    const desk = bookId(pending) ? fromDesk(box) : null;
+    const id = before?.v === 1 ? before.bookId : desk && pending;
+    const keepBook = !replace && bookId(id) && !differentShop({name:before?.sheet?.name ?? desk?.name},{name:next.name});
+    if (replace && before) box.removeItem(key);
+    if (pending !== null && box.getItem(here.sheet) !== previous) return false;
+    box.setItem(here.sheet,JSON.stringify({v:1,sheet:next,at,...(keepBook ? {bookId:id} : {}),
+      ...(removed.length ? {removed} : {}),...(sent ? {sent:{at:sent.at,sheet:cleanSheet(sent.sheet)}} : {})}));
+    // 한 장이 저장되기 전까지는 임시 번호를 살려 둔다. 다음부터는 본문의 번호만 읽는다.
+    if (pending !== null) { try { if (box.getItem(key) === pending) box.removeItem(key); } catch {} }
+    return true;
+  } catch { return false; }
 }
 /** 한 장을 지운다. 글은 남기지 않고 지웠다는 표시만 두어, 다음에 열 때 업무실의 글로 저절로 다시 채우지 않는다 */
 export function forgetSheet(box = store('localStorage'),expected = space(box)) {
   return current(expected,box) && eraseAt(box,expected,true);
 }
-function eraseAt(box,here,alsoNotes) {
+function eraseAt(box,here,alsoNotes,source) {
+  const key = here.sheet + ':details';
+  const wallet = here.sheet + ':wallet';
+  let raw, notes, marked, pending, wrote = false, dropped = false, removedPending = false;
   try {
+    raw = box.getItem(here.sheet);
+    if (source !== undefined && raw !== source) return false;
+    marked = box.getItem(here.wiped);
+    if (alsoNotes) notes = box.getItem(key);
+    pending = box.getItem(wallet);
     box.setItem(here.wiped, '1');
-    if (alsoNotes) box.removeItem(here.sheet + ':details');
+    wrote = true;
+    if (alsoNotes) { box.removeItem(key); dropped = true; }
+    box.removeItem(wallet);
+    removedPending = true;
+    if (box.getItem(here.sheet) !== raw) throw new Error('다른 창에서 바뀐 한 장');
     box.removeItem(here.sheet);
     return true;
-  } catch { return false; }
+  } catch {
+    // 삭제하지 못한 한 장에 대해서만, 다른 창이 새로 쓴 값을 건드리지 않고 복구한다.
+    try {
+      if (wrote && box.getItem(here.sheet) === raw && marked !== '1' && box.getItem(here.wiped) === '1') {
+        if (marked == null) box.removeItem(here.wiped);
+        else box.setItem(here.wiped,marked);
+      }
+    } catch {}
+    try {
+      if (removedPending && pending != null && box.getItem(here.sheet) === raw && box.getItem(wallet) === null) box.setItem(wallet,pending);
+    } catch {}
+    try {
+      if (dropped && notes != null && box.getItem(here.sheet) === raw && box.getItem(key) === null) box.setItem(key,notes);
+    } catch {}
+    return false;
+  }
 }
 export const wiped = (box = store('localStorage')) => { try { return box.getItem(space(box).wiped) === '1'; } catch { return false; } };
 /** 이 브라우저가 글을 남겨 주는가. 저장을 막아 두었으면 false */
@@ -172,9 +261,12 @@ export function canKeep(box = store('localStorage')) { try { box.setItem(`${KEY}
  *  sheet: 이 화면의 한 장, edits: 고친 줄 { id: 글, 지웠으면 '' }, sent: 이 화면이 아는 마지막 보냄 → { sheet, sent, saved }. 저장하지 못하면 sheet는 이 화면의 글 그대로다 */
 export function putSheet({ sheet, edits = {}, sent = null, expected, baseline }, box = store('localStorage')) {
   // 저장과 지우기가 끝날 때까지 처음 읽은 보관처만 쓴다. 검사 직후에도 다른 창에서 전환할 수 있다.
-  const here = space(box), was = readAt(box,here);
-  // 다른 탭에서 전환한 뒤 지연 저장이나 늦게 온 발송 결과를 새 가게에 붙이지 않는다.
+  const here = space(box);
   if (!here) return { sheet, sent, saved: false };
+  let source;
+  try { source = box.getItem(here.sheet); } catch { return { sheet, sent, saved: false }; }
+  const was = readAt(box,here,source);
+  // 다른 탭에서 전환한 뒤 지연 저장이나 늦게 온 발송 결과를 새 가게에 붙이지 않는다.
   if ((expected !== undefined && expected?.sheet !== here.sheet) || (was && differentShop(was.sheet, baseline ?? sheet) && (baseline || !edits.name))) {
     return { sheet, sent, saved: false, stale: true };
   }
@@ -196,7 +288,7 @@ export function putSheet({ sheet, edits = {}, sent = null, expected, baseline },
   // 지운 항목 이름만 둔다. 지운 내용이 다른 화면의 빈칸으로 돌아오지 않게 한다.
   const removed = [...new Set([...(was?.removed || []),...Object.keys(was?.sheet || {}),...Object.keys(edits)])].filter(k => !all[k]);
   const last = replaced ? null : [was?.sent, sent && !differentShop(sent.sheet, all) && sent].filter(Boolean).sort((a, b) => b.at - a.at)[0] ?? null;
-  const saved = current(here,box) && (countLines(all) ? writeAt({ sheet: all, sent: last, removed },box,here) : eraseAt(box,here,false));
+  const saved = current(here,box) && (countLines(all) ? writeAt({ sheet: all, sent: last, removed },box,here,replaced,source) : eraseAt(box,here,false,source));
   return { sheet: saved ? all : sheet, sent: last, saved };
 }
 

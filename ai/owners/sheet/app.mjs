@@ -3,9 +3,9 @@
  * 지금 묻는 줄에서 나온 구절만 진하게 남아 내 글이 어디에 쓰이는지 보인다. 왼쪽 빈 칸의 흐린 보기도 같은 가게가 적은 글이라 둘이 한 쌍이다.
  * 줄과 읽는 법은 shop-sheet.mjs, 이 기기에 두는 일은 store.mjs, 보내는 일은 send.mjs가 한다. 여기는 화면만 다룬다.
  * 들어오는 길: ?from=<보낸 곳>, #sheet=<다른 화면이 넘긴 한 장>. 둘 다 읽은 뒤 주소에서 한 장을 지운다. */
-import { LINES, cleanSheet, countLines, differentShop, exerciseSheet, packSheet, readSheetText, sheetText, unpackSheet } from './shop-sheet.mjs?v=20261229c';
-import { addSpace, canKeep, forgetSheet, fromDesk, giveWork, heldSheet, holdSheet, loadSheet, mergeSheet, putSheet, readHandoff, readWork, sameSheet, shareLines, space, STAFF, switchSpace, takeWork, wiped, workFields, writeWork } from './store.mjs?v=20261229c';
-import { NEED, check, fromKey, send, snsFrom } from './send.mjs?v=20261229c';
+import { LINES, cleanSheet, countLines, differentShop, exerciseSheet, packSheet, readSheetText, sheetText, unpackSheet } from './shop-sheet.mjs?v=f9c4be6f1';
+import { addSpace, canKeep, forgetSheet, fromDesk, giveWork, heldSheet, holdSheet, loadSheet, mergeSheet, putSheet, readHandoff, readWork, sameSheet, shareLines, space, STAFF, switchSpace, takeWork, wiped, workFields, writeWork } from './store.mjs?v=23a89a415';
+import { NEED, check, fromKey, send, snsFrom } from './send.mjs?v=fc936a7fa';
 import { dropSecondPress } from './press.mjs';
 import { downloadReplyWallet } from './wallet.mjs?v=0f35cc4c3';
 
