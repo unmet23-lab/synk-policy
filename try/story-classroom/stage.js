@@ -106,7 +106,7 @@ export class StoryStage {
     this.el.replaceChildren();
     const board = document.createElement('button');
     board.type = 'button'; board.className = 'board-spot'; board.dataset.destination = 'board'; board.dataset.id = 'board';
-    board.setAttribute('aria-label', '칠판');
+    board.setAttribute('aria-label', '칠판'); board.setAttribute('translate', 'no');   // 물건의 이름이 곧 보기다. 단추에 달아야 화면을 읽어 주는 이름까지 한국어로 남는다
     board.innerHTML = '<span class="garland" aria-hidden="true"></span><span class="name">칠판</span>';
     board.addEventListener('click', () => this.callbacks.onPlace('board'));
     this.el.append(board); this.nodes.board = board;
@@ -139,7 +139,7 @@ export class StoryStage {
   thing(cls, id) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = `thing ${cls}`; b.dataset.id = id;
-    b.setAttribute('aria-label', names[id]);
+    b.setAttribute('aria-label', names[id]); b.setAttribute('translate', 'no');
     const tag = document.createElement('span');
     tag.className = 'name'; tag.textContent = names[id];
     if (names[id].length >= 3) tag.classList.add('long');

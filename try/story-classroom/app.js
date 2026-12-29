@@ -8,8 +8,9 @@ import { StoryStage, names, sprite } from './stage.js';
 import { StoryAudio } from './audio.js?v=311c11629937';
 import { StoryVoice } from './voice.js';
 import { VOICE_LINE_BY_ID, voiceForMission } from './voice-lines.js';
-import { createStoryLearning, skillReport, assignmentMissions, storyTargetLabel, missionMetadata, SKILL_LABELS, returnLine } from './learning.js?v=9575db596e44';
+import { createStoryLearning, skillReport, assignmentMissions, storyTargetLabel, missionMetadata, SKILL_LABELS, returnLine } from './learning.js?v=64bc9a335a60';
 import { $, $$, esc, fitText } from './kit/lab.js';
+import { ko, koIn, named, putReason } from './kit/ko.js';
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
@@ -25,7 +26,7 @@ const SUBJECT = { yuzu: '유주가', noya: '노야가' };
 const FRIENDS = ['yuzu', 'noya'];
 const OBJECT = { snacks: '과자를', paper: '종이를', cake: '케이크를', ribbon: '리본을', flowers: '꽃을', letter: '편지를' };
 const DID = { box: '상자 안에 넣었어요', drawer: '서랍 안에 넣었어요', table: '책상 위에 놓았어요', shelf: '선반 위에 놓았어요', board: '칠판에 붙였어요', bin: '쓰레기통에 버렸어요' };
-const announce = (text) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.textContent = text; }); };
+const announce = (...parts) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 
 // 공통 코인 스크립트(collection.js)를 읽지 못했으면 코인 줄을 숨긴다(모듈은 본문 끝 스크립트 뒤에 돈다).
 if (!globalThis.SynkPlayCollection) for (const n of $$('.synk-collection-line')) n.hidden = true;
@@ -129,10 +130,10 @@ function renderLobby() {
   if (target) {
     const n = assignmentMissions(ALL_MISSIONS, target).length;
     $('#l-title').innerHTML = `목표 부탁 <b>${n}개</b>`;
-    $('#l-reason').textContent = storyTargetLabel(target);
+    putReason($('#l-reason'), storyTargetLabel(target));
   } else {
     $('#l-title').innerHTML = '부탁 <b>6개</b> · 장면 3';
-    $('#l-reason').textContent = lobbyReason();
+    $('#l-reason').replaceChildren(...lobbyReason());
   }
   $('#voice-note').hidden = !(!chosenVoice && !voice.automatic && !voice.readingOnly);
   $('#voice-note').textContent = '고른 도움 방식에 맞춰, 부탁은 「다시 듣기」를 누를 때만 소리로 읽어 줘요.';
@@ -177,21 +178,22 @@ function paintSupportOffer() {
   }
   box.classList.toggle('first', repeated);
   $('#support-line').hidden = repeated;
-  $('#support-line').textContent = offer.line;
+  $('#support-line').replaceChildren(...koIn(offer.line, offer.request, ...named(offer.line)));
   go.className = repeated ? 'felt-cta coral' : 'chip-btn';
   $('#support-go span').textContent = offer.action;
   $('#support-go').dataset.mission = offer.missionId;
 }
+/** 입구의 까닭 한 줄. 그 안에 든 부탁 문장(offer.request)과 문형 이름(‘~지 말고’)만 번역되지 않게 묶는다. */
 function lobbyReason() {
   const missed = learning.missedPractice();
   // 강한 근거의 구체적인 안내는 입구 맨 위 이 칸에서 말한다(휴대폰에서 시작·이어 하기 뒤로 밀리지 않게).
   const offer = missed ? null : learning.supportedOffer();
   const line = missed ? returnLine(missed) : offer?.strength === 'repeated' ? offer.line : null;
-  if (line) return `${line}${saved ? ' 하던 이야기는 이어 하기로 계속할 수 있어요.' : ''}`;
-  if (saved) return '지난번에 하던 이야기가 남아 있어요. 이어서 하거나 처음부터 시작해요.';
+  if (line) return koIn(`${line}${saved ? ' 하던 이야기는 이어 하기로 계속할 수 있어요.' : ''}`, offer?.request, ...named(line));
+  if (saved) return ['지난번에 하던 이야기가 남아 있어요. 이어서 하거나 처음부터 시작해요.'];
   const focus = skillReport(learning.summary()).find((s) => ['practice', 'review'].includes(s.status));
-  if (focus) return `지난번에는 ‘${focus.label}’가 조금 어려웠어요. 이번 이야기에서 한 번 더 해 봐요.`;
-  return '부탁 6개를 풀면 이야기가 끝나요. 마지막에는 조금 바뀐 부탁 3개가 더 있어요.';
+  if (focus) return koIn(`지난번에는 ‘${focus.label}’가 조금 어려웠어요. 이번 이야기에서 한 번 더 해 봐요.`, ...named(focus.label));
+  return ['부탁 6개를 풀면 이야기가 끝나요. 마지막에는 조금 바뀐 부탁 3개가 더 있어요.'];
 }
 
 /* ── 시작·이어 하기 ── */
@@ -246,7 +248,7 @@ function renderHud() {
   const pool = practiceFocus ? game.missions : review ? EPISODE.review : storyPool();
   const n = pool.filter((m) => game.completedIds.includes(m.id)).length;
   const text = `${n} / ${pool.length}`;
-  if ($('#g-done').textContent !== text) {
+  if ($('#g-done').textContent !== text) {   // 숫자 칸은 번역도 막아 두었다(index.html). 번역기가 글을 바꾸면 매번 달라 보인다
     $('#g-done').textContent = text;
     const pill = $('#g-done-wrap'); pill.classList.remove('punch'); void pill.offsetWidth; pill.classList.add('punch');
   }
@@ -264,7 +266,7 @@ function renderBeat() {
   const before = game.currentLines.slice(Math.max(0, game.dialogueIndex - 4), game.dialogueIndex);
   $('#b-history').replaceChildren(...before.map((l) => {
     const li = document.createElement('li');
-    li.innerHTML = `<b>${esc(SPEAKER[l.speaker] || '이야기')}</b> ${esc(l.text)}`;
+    li.innerHTML = `<b>${esc(SPEAKER[l.speaker] || '이야기')}</b> <span translate="no">${esc(l.text)}</span>`;
     return li;
   }));
   const last = game.dialogueIndex === game.currentLines.length - 1;
@@ -316,7 +318,7 @@ function renderAsk() {
   $('#ask-others').replaceChildren(...missions.filter((x) => x.id !== m.id).map((x) => {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.className = `other${done(x) ? ' done' : ''}`;
-    b.innerHTML = `<small>부탁 ${missions.indexOf(x) + 1}${done(x) ? ' · 마침' : ''}</small><span>${esc(x.text)}</span>`;
+    b.innerHTML = `<small>부탁 ${missions.indexOf(x) + 1}${done(x) ? ' · 마침' : ''}</small><span translate="no">${esc(x.text)}</span>`;
     b.onclick = () => { activeId = x.id; feedback = null; render(); };
     li.append(b);
     return li;
@@ -368,7 +370,7 @@ function renderSteps() {
     if (value) badge.append(thumb(value)); else badge.textContent = String(i + 1);
     const text = document.createElement('span');
     text.className = 'step-text';
-    text.innerHTML = `<small>${label}</small><b>${value ? esc(names[value]) : i === now ? '고르기' : '&nbsp;'}</b>`;
+    text.innerHTML = `<small>${label}</small><b${value ? ' translate="no"' : ''}>${value ? esc(names[value]) : i === now ? '고르기' : '&nbsp;'}</b>`;
     li.append(badge, text);
     return li;
   }));
@@ -397,12 +399,12 @@ function renderNote() {
     const head = f.type === 'right' ? `<span class="done-head">부탁 ${game.missions.indexOf(f.mission) + 1} 완료!</span> ` : '';
     const icon = f.type === 'right' ? '<i class="note-icon check" aria-hidden="true"></i>' : `<span class="avatar small" data-who="${who}" aria-hidden="true"><i></i></span>`;
     note.innerHTML = `${icon}<div class="note-body"><b>${head}<span class="happened">${esc(happened)}</span></b>`
-      + `<p class="reaction"><span class="by">${esc(SPEAKER[who] || '')}</span> “${esc(f.result.message)}”</p>`
+      + `<p class="reaction"><span class="by">${esc(SPEAKER[who] || '')}</span> <span translate="no">“${esc(f.result.message)}”</span></p>`
       + (f.type === 'wrong' ? `<small class="fix">${esc(fixLine(f.result.kind))}</small>` : '') + '</div>';
   } else {
     const kicker = { hint: '작은 힌트', undo: '되돌렸어요', tip: '' }[f.type] || '';
     const who = f.speaker && SPEAKER[f.speaker] && f.type !== 'undo' ? `<span class="by">${esc(SPEAKER[f.speaker])}</span> ` : '';
-    note.innerHTML = `<i class="note-icon ${f.type}" aria-hidden="true"></i><div class="note-body">${kicker ? `<b>${kicker}</b>` : ''}<p>${who}${esc(f.text)}</p></div>`;
+    note.innerHTML = `<i class="note-icon ${f.type}" aria-hidden="true"></i><div class="note-body">${kicker ? `<b>${kicker}</b>` : ''}<p>${who}${FRIENDS.includes(f.speaker) ? `<span translate="no">${esc(f.text)}</span>` : esc(f.text)}</p></div>`;
   }
 }
 function fixLine(kind) {
@@ -448,10 +450,10 @@ async function place(destination) {
       game.actor = null;
       activeId = recommended()?.id || activeId;
     }
-    announce(result.actComplete ? '장면의 부탁을 모두 마쳤어요.' : `부탁 완료. ${result.message}`);
+    if (result.actComplete) announce('장면의 부탁을 모두 마쳤어요.'); else announce('부탁 완료. ', ko(result.message));
   } else {
     feedback = { type: 'wrong', result, mission: result.mission, voiceId: result.voiceId };
-    announce(`${SUBJECT[actor]} ${OBJECT[object]} ${DID[destination]}. ${result.message}`);
+    announce(`${SUBJECT[actor]} ${OBJECT[object]} ${DID[destination]}. `, ko(result.message));
   }
   render();
 }
@@ -598,13 +600,15 @@ function renderLog() {
     const mark = r.firstCorrect
       ? '<span class="mark ok" role="img" aria-label="첫 시도에 해냄"></span>'
       : `<span class="mark again" role="img" aria-label="${r.attempts}번째에 해냄">${r.attempts}</span>`;
-    li.innerHTML = `${mark}<span class="body"><span class="sent">${esc(m.text)}</span><small>${esc(detail.join(' · '))}</small>${r.firstCorrect ? '' : `<span class="why">${esc(m.explanation)}</span>`}</span>`
+    li.innerHTML = `${mark}<span class="body"><span class="sent" translate="no">${esc(m.text)}</span><small>${form(detail.join(' · '))}</small>${r.firstCorrect ? '' : `<span class="why">${esc(m.explanation)}</span>`}</span>`
       + (audio.enabled && !voice.readingOnly ? `<button class="chip-btn say-again" type="button" data-voice="mission-${esc(m.id)}" aria-label="부탁 다시 듣기: ${esc(m.text)}">듣기</button>` : '');
     log.append(li);
   }
 }
 const SKILL_SHORT = { 'ko.reading.detail': '누가·무엇을·어디에', 'ko.reading.negation': '~지 말고·~이 아니라', 'ko.reading.sequence': '먼저 할 일' };
 const skillName = (m) => SKILL_SHORT[missionMetadata(m).skillId] || '';
+// 문형 이름(~지 말고, “~ㄴ 뒤에”)은 배우는 말이라 번역되지 않게 묶는다.
+const form = (text) => esc(text).replace(/“~[^”]*”|~[가-힣 ]*[가-힣]/g, '<bdi translate="no">$&</bdi>');
 
 function renderSkills() {
   const ul = $('#r-skills'); ul.replaceChildren();
@@ -620,7 +624,7 @@ function renderSkills() {
     if (isFocus) focus = s;
     const li = document.createElement('li');
     li.className = isFocus ? 'focus' : s.status === 'recent-independent' ? 'good' : '';
-    li.innerHTML = `<b>${esc(s.label)}${isFocus ? ' <i class="next-tag">다음 연습</i>' : ''}</b><em>이번 ${ok}/${mine.length}</em><span>${esc(s.text)}</span>`;
+    li.innerHTML = `<b>${form(s.label)}${isFocus ? ' <i class="next-tag">다음 연습</i>' : ''}</b><em>이번 ${ok}/${mine.length}</em><span>${esc(s.text)}</span>`;
     ul.append(li);
   }
   paintNext(focus);
@@ -633,7 +637,7 @@ function suggestedPractice(focus) {
   // 기본 자동 읽기로 한 사람은 독립 근거가 없어 위 안내가 비어 있다. 같은 종류를 여러 장면에서 놓친 사실이 있을 때만 여기서 말한다.
   const offer = missed || focus ? null : learning.supportedOffer(), repeated = offer?.strength === 'repeated' ? offer : null;
   const next = missed ? { id: missed.target.id, label: '놓친 부탁 바로 연습', line: returnLine(missed) }
-    : repeated ? { id: repeated.missionId, label: repeated.action, line: repeated.line } : null;
+    : repeated ? { id: repeated.missionId, label: repeated.action, line: repeated.line, request: repeated.request } : null;
   return next?.id === practiceFocus ? null : next;
 }
 const resumable = () => !!saved && saved.game?.phase !== 'complete';
@@ -656,11 +660,12 @@ function paintNext(focus) {
   story.className = `felt-cta ${next ? 'cream' : 'coral'}`;
   again.querySelector('span').textContent = practiced ? '방금 한 부탁 다시' : next ? '이야기 처음부터' : '한 번 더 놀기';
   again.className = `felt-cta ${practiced || next ? 'cream' : 'coral'}`;
-  $('#r-next-reason').textContent = next ? next.line
+  const line = next ? next.line
     : practiced ? `방금 한 부탁을 다시 하거나, ${back ? '하던 이야기를 이어서 해요.' : '이야기를 처음부터 해요.'}`
       : target ? `${focus ? `‘${focus.label}’를 한 번 더 해 보면 좋아요. ` : ''}한 번 더 놀면 이번 목표 부탁을 다시 해요.`
         : focus ? `‘${focus.label}’를 한 번 더 해 보면 좋아요. 다시 하면 같은 이야기의 부탁을 처음부터 읽어요.`
           : '같은 이야기라도 다시 읽으면 더 빨라져요. 마지막의 바뀐 부탁도 다시 나와요.';
+  $('#r-next-reason').replaceChildren(...koIn(line, next?.request, ...named(line)));
   // 누르고 있던 단추가 쓰기 권한을 잃어 사라지면 포커스를 다시 하기 단추로 옮긴다.
   if (held?.hidden && (held === practice || held === story)) again.focus({ preventScroll: true });
 }
@@ -677,7 +682,7 @@ function openJournal() {
   const list = $('#journal-lines'); list.replaceChildren();
   for (const n of notes) {
     const li = document.createElement('li');
-    li.innerHTML = `<b>${esc(SPEAKER[n.speaker] || '이야기')}</b><p>${esc(n.text)}</p>`
+    li.innerHTML = `<b>${esc(SPEAKER[n.speaker] || '이야기')}</b><p translate="no">${esc(n.text)}</p>`
       + (n.voiceId && audio.enabled && !voice.readingOnly ? `<button class="chip-btn say-again" type="button" data-voice="${esc(n.voiceId)}">듣기</button>` : '');
     list.append(li);
   }
@@ -744,7 +749,7 @@ Object.defineProperty(window, '__storyLearning', { get: () => ({ summary: learni
 
 // 저장 상태가 실제로 바뀔 때(기록을 넘겨받음·잃음·오류)만 입구·결과의 안내 글을 다시 쓴다. 진행 중인 이야기·소리와 화면 전환·포커스는 건드리지 않는다.
 function refreshStorageText() {
-  if (!$('#lobby').hidden) { accountStatus(); paintMissedButton(); if (!learning.assignment()) $('#l-reason').textContent = lobbyReason(); }
+  if (!$('#lobby').hidden) { accountStatus(); paintMissedButton(); if (!learning.assignment()) $('#l-reason').replaceChildren(...lobbyReason()); }
   else if (!$('#results').hidden) renderSkills();
 }
 let storagePaint = false;

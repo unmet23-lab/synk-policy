@@ -5,7 +5,7 @@
  */
 import { EPISODE, STORY_VERSION } from './story.js';
 import { returnPractice } from './kit/return-practice.js?v=01639d145d18';
-import { supportedPractice } from './supported-practice.js?v=9575db596e44';
+import { supportedPractice } from './supported-practice.js?v=64bc9a335a60';
 
 export const GAME_ID = 'story-classroom';
 export const RESPONSE_FORMAT = 'action';

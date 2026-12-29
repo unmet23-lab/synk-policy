@@ -2,7 +2,7 @@
 // (읽어 주기를 들으며 첫 시도로 어떻게 했는가)만 읽어 그 부탁을 다시 해 볼 기회를 건넨다. 쓰지 않고, 요약·난도·추천을 바꾸지 않는다.
 // 조작 실수와 언어 오답은 기록에서 구분되지 않고 오답 종류도 남지 않으므로 원인을 말하지 않는다: 일어난 일과 그 부탁만 말한다.
 import { EPISODE } from './story.js';
-import { GAME_ID, missionMetadata } from './learning.js?v=9575db596e44';
+import { GAME_ID, missionMetadata } from './learning.js?v=64bc9a335a60';
 
 const DAY = 86400000, RECENT = 30 * DAY, WINDOW = 3, MISSES = 2, SCENES = 2;
 const SCENE_COUNT = { 2: '두', 3: '세' };
@@ -57,6 +57,7 @@ function repeatedPattern(rows) {
  * 입구에 건넬 말과 부탁. 없으면 null.
  * strength 'repeated': 서로 다른 장면에서 같은 종류를 놓친 사실이 있을 때.
  * strength 'gentle': 그만한 근거가 없을 때, 들으며 처음 받은 가장 최근 부탁을 결과를 말하지 않고 건넨다(이미 건넨 행은 호출하는 쪽이 거른다).
+ * request는 줄 안에 든 부탁 문장이다. 배우는 말이라 화면에서는 그 자리만 한국어로 남긴다.
  * 그 뒤에 이미 만난 부탁을 다시 했다면 「지난번」은 그 다시 한 판이므로, 더 옛 부탁으로 거슬러 올라가 권하지 않는다.
  */
 export function supportedPractice(coach, { now = Date.now() } = {}) {
@@ -69,13 +70,13 @@ export function supportedPractice(coach, { now = Date.now() } = {}) {
     if (pattern) {
       const last = pattern.missed.at(-1), scenes = new Set(pattern.missed.map(row => row.scene)).size;
       const opening = pattern.missed.every(row => row.heard) ? '부탁을 들으며 했던' : '지난 이야기에서 했던';
-      return { strength: 'repeated', missionId: last.mission.id, rowId: last.id,
+      return { strength: 'repeated', missionId: last.mission.id, rowId: last.id, request: `‘${last.mission.text}’`,
         line: `${opening} ‘${last.mission.text}’처럼 ${KIND[pattern.skillId]}을 ${SCENE_COUNT[scenes] || scenes} 장면에서 첫 번에 다르게 했어요. 이 부탁을 한 번 더 해 볼까요?`,
         action: '이 부탁 한 번 더' };
     }
     const last = rows.filter(row => !row.repeat).at(-1);
     if (!last?.heard || last.order < lastRepeat) return null;
-    return { strength: 'gentle', missionId: last.mission.id, rowId: last.id,
+    return { strength: 'gentle', missionId: last.mission.id, rowId: last.id, request: `‘${last.mission.text}’`,
       line: `지난번에 들으며 한 부탁이에요. ‘${last.mission.text}’ 다시 해 보고 싶으면 눌러요.`, action: '이 부탁 다시 하기' };
   } catch { return null; }
 }

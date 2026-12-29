@@ -19,6 +19,12 @@
 </head>
 <body>
 <p id="sr-live" class="sr" aria-live="polite"></p>
+<!-- 놀이 칸의 이름. 칸에 aria-label로 적으면 크롬 번역이 그 안에 나중에 뜨는 안내와 풀이를 번역하지 않는다 -->
+<span id="scene-name" hidden>교실</span>
+<span id="sheet-name" hidden>이야기와 부탁</span>
+<span id="tabs-name" hidden>부탁 고르기</span>
+<span id="steps-name" hidden>고른 것</span>
+<span id="others-name" hidden>이 장면의 다른 부탁</span>
 
 <!-- 입구 -->
 <main id="lobby" class="screen lobby">
@@ -76,7 +82,7 @@
   </section>
 
   <footer class="lobby-foot">
-    <p>TOPIK I 읽기에 나오는 “누가·무엇을·어디에”, “~지 말고”, “~ㄴ 뒤에”를 연습해요. 우리가 직접 쓴 초급 문장이라 TOPIK 점수나 급수와는 관계없어요.</p>
+    <p>TOPIK I 읽기에 나오는 “누가·무엇을·어디에”, <bdi translate="no">“~지 말고”</bdi>, <bdi translate="no">“~ㄴ 뒤에”를</bdi> 연습해요. 우리가 직접 쓴 초급 문장이라 TOPIK 점수나 급수와는 관계없어요.</p>
     <section id="account-panel" class="account" aria-labelledby="account-title">
       <p><b id="account-title">계정 연결</b> <span id="account-status" role="status">학습 기록은 이 브라우저에 저장돼요.</span></p>
       <div class="account-actions">
@@ -95,18 +101,18 @@
     <strong class="game-title">이야기 교실</strong>
     <div class="hud" aria-live="off">
       <span class="pill"><small>장면</small><b id="g-scene">시작</b></span>
-      <span class="pill" id="g-done-wrap"><small>부탁</small><b id="g-done">0 / 6</b></span>
+      <span class="pill" id="g-done-wrap"><small>부탁</small><b id="g-done" translate="no">0 / 6</b></span>
     </div>
     <button id="pause" class="disc-btn" type="button" aria-label="잠깐 멈춤"><span aria-hidden="true">Ⅱ</span></button>
   </header>
 
   <div class="play">
-    <section class="scene" aria-label="교실">
+    <section class="scene" aria-labelledby="scene-name">
       <div id="stage" class="stage" role="group" aria-label="유주와 노야가 있는 교실"></div>
       <p class="pop" id="pop" hidden aria-hidden="true"></p>
     </section>
 
-    <section class="sheet paper" id="sheet" aria-label="이야기와 부탁">
+    <section class="sheet paper" id="sheet" aria-labelledby="sheet-name">
       <!-- 이야기를 읽을 때: 말하는 사람과 대사 -->
       <div class="beat" id="beat">
         <ol class="history" id="b-history" aria-label="이 장면의 앞 대사"></ol>
@@ -116,7 +122,7 @@
           <span class="where" id="b-where"></span>
         </div>
         <div class="lines">
-          <p class="line" id="b-line" aria-live="polite"></p>
+          <p class="line" id="b-line" aria-live="polite" translate="no"></p>
         </div>
         <div class="sheet-foot">
           <div class="sheet-tools">
@@ -131,16 +137,16 @@
       <!-- 부탁을 할 때: 부탁 한 문장 · 친구 → 물건 → 놓을 곳 · 도구 -->
       <div class="ask" id="ask" hidden>
         <div class="ask-head">
-          <div class="ask-tabs" id="ask-tabs" role="tablist" aria-label="부탁 고르기"></div>
+          <div class="ask-tabs" id="ask-tabs" role="tablist" aria-labelledby="tabs-name"></div>
           <span class="kicker ko" id="ask-kicker">선생님의 부탁</span>
         </div>
-        <p class="ask-line" id="ask-line" tabindex="-1" aria-live="polite"></p>
+        <p class="ask-line" id="ask-line" tabindex="-1" aria-live="polite" translate="no"></p>
         <div class="ask-middle" id="ask-middle">
           <div class="ask-inner">
             <p class="steps-label" id="steps-label" hidden>지금 고른 것</p>
-            <ol class="steps" id="steps" aria-label="고른 것"></ol>
+            <ol class="steps" id="steps" aria-labelledby="steps-name"></ol>
             <div class="note" id="note" hidden></div>
-            <ul class="others" id="ask-others" aria-label="이 장면의 다른 부탁"></ul>
+            <ul class="others" id="ask-others" aria-labelledby="others-name"></ul>
           </div>
         </div>
         <div class="sheet-tools">
@@ -235,7 +241,7 @@
 </dialog>
 
 <script src="./atlas-learning.js?v=97f91020666e"></script>
-<script type="module" src="./app.js?v=91f3ff8548d8"></script>
+<script type="module" src="./app.js?v=ac464bb20d91"></script>
 <script src="./collection.js"></script>
 </body>
 </html>
