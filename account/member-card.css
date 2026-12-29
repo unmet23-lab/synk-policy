@@ -1,0 +1,64 @@
+/* 내 계정의 맞춤 카드(2026-12-27). 검은 카드 한 장이 화면이고, 누르면 뒤집혀 적힌 것이 나온다. 그림은 docs/디자인/맞춤카드_20261227에서 굽는다. */
+.mc{--w:min(560px,calc(100vw - var(--gutter)*2));--edge:calc(var(--w)*.142857);--on:#FFFFFF;--on-2:rgba(255,255,255,.66);--on-line:rgba(255,255,255,.14);width:var(--w);margin-top:24px;perspective:1600px;transition:padding-top .42s var(--ease)}
+.mc[data-friend=true][data-side=front]{padding-top:calc(var(--w)*.19)}
+.mc-turn{position:relative;transform-origin:50% 50%}
+.mc button{font:inherit;color:inherit;cursor:pointer}
+.mc-front{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left;aspect-ratio:1120/784;transition:transform .25s var(--ease)}
+.mc-front:active{transform:scale(.985)}
+.mc .mc-front{color:var(--on)}
+.mc-plate{position:absolute;inset:0;width:100%;height:100%}
+/* 고르신 친구가 카드 뒤에서 내다본다. 카드보다 먼저 그려 아래쪽이 카드에 가린다 */
+.mc-friend{position:absolute;left:50%;bottom:calc(100% - 3px);height:calc(var(--w)*.2);width:auto;transform:translateX(-50%);animation:mc-peek .6s var(--ease)}
+@keyframes mc-peek{from{transform:translate(-50%,100%)}}
+.mc-face{position:absolute;inset:0;display:flex;flex-direction:column;padding:9.5% 8.5% 0;letter-spacing:-.04em}
+.mc-face small{font-size:calc(var(--w)*.034);font-weight:600;letter-spacing:0;color:var(--on-2)}
+.mc-face strong{margin-top:.12em;max-width:86%;font-size:calc(var(--w)*.096);font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-face span{margin-top:.5em;font-size:calc(var(--w)*.04);font-weight:400;letter-spacing:-.02em}
+/* 뒷면: 깎인 모서리와 테두리는 그대로 두고 가운데만 적힌 줄만큼 늘린다 */
+/* 늘어나는 그림의 이음매에 바탕이 비치지 않게 안쪽에 같은 검정을 깐다 */
+.mc-back{border:var(--edge) solid transparent;--in:calc(100% - var(--edge)*1.94);background:linear-gradient(#171717,#171717) center/var(--in) calc(100% - 4px) no-repeat border-box,linear-gradient(#171717,#171717) center/calc(100% - 4px) var(--in) no-repeat border-box;border-image:url("./assets/card/back.webp") 160 fill/var(--edge);color:var(--on)}
+.mc-back>*{margin-left:calc(var(--edge)*-.62);margin-right:calc(var(--edge)*-.62)}
+.mc-back header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:calc(var(--edge)*-.62);padding-left:calc(var(--edge)*.72)}
+.mc-back h3{font-size:var(--t22);font-weight:700;letter-spacing:-.04em;line-height:1.3}
+.mc-back header button,.mc-remove{min-height:44px;padding:0;border:0;background:none;font-size:var(--t15);font-weight:600}
+.mc-hint{margin-top:calc(var(--edge)*.3);font-size:var(--t15)}
+.mc-back ul{margin-top:12px;margin-bottom:0;padding:0;list-style:none;border-top:1px solid var(--on)}
+.mc-back li{border-bottom:1px solid var(--on-line)}
+.mc-row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:2px 16px;width:100%;min-height:56px;padding:13px 0;border:0;background:none;text-align:left;align-items:baseline}
+.mc-row span{font-size:var(--t15);font-weight:400}
+.mc-row b{font-size:var(--t17);font-weight:700;letter-spacing:-.03em;line-height:1.4;overflow-wrap:anywhere}
+.mc-row small{grid-column:2;font-size:var(--t13);color:var(--on-2)}
+.mc-edit{padding:0 0 14px;animation:mc-in .3s var(--ease)}
+@keyframes mc-in{from{opacity:0;transform:translateY(-6px)}}
+.mc-picks{display:flex;flex-wrap:wrap;gap:8px}
+.mc-picks button{min-height:44px;padding:0 15px;border:1px solid var(--on-line);border-radius:12px;background:none;font-size:var(--t15);font-weight:600;transition:transform .15s var(--ease),background .15s}
+.mc-picks button:active{transform:scale(.96)}
+.mc .mc-picks button[aria-pressed=true]{border-color:var(--on);background:var(--on);color:#0A0A0A}
+.mc-edit form{display:flex;gap:8px}
+.mc-edit input[type=text],.mc-edit input[type=date]{flex:1;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--on);border-radius:12px;background:transparent;color:var(--on);color-scheme:dark;font:600 var(--t17)/1.3 var(--sans)}
+.mc .mc-edit form button{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--on);color:#0A0A0A;font-size:var(--t15);font-weight:700}
+.mc-remove{display:block;margin-top:6px}
+.mc-say{min-height:44px;margin-top:10px;margin-bottom:calc(var(--edge)*-.62);font-size:var(--t15);line-height:44px}
+/* 방금 지운 것을 되돌리는 줄은 카드가 길어도 화면 안에 머문다 */
+.mc-say:not(:empty){position:sticky;z-index:1;bottom:16px;padding:6px 0;background:#171717}
+.mc [data-key]{scroll-margin:88px 0 calc(var(--say,0px) + 32px)}
+.mc-say button{min-height:44px;margin-left:8px;padding:0 15px;border:1px solid var(--on-line);border-radius:12px;background:none;font-weight:600;line-height:1.2}
+.mc-back :focus-visible,.mc-front:focus-visible{outline:2px solid #FED027;outline-offset:3px;border-radius:8px}
+.mc-tip{margin-top:16px;font-size:var(--t15);color:var(--ink)}
+.mc-tip+.mc-tip{margin-top:4px;color:var(--ink-2)}
+.mc-set{margin-top:20px}
+.mc-switch{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:60px;padding:12px 0;border-bottom:1px solid var(--line);font-size:var(--t17);cursor:pointer}
+.mc-switch small{display:block;margin-top:2px;font-size:var(--t13);color:var(--ink-3)}
+.mc-links{margin-top:32px}
+.mc-links h3{font-size:var(--t17);font-weight:700}
+.mc-links p,.mc-clear p{margin-top:4px;font-size:var(--t15);color:var(--ink-2)}
+.mc-links p{padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.mc-clear{margin-top:24px}
+.mc-clear p{margin-bottom:8px}
+.mc-clear button{min-height:44px;margin-right:8px;padding:0 15px;border:1px solid var(--line);border-radius:12px;background:none;font-size:var(--t15);font-weight:600}
+.mc[data-text=large]{--t13:.95rem;--t15:1.1rem;--t17:1.25rem;--t22:1.55rem}
+:root[data-theme=night] .mc-plate{filter:drop-shadow(0 0 1px rgba(255,255,255,.4))}
+@media (prefers-color-scheme:dark){:root[data-theme=system] .mc-plate{filter:drop-shadow(0 0 1px rgba(255,255,255,.4))}}
+@media (max-width:760px){.mc-say:not(:empty){bottom:calc(80px + env(safe-area-inset-bottom))}.mc [data-key]{scroll-margin-bottom:calc(var(--say,0px) + 96px)}}
+@media (max-width:480px){.mc-row{grid-template-columns:1fr;gap:1px}.mc-row small{grid-column:1}.mc-back>*{margin-left:calc(var(--edge)*-.55);margin-right:calc(var(--edge)*-.55)}}
+@media (prefers-reduced-motion:reduce){.mc-friend,.mc-edit{animation:none}.mc,.mc-front,.mc-picks button{transition:none}}
