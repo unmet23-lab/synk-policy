@@ -15,6 +15,21 @@ const image = (item, cls = '') => `<img class="${cls}" src="${ITEMS[item].image}
 const images = (item, count) => `<div class="b-display-items">${Array.from({ length: count }, () => image(item)).join('')}</div>`;
 const otherGames = () => '<button class="chip-btn b-bilingual" data-action="decorate">소풍·가게 상점<small class="b-en" lang="en">Picnic and shop</small></button><a class="chip-btn b-bilingual b-other-games" href="/try/learning-hub/#beginner-title">다른 입문 놀이 보기<small class="b-en" lang="en">Try another beginner game</small></a>';
 const voice = new BeginnerVoice(), effects = new CafeAudio(() => {}); let storageOK = true, coach = null;
+// 소리는 입구(app.js)와 한 설정을 쓴다. 듣는 놀이라 꺼 두신 채로는 못 하니, 말이 나오는 단추(TALKS)가 「소리 켜고」라고 먼저 말하고 누르시면 켠다.
+// 꺼진 채 놀이 화면에 머무는 일은 없다: 켜야 들어가고, 놀다가 입구에서 끄고 뒤로 가기로 돌아오시면 새로 연다(pageshow).
+const TALKS = '[data-action="start"],[data-action="visit"],[data-action="rush"],[data-action="memory"],[data-action="continue"]';
+function readSound() {   // 바뀌었으면 참
+  let on = null; try { on = localStorage.getItem('synk.order-rush.sound'); } catch { /* 저장할 수 없으면 켠 채로 */ }
+  on = on !== 'off';
+  if (on === effects.isOn()) return false;
+  effects.setOn(on); return true;
+}
+function turnOnSound() { if (effects.isOn()) return; effects.setOn(true); tellSound(); }
+function tellSound() {
+  const on = effects.isOn(), lead = (node, word) => { node.data = (on ? '' : word) + node.data.replace(word, ''); };
+  for (const b of root.querySelectorAll(TALKS)) { lead(b.firstChild, '소리 켜고 '); lead(b.lastChild.firstChild, 'Sound on · '); }
+  for (const n of root.querySelectorAll('[data-sound]')) n.hidden = (n.dataset.sound === 'on') !== on;
+}
 try { coach = globalThis.SynkLearning?.createGame({ gameId: 'order-rush', storage: localStorage }) || null; } catch { /* Local play can continue. */ }
 const learn = (method, ...args) => { if (['answer', 'help', 'delivery'].includes(method) && !args[0]) return null; try { return coach?.[method]?.(...args); } catch { return null; } };
 let progress; try { progress = readProgress(JSON.parse(progressStorage.getItem(SAVE_KEY))); } catch { progress = newProgress(); }
@@ -23,7 +38,7 @@ const picnicVisits = createPicnicVisits(picnicStorage, progress.seed);
 let screen = 'home', stageIndex = progress.stage, phase = 'demo', index = 0, orders = [], current = null, tray = [], attempt = null, solved = false, busy = false, paused = false, presentation = null, message = '', messageEnglish = '', error = '', hint = false, rush = false, seconds = 60, rushRecords = [], lastTick = 0, raf = 0, viewToken = 0;
 let picnic = null, memoryRound = null, practiceShelfSeed = null, practiceStored = true, collectionSnapshot = null;
 let theme = 'cream', inputMode = 'pointer'; try { theme = ['cream', 'coral', 'blue'].includes(progressStorage.getItem(`${SAVE_KEY}.theme`)) ? progressStorage.getItem(`${SAVE_KEY}.theme`) : 'cream'; } catch { /* Default. */ }
-const shop = createBeginnerShop({ beforeOpen: () => { if (screen === 'play') pause(); viewToken++; voice.stop(); busy = false; }, onPlayPicnic: () => prepareAndStart('picnic'), onCollectionChange: snapshot => { collectionSnapshot = snapshot; renderCollectionPanels(); if (screen === 'picnic-ready' && !busy) renderPicnicEntrance(snapshot.wallet); } });
+const shop = createBeginnerShop({ beforeOpen: () => { if (screen === 'play') pause(); viewToken++; voice.stop(); busy = false; }, onPlayPicnic: invitePicnic, onCollectionChange: snapshot => { collectionSnapshot = snapshot; renderCollectionPanels(); if (screen === 'picnic-ready' && !busy) renderPicnicEntrance(snapshot.wallet); } });
 function announce(text) { const el = document.querySelector('#b-live'); el.textContent = ''; requestAnimationFrame(() => { el.textContent = text; }); }
 function save() { try { progressStorage.setItem(SAVE_KEY, JSON.stringify(progress)); storageOK = true; return true; } catch { storageOK = false; return false; } }
 function focusHeading() { window.scrollTo({ top: 0, behavior: 'instant' }); root.querySelector('h1,h2')?.setAttribute('tabindex', '-1'); root.querySelector('h1,h2')?.focus({ preventScroll: true }); }
@@ -49,6 +64,7 @@ function translateUI() {
     if (hint && phase !== 'demo' && !picnic?.guided) append(root.querySelector('.b-hint'), 'Picture help — this answer is guided practice.');
     const steps = ['Listen', 'Match the picture', 'Give the order']; root.querySelectorAll('.b-demo-steps li').forEach((li, i) => append(li, steps[i]));
   }
+  tellSound();
 }
 function closeObservation() { if (presentation && attempt && !attempt.attempts) learn('answer', presentation, { correct: null, assessable: false, reason: 'unanswered' }); presentation = null; }
 function moveScreen(next) { viewToken++; voice.stop(); closeObservation(); screen = next; busy = false; error = ''; menuButton.hidden = !['play'].includes(next); }
@@ -63,6 +79,8 @@ async function showPicnicEntrance() {
   let wallet; try { wallet = await globalThis.SynkPlayCollection?.load(); } catch { /* Keep an honest retry state. */ }
   if (token === viewToken && screen === 'picnic-ready') renderPicnicEntrance(wallet);
 }
+// 소풍 단추는 여러 곳에 있다. 소리를 꺼 두셨으면 「소리 켜고 소풍 시작」이 있는 소풍 입구부터 연다.
+function invitePicnic() { if (effects.isOn()) prepareAndStart('picnic'); else showPicnicEntrance(); }
 function renderCollectionPanels() {
   if (!['home', 'results', 'stage-end', 'picnic-end'].includes(screen)) return;
   if (!collectionSnapshot) return;
@@ -79,7 +97,7 @@ function renderHome() {
   root.innerHTML = `<section class="b-hero"><div><span class="kicker">FIRST WORDS · MY LITTLE SHOP</span><h1>처음 여는 <br>작은 가게</h1><p class="intro">물과 빵, 두 가지부터 천천히. <br>듣고 담고 건네면 친구가 생겨요.</p><p class="b-home-promise">한국어 처음이어도 괜찮아요 · 시간 제한 없이</p></div><div class="b-hero-art" aria-hidden="true"><span class="hero-note">오늘, 첫 영업<small>OPEN FOR FRIENDS</small></span><img src="beginner-kit/brand/mongle-cheer.webp" alt=""><div class="b-hero-counter"></div>${image('water', 'food')}${image('bread', 'food last')}<span class="b-hero-caption">물 · 빵부터 시작해요</span></div></section>
   <section class="b-start-grid"><article class="paper b-start-card"><span class="tag">${progress.finished ? '우리 가게가 문을 열었어요' : progress.checkpoint || progress.completed.length ? '지난번부터 이어서' : '첫날에는 이렇게'}</span><h2>${progress.finished ? '이제 어떻게 놀까요?' : chapter.title}</h2><p>${progress.finished ? '다시 편하게 손님을 만나거나, 60초 동안 배운 말로 작은 러시에 도전해요.' : '먼저 그림과 소리를 함께 만나요. 물건을 담아 손님에게 건네는 방법도 같이 해 봐요. 손님은 기다려 줘요.'}</p>
   <button class="felt-cta coral" data-action="${progress.finished ? 'visit' : 'start'}">${progress.finished ? '동네 축제 다시 열기' : progress.checkpoint || progress.completed.length ? '이어서 가게 열기' : '물과 빵 만나기'}</button>
-  ${progress.finished ? '<button class="felt-cta" data-action="rush">60초 작은 러시</button><p class="b-practice-note">러시는 선택이에요. 주문을 듣거나 쉬는 동안 시계가 멈춰요.</p>' : '<p class="b-practice-note">소리가 꼭 필요해요. 소리를 모두 준비한 뒤 시작해요.</p>'}
+  ${progress.finished ? '<button class="felt-cta" data-action="rush">60초 작은 러시</button><p class="b-practice-note">러시는 선택이에요. 주문을 듣거나 쉬는 동안 시계가 멈춰요.</p>' : '<p class="b-practice-note" data-sound="on">소리가 꼭 필요해요. 소리를 모두 준비한 뒤 시작해요.</p><p class="b-practice-note" data-sound="off">소리가 꼭 필요해요. 지금은 꺼 두셨으니, 시작하면 다시 켤게요.<small class="b-en" lang="en">You need sound to play. It is off now and turns back on when you start.</small></p>'}
   <p id="b-load-status" class="b-status" role="status"></p><p class="b-saved">${storageOK ? (globalThis.SynkPlayAccount.status().mode==='account'?'게임 진도를 계정에 이어 저장해요. 화면 위의 저장 상태를 확인해 주세요.':'비회원 체험 기록이에요. 로그인하면 다른 기기에서 이어갈 수 있어요.') : '저장 공간을 사용할 수 없어요. 이 화면 안에서는 계속할 수 있어요.'}</p>
   <div class="b-link-row">${otherGames()}${progress.finished ? '<button class="chip-btn" data-action="results">첫 영업 기록</button>' : ''}<a href="./" class="chip-btn">더 어려운 카페 주문 보기</a></div></article>
   <ol class="b-chapters">${STAGES.map((s, i) => `<li class="b-chapter ${progress.completed.includes(i) ? 'done' : ''}">${progress.completed.includes(i) ? '<img src="beginner-kit/felt/badge-check.webp" alt="완료 · Complete">' : `<b class="b-number">${i + 1}</b>`}<div><strong>${s.title}</strong><small>${s.subtitle}</small><small lang="en">${['First words: water & bread', 'Fruit and polite requests', 'One, two, three items', 'The neighborhood festival'][i]}</small></div></li>`).join('')}</ol></section>${memoryCount ? `<section class="paper b-memory-entry"><img src="beginner-assets/cast/face/rabbit.webp" alt=""><div><span class="kicker">A LITTLE RETURN · OPTIONAL</span><h2>잠깐, 기억 놀이할까요?</h2><p>지난번 도움을 받았던 주문 ${memoryCount}개를 다른 손님에게 건네 봐요. 소리부터 듣고, 어려우면 그림 도움을 눌러 주세요.<small class="b-en" lang="en">Try ${memoryCount} familiar order${memoryCount > 1 ? 's' : ''} with different customers. Listen first. Picture help is always free.</small></p><button class="felt-cta" data-action="memory">짧은 기억 놀이</button><p class="b-practice-note">선택 복습 · 시간 제한 없음 · 본편 진도와 코인은 그대로예요.<small class="b-en" lang="en">Optional practice. No timer, extra coins or new mastery score.</small></p></div></section>` : ''}`;
@@ -241,7 +259,7 @@ function stageComplete() {
 }
 function renderResults() {
   moveScreen('results'); const s = summary(progress.records);
-  root.innerHTML = `<section class="b-finish"><span class="kicker">FIRST SHOP COMPLETE</span><h1>우리 동네에<br>가게가 생겼어요!</h1><div class="b-gallery">${GUESTS.map(g => `<img src="beginner-assets/cast/face/${g.id}.webp" alt="${g.name} 손님">`).join('')}</div><article class="paper"><h2>한국어로 건넨 첫 주문들</h2><div class="b-stats"><div class="b-stat"><b>${s.total}</b><span>끝까지 건넨 주문</span></div><div class="b-stat"><b>${s.independent}</b><span>도움 없이 첫 정답</span></div><div class="b-stat"><b>${s.retried}</b><span>고쳐서 건넨 주문</span></div></div><p class="b-explain">물·빵·사과, 한 개·두 개·세 개, 그리고 “주세요”를 만났어요. 같은 말을 다른 손님에게도 써 봤어요.</p><p class="b-practice-note">그림 도움·다시 듣기·이어 하기 후 답은 혼자 이해한 근거에 넣지 않아요. ${s.helped}개는 도움을 받았어요. 이 숫자는 TOPIK 점수나 한국어 숙달 판정이 아니에요.</p><div class="b-learned">${Object.keys(ITEMS).map(id => `<button data-rehear="${id}" aria-label="${ITEMS[id].name} 다시 듣기">${image(id)}<span>${ITEMS[id].name}</span></button>`).join('')}</div><p class="b-coins" id="b-coins" role="status"></p><p id="b-load-status" class="b-status" role="status"></p><button class="felt-cta coral" data-action="visit">시간 제한 없이 축제 다시 열기</button><button class="felt-cta" data-action="rush">60초 작은 러시</button><div class="b-link-row"><button class="chip-btn" data-action="home">가게 입구로</button>${otherGames()}</div><div class="b-bridge"><strong>다음에는 음료를 만들어 볼까요?</strong><br>카페에서는 커피·차·우유와 따뜻하게·차갑게를 새로 배워요.<br>처음에는 ‘한가한 오픈’의 글 도움과 메뉴판을 함께 보세요.<a class="felt-cta" href="./">카페 음료 주문 둘러보기</a></div></article></section>`;
+  root.innerHTML = `<section class="b-finish"><span class="kicker">FIRST SHOP COMPLETE</span><h1>우리 동네에<br>가게가 생겼어요!</h1><div class="b-gallery">${GUESTS.map(g => `<img src="beginner-assets/cast/face/${g.id}.webp" alt="${g.name} 손님">`).join('')}</div><article class="paper"><h2>한국어로 건넨 첫 주문들</h2><div class="b-stats"><div class="b-stat"><b>${s.total}</b><span>끝까지 건넨 주문</span></div><div class="b-stat"><b>${s.independent}</b><span>도움 없이 첫 정답</span></div><div class="b-stat"><b>${s.retried}</b><span>고쳐서 건넨 주문</span></div></div><p class="b-explain">물·빵·사과, 한 개·두 개·세 개, 그리고 “주세요”를 만났어요. 같은 말을 다른 손님에게도 써 봤어요.</p><p class="b-practice-note">그림 도움·다시 듣기·이어 하기 후 답은 혼자 이해한 근거에 넣지 않아요. ${s.helped}개는 도움을 받았어요. 이 숫자는 TOPIK 점수나 한국어 숙달 판정이 아니에요.</p><div class="b-learned">${Object.keys(ITEMS).map(id => `<button data-rehear="${id}" aria-label="${ITEMS[id].name} 다시 듣기">${image(id)}<span>${ITEMS[id].name}</span></button>`).join('')}</div><p class="b-practice-note" data-sound="off">소리를 꺼 두셨어요. 낱말을 누르면 다시 켜져요.<small class="b-en" lang="en">Sound is off. Tap a word to turn it back on.</small></p><p class="b-coins" id="b-coins" role="status"></p><p id="b-load-status" class="b-status" role="status"></p><button class="felt-cta coral" data-action="visit">시간 제한 없이 축제 다시 열기</button><button class="felt-cta" data-action="rush">60초 작은 러시</button><div class="b-link-row"><button class="chip-btn" data-action="home">가게 입구로</button>${otherGames()}</div><div class="b-bridge"><strong>다음에는 음료를 만들어 볼까요?</strong><br>카페에서는 커피·차·우유와 따뜻하게·차갑게를 새로 배워요.<br>처음에는 ‘한가한 오픈’의 글 도움과 메뉴판을 함께 보세요.<a class="felt-cta" href="./">카페 음료 주문 둘러보기</a></div></article></section>`;
   translateUI(); renderCollectionPanels(); focusHeading(); awardStory();
 }
 async function awardStory() {
@@ -283,6 +301,7 @@ function resume() {
 }
 root.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.matches(TALKS) || b.dataset.rehear) turnOnSound();
   if (b.dataset.action === 'decorate') { shop.open(b); return; }
   if (b.dataset.action === 'picnic-shop') { shop.open(b, PICNIC_ID); return; }
   if (b.dataset.action === 'picnic-ready') { showPicnicEntrance(); return; }
@@ -291,7 +310,7 @@ root.addEventListener('click', e => {
   if (b.dataset.item) { addItem(b.dataset.item); return; }
   if (b.dataset.remove !== undefined && !solved && !busy) { tray.splice(Number(b.dataset.remove), 1); message = ''; messageEnglish = ''; writeCheckpoint(true); renderPlay(); focusTrayAction(); return; }
   if (b.dataset.rehear) { const token = ++viewToken; voice.stop(); (async () => { try { await voice.prepare(); if (token === viewToken && screen === 'results' && !document.hidden) await voice.play(b.dataset.rehear); } catch (err) { if (token === viewToken) { const status = document.querySelector('#b-load-status'); if (status) status.textContent = err.message; } } })(); return; }
-  const actions = { start: () => prepareAndStart(), memory: () => prepareAndStart('memory'), visit: () => prepareAndStart('visit'), rush: () => prepareAndStart('rush'), picnic: () => prepareAndStart('picnic'), listen: playCurrent, hint: showHint, serve, next, home, results: renderResults,
+  const actions = { start: () => prepareAndStart(), memory: () => prepareAndStart('memory'), visit: () => prepareAndStart('visit'), rush: () => prepareAndStart('rush'), picnic: () => { if (screen === 'picnic-ready') turnOnSound(); invitePicnic(); }, listen: playCurrent, hint: showHint, serve, next, home, results: renderResults,
     undo: () => { if (!solved && !busy) { tray.pop(); message = ''; messageEnglish = ''; writeCheckpoint(true); renderPlay(); focusTrayAction(); } },
     continue: () => { stageIndex = progress.stage; orders = stageOrders(stageIndex, progress.seed + stageIndex); phase = STAGES[stageIndex].demos.length ? 'demo' : 'order'; index = 0; startPlay(false); } };
   actions[b.dataset.action]?.();
@@ -315,6 +334,7 @@ pauseDialog.addEventListener('cancel', e => { e.preventDefault(); resume(); });
 document.addEventListener('pointerdown', () => { inputMode = 'pointer'; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (screen === 'play') pause(); else { viewToken++; voice.stop(); busy = false; for (const b of root.querySelectorAll('button')) b.disabled = false; } } });
 window.addEventListener('pagehide', () => { viewToken++; voice.stop(); if (screen === 'play') writeCheckpoint(true); learn('flush'); });
+window.addEventListener('pageshow', e => { if (e.persisted && readSound()) { if (screen === 'play') { screen = 'left'; location.reload(); } else tellSound(); } });   // 되살아난 놀이에는 떠날 때의 진도가 남아 있다. 이어서 적으면 그사이 다른 창에서 마치신 주문을 덮는다
 renderHome();
 const entryParams = new URLSearchParams(location.search);
 if (entryParams.get('shop') === '1') shop.open(root.querySelector('[data-action="decorate"]'));

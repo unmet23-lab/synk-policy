@@ -8,7 +8,7 @@ import {
   pressureOf, describeChanges, easierSuggestion, closingObservation, assignmentOrders, orderTargetLabel, delayedOrders,
 } from './learning.js';
 import { CafeStage, FlatStage } from './stage.js';
-import { CafeAudio } from './audio.js?v=f767f5f59b8e';
+import { CafeAudio } from './audio.js?v=72dd2d3efbe5';
 import { customerOf, customerName, cupLabel } from './cafe.js';
 import { $, $$, el, esc, preloadImages, bindSoundToggles } from './kit/lab.js';
 
@@ -783,7 +783,7 @@ $('#pause').addEventListener('click', pause);
 $('#resume').addEventListener('click', () => { audio.unlock(); resume(); });
 $('#quit').addEventListener('click', quit);
 $('#pause-dialog').addEventListener('cancel', (e) => { e.preventDefault(); resume(); });
-bindSoundToggles({
+const syncSound = bindSoundToggles({
   isOn: () => audio.isOn(),
   setOn: (on) => {
     audio.setOn(on);
@@ -791,6 +791,13 @@ bindSoundToggles({
     $('#sound-note').hidden = on;
     if (state.screen === 'game') renderBubble();
   },
+});
+// 초급 가게에서 소리를 켜거나 끄고 뒤로 가기로 돌아오시면, 되살아난 이 화면에는 떠날 때의 표시가 남아 있다. 지금 설정을 다시 읽어 맞춘다
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  const on = audio.stored() ?? audio.isOn(); if (on === audio.isOn()) return;
+  audio.setOn(on, false); if (!on) onSoundOff(); syncSound(); $('#sound-note').hidden = on;
+  if (state.screen === 'game') renderBubble();
 });
 const KEYS = { 1: 'coffee', 2: 'tea', 3: 'milk', 4: 'ice', 5: 'sugar', 6: 'cold' };
 document.addEventListener('keydown', (e) => {

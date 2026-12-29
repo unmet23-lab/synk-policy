@@ -33,10 +33,13 @@ export class CafeAudio {
     this.on = on;
   }
 
+  /** 이 브라우저에 적어 둔 소리. 고르신 적이 없거나 읽을 수 없으면 null */
+  stored() { try { const stored = localStorage.getItem(SOUND_KEY); return stored === null ? null : stored !== 'off'; } catch { return null; } }
+
   isOn() { return this.on; }
-  setOn(on) {
+  setOn(on, persist = true) {
     this.on = !!on;
-    try { localStorage.setItem(SOUND_KEY, this.on ? 'on' : 'off'); } catch { /* 이번 페이지에서만 */ }
+    try { if (persist) localStorage.setItem(SOUND_KEY, this.on ? 'on' : 'off'); } catch { /* 이번 페이지에서만 */ }
     if (!this.on) this.stop();
   }
 
