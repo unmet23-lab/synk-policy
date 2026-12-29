@@ -43,6 +43,7 @@ export class CafeAudio {
   unlock() {
     if (!this.context) { const C = window.AudioContext || window.webkitAudioContext; if (C) this.context = globalThis.SynkEarlyStart?.sound() || new C(); }
     this.context?.resume().catch(() => {});
+    if (!this.element.currentSrc) this.element.load();
   }
 
   /** src: WORLD 캠퍼스 판의 손님별 음성 파일(world-cast.mjs). 주지 않으면 LAB과 같은 audio/<주문>.wav. */

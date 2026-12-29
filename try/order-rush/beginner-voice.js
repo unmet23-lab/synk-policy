@@ -4,6 +4,7 @@ import { VOICE_LINES, validateVoiceManifest } from './beginner-core.js';
 export class BeginnerVoice {
   constructor() { this.urls = new Map(); this.audio = new Audio(); this.audio.preload = 'auto'; this.token = 0; this.playing = false; this.finish = null; this.ready = false; }
   async prepare({ refresh = false } = {}) {
+    this.audio.load();
     if (this.ready && !refresh) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);

@@ -250,6 +250,7 @@ let reopening = false;
 function reopenNext(then) {
   if (reopening) return;
   reopening = true;
+  audio.unlock();
   atlasNext.reopen().then((how) => {
     reopening = false;
     if (how === 'old') { atlasNext = null; coach = null; try { coach = globalThis.SynkLearning?.createGame({ gameId: 'order-rush', storage: localStorage, followups:true }) || null; } catch { learningFailed = true; } }
