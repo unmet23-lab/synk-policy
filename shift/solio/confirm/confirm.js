@@ -12,21 +12,46 @@ async function show(){
     !/^\d{4}-\d\d-\d\d$/.test(o.date)||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(o.time)||
     typeof o.item!=='string'||!o.item.trim()||o.item.length>48||typeof o.terms!=='string'||o.terms.length>180||
     typeof o.image!=='string'||o.image.length>240||!Number.isFinite(new Date(o.expires).getTime()))throw Error();
+  const pendingNote=get('#status').textContent;
+  let closed=false, timer;
   const check=()=>{
-    if(Date.now()<o.expires)return true;
-    fail('회신 기한이 지났습니다. 가게에 최신 견적을 요청하세요.');return false;
+    if(closed)return false;
+    const changed=location.hash.slice(1)!==encoded;
+    if(!changed&&Date.now()<o.expires)return true;
+    closed=true;
+    clearTimeout(timer);
+    get('section').hidden=true;
+    get('textarea').value='';
+    get('#copy').disabled=true;
+    fail(changed?pendingNote:'회신 기한이 지나 최신 견적이 필요합니다. 견적을 받은 대화에서 가게에 직접 요청해 주세요.');
+    return false;
   };
+  window.addEventListener('hashchange',check);
   if(!check())return;
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(encoded));
+  if(!check())return;
   const mark=Array.from(new Uint8Array(digest).slice(0,16),b=>b.toString(16).padStart(2,'0')).join('');
   get('#item').textContent=o.item;
   get('#identity').textContent=o.id+' / '+o.version+'판';
   get('#status').textContent=new Date(o.expires).toLocaleString('ko-KR')+'까지 회신해 주세요.';
-  for(const [key,value] of [['수령',o.date+' '+o.time],['수량',o.count+'개'],['개당 금액',o.price.toLocaleString('ko-KR')+'원'],['급행료',o.rate+'%'],['총 금액',o.amount.toLocaleString('ko-KR')+'원']]){
+  // PC와 가게 개통 모두 여러 품목이나 대량 주문을 수량 1, 단가 합계, 급행료 0으로 묶는다.
+  // 가게 개통은 한 줄짜리 묶음도 있다. 첫 품목의 수량과 단가가 있고 제목도 맞을 때만 구별한다.
+  const firstLine=o.terms.split('\n',1)[0].match(/^(.+) [1-9]\d*개 [1-9]\d{0,2}(?:,\d{3})*원$/);
+  const lead=firstLine?.[1].slice(0,28).trim();
+  const packed=o.count===1&&o.rate===0&&(
+    o.item==='주문 한 묶음 (아래 상세 조건 확인)'||/ [1-9]\d{0,2}(?:,\d{3})+개$/.test(o.item)||
+    (lead&&(o.item===lead||o.item.replace(/ 외 [1-9]\d*건$/,'')===lead)));
+  const rows=[['수령',o.date+' '+o.time]];
+  if(!packed)rows.push(['수량',o.count+'개'],['개당 금액',o.price.toLocaleString('ko-KR')+'원'],['급행료',o.rate+'%']);
+  rows.push(['총 금액',o.amount.toLocaleString('ko-KR')+'원']);
+  for(const [key,value] of rows){
     const dt=document.createElement('dt'),dd=document.createElement('dd');
     dt.textContent=key;dd.textContent=value;get('dl').append(dt,dd);
   }
   get('#terms').textContent=o.terms;
+  // 먼저 열린 화면에는 새 소제목이 없을 수 있다.
+  const details=get('#details');
+  if(details)details.hidden=!packed||!o.terms;
   if(o.image){
     const u=new URL(o.image);
     if(u.protocol!=='https:'||u.username||u.password||u.hash||u.search)throw Error();
@@ -36,6 +61,7 @@ async function show(){
     if(!check())return;
     get('section').hidden=false;get('label').hidden=!change;
     function update(){
+      if(!check())return;
       const value=get('input').value.trim();
       get('#copied').textContent='';
       get('#copy').disabled=change&&!value;
@@ -47,11 +73,24 @@ async function show(){
   get('#ok').onclick=()=>select(false);
   get('#edit').onclick=()=>select(true);
   get('#copy').onclick=async()=>{
-    if(!check())return;
-    try{await navigator.clipboard.writeText(get('textarea').value);get('#copied').textContent='복사했습니다. 원래 대화에 붙여 넣어 보내세요.';}
-    catch{get('textarea').select();get('#copied').textContent='위 내용을 직접 복사하세요.';}
+    const text=get('textarea').value;
+    if(!check()||!text||get('#copy').disabled)return;
+    try{
+      await navigator.clipboard.writeText(text);
+      if(check()&&text===get('textarea').value)get('#copied').textContent='복사했습니다. 원래 대화에 붙여 넣어 보내세요.';
+    }catch{
+      if(!check()||text!==get('textarea').value)return;
+      get('textarea').select();get('#copied').textContent='위 내용을 직접 복사하세요.';
+    }
   };
+  function refresh(){
+    clearTimeout(timer);
+    if(check())timer=setTimeout(refresh,Math.min(30000,Math.max(1,o.expires-Date.now())));
+  }
+  if(!check())return;
   get('article').hidden=false;
-  setInterval(check,30000);
+  window.addEventListener('pageshow',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  refresh();
 }
 show().catch(()=>fail('견적을 읽을 수 없습니다. 받은 링크 전체를 다시 열어 주세요.'));
