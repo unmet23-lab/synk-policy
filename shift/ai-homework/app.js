@@ -3,7 +3,7 @@
 // 손님이 적은 일 이름, 시간, 돈, 고른 길은 이 기기에만 둔다. 서버로는 방문과 행동 이름 일곱만 나간다.
 import * as C from './core.mjs?v=b30d235e3e8d';
 import { makeOnce } from './core-action.mjs?v=d5e7cfc6d3cd';
-import { COPY } from './data.mjs?v=63f647959940';
+import { COPY } from './data.mjs?v=91ffd7069e1a';
 
 const doc = document;
 const main = doc.getElementById('main');
@@ -11,6 +11,21 @@ const where = doc.getElementById('where');
 const store = C.makeStore(() => window.localStorage);
 const once = makeOnce();
 const entry = C.taskFromSearch(location.search);
+
+/* ── 이미 아는 것 ──
+   다른 SYNK 서비스에서 손이 많이 간다고 하신 일을 이레 동안 할 일로 골라 두고, 적어 두신 가게 이야기로 가게 한 장의 빈칸을 채운다.
+   여기서는 목록에 있는 일 이름만 함께 쓰는 상자에 적는다. 손수 적으신 글과 시간은 이 기기에만 둔다고 약속했다 */
+const me = [globalThis.SynkMe?.start('homework')].find((box) => box?.hello); // 앞 판의 me.js가 브라우저에 남아 있으면(공개 뒤 10분) 못 받은 것으로 치고 연다
+const told = () => { const title = C.TASK_TITLES[me?.seat('이레 동안 할 일')?.value]; return title ? C.entryOf(title) : null; };
+/** 가게 한 장의 틀에 아는 줄만 채운다 */
+const HOURS = /^영업시간\s*:\s*(.+)$/m; // 업무실은 영업시간을 운영 조건의 첫 줄로 적는다
+const SHEET = { '가게 이름': 'name', '한 줄 소개': 'line', '파는 것': 'goods', '주 손님': 'who', '값': 'price', '알게 되는 길': 'way' };
+const shopSheet = (template) => {
+  const shop = me?.seat('가게 한 장')?.value ?? {};
+  return template.split('\n').map((row) => { const v = shop[SHEET[row.split(':')[0]]] ?? (row.startsWith('한 줄 소개') ? shop.type : row.startsWith('영업시간') ? HOURS.exec(shop.terms ?? '')?.[1] : ''); return v ? `${row}${v.replace(/\s*\n\s*/g, ', ')}` : row; }).join('\n');
+};
+const shopLine = () => me?.line(me.seat('가게 한 장'), { done: redraw });
+
 let state = store.load();
 let shownKey = C.dateKey();
 let shownPage = null;
@@ -104,7 +119,7 @@ function route({ focus = false } = {}) {
 }
 
 function paint(nodes, { focus = false, title } = {}) {
-  main.replaceChildren(...nodes);
+  main.replaceChildren(...nodes.filter(Boolean));
   if (title) doc.title = title;
   if (focus) main.querySelector('h1')?.focus({ preventScroll: true });
 }
@@ -129,6 +144,15 @@ function retype(typed) {
   let all = true;
   for (const [id, value] of typed) { const input = field(id); if (input) input.value = value; else all = false; }
   return all;
+}
+
+/** 함께 쓰는 한 줄 때문에 다시 그릴 때 쓴다. 적다 만 칸과 고르신 알림 시각은 새 화면에 그대로 옮긴다 */
+function redraw() {
+  const typed = typing(), time = doc.getElementById('time')?.value;
+  route();
+  retype(typed);
+  const select = doc.getElementById('time');
+  if (select && time && select.value !== time) { select.value = time; select.dispatchEvent(new Event('change')); }
 }
 
 function setStatus(el, text, kind = '') {
@@ -240,6 +264,7 @@ function footer(page) {
     list.length > 1 ? h('nav', { class: 'past', 'aria-label': COPY.common.past },
       h('b', {}, COPY.common.past),
       list.map((n) => navLink({ href: urlFor(page.start, n < page.current ? n : null), 'aria-current': n === page.view ? 'page' : null }, `${n}일`))) : null,
+    me?.foot({ done: redraw }),
     h('p', { class: 'small' }, COPY.start.privacy)));
 }
 
@@ -260,7 +285,7 @@ function calendarLinks(time, keep = null) {
 
 // 이 시작일로 열면 숙제에 들어갈 일 이름. 하던 과정을 이으면 그 과정의 일(비워 둔 것도 그대로)이다
 // 새 과정이면 주소로 방금 들고 온 일이 아직 시작하지 않은 옛 일보다 앞선다
-const taskOnBegin = (start) => (store.course(start) || { task: entry?.title || (state.s ? '' : state.task) }).task;
+const taskOnBegin = (start) => (store.course(start) || { task: entry?.title || (state.s ? '' : state.task) || told()?.title || '' }).task;
 
 // 이 시작일로 시작한다. 이 기기에 있는 과정이면 잇는다. 시작 쪽이 끝난 것으로 보고 열린 과정(ended)은 비우고,
 // 시작 쪽을 열어 둔 사이 다른 탭에서 하던 과정이면 비켜 두어 그 알림 주소로 다시 열 수 있게 한다
@@ -337,7 +362,9 @@ function renderStart(focus, keep = null, oldCal = false) {
         h('h1', { tabindex: '-1' }, s.title.split('\n').flatMap((part, i) => (i ? [h('br'), part] : [part]))),
         h('p', { class: 'lead' }, s.lead),
         // 들고 온 일이 실제로 숙제에 들어갈 때만 알린다(하던 과정을 이으면 그 과정의 일이 그대로다)
-        entry && task === entry.title ? h('p', { class: 'task-line' }, fill(s.task_line, { task: entry.title })) : null))),
+        entry && task === entry.title ? h('p', { class: 'task-line' }, fill(s.task_line, { task: entry.title })) : null,
+        !entry && task && task === told()?.title ? h('p', { class: 'task-line' }, fill(s.task_told, { task })) : null,
+        !entry && task && task === told()?.title ? me.hello({ slots: ['이레 동안 할 일'], done: redraw }) : me?.hello()))),
     h('section', { class: 'dk cal' }, h('div', { class: 'wrap' }, h('div', { class: 'row' },
       h('h2', { class: 'row-head' }, s.calendar_head),
       h('div', { class: 'row-body' },
@@ -353,6 +380,8 @@ function renderStart(focus, keep = null, oldCal = false) {
       h('ol', { class: 'gets' }, s.gets.map((g, i) => h('li', {}, h('span', { class: 'no' }, String(i + 1).padStart(2, '0')), g)))),
     footer(null),
   ], { focus, title: COPY.meta.title });
+  // 다른 서비스에서 알려 주신 것이 있는데 함께 쓸지 아직 여쭙지 않았으면 한 번 여쭙는다
+  me?.invite({ slots: { '이레 동안 할 일': () => !shownPage && !task }, done: redraw });
 }
 
 /* ── 날 쪽 ─────────────────────────────────────────── */
@@ -398,6 +427,8 @@ function day1Body() {
     const name = unsaved(task) ? task.value.trim().slice(0, 80) : null;
     edit((s) => C.setTimes({ ...s, task: name ?? s.task }, put));
     settle(task, state.task);
+    const listed = name !== null && C.entryOf(state.task); // 골라 드린 일을 그대로 두고 시간만 적으신 것은 고르신 것이 아니다
+    if (listed) me?.did({ act: 'save', topic: listed.task });
     settle(per.input, state.d1.perWeek);
     settle(min.input, state.d1.minutes);
     settle(won.input, state.d1.hourly?.toLocaleString('ko-KR'));
@@ -502,7 +533,7 @@ function day6Body() {
   const runs = runsBlock();
   return [
     h('dl', { class: 'paths' },
-      h('dt', {}, d.choose_scheduled_head), h('dd', {}, d.scheduled_path, frameBlock(d.template)),
+      h('dt', {}, d.choose_scheduled_head), h('dd', {}, d.scheduled_path, frameBlock(me?.seat('가게 한 장') ? d.template.replace(/\[여기에 우리 가게 한 장을 붙여 넣기\]/, () => `[우리 가게 한 장]\n${shopSheet(COPY.days[1].template)}`) : d.template), shopLine()),
       h('dt', {}, d.choose_calendar_head), h('dd', {}, d.free_path)),
     wrap, runs.el, doneRow(6, (st) => runs.commit(st)),
   ];
@@ -511,7 +542,7 @@ function day6Body() {
 function dayBody(n) {
   const d = COPY.days[n - 1];
   if (n === 1) return day1Body();
-  if (n === 2) return [frameBlock(d.template), doneRow(2)];
+  if (n === 2) return [frameBlock(shopSheet(d.template)), shopLine(), doneRow(2)];
   if (n === 3) {
     return [
       h('ul', { class: 'where-list' }, d.where.map((line) => {
@@ -729,5 +760,6 @@ doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'vi
 window.addEventListener('pageshow', (e) => { if (e.persisted) sync(); });
 // 브라우저가 미리 그려 둔 쪽을 손님이 정말 열면 그때 날을 다시 보고 행동을 보낸다
 if (doc.prerendering) doc.addEventListener('prerenderingchange', () => { route(); once.later(); }, { once: true });
+await me?.ready({ keep: true }); // 로그인하셨으면 계정에 있는 것까지 받고 연다. 길어도 2초다
 route();
 once.later();

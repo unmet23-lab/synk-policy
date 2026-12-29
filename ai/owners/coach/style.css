@@ -179,3 +179,7 @@ input[type=radio]:checked{background:var(--point);border-color:var(--point);box-
   body:has(#impact:not([hidden]) #i-report:not([hidden])) :is(.top,.intro,.ctx,.tabs,.foot,.pane:not(#impact),#impact>:not(#i-report)){display:none!important}
   body{font-size:12pt}
 }
+
+/* 다른 서비스에서 알려 주신 것으로 골라 둔 까닭 한 줄과 켜고 끄는 줄. 글꼴과 짜임은 /assets/me/me.js가 정한다 */
+.synk-me{margin:0 0 18px}
+.pane~div>.synk-me{margin:40px 0 0;padding-top:10px;border-top:1px solid var(--line)}

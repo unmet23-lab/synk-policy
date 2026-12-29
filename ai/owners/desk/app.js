@@ -1,4 +1,5 @@
-import { home, profile, care, sureProfile } from './start.js?v=6d76d8afe';
+import { home, profile, care, sureProfile, profileFromSheet } from './start.js?v=01ec2e832';
+import { me, fillProfile, forget, heldShop, tellShop } from './known.js?v=20261227a';
 import { order, leads, quote, cash } from './trade.js?v=20261216c';
 import { promo, site } from './create.js';
 import { grants, reviews, guide } from './study.js';
@@ -272,6 +273,7 @@ function writeDiskRecord(rev, stateObj) {
     state: stateObj
   });
   window.localStorage.setItem(STORAGE_KEY, payload);
+  tellShop(stateObj.profile, stateObj.answers?.industry);
 }
 
 function bootStorage() {
@@ -285,6 +287,7 @@ function bootStorage() {
     internalState = disk.state;
     storageEnabled = true;
     knownRev = disk.rev;
+    heldShop(disk.state.profile, disk.state.answers?.industry);
   } catch {
     storageEnabled = false;
     knownRev = 0;
@@ -657,6 +660,7 @@ async function toggleStorageMode() {
     toast('저장된 자료 삭제 중 문제가 생겼습니다.');
     return;
   }
+  forget();
   storageEnabled = false;
   knownRev = 0;
   conflictDraft = null;
@@ -692,6 +696,7 @@ async function resetAllData() {
   conflictPending = false;
   workspaceDirty = false;
   internalState = emptyState();
+  forget();
   if (activeCtxState) {
     syncStateIntoObject(activeCtxState, internalState);
   }
@@ -1088,6 +1093,19 @@ function renderFallbackError(root, page) {
   root.replaceChildren(wrap);
 }
 
+// 가게 정보를 거두면 화면을 다시 그린다. 그 전에 손수 적으신 칸을 챙겼다가 새 화면에 옮긴다. 견적의 품목처럼 줄을 더 놓으셨으면 줄부터 만든다
+let opened = new Map();
+const controls = (root) => [...root.querySelectorAll('input[id], textarea[id], select[id]')].filter((el) => el.type !== 'file');
+const typedIn = (root) => controls(root).filter((el) => (el.type === 'checkbox' || el.type === 'radio' ? el.checked !== el.defaultChecked : el.value !== (opened.get(el.id) ?? ''))).map((el) => ({ id: el.id, value: el.value, checked: el.checked }));
+function retype(typed) {
+  for (const { id, value, checked } of typed) {
+    for (let i = 0; !document.getElementById(id) && dom.stage.querySelector('[data-action="add-row"]') && /^qt-(name|qty|price)-/.test(id) && i < 40; i += 1) dom.stage.querySelector('[data-action="add-row"]').click();
+    const el = document.getElementById(id); if (!el) continue;
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = checked; else el.value = value;
+    for (const type of ['input', 'change']) el.dispatchEvent(new Event(type, { bubbles: true }));
+  }
+}
+
 function renderPage(pageId, options = {}) {
   const page = PAGE_MAP.get(pageId) || PAGE_MAP.get('home');
   currentPageId = page.id;
@@ -1104,7 +1122,9 @@ function renderPage(pageId, options = {}) {
 
   const stateView = safeClone(internalState);
   // 답장과 견적, 홍보글을 짓는 화면에는 확인이 끝난 말만 건넨다. 적은 그대로는 가게 비서 화면에서 보고 고친다
-  if (page.id !== 'profile') stateView.profile = sureProfile(stateView.profile);
+  // 아직 적지 않으신 칸은 다른 서비스에서 알려 주신 가게 이야기로 채워 연다. 첫 화면과 가게 비서는 제 자리에서 채운다
+  const told = page.id === 'home' || page.id === 'profile' || page.id === 'care' ? null : fillProfile(stateView.profile, profileFromSheet);
+  if (page.id !== 'profile') stateView.profile = sureProfile(told ? told.profile : stateView.profile);
   activeCtxState = stateView;
   workspaceDirty = false;
 
@@ -1124,6 +1144,8 @@ function renderPage(pageId, options = {}) {
 
   try {
     page.fn(ctx);
+    if (told?.filled.length) root.prepend(...[me.line(told.seat, { done: () => { const typed = typedIn(root); renderPage(page.id, { keepScroll: true }); retype(typed); } })].filter(Boolean));
+    opened = new Map(controls(root).map((el) => [el.id, el.value]));
   } catch {
     renderFallbackError(root, page);
   }
@@ -1636,11 +1658,22 @@ function bindEvents() {
   });
 }
 
-function init() {
+/** 다른 서비스에서 알려 주신 것이 있으면 여기서도 쓸지 한 번 여쭙는다. 손수 적으신 뒤에는 화면을 다시 그리지 않는다 */
+function invite() {
+  const bare = () => !workspaceDirty && Object.keys(internalState.answers).length === 0;
+  me?.invite({
+    slots: { '가게 이야기': () => bare() && !internalState.profile.shop, '바쁜 일': () => bare() && currentPageId === 'home' },
+    done: () => { if (!workspaceDirty) renderPage(currentPageId, { keepScroll: true }); }
+  });
+}
+
+async function init() {
   bootStorage();
+  await me?.ready({ keep: true }); // 로그인하셨으면 계정에 적힌 것까지 받고 연다. 길어도 2초다
   updateStatusUI();
   bindEvents();
   handleRouteChange();
+  invite();
 }
 
 init();

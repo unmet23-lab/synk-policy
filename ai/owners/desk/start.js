@@ -1,5 +1,6 @@
 import { cleanSheet, sheetTo, sureSheet, openNames, namesIn } from '../sheet/shop-sheet.mjs?v=d09017770';
 import { deskTerms, loadSheet } from '../sheet/store.mjs';
+import { me, fillProfile, knownAnswers, tellAnswer } from './known.js?v=20261227a';
 
 function deskFromPath(base) {
   if (typeof location !== 'object') return base;
@@ -625,13 +626,18 @@ function calcLunchboxDemo(newQty) {
   };
 }
 
-export function home(ctx) {
+export function home(ctx, hand = {}) {
   const { root, esc } = ctx;
   const guard = { seq: 0 };
   let isSample = false;
   let demoQty = 0;
 
   const savedAns = hasCompleteAnswers(ctx.state?.answers) ? { ...ctx.state.answers } : null;
+  // 이미 알려 주신 것은 골라 두고, 다섯 가지를 다 고르시기 전에도 그것만으로 먼저 할 일을 보여 드린다
+  const told = savedAns ? {} : knownAnswers();
+  const start = { ...told, ...hand }; // hand는 이 화면에서 손수 고르신 답. 원래대로나 따로 쓰기로 다시 그려도 그대로 둔다
+  const early = Object.values(start).some(Boolean);
+  const redraw = () => home(ctx, hand);
 
   const renderSelect = (q) => `
     <div class="home-q-row">
@@ -649,7 +655,7 @@ export function home(ctx) {
       <section class="stack home-diag" aria-labelledby="home-diag-title">
         <div class="home-diag-head">
           <h2 id="home-diag-title">내 가게에 맞는 업무 찾기</h2>
-          <p class="lead">다섯 가지에 답하면 먼저 쓸 업무 세 가지를 골라 드립니다.</p>
+          <p class="lead">${early ? '나머지도 고르시면 가게에 더 잘 맞는 순서로 바뀝니다.' : '다섯 가지에 답하면 먼저 쓸 업무 세 가지를 골라 드립니다.'}</p>
         </div>
         <div id="home-sample-note" class="note" hidden>
           예시로 채운 답입니다. 저장되지 않으며 새로 쓰기를 누르면 직접 고를 수 있습니다.
@@ -691,6 +697,15 @@ export function home(ctx) {
       el.value = ans && findQuestionOption(q.key, ans[q.key]) ? ans[q.key] : '';
     }
   };
+
+  // 이름을 부르고 무엇을 골라 두었는지 말하는 한 줄. 예시를 보시는 동안에는 두지 않는다
+  const greet = (ans) => {
+    if (isSample) return;
+    const kept = (key) => told[key] && !(key in hand) && ans?.[key] === told[key]; // 손수 고르신 것은 골라 두었다고 하지 않는다
+    const line = me?.hello({ slots: [kept('industry') && '가게 이야기', kept('busy') && '바쁜 일'].filter(Boolean), done: redraw });
+    if (line) rightEl.querySelector('.today-body').prepend(line);
+  };
+  const enough = (ans) => hasCompleteAnswers(ans) || (early && Object.values(ans).some(Boolean));
 
   const syncSampleUi = () => {
     sampleNote.hidden = !isSample;
@@ -786,11 +801,12 @@ export function home(ctx) {
       copySafe(ctx, root, guard, copyBtn, replyEl.textContent, '체험 답장을 복사했습니다.', demoErr);
     });
     rightEl.querySelector('#home-demo-open').addEventListener('click', () => ctx.go('order'));
+    greet();
   }
 
   function renderDiagnosisPanel(ans, scrollMobile) {
-    const recs = scoreHomeRecommendations(ans);
-    const summaryText = buildClassTaskSummary(ans);
+    const recs = scoreHomeRecommendations(ans), whole = hasCompleteAnswers(ans);
+    const summaryText = whole ? buildClassTaskSummary(ans) : '';
     const [first, ...rest] = recs;
     rightEl.innerHTML = `
       <div class="today today-plan">
@@ -815,7 +831,7 @@ export function home(ctx) {
               )
               .join('')}
           </ol>
-          <div class="today-class">
+          <div class="today-class" ${whole ? '' : 'hidden'}>
             <p class="today-reply-label">수업 신청서에 붙일 한 문장 <span class="today-count">${summaryText.length}자</span></p>
             <div class="output" id="home-summary-out">${esc(summaryText)}</div>
             <p class="today-note">방문과 온라인 맞춤 출강은 2027년 2월 1일부터 신청을 받습니다.</p>
@@ -826,7 +842,7 @@ export function home(ctx) {
             </div>
           </div>
           <div class="today-tools">
-            <button type="button" id="home-save-ans">진단 저장</button>
+            <button type="button" id="home-save-ans" ${whole ? '' : 'hidden'}>진단 저장</button>
             <button type="button" id="home-reset-ans">다시 진단</button>
             <button type="button" id="home-clear-saved" ${Object.keys(ctx.state?.answers || {}).length > 0 ? '' : 'hidden'}>저장된 진단 삭제</button>
             <button type="button" id="home-show-demo">도시락집 예시 보기</button>
@@ -835,6 +851,7 @@ export function home(ctx) {
       </div>
     `;
 
+    greet(ans);
     const resErr = rightEl.querySelector('#home-res-err');
     rightEl.querySelectorAll('[data-go-task]').forEach((btn) => {
       btn.addEventListener('click', () => ctx.go(btn.getAttribute('data-go-task')));
@@ -889,6 +906,7 @@ export function home(ctx) {
       isSample = false;
       syncSampleUi();
       writeFormAnswers(null);
+      hand = {};
       renderDemoPanel();
     });
 
@@ -908,7 +926,8 @@ export function home(ctx) {
       guard.seq++;
       showMsg(errEl, '');
       const current = readFormAnswers();
-      if (hasCompleteAnswers(current)) {
+      if (!isSample) { hand[q.key] = current[q.key]; tellAnswer(q.key, current[q.key]); }
+      if (enough(current)) {
         renderDiagnosisPanel(current, false);
       } else {
         renderDemoPanel();
@@ -951,15 +970,22 @@ export function home(ctx) {
     syncSampleUi();
     showMsg(errEl, '');
     writeFormAnswers(null);
+    hand = {};
     renderDemoPanel();
   });
 
   if (savedAns) {
-    writeFormAnswers(savedAns);
-    renderDiagnosisPanel(savedAns, false);
+    const ans = { ...savedAns, ...hand };
+    writeFormAnswers(ans);
+    renderDiagnosisPanel(ans, false);
+  } else if (early) {
+    writeFormAnswers(start);
+    renderDiagnosisPanel(start, false);
   } else {
     renderDemoPanel();
   }
+  const foot = me?.foot({ done: redraw }); // 함께 쓰기를 켜고 끄는 한 줄
+  if (foot) root.querySelector('.home-diag').append(foot);
 }
 
 function detectInquiryTopics(inquiry) {
@@ -1458,7 +1484,8 @@ export function profile(ctx) {
     clearGenerated('가져온 글로 바꿨습니다. 답장 초안과 파일 준비 버튼을 눌러 최신 결과를 확인해 주세요.');
     fields[key].focus();
   });
-  const hideSheet = () => { sheetEl.hidden = true; drawSheetBtn(); };
+  let toldLine = null; // 다른 서비스에서 알려 주신 것으로 채운 칸의 까닭과 원래대로
+  const hideSheet = () => { sheetEl.hidden = true; toldLine?.remove(); toldLine = null; drawSheetBtn(); };
 
   const clearGenerated = (noticeText) => {
     guard.seq++;
@@ -1725,6 +1752,19 @@ export function profile(ctx) {
   writeProfileInputs({ ...savedProf, industry: initialIndustry });
   syncUi();
   takeSheet();
+  const told = fillProfile(readProfileInputs(), profileFromSheet);
+  if (told.filled.length) {
+    writeProfileInputs(told.profile);
+    toldLine = me.line(told.seat, { done: () => {
+      for (const k of told.filled) if (fields[k].value.trim() === told.profile[k].trim()) fields[k].value = '';
+      applyPlaceholders(fields.industry.value);
+      hideSheet();
+      clearGenerated('입력 내용이 바뀌었습니다. 답장 초안과 파일 준비 버튼을 눌러 최신 결과를 확인해 주세요.');
+    } });
+    if (toldLine) sheetEl.before(toldLine);
+    if (told.filled.some((k) => k !== 'industry')) for (const el of root.querySelectorAll('[data-sheet-go]')) el.hidden = true;
+    drawSheetBtn();
+  }
   if (hasSavedData()) {
     renderProfileResult();
   }

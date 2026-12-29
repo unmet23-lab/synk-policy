@@ -1836,3 +1836,7 @@ th { background: transparent; color: #6b6b6b; font-weight: 600; }
   .workspace .today .today-go,
   .workspace .today .today-sub { flex: 1 1 auto; }
 }
+
+/* 다른 서비스에서 알려 주신 것으로 맞춘 까닭 한 줄과 원래대로. 글꼴과 짜임은 /assets/me/me.js가 정한다 */
+.desk-root > .synk-me { margin-bottom: 14px; }
+.home-diag > .synk-me { padding-top: 10px; border-top: 1px solid var(--line); }

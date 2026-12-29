@@ -611,12 +611,16 @@ try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("lan
     }
     const nt = gRec.topic;
     if (nt === S.t) {
+      given = given.filter((slot) => slot !== '연습 주제');
+      drawKnown();
       say(st, '지금 주제가 추천 주제와 같아 고치던 양식을 그대로 두었습니다.');
       $('o-text').focus();
       return;
     }
     if (!setTopic(nt)) return say(st, '주제를 바꾸지 않았습니다. 고치던 양식과 기록은 그대로 두었습니다.');
+    given = given.filter((slot) => slot !== '연습 주제'); // 추천을 보고 손수 시작하신 주제다
     resetAll();
+    drawKnown();
     say($('ctx-msg'), `추천받은 ${course().topic} 주제로 모든 화면을 새로 준비했습니다.`);
     say($('o-status'), '추천 주제 양식을 준비했습니다. 대괄호 빈칸부터 가게에 맞게 바꿔 보세요.');
     $('o-text').focus();
@@ -850,7 +854,10 @@ try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("lan
   };
   topicSel.addEventListener('change', () => {
     if (!setTopic(Number(topicSel.value))) return;
+    given = given.filter((slot) => slot !== '연습 주제');
     resetAll();
+    if (mine()) me.did({ act: 'save', topic: String(S.t) });
+    drawKnown();
     say($('ctx-msg'), `${course().topic} 주제로 모든 화면을 새로 준비했습니다.`);
   });
   shopSel.addEventListener('change', () => {
@@ -860,8 +867,41 @@ try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("lan
     S.shop = ns;
     dropHist();
     resetAll();
+    given = given.filter((slot) => slot !== '가게 종류');
+    if (mine()) {
+      if (ns !== '기타') { me.again('가게 종류'); me.pick('shop', { type: ns }); }
+      else { me.pick('shop', { type: '' }); const told = me.seat('가게 종류'); if (told) told.undo(); } // 여기서 고르셨던 업종은 거두고, 다른 서비스에서 온 업종도 이 자리에는 넣지 않는다
+    }
+    drawKnown();
     say($('ctx-msg'), `${S.shop} 업종으로 모든 화면을 새로 준비했습니다.`);
   });
+
+  /* 다른 서비스에서 알려 주신 가게와 힘든 일로 업종과 연습 주제를 골라 둔다. 강사 모의수업에서 고르신 것은 본인의 가게가 아니라 연습 상대라 적지 않는다 */
+  const box = globalThis.SynkMe && globalThis.SynkMe.start('coach'), me = box && box.hello ? box : null; // 앞 판의 me.js가 브라우저에 남아 있으면(공개 뒤 10분) 못 받은 것으로 치고 연다
+  const mine = () => !!me && location.hash !== '#teacher';
+  const KINDS = [['음식점', /음식|식당|도시락|분식|치킨|주점|술집|반찬|떡|요리|밥(?!솥|상)|피자|국수|냉면|라면|우동|파스타|고기|고깃|갈비|곱창|족발|횟집|초밥|해물|꽃게|탕집|찌개|포차|버거|만두|뷔페|중국집|중식|한식|일식|양식집/], ['카페', /카페|커피|디저트|찻집/], ['베이커리', /베이커리|빵|케이크|제과/], ['미용실', /미용|헤어|네일|피부/], ['꽃집', /꽃|플라워|화원/]];
+  const FIRST = { t: S.t, shop: S.shop, linked: /[?&]topic=/.test(location.search) }; // 주제를 적은 주소로 오셨으면 그 주제로 연다
+  let fitted = { ...FIRST };
+  let given = []; // 골라 두었을 뿐 아직 손대지 않으신 자리. 손수 고르신 것은 원래대로가 되돌리지 않는다
+  const fit = () => {
+    const kind = me && me.seat('가게 종류'), work = me && !FIRST.linked && me.seat('연습 주제');
+    S.shop = kind ? (KINDS.find((k) => k[1].test(kind.value)) || ['기타'])[0] : FIRST.shop;
+    S.t = work ? Number(work.value) : FIRST.t;
+    shopSel.value = S.shop; topicSel.value = String(S.t);
+    fitted = { t: S.t, shop: S.shop, need: work ? String(S.t) : '' };
+    given = [kind && '가게 종류', work && '연습 주제'].filter(Boolean);
+  };
+  const refit = () => { fit(); dropHist(); resetAll(); $('g-need').value = fitted.need; drawKnown(); };
+  const back = () => { const mineNow = { t: S.t, shop: S.shop }, was = given; fit(); if (!was.includes('가게 종류')) S.shop = mineNow.shop; if (!was.includes('연습 주제')) S.t = mineNow.t; given = given.filter((slot) => was.includes(slot)); shopSel.value = S.shop; topicSel.value = String(S.t); dropHist(); resetAll(); $('g-need').value = given.includes('연습 주제') ? fitted.need : ''; drawKnown(); };
+  const still = () => !dirty() && !teacherDirty() && !S.hist.length && S.t === fitted.t && S.shop === fitted.shop; // 아직 손대지 않으셨다
+  const knownTop = mk('div'), knownFoot = mk('div');
+  $('main').prepend(knownTop); $('main').append(knownFoot);
+  const drawKnown = () => {
+    if (!me) return;
+    const top = me.hello({ slots: given, sure: () => ctxOk('업종과 주제를'), done: back });
+    const foot = me.foot({ done: () => { if (still()) refit(); else drawKnown(); } });
+    knownTop.replaceChildren(...(top ? [top] : [])); knownFoot.replaceChildren(...(foot ? [foot] : []));
+  };
 
   const route = (focus) => {
     let id = location.hash.slice(1);
@@ -911,7 +951,10 @@ try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("lan
   }
   S.date = fromCal ? fromCal.date : today();
   $('i-date').value = S.date;
+  fit();
   resetAll();
+  $('g-need').value = fitted.need;
+  drawKnown();
   holdHint();
   if (fromCal) {
     const sel = $('i-day');
@@ -931,6 +974,10 @@ try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("lan
     }
   }
   route(false);
+  if (me) {
+    me.ready().then((ok) => { if (ok && still()) refit(); }); // 로그인하셨으면 계정에 적힌 것까지
+    me.invite({ slots: { '가게 종류': still, '연습 주제': () => still() && !FIRST.linked }, done: () => { if (still()) refit(); else drawKnown(); } });
+  }
 })();
 
 function snsOrigin1219(mode,win){try{return (function source(win, accounts, mode, at = Date.now()) {

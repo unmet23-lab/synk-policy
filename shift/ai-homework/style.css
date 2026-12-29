@@ -76,6 +76,8 @@ h1 {
 .lead { margin: 0; max-width: 34em; font-size: clamp(17px, 1.45vw, 20px); font-weight: 400; line-height: 1.72; color: var(--ink); text-wrap: pretty; }
 .lead + .lead { margin-top: 12px; }
 .task-line { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-weight: 700; }
+.synk-me { margin: 14px 0 0; }
+.foot .synk-me { margin: 0 0 14px; }
 
 /* 줄 머리와 내용: 큰 화면은 왼쪽 머리, 오른쪽 내용 */
 .row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 clamp(24px, 4vw, 64px); padding: clamp(40px, 5.4vw, 80px) 0; }
