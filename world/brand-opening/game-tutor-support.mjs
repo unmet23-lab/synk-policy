@@ -68,11 +68,11 @@ const cues={'시간':'오늘과 내일을','장소':'어디에 있는지','대�
 export function supportLine(tutor,entry,{full=false}={}){
  const body=full?entry.hint:entry.type==='language'?`${entry.review?.glyph?'소리와 글자를':cues[entry.topic]||'상황과 표현을'} 다시 확인한다.`:entry.type==='audio'?'소리부터 끝까지 듣는다.':entry.type==='unanswered'?'끝까지 듣고 답을 하나 고른다.':entry.answerCorrect?'문장 답은 맞았다. 박자는 다시.':entry.type==='timing'&&entry.timed?'동작은 맞았다. 표시선 가까이에서 움직인다.':controlWords[entry.step]||'동작을 다시 확인한다.';
  if(tutor==='yuzu'){
-  const polite=body.replace(/박자는 다시\./g,'박자만 다시 맞춰 봐요.').replace(/한다\./g,'해요.').replace(/듣는다\./g,'들어요.').replace(/고른다\./g,'골라요.').replace(/맞았다\./g,'맞았어요.').replace(/누른다\./g,'눌러요.').replace(/옮긴다\./g,'옮겨요.').replace(/숙인다\./g,'숙여요.').replace(/기다린다\./g,'기다려요.').replace(/움직인다\./g,'움직여요.');
-  return entry.type==='language'?`괜찮아요, 헷갈릴 수 있어요. ${polite} 천천히요.`:`자, ${polite} 천천히 해도 괜찮아요.`;
+  const polite=body.replace(/박자는 다시\./g,'박자만 다시 부탁해요.').replace(/한다\./g,'해 주세요.').replace(/듣는다\./g,'들어 주세요.').replace(/고른다\./g,'골라 주세요.').replace(/맞았다\./g,'맞았어요.').replace(/누른다\./g,'눌러 주세요.').replace(/옮긴다\./g,'옮겨 주세요.').replace(/숙인다\./g,'숙여 주세요.').replace(/기다린다\./g,'기다려 주세요.').replace(/움직인다\./g,'움직여 주세요.');
+  return entry.type==='language'?`여기가 조금 헷갈렸네요. ${polite} 다시 골라 볼까요?`:`자, ${polite} 저는 보고 있을게요.`;
  }
  const casual=body.replace(/한다\./g,'해 봐.').replace(/듣는다\./g,'들어 봐.').replace(/고른다\./g,'골라 봐.').replace(/맞았다\./g,'맞았어.').replace(/누른다\./g,'눌러 봐.').replace(/옮긴다\./g,'옮겨 봐.').replace(/숙인다\./g,'숙여 봐.').replace(/기다린다\./g,'기다려 봐.').replace(/움직인다\./g,'움직여 봐.');
- if(tutor==='noya')return entry.type==='language'?`음… 여기가 헷갈렸구나. ${casual} 가까이서 보면 보여.`:`어머, 아깝네. ${casual} 이번엔 우아하게.`;
- if(tutor==='mongle')return entry.type==='language'?`어? 나도… 헷갈리네! ${casual} 같이 다시 찾아보자!`:`오! ${casual} 같이 다시 해 보자!`;
+ if(tutor==='noya')return entry.type==='language'?`음, 여기네. ${casual} 거기만 보면 돼.`:`뭐, 다시 하면 되네. ${casual}`;
+ if(tutor==='mongle')return entry.type==='language'?`잠깐! 뭐가 헷갈렸어? ${casual} 나도 찾아볼래!`:`오! 다시 할 거야? ${casual} 나도 해 볼래!`;
  return '';
 }

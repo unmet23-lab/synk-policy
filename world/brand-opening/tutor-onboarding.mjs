@@ -4,7 +4,7 @@ import {tutorPhoto,profilePhoto,preloadTutorPhotos} from './tutor-photos.mjs';
 import {motionOn,spring,ink,talk,squish,slidePill,bindPress} from './world-motion.mjs';
 import {t as tr,tMessage,currentLang} from './world-lang.mjs';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const openings={yuzu:'어라, 반가워요. 천천히 둘러봐요.',noya:'어머, 나를 보러 왔니. …후후, 천천히 골라도 돼.',mongle:'어? 너구나! 같이 할래?'};
+const openings={yuzu:'어서 오세요. 인사를 참 예쁘게 하시네요. 자, 편한 데 앉아 주세요.',noya:'어머, 손님이네. 일어나긴 싫으니까 누워서 인사할게.',mongle:'나 불렀어? 손에 든 그거 뭐야? 나 옆에 딱 붙어도 돼?'};
 // 화면 언어(10-19 1판): 고르기 화면의 글과 성격 카드는 화면 언어로, 말풍선(튜터 대사)은 2판까지 한국어 그대로다.
 // 한국어는 정본 카드(tutor-profiles.mjs)를 그대로 읽고, 영어·몽골어는 표(tutor.card.<id>.*·tutor.name.<id>)에서 읽는다.
 const CARD_KEYS={정체:'identity',매력:'charm',소개:'about',못해요:'weak'};

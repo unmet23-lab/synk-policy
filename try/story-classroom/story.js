@@ -19,10 +19,10 @@ export const EPISODE = {
   subtitle: '선생님의 부탁을 읽고 친구들을 움직여요. 엉망인 교실에 비밀이 숨어 있어요.',
   opening: [
     { speaker: 'narrator', text: '쉬는 시간이 끝났어요. 그런데 교실이 엉망이에요. 과자와 종이가 여기저기 있어요.' },
-    { speaker: 'mongle', text: '어? 복도에서 발소리가 들려! 누가 오는 걸까?' },
+    { speaker: 'mongle', text: '어? 무슨 소리야? 복도에서 발소리가 들려! 누가 와? 나도 볼래!' },
     { speaker: 'noya', text: '뭐… 이 정도는 금방 치우지. 어머, 발소리가 점점 가까워지네?' },
     { speaker: 'teacher', text: '어머나, 교실이 왜 이렇게 됐어?' },
-    { speaker: 'yuzu', text: '아이고, 선생님이 오셨네요. 괜찮아요, 우리 천천히 정리해요.' },
+    { speaker: 'yuzu', text: '아이고, 선생님이 오셨네요. 정리는 노야에게 맡길게요. 구경은 제 몫이에요.' },
   ],
   acts: [
     {
@@ -30,7 +30,7 @@ export const EPISODE = {
       subtitle: '누가, 무엇을, 어디에 놓을까요? 부탁을 잘 읽어 봐요.',
       intro: [
         { speaker: 'teacher', text: '유주야, 노야야! 수업 전에 교실부터 정리하자.' },
-        { speaker: 'mongle', text: '어? 이 종이에 뭐가 쓰여 있어! 이것도 버려야 해?' },
+        { speaker: 'mongle', text: '어! 이 종이는 뭐야? 예쁘다! 이것도 버리는 거야?' },
         { speaker: 'teacher', text: '아니, 그 종이는 버리면 안 돼. 오늘 쓸 장식이거든.' },
       ],
       missions: [
@@ -49,8 +49,8 @@ export const EPISODE = {
       ],
       outro: [
         { speaker: 'noya', text: '후후, 금방 깨끗해졌네. …종이는 하나도 안 구겼어.' },
-        { speaker: 'yuzu', text: '자, 모두 고생했어요. 어라, 종이에 하트 모양이 있네요.' },
-        { speaker: 'mongle', text: '우와! 하트랑 별이야! 누가 이걸 만들었을까?' },
+        { speaker: 'yuzu', text: '세상에, 다들 참 잘했어요. 어라, 종이에 하트 모양이 있네요.' },
+        { speaker: 'mongle', text: '와! 하트다! 별도 있어! 이거 누가 만들었어? 왜 만들었어?' },
       ],
     },
     {
@@ -58,8 +58,8 @@ export const EPISODE = {
       subtitle: '무엇을 먼저 하는지 잘 봐요.',
       intro: [
         { speaker: 'teacher', text: '어머, 꽃도 있네? 이 꽃은 어디에 둘까?' },
-        { speaker: 'yuzu', text: '꽃이 세 송이나 있네요. 천천히 보니까, 더 예뻐요.' },
-        { speaker: 'mongle', text: '어? 서랍에 편지가 있어! 누가 쓴 걸까?' },
+        { speaker: 'yuzu', text: '세상에, 꽃이 세 송이나 있네요. 예쁘니까 앉아서 구경해야겠어요.' },
+        { speaker: 'mongle', text: '어! 여기 편지가 있어! 누가 썼어? 뭐라고 썼어? 나도 볼래!' },
       ],
       missions: [
         {
@@ -86,7 +86,7 @@ export const EPISODE = {
       id: 'surprise', title: '03 · 깜짝 생일 파티',
       subtitle: '파티 준비, 이제 마지막이에요.',
       intro: [
-        { speaker: 'mongle', text: '우와! 깜짝 생일 파티였구나! 우리 같이 준비하자!' },
+        { speaker: 'mongle', text: '와! 깜짝 생일 파티야? 언제 준비했어? 나도 할래!' },
         { speaker: 'teacher', text: '그런데 케이크는 어디 있니?' },
         { speaker: 'noya', text: '케이크는 내가 숨겨 뒀지. 크림이 꽤 매력적이네. …먹지는 않았어.' },
       ],
@@ -106,15 +106,15 @@ export const EPISODE = {
         },
       ],
       outro: [
-        { speaker: 'yuzu', text: '자, 파티 준비가 다 됐어요. 선생님, 생일 축하해요.' },
-        { speaker: 'mongle', text: '우와! 우리 교실이 파티장이 됐어!' },
+        { speaker: 'yuzu', text: '자, 파티 준비가 다 됐어요. 선생님은 앉아서 웃어 주세요. 생일 축하해요.' },
+        { speaker: 'mongle', text: '여기 우리 교실 맞아? 진짜 멋지다! 이제 생일 노래 불러? 나도 부를래!' },
       ],
     },
   ],
   ending: [
     { speaker: 'teacher', text: '교실이 엉망인 줄 알았는데… 다 나를 위한 거였구나. 정말 고마워.' },
     { speaker: 'noya', text: '후후, 내 작전이었지. …네가 도와줘서 더 멋졌네. 합격.' },
-    { speaker: 'mongle', text: '같이 하니까 더 신나! 다음 파티도 같이 준비할까?' },
+    { speaker: 'mongle', text: '다음 생일은 누구야? 언제야? 그때도 나 불러! 나도 준비할래!' },
     { speaker: 'teacher', text: '파티가 끝나면 다시 치워야겠지? 이번에는 부탁이 조금 달라. 잘 읽어 봐.' },
   ],
   review: [

@@ -390,7 +390,7 @@ noscript{position:fixed;inset:auto 20px 100px;background:var(--w-panel);color:va
  [data-layout=landscape] .place-heading{display:none}
  [data-layout=landscape] .lobby-action{width:min(300px,38vw);bottom:calc(74px + var(--safe-bottom))}
  [data-layout=landscape] .life-home-board{max-height:calc(var(--shell-height) - 150px)}
- [data-layout=landscape] #home-tutor .game-tutor-line{-webkit-line-clamp:2}
+ [data-layout=landscape] #home-tutor .game-tutor-line{-webkit-line-clamp:3}
  [data-layout=landscape] .home-tutor-day,[data-layout=landscape] .home-tutor-practice,[data-layout=landscape] .study-home-note .quiet-button{min-height:44px;font-size:13px}
  [data-layout=landscape] .world-nav{width:min(340px,42vw);height:56px;bottom:calc(10px + var(--safe-bottom))}
  [data-layout=landscape] .world-nav button{font-size:13px}

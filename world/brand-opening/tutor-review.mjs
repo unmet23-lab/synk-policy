@@ -53,7 +53,7 @@ export function createTutorReview({tutor,game,entry,container,reduced=()=>false,
   options.forEach((b,i)=>{b.classList.toggle('selected',i===index);b.setAttribute('aria-pressed',String(i===index));b.disabled=correct;});
   // 판정 하나: 소리 + 진동 + (설정의 「친구들의 반응」이 켜져 있을 때만) 튜터 자세 한 번.
   verdict(correct,{react:ok=>face(ok?'success':'retry')});
-  $('.tutor-review-line').textContent=correct?({yuzu:'아이고, 다시 찾았네요. 정말 잘했어요.',noya:'후후, 다시 찾았네. 이번엔 합격.',mongle:'우와! 다시 찾았어! 우리 같이 해냈어!'})[tutor.id]:supportLine(tutor.id,entry);
+  $('.tutor-review-line').textContent=correct?({yuzu:'아이고, 다시 찾았네요. 이런 건 앞으로도 부탁해요.',noya:'헷갈렸던 말인데 이번엔 찾았네. 됐어.',mongle:'와! 다시 찾았어! 아까는 뭐가 헷갈렸어? 이제 알겠어?'})[tutor.id]:supportLine(tutor.id,entry);
   $('.tutor-review-hint').hidden=correct;$('.tutor-review-hint').textContent=entry.hint;
   status(correct?'다시 풀기를 마쳤어요.':'힌트를 보고 한 번 더 골라요.');
   $('.tutor-review-return').hidden=!correct;if(correct){stop();showResult();$('.tutor-review-return').focus({preventScroll:true});}

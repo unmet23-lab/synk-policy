@@ -66,40 +66,45 @@ export function homeTutorPracticeRecommendation(input={}){
 export function homeTutorLine(id,recommendation,{completed='',day=null}={}){
  const r=recommendation,expression=r.title?`「${r.title}」`:'';
  const lines={
-  yuzu:{loading:'기록을 불러오고 있어요. 잠깐만 기다려 주세요.',unavailable:'기록을 아직 못 읽었어요. 「내 계정」에서 저장 상태를 한번 봐 주세요.',
-   conditions:'지금 조건에 맞는 연습이 없네요. 할 수 있는 활동을 같이 다시 골라 봐요.',
-   difficult:`어서 와요. ${expression}, 다시 볼 표현이에요. 오늘은 이것부터 천천히 해요.`,
-   review:'어서 와요. 오늘 복습할 표현이 돌아왔어요. 하나씩 천천히 봐요.',
-   resume:`어서 와요. ${expression}, 하던 자리를 남겨 뒀어요. 이어서 가요.`,
-   start:`어서 와요. 오늘은 ${expression}부터 시작해요. 천천히 해도 괜찮아요.`,
-   complete:'생활 팩을 모두 만났어요. 정말 고생했어요. 다시 가 보고 싶은 곳을 골라 봐요.'},
-  noya:{loading:'기록을 보는 중이야. 잠깐만.',unavailable:'기록을 아직 못 읽었네. 「내 계정」을 한번 눌러 볼래?',
-   conditions:'지금 조건엔 맞는 연습이 없네. 시간이나 도움 방식을 다시 골라 볼까?',
-   difficult:`왔네. ${expression}, 다시 볼 말이지. 이번엔 가까이서 같이 보자.`,
-   review:'왔네. 전에 만난 말들이 돌아왔어. 복습부터 가볍게 볼까?',
-   resume:`왔네. ${expression}, 하던 자리는 내가 맡아 뒀어. 이어서 가자.`,
-   start:`어머, 왔네. 오늘은 ${expression}부터 볼까?`,
-   complete:'생활 팩을 다 만났네. 음… 꽤 근사한데? 어디로 다시 가 볼까?'},
-  mongle:{loading:'어? 우리 기록이 오고 있어! 조금만 같이 기다리자.',unavailable:'어? 기록을 아직 못 읽었대! 「내 계정」을 눌러서 같이 보자!',
-   conditions:'어? 지금 조건에 맞는 연습이 없네. 시간이나 도움 방식을 같이 바꿔 볼까?',
-   difficult:`어? 왔구나! ${expression}, 다시 만나 볼까? 나도… 헷갈릴 때 있어! 같이 해 보자!`,
-   review:'우와, 왔구나! 전에 만난 말들이 오늘 돌아왔어! 같이 다시 만나 볼까?',
-   resume:`오! ${expression}, 하던 자리가 여기 있어! 같이 이어가자!`,
-   start:`어? 왔구나! 오늘은 ${expression}부터 같이 만나 볼까?`,
-   complete:'우와! 생활 팩을 다 만났어! 어디에 다시 가 보고 싶어? 같이 가자!'}
+  yuzu:{loading:'기록을 가져오는 중이에요. 잠깐만 기다려 주세요.',
+   unavailable:'어라, 기록을 아직 못 읽었어요. 「내 계정」에서 저장 상태를 한번 봐 주세요.',
+   conditions:'지금 조건에 맞는 연습이 없네요. 할 수 있는 활동을 다시 골라 주세요.',
+   difficult:`어서 와요. ${expression}, 다시 볼 표현이에요. 이것부터 해 볼까요?`,
+   review:'어서 와요. 오늘 복습할 표현이 돌아왔어요. 하나씩 맡길게요.',
+   resume:`어서 와요. ${expression}, 하던 자리를 남겨 뒀어요. 마저 부탁해요.`,
+   start:`어서 와요. 오늘은 ${expression}부터예요. 시작만 해 주세요, 박수는 제가 칠게요.`,
+   complete:'세상에, 생활 팩을 모두 만났네요. 다시 가 보고 싶은 곳을 골라 주세요.'},
+  noya:{loading:'기록 읽는 중이야. 눈 좀 감고 기다려.',
+   unavailable:'어머, 기록이 안 열리네. 「내 계정」 눌러 봐. 난 안 일어나.',
+   conditions:'지금 조건엔 맞는 연습이 없네. 시간이나 도움 방식을 바꿔 봐.',
+   difficult:`왔네. 헷갈렸던 ${expression}부터 다시 봐. 난 여기 누워 있을게.`,
+   review:'왔네. 전에 만난 말들이 돌아왔어. 복습부터 해.',
+   resume:`왔네. ${expression}, 하던 자리에 내가 누워 있었어. 비킬 테니까 이어서 해.`,
+   start:`어머, 왔네. 오늘은 ${expression}부터야. 난 빈 상자 안에서 볼게.`,
+   complete:'생활 팩을 다 봤네. 괜찮네. 다음엔 어디 갈지 골라 봐.'},
+  mongle:{loading:'오! 지금 기록이 오고 있네? 뭐라고 적혀 있을까? 나도 옆에서 기다릴래!',
+   unavailable:'잠깐! 기록을 왜 못 읽었지? 어디 갔어? 「내 계정」 눌러 볼래?',
+   conditions:'지금 조건에 맞는 연습이 없네? 시간을 바꿔 볼까? 도움 방식은 어때?',
+   difficult:`어! 왔어? 전에 헷갈린 ${expression} 또 볼까? 어디가 어려웠어? 나도 볼래!`,
+   review:'와! 왔어? 전에 만난 말들이 돌아왔네? 뭐부터 볼 거야? 나도 해 볼래!',
+   resume:`오! 왔어? 하던 ${expression} 여기 있네? 이어서 할 거야? 다음엔 뭐가 나와?`,
+   start:`왔어? 오늘은 뭐부터 할 거야? ${expression}부터 볼까? 나도 볼래!`,
+   complete:'와! 생활 팩을 다 봤어? 어디가 제일 재미있었어? 나도 또 가 볼래!'}
  };
  if(['loading','unavailable','conditions'].includes(r.kind))return lines[id]?.[r.kind]||'';
- if(completed)return id==='yuzu'?'새 상황에서도 맞는 말을 찾았네요. 오늘도 한 걸음 더 왔어요.':id==='noya'?'후후, 새 상황에서도 찾았네. 이건 합격이야.':'우와! 새 상황에서도 찾았어! 다음 표현도 같이 만나 보자!';
- if(day?.closed)return id==='yuzu'?'오늘 마무리까지 했네요. 이제 푹 쉬어요, 오늘은 여기까지예요.':id==='noya'?'마무리까지 했네. 푹 쉬어. 더 하고 싶으면 나도 같이 가 줄게.':'우와! 오늘의 기록도 다 정리했구나! 쉬었다가 또 만나자!';
+ if(completed)return id==='yuzu'?'헷갈리던 말을 잘 찾았네요. 이 솜씨, 다음 표현에도 써 주세요.':id==='noya'?'헷갈리던 말인데 맞혔네. 그거면 됐어.':'와! 헷갈리던 말 맞혔어? 뭐 보고 찾았어? 다음엔 뭐 볼까?';
+ if(day?.closed)return id==='yuzu'?'오늘 마무리까지 다 해 줬네요. 이제 푹 쉬어요, 오늘은 여기까지예요.':id==='noya'?'오늘 마무리까지 했네. 됐어, 이제 누워.':'와! 오늘 거 다 했어? 이제 뭐 할 거야? 나 옆에 있어도 돼?';
  if(r.memory)return homeTutorMemoryLine(id,r.memory);
  // 방금(30분 안) 레슨 · 복습을 하고 홈에 돌아온 사람에게 「왔구나」는 처음 온 사람 인사로 읽힌다(11-08 프론트 검수 A3 · B4) — 이어 가는 말로.
  // 돌아온 복습이 오늘 답한 말일 때만(r.fresh) 「방금 만난 말」, 지난 복습이 밀려 있으면 「전에 만난 말」로 잇는다(끝 판 F2).
  const justNow=Number.isFinite(day?.latestAt)&&day.latestAt>0&&Date.now()-day.latestAt<JUST_NOW;
  if(justNow){
+  // 헷갈린 말은 그 말에 답한 때로 잰다. 방금 한 것이 다른 표현이면 「방금 헷갈린」이 아니다.
+  const met=Number.isFinite(r.lastAt)&&Date.now()-r.lastAt>=JUST_NOW?'전에':'방금';
   const next={
-   yuzu:{difficult:`방금 헷갈린 ${expression}, 다시 꺼내 왔어요. 천천히 같이 봐요.`,review:'방금 만난 표현이 새 장면으로 돌아왔어요. 하나씩 봐요.',reviewEarlier:'전에 만난 표현도 돌아와 있어요. 하나씩 천천히 봐요.',start:`좋아요, 다음은 ${expression}부터예요. 천천히 이어 가요.`},
-   noya:{difficult:`방금 헷갈린 ${expression}, 다시 가져왔어. 가까이서 보면 보여.`,review:'벌써 돌아왔네. 방금 만난 말을 새 장면에서 다시 보자.',reviewEarlier:'아직 힘이 남았네? 전에 만난 말들부터 다시 보자.',start:`오늘 제법인데? 다음은 ${expression}부터 볼까?`},
-   mongle:{difficult:`방금 헷갈린 ${expression}, 다시 만나 볼까? 나도… 헷갈릴 때 있어!`,review:'우와, 방금 만난 말이 벌써 돌아왔어! 새 장면에서 같이 다시 만나 볼까?',reviewEarlier:'우와, 전에 만난 말들도 돌아와 있어! 이어서 같이 만나 볼까?',start:`좋았어! 이번엔 ${expression}부터 같이 이어가 볼까?`}
+   yuzu:{difficult:`${met} 헷갈린 ${expression}, 다시 꺼내 왔어요. 한 번만 더 해 볼까요?`,review:'방금 만난 표현이 새 장면으로 돌아왔어요. 온 김에 이것도 부탁해요.',reviewEarlier:'전에 만난 표현도 돌아와 있어요. 이것도 잘할 것 같은데요.',start:`솜씨가 참 좋네요. 다음은 ${expression}부터예요. 잘해서 자꾸 부탁하게 돼요.`},
+   noya:{difficult:`${met} 헷갈린 ${expression}, 여기 있네. 이것만 다시 봐.`,review:'방금 만난 말이 돌아왔네. 장면만 바뀌었어. 해 봐.',reviewEarlier:'안 쉬어? 전에 만난 말들도 와 있어. 그럼 그거 해.',start:`또 해? 뭐, 그럼 다음은 ${expression}부터.`},
+   mongle:{difficult:`잠깐! ${met} 헷갈린 ${expression}, 또 볼까? 어디가 헷갈렸어?`,review:'오! 방금 만난 말이 벌써 왔어? 이번엔 어떤 장면이야? 나도 구경할래!',reviewEarlier:'전에 만난 말들도 와 있네? 이건 기억나? 뭐부터 열어 볼까?',start:`오! 더 할 거야? 이번엔 ${expression}부터 볼까? 나도 끼워 줘!`}
   }[id]?.[r.kind==='review'&&!r.fresh?'reviewEarlier':r.kind];
   if(next)return next;
  }

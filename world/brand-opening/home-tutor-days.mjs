@@ -29,15 +29,15 @@ export function homeTutorDays(snapshot,lessons=[],now=Date.now()){
 }
 
 export function homeTutorDayLine(id,day,{finished=false}={}){
- if(!day.count)return id==='yuzu'?'오늘은 아직 시작 전이에요. 첫 표현부터 천천히 만나 봐요.':id==='noya'?'오늘은 아직 아무것도 없네. 첫 표현부터 가볍게 볼까?':'어? 오늘은 어떤 말을 만나게 될까? 첫 표현부터 같이 가 보자!';
- if(finished)return id==='yuzu'?'오늘 만난 표현을 다 돌아봤어요. 정말 고생했어요, 이제 푹 쉬어요.':id==='noya'?'오늘 기록 정리까지 끝냈네. 음… 꽤 근사한 하루였어. 푹 쉬어.':'우와! 오늘 만난 말들을 같이 돌아봤어! 우리 잠깐 쉬었다 또 만나자!';
+ if(!day.count)return id==='yuzu'?'오늘은 아직 시작 전이네요. 첫 표현 하나만 부탁해요.':id==='noya'?'오늘은 아직 아무것도 안 했네. 나도야. 첫 표현만 봐.':'어! 아직 시작 전이야? 오늘 첫 표현이 뭐야? 나도 볼래!';
+ if(finished)return id==='yuzu'?'오늘 만난 표현을 다 돌아봤네요. 정말 잘했어요, 이제 푹 쉬어요.':id==='noya'?'오늘 만난 말은 다 돌아봤네. 됐어, 이제 눈 좀 감아.':'와! 오늘 만난 말들 다 봤어! 뭐가 제일 좋았어? 내일은 뭐 볼 거야?';
  const own=day.independent.length,together=day.together.length,retry=day.retry.length;
  if(id==='yuzu'){
   const parts=[own&&`혼자 찾은 말 ${own}개`,together&&`같이 확인한 말 ${together}개`,retry&&`다시 볼 말 ${retry}개`].filter(Boolean);
-  return `오늘은 ${parts.join(', ')||`표현 ${day.count}개`}예요. 천천히 잘 왔어요.`;
+  return `오늘은 ${parts.join(', ')||`표현 ${day.count}개`}예요. 잘했어요, 내일도 부탁해요.`;
  }
- if(id==='noya')return `오늘 ${day.count}개 표현을 만났네. ${own?'혼자 찾은 말도 있고. 음… 볼 만했어.':together?'같이 확인한 말도 차곡차곡 쌓였네. 꽤 성실한데?':'헷갈린 말은 다음에 가까이서 다시 보자.'}`;
- return `우와! 오늘 ${day.count}개 표현을 만났어! ${own?'혼자 찾은 말도 있구나! ':''}${together?'같이 확인한 말도 있어! ':''}${retry?'어려웠던 말은 다음에 같이 또 만나자!':'어떤 말이 제일 기억나?'}`;
+ if(id==='noya')return `오늘 표현 ${day.count}개를 봤네. ${own?'혼자 찾은 말도 있네. 괜찮네.':together?'같이 확인한 말도 있네. 그거면 됐어.':'헷갈린 말은 다음에 또 보면 돼.'}`;
+ return `와! 오늘 표현 ${day.count}개를 만났어! ${own?'혼자 찾은 말도 있어! ':''}${together?'같이 확인한 말도 있어! ':''}${retry?'헷갈린 말은 뭐였어? 다음에 또 볼까?':'뭐가 제일 기억나? 나도 알려 줘!'}`;
 }
 
 export function homeTutorMemoryLine(id,memory){
@@ -49,8 +49,8 @@ export function homeTutorMemoryLine(id,memory){
  const yuzuHelp=previous?`${partner}함께 확인했어요`:'도움과 함께 확인했어요';
  const noyaHelp=previous?`${partner||'나랑 '}같이 봤지`:'도움과 함께 확인했지';
  const mongleHelp=previous?`${partner}같이 확인했지`:'도움과 함께 확인했지';
- if(memory.tryAlone)return id==='yuzu'?`${when} ${word}${eul} ${yuzuHelp}. 오늘은 먼저 골라 볼까요? 옆에 있을게요.`:id==='noya'?`${when} ${word}, ${noyaHelp}? 오늘은 네가 먼저 골라 봐. 난 여기서 보고 있을게.`:`${when} ${word}, ${mongleHelp}? 오늘은 네가 먼저 골라 볼까? 같이 확인하자!`;
- if(id==='yuzu')return `${when} ${word}${eul}${together?` ${yuzuHelp}`:kind==='independent'?' 혼자 찾았어요':' 다시 보기로 했어요'}. 오늘도 천천히 이어 가요.`;
- if(id==='noya')return `${when} ${word}, ${together?noyaHelp:kind==='independent'?'네가 혼자 찾았지':'다시 볼 말로 남겨 뒀지'}? 오늘도 가까이서 보자.`;
- return `${when} ${word}, ${together?mongleHelp:kind==='independent'?'혼자 찾아냈지':'다시 만나 보기로 했지'}? 오늘도 같이 해 보자!`;
+ if(memory.tryAlone)return id==='yuzu'?`${when} ${word}${eul} ${yuzuHelp}. 오늘은 혼자 골라 주세요. 구경할게요.`:id==='noya'?`${when} ${word}, ${noyaHelp}? 오늘은 혼자 먼저 골라 봐. 난 보고만 있을게.`:`${when} ${word}, ${mongleHelp}? 오늘은 네가 먼저 골라 볼래? 나도 할래!`;
+ if(id==='yuzu')return `${when} ${word}${eul}${together?` ${yuzuHelp}`:kind==='independent'?' 혼자 찾았어요':' 다시 보기로 했어요'}. 오늘도 부탁해요.`;
+ if(id==='noya')return `${when} ${word}, ${together?noyaHelp:kind==='independent'?'네가 혼자 찾았지':'다시 볼 말로 남겨 뒀지'}? 오늘도 이어서 해 봐. 난 누워서 볼게.`;
+ return `${when} ${word}, ${together?mongleHelp:kind==='independent'?'혼자 찾아냈지':'다시 만나 보기로 했지'}? 오늘도 이어서 갈까? 다음엔 뭐야? 나도 갈래!`;
 }
