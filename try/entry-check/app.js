@@ -541,7 +541,7 @@ function showFeedback(item, choice, result) {
   $('#fb-kicker').textContent = result.correct ? 'CORRECT' : `정답 · ${item.answer === 'pass' ? '통과' : `거절 ${NO[ruleNo(item.answer)] || ''}`}`;
   $('#fb-title').textContent = result.correct ? (state.combo >= 3 ? `정확해요! ${state.combo}연속` : '정확해요!')
     : choice === 'pass' ? '아차, 들어가면 안 됐어요' : item.answer === 'pass' ? '아차, 들어가도 됐어요' : '거절은 맞지만 이유가 달라요';
-  $('#fb-mongle').src = result.correct ? 'kit/brand/mongle-smile.webp' : 'kit/brand/mongle-curious.webp';
+  $('#fb-mongle').src = result.correct ? 'kit/brand/mongle-cheer.webp' : 'kit/brand/mongle-curious.webp';
   $('#fb-face').src = who.img; $('#fb-face').alt = who.name;
   $('#fb-reply').textContent = result.correct ? item.reply : choice === 'pass' ? `${who.name}: “고마워요!”` : `${who.name}: “네? 왜요?”`;
   $('#fb-why').textContent = item.why;
@@ -621,7 +621,7 @@ function finishShift() {
   $('#r-correct').textContent = String(score.correct); $('#r-total').textContent = String(score.total);
   $('#r-stars').innerHTML = [1, 2, 3].map((i) => `<i class="${i <= score.stars ? 'on' : ''}"></i>`).join('');
   $('#r-stars').setAttribute('aria-label', `별 3개 중 ${score.stars}개`);
-  $('#r-mongle').src = score.stars >= 2 ? 'kit/brand/mongle-smile.webp' : 'kit/brand/mongle-cheer.webp';
+  $('#r-mongle').src = score.stars >= 2 ? 'kit/brand/mongle-cheer.webp' : 'kit/brand/mongle-smile.webp';
   const notes = [`처음 찍은 도장으로 ${score.correct}명을 바르게 맞이했어요.`];
   if (score.helped) notes.push(`돋보기를 쓴 손님은 ${score.helped}명이에요.`);
   if (score.bestRun >= 3) notes.push(`최고 ${score.bestRun}연속!`);

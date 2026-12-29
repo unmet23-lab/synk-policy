@@ -4,7 +4,7 @@ const paths={
  ...Object.fromEntries(['rabbit','bear','penguin','fox','book','camera','chair','purse','swim-ring','water-bottle','umbrella','snack'].map(k=>[k,`assets/objects/${k}.webp`])),
  cream:'kit/felt/wide-cream.webp',butter:'assets/wide-butter.webp',lapis:'assets/wide-lapis.webp',coral:'assets/wide-coral.webp',
  slab:'kit/felt/slab-cream-long.webp',pink:'kit/felt/slab-blush-long.webp',tile:'kit/felt/cushion-butter-mid.webp',blue:'kit/felt/cushion-lapis-mid.webp',blush:'kit/felt/cushion-blush-mid.webp',
- mongle:'kit/brand/mongle-curious.webp',happy:'kit/brand/mongle-smile.webp',spark:'kit/felt/sparkle.webp',check:'kit/felt/badge-check.webp',badge:'kit/felt/badge-cream.webp'
+ mongle:'kit/brand/mongle-curious.webp',happy:'kit/brand/mongle-cheer.webp',spark:'kit/felt/sparkle.webp',check:'kit/felt/badge-check.webp',badge:'kit/felt/badge-cream.webp'
  ,village:'assets/scenes/village.webp',theatre:'assets/scenes/theatre.webp',terrace:'assets/scenes/terrace.webp'
  ,chestClosed:'assets/objects/chest-closed-v2.webp',chestOpen:'assets/objects/chest-open-v2.webp'
 };
