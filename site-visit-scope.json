@@ -10,7 +10,6 @@
     "/job/",
     "/community/",
     "/ai/",
-    "/ai/owners/first/",
     "/studio/",
     "/en/korean/",
     "/en/study-abroad/",
@@ -207,7 +206,8 @@
     "/classroom/",
     "/en/classroom/",
     "/entertainment/academy/",
-    "/en/entertainment/academy/"
+    "/en/entertainment/academy/",
+    "/ai/owners/first/"
   ],
   "retiredMeasured": [
     {
@@ -261,6 +261,10 @@
     {
       "path": "/en/entertainment/academy/",
       "until": "2026-12-12T15:02:18.000Z"
+    },
+    {
+      "path": "/ai/owners/first/",
+      "until": "2026-12-29T09:00:00.000Z"
     }
   ]
 }

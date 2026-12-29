@@ -97,3 +97,102 @@
 /* 글씨를 키운 휴대폰에서도 큰 제목이 화면 안에 선다(배율 --tz는 textscale.js가 잰다) */
 html[style*="--tz"] .hof-head h2{font-size:calc(min(12.4vw,64px)/var(--tz))}
 html[style*="--tz"]:lang(en) .hof-head h2{font-size:calc(42px/var(--tz))}
+
+/* 고르는 칸: 홈 하나에 고른 칸만 흰 알약. 누르면 바뀌게 이어진 뒤에만 보인다(founder.js의 live) */
+.pick{display:none;max-width:100%;padding:4px;border-radius:14px;background:rgba(10,10,10,.13)}
+.pick button{min-height:44px;padding:0 clamp(10px,1.25vw,20px);border-radius:10px;font-family:var(--kr);font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.02em;color:rgba(10,10,10,.84);word-break:keep-all;text-wrap:balance;transition:background .25s,color .25s}
+.live .pick{display:inline-flex}
+.pick button[aria-pressed=true]{background:#fff;color:#0b0b0b;font-weight:700}
+.dk2 .pick{background:rgba(255,255,255,.13)}
+.dk2 .pick button{color:rgba(255,255,255,.8)}
+.dk2 .pick button[aria-pressed=true]{color:#0b0b0b}
+.dk2 .pick button:focus-visible{outline-color:#fff}
+@media (hover:hover){.pick button:not([aria-pressed=true]):hover{color:#0b0b0b}.dk2 .pick button:not([aria-pressed=true]):hover{color:#fff}}
+/* 겹쳐 둔 그림은 새것이 위로 떠오른 뒤에 옛것이 사라진다 */
+[data-for]{opacity:0;visibility:hidden;transition:opacity 0s .45s,visibility 0s .45s}
+[data-for].on{opacity:1;visibility:visible;z-index:1;transition:opacity .45s var(--ease)}
+/* 바탕이 없는 글은 겹치면 읽히지 않아 옛 줄이 바로 물러난다 */
+span[data-for],span[data-for].on{transition:none}
+
+/* 솔리오: 사무실 한 장이 화면을 채우고, 벽의 빈 자리에 제목과 고르는 칸이 선다. 그림 셋의 갈림은 html의 <source>와 같아야 한다 */
+.sl-room{position:relative;aspect-ratio:2/1;background:#bdaea0;overflow:hidden;color:#0b0b0b}
+.sl-room picture,.sl-room img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sl-on{position:absolute;z-index:2;left:17.4%;top:9.5%;width:38%}
+.sl h2,.mt h2{font-family:var(--kr);font-weight:300;letter-spacing:-.055em;line-height:1.16}
+.sl h2>*,.mt h2>*{display:block}
+.sl h2 b,.mt h2 b{font-weight:800}
+.sl h2{font-size:calc(3.15vw/var(--tz,1));white-space:nowrap}
+.sl .pick{margin-top:1.9vw}
+@media (min-width:1600px){.sl .pick button{min-height:2.9vw;padding:0 1.25vw;font-size:1.1vw}}
+/* 사무실 바로 밑이라 다른 칸보다 위아래를 좁힌다 */
+.sl .band{padding-top:clamp(56px,6.4vw,104px);padding-bottom:clamp(72px,7.4vw,120px)}
+.sl-big{font-family:var(--kr);font-size:clamp(28px,3.1vw,50px);font-weight:700;line-height:1.28;letter-spacing:-.045em;text-wrap:balance}
+.sl-team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(28px,3.4vw,56px);margin-top:clamp(52px,6vw,96px)}
+.sl-team li{padding:26px 0 34px;border-top:1px solid var(--hl)}
+.sl-team h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-family:var(--kr);font-size:clamp(26px,2.3vw,36px);font-weight:800;letter-spacing:-.05em;line-height:1.2}
+.sl-team h3 span{font-size:15px;font-weight:500;letter-spacing:-.01em;color:var(--mute)}
+.sl-team p{font-family:var(--kr);font-size:clamp(17px,1.25vw,19px);font-weight:500;line-height:1.6;letter-spacing:-.02em;color:#d6d6d6;margin-top:10px;text-wrap:balance}
+.sl .note{margin-top:14px}
+
+/* 모티프: 왼쪽에서 고르면 오른쪽 휴대폰 석 대가 한꺼번에 바뀐다. 화면은 모두 공개된 앱을 그대로 찍은 것이다 */
+.mt{position:relative;padding-bottom:0;overflow:hidden}
+.mt-old{position:absolute;top:0}
+.mt-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,53%);gap:clamp(32px,4.4vw,96px);align-items:center;max-width:1680px;margin:0 auto}
+.mt-say{padding-bottom:clamp(64px,7vw,112px)}
+.mt h2{font-size:calc(clamp(32px,3.4vw,60px)/var(--tz,1));margin-top:18px}
+.mt .lede{margin-top:24px;max-width:27em}
+.mt .pick{margin-top:clamp(28px,2.8vw,44px)}
+.mt .note{max-width:34em}
+.sl .note{text-wrap:pretty}
+.mt-ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.7vw,34px)}
+.mt-ph li{display:flex;flex-direction:column}
+.mt-ph p{display:grid;flex:1 0 auto;align-content:start;font-family:var(--kr);font-size:clamp(14px,1.1vw,18px);font-weight:500;line-height:1.45;letter-spacing:-.02em;color:var(--mute);margin-bottom:16px}
+.mt-ph p b{color:#fff;font-weight:700}
+.mt-ph p span{grid-area:2/1;text-wrap:balance}
+.ph{position:relative;aspect-ratio:702/1500;overflow:hidden;border-radius:clamp(20px,2.2vw,40px) clamp(20px,2.2vw,40px) 0 0;border:1px solid rgba(255,255,255,.28);border-bottom:0;background:#0b0b0b}
+.ph img{position:absolute;inset:0 0 auto;width:100%;height:auto}
+:lang(en) .ph{aspect-ratio:702/1560}
+.cv .ib,#hn-t .ib{display:inline-block}
+
+@media (max-aspect-ratio:9/7){
+  .sl-room{aspect-ratio:1860/1950}
+  .sl-on{left:var(--pad);top:7%;width:auto;right:var(--pad)}
+  .sl h2{font-size:calc(5.8vw/var(--tz,1))}
+  .sl .pick{margin-top:3vw}
+}
+@media (max-width:1080px){
+  .mt-in{grid-template-columns:minmax(0,1fr)}
+  .mt-say{padding-bottom:0}
+  .mt h2{font-size:calc(min(8.2vw,60px)/var(--tz,1))}
+}
+@media (max-width:860px){.sl-team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  /* 고르는 칸은 엄지가 닿게 화면 아래를 따라오다가 그림이 끝나면 바로 밑에 선다 */
+  .sl-room{aspect-ratio:auto;overflow:visible;background:#0a0a0a}
+  .sl-room::before{content:"";display:block;aspect-ratio:1200/2338;background:#bdaea0}
+  .sl-room picture{bottom:auto;height:auto;aspect-ratio:1200/2338}
+  .sl-on{display:contents}
+  .sl h2{position:absolute;z-index:2;top:12.6vw;left:var(--pad);right:var(--pad)}
+  .sl .pick{position:sticky;z-index:3;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:12px var(--pad) 0;background:#2b2b2b}
+  .sl .pick button{color:rgba(255,255,255,.84)}
+  .sl .pick button:not([aria-pressed=true]):hover{color:#fff}
+  .sl .pick button[aria-pressed=true]{color:#0b0b0b}
+  .sl .pick button:focus-visible{outline-color:#fff}
+  .sl h2{font-size:calc(min(8.6vw,56px)/var(--tz,1))}
+  .mt h2{font-size:calc(min(7.8vw,54px)/var(--tz,1))}
+  .live .pick{display:flex}
+  .mt-say{display:flex;flex-direction:column}
+  .mt-say .pick{order:1}
+  .pick button{flex:1 1 auto;padding:4px 8px;font-size:15px}
+  .sl-team{grid-template-columns:minmax(0,1fr);margin-top:40px}
+  .sl-team li{padding:20px 0 24px}
+  /* 휴대폰에서는 한 대를 크게 보고 옆으로 넘긴다 */
+  .mt-ph{grid-template-columns:repeat(3,62vw);margin:0 calc(var(--pad)*-1);padding:4px var(--pad) 0;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--pad);scrollbar-width:none}
+  .mt-ph::-webkit-scrollbar{display:none}
+  .mt-ph li{scroll-snap-align:start}
+  .mt-ph p{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){[data-for],[data-for].on,.pick button{transition:none}}
+:lang(en) .sl h2{font-size:calc(3.1vw/var(--tz,1))}
+@media (max-aspect-ratio:9/7){:lang(en) .sl h2{font-size:calc(6vw/var(--tz,1))}}
+@media (max-width:700px){:lang(en) .sl h2{font-size:calc(min(7.6vw,52px)/var(--tz,1))}:lang(en) .mt h2{font-size:calc(min(7.1vw,50px)/var(--tz,1))}}

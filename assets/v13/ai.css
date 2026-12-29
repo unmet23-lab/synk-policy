@@ -237,14 +237,6 @@ video.on{opacity:1}
 /* 화면에 붙어 내려오는 책상 사진이 안내 줄을 덮지 않게 앞에 세운다 */
 .ex{position:relative;z-index:1;background:#fff;padding:14px var(--pad) 26px;font-size:14px;letter-spacing:-.015em;line-height:1.7}
 
-/* 6. 3분 실습 */
-.tryit{background:var(--b);color:var(--a);padding-top:72px}
-.tryit .ttl{padding:0 var(--pad) 30px}
-.tryit .line b{font-size:min(5.7vw,10.6vh);font-size:min(5.7vw,10.6svh)}
-.tryit .line b small{font-size:.42em;font-weight:500;letter-spacing:-.01em;white-space:nowrap}
-.tryit .line .fact{font-size:clamp(14px,1.4vw,20px);text-wrap:balance}
-.tryit .more{border:0;margin-top:14px}
-
 /* 7. 편성: 막대의 길이가 수업 시간이다. 글자는 막대 끝에서 색이 뒤집힌다 */
 .times{background:#fff;color:#0a0a0a;padding-top:72px}
 .times .head{display:flex;align-items:flex-end;justify-content:space-between;gap:34px;padding:0 var(--pad) 38px}
@@ -509,13 +501,12 @@ video.on{opacity:1}
   .cur-steps .cur-min{font-size:20px;font-weight:700;letter-spacing:-.04em}
   .cur-prep{font-size:15px}
 
-  .tryit,.times,.ip{padding-top:44px}
-  .tryit .ttl,.ip .ttl{padding-bottom:18px}
+  .times,.ip{padding-top:44px}
+  .ip .ttl{padding-bottom:18px}
   .ip .ttl{font-size:min(9.4vw,76px)}
   .ip .ip-row b{font-size:min(9.4vw,72px)}
   .ip .ip-row.line{height:auto;min-height:76px;padding-top:8px;padding-bottom:8px}
-  .tryit .line b{font-size:min(10.4vw,78px)}
-  .tryit .line .fact,.ip-row .fact{font-size:15px}
+  .ip-row .fact{font-size:15px}
   .times .head{display:block;padding-bottom:22px}
   .times .head .fact{text-align:left;padding-top:14px}
   .slot{grid-template-columns:1fr auto;height:auto;min-height:104px;gap:2px 12px;align-content:center;padding:12px var(--pad)}
@@ -593,7 +584,7 @@ video.on{opacity:1}
 @media (min-width:1700px){
   .cur-stage h3,.cur-out h4,.cur-steps li,.cur-prep,.book dd,.go2,.how p,.ask-ctx button,.diag-label,.diag-text,.diag-actions,#hotel-team,.cap .back{font-size:clamp(17px,1.05vw,24px)}
   .go2 span{font-size:clamp(15px,.92vw,21px)}
-  .cur-spec div,.info div,.names li,.roles p,.ip-row .fact,.tryit .line .fact,.slot .d,.six span{font-size:clamp(18px,1.2vw,28px)}
+  .cur-spec div,.info div,.names li,.roles p,.ip-row .fact,.slot .d,.six span{font-size:clamp(18px,1.2vw,28px)}
   .all>summary .fact,.cur-row .tm,.tiles p,.ticks b{font-size:clamp(15px,.92vw,21px)}
   .ex{font-size:clamp(14px,.86vw,19px)}
   .fit i b{font-size:clamp(18px,1.15vw,26px)}
@@ -605,14 +596,14 @@ video.on{opacity:1}
 :lang(en) :is(.roles p,.screen .s>p,.cur-spec div,.cur-steps li,.cur-prep,.info div,.book dd,.go2,.how p,.fact,.ex,#hotel-team,.more p,.bars p,.fit i b,.cap .back,.cur-row .tm){letter-spacing:-.01em}
 :lang(en) :is(.cur-steps .cur-min,.six time){letter-spacing:-.03em}
 :lang(en) .roles p b{letter-spacing:-.03em}
-:lang(en) :is(.tryit .line b,.ip .ip-row b,.how .line b,button.line#copyBtn,.ask .fold>summary.line b,.slot b){letter-spacing:-.045em;word-spacing:.05em}
+:lang(en) :is(.ip .ip-row b,.how .line b,button.line#copyBtn,.ask .fold>summary.line b,.slot b){letter-spacing:-.045em;word-spacing:.05em}
 :lang(en) .screen h1{letter-spacing:-.05em;word-spacing:.1em}
 :lang(en) .screen h1 span{display:block}
 :lang(en) .screen h1 span+span{font-weight:300}
 :lang(en) .screen .x{letter-spacing:-.05em!important}
 :lang(en) .names li{grid-template-columns:calc(6.4em*var(--tz,1)) 1fr}
 @media (min-width:561px) and (orientation:landscape){
-  :lang(en) :is(.solo .pic,.tryit,.times) .ttl{font-size:min(4.7vw,9.4vh);font-size:min(4.7vw,9.4svh)}
+  :lang(en) :is(.solo .pic,.times) .ttl{font-size:min(4.7vw,9.4vh);font-size:min(4.7vw,9.4svh)}
   :lang(en) .screen h1{font-size:calc(13.4*var(--u)/var(--tz,1))}
   :lang(en) .screen .s>p{font-size:calc(3*var(--u))}
   :lang(en) .screen .x{font-size:calc(8.4*var(--u)/var(--tz,1))!important}
@@ -627,7 +618,6 @@ video.on{opacity:1}
   :lang(en) .crew .seg button:not(.pause){font-size:clamp(15px,1.25vw,19px)}
   :lang(en) .study{--fs:min(3.7vw,6.8*var(--sv));--fl:clamp(15px,1.5vw,25px)}
   :lang(en) .cur-spec div{grid-template-columns:calc(7.4em*var(--tz,1)) 1fr}
-  :lang(en) .tryit .line b{font-size:min(3.9vw,8vh);font-size:min(3.9vw,8svh)}
   :lang(en) .slot b{font-size:min(2.65vw,6vh);font-size:min(2.65vw,6svh)}
   :lang(en) .slot .d{font-size:clamp(14px,1.25vw,22px)}
   :lang(en) .slot .h{font-size:min(1.75vw,30px)}
@@ -668,7 +658,6 @@ video.on{opacity:1}
   :lang(en) .cur-row{padding-left:10px}
   :lang(en) .cur-list .edge .cur-row{padding-left:var(--pad)}
   :lang(en) .cur-spec div{grid-template-columns:calc(8.4em*var(--tz,1)) 1fr}
-  :lang(en) .tryit .line b{font-size:min(7.4vw,58px)}
   :lang(en) .slot{grid-template-columns:minmax(0,1fr);gap:4px 0;min-height:128px}
   :lang(en) .slot b{font-size:min(6.6vw,50px);white-space:normal;text-wrap:balance}
   :lang(en) .slot .d,:lang(en) .slot .h{grid-area:auto}
@@ -747,8 +736,6 @@ video.on{opacity:1}
   .big .slot,.big:lang(en) .slot{height:auto;min-height:76px;padding-top:8px;padding-bottom:8px}
   .big .slot b{white-space:normal;font-size:calc(min(4.6vw,8.6*var(--sv))*1.04/var(--tz))}
   .big:lang(en) .slot b{font-size:calc(min(2.65vw,6*var(--sv))*1.2/var(--tz))}
-  .big .tryit .line b{font-size:calc(min(5.7vw,10.6*var(--sv))*1.04/var(--tz))}
-  .big:lang(en) .tryit .line b{font-size:calc(min(3.9vw,8*var(--sv))*1.06/var(--tz))}
   .big .solo .pic .ttl{font-size:calc(min(5.3vw,10.4*var(--sv))/var(--tz))}
   .big:lang(en) .solo .pic .ttl{font-size:calc(min(4.7vw,9.4*var(--sv))/var(--tz))}
   .big .stage .ttl{font-size:calc(min(3.55vw,7.4vh)*1.04/var(--tz))}

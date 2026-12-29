@@ -52,7 +52,7 @@
   var rawFrom = String(new URLSearchParams(window.location.search || '').get('from') || '').trim().toLowerCase();
   var incomingFrom = /^[a-z0-9][a-z0-9-]{0,39}$/.test(rawFrom) ? rawFrom : '';
   if (incomingFrom) {
-    var pathLinks = document.querySelectorAll('a[href="/ai/owners/desk/"], a[href="/ai/owners/first/"]');
+    var pathLinks = document.querySelectorAll('a[href="/ai/owners/desk/"]');
     for (var li = 0; li < pathLinks.length; li++) {
       pathLinks[li].setAttribute('href', pathLinks[li].getAttribute('href') + '?from=' + encodeURIComponent(incomingFrom));
     }

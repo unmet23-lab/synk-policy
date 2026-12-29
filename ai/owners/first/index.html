@@ -1,110 +1,17 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <title>가입 없이 해 보는 사장님 AI 수업 30분 체험</title>
-  <meta name="description" content="짧은 가게 문제 셋을 풀고 가상 지원사업 공고 세 개를 30분 동안 골라 봅니다. 가입이나 기록 저장 없이 실제 공고에 붙여 넣는 요청 문장을 가져갑니다.">
-  <link rel="canonical" href="https://synk.im/ai/owners/first/">
-  <link rel="icon" href="/assets/v13/img/favicon.svg">
-  <link rel="preload" href="/assets/v13/fonts/SUIT.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=64843984e648">
-  <script defer src="./app.js?v=9be817740dc6"></script>
-  <link rel="stylesheet" href="./open-day.css?v=236725c9c350">
-  <script defer src="./open-day.js?v=f90d03915c5c"></script>
-  <script type="module" src="/assets/v10/visit-count.js?v=76ff6aecd2a1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사장님 AI 맞춤 출강 | SYNK SHIFT</title>
+<meta name="robots" content="noindex">
+<meta name="synk-visit-scope" content="excluded">
+<link rel="canonical" href="https://synk.im/ai/owners/">
+<meta http-equiv="refresh" content="0; url=/ai/owners/">
+<script>location.replace('/ai/owners/');</script>
+<style>body{margin:0;background:#0b0b0b;color:#fff;font:16px/1.6 system-ui,sans-serif}a{color:#fff}main{padding:48px 24px}</style>
 </head>
 <body>
-  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand-link" href="/">
-        <img src="/assets/v13/img/synk-master-white.svg" alt="SYNK 홈" width="109" height="27">
-      </a>
-      <nav class="top-nav" aria-label="상단 이동">
-        <a href="/ai/owners/">사장님 수업 안내 <span aria-hidden="true">→</span></a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main" class="main-wrap">
-    <div class="dark-band">
-      <section class="wrap hero" aria-labelledby="page-title">
-        <p class="eyebrow"><span lang="en">SYNK SHIFT ACADEMY</span></p>
-        <h1 id="page-title"><span class="l1">지원사업 공고를 골라 보는</span> <span class="l2">가입 없는 30분 무료 체험</span></h1>
-        <p class="lead">예시 문제와 가상 공고 세 개를 살펴본 뒤, 실제 공고문과 함께 AI에 그대로 붙여 넣을 질문 문장을 가져갑니다.</p>
-        <nav class="pr-jump" aria-label="먼저 둘러보기">
-          <a href="#trial" data-measure="체험 열기">30분 무료 체험</a>
-          <a href="#try-shop" data-od-link hidden>업종별 짧은 체험</a>
-          <a href="/ai/owners/coach/">가게 양식 연습</a>
-        </nav>
-      </section>
-    </div>
-
-    <div class="wrap extra-col">
-      <section id="try-shop" class="od-sec" aria-labelledby="try-shop-title" aria-live="off" hidden></section>
-
-      <section id="trial" class="trial-practice" aria-labelledby="trial-title" tabindex="-1">
-        <h2 id="trial-title">가입 없이 30분, 지원사업 공고 고르기 체험</h2>
-        <p class="trial-lead">실제 공고가 아닌 가상 예시이고, 적은 글은 저장하지 않습니다. 이름, 연락처, 사업자등록번호, 계좌번호 같은 개인정보와 실제 가게 내부 자료는 적지 마십시오.</p>
-        <ol>
-          <li>
-            <h3><span class="t-min">0~3분</span>상황 읽기</h3>
-            <p>의왕시에서 2년째 카페를 하는 사장님이 되어 가상 지원사업 공고를 봅니다. 지금 확인된 조건과 아직 모르는 정보를 나눠 보며 판단할 준비를 합니다.</p>
-            <details><summary>코치 질문 보기</summary><p>A 공고와 B 공고에서 지금 바로 확인되는 사실과 아직 확인하지 못한 정보는 각각 무엇인가요?</p></details>
-          </li>
-          <li>
-            <h3><span class="t-min">3~10분</span>첫 판단 메모하기</h3>
-            <p>A 공고는 의왕시 3년 이내 사업자가 대상이지만 첨부 파일의 업종 제한은 아직 확인하지 못했습니다. B 공고는 안양시 사업자만 신청할 수 있습니다. 두 공고를 각각 어떻게 판단할지 정하고 이유를 짧게 적어 보십시오.</p>
-            <details><summary>코치 질문 보기</summary><p>지금 적은 메모에 아직 확인하지 않은 내용을 짐작해서 지원 가능이나 선정을 단정한 표현은 없나요?</p></details>
-            <label for="trial-first">내 공고 고르기 메모</label>
-            <textarea id="trial-first" rows="6" autocomplete="off"></textarea>
-          </li>
-          <li>
-            <h3><span class="t-min">10~17분</span>예시 답과 나란히 비교하기</h3>
-            <p>예시 답과 방금 적은 내용을 나란히 놓고, 확인한 조건과 모르는 내용이 분명히 나뉘었는지, 판단 이유와 다음에 확인할 일이 빠지지 않았는지 살펴 문장을 다듬습니다.</p>
-            <details><summary>예시 답 보기</summary><p>의왕시에서 2년째 카페를 운영하는 조건으로 보면, A 공고는 의왕시 소재와 3년 이내 조건에는 맞지만 첨부 파일의 업종 제한을 아직 확인하지 못해서 보류로 둡니다. B 공고는 안양시만 신청할 수 있어 해당하지 않으므로 제외합니다. 첨부를 확인하기 전에는 지원 가능이나 선정을 단정하지 않고, A 공고의 첨부 파일 확인을 다음 할 일로 남깁니다.</p></details>
-            <p>첨부나 제출 서류를 모른 채 확정하거나 선정을 보장하는 표현을 쓰지 않았는지도 스스로 점검합니다.</p>
-            <details><summary>코치 질문 보기</summary><p>예시 답과 비교했을 때 내가 적은 근거에서 그대로 살릴 부분과 더 분명하게 고칠 부분은 어디인가요?</p></details>
-          </li>
-          <li>
-            <h3><span class="t-min">17~24분</span>새 정보로 다시 판단하기</h3>
-            <p>A 공고 첨부 파일에서 카페 업종은 제외된다는 점이 확인됐습니다. 새로 찾은 C 공고는 의왕시 5년 이내 사업자이고 카페도 되지만 제출 서류는 아직 모릅니다. A 공고의 처음 메모를 어떻게 바꿀지, C 공고는 어떻게 판단할지 적어 보십시오.</p>
-            <details><summary>코치 질문 보기</summary><p>C 공고는 어떻게 판단하면 좋을까요? 아직 모르는 제출 서류와 선정 여부를 단정할 수 없다는 점은 어떻게 분명하게 적을 수 있을까요?</p></details>
-            <label for="trial-again">첨부 확인과 C 공고로 다시 해 보기</label>
-            <textarea id="trial-again" rows="6" autocomplete="off"></textarea>
-            <details><summary>예시 답 보기</summary><p>A 공고는 첨부 파일에서 카페 제외가 확인됐으므로 보류에서 제외로 바꿉니다. C 공고는 의왕시 소재, 5년 이내, 카페 가능 조건에 맞아서 검토 후보로 둡니다. 다만 제출 서류를 아직 확인하지 못했으니 서류 확인을 다음 할 일로 남기며, 검토 후보일 뿐 선정이나 통과는 보장되지 않습니다.</p></details>
-          </li>
-          <li>
-            <h3 id="trial-s5"><span class="t-min">24~30분</span>다음 주에 쓸 요청문 남기기</h3>
-            <p>이 화면은 내용을 저장하지 않으니 아래 요청문과 검토 틀(판단, 확인한 근거, 미확인, 다음 할 일 네 칸)을 개인정보 없이 개인 메모에 직접 복사해 두십시오.</p>
-            <pre class="trial-prompt">다음 기준으로 내 사업에 맞는 지원사업 공고를 선별해 줘. 내 사업 조건은 [지역], [업종], [업력]이야. 아래 공고 본문과 첨부 내용을 읽고 검토 후보, 보류, 제외 세 가지로만 나누어 정리해 줘. 1번 확인된 사실만 근거로 적고 추측하지 마. 2번 첨부 파일이나 제출 서류처럼 아직 확인하지 못한 항목은 미확인으로 따로 표시하고 다음 확인 할 일로 적어 줘. 3번 조건이 맞아 보여도 검토 후보로만 적고 선정이나 통과를 단정하거나 보장하지 마. 4번 개인정보는 넣지 않을 테니 내가 붙여 넣은 공고 문구 안에서만 판단해 줘. [여기에 공고 문구 붙여 넣기]</pre>
-            <details><summary>코치 질문 보기</summary><p>다음 주 실제 지원사업 공고를 볼 때 오늘 만든 AI 요청문과 검토 틀에 내 사업의 어떤 조건을 채워 넣으면 될까요?</p></details>
-          </li>
-        </ol>
-        <div class="trial-next">
-          <p>방금 익힌 방법을 손님 답장과 견적 작성에도 이어서 써 보세요.</p>
-          <p class="trial-links"><a href="/ai/owners/desk/">내 가게 일로 해 보기</a> <a href="/ai/owners/">맞춤 출강 안내 보기</a></p>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div class="footer-brand">
-        <img src="/assets/v13/img/synk-master-white.svg" alt="SYNK" width="88" height="22">
-        <span>SYNK SHIFT 아카데미</span>
-      </div>
-      <nav class="footer-nav" aria-label="하단 링크">
-        <a href="/">홈</a>
-        <a href="/ai/owners/">사장님 수업 안내</a>
-        <a href="/ai/owners/desk/">사장님 데스크</a>
-        <a href="/privacy/#website-contact" target="_blank" rel="noopener noreferrer">개인정보 처리방침 (새 창)</a>
-        <a href="mailto:hello@synk.im">hello@synk.im</a>
-      </nav>
-    </div>
-  </footer>
+<main><p><a href="/ai/owners/">사장님 AI 맞춤 출강</a></p></main>
 </body>
 </html>
