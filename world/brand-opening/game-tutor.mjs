@@ -6,8 +6,8 @@ import {readPractice,practiceKey} from './tutor-practice-core.mjs';
 import {createSupportLedger,supportLabel,supportLine} from './game-tutor-support.mjs';
 import {createTutorReview} from './tutor-review.mjs';
 import {getPref} from './world-sound.mjs';
-import {tutorPhoto,preloadTutorPhotos} from './tutor-photos.mjs';
-import {motionOn,talk,squish} from './world-motion.mjs';
+import {tutorPhoto,preloadTutorPhotos,idleHabit,bodyTalks} from './tutor-photos.mjs';
+import {motionOn,talk,squish,reshape} from './world-motion.mjs';
 import {t,currentLang,onLang} from './world-lang.mjs';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -44,14 +44,14 @@ export function createGameTutor({tutorId,game,container,frame=null,reduced=()=>f
  const later=(fn,ms)=>{const id=setTimeout(()=>{timers.delete(id);if(!disposed&&!document.hidden)fn();},ms);timers.add(id);};
  const stopSound=()=>{clip?.pause();clip=null;};
  const clear=()=>{timers.forEach(clearTimeout);timers.clear();stopSound();};
- const portrait=()=>`<span class="game-tutor-portrait" data-character="${tutor.id}"><img class="game-tutor-body" src="${photo()}" alt="${tutor.name}" width="288" height="288"><img class="game-tutor-face" src="${photo()}" alt="" aria-hidden="true" width="480" height="480"></span>`;
+ const portrait=(emotion='기본')=>`<span class="game-tutor-portrait" data-character="${tutor.id}"><img class="game-tutor-body" src="${photo()}" alt="${tutor.name}" width="288" height="288"><img class="game-tutor-face" src="${photo(emotion)}" alt="" aria-hidden="true" width="480" height="480"></span>`;
  const element=document.createElement('aside');element.className='game-tutor';element.dataset.tutor=tutor.id;element.dataset.tutorGame=game;element.dataset.phase=phase;
  element.innerHTML=`${portrait()}<div class="game-tutor-message"><small><b class="w-name" data-who="${tutor.id}"></b><span class="game-tutor-label"></span></small><p class="game-tutor-line" role="status" aria-live="polite">${escape(tutorLine(tutor.id,'ready'))}</p></div><button class="game-tutor-help" type="button" aria-label="${tutor.name}에게 조작법 다시 보기">조작법</button>`;
  container.classList.add('has-game-tutor');container.prepend(element);
  const help=document.createElement('dialog');help.className='game-tutor-guide';help.setAttribute('aria-label',`${tutor.name}${josa(tutor.name,'과','와')} ${guide.title} 조작법`);
  help.dataset.explanation=preferences.explanation;
  const instruction=text=>preferences.explanation==='standard'?`<p>${escape(text)}</p>`:`<details class="game-tutor-explanation" ${preferences.explanation==='detailed'?'open':''}><summary>조작 설명 더 보기</summary><p>${escape(text)}</p></details>`;
- help.innerHTML=`<div class="game-tutor-guide-top">${portrait()}<div><small>${tutor.name} · ${escape(guide.title)}</small><h3>${escape(guide.title)} 조작법</h3><p>${escape(tutorLine(tutor.id,'hint'))}</p></div></div><ol>${guide.steps.map(s=>`<li><span class="game-tutor-key">${escape(s.keys)}</span><div><h4>${escape(s.title)}</h4>${instruction(s.text[tutor.id])}</div></li>`).join('')}</ol><div class="game-tutor-guide-footer"><button class="game-tutor-continue" type="button">이어서 하기</button><button class="game-tutor-practice" type="button">조작 연습하기</button><button class="game-tutor-sound" type="button" aria-pressed="${sound}">튜터 소리 ${sound?'켜짐':'꺼짐'}</button><small>놀이 중에는 듣기에 집중하도록 튜터 소리가 멈춰요.</small></div>`;
+ help.innerHTML=`<div class="game-tutor-guide-top">${portrait(tutorFace(tutor.id,'hint'))}<div><small>${tutor.name} · ${escape(guide.title)}</small><h3>${escape(guide.title)} 조작법</h3><p>${escape(tutorLine(tutor.id,'hint'))}</p></div></div><ol>${guide.steps.map(s=>`<li><span class="game-tutor-key">${escape(s.keys)}</span><div><h4>${escape(s.title)}</h4>${instruction(s.text[tutor.id])}</div></li>`).join('')}</ol><div class="game-tutor-guide-footer"><button class="game-tutor-continue" type="button">이어서 하기</button><button class="game-tutor-practice" type="button">조작 연습하기</button><button class="game-tutor-sound" type="button" aria-pressed="${sound}">튜터 소리 ${sound?'켜짐':'꺼짐'}</button><small>놀이 중에는 듣기에 집중하도록 튜터 소리가 멈춰요.</small></div>`;
  container.append(help);
  const supportList=document.createElement('section');supportList.className='tutor-support-list';supportList.setAttribute('aria-label','최근 어려웠던 곳과 힌트');help.querySelector('ol').before(supportList);
  const toggle=document.createElement('button');toggle.type='button';toggle.className='tutor-guide-toggle';toggle.textContent='조작법도 보기';help.querySelector('.game-tutor-guide-footer').prepend(toggle);
@@ -99,15 +99,17 @@ export function createGameTutor({tutorId,game,container,frame=null,reduced=()=>f
  const bubble=element.querySelector('.game-tutor-message');
  bubble.addEventListener('click',()=>{if(bubble.dataset.expanded==='true'){delete bubble.dataset.expanded;return;}if(line.scrollHeight>line.clientHeight+1)bubble.dataset.expanded='true';});
  const body=element.querySelector('.game-tutor-portrait');
- const setFace=emotion=>{face.src=photo(emotion);element.dataset.face=emotion;};
- // 10-17 움직임(10-15 유호님이 움직임 금지를 지움): 사진은 천천히 숨 쉬고, 놀이 중이 아닐 때는 3~5초마다 눈을 감았다 뜬다(타이머 하나).
+ const showPhoto=emotion=>{const src=photo(emotion);if(face.src===src)return;face.src=src;if(bodyTalks(tutor.id)&&!reduced())reshape(face);};
+ const setFace=emotion=>{showPhoto(emotion);element.dataset.face=emotion;};
+ // 10-17 움직임(10-15 유호님이 움직임 금지를 지움): 사진은 천천히 숨 쉬고, 놀이 중이 아닐 때는 친구마다 제 버릇을 한 번씩 보인다(타이머 하나, tutor-photos.mjs idleHabit).
  body.querySelectorAll('img').forEach(img=>img.classList.add('w-breathe'));
- let blinkTimer=0;
+ let blinkTimer=0;const habit=idleHabit(tutor.id);
+ // 반응하거나 만지면 그때부터 다시 센다(방금 놀이를 마친 몽글이 곧바로 납작해지지 않게). 버릇을 보이던 중이었으면 사진부터 제자리로 돌린다.
  function idle(){
-  clearTimeout(blinkTimer);blinkTimer=0;if(disposed||document.hidden||reduced()||!motionOn())return;
-  blinkTimer=setTimeout(()=>{blinkTimer=0;if(disposed)return;if(phase==='playing'||element.dataset.face!=='기본'){idle();return;}face.src=photo('잔잔감음');blinkTimer=setTimeout(()=>{blinkTimer=0;if(disposed)return;face.src=photo(element.dataset.face||'기본');idle();},140);},2800+Math.random()*2400);
+  clearTimeout(blinkTimer);blinkTimer=0;if(disposed)return;showPhoto(element.dataset.face||'기본');if(document.hidden||reduced()||!motionOn())return;
+  blinkTimer=setTimeout(()=>{blinkTimer=0;if(disposed||reduced()||!motionOn())return;if(phase==='playing'||element.dataset.face!=='기본'){idle();return;}showPhoto(habit.face);blinkTimer=setTimeout(idle,habit.hold);},habit.wait+Math.random()*habit.spread);
  }
- body.addEventListener('pointerdown',()=>{if(disposed||reduced()||!motionOn())return;squish(body);if(phase==='playing'||!reactionsOn())return;setFace('놀람');later(()=>setFace('기본'),900);});
+ body.addEventListener('pointerdown',()=>{if(disposed||reduced()||!motionOn())return;squish(body);if(phase==='playing'||!reactionsOn()){idle();return;}setFace('놀람');idle();later(()=>setFace('기본'),900);});
  function playSound(emotion){
   stopSound();if(!sound||phase==='playing'||practice||review||document.hidden||!reactionsOn())return;
   const pool=tutor.sounds[emotion]||tutor.sounds.기본;if(!pool?.length)return;
@@ -120,6 +122,7 @@ export function createGameTutor({tutorId,game,container,frame=null,reduced=()=>f
   const pose=REACTIONS.has(next)&&reactionsOn();
   if(pose){setFace(tutorFace(tutor.id,next));if(!reduced())body.dataset.reaction=next;}
   else if(!REACTIONS.has(next))setFace(tutorFace(tutor.id,next));
+  idle();
   later(()=>{delete bubble.dataset.expanded;talk(line,support?supportLine(tutor.id,support):tutorLine(tutor.id,next,index),tutor.id);supportTag=!!support;label.textContent=support?supportLabel(support,game):labels[next]||t('tutorTag.role');label.dataset.role=String(!support&&!labels[next]);playSound(['success','combo','finish'].includes(next)?'기쁨':next==='retry'?'안심':'기본');},reduced()?0:delays[tutor.id]);
   if(pose)later(()=>{setFace('기본');delete body.dataset.reaction;},1800);
  }

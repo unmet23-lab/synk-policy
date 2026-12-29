@@ -2,7 +2,8 @@ import {josa} from './kit/josa.mjs';
 import {supportLine} from './game-tutor-support.mjs';
 import {tutorFace} from './game-tutor-lines.mjs';
 import {verdict,play as playSound,haptic,getPref} from './world-sound.mjs';
-import {tutorPhoto} from './tutor-photos.mjs';
+import {tutorPhoto,bodyTalks} from './tutor-photos.mjs';
+import {reshape} from './world-motion.mjs';
 const asset=path=>new URL(path,import.meta.url).href;
 // 다시 풀기(어려웠던 곳 한 문항): 문제 → 고르기 → 판정은 world-sound의 verdict 하나(소리·진동·튜터 자세 한 번).
 // 맞히면 같은 창이 결과 한 장으로 바뀐다(조사 ⑦): 코랄 포스터(부메랑 인화지 + 큰 한글 한 줄 + 맞힌 표현과 다시 듣기) + 흰 알약 「놀이로 돌아가기」.
@@ -16,7 +17,10 @@ export function createTutorReview({tutor,game,entry,container,reduced=()=>false,
  $('header small').textContent=tutor.name+josa(tutor.name,'과','와')+' · '+entry.title;
  $('.game-tutor-body').src=tutorPhoto(tutor.id,game);$('.game-tutor-body').alt=tutor.name;
  $('.tutor-review-print img').src=asset('assets/world-felt/review.webp');
- const face=kind=>{$('.game-tutor-face').src=tutorPhoto(tutor.id,game,tutorFace(tutor.id,kind));dialog.dataset.face=tutorFace(tutor.id,kind);};
+ const face=kind=>{
+  const emotion=tutorFace(tutor.id,kind),img=$('.game-tutor-face'),file=tutorPhoto(tutor.id,game,emotion),moved=img.src&&img.src!==file;
+  img.src=file;dialog.dataset.face=emotion;if(moved&&bodyTalks(tutor.id)&&!reduced())reshape(img);
+ };
  const stop=()=>{epoch++;voice?.pause();voice=null;};
  const status=text=>$('.tutor-review-status').textContent=text;
  const options=r.options.map((text,index)=>{const b=document.createElement('button');b.type='button';b.className='tutor-review-option';b.textContent=text;b.dataset.option=String(index);b.disabled=!heard;b.addEventListener('click',()=>choose(index));$('.tutor-review-options').append(b);return b;});

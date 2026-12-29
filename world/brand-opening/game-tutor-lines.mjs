@@ -69,8 +69,10 @@ export const getTutor=id=>TUTORS.find(t=>t.id===id)||null;
 export function tutorLine(id,kind,index=0){const bank=LINES[id]?.[kind];return bank?.[Math.max(0,index)%bank.length]||'';}
 export function tutorFace(id,kind){
  const tutor=getTutor(id);if(!tutor)return null;
- // 유주는 다시 해 볼 때 차분히 집중한 눈, 노야는 꼼꼼히 훑어보는 새침한 눈, 몽글은 머쓱한 눈(정본 6표정).
+ // 다시 해 볼 때 유주는 차분히 집중한 눈, 노야는 꼼꼼히 훑어보는 새침한 눈이고, 몽글은 목을 빼고 함께 들여다본다(대사도 「뭐가 달랐을까? 나도 찾아볼래!」).
+ // 들을 때는 유주와 몽글이, 힌트를 읽을 때는 몽글이 같은 표정을 짓는다.
  const desired=kind==='success'||kind==='combo'||kind==='finish'?'기쁨'
-  :['retry','unanswered','timing'].includes(kind)?({yuzu:'집중',noya:'으쓱'}[id]||'민망'):kind==='obstacle'?'놀람':kind==='listening'?(id==='yuzu'?'집중':'기본'):'기본';
+  :['retry','unanswered','timing'].includes(kind)?({yuzu:'집중',noya:'으쓱',mongle:'기웃'}[id]||'민망'):kind==='obstacle'?'놀람'
+  :kind==='listening'?({yuzu:'집중',mongle:'기웃'}[id]||'기본'):kind==='hint'&&id==='mongle'?'기웃':'기본';
  return tutor.faces.includes(desired)?desired:'기본';
 }

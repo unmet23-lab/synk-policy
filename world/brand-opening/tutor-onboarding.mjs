@@ -1,7 +1,7 @@
 import {TUTORS} from './tutor-profiles.mjs';
 import {readTutorChoice,saveTutorChoice,choiceKey,normalizeTutorId,TUTOR_IDS} from './tutor-choice.mjs';
-import {tutorPhoto,profilePhoto,preloadTutorPhotos} from './tutor-photos.mjs';
-import {motionOn,spring,ink,talk,squish,slidePill,bindPress} from './world-motion.mjs';
+import {tutorPhoto,profilePhoto,preloadTutorPhotos,idleHabit,bodyTalks} from './tutor-photos.mjs';
+import {motionOn,spring,ink,talk,squish,reshape,slidePill,bindPress} from './world-motion.mjs';
 import {t as tr,tMessage,currentLang} from './world-lang.mjs';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const openings={yuzu:'어서 오세요. 인사를 참 예쁘게 하시네요. 자, 편한 데 앉아 주세요.',noya:'어머, 손님이네. 일어나긴 싫으니까 누워서 인사할게.',mongle:'나 불렀어? 손에 든 그거 뭐야? 나 옆에 딱 붙어도 돼?'};
@@ -48,7 +48,7 @@ export function createTutorOnboarding({home,asset,onChoice=()=>{},commitChoice=n
   home.attachPanelResource({dispose(){cancelMotion();active=false;if(!rendering){generation++;committing=false;commitError='';continuation=null;}}});
   active=true;
   refreshStatus();
-  if(t){preload(t);react('intro',false);startIdle();enterMotion();}
+  if(t){preload(t);react('intro',false);enterMotion();}
  }
  // 10-17 움직임: 숨쉬기 · 친구 바뀜(알약 미끄러짐 + 사진이 아래에서 솟고 말풍선이 피어남) · 이름 잉크 · 주 알약 빛 스침.
  function enterMotion(){
@@ -63,7 +63,12 @@ export function createTutorOnboarding({home,asset,onChoice=()=>{},commitChoice=n
   ink(root.querySelector('.tutor-about h3, .tutor-welcome-copy strong'),{delay:from?80:600});
  }
  function preload(t){preloadTutorPhotos(t.id,'onb');}
- function setFace(emotion){const t=selected(),face=content()?.querySelector('.tutor-face');if(face&&t)face.src=picture(t,emotion);}
+ // 큰 사진은 가장자리가 부드럽게 지워져 밑에 깔린 기본 사진이 비친다. 몸이 바뀌는 친구는 밑장도 함께 바꾼다.
+ function setFace(emotion){
+  const t=selected(),face=content()?.querySelector('.tutor-face');if(!face||!t)return;
+  const src=picture(t,emotion),moved=face.src!==src;face.src=src;
+  if(moved&&bodyTalks(t.id)){const portrait=face.closest('.tutor-portrait');portrait.querySelector('.tutor-body').src=src;reshape(portrait);}
+ }
  function speak(text,label){
   const node=content()?.querySelector('#tutor-speech');if(!node)return;
   content().querySelector('#tutor-speech-label').textContent=label;
@@ -86,7 +91,7 @@ export function createTutorOnboarding({home,asset,onChoice=()=>{},commitChoice=n
   const text=kind==='intro'?t.card.자기소개:kind==='success'?t.card.잘했을때:kind==='retry'?t.card.틀렸을때:openings[t.id];
   const label=tr(kind==='intro'?'tutor.speech.intro':kind==='success'?'tutor.speech.success':kind==='retry'?'tutor.speech.retry':'tutor.speech.hello');
   const motion=content().querySelector('.tutor-portrait.large');motion?.setAttribute('data-reaction',kind);
-  setFace(kind==='success'?'기쁨':kind==='retry'?({yuzu:'집중',noya:'으쓱'}[t.id]||'민망'):t.reactions.normal.뒤);
+  setFace(kind==='success'?'기쁨':kind==='retry'?({yuzu:'집중',noya:'으쓱',mongle:'기웃'}[t.id]||'민망'):t.reactions.normal.뒤);
   speak(text,label);
   if(withSound)playSound(kind==='success'?'기쁨':kind==='retry'?'안심':'기본');
   later(()=>{setFace('기본');motion?.removeAttribute('data-reaction');startIdle();},timing[t.id].hold);
@@ -95,12 +100,20 @@ export function createTutorOnboarding({home,asset,onChoice=()=>{},commitChoice=n
   const now=Date.now();tapCount=now-lastTap<1200?tapCount+1:1;lastTap=now;
   cancelMotion();const t=selected();if(!t)return;
   const reaction=t.reactions[tapCount>=3?'repeat':'normal'];setFace(reaction.첫);playSound('기본');speak(openings[t.id],tr('tutor.speech.touch'));squish(content()?.querySelector('.tutor-portrait.large'));
-  later(()=>setFace(reaction.뒤),240);
-  later(()=>{setFace('기본');startIdle();},timing[t.id].hold);
+  // 몸이 바뀌는 친구는 놀라 부푼 모습이 눈에 들어올 만큼 두었다가 다음 몸짓으로 넘어간다.
+  const beat=bodyTalks(t.id)?480:240;
+  later(()=>setFace(reaction.뒤),beat);
+  later(()=>{setFace('기본');startIdle();},timing[t.id].hold+beat-240);
+ }
+ // 낮은 화면에서는 사진 아래쪽이 「함께하기」 단추 뒤로 들어간다. 거기서 납작하게 퍼지면 사라진 것처럼 보이니, 그때는 목을 빼고 기웃거린다.
+ function sunk(){
+  const photo=content()?.querySelector('.tutor-portrait.large')?.getBoundingClientRect(),footer=content()?.querySelector('.tutor-footer')?.getBoundingClientRect();
+  return !!photo&&!!footer&&footer.top<photo.top+photo.height*.9;
  }
  function startIdle(){
   if(!active||home.state.reduced||document.hidden)return;
-  later(()=>{setFace('잔잔감음');later(()=>{setFace('기본');startIdle();},140);},4000+Math.random()*2400);
+  const habit=idleHabit(selected()?.id,4000);
+  later(()=>{if(home.state.reduced||!motionOn())return;setFace(habit.face==='졸림'&&sunk()?'기웃':habit.face);later(()=>{setFace('기본');startIdle();},habit.hold);},habit.wait+Math.random()*habit.spread);
  }
  function open({force=false,then=null}={}){
   if(choice&&!force){then?.();return false;}

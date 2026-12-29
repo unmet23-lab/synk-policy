@@ -2,8 +2,8 @@ import {josa} from './kit/josa.mjs';
 import {getTutor,tutorFace} from './game-tutor-lines.mjs';
 import {lifeTutorKind,lifeTutorLine,lifeTutorDifficulties,lifeTutorExercise} from './life-tutor-lines.mjs';
 import {getPref} from './world-sound.mjs';
-import {tutorPhoto,preloadTutorPhotos} from './tutor-photos.mjs';
-import {motionOn,talk,squish} from './world-motion.mjs';
+import {tutorPhoto,preloadTutorPhotos,idleHabit,bodyTalks} from './tutor-photos.mjs';
+import {motionOn,talk,squish,reshape} from './world-motion.mjs';
 import {t,currentLang,onLang} from './world-lang.mjs';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const asset=path=>new URL('assets/tutors/'+path,import.meta.url).href;
@@ -37,13 +37,15 @@ export function createLifeTutor({tutorId,container,state={},snapshot,lessons=[],
  body.querySelectorAll('img').forEach(img=>img.classList.add('w-breathe'));
  const motion=matchMedia('(prefers-reduced-motion:reduce)'),isReduced=()=>reduced()||motion.matches;
  const stopSound=()=>{clip?.pause();clip=null;};
- function restFace(){face.src=photo();element.dataset.face='기본';element.dataset.reduced=String(isReduced());delete body.dataset.reaction;}
+ const showPhoto=(emotion,img=face)=>{const src=photo(emotion);if(img.src===src)return;img.src=src;if(bodyTalks(tutor.id)&&!isReduced())reshape(img);};
+ function restFace(){showPhoto('기본');element.dataset.face='기본';element.dataset.reduced=String(isReduced());delete body.dataset.reaction;}
  function quiet(){clearTimeout(timer);clearTimeout(blink);stopSound();restFace();}
- // 기다리는 동안은 3~5초마다 눈을 감았다 뜬다(10-15 유호님이 움직임 금지를 지움 · 10-17 「시안에 있는 움직임 전부」). 표정은 입력 직후 한 번 바뀌고 잠시 뒤 기본으로 돌아온다.
- // 깜빡임은 늘 setTimeout 하나만 걸어 둔다(움직임 줄이기·숨김·도움 창에서는 0개).
+ // 기다리는 동안은 친구마다 제 버릇을 한 번씩 보인다(tutor-photos.mjs idleHabit. 10-15 유호님이 움직임 금지를 지움 · 10-17 「시안에 있는 움직임 전부」). 표정은 입력 직후 한 번 바뀌고 잠시 뒤 기본으로 돌아온다.
+ // 버릇은 늘 setTimeout 하나만 걸어 둔다(움직임 줄이기·숨김·도움 창에서는 0개).
+ const habit=idleHabit(tutor.id);
  function scheduleBlink(){
   clearTimeout(blink);blink=null;if(disposed||!active||guide||practice||document.hidden||isReduced()||!motionOn())return;
-  blink=setTimeout(()=>{if(disposed)return;if(element.dataset.face!=='기본'){scheduleBlink();return;}face.src=photo('잔잔감음');blink=setTimeout(()=>{if(disposed)return;face.src=photo(element.dataset.face||'기본');scheduleBlink();},140);},2800+Math.random()*2400);
+  blink=setTimeout(()=>{if(disposed||isReduced()||!motionOn())return;if(element.dataset.face!=='기본'){scheduleBlink();return;}showPhoto(habit.face);blink=setTimeout(()=>{if(disposed)return;showPhoto(element.dataset.face||'기본');scheduleBlink();},habit.hold);},habit.wait+Math.random()*habit.spread);
  }
  function idle(){clearTimeout(timer);clearTimeout(blink);restFace();scheduleBlink();}
  function playReaction(emotion){
@@ -54,10 +56,10 @@ export function createLifeTutor({tutorId,container,state={},snapshot,lessons=[],
  function update(next){
   if(disposed)return;state=next;const nextKind=lifeTutorKind(state);element.dataset.scope=state.scope||'life';
   const text=lineForState(tutor.id,nextKind,state);if(state.listening)stopSound();if(kind===nextKind&&line.textContent===text){if(element.dataset.reduced!==String(isReduced()))idle();return;}
-  quiet();kind=nextKind;const reaction=['success','assisted','complete','practiceSuccess'].includes(kind)?'success':kind==='retry'?'retry':kind==='listen'?'listening':'ready';
+  quiet();kind=nextKind;const reaction=['success','assisted','complete','practiceSuccess'].includes(kind)?'success':kind==='retry'?'retry':kind==='listen'?'listening':kind==='hint'?'hint':'ready';
   // 「친구들의 반응」이 꺼져 있으면 정답·오답에도 자세를 바꾸지 않는다(설정 시트 스위치).
   const emotion=['success','retry'].includes(reaction)&&!getPref('reactions')?'기본':tutorFace(tutor.id,reaction);element.dataset.reaction=reaction;element.dataset.face=emotion;element.dataset.reduced=String(isReduced());body.dataset.reaction=reaction;
-  face.src=photo(emotion);talk(line,text,tutor.id,{delay:120});
+  showPhoto(emotion);talk(line,text,tutor.id,{delay:120});
   if(reaction==='success')playReaction('기쁨');else if(reaction==='retry')playReaction('안심');
   if(!active||document.hidden||guide||practice){quiet();return;}
   timer=setTimeout(()=>{if(disposed||!active||document.hidden)return;idle();},tutor.id==='mongle'?2300:2800);
@@ -68,7 +70,7 @@ export function createLifeTutor({tutorId,container,state={},snapshot,lessons=[],
   if(disposed||practice||guide)return;onPause();quiet();
   guide=document.createElement('dialog');guide.className='game-tutor-guide life-tutor-guide';guide.setAttribute('aria-label',`${tutor.name}${josa(tutor.name,'과','와')} 표현 도움`);
   const current=state.question,story=Array.isArray(state.expressions)?state.expressions:[];
-  guide.innerHTML=`<div class="game-tutor-guide-top">${portrait()}<div><small>${tutor.name} · 나의 AI 튜터</small><h3>표현 도움</h3><p>${esc(lifeTutorLine(tutor.id,'help'))}</p></div></div>${current?`<section class="life-tutor-current"><h4>지금 문제</h4><p>${esc(state.requiresHearing?'직원 질문을 듣고 주문해요.':current.prompt)}</p><button type="button" class="game-tutor-sound life-tutor-hint">${state.requiresHearing?'글자로 같이 보기':'이 문제 힌트 보기'}</button>${state.answered?`<button class="tutor-support-retry" type="button" data-life-expression="${esc(state.questionId)}">다른 장면으로 연습하기</button>`:''}</section>`:''}${story.length?`<section class="life-tutor-story"><h4>이 이야기에서 배우는 표현</h4><ul>${story.map((e,i)=>`<li${i===expression?' class="is-focus" data-focus':''}><strong>${esc(e.korean)}</strong><p>${esc(e.meaning)}</p></li>`).join('')}</ul></section>`:''}<section class="tutor-support-list life-tutor-difficulties"><h4>다시 볼 표현</h4>${difficulties.length?difficulties.map(item=>`<article class="tutor-support-item"><small>${esc(item.lessonTitle)}${practised.includes(item.id)?' · 연습했어요':''}</small><h4>${esc(item.title)}</h4><button class="tutor-support-retry" type="button" data-life-expression="${esc(item.id)}">연습하기</button></article>`).join(''):'<p>틀렸거나 도움을 받은 표현이 여기에 모여요.</p>'}</section><div class="game-tutor-guide-footer"><button type="button" class="game-tutor-continue life-tutor-resume">돌아가기</button><button type="button" class="game-tutor-sound life-tutor-sound" aria-pressed="${sound}">반응 소리 ${sound?'켜짐':'꺼짐'}</button><small>직원 말을 듣는 동안에는 튜터 소리가 나지 않아요.</small></div>`;
+  guide.innerHTML=`<div class="game-tutor-guide-top">${portrait(tutorFace(tutor.id,'hint'))}<div><small>${tutor.name} · 나의 AI 튜터</small><h3>표현 도움</h3><p>${esc(lifeTutorLine(tutor.id,'help'))}</p></div></div>${current?`<section class="life-tutor-current"><h4>지금 문제</h4><p>${esc(state.requiresHearing?'직원 질문을 듣고 주문해요.':current.prompt)}</p><button type="button" class="game-tutor-sound life-tutor-hint">${state.requiresHearing?'글자로 같이 보기':'이 문제 힌트 보기'}</button>${state.answered?`<button class="tutor-support-retry" type="button" data-life-expression="${esc(state.questionId)}">다른 장면으로 연습하기</button>`:''}</section>`:''}${story.length?`<section class="life-tutor-story"><h4>이 이야기에서 배우는 표현</h4><ul>${story.map((e,i)=>`<li${i===expression?' class="is-focus" data-focus':''}><strong>${esc(e.korean)}</strong><p>${esc(e.meaning)}</p></li>`).join('')}</ul></section>`:''}<section class="tutor-support-list life-tutor-difficulties"><h4>다시 볼 표현</h4>${difficulties.length?difficulties.map(item=>`<article class="tutor-support-item"><small>${esc(item.lessonTitle)}${practised.includes(item.id)?' · 연습했어요':''}</small><h4>${esc(item.title)}</h4><button class="tutor-support-retry" type="button" data-life-expression="${esc(item.id)}">연습하기</button></article>`).join(''):'<p>틀렸거나 도움을 받은 표현이 여기에 모여요.</p>'}</section><div class="game-tutor-guide-footer"><button type="button" class="game-tutor-continue life-tutor-resume">돌아가기</button><button type="button" class="game-tutor-sound life-tutor-sound" aria-pressed="${sound}">반응 소리 ${sound?'켜짐':'꺼짐'}</button><small>직원 말을 듣는 동안에는 튜터 소리가 나지 않아요.</small></div>`;
   container.append(guide);guide.addEventListener('cancel',event=>{event.preventDefault();closeGuide();});
   guide.querySelector('.life-tutor-resume').addEventListener('click',()=>closeGuide());
   guide.querySelector('.life-tutor-hint')?.addEventListener('click',()=>{closeGuide({focus:false});onHint();});
@@ -94,7 +96,7 @@ export function createLifeTutor({tutorId,container,state={},snapshot,lessons=[],
   practice.querySelectorAll('[data-expression-choice]').forEach(button=>button.addEventListener('click',()=>{
    if(correct||disposed)return;selected=button.dataset.expressionChoice;correct=selected===exercise.answerId;
    practice.dataset.correct=String(correct);practice.dataset.selected=selected;
-   const emotion=tutorFace(tutor.id,correct?'success':'retry');practice.querySelector('.game-tutor-face').src=photo(emotion);practice.dataset.face=emotion;
+   const emotion=getPref('reactions')?tutorFace(tutor.id,correct?'success':'retry'):'기본';showPhoto(emotion,practice.querySelector('.game-tutor-face'));practice.dataset.face=emotion;
    practice.querySelector('.life-expression-tutor').textContent=lifeTutorLine(tutor.id,correct?'practiceSuccess':'practiceRetry');
    const feedback=practice.querySelector('.life-expression-feedback');feedback.hidden=false;feedback.querySelector('p').textContent=exercise.explanation;
    practice.querySelectorAll('[data-expression-choice]').forEach(b=>{b.classList.toggle('is-chosen',b===button);b.disabled=correct;});
@@ -107,13 +109,13 @@ export function createLifeTutor({tutorId,container,state={},snapshot,lessons=[],
   practice.showModal();practice.querySelector('[data-expression-choice]')?.focus({preventScroll:true});
  }
  helpButton.addEventListener('click',()=>{if(onHelp)onHelp();else openGuide();});
- body.addEventListener('pointerdown',()=>{if(disposed||!motionOn()||isReduced())return;squish(body);if(!getPref('reactions')||guide||practice)return;clearTimeout(timer);clearTimeout(blink);face.src=photo('놀람');element.dataset.face='놀람';timer=setTimeout(()=>{if(!disposed)idle();},900);});
+ body.addEventListener('pointerdown',()=>{if(disposed||!motionOn()||isReduced())return;squish(body);if(!getPref('reactions')||guide||practice)return;clearTimeout(timer);clearTimeout(blink);showPhoto('놀람');element.dataset.face='놀람';timer=setTimeout(()=>{if(!disposed)idle();},900);});
  const visibility=()=>{quiet();if(!document.hidden)idle();};document.addEventListener('visibilitychange',visibility);motion.addEventListener('change',visibility);
  update(state);
  // 판정 직후 한 번(world-sound verdict가 「친구들의 반응」이 켜져 있을 때만 부른다): 자세를 바꾸고 잠시 뒤 기본으로.
  function react(correct){
   if(disposed||!active||guide||practice)return;clearTimeout(timer);
-  const emotion=tutorFace(tutor.id,correct?'success':'retry');face.src=photo(emotion);element.dataset.face=emotion;
+  const emotion=tutorFace(tutor.id,correct?'success':'retry');showPhoto(emotion);element.dataset.face=emotion;
   timer=setTimeout(()=>{if(!disposed)idle();},tutor.id==='mongle'?2300:2800);
  }
  return {element,update,react,openGuide,openPractice,setActive(value){if(active===!!value&&element.dataset.reduced===String(isReduced()))return;active=!!value;if(!active)quiet();else idle();},metrics:()=>({tutor:tutor.id,scope:state.scope,kind,face:element.dataset.face,guideOpen:!!guide,practice:exercise?{id:exercise.id,selected,correct}:null,practised:[...practised],reactionAudioPlaying:!!clip&&!clip.paused}),dispose(){disposed=true;offLang();quiet();closeGuide({focus:false});closePractice({focus:false});element.remove();document.removeEventListener('visibilitychange',visibility);motion.removeEventListener('change',visibility);}};

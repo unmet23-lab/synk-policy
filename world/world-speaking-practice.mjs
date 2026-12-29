@@ -19,7 +19,8 @@
 //   도움이다. 조회가 없으면(옛 계정 묶음) 기기 기록만 남는다.
 // · 한 자리 한 언어: 화면 글은 st()(화면 언어), 문제·대화·자료·예시 답·받아 적은 말·튜터 대사는 lang="ko" 칸.
 import {currentLang,onLang,t,hasString} from './brand-opening/world-lang.mjs';
-import {tutorPhoto} from './brand-opening/tutor-photos.mjs';
+import {tutorPhoto,bodyTalks} from './brand-opening/tutor-photos.mjs';
+import {reshape} from './brand-opening/world-motion.mjs';
 // 마이크가 열린 동안 나란히 띄운 마을 창은 소리를 0으로 둔다(싱크타운 W7b). 이름 공간으로 읽어, 공개 직후 10분 캐시에 옛 world-sound.mjs가
 // 남아도 이 모듈이 뜬다(그때는 알림만 없다).
 import * as worldSound from './brand-opening/world-sound.mjs';
@@ -65,6 +66,8 @@ const TUTOR_LINES={
 // 마무리 문장의 「○○와/과」: 노야 · 유주는 받침이 없어 「와」, 몽글은 「과」. 튜터가 없으면 「친구와」.
 const FRIEND={yuzu:'유주와',noya:'노야와',mongle:'몽글과'};
 const TUTOR_FACE={intro:'기본',rec:'집중',review:'기쁨',feedback:'기쁨',retry:'민망',mission:'기쁨',turnOk:'기쁨',done:'기쁨'};
+// 몽글은 듣는 동안과 다시 말해 달라고 할 때 목을 빼고 기웃한다(game-tutor-lines.mjs tutorFace와 같다).
+const tutorShot=(id,kind)=>tutorPhoto(id,'life',id==='mongle'&&(kind==='rec'||kind==='retry')?'기웃':TUTOR_FACE[kind]||'기본');
 
 function readStore(storage,owner){try{const v=JSON.parse(storage?.getItem(storeKey(owner))||'null');if(v&&typeof v==='object')return {consent:v.consent||null,log:Array.isArray(v.log)?v.log:[]};}catch{}return {consent:null,log:[]};}
 function writeStore(storage,owner,state){try{storage?.setItem(storeKey(owner),JSON.stringify({consent:state.consent,log:state.log.slice(-LOG_MAX)}));return true;}catch{return false;}}
@@ -190,10 +193,10 @@ export function createSpeakingPractice({show,home,getOwner=()=>'guest',tutor=()=
  // ── 튜터 말풍선 ──
  function tutorHtml(kind){
   const id=tutor();const lines=TUTOR_LINES[id];if(!lines)return '';
-  const photo=tutorPhoto(id,'life',TUTOR_FACE[kind]||'기본');
+  const photo=tutorShot(id,kind);
   return `<div class="wsp-tutor" data-tutor="${esc(id)}">${photo?`<img src="${esc(photo)}" alt="" width="64" height="64" loading="lazy">`:''}<p class="wsp-bubble" lang="ko" data-wsp-bubble>${esc(lines[kind]||lines.intro)}</p></div>`;
  }
- function say(kind){const id=tutor(),line=TUTOR_LINES[id]?.[kind];const bubble=stage?.querySelector('[data-wsp-bubble]');if(!bubble||!line)return;bubble.textContent=line;const img=bubble.previousElementSibling;if(img?.tagName==='IMG'){const photo=tutorPhoto(id,'life',TUTOR_FACE[kind]||'기본');if(photo)img.src=photo;}}
+ function say(kind){const id=tutor(),line=TUTOR_LINES[id]?.[kind];const bubble=stage?.querySelector('[data-wsp-bubble]');if(!bubble||!line)return;bubble.textContent=line;const img=bubble.previousElementSibling;if(img?.tagName==='IMG'){const photo=tutorShot(id,kind);if(photo&&img.src!==photo){img.src=photo;if(bodyTalks(id))reshape(img);}}}
 
  // ── 마이크·녹음 ──
  async function openMic(){

@@ -3,7 +3,8 @@ import {PracticeRun,PRACTICES,BEAT_AT,BEAT_PERIOD,BEAT_WINDOW,beatPosition,input
 import {practiceLine} from './tutor-practice-lines.mjs';
 import {tutorFace} from './game-tutor-lines.mjs';
 import {verdict,getPref} from './world-sound.mjs';
-import {tutorPhoto} from './tutor-photos.mjs';
+import {tutorPhoto,bodyTalks} from './tutor-photos.mjs';
+import {reshape} from './world-motion.mjs';
 
 const asset=path=>new URL(path,import.meta.url).href;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -22,7 +23,10 @@ export function createTutorPractice({tutor,game,container,reduced=()=>false,getS
  const later=(fn,ms)=>{const id=setTimeout(()=>{timers.delete(id);if(!disposed&&!document.hidden)fn();},ms);timers.add(id);};
  function stopAudio(){voice?.pause();voice=null;reactionVoice?.pause();reactionVoice=null;}
  function clear(){generation++;timers.forEach(clearTimeout);timers.clear();cancelAnimationFrame(raf);raf=0;stopAudio();held.clear();pointers.clear();gesture=null;}
- function face(emotion){const file=tutorPhoto(tutor.id,game,emotion);dialog.querySelectorAll('.game-tutor-face').forEach(img=>img.src=file);dialog.dataset.face=emotion;}
+ function face(emotion){
+  const file=tutorPhoto(tutor.id,game,emotion);dialog.dataset.face=emotion;
+  dialog.querySelectorAll('.game-tutor-face').forEach(img=>{if(img.src===file)return;img.src=file;if(bodyTalks(tutor.id)&&!still())reshape(img);});
+ }
  // 판정 하나: 소리 + 진동 + (「친구들의 반응」이 켜져 있을 때만) 튜터 얼굴 한 번. 꺼져 있으면 시범 얼굴 그대로 둔다.
  function judged(correct){dialog.dataset.reactions=String(getPref('reactions'));verdict(correct,{react:ok=>face(tutorFace(tutor.id,ok?'success':'retry'))});}
  function speak(kind){$('.practice-line').textContent=practiceLine(tutor.id,kind);}
