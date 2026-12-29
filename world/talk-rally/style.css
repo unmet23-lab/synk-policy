@@ -197,3 +197,10 @@
   .res-grid.daily-on .skills{grid-column:2;grid-row:1 / span 2}
   .res-grid.daily-on .next{grid-column:3;grid-row:2}
 }
+
+dialog:not([open]){display:none!important}
+:where(dialog[data-synk-modal][open]){display:block;position:fixed;inset:0;width:fit-content;height:fit-content;max-width:calc(100vw - 24px);max-height:92vh;margin:auto;overflow:auto;background:#fff;color:#111;z-index:9999}
+dialog[data-synk-modal][open]{position:fixed;inset:0;margin:auto;z-index:9999;box-shadow:0 24px 64px rgba(0,0,0,.28),0 0 0 100vmax rgba(4,5,7,.5)}
+dialog[data-synk-modal="2"][open]{z-index:10000}
+dialog[data-synk-modal="3"][open]{z-index:10001}
+dialog[data-synk-modal="4"][open]{z-index:10002}

@@ -235,7 +235,7 @@ export function createAvatarTextiles(options={}){return assembleTextiles(options
 /** Load the exact authored base maps without Canvas2D fibre generation. */
 export async function loadAvatarTextiles(options={}){
   if(options.signal?.aborted)throw new DOMException('Avatar closed','AbortError');
-  const detailKinds=[...new Set((options.detailKinds||[]).map(wardrobeKind).filter(kind=>Object.hasOwn(wardrobeProfiles,kind)))],detailSize=options.detailSize>=1024?1024:512;
+  const detailKinds=[...new Set((options.detailKinds||[]).map(wardrobeKind).filter(kind=>Object.prototype.hasOwnProperty.call(wardrobeProfiles,kind)))],detailSize=options.detailSize>=1024?1024:512;
   const pending=Promise.all([...baseKinds,...detailKinds].map(async kind=>{try{return [kind,await loadTextileImages(kind,detailKinds.includes(kind)?detailSize:undefined)];}catch{return [kind,null];}}));
   const sources=await awaitBaseImages(pending,options.signal);
   if(options.signal?.aborted)throw new DOMException('Avatar closed','AbortError');

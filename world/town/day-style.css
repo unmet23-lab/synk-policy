@@ -4,7 +4,7 @@
  * 토큰은 experiences/brand-opening/world-ui.css에서 필요한 것만 옮겼다(따로 열리는 페이지라 그 파일을 불러오지 않는다).
  * 글꼴은 동네가 원래 싣는 SUIT 하나 — SYNK Latin은 공개 배치(/world/brand-opening/)에 묶음 규칙이 아직 없어 쓰지 않는다.
  * 보이기·숨기기 규칙(.walk-mode·.walk-engaged·[hidden]·data-camera)은 장면 확인 로직이 기대므로 이전과 같게 둔다. */
-@font-face{font-family:SUIT;src:url('./assets/fonts/SUIT-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:SUIT;src:url('../brand-opening/assets/SUIT.woff2') format('woff2');font-weight:100 900;font-display:swap}
 :root{
   --w-sans:SUIT,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --wt-display:680;--wt-title:650;--wt-strong:600;--wt-label:550;--wt-body:450;
