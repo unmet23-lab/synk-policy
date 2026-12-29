@@ -10,10 +10,10 @@ import {
   writingSelfScore, setSelfScore, levelPoints, broadcastPlan, broadcastReady, broadcastStep, notePos, roomTick, recordBook, createSeat, shortcut,
   underlineParts, mmss, serialize, restore, WARN_MS, SECTION_ORDER, STORAGE_KEY,
 } from './exam.mjs?v=47ae5fcf17c8';
-import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs?v=9f46f7400f10';
+import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs?v=9a2c273ffacb';
 import { chartTree, renderTree } from './chart.mjs?v=b5b682f928ea';
 import { manuscript, marks, sheetRows, checkMockWriting, COLS } from './writing.mjs?v=f66d475fe1cf';
-import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=3b6bdc2362de';
+import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=e040e1a97adb';
 import {
   FULL_MOCK_STATE_V, EMBED_EXAM, isEmbed, headNames, createLink, paperOf, copyBrief, planCopy, freshRun, withResult, withScore, rowOf, leftMs,
   areaCounts, nextStep, nextAreas, AREAS, fitInsert, capOf, capWriting, hasProgress, readRunCopy, isRun, isRow, START_HOW, BLANK_CAP,
@@ -1363,7 +1363,7 @@ function repaintWriting(item) {
 // 모범 답을 보기 전에 내 글의 확실한 실수를 스스로 찾아 고친다(mend.mjs, 설계 4절). 찾는 셈과 낱말집이 커서 첫 화면에 싣지 않고
 // 연습에서 글을 쓰기 시작할 때와 스스로 매기기를 열 때 받는다. 실전을 치르는 동안에는 받지 않는다. 못 받으면 고치기 없이 전처럼 모범 답으로 간다.
 // 한 번 못 받은 파일을 같은 주소로는 다시 받지 않는 브라우저가 있어 문을 셋 둔다. 공개 검사가 읽을 수 있게 주소를 글자 그대로 적는다.
-const MEND_DOORS = [() => import('./mend.mjs?v=478866e27036'), () => import('./mend.mjs?v=478866e27036&again=1'), () => import('./mend.mjs?v=478866e27036&again=2')];
+const MEND_DOORS = [() => import('./mend.mjs?v=095eada11cd9'), () => import('./mend.mjs?v=095eada11cd9&again=1'), () => import('./mend.mjs?v=095eada11cd9&again=2')];
 const MEND_MS = 2500; // 「다 썼어요」를 누르고 기다리는 끝
 let mender = null, mending = null, mendDoor = 0, asked = null; // asked: 「다 썼어요」를 누르고 기다리는 문항 { number }. 누를 때마다 새것이다
 function bringMend() {
@@ -1371,12 +1371,13 @@ function bringMend() {
   mending ||= MEND_DOORS[mendDoor]().then(m => { mender = m; m.ready().catch(() => {}); }, () => { mendDoor += 1; }).finally(() => { mending = null; });
   return mending;
 }
-/** 이 문항의 고치는 화면. 찾은 것이 없거나 셈하는 파일이 아직 없으면 null이다. 무엇이 잘못되어도 던지지 않는다 */
+/** 이 문항의 고치는 화면. 찾은 것이 없거나 셈하는 파일이 아직 없으면 null이다. 무엇이 잘못되어도 던지지 않는다.
+ *  손으로 고친 문장은 이 기기의 SYNK LEVEL에 건넨다(level). 앱 안 모드(me가 없다)와, 다른 앱과 따로 쓰겠다고 하신 분은 건네지 않는다. 그 말씀을 읽지 못한 창도 건네지 않는다 */
 function mendOf(item, kit) {
   if (!mender) return null;
   if (!ui.mends.has(item.id)) {
     let made = null;
-    try { made = mender.openMend(item, ui.state.writing[item.id], { h, T, say, lang: () => ui.lang, calm: reduced, onHelp: () => me?.did({ act: 'help' }), ...kit }); } catch { /* 찾은 것이 없는 것으로 친다 */ }
+    try { made = mender.openMend(item, ui.state.writing[item.id], { h, T, say, lang: () => ui.lang, calm: reduced, level: () => (me && me.sharing() !== false ? store : null), onHelp: () => me?.did({ act: 'help' }), ...kit }); } catch { /* 찾은 것이 없는 것으로 친다 */ }
     ui.mends.set(item.id, made);
   }
   return ui.mends.get(item.id);
@@ -1623,7 +1624,7 @@ function selfMend(item) {
     next?.focus({ preventScroll: true });
     // 긴 글이 접히면 보던 자리가 위로 밀려 사라진다. 고친 말이 보이는 데로 옮긴다
     const at = top?.getBoundingClientRect().top ?? 0;
-    if (at < (document.querySelector('.strip')?.getBoundingClientRect().bottom ?? 0) || at > window.innerHeight - 80) top?.scrollIntoView({ block: 'start' });
+    if (at < (document.querySelector('.strip')?.getBoundingClientRect().bottom ?? 0) + 12 || at > window.innerHeight - 80) top?.scrollIntoView({ block: 'start' });
   };
   const mend = mendOf(item, { end: 'room.close', onEnd });
   if (!mend) return null;
@@ -1746,7 +1747,11 @@ function practiceWriting(item) {
     const made = mendOf(item, {
       end: 'mend.model',
       onText: wrote => { ui.state = setWriting(ui.state, item, wrote, performance.now()); saveSoon(); },
-      onEnd: () => { show(); document.querySelector('.practice-w .feedback')?.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); },
+      onEnd: () => {
+        show();
+        document.querySelector('.practice-w .feedback')?.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+        if (document.querySelector('.practice-w .again')) say(T('mend.again')); // 초점은 모범 답으로 가니 그 위의 한 줄은 소리로도 알린다
+      },
     });
     if (!made) { show(); return; }
     render(); made.start();
@@ -1755,6 +1760,7 @@ function practiceWriting(item) {
     writingQuestion(item),
     mend && !open ? mend.el() : writingAnswer(item, { locked: open, mend }),
     open ? h('div', { class: 'feedback' },
+      mend?.again() ?? null,
       item.number <= 52
         ? item.blanks.map((blank, i) => h('div', i ? {} : ANSWER_SPOT, h('p', {}, h('span', { class: 'mark', lang: 'ko' }, blank.mark), ' ', h('span', { class: 'tag ink' }, T('writing.model')), ' ', h('span', { lang: 'ko' }, blank.model)), h('p', { class: 'fine', lang: 'ko' }, blank.accept)))
         : [h('h3', ANSWER_SPOT, T('writing.model')), h('p', { class: 'essay', lang: 'ko' }, item.model),

@@ -172,6 +172,10 @@ export const COPY = Object.freeze({
   'mend.rest': { ko: '나머지는 아래처럼 고치면 돼요', en: 'You can fix the rest as shown below', mn: 'Үлдсэнийг нь доорх байдлаар засаарай' },
   'mend.all': { ko: '나머지 고치기', en: 'Fix the rest', mn: 'Үлдсэнийг засах' },
   'mend.list': { ko: '고친 말', en: 'What you fixed', mn: 'Зассан үгс' },
+  'mend.again': { ko: '직접 고친 문장만 내일부터 SYNK\u00a0LEVEL에서\u00a0물어봐요', en: 'Starting tomorrow, SYNK\u00a0LEVEL will quiz you only on sentences you fixed yourself', mn: 'Зөвхөн өөрөө зассан өгүүлбэрийг тань маргаашаас SYNK\u00a0LEVEL дээр асууна' },
+  'mend.level': { ko: 'SYNK LEVEL 열기', en: 'Open SYNK LEVEL', mn: 'SYNK LEVEL нээх' },
+  'mend.unask': { ko: '묻지 않기', en: 'Don’t quiz me', mn: 'Бүү асуу' },
+  'mend.unasked': { ko: '네, 고친 문장은 다시 묻지 않을게요', en: 'OK, we won’t quiz you on the sentences you\u00a0fixed', mn: 'За, зассан өгүүлбэрийг тань асуухгүй' },
   'mend.model': { ko: '모범 답 보기', en: 'See the model answer', mn: 'Жишиг хариултыг харах' },
   'mend.open': { ko: '찾아 고치기', en: 'Find and fix', mn: 'Олж засах' },
 

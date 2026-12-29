@@ -115,7 +115,7 @@ img, svg, canvas { display: block; max-width: 100%; }
 /* 다른 SYNK 앱에서 알려 주신 것으로 골라 둔 까닭과 되돌리기, 함께 쓰기를 켜고 끄는 줄 */
 .because { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font-size: 14px; line-height: 1.5; color: var(--k); }
 .because button { min-height: 44px; font-weight: 700; color: var(--k); }
-.because button:hover { opacity: .6; }
+.because button:hover, .because a:hover { opacity: .6; }
 .doors + .because { margin-top: 8px; }
 .entry .starts { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .entry .starts .mode { display: grid; gap: 8px; }
@@ -427,6 +427,11 @@ details[open] summary::before { content: "− "; }
 .turns { margin-top: 8px; }
 .turns li { display: grid; gap: 2px; padding: 10px 0 12px; border-top: 1px solid var(--line); }
 .mended .turns + b { margin-top: 12px; }
+/* 직접 고친 문장을 SYNK LEVEL이 다시 묻는다는 한 줄 */
+.again { min-height: var(--tall, 0px); padding: 0 0 8px; border-bottom: 1px solid var(--line); outline: none; }
+.feedback > .again { font-size: 14px; line-height: 1.5; color: var(--k); }
+.mended > .again + b { margin-top: 12px; }
+.again a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--k); text-decoration: none; }
 .mend-door { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 4px 0 6px; }
 .mend-door b { font-size: 15.5px; font-weight: 700; }
 .mend-door, .mended { scroll-margin-top: calc(var(--strip) + 20px); }

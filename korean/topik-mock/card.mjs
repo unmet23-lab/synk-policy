@@ -3,7 +3,7 @@
 // 배치(layoutCard · layoutOg)는 글자 폭을 재는 함수만 받아 칠할 목록을 돌려주는 순수 함수라서 시험에서 세 말의 넘침을 잰다.
 // 칠하기(drawCard · drawOg)는 글꼴과 로고를 다 받은 뒤에 캔버스 2D로만 그린다(CSP: 인라인 style · 바깥 주소 없음).
 // 글꼴 값 { family, weight, size, spacing }의 spacing은 자간(글자 크기에 곱하는 비율)이다. 재는 쪽과 칠하는 쪽이 같은 값을 쓴다.
-import { t } from './copy.mjs?v=9f46f7400f10';
+import { t } from './copy.mjs?v=9a2c273ffacb';
 
 export const CARD = { width: 1080, height: 1350 };
 export const OG = { width: 1200, height: 630 };
