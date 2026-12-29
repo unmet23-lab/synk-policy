@@ -16,12 +16,20 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="world-skin.css">
 <script src="./atlas-learning.js?v=97f91020666e"></script>
-<script type="module" src="./app.js?v=be6884fd9acd"></script>
+<script type="module" src="./app.js?v=7cd19ec14caa"></script>
 <script type="module" src="/social-conversion.js?v=07c3d1bb5c11"></script>
 <script src="/assets/launch-notice.js" defer></script>
 </head>
 <body>
 <p id="sr-live" class="sr" aria-live="polite"></p>
+<!-- 놀이 칸의 이름. 칸에 aria-label로 적으면 크롬 번역이 그 안에 나중에 뜨는 안내와 풀이를 번역하지 않는다 -->
+<span id="levels-name" hidden>박자 난이도</span>
+<span id="ready-name" hidden>노래 전 듣기 준비</span>
+<span id="arena-name" hidden>두 줄의 노트가 크림색 판정선으로 다가와요. 선에 닿을 때 아래 O 단추(F 키)나 X 단추(J 키)를 눌러요.</span>
+<span id="practice-name" hidden>듣기 보충 연습</span>
+<span id="pads-name" hidden>O·X 단추</span>
+<span id="pad-0-name" hidden>O, 맞아요 (F 키)</span>
+<span id="pad-1-name" hidden>X, 아니에요 (J 키)</span>
 
 <!-- 입구 -->
 <main id="lobby" class="screen lobby">
@@ -53,7 +61,7 @@
       <div class="songs" id="track-grid" role="group" aria-label="곡 고르기"></div>
       <p id="recommendation-reason" class="reason"></p>
       <button id="start-button" class="felt-cta coral" type="button"><span>무대 열기</span><i class="disc" aria-hidden="true"></i></button>
-      <div class="levels" role="group" aria-label="박자 난이도">
+      <div class="levels" role="group" aria-labelledby="levels-name">
         <span class="levels-label">박자</span>
         <button class="chip-btn" type="button" data-level="easy" aria-pressed="true">편하게</button>
         <button class="chip-btn" type="button" data-level="normal" aria-pressed="false">리드미컬</button>
@@ -64,7 +72,7 @@
         <span class="fine">이어폰을 쓰면 더 잘 들려요.</span>
       </div>
       <p class="synk-collection-line"><span data-collection-balance>코인을 불러오고 있어요.</span><a data-collection-garage href="/try/racing/?garage=1">공통 차고 →</a></p>
-      <section id="supplemental-ready" class="recall supplemental" aria-label="노래 전 듣기 준비"></section>
+      <section id="supplemental-ready" class="recall supplemental" aria-labelledby="ready-name"></section>
     </article>
     <section class="paper how" aria-labelledby="how-title">
       <span class="tag" id="how-title">하는 방법</span>
@@ -97,7 +105,7 @@
     <span class="song-line" aria-hidden="true"><i id="song-fill"></i></span>
   </header>
 
-  <section class="arena" id="arena" aria-label="두 줄의 노트가 크림색 판정선으로 다가와요. 선에 닿을 때 아래 O 단추(F 키)나 X 단추(J 키)를 눌러요.">
+  <section class="arena" id="arena" aria-labelledby="arena-name">
     <canvas id="stage" class="stage" aria-hidden="true"></canvas>
     <p class="now paper" id="now"><b id="now-title">초록</b><span id="now-meta">편하게</span><span class="now-time" id="now-time">0:00</span></p>
     <section class="qcard paper" id="phrase-card" hidden aria-live="polite">
@@ -106,7 +114,7 @@
         <span class="q-ear" aria-hidden="true"><i></i><i></i><i></i></span>
         <button id="q-text-btn" class="chip-btn q-text" type="button">글로 보기</button>
       </div>
-      <p class="q-say" id="q-say" hidden></p>
+      <p class="q-say" id="q-say" translate="no" hidden></p>
       <p class="q-ask" id="q-ask">잘 들어 보세요</p>
       <p class="q-hint" id="q-hint">끝까지 들은 뒤에 답해요</p>
     </section>
@@ -115,9 +123,9 @@
     <p class="pop" id="pop-0" hidden aria-hidden="true"></p>
     <p class="pop" id="pop-1" hidden aria-hidden="true"></p>
     <img class="stage-mongle diecut" id="stage-mongle" src="kit/brand/mongle-smile.webp" alt="">
-    <div class="pads" id="lane-controls" role="group" aria-label="O·X 단추">
-      <button class="pad o" id="pad-0" data-lane="0" type="button" aria-label="O, 맞아요 (F 키)"><b class="glyph">O</b><span class="say" id="answer-0">맞아요</span><kbd>F</kbd></button>
-      <button class="pad x" id="pad-1" data-lane="1" type="button" aria-label="X, 아니에요 (J 키)"><b class="glyph">X</b><span class="say" id="answer-1">아니에요</span><kbd>J</kbd></button>
+    <div class="pads" id="lane-controls" role="group" aria-labelledby="pads-name">
+      <button class="pad o" id="pad-0" data-lane="0" type="button" aria-labelledby="pad-0-name"><b class="glyph">O</b><span class="say" id="answer-0">맞아요</span><kbd>F</kbd></button>
+      <button class="pad x" id="pad-1" data-lane="1" type="button" aria-labelledby="pad-1-name"><b class="glyph">X</b><span class="say" id="answer-1">아니에요</span><kbd>J</kbd></button>
     </div>
   </section>
 </main>
@@ -154,7 +162,7 @@
       <span class="tag">듣기 기록</span>
       <ul id="r-skills"></ul>
       <p class="fine" id="result-learning-note"></p>
-      <section id="supplemental-practice" class="recall supplemental" aria-label="듣기 보충 연습"></section>
+      <section id="supplemental-practice" class="recall supplemental" aria-labelledby="practice-name"></section>
       <p class="fine" id="result-timing" hidden></p>
       <section class="recall" aria-labelledby="recall-title">
         <h3 id="recall-title">새 문장도 알아들을까요?</h3>
@@ -162,7 +170,7 @@
         <div id="recall-content" hidden>
           <p class="recall-q" id="recall-question">먼저 들어요</p>
           <div class="recall-options" id="recall-options"></div>
-          <p class="recall-sentence" id="recall-sentence"></p>
+          <p class="recall-sentence" id="recall-sentence" translate="no"></p>
           <p class="recall-feedback" id="recall-feedback" role="status"></p>
         </div>
         <button id="recall-button" class="chip-btn" type="button">다른 문장 듣기</button>

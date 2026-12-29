@@ -8,9 +8,10 @@ import { TRACKS, LEVELS, RoundState } from './core.mjs';
 import { MusicPlayer } from './audio.mjs?v=a25f845c19bb';
 import { Stage } from './stage.mjs';
 import { josa } from './kit/josa.mjs';
+import { ko, putReason } from './kit/ko.mjs';
 import { rhythmItem, FLOW_RHYTHM, timingObservation, timingSummary, assignmentTracks, assignmentTrack, rhythmTargetLabel, nextTrackLine, RHYTHM_CANDIDATES, missedRhythm, returnLine } from './personalization.mjs';
 import {rhythmSupport} from '../brand-opening/game-tutor-support.mjs';
-import {createSupplementalPanel} from './supplemental-player.mjs?v=atlas-53';
+import {createSupplementalPanel} from './supplemental-player.mjs?v=0ab386054fd1';
 
 let gameTutor=null;
 const tutorEvent=(kind,detail)=>gameTutor?.emit(kind,detail);
@@ -26,7 +27,7 @@ const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* 이 페이지에서만 */ } },
 };
-function announce(text) { const n = $('sr-live'); n.textContent = ''; setTimeout(() => { n.textContent = text; }, 30); }
+function announce(text) { const n = $('sr-live'); n.textContent = ''; setTimeout(() => { if (typeof text === 'string') n.textContent = text; else n.replaceChildren(text); }, 30); }
 // ── WORLD 안(2026-10-14 3차): world-host.js가 붙인 data-host=world일 때만 쓰는 무대·문구·소리·박자 맞추기·결과 한 장.
 // LAB 단독 화면은 이 분기를 하나도 타지 않는다(r2/games/standalone-proof.cjs로 계산 스타일·DOM·캔버스 픽셀 차이 0 확인).
 const WORLD = globalThis.document?.documentElement?.dataset?.host === 'world';
@@ -236,8 +237,8 @@ function renderNextRecommendation(select) {
   for (const x of $('track-grid').children) x.classList.toggle('rec', !!candidate && Number(x.dataset.track) === candidate.trackId);
   if (candidate && select) selectTrack(candidate.trackId);
   const mine = trackChosen && candidate && state.track !== candidate.trackId ? TRACKS[state.track].title : null;
-  $('recommendation-reason').textContent = !candidate ? picked?.held || ''
-    : `${mine === null ? '' : `직접 고른 ‘${mine}’${josa(mine, '으로', '로')} 시작해요. 추천 곡은 ‘${candidate.label}’${josa(candidate.label, '이에요', '예요')}. `}${picked.line || ''}`.trim();
+  putReason($('recommendation-reason'), !candidate ? picked?.held || ''
+    : `${mine === null ? '' : `직접 고른 ‘${mine}’${josa(mine, '으로', '로')} 시작해요. 추천 곡은 ‘${candidate.label}’${josa(candidate.label, '이에요', '예요')}. `}${picked.line || ''}`.trim());
   $('learning-scope').textContent = learningScopeText(); paintResetNotice();
   $('reset-learning').hidden = noReset();
   return { candidate, reason: candidate ? picked.line || null : null, held: picked?.held || null };
@@ -277,10 +278,10 @@ function show(name) {
   if (name === 'game') stage.resize();
   worldPlay?.screen(name);
 }
-function toast(message) { clearTimeout(toastTimer); $('toast').textContent = message; $('toast').hidden = false; toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4200); }
-// 곡 준비 실패 안내만 다음 시작에서 거둔다. 남겨 두면 곡이 시작된 뒤에도 O/X를 가린다. 그사이 다른 안내로 바뀌었으면 그대로 둔다.
-let startFailureToast = '';
-function clearStartFailureToast() { if (!startFailureToast || $('toast').textContent !== startFailureToast) return; clearTimeout(toastTimer); $('toast').hidden = true; startFailureToast = ''; }
+function toast(message) { clearTimeout(toastTimer); toasted = message; $('toast').textContent = message; $('toast').hidden = false; toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4200); }
+// 곡 준비 실패 안내만 다음 시작에서 거둔다. 남겨 두면 곡이 시작된 뒤에도 O/X를 가린다. 그사이 다른 안내로 바뀌었으면 그대로 둔다(번역된 쪽에서는 화면 글이 달라져 마지막에 띄운 글로 견준다).
+let startFailureToast = '', toasted = '';
+function clearStartFailureToast() { if (!startFailureToast || toasted !== startFailureToast) return; clearTimeout(toastTimer); $('toast').hidden = true; startFailureToast = ''; }
 function tip(text) { $('tip').hidden = !text; if (text) $('tip').textContent = text; }
 
 /* ── 한 곡 ── */
@@ -458,7 +459,7 @@ $('q-text-btn').addEventListener('click', () => {
   if (!q || q.state !== 'pending' || state.paused) return;
   if (!q.texted) { q.texted = true; if (q.presentationId) learn((c) => c.help(q.presentationId, 'text')); }
   showText(q);
-  announce(`${q.prompt} ${q.question}`);
+  announce(ko(`${q.prompt} ${q.question}`));
 });
 
 function eventEffect(event) {
@@ -635,9 +636,9 @@ function finish() {
 
 function paintNextReason() {
   const next = renderRecommendation();
-  $('r-next-reason').textContent = next.candidate
+  putReason($('r-next-reason'), next.candidate
     ? nextTrackLine(next.candidate.label, next.reason)
-    : next.held || '다음에는 다른 곡이나 박자 난이도로 들어 봐요.';
+    : next.held || '다음에는 다른 곡이나 박자 난이도로 들어 봐요.');
 }
 
 function renderLog(r) {
@@ -649,8 +650,8 @@ function renderLog(r) {
     li.className = ok ? 'ok' : 'ko';
     const chose = q.response === null ? '답하지 않았어요' : `고른 답 ${q.options[q.response]}`;
     li.innerHTML = `<span class="mark ${ok ? 'ok' : 'again'}" aria-label="${ok ? '맞음' : '다시 볼 문장'}">${ok ? '' : i + 1}</span>`
-      + `<span class="body"><span class="line">“${esc(q.prompt)}”</span><span class="sent">${esc(q.question)} <b>정답 ${esc(q.answer)}</b></span>`
-      + `<small>${esc(q.category)} · ${esc(chose)}${q.texted ? ' · 글로 봄' : ''}</small><span class="why">${esc(q.explanation)}</span></span>`
+      + `<span class="body"><span class="line" translate="no">“${esc(q.prompt)}”</span><span class="sent"><span translate="no">${esc(q.question)}</span> <b>정답 ${esc(q.answer)}</b></span>`
+      + `<small>${q.prompt.includes(q.category) ? `<span translate="no">${esc(q.category)}</span>` : esc(q.category)} · ${esc(chose)}${q.texted ? ' · 글로 봄' : ''}</small><span class="why">${esc(q.explanation)}</span></span>`
       + `<button class="chip-btn say-again" type="button" aria-label="${esc(`${i + 1}번 문장 다시 듣기`)}">다시 듣기</button>`;
     li.querySelector('.say-again').addEventListener('click', () => playReview(q.voice));
     list.append(li);
@@ -731,7 +732,7 @@ async function recall() {
       if (presentationId) source.recallLearning = record((c) => c.answer(presentationId, { correct: option === q.answer, assessable: true }));
       b.classList.add('chosen');
       options.children[q.answer === 'O' ? 0 : 1].classList.add('right');   // 맞는 답에 펠트 체크(틀린 답에 X 표시 없음)
-      $('recall-sentence').textContent = `“${q.prompt}”`; $('recall-question').textContent = q.question;
+      $('recall-sentence').textContent = `“${q.prompt}”`; $('recall-question').replaceChildren(ko(q.question));
       $('recall-feedback').textContent = option === q.answer ? '잘 들었어요.' : `이 문장의 답은 ${q.answer}예요.`;
       const correct=option===q.answer;
       tutorEvent(correct?'success':'retry',{answer:true,support:rhythmSupport({quality:1,correct,q:{...q,id:source.id+'-recall',category:source.category,explanation:`들은 말은 ‘${q.prompt}’예요. 질문과 다시 비교해 보세요.`,options:['O','X'],response:option==='O'?0:1,delivered:'completed'}})});
@@ -780,10 +781,11 @@ const WORLD_COPY = [
   ['.log>.tag', '오늘 들은 문장'],
   ['#replay-button>span', '한 곡 더'],
   ['#recall-title', '새 문장으로 한 번 더'],
+  ['#arena-name', '두 줄의 노트가 흰 판정선으로 다가와요. 선에 닿을 때 아래 O 단추(F 키)나 X 단추(J 키)를 눌러요.'],
 ];
 function setupWorld() {
   for (const [sel, text] of WORLD_COPY) { const n = document.querySelector(sel); if (n) n.textContent = text; }
-  $('arena').setAttribute('aria-label', '두 줄의 노트가 흰 판정선으로 다가와요. 선에 닿을 때 아래 O 단추(F 키)나 X 단추(J 키)를 눌러요.');
+
   $('lane-controls').dataset.sound = 'none';   // O·X 단추는 박자 소리가 맡는다 — 단추 탭 소리는 겹치지 않게 뺀다
   const gain = document.querySelector('.res-hero .synk-collection-line');   // 얻은 것(공통 코인)은 목록 아래 한 줄로
   if (gain) { gain.classList.add('w-gain'); document.querySelector('.res-grid .log').after(gain); }

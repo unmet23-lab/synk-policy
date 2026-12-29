@@ -48,7 +48,7 @@ export function optionHtml(kind, o, i, line) {
 }
 
 export function createPickPanel({ root }) {
-  root.innerHTML = '<div class="pk-head"><p class="pk-q"><span class="pk-ask"></span><span class="pk-hint"></span></p></div><div class="pk-opts" aria-hidden="true"></div>';
+  root.innerHTML = '<div class="pk-head"><p class="pk-q"><span class="pk-ask"></span><span class="pk-hint"></span></p></div><div class="pk-opts" translate="no" aria-hidden="true"></div>';
   const opts = root.querySelector('.pk-opts');
   let on = false, picked = -1, hideTimer = 0;
   return {

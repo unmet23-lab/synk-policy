@@ -102,8 +102,8 @@ function paintBoard(entering = false) {
   const round = roundOf(S.roundId), box = $('#board');
   if (!box) return;
   const ask = currentAsk(S), scrolled = box.scrollTop;
-  box.innerHTML = `${ui.hint ? `<div class="first-hint">${esc(t('hint.first'))}</div>` : ''}<div class="notices">${round.notices.map((n) => noticeHtml(round, n, ask?.focus, entering)).join('')}</div>
-    <div class="scraps" aria-hidden="true">${round.scraps.map((s) => `<div class="scrap">${s.sub ? `<b>${esc(s.text)}</b>${esc(s.sub)}` : esc(s.text)}${s.fringe ? '<div class="fr"><i></i><i></i><i></i><i></i><i></i></div>' : ''}</div>`).join('')}</div>`;
+  box.innerHTML = `${ui.hint ? `<div class="first-hint">${esc(t('hint.first'))}</div>` : ''}<div class="notices" translate="no">${round.notices.map((n) => noticeHtml(round, n, ask?.focus, entering)).join('')}</div>
+    <div class="scraps" translate="no" aria-hidden="true">${round.scraps.map((s) => `<div class="scrap">${s.sub ? `<b>${esc(s.text)}</b>${esc(s.sub)}` : esc(s.text)}${s.fringe ? '<div class="fr"><i></i><i></i><i></i><i></i><i></i></div>' : ''}</div>`).join('')}</div>`;
   box.scrollTop = scrolled;
   ui.memoNew = null; ui.sweep = []; ui.drop = false;
 }
@@ -121,11 +121,11 @@ function clueHtml() {
   const line = esc(text).replace(/\[\[([^\]]+)\]\]/g, (_, m) => `<b>${esc(m)}</b>`);
   const solved = S.got.includes(w) || !!save.words[w];
   const choices = solved ? [] : (ui.memoChoices[w] ||= memoChoices(w, rng));
-  const guess = solved ? '' : `<div class="row" role="group" aria-label="${esc(t('clue.guess'))}"><span class="lab">${esc(t('clue.guess'))}</span>${choices.map((c) => `<button class="chip pen ${S.memo[w] === c ? 'on' : ''}" data-memo="${esc(c)}" aria-pressed="${S.memo[w] === c}">${esc(c)}</button>`).join('')}</div>`;
+  const guess = solved ? '' : `<div class="row" role="group" aria-label="${esc(t('clue.guess'))}"><span class="lab">${esc(t('clue.guess'))}</span>${choices.map((c) => `<button class="chip pen ${S.memo[w] === c ? 'on' : ''}" data-memo="${esc(c)}" translate="no" aria-pressed="${S.memo[w] === c}">${esc(c)}</button>`).join('')}</div>`;
   const more = ui.clueIdx < d.clues.length - 1 ? `<button class="chip ghost" data-more>${esc(t('clue.more'))}</button>` : (S.helped[w] || solved ? '' : `<button class="chip ghost" data-easy>${esc(t('clue.easy'))}</button>`);
-  const easy = S.helped[w] || solved ? `<p class="easy">${esc(w)} = ${esc(d.easy)}</p>` : '';
-  return `<section class="clue" tabindex="-1" aria-label="${esc(t('clue.head'))}"><div class="h">${esc(t('clue.head'))} · <b>${esc(w)}</b><button data-clue-x>${esc(t('clue.close'))}</button></div>
-    <div class="card"><svg viewBox="0 0 70 50" fill="none" aria-hidden="true">${PICS[d.pic] || ''}</svg><p>${line}</p></div>${easy}${guess}${more ? `<div class="row">${more}</div>` : ''}</section>`;
+  const easy = S.helped[w] || solved ? `<p class="easy"><span translate="no">${esc(w)}</span> = ${esc(d.easy)}</p>` : '';
+  return `<section class="clue" tabindex="-1" aria-label="${esc(t('clue.head'))}"><div class="h">${esc(t('clue.head'))} · <b translate="no">${esc(w)}</b><button data-clue-x>${esc(t('clue.close'))}</button></div>
+    <div class="card"><svg viewBox="0 0 70 50" fill="none" aria-hidden="true">${PICS[d.pic] || ''}</svg><p translate="no">${line}</p></div>${easy}${guess}${more ? `<div class="row">${more}</div>` : ''}</section>`;
 }
 /** 단서 카드 글을 화면 읽기로도 읽어 주고 포커스를 카드로 옮긴다. */
 function enterClue() {
@@ -161,9 +161,9 @@ function paintDock({ noOptions = false, freshBubble = true } = {}) {
   if (!box) return;
   const lead = S.phase === 'ask' && S.slot === 0 && !S.after ? S.open : (S.after && !noOptions ? S.after : '');
   const body = noOptions ? esc(S.after || '') : `${lead ? `${esc(lead)}<br>` : ''}${esc(ask?.say || '')}`;
-  box.innerHTML = `${S.sent ? `<div class="mine"><span>${esc(S.sent)}</span></div>` : ''}
-    <div class="say"><img src="assets/taeo.webp" alt=""><div class="bb" style="${freshBubble ? '' : 'animation:none'}"><span class="who">${esc(t('who.taeo'))}</span>${body}</div></div>
-    ${noOptions || !ask ? '' : `<div class="opts">${ask.opts.map((o, i) => `<button class="opt" data-reply="${i}">${esc(o.t)}</button>`).join('')}</div>`}`;
+  box.innerHTML = `${S.sent ? `<div class="mine" translate="no"><span>${esc(S.sent)}</span></div>` : ''}
+    <div class="say"><img src="assets/taeo.webp" alt=""><div class="bb" translate="no" style="${freshBubble ? '' : 'animation:none'}"><span class="who">${esc(t('who.taeo'))}</span>${body}</div></div>
+    ${noOptions || !ask ? '' : `<div class="opts" translate="no">${ask.opts.map((o, i) => `<button class="opt" data-reply="${i}">${esc(o.t)}</button>`).join('')}</div>`}`;
   say(ask && !noOptions ? `${lead} ${ask.say}`.trim() : S.after || '');
 }
 function paintGame() {
@@ -175,10 +175,12 @@ function paintGame() {
   </section><div id="over"></div>${panelHtml()}`;
   paintTop(); paintBoard(true); paintDock(); paintClue(); syncModal();
 }
+/** 장면 줄에서 사람들이 한 말(「…」)만 한국어로 남긴다 */
+const quoted = (s) => esc(s).replace(/「[^」]*」[가-힣]*/g, '<span translate="no">$&</span>');
 function sceneHtml(o, { repeat = false, ending = false } = {}) {
   return `<div class="scene ${repeat ? 'again' : ''}" data-scene-x role="button" tabindex="0" aria-label="${esc(o.title)}. ${esc(o.line)}">
     <img src="${photo(o.pic)}" alt=""><div class="veil"></div>
-    <div class="tx"><h2>${esc(o.title)}</h2><p>${esc(o.line)}</p><div class="again-tx">${esc(t(ending ? 'scene.close' : 'scene.again'))}</div></div></div>`;
+    <div class="tx"><h2>${quoted(o.title)}</h2><p>${quoted(o.line)}</p><div class="again-tx">${esc(t(ending ? 'scene.close' : 'scene.again'))}</div></div></div>`;
 }
 function showScene(o, opts) {
   const over = $('#over');
@@ -208,8 +210,8 @@ function paintEnd() {
   const tiles = otherScenes(S);   // 정정 쪽지 장면까지 다 보인다 — 앨범에 들어오는 길은 여기뿐이다
   const next = nextRoundId(save, S.roundId);
   app.innerHTML = `<section class="end ${endShown ? '' : 'first'}" id="end" tabindex="-1"><div class="hero"><img src="${photo(round.hero)}" alt=""></div><div class="body">
-      <div><h2>${esc(p.win)}</h2><p class="react">${esc(p.react)} 「근데 ‘${esc(ask)}’${/[가-힣]/.test(ask) && (ask.charCodeAt(ask.length - 1) - 0xac00) % 28 ? '이' : '가'} 무슨 말이었어요?」</p></div>
-      <div><h3>${esc(t('end.words'))}</h3><div class="words">${S.got.map((w, i) => `<div class="wd" style="animation-delay:${200 + i * 160}ms"><b>${esc(w)}</b><span>${esc(WORDS[w].easy)}</span></div>`).join('')}</div></div>
+      <div><h2>${esc(p.win)}</h2><p class="react" translate="no">${esc(p.react)} 「근데 ‘${esc(ask)}’${/[가-힣]/.test(ask) && (ask.charCodeAt(ask.length - 1) - 0xac00) % 28 ? '이' : '가'} 무슨 말이었어요?」</p></div>
+      <div><h3>${esc(t('end.words'))}</h3><div class="words">${S.got.map((w, i) => `<div class="wd" style="animation-delay:${200 + i * 160}ms"><b translate="no">${esc(w)}</b><span>${esc(WORDS[w].easy)}</span></div>`).join('')}</div></div>
       <div><h3>${esc(t('end.other'))}</h3><div class="tiles">${tiles.map((o) => { const seen = !!save.album[o.title]; return `<button class="tile ${seen ? 'seen' : ''}" data-peek="${esc(o.title)}" aria-label="${esc(seen ? o.title : t('end.peek'))}"><img src="${photo(o.pic)}" alt=""><span>${esc(seen ? o.title : t('end.peek'))}</span></button>`; }).join('')}</div></div>
       <div class="row-end"><button data-replay>${esc(t('end.again'))}</button><button class="p" data-next="${next}">${esc(t('end.next'))}</button></div>
     </div></section><div id="over">${peek ? sceneHtml(peek, { ending: true }) : ''}</div>${panelHtml()}`;
@@ -233,7 +235,7 @@ function panelHtml() {
   if (panel === 'book') {
     // 저장은 판이 끝날 때 하지만, 맞힌 말은 그 자리에서 수첩으로 날아 들어가므로 판 도중에도 보여 준다.
     const words = Object.entries({ ...save.words, ...Object.fromEntries((S?.got || []).filter((w) => !save.words[w]).map((w) => [w, { round: S.roundId }])) });
-    body = words.length ? words.map(([w, m]) => `<div class="nb"><svg viewBox="0 0 70 50" fill="none" aria-hidden="true">${PICS[WORDS[w].pic] || ''}</svg><div><b>${esc(w)}</b><span>${esc(WORDS[w].easy)}</span><small>${esc(pick(roundOf(m.round).title))}</small></div></div>`).join('') : `<p class="empty">${esc(t('panel.bookEmpty'))}</p>`;
+    body = words.length ? words.map(([w, m]) => `<div class="nb"><svg viewBox="0 0 70 50" fill="none" aria-hidden="true">${PICS[WORDS[w].pic] || ''}</svg><div><b translate="no">${esc(w)}</b><span>${esc(WORDS[w].easy)}</span><small>${esc(pick(roundOf(m.round).title))}</small></div></div>`).join('') : `<p class="empty">${esc(t('panel.bookEmpty'))}</p>`;
   } else {
     const list = allAlbum();
     body = `<p class="empty">${esc(t('panel.albumHint'))}</p><div class="tiles">${list.map((o) => { const seen = !!save.album[o.title]; return seen ? `<button class="tile seen" data-album="${esc(o.title)}" aria-label="${esc(o.title)}"><img src="${photo(o.pic)}" alt="" loading="lazy"><span>${esc(o.title)}</span></button>` : `<div class="tile shut" aria-hidden="true"><img src="${photo(o.pic)}" alt="" loading="lazy"><span>${esc(pick(o.round.title))}</span></div>`; }).join('')}</div>`;
@@ -266,7 +268,7 @@ function flyWords(words) {
     const from = document.querySelector(`[data-w="${CSS.escape(w)}"]`)?.getBoundingClientRect();
     if (!from) return;
     const chip = document.createElement('span');
-    chip.className = 'fly'; chip.textContent = w; chip.setAttribute('aria-hidden', 'true');
+    chip.className = 'fly'; chip.textContent = w; chip.setAttribute('aria-hidden', 'true'); chip.setAttribute('translate', 'no');
     document.body.append(chip);
     const a = chip.animate([
       { transform: `translate(${from.left}px,${from.top - 4}px) scale(1)`, opacity: 1 },

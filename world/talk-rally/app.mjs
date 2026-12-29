@@ -11,6 +11,7 @@ import * as sound from './audio.mjs';
 import { swingPower } from './sfx.mjs';
 import { createStage, LANES, WALL_SRC } from './stage.mjs';
 import { fitText, preloadImages } from './kit/lab.mjs';
+import { ko, koIn, named, putReason } from './kit/ko.mjs';
 import { DAILY_KEY, seoulDate, dailyRound, dailyOptions, emptyRecords, normalizeRecords, recordDaily, dailyStatus, recentDays } from './daily.mjs';
 import { NARRATION, NARRATION_LINES, resultLine } from './narration.mjs';
 import { createGearPanel, DEFAULT_GEAR } from './gear.mjs';
@@ -31,7 +32,7 @@ const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reduced = () => (worldPlay ? !worldPlay.motionOn() : window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);   // WORLD: 앱 설정 「움직임 줄이기」까지 본다
-const announce = (text) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.textContent = text; }); };
+const announce = (...parts) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 const buzz = (ms) => { try { if (sound.isOn() && navigator.vibrate) navigator.vibrate(ms); } catch { /* 진동 없는 기기 */ } };
 const punch = (node) => { if (!node) return; node.classList.remove('punch'); void node.offsetWidth; node.classList.add('punch'); };
 const QA = new URLSearchParams(location.search).has('qa');
@@ -125,7 +126,7 @@ function followFlow(cur, lane) {
   const out = atlas(() => { const seen = rallyObservation({ choice: cur.options[lane], answer: cur.item.answer, used, assisted: !!(cur.replayed || cur.texted) });
     return rally ? rally.observe(state.flow, cur.ex?.pid, seen) : state.flow.observe(seen); });
   cur.serveAt = 0;
-  if (out?.line) { tip(out.line.text); const run = state.run; setTimeout(() => { if (live(run) && $('#tip').textContent === out.line.text) tip(null); }, 2200); }
+  if (out?.line) tipFor(2200, out.line.text);
 }
 let stage = null;
 // 꾸미기: 공통 코인으로 산 라켓·공의 색(gear.mjs). 무대가 아직 없으면 만들 때 입힌다
@@ -166,14 +167,16 @@ function paintStorageNote() {
 }
 /** 옛 길의 추천 순서 — 처음 판은 없다(쉬운 말부터). */
 function rankNow() { return progress.plays === 0 ? null : atlas((c) => rankItems(c, ITEMS, { audioAvailable: sound.isOn() })); }
+// 까닭 줄이 부르는 배우는 말. ‘다음 판 시작’ 같은 단추 이름은 여기에 없어 번역된다.
+const HEARD = ['‘네’', '‘아니요’', '‘어디·언제·왜’'];
 /** 입구의 추천·저장 안내만 그린다. 판·소리·3D 무대·화면 전환·포커스는 건드리지 않아 저장 상태가 바뀔 때 다시 불러도 된다. */
 function paintLobbyPlan() {
   // 새 길: 판을 미리 짜지 않는다(공마다 고른다). 처음 판은 쉬운 말만 후보라 그 한 줄만 쓰고, 그 밖에는 이유를 지어내지 않는다.
   if (rally) { const first = progress.plays === 0; $('#l-reason').hidden = !first; $('#l-reason').textContent = first ? '처음이니까 쉬운 말부터 해요. 첫 공은 연습이에요.' : ''; paintStorageNote(); return; }
   state.ranked = rankNow();
   const plan = atlas((c) => missedPractice(c, { audioAvailable: sound.isOn() }));
-  $('#l-reason').textContent = plan ? `${plan.why} ${plan.next}` + (progress.practiced ? '' : ' 연습 공을 마치면 바로 나와요.') : progress.plays === 0 ? '처음이니까 쉬운 말부터 해요. 첫 공은 연습이에요.'
-    : state.ranked?.reason ? `${state.ranked.reason} 그 말들을 먼저 넣었어요.` : '새 말을 섞어 한 판을 만들어요.';
+  putReason($('#l-reason'), plan ? `${plan.why} ${plan.next}` + (progress.practiced ? '' : ' 연습 공을 마치면 바로 나와요.') : progress.plays === 0 ? '처음이니까 쉬운 말부터 해요. 첫 공은 연습이에요.'
+    : state.ranked?.reason ? `${state.ranked.reason} 그 말들을 먼저 넣었어요.` : '새 말을 섞어 한 판을 만들어요.', ...HEARD);
   paintStorageNote();
 }
 function renderLobby() {
@@ -271,7 +274,7 @@ async function startRound(mode = 'normal') {
     tip(null);
   }
   if (!progress.practiced) { state.practice = true; tip('연습이에요! 공은 고를 때까지 기다려 줘요. 빛나는 카드를 위로 쓸어 올리거나 눌러 보세요.'); }
-  else if (opening) { tip(opening); setTimeout(() => { if (live(run) && $('#tip').textContent === opening) tip(null); }, 2600); }
+  else if (opening) tipFor(2600, opening);
   after(opening && !state.practice ? 1200 : 500, () => nextItem());
 }
 
@@ -339,8 +342,8 @@ function nextItem({ rallied = false } = {}) {
   stage.setLane(null); stage.setFace('talk');
   // 새 길: 다시 만나는 말이면 엔진의 이유 한 줄(「방금 놓친 「…」, 다른 문제로 한 번 더 만나요.」)을 공 앞에 잠깐 보인다
   const why = state.practice ? null : state.plan?.line(state.index);
-  if (why) { tip(why, { silent: true }); const run = state.run; setTimeout(() => { if (live(run) && $('#tip').textContent === why) tip(null); }, 2600); }
-  announce(`${why ? `${why} ` : ''}${state.practice ? '연습. ' : `${state.index + 1}번째 공. `}${WORLD ? `${WHO_FULL}가` : '몽글이'} 말해요. 대답: ${cur.options.map((w, i) => `${i + 1} ${w}`).join(', ')}`);
+  if (why) tipFor(2600, why, { silent: true });
+  announce(...koIn(why ? `${why} ` : '', ...named(why || '')), `${state.practice ? '연습. ' : `${state.index + 1}번째 공. `}${WORLD ? `${WHO_FULL}가` : '몽글이'} 말해요. 대답: `, ko(cur.options.map((w, i) => `${i + 1} ${w}`).join(', ')));
   speakCur(cur);
 }
 
@@ -348,17 +351,17 @@ function nextItem({ rallied = false } = {}) {
 function speakCur(cur) {
   const run = state.run;
   $('#speech').hidden = false;
-  if (!sound.isOn()) { cur.ex?.help('text'); cur.texted = true; tip(`${WHO}: “${cur.item.line}”`, { silent: false }); }
+  if (!sound.isOn()) { cur.ex?.help('text'); cur.texted = true; tip(ko(`${WHO}: “${cur.item.line}”`), { silent: false }); }
   cur.speech = sound.speak(cur.item, { onEnd: (heard) => {
     if (!live(run) || state.cur !== cur || cur.phase !== 'talk') return;
     $('#speech').hidden = true;
     // 소리가 도중에 끊겨 끝까지 못 들려줬으면(소리 장치 멈춤 등 — audio.mjs VOICE_GUARD) 말을 글로 보여 준다. 그 답은 도움으로 남는다
-    if (!heard && sound.isOn() && !cur.texted) { cur.ex?.help('text'); cur.texted = true; tip(`${WHO}: “${cur.item.line}”`); }
+    if (!heard && sound.isOn() && !cur.texted) { cur.ex?.help('text'); cur.texted = true; tip(ko(`${WHO}: “${cur.item.line}”`)); }
     cur.ex?.heard(heard);
     if (cur.rallied) heardRally(cur); else serve(cur);
   } });
   // 소리를 켰는데도 틀 수 없으면(브라우저가 소리를 막음 등) 말을 글로 보여 준다
-  if (sound.isOn() && !cur.speech.heard) { cur.ex?.help('text'); cur.texted = true; tip(`${WHO}: “${cur.item.line}”`); }
+  if (sound.isOn() && !cur.speech.heard) { cur.ex?.help('text'); cur.texted = true; tip(ko(`${WHO}: “${cur.item.line}”`)); }
   world?.talk(cur.speech.duration, { rallied: cur.rallied });   // WORLD: 말 걺 판 · 카드 들어옴 · 카메라 다가감
   if (cur.rallied && !cur.token) serveRally(cur);
 }
@@ -532,15 +535,15 @@ $('#wait-text').onclick = () => {
 function showExplain(cur, { chose = null } = {}) {
   $('#cards').hidden = true;
   const item = cur.item;
-  $('#x-kicker').textContent = `받아친 대답 ‘${chose}’`;
+  const kicker = document.createElement('span'); kicker.append('받아친 대답 ', ko(`‘${chose}’`)); $('#x-kicker').replaceChildren(kicker);   // 한 마디로 묶는다: WORLD 옷의 머리말은 조각마다 벌려 놓는 칸이다
   $('#x-line').textContent = `${WHO}: “${item.line}”`;
-  $('#x-answer').innerHTML = `알맞은 대답: <b>${esc(item.answer)}</b>`;
+  $('#x-answer').innerHTML = `알맞은 대답: <b translate="no">${esc(item.answer)}</b>`;
   $('#x-why').textContent = item.why;
   state.explained = item; $('#x-tools').hidden = !sound.isOn();
   $('#explain').hidden = false;
   $('#btn-next').querySelector('span').textContent = state.index + 1 >= roundSize() ? '결과 보기' : '다음 공';
   $('#btn-next').focus({ preventScroll: true });
-  announce(`${$('#x-kicker').textContent}. ${WHO}: ${item.line} 알맞은 대답: ${item.answer}. 왜? ${item.why}`);
+  announce('받아친 대답 ', ko(`‘${chose}’`), '. ', ko(`${WHO}: ${item.line}`), ' 알맞은 대답: ', ko(item.answer), `. 왜? ${item.why}`);
 }
 function hideExplain() { $('#explain').hidden = true; }
 $('#x-replay').onclick = () => { if (state.explained && !state.paused) playLine(state.explained); };
@@ -559,7 +562,20 @@ function popText(text, x, y, rally = 0, kind = '') {
   p.classList.remove('go'); void p.offsetWidth; p.classList.add('go');
   clearTimeout(popText.t); popText.t = setTimeout(() => { p.hidden = true; }, 900);
 }
-function tip(text, { silent = false } = {}) { $('#tip').hidden = !text; if (text) { $('#tip').textContent = text; if (!silent) announce(text); } }
+/** 안내 한 줄. 손님의 말이면 ko()로 묶어 준다. 복습 까닭이 부르는 말(「-아서」)은 여기서 묶는다. */
+let tipNo = 0;
+function tip(text, { silent = false } = {}) {
+  tipNo += 1;
+  $('#tip').hidden = !text; if (!text) return;
+  const parts = () => (typeof text === 'string' ? koIn(text, ...named(text)) : [text.cloneNode(true)]);
+  $('#tip').replaceChildren(...parts()); if (!silent) announce(...parts());
+}
+/** 잠깐만 보이는 안내. 그사이 다른 안내로 바뀌었는지는 번호로 안다: 번역된 쪽에서는 화면 글이 넣은 글과 달라 글로 견주면 끝까지 남는다. */
+function tipFor(ms, text, options) {
+  tip(text, options);
+  const run = state.run, no = tipNo;
+  setTimeout(() => { if (live(run) && tipNo === no) tip(null); }, ms);
+}
 
 /* ── 결과 ── */
 function finish() {
@@ -606,8 +622,8 @@ function finish() {
     const li = el('li', r.correct ? 'ok' : 'ko');
     const mark = r.correct ? '맞음' : '다시 볼 것';
     li.innerHTML = `<span class="mark" aria-label="${mark}">${r.correct ? '○' : '×'}</span>
-      <span class="body"><span class="line">${WHO}: “${esc(item.line)}”</span><span class="sent">→ <b>${esc(item.answer)}</b></span>
-      <small>${esc(KIND_LABEL[item.kind] || '')}${r.correct ? '' : ` · 고른 대답 ‘${esc(r.choice)}’`}${r.quick ? ' · 빠르게' : ''}${r.helped ? ' · 다시 듣기·글로 보기' : ''}</small></span>`
+      <span class="body"><span class="line" translate="no">${WHO}: “${esc(item.line)}”</span><span class="sent" translate="no">→ <b>${esc(item.answer)}</b></span>
+      <small>${esc(KIND_LABEL[item.kind] || '')}${r.correct ? '' : ` · 고른 대답 <span translate="no">‘${esc(r.choice)}’</span>`}${r.quick ? ' · 빠르게' : ''}${r.helped ? ' · 다시 듣기·글로 보기' : ''}</small></span>`
       + (sound.isOn() ? `<button class="chip-btn say-again" type="button" aria-label="${WHO}의 말 다시 듣기: ${esc(item.line)}">듣기</button>` : '');
     li.querySelector('.say-again')?.addEventListener('click', () => playLine(item));
     log.append(li);
@@ -615,12 +631,12 @@ function finish() {
   if (rally) {
     // 새 길의 판 끝: 이번 판의 답과, 엔진이 그 까닭으로 멈췄을 때만 그 한 줄(옛 여섯 상태 · 놓친 말 안내는 쓰지 않는다 — §23-6)
     renderRoundSkills();
-    $('#r-next-reason').textContent = ending || ''; $('#r-next-reason').hidden = !ending;
+    putReason($('#r-next-reason'), ending || ''); $('#r-next-reason').hidden = !ending;
   } else {
     const next = atlas((c) => rankItems(c, ITEMS, { audioAvailable: sound.isOn() }));
     state.ranked = next;
     renderSkills(next);
-    $('#r-next-reason').textContent = nextLineWithReturn(next);
+    putReason($('#r-next-reason'), nextLineWithReturn(next), ...HEARD);
   }
   $('#r-hub').hidden = !location.pathname.includes('/talk-rally/');
   show('results');
@@ -839,7 +855,7 @@ document.addEventListener('keydown', (e) => {
 function refreshStorageText() {
   paintResetNotice();
   if (!$('#lobby').hidden) paintLobbyPlan();
-  else if (!$('#results').hidden) { const next = atlas((c) => rankItems(c, ITEMS, { audioAvailable: sound.isOn() })); state.ranked = next; renderSkills(next); $('#r-next-reason').textContent = nextLineWithReturn(next); }
+  else if (!$('#results').hidden) { const next = atlas((c) => rankItems(c, ITEMS, { audioAvailable: sound.isOn() })); state.ranked = next; renderSkills(next); putReason($('#r-next-reason'), nextLineWithReturn(next), ...HEARD); }
 }
 let storagePaint = false;
 try {

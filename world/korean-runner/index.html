@@ -15,10 +15,13 @@
 <link rel="stylesheet" href="style.css?v=atlas-20261017">
 <link rel="stylesheet" href="world-skin.css?v=04e10951d179">
 <script src="./atlas-learning.js?v=97f91020666e"></script>
-<script type="module" src="./app.mjs?v=93489c4742aa"></script>
+<script type="module" src="./app.mjs?v=62721c00ec21"></script>
 </head>
 <body>
 <p id="sr-live" class="sr" aria-live="polite"></p>
+<!-- 놀이 칸의 이름. 칸에 aria-label로 적으면 크롬 번역이 그 안에 나중에 뜨는 안내와 풀이를 번역하지 않는다 -->
+<span id="arena-name" hidden>바람길: 세 칸 길을 달려요</span>
+<span id="moves-name" hidden>움직이기 단추</span>
 
 <!-- 입구 -->
 <main id="lobby" class="screen lobby">
@@ -37,7 +40,7 @@
     </div>
     <figure class="hero-art" aria-hidden="true">
       <canvas class="hero-road" id="hero-road"></canvas>
-      <div class="hero-say paper"><span class="tag">바람</span><b>울타리를 뛰어넘으세요!</b></div>
+      <div class="hero-say paper"><span class="tag">바람</span><b translate="no">울타리를 뛰어넘으세요!</b></div>
       <img class="hero-mongle diecut" src="kit/brand/mongle-cheer.webp" alt="">
     </figure>
   </section>
@@ -89,7 +92,7 @@
     <button id="pause-button" class="disc-btn" type="button" aria-label="잠깐 멈춤"><span aria-hidden="true">Ⅱ</span></button>
   </header>
 
-  <section class="arena run" id="arena" aria-label="바람길: 세 칸 길을 달려요">
+  <section class="arena run" id="arena" aria-labelledby="arena-name">
     <div class="stage" id="stage">
       <canvas id="world" class="world" aria-hidden="true"></canvas>
       <section class="say paper" id="say" hidden data-phase="listening">
@@ -106,7 +109,7 @@
       <p class="tip" id="tip" hidden></p>
       <p class="pop" id="pop" hidden aria-hidden="true"></p>
     </div>
-    <div class="moves" id="moves" role="group" aria-label="움직이기 단추">
+    <div class="moves" id="moves" role="group" aria-labelledby="moves-name">
       <button class="move" type="button" tabindex="-1" data-action="left" aria-label="왼쪽 길로 (← 키)"><i class="ico" aria-hidden="true"></i><span>왼쪽</span></button>
       <button class="move" type="button" tabindex="-1" data-action="jump" aria-label="점프 (↑ 키)"><i class="ico" aria-hidden="true"></i><span>점프</span></button>
       <button class="move" type="button" tabindex="-1" data-action="slide" aria-label="숙이기 (↓ 키)"><i class="ico" aria-hidden="true"></i><span>숙이기</span></button>
@@ -195,7 +198,7 @@
     <div class="check-q-head"><span class="tag">바람</span><span class="say-ear" aria-hidden="true"><i></i><i></i><i></i></span><button id="check-replay" class="chip-btn" type="button">다시 듣기</button></div>
     <p id="check-status" class="check-status" role="status"></p>
   </div>
-  <div id="check-choices" class="check-choices" role="group" aria-label="들은 행동 고르기"></div>
+  <div id="check-choices" class="check-choices" role="group" aria-label="들은 행동 고르기" translate="no"></div>
   <p id="check-feedback" class="check-feedback" role="status"></p>
   <button id="check-next" class="felt-cta coral" type="button" hidden><span>다음 지시 듣기</span><i class="disc" aria-hidden="true"></i></button>
 </dialog>

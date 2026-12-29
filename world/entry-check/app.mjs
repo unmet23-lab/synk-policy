@@ -5,6 +5,7 @@ import { koreanTime, minutes, venueById, activeRules, memoActive, judge, compose
 import { GAME_ID, caseMetadata, rankCases, recommendVenue, answerPayload, skillReport, FLOW_ENTRY, magnifierAfter, FLOW_WORDS, assignmentCases, assignmentVenues, entryTargetLabel, missedPractice, shiftPlan, soloGuestPlan } from './learning.mjs';
 import * as sound from './audio.mjs';
 import { fitText, preloadImages } from './kit/lab.mjs';
+import { ko, koIn, named, putReason, quoted } from './kit/ko.mjs';
 import { josa } from './kit/josa.mjs';
 import { choiceId, choiceCorrection, immediateCheck, followUpResult } from './correction.mjs';
 // WORLD 안(2026-11-04 캠퍼스 판): world-host.js가 붙인 data-host=world일 때만 원고 겉(world-content.mjs — 손님 · 근무지 · 날짜 글)과
@@ -104,7 +105,7 @@ const live = (token) => token === state.shift;
 const holdInput = (ms = 450) => { state.guardUntil = performance.now() + ms; };
 const guarded = (e) => ((e && e.timeStamp) || performance.now()) < state.guardUntil;
 const setOverlay = (open) => { for (const sel of ['.booth', '.game-bar']) $(sel).inert = open; };
-const announce = (text) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.textContent = text; }); };
+const announce = (...parts) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 const ITEM_RULE = { gimbap: 'food', snack: 'food', 'water-bottle': 'food', 'coffee-lid': 'food', 'coffee-open': 'food', 'swim-cap': 'cap', camera: 'camera', phone: 'camera', chair: 'chair', 'picnic-mat': 'chair' };
 const DOC_RULE = { kid: ['구분'], fee: ['표', '나이'], date: ['날짜'], card: ['이름'], cap: [], food: [], time: [] };
 const DOC_ICON = { card: 'assets/items/library-card.webp', 'pool-card': 'assets/items/pool-card.webp' };
@@ -150,9 +151,9 @@ function paintLobbyPlan() {
   const venue = targetVenues[0] || venueById(plan?.target.venueId) || venueById(rec?.venueId) || VENUES.find((v) => ids.includes(v.id) && (progress.stars[v.id] || 0) < 3) || VENUES[0];
   $('#rec-day').textContent = `${venue.day}일차`;
   $('#rec-name').textContent = venue.name;
-  $('#rec-reason').textContent = target ? (targetVenues.length?entryTargetLabel(target):'과제 손님을 불러오지 못했어요. WORLD에서 다시 열어 주세요.') : plan ? `${plan.why} ${plan.next}` : progress.plays === 0
+  putReason($('#rec-reason'), target ? (targetVenues.length?entryTargetLabel(target):'과제 손님을 불러오지 못했어요. WORLD에서 다시 열어 주세요.') : plan ? `${plan.why} ${plan.next}` : progress.plays === 0
     ? '처음이니까 제일 쉬운 하늘 수영장부터 해요. 안내문이 세 줄뿐이에요.'
-    : rec?.reason ? `${rec.reason} 이 연습에 맞는 손님이 제일 많은 곳이에요.` : rec?.line || '앞 근무지에서 별을 모아 다음 근무지를 열어요.';
+    : rec?.reason ? `${rec.reason} 이 연습에 맞는 손님이 제일 많은 곳이에요.` : rec?.line || '앞 근무지에서 별을 모아 다음 근무지를 열어요.');
   $('#rec-start').onclick = () => startShift(venue.id);
   $('#rec-start').disabled=!!target&&!targetVenues.length;
   // 근무 밖 한 손님 연습: 정규 근무 단추와 따로 둔다. 근무의 시간 순·규칙·코인·별은 그대로다.
@@ -266,7 +267,7 @@ function startShift(venueId, { tutorial = !progress.tutorial, drill = null } = {
   const why = target ? entryTargetLabel(target) : drill && drill.why == null ? '이 손님 한 명만 보고 근무지 고르는 화면으로 돌아와요.' : drill ? `${drill.why} 이 손님 한 명만 보고 근무지 고르는 화면으로 돌아와요.` : tut.on ? '첫 근무라서 연수부터 해요. 하는 방법을 하나씩 알려 줄게요.'
     : state.returnPlan ? `${state.returnPlan.why} ${state.returnPlan.next}`
     : state.ranked?.reason && progress.plays > 0 ? `오늘의 손님은 기록에 맞춰 골랐어요. ${state.ranked.reason}` : '';
-  $('#brief-reason').hidden = !why; $('#brief-reason').textContent = why;
+  $('#brief-reason').hidden = !why; putReason($('#brief-reason'), why);
   $('#briefing').hidden = false; setOverlay(true);
   $('#btn-begin').focus();
   setTimeout(() => { if (!$('#briefing').hidden) sound.say(VOICE_ID.brief(v.id)); }, 350);
@@ -376,7 +377,7 @@ async function nextGuest() {
     $('#g-clock').textContent = koreanTime(v.memo.at);
     $('#memo-alert').hidden = false; setOverlay(true); sound.play('notify');
     setDock('memo');
-    announce(`새 알림이 왔어요. ${v.memo.rule.text}`);
+    announce('새 알림이 왔어요. ', ko(v.memo.rule.text));
     setTimeout(() => { if (!$('#memo-alert').hidden) sound.say(VOICE_ID.memo()); }, 650);
     await new Promise((resolve) => { $('#btn-alert').onclick = resolve; $('#btn-alert').focus(); });
     if (!live(token)) return;
@@ -399,11 +400,11 @@ async function nextGuest() {
   if (state.flowLine) { $('#dock-hint').hidden = false; $('#dock-hint').textContent = state.flowLine; announce(state.flowLine); state.flowLine = null; }
   if (state.checkNotice?.id === item.id || item.textOnly) {
     const line = [state.checkNotice?.id === item.id ? state.checkNotice.line : '', item.textOnly ? '이 손님은 목소리 없이 글로만 나와요.' : ''].filter(Boolean).join(' ');
-    $('#dock-hint').hidden = false; $('#dock-hint').textContent += ` ${line}`; announce(line); state.checkNotice = null;
+    $('#dock-hint').hidden = false; $('#dock-hint').append(` ${line}`); announce(line); state.checkNotice = null;
   }
   // 새 길: 다시 만나는 단위면 엔진의 이유 한 줄(「방금 놓친 「…」, 다른 문제로 한 번 더 만나요.」)을 이 손님 앞에 보인다.
   const why = state.plan?.line(state.index);
-  if (why) { $('#dock-hint').hidden = false; $('#dock-hint').textContent += ` ${why}`; announce(why); }
+  if (why) { const parts = () => koIn(why, ...named(why)); $('#dock-hint').hidden = false; $('#dock-hint').append(' ', ...parts()); announce(...parts()); }
   scheduleMagnifier(token);
   $('#bubble').focus({ preventScroll: true });
   // 손님이 창문 앞에 선 뒤 말한다. 연수 단계가 있는 손님이면 대사 뒤에 안내 목소리가 이어진다.
@@ -447,7 +448,7 @@ function renderTray(item) {
   for (const entry of item.items) {
     const { id, count, label } = itemLabel(entry);
     const li = el('li'); li.dataset.item = id;
-    li.innerHTML = `<img src="${WORLD ? `assets/world/items/${id}.webp` : `assets/items/${id}.webp`}" alt=""><span>${esc(label)}${count > 1 ? ` <i class="n">×${count}</i>` : ''}</span>`;
+    li.innerHTML = `<img src="${WORLD ? `assets/world/items/${id}.webp` : `assets/items/${id}.webp`}" alt=""><span translate="no">${esc(label)}${count > 1 ? ` <i class="n">×${count}</i>` : ''}</span>`;
     ul.append(li);
   }
 }
@@ -472,7 +473,7 @@ function setDock(mode) {
   const msg = { idle: '안내문을 읽고 도장을 골라요.', memo: '새 알림이 왔어요! 안내문 아래를 먼저 읽어요.',
     ready: tut.on ? '' : state.index === 0 ? '① 안내문 → ② 손님의 말·표·짐 → ③ 도장. 시간 제한은 없어요.' : '규칙을 모두 지키면 통과, 하나라도 어기면 거절이에요.',
     choosing: '', done: '' }[mode];
-  hint.textContent = msg; hint.hidden = !msg;
+  hint.replaceChildren(...koIn(msg, '통과', '거절')); hint.hidden = !msg;   // 두 도장은 이 놀이의 보기라 단추와 같은 한국어로 남긴다
   $('#btn-hint').dataset.level = String(state.cur?.hint || 0);
 }
 
@@ -628,7 +629,8 @@ function showFeedback(item, choice, result) {
   const who = CAST[item.who], fb = $('#feedback');
   fb.classList.toggle('miss', !result.correct);
   if (!WORLD) $('#fb-badge').src = result.correct ? 'kit/felt/badge-check.webp' : 'assets/felt/drop.webp';
-  $('#fb-kicker').textContent = result.correct ? 'CORRECT' : `정답 · ${item.answer === 'pass' ? '통과' : `거절 ${NO[ruleNo(item.answer)] || ''}`}`;
+  if (result.correct) $('#fb-kicker').textContent = 'CORRECT';
+  else { const right = el('span'); right.append('정답 · ', ko(item.answer === 'pass' ? '통과' : `거절 ${NO[ruleNo(item.answer)] || ''}`)); $('#fb-kicker').replaceChildren(right); }
   $('#fb-title').textContent = result.correct ? (state.combo >= 3 ? `정확해요! ${state.combo}연속` : '정확해요!')
     : choice === 'pass' ? '아차, 들어가면 안 됐어요' : item.answer === 'pass' ? '아차, 들어가도 됐어요' : '거절은 맞지만 이유가 달라요';
   if (!WORLD) $('#fb-mongle').src = result.correct ? 'kit/brand/mongle-smile.webp' : 'kit/brand/mongle-curious.webp';
@@ -641,13 +643,13 @@ function showFeedback(item, choice, result) {
   const followup = state.cur.followup;
   $('#fb-followup').hidden = !followup; $('#fb-followup').textContent = followup ? `${followup.line}${followup.item?.textOnly ? ' 다음 손님은 목소리 없이 글로만 나와요.' : ''}` : '';
   const wrongPassOrReject = !result.correct && (choice === 'pass' || item.answer === 'pass');
-  $('#fb-oops').hidden = !wrongPassOrReject; $('#fb-oops-text').textContent = item.oops;
+  $('#fb-oops').hidden = !wrongPassOrReject; $('#fb-oops-text').replaceChildren(...quoted(item.oops));
   $('#btn-next').querySelector('span').textContent = state.drill ? '근무지 고르기로 돌아가기' : state.index + 1 >= state.queue.length ? '근무 마치기'
     : followup?.status === 'new' ? '새 손님으로 확인' : followup?.status === 'review' ? '복습 손님으로 확인' : '다음 손님';
   $('#fb-kicker').classList.toggle('ko', !result.correct);
   fb.hidden = false;
   const fbTitle = $('#fb-title').textContent;   // WORLD 판정 제목은 「정확해요!」처럼 부호로 끝난다 — 마침표를 겹쳐 붙이지 않는다
-  announce(`${WORLD && /[!?.]$/.test(fbTitle) ? fbTitle : `${fbTitle}.`} ${correction} ${$('#fb-reply').textContent} 왜? ${item.why}${wrongPassOrReject ? ` 그 뒤에 생긴 일: ${item.oops}` : ''} ${state.cur.recheck?.line || ''} ${followup?.line || ''}`);
+  announce(`${WORLD && /[!?.]$/.test(fbTitle) ? fbTitle : `${fbTitle}.`} ${correction} `, ko($('#fb-reply').textContent), ` 왜? ${item.why}`, ...(wrongPassOrReject ? [' 그 뒤에 생긴 일: ', ...quoted(item.oops)] : []), ` ${state.cur.recheck?.line || ''} ${followup?.line || ''}`);
   $('#fb-reply').closest('.fb-reply').classList.remove('speaking');
   $('#btn-next').focus({ preventScroll: true });
   // 휴대폰: 아래 판이 동그라미 친 규칙을 가리지 않게 그만큼 내려 볼 자리를 만들고 규칙을 판 위로 올린다
@@ -730,10 +732,10 @@ function finishShift() {
   const log = $('#r-log'); log.textContent = '';
   for (const r of state.results) {
     const c = v.cases.find((x) => x.id === r.caseId), who = CAST[r.who];
-    const answer = r.expected === 'pass' ? '통과' : `거절 · ${ruleText(v, c, r.expected)}`;
+    const stamp = (id) => `<span translate="no">${id === 'pass' ? '통과' : `거절 · ${esc(ruleText(v, c, id))}`}</span>`;
     const li = el('li');
     li.innerHTML = `<img class="face" src="${who.img}" alt=""><span><b>${esc(who.name)} <small style="display:inline">${esc(koreanTime(c.at))}</small></b>
-      <small>정답 ${esc(answer)}${r.correct ? '' : ` · 내 도장 ${r.choice === 'pass' ? '통과' : `거절 · ${esc(ruleText(v, c, r.choice))}`}`}${r.guided ? ' · 연수' : r.hinted ? ' · 돋보기' : ''}</small>${r.recheck?.line ? `<small>${esc(r.recheck.line)}</small>` : ''}</span>
+      <small>정답 ${stamp(r.expected)}${r.correct ? '' : ` · 내 도장 ${stamp(r.choice)}`}${r.guided ? ' · 연수' : r.hinted ? ' · 돋보기' : ''}</small>${r.recheck?.line ? `<small>${esc(r.recheck.line)}</small>` : ''}</span>
       <img class="mark" src="${markSrc(r.correct)}" alt="${r.correct ? '맞음' : '다시 볼 것'}">`;
     log.append(li);
   }
@@ -786,7 +788,7 @@ function renderNext(v) {
   const target = assignmentVenues(goal,[...assignmentSeen])[0] || venueById(plan?.target.venueId) || venueById(rec?.venueId) || VENUES.find((x) => ids.includes(x.id) && (progress.stars[x.id] || 0) < 3) || v;
   $('#r-next-name').textContent = `${target.day}일차 · ${target.name}`;
   // 새 길: 엔진이 이번 근무에서 그 까닭(하루 상한 · 끈질긴 단위의 몫)으로 고르지 않았으면 그 한 줄, 아니면 추천 근무지의 이유 한 줄(엔진이 고를 때만).
-  $('#r-next-reason').textContent = goal ? entryTargetLabel(goal) : plan ? `${plan.why} ‘추천 근무 시작’에 그런 손님이 와요.` : state.ending ? state.ending : rec?.reason ? `${rec.reason}` : rec?.line || (target.id === v.id ? '같은 근무지에서 새 손님을 만나요.' : '다음 근무지에서 새 안내문을 읽어요.');
+  putReason($('#r-next-reason'), goal ? entryTargetLabel(goal) : plan ? `${plan.why} ‘추천 근무 시작’에 그런 손님이 와요.` : state.ending ? state.ending : rec?.reason ? `${rec.reason}` : rec?.line || (target.id === v.id ? '같은 근무지에서 새 손님을 만나요.' : '다음 근무지에서 새 안내문을 읽어요.'));
   $('#r-next').onclick = () => startShift(target.id);
   $('#r-again').onclick = () => startShift(v.id);
   const closed = runClosed();
@@ -953,7 +955,7 @@ function showCoach({ withLine = false, silent = false } = {}) {
   const coach = $('#coach');
   coach.hidden = false; coach.classList.toggle('lock', !s.wait);
   $('#coach-step').textContent = String(tut.i + 1); $('#coach-total').textContent = String(TUTORIAL.length);
-  $('#coach-text').textContent = s.text;
+  $('#coach-text').replaceChildren(...koIn(s.text, ...(/^#btn-(?:pass|reject)$/.test(s.target) ? ['통과', '거절', '거절'] : [])));   // 「통과를 눌러요」는 단추의 글과 같아야 찾는다
   $('#coach-next').hidden = !!s.wait;
   $('#coach-next').querySelector('span').textContent = s.target ? '다음' : '혼자 시작';
   if (s.reveals && state.cur && !state.cur.done && s.guest === state.index) state.cur.guided = true;

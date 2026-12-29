@@ -11,6 +11,7 @@ import { CafeStage, FlatStage } from './stage.js';
 import { CafeAudio } from './audio.js?v=72dd2d3efbe5';
 import { customerOf, customerName, cupLabel } from './cafe.js';
 import { $, $$, el, esc, preloadImages, bindSoundToggles } from './kit/lab.js';
+import { ko, koIn, putReason } from './kit/ko.js';
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
@@ -18,7 +19,7 @@ const progressStorage = globalThis.SynkPlayAccount.storage();
 
 const QA = new URLSearchParams(location.search).has('qa');
 const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const announce = (text) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.textContent = text; }); };
+const announce = (...parts) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 const punch = (node) => { if (!node) return; node.classList.remove('punch'); void node.offsetWidth; node.classList.add('punch'); };
 // 공통 코인 스크립트(collection.js)를 읽지 못했으면 코인 줄을 숨긴다(모듈은 본문 끝 스크립트 뒤에 돈다).
 if (!globalThis.SynkPlayCollection) for (const n of $$('.synk-collection-line')) n.hidden = true;
@@ -131,8 +132,8 @@ function lobbyTip() {
 }
 function updateLearning() {
   const text = learningCopy(), tip = lobbyTip();
-  for (const id of ['#game-learning', '#result-learning']) $(id).textContent = text;
-  $('#learning-reason').textContent = tip ? `${text} ${tip}` : text;
+  for (const id of ['#game-learning', '#result-learning']) putReason($(id), text);
+  putReason($('#learning-reason'), tip ? `${text} ${tip}` : text);
 }
 function selectOrder(orders) {
   if (!coach || learningFailed) return orders[0];
@@ -417,8 +418,8 @@ function renderBubble() {
   const note = $('#b-note');
   note.hidden = !(thanks || t.note);
   note.classList.toggle('thanks', !!thanks);
-  if (thanks) note.textContent = thanks;
-  else if (t.note) note.replaceChildren(t.note, el('small', '', '컵을 고쳐서 다시 서빙해 주세요.'));
+  if (thanks) note.replaceChildren(ko(thanks));
+  else if (t.note) note.replaceChildren(ko(t.note), el('small', '', '컵을 고쳐서 다시 서빙해 주세요.'));
   $('#b-tools').hidden = !!thanks || (listening && !t.heard);
   $('#listen').hidden = !audio.isOn();
   $('#show-text').setAttribute('aria-pressed', String(!!t.textShown));
@@ -457,6 +458,8 @@ function selectCup(index) {
   state.active = index;
   renderCups();
 }
+/** 컵 이름의 조각들. 「빈 컵」은 안내라 번역되게 두고, 담은 재료는 배우는 말이라 한국어로 남긴다. */
+const cupParts = (c) => { const label = cupLabel(c); return koIn(label, label.replace(/^빈 컵(?: · )?/, '')); };
 /** 컵 탭·컵 이름·재료 쿠션의 눌림 상태를 맞추고 작업대에 보낸다. change: 방금 넣은 재료(붓기·떨어지기). */
 function renderCups(change = null) {
   $('#cup-tabs').replaceChildren(...state.cups.map((c, i) => {
@@ -471,7 +474,7 @@ function renderCups(change = null) {
   $('#remove-cup').textContent = state.cups.length > 1 ? '이 컵 빼기' : '비우기';
   const c = state.cups[state.active];
   $('#bench').classList.toggle('served', state.celebrating);
-  $('#cup-description').textContent = state.cups.length > 1 ? `컵 ${state.active + 1} · ${cupLabel(c)}` : cupLabel(c);
+  $('#cup-description').replaceChildren(state.cups.length > 1 ? `컵 ${state.active + 1} · ` : '', ...cupParts(c));
   for (const b of $$('[data-ingredient]')) {
     const k = b.dataset.ingredient;
     const on = k === 'coffee' || k === 'tea' ? c.base === k : k === 'cold' ? c.temp === 'cold' : c[k];
@@ -522,7 +525,7 @@ function serve() {
     punch($('#g-score-wrap'));
     if (state.session.combo >= 2) punch($('#g-combo-wrap'));
     metrics();
-    announce(`${result.feedback} ${pts}점.`);
+    announce(ko(result.feedback), ` ${pts}점.`);
     const wait = reduced() ? 800 : 1100;   // 움직임 줄이기: 점수 글자가 움직이지 않으니 조금 더 오래 보인다
     // 손님이 받아 가며 한 번 나간다(움직임 줄이기에서는 다음 손님으로 바로 바뀐다)
     if (!reduced()) leaveTimer = setTimeout(() => { if (state.served === t) $('#guest').classList.add('leave'); }, wait - 380);
@@ -534,7 +537,7 @@ function serve() {
     if (t.presentationId) learn('help', t.presentationId, 'hint');
     renderBubble();
     metrics();
-    announce(`${result.feedback} 고쳐서 다시 서빙할 수 있어요.`);
+    announce(ko(result.feedback), ' 고쳐서 다시 서빙할 수 있어요.');
   }
   updateLearning();
 }
@@ -737,14 +740,17 @@ function renderLog(s) {
     const status = r.first === null ? `답하지 않음${r.outcome === 'missed' ? ' · 기다리다 떠난 손님' : ''}`
       : ok ? '첫 서빙에 맞힘' : fixed ? '고쳐서 서빙' : '주문과 달랐어요 · 서빙하지 못함';
     const mark = ok ? '<img src="kit/felt/badge-check.webp" alt="">' : fixed ? '고침' : '–';
-    const info = `${customerName(r.order.id)} · ${status}${r.help ? ' · 글로 확인' : ''} · 연습: ${r.order.skill.replaceAll(' · ', '·')}`;
+    const info = `${customerName(r.order.id)} · ${status}${r.help ? ' · 글로 확인' : ''} · 연습: `;
+    // 이름표가 「대신」, 「둘 다」처럼 주문에 나온 말이면 배우는 말이라 한국어로 남긴다
+    const skill = koIn(r.order.skill.replaceAll(' · ', '·'), ...r.order.skill.split(' · ').filter((w) => r.order.text.includes(w)));
     // 주문대로 만든 컵(펼치면 정답 보기 도움으로 남긴다). 말하지 않은 얼음·설탕은 채점하지 않는다
     const skipped = r.order.cups.some((c) => !('sugar' in c) || !('ice' in c));
-    const recipe = r.order.cups.map((c) => describeCup({ ...makeCup(), ...c })).join(' / ') + (skipped ? ' (손님이 말하지 않은 재료는 채점하지 않았어요.)' : '');
+    const cups = r.order.cups.map((c) => describeCup({ ...makeCup(), ...c })).join(' / ');
     li.innerHTML = `<span class="mark" aria-label="${esc(status)}">${mark}</span>
-      <span class="body"><span class="sent">“${esc(r.order.text)}”</span><small>${esc(info)}</small>
-      <details class="recipe"><summary>주문대로 만든 컵</summary><p>${esc(recipe)}</p></details></span>`
+      <span class="body"><span class="sent" translate="no">“${esc(r.order.text)}”</span><small>${esc(info)}</small>
+      <details class="recipe"><summary>주문대로 만든 컵</summary><p><span translate="no">${esc(cups)}</span>${skipped ? ' (손님이 말하지 않은 재료는 채점하지 않았어요.)' : ''}</p></details></span>`
       + (audio.isOn() ? `<button class="chip-btn say-again" type="button" aria-label="이 주문 다시 듣기: ${esc(r.order.text)}">듣기</button>` : '');
+    li.querySelector('.body>small').append(...skill);
     li.querySelector('details').addEventListener('toggle', (e) => {
       if (e.target.open && !r.answerRevealed) { if (r.presentationId) learn('help', r.presentationId, 'answer'); r.answerRevealed = true; }
     });

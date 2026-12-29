@@ -14,6 +14,8 @@ import { josa } from './kit/josa.mjs';
 const query = new URLSearchParams(location.search);
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
+/** 배우는 한국어가 뜨는 마디: 브라우저가 쪽을 번역해도 그대로 둔다. */
+const koEl = (...a) => { const n = el(...a); n.setAttribute('translate', 'no'); return n; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const app = $('#app'), live = $('#live');
 
@@ -122,7 +124,7 @@ const FONT = 'SUIT, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 function textWidth(text, weight = 800) { measureCtx.font = `${weight} 100px ${FONT}`; return measureCtx.measureText(text).width / 100; }
 /** 판 하나의 글 상자. 네 모서리로 비트는 원근 변환을 건다. */
 function plateNode({ q, text, style, vertical = false }) {
-  const { w, h } = quadSize(q), node = el('div', `pl pl-${style}`), H = homography(w, h, q);
+  const { w, h } = quadSize(q), node = koEl('div', `pl pl-${style}`), H = homography(w, h, q);
   node.style.width = `${w}px`; node.style.height = `${h}px`; node.style.transform = matrix3d(H);
   const lines = String(text).split('\n'), span = el('span', 'pl-t');
   if (vertical) {
@@ -532,7 +534,7 @@ function shutterFlash() {
 function printNode(shot, { w = 214, caption = '' } = {}) {
   const h = Math.round(w * 0.78), node = el('div', 'print');
   node.append(cropNode(S.placeId, bboxOf(shot.q), shot.scene, w - 16, h));
-  const cap = el('div', 'print-cap'); cap.textContent = caption; node.append(cap);
+  const cap = koEl('div', 'print-cap'); cap.textContent = caption; node.append(cap);
   return node;
 }
 async function flyToThumb(node, { quiet = false, step = 0 } = {}) {
@@ -560,7 +562,7 @@ function showSheet(shot, w, fresh) {
   sheet.replaceChildren();
   const pic = el('div', 'sheet-pic'); pic.append(cropNode(S.placeId, bboxOf(shot.q), shot.scene, 92, 92));
   const body = el('div', 'sheet-body');
-  body.innerHTML = `<div class="sheet-head"><strong class="sheet-word">${esc(oneLine(w.ko))}</strong>${w.voice ? `<button class="sheet-sound" aria-label="${t('card.sound')}">${ICON.speaker}</button>` : ''}${fresh ? '<span class="sheet-new">NEW</span>' : ''}</div><p class="sheet-mean">${esc(pick(w.mean, lang))}</p><p class="sheet-ex">${esc(w.ex.ko)}</p>${lang === 'ko' ? '' : `<p class="sheet-gloss">${esc(pick(w.ex, lang))}</p>`}`;
+  body.innerHTML = `<div class="sheet-head"><strong class="sheet-word" translate="no">${esc(oneLine(w.ko))}</strong>${w.voice ? `<button class="sheet-sound" aria-label="${t('card.sound')}">${ICON.speaker}</button>` : ''}${fresh ? '<span class="sheet-new">NEW</span>' : ''}</div><p class="sheet-mean">${esc(pick(w.mean, lang))}</p><p class="sheet-ex" translate="no">${esc(w.ex.ko)}</p>${lang === 'ko' ? '' : `<p class="sheet-gloss">${esc(pick(w.ex, lang))}</p>`}`;
   body.querySelector('.sheet-sound')?.addEventListener('click', (e) => { e.stopPropagation(); sayWord(w.id); });
   sheet.append(pic, body);
   spatial(sheet, [{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], M.base);
@@ -672,13 +674,13 @@ function say({ ko, gloss = null, voice = null, actions = null, sound = null, rep
   const avatar = el('img', 'msg-face'); avatar.src = 'assets/taeo.webp'; avatar.alt = ''; avatar.draggable = false;
   const body = el('div', 'msg-body');
   body.innerHTML = `<div class="msg-who">${t('msg.who')}</div>`;
-  if (reply) { const r = el('p', 'msg-reply'); r.textContent = reply.ko; body.append(r); if (reply.gloss) { const rg = el('p', 'msg-gloss'); rg.textContent = reply.gloss; body.append(rg); } }
+  if (reply) { const r = koEl('p', 'msg-reply'); r.textContent = reply.ko; body.append(r); if (reply.gloss) { const rg = el('p', 'msg-gloss'); rg.textContent = reply.gloss; body.append(rg); } }
   if (voice) {
     const b = el('button', 'msg-voice', `<span class="msg-play">${ICON.play}</span><span class="msg-wave" aria-hidden="true">${'<i></i>'.repeat(14)}</span><small>${t('msg.voice')}</small>`);
     b.setAttribute('aria-label', t('msg.replay')); b.addEventListener('click', (e) => { e.stopPropagation(); const m = S.missions[S.mi]; sayWord(voice, () => learn.heard(m)); spatial(b, [{ transform: 'scale(.97)' }, { transform: 'scale(1)' }], M.fast); });
     body.append(b);
   }
-  const line = el('p', 'msg-ko'); line.textContent = ko; body.append(line);
+  const line = koEl('p', 'msg-ko'); line.textContent = ko; body.append(line);
   if (gloss) { const g = el('p', 'msg-gloss'); g.textContent = gloss; body.append(g); }
   if (sent) { const pic = el('div', 'msg-sent'); pic.append(cropNode(S.placeId, bboxOf(sent.q), sent.scene, 54, 54)); body.prepend(pic); }
   if (actions) { const row = el('div', 'msg-actions'); for (const a of actions) { const btn = el('button', 'pill', esc(a.label)); btn.addEventListener('click', (e) => { e.stopPropagation(); a.run(); }); row.append(btn); } body.append(row); }
@@ -722,25 +724,26 @@ function askRecall(item, i, { slot, q, opts }) {
     // 물건 사진은 판 글자를 뺀다: 자전거 사진 옆 안내판에 「자전거」가 쓰여 있으면 글자 모양으로 풀린다(Koe 규칙).
     const showText = item.mode === 'meaning';
     pr.append(cropNode(S.placeId, bboxOf(shot.q), showText ? shot.scene : [], shape, Math.round(shape * 0.8)));
-    const cap = el('div', 'print-cap'); pr.append(cap); slot.append(pr);
+    const cap = koEl('div', 'print-cap'); pr.append(cap); slot.append(pr);
     play('print');
     spatial(pr, [{ transform: 'translateY(46%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
     const pic = pr.querySelector('.crop');
     effect(pic, [{ filter: 'grayscale(1) brightness(1.5) contrast(.4)' }, { filter: 'grayscale(0) brightness(1) contrast(1)' }], { duration: 1200, easing: 'cubic-bezier(.3,.6,.2,1)' });
     // 사진에 옆 판이 같이 찍히므로 어느 판을 묻는지 낱말을 밝힌다(옆 판의 뜻이 보기에 있어도 정답이 하나로 정해지게).
-    q.textContent = item.mode === 'word' ? t('print.word') : `${oneLine(wordOf(item.answer).ko)} — ${t('print.meaning')}`;
+    if (item.mode === 'word') q.textContent = t('print.word');
+    else { const word = koEl('span'); word.textContent = oneLine(wordOf(item.answer).ko); q.replaceChildren(word, ` — ${t('print.meaning')}`); }
     opts.replaceChildren();
     let answered = false;
     const label = (id) => (item.mode === 'word' ? oneLine(wordOf(id).ko) : pick(wordOf(id).mean, lang));
     for (const id of item.options) {
       const b = el('button', 'dev-opt'); b.textContent = label(id);
-      if (item.mode === 'word') b.lang = 'ko';
+      if (item.mode === 'word') { b.lang = 'ko'; b.setAttribute('translate', 'no'); }
       b.addEventListener('click', async () => {
         if (answered) return; answered = true;
         const right = id === item.answer;
         for (const o of opts.children) o.disabled = true;
         b.classList.add(right ? 'is-right' : 'is-other');
-        if (!right) [...opts.children].find((o) => o.textContent === label(item.answer))?.classList.add('is-answer');
+        if (!right) opts.children[item.options.indexOf(item.answer)]?.classList.add('is-answer');
         learn.recall(item, id);
         if (right) { const fresh = nameCard(album, item.answer, Date.now()); cap.textContent = oneLine(w.ko); cap.classList.add('is-writing'); play('name', { step: i + 1 }); if (fresh) S.namedNow = (S.namedNow || 0) + 1; }
         else { cap.textContent = oneLine(w.ko); cap.classList.add('is-faint'); play('soft'); }
@@ -787,7 +790,7 @@ function renderResult({ rec, prog, stampNew, unlocked }) {
     const card = album.cards[s.word], p = el('div', 'print res-print');
     p.style.setProperty('--r', `${(i % 2 ? 1 : -1) * (1 + (i % 3))}deg`);
     p.append(cropNode(S.placeId, bboxOf(s.q), s.scene, 86, 72));
-    const cap = el('div', 'print-cap'); if (card?.named) cap.textContent = oneLine(wordOf(s.word).ko); p.append(cap);
+    const cap = koEl('div', 'print-cap'); if (card?.named) cap.textContent = oneLine(wordOf(s.word).ko); p.append(cap);
     prints.append(p);
     spatial(p, [{ opacity: 0, transform: `translateY(14px) rotate(0deg) scale(.9)` }, { opacity: 1, transform: `translateY(0) rotate(var(--r)) scale(1)` }], M.fast, { delay: i * 80 });
   });
@@ -820,7 +823,7 @@ function renderAlbum() {
     const card = album.cards[id], w = wordOf(id), cell = el(card ? 'button' : 'div', `print alb-card ${card ? '' : 'is-empty'}`);
     if (card) {
       cell.append(cropNode(card.place in PLACES ? card.place : cur, bboxOf(card.q), card.scene || [], 96, 76));
-      const cap = el('div', 'print-cap'); if (card.named) cap.textContent = oneLine(w.ko); cell.append(cap);
+      const cap = koEl('div', 'print-cap'); if (card.named) cap.textContent = oneLine(w.ko); cell.append(cap);
       cell.addEventListener('click', () => openCard(id));
     } else { cell.innerHTML = '<span class="alb-q" aria-hidden="true">?</span><div class="print-cap"></div>'; cell.setAttribute('aria-hidden', 'true'); }
     grid.append(cell);
@@ -834,7 +837,7 @@ function openCard(id) {
   box.append(cropNode(card.place in PLACES ? card.place : S.placeId, bboxOf(card.q), card.scene || [], Math.min(320, innerWidth - 72), 190));
   const body = el('div', 'alb-sheet-body');
   body.innerHTML = card.named
-    ? `<div class="sheet-head"><strong class="sheet-word">${esc(oneLine(w.ko))}</strong>${w.voice ? `<button class="sheet-sound" aria-label="${t('card.sound')}">${ICON.speaker}</button>` : ''}</div><p class="sheet-mean">${esc(pick(w.mean, lang))}</p><p class="sheet-ex">${esc(w.ex.ko)}</p>${lang === 'ko' ? '' : `<p class="sheet-gloss">${esc(pick(w.ex, lang))}</p>`}`
+    ? `<div class="sheet-head"><strong class="sheet-word" translate="no">${esc(oneLine(w.ko))}</strong>${w.voice ? `<button class="sheet-sound" aria-label="${t('card.sound')}">${ICON.speaker}</button>` : ''}</div><p class="sheet-mean">${esc(pick(w.mean, lang))}</p><p class="sheet-ex" translate="no">${esc(w.ex.ko)}</p>${lang === 'ko' ? '' : `<p class="sheet-gloss">${esc(pick(w.ex, lang))}</p>`}`
     : `<div class="sheet-head"><strong class="sheet-word is-blank">____</strong>${w.voice ? `<button class="sheet-sound" aria-label="${t('card.sound')}">${ICON.speaker}</button>` : ''}</div><p class="sheet-mean">${t('card.noName')}</p>`;
   body.querySelector('.sheet-sound')?.addEventListener('click', (e) => { e.stopPropagation(); audioReady(); sayWord(id); });
   box.append(body); over.append(box); root.append(over);

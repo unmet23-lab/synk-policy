@@ -14,12 +14,19 @@
 <link rel="stylesheet" href="kit/lab.css">
 <link rel="stylesheet" href="style.css">
 <script src="./atlas-learning.js?v=97f91020666e"></script>
-<script type="module" src="./app.js?v=fc42d4cd332f"></script>
+<script type="module" src="./app.js?v=cc81d02ae3ab"></script>
 <script src="/assets/launch-notice.js" defer></script>
 <style id="synk-phone-fold">@media (max-width:599px){.hero-art{zoom:.52;width:100%}}</style>
 </head>
 <body>
 <p id="sr-live" class="sr" aria-live="polite"></p>
+<!-- 놀이 칸의 이름. 칸에 aria-label로 적으면 크롬 번역이 그 안에 나중에 뜨는 안내와 풀이를 번역하지 않는다 -->
+<span id="venues-name" hidden>근무지</span>
+<span id="window-name" hidden>입구 창문</span>
+<span id="desk-name" hidden>검사 책상</span>
+<span id="doc-name" hidden>손님이 보여 준 표</span>
+<span id="tray-name" hidden>손님의 짐</span>
+<span id="dock-name" hidden>도장</span>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <!-- 도장 잉크: 고무 도장의 고르지 않은 번짐 -->
@@ -73,7 +80,7 @@
       <p id="storage-note" class="fine" hidden></p>
       <p class="synk-collection-line"><span data-collection-balance>코인을 불러오고 있어요.</span><a data-collection-garage href="/try/racing/?garage=1">공통 차고 →</a></p>
     </article>
-    <ol class="venues" id="venues" aria-label="근무지"></ol>
+    <ol class="venues" id="venues" aria-labelledby="venues-name"></ol>
   </section>
 
   <section class="how" aria-labelledby="how-title">
@@ -109,7 +116,7 @@
   </header>
 
   <div class="booth">
-    <section class="window" aria-label="입구 창문">
+    <section class="window" aria-labelledby="window-name">
       <div class="frame">
         <img id="scene" class="scene" src="assets/scenes/pool.webp" alt="">
         <video id="scene-video" class="scene scene-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
@@ -120,23 +127,23 @@
           <img id="react" class="react" alt="" hidden>
         </figure>
         <div class="bubble" id="bubble" role="status" aria-live="polite" tabindex="-1">
-          <span class="who"><span id="who">김보리</span><i class="talk" id="talk" aria-hidden="true" hidden><b></b><b></b><b></b></i></span>
-          <p id="line">안녕하세요!</p>
+          <span class="who"><span id="who" translate="no">김보리</span><i class="talk" id="talk" aria-hidden="true" hidden><b></b><b></b><b></b></i></span>
+          <p id="line" translate="no">안녕하세요!</p>
         </div>
-        <div class="clock" id="clock-wrap"><img src="assets/felt/clock.webp" alt=""><span><small id="g-date">7월 12일 토요일</small><b id="g-clock">오후 2시 2분</b></span></div>
+        <div class="clock" id="clock-wrap"><img src="assets/felt/clock.webp" alt=""><span translate="no"><small id="g-date">7월 12일 토요일</small><b id="g-clock">오후 2시 2분</b></span></div>
       </div>
     </section>
 
-    <section class="desk" aria-label="검사 책상">
+    <section class="desk" aria-labelledby="desk-name">
       <div class="board">
       <article class="notice paper" id="notice" aria-labelledby="notice-title">
         <img class="pin pin-l" src="assets/felt/pin-coral.webp" alt="">
         <img class="pin pin-r" src="assets/felt/pin-butter.webp" alt="">
-        <header><span class="tag" id="notice-kind">이용 안내</span><h2 id="notice-title">하늘 수영장 이용 안내</h2></header>
-        <ol class="rules" id="rules"></ol>
+        <header><span class="tag" id="notice-kind">이용 안내</span><h2 id="notice-title" translate="no">하늘 수영장 이용 안내</h2></header>
+        <ol class="rules" id="rules" translate="no"></ol>
         <aside class="memo" id="memo" hidden>
-          <span class="memo-from"><b id="memo-title">6시 25분 알림</b> · <span id="memo-from">공원 관리실</span></span>
-          <ol class="rules" id="memo-rules"></ol>
+          <span class="memo-from" translate="no"><b id="memo-title">6시 25분 알림</b> · <span id="memo-from">공원 관리실</span></span>
+          <ol class="rules" id="memo-rules" translate="no"></ol>
         </aside>
       </article>
       <section class="shiftlog paper" aria-label="오늘의 손님">
@@ -146,25 +153,25 @@
       </div>
 
       <div class="papers">
-        <article class="doc" id="doc" aria-label="손님이 보여 준 표">
-          <div class="doc-band"><span id="doc-title">하늘 수영장 입장권</span><img id="doc-icon" alt=""></div>
-          <dl id="doc-rows"></dl>
+        <article class="doc" id="doc" aria-labelledby="doc-name">
+          <div class="doc-band"><span id="doc-title" translate="no">하늘 수영장 입장권</span><img id="doc-icon" alt=""></div>
+          <dl id="doc-rows" translate="no"></dl>
           <p class="doc-empty" id="doc-empty" hidden>보여 준 표나 카드가 없어요.</p>
-          <div class="stamp-mark" id="stamp-mark" aria-hidden="true"></div>
+          <div class="stamp-mark" id="stamp-mark" aria-hidden="true" translate="no"></div>
         </article>
-        <article class="tray" aria-label="손님의 짐">
+        <article class="tray" aria-labelledby="tray-name">
           <span class="tray-label">짐</span>
           <ul id="tray"></ul>
         </article>
       </div>
     </section>
 
-    <section class="dock" aria-label="도장">
+    <section class="dock" aria-labelledby="dock-name">
       <p class="dock-hint" id="dock-hint">안내문을 읽고 도장을 골라요.</p>
       <div class="stamps" id="stamps">
-        <button id="btn-reject" class="stamp-btn reject" type="button" aria-keyshortcuts="ArrowLeft" data-felt="blush"><img src="assets/felt/stamp-reject.webp" alt=""><span>거절</span><kbd>←</kbd></button>
+        <button id="btn-reject" class="stamp-btn reject" type="button" aria-keyshortcuts="ArrowLeft" data-felt="blush"><img src="assets/felt/stamp-reject.webp" alt=""><span translate="no">거절</span><kbd>←</kbd></button>
         <button id="btn-hint" class="hint-btn" type="button" aria-label="돋보기 힌트" aria-keyshortcuts="H"><img src="assets/felt/magnifier.webp" alt=""></button>
-        <button id="btn-pass" class="stamp-btn pass" type="button" aria-keyshortcuts="ArrowRight" data-felt="butter"><img src="assets/felt/stamp-pass.webp" alt=""><span>통과</span><kbd>→</kbd></button>
+        <button id="btn-pass" class="stamp-btn pass" type="button" aria-keyshortcuts="ArrowRight" data-felt="butter"><img src="assets/felt/stamp-pass.webp" alt=""><span translate="no">통과</span><kbd>→</kbd></button>
       </div>
       <div class="choose" id="choose" hidden>
         <p><strong>어느 규칙 때문에 거절할까요?</strong> 안내문에서 골라요.</p>
@@ -179,7 +186,7 @@
       <div><span class="kicker" id="fb-kicker">CORRECT</span><h3 id="fb-title">정확해요!</h3></div>
       <img id="fb-mongle" class="fb-mongle diecut" alt="">
     </div>
-    <p class="fb-reply"><img id="fb-face" alt=""><span id="fb-reply">고마워요!</span></p>
+    <p class="fb-reply"><img id="fb-face" alt=""><span id="fb-reply" translate="no">고마워요!</span></p>
     <p class="fb-why"><b>왜?</b> <span id="fb-why"></span></p>
     <p class="fb-correction" id="fb-correction" hidden></p>
     <p class="fb-recheck" id="fb-recheck" hidden></p>
@@ -192,9 +199,9 @@
     <div class="brief-card memo-card">
       <img class="pin" src="assets/felt/pin-coral.webp" alt="">
       <img class="brief-mongle diecut" src="kit/brand/mongle-curious.webp" alt="">
-      <span class="kicker ko" id="alert-from">공원 관리실 · 오후 6시 25분</span>
+      <span class="kicker ko" id="alert-from" translate="no">공원 관리실 · 오후 6시 25분</span>
       <h2 id="alert-title">새 알림이 왔어요</h2>
-      <p class="alert-rule" id="alert-rule"></p>
+      <p class="alert-rule" id="alert-rule" translate="no"></p>
       <p class="alert-note">이 알림은 안내문 ④번으로 붙어요. 지금부터 오는 손님은 이 규칙도 지켜야 해요.</p>
       <button id="btn-alert" class="felt-cta coral" type="button"><span>알림 붙이기</span><i class="disc" aria-hidden="true"></i></button>
     </div>

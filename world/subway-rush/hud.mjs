@@ -9,7 +9,7 @@ export function createHud({ route, clock, status, badge, stage, calm = () => fal
   const end = document.createElementNS(NS, 'circle'); end.setAttribute('r', '3.6'); end.setAttribute('fill', 'none'); end.setAttribute('stroke', '#ffffffb0'); end.setAttribute('stroke-width', '1.5');
   route.append(path, start, end);
   const label = status.querySelector('span');
-  const state = { clock: '', status: '', tone: 'amber', flash: null, level: 0, shown: 0, phase: 0, w: 0, dirty: true, line: 2 };
+  const state = { clock: '', status: '', painted: '', tone: 'amber', flash: null, level: 0, shown: 0, phase: 0, w: 0, dirty: true, line: 2 };
 
   function size() {
     const w = Math.round(route.getBoundingClientRect().width);
@@ -17,7 +17,7 @@ export function createHud({ route, clock, status, badge, stage, calm = () => fal
   }
   function paintStatus() {
     const f = state.flash, text = f ? f.text : state.status, tone = f ? f.tone : state.tone;
-    if (label.textContent !== text) label.textContent = text;
+    if (state.painted !== text) { state.painted = text; label.textContent = text; }   // 화면 글로 견주면 번역된 글을 매 프레임 되돌린다
     status.dataset.tone = tone; status.hidden = !text;
   }
   return {

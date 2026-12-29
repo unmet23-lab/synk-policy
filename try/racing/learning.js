@@ -13,6 +13,11 @@ export function answerFeedback(question,selected){
   const source=question.passage?`${question.mode==='reading'?'안내문':'들은 말'}: “${question.passage.replace(/\n/g,' · ')}” `:'';
   return `고른 답은 “${chosen}”${josa(chosen,'이에요','예요')}. ${source}${why}`;
 }
+/** answerFeedback의 글 안에서 번역하지 않을 한국어: 고른 답, 지문, 풀이가 없는 낱말 문제의 낱말. 풀이는 번역되게 둔다. */
+export function feedbackKorean(question,selected){
+  const wrong=selected===question.answer?[]:[`“${WORD_BY_ID[selected]?.word||selected}”`,question.passage?`“${question.passage.replace(/\n/g,' · ')}”`:''];
+  return [...wrong,question.explanation?'':question.word].filter(Boolean);
+}
 const shuffle = (items,rng) => { const a=[...items]; for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 export function makeQuestions(stage,rng=Math.random) {
   if(stage.campaign)return stage.items.map(q=>({...q,options:shuffle(q.options,rng)}));

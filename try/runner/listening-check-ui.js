@@ -5,6 +5,7 @@
 import { createListeningCheck, createListeningCheckRound, listeningCheckFeedback } from './listening-check.js?v=513d3754352f';
 import { InstructionAudio } from './audio.js';
 import { fitText } from './kit/lab.js';
+import { ko, putReason } from './kit/ko.js';
 
 export function mountListeningCheck({ coach, beforeOpen, onClose = () => {}, onFeedback = () => {}, onListen = () => {}, chooseLead = () => null }) {
   const $ = (id) => document.getElementById(id), dialog = $('listening-check-dialog');
@@ -69,7 +70,7 @@ export function mountListeningCheck({ coach, beforeOpen, onClose = () => {}, onF
     recheckSource = plan.followup?.status === 'new' ? plan.followup.sourceAttemptId : null;
     const item = plan.item; index = plan.index; dialog.dataset.item = item.id; check.begin(item); $('check-count').textContent = `${index + 1} / ${round.total}`;
     dialog.scrollTop = 0; // 앞 문항에서 단추까지 내린 판을 맨 위(머리 줄)부터 다시 보인다
-    $('check-plan').textContent = plan.note;
+    putReason($('check-plan'), plan.note);
     $('check-feedback').textContent = ''; $('check-next').hidden = true;
     $('check-choices').replaceChildren(...item.choices.map((label, choice) => {
       const button = document.createElement('button');
@@ -94,9 +95,9 @@ export function mountListeningCheck({ coach, beforeOpen, onClose = () => {}, onF
           b.classList.toggle('chosen', i === choice); b.classList.toggle('right', i === item.correct); b.classList.toggle('dim', i !== choice && i !== item.correct);
         }
         const fb = $('check-feedback'); fb.textContent = '';
-        const quote = document.createElement('q'); quote.textContent = item.text;
+        const quote = document.createElement('q'); quote.setAttribute('translate', 'no'); quote.textContent = item.text;
         fb.append(`${right ? '맞았어요.' : '다시 확인해요.'} `, quote);
-        const selection = document.createElement('span'); selection.className = 'selection'; selection.textContent = `고른 행동: ${feedback.selectedLabel} · 맞는 행동: ${feedback.correctLabel}`; fb.append(selection);
+        const selection = document.createElement('span'); selection.className = 'selection'; selection.append('고른 행동: ', ko(feedback.selectedLabel), ' · 맞는 행동: ', ko(feedback.correctLabel)); fb.append(selection);
         const explanation = document.createElement('span'); explanation.className = 'explanation'; explanation.textContent = feedback.explanation; fb.append(explanation);
         if (feedback.correction) { const correction = document.createElement('span'); correction.className = 'correction'; correction.textContent = feedback.correction; fb.append(correction); }
         const record = document.createElement('span'); record.className = 'record'; record.textContent = result.verdict === 'unassessed' ? '기록이 제대로 남았는지 확인하지 못해서 듣기 기록에는 넣지 않았어요.' : result.independent ? '처음 듣고 혼자 답한 기록이에요.' : result.assisted ? '다시 듣기 도움을 받은 기록이에요.' : result.exposure === 'repeat' ? '이미 만난 표현의 복습 기록이에요.' : '전에 도움을 받았는지, 이미 들은 문장인지 확인하지 못해서 혼자 해낸 기록으로 세지 않았어요.'; fb.append(record);

@@ -79,6 +79,8 @@ function dropHash() {
 const T = (key, vars) => t(ui.lang, key, vars);
 
 // ── DOM 돕개 ──
+/** 문제와 지문, 보기, 대본, 쓴 글과 모범 답: 브라우저가 쪽을 번역해도 한국어 그대로 둔다. 풀이, 채점 기준, 허용 답은 번역되게 lang만 적는다. */
+const KO = { lang: 'ko', translate: 'no' };
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
   for (const [key, value] of Object.entries(props || {})) {
@@ -1073,7 +1075,7 @@ function pageView(page, { focus = null, practice = false } = {}) {
   const head = page.set
     ? `${range} ${first.section === 'listening' ? '다음을 듣고 물음에 답하십시오.' : '다음을 읽고 물음에 답하십시오.'}`
     : shared ? `${range} ${first.question}` : null;
-  return h('section', { class: 'page', lang: 'ko' },
+  return h('section', { class: 'page', ...KO },
     head ? h('p', { class: 'guide' }, '※ ', markedParts(head)) : null,
     page.set && first.passage ? passageView(first) : null,
     page.items.map(item => itemView(item, { shared, focus, practice, inSet: page.set })));
@@ -1084,7 +1086,7 @@ function itemView(item, { shared, focus, practice, inSet }) {
   const mine = s.answers[item.id];
   const revealed = practice && s.revealed[item.id];
   return h('div', { class: `q${item.number === focus && !practice ? ' now' : ''}`, 'data-item': item.number },
-    h('h2', { lang: 'ko' }, h('span', { class: 'qn num' }, `${item.number}.`), shared ? null : h('span', {}, questionParts(item.question))),
+    h('h2', KO, h('span', { class: 'qn num' }, `${item.number}.`), shared ? null : h('span', {}, questionParts(item.question))),
     !inSet && item.passage ? passageView(item) : null,
     item.media?.chart ? chartView(item.media.chart) : null,
     item.section === 'listening' && practice ? listenControls(item) : null,
@@ -1107,7 +1109,7 @@ const questionParts = markedParts;
 function passageView(item) {
   const kind = item.kind || 'plain';
   const lines = String(item.passage).split('\n');
-  return h('div', { class: `passage k-${kind}`, lang: 'ko' }, lines.map(line => {
+  return h('div', { class: `passage k-${kind}`, ...KO }, lines.map(line => {
     const trimmed = line.trim();
     if (!trimmed) return h('div', { class: 'gap', 'aria-hidden': 'true' });
     let cls = null;
@@ -1120,14 +1122,14 @@ function passageView(item) {
 }
 
 function chartView(spec, compact = false) {
-  return h('figure', { class: compact ? 'chart compact' : 'chart', lang: 'ko' }, renderTree(chartTree(spec, { compact, low: phone() }), document));
+  return h('figure', { class: compact ? 'chart compact' : 'chart', ...KO }, renderTree(chartTree(spec, { compact, low: phone() }), document));
 }
 
 function choicesView(item, mine, { revealed }) {
   const pictures = item.media?.choicePictures, charts = item.media?.choiceCharts;
   const short = item.choices.every(choice => [...String(choice)].length <= 14);
   const cls = pictures ? 'choices figs' : charts ? 'choices figs charts' : short ? 'choices two' : 'choices';
-  return h('ol', { class: cls, lang: 'ko' }, item.choices.map((choice, c) => {
+  return h('ol', { class: cls, ...KO }, item.choices.map((choice, c) => {
     const state = revealed ? (c === item.answer ? 'right' : c === mine ? 'wrong' : 'dim') : (mine === c ? 'on' : '');
     const alt = pictures ? (pictures[c].alt?.[ui.lang] || pictures[c].alt?.ko || choice) : null;
     return h('li', {}, h('button', {
@@ -1209,7 +1211,7 @@ function feedbackView(item, mine) {
 
 const scriptFold = item => fold(`script-${item.id}`, T('listen.script'), scriptView(item), 'script');
 function scriptView(item) {
-  return h('div', { class: 'script-lines', lang: 'ko' }, scriptLines(item).map(line => h('p', {}, line.speaker ? h('b', {}, `${line.speaker}: `) : null, tied(line.text))));
+  return h('div', { class: 'script-lines', ...KO }, scriptLines(item).map(line => h('p', {}, line.speaker ? h('b', {}, `${line.speaker}: `) : null, tied(line.text))));
 }
 
 // ── 쓰기 ──
@@ -1239,7 +1241,7 @@ function writingQuestion(item) {
   } else {
     nodes.push(h('div', { class: 'prompt' }, h('p', {}, item.prompt), h('ul', {}, (item.questions || []).map(q => h('li', {}, `• ${q}`)))));
   }
-  return h('div', { class: 'wquestion', lang: 'ko' }, nodes);
+  return h('div', { class: 'wquestion', ...KO }, nodes);
 }
 
 function dataView(data) {
@@ -1263,7 +1265,7 @@ function writingAnswer(item, { locked, mend = null }) {
   if (item.number <= 52) {
     const result = checkMockWriting(item, { a: mine.a || '', b: mine.b || '' });
     return h('section', { class: 'wans', 'data-item': item.number }, item.blanks.map(blank => h('label', { class: 'blank-in' },
-      h('span', { class: 'mark', lang: 'ko' }, blank.mark),
+      h('span', { class: 'mark', ...KO }, blank.mark),
       h('input', { type: 'text', lang: 'ko', autocomplete: 'off', spellcheck: 'false', 'data-key': `w-${item.number}-${blank.id}`, value: mine[blank.id] || '', maxlength: EMBED ? BLANK_CAP : null, disabled: locked ? true : null, 'aria-label': T('writing.blank', { mark: blank.mark }), oninput: event => onWrite(item, { [blank.id]: event.target.value }) }))),
     mend?.list(true) ?? null,
     checksView(item, result));
@@ -1272,7 +1274,7 @@ function writingAnswer(item, { locked, mend = null }) {
   const result = checkMockWriting(item, text);
   return h('section', { class: 'wans', 'data-item': item.number },
     mend?.page() ?? h('textarea', {
-      class: 'wbox', lang: 'ko', rows: 9, spellcheck: 'false', autocomplete: 'off', 'data-key': `w-${item.number}`, 'aria-label': T('writing.box', { n: item.number }), disabled: locked ? true : null,
+      class: 'wbox', ...KO, rows: 9, spellcheck: 'false', autocomplete: 'off', 'data-key': `w-${item.number}`, 'aria-label': T('writing.box', { n: item.number }), disabled: locked ? true : null,
       oninput: event => { if (EMBED) { capBox(item, event.target, event.isComposing); return; } fitBox(event.target); onWrite(item, { text: event.target.value }); },
       oncompositionend: EMBED ? event => capBox(item, event.target, false) : null,
     }, text),
@@ -1296,7 +1298,7 @@ function sheetView(text, max) {
   const rows = sheetRows(sheet.used, max);
   const eyes = new Map(marks(rows).map(m => [m.row, m.value]));
   const at = new Map(sheet.cells.map(cell => [`${cell.row}:${cell.col}`, cell]));
-  const grid = h('div', { class: 'mgrid', role: 'img', 'aria-label': `${T('writing.sheet')} ${sheet.used}` });
+  const grid = h('div', { class: 'mgrid', translate: 'no', role: 'img', 'aria-label': `${T('writing.sheet')} ${sheet.used}` });
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < COLS; c++) {
       const cell = at.get(`${r}:${c}`);
@@ -1318,11 +1320,11 @@ function checksView(item, result) {
     h('b', {}, T('writing.check.heading')),
     h('p', { class: 'fine' }, T('writing.check.lead')),
     entries.length ? h('ul', {}, entries.map(entry => h('li', { class: entry.level === 'note' ? 'note' : null },
-      entry.blank ? h('span', { class: 'mark', lang: 'ko' }, `${item.blanks?.find(b => b.id === entry.blank)?.mark || ''} `) : null,
+      entry.blank ? h('span', { class: 'mark', ...KO }, `${item.blanks?.find(b => b.id === entry.blank)?.mark || ''} `) : null,
       T(checkKey(entry), { n: entry.length ?? entry.count ?? '', min: entry.min ?? item.min, max: entry.max ?? item.max }),
       entry.id === 'short' && entry.far ? ` ${T('writing.check.shortFar')}` : null,
-      entry.quote ? [' ', h('q', { lang: 'ko' }, entry.quote)] : null,
-      (entry.spans || []).slice(0, 2).map(span => [' ', h('q', { lang: 'ko' }, span.quote || span.text || '')]),
+      entry.quote ? [' ', h('q', KO, entry.quote)] : null,
+      (entry.spans || []).slice(0, 2).map(span => [' ', h('q', KO, span.quote || span.text || '')]),
       entry.labels?.length ? h('span', { class: 'fine', lang: 'ko' }, ` ${entry.labels.slice(0, 4).join(', ')}`) : null))) : h('p', { class: 'fine' }, T('writing.check.none')));
 }
 
@@ -1381,7 +1383,7 @@ function repaintWriting(item) {
 // 모범 답을 보기 전에 내 글의 확실한 실수를 스스로 찾아 고친다(mend.mjs, 설계 4절). 찾는 셈과 낱말집이 커서 첫 화면에 싣지 않고
 // 연습에서 글을 쓰기 시작할 때와 스스로 매기기를 열 때 받는다. 실전을 치르는 동안에는 받지 않는다. 못 받으면 고치기 없이 전처럼 모범 답으로 간다.
 // 한 번 못 받은 파일을 같은 주소로는 다시 받지 않는 브라우저가 있어 문을 셋 둔다. 공개 검사가 읽을 수 있게 주소를 글자 그대로 적는다.
-const MEND_DOORS = [() => import('./mend.mjs?v=095eada11cd9'), () => import('./mend.mjs?v=095eada11cd9&again=1'), () => import('./mend.mjs?v=095eada11cd9&again=2')];
+const MEND_DOORS = [() => import('./mend.mjs?v=3f0b9c235897'), () => import('./mend.mjs?v=3f0b9c235897&again=1'), () => import('./mend.mjs?v=3f0b9c235897&again=2')];
 const MEND_MS = 2500; // 「다 썼어요」를 누르고 기다리는 끝
 let mender = null, mending = null, mendDoor = 0, asked = null; // asked: 「다 썼어요」를 누르고 기다리는 문항 { number }. 누를 때마다 새것이다
 function bringMend() {
@@ -1598,11 +1600,11 @@ function noteView(item, mine) {
   const short = !item.script && !item.set && Boolean(item.passage) && String(item.passage).length <= SHORT_PASSAGE;
   return h('article', { class: 'wrongnote' },
     h('header', {}, h('span', { class: 'qn' }, numIn('result.question', item.number)), h('span', {}, T(`section.${item.section}`)), h('span', {}, T(`skill.${item.skillId.split('.').pop()}`))),
-    h('p', { class: 'nq', lang: 'ko' }, questionParts(item.question)),
+    h('p', { class: 'nq', ...KO }, questionParts(item.question)),
     short ? passageView(item) : null,
     h('ul', { class: 'pair' },
-      mine != null ? h('li', { class: 'mine' }, h('span', { class: 'tag line' }, T('result.mine')), h('span', { lang: 'ko' }, tied(`${mine + 1}. ${item.choices[mine]}`))) : null,
-      h('li', { class: 'right' }, h('span', { class: 'tag ink' }, T('result.correct')), h('span', { lang: 'ko' }, tied(`${item.answer + 1}. ${item.choices[item.answer]}`)))),
+      mine != null ? h('li', { class: 'mine' }, h('span', { class: 'tag line' }, T('result.mine')), h('span', KO, tied(`${mine + 1}. ${item.choices[mine]}`))) : null,
+      h('li', { class: 'right' }, h('span', { class: 'tag ink' }, T('result.correct')), h('span', KO, tied(`${item.answer + 1}. ${item.choices[item.answer]}`)))),
     noteFigures(item, mine),
     h('p', { lang: ui.lang }, tied(explanationOf(item))),
     fold(`why-${item.id}`, T('result.why'), h('ol', { class: 'why', lang }, notes.map((note, c) => h('li', { class: c === item.answer ? 'right' : c === mine ? 'mine' : null }, h('span', { class: 'n' }, c + 1), h('span', {}, tied(note)))))),
@@ -1671,16 +1673,16 @@ function selfItem(item) {
     return h('article', { class: 'wrongnote', 'data-item': item.number }, h('header', {}, h('span', { class: 'qn' }, numIn('result.question', item.number))),
       selfMend(item),
       item.blanks.map(blank => h('div', { class: 'self-blank' },
-        h('p', {}, h('span', { class: 'mark', lang: 'ko' }, blank.mark), ' ', h('span', { lang: 'ko' }, mine[blank.id] || '–')),
-        h('p', { class: 'model' }, h('span', { class: 'tag ink' }, T('writing.model')), h('span', { lang: 'ko' }, blank.model)),
+        h('p', {}, h('span', { class: 'mark', ...KO }, blank.mark), ' ', h('span', KO, mine[blank.id] || '–')),
+        h('p', { class: 'model' }, h('span', { class: 'tag ink' }, T('writing.model')), h('span', KO, blank.model)),
         fold(`accept-${item.id}-${blank.id}`, T('writing.accept'), h('p', { class: 'essay', lang: 'ko' }, blank.accept)),
         String(mine[blank.id] ?? '').trim()
           ? picker(`${T('result.question', { n: item.number })} ${blank.mark}`, [{ value: 5, label: `${T('self.right')} 5` }, { value: 0, label: `${T('self.wrong')} 0` }], scored[blank.id] ?? null, value => setScore({ [blank.id]: value }), { compact: true })
           : h('p', { class: 'fine' }, T('self.emptyBlank')))));
   }
   return h('article', { class: 'wrongnote', 'data-item': item.number }, h('header', {}, h('span', { class: 'qn' }, numIn('result.question', item.number))),
-    fold(`mine-${item.id}`, T('result.mine'), h('p', { class: 'essay', lang: 'ko' }, mine.text || '–')),
-    fold(`model-${item.id}`, T('writing.model'), h('p', { class: 'essay', lang: 'ko' }, item.model)),
+    fold(`mine-${item.id}`, T('result.mine'), h('p', { class: 'essay', ...KO }, mine.text || '–')),
+    fold(`model-${item.id}`, T('writing.model'), h('p', { class: 'essay', ...KO }, item.model)),
     selfMend(item),
     !String(mine.text ?? '').trim() ? h('p', { class: 'fine' }, T('self.emptyEssay')) : item.rubric.map((area, i) => h('div', { class: 'self-area' },
       h('p', {}, h('b', {}, T(`self.area.${area.area}`)), num(String(area.points))),
@@ -1739,7 +1741,7 @@ function practiceView() {
     h('div', { class: 'desk single' },
       h('article', { class: 'paper' },
         section === 'writing' ? practiceWriting(item) : h('section', { class: 'page' },
-          item.set ? h('p', { class: 'guide', lang: 'ko' }, `※ [${setItems[0].number}~${__synkAt(setItems, -1).number}] ${section === 'listening' ? '다음을 듣고 물음에 답하십시오.' : '다음을 읽고 물음에 답하십시오.'}`) : null,
+          item.set ? h('p', { class: 'guide', ...KO }, `※ [${setItems[0].number}~${__synkAt(setItems, -1).number}] ${section === 'listening' ? '다음을 듣고 물음에 답하십시오.' : '다음을 읽고 물음에 답하십시오.'}`) : null,
           item.set && lead.passage ? passageView(lead) : null,
           itemView(item, { shared: false, focus: item.number, practice: true, inSet: Boolean(item.set) })),
         h('nav', { class: 'step' },
@@ -1780,8 +1782,8 @@ function practiceWriting(item) {
     open ? h('div', { class: 'feedback' },
       mend?.again() ?? null,
       item.number <= 52
-        ? item.blanks.map((blank, i) => h('div', i ? {} : ANSWER_SPOT, h('p', {}, h('span', { class: 'mark', lang: 'ko' }, blank.mark), ' ', h('span', { class: 'tag ink' }, T('writing.model')), ' ', h('span', { lang: 'ko' }, blank.model)), h('p', { class: 'fine', lang: 'ko' }, blank.accept)))
-        : [h('h3', ANSWER_SPOT, T('writing.model')), h('p', { class: 'essay', lang: 'ko' }, item.model),
+        ? item.blanks.map((blank, i) => h('div', i ? {} : ANSWER_SPOT, h('p', {}, h('span', { class: 'mark', ...KO }, blank.mark), ' ', h('span', { class: 'tag ink' }, T('writing.model')), ' ', h('span', KO, blank.model)), h('p', { class: 'fine', lang: 'ko' }, blank.accept)))
+        : [h('h3', ANSWER_SPOT, T('writing.model')), h('p', { class: 'essay', ...KO }, item.model),
           h('h3', {}, T('writing.rubric')), h('ul', { class: 'rubric' }, item.rubric.map(area => h('li', {}, h('b', {}, T(`self.area.${area.area}`)), h('span', { lang: 'ko' }, area.levels[0]))))],
       h('h3', {}, T('result.explain')), h('p', { lang: ui.lang }, explanationOf(item)))
       : mend ? null : h('div', { class: 'row-do' },

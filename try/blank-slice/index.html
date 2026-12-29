@@ -14,12 +14,14 @@
 <link rel="stylesheet" href="kit/lab.css">
 <link rel="stylesheet" href="style.css">
 <script src="./atlas-learning.js?v=97f91020666e"></script>
-<script type="module" src="./app.js?v=3edd00f653d9"></script>
+<script type="module" src="./app.js?v=a5f5f7b0b366"></script>
 <script src="/assets/launch-notice.js" defer></script>
 <style id="synk-phone-fold">@media (max-width:599px){.hero-art{height:min(38vw,148px)}.hero-pieces{top:auto;bottom:-6px;left:2%;width:min(62%,250px)}.slash{top:auto;bottom:calc(-6px + min((100vw - 48px)*.62,250px)*.2377);left:calc(2% + min(62%,250px)*.161);width:calc(min(62%,250px)*.355)}.hero-mongle{width:min(24vw,96px)}}</style>
 </head>
 <body>
 <p id="sr-live" class="sr" aria-live="polite"></p>
+<!-- 놀이 칸의 이름. 칸에 aria-label로 적으면 크롬 번역이 그 안에 나중에 뜨는 안내와 풀이를 번역하지 않는다 -->
+<span id="arena-name" hidden>베기 판</span>
 
 <!-- 입구 -->
 <main id="lobby" class="screen lobby">
@@ -37,7 +39,7 @@
       <p class="sub">낱말 조각 네 개가 튀어 올라요. 빈칸에 맞는 조각을 손가락이나 마우스로 그어서 베면 빈칸이 채워져요. 연달아 맞힐수록 조각이 빨라져요.</p>
     </div>
     <figure class="hero-art" aria-hidden="true">
-      <div class="hero-sentence paper">목이 말라요. <b class="hb">물</b>을 마시고 싶어요.</div>
+      <div class="hero-sentence paper" translate="no">목이 말라요. <b class="hb">물</b>을 마시고 싶어요.</div>
       <img class="hero-pieces" src="assets/hero-pieces.webp" alt="" width="1100" height="414">
       <i class="slash"></i>
       <img class="hero-mongle diecut" src="kit/brand/mongle-cheer.webp" alt="">
@@ -87,24 +89,24 @@
     <button id="pause" class="disc-btn" type="button" aria-label="잠깐 멈춤"><span aria-hidden="true">Ⅱ</span></button>
   </header>
 
-  <section class="arena" id="arena" aria-label="베기 판">
+  <section class="arena" id="arena" aria-labelledby="arena-name">
     <canvas id="trail" class="trail" aria-hidden="true"></canvas>
     <article class="sentence paper" id="sentence">
       <span class="kicker ko" id="s-kicker">1번 문장</span>
-      <p id="s-text" class="s-text"></p>
+      <p id="s-text" class="s-text" translate="no"></p>
     </article>
     <p class="tip" id="tip" hidden></p>
     <p class="pop" id="pop" hidden aria-hidden="true"></p>
     <section class="answer-check paper" id="answer-check" hidden aria-labelledby="check-title">
       <span class="kicker ko">읽기 확인 · 시간 제한 없음</span>
       <h2 id="check-title" tabindex="-1">빈칸에 맞는 말을 골라요</h2>
-      <p id="check-sentence"></p>
+      <p id="check-sentence" translate="no"></p>
       <p class="fine" id="check-note">조각은 놓쳤어도 답은 고를 수 있어요. 여기서 고른 답이 읽기 기록에 남아요.</p>
-      <div class="check-options" id="check-options"></div>
+      <div class="check-options" id="check-options" translate="no"></div>
     </section>
     <section class="explain paper" id="explain" hidden>
       <span class="kicker ko" id="x-kicker">정답</span>
-      <p class="x-sentence" id="x-sentence"></p>
+      <p class="x-sentence" id="x-sentence" translate="no"></p>
       <p class="x-why"><b>왜?</b> <span id="x-why"></span></p>
       <button id="btn-next" class="felt-cta coral" type="button"><span>다음 문장</span><i class="disc" aria-hidden="true"></i></button>
     </section>

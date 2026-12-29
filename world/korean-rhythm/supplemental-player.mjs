@@ -72,6 +72,7 @@ export function createSupplementalPanel({host,getCoach,getReturn=()=>null,getDue
  // 연습을 끝내거나 닫아 패널 첫 화면으로 돌아올 때: 답·미응답 기록이 끝난 뒤 위쪽 안내를 다시 맞추게 알리고, 누른 단추가 사라졌으니 포커스를 패널 첫 단추로 옮긴다.
  function back(){show();onReturn();host?.querySelector?.('button')?.focus?.({preventScroll:true});}
  const element=(tag,text)=>{const node=doc.createElement(tag);if(text)node.textContent=text;return node;};
+ const korean=node=>{node.setAttribute('translate','no');return node;};   // 문제와 대화는 브라우저가 번역해도 한국어 그대로
  const button=(label,click)=>{const node=element('button',label);node.type='button';node.className='chip-btn';node.addEventListener('click',click);return node;};
  // 연습을 고른 단추 — prepare가 약속을 주면 풀린 뒤 이 고르기가 아직 유효할 때만 잇는다.
  function choose(go){let ready=null;try{ready=prepare();}catch{/* 준비하지 못해도 연습은 잇는다 */}if(typeof ready?.then!=='function'){go();return;}const mine=++starts,on=()=>{if(mine===starts)go();};ready.then(on,on);}
@@ -98,11 +99,11 @@ export function createSupplementalPanel({host,getCoach,getReturn=()=>null,getDue
   if(!row||!host)return;
   notice=null;host.replaceChildren(element('h3',`듣기 보충 ${index+1} / ${queue.length}`));
   const status=element('p',row.failed?'소리가 재생되지 않았어요. 다시 듣기를 눌러 주세요.':row.answered?(row.correct?'맞아요.':'다시 확인해 봐요.'):row.completed?'끝까지 들었어요. 이제 답해 주세요.':'먼저 대화를 끝까지 들어 주세요.');
-  status.setAttribute('aria-live','polite');host.append(status,element('p',row.item.question));
+  status.setAttribute('aria-live','polite');host.append(status,korean(element('p',row.item.question)));
   if(!row.answered){
    host.append(button('대화 듣기',()=>session.play()),button('글 도움',()=>session.text()));
-   if(row.text)host.append(element('p',row.item.script.map(line=>`${line.speaker}: ${line.text}`).join('\n')));
-   for(const choice of row.item.choices){const b=button(choice.label,()=>session.answer(choice.id));b.disabled=!row.completed;host.append(b);}
+   if(row.text)host.append(korean(element('p',row.item.script.map(line=>`${line.speaker}: ${line.text}`).join('\n'))));
+   for(const choice of row.item.choices){const b=korean(button(choice.label,()=>session.answer(choice.id)));b.disabled=!row.completed;host.append(b);}
   }else{
    const explain=button('해설 보기',()=>{const why=session.explanation();if(why){explain.disabled=true;host.append(element('p',why));}});host.append(explain);
    host.append(button(index+1<queue.length?'다음 대화':'보충 연습 마치기',()=>{if(index+1<queue.length){let held=false;try{held=continueSet(queue.slice(index+1),queue)===false;}catch{/* 판을 열지 못해도 잇는다 */}if(held){say(HELD);return;}session.open(queue[++index]);}else back();}));

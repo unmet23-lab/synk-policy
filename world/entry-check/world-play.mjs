@@ -9,6 +9,7 @@ import { createSfx, createLimiter } from './world-sfx.mjs';
 import { createMusic } from './world-music.mjs';
 import * as fx from './world-fx.mjs';
 import { WORLD_VENUES, MOODS, RULE_KEYS, EXPRESSIONS, SNEAKY, worldGuestImage, worldGuestFace } from './world-content.mjs';
+import { quoted } from './kit/ko.mjs';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -20,7 +21,7 @@ const VENUE_NAMES = Object.values(WORLD_VENUES).map((v) => [v.from, v.name]);
 const fixNames = (t) => VENUE_NAMES.reduce((s, [a, b]) => s.split(a).join(b), t);
 const INK = { pass: '#2F6B3A', reject: '#B5372B' };
 const TICK = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 15l5 5 10-12"/></svg>';
-const inkSvg = (word, color) => `<svg viewBox="0 0 116 66" aria-hidden="true"><g filter="url(#ink)" transform="rotate(-5 58 33)"><rect x="3" y="3" width="110" height="60" rx="11" fill="none" stroke="${color}" stroke-width="4"/><text x="58" y="44" text-anchor="middle" font-family="SUIT" font-weight="900" font-size="30" fill="${color}" letter-spacing="3">${word}</text></g></svg>`;
+const inkSvg = (word, color) => `<svg translate="no" viewBox="0 0 116 66" aria-hidden="true"><g filter="url(#ink)" transform="rotate(-5 58 33)"><rect x="3" y="3" width="110" height="60" rx="11" fill="none" stroke="${color}" stroke-width="4"/><text x="58" y="44" text-anchor="middle" font-family="SUIT" font-weight="900" font-size="30" fill="${color}" letter-spacing="3">${word}</text></g></svg>`;
 
 /**
  * sound: audio.mjs(목소리 · 오디오 문맥), CAST: 원고 손님(이름 · 하는 일), view: app.mjs 근무 상태의 복사본.
@@ -397,6 +398,7 @@ export function createWorldPlay({ sound, CAST = {}, view = () => null }) {
     const word = $('.w-word'), front = $('.w-front');
     if (!word || !front || !curWho || !have.masks.has(curWho)) return;
     word.textContent = text; word.dataset.kind = kind;
+    word.setAttribute('translate', kind === 'oops' ? 'yes' : 'no');   // 도장 이름은 단추와 같은 한국어로, 「아차!」는 번역되게
     front.style.setProperty('--who-mask', `url(assets/world/guests/mask/${curWho}.webp)`);
     front.src = worldGuestImage(curWho, have.guests.has(`${curWho}-${mood}`) ? mood : 'talk');
     const who = curWho, show = () => {
@@ -409,7 +411,7 @@ export function createWorldPlay({ sound, CAST = {}, view = () => null }) {
   function said(text, { after = false } = {}) {
     const box = $('.w-said'), bubble = $('#bubble');
     if (!box || !bubble) return;
-    box.textContent = text;
+    box.replaceChildren(...(after ? quoted(text) : [text])); box.setAttribute('translate', after ? 'yes' : 'no');   // 손님의 대답은 한국어 그대로, 그 뒤에 생긴 일은 직접 한 말만 남기고 번역되게
     bubble.classList.add('w-answered');
     bubble.classList.toggle('w-after-line', after);
   }
@@ -548,7 +550,7 @@ export function createWorldPlay({ sound, CAST = {}, view = () => null }) {
     const rules = [...st.venue.notice.rules, ...(st.venue.memo && st.memoShown ? [st.venue.memo.rule] : [])];
     const rows = [...rules.filter((r) => missed.has(r.id)), ...rules.filter((r) => !missed.has(r.id))].map((r) => ({ id: r.id, e: EXPRESSIONS[`${st.venue.id}.${r.id}`] })).filter((x) => x.e);
     const expr = document.createElement('article'); expr.className = 'paper w-expr';
-    expr.innerHTML = `<h2>오늘 읽은 표현</h2><ul>${rows.map(({ id, e }) => `<li class="${missed.has(id) ? 'miss' : ''}"><b>${esc(e.form)}</b><q>${esc(e.quote)}</q><span>${esc(e.plain)}</span></li>`).join('')}</ul>`;
+    expr.innerHTML = `<h2>오늘 읽은 표현</h2><ul>${rows.map(({ id, e }) => `<li class="${missed.has(id) ? 'miss' : ''}"><b translate="no">${esc(e.form)}</b><q translate="no">${esc(e.quote)}</q><span>${esc(e.plain)}</span></li>`).join('')}</ul>`;
     card.after(expr);
   }
   /** 입구 근무지 카드: 펠트 그림 대신 근무지 사진(아직 없으면 빈 부스 창). */

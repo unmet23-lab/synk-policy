@@ -7,8 +7,8 @@ import { LINES, STATIONS } from './lines.mjs';
 import { PEOPLE, CARS, planDay } from './people.mjs';
 import { createScene, loadImage } from './scene.mjs?v=c22268111649';
 import { createLed } from './led.mjs';
-import { createHud } from './hud.mjs?v=map20261110';
-import { createPickPanel } from './pickpanel.mjs?v=f1d0d72446dd';
+import { createHud } from './hud.mjs?v=4fc9a5b1742b';
+import { createPickPanel } from './pickpanel.mjs?v=137d8fbe844a';
 import { createSound, haptic } from './audio.mjs?v=map20261110';
 import { createMusic } from './music.mjs';
 import { GAME_ID, decisionMeta, meetingMeta, answerPayload, createExchange, preferJourney, missedPractice, entryNote } from './learning.mjs?v=return-20261105';
@@ -137,8 +137,10 @@ $('key-replay').addEventListener('click', async () => {
 $('key-text').addEventListener('click', () => {
   if (!canHelp || !currentLine) return;
   currentExchange?.help('text'); activeRun?.help('text'); sound.sfx.tap();
-  showNotice({ head: '글로 봤어요', body: escapeHtml(currentLine.text) });
+  showNotice({ head: '글로 봤어요', body: koHtml(escapeHtml(currentLine.text)) });
 });
+/** 배우는 한국어: 브라우저가 쪽을 번역해도 그대로 둔다. */
+const koHtml = (html) => `<span translate="no">${html}</span>`;
 const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 function showNotice({ head, body, replay = false }) {
   const n = $('notice'); $('notice-head').textContent = head; $('notice-body').innerHTML = body; $('notice-replay').hidden = !replay;
@@ -254,7 +256,8 @@ function renderTicket(journey) {
   $('level-busy').setAttribute('aria-pressed', String(level === 'busy'));
   // 첫 등굣길을 넉넉히 도착하면 바쁜 아침을 권한다(막지는 않는다, 설계 3절)
   $('level-busy').querySelector('small').textContent = level === 'basic' && album.plays >= 2 && album.best && album.best <= 8 * 60 + 55 ? '해 볼 만해요' : '3~4급';
-  $('ticket-today').textContent = journey.note || (level === 'busy' ? '오늘 들을 말: 운행합니다 · 서지 않습니다 · 이용하실 수 없습니다' : '오늘 들을 말: 내리실 문 · 갈아타실 분');
+  // 까닭 줄은 방송에서 놓친 말(‘내리실 문은’)과 다시 만나는 말(「…」)만 한국어로 남기고 번역되게 둔다
+  $('ticket-today').innerHTML = journey.note ? escapeHtml(journey.note).replace(/(?:‘[^’]*’|「[^」]*」)[가-힣]*/g, '<bdi translate="no">$&</bdi>') : `오늘 들을 말: <bdi translate="no">${level === 'busy' ? '운행합니다 · 서지 않습니다 · 이용하실 수 없습니다' : '내리실 문 · 갈아타실 분'}</bdi>`;   // bdi: .ticket-note span의 흐린 글씨를 받지 않는 마디
   const stations = (album.stations || []).length, people = Object.keys(album.met || {}).length;
   const chip = $('ticket-album'); chip.hidden = !(stations || people);
   chip.textContent = `내 노선도 ${stations}역 · 만난 사람 ${people}명${album.best ? ` · 최고 ${clockText(album.best)}` : ''}`;
@@ -342,7 +345,7 @@ async function doorClose() {
 /** 틀렸을 때: 묻는 두 음 → 안내문 → 우회 컷(시계 +3분) → 맞는 길로. */
 async function afterWrong(run, d, result) {
   sound.sfx.ask();
-  showNotice({ head: '이렇게 안내했어요', body: `${mark(d.line_.text, highlightFor(d, result.cause))}<span class="why">${escapeHtml(explainDecision(d, run.journey))}</span>` });
+  showNotice({ head: '이렇게 안내했어요', body: `${koHtml(mark(d.line_.text, highlightFor(d, result.cause)))}<span class="why">${escapeHtml(explainDecision(d, run.journey))}</span>` });
   await noticeFor(AUTO ? 2.8 : 4.2);
   await curtain(true);
   scene.state.fade = 0; endChoice();
@@ -636,7 +639,7 @@ async function showResult(run, plan) {
   const list = $('again-list'); list.innerHTML = ''; $('again').hidden = !missed.length;
   for (const a of missed) {
     const li = document.createElement('li'), b = document.createElement('button'); b.textContent = '듣기'; b.addEventListener('click', () => sound.speak(a.voice));
-    const t = document.createElement('span'); t.textContent = a.text; li.append(b, t); list.append(li);
+    const t = document.createElement('span'); t.setAttribute('translate', 'no'); t.textContent = a.text; li.append(b, t); list.append(li);
   }
   // 공통 코인(다른 게임과 같은 규칙)
   const coin = globalThis.SynkPlayCollection;

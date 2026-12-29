@@ -11,6 +11,7 @@ import { CafeStage, FlatStage } from './stage.mjs';
 import { CafeAudio } from './audio.mjs';
 import { customerOf, customerName, cupLabel } from './cafe.mjs';
 import { $, $$, el, esc, preloadImages, bindSoundToggles } from './kit/lab.mjs';
+import { ko, koIn, putReason } from './kit/ko.mjs';
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
@@ -25,7 +26,7 @@ const worldPlay = WORLD ? await import('./world-play.mjs') : null;
 
 const QA = new URLSearchParams(location.search).has('qa');
 const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const announce = (text) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.textContent = text; }); };
+const announce = (...parts) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 const punch = (node) => { if (!node) return; node.classList.remove('punch'); void node.offsetWidth; node.classList.add('punch'); };
 // 공통 코인 스크립트(collection.js)를 읽지 못했으면 코인 줄을 숨긴다(모듈은 본문 끝 스크립트 뒤에 돈다).
 if (!globalThis.SynkPlayCollection) for (const n of $$('.synk-collection-line')) n.hidden = true;
@@ -175,8 +176,8 @@ function lobbyTip() {
 }
 function updateLearning() {
   const text = learningCopy(), tip = lobbyTip();
-  for (const id of ['#game-learning', '#result-learning']) $(id).textContent = text;
-  $('#learning-reason').textContent = tip ? `${text} ${tip}` : text;
+  for (const id of ['#game-learning', '#result-learning']) putReason($(id), text);
+  putReason($('#learning-reason'), tip ? `${text} ${tip}` : text);
 }
 function selectOrder(orders) {
   // 새 길: 손님이 줄에 설 때는 덱 차례의 첫 주문으로 자리만 잡는다 — 그 손님의 주문은 들을 때 고른다(chooseLate).
@@ -270,6 +271,8 @@ const ticket = () => state.session?.queue.find((t) => t.uid === state.ticket);
 const shownTicket = () => (state.celebrating ? state.served : ticket());
 /** 손님 그림: LAB은 주문마다 정한 펠트 동물, WORLD는 지금 줄 · 계산대와 겹치지 않게 고른 실사 손님(표에 worldGuest로 붙는다). */
 const guestOf = (t) => (guests ? guests.of(t, [...(state.session?.queue || []), state.served].filter(Boolean)) : customerOf(t.order.id));
+/** 컵 이름의 조각들. 「빈 컵」은 안내라 번역되게 두고, 담은 재료는 배우는 말이라 한국어로 남긴다. */
+const cupParts = (c) => { const label = cupLabel(c); return koIn(label, label.replace(/^빈 컵(?: · )?/, '')); };
 const guestName = (t) => (cast ? cast.worldGuestName(t.worldGuest) : customerName(t.order.id));
 const guestFace = (t) => (cast ? cast.worldGuestFace(guestOf(t)) : `assets/cast/face/${customerOf(t.order.id)}.webp`);
 /** 주문 음성 파일: WORLD는 그 손님 목소리(결과 화면의 다시 듣기도 같은 손님), LAB은 undefined → audio.mjs가 audio/<주문>.wav 그대로. */
@@ -296,7 +299,7 @@ const audio = new CafeAudio((status) => {
   if (t && t === ticket()) renderBubble();
   world?.voice(status, t);   // WORLD: 음악 · 효과음 덕킹, 목소리 막대, 처음 다 들은 순간
 });
-const world = worldPlay?.createWorldPlay({ audio, stage: () => stage, cupLabel }) || null;
+const world = worldPlay?.createWorldPlay({ audio, stage: () => stage, cupParts }) || null;
 /** LAB의 짧은 효과음(audio.mjs). WORLD는 같은 자리에서 world-play.mjs가 소리 · 움직임을 낸다. */
 const tone = (kind) => { if (!world) audio.tone(kind); };
 // 끝까지 들은 뒤의 재생만 다시 듣기다. 첫 재생이 실패했거나 다른 손님을 눌러 끊긴 뒤의 재생은 아직 첫 듣기다.
@@ -551,8 +554,8 @@ function renderBubble() {
   const note = $('#b-note');
   note.hidden = !(thanks || t.note);
   note.classList.toggle('thanks', !!thanks);
-  if (thanks) note.textContent = thanks;
-  else if (t.note) note.replaceChildren(t.note, el('small', '', '컵을 고쳐서 다시 서빙해 주세요.'));
+  if (thanks) note.replaceChildren(ko(thanks));
+  else if (t.note) note.replaceChildren(ko(t.note), el('small', '', '컵을 고쳐서 다시 서빙해 주세요.'));
   $('#b-tools').hidden = !!thanks || (listening && !t.heard);
   $('#listen').hidden = !audio.isOn();
   $('#show-text').setAttribute('aria-pressed', String(!!t.textShown));
@@ -606,7 +609,7 @@ function renderCups(change = null) {
   $('#remove-cup').textContent = state.cups.length > 1 ? '이 컵 빼기' : '비우기';
   const c = state.cups[state.active];
   $('#bench').classList.toggle('served', state.celebrating);
-  $('#cup-description').textContent = state.cups.length > 1 ? `컵 ${state.active + 1} · ${cupLabel(c)}` : cupLabel(c);
+  $('#cup-description').replaceChildren(state.cups.length > 1 ? `컵 ${state.active + 1} · ` : '', ...cupParts(c));
   for (const b of $$('[data-ingredient]')) {
     const k = b.dataset.ingredient;
     const on = k === 'coffee' || k === 'tea' ? c.base === k : k === 'cold' ? c.temp === 'cold' : c[k];
@@ -666,7 +669,7 @@ function serve() {
     punch($('#g-score-wrap'));
     if (state.session.combo >= 2) punch($('#g-combo-wrap'));
     metrics();
-    announce(`${result.feedback} ${pts}점.`);
+    announce(ko(result.feedback), ` ${pts}점.`);
     // 움직임 줄이기: 점수 글자가 움직이지 않으니 조금 더 오래 보인다. WORLD는 한 박자 표(world-play.mjs BEAT)대로
     const wait = world ? world.BEAT.next : reduced() ? 800 : 1100;
     // 손님이 받아 가며 한 번 나간다(LAB 움직임 줄이기에서는 다음 손님으로 바로 바뀐다)
@@ -682,7 +685,7 @@ function serve() {
     if (t.presentationId) learn('help', t.presentationId, 'hint');
     renderBubble();
     metrics();
-    announce(`${result.feedback} 고쳐서 다시 서빙할 수 있어요.`);
+    announce(ko(result.feedback), ' 고쳐서 다시 서빙할 수 있어요.');
   }
   updateLearning();
 }
@@ -897,14 +900,17 @@ function renderLog(s) {
     const status = r.first === null ? `답하지 않음${r.outcome === 'missed' ? ' · 기다리다 떠난 손님' : ''}`
       : ok ? '첫 서빙에 맞힘' : fixed ? '고쳐서 서빙' : '주문과 달랐어요 · 서빙하지 못함';
     const mark = ok ? '<img src="kit/felt/badge-check.webp" alt="">' : fixed ? '고침' : '–';
-    const info = `${guestName(r)} · ${status}${r.help ? ' · 글로 확인' : ''} · 연습: ${r.order.skill.replaceAll(' · ', '·')}`;
+    const info = `${guestName(r)} · ${status}${r.help ? ' · 글로 확인' : ''} · 연습: `;
+    // 이름표가 「대신」, 「둘 다」처럼 주문에 나온 말이면 배우는 말이라 한국어로 남긴다
+    const skill = koIn(r.order.skill.replaceAll(' · ', '·'), ...r.order.skill.split(' · ').filter((w) => r.order.text.includes(w)));
     // 주문대로 만든 컵(펼치면 정답 보기 도움으로 남긴다). 말하지 않은 얼음·설탕은 채점하지 않는다
     const skipped = r.order.cups.some((c) => !('sugar' in c) || !('ice' in c));
-    const recipe = r.order.cups.map((c) => describeCup({ ...makeCup(), ...c })).join(' / ') + (skipped ? ' (손님이 말하지 않은 재료는 채점하지 않았어요.)' : '');
+    const cups = r.order.cups.map((c) => describeCup({ ...makeCup(), ...c })).join(' / ');
     li.innerHTML = `<span class="mark" aria-label="${esc(status)}">${mark}</span>
-      <span class="body"><span class="sent">“${esc(r.order.text)}”</span><small>${esc(info)}</small>
-      <details class="recipe"><summary>주문대로 만든 컵</summary><p>${esc(recipe)}</p></details></span>`
+      <span class="body"><span class="sent" translate="no">“${esc(r.order.text)}”</span><small>${esc(info)}</small>
+      <details class="recipe"><summary>주문대로 만든 컵</summary><p><span translate="no">${esc(cups)}</span>${skipped ? ' (손님이 말하지 않은 재료는 채점하지 않았어요.)' : ''}</p></details></span>`
       + (audio.isOn() ? `<button class="chip-btn say-again" type="button" aria-label="이 주문 다시 듣기: ${esc(r.order.text)}">듣기</button>` : '');
+    li.querySelector('.body>small').append(...skill);
     li.querySelector('details').addEventListener('toggle', (e) => {
       if (e.target.open && !r.answerRevealed) { if (r.presentationId) learn('help', r.presentationId, 'answer'); r.answerRevealed = true; }
     });

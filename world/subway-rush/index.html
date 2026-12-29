@@ -15,6 +15,9 @@
 <script src="./collection.js?v=e77ea8865eeb"></script>
 </head>
 <body>
+<!-- 놀이 칸의 이름. 칸에 aria-label로 적으면 크롬 번역이 그 안에 나중에 뜨는 안내와 풀이를 번역하지 않는다 -->
+<span id="pick-name" hidden>고르기</span>
+<span id="album-name" hidden>내 노선도</span>
 <main class="stage" id="stage">
   <h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">환승 러시</h1>
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -29,12 +32,12 @@
     </button>
     <div class="ticket" id="ticket">
       <div class="ticket-route">
-        <span class="dot" style="--c:#00A84D" aria-hidden="true"></span><b id="trip-start">이대</b>
+        <span class="dot" style="--c:#00A84D" aria-hidden="true"></span><b id="trip-start" translate="no">이대</b>
         <span class="ticket-line" aria-hidden="true"></span><span class="ticket-q" aria-hidden="true">?</span><span class="ticket-line" aria-hidden="true"></span>
         <b>학교 셔틀</b><em>8:41</em>
       </div>
       <div class="ticket-levels" role="group" aria-label="노선 고르기"><button id="level-basic" aria-pressed="true">첫 등굣길</button><button id="level-busy" aria-pressed="false">바쁜 아침 <small>3~4급</small></button></div>
-      <p class="ticket-note"><b id="ticket-today">오늘 들을 말: 내리실 문 · 갈아타실 분</b><span>문 쪽 · 출구는 게임 속 이야기예요</span></p>
+      <p class="ticket-note"><b id="ticket-today">오늘 들을 말: <bdi translate="no">내리실 문 · 갈아타실 분</bdi></b><span>문 쪽 · 출구는 게임 속 이야기예요</span></p>
       <button class="ticket-album" id="ticket-album" hidden></button>
     </div>
   </section>
@@ -57,21 +60,21 @@
   </header>
 
   <!-- 고르는 판(pickpanel.mjs, 11-11 B 「길 안내 표지판」): 고를 차례에 아래에서 올라온다. 누르기는 같은 자리의 #zones가 받는다 -->
-  <section class="pick" id="pick" hidden aria-label="고르기"></section>
+  <section class="pick" id="pick" hidden aria-labelledby="pick-name"></section>
   <!-- 누르는 칸: 고르는 판의 세 칸과 같은 자리(아래 33%에서 판 머리를 뺀 곳), 폭 ⅓씩 -->
   <div class="zones" id="zones" hidden>
     <button data-i="0"></button><button data-i="1"></button><button data-i="2"></button>
   </div>
 
   <!-- 만남: 내 대답 -->
-  <div class="replies" id="replies" hidden></div>
-  <p class="their-line" id="their-line" hidden></p>
+  <div class="replies" id="replies" translate="no" hidden></div>
+  <p class="their-line" id="their-line" translate="no" hidden></p>
 
   <!-- 안내문: 틀렸을 때 · 글로 보기 -->
   <div class="notice" id="notice" hidden role="status"><span class="tape" aria-hidden="true"></span><small id="notice-head"></small><p id="notice-body"></p><button id="notice-replay" hidden>다시 듣기</button></div>
 
   <!-- 휴대폰 알림 -->
-  <div class="phone-banner" id="banner" hidden><span class="banner-icon" aria-hidden="true"></span><span class="banner-text"><b>학과 단톡방</b><span id="banner-text"></span></span><time>지금</time></div>
+  <div class="phone-banner" id="banner" hidden><span class="banner-icon" aria-hidden="true"></span><span class="banner-text"><b>학과 단톡방</b><span id="banner-text" translate="no"></span></span><time>지금</time></div>
 
   <!-- 장면이 바뀔 때: 노선 색 지하철 문이 닫혔다 열린다 -->
   <div class="curtain" id="curtain" aria-hidden="true"><div class="door door-l"><b class="door-no" id="door-no">2</b></div><div class="door door-r"><span class="door-tag" id="door-tag">LINE 2</span></div></div>
@@ -92,7 +95,7 @@
   </section>
 
   <!-- 내 노선도 · 도감 -->
-  <section class="album" id="album" hidden aria-label="내 노선도">
+  <section class="album" id="album" hidden aria-labelledby="album-name">
     <div class="stamp-card album-card">
       <button class="album-close" id="album-close" aria-label="닫기">닫기</button>
       <p class="stamp-title">내 노선도</p>
@@ -107,6 +110,6 @@
   <dialog class="pause-dialog" id="pause-dialog"><h2>잠깐 멈췄어요</h2><p>이어 하면 같은 곳부터 다시 들어요.</p><button class="paper-btn primary" id="btn-resume">이어 하기</button><button class="paper-btn" id="btn-quit">처음으로</button></dialog>
   <dialog class="pause-dialog" id="voice-dialog"><h2 id="retry-title">목소리를 준비하지 못했어요</h2><p id="retry-body">인터넷을 확인하고 다시 해 주세요. 이 게임은 소리를 들어야 할 수 있어요.</p><button class="paper-btn primary" id="btn-retry">다시 준비하기</button></dialog>
 </main>
-<script type="module" src="./app.mjs?v=d2d0f4adbaee"></script>
+<script type="module" src="./app.mjs?v=c9ff223d6144"></script>
 </body>
 </html>

@@ -55,16 +55,21 @@ function toFirstLesson() {
 const pad2 = n => String(n).padStart(2, '0');
 
 const $ = id => document.getElementById(id);
+/** 글자와 낱말만 뜨는 칸의 이름. 브라우저가 쪽을 번역하면 ‘가’까지 다른 말로 바꾸므로 이 칸들은 그대로 둔다(안내는 번역된다). */
+const LETTERS = /^(?:tile|glyphs?|chips|plaque|syl|mnemonic|example|piece|big|ask-glyph|shown|slot|card|part|song-(?:glyphs|tile|cue|idle))(?= |$)/;
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+    if (k === 'class') { n.className = v; if (LETTERS.test(v)) n.setAttribute('translate', 'no'); } else if (k === 'text') n.textContent = v;
     else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
     else if (v === true) n.setAttribute(k, ''); else if (v !== false && v != null) n.setAttribute(k, v);
   }
   for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid);
   return n;
 }
+/** 풀이 줄에 끼우는 글자 표시: tr('answerIs', { target: ko('아') }). feedback이 이 자리만 조사까지 묶어 번역을 막는다. */
+const ko = text => `\u0001${text}\u0001`;
+const keepKo = text => text.split(/([‘«]?\u0001[^\u0001]*\u0001[’»]?[가-힣]*)/).map((part, i) => i % 2 ? el('bdi', { translate: 'no' }, part.replace(/\u0001/g, '')) : part);
 const icon = name => el('span', { class: 'icon', style: `--m:var(--i-${name})`, 'aria-hidden': 'true' });
 const now = () => new Date().toISOString();
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,6 +121,7 @@ function renderHome() {
   const heroWord = v.graduated ? tr('heroGraduated') : nowUnit ? [...nowUnit.glyphs].slice(0, 3).join(' ') : tr('heroTitle');
   $('hero-title').textContent = heroWord;
   $('hero-title').dataset.kind = !v.graduated && nowUnit ? 'glyphs' : 'word';
+  $('hero-title').setAttribute('translate', !v.graduated && nowUnit ? 'no' : 'yes');
   $('hero-lede').textContent = v.graduated ? tr('lede.graduated') : nowUnit ? tr('lede.now', { unit: unitLabel(nowUnit) }) : tr('lede.default');
   $('start-label').textContent = tr(!more ? 'start.doneToday' : v.graduated ? 'start.warmup' : today ? 'start.again' : v.started ? 'start.continue' : 'start.start');
   $('start-sub').textContent = more ? tr('start.sub', { n: amount, min: { 5: 2, 10: 3, 15: 4 }[amount] }) : tr('start.subDone');
@@ -138,7 +144,7 @@ function renderHome() {
   // 노래로 배우기: 처음 온 사람의 입구이자 언제든 복습(조사 10-04 — 노래는 입구·복습·보상, 읽게 만드는 것은 연습).
   $('songs').replaceChildren(...SONGS.map(s => el('button', { class: 'song-card', type: 'button', 'aria-label': tr('song.listen', { title: s.title }), onclick: () => openSong(s.id) },
     el('span', { class: 'song-glyphs', 'aria-hidden': 'true' }, SONG_GLYPHS[s.id] || ''),
-    el('span', { class: 'song-name' }, el('b', {}, s.title), el('small', {}, durationText(s.duration))))));
+    el('span', { class: 'song-name' }, el('b', { translate: 'no' }, s.title), el('small', {}, durationText(s.duration))))));
   $('signs').replaceChildren(...v.signs.map(s => {
     const b = el('button', { class: `sign${s.readable ? ' readable' : ''}`, type: 'button', disabled: !s.readable, 'aria-label': s.readable ? tr('sign.read', { text: s.text }) : tr('sign.hazy') },
       el('span', { class: 'plaque' }, el('span', { class: 'word', 'aria-hidden': 'true' }, s.syllables.map(x => el('span', { class: x.clear ? '' : 'hazy' }, x.text)))),
@@ -407,7 +413,7 @@ function feedback(correct, text, support=[], { reason = '', react = null, quiet 
   tutorEvent(correct?'success':'retry',{answer:true,support});
   if (!quiet) judge(correct, react);
   // 판정 띠: 아래에서 올라오는 어두운 띠 하나 — LED 점 + 한 줄 + 이유 한 줄. 문제 칸 전체를 칠하지 않는다.
-  dock(el('p', { class: `say${correct ? ' good' : ''}`, role: 'status' }, el('b', {}, text), reason ? el('span', {}, reason) : null), cta(tr('next'), { onClick: nextStep }));
+  dock(el('p', { class: `say${correct ? ' good' : ''}`, role: 'status' }, el('b', {}, keepKo(text)), reason ? el('span', {}, keepKo(reason)) : null), cta(tr('next'), { onClick: nextStep }));
   setTimeout(() => $('dock').querySelector('.felt-cta')?.focus({ preventScroll: true }), 30);
 }
 // 막힌 순간(설계 §8): 소리 문항에서 이어서 두 번 틀리면 천천히 다시 들을지 한 번 묻는다. 받아들이면 도움받은 문항이 된다.
@@ -467,7 +473,7 @@ function renderListen(item) {
     if (state.plays === 1) rec.delivered(state.pid, ok);
   };
   speak.addEventListener('click', () => hear());
-  const options = item.options.map(o => el('button', { class: `opt${o.none ? ' none' : ''}`, type: 'button', 'aria-label': o.none ? tr('noFinal', { text: o.text }) : o.text }, el('span', { class: `big${item.word ? ' word' : ''}` }, o.text)));
+  const options = item.options.map(o => el('button', { class: `opt${o.none ? ' none' : ''}`, type: 'button', translate: o.none ? null : 'no', 'aria-label': o.none ? tr('noFinal', { text: o.text }) : o.text }, el('span', { class: `big${item.word ? ' word' : ''}` }, o.text)));
   options.forEach((b, i) => b.addEventListener('click', () => choose(item.options[i], b)));
   // 문제 글자 자리: 소리만 들리는 동안은 큰 「?」, 답을 내면 정답 글자가 포스터 크기로 남는다(가르쳐 주기는 몽글이 든 글자가 그 자리).
   const ask = item.type === 'teach' ? null : el('div', { class: `ask${item.word ? ' word' : ''}` }, el('span', { class: 'ask-glyph', 'aria-hidden': 'true' }, '?'), el('div', { class: 'speak-row' }, speak, slowOffer(state, item.target.text, speak, talker)));
@@ -494,8 +500,8 @@ function renderListen(item) {
     // 가르쳐 주기의 몽글은 맞히면 웃는 얼굴로 한 번 바뀐다(WORLD에서는 설정의 「친구들의 반응」을 따른다).
     const mongle = head?.querySelector('.mongle');
     const react = mongle ? ok => { if (ok) mongle.src = 'assets/brand/teach-smile.webp'; } : null;
-    feedback(correct, correct ? tr(item.type === 'teach' ? 'mongleGotIt' : 'ok') : tr('answerIs', { target: item.target.text }),correct?[]:hangulSupport({id:item.id,target:item.target.text,selected:o.text,options:item.options,heard:state.heard}),
-      { react, reason: correct ? (item.type === 'teach' ? say('why.heard', { target: item.target.text }, `‘${item.target.text}’${josa(item.target.text, '을', '를')} 들었어요.`) : tr('why.sound', { target: item.target.text })) : say('why.compare', { chosen: o.text }, `고른 ‘${o.text}’${josa(o.text, '과', '와')} 정답 소리를 차례로 들려줘요.`) });
+    feedback(correct, correct ? tr(item.type === 'teach' ? 'mongleGotIt' : 'ok') : tr('answerIs', { target: ko(item.target.text) }),correct?[]:hangulSupport({id:item.id,target:item.target.text,selected:o.text,options:item.options,heard:state.heard}),
+      { react, reason: correct ? (item.type === 'teach' ? say('why.heard', { target: ko(item.target.text) }, `‘${ko(item.target.text)}’${josa(item.target.text, '을', '를')} 들었어요.`) : tr('why.sound', { target: ko(item.target.text) })) : say('why.compare', { chosen: ko(o.text) }, `고른 ‘${ko(o.text)}’${josa(o.text, '과', '와')} 정답 소리를 차례로 들려줘요.`) });
     if (!correct) { await audio.say(o.text, { talker }); await audio.wait(250); await audio.say(item.target.text, { talker }); }
     // 여러 목소리 음절은 맞혀도 정답 소리를 같은 목소리로 한 번 더(HVPT — 고르자마자 정답 소리를 들려준다)
     else if (audio.talkerCount(item.target.text) > 1) { await audio.wait(250); await audio.say(item.target.text, { talker }); }
@@ -527,8 +533,8 @@ function renderSee(item) {
     if (!correct) { options[state.picked].classList.add('wrong'); S.missed.add(item.target.letter); }
     rec.answer(state.pid, correct);
     settle(item, { correct, assisted: state.assisted, confused: correct ? [] : [[item.target.letter, o.letter]], listening: false });
-    feedback(correct, correct ? tr('ok') : say('thisSound', { target: item.target.text }, `${item.target.text}${josa(item.target.text, '은', '는')} 이 소리예요`),correct?[]:hangulSupport({id:item.id,target:item.target.text,selected:o.text,options:item.options,heard:state.heardOptions.has(state.picked)}),
-      { reason: correct ? tr('why.again', { target: item.target.text }) : tr('why.compareSound') });
+    feedback(correct, correct ? tr('ok') : say('thisSound', { target: ko(item.target.text) }, `${ko(item.target.text)}${josa(item.target.text, '은', '는')} 이 소리예요`),correct?[]:hangulSupport({id:item.id,target:item.target.text,selected:o.text,options:item.options,heard:state.heardOptions.has(state.picked)}),
+      { reason: correct ? tr('why.again', { target: ko(item.target.text) }) : tr('why.compareSound') });
     if (!correct) { await audio.say(o.text); await audio.wait(250); }
     await audio.say(item.target.text);
   }
@@ -582,8 +588,8 @@ function renderBuild(item) {
       confused: [...(cOk ? [] : [[t.consonant, state.c]]), ...(vOk ? [] : [[t.vowel, state.v]]), ...(fOk ? [] : [[t.final, state.f]])] });
     const wrongPart = !cOk ? t.consonant : !vOk ? t.vowel : !fOk ? t.final : null;
     if (wrongPart) S.missed.add(wrongPart);
-    feedback(correct, correct ? tr('ok') : say('notButIs', { made, target: t.text }, `${made}${josa(made, '이', '가')} 아니라 ${t.text}${josa(t.text, '이에요', '예요')}`),correct?[]:hangulSupport({id:item.id,target:t.text,selected:made,options:[made,t.text],heard:state.heard}),
-      { reason: correct ? say('why.built', { target: t.text }, `‘${t.text}’${josa(t.text, '을', '를')} 만들었어요.`) : tr('why.compareBuilt') });
+    feedback(correct, correct ? tr('ok') : say('notButIs', { made: ko(made), target: ko(t.text) }, `${ko(made)}${josa(made, '이', '가')} 아니라 ${ko(t.text)}${josa(t.text, '이에요', '예요')}`),correct?[]:hangulSupport({id:item.id,target:t.text,selected:made,options:[made,t.text],heard:state.heard}),
+      { reason: correct ? say('why.built', { target: ko(t.text) }, `‘${ko(t.text)}’${josa(t.text, '을', '를')} 만들었어요.`) : tr('why.compareBuilt') });
     if (!correct) { await audio.say(made); await audio.wait(250); await audio.say(t.text); }
   }
   const pieceOf = kind => { const [buttons, ids] = rows[kind]; return buttons[ids.indexOf(t[{ c: 'consonant', v: 'vowel', f: 'final' }[kind]])]; };
@@ -744,7 +750,7 @@ function moveIcon(move) {
 function songStage(cue) {
   // 노래 앞(신호 없음): 이 노래가 가르치는 글자를 크게 둔다(입구 노래 카드와 같은 글자).
   if (!cue) return [el('span', { class: 'song-idle', 'aria-hidden': 'true' }, SONG_GLYPHS[SP?.song.id] || '')];
-  if (cue.kind === 'line') return [el('p', { class: 'song-text' }, cue.text)];
+  if (cue.kind === 'line') return [el('p', { class: 'song-text', translate: 'no' }, cue.text)];
   if (cue.kind === 'vowel') {
     const l = pack.byId.get(cue.letter);
     return [el('div', { class: 'song-vowel', 'aria-label': `${l.glyph} ${l.voice}` }, el('span', { class: 'song-tile big', 'data-i': '0' }, l.glyph), moveIcon(cue.move)),
@@ -835,7 +841,7 @@ function openSong(id, mode = 'listen') {
   if (from > 0) a.currentTime = from; // 메타데이터 전이면 시작 위치로 잡힌다
   a.addEventListener('ended', () => { setSongPlaying(false); renderSongAt(song.duration); });
   a.addEventListener('error', () => { $('song-note').hidden = false; });
-  $('song-title').textContent = mode === 'review' ? `${song.title} · 30초 복습` : song.title;
+  $('song-title').replaceChildren(el('bdi', { translate: 'no' }, song.title), mode === 'review' ? ' · 30초 복습' : '');
   $('song-note').hidden = true;
   show('song'); renderSongAt(from); setSongPlaying(false);
 }

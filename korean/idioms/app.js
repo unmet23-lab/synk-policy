@@ -152,7 +152,7 @@ function recType() {
 // 답한 뒤 칸의 「따라 말해 봐요」: 문장 + 듣기 · 천천히, 그 아래 내 목소리로 말해 보기
 function sayBlock(item) {
   const audio = item.example.audio;
-  const sentence = h('p', { class: 'say', lang: 'ko' }, item.example.say);
+  const sentence = h('p', { class: 'say', lang: 'ko', translate: 'no' }, item.example.say);
   if (!audio || !audio.normal) return [sentence];
   const gen = sayGen;
   // 소리를 불러오지 못했을 때만 한 줄 알린다. 다시 누르면 지운다
@@ -317,12 +317,12 @@ function questionHead(item, q) {
   if (q.format === 'blank') {
     const parts = exampleParts(item.example.ko);
     head.push(h('h1', { class: 'ask' }, ko, en(english)));
-    head.push(h('p', { class: 'sentence', id: 'sentence' },
+    head.push(h('p', { class: 'sentence', id: 'sentence', translate: 'no' },
       parts.map((p) => (p.key ? h('span', { class: 'slot', role: 'img', 'aria-label': '빈칸' }) : p.text))));
     return head;
   }
   if (q.format === 'literal') {
-    head.push(h('h1', { class: `idiom${item.idiom.length > 11 ? ' long' : ''}` }, item.idiom));
+    head.push(h('h1', { class: `idiom${item.idiom.length > 11 ? ' long' : ''}`, translate: 'no' }, item.idiom));
     head.push(literalDiffers(item)
       ? h('p', { class: 'literal' }, h('small', {}, '글자 그대로 옮기면 ', h('span', { lang: 'en' }, 'Word for word')), `「${item.literal}」`)
       : h('p', { class: 'literal' }, '글자 그대로의 뜻이 아닙니다.', en('It doesn’t mean what the words say.')));
@@ -330,7 +330,7 @@ function questionHead(item, q) {
     return head;
   }
   head.push(h('p', { class: 'ask' }, ko, en(english)));
-  head.push(h('h1', { class: `idiom${item.idiom.length > 11 ? ' long' : ''}` }, item.idiom));
+  head.push(h('h1', { class: `idiom${item.idiom.length > 11 ? ' long' : ''}`, translate: 'no' }, item.idiom));
   return head;
 }
 
@@ -346,7 +346,7 @@ function renderQuestion(index) {
   });
   const buttons = options.map((opt) => h('button', {
     type: 'button', class: 'pick', onclick: () => pick(index, item, q, options, buttons, opt),
-  }, h('span', { class: 'mark', 'aria-hidden': 'true' }), h('span', { class: 'txt' }, opt.text)));
+  }, h('span', { class: 'mark', 'aria-hidden': 'true' }), h('span', { class: 'txt', translate: 'no' }, opt.text)));
   groove.append(...buttons);
   const section = h('section', { class: 'q', 'aria-live': 'polite' }, questionHead(item, q), groove);
   app.replaceChildren(top(day, index), section);
@@ -389,11 +389,11 @@ function pick(index, item, q, options, buttons, opt) {
     opt.correct
       ? h('p', { class: 'verdict ok' }, '정답입니다', en('Nice, that’s right.'))
       : h('p', { class: 'verdict no' }, '괜찮습니다. 다른 방식으로 곧 다시 나옵니다', en('No worries. It comes back soon, asked a new way.')),
-    h('p', { class: 'eq' }, item.idiom, h('span', {}, ` = ${item.answer}`)),
+    h('p', { class: 'eq' }, h('bdi', { translate: 'no' }, item.idiom), h('span', {}, ` = ${item.answer}`)), // bdi: .eq span의 가는 글씨를 받지 않는 마디
     h('span', { class: 'lbl' }, '사전 뜻 ', h('span', { lang: 'en' }, 'Dictionary')),
     h('p', { class: 'dict' }, item.dict.sense),
     h('span', { class: 'lbl' }, '이렇게 사용합니다 ', h('span', { lang: 'en' }, 'Example')),
-    h('p', { class: 'ex' }, exampleParts(item.example.ko).map((p) => (p.key ? h('b', {}, p.text) : p.text))),
+    h('p', { class: 'ex', translate: 'no' }, exampleParts(item.example.ko).map((p) => (p.key ? h('b', {}, p.text) : p.text))),
     h('span', { class: 'lbl' }, '따라 말하기 ', h('span', { lang: 'en' }, 'Say it')),
     ...sayBlock(item),
     h('a', { class: 'src', href: item.dict.url, target: '_blank', rel: 'noopener' }, `${item.dict.source}에서 보기 ↗`));
@@ -465,7 +465,7 @@ function renderDone() {
             const audio = item.example.audio;
             return h('li', {},
               audio && audio.normal ? h('button', { type: 'button', class: 'mini', 'aria-label': `「${item.example.say}」 듣기`, onclick: () => playEnd(audio.normal) }, icon('speaker'), '듣기') : null,
-              h('span', { class: 'w' }, item.idiom),
+              h('span', { class: 'w', translate: 'no' }, item.idiom),
               h('span', { class: 'm' }, item.answer),
               day.a[i] === false ? h('span', { class: 'again' }, '곧 다시 출제됩니다') : null);
           })),

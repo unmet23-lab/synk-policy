@@ -5,6 +5,7 @@ if(!Object.hasOwn)Object.defineProperty(Object,"hasOwn",{value:function(o,p){if(
 import { ITEMS, PRACTICE, SKILL_LABEL, KIND_LABEL } from './content.js';
 import { parts, filled, readBlank, shuffled, composeRound, pointsFor, scoreRound, hangTime, readDelay } from './core.js?v=95cb2ccf5b5e';
 import { josa } from './kit/josa.js';
+import { ko, koIn, named, putReason } from './kit/ko.js';
 import { GAME_ID, rankItems, createReadingConfirmation, skillReport, assignmentItems, assignmentLabel, FLOW_SLICE, FLOW_WORDS, sliceObservation, missedPractice } from './learning.js?v=a8500a70de0c';
 import * as sound from './audio.js?v=401d2aef76e6';
 import { swingPower } from './sfx.js';
@@ -18,7 +19,7 @@ const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const announce = (text) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.textContent = text; }); };
+const announce = (...parts) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 /** 진동(되는 기기만). 소리를 끄면 진동도 쉰다. */
 const buzz = (ms) => { try { if (sound.isOn() && navigator.vibrate) navigator.vibrate(ms); } catch { /* 진동 없는 기기 */ } };
 const punch = (node) => { if (!node) return; node.classList.remove('punch'); void node.offsetWidth; node.classList.add('punch'); };
@@ -64,7 +65,7 @@ function followFlow(cur, word) {
   const used = (performance.now() - cur.tossAt - (state.pausedMs - cur.pausedBase)) / cur.hangMs;
   const out = atlas(() => state.flow.observe(sliceObservation({ word, answer: cur.item.answer, used })));
   cur.tossAt = 0;
-  if (out?.line) { tip(out.line.text); const run = state.run; setTimeout(() => { if (live(run) && $('#tip').textContent === out.line.text) tip(null); }, 2200); }
+  if (out?.line) tipFor(2200, out.line.text);
 }
 const live = (run) => run === state.run;
 let stage = null;
@@ -101,10 +102,10 @@ function paintLobbyPlan() {
   $('#l-count').textContent = String(target ? targetItems.length : 12);
   $('#btn-start').disabled = !!target && targetItems.length === 0;
   const plan = target ? null : atlas((c) => missedPractice(c));
-  $('#l-reason').textContent = plan ? `${plan.why} ${plan.next}` + (progress.practiced ? '' : ' 연습 문장을 마치면 바로 나와요.') : target && !targetItems.length ? '이 과제의 문항이 바뀌어서 지금은 시작할 수 없어요. WORLD로 돌아가 선생님께 새 과제를 받아 주세요.'
+  putReason($('#l-reason'), plan ? `${plan.why} ${plan.next}` + (progress.practiced ? '' : ' 연습 문장을 마치면 바로 나와요.') : target && !targetItems.length ? '이 과제의 문항이 바뀌어서 지금은 시작할 수 없어요. WORLD로 돌아가 선생님께 새 과제를 받아 주세요.'
     : target ? `${assignmentLabel(target)}. 이 목표 문장에 답하면 WORLD 과제에 반영돼요. 놓친 문장은 멈춘 화면에서 답을 골라요.` : progress.plays === 0
     ? '처음이라 쉬운 문장부터 시작해요. 첫 문장은 연습이에요.'
-    : state.ranked?.reason ? `${state.ranked.reason} 그래서 그런 문장을 앞쪽에 넣었어요.` : '새 문장을 섞어 한 판을 만들어요.';
+    : state.ranked?.reason ? `${state.ranked.reason} 그래서 그런 문장을 앞쪽에 넣었어요.` : '새 문장을 섞어 한 판을 만들어요.');
   paintStorageNote();
 }
 function renderLobby() {
@@ -171,7 +172,7 @@ async function startRound() {
   if (!live(run)) return;
   stage.pause(state.paused);
   if (!target && !progress.practiced) startPractice();
-  else { if (opening) { tip(opening); setTimeout(() => { if (live(run) && $('#tip').textContent === opening) tip(null); }, 2600); } nextItem(); }
+  else { if (opening) tipFor(2600, opening); nextItem(); }
 }
 
 function renderSentence(item, { kicker } = {}) {
@@ -216,7 +217,7 @@ function startPractice() {
   renderSentence(PRACTICE, { kicker: '연습 문장' });
   tip('빛나는 조각이 빈칸에 들어갈 말이에요. 손가락이나 마우스로 그어서 베어 보세요.', { silent: true });
   // 화면 읽기 프로그램에는 문장·보기·정답 번호까지 알린다(빛은 눈으로만 보이니까)
-  announce(`연습 문장. ${readBlank(PRACTICE.text)} 보기: ${opts.map((w, i) => `${i + 1} ${w}`).join(', ')}. 정답은 ${opts.indexOf(PRACTICE.answer) + 1}번 ${PRACTICE.answer}${josa(PRACTICE.answer, '이에요', '예요')}. 그어서 베거나 숫자 키로 베어 보세요.`);
+  announce('연습 문장. ', ko(readBlank(PRACTICE.text)), ' 보기: ', ko(opts.map((w, i) => `${i + 1} ${w}`).join(', ')), `. 정답은 ${opts.indexOf(PRACTICE.answer) + 1}번 `, ko(`${PRACTICE.answer}${josa(PRACTICE.answer, '이에요', '예요')}`), '. 그어서 베거나 숫자 키로 베어 보세요.');
   after(900, practiceToss);
 }
 function practiceToss() {
@@ -240,7 +241,7 @@ function practiceResult(correct, word, x, y) {
   after(word ? 240 : 0, () => sound.play(sound.pick('calm1', 'calm2')));
   stage.settle({ reveal: pr.options.indexOf(PRACTICE.answer) });
   if (pr.tries >= 3) { tip('괜찮아요. 하다 보면 익숙해져요!'); state.practice = null; progress.practiced = true; save(); after(1400, () => { tip(null); nextItem(); }); return; }
-  tip(word ? `‘${word}’${josa(word, '은', '는')} 빈칸에 맞지 않아요. 빛나는 조각을 베어 봐요.` : '조각이 떨어졌어요. 다시 던질게요!');
+  tip(word ? [ko(`‘${word}’${josa(word, '은', '는')}`), ' 빈칸에 맞지 않아요. 빛나는 조각을 베어 봐요.'] : '조각이 떨어졌어요. 다시 던질게요!');
   after(1100, practiceToss);
 }
 
@@ -253,7 +254,7 @@ function nextItem() {
   updateHud();
   hideExplain();
   hideAnswerCheck();
-  announce(`${state.index + 1}번 문장. ${readBlank(item.text)} 보기: ${cur.options.map((w, i) => `${i + 1} ${w}`).join(', ')}`);
+  announce(`${state.index + 1}번 문장. `, ko(readBlank(item.text)), ' 보기: ', ko(cur.options.map((w, i) => `${i + 1} ${w}`).join(', ')));
   after(readDelay(item.text, { slow: progress.slow }), () => { if (state.cur === cur && !cur.done) tossCur(); });
 }
 
@@ -307,7 +308,7 @@ function onSlice({ word, x, y, nx, token }) {
     popText(state.combo >= 2 ? `+${pts} · ${state.combo}연속!` : `+${pts}`, x, y, state.combo);
     if (state.combo % 4 === 0) after(300, () => sound.play(sound.pick('joy1', 'joy2')));
     updateHud(); punch($('#g-combo-wrap'));
-    announce(`맞았어요. ${filled(item, word)}`);
+    announce('맞았어요. ', ko(filled(item, word)));
     after(1250, () => { state.index += 1; nextItem(); });
     return 'ok';
   }
@@ -368,14 +369,16 @@ function onSwing({ speed, x, to }) { sound.sfx('whoosh', { power: swingPower(spe
 
 function showExplain(item, choice, readingChoice) {
   fillBlank(item.answer, 'answer');
-  $('#x-kicker').textContent = choice != null ? `정답은 ‘${item.answer}’ · 내가 벤 말은 ‘${choice}’`
-    : readingChoice === item.answer ? `조각은 놓쳤지만 고른 답 ‘${readingChoice}’${josa(readingChoice, '이', '가')} 맞아요` : `조각을 놓쳤어요 · 고른 답은 ‘${readingChoice}’, 정답은 ‘${item.answer}’`;
+  const head = () => (choice != null ? ['정답은 ', ko(`‘${item.answer}’`), ' · 내가 벤 말은 ', ko(`‘${choice}’`)]
+    : readingChoice === item.answer ? [`조각은 놓쳤지만 고른 답 `, ko(`‘${readingChoice}’${josa(readingChoice, '이', '가')}`), ' 맞아요']
+      : [`조각을 놓쳤어요 · 고른 답은 `, ko(`‘${readingChoice}’`), ', 정답은 ', ko(`‘${item.answer}’`)]);
+  const kicker = document.createElement('span'); kicker.append(...head()); $('#x-kicker').replaceChildren(kicker);   // 한 마디로 묶는다: WORLD 옷의 머리말은 조각마다 벌려 놓는 칸이다
   $('#x-sentence').innerHTML = esc(filled(item, '\u0000')).replace('\u0000', `<b>${esc(item.answer)}</b>`);
   $('#x-why').textContent = item.why;
   $('#explain').hidden = false;
   $('#btn-next').querySelector('span').textContent = state.index + 1 >= state.queue.length ? '결과 보기' : '다음 문장';
   $('#btn-next').focus({ preventScroll: true });
-  announce(`${$('#x-kicker').textContent}. ${filled(item, item.answer)} 왜? ${item.why}`);
+  announce(...head(), '. ', ko(filled(item, item.answer)), ` 왜? ${item.why}`);
 }
 function hideExplain() { $('#explain').hidden = true; }
 $('#btn-next').onclick = () => {
@@ -396,7 +399,7 @@ function flyToBlank(word, x, y, done) {
   const blank = $('#blank'), arena = $('#arena');
   if (!blank || reduced()) { done(); return; }
   const a = arena.getBoundingClientRect(), r = blank.getBoundingClientRect();
-  const chip = el('span', 'fly-chip', esc(word)); arena.append(chip);
+  const chip = el('span', 'fly-chip', esc(word)); chip.setAttribute('translate', 'no'); arena.append(chip);
   const tx = r.left - a.left + r.width / 2, ty = r.top - a.top + r.height / 2;
   const cx = (x + tx) / 2 + (tx - x) * 0.15, cy = Math.max(8, Math.min(y, ty) - Math.max(40, Math.abs(tx - x) * 0.25));
   chip.style.left = `${x}px`; chip.style.top = `${y}px`;
@@ -449,7 +452,20 @@ function popText(text, x, y, combo = 0) {
   p.classList.remove('go'); void p.offsetWidth; p.classList.add('go');
   clearTimeout(popText.t); popText.t = setTimeout(() => { p.hidden = true; }, 900);
 }
-function tip(text, { silent = false } = {}) { $('#tip').hidden = !text; if (text) { $('#tip').textContent = text; if (!silent) announce(text); } }
+/** 안내 한 줄. 배우는 말이 섞이면 글과 ko()를 차례로 담은 배열로 준다. 복습 까닭이 부르는 말(「-아서」)은 여기서 묶는다. */
+let tipNo = 0;
+function tip(text, { silent = false } = {}) {
+  tipNo += 1;
+  $('#tip').hidden = !text; if (!text) return;
+  const parts = () => [text].flat().flatMap((part) => (typeof part === 'string' ? koIn(part, ...named(part)) : part.cloneNode(true)));
+  $('#tip').replaceChildren(...parts()); if (!silent) announce(...parts());
+}
+/** 잠깐만 보이는 안내. 그사이 다른 안내로 바뀌었는지는 번호로 안다: 번역된 쪽에서는 화면 글이 넣은 글과 달라 글로 견주면 끝까지 남는다. */
+function tipFor(ms, text, options) {
+  tip(text, options);
+  const run = state.run, no = tipNo;
+  setTimeout(() => { if (live(run) && tipNo === no) tip(null); }, ms);
+}
 
 /* ── 결과 ── */
 function finish() {
@@ -484,14 +500,14 @@ function finish() {
     const li = el('li', r.correct === true ? 'ok' : r.correct === false ? 'ko' : 'miss');
     const mark = r.correct === true ? '맞음' : r.correct === false ? '다시 볼 것' : '놓침';
     li.innerHTML = `<img class="mark" src="${r.correct === true ? 'kit/felt/badge-check.webp' : r.correct === false ? 'assets/felt/drop.webp' : 'kit/felt/badge-cream.webp'}" alt="${mark}">
-      <span class="body"><span class="sent">${esc(filled(item, '\u0000')).replace('\u0000', `<b>${esc(item.answer)}</b>`)}</span>
-      <small>${esc(KIND_LABEL[item.kind] || '')}${r.correct === false ? ` · 내가 벤 말 ‘${esc(r.choice)}’` : ''}${r.correct === null ? ` · 놓침 · 멈춘 화면에서 고른 답 ‘${esc(r.readingChoice)}’ ${r.readingCorrect ? '맞음' : '다시 볼 것'}` : ''}</small></span>`;
+      <span class="body"><span class="sent" translate="no">${esc(filled(item, '\u0000')).replace('\u0000', `<b>${esc(item.answer)}</b>`)}</span>
+      <small>${esc(KIND_LABEL[item.kind] || '')}${r.correct === false ? ` · 내가 벤 말 <span translate="no">‘${esc(r.choice)}’</span>` : ''}${r.correct === null ? ` · 놓침 · 멈춘 화면에서 고른 답 <span translate="no">‘${esc(r.readingChoice)}’</span> ${r.readingCorrect ? '맞음' : '다시 볼 것'}` : ''}</small></span>`;
     log.append(li);
   });
   const next = atlas((c) => rankItems(c, ITEMS));
   state.ranked = next;
   renderSkills(s, next);
-  $('#r-next-reason').textContent = closed ? '이 WORLD 과제는 끝났어요. 이어서 하려면 WORLD에서 다시 열어 주세요.' : target ? `${assignmentLabel(target)}. WORLD에서 읽기 결과와 다음 과제를 확인해요.` : nextLineWithReturn(next);
+  putReason($('#r-next-reason'), closed ? '이 WORLD 과제는 끝났어요. 이어서 하려면 WORLD에서 다시 열어 주세요.' : target ? `${assignmentLabel(target)}. WORLD에서 읽기 결과와 다음 과제를 확인해요.` : nextLineWithReturn(next));
   $('#r-again span').textContent = target ? '목표 문장 다시 풀기' : '다음 판 시작';
   $('#r-again').disabled = closed;
   $('#r-hub').hidden = hosted || !location.pathname.includes('/try/blank-slice/');
@@ -611,7 +627,7 @@ window.addEventListener('resize', () => { if (stage && !$('#game').hidden) stage
 function refreshStorageText() {
   paintResetNotice();
   if (!$('#lobby').hidden) paintLobbyPlan();
-  else if (!$('#results').hidden && !assignment() && !runClosed()) { const next = atlas((c) => rankItems(c, ITEMS)); state.ranked = next; renderSkills(null, next); $('#r-next-reason').textContent = nextLineWithReturn(next); }
+  else if (!$('#results').hidden && !assignment() && !runClosed()) { const next = atlas((c) => rankItems(c, ITEMS)); state.ranked = next; renderSkills(null, next); putReason($('#r-next-reason'), nextLineWithReturn(next)); }
 }
 let storagePaint = false;
 try {

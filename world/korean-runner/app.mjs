@@ -10,11 +10,12 @@ import { KeyboardInput, KEY_ACTIONS } from './controls.mjs';
 import { InstructionAudio } from './audio.mjs';
 import { instructionMetadata, chooseInstruction, actionEvidence, FLOW_RUN, TIRED_RUN, FLOW_WORDS, paceOf, runObservation } from './learning.mjs';
 // 5-3 게임에서 바뀐 의존 모듈은 판 표시(?v=)로 부른다 — 공개 직후 10분 섞임 창에 새 앱이 캐시의 옛 판을 받지 않게(검수 GC1 · F1). 이 모듈을 다시 고치면 공개 도구가 토큰을 내용 해시로 바꾼다.
-import { mountListeningCheck } from './listening-check-ui.mjs?v=atlas-53';
+import { mountListeningCheck } from './listening-check-ui.mjs?v=0dbfb0533e03';
 import { missedCheck, createListeningCheckRound } from './listening-check.mjs';
 import { scoreRun, skillReport, skillOf, SKILL_LABEL, STEP_WORD, runReason } from './report.mjs?v=496b92d16dca';
 import { drawHeroRoad } from './hero.mjs';
 import { preloadImages } from './kit/lab.mjs';
+import { ko, putReason } from './kit/ko.mjs';
 import {runnerSupport,obstacleSupport,runnerCheckSupport} from '../brand-opening/game-tutor-support.mjs';
 
 let gameTutor=null;
@@ -28,7 +29,7 @@ const byId = (id) => document.getElementById(id);
 const QA = /[?&]qa(?:[=&]|$)/.test(location.search);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const announce = (text) => { const n = byId('sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.textContent = text; }); };
+const announce = (...parts) => { const n = byId('sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 const punch = (node) => { if (!node || reduced()) return; node.classList.remove('punch'); void node.offsetWidth; node.classList.add('punch'); };
 const meters = (n) => `${Math.floor(n).toLocaleString('ko-KR')}m`;
 // ── WORLD 안(2026-10-14 3차): world-host.js가 붙인 data-host=world일 때만 쓰는 장면·문구·소리·결과 한 장.
@@ -200,7 +201,7 @@ function paintLobbyReason() {
   // 새 길: 달리기 부탁은 게임 차례라 엔진의 이유가 없다 — 이유를 지어내지 않고 줄을 숨긴다(듣기 확인의 이유는 그 판 안에서 문항마다).
   if (runner || quiet) { byId('l-reason').hidden = true; byId('l-reason').textContent = ''; byId('listening-check').textContent = '듣기 확인 3문제'; return; }
   const assignment = (() => { try { return coach?.assignment?.() || null; } catch { return null; } })();   // WORLD 안의 선생님 과제
-  byId('l-reason').textContent = `${reasonText()}${assignment ? ' 선생님이 정한 ‘듣기 확인’이 있어요.' : ''}`;
+  putReason(byId('l-reason'), `${reasonText()}${assignment ? ' 선생님이 정한 ‘듣기 확인’이 있어요.' : ''}`);
   const need = assignment?.requiredAttempts;
   byId('listening-check').textContent = `듣기 확인 ${Number.isInteger(need) && need > 0 && need < 3 ? need : 3}문제`;
 }
@@ -340,8 +341,8 @@ function sayPhase(p) {
   if (p === 'move' && !say.classList.contains('texted')) byId('say-line').textContent = wt('들은 대로 움직여요!', '들은 대로 움직여요');
 }
 function sayText(m) {
-  say.classList.add('texted'); byId('say-line').textContent = `“${m.text}”`; byId('say-text').hidden = true; placeTip();
-  announce(`바람: ${m.text}`);
+  say.classList.add('texted'); byId('say-line').replaceChildren(ko(`“${m.text}”`)); byId('say-text').hidden = true; placeTip();
+  announce('바람: ', ko(m.text));
 }
 function sayDone(m) {
   clearTimeout(sayTimer);
@@ -356,13 +357,13 @@ function sayMissed(m, record) {
   clearTimeout(sayTimer);
   say.dataset.phase = 'missed'; say.classList.remove('texted', 'soon');
   byId('say-tag').textContent = wt('이렇게 부탁했어요', '이렇게 말했어요');
-  byId('say-line').textContent = `“${m.text}”`;
+  byId('say-line').replaceChildren(ko(`“${m.text}”`));
   const steps = record?.steps || m.steps, timingOnly = steps.every((s) => s.status === 'done' || s.status === 'timing') && steps.some((s) => s.status === 'timing');
   const hint = byId('say-hint'); hint.textContent = '';
   if (timingOnly) hint.append('동작은 맞았어요. 표시선 가까이에서 해 봐요.');
   else { hint.append('해야 했던 동작: '); steps.forEach((s, i) => { if (i) hint.append(' → '); const b = document.createElement('b'); b.textContent = actionLabel(s); hint.append(b); }); }
   byId('say-text').hidden = true; renderSteps(m); placeTip();
-  announce(`놓친 부탁. 바람: ${m.text}`);
+  announce('놓친 부탁. 바람: ', ko(m.text));
   sayTimer = setTimeout(() => { if (say.dataset.phase === 'missed') sayHide(); }, 2900);
 }
 function sayHide() { say.hidden = true; placeTip(); }
@@ -544,7 +545,7 @@ function renderResults({ completed, distance, newBest, quiet = false }) {
     const acts = a.steps.map((st) => `<b>${esc(st.label)}</b>`).join(' → ');
     const state = a.correct ? '해냈어요' : a.steps.map((st) => `${st.label} ${STEP_WORD[st.status] || ''}`).join(' · ');
     li.innerHTML = `<span class="mark" aria-label="${a.correct ? '해냄' : '다시 들어 볼 부탁'}">${a.correct ? '' : i + 1}</span>
-      <span class="body"><span class="line">“${esc(a.text)}”</span><span class="acts">→ ${acts}</span>
+      <span class="body"><span class="line" translate="no">“${esc(a.text)}”</span><span class="acts">→ ${acts}</span>
       <small>${esc(SKILL_LABEL[skillOf(a)] || a.skill)} · ${esc(state)}${a.texted ? ' · 글로 봄' : ''}</small>${a.correct ? '' : `<span class="why">${esc(a.explanation)}</span>`}</span>
       <button class="chip-btn say-again" type="button" aria-label="다시 듣기: ${esc(a.text)}">다시 듣기</button>`;
     li.querySelector('.say-again').addEventListener('click', () => preview(a));
@@ -560,9 +561,9 @@ function renderResultLearning(s) {
   // 새 길의 판 끝: 이번 달리기의 숫자만 그린다(옛 요약 여섯 상태 · 다음 달리기 이유는 쓰지 않는다 — 달리기는 게임 차례다).
   if (runner || quiet) { renderRunSkills(s); byId('r-next-reason').textContent = ''; byId('r-next-reason').hidden = true; return; }
   renderSkills(s);
-  byId('r-next-reason').textContent = learningWaiting() ? '학습 기록을 기다리는 중이에요. 연결되면 이번 기록도 다음 달리기에 반영해요.'
+  putReason(byId('r-next-reason'), learningWaiting() ? '학습 기록을 기다리는 중이에요. 연결되면 이번 기록도 다음 달리기에 반영해요.'
     : learningBroken() ? '학습 기록을 저장할 수 없어서 다음에도 기본 부탁으로 달려요.'
-    : returnReason() || runReason(coach, nextPlan) || `${nextPlan?.reason || '아직 안 들어 본 부탁부터 준비해요.'} 다음 달리기에는 그런 부탁을 먼저 넣어요.`;
+    : returnReason() || runReason(coach, nextPlan) || `${nextPlan?.reason || '아직 안 들어 본 부탁부터 준비해요.'} 다음 달리기에는 그런 부탁을 먼저 넣어요.`);
 }
 function renderSkills(s) {
   const ul = byId('r-skills'); ul.textContent = '';

@@ -33,7 +33,7 @@ export function wasAdded(action, after) {
 }
 
 /**
- * audio: CafeAudio(주문 음성 · 오디오 문맥), stage: () => 지금 작업대(CafeStage | FlatStage | null), cupLabel: 컵 이름(cafe.mjs).
+ * audio: CafeAudio(주문 음성 · 오디오 문맥), stage: () => 지금 작업대(CafeStage | FlatStage | null), cupParts: 컵 이름의 조각들(app.mjs).
  *
  * 부드러움(11-03 밤 유호님 「전환될 때 프레임이 끊기는 느낌 — 몰입을 방해」, 크롬 추적으로 잰 원인 · 고침):
  *  ① 첫 손짓에 오디오 문맥을 만들면 장치 묻기(이 PC에서 0.2~1초)가 그 탭을 멈췄다 → 입구에서 미리(멈춘 채) 만들고 손짓에는 resume만.
@@ -46,7 +46,7 @@ export function wasAdded(action, after) {
  *  ⑥ 입구 첫 등장: 사진 → (멈춘 화면에서) 3D 작업대 셰이더 → 제목 → (제목이 다 선 뒤) 오디오 문맥 · 곡 풀기 → 바쁜 박자 순서로 겹치지 않게.
  *     끝난 등장 애니메이션은 떼어 낸다 — 남아 있으면 같은 글자의 CSS 박자가 합성기로 못 가고 메인 스레드에서 돌아 자주 끊겼다.
  */
-export function createWorldPlay({ audio, stage = () => null, cupLabel = () => '' }) {
+export function createWorldPlay({ audio, stage = () => null, cupParts = () => [] }) {
   let ctx = null, sfx = null, music = null, env = null, envLoading = null, meter = null, ducked = false;
   let entered = false, faceToken = 0, front = null, back = null, faceSettle = null, lastPlay = new Map(), lastTick = null;
   let rollers = null, results = null, coinWaiting = false, orderNo = 17;
@@ -534,7 +534,7 @@ export function createWorldPlay({ audio, stage = () => null, cupLabel = () => ''
     cups(cups, active) {
       const label = $('#serve .w-serve-cup'), serve = $('#serve');
       const empty = cups.every((c) => !cupCount(c));
-      if (label) label.textContent = cups.length > 1 ? `${cups.length}잔` : empty ? '' : cupLabel(cups[active] || cups[0]);
+      if (label) label.replaceChildren(...(cups.length > 1 ? [`${cups.length}잔`] : empty ? [] : cupParts(cups[active] || cups[0])));
       serve?.classList.toggle('w-empty', empty);
     },
     cup(kind) { ensure(); play(kind === 'add' ? 'cup' : 'clear'); },

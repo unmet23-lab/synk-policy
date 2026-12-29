@@ -14,11 +14,13 @@
 <link rel="stylesheet" href="kit/lab.css">
 <link rel="stylesheet" href="style.css">
 <script src="./atlas-learning.js?v=97f91020666e"></script>
-<script type="module" src="./app.js?v=48a5273889a4"></script>
+<script type="module" src="./app.js?v=4594394c2700"></script>
 <script src="/assets/launch-notice.js" defer></script>
 </head>
 <body>
 <p id="sr-live" class="sr" aria-live="polite"></p>
+<!-- 놀이 칸의 이름. 칸에 aria-label로 적으면 크롬 번역이 그 안에 나중에 뜨는 안내와 풀이를 번역하지 않는다 -->
+<span id="arena-name" hidden>탁구대</span>
 
 <!-- 입구 -->
 <main id="lobby" class="screen lobby">
@@ -36,8 +38,8 @@
       <p class="sub">몽글의 말을 듣고, 대답 카드 셋 중 맞는 것을 위로 긋거나 눌러 받아쳐요. 공은 고를 때까지 기다려 주고, 빨리 고르면 보너스! 세 번 연속이면 스매시!</p>
     </div>
     <figure class="hero-art" aria-hidden="true">
-      <div class="hero-bubble paper">생일 축하해요!</div>
-      <div class="hero-cards"><span class="card-chip c1"><b class="no">1</b>미안해요.</span><span class="card-chip c2 on"><b class="no">2</b>고마워요.</span><span class="card-chip c3"><b class="no">3</b>괜찮아요.</span></div>
+      <div class="hero-bubble paper" translate="no">생일 축하해요!</div>
+      <div class="hero-cards" translate="no"><span class="card-chip c1"><b class="no">1</b>미안해요.</span><span class="card-chip c2 on"><b class="no">2</b>고마워요.</span><span class="card-chip c3"><b class="no">3</b>괜찮아요.</span></div>
       <i class="hero-ball"></i>
       <img class="hero-mongle diecut" src="kit/brand/mongle-cheer.webp" alt="">
     </figure>
@@ -101,20 +103,20 @@
     <button id="pause" class="disc-btn" type="button" aria-label="잠깐 멈춤"><span aria-hidden="true">Ⅱ</span></button>
   </header>
 
-  <section class="arena" id="arena" aria-label="탁구대">
+  <section class="arena" id="arena" aria-labelledby="arena-name">
     <canvas id="fx" class="fx" aria-hidden="true"></canvas>
     <p class="speech" id="speech" hidden><i></i><i></i><i></i><span class="sr">몽글이 말하는 중</span></p>
     <p class="tip" id="tip" hidden></p>
     <p class="pop" id="pop" hidden aria-hidden="true"></p>
-    <div class="cards" id="cards" role="group" aria-label="대답 카드"></div>
+    <div class="cards" id="cards" role="group" aria-label="대답 카드" translate="no"></div>
     <section class="wait paper" id="wait" hidden>
       <p class="wait-title"><b>공이 기다려요</b><span>천천히 골라도 돼요</span></p>
-      <p class="wait-line" id="wait-line" hidden></p>
+      <p class="wait-line" id="wait-line" translate="no" hidden></p>
       <div class="wait-tools"><button id="wait-replay" class="chip-btn" type="button">다시 듣기</button><button id="wait-slow" class="chip-btn" type="button">천천히 듣기</button><button id="wait-text" class="chip-btn" type="button">글로 보기</button></div>
     </section>
     <section class="explain paper" id="explain" hidden>
       <span class="kicker ko" id="x-kicker">정답</span>
-      <p class="x-line" id="x-line"></p>
+      <p class="x-line" id="x-line" translate="no"></p>
       <p class="x-answer" id="x-answer"></p>
       <p class="x-why"><b>왜?</b> <span id="x-why"></span></p>
       <div class="x-tools" id="x-tools"><button id="x-replay" class="chip-btn" type="button">다시 듣기</button><button id="x-slow" class="chip-btn" type="button">천천히 듣기</button></div>
