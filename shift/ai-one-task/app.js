@@ -2,7 +2,8 @@ import { ROLES, TASKS, PAIR, TRIED_ON } from './data.mjs?v=885619fc6554';
 import {
   localDateKey, roleById, tasksFor, examplesFor, fillPrompt, parseMinutes, compare, formatMinutes,
   addRun, totals, streak, lastRunOf, setDraft, minutesSince, makeStore, lectureLink, pickFromSearch, openTaskState, fromSheet, sheetKeys, ownValues,
-} from './core.mjs?v=f83f43a24a14';
+  taskSheet, taskSpace,
+} from './core.mjs?v=ad24ca4060cb';
 import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=4';
 
 const app = document.getElementById('app');
@@ -41,7 +42,9 @@ function chevron() {
 /* 이미 아는 것.
    다른 SYNK 서비스에서 알려 주신 하는 일과 손이 많이 가는 일로 분야를 골라 두고 맞는 업무부터 보인다. 아는 것이 없거나 me.js를 못 받았으면 처음부터 고르시게 한다.
    여기서 고르신 분야와 업무는 함께 쓰는 상자에 적는다. 빈칸에 적으신 글은 이 기기에만 둔다고 약속했으니 적지 않는다 */
-const me = [globalThis.SynkMe?.start('task')].find((box) => box?.hello); // 앞 판의 me.js가 브라우저에 남아 있으면(공개 뒤 10분) 못 받은 것으로 치고 연다
+const localBox = () => window.localStorage;
+const here = taskSpace(localBox);
+const me = here && !here.isolated ? [globalThis.SynkMe?.start('task')].find(box => box?.hello) : undefined;
 /** 업무마다 어떤 분께 맞는가. 값은 함께 쓰는 상자의 말이다 */
 const FOR = {
   report: { chore: ['papers'], goal: ['quality'] }, minutes: { chore: ['meeting'] }, email: { chore: ['mail'] }, table: { chore: ['data', 'routine'] },
@@ -55,7 +58,16 @@ let store;
 let state;
 let view = { name: 'intro' };
 
-const save = () => store.save(state);
+// 계정이나 일하는 가게가 바뀌면 전의 초안과 요청문이 다음 가게로 가지 않게 새로 연다.
+function sameSpace() {
+  const now = taskSpace(localBox);
+  if (now?.task === here?.task && now?.isolated === here?.isolated) return true;
+  app.hidden = true; location.reload(); return false;
+}
+addEventListener('storage', sameSpace);
+addEventListener('pageshow', sameSpace);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sameSpace(); });
+const save = () => sameSpace() && store.save(state);
 
 function top(backTo) {
   return h('header', { class: 'top' },
@@ -170,13 +182,14 @@ function focusTasks() {
 /* ── 빈칸 채우기 → 복사 → 붙여 넣기 → 시간 재기 ───────────────── */
 /** 일 열기. hold(주소로 바로 연 때)면 저장된 다른 일의 초안은 손님이 이 일에서 적기 전까지 그대로 둔다 */
 function openTask(roleId, taskId, values, { hold = false } = {}) {
-  const told = roleId === 'shop' ? me?.seat('가게와 말투') : null;
-  const local = roleId === 'shop' ? fromSheet(taskId, () => window.localStorage) : {};
-  const sheet = told ? fromSheet(taskId, () => window.localStorage, told.value) : local;
-  const had = { ...(state.kept[taskId] || {}), ...(values || {}) }; // 이 실습에 적어 둔 글이 한 장보다 먼저다
-  const opened = openTaskState(state, { role: roleId, task: taskId, values: had }, { hold });
+  if (!sameSpace()) return;
+  const told = roleId === 'shop' && here && !here.isolated ? me?.seat('가게와 말투') : null;
+  const local = roleId === 'shop' ? fromSheet(taskId, localBox) : {};
+  const sheet = told ? fromSheet(taskId, localBox, told.value) : local;
+  const opened = openTaskState(state, { role: roleId, task: taskId, values }, { hold, sheet });
+  const { took } = opened;
   if (!opened.held) { state = opened.state; save(); }
-  go({ name: 'fill', role: roleId, task: taskId, draft: opened.draft, took: Object.fromEntries(Object.entries(sheet).filter(([k]) => !had[k])), told: Object.keys(sheet).some((k) => !had[k] && sheet[k] !== local[k]) });
+  go({ name: 'fill', role: roleId, task: taskId, draft: opened.draft, took, told: Object.keys(took).some(k => took[k] !== local[k]) });
 }
 
 function renderFill() {
@@ -200,9 +213,18 @@ function renderFill() {
   // 이 화면에서 방금 고르신 분야뿐이거나, 주소로 다른 분야의 업무를 여셨으면 덧붙이지 않는다
   const all = me?.brief('부탁하기'), about = all?.why('ko') && (knownRole() ?? roleId) === roleId ? all : null;
   // 빈칸이 이미 말하는 줄은 빼 둔다. 빈칸을 고치셨는데 옛 값이 글 끝에 다시 붙으면 안 된다
-  const shopTold = about?.facts.find((f) => f.axis === 'shop')?.value ?? {}, spoken = sheetKeys(taskId).map((k) => shopTold[k]).filter(Boolean);
-  const extra = (about?.lines ?? []).filter((l) => !spoken.includes(l.slice(l.indexOf(': ') + 2)));
-  const aboutText = (text) => { const lines = extra.filter((l) => !text.includes(l.slice(l.indexOf(': ') + 2))); return lines.length ? `\n\n요청하는 사람 정보:\n${lines.join('\n')}` : ''; };
+  const shopTold = about?.facts.find((f) => f.axis === 'shop')?.value ?? {}, approved = taskSheet(localBox, shopTold);
+  const extra = (about?.lines ?? []).filter(l => {
+    const value = l.slice(l.indexOf(': ') + 2), key = Object.keys(shopTold).find(k => shopTold[k] === value);
+    return !key || (roleId === 'shop' && taskId === 'reply' && !here?.isolated && !sheetKeys(taskId).includes(key) && approved[key] === value);
+  });
+  const aboutText = (text) => {
+    const lines = extra.filter(l => {
+      const v = l.slice(l.indexOf(': ') + 2);
+      return !text.includes(v) && (!Object.values(shopTold).includes(v) || (taskId !== 'reply' || (values.shop && values.shop === took.shop)));
+    });
+    return lines.length ? `\n\n요청하는 사람 정보:\n${lines.join('\n')}` : '';
+  };
   const after = h('div', { class: 'after', id: 'after' });
   let invalidField = null;
 
@@ -215,8 +237,10 @@ function renderFill() {
       : part.text)));
     exampleBtn.textContent = hasInput() ? '입력 초기화' : '예시로 채우기';
     const from = task.fields.filter((f) => took[f.key] && values[f.key] === took[f.key]);
-    sheetNote.hidden = !from.length || Boolean(toldNote);
-    if (from.length) sheetNote.textContent = `우리 가게 한 장에서 ${from.length === 1 ? `「${from[0].label.replace(/ \(.*\)$/, '')}」` : '두'} 칸을 채웠습니다.`;
+    const place = roleId === 'shop' && here?.isolated ? (here.kind === 'practice' ? '연습장 ' : '') + (here.label || '기본 가게') : '';
+    sheetNote.hidden = (!from.length && !place) || Boolean(toldNote);
+    sheetNote.textContent = place ? '지금 선택한 곳은 ' + place + '입니다. ' : '';
+    if (from.length) sheetNote.textContent += `우리 가게 한 장에서 ${from.length === 1 ? `「${from[0].label.replace(/ \(.*\)$/, '')}」` : '두'} 칸을 채웠습니다.`;
     return p;
   };
 
@@ -236,7 +260,16 @@ function renderFill() {
     const id = `f-${f.key}`;
     const attrs = {
       id, name: f.key, value: values[f.key] || '', placeholder: `예: ${examples[f.key].replace(/\n/g, ' / ')}`,
-      oninput: (e) => { values[f.key] = e.target.value; updateDraft(); },
+      oninput: (e) => {
+        values[f.key] = e.target.value;
+        if (f.key === 'shop' && values.facts && (
+          (values.facts === took.facts && values.shop !== (took.shop || working.values?.shop)) ||
+          (values.facts === working.values?.facts && values.shop !== working.values?.shop)
+        )) {
+          inputs.facts.value = values.facts = '';
+        }
+        updateDraft();
+      },
       autocomplete: 'off', spellcheck: 'false',
     };
     const input = f.long ? h('textarea', { ...attrs, rows: '6' }) : h('input', { ...attrs, type: 'text', enterkeyhint: 'next' });
@@ -256,6 +289,7 @@ function renderFill() {
   const copyBtn = h('button', { type: 'button', class: 'primary', onclick: () => doCopy() }, '프롬프트 복사하기');
 
   async function doCopy() {
+    if (!sameSpace()) return;
     const p = paint();
     if (p.missing.length) {
       const f = task.fields.find((x) => x.key === p.missing[0]);
@@ -541,7 +575,7 @@ function go(next) {
 }
 
 function start() {
-  store = makeStore(() => window.localStorage);
+  store = makeStore(here ? localBox : null, here?.task);
   state = store.load();
   me?.tell({ job: state.last?.role }); // 지난번에 고르신 분야
   // ?role=shop&task=adCopy처럼 들어오면 그 일을 바로 연다. 같은 일을 하던 중이면(AI 대화창에 다녀와 새로 열린 때) 적던 칸을 되살리고,

@@ -1,6 +1,6 @@
-import { cleanSheet, sheetTo, sureSheet, openNames, namesIn } from '../sheet/shop-sheet.mjs?v=b17d28526';
-import { deskTerms, loadSheet } from '../sheet/store.mjs';
-import { me, fillProfile, knownAnswers, tellAnswer } from './known.js?v=810c7443d';
+import { cleanSheet, differentShop, sheetTo, sureSheet, openNames, namesIn } from '../sheet/shop-sheet.mjs?v=b17d28526';
+import { deskTerms, loadSheet } from '../sheet/store.mjs?v=20261229c';
+import { me, fillProfile, knownAnswers, tellAnswer } from './known.js?v=e9587e0fc';
 
 function deskFromPath(base) {
   if (typeof location !== 'object') return base;
@@ -1444,6 +1444,13 @@ export function profile(ctx) {
   // 빈 칸만 채운다. 다르게 적힌 칸은 한 장의 글을 보여 주고 사장님이 고른다. 저장도 사장님이 누른다
   const sheet = loadSheet()?.sheet;
   const sheetProf = profileFromSheet(sheet);
+  const otherShop = () => {
+    if (!sheet) return false;
+    const own = readProfileInputs();
+    if (differentShop({ name: own.shop, goods: own.service }, { name: sheetProf.shop, goods: sheetProf.service })) return true;
+    // 상호가 없는 예전 장의 가격을 새 상호 아래에 붙이지 않는다.
+    return !!own.shop !== !!sheetProf.shop && !!(own.shop || own.service || own.price || own.region || own.hours || own.rules);
+  };
   const sheetKeys = Object.keys(SHEET_FIELDS).filter((k) => sheetProf[k]);
   const sheetEl = root.querySelector('#prof-sheet');
   const sheetBtn = root.querySelector('#prof-sheet-get');
@@ -1457,9 +1464,15 @@ export function profile(ctx) {
   // 단추는 아직 보여 주지 않은 다른 칸이 있을 때만 둔다
   const drawSheetBtn = () => {
     const shown = sheetEl.hidden ? [] : [...sheetEl.querySelectorAll('[data-from-sheet]')].map((b) => b.dataset.fromSheet);
-    sheetBtn.hidden = (isSample ? sheetKeys : sheetLeft()).every((k) => shown.includes(k));
+    sheetBtn.hidden = (!isSample && otherShop()) || (isSample ? sheetKeys : sheetLeft()).every((k) => shown.includes(k));
   };
   const takeSheet = () => {
+    if (otherShop()) {
+      sheetEl.innerHTML = `<p class="note">가게 이름이나 상품이 달라 가져오지 않았습니다. <a href="${sheetGoHref}">가게 선택하기</a></p>`;
+      sheetEl.hidden = false;
+      drawSheetBtn();
+      return false;
+    }
     const filled = sheetLeft().filter((k) => !fields[k].value.trim());
     for (const k of filled) fields[k].value = sheetProf[k];
     const other = sheetLeft();
@@ -1477,7 +1490,7 @@ export function profile(ctx) {
   };
   sheetEl.addEventListener('click', (e) => {
     const key = e.target.closest('[data-from-sheet]')?.dataset.fromSheet;
-    if (!key) return;
+    if (!key || otherShop()) return;
     fields[key].value = sheetProf[key];
     showMsg(unsureEl, '');
     takeSheet();

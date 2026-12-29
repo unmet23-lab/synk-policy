@@ -3,7 +3,7 @@
  * - 구형 아이폰(iOS 15.0 이상 사파리) 호환을 위해 뒤보기 정규식과 새 전용 함수를 쓰지 않는다.
  * - 확인이 끝난 사실(sureSheet)만 품목, 가격, 운영 조건, 바로 답장에 싣고 개인 연락처와 신원번호는 걷어 낸다. */
 
-import { cleanSheet, countLines, packSheet, sheetText, sureSheet } from './shop-sheet.mjs';
+import { cleanSheet, countLines, dateScope, datedSheet, packSheet, sheetText, sureSheet } from './shop-sheet.mjs';
 
 export const WEB_SHEET_ORIGIN = 'https://synk.im/ai/owners/sheet/';
 export const SOLIO_APP_BASE = 'synk-solio:sheet?s=';
@@ -682,16 +682,23 @@ function safeJsonForScript(data) {
 
 export async function buildWalletOpening(sheet, { date = '', from = '' } = {}) {
   const raw = cleanSheet(sheet || {});
-  const safeSheet = {};
+  const safeSheet = {}, steadySheet = {};
+  const steady = datedSheet(raw, {evergreen:true});
   for (const key of Object.keys(raw)) {
     if (!Object.prototype.hasOwnProperty.call(raw, key)) continue;
-    const v = key === 'name' ? sanitizeShopName(raw[key]) : sanitizePublicTerms(raw[key], key === 'terms' ? 1000 : 600);
-    if (v) safeSheet[key] = v;
+    const clean = value => key === 'name' ? sanitizeShopName(value) : sanitizePublicTerms(value, key === 'terms' ? 1000 : 600);
+    const v = clean(raw[key]);
+    // 번호를 가리는 과정에서 12-01-12-10 같은 날짜도 지워질 수 있다. 먼저 기간 한정 줄을 구분한다.
+    const kept = steady[key] === raw[key] ? v : steady[key] && clean(steady[key]);
+    if (kept && v) steadySheet[key] = kept;
+    const lost = v && steady[key]!==raw[key] && dateScope(raw[key]).state!=='plain' && dateScope(v).state==='plain';
+    if (v && (!lost || kept)) safeSheet[key] = lost ? kept : v;
   }
   const finalSheet = cleanSheet(safeSheet);
-  const sure = sureSheet(finalSheet);
-  const items = extractPriceCatalog(finalSheet);
-  const rules = extractDepositAndTerms(finalSheet);
+  // 지갑은 저장 뒤에도 쓸 수 있다. 기간이 붙은 가격과 규정은 원문에 보존하되 상시 견적이나 미리 쓴 답으로 승격하지 않는다.
+  const sure = sureSheet(steadySheet, {evergreen:true});
+  const items = extractPriceCatalog(sure);
+  const rules = extractDepositAndTerms(sure);
   const packedCode = countLines(finalSheet) > 0 ? await packSheet(finalSheet) : '';
   const cleanFrom = String(from || '').trim().toLowerCase();
   const baseWithFrom =
@@ -703,7 +710,7 @@ export async function buildWalletOpening(sheet, { date = '', from = '' } = {}) {
   const pasteFallbackRequired = !candidateAppUrl || candidateAppUrl.length > SOLIO_URL_MAX;
   const solioAppUrl = pasteFallbackRequired ? '' : candidateAppUrl;
   const shopName = finalSheet.name || '우리 가게';
-  const quickReplies = buildQuickReplies({ sheet: finalSheet, items, rules });
+  const quickReplies = buildQuickReplies({ sheet: sure, items, rules });
 
   return {
     shopName,
@@ -712,7 +719,7 @@ export async function buildWalletOpening(sheet, { date = '', from = '' } = {}) {
     solioAppUrl,
     pasteFallbackRequired,
     sheetText: sheetText(finalSheet, { date }),
-    pasteText: buildSolioPasteBlock(finalSheet, items, rules),
+    pasteText: buildSolioPasteBlock(sure, items, rules),
     items,
     rules,
     quickReplies,

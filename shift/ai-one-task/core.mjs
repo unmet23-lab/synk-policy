@@ -2,6 +2,7 @@
 // 요청문 채우기, 손님이 잰 시간 셈, 이 기기에 쌓는 기록(막혀도 쓸 수 있게)을 맡는다.
 
 import { ROLES, TASKS } from './data.mjs?v=885619fc6554';
+import { cleanSheet, sameShop, shopSpace, sureSheet } from './shop-sheet.mjs';
 
 export const STORE_KEY = 'synk.aiOneTask.v1';
 export const MAX_MINUTES = 600;
@@ -104,8 +105,7 @@ export function formatMinutes(n) {
   return m ? `${h}시간 ${m}분` : `${h}시간`;
 }
 
-/* 사장님이 /ai/owners/sheet/에 적어 둔 「우리 가게 한 장」. 같은 기기에 있으면 가게 이야기를 다시 묻지 않는다(docs/가게한장.md).
- * 공개 사본은 이 폴더 밖의 파일을 싣지 못해, 저장된 글만 읽는다. 저장 이름과 꼴은 그 화면의 store.mjs가 정한다. */
+/* 사장님이 /ai/owners/sheet/에 적어 둔 「우리 가게 한 장」. 기기의 현재 선택에 해당하는 것만 읽는다(docs/가게한장.md). */
 const lines = (...rows) => rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
 /** 한 줄 칸에 줄을 나눠 적은 글을 그대로 넣으면 줄과 줄의 낱말이 붙는다. 쉼표로 잇고, 문장이 끝난 줄은 띄어 쓰기만 한다 */
 const oneLine = (v) => clean(v).split('\n').map((x) => x.trim()).filter(Boolean).reduce((a, b) => (a ? `${a}${/[.,!?]$/.test(a) ? '' : ','} ${b}` : b), '');
@@ -116,16 +116,42 @@ const FROM_SHEET = {
 };
 /** 이 일의 빈칸이 가게 한 장에서 받아 가는 줄. 이 줄들은 빈칸에 적힌 것만 말하고, 부탁하는 글 끝에 따로 붙이지 않는다 */
 export const sheetKeys = (taskId) => ({ reply: ['name', 'line', 'type', 'goods', 'price', 'terms'], promo: ['tone'], adCopy: ['avoid', 'tone'] }[taskId] ?? []);
-/** known은 다른 SYNK 서비스에서 알려 주신 가게 이야기. 이 기기의 한 장에 적힌 줄이 먼저고, 비어 있는 줄만 채운다 */
+export function taskSpace(getStorage) {
+  return shopSpace(k => getStorage().getItem(k));
+}
+/** 확인이 끝난 말만, 현재 선택한 가게에서만. 소속을 나눈 기기에는 개인 카드의 옛 값이 들어갈 자리가 없다. */
+export function taskSheet(getStorage, known = {}) {
+  const here = taskSpace(getStorage);
+  if (!here) return {};
+  try {
+    const box = getStorage(), raw = box.getItem(here.sheet), row = raw ? JSON.parse(raw) : null;
+    if (raw !== null && row?.v !== 1) return {};
+    const own = cleanSheet(row?.sheet);
+    // 직접 적은 한 장에서 뺀 값과 조건은 같은 이름의 회원 카드에서도 되살리지 않는다.
+    const remembered = cleanSheet(known);
+    const extra = here.isolated ? {} : !row && box.getItem(here.wiped) !== '1' ? remembered
+      : sameShop(own,remembered) && !row?.removed?.includes('tone') ? {tone:remembered.tone} : {};
+    return sureSheet({ ...extra,...own });
+  } catch { return {}; }
+}
 export function fromSheet(taskId, getStorage, known = {}) {
   try {
-    let own = {};
-    try { const raw = JSON.parse(getStorage().getItem('synk_shop_sheet_v1')); if (raw?.v === 1) own = raw.sheet; } catch { /* 한 장이 없거나 읽을 수 없다 */ }
     if (!ownTask(taskId)) return {};
-    const sheet = { ...known, ...Object.fromEntries(Object.entries(own).filter(([, v]) => v)) };
+    const sheet = taskSheet(getStorage, known);
     const long = new Set(TASKS[taskId].fields.filter((f) => f.long).map((f) => f.key));
     return Object.fromEntries(Object.entries(FROM_SHEET[taskId] || {}).map(([k, pick]) => [k, (long.has(k) ? clean : oneLine)(pick(sheet))]).filter(([, v]) => v));
   } catch { return {}; }
+}
+/** 이전 초안이 다른 가게라면 한 장으로 그 초안의 빈칸을 메우지 않는다. */
+function matchDraft(taskId, kept, typed, sheet) {
+  const separate = taskId === 'reply' && (
+    (typeof typed?.shop === 'string' && typed.shop !== kept?.shop) ||
+    (typed?.facts && !typed?.shop) ||
+    (sheet.shop && sheet.shop !== kept?.shop)
+  );
+  const had = { ...(separate ? {} : kept), ...typed };
+  const changed = taskId === 'reply' && (had.shop || had.facts) && (!had.shop || had.shop !== sheet.shop);
+  return { had, took: changed ? {} : Object.fromEntries(Object.entries(sheet).filter(([k]) => !had[k])) };
 }
 /** 이 실습에 적은 글만. 한 장에서 옮겨 와 손대지 않은 칸까지 저장하면, 한 장을 고치거나 지운 뒤에도 옛 글이 나온다 */
 export const ownValues = (values, took = {}) => Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== took[k]));
@@ -181,13 +207,15 @@ export function setDraft(state, draft) {
  * hold(주소로 바로 연 때)이고 저장된 초안이 다른 일이면, 손님이 이 일에서 실제로 적기 전까지 그 초안을 덮지 않는다.
  * 돌려주는 draft는 화면이 쓰는 이번 일의 칸이고, state는 저장할 기록이다(hold면 그대로).
  */
-export function openTaskState(state, { role, task, values } = {}, { hold = false } = {}) {
+export function openTaskState(state, { role, task, values } = {}, { hold = false, sheet = {} } = {}) {
   const s = cleanState(state);
-  const same = Boolean(s.draft && s.draft.task === task && s.draft.role === role);
-  const draft = cleanDraft({ role, task, values: { ...(s.kept[task] || {}), ...(values || {}) }, copiedAt: same ? s.draft.copiedAt : undefined });
+  const { had, took } = matchDraft(task, s.kept[task], values, sheet);
+  const same = Boolean(s.draft && s.draft.task === task && s.draft.role === role &&
+    (task !== 'reply' || s.draft.values.shop === had.shop));
+  const draft = cleanDraft({ role, task, values: had, copiedAt: same ? s.draft.copiedAt : undefined });
   if (!draft) return { state: s, draft: null, held: false };
-  if (hold && s.draft && !same) return { state: s, draft, held: true };
-  return { state: setDraft(s, draft), draft, held: false };
+  if (hold && s.draft && !same) return { state: s, draft, took, held: true };
+  return { state: setDraft(s, draft), draft, took, held: false };
 }
 
 /** 복사한 뒤 지난 분(돌아와서 「AI로는 몇 분」을 넣을 때 참고로 보인다). 0분이나 열 시간 넘으면 null */
@@ -210,6 +238,7 @@ export function addRun(state, { date, role, task, before, after, values = {} }) 
   const keepKeys = TASKS[task].fields.filter((f) => f.keep).map((f) => f.key);
   const kept = Object.fromEntries(keepKeys.map((k) => [k, clean(values[k])]).filter(([, v]) => v));
   if (Object.keys(kept).length) s.kept[task] = kept;
+  else delete s.kept[task];
   delete s.draft;
   return s;
 }

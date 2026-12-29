@@ -1,11 +1,22 @@
-import { home, profile, care, sureProfile, profileFromSheet } from './start.js?v=fcc3683fd';
-import { me, fillProfile, forget, heldShop, tellShop } from './known.js?v=810c7443d';
+import { home, profile, care, sureProfile, profileFromSheet } from './start.js?v=b03cafc1d';
+import { me, fillProfile, forget, heldShop, tellShop } from './known.js?v=e9587e0fc';
+import { space } from '../sheet/store.mjs?v=20261229c';
 import { order, leads, quote, cash } from './trade.js?v=20261216c';
 import { promo, site } from './create.js';
 import { grants, reviews, guide } from './study.js';
 import { dropSecondPress } from '../sheet/press.mjs?v=20261226a';
 
-const STORAGE_KEY = 'synk_owners_desk_v1';
+const here = space(), STORAGE_KEY = here?.desk;
+function switched() {
+  const now = space();
+  if (STORAGE_KEY === now?.desk && here?.isolated === now?.isolated) return false;
+  document.body.hidden = true;
+  location.reload();
+  return true;
+}
+function requireCurrent() {
+  if (switched() || !STORAGE_KEY) throw new Error('저장할 가게를 확인할 수 없습니다.');
+}
 const MAX_UNDO = 30;
 const PROFILE_KEYS = ['shop', 'industry', 'hours', 'service', 'price', 'tone', 'region', 'rules'];
 const STATE_KEYS = ['profile', 'answers', 'leads', 'cash', 'care'];
@@ -251,6 +262,7 @@ function toast(message) {
 }
 
 function readDiskRecord() {
+  requireCurrent();
   const raw = window.localStorage.getItem(STORAGE_KEY);
   if (raw === null) return { exists: false, valid: true, rev: 0, state: null };
   try {
@@ -266,6 +278,7 @@ function readDiskRecord() {
 }
 
 function writeDiskRecord(rev, stateObj) {
+  requireCurrent();
   const payload = JSON.stringify({
     v: 1,
     rev,
@@ -296,7 +309,10 @@ function bootStorage() {
 
 function updateStatusUI() {
   dom.storageDot.classList.toggle('is-on', storageEnabled);
-  dom.storageText.textContent = storageEnabled ? '이 기기에 저장 중' : '기기 저장 꺼짐';
+  const place = here?.isolated ? (here.kind === 'practice' ? '연습장 ' : '') + (here.label || '기본 가게') : '';
+  const short = [...place].length > 10 ? [...place].slice(0, 9).join('') + '…' : place;
+  dom.storageText.title = place;
+  dom.storageText.textContent = (short ? short + ' / ' : '') + (storageEnabled ? '이 기기에 저장 중' : '기기 저장 꺼짐');
   dom.btnStorage.setAttribute('aria-pressed', storageEnabled ? 'true' : 'false');
   dom.btnStorage.textContent = storageEnabled ? '저장 중지' : '이 기기에 저장';
   dom.btnUndo.disabled = undoStack.length === 0;
@@ -655,6 +671,7 @@ async function toggleStorageMode() {
   if (!ok) return;
 
   try {
+    requireCurrent();
     window.localStorage.removeItem(STORAGE_KEY);
   } catch {
     toast('저장된 자료 삭제 중 문제가 생겼습니다.');
@@ -680,6 +697,7 @@ async function resetAllData() {
 
   let diskCleared = true;
   try {
+    requireCurrent();
     window.localStorage.removeItem(STORAGE_KEY);
     if (window.localStorage.getItem(STORAGE_KEY) !== null) {
       diskCleared = false;
@@ -1646,13 +1664,15 @@ function bindEvents() {
   window.addEventListener('resize', hideContextMenu);
 
   window.addEventListener('storage', (e) => {
+    if (switched()) return;
     if (e.key === STORAGE_KEY || e.key === null) {
       syncExternalStorageChange();
     }
   });
 
+  window.addEventListener('pageshow', switched);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && storageEnabled) {
+    if (document.visibilityState === 'visible' && !switched() && storageEnabled) {
       syncExternalStorageChange();
     }
   });
@@ -1670,6 +1690,7 @@ function invite() {
 async function init() {
   bootStorage();
   await me?.ready({ keep: true }); // 로그인하셨으면 계정에 적힌 것까지 받고 연다. 길어도 2초다
+  if (switched()) return;
   updateStatusUI();
   bindEvents();
   handleRouteChange();

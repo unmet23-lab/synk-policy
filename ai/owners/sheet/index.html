@@ -12,8 +12,8 @@
   <link rel="canonical" href="https://synk.im/ai/owners/sheet/">
   <link rel="icon" href="/assets/v13/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/v13/fonts/SUIT.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=f75c9bf9">
-  <script type="module" src="./app.mjs?v=d8d66142"></script>
+  <link rel="stylesheet" href="./style.css?v=1d17352f">
+  <script type="module" src="./app.mjs?v=37d95baa"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 바로 가기</a>
@@ -23,6 +23,7 @@
   <header class="top">
     <a class="logo" href="/"><img src="/assets/v13/img/synk-master-white.svg" alt="SYNK 홈" width="97" height="24"></a>
     <nav aria-label="가게 한 장">
+      <button type="button" data-spaces data-when="open">가게 바꾸기</button>
       <button type="button" data-go="sheet" data-when="ask send">적은 글 모아 보기</button>
       <button type="button" data-go="paste" data-when="open ask sheet">미리 쓴 글 붙이기</button>
     </nav>
@@ -90,8 +91,33 @@
       <div class="scroll">
         <h2 id="t-sheet" class="ask" tabindex="-1">우리 가게 한 장</h2>
         <p class="lead">자세히 적을수록 답장과 대본이 우리 가게다워집니다.</p>
+        <details class="spaces">
+          <summary></summary>
+          <form id="switch-space">
+            <select aria-label="가게나 업무 선택"></select>
+            <input aria-label="새 보관함 이름" placeholder="새 보관함 이름" maxlength="80" hidden>
+            <button class="link" type="submit">열기</button>
+          </form>
+          <p role="status"></p>
+        </details>
+        <details class="work-notes" hidden>
+          <summary></summary>
+          <form>
+            <div></div>
+            <button type="submit" class="link">이 기기에 저장하기</button>
+            <p role="status">이 업무에서만 봅니다. 답장과 직원용 사본에 들어가지 않습니다.</p>
+          </form>
+        </details>
         <div class="ln on left" hidden><span>남은 글</span><div><p></p><small>필요하면 맞는 줄에 직접 적습니다.</small></div></div>
         <div class="lines"></div>
+        <details class="handoff">
+          <summary>직원에게 줄 항목 고르기</summary>
+          <div></div>
+          <label><input type="checkbox" data-staff>같은 가게의 직원용 사본으로 전달</label>
+          <small>직원용 사본에는 소속을 구분하는 번호가 붙습니다. 받은 뒤 고친 내용은 서로 동기화되지 않습니다.</small>
+          <button class="link" type="button">고른 항목만 복사하기</button>
+          <p role="status"></p>
+        </details>
         <div class="tail">
           <button type="button" class="link" data-wallet>주문 답장 지갑 받기</button>
           <button type="button" class="link" data-copy>글로 복사하기</button>
@@ -109,6 +135,8 @@
         <h2 id="t-paste" class="ask">미리 쓴 글 붙이기</h2>
         <p class="lead">책이나 수업 활동지, 메모장에 적은 글을 붙여 넣으면 줄에 맞춰 채웁니다.</p>
         <textarea id="pasted" rows="6" aria-labelledby="t-paste" aria-describedby="paste-read" spellcheck="false"></textarea>
+        <p data-destination></p>
+        <label class="staff-title" hidden>이 기기에서 부를 업무 이름<input maxlength="80" autocomplete="off" placeholder="예를 들어 봄 행사"></label>
         <p class="read" id="paste-read" role="status"></p>
         <div class="act"><button type="submit" class="fire" data-take disabled>다음</button><button type="button" class="back" data-back>이전</button></div>
       </form>
@@ -119,6 +147,7 @@
       <div class="scroll">
         <h2 id="t-clash" class="ask" tabindex="-1">이미 적힌 내용과 다릅니다</h2>
         <div class="pairs"></div>
+        <p class="lead" data-clash-note role="status"></p>
       </div>
       <div class="act foot"><button type="button" class="fire" data-settle>다음</button><button type="button" class="back" data-back>이전</button></div>
     </section>
