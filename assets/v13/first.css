@@ -30,8 +30,9 @@
   letter-spacing: -0.02em;
   text-align: left;
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
+.sf .sf-nw { white-space: nowrap; }
 .sf[data-tone="dark"] {
   --sf-bg: transparent;
   --sf-ink: #fff;
@@ -137,7 +138,7 @@ a.sf-btn.sf-link:hover { background: #fed027; border-color: #fed027; color: #0a0
 .sf summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--sf-ink); padding: 4px 0; }
 .sf fieldset { min-width: 0; margin: 12px 0 0; padding: 0; border: 0; }
 .sf legend { padding: 0; font-size: 14px; font-weight: 600; color: var(--sf-ink); }
-.sf code, .sf pre, .sf output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.sf code, .sf pre, .sf output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
 .sf pre, .sf textarea, .sf input:not([type="checkbox"]):not([type="radio"]) {
   display: block; width: 100%; max-width: 100%; margin: 8px 0 0;
   padding: 10px 12px; border: 1px solid var(--sf-edge); border-radius: 8px;

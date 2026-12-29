@@ -288,10 +288,10 @@
   root.textContent = '';
 
   const eyebrowEl = el('p', 'sf-eyebrow', COPY.eyebrow);
-  const titleEl = el('h2', 'sf-title', COPY.title);
+  const titleEl = el('h2', 'sf-title');
   titleEl.id = 'sf-hotel-title';
-  const leadEl = el('p', 'sf-lead', COPY.lead);
-  const principleEl = el('p', 'sf-note', COPY.principleNotice);
+  const leadEl = el('p', 'sf-lead');
+  const principleEl = el('p', 'sf-note');
 
   root.appendChild(eyebrowEl);
   root.appendChild(titleEl);
@@ -346,10 +346,10 @@
   completePanel.hidden = true;
 
   const completeEyebrow = el('p', 'sf-eyebrow', COPY.labels.completedEyebrow);
-  const completeHeading = el('h3', 'sf-sub', COPY.labels.completedTitle);
+  const completeHeading = el('h3', 'sf-sub');
   completeHeading.id = 'sf-hotel-complete-heading';
   completeHeading.tabIndex = -1;
-  const completeSummary = el('p', '', COPY.labels.completedSummary);
+  const completeSummary = el('p', '');
 
   const completeActions = el('div', 'sf-row');
   const resetBtn = btn(
@@ -437,7 +437,7 @@
       }
     }
 
-    progressEl.textContent = COPY.stepProgress(currentNum, total, statusMsg);
+    setCleanWrapText(progressEl, COPY.stepProgress(currentNum, total, statusMsg));
   }
 
   function findOption(scenario, optionId) {
@@ -585,22 +585,37 @@
     renderResult();
   }
 
+  function setCleanWrapText(node, text) {
+    node.textContent = '';
+    var parts = String(text || '').split(/(front-desk|Front-Desk|room-number|check-and-update)/g);
+    for (var i = 0; i < parts.length; i += 1) {
+      if (!parts[i]) continue;
+      if (i % 2 === 1) {
+        node.appendChild(el('span', 'sf-nw', parts[i]));
+      } else {
+        node.appendChild(document.createTextNode(parts[i]));
+      }
+    }
+  }
+
   function renderScenario() {
     const scenario = COPY.scenarios[state.scenarioIndex];
 
-    scenarioHeading.textContent = scenario.scenarioTitle;
-    situationEl.textContent = scenario.situation;
+    setCleanWrapText(scenarioHeading, scenario.scenarioTitle);
+    setCleanWrapText(situationEl, scenario.situation);
 
     cluesGrid.textContent = '';
     scenario.clues.forEach(function (clue) {
       const clueCard = el('div', 'sf-panel');
       clueCard.appendChild(el('p', 'sf-eyebrow', clue.tag));
       clueCard.appendChild(el('p', '', clue.main));
-      clueCard.appendChild(el('p', 'sf-note', clue.detail));
+      const detailP = el('p', 'sf-note');
+      setCleanWrapText(detailP, clue.detail);
+      clueCard.appendChild(detailP);
       cluesGrid.appendChild(clueCard);
     });
 
-    questionEl.textContent = scenario.question;
+    setCleanWrapText(questionEl, scenario.question);
 
     choicesRow.textContent = '';
     currentChoiceButtons = [];
@@ -623,5 +638,10 @@
     renderResult();
   }
 
+  setCleanWrapText(titleEl, COPY.title);
+  setCleanWrapText(leadEl, COPY.lead);
+  setCleanWrapText(principleEl, COPY.principleNotice);
+  setCleanWrapText(completeHeading, COPY.labels.completedTitle);
+  setCleanWrapText(completeSummary, COPY.labels.completedSummary);
   renderScenario();
 })();

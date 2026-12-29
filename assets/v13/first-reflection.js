@@ -37,9 +37,16 @@
       else if (raw !== null) window.localStorage.removeItem(sKey);
     } catch (e) { noStore = true; }
     var details = el('details', 'sf-panel'), summary = el('summary'), notice = el('p', 'sf-result'), copyHost = el('div');
-    var intro = el('p', 'sf-note', en
-      ? 'Voluntary summary: shows only the single line you choose, with no auto-sending, history log, free text, or verified time check. Replaying this preview is not real use (Y); copy and share with your contact only if you wish.'
-      : '자발적 후기 요약: 자동 전송, 목록 수집, 자유 입력, 실제 시간 대조 없이 본인이 고른 한 줄만 만듭니다. 화면 시연 반복은 실사용(Y)이 아니며, 원할 때만 복사해 기존 담당자에게 전달하세요.');
+    var intro = el('p', 'sf-note');
+    if (en) {
+      intro.appendChild(document.createTextNode('Voluntary summary: shows only the single line you choose, with no auto-sending, history log, free text, or verified time check. Replaying this preview is not '));
+      intro.appendChild(el('span', 'sf-nw', 'real use (Y);'));
+      intro.appendChild(document.createTextNode(' copy and share with your contact only if you wish.'));
+    } else {
+      intro.appendChild(document.createTextNode('자발적 후기 요약: 자동 전송, 목록 수집, 자유 입력, 실제 시간 대조 없이 본인이 고른 한 줄만 만듭니다. 화면 시연 반복은 '));
+      intro.appendChild(el('span', 'sf-nw', '실사용(Y)이'));
+      intro.appendChild(document.createTextNode(' 아니며, 원할 때만 복사해 기존 담당자에게 전달하세요.'));
+    }
     notice.setAttribute('role', 'status'); notice.setAttribute('aria-live', 'polite'); copyHost.setAttribute('aria-live', 'polite');
     add(details, [summary, intro, notice]);
     function group(key, title) {
@@ -65,11 +72,18 @@
       ? 'Optional 7-day note: only with your consent, save today and your chosen moment (1 note, no ID) in this browser for 30 days. You can also choose "After 7+ days" manually without saving.'
       : '선택 저장: 명시적으로 동의할 때만 오늘과 고른 순간(단일 메모, 식별자 없음)을 이 브라우저에 30일간 보관해 7일 뒤 복구합니다. 저장 없이도 7일 뒤 수동 후기가 가능합니다.');
     var saveRow = el('div', 'sf-row');
-    var saveBtn = btn(en ? 'Agree & save today’s moment here (30d)' : '동의 후 오늘과 고른 순간 이 기기에 저장 (30일)', function () {
+    var saveBtn = btn('', function () {
       if (st.w !== 'today' || !st.m) return;
       try { var pendingNote = { d: Date.now(), m: st.m }; window.localStorage.setItem(sKey, JSON.stringify(pendingNote)); saved = pendingNote; noStore = false; } catch (e) { noStore = true; }
       copyHost.textContent = ''; sync();
     }, 'sf-btn sf-alt');
+    if (en) {
+      saveBtn.appendChild(document.createTextNode('Agree & save today’s moment '));
+      saveBtn.appendChild(el('span', 'sf-nw', 'here (30d)'));
+    } else {
+      saveBtn.appendChild(document.createTextNode('동의 후 오늘과 고른 순간 이 기기에 '));
+      saveBtn.appendChild(el('span', 'sf-nw', '저장 (30일)'));
+    }
     var delBtn = btn(en ? 'Clear saved note' : '저장 기록 지우기', function () {
       try { window.localStorage.removeItem(sKey); } catch (e) {}
       saved = null; copyHost.textContent = ''; sync();
@@ -116,7 +130,22 @@
         : ready7 ? (en ? '7+ days have passed since your saved note. Moment (' + saved.m + ') is restored. Choose "After 7+ days" to record real use (auto-cleared on visit after 30 days).' : '저장한 첫 기록 후 7일이 지났습니다. 복구된 순간(' + saved.m + ')을 확인하고 "7일 뒤"를 눌러 실제 활용 여부를 골라 주세요 (30일 경과 후 방문 시 자동 삭제).')
         : lock7 ? (en ? 'Saved moment (' + saved.m + ') on this device for 30 days (single note, not verified time). Revisit after 7 days to unlock follow-up.' : '고른 순간(' + saved.m + ')이 이 기기에만 30일간 보관됩니다(단일 메모, 실제 시간 증명 아님). 7일 뒤 재방문하면 실사용 항목이 열립니다.') : '';
       var ok = !!(st.m && st.u);
-      resCode.textContent = ok ? (en ? 'Preview: ' : '미리보기: ') + 'SYNK1|' + k + '|' + st.m + '|' + st.u : (en ? 'Preview: choose timing, moment (A/B/N), and follow-up (Y/N/X/U) for SYNK1|' + k + '|…' : '미리보기: 시점, 순간(A/B/N), 일상 확인(Y/N/X/U)을 모두 고르면 SYNK1|' + k + '|… 코드가 완성됩니다.');
+      resCode.textContent = '';
+      if (ok) {
+        resCode.textContent = (en ? 'Preview: ' : '미리보기: ') + 'SYNK1|' + k + '|' + st.m + '|' + st.u;
+      } else if (en) {
+        resCode.appendChild(document.createTextNode('Preview: choose timing, '));
+        resCode.appendChild(el('span', 'sf-nw', 'moment (A/B/N),'));
+        resCode.appendChild(document.createTextNode(' and '));
+        resCode.appendChild(el('span', 'sf-nw', 'follow-up (Y/N/X/U)'));
+        resCode.appendChild(document.createTextNode(' for SYNK1|' + k + '|…'));
+      } else {
+        resCode.appendChild(document.createTextNode('미리보기: 시점, '));
+        resCode.appendChild(el('span', 'sf-nw', '순간(A/B/N),'));
+        resCode.appendChild(document.createTextNode(' 일상 '));
+        resCode.appendChild(el('span', 'sf-nw', '확인(Y/N/X/U)을'));
+        resCode.appendChild(document.createTextNode(' 모두 고르면 SYNK1|' + k + '|… 코드가 완성됩니다.'));
+      }
       resMean.textContent = ok ? (en ? 'Meaning | Moment ' + st.m + ': ' + mTxt + ' | Follow-up ' + st.u + ': ' + uTxt + (st.w === 'd7' && !saved ? ' (manual choice, unverified time)' : '') : '선택 의미 | 순간 ' + st.m + ': ' + mTxt + ' | 일상 확인 ' + st.u + ': ' + uTxt + (st.w === 'd7' && !saved ? ' (기기 저장 없이 수동 선택)' : '')) : (en ? 'Code key (A/B: memorable moment, N: none | Y: used in real life, N: had chance, unused, X: no occasion, U: not checked yet)' : '코드 의미 (A/B: 기억에 남은 순간, N: 없었음 | Y: 실제 사용 및 재방문, N: 기회 있었으나 미사용, X: 기회 없었음, U: 아직 미확인)');
       setDis(copyBtn, !ok, todayBtn);
     }
