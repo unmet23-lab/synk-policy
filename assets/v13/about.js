@@ -28,7 +28,10 @@
   // ── 하루. 단위는 화면 높이의 100분의 1이다. 길이가 늘 같아야 다른 장면의 주소(#solio 등)가 제자리에 선다
   const GROW = 80, OPEN = 40, HOUR = 6, HOLD = 44, TOTAL = GROW + OPEN + 24 * HOUR + 3 * HOLD; // about.css의 .js .ab-day 높이와 같다
   const desks = all('.ab-desk'), marks = desks.map((d) => +d.dataset.t);
-  let N0, stops, seg; const left = history.state && history.state.ab; // 책상의 링크로 나갔다 돌아오시면 보던 하루를 그대로 편다
+  // 어디로 나가셨든 뒤로 가기로 돌아오시면 보던 하루와 자리를 그대로 편다. 새로 고침이나 새 방문은 지금 서울에서 시작한다
+  const KEY = () => 'ab ' + location.pathname + location.hash;
+  let N0, stops, seg, left = null;
+  try { const nav = performance.getEntriesByType('navigation')[0], act = window.navigation && window.navigation.activation; if ((act && act.navigationType === 'traverse') || (nav && nav.type === 'back_forward')) left = JSON.parse(sessionStorage.getItem(KEY())); } catch (e) { /* 저장을 막은 브라우저 */ }
   const plan = (n = seoul()) => { N0 = n; stops = desks.filter((d) => 'stop' in d.dataset).map((d) => ({ o: turn(+d.dataset.t - N0), i: desks.indexOf(d) })).sort((a, b) => a.o - b.o);
     let y = GROW + OPEN, t = 0; seg = [[0, y, 0, 0]];
     for (const s of stops) { const d = (s.o - t) / 60 * HOUR; seg.push([y, y + d, t, s.o], [y + d, y + d + HOLD, s.o, s.o, s.i]); s.y = y + d + HOLD / 2; y += d + HOLD; t = s.o; }
@@ -49,13 +52,13 @@
   const stillUrl = (s) => day.dataset.day + day.dataset.h.substr(((tall ? 144 : 0) + s) * 16, 16) + '/' + (tall ? 't-' : 'w-') + String(s).padStart(3, '0') + '.webp';
   const settle = (m) => { const s = Math.floor(turn(m) / 10); if (s === bucket) { if (still.dataset.s === String(s)) still.classList.add('on'); return; } bucket = s; const im = new Image(), u = stillUrl(s); im.onload = () => { if (bucket === s) { still.src = u; still.dataset.s = s; still.classList.add('on'); } }; im.src = u; };
   // 하루 영상은 통째로 받아 자리를 옮긴다. 조각으로 받으면 빨리 밀 때 그림이 시계를 못 따라온다
-  let asked = '';
-  const loadFilm = () => { const u = tall ? day.dataset.t : day.dataset.w; if (lean || asked === u) return; asked = u;
+  let asked = '', turnNo = 0;
+  const loadFilm = () => { const u = tall ? day.dataset.t : day.dataset.w; if (lean || asked === u) return; asked = u; const me = ++turnNo;
     const own = location.hostname === 'synk.im' ? fetch(u) : Promise.reject(); // 영상 창고는 synk.im에서만 통째로 내준다. 다른 데서는 주소를 바로 건다
-    own.then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b)).catch(() => u).then((s) => { if (asked !== u) return; film.src = s; film.load(); const p = film.play(); if (p) p.then(() => film.pause()).catch(() => {}); }); };
+    own.then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b)).catch(() => u).then((s) => { const put = (s) => { if (me !== turnNo) return; film.onerror = s === u ? null : () => put(u); film.src = s; film.load(); const p = film.play(); if (p) p.then(() => film.pause()).catch(() => {}); }; put(s); }); }; // 받아 둔 것을 못 트는 브라우저에는 주소를 바로 건다
   const seek = (m) => { if (film.readyState < 2 || film.seeking) return; const v = Math.min(film.duration - 0.03, turn(m) / 1440 * film.duration); if (Math.abs(film.currentTime - v) > 0.012) film.currentTime = v; };
 
-  let W = 0, H = 0, cur = 0, goal = 0, shown = '', idle = 0, full = false, byTape = !!(left && left.tape), hold = null, before = 0, seen = true, big = 0;
+  let W = 0, H = 0, cur = 0, goal = 0, shown = '', idle = 0, full = false, byTape = !!(left && left.tape), home = !left, hold = null, before = 0, seen = true, big = 0;
   const ppm = () => (tall ? 1.35 : 2.3); // 1분이 몇 px인가
   const size = () => { const r = tape.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); cx.setTransform(d, 0, 0, d, 0, 0); shown = ''; };
   const draw = (m) => { cx.clearRect(0, 0, W, H); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.font = '400 14px "Inter Tight"'; const p = ppm(), half = W / 2 / p;
@@ -76,7 +79,7 @@
       win.style.clipPath = `inset(${(a.top - b.top) * q}px ${(b.right - a.right) * q}px ${(b.bottom - a.bottom) * q}px ${(a.left - b.left) * q}px)`;
       sky.style.transform = `translate(${(a.left + a.width / 2 - b.left - b.width / 2) * q}px,${(a.top + a.height / 2 - b.top - b.height / 2) * q}px) scale(${1 - (1 - Math.max(a.width / b.width, a.height / b.height)) * q})`;
     } else if (!was) win.style.clipPath = sky.style.transform = 'none';
-    if (y < 1 && seoul() !== N0) { const old = N0; plan(); cur += old - N0; tell(); } // 탭을 오래 열어 두어도 「지금 서울」은 지금이다
+    if (y < GROW + OPEN && home && !hold && seoul() !== N0) { const old = N0; plan(); if (y < 1) cur += old - N0; tell(); idle = 0; } // 「지금 서울」이 보이는 동안에는 분이 바뀌는 대로 따라간다
     const at = timeAt(y); goal = at.o;
     if (y < 1 && stopped) { if (++idle === 8) settle(N0 + cur); } // 멈춤을 누른 그 시각에 선다
     else if (y < 1 && film.readyState > 1) { cur = turn(cur + dt * 0.05); idle = 0; still.classList.remove('on'); } // 맨 위에서는 작은 화면 속 하루가 저절로 돈다
@@ -103,9 +106,9 @@
     if (Math.abs(vel) > 0.1 && performance.now() - c.t < 90 && !calm.matches) run(); else end(); };
   tape.addEventListener('pointerup', drop); tape.addEventListener('pointercancel', drop);
   tape.addEventListener('keydown', (e) => { const k = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, PageUp: 60, PageDown: -60 }[e.key]; if (!k || !full || !seen) return; e.preventDefault(); byTape = true; tape.classList.remove('hint'); const h = here(); aim = clamp((Math.abs(h - aim) < 2 ? aim : h) + k, 0, 1440); go(aim); }); // 화면은 px 단위로 멈추니 겨눈 시각을 따로 둔다
-  for (const t of ['wheel', 'touchmove', 'keydown']) addEventListener(t, (e) => { if (t === 'keydown' ? e.target !== tape : t === 'wheel' || !hold || hold.moved < 4) byTape = false; }, { passive: true }); // 줄을 옆으로 미는 동안만 줄로 온 것이다
+  for (const t of ['wheel', 'touchmove', 'keydown']) addEventListener(t, (e) => { if (t === 'keydown' ? e.target !== tape && /^(Page|Arrow|Home|End| )/.test(e.key) : t === 'wheel' || !hold || hold.moved < 4) byTape = false; }, { passive: true }); // 줄을 옆으로 미는 동안만 줄로 온 것이다
   // 커지는 중인 사무실을 누르면 마저 커진다
-  win.addEventListener('click', (e) => { if (e.target.closest('a')) history.replaceState({ ...history.state, ab: { n: N0, tape: byTape } }, ''); if (!full && big) scrollTo({ top: top(day) + (GROW + 4) * unit(), behavior: calm.matches ? 'auto' : 'smooth' }); });
+  win.addEventListener('click', () => { if (!full && big) scrollTo({ top: top(day) + (GROW + 4) * unit(), behavior: calm.matches ? 'auto' : 'smooth' }); });
 
   // 한 쪽씩 넘기는 자판은 한 번에 거의 한 화면을 간다. 그 사이에 멈출 책상이 있으면 그 앞에 선다
   let leaf = null;
@@ -163,6 +166,9 @@
   size(); settle(N0);
   new IntersectionObserver((es) => { const was = seen; seen = es.at(-1).isIntersecting; if (seen && !was) { before = performance.now(); requestAnimationFrame(frame); } }).observe(day);
   before = performance.now(); requestAnimationFrame(frame);
+  const ready = (f) => { if (document.readyState === 'complete') f(); else addEventListener('load', () => setTimeout(f), { once: true }); };
+  if (left) ready(() => { const y = top(day) + left.y * unit(); if (Math.abs(scrollY - y) > 2) jump(y); requestAnimationFrame(() => { home = true; }); });
+  addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY(), JSON.stringify({ n: N0, tape: byTape, y: (scrollY - top(day)) / unit() })); } catch (e) { /* 저장을 막은 브라우저 */ } });
   const later = () => (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(loadFilm);
-  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+  ready(later);
 })();
