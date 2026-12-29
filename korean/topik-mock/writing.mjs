@@ -5,7 +5,7 @@
 // 영문 소문자 두 자 한 칸은 안내에 없어 널리 가르치는 규칙을 쓴다.
 // 점검(종결형 · 제목 · 개조식 · 베끼기 · 구어 · 맞춤법)은 기존 모듈 그대로이고 「확인해 보세요」로만 돌려준다.
 // 빌드는 아래 import를 dist 안의 사본 경로(./vendor/world-writing-check.mjs)로 바꿔 싣는다(build.mjs).
-import { checkWriting, writingLength } from './vendor/world-writing-check.mjs';
+import { checkWriting, writingLength } from './vendor/world-writing-check.mjs?v=541a844003dc';
 
 export const COLS = 25;
 export const MARK_EVERY = 50;
@@ -56,7 +56,7 @@ export function manuscript(text, { cols = COLS } = {}) {
     row += 1; col = 0;
     put('', 'indent');
     for (const unit of unitsOf(body)) {
-      if (unit.kind === 'space') { if (col < cols && !/[.,:]$/u.test(cells.at(-1).text)) put('', 'space'); continue; }
+      if (unit.kind === 'space') { if (col < cols && !/[.,:]$/u.test(__synkAt(cells, -1).text)) put('', 'space'); continue; }
       if (unit.kind === 'dash') {
         if (col === cols - 1) { row += 1; col = 0; } // 두 칸을 한 줄에 둔다. 한 칸만 남았으면 다음 줄에서 긋는다
         put(unit.text, 'dash'); put('', 'dash-end');
@@ -70,7 +70,7 @@ export function manuscript(text, { cols = COLS } = {}) {
       put(unit.text, unit.kind);
     }
   }
-  const last = cells.at(-1);
+  const last = __synkAt(cells, -1);
   return { cols, rows: row + 1, cells, used: last ? last.row * cols + last.col + 1 : 0 };
 }
 
@@ -97,3 +97,4 @@ export function checkMockWriting(item, answer) {
   }
   return { ...result, cells: used, items };
 }
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}

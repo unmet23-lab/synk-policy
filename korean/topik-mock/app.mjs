@@ -9,15 +9,15 @@ import {
   choose, setWriting, reveal, unanswered, nextUnanswered, isAnswered, setFocus, scoreSection, scoredSections, resultLeadKeys, weakness, missedTraps, wrongNotes,
   writingSelfScore, setSelfScore, levelPoints, broadcastPlan, broadcastReady, broadcastStep, notePos, roomTick, recordBook, createSeat, shortcut,
   underlineParts, mmss, serialize, restore, WARN_MS, SECTION_ORDER, STORAGE_KEY,
-} from './exam.mjs';
-import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs';
-import { chartTree, renderTree } from './chart.mjs';
-import { manuscript, marks, sheetRows, checkMockWriting, COLS } from './writing.mjs';
-import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs';
+} from './exam.mjs?v=47ae5fcf17c8';
+import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs?v=9f46f7400f10';
+import { chartTree, renderTree } from './chart.mjs?v=b5b682f928ea';
+import { manuscript, marks, sheetRows, checkMockWriting, COLS } from './writing.mjs?v=f66d475fe1cf';
+import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=3b6bdc2362de';
 import {
   FULL_MOCK_STATE_V, EMBED_EXAM, isEmbed, headNames, createLink, paperOf, copyBrief, planCopy, freshRun, withResult, withScore, rowOf, leftMs,
   areaCounts, nextStep, nextAreas, AREAS, fitInsert, capOf, capWriting, hasProgress, readRunCopy, isRun, isRow, START_HOW, BLANK_CAP,
-} from './embed.mjs';
+} from './embed.mjs?v=3f7a79fb788a';
 
 const EXAM_FILES = { 'topik-i': 'data/topik-i-m01.json', 'topik-ii': 'data/topik-ii-m01.json' };
 const EXAM_NAMES = { 'topik-i': 'TOPIK I', 'topik-ii': 'TOPIK II' };
@@ -49,6 +49,7 @@ const ui = {
   sheetOpen: false, dialog: null, notice: store || EMBED ? null : 'blocked', paused: false, warnSaid: null, loadError: false,
   gapMark: 0, needTap: false, speaking: null, playFailed: null, scrollTo: null, focusItem: false, bigSheet: false,
   ephemeral: false, back: null,
+  mends: new Map(), mendOpen: null, // 쓴 글 스스로 고치기: 문항마다의 고치는 화면(찾은 것이 없으면 null)과 스스로 매기기에서 펼친 문항. 이 창에서만 기억한다
 };
 // 앱 안 모드의 상태: 부모와의 말길, 열쇠 머리, 시험지 준비, 지금 연 길(copy · new · view)과 회 번호, 지난 회 줄, 결과의 단추를 정하는 값.
 const embed = EMBED ? {
@@ -217,7 +218,7 @@ const alone = job => async (...args) => {
 function resetRoom() {
   silence();
   Object.assign(ui, {
-    paused: false, ephemeral: false, back: null, dialog: null, sheetOpen: false, needTap: false, playFailed: null, warnSaid: null,
+    paused: false, ephemeral: false, back: null, dialog: null, sheetOpen: false, needTap: false, playFailed: null, warnSaid: null, mends: new Map(), mendOpen: null,
     notice: ui.notice === 'blocked' ? 'blocked' : null,
   });
 }
@@ -642,11 +643,12 @@ function render() {
   const active = document.activeElement;
   const keep = active?.dataset?.key;
   const caret = active && 'selectionStart' in active && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
-  const unfolded = new Set([...root.querySelectorAll('details[open]')].map(el => el.dataset.fold));
+  const unfolded = new Set([...root.querySelectorAll('details[open]')].map(el => el.dataset.fold)), at = window.scrollY;
   document.documentElement.lang = ui.lang;
   document.title = T('app.title');
   root.className = `app lang-${ui.lang}${EMBED ? ' embed' : ''}`;
   root.replaceChildren(screen());
+  if (asked && !root.querySelector(`[data-key="w-done-${asked.number}"]`)) asked = null; // 「다 썼어요」를 누르고 기다리는 사이에 다른 데로 갔다
   if (ui.dialog) root.append(dialogView());
   for (const el of root.querySelectorAll('details')) el.open = unfolded.has(el.dataset.fold);
   if (keep) {
@@ -669,6 +671,7 @@ function render() {
   if (ui.view === 'exam' && ui.state?.stage === 'section' && ui.state.mode === 'real') paintClock();
   keepRowVisible();
   if (!FIELD_SIZING) for (const box of root.querySelectorAll('.wbox')) fitBox(box);
+  if (window.scrollY !== at) window.scrollTo(0, at); // 새 사파리(27)는 화면을 갈아 끼우면 보던 자리를 잃고 맨 위로 간다. 답 하나를 골라도 그랬다
   if (ui.scrollTo != null) {
     const number = ui.scrollTo, focus = ui.focusItem;
     ui.scrollTo = null; ui.focusItem = false;
@@ -992,7 +995,7 @@ function broadcastLine() {
   else if (document.hidden) text = T('listen.paused');
   else if (b.phase === 'answerGap') text = T('listen.gap');
   else if (b.phase === 'replayGap') text = T('listen.again');
-  else text = unit.numbers.length > 1 ? T('listen.playingSet', { a: unit.numbers[0], b: unit.numbers.at(-1) }) : T('listen.playing', { n: unit.numbers[0] });
+  else text = unit.numbers.length > 1 ? T('listen.playingSet', { a: unit.numbers[0], b: __synkAt(unit.numbers, -1) }) : T('listen.playing', { n: unit.numbers[0] });
   return h('div', { class: `onair ${b.phase}`, role: 'status' },
     h('span', { class: 'onair-dot', 'aria-hidden': 'true' }),
     h('p', {}, text, b.phase === 'playing' && b.play > 0 ? h('span', { class: 'tag' }, T('listen.again')) : null),
@@ -1015,7 +1018,7 @@ function choiceRoom() {
       h('article', { class: 'paper', 'aria-label': T(`section.${id}`) }, pageView(page, { focus: number }),
         h('nav', { class: 'step' },
           h('button', { type: 'button', 'data-key': 'prev', disabled: index <= 0 ? true : null, onclick: () => moveFocus(-1) }, T('room.prev')),
-          h('span', { class: 'num' }, `${number} / ${items.at(-1).number}`),
+          h('span', { class: 'num' }, `${number} / ${__synkAt(items, -1).number}`),
           h('button', { type: 'button', 'data-key': 'next', disabled: index >= items.length - 1 ? true : null, onclick: () => moveFocus(1) }, T('room.next')))),
       omrView(id, number)),
     h('nav', { class: 'bar' },
@@ -1054,7 +1057,7 @@ function omrView(id, now, asSheet = false) {
 
 // 문제지 한 장.
 function pageView(page, { focus = null, practice = false } = {}) {
-  const first = page.items[0], last = page.items.at(-1);
+  const first = page.items[0], last = __synkAt(page.items, -1);
   const range = page.items.length > 1 ? `[${first.number}~${last.number}]` : `[${first.number}]`;
   const shared = page.items.length > 1 && !page.set;
   const head = page.set
@@ -1236,23 +1239,26 @@ function countView(item, result) {
   return h('div', { class: result.cells > item.max ? 'count over' : 'count', 'data-count': '' }, num(result.cells), h('span', { class: 'of' }, `${T('writing.cells')} ${T('writing.target', { min: item.min, max: item.max })}`));
 }
 
-function writingAnswer(item, { locked }) {
+// mend는 이 글을 고친 화면이다. 고친 뒤에는 53번과 54번의 잠긴 칸 대신 고친 말이 굵은 글을 두고, 그 아래에 고친 말의 목록을 둔다.
+function writingAnswer(item, { locked, mend = null }) {
   const mine = ui.state.writing[item.id] || {};
   if (item.number <= 52) {
     const result = checkMockWriting(item, { a: mine.a || '', b: mine.b || '' });
     return h('section', { class: 'wans', 'data-item': item.number }, item.blanks.map(blank => h('label', { class: 'blank-in' },
       h('span', { class: 'mark', lang: 'ko' }, blank.mark),
       h('input', { type: 'text', lang: 'ko', autocomplete: 'off', spellcheck: 'false', 'data-key': `w-${item.number}-${blank.id}`, value: mine[blank.id] || '', maxlength: EMBED ? BLANK_CAP : null, disabled: locked ? true : null, 'aria-label': T('writing.blank', { mark: blank.mark }), oninput: event => onWrite(item, { [blank.id]: event.target.value }) }))),
+    mend?.list(true) ?? null,
     checksView(item, result));
   }
   const text = mine.text || '';
   const result = checkMockWriting(item, text);
   return h('section', { class: 'wans', 'data-item': item.number },
-    h('textarea', {
+    mend?.page() ?? h('textarea', {
       class: 'wbox', lang: 'ko', rows: 9, spellcheck: 'false', autocomplete: 'off', 'data-key': `w-${item.number}`, 'aria-label': T('writing.box', { n: item.number }), disabled: locked ? true : null,
       oninput: event => { if (EMBED) { capBox(item, event.target, event.isComposing); return; } fitBox(event.target); onWrite(item, { text: event.target.value }); },
       oncompositionend: EMBED ? event => capBox(item, event.target, false) : null,
     }, text),
+    mend?.list(true) ?? null,
     countView(item, result),
     h('div', { class: ui.bigSheet ? 'sheet big' : 'sheet' },
       h('div', { class: 'sheet-head' }, h('span', {}, T('writing.sheet')),
@@ -1308,6 +1314,11 @@ function onWrite(item, patch) {
   if (next === ui.state) return;
   ui.state = next;
   saveSoon();
+  if (asked) { // 다 썼다고 누른 뒤에 더 썼으면 아직 쓰는 중이다
+    asked = null;
+    document.querySelector(`[data-key="w-done-${item.number}"]`)?.removeAttribute('disabled');
+  }
+  if (next.mode === 'practice' && !mendDoor) void bringMend(); // 다 쓰기 전에 뒤에서 받아 둔다
   window.clearTimeout(writeTimer);
   writeTimer = window.setTimeout(() => repaintWriting(item), 120);
 }
@@ -1346,6 +1357,29 @@ function repaintWriting(item) {
   const pill = document.querySelector(`.wq .pick [data-key="pick-${T('section.writing')}-${item.number}"]`), now = writingPill(item);
   pill?.classList.toggle('done', now.cls === 'done');
   if (now.aria) pill?.setAttribute('aria-label', now.aria); else pill?.removeAttribute('aria-label');
+}
+
+// ── 쓴 글 스스로 고치기 ──
+// 모범 답을 보기 전에 내 글의 확실한 실수를 스스로 찾아 고친다(mend.mjs, 설계 4절). 찾는 셈과 낱말집이 커서 첫 화면에 싣지 않고
+// 연습에서 글을 쓰기 시작할 때와 스스로 매기기를 열 때 받는다. 실전을 치르는 동안에는 받지 않는다. 못 받으면 고치기 없이 전처럼 모범 답으로 간다.
+// 한 번 못 받은 파일을 같은 주소로는 다시 받지 않는 브라우저가 있어 문을 셋 둔다. 공개 검사가 읽을 수 있게 주소를 글자 그대로 적는다.
+const MEND_DOORS = [() => import('./mend.mjs?v=478866e27036'), () => import('./mend.mjs?v=478866e27036&again=1'), () => import('./mend.mjs?v=478866e27036&again=2')];
+const MEND_MS = 2500; // 「다 썼어요」를 누르고 기다리는 끝
+let mender = null, mending = null, mendDoor = 0, asked = null; // asked: 「다 썼어요」를 누르고 기다리는 문항 { number }. 누를 때마다 새것이다
+function bringMend() {
+  if (mender || mendDoor >= MEND_DOORS.length) return Promise.resolve();
+  mending ||= MEND_DOORS[mendDoor]().then(m => { mender = m; m.ready().catch(() => {}); }, () => { mendDoor += 1; }).finally(() => { mending = null; });
+  return mending;
+}
+/** 이 문항의 고치는 화면. 찾은 것이 없거나 셈하는 파일이 아직 없으면 null이다. 무엇이 잘못되어도 던지지 않는다 */
+function mendOf(item, kit) {
+  if (!mender) return null;
+  if (!ui.mends.has(item.id)) {
+    let made = null;
+    try { made = mender.openMend(item, ui.state.writing[item.id], { h, T, say, lang: () => ui.lang, calm: reduced, onHelp: () => me?.did({ act: 'help' }), ...kit }); } catch { /* 찾은 것이 없는 것으로 친다 */ }
+    ui.mends.set(item.id, made);
+  }
+  return ui.mends.get(item.id);
 }
 
 // ── 제출 확인 창 ──
@@ -1396,7 +1430,7 @@ function trapFocus(event, selector = '.dialog') {
   if (!box) return;
   const items = [...box.querySelectorAll('button')];
   if (!items.length) return;
-  const first = items[0], last = items.at(-1);
+  const first = items[0], last = __synkAt(items, -1);
   if (!box.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
   else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
@@ -1450,7 +1484,7 @@ function resultView() {
             self.scored === self.total ? h('span', { class: 'self-score' }, num(self.points), h('span', { class: 'of' }, `/ ${self.max}`))
               : h('span', { class: 'fine' }, self.started ? T('result.selfPartial', { n: self.scored, total: self.total }) : T('result.selfNotYet')),
             h('span', { class: 'fine' }, T('result.selfNote'))),
-          h('button', { type: 'button', class: self.scored === self.total ? 'plain' : 'second small', 'data-key': 'self', onclick: () => { ui.view = 'self'; window.scrollTo({ top: 0 }); render(); } }, T(self.scored === self.total ? 'result.selfReview' : self.started ? 'result.selfContinue' : 'result.selfStart'))) : null,
+          h('button', { type: 'button', class: self.scored === self.total ? 'plain' : 'second small', 'data-key': 'self', onclick: openSelf }, T(self.scored === self.total ? 'result.selfReview' : self.started ? 'result.selfContinue' : 'result.selfStart'))) : null,
         scored.map(id => skillsView(id)),
         traps.length ? h('section', { class: 'block' }, h('h2', {}, T('result.traps')), h('p', { class: 'fine' }, T('result.trapsLead')),
           h('ul', { class: 'traps' }, traps.map(row => h('li', {}, h('span', {}, T(`trap.${row.code}`)), h('b', {}, numIn('result.trapCount', row.count)))))) : null,
@@ -1569,6 +1603,34 @@ function noteFigures(item, mine) {
 }
 
 // ── 쓰기 스스로 매기기 ──
+function openSelf() {
+  ui.view = 'self';
+  window.scrollTo({ top: 0 });
+  render();
+  if (!mender) void bringMend().then(() => {
+    if (!mender || ui.view !== 'self') return;
+    // 고칠 말이 있는 문항에 「찾아 고치기」가 생긴다. 늦게 받았으면 이미 내려가 읽고 계실 수 있으니 보던 단추를 그 높이에 둔다.
+    const place = el => el?.getBoundingClientRect().top ?? 0, eye = [...document.querySelectorAll('.self .levels button, .self .pick button')].find(el => place(el) > 0), was = place(eye);
+    render();
+    window.scrollBy(0, place(eye && document.querySelector(`[data-key="${eye.dataset.key}"]`)) - was);
+  });
+}
+// 여기서는 옮긴 글을 고친다. 시험에서 쓴 글과 점수는 그대로다.
+function selfMend(item) {
+  const onEnd = () => {
+    ui.mendOpen = null; render();
+    const box = document.querySelector(`.self [data-item="${item.number}"]`), next = box?.querySelector('.mend-door button, .levels button, .pick button'), top = box?.querySelector('.mend-door, .mended') ?? next;
+    next?.focus({ preventScroll: true });
+    // 긴 글이 접히면 보던 자리가 위로 밀려 사라진다. 고친 말이 보이는 데로 옮긴다
+    const at = top?.getBoundingClientRect().top ?? 0;
+    if (at < (document.querySelector('.strip')?.getBoundingClientRect().bottom ?? 0) || at > window.innerHeight - 80) top?.scrollIntoView({ block: 'start' });
+  };
+  const mend = mendOf(item, { end: 'room.close', onEnd });
+  if (!mend) return null;
+  if (ui.mendOpen === item.id) return mend.el();
+  return [mend.phase === 'done' ? null : h('div', { class: 'mend-door' }, h('b', {}, mend.name),
+    h('button', { type: 'button', class: 'second small', 'data-key': `mend-open-${item.number}`, onclick: () => { ui.mendOpen = item.id; render(); mend.start(); } }, T('mend.open'))), mend.list()];
+}
 function selfView() {
   const s = ui.state, items = itemsOf(ui.form, 'writing');
   const total = writingSelfScore(ui.form, s);
@@ -1587,7 +1649,8 @@ function selfItem(item) {
   const s = ui.state, mine = s.writing[item.id] || {}, scored = s.selfScore[item.id] || {};
   const setScore = patch => update(setSelfScore(ui.state, item, patch));
   if (item.number <= 52) {
-    return h('article', { class: 'wrongnote' }, h('header', {}, h('span', { class: 'qn' }, numIn('result.question', item.number))),
+    return h('article', { class: 'wrongnote', 'data-item': item.number }, h('header', {}, h('span', { class: 'qn' }, numIn('result.question', item.number))),
+      selfMend(item),
       item.blanks.map(blank => h('div', { class: 'self-blank' },
         h('p', {}, h('span', { class: 'mark', lang: 'ko' }, blank.mark), ' ', h('span', { lang: 'ko' }, mine[blank.id] || '–')),
         h('p', { class: 'model' }, h('span', { class: 'tag ink' }, T('writing.model')), h('span', { lang: 'ko' }, blank.model)),
@@ -1596,9 +1659,10 @@ function selfItem(item) {
           ? picker(`${T('result.question', { n: item.number })} ${blank.mark}`, [{ value: 5, label: `${T('self.right')} 5` }, { value: 0, label: `${T('self.wrong')} 0` }], scored[blank.id] ?? null, value => setScore({ [blank.id]: value }), { compact: true })
           : h('p', { class: 'fine' }, T('self.emptyBlank')))));
   }
-  return h('article', { class: 'wrongnote' }, h('header', {}, h('span', { class: 'qn' }, numIn('result.question', item.number))),
+  return h('article', { class: 'wrongnote', 'data-item': item.number }, h('header', {}, h('span', { class: 'qn' }, numIn('result.question', item.number))),
     fold(`mine-${item.id}`, T('result.mine'), h('p', { class: 'essay', lang: 'ko' }, mine.text || '–')),
     fold(`model-${item.id}`, T('writing.model'), h('p', { class: 'essay', lang: 'ko' }, item.model)),
+    selfMend(item),
     !String(mine.text ?? '').trim() ? h('p', { class: 'fine' }, T('self.emptyEssay')) : item.rubric.map((area, i) => h('div', { class: 'self-area' },
       h('p', {}, h('b', {}, T(`self.area.${area.area}`)), num(String(area.points))),
       h('ol', { class: 'levels' }, area.levels.map((text, level) => h('li', {}, h('button', {
@@ -1626,6 +1690,7 @@ function movePractice(by) {
 function practiceAgain() {
   stopPractice();
   ui.dialog = null;
+  ui.mends = new Map(); asked = null;
   window.scrollTo({ top: 0 });
   update({ ...ui.state, answers: {}, revealed: {}, writing: {}, practiceAt: 0 });
 }
@@ -1655,7 +1720,7 @@ function practiceView() {
     h('div', { class: 'desk single' },
       h('article', { class: 'paper' },
         section === 'writing' ? practiceWriting(item) : h('section', { class: 'page' },
-          item.set ? h('p', { class: 'guide', lang: 'ko' }, `※ [${setItems[0].number}~${setItems.at(-1).number}] ${section === 'listening' ? '다음을 듣고 물음에 답하십시오.' : '다음을 읽고 물음에 답하십시오.'}`) : null,
+          item.set ? h('p', { class: 'guide', lang: 'ko' }, `※ [${setItems[0].number}~${__synkAt(setItems, -1).number}] ${section === 'listening' ? '다음을 듣고 물음에 답하십시오.' : '다음을 읽고 물음에 답하십시오.'}`) : null,
           item.set && lead.passage ? passageView(lead) : null,
           itemView(item, { shared: false, focus: item.number, practice: true, inSet: Boolean(item.set) })),
         h('nav', { class: 'step' },
@@ -1667,19 +1732,36 @@ function practiceView() {
 }
 
 function practiceWriting(item) {
-  const open = ui.state.revealed[item.id];
+  const open = ui.state.revealed[item.id], mend = ui.mends.get(item.id) ?? null;
   const show = () => { update(reveal(ui.state, item)); focusAnswer(); };
+  // 「다 썼어요」: 글에 확실한 실수가 있으면 모범 답보다 먼저 스스로 찾아 고친다. 없거나 셈하는 파일을 제때 못 받았으면 바로 모범 답이다.
+  const finish = async event => {
+    if (!Object.values(ui.state.writing[item.id] ?? {}).join('').trim()) { show(); return; }
+    const mine = asked = { number: item.number };
+    event.currentTarget.disabled = true;
+    await new Promise(done => { window.setTimeout(done, 40); }); // 흐려진 단추를 먼저 보인다. 느린 휴대폰에서는 찾는 셈이 1초쯤 걸린다
+    if (!mender) await Promise.race([bringMend(), new Promise(done => { window.setTimeout(done, MEND_MS); })]);
+    if (asked !== mine) return; // 기다리는 사이에 더 썼거나 다른 데로 갔다
+    asked = null;
+    const made = mendOf(item, {
+      end: 'mend.model',
+      onText: wrote => { ui.state = setWriting(ui.state, item, wrote, performance.now()); saveSoon(); },
+      onEnd: () => { show(); document.querySelector('.practice-w .feedback')?.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); },
+    });
+    if (!made) { show(); return; }
+    render(); made.start();
+  };
   return h('div', { class: 'practice-w' },
     writingQuestion(item),
-    writingAnswer(item, { locked: open }),
+    mend && !open ? mend.el() : writingAnswer(item, { locked: open, mend }),
     open ? h('div', { class: 'feedback' },
       item.number <= 52
         ? item.blanks.map((blank, i) => h('div', i ? {} : ANSWER_SPOT, h('p', {}, h('span', { class: 'mark', lang: 'ko' }, blank.mark), ' ', h('span', { class: 'tag ink' }, T('writing.model')), ' ', h('span', { lang: 'ko' }, blank.model)), h('p', { class: 'fine', lang: 'ko' }, blank.accept)))
         : [h('h3', ANSWER_SPOT, T('writing.model')), h('p', { class: 'essay', lang: 'ko' }, item.model),
           h('h3', {}, T('writing.rubric')), h('ul', { class: 'rubric' }, item.rubric.map(area => h('li', {}, h('b', {}, T(`self.area.${area.area}`)), h('span', { lang: 'ko' }, area.levels[0]))))],
       h('h3', {}, T('result.explain')), h('p', { lang: ui.lang }, explanationOf(item)))
-      : h('div', { class: 'row-do' },
-        h('button', { type: 'button', class: 'go', 'data-key': `w-done-${item.number}`, onclick: show }, T('writing.done')),
+      : mend ? null : h('div', { class: 'row-do' },
+        h('button', { type: 'button', class: 'go', 'data-key': `w-done-${item.number}`, disabled: asked?.number === item.number ? true : null, onclick: finish }, T('writing.done')),
         h('button', { type: 'button', class: 'plain', 'data-key': `w-peek-${item.number}`, onclick: () => { me?.did({ act: 'help' }); show(); } }, T('writing.peek'))));
 }
 
@@ -1981,3 +2063,4 @@ function onlyView() {
 if (EMBED) bootEmbed(); else suggest();
 render();
 inviteSoon();
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}

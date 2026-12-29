@@ -20,7 +20,7 @@ export function itemsOf(form, section) {
 export function groupsOf(items) {
   const groups = [];
   for (const item of items) {
-    const last = groups.at(-1);
+    const last = __synkAt(groups, -1);
     if (item.set && last && last.setId === item.set.id) { last.items.push(item); continue; }
     groups.push({ id: item.set ? item.set.id : item.id, setId: item.set ? item.set.id : null, items: [item] });
   }
@@ -31,7 +31,7 @@ export function groupsOf(items) {
 export function pagesOf(items) {
   const pages = [];
   for (const item of items) {
-    const last = pages.at(-1), prev = last?.items.at(-1);
+    const last = __synkAt(pages, -1), prev = __synkAt(last?.items, -1, 1);
     const sameSet = item.set && prev?.set && prev.set.id === item.set.id;
     const sameHead = item.section !== 'writing' && !item.set && prev && !prev.set && prev.question === item.question;
     if (last && (sameSet || sameHead)) last.items.push(item);
@@ -341,7 +341,7 @@ export function notePos(b, seconds) {
   return pos > (b.pos ?? 0) ? { ...b, pos } : b;
 }
 const dropPos = b => {
-  if (!b || !Object.hasOwn(b, 'pos')) return b;
+  if (!b || !Object.prototype.hasOwnProperty.call(b, 'pos')) return b;
   const { pos, ...rest } = b;
   return rest;
 };
@@ -525,7 +525,7 @@ export function createSeat({ tab, storage, locks = null, onLeave = () => {}, wai
   // 새 창이 기다리기를 그치기 전에 적은 것이 보이도록 어느 쪽이든 settleMs의 절반을 남긴다.
   const heard = () => {
     if (!seat || !called(seat)) return;
-    const late = now() - Number(read(ownerKey(seat.exam))?.split('.').at(-1));
+    const late = now() - Number(__synkAt(read(ownerKey(seat.exam))?.split('.'), -1, 1));
     quit(seat, late < (seat.free ? waitMs : settleMs) - settleMs / 2);
   };
   // 적거나 지우기 직전에 묻는다. 다른 창이 이미 열었으면 여기서 바로 넘긴다.
@@ -595,3 +595,4 @@ export const mmss = ms => {
   const total = Math.ceil(Math.max(0, ms) / 1000);
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 };
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}

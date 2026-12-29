@@ -7,9 +7,9 @@
 import {
   FULL_MOCK_STATE_V, isKeyHead, runKey, runOwnerKey, runLeftKey, runLockName, isRun, isRow, makeRow, rowFromCopy, readRunCopy,
   envelope, isEnvelope, PARENT_TYPES, START_HOW, AREAS, nextAreas,
-} from './vendor/level-full-mock.mjs';
-import { itemsOf, newSession, scoreSection, scoredSections, writingSelfScore, broadcastPlan, broadcastReady, remainingMs, restore } from './exam.mjs';
-import { cellsOf } from './writing.mjs';
+} from './vendor/level-full-mock.mjs?v=c88f35d85cea';
+import { itemsOf, newSession, scoreSection, scoredSections, writingSelfScore, broadcastPlan, broadcastReady, remainingMs, restore } from './exam.mjs?v=47ae5fcf17c8';
+import { cellsOf } from './writing.mjs?v=f66d475fe1cf';
 
 export { FULL_MOCK_STATE_V, isRun, isRow, makeRow, rowFromCopy, readRunCopy, runKey, START_HOW, AREAS, nextAreas };
 
@@ -68,7 +68,7 @@ export function paperOf(form) {
 }
 
 // ready에 싣는 이 기기 사본: 회 번호, 단계, 지문, 판. 이 앱보다 새 판이면 판만 싣는다.
-export function copyBrief(text) {
+export function copyBrief(text) { __synkSafari15();
   const copy = readRunCopy(text);
   if (!copy) return null;
   return copy.unsupported ? { run: null, stage: null, formHash: null, v: copy.v } : { run: copy.run, stage: copy.stage, formHash: copy.formHash, v: copy.v };
@@ -80,7 +80,7 @@ export function copyBrief(text) {
  *   open{state}(풀던 회) · result{state, row, full}(결과 단계. full이 아니면 지금 시험지로 그릴 수 없어 적어 둔 맞은 수만 보인다).
  * 결과 단계인데 맞은 수가 비었으면(이 모드가 적은 사본은 늘 있다) 지금 시험지로 셈해 채우고 fixed로 알린다.
  */
-export function planCopy(text, form, run, now = Date.now()) {
+export function planCopy(text, form, run, now = Date.now()) { __synkSafari15();
   const copy = readRunCopy(text);
   if (!copy) return { act: 'none' };
   if (copy.unsupported) return { act: 'unsupported', v: copy.v };
@@ -127,14 +127,14 @@ export function writingScoreOf(form, state, at) {
 }
 
 // 결과에 들어선 회: 영역 맞은 수와 결과에 들어선 때를 상태에 함께 적는다(시험지가 바뀐 뒤에도 그 결과를 다시 보낼 수 있게).
-export function withResult(form, state, at) {
+export function withResult(form, state, at) { __synkSafari15();
   if (state.stage !== 'result' || (state.counts && typeof state.counts === 'object')) return state;
   return { ...state, counts: areaCounts(form, state), endedAt: Number.isSafeInteger(state.endedAt) ? state.endedAt : Math.max(0, Math.floor(at)), writingScore: state.writingScore ?? null };
 }
-export const withScore = (form, state, at) => ({ ...state, writingScore: writingScoreOf(form, state, at) });
+export const withScore = (form, state, at) => ((__synkSafari15(), { ...state, writingScore: writingScoreOf(form, state, at) }));
 
 // 결과 줄: 이 기기의 회는 사본에서, 결과 보기는 부모가 준 줄에 지금 쓰기 점수를 얹어서.
-export function rowOf(state, viewRow = null) {
+export function rowOf(state, viewRow = null) { __synkSafari15();
   if (viewRow) {
     const row = makeRow({ ...viewRow, writing: state?.writingScore ?? viewRow.writing });
     return isRow(row) ? row : viewRow;
@@ -227,3 +227,4 @@ export function capWriting(item, patch) {
 // 「처음부터 다시」를 보일 만한 회: 답을 적었거나 낸 영역이 있다(새로 연 회의 첫 안내에는 두지 않는다).
 export const hasProgress = state => Boolean(state) && (Object.keys(state.answers || {}).length > 0 || Object.keys(state.writing || {}).length > 0
   || state.order.some(id => state.sections[id]?.closed));
+function __synkSafari15(){if(!Object.hasOwn)Object.defineProperty(Object,"hasOwn",{value:function(o,p){if(o==null)throw new TypeError("Cannot convert undefined or null to object");return Object.prototype.hasOwnProperty.call(Object(o),p)},writable:true,enumerable:false,configurable:true});if(!Array.prototype.at)Object.defineProperty(Array.prototype,"at",{value:function(n){if(this==null)throw new TypeError("Cannot convert undefined or null to object");var o=Object(this),l=o.length>>>0,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k]},writable:true,enumerable:false,configurable:true});if(!String.prototype.at)Object.defineProperty(String.prototype,"at",{value:function(n){if(this==null)throw new TypeError("Cannot convert undefined or null to object");var s=String(this),l=s.length,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:s.charAt(k)},writable:true,enumerable:false,configurable:true});if(typeof Int8Array==="function"){var __tp=Object.getPrototypeOf(Int8Array.prototype);if(__tp&&!__tp.at)Object.defineProperty(__tp,"at",{value:function(n){var l=this.length>>>0,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:this[k]},writable:true,enumerable:false,configurable:true});}if(!Array.prototype.findLast)Object.defineProperty(Array.prototype,"findLast",{value:function(fn,t){if(this==null)throw new TypeError("Cannot convert undefined or null to object");if(typeof fn!=="function")throw new TypeError("predicate must be a function");var o=Object(this),k=(o.length>>>0)-1;for(;k>=0;k--){var v=o[k];if(fn.call(t,v,k,o))return v}return undefined},writable:true,enumerable:false,configurable:true});if(!Array.prototype.findLastIndex)Object.defineProperty(Array.prototype,"findLastIndex",{value:function(fn,t){if(this==null)throw new TypeError("Cannot convert undefined or null to object");if(typeof fn!=="function")throw new TypeError("predicate must be a function");var o=Object(this),k=(o.length>>>0)-1;for(;k>=0;k--)if(fn.call(t,o[k],k,o))return k;return -1},writable:true,enumerable:false,configurable:true});if(typeof Crypto==="function"&&Crypto.prototype&&!Crypto.prototype.randomUUID)Object.defineProperty(Crypto.prototype,"randomUUID",{value:function(){var b=new Uint8Array(16);this.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h="";for(var i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?"-":"")+b[i].toString(16).padStart(2,"0");return h},writable:true,enumerable:false,configurable:true});}__synkSafari15();

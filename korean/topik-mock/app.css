@@ -378,6 +378,68 @@ details[open] summary::before { content: "− "; }
 .rubric li { display: grid; gap: 2px; font-size: 15px; color: var(--k2); }
 .rubric b { color: var(--k); font-weight: 700; }
 
+/* ── 쓴 글 스스로 고치기(mend.mjs) ───────────────────────────────
+   내 글을 쓰던 칸과 같은 꼴로 두고, 누른 말이 그 자리에서 쓰는 칸이 된다. 까닭과 단추는 그 줄 바로 아래에 펼친다.
+   새로 고친 말만 굵다. 글자마다 색을 칠하거나 줄을 긋지 않는다. */
+/* 쪽지가 펼쳐지고 닫혀도 아래 줄의 단추는 손 밑에 그대로 있다. 넓은 화면에서는 글 칸에 쪽지 하나가 들어갈 자리를 비워 두고(--tall은 mend.mjs가 잰다),
+   휴대폰에서는 글 칸을 화면 끝까지 펼쳐 아래 줄을 늘 맨 아래에 둔다 */
+.mend { display: grid; scroll-margin-top: calc(var(--strip) + 16px); overflow-anchor: none; }
+.mend-text { min-height: var(--tall, 0px); padding: 14px 20px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line2); font-size: 17px; line-height: 2; white-space: pre-wrap; }
+.mend-text:focus { outline: none; }
+/* 51번과 52번은 두 문장뿐이라 크게 놓는다 */
+.mend[data-few] .mend-text { font-size: 21px; }
+.ln.gap { height: 1em; }
+/* 낱말 사이 빈칸은 그대로 두고 누르는 자리만 넓힌다 */
+.w { display: inline-block; max-width: 100%; margin: 0 -2px; padding: 0 2px; cursor: default; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; transition: color .3s var(--ease), background-color .15s; }
+[data-hunt] .w { cursor: pointer; }
+.w:focus-visible { outline-offset: -2px; }
+.w b, .wbox.set b { font-weight: 800; }
+.held { white-space: nowrap; }
+/* 51번과 52번의 주어진 글은 옅게 두어 내가 채운 말만 앞에 선다 */
+.g { color: var(--k3); transition: color .3s var(--ease); }
+[data-dim] .w:not([data-lit]), [data-dim] .g:not([data-lit]) { color: var(--k4); }
+@media (hover: hover) { [data-hunt] .w:hover { background: var(--hover); } }
+.slot { display: inline-flex; align-items: baseline; max-width: 100%; vertical-align: baseline; }
+.slot input { width: calc(var(--w) * 1em + 20px); min-width: 3.4em; max-width: 100%; height: 2em; padding: 0 9px; border: 0; border-radius: 0; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--k); font-size: inherit; line-height: 2em; }
+.slot input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--k); }
+.slot input::placeholder { color: var(--k4); opacity: 1; }
+.mend-note { display: grid; gap: 4px; margin: 8px 0 12px; padding: 14px 16px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); border-left: 2px solid var(--k); font-family: var(--sans); font-size: 15px; line-height: 1.6; white-space: normal; }
+.turned { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; font-size: 16.5px; line-height: 1.6; color: var(--k); }
+.turned .was { color: var(--k3); }
+.turned .to::before { content: "→"; color: var(--k3); font-size: 14px; }
+.turned b { font-weight: 800; }
+.why-line, .also { font-size: 15px; line-height: 1.6; color: var(--k2); }
+.also b { color: var(--k); font-weight: 700; }
+.ask { font-weight: 700; color: var(--k); }
+.why-line + .ask { margin-top: 6px; }
+.mend-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mend-note .mend-do { margin-top: 8px; }
+/* 몇 개가 남았는지와 다음에 할 일은 글이 길어도 늘 아래에 보인다. 글 칸의 아래 테두리가 고친 만큼 먹으로 찬다 */
+.mend-bar { position: sticky; bottom: 0; z-index: 14; margin-top: -2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); background: var(--paper); }
+.mend-bar .timebar { grid-column: 1 / -1; margin-bottom: 12px; }
+.mend-bar .timebar i { transition: transform .5s var(--ease); }
+.mend-say b { display: block; font-size: 17px; font-weight: 800; line-height: 1.4; letter-spacing: -.02em; }
+.mend-say p { font-size: 15px; line-height: 1.5; color: var(--k2); }
+.mend-rest:empty { display: none; }
+.mend-rest { margin-top: 14px; }
+.mend-rest, .mended { padding: 16px 18px 4px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.mend-rest > b, .mended > b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+.turns { margin-top: 8px; }
+.turns li { display: grid; gap: 2px; padding: 10px 0 12px; border-top: 1px solid var(--line); }
+.mended .turns + b { margin-top: 12px; }
+.mend-door { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 4px 0 6px; }
+.mend-door b { font-size: 15.5px; font-weight: 700; }
+.mend-door, .mended { scroll-margin-top: calc(var(--strip) + 20px); }
+.wrongnote .mended { padding: 0; box-shadow: none; }
+.wbox.set { min-height: 0; height: auto; white-space: pre-wrap; }
+/* 손가락으로 누른 자리에 새로 놓인 단추가 눌린 것처럼 보이지 않게 한다(휴대폰은 뗀 뒤에도 hover가 남는다) */
+@media (hover: none) {
+  .mend .second:hover:not(:disabled) { background: var(--paper); color: var(--k); }
+  .mend .go:hover:not(:disabled) { background: var(--night); color: #fff; }
+  .levels button:hover:not(.on) { background: none; }
+}
+.practice-w .feedback { scroll-margin-top: calc(var(--strip) + 16px); }
+
 /* ── 제출 확인 창 ─────────────────────────────── */
 .scrim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: rgba(10, 10, 10, .5); }
 .dialog { width: 100%; max-width: 480px; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; background: var(--paper); border-top: 2px solid var(--k); box-shadow: 0 24px 60px rgba(10, 10, 10, .28); padding: 30px 30px 24px; }
@@ -573,8 +635,8 @@ details[open] summary::before { content: "− "; }
   .bar button { height: 48px; border-radius: 8px; font-size: 15.5px; font-weight: 700; text-align: center; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line2); white-space: nowrap; }
   .bar .next { background: var(--night); color: #fff; box-shadow: none; }
   .bar .next:disabled { background: var(--now); color: var(--k3); }
-  /* 앱 안 모드: 아주 좁은 폭의 몽골어에서 「답안지」와 남은 수가 한 줄을 넘으면 두 줄로 접는다(웹 시험장은 그대로) */
-  .embed .bar .sheet-btn { white-space: normal; line-height: 1.15; }
+  /* 아주 좁은 폭의 몽골어에서 「답안지」와 남은 수가 한 줄을 넘으면 두 줄로 접는다 */
+  .bar .sheet-btn { white-space: normal; line-height: 1.15; }
   .sheet-wrap { display: grid; align-items: end; position: fixed; inset: 0; z-index: 40; background: rgba(10, 10, 10, .5); }
   .omr.as-sheet { position: relative; top: 0; max-height: 86vh; box-shadow: 0 -10px 30px rgba(10, 10, 10, .2); }
   .omr.as-sheet .omr-foot { display: block; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
@@ -593,6 +655,14 @@ details[open] summary::before { content: "− "; }
   .wdesk { display: block; padding: 0 0 32px; }
   .wq { position: static; max-height: none; overflow: visible; box-shadow: none; border-top: 0; padding: 20px 16px; }
   .wans { padding: 16px; }
+  .practice-w .wans { padding: 0; }
+  .mend { grid-template-rows: minmax(min-content, 1fr); min-height: calc(100vh - var(--strip) - 16px); }
+  .mend-text { min-height: 0; padding: 10px 14px; }
+  .mend[data-few] .mend-text { font-size: 19px; }
+  .mend-note { padding: 12px 14px; }
+  .mend-bar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mend-bar .timebar { margin-bottom: 4px; }
+  .mend-bar .mend-do { justify-content: space-between; }
   .sheet { padding: 12px 8px 12px 10px; }
   .sheet-head .zoom { display: inline-flex; height: 30px; padding: 0 10px; font-size: 13px; }
   .mgrid { --cell: calc((100vw - 32px - 18px - 30px) / 25); }
@@ -627,6 +697,8 @@ details[open] summary::before { content: "− "; }
   .row-do.stack { gap: 6px; }
   .row-do.stack .go { order: -1; flex: 1 0 100%; }
   .row-do.stack .plain { flex: 1 0 auto; }
+  /* 몽골어 「틀린 문제만 연습으로 다시 풀기」는 360px에서 한 줄을 넘는다 */
+  .result .row-do .go { height: auto; min-height: 56px; padding: 8px 16px; line-height: 1.35; text-align: center; white-space: normal; }
 }
 
 @media (prefers-reduced-motion: reduce) {

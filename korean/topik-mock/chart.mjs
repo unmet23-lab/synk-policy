@@ -60,7 +60,7 @@ function axisChart(spec, { compact, low }) {
   const { parts, top } = frame(spec, w, h, compact);
   const values = spec.series.flatMap(s => s.values);
   const scale = ticks(Math.max(...values));
-  const maxTick = scale.at(-1);
+  const maxTick = __synkAt(scale, -1);
   const left = compact ? 34 : 52, right = compact ? 10 : 20, bottom = compact ? 30 : 48;
   const plotW = w - left - right, plotH = h - top - bottom;
   const y = v => top + plotH - (v / maxTick) * plotH;
@@ -174,3 +174,4 @@ export function renderTree(tree, doc = globalThis.document) {
   };
   return make(tree);
 }
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}

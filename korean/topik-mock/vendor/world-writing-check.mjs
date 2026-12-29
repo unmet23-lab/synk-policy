@@ -16,7 +16,7 @@ export function endingOf(sentence){
  const tail=String(sentence).replace(CLOSERS,'');
  if(!tail)return 'none';
  // 「-습니다/-ㅂ니다·-습니까/-ㅂ니까」는 「니다·니까」 앞 음절에 ㅂ 받침이 있다. 「아니다」·「그러니까」는 formal이 아니다.
- if(/(시오|읍시다)$/.test(tail)||(/(니다|니까|시다)$/.test(tail)&&hasBieup(tail.at(-3)??'')))return 'formal';
+ if(/(시오|읍시다)$/.test(tail)||(/(니다|니까|시다)$/.test(tail)&&hasBieup(__synkAt(tail, -3)??'')))return 'formal';
  if(/(요|죠)$/.test(tail))return 'polite';
  if(/(했음|됐음|였음|었음|았음|있음|없음|겠음|많음|적음|좋음|높음|낮음|같음|함|됨|임)$/.test(tail))return 'noun';
  if(/(다|까|가|냐|자|라)$/.test(tail))return 'plain';
@@ -118,7 +118,7 @@ function copySpans(value,sources){
  }
  return mergeSpans(spans);
 }
-const mergeSpans=spans=>spans.sort((a,b)=>a.start-b.start).reduce((out,s)=>{const last=out.at(-1);if(last&&s.start<=last.end){last.end=Math.max(last.end,s.end);}else out.push({...s});return out;},[]);
+const mergeSpans=spans=>spans.sort((a,b)=>a.start-b.start).reduce((out,s)=>{const last=__synkAt(out, -1);if(last&&s.start<=last.end){last.end=Math.max(last.end,s.end);}else out.push({...s});return out;},[]);
 
 // 51·52 빈칸의 앞뒤 글. 지문 조각 [글, {blank}, 글…]에서 빈칸이 든 문장의 앞부분과 뒤 글을 뽑는다.
 export function blankContext(item,blankId){
@@ -141,13 +141,13 @@ function checkBlank(item,blank,answer){
  const beforeWords=words(ctx.before),afterWords=words(ctx.after),nextWords=words(ctx.next);
  const lastBefore=beforeWords.slice(-2),firstAfter=afterWords.slice(0,2);
  const startsWith=(arr,prefix)=>prefix.length&&prefix.every((w,i)=>arr[i]===w);
- if(beforeWords.length&&(startsWith(mine,lastBefore)||(beforeWords.at(-1).length>=3&&mine[0]===beforeWords.at(-1))))items.push({id:'beforeWords',level:'check',blank:blank.id,quote:ctx.before.split(/\s+/).slice(-2).join(' ')});
+ if(beforeWords.length&&(startsWith(mine,lastBefore)||(__synkAt(beforeWords, -1).length>=3&&mine[0]===__synkAt(beforeWords, -1))))items.push({id:'beforeWords',level:'check',blank:blank.id,quote:ctx.before.split(/\s+/).slice(-2).join(' ')});
  if(!ctx.endsSentence&&firstAfter.length&&firstAfter.every((w,i)=>mine[mine.length-firstAfter.length+i]===w))items.push({id:'afterWords',level:'check',blank:blank.id,quote:ctx.after.split(/\s+/).slice(0,2).join(' ')});
  if(nextWords.length>=3&&mine.join(' ').includes(nextWords.slice(0,3).join(' ')))items.push({id:'nextSentence',level:'check',blank:blank.id,quote:ctx.next.split(/\s+/).slice(0,3).join(' ')});
  const style=styleSpans(sentences.length?sentences:[{start:0,end:value.length,text:value}],item.style);
  if(ctx.endsSentence&&style.length)items.push({id:'style',level:'check',blank:blank.id,style:item.style,spans:style});
  const tail=value.replace(CLOSERS,'');
- if(ctx.endsSentence&&!style.length&&endingOf(value)==='other'&&CONNECTIVE.test(tail))items.push({id:'unfinished',level:'check',blank:blank.id,quote:mine.at(-1)||value});
+ if(ctx.endsSentence&&!style.length&&endingOf(value)==='other'&&CONNECTIVE.test(tail))items.push({id:'unfinished',level:'check',blank:blank.id,quote:__synkAt(mine, -1)||value});
  if(item.style!=='polite'){const spoken=scan(value,SPOKEN);if(spoken.length)items.push({id:'spoken',level:'check',blank:blank.id,spans:spoken});}
  const spelling=scan(value,SPELLING);if(spelling.length)items.push({id:'spelling',level:'check',blank:blank.id,spans:spelling});
  return items;
@@ -185,3 +185,4 @@ export function checkWriting(item,answer){
 }
 // 화면에 보일 「확인해 보세요」 수(사실 메모는 빼고).
 export const checkCount=result=>result.items.filter(i=>i.level==='check').length;
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}
