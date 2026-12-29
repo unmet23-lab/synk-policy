@@ -197,14 +197,31 @@ function runCheckout() {
   const modeBadgeEl = document.getElementById('mode-badge');
   const timerBadgeEl = document.getElementById('timer-badge');
   const payModeNoteEl = document.getElementById('pay-mode-note');
+  const entry = document.getElementById('checkout-entry');
+  const entryStatus = document.getElementById('entry-status');
+  const links = document.getElementById('entry-links');
+  const order = document.getElementById('checkout-order');
 
-  if (!agreeEl || !payEl || !statusEl) {
+  if (!agreeEl || !payEl || !statusEl || !entry || !entryStatus || !links || !order) {
     return;
   }
 
   function setStatus(text, tone = 'neutral') {
     statusEl.textContent = text;
     statusEl.dataset.tone = tone;
+    if (phase === 'error' || phase === 'expired') {
+      order.hidden = true;
+      entry.hidden = false;
+      if (phase === 'error' && timerBadgeEl && !timerBadgeEl.hidden) {
+        timerBadgeEl.hidden = true;
+        setModeBadge('연결 지연', 'checking');
+      }
+    }
+    if (order.hidden) {
+      entryStatus.textContent = text;
+      entryStatus.dataset.tone = tone;
+      links.hidden = tone !== 'error';
+    }
   }
 
   function setModeBadge(text, mode) {
@@ -230,6 +247,7 @@ function runCheckout() {
     }
     clearTimers();
     phase = 'expired';
+    setModeBadge('앱에서 다시 열기', 'checking');
     paymentConfig = null;
     agreeEl.checked = false;
     agreeEl.disabled = true;
@@ -246,16 +264,22 @@ function runCheckout() {
     );
   }
 
-  function startValidityTimers(validityMs) {
+  function startValidityTimers(validityMs, sentWallMs, sentPerfMs) {
     clearTimers();
+    // 서버가 남은 시간을 계산한 뒤 도착한 응답이 링크의 기한을 다시 늘리지 않도록 한다.
     grantedValidityMs = validityMs;
-    startPerfMs = nowPerf();
-    deadlineWallMs = Date.now() + validityMs;
+    startPerfMs = sentPerfMs;
+    deadlineWallMs = sentWallMs + validityMs;
+    const leftAtStart = getRemainingMs();
+    if (leftAtStart <= 0) {
+      expireSession();
+      return;
+    }
 
     if (timerBadgeEl) {
       timerBadgeEl.hidden = false;
       delete timerBadgeEl.dataset.expired;
-      timerBadgeEl.textContent = formatRemaining(validityMs);
+      timerBadgeEl.textContent = formatRemaining(leftAtStart);
     }
 
     expiryTimeoutId = window.setTimeout(() => {
@@ -264,7 +288,7 @@ function runCheckout() {
         return;
       }
       expireSession();
-    }, validityMs);
+    }, leftAtStart);
 
     countdownIntervalId = window.setInterval(() => {
       if (isSubmitting || phase === 'submitting' || phase === 'finished') {
@@ -404,6 +428,8 @@ function runCheckout() {
 
   (async () => {
     phase = 'verifying';
+    setModeBadge('연결 확인 중', 'checking');
+    setStatus('결제 연결 정보를 확인하고 있습니다. 잠시만 기다려 주세요.');
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => {
       controller.abort();
@@ -411,6 +437,8 @@ function runCheckout() {
 
     let res;
     let data = null;
+    const sentWallMs = Date.now();
+    const sentPerfMs = nowPerf();
     try {
       res = await window.fetch(CHECKOUT_API_URL, {
         method: 'POST',
@@ -426,7 +454,9 @@ function runCheckout() {
       });
       try {
         data = await res.json();
-      } catch {
+      } catch (error) {
+        // 성공 응답이 도중에 잘려도 주문 링크가 무효라고 단정하지 않는다.
+        if (res.ok || controller.signal.aborted || error?.name !== 'SyntaxError') throw error;
         data = null;
       }
     } catch {
@@ -505,11 +535,17 @@ function runCheckout() {
       payEl.textContent = '539,000원 실제 카드 결제하기';
     }
 
-    startValidityTimers(validityMs);
+    startValidityTimers(validityMs, sentWallMs, sentPerfMs);
+    if (phase === 'expired') return;
 
     try {
       await loadPortOneSdk();
     } catch {
+      if (phase === 'expired') return;
+      if (getRemainingMs() <= 0) {
+        expireSession();
+        return;
+      }
       clearTimers();
       phase = 'error';
       paymentConfig = null;
@@ -521,12 +557,16 @@ function runCheckout() {
       return;
     }
 
+    if (phase === 'expired') return;
     if (getRemainingMs() <= 0) {
       expireSession();
       return;
     }
 
     phase = 'ready';
+    // 주문 확인과 결제창 준비가 모두 끝난 뒤에만 상품, 가격과 동의란을 연다.
+    entry.hidden = true;
+    order.hidden = false;
     document.querySelector('.pre-agreed-note')?.removeAttribute('hidden');
     syncControls();
     setStatus(
