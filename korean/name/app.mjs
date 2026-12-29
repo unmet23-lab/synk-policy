@@ -532,7 +532,18 @@ function focusGiftTarget(target, extraEl = null) {
 function setGiftFieldError(el, message, invalidControl = null) {
   const text = message ? String(message) : '';
   if (el) {
-    el.textContent = text;
+    const email = 'hello@synk.im';
+    const at = text.indexOf(email);
+    if (at < 0) {
+      el.textContent = text;
+    } else {
+      // 메일 주소만 연다. 입력한 이름, 필기, 연락처와 견적 조건은 붙이지 않는다.
+      const contact = document.createElement('a');
+      contact.className = 'gift-contact';
+      contact.href = 'mailto:' + email;
+      contact.textContent = email;
+      el.replaceChildren(text.slice(0, at), contact, text.slice(at + email.length));
+    }
     el.hidden = !text;
   }
   if (invalidControl) {
@@ -763,6 +774,7 @@ async function handleGiftSubmit(event) {
   try {
     const stop = new AbortController();
     timer = setTimeout(() => stop.abort(), 20000);
+    // no-cors 응답은 정상과 거절을 구분할 수 없다. 전송 뒤에도 접수 확인 방법을 함께 보인다.
     await fetch(GIFT_FORM_URL, {
       method: 'POST',
       mode: 'no-cors',
