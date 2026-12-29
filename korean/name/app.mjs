@@ -7,7 +7,7 @@ import {
   formatBudgetPreview,
   validateGiftQuote,
   buildGiftQuoteParams,
-} from './gift-form.mjs';
+} from './gift-form.mjs?v=51b3b1379e10';
 
 function markSave() {
   import('./core-action.mjs?v=bc7b661d612e').then(module => module.sendCoreAction('name_hangul_card_save')).catch(() => {});}
@@ -60,6 +60,8 @@ const giftPanel = document.getElementById('gift-panel');
 const giftForm = document.getElementById('gift-form');
 const giftEmailInput = document.getElementById('gift-email');
 const giftEmailErrorEl = document.getElementById('gift-email-error');
+const giftQuantityInput = document.getElementById('gift-quantity');
+const giftQuantityErrorEl = document.getElementById('gift-quantity-error');
 const giftBudgetInput = document.getElementById('gift-budget');
 const giftCurrencySelect = document.getElementById('gift-currency');
 const giftBudgetPreviewEl = document.getElementById('gift-budget-preview');
@@ -86,6 +88,23 @@ let giftPanelHeightTimer = 0;
 let giftInteracted = false;
 let isGiftSubmitting = false;
 let lastSubmittedQuote = null;
+const quoteAttempts = new Map();
+
+// 수량을 고쳐 보내면 앞 수와 더하지 않도록 이 견적에만 임시 번호를 붙인다.
+// 전송이 끊겨도 이미 접수됐을 수 있어 재시도는 다음 판으로 보낸다. 기기에는 저장하지 않는다.
+function nextQuoteVersion(quote) {
+  const email = quote.email.toLowerCase();
+  // 다른 답장 주소를 거쳐 돌아와도 원래 주소에서 낸 신청만 정정한다.
+  let quoteAttempt = quoteAttempts.get(email);
+  if (!quoteAttempt) {
+    if (!quote.quantity) return undefined;
+    const bytes = crypto.getRandomValues(new Uint8Array(12));
+    const id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    quoteAttempt = { id, n: 0 };
+    quoteAttempts.set(email, quoteAttempt);
+  }
+  return quoteAttempt.id + '.' + ++quoteAttempt.n;
+}
 let isPointerFocusing = false;
 let pendingFocusControl = null;
 let pointerFocusTimer = 0;
@@ -453,6 +472,10 @@ function ensureGiftControlVisible(control, extraEl = null) {
       control.scrollIntoView(false);
     }
   }
+  if (!extraEl && control === giftQuantityInput) {
+    extraEl = giftQuantityErrorEl && !giftQuantityErrorEl.hidden
+      ? giftQuantityErrorEl : document.getElementById('gift-quantity-hint');
+  }
   const label = labelForGiftControl(control);
   const controlRect = control.getBoundingClientRect();
   const labelRect = label ? label.getBoundingClientRect() : controlRect;
@@ -533,6 +556,7 @@ function updateGiftBudgetPreview() {
 function setGiftFormDisabled(disabled) {
   const controls = [
     giftEmailInput,
+    giftQuantityInput,
     giftBudgetInput,
     giftCurrencySelect,
     giftDateInput,
@@ -553,6 +577,7 @@ function resetGiftFormFields() {
   if (giftEmailInput) {
     giftEmailInput.value = '';
   }
+  if (giftQuantityInput) giftQuantityInput.value = '';
   if (giftBudgetInput) {
     giftBudgetInput.value = '';
   }
@@ -568,6 +593,7 @@ function resetGiftFormFields() {
   }
   updateGiftBudgetPreview();
   setGiftFieldError(giftEmailErrorEl, '', giftEmailInput);
+  setGiftFieldError(giftQuantityErrorEl, '', giftQuantityInput);
   setGiftFieldError(giftBudgetErrorEl, '', giftBudgetInput);
   setGiftFieldError(giftDateErrorEl, '', giftDateInput);
   setGiftFieldError(giftConsentErrorEl, '', giftConsentInput);
@@ -680,6 +706,7 @@ async function handleGiftSubmit(event) {
   const check = validateGiftQuote(
     {
       email: giftEmailInput ? giftEmailInput.value : '',
+      quantity: giftQuantityInput?.value ?? '',
       budget: giftBudgetInput ? giftBudgetInput.value : '',
       currency: giftCurrencySelect ? giftCurrencySelect.value : 'MNT',
       date: giftDateInput ? giftDateInput.value : '',
@@ -694,6 +721,7 @@ async function handleGiftSubmit(event) {
   const emailError = check.errors.email || (browserEmailInvalid ? ERROR_EMAIL_MN : '');
 
   setGiftFieldError(giftEmailErrorEl, emailError, giftEmailInput);
+  setGiftFieldError(giftQuantityErrorEl, check.errors.quantity, giftQuantityInput);
   setGiftFieldError(giftBudgetErrorEl, check.errors.budget, giftBudgetInput);
   setGiftFieldError(giftDateErrorEl, check.errors.date, giftDateInput);
   setGiftFieldError(giftConsentErrorEl, check.errors.consent, giftConsentInput);
@@ -701,6 +729,8 @@ async function handleGiftSubmit(event) {
   if (!check.ok || emailError) {
     if (emailError) {
       focusGiftTarget(giftEmailInput, giftEmailErrorEl);
+    } else if (check.errors.quantity) {
+      focusGiftTarget(giftQuantityInput, giftQuantityErrorEl);
     } else if (check.errors.budget) {
       focusGiftTarget(giftBudgetInput, giftBudgetErrorEl);
     } else if (check.errors.date) {
@@ -715,13 +745,16 @@ async function handleGiftSubmit(event) {
   const quote = check.normalized;
   if (lastSubmittedQuote &&
       lastSubmittedQuote.email.toLowerCase() === quote.email.toLowerCase() &&
+      lastSubmittedQuote.quantity === quote.quantity &&
       lastSubmittedQuote.budget === quote.budget &&
       lastSubmittedQuote.currency === quote.currency &&
       lastSubmittedQuote.date === quote.date) {
     renderGiftSent();
     return;
   }
-  const params = buildGiftQuoteParams(quote);
+  const params = buildGiftQuoteParams({ ...quote, version: nextQuoteVersion(quote) });
+  // 직전 전송이 끊긴 채로 처음 적은 내용으로 돌아와도 다시 보낼 수 있어야 한다.
+  lastSubmittedQuote = null;
 
   isGiftSubmitting = true;
   setGiftFormDisabled(true);
@@ -785,7 +818,7 @@ function selectCandidate(word, activeButton) {
   setError('');
 
   selectedWord = word;
-  me?.pick('name', { ko: word, raw: nameInput.value.trim() });
+  const raw = nameInput.value.trim(); me?.pick('name', { ko: word, ...(raw.length <= 20 && { raw }) }); // 상자는 스무 자까지만 적는다. 넘으면 잘린 이름 대신 한글 이름만 남긴다
   activeButton.classList.add('selected');
   activeButton.setAttribute('aria-pressed', 'true');
 
@@ -1042,6 +1075,12 @@ if (giftEditAgainBtn) {
   giftEditAgainBtn.addEventListener('click', handleGiftEditAgain);
 }
 
+giftQuantityInput?.addEventListener('input', () => {
+  giftInteracted = true;
+  setGiftFieldError(giftQuantityErrorEl, '', giftQuantityInput);
+  setGiftFieldError(giftSubmitErrorEl, '');
+});
+
 if (giftBudgetInput) {
   giftBudgetInput.addEventListener('input', () => {
     giftInteracted = true;
@@ -1127,6 +1166,7 @@ if (giftConsentInput) {
 
 const giftFocusableControls = [
   giftEmailInput,
+  giftQuantityInput,
   giftBudgetInput,
   giftCurrencySelect,
   giftDateInput,

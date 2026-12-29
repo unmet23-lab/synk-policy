@@ -6,10 +6,10 @@
   <title>SYNK: Өөрийн нэрийг хангыль үсгээр бичих</title>
   <meta name="description" content="Монгол нэрийг авиа дуудлагаар нь солонгос хангыль үсгээр буулган зурлагын дарааллыг харж, дагуулж бичээд нэрийн карт болгон хадгалах хуудас.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=b93c749d7279">
+  <link rel="stylesheet" href="style.css?v=701053b3f5ca">
   <script defer src="/assets/me/me.js"></script>
   <script type="module" src="./core-action.mjs?v=bc7b661d612e"></script>
-<script type="module" src="app.mjs?v=20fa6bdfa091"></script>
+<script type="module" src="app.mjs?v=b307debcaa40"></script>
 <script type="module" src="/assets/v10/visit-count.js?v=37cff7e301e4"></script>
 </head>
 <body>
@@ -134,7 +134,14 @@
                 </div>
 
                 <div class="gift-field">
-                  <label class="gift-label" for="gift-budget">Төсөв</label>
+                  <label class="gift-label" for="gift-quantity">Хэдэн хүний нэрээр постер хийлгэх вэ? (заавал биш)</label>
+                  <input id="gift-quantity" class="gift-input" name="quantity" type="text" inputmode="numeric" autocomplete="off" aria-describedby="gift-quantity-hint gift-quantity-error">
+                  <p id="gift-quantity-hint" class="gift-hint">Хүний нэрийг бичилгүй, зөвхөн хүний тоог оруулна уу. Шийдээгүй бол хоосон орхиж болно.</p>
+                  <p id="gift-quantity-error" class="gift-field-error" role="alert" hidden></p>
+                </div>
+
+                <div class="gift-field">
+                  <label class="gift-label" for="gift-budget">Нийт төсөв ба валют</label>
                   <div class="gift-budget-row">
                     <input id="gift-budget" class="gift-input gift-budget-input" name="budget" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="gift-budget-preview gift-budget-error">
                     <select id="gift-currency" class="gift-select" name="currency" aria-label="Валют">
@@ -148,18 +155,18 @@
                 </div>
 
                 <div class="gift-field">
-                  <label class="gift-label" for="gift-date">Хүлээн авахыг хүссэн өдөр</label>
+                  <label class="gift-label" for="gift-date">PDF хүлээн авахыг хүсэж буй огноо</label>
                   <input id="gift-date" class="gift-input" name="date" type="date" required aria-describedby="gift-date-error">
                   <p id="gift-date-error" class="gift-field-error" role="alert" hidden></p>
                 </div>
 
-                <p class="gift-spelling-note">Энд нэр асуухгүй бөгөөд хангыль бичилтийг хариу имэйлээр баталгаажуулна.</p>
+                <p class="gift-spelling-note">Одоо хүний нэр илгээх шаардлагагүй, харин солонгос үсгээр хэрхэн бичихийг дараа нь имэйлээр баталгаажуулна.</p>
 
                 <div class="gift-field gift-consent-block">
                   <dl class="gift-privacy">
                     <div class="gift-privacy-item">
                       <dt>Цуглуулах мэдээлэл</dt>
-                      <dd>Имэйл, төсөв ба валют, хүлээн авахыг хүссэн өдөр.</dd>
+                      <dd>Имэйл, хүний тоо (заавал биш), төсөв ба валют, PDF хүлээн авахыг хүсэж буй огноо.</dd>
                     </div>
                     <div class="gift-privacy-item">
                       <dt>Ашиглах зорилго</dt>
@@ -184,9 +191,9 @@
 
               <div id="gift-sent" class="gift-sent" tabindex="-1" hidden>
                 <p class="gift-sent-title">Үнийн саналын хүсэлтийг илгээлээ</p>
-                <p class="gift-sent-body"><strong id="gift-sent-email"></strong> хаяг руу үнийн саналын хариу болон хангыль бичилтийн баталгаажуулалтыг илгээнэ.</p>
+                <p class="gift-sent-body"><strong id="gift-sent-email"></strong> хаяг руу үнийн саналын хүсэлтийн хариуг илгээж, хүний нэрийг солонгос үсгээр хэрхэн бичихийг имэйлээр баталгаажуулна.</p>
                 <p class="gift-sent-note">Захиалгат PDF бэлтгэх нь төлбөртэй боловч үнийн санал авах нь үнэгүй бөгөөд энэ хүсэлтийг илгээснээр захиалга эсвэл төлбөр үүсээгүй болно.</p>
-                <button id="gift-edit-again" class="gift-again-btn" type="button">Имэйлээ буруу бичсэн бол дахин оруулах</button>
+                <button id="gift-edit-again" class="gift-again-btn" type="button">Мэдээллээ буруу бичсэн бол дахин оруулах</button>
               </div>
             </div>
           </section>
@@ -204,7 +211,7 @@
   <footer class="colophon">
     <div class="shell colophon-inner">
       <span class="wordmark" translate="no">SYNK</span>
-      <p class="colophon-note">Оруулсан нэр, сонгосон бичилт, дагуулж бичсэн гар бичмэлийг зөвхөн таны төхөөрөмж дээр боловсруулах бөгөөд та өөрөө илгээх үед л карт тань сонгосон газар луу хүрнэ. Бид зөвхөн нэргүй хандалтын тоо болон гол үйлдлүүдийн тоог л тоолдог. Имэйл, төсөв, хүлээн авах өдрийг зөвхөн үнийн саналын хүсэлт илгээх товчийг дарсан үед л Google Forms руу илгээнэ.</p>
+      <p class="colophon-note">Оруулсан нэр, сонгосон бичилт, дагуулж бичсэн гар бичмэлийг зөвхөн таны төхөөрөмж дээр боловсруулах бөгөөд та өөрөө илгээх үед л карт тань сонгосон газар луу хүрнэ. Бид зөвхөн нэргүй хандалтын тоо болон гол үйлдлүүдийн тоог л тоолдог. Имэйл, хүний тоо (заавал биш), төсөв болон валют, PDF хүлээн авахыг хүссэн өдрийг зөвхөн үнийн саналын хүсэлт илгээх товчийг дарсан үед л Google Forms руу илгээнэ.</p>
     </div>
   </footer>
 </body>

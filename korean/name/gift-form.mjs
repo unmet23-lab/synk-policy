@@ -17,6 +17,8 @@ export const GIFT_FORM_INTRO_MN = 'Төлбөртэй хангыль нэрий�
 
 export const ERROR_EMAIL_MN = 'Имэйл хаягаа дахин шалгана уу.';
 const ERROR_BUDGET_MN = 'Төсвөө 1 ба түүнээс дээш бүхэл тоогоор оруулна уу.';
+const ERROR_QUANTITY_MN = 'Энэ талбарт 1-ээс 50 хүртэлх бүхэл тоо оруулна уу, эсвэл хараахан шийдээгүй бол хоосон орхино уу.';
+const ERROR_BULK_MN = '50-иас олон хүн бол hello@synk.im имэйлээр зөвхөн хүний тоог бичиж лавлана уу.';
 const ERROR_DATE_MN = 'Хүлээн авах өдрөө өнөөдөр болон түүнээс хойших өдрүүдээс сонгоно уу.';
 const ERROR_CONSENT_MN = 'Үнийн саналын хүсэлт илгээхийн тулд хувийн мэдээлэл цуглуулж ашиглахыг зөвшөөрнө үү.';
 
@@ -97,8 +99,22 @@ export function isValidDate(raw, todayISO = localTodayISO()) {
   return trimmed >= todayISO;
 }
 
+// 선택한 인원수만 받는다. 비어 있던 예전 요청은 그대로 두고, 견적 계산 범위를 벗어나면 수량을 잘라 보내지 않는다.
+function readQuantity(value = '') {
+  const text = typeof value === 'string' ? value.trim() : null;
+  if (text === '' || (text && /^(?:[1-9]|[1-4][0-9]|50)$/.test(text))) {
+    return { value: text, error: '' };
+  }
+  // 큰 수의 표기는 안내에만 쓴다. 요청 수량으로 임의 변환하지 않는다.
+  const amount = text && text.replace(/\s*хүн$/iu, '');
+  const digits = amount && normalizeBudget(amount.replace(/\s*\+$/, ''));
+  const bulk = digits && (Number(digits) > 50 || (digits === '50' && amount.endsWith('+')));
+  return { value: '', error: bulk ? ERROR_BULK_MN : ERROR_QUANTITY_MN };
+}
+
 export function validateGiftQuote(input = {}, todayISO = localTodayISO()) {
   const rawEmail = typeof input?.email === 'string' ? input.email.trim() : '';
+  const quantity = readQuantity(input?.quantity);
   const normalizedBudget = normalizeBudget(input?.budget);
   const rawCurrency = typeof input?.currency === 'string' ? input.currency.trim() : '';
   const validCurrency = GIFT_FORM_CURRENCIES.includes(rawCurrency);
@@ -110,16 +126,18 @@ export function validateGiftQuote(input = {}, todayISO = localTodayISO()) {
 
   const errors = {
     email: validEmail ? '' : ERROR_EMAIL_MN,
+    quantity: quantity.error,
     budget: validBudget ? '' : ERROR_BUDGET_MN,
     date: validDate ? '' : ERROR_DATE_MN,
     consent: validConsent ? '' : ERROR_CONSENT_MN,
   };
 
   return {
-    ok: validEmail && validBudget && validDate && validConsent,
+    ok: validEmail && !quantity.error && validBudget && validDate && validConsent,
     errors,
     normalized: {
       email: validEmail ? rawEmail : '',
+      quantity: quantity.value,
       budget: validBudget ? normalizedBudget : '',
       currency: validCurrency ? rawCurrency : '',
       date: validDate ? rawDate : '',
@@ -127,10 +145,15 @@ export function validateGiftQuote(input = {}, todayISO = localTodayISO()) {
   };
 }
 
-export function buildGiftQuoteBody({ budget, currency, date } = {}) {
+export function buildGiftQuoteBody({ quantity, budget, currency, date, version } = {}) {
+  const count = readQuantity(quantity);
+  if (count.error) throw new Error('수량을 확인해 주세요.');
   const normalizedBudget = normalizeBudget(budget);
   const code = typeof currency === 'string' ? currency.trim() : '';
   const trimmedDate = typeof date === 'string' ? date.trim() : '';
+  if (version !== undefined && (typeof version !== 'string' || !/^[0-9a-f]{24}\.[1-9]\d{0,8}$/.test(version))) {
+    throw new Error('견적 번호가 올바르지 않습니다.');
+  }
 
   if (!normalizedBudget) {
     throw new Error('유효한 예산이 필요합니다.');
@@ -145,17 +168,19 @@ export function buildGiftQuoteBody({ budget, currency, date } = {}) {
   return [
     GIFT_FORM_MARKER,
     GIFT_FORM_INTRO_MN,
+    ...(count.value ? [`Quantity: ${count.value}`] : []),
     `Budget (with currency): ${normalizedBudget} ${code}`,
     `Purchase timing: ${trimmedDate}`,
-    'Sent from: /korean/name/ in-page',
+    // 정정 번호도 화면이 채운 출처 정보다. 별도 줄이면 서버가 고객이 직접 적은 영어로 읽는다.
+    'Sent from: /korean/name/ in-page' + (version ? ' (Quote version: ' + version + ')' : ''),
   ].join('\n');
 }
 
-export function buildGiftQuoteParams({ email, budget, currency, date } = {}) {
+export function buildGiftQuoteParams({ email, quantity, budget, currency, date, version } = {}) {
   if (!isValidEmail(email)) {
     throw new Error('유효한 이메일이 필요합니다.');
   }
-  const body = buildGiftQuoteBody({ budget, currency, date });
+  const body = buildGiftQuoteBody({ quantity, budget, currency, date, version });
   const params = new URLSearchParams();
   params.set(GIFT_FORM_FIELDS.email, email.trim());
   params.set(GIFT_FORM_FIELDS.type, GIFT_FORM_TYPE_VALUE);
