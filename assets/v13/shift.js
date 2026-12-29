@@ -1,4 +1,4 @@
-// /shift/, /en/shift/ 전용 동작: 차례로 눌리는 자판, Shift 키로 흑백 바꾸기, 모티프의 두 문장, 아카데미 무대.
+// /shift/, /en/shift/ 전용 동작: 차례로 눌리는 자판, Shift 키로 흑백 바꾸기, 아카데미 무대. LABS의 글 세 장은 labs.js에 있다.
 // 화면에 뜨는 글은 모두 html과 data- 속성에 있어 한국어와 영어가 이 파일을 함께 쓴다.
 (() => {
   const box = document.querySelector('.keys');
@@ -87,40 +87,6 @@
   });
   addEventListener('keyup', (e) => { if (e.key === 'Shift') { if (lone) flip(...from(e.location === 2)); else up(); lone = false; } });
   for (const t of ['pointerdown', 'wheel', 'blur']) addEventListener(t, () => { if (lone) { lone = false; up(); } }, { passive: true });
-
-  // 모티프: 두 문장의 순서를 바꾼다
-  const two = document.querySelector('.two'), [sorry, time] = two.children, pick = document.querySelector('.motif .pick'), [first, second] = pick.querySelectorAll('button'), name = pick.querySelector('.fact'), read = two.previousElementSibling;
-  let swapped = false, touched = false;
-  const look = () => [sorry, time].map((p) => { const s = getComputedStyle(p); return { transform: s.transform, fontWeight: s.fontWeight }; });
-  const swap = (on) => {
-    if (on === swapped) return;
-    const a = look();
-    [sorry, time].forEach((p) => p.getAnimations().forEach((x) => x.cancel()));
-    swapped = on;
-    two.classList.toggle('swap', on);
-    first.setAttribute('aria-pressed', !on); second.setAttribute('aria-pressed', on);
-    for (const x of [name, read]) x.textContent = on ? x.dataset.y : x.dataset.n;
-    if (still.matches) return;
-    const b = look();
-    const y = (m) => new DOMMatrix(m).m42, ease = 'cubic-bezier(.5,0,.1,1)';
-    // 먼저 온 문장이 옆으로 비켜서고, 다른 문장이 그 자리를 채운 뒤 뒤로 들어간다
-    sorry.animate([
-      { transform: `translate(0,${y(a[0].transform)}px)`, opacity: 1, fontWeight: a[0].fontWeight, easing: 'cubic-bezier(.5,0,.9,.4)' },
-      { transform: `translate(.55em,${y(a[0].transform)}px)`, opacity: 0, fontWeight: a[0].fontWeight, offset: 0.3, easing: 'steps(1,end)' },
-      { transform: `translate(-.4em,${y(b[0].transform)}px)`, opacity: 0, fontWeight: b[0].fontWeight, offset: 0.58, easing: 'cubic-bezier(.1,.6,.2,1)' },
-      { transform: `translate(0,${y(b[0].transform)}px)`, opacity: 1, fontWeight: b[0].fontWeight }
-    ], { duration: 1050 });
-    time.animate([
-      { transform: `translate(0,${y(a[1].transform)}px)`, fontWeight: a[1].fontWeight, offset: 0 },
-      { transform: `translate(0,${y(a[1].transform)}px)`, fontWeight: a[1].fontWeight, offset: 0.14, easing: ease },
-      { transform: `translate(0,${y(b[1].transform)}px)`, fontWeight: b[1].fontWeight, offset: 0.8 },
-      { transform: `translate(0,${y(b[1].transform)}px)`, fontWeight: b[1].fontWeight }
-    ], { duration: 1050 });
-  };
-  first.addEventListener('click', () => { touched = true; swap(false); });
-  second.addEventListener('click', () => { touched = true; swap(true); });
-  // 처음 보일 때 한 번 저절로 바뀌어 무엇이 달라지는지 보인다
-  new IntersectionObserver((es, io) => { const e = es.pop(); if (e.isIntersecting) { io.disconnect(); setTimeout(() => { if (!touched) swap(true); }, still.matches ? 0 : 1300); } }, { threshold: 0.6 }).observe(two);
 
   // 아카데미: 이름을 가리키면 무대가 바뀐다. 손가락으로는 한 번 누르면 바뀌고, 한 번 더 누르면 그 쪽으로 간다
   const stage = document.querySelector('.stage'), rows = [...document.querySelectorAll('.rows a')], info = stage.querySelector('.fact'), touch = matchMedia('(hover:none)');

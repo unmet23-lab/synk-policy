@@ -103,9 +103,13 @@
       turn(Math.max(0, all[biz].findIndex((s) => s.t === START[biz])));
     };
     const nth = (e) => { const b = e?.closest?.('.pile button'); return b && all ? $$('button', pile).indexOf(b) : -1; };
-    pile.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') { const i = nth(e.target); if (i >= 0 && i !== at) turn(i); } });
     pile.addEventListener('click', (e) => { const i = nth(e.target); if (i >= 0) turn(i); });
-    pile.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') { const i = nth(document.elementFromPoint(e.clientX, e.clientY)); if (i >= 0 && i !== at) turn(i); } });
+    let spot = '';
+    pile.addEventListener('pointermove', (e) => { // 자판으로 넘기면 쪽이 밀려 가만히 둔 마우스 밑으로 다른 종이가 온다. 손이 정말 움직였을 때만 가리킨 종이를 따른다
+      const mouse = e.pointerType === 'mouse', was = spot; spot = `${e.clientX},${e.clientY}`;
+      if (mouse && spot === was) return;
+      const i = nth(mouse ? e.target : document.elementFromPoint(e.clientX, e.clientY)); if (i >= 0 && i !== at) turn(i);
+    });
     pile.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 9, ArrowUp: -9 }[e.key]; if (d && all) { e.preventDefault(); turn(at + d, true); } });
     const take = (b) => { biz = b; for (const x of $$('.seg button', wall)) x.setAttribute('aria-pressed', String(x.dataset.b === b)); if (all) fill(); else if (near) load(2); };
     for (const b of $$('.seg button', wall)) b.addEventListener('click', () => { own = true; take(b.dataset.b); });

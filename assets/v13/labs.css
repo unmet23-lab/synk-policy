@@ -1,0 +1,112 @@
+/* /shift/의 LABS: AI를 쓸 때마다 처음부터 적던 내 사업 설명이 종이 더미로 쌓여 있다. M 자판(모티프)을 누르면 한 장으로 줄고, 그 한 장으로 AI에게 실제로 받은 답이 옆에 선다. 답장, 견적서, 신청서 셋이다.
+   더미와 한 장은 블렌더로 구운 그림이고(docs/디자인/LABS_한장_20261230), 움직이는 동안에만 labs.js가 그 위의 화폭에 장을 넘긴다. 종이 위의 글은 html의 글을 종이의 기울기에 맞춰 눕힌 것이다.
+   누를 곳(.press)이 곧 그림이 설 자리다. 넓은 화면에서는 글의 오른쪽 전부이고, 휴대폰에서는 큰 글과 답 사이에 남는 자리다. labs.js가 그 크기를 재어 그림을 앉힌다.
+   --u는 칸 높이의 1%, --f는 큰 글, --g는 답의 크기다. 글자 크기는 모두 --tz로 나눈다(textscale.js). .u와 .v는 흑백 두 벌 그림이다(shift.css). */
+.heap{--u:max(4px,var(--sv));--f:min(4.9vw,8.7*var(--u));--g:min(2.5vw,4.35*var(--u));--col:41vw;--ls:-.06em;--ws:0em;position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:calc(100*var(--u));overflow:hidden;overflow:clip;isolation:isolate}
+.heap .scene{position:absolute;inset:0;z-index:-1;background:linear-gradient(#141414,#0a0a0a)}
+.shifted .heap .scene{background:#aeaead}
+.heap .scene img,.heap .scene canvas{position:absolute;left:var(--x,0);top:var(--y,0);width:var(--w,100%);max-width:none;height:var(--h,100%);object-fit:cover;object-position:80% 50%}
+.heap.ready .many img{transition:opacity .35s}
+.heap.known .many img{opacity:0}
+.heap .scene canvas{opacity:0;transition:opacity .2s}
+.heap .scene canvas.on{opacity:1;transition:none}
+/* 자바스크립트를 끄셨거나 labs.js를 못 받으셨을 때도 흰 종이가 글 뒤로 가지 않게, labs.js의 fit()이 하는 셈을 여기서 한다. --one은 그림의 자 한 칸이고, 창이 그림보다 넓으면(--left가 0보다 크면) 가운데에 둔다. 휴대폰은 아래의 휴대폰 규칙에 있다 */
+.heap:not(.ready){--one:min(110*var(--sv)/900,max(100vw/1880,min(100*var(--sv)/900,(100vw - var(--pad) - var(--col) - 12px)/769)))}
+.heap:not(.ready) .scene{--w:calc(1880*var(--one));--h:calc(1120*var(--one));--left:calc(100vw - var(--w));--x:max(min(0px,max(var(--left),(100vw + var(--pad) + var(--col))/2 - 1251*var(--one))),min(var(--left)/2,9999*var(--left)));--y:calc(50*var(--sv) - 505*var(--one));--fx:7%;--ft:7%;--fb:7%}
+/* 그림이 칸을 다 덮지 못하는 창에서는 가장자리를 바탕색으로 흐린다 */
+.heap:not(.ready) .scene img,.heap .faded img,.heap .faded canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fx),#000 calc(100% - var(--fx)),transparent),linear-gradient(transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 var(--fx),#000 calc(100% - var(--fx)),transparent),linear-gradient(transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent);mask-composite:intersect}
+
+/* 큰 글: 누르기 전과 뒤의 두 글이 같은 자리에 선다. 앞의 글이 다 물러난 뒤에 다음 글이 들어온다(함께 흐려지면 겹쳐 읽힌다). 처음 자리를 잡을 때(.ready 전)는 바로 선다 */
+.heap br.m{display:none}
+.heap .told{display:grid;flex:none;margin:max(10px,16.5*var(--u) - 88px) 0 0 calc(var(--pad) - .045em);font-size:calc(var(--f)/var(--tz,1));font-weight:300;letter-spacing:var(--ls);word-spacing:var(--ws);line-height:1.16;white-space:nowrap}
+.heap .told p{grid-area:1/1}
+.heap.ready .told p,.heap.ready .back{transition:opacity .2s,visibility 0s .2s}
+.heap .told b{font-weight:800}
+.heap.known .not,.heap:not(.known) .yes{visibility:hidden;opacity:0}
+.heap.ready.known .yes,.heap.ready:not(.known) :is(.not,.back){transition:opacity .4s .3s,visibility 0s .3s}
+
+/* 답 셋이 한자리에 서고 고른 것만 보인다. 가장 긴 답이 높이를 정해, 바뀌는 동안 그림과 글이 밀리지 않는다 */
+.heap .works{display:grid;flex:none;width:var(--col);margin:calc(6.6*var(--u)) 0 26px var(--pad);list-style:none;font-size:calc(var(--g)/var(--tz,1));font-weight:500;letter-spacing:-.052em;line-height:1.36}
+.heap .works li{grid-area:1/1}
+.heap .works b{font-weight:800}
+.heap .said{display:grid;align-content:start;visibility:hidden}
+.heap .on .said{visibility:visible}
+.heap .q{margin-bottom:.75em;font-size:calc(max(14px,19px*min(1,var(--g)/26px))/var(--tz,1));letter-spacing:-.03em}
+.heap .q b{margin-right:.5em}
+.heap .back,.heap .ans{grid-area:2/1}
+.heap .back{opacity:.6;font-weight:400;max-width:15.5em}
+.shifted .heap .back{opacity:.72}
+.heap .by{margin-top:.95em;font-size:calc(max(13px,15px*min(1,var(--g)/26px))/var(--tz,1));letter-spacing:-.02em;opacity:.72}
+.heap .long{font-size:max(14px/var(--tz,1),.74em);line-height:1.5;letter-spacing:-.04em}
+.heap dl div{display:flex;justify-content:space-between;max-width:13.4em}
+.heap.known .back{visibility:hidden;opacity:0}
+.heap:not(.known) .ans,.heap:not(.known) .by,.heap.busy .ans,.heap.busy .by{visibility:hidden}
+.heap .note{flex:none;margin:auto var(--pad) 26px;font-size:calc(15px/var(--tz,1));font-weight:500;letter-spacing:-.02em;line-height:1.4}
+
+/* 종이 위의 글. 1000×760의 종이에 적은 것을 labs.js가 장마다 종이의 기울기에 맞춰 눕힌다 */
+.heap .page{position:absolute;left:0;top:0;width:1000px;height:760px;padding:50px 62px;color:#0b0b0b;transform-origin:0 0;visibility:hidden;pointer-events:none;font-size:calc(41px/var(--tz,1));font-weight:600;letter-spacing:-.045em;line-height:1.48;white-space:nowrap}
+.heap.ready.known .on .page{visibility:visible}
+.heap .page small{display:block;font-size:calc(29px/var(--tz,1));font-weight:600;letter-spacing:-.02em;line-height:1.3}
+.heap .page b{display:block;font-size:calc(122px/var(--tz,1));font-weight:800;letter-spacing:-.07em;line-height:1.16;margin-bottom:22px}
+@keyframes write{from{clip-path:inset(-12% 100% -12% 0)}to{clip-path:inset(-12% -6% -12% 0)}}
+@keyframes come{from{opacity:0;transform:translateY(.35em)}}
+.heap.known .on .page small{animation:write .2s both}
+.heap.known .on .page b{animation:write .35s cubic-bezier(.4,0,.2,1) both}
+.heap.known .on .page p{animation:write .5s .1s cubic-bezier(.4,0,.2,1) both}
+/* 더미가 내려앉는 동안(1.4초)에는 종이가 거의 다 내려온 뒤에 적기 시작해, 멎을 때 함께 끝난다 */
+.heap.busy .on .page small{animation-delay:.66s}
+.heap.busy .on .page b{animation-delay:.72s}
+.heap.busy .on .page p{animation-delay:.86s}
+/* 저절로 내려앉던 사이에 화면을 떠나시면 종이와 함께 멈췄다가 돌아오실 때 이어 적는다 */
+.heap.busy.wait .on .page *{animation-play-state:paused}
+.heap .on .q,.heap.known:not(.busy) .on .ans{animation:come .42s cubic-bezier(.2,.7,.3,1) both}
+.heap.known:not(.busy) .on .by{animation:come .42s .14s cubic-bezier(.2,.7,.3,1) backwards}
+
+/* 누를 곳. 대본이 오기 전에는 누를 수 없으니 보이지 않고 자리만 있다 */
+.heap .press{position:absolute;z-index:1;top:88px;right:0;bottom:0;left:calc(var(--pad) + var(--col));text-align:left;-webkit-tap-highlight-color:transparent}
+.heap .press:disabled{visibility:hidden}
+.heap .press:focus-visible{outline:2px solid;outline-offset:-10px}
+.heap .hint{position:absolute;left:0;top:0;font-size:calc(clamp(13px,1.6vw + 4px,17px)/var(--tz,1));font-weight:700;letter-spacing:-.02em;line-height:1.32;white-space:nowrap}
+.heap .hint.two{width:min-content;white-space:normal}
+.heap.busy .hint{visibility:hidden}
+/* 다음 것이 있다는 표시. 홈페이지의 다른 링크(.go)와 같은 꺾쇠다 */
+.heap.known .hint::after{content:'';display:inline-block;width:.5em;height:.5em;margin:0 .15em .1em .5em;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg)}
+
+/* 영어는 글자를 이만큼 좁히면 낱말이 붙어 보인다. shift.css의 영어 큰 글과 같은 사이로 연다 */
+.heap:lang(en){--ls:-.045em;--ws:.06em}
+.heap:lang(en) .works,.heap:lang(en) .page{letter-spacing:-.03em;word-spacing:.04em}
+.heap:lang(en) .said p{text-wrap:pretty}
+.heap:lang(en) .page b{letter-spacing:-.055em}
+.heap:lang(en) :is(.q,.by,.long,.note,.hint,small){letter-spacing:-.01em;word-spacing:.05em}
+
+/* 휴대폰과 세로로 세운 태블릿: 큰 글, 더미, 답이 위에서 아래로 선다 */
+@media (max-width:560px),(max-width:1100px) and (orientation:portrait){
+  .heap{--u:max(6.2px,var(--sv));--f:min(10.6vw,5.3*var(--u));--g:max(20px,2.7vw);--col:auto}
+  .heap br.m{display:inline}
+  .heap .scene img,.heap .scene canvas{object-position:50% 71%}
+  /* 글자를 키우신 배율을 못 잰 때(자바스크립트를 끄셨을 때)에도 큰 글이 오른쪽에서 잘리지 않고 줄을 바꾼다 */
+  .heap .told{grid-template-columns:100%;margin-top:max(2px,15.6*var(--u) - 126px);white-space:normal;overflow-wrap:break-word}
+  .heap .press{position:relative;inset:auto;flex:1 0 220px;width:100%;margin-top:6px}
+  .heap .works{margin:0 var(--pad) 14px;line-height:1.34}
+  .heap .q{margin-bottom:.35em;font-size:calc(.7*var(--g)/var(--tz,1))}
+  .heap .by{margin-top:.4em;font-size:calc(.65*var(--g)/var(--tz,1))}
+  .heap .long{font-size:.75em;line-height:1.44}
+  .heap .back{max-width:none;font-size:.9em}
+  .heap .note{margin-bottom:22px;font-size:calc(13px/var(--tz,1))}
+  .heap .page{padding:44px 52px;font-size:calc(47px/var(--tz,1));line-height:1.42}
+  .heap .page small{font-size:calc(36px/var(--tz,1))}
+  .heap .page b{font-size:calc(128px/var(--tz,1));line-height:1.1;margin-bottom:16px}
+  .heap .hint{font-size:calc(clamp(13px,4.1vw,15px)/var(--tz,1))}
+  /* 대본이 없을 때: 한 장이 다 들어갈 높이를 비우고 그 자리에 그림을 겹쳐 세운다 */
+  .heap:not(.ready){--one:calc((100vw - 24px)/811);display:grid;grid-template:auto auto auto 1fr auto/100%;background:linear-gradient(#141414,#0a0a0a)}
+  .shifted .heap:not(.ready){background:#aeaead}
+  .heap:not(.ready) :is(#motif,.hd){grid-area:1/1}
+  .heap:not(.ready) .told{grid-area:2/1}
+  .heap:not(.ready) .press{grid-area:3/1;height:calc(585*var(--one) + 16px)}
+  .heap:not(.ready) .scene{--w:calc(1140*var(--one));--h:calc(1900*var(--one));--x:calc(50% - 562*var(--one));--y:calc(50% - 998*var(--one));grid-area:3/1;position:relative;inset:auto;height:auto;background:none}
+  .heap:not(.ready) .works{grid-area:4/1}
+  .heap:not(.ready) .note{grid-area:5/1}
+}
+/* 자바스크립트를 끄신 분께는 답 셋을 위아래로 다 보인다. 그림은 첫 화면만 덮는다 */
+@media (scripting:none){.heap .scene{bottom:auto;height:calc(100*var(--u))}.heap .works li{grid-area:auto}.heap .works li+li{margin-top:calc(var(--g)*1.4)}.heap .said{visibility:visible}}
+@media (prefers-reduced-motion:reduce){.heap *{animation:none!important;transition:none!important}}
