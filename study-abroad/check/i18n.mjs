@@ -547,8 +547,8 @@ const isLang = (lang) => LANGS.includes(lang);
 /** 문구 하나. 없는 열쇠는 던진다(빈칸으로 그리지 않는다). */
 export function t(lang, key, vars = {}) {
   const table = STRINGS[isLang(lang) ? lang : 'en'];
-  if (!Object.hasOwn(table, key)) throw new Error('없는 문구: ' + key);
-  return table[key].replace(/\{(\w+)\}/g, (m, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : m));
+  if (!Object.prototype.hasOwnProperty.call(table, key)) throw new Error('없는 문구: ' + key);
+  return table[key].replace(/\{(\w+)\}/g, (m, name) => (Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : m));
 }
 
 const group = (n) => Math.abs(n).toLocaleString('en-US');

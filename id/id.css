@@ -802,3 +802,10 @@ html[data-platform-portal-boot="true"] .sid:not([data-platform-context]) .notice
 @font-face{font-family:'SYNK Mongolian';src:url('./assets/SYNKCyrillic-SemiBold.woff2') format('woff2');font-weight:550 1000;font-display:swap;unicode-range:U+0400-052F,U+2116}
 .sid:lang(mn){--sans:'SYNK Mongolian','SYNK Sans',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 html:not([lang="ko"]) .sid #connection-restart [lang="en"]{display:none}
+
+dialog:not([open]){display:none!important}
+:where(dialog[data-synk-modal][open]){display:block;position:fixed;inset:0;width:fit-content;height:fit-content;max-width:calc(100vw - 24px);max-height:92vh;margin:auto;overflow:auto;background:#fff;color:#111;z-index:9999}
+dialog[data-synk-modal][open]{position:fixed;inset:0;margin:auto;z-index:9999;box-shadow:0 24px 64px rgba(0,0,0,.28),0 0 0 100vmax rgba(4,5,7,.5)}
+dialog[data-synk-modal="2"][open]{z-index:10000}
+dialog[data-synk-modal="3"][open]{z-index:10001}
+dialog[data-synk-modal="4"][open]{z-index:10002}

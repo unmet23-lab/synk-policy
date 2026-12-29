@@ -1,3 +1,4 @@
+if(!Object.hasOwn)Object.defineProperty(Object,"hasOwn",{value:function(o,p){if(o==null)throw new TypeError("Cannot convert undefined or null to object");return Object.prototype.hasOwnProperty.call(Object(o),p)},writable:true,enumerable:false,configurable:true});if(!Array.prototype.at)Object.defineProperty(Array.prototype,"at",{value:function(n){if(this==null)throw new TypeError("Cannot convert undefined or null to object");var o=Object(this),l=o.length>>>0,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k]},writable:true,enumerable:false,configurable:true});if(!String.prototype.at)Object.defineProperty(String.prototype,"at",{value:function(n){if(this==null)throw new TypeError("Cannot convert undefined or null to object");var s=String(this),l=s.length,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:s.charAt(k)},writable:true,enumerable:false,configurable:true});if(typeof Int8Array==="function"){var __tp=Object.getPrototypeOf(Int8Array.prototype);if(__tp&&!__tp.at)Object.defineProperty(__tp,"at",{value:function(n){var l=this.length>>>0,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:this[k]},writable:true,enumerable:false,configurable:true});}if(!Array.prototype.findLast)Object.defineProperty(Array.prototype,"findLast",{value:function(fn,t){if(this==null)throw new TypeError("Cannot convert undefined or null to object");if(typeof fn!=="function")throw new TypeError("predicate must be a function");var o=Object(this),k=(o.length>>>0)-1;for(;k>=0;k--){var v=o[k];if(fn.call(t,v,k,o))return v}return undefined},writable:true,enumerable:false,configurable:true});if(!Array.prototype.findLastIndex)Object.defineProperty(Array.prototype,"findLastIndex",{value:function(fn,t){if(this==null)throw new TypeError("Cannot convert undefined or null to object");if(typeof fn!=="function")throw new TypeError("predicate must be a function");var o=Object(this),k=(o.length>>>0)-1;for(;k>=0;k--)if(fn.call(t,o[k],k,o))return k;return -1},writable:true,enumerable:false,configurable:true});if(typeof Crypto==="function"&&Crypto.prototype&&!Crypto.prototype.randomUUID)Object.defineProperty(Crypto.prototype,"randomUUID",{value:function(){var b=new Uint8Array(16);this.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h="";for(var i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?"-":"")+b[i].toString(16).padStart(2,"0");return h},writable:true,enumerable:false,configurable:true});if(typeof structuredClone!=="function")Object.defineProperty(globalThis,"structuredClone",{value:function __sc(v,s){if(v===null||v===undefined)return v;var t=typeof v;if(t==="boolean"||t==="number"||t==="bigint"||t==="string")return v;if(t==="symbol"||t==="function")throw new DOMException("Cannot clone value","DataCloneError");var g=Object.prototype.toString.call(v);if(g==="[object Date]")return new Date(Date.prototype.getTime.call(v));if(g==="[object RegExp]")return new RegExp(v.source,v.flags);if(g==="[object ArrayBuffer]")return ArrayBuffer.prototype.slice.call(v,0);if(ArrayBuffer.isView(v)){var ab=ArrayBuffer.prototype.slice.call(v.buffer,v.byteOffset,v.byteOffset+v.byteLength);return g==="[object DataView]"?new DataView(ab):new(({Int8Array:Int8Array,Uint8Array:Uint8Array,Uint8ClampedArray:Uint8ClampedArray,Int16Array:Int16Array,Uint16Array:Uint16Array,Int32Array:Int32Array,Uint32Array:Uint32Array,Float32Array:Float32Array,Float64Array:Float64Array}[g.slice(8,-1)]||v.constructor))(ab);}if(g==="[object Boolean]")return new Boolean(Boolean.prototype.valueOf.call(v));if(g==="[object Number]")return new Number(Number.prototype.valueOf.call(v));if(g==="[object String]")return new String(String.prototype.valueOf.call(v));var m=s||new Map();if(m.has(v))return m.get(v);if(Array.isArray(v)){if(Object.getOwnPropertySymbols(v).length)throw new DOMException("Cannot clone symbol property","DataCloneError");var a=new Array(v.length);m.set(v,a);var ak=Object.keys(v);for(var i=0;i<ak.length;i++){var x=ak[i];if(x==="__proto__")Object.defineProperty(a,x,{value:__sc(v[x],m),writable:true,enumerable:true,configurable:true});else a[x]=__sc(v[x],m);}return a;}if(g==="[object Map]"){var c=new Map();m.set(v,c);Map.prototype.forEach.call(v,function(w,k){c.set(__sc(k,m),__sc(w,m));});return c;}if(g==="[object Set]"){var d=new Set();m.set(v,d);Set.prototype.forEach.call(v,function(w){d.add(__sc(w,m));});return d;}var p=Object.getPrototypeOf(v);if(p!==null&&(g!=="[object Object]"||Object.getPrototypeOf(p)!==null))throw new DOMException("Cannot clone object","DataCloneError");if(Object.getOwnPropertySymbols(v).length)throw new DOMException("Cannot clone symbol property","DataCloneError");var o=p===null?Object.create(null):{};m.set(v,o);var ks=Object.keys(v);for(var j=0;j<ks.length;j++){var k=ks[j];if(k==="__proto__")Object.defineProperty(o,k,{value:__sc(v[k],m),writable:true,enumerable:true,configurable:true});else o[k]=__sc(v[k],m);}return o;},writable:true,enumerable:false,configurable:true});(function __synkDialogPolyfill(){if(typeof document==="undefined"||typeof document.createElement!=="function")return;var probe=document.createElement("dialog");if(typeof probe.showModal==="function"&&typeof probe.close==="function")return;var proto=Object.getPrototypeOf(probe)||(typeof HTMLElement!=="undefined"?HTMLElement.prototype:null);if(!proto||Object.getPrototypeOf(proto)===null)return;var isDlg=function(el){return Boolean(el&&el.nodeType===1&&el.tagName==="DIALOG");};var topModal=function(){var list=document.querySelectorAll("dialog[data-synk-modal][open]"),best=null,bs=-1;for(var i=0;i<list.length;i++){var d=list[i],s=d.__synkSeq||0;if(s>=bs){bs=s;best=d;}}return best;};if(!("open" in probe))Object.defineProperty(proto,"open",{configurable:true,get:function(){return isDlg(this)?this.hasAttribute("open"):false;},set:function(v){if(!isDlg(this))return;if(v)this.setAttribute("open","");else{this.removeAttribute("open");this.removeAttribute("data-synk-modal");}}});if(!("returnValue" in probe)){var rv=new WeakMap();Object.defineProperty(proto,"returnValue",{configurable:true,get:function(){return rv.has(this)?rv.get(this):"";},set:function(v){rv.set(this,String(v));}});}if(typeof proto.show!=="function")Object.defineProperty(proto,"show",{configurable:true,writable:true,value:function(){if(!isDlg(this)||this.hasAttribute("open"))return;this.setAttribute("open","");}});var focusIn=function(dlg){var f=dlg.querySelector("[autofocus]:not([disabled])")||dlg.querySelector("button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[href],[tabindex]:not([tabindex=\"-1\"])");if(f&&typeof f.focus==="function")try{f.focus();}catch(e){}};if(typeof proto.showModal!=="function")Object.defineProperty(proto,"showModal",{configurable:true,writable:true,value:function(){if(!isDlg(this))return;if(this.hasAttribute("open"))throw new DOMException("Dialog is already open","InvalidStateError");this.__synkPrevFocus=document.activeElement;var depth=Math.min(4,(document.querySelectorAll("dialog[data-synk-modal][open]").length||0)+1);document.__synkModalSeq=(document.__synkModalSeq||0)+1;this.__synkSeq=document.__synkModalSeq;this.setAttribute("data-synk-modal",String(depth));this.setAttribute("open","");focusIn(this);}});if(typeof proto.close!=="function")Object.defineProperty(proto,"close",{configurable:true,writable:true,value:function(ret){if(!isDlg(this)||!this.hasAttribute("open"))return;if(ret!==undefined)this.returnValue=String(ret);this.removeAttribute("open");this.removeAttribute("data-synk-modal");var prev=this.__synkPrevFocus;this.__synkPrevFocus=null;this.dispatchEvent(new Event("close"));if(prev&&prev.isConnected&&typeof prev.focus==="function")try{prev.focus();}catch(e){}}});if(!document.__synkDialogWired&&typeof document.addEventListener==="function"){document.__synkDialogWired=true;var root=typeof window!=="undefined"&&typeof window.addEventListener==="function"?window:document;var lastSub=null;var block=function(e){if(e.isTrusted===false)return;var top=topModal();if(!top)return;var t=e.target;if(t&&((typeof top.contains==="function"&&top.contains(t))||(t.tagName==="A"&&typeof t.hasAttribute==="function"&&t.hasAttribute("download"))))return;e.preventDefault();if(typeof e.stopPropagation==="function")e.stopPropagation();if(typeof e.stopImmediatePropagation==="function")e.stopImmediatePropagation();if(e.type==="click"&&typeof MouseEvent==="function")top.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,clientX:e.clientX||0,clientY:e.clientY||0}));};root.addEventListener("pointerdown",block,true);root.addEventListener("mousedown",block,true);root.addEventListener("mouseup",block,true);root.addEventListener("click",block,true);root.addEventListener("dblclick",block,true);root.addEventListener("focusin",function(e){var top=topModal();if(!top)return;var t=e.target;if(t&&t!==document&&t!==root&&typeof top.contains==="function"&&!top.contains(t))focusIn(top);},true);document.addEventListener("click",function(e){var t=e.target;var b=t&&typeof t.closest==="function"?t.closest("button,input[type=submit],input[type=image]"):null;if(b&&!b.disabled&&(b.tagName!=="BUTTON"||!b.hasAttribute("type")||String(b.getAttribute("type")).toLowerCase()==="submit"))lastSub=b;},true);root.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var top=topModal();if(!top)return;e.preventDefault();var ev=new Event("cancel",{cancelable:true});if(top.dispatchEvent(ev)&&top.hasAttribute("open"))top.close();},true);document.addEventListener("submit",function(e){var form=e.target;if(!form||typeof form.getAttribute!=="function"||String(form.getAttribute("method")||"").toLowerCase()!=="dialog")return;var dlg=typeof form.closest==="function"?form.closest("dialog[open]"):null;if(!dlg)return;e.preventDefault();var sub=e.submitter||(lastSub&&(lastSub.form===form||(typeof form.contains==="function"&&form.contains(lastSub)))?lastSub:null);if(!sub){var ae=document.activeElement;if(ae&&!ae.disabled&&(ae.form===form||(typeof form.contains==="function"&&form.contains(ae)))&&(ae.tagName==="BUTTON"||(ae.tagName==="INPUT"&&/^(?:submit|image)$/i.test(ae.type||""))))sub=ae;}lastSub=null;var val=sub?(typeof sub.getAttribute==="function"&&sub.hasAttribute("value")?sub.getAttribute("value"):sub.value||""):"";dlg.close(val);});}})();
 /** SYNK 플레저: 한국 시간 기준 관계 기록. 외부 전송과 AI 호출은 하지 않는다. */
 import { LUNAR_RANGE, normalizeLunarDate, lunarDateInYear, lunarToSolar, solarToLunar } from './lunar.mjs';
 import { resolveCareMemory } from './care-personalization.mjs';
@@ -104,7 +105,7 @@ function savedMessages(input = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('기억한 문구를 읽지 못했어요.');
   const result = {};
   for (const [type, item] of Object.entries(input)) {
-    if (!Object.hasOwn(MESSAGE_TYPES, type) || !item || typeof item !== 'object') throw new Error('기억한 문구의 종류를 읽지 못했어요.');
+    if (!Object.prototype.hasOwnProperty.call(MESSAGE_TYPES, type) || !item || typeof item !== 'object') throw new Error('기억한 문구의 종류를 읽지 못했어요.');
     result[type] = { text: clean(item.text, '기억한 문구', 5000, true), savedAt: timestamp(item.savedAt, '문구를 기억한 시간') };
   }
   return result;
@@ -113,7 +114,7 @@ function messageLibrary(input) {
   const seen = new Set();
   return backupList(input, 100, '한 사람의 보관 문구').map(value => {
     exactKeys(value, ['id', 'type', 'checkinIntent', 'text', 'savedAt', 'favorite'], '보관 문구');
-    if (!Object.hasOwn(MESSAGE_TYPES, value.type)) throw new Error('보관 문구의 종류를 읽지 못했어요.');
+    if (!Object.prototype.hasOwnProperty.call(MESSAGE_TYPES, value.type)) throw new Error('보관 문구의 종류를 읽지 못했어요.');
     const item = { id: requireId(value.id, '보관 문구 식별자'), type: value.type,
       text: clean(value.text, '보관 문구', 5000, true), savedAt: timestamp(value.savedAt, '문구를 보관한 시간'), favorite: value.favorite === true };
     uniqueId(item.id, seen, '보관 문구');
@@ -135,7 +136,7 @@ function legacyMessageId(personId, type, saved) {
 }
 function personMessageLibrary(person) {
   // 명시 배열은 빈 배열이어도 삭제 결과다. 옛 mirror로 다시 채우지 않는다.
-  if (Object.hasOwn(person, 'messageLibrary')) return person.messageLibrary;
+  if (Object.prototype.hasOwnProperty.call(person, 'messageLibrary')) return person.messageLibrary;
   return Object.entries(person.savedMessages).map(([type, saved]) => ({
     id: legacyMessageId(person.id, type, saved), type, ...saved, favorite: false,
     ...(type === 'checkin' ? { checkinIntent: 'unspecified' } : {}),
@@ -149,8 +150,8 @@ function sortedMessages(items, favoritesFirst = true) {
 /** 같은 사람의 보관함. 안부 목적을 고르면 해당 목적과 목적 미지정 구자료만 보여 준다. */
 export function listSavedMessages(personInput, { type, checkinIntent } = {}) {
   const person = makePerson(personInput);
-  if (type !== undefined && !Object.hasOwn(MESSAGE_TYPES, type)) throw new Error('보관 문구의 종류를 읽지 못했어요.');
-  if (checkinIntent !== undefined && (type !== 'checkin' || !Object.hasOwn(CHECKIN_INTENTS, checkinIntent))) throw new Error('보관한 안부의 목적을 읽지 못했어요.');
+  if (type !== undefined && !Object.prototype.hasOwnProperty.call(MESSAGE_TYPES, type)) throw new Error('보관 문구의 종류를 읽지 못했어요.');
+  if (checkinIntent !== undefined && (type !== 'checkin' || !Object.prototype.hasOwnProperty.call(CHECKIN_INTENTS, checkinIntent))) throw new Error('보관한 안부의 목적을 읽지 못했어요.');
   return sortedMessages(personMessageLibrary(person).filter(item =>
     (type === undefined || item.type === type) && (checkinIntent === undefined || item.checkinIntent === checkinIntent || item.checkinIntent === 'unspecified')
   ));
@@ -175,7 +176,7 @@ function tone(input) {
   };
 }
 
-const present = (input, key) => Object.hasOwn(input, key) && input[key] !== undefined && input[key] !== null;
+const present = (input, key) => Object.prototype.hasOwnProperty.call(input, key) && input[key] !== undefined && input[key] !== null;
 /** 사람별 「갖고 싶다고 말한 것」. 선택 칸이며 원문 근거가 필요한 기억(memories)과 따로 둔다. */
 function wishList(input) {
   const seen = new Set();
@@ -201,7 +202,7 @@ function careSnooze(input) {
 
 /** 사람 한 명. selfTone은 관찰, recipientPreference는 사용자가 직접 확인한 선호를 따로 보관한다. */
 export function makePerson(input = {}) {
-  if (Object.hasOwn(input, 'checkinIntervalDays') && (!Number.isInteger(input.checkinIntervalDays) || input.checkinIntervalDays < 0 || input.checkinIntervalDays > 365)) throw new Error('안부 주기는 0~365일 사이로 골라 주세요. 0일은 추천 끄기예요.');
+  if (Object.prototype.hasOwnProperty.call(input, 'checkinIntervalDays') && (!Number.isInteger(input.checkinIntervalDays) || input.checkinIntervalDays < 0 || input.checkinIntervalDays > 365)) throw new Error('안부 주기는 0~365일 사이로 골라 주세요. 0일은 추천 끄기예요.');
   // 선택 칸(2026-10-14): 고인 표시·돌아가신 날·갖고 싶다고 말한 것·오늘 카드 미루기. 없으면 키를 만들지 않아 옛 기록 모양을 유지한다.
   if (present(input, 'deceased') && typeof input.deceased !== 'boolean') throw new Error('고인 표시는 예·아니오로 골라 주세요.');
   const deceased = input.deceased === true;
@@ -211,8 +212,8 @@ export function makePerson(input = {}) {
     id: id(input.id, 'person'), name: clean(input.name, '이름', 80, true), relationship: clean(input.relationship, '관계', 80),
     group: choose(input.group, ['family', 'friend', 'work', 'other'], 'other', '사람 모음'),
     selfTone: tone(input.selfTone), recipientPreference: preference(input.recipientPreference), notes: clean(input.notes, '메모'), savedMessages: savedMessages(input.savedMessages),
-    ...(Object.hasOwn(input, 'messageLibrary') ? { messageLibrary: messageLibrary(input.messageLibrary) } : {}),
-    ...(Object.hasOwn(input, 'checkinIntervalDays') ? { checkinIntervalDays: input.checkinIntervalDays } : {}),
+    ...(Object.prototype.hasOwnProperty.call(input, 'messageLibrary') ? { messageLibrary: messageLibrary(input.messageLibrary) } : {}),
+    ...(Object.prototype.hasOwnProperty.call(input, 'checkinIntervalDays') ? { checkinIntervalDays: input.checkinIntervalDays } : {}),
     ...(deceased ? { deceased: true } : {}),
     ...(diedOn ? { diedOn } : {}),
     ...(present(input, 'wishes') ? { wishes: wishList(input.wishes) } : {}),
@@ -339,9 +340,9 @@ export function updatePreparation(state, preparationId, patch, now = new Date())
   if (!old) throw new Error('수정할 준비 기록이 없어요.');
   const at = clock(now).toISOString();
   if (at < (old.satisfactionAt ?? old.selectedAt ?? old.shownAt)) throw new Error('준비 기록의 수정 시간이 맞지 않아요.');
-  const selecting = Object.hasOwn(patch, 'chosenAction');
+  const selecting = Object.prototype.hasOwnProperty.call(patch, 'chosenAction');
   if (selecting && (!CARE_ACTIONS.includes(patch.chosenAction) || old.chosenAction !== null)) throw new Error('준비 선택은 한 번만 기록해 주세요.');
-  const updated = makePreparation({ ...old, ...patch, selectedAt: selecting ? at : old.selectedAt, satisfactionAt: Object.hasOwn(patch, 'satisfaction') ? (patch.satisfaction === null ? null : at) : old.satisfactionAt });
+  const updated = makePreparation({ ...old, ...patch, selectedAt: selecting ? at : old.selectedAt, satisfactionAt: Object.prototype.hasOwnProperty.call(patch, 'satisfaction') ? (patch.satisfaction === null ? null : at) : old.satisfactionAt });
   return importBackup({ ...current, preparations: current.preparations.map(item => item.id === preparationId ? updated : item) });
 }
 
@@ -502,7 +503,7 @@ export function generateCheckinDraft(personInput, options = {}) {
 /** 화면의 첫 초안 선택. 확인한 길이와 같은 종류에 직접 기억한 문구만 사용한다. */
 export function defaultDraftApproach(personInput, type, { preferSaved = true, checkinIntent = 'everyday' } = {}) {
   const person = makePerson(personInput);
-  if (!Object.hasOwn(MESSAGE_TYPES, type)) throw new Error('초안 종류를 읽지 못했어요.');
+  if (!Object.prototype.hasOwnProperty.call(MESSAGE_TYPES, type)) throw new Error('초안 종류를 읽지 못했어요.');
   const available = listSavedMessages(person, { type, ...(type === 'checkin' ? { checkinIntent } : {}) });
   if (preferSaved && available.some(item => type !== 'checkin' || item.checkinIntent === checkinIntent)) return 'saved';
   return person.recipientPreference.confirmed && person.recipientPreference.length === 'short' ? 'short' : 'warm';
@@ -678,7 +679,7 @@ export function toggleMessageFavorite(state, input) {
 /** 선택한 버전만 지운다. 이전 버전은 그대로 남기며 옛 mirror에서도 삭제를 반영한다. */
 export function removeSavedMessage(state, input) {
   const { current, person, library, entry } = storedMessageTarget(state, input);
-  if (!Object.hasOwn(person, 'messageLibrary')) {
+  if (!Object.prototype.hasOwnProperty.call(person, 'messageLibrary')) {
     // 삭제만으로 남은 구자료를 새 배열로 이관하면 전체 보관 한도에 막힐 수 있다.
     const savedMessages = { ...person.savedMessages };
     delete savedMessages[entry.type];
@@ -709,7 +710,7 @@ export function revokeCareMemory(state, { sourceId, memoryId }) {
     followups: sourceId ? current.followups.filter(item => item.sourceId !== sourceId) : current.followups,
     people: current.people.map(person => person.id !== target.personId ? person : { ...person,
       savedMessages: Object.fromEntries(Object.entries(person.savedMessages).filter(([, saved]) => !contains(saved.text))),
-      ...(Object.hasOwn(person, 'messageLibrary') ? { messageLibrary: person.messageLibrary.filter(item => !contains(item.text)) } : {}),
+      ...(Object.prototype.hasOwnProperty.call(person, 'messageLibrary') ? { messageLibrary: person.messageLibrary.filter(item => !contains(item.text)) } : {}),
     }),
     drafts: current.drafts.filter(item => item.personId !== target.personId || !contains(item.text) && !contains(item.originalText)),
   });

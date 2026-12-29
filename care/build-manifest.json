@@ -335,23 +335,23 @@
   "files": [
     {
       "name": "index.html",
-      "bytes": 57884,
-      "sha256": "55fd3d07d08f870669743b9f89ba880164037d208005a0441e36ef9bc66e409e"
+      "bytes": 57665,
+      "sha256": "c3b2dd3fb5d2c3bc30226b374c6e56ffe7df08e82d56e794de1a99c0a189e6c7"
     },
     {
       "name": "style.css",
-      "bytes": 30292,
-      "sha256": "dac2f92e6a1754a38bf91d30d9a8ab909de3fbbb8864c78a9fe94f23e972dd98"
+      "bytes": 30501,
+      "sha256": "6d73a649da602bbe0630c5260815e0fb7b4d354bfdc301cfd760653702057eef"
     },
     {
       "name": "app.mjs",
-      "bytes": 166164,
-      "sha256": "c50ce8c444242bbff2aa0f3a8e98eeb09c20257fc9535afa423b78884083e626"
+      "bytes": 174951,
+      "sha256": "1e90d0454cef192a0738cb02721d40c5767baf50bd9714e89fb14044621783ce"
     },
     {
       "name": "model.mjs",
-      "bytes": 75443,
-      "sha256": "74b9a631a9803de6966b76cdc01a7cc365214bd4de9a990e740e4d85e921dc2d"
+      "bytes": 85139,
+      "sha256": "6d471fb7bb24fc1fdf6a6e22df58b084af6286d56fdb82e677e28f52ff9cdf62"
     },
     {
       "name": "lunar.mjs",

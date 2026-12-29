@@ -29,11 +29,11 @@
   "files": {
     "index.html": {
       "bytes": 12444,
-      "sha256": "b9010e8e6b16fbb33896b5358c6a9b5333f23508a12736109ff885d19824dac7"
+      "sha256": "cb9d20f9af948974f4d7a699ffc177922301a8f0fecffef1816dae3a1381a122"
     },
     "app.mjs": {
-      "bytes": 120351,
-      "sha256": "f448940294e7dfff9729125d55537a4a1f051e0c2332b44c5104bf85101d8a95"
+      "bytes": 131056,
+      "sha256": "13bbaa0295723eca00176edbfa0e2ae2b29ae1252a7ead701abb18a8d8981851"
     },
     "study.css": {
       "bytes": 24175,

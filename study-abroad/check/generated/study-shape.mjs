@@ -25,7 +25,7 @@ export const CONSENT_LANGS = Object.freeze(['ko', 'en', 'mn']);
 export const MAX_STUDY_DOCUMENT_BYTES = 64 * 1024;
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const exact = (v, keys) => isObj(v) && Object.keys(v).length === keys.length && keys.every((k) => Object.hasOwn(v, k));
+const exact = (v, keys) => isObj(v) && Object.keys(v).length === keys.length && keys.every((k) => Object.prototype.hasOwnProperty.call(v, k));
 const intIn = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 // 2026-02-30처럼 없는 날은 Date가 다음 달로 넘기므로, 되돌린 글이 같은지까지 본다.
 export const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;

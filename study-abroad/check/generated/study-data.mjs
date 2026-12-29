@@ -32,10 +32,10 @@ const KVAC_D4 = Object.freeze({
 });
 
 export const RULES = Object.freeze([
-  { id: 'finance-d2-local', kind: 'finance', visa: 'D-2', region: 'local', won: 16000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-27' },
-  { id: 'finance-d2-metro', kind: 'finance', visa: 'D-2', region: 'metro', won: 20000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-27' },
-  { id: 'finance-d4-local', kind: 'finance', visa: 'D-4', region: 'local', won: 8000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-27' },
-  { id: 'finance-d4-metro', kind: 'finance', visa: 'D-4', region: 'metro', won: 10000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-27' },
+  { id: 'finance-d2-local', kind: 'finance', visa: 'D-2', region: 'local', won: 16000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-29' },
+  { id: 'finance-d2-metro', kind: 'finance', visa: 'D-2', region: 'metro', won: 20000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: MOJ_2026, checkedAt: '2026-12-29' },
+  { id: 'finance-d4-local', kind: 'finance', visa: 'D-4', region: 'local', won: 8000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-29' },
+  { id: 'finance-d4-metro', kind: 'finance', visa: 'D-4', region: 'metro', won: 10000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-29' },
   // 몽골에서 신청할 때 잔고 증명서를 내는 방법. 대조에는 쓰지 않고 재정 칸 아래 안내로 보인다.
   { id: 'finance-proof-mn-d2', kind: 'finance-proof', visa: 'D-2', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D2, checkedAt: '2026-12-25' },
   { id: 'finance-proof-mn-d4', kind: 'finance-proof', visa: 'D-4', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D4, checkedAt: '2026-12-25' },
@@ -438,7 +438,7 @@ export function announcedRules(rules, kind) {
 }
 /** 단계에 따로 적힌 단위가 있으면 과정 공통 단위보다 먼저 적용한다. */
 export function scholarshipPeriod(program, step) {
-  return Object.hasOwn(step, 'period') ? step.period : program.periods?.[step.won !== undefined ? 'won' : 'tuitionRate'];
+  return Object.prototype.hasOwnProperty.call(step, 'period') ? step.period : program.periods?.[step.won !== undefined ? 'won' : 'tuitionRate'];
 }
 /** 첫해 장학금. 비율은 지급 대상 학기의 실제 등록금에만 적용하고, 학기별로 원 단위로 반올림한다. */
 export function scholarshipAmount(program, step) {
@@ -517,7 +517,7 @@ export function validateStudyData(rules, programs) {
     if (!Array.isArray(p.oneTimeCosts)) fail('one-time costs ' + p.id);
     const chargeKinds = new Set();
     for (const item of p.oneTimeCosts) {
-      if (!isObj(item) || !Object.hasOwn(ONE_TIME_LABELS, item.kind) || chargeKinds.has(item.kind) || !isPair(item.label) ||
+      if (!isObj(item) || !Object.prototype.hasOwnProperty.call(ONE_TIME_LABELS, item.kind) || chargeKinds.has(item.kind) || !isPair(item.label) ||
           !isWon(item.won) || item.period !== 'oneTime' || !isSource(item.source) || !isDate(item.checkedAt)) {
         fail('one-time cost ' + p.id);
       }
@@ -526,7 +526,7 @@ export function validateStudyData(rules, programs) {
     if (chargeKinds.has('application') && chargeKinds.has('application-and-books')) fail('duplicate application fee ' + p.id);
     if (!isObj(p.periods) || Object.keys(YEARLY_COSTS).some(key => p.periods[key] !== 'perYear')) fail('annual cost period ' + p.id);
     for (const kind of ['won', 'tuitionRate']) {
-      if (Object.hasOwn(p.periods, kind) && !MONEY_PERIODS.includes(p.periods[kind])) fail('scholarship period ' + p.id);
+      if (Object.prototype.hasOwnProperty.call(p.periods, kind) && !MONEY_PERIODS.includes(p.periods[kind])) fail('scholarship period ' + p.id);
     }
     if (p.tuitionBySemester === 'equal') {
       if (!Number.isInteger(c.tuition / p.semestersPerYear)) fail('unequal semester tuition ' + p.id);

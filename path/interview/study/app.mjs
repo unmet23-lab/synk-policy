@@ -1,3 +1,4 @@
+if(!Object.hasOwn)Object.defineProperty(Object,"hasOwn",{value:function(o,p){if(o==null)throw new TypeError("Cannot convert undefined or null to object");return Object.prototype.hasOwnProperty.call(Object(o),p)},writable:true,enumerable:false,configurable:true});if(!Array.prototype.at)Object.defineProperty(Array.prototype,"at",{value:function(n){if(this==null)throw new TypeError("Cannot convert undefined or null to object");var o=Object(this),l=o.length>>>0,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k]},writable:true,enumerable:false,configurable:true});if(!String.prototype.at)Object.defineProperty(String.prototype,"at",{value:function(n){if(this==null)throw new TypeError("Cannot convert undefined or null to object");var s=String(this),l=s.length,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:s.charAt(k)},writable:true,enumerable:false,configurable:true});if(typeof Int8Array==="function"){var __tp=Object.getPrototypeOf(Int8Array.prototype);if(__tp&&!__tp.at)Object.defineProperty(__tp,"at",{value:function(n){var l=this.length>>>0,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:this[k]},writable:true,enumerable:false,configurable:true});}if(!Array.prototype.findLast)Object.defineProperty(Array.prototype,"findLast",{value:function(fn,t){if(this==null)throw new TypeError("Cannot convert undefined or null to object");if(typeof fn!=="function")throw new TypeError("predicate must be a function");var o=Object(this),k=(o.length>>>0)-1;for(;k>=0;k--){var v=o[k];if(fn.call(t,v,k,o))return v}return undefined},writable:true,enumerable:false,configurable:true});if(!Array.prototype.findLastIndex)Object.defineProperty(Array.prototype,"findLastIndex",{value:function(fn,t){if(this==null)throw new TypeError("Cannot convert undefined or null to object");if(typeof fn!=="function")throw new TypeError("predicate must be a function");var o=Object(this),k=(o.length>>>0)-1;for(;k>=0;k--)if(fn.call(t,o[k],k,o))return k;return -1},writable:true,enumerable:false,configurable:true});if(typeof Crypto==="function"&&Crypto.prototype&&!Crypto.prototype.randomUUID)Object.defineProperty(Crypto.prototype,"randomUUID",{value:function(){var b=new Uint8Array(16);this.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h="";for(var i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?"-":"")+b[i].toString(16).padStart(2,"0");return h},writable:true,enumerable:false,configurable:true});if(typeof structuredClone!=="function")Object.defineProperty(globalThis,"structuredClone",{value:function __sc(v,s){if(v===null||v===undefined)return v;var t=typeof v;if(t==="boolean"||t==="number"||t==="bigint"||t==="string")return v;if(t==="symbol"||t==="function")throw new DOMException("Cannot clone value","DataCloneError");var g=Object.prototype.toString.call(v);if(g==="[object Date]")return new Date(Date.prototype.getTime.call(v));if(g==="[object RegExp]")return new RegExp(v.source,v.flags);if(g==="[object ArrayBuffer]")return ArrayBuffer.prototype.slice.call(v,0);if(ArrayBuffer.isView(v)){var ab=ArrayBuffer.prototype.slice.call(v.buffer,v.byteOffset,v.byteOffset+v.byteLength);return g==="[object DataView]"?new DataView(ab):new(({Int8Array:Int8Array,Uint8Array:Uint8Array,Uint8ClampedArray:Uint8ClampedArray,Int16Array:Int16Array,Uint16Array:Uint16Array,Int32Array:Int32Array,Uint32Array:Uint32Array,Float32Array:Float32Array,Float64Array:Float64Array}[g.slice(8,-1)]||v.constructor))(ab);}if(g==="[object Boolean]")return new Boolean(Boolean.prototype.valueOf.call(v));if(g==="[object Number]")return new Number(Number.prototype.valueOf.call(v));if(g==="[object String]")return new String(String.prototype.valueOf.call(v));var m=s||new Map();if(m.has(v))return m.get(v);if(Array.isArray(v)){if(Object.getOwnPropertySymbols(v).length)throw new DOMException("Cannot clone symbol property","DataCloneError");var a=new Array(v.length);m.set(v,a);var ak=Object.keys(v);for(var i=0;i<ak.length;i++){var x=ak[i];if(x==="__proto__")Object.defineProperty(a,x,{value:__sc(v[x],m),writable:true,enumerable:true,configurable:true});else a[x]=__sc(v[x],m);}return a;}if(g==="[object Map]"){var c=new Map();m.set(v,c);Map.prototype.forEach.call(v,function(w,k){c.set(__sc(k,m),__sc(w,m));});return c;}if(g==="[object Set]"){var d=new Set();m.set(v,d);Set.prototype.forEach.call(v,function(w){d.add(__sc(w,m));});return d;}var p=Object.getPrototypeOf(v);if(p!==null&&(g!=="[object Object]"||Object.getPrototypeOf(p)!==null))throw new DOMException("Cannot clone object","DataCloneError");if(Object.getOwnPropertySymbols(v).length)throw new DOMException("Cannot clone symbol property","DataCloneError");var o=p===null?Object.create(null):{};m.set(v,o);var ks=Object.keys(v);for(var j=0;j<ks.length;j++){var k=ks[j];if(k==="__proto__")Object.defineProperty(o,k,{value:__sc(v[k],m),writable:true,enumerable:true,configurable:true});else o[k]=__sc(v[k],m);}return o;},writable:true,enumerable:false,configurable:true});(function __synkDialogPolyfill(){if(typeof document==="undefined"||typeof document.createElement!=="function")return;var probe=document.createElement("dialog");if(typeof probe.showModal==="function"&&typeof probe.close==="function")return;var proto=Object.getPrototypeOf(probe)||(typeof HTMLElement!=="undefined"?HTMLElement.prototype:null);if(!proto||Object.getPrototypeOf(proto)===null)return;var isDlg=function(el){return Boolean(el&&el.nodeType===1&&el.tagName==="DIALOG");};var topModal=function(){var list=document.querySelectorAll("dialog[data-synk-modal][open]"),best=null,bs=-1;for(var i=0;i<list.length;i++){var d=list[i],s=d.__synkSeq||0;if(s>=bs){bs=s;best=d;}}return best;};if(!("open" in probe))Object.defineProperty(proto,"open",{configurable:true,get:function(){return isDlg(this)?this.hasAttribute("open"):false;},set:function(v){if(!isDlg(this))return;if(v)this.setAttribute("open","");else{this.removeAttribute("open");this.removeAttribute("data-synk-modal");}}});if(!("returnValue" in probe)){var rv=new WeakMap();Object.defineProperty(proto,"returnValue",{configurable:true,get:function(){return rv.has(this)?rv.get(this):"";},set:function(v){rv.set(this,String(v));}});}if(typeof proto.show!=="function")Object.defineProperty(proto,"show",{configurable:true,writable:true,value:function(){if(!isDlg(this)||this.hasAttribute("open"))return;this.setAttribute("open","");}});var focusIn=function(dlg){var f=dlg.querySelector("[autofocus]:not([disabled])")||dlg.querySelector("button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[href],[tabindex]:not([tabindex=\"-1\"])");if(f&&typeof f.focus==="function")try{f.focus();}catch(e){}};if(typeof proto.showModal!=="function")Object.defineProperty(proto,"showModal",{configurable:true,writable:true,value:function(){if(!isDlg(this))return;if(this.hasAttribute("open"))throw new DOMException("Dialog is already open","InvalidStateError");this.__synkPrevFocus=document.activeElement;var depth=Math.min(4,(document.querySelectorAll("dialog[data-synk-modal][open]").length||0)+1);document.__synkModalSeq=(document.__synkModalSeq||0)+1;this.__synkSeq=document.__synkModalSeq;this.setAttribute("data-synk-modal",String(depth));this.setAttribute("open","");focusIn(this);}});if(typeof proto.close!=="function")Object.defineProperty(proto,"close",{configurable:true,writable:true,value:function(ret){if(!isDlg(this)||!this.hasAttribute("open"))return;if(ret!==undefined)this.returnValue=String(ret);this.removeAttribute("open");this.removeAttribute("data-synk-modal");var prev=this.__synkPrevFocus;this.__synkPrevFocus=null;this.dispatchEvent(new Event("close"));if(prev&&prev.isConnected&&typeof prev.focus==="function")try{prev.focus();}catch(e){}}});if(!document.__synkDialogWired&&typeof document.addEventListener==="function"){document.__synkDialogWired=true;var root=typeof window!=="undefined"&&typeof window.addEventListener==="function"?window:document;var lastSub=null;var block=function(e){if(e.isTrusted===false)return;var top=topModal();if(!top)return;var t=e.target;if(t&&((typeof top.contains==="function"&&top.contains(t))||(t.tagName==="A"&&typeof t.hasAttribute==="function"&&t.hasAttribute("download"))))return;e.preventDefault();if(typeof e.stopPropagation==="function")e.stopPropagation();if(typeof e.stopImmediatePropagation==="function")e.stopImmediatePropagation();if(e.type==="click"&&typeof MouseEvent==="function")top.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,clientX:e.clientX||0,clientY:e.clientY||0}));};root.addEventListener("pointerdown",block,true);root.addEventListener("mousedown",block,true);root.addEventListener("mouseup",block,true);root.addEventListener("click",block,true);root.addEventListener("dblclick",block,true);root.addEventListener("focusin",function(e){var top=topModal();if(!top)return;var t=e.target;if(t&&t!==document&&t!==root&&typeof top.contains==="function"&&!top.contains(t))focusIn(top);},true);document.addEventListener("click",function(e){var t=e.target;var b=t&&typeof t.closest==="function"?t.closest("button,input[type=submit],input[type=image]"):null;if(b&&!b.disabled&&(b.tagName!=="BUTTON"||!b.hasAttribute("type")||String(b.getAttribute("type")).toLowerCase()==="submit"))lastSub=b;},true);root.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var top=topModal();if(!top)return;e.preventDefault();var ev=new Event("cancel",{cancelable:true});if(top.dispatchEvent(ev)&&top.hasAttribute("open"))top.close();},true);document.addEventListener("submit",function(e){var form=e.target;if(!form||typeof form.getAttribute!=="function"||String(form.getAttribute("method")||"").toLowerCase()!=="dialog")return;var dlg=typeof form.closest==="function"?form.closest("dialog[open]"):null;if(!dlg)return;e.preventDefault();var sub=e.submitter||(lastSub&&(lastSub.form===form||(typeof form.contains==="function"&&form.contains(lastSub)))?lastSub:null);if(!sub){var ae=document.activeElement;if(ae&&!ae.disabled&&(ae.form===form||(typeof form.contains==="function"&&form.contains(ae)))&&(ae.tagName==="BUTTON"||(ae.tagName==="INPUT"&&/^(?:submit|image)$/i.test(ae.type||""))))sub=ae;}lastSub=null;var val=sub?(typeof sub.getAttribute==="function"&&sub.hasAttribute("value")?sub.getAttribute("value"):sub.value||""):"";dlg.close(val);});}})();
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __esm = (fn, res, err) => function __init() {
@@ -533,7 +534,7 @@ var plain = (v) => {
   const p = Object.getPrototypeOf(v);
   return p === null || Object.getPrototypeOf(p) === null;
 };
-var exactKeys = (v, keys) => plain(v) && Object.keys(v).length === keys.length && keys.every((k) => Object.hasOwn(v, k));
+var exactKeys = (v, keys) => plain(v) && Object.keys(v).length === keys.length && keys.every((k) => Object.prototype.hasOwnProperty.call(v, k));
 var chars = (s) => [...s].length;
 var hangulShare = (s) => {
   const letters = s.match(new RegExp("\\p{L}", "gu")) || [];
@@ -550,7 +551,7 @@ function consentOk(c) {
   return exactKeys(c, ["v", "age", "lang"]) && c.v === INTERVIEW_CONSENT_VERSION && c.age === "adult" && INTERVIEW_LANGS.includes(c.lang);
 }
 function headOk(body, action2, keys) {
-  return exactKeys(body, ["action", "request_id", "session_id", "program", "topik", "consent", ...keys]) && body.action === action2 && typeof body.request_id === "string" && UUID_RE.test(body.request_id) && typeof body.session_id === "string" && UUID_RE.test(body.session_id) && typeof body.program === "string" && Object.hasOwn(INTERVIEW_PROGRAMS, body.program) && Number.isInteger(body.topik) && body.topik >= 0 && body.topik <= 6 && consentOk(body.consent);
+  return exactKeys(body, ["action", "request_id", "session_id", "program", "topik", "consent", ...keys]) && body.action === action2 && typeof body.request_id === "string" && UUID_RE.test(body.request_id) && typeof body.session_id === "string" && UUID_RE.test(body.session_id) && typeof body.program === "string" && Object.prototype.hasOwnProperty.call(INTERVIEW_PROGRAMS, body.program) && Number.isInteger(body.topik) && body.topik >= 0 && body.topik <= 6 && consentOk(body.consent);
 }
 var headCopy = (body) => ({
   action: body.action,
@@ -909,7 +910,7 @@ function createProductAccount({
   if (workspaceOrigin !== null && (!pathApp || typeof workspaceOrigin !== "string" || !/^https:\/\/[a-z0-9.-]+(?::\d{2,5})?$/.test(workspaceOrigin))) throw new TypeError("Workspace 출처 형식이 맞지 않아요.");
   const EXTRA = extraResources === null ? {} : extraResources;
   if (extraResources !== null && (!pathApp || typeof extraResources !== "object" || Array.isArray(extraResources) || Object.keys(EXTRA).join(",") !== "path-study" || typeof EXTRA["path-study"] !== "function")) throw new TypeError("PATH 둘째 자원은 path-study 하나만 받아요.");
-  const validatorFor = (name) => name === resource ? validateState : Object.hasOwn(EXTRA, name) ? EXTRA[name] : null;
+  const validatorFor = (name) => name === resource ? validateState : Object.prototype.hasOwnProperty.call(EXTRA, name) ? EXTRA[name] : null;
   const LIMIT = 4 * 1024 * 1024 + 32768;
   const SESSION_KEY = `synk.oauth.session.${clientKey}`;
   const OPERATIONS = new Set(Object.values(operations));
@@ -1035,15 +1036,15 @@ function createProductAccount({
     const careLibrarySave = clientKey === "care" && endpoint === "synk-care" && resource === null && operation === operations.save;
     const allowed = operation === operations.load ? [] : operation === operations.save ? ["expected_revision", "state", ...careLibrarySave ? ["messageLibraryVersion", "checkinPreferenceVersion"] : []] : ["expected_revision"];
     if (Object.keys(values).some((key) => !allowed.includes(key))) throw fault2("INVALID_REQUEST", "제품 계정 요청을 확인해 주세요.");
-    if (Object.hasOwn(values, "messageLibraryVersion") && (!careLibrarySave || values.messageLibraryVersion !== 1)) throw fault2("INVALID_REQUEST", "문구 보관함 자료 형식이 맞지 않아요.");
-    if (Object.hasOwn(values, "checkinPreferenceVersion") && (!careLibrarySave || values.checkinPreferenceVersion !== 1)) throw fault2("INVALID_REQUEST", "안부 설정 자료 형식이 맞지 않아요.");
+    if (Object.prototype.hasOwnProperty.call(values, "messageLibraryVersion") && (!careLibrarySave || values.messageLibraryVersion !== 1)) throw fault2("INVALID_REQUEST", "문구 보관함 자료 형식이 맞지 않아요.");
+    if (Object.prototype.hasOwnProperty.call(values, "checkinPreferenceVersion") && (!careLibrarySave || values.checkinPreferenceVersion !== 1)) throw fault2("INVALID_REQUEST", "안부 설정 자료 형식이 맞지 않아요.");
     if (operation === operations.load) return void 0;
     if (!Number.isSafeInteger(values.expected_revision) || values.expected_revision < 0) throw fault2("INVALID_REQUEST", "저장할 자료의 버전을 확인해 주세요.");
-    return { action: operation === operations.save ? "save" : "delete", expected_revision: values.expected_revision, ...operation === operations.save ? { state: validate(values.state) } : {}, ...Object.hasOwn(values, "messageLibraryVersion") ? { messageLibraryVersion: 1 } : {}, ...Object.hasOwn(values, "checkinPreferenceVersion") ? { checkinPreferenceVersion: 1 } : {} };
+    return { action: operation === operations.save ? "save" : "delete", expected_revision: values.expected_revision, ...operation === operations.save ? { state: validate(values.state) } : {}, ...Object.prototype.hasOwnProperty.call(values, "messageLibraryVersion") ? { messageLibraryVersion: 1 } : {}, ...Object.prototype.hasOwnProperty.call(values, "checkinPreferenceVersion") ? { checkinPreferenceVersion: 1 } : {} };
   }
   function validateResponse(data, ownerId, res = resource, validate = validateState) {
     if (data?.ok !== true) throw fault2(data?.error?.code || "ACCOUNT_UNAVAILABLE", data?.error?.message || "계정 자료를 확인하지 못했어요.", { retryable: data?.error?.retryable === true, status: data?.error?.status, revision: data?.revision, ...missingAsset(data?.error) });
-    if (data.scope !== scope || res && data.resource !== res || typeof data.accountId !== "string" || !data.accountId || data.accountId.length > 100 || !Number.isSafeInteger(data.revision) || data.revision < 0 || !Object.hasOwn(data, "state")) throw fault2("INVALID_RESPONSE", "계정 자료의 형식을 확인하지 못했어요. 현재 자료를 유지해 주세요.");
+    if (data.scope !== scope || res && data.resource !== res || typeof data.accountId !== "string" || !data.accountId || data.accountId.length > 100 || !Number.isSafeInteger(data.revision) || data.revision < 0 || !Object.prototype.hasOwnProperty.call(data, "state")) throw fault2("INVALID_RESPONSE", "계정 자료의 형식을 확인하지 못했어요. 현재 자료를 유지해 주세요.");
     if (ownerId && data.accountId !== ownerId) throw fault2("ACCOUNT_CHANGED", "다른 계정의 응답이 도착해 자료를 적용하지 않았어요.");
     return { ok: true, scope, ...res ? { resource: res } : {}, accountId: data.accountId, revision: data.revision, updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : null, state: data.state === null ? null : validate(data.state) };
   }
@@ -1055,7 +1056,7 @@ function createProductAccount({
     let data;
     if (native && res !== resource) throw fault2("INVALID_REQUEST", "이 자료는 웹에서만 열 수 있어요.");
     if (native) {
-      const params = operation === operations.load ? {} : operation === operations.save ? { expected_revision: body.expected_revision, state: body.state, ...Object.hasOwn(body, "messageLibraryVersion") ? { messageLibraryVersion: body.messageLibraryVersion } : {}, ...Object.hasOwn(body, "checkinPreferenceVersion") ? { checkinPreferenceVersion: body.checkinPreferenceVersion } : {} } : { expected_revision: body.expected_revision };
+      const params = operation === operations.load ? {} : operation === operations.save ? { expected_revision: body.expected_revision, state: body.state, ...Object.prototype.hasOwnProperty.call(body, "messageLibraryVersion") ? { messageLibraryVersion: body.messageLibraryVersion } : {}, ...Object.prototype.hasOwnProperty.call(body, "checkinPreferenceVersion") ? { checkinPreferenceVersion: body.checkinPreferenceVersion } : {} } : { expected_revision: body.expected_revision };
       data = await bridgeRequest.call(bridge, operation, params);
       guard(expected);
     } else {
@@ -1340,9 +1341,9 @@ function createProductAccount({
     if (clientKey !== "care" || endpoint !== "synk-care" || native) throw fault2("PUSH_UNSUPPORTED", "예약 알림은 플레저 웹에서 설정해 주세요.");
     if (!snapshot.signedIn || !snapshot.accountId) throw fault2("AUTH_REQUIRED", "SYNK ID로 로그인한 뒤 알림을 설정해 주세요.");
     const allowed = { status: ["endpoint"], subscribe: ["subscription", "hour", "minute"], update: ["endpoint", "hour", "minute"], unsubscribe: ["endpoint"] };
-    if (!Object.hasOwn(allowed, action2) || !values || typeof values !== "object" || Array.isArray(values) || Object.keys(values).some((key) => !allowed[action2].includes(key))) throw fault2("INVALID_REQUEST", "알림 설정 형식이 맞지 않아요.");
+    if (!Object.prototype.hasOwnProperty.call(allowed, action2) || !values || typeof values !== "object" || Array.isArray(values) || Object.keys(values).some((key) => !allowed[action2].includes(key))) throw fault2("INVALID_REQUEST", "알림 설정 형식이 맞지 않아요.");
     if (["subscribe", "update"].includes(action2) && (!Number.isInteger(values.hour) || values.hour < 0 || values.hour > 23 || !Number.isInteger(values.minute) || values.minute < 0 || values.minute > 59)) throw fault2("INVALID_REQUEST", "알림 시간이 맞지 않아요. 다시 골라 주세요.");
-    if ((action2 === "update" || action2 === "unsubscribe" || Object.hasOwn(values, "endpoint")) && (typeof values.endpoint !== "string" || values.endpoint.length > 2048 || !values.endpoint.startsWith("https://"))) throw fault2("INVALID_REQUEST", "이 기기의 알림 연결이 끊겼어요. 알림을 다시 켜 주세요.");
+    if ((action2 === "update" || action2 === "unsubscribe" || Object.prototype.hasOwnProperty.call(values, "endpoint")) && (typeof values.endpoint !== "string" || values.endpoint.length > 2048 || !values.endpoint.startsWith("https://"))) throw fault2("INVALID_REQUEST", "이 기기의 알림 연결이 끊겼어요. 알림을 다시 켜 주세요.");
     if (action2 === "subscribe" && (!values.subscription || typeof values.subscription !== "object" || Array.isArray(values.subscription))) throw fault2("INVALID_REQUEST", "이 기기의 알림 연결이 끊겼어요. 알림을 다시 켜 주세요.");
     const body = { action: action2, ...values };
     if (new TextEncoder().encode(JSON.stringify(body)).byteLength > 8192) throw fault2("INVALID_REQUEST", "알림 설정이 너무 커서 저장할 수 없어요.");
@@ -1375,7 +1376,7 @@ function createProductAccount({
   async function requestTranslate(body) {
     if (!pathApp || native) throw fault2("TRANSLATE_UNSUPPORTED", "이 기능은 PATH 웹에서만 쓸 수 있어요.");
     if (!snapshot.signedIn || !snapshot.accountId) throw fault2("AUTH_REQUIRED", "SYNK ID로 로그인한 뒤 다시 눌러 주세요.");
-    if (!body || typeof body !== "object" || Array.isArray(body) || !Object.hasOwn(PATH_AI_WAIT_MS, body.action)) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    if (!body || typeof body !== "object" || Array.isArray(body) || !Object.prototype.hasOwnProperty.call(PATH_AI_WAIT_MS, body.action)) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
     if (new TextEncoder().encode(JSON.stringify(body)).byteLength > (PATH_AI_MAX_BYTES[body.action] || 65536)) throw fault2("INVALID_REQUEST", "보낼 글이 너무 길어요.");
     const expected = epoch2, ownerId = snapshot.accountId, wait2 = { timeoutMs: PATH_AI_WAIT_MS[body.action] };
     try {
@@ -1455,7 +1456,7 @@ function createProductAccount({
   async function requestClassroom(method, route, { classId = null, body } = {}) {
     if (!pathApp || native) throw fault2("CLASSROOM_UNSUPPORTED", "이 기능은 PATH 웹에서만 쓸 수 있어요.");
     if (!snapshot.signedIn || !snapshot.accountId) throw fault2("AUTH_REQUIRED", "SYNK ID로 로그인한 뒤 다시 눌러 주세요.");
-    if (typeof route !== "string" || !Object.hasOwn(CLASSROOM_ROUTES, route) || !CLASSROOM_ROUTES[route].includes(method)) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
+    if (typeof route !== "string" || !Object.prototype.hasOwnProperty.call(CLASSROOM_ROUTES, route) || !CLASSROOM_ROUTES[route].includes(method)) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
     if (route === "care" ? typeof classId !== "string" || !CLASS_ID.test(classId) : classId !== null) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
     const hasBody = method === "POST";
     if (hasBody ? !body || typeof body !== "object" || Array.isArray(body) : body !== void 0) throw fault2("INVALID_REQUEST", "요청 형식이 맞지 않아요.");
@@ -1482,7 +1483,7 @@ function createProductAccount({
     }
     const data = result.data, status2 = result.response.status;
     if (!result.response.ok || data?.ok !== true) throw fault2(typeof data?.error?.code === "string" ? data.error.code : status2 === 401 || status2 === 403 ? "CLASSROOM_AUTH" : "CLASSROOM_UNAVAILABLE", "요청을 처리하지 못했어요.", { status: status2, retryable: status2 === 429 || status2 >= 500 });
-    if (Object.hasOwn(data, "accountId") && data.accountId !== ownerId) throw fault2("ACCOUNT_CHANGED", "계정이 바뀌어 결과를 보이지 않았어요.");
+    if (Object.prototype.hasOwnProperty.call(data, "accountId") && data.accountId !== ownerId) throw fault2("ACCOUNT_CHANGED", "계정이 바뀌어 결과를 보이지 않았어요.");
     return data;
   }
   function dispose() {
@@ -1514,7 +1515,7 @@ var fail = (code = "INVALID_PATH_DOCUMENT") => {
   throw Object.assign(new TypeError(code), { code });
 };
 var object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-var exact = (value, keys) => object(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+var exact = (value, keys) => object(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
 var wellFormed = (value) => {
   for (let i = 0; i < value.length; i++) {
     const code = value.charCodeAt(i);
@@ -1567,7 +1568,7 @@ function validatePathState(raw, savedJobs = []) {
   const known = new Set(savedJobs.map((job) => job.id)), seen = /* @__PURE__ */ new Set();
   const tasks = raw.tasks.map((task) => {
     if (!exact(task, ["id", "goal", "sourceId", "body", "confirmedAt", "updatedAt"]) || typeof task.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(task.id) || seen.has(task.id) || !GOAL_IDS.includes(task.goal) || !sourceId(task.sourceId) || !text(task.body, 6e3, true) || !iso(task.updatedAt) || !(task.confirmedAt === null || iso(task.confirmedAt) && task.body.trim())) fail();
-    if (Object.hasOwn(DEMOS, task.sourceId) ? DEMOS[task.sourceId] !== task.goal : task.goal !== "job" || !known.has(task.sourceId)) fail();
+    if (Object.prototype.hasOwnProperty.call(DEMOS, task.sourceId) ? DEMOS[task.sourceId] !== task.goal : task.goal !== "job" || !known.has(task.sourceId)) fail();
     seen.add(task.id);
     return { id: task.id, goal: task.goal, sourceId: task.sourceId, body: task.body, confirmedAt: task.confirmedAt, updatedAt: task.updatedAt };
   });
@@ -2351,7 +2352,7 @@ for (const [id, name] of Object.entries(INTERVIEW_PROGRAMS)) {
 }
 try {
   const v = JSON.parse(sessionStorage.getItem("synk-path-interview") || "null");
-  if (v && Object.hasOwn(INTERVIEW_PROGRAMS, v.program)) ui.program.value = v.program;
+  if (v && Object.prototype.hasOwnProperty.call(INTERVIEW_PROGRAMS, v.program)) ui.program.value = v.program;
   if (v && Number.isInteger(v.topik) && v.topik >= 0 && v.topik <= 6) ui.topik.value = String(v.topik);
 } catch {
 }

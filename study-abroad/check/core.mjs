@@ -4,7 +4,7 @@ import {
   RULES, PROGRAMS, MAX_TOPIK, financeRule, proofRule, announcedRules, staleItems, applyWindow, scholarshipAmount
 } from './generated/study-data.mjs';
 import { MAX_FUNDS_WON } from './generated/study-shape.mjs';
-import { LANGS, CURRENCIES, t, pickData, formatWon, formatWonShort, formatGap, formatLocal, regionName, topikName } from './i18n.mjs?v=ab7985e64e08';
+import { LANGS, CURRENCIES, t, pickData, formatWon, formatWonShort, formatGap, formatLocal, regionName, topikName } from './i18n.mjs?v=0b28ac560c84';
 
 export { RULES, PROGRAMS, MAX_TOPIK };
 export const STORAGE_KEY = 'synk.studyCostCheck.v1';
@@ -98,7 +98,7 @@ export function livingPartsPatch(raws, current) {
 
 /** 프리셋 하나를 state 변경으로 바꾼다(세부 네 칸, 그 합인 월 생활비, 초기 정착비). 없는 이름이면 빈 변경. */
 export function presetPatch(id) {
-  const p = Object.hasOwn(LIVING_PRESETS, id) ? LIVING_PRESETS[id] : null;
+  const p = Object.prototype.hasOwnProperty.call(LIVING_PRESETS, id) ? LIVING_PRESETS[id] : null;
   if (!p) return {};
   const patch = { settlementManwon: p.settlement };
   for (const k of LIVING_PARTS) patch[k + 'Manwon'] = p[k];
