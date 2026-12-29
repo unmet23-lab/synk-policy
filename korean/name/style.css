@@ -627,8 +627,19 @@ button {
   line-height: 1.4;
 }
 
-#gift .gift-figure {
+#gift .gift-preview {
+  display: block;
   margin: 0 0 18px;
+  cursor: zoom-in;
+}
+
+#gift .gift-preview:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+#gift .gift-figure {
+  margin: 0;
   padding: 0;
 }
 
@@ -641,11 +652,16 @@ button {
 }
 
 #gift .gift-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 8px 0 0;
   color: #0a0a0a;
-  font-size: 0.75rem;
-  font-weight: 300;
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 #gift .gift-lead {
