@@ -629,7 +629,7 @@ for (const b of document.querySelectorAll('.move')) {
   b.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 window.addEventListener('keydown', (e) => {
-  if (screen !== 'game' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.defaultPrevented || screen !== 'game' || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.code === 'Escape') { if (e.repeat) return; if (byId('audio-dialog').open) return; if (running && model && !model.finished && !paused) { e.preventDefault(); pause(); } return; }
   if (!running || paused || !model || model.finished || byId('pause-dialog').open) return;
   if (KEY_ACTIONS[e.code]) { e.preventDefault(); const value = keyboard.down(e.code, e.repeat); if (value) { action(value); flash(value); } }

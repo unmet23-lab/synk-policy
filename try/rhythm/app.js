@@ -433,7 +433,7 @@ pads.forEach((b, lane) => {
 });
 const KEY_LANES = { KeyF: 0, KeyJ: 1, ArrowLeft: 0, ArrowRight: 1 };
 document.addEventListener('keydown', (e) => {
-  if (state.screen !== 'game' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.defaultPrevented || state.screen !== 'game' || e.altKey || e.ctrlKey || e.metaKey) return;
   if ($('pause-dialog').open) {
     if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); if (!e.repeat) resume(); }
     return;

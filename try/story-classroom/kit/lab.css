@@ -28,6 +28,7 @@ img{display:block;max-width:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:10px}
 [hidden]{display:none!important}
+.nobr{white-space:nowrap;font-style:normal}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .kicker{font:500 11px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .kicker.ko{font:700 12.5px/1.3 var(--sans);letter-spacing:.01em;text-transform:none}
@@ -68,7 +69,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
 .topbar.on-field .kicker{color:rgba(43,35,32,.78)}   /* 코랄 면 위 영문 kicker는 조금 더 진하게 */
 
 /* ── 입구: 코랄 펠트 머리 면 + 종이 카드 둘(오늘의 한 판 · 하는 방법) ── */
-.lobby{min-height:100svh;background:var(--cream)}
+.lobby{min-height:100vh;min-height:100svh;background:var(--cream)}
 .lobby>.topbar,.lobby>.hero,.results>.topbar,.res-hero{background:linear-gradient(rgba(249,104,89,.36),rgba(249,104,89,.36)),url(felt/tex-coral.webp) 0 0/190px 190px,var(--coral)}
 .hero{position:relative;display:grid;gap:8px;padding:6px 16px 52px;overflow:hidden}
 .hero h1{margin:6px 0 0;font:900 clamp(64px,19vw,148px)/.92 var(--sans);letter-spacing:-.055em;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.22),0 -1px 0 rgba(120,30,20,.22)}
@@ -96,7 +97,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offs
 .res-hero .synk-collection-line{color:var(--ink)}   /* 결과의 코랄 면 위에서는 진한 잉크(옅은 잉크는 대비 2.3:1) */
 
 /* ── 게임: 위 막대 + 판 ── */
-.game{height:100svh;display:flex;flex-direction:column;background:var(--cream);overflow:hidden}
+.game{height:100vh;height:100svh;display:flex;flex-direction:column;background:var(--cream);overflow:hidden}
 /* 놀이 화면은 맨 위의 로그인 띠를 뺀 나머지 높이만 쓴다. 게임은 놀이 화면을 열 때 body에 playing을 켠다(안 켜면 띠 높이만큼 아래가 잘린다). */
 body.playing{display:flex;flex-direction:column;height:100vh;height:100svh}
 body.playing>.synk-play-account{flex:none}
@@ -129,7 +130,7 @@ body.playing>.game{flex:1;min-height:0;height:auto}
   animation:sheetUp .32s var(--ease) both}
 
 /* ── 결과 ── */
-.results{min-height:100svh;background:var(--cream)}
+.results{min-height:100vh;min-height:100svh;background:var(--cream)}
 .res-hero{position:relative;display:grid;grid-template-columns:1fr auto;align-items:end;padding:4px 16px 48px}
 .res-hero h1{margin:6px 0 0;font:900 clamp(40px,11vw,76px)/1 var(--sans);letter-spacing:-.045em}
 .big{margin:10px 0 0;display:flex;align-items:baseline;gap:8px}
@@ -198,3 +199,9 @@ dialog.lab-dialog p{margin:0 0 14px;color:var(--ink-2);font-size:15px}
   .game-title,.logo-mini{display:none}
   .pill{min-width:46px;padding:3px 8px 6px}
 }
+dialog:not([open]){display:none!important}
+:where(dialog[data-synk-modal][open]){display:block;position:fixed;inset:0;width:fit-content;height:fit-content;max-width:calc(100vw - 24px);max-height:92vh;margin:auto;overflow:auto;background:#fff;color:#111;z-index:9999}
+dialog[data-synk-modal][open]{position:fixed;inset:0;margin:auto;z-index:9999;box-shadow:0 24px 64px rgba(0,0,0,.28),0 0 0 100vmax rgba(4,5,7,.5)}
+dialog[data-synk-modal="2"][open]{z-index:10000}
+dialog[data-synk-modal="3"][open]{z-index:10001}
+dialog[data-synk-modal="4"][open]{z-index:10002}

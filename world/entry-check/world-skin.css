@@ -151,14 +151,14 @@
 :root[data-host=world] :is(.hero-art,.brief-mongle,.fb-mongle,.res-mongle,.react,.guest .shadow,.notice .pin,.incident .pin,.memo-card>.pin,.logo-mini,.logo-tag,.how-steps img,.stamp-btn>img:not(.w-pad-stamp),.hint-btn img,.fb-badge,.clock img,#doc-icon,.scene,.scene-video){display:none!important}
 
 /* ── 입구: 빈 부스 창 사진 위 「입장 검사」 고무도장 자국 → 한 줄 · 오늘의 근무 · 근무지 넷 ── */
-:root[data-host=world] .lobby{position:relative;min-height:100svh;padding:0 0 28px;background:var(--w-panel)}
+:root[data-host=world] .lobby{position:relative;min-height:100vh;min-height:100svh;padding:0 0 28px;background:var(--w-panel)}
 :root[data-host=world] .lobby>.topbar{position:absolute;z-index:6;top:max(14px,env(safe-area-inset-top));right:14px;left:auto;padding:0;gap:0;background:none}
 :root[data-host=world] .lobby>.topbar>.kicker{display:none}
 :root[data-host=world] .sound-toggle{width:44px;height:44px;margin:0;border-radius:50%;background:var(--w-glass-dark);box-shadow:var(--w-glass-edge);-webkit-backdrop-filter:var(--w-blur);backdrop-filter:var(--w-blur)}
 :root[data-host=world] .sound-toggle::before{width:20px;height:20px;background:var(--w-ink)}
 :root[data-host=world] .sound-toggle[aria-pressed=false]::before{opacity:.4}
 :root[data-host=world] .lobby>.hero{position:relative;display:block;margin:0;padding:0;background:var(--w-panel);color:var(--w-ink)}
-:root[data-host=world] .w-hero{position:relative;height:clamp(280px,44svh,560px);overflow:hidden;background:var(--w-s1)}
+:root[data-host=world] .w-hero{position:relative;height:clamp(280px,44vh,560px);height:clamp(280px,44svh,560px);overflow:hidden;background:var(--w-s1)}
 :root[data-host=world] .w-hero>img{position:absolute;inset:0;width:100%;height:124%;object-fit:cover;object-position:50% 0}   /* 창 아래 쟁반이 그늘에 비치지 않게 위쪽만 쓴다 */
 :root[data-host=world] .w-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,9,.42) 0,rgba(6,7,9,0) 22%,rgba(6,7,9,0) 52%,rgba(12,13,16,.82) 88%,var(--w-panel) 99%)}
 /* 고무도장 자국: 사진 위에 찍힌 잉크(코랄 · 살짝 기울고 결이 난다 — #ink 거르개). 처음 볼 때 한 번 내려앉는다(world-play.mjs) */
@@ -219,7 +219,7 @@
  * 손님이 말할 때 자막(드라마 자막 꼴) · 큰 글자는 사람 뒤(.w-word 위에 사람 모양으로 도려낸 같은 사진 .w-front).
  * 읽는 순서는 안내문 → 표 · 짐. 높이 예산은 2판_설계.md 4절. */
 :root[data-host=world] .game{--w-sans:SUIT,'World Game Latin',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --paper-shadow:0 1px 1px rgba(0,0,0,.28),0 10px 20px rgba(0,0,0,.42);display:flex;flex-direction:column;height:100svh;min-height:0;overflow:hidden;background:#17100B;font-variant-numeric:tabular-nums}
+  --paper-shadow:0 1px 1px rgba(0,0,0,.28),0 10px 20px rgba(0,0,0,.42);display:flex;flex-direction:column;height:100vh;height:100svh;min-height:0;overflow:hidden;background:#17100B;font-variant-numeric:tabular-nums}
 :root[data-host=world] .game[hidden]{display:none}
 :root[data-host=world] .game-bar{position:relative;z-index:20;flex:none;display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;background:#0E0F12;border-bottom:1px solid rgba(255,255,255,.07)}
 :root[data-host=world] .shift-meta{display:flex;align-items:baseline;gap:7px;min-width:0;flex:1}
@@ -242,7 +242,7 @@
 
 :root[data-host=world] .booth{flex:1;min-height:0;display:flex;flex-direction:column;gap:0;height:auto;padding:0;background:#17100B url(assets/world/desk.webp) center top/cover no-repeat}
 :root[data-host=world] .window{flex:none;padding:0;border-radius:0;background:none;box-shadow:0 10px 22px rgba(0,0,0,.45);position:relative;z-index:2}
-:root[data-host=world] .frame{--guest-y:20%;position:relative;height:clamp(212px,33svh,420px);border-radius:0;overflow:hidden;background:var(--w-s1);isolation:isolate}
+:root[data-host=world] .frame{--guest-y:20%;position:relative;height:clamp(212px,33vh,420px);height:clamp(212px,33svh,420px);border-radius:0;overflow:hidden;background:var(--w-s1);isolation:isolate}
 :root[data-host=world] .w-booth{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
 /* 손님: 창 전체를 채우는 사진(얼굴은 위쪽). 표정은 같은 자리의 둘째 사진(.w-mood)이 겹친다 */
 :root[data-host=world] .guest{position:absolute;inset:0;left:0;bottom:0;z-index:1;height:auto;margin:0;transform:none;transition:none}
@@ -407,7 +407,7 @@
 :root[data-host=world] .choose strong{display:block;font:700 15px/1.35 var(--w-sans);color:#fff}
 
 /* 판정 판: 얇게 — 자막이 대답을, 형광펜이 근거를 맡으니 여기는 「왜?」와 단추만 */
-:root[data-host=world] .feedback{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:max(236px,34svh);overflow:auto;overscroll-behavior:contain;display:grid;gap:7px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:#0E0F12;color:var(--w-ink);box-shadow:0 -14px 30px rgba(0,0,0,.5);animation:none}
+:root[data-host=world] .feedback{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:max(236px,34vh);max-height:max(236px,34svh);overflow:auto;overscroll-behavior:contain;display:grid;gap:7px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:#0E0F12;color:var(--w-ink);box-shadow:0 -14px 30px rgba(0,0,0,.5);animation:none}
 :root[data-host=world] .feedback.miss{background:#0E0F12}
 :root[data-host=world] .fb-head{display:flex;gap:9px;align-items:baseline}
 :root[data-host=world] .fb-head>div{display:flex;flex-direction:row-reverse;gap:8px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end}
@@ -456,7 +456,7 @@
 :root[data-host=world] .coach-actions .text-link{font-size:13.5px;color:var(--w-ink-3)}
 
 /* ── 결과: 부스 창 포스터 위 큰 글 → 오늘의 도장 판(손님 얼굴 + 잉크) → 오늘 읽은 표현 → 근무 기록 · 읽기 기록 · 다음 추천 ── */
-:root[data-host=world] .results{min-height:100svh;background:var(--w-panel);color:var(--w-ink)}
+:root[data-host=world] .results{min-height:100vh;min-height:100svh;background:var(--w-panel);color:var(--w-ink)}
 :root[data-host=world] .results>.topbar{display:none}
 :root[data-host=world] .res-hero{position:relative;isolation:isolate;display:block;min-height:0;padding:max(24px,env(safe-area-inset-top)) 20px 18px;background:var(--w-s1);overflow:hidden}
 :root[data-host=world] .res-hero::before{content:'';position:absolute;inset:0;z-index:-2;background:url(assets/world/booth.webp) 50% 40%/cover no-repeat}
@@ -515,7 +515,7 @@
 
 /* ── 큰 화면(가로 PC 틀 · 태블릿 가로)과 가로로 든 휴대폰: 창 왼쪽 · 책상과 도장 오른쪽 ── */
 @media (min-width:960px),(orientation:landscape) and (max-height:560px){
-  :root[data-host=world] .w-hero{height:min(64svh,620px)}
+  :root[data-host=world] .w-hero{height:min(64vh,620px);height:min(64svh,620px)}
   :root[data-host=world] .w-hero>img{height:100%;object-position:50% 40%}
   :root[data-host=world] .hero-copy{max-width:760px;margin:-40px auto 0}
   :root[data-host=world] .plan{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);max-width:1100px;margin:28px auto 0;padding:0 32px;align-items:start}
@@ -556,11 +556,11 @@
   :root[data-host=world] .hint-btn{width:44px;height:44px}
   :root[data-host=world] .bubble p{font-size:17px}
   :root[data-host=world] .w-word{font-size:clamp(88px,18vw,150px)}
-  :root[data-host=world] .feedback{width:55vw;max-height:80svh}
+  :root[data-host=world] .feedback{width:55vw;max-height:80vh;max-height:80svh}
   :root[data-host=world] #briefing{place-items:center end}
 }
 @media (max-height:700px) and (max-width:959px) and (orientation:portrait){
-  :root[data-host=world] .frame{height:clamp(176px,29svh,210px)}
+  :root[data-host=world] .frame{height:clamp(176px,29vh,210px);height:clamp(176px,29svh,210px)}
   :root[data-host=world] .bubble p{font-size:16.5px}
   :root[data-host=world] .stamp-btn{min-height:54px}
   :root[data-host=world] .w-pad-stamp{width:40px;height:40px}

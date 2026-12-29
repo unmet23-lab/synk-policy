@@ -141,14 +141,15 @@
 }
 
 /* ── 입구: 태오가 라켓을 건네는 사진 · 큰 제목 「말 랠리」(공이 두 낱말 사이를 오간다) → 한 줄 · 흰 알약 ── */
-:root[data-host=world] .lobby{position:relative;min-height:100svh;padding:0 0 28px;background:var(--w-panel)}
+:root[data-host=world] .lobby{position:relative;min-height:100vh;min-height:100svh;padding:0 0 28px;background:var(--w-panel)}
 :root[data-host=world] .lobby>.topbar{position:absolute;z-index:6;top:max(14px,env(safe-area-inset-top));right:14px;left:auto;padding:0;gap:0;background:none}
 :root[data-host=world] .lobby>.topbar>.kicker{display:none}
 :root[data-host=world] .sound-toggle{width:44px;height:44px;margin:0;border-radius:50%;background:var(--w-glass-dark);box-shadow:var(--w-glass-edge);-webkit-backdrop-filter:var(--w-blur);backdrop-filter:var(--w-blur);transition:background var(--e-fast)}
 :root[data-host=world] .sound-toggle::before{width:20px;height:20px;background:var(--w-ink)}
 :root[data-host=world] .sound-toggle[aria-pressed=false]::before{opacity:.4}
-:root[data-host=world] .lobby>.hero{--hero-h:clamp(420px,calc(100svh - 236px),680px);position:relative;isolation:isolate;container-type:size;display:block;
+:root[data-host=world] .lobby>.hero{--hero-h:clamp(420px,calc(100vh - 236px),680px);position:relative;isolation:isolate;container-type:size;display:block;
   height:var(--hero-h);min-height:0;margin:0;padding:0;overflow:hidden;background:var(--w-s1);color:var(--w-ink)}
+@supports (height:1svh){:root[data-host=world] .lobby>.hero{--hero-h:clamp(420px,calc(100svh - 236px),680px)}}
 :root[data-host=world] .w-art{--aw:max(100cqw,75cqh);position:absolute;left:50%;top:0;width:var(--aw);aspect-ratio:3/4;transform:translateX(-50%)}
 :root[data-host=world] .w-art>img{position:absolute;inset:0;display:block;width:100%;height:100%}
 :root[data-host=world] .w-art .w-photo{z-index:0}
@@ -318,7 +319,7 @@
 @media (max-height:500px) and (min-width:560px){:root[data-host=world] .explain{max-width:720px;gap:3px 14px;padding:10px 14px 11px}:root[data-host=world] .explain #btn-next{margin-top:0;min-height:50px}}
 
 /* ── 결과: 태오가 손바닥을 내미는 포스터 · 큰 숫자 · 주고받기 점 ── */
-:root[data-host=world] .results{position:relative;min-height:100svh;padding:0 0 28px;background:var(--w-panel)}
+:root[data-host=world] .results{position:relative;min-height:100vh;min-height:100svh;padding:0 0 28px;background:var(--w-panel)}
 :root[data-host=world] .res-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);align-items:end;min-height:min(70svh,600px);margin:0;padding:96px 20px 20px;overflow:hidden;background:var(--w-s1);color:var(--w-ink);cursor:default}
 :root[data-host=world] .res-hero::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--w-art-result) 50% 12%/cover no-repeat;transform-origin:50% 30%}
 :root[data-host=world] .res-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,7,9,.3) 0,rgba(6,7,9,0) 16%,rgba(6,7,9,0) 42%,rgba(6,7,9,.78) 76%,var(--w-panel) 98%)}
@@ -392,8 +393,9 @@
 @media (min-width:760px) and (min-height:501px) and (orientation:landscape){
   :root[data-host=world] .lobby,:root[data-host=world] .results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);align-items:start;column-gap:28px;padding:16px 20px 32px}
   :root[data-host=world] .lobby>.topbar{top:30px;right:auto;left:min(calc(50% - 76px),calc(100% - 76px))}
-  :root[data-host=world] .lobby>.hero{--hero-h:calc(100svh - 32px);grid-column:1;grid-row:1 / span 3;position:sticky;top:16px;border-radius:var(--w-r-lg)}
-  :root[data-host=world] .res-hero{grid-column:1;grid-row:1 / span 3;position:sticky;top:16px;min-height:calc(100svh - 32px);border-radius:var(--w-r-lg);padding:88px 28px 28px}
+  :root[data-host=world] .lobby>.hero{--hero-h:calc(100vh - 32px);grid-column:1;grid-row:1 / span 3;position:sticky;top:16px;border-radius:var(--w-r-lg)}
+  @supports (height:1svh){:root[data-host=world] .lobby>.hero{--hero-h:calc(100svh - 32px)}}
+  :root[data-host=world] .res-hero{grid-column:1;grid-row:1 / span 3;position:sticky;top:16px;min-height:calc(100vh - 32px);min-height:calc(100svh - 32px);border-radius:var(--w-r-lg);padding:88px 28px 28px}
   :root[data-host=world] .lobby>.plan,:root[data-host=world] .lobby>.lobby-foot,:root[data-host=world] .results>:is(.res-grid,.w-room-bar){grid-column:2}
   :root[data-host=world] .plan{grid-template-columns:minmax(0,1fr);padding:0;align-self:center}
   :root[data-host=world] .start-card{padding:min(14vh,120px) 0 6px}

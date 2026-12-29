@@ -329,7 +329,9 @@ html[data-platform-portal-boot="true"] .sid:not([data-platform-context]):not(:ha
   position:absolute;
   left:50%;
   top:50%;
+  width:clamp(136px,min(64vw,51vh),448px);
   width:clamp(136px,min(64vw,51svh),448px);
+  height:clamp(136px,min(64vw,51vh),448px);
   height:clamp(136px,min(64vw,51svh),448px);
   transform:translate(-50%,-50%);
   border-radius:50%;

@@ -721,7 +721,7 @@ document.addEventListener('click', (event) => {
   if (line) void voice.speak([line], { manual: true });
 });
 window.addEventListener('keydown', (e) => {
-  if ($('#game').hidden || e.key !== 'Escape' || $('#pause-dialog').open || $('#journal-dialog').open) return;
+  if (e.defaultPrevented || e.repeat || $('#game').hidden || e.key !== 'Escape' || $('#pause-dialog').open || $('#journal-dialog').open) return;
   e.preventDefault();
   if (game.held && !busy) cancelHeld(); else pause();
 });

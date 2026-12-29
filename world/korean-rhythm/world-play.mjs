@@ -261,6 +261,8 @@ export function createWorldPlay({ music, stage, state, tracks, sound }) {
         $$('.w-s', h1).forEach((el, i) => el.style.setProperty('--i', String(i)));   // 박자 차례(인라인 style 속성은 WORLD CSP가 막아 JS로 쓴다)
         art.append(photo, h1, mic);
         hero.prepend(art);
+        hero.classList.add('w-has-art');
+        $('#lobby')?.classList.add('w-has-art');
       }
       $('#results .res-hero .r-label')?.insertAdjacentHTML('afterend', '<ol class="w-dots" id="w-dots" aria-hidden="true"></ol>');
       $('#results .res-hero > div')?.insertAdjacentHTML('beforeend', '<p class="w-stamp" id="w-stamp" aria-hidden="true" hidden>전부 잘 들었어요</p>');

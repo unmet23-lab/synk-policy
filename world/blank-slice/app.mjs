@@ -735,7 +735,7 @@ $('#reset-learning').onclick = () => {
 };
 document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || $('#game').hidden || $('#pause-dialog').open || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === 'Escape') { e.preventDefault(); pause(true); return; }
+  if (e.key === 'Escape') { if (e.repeat) return; e.preventDefault(); pause(true); return; }
   if (!$('#explain').hidden) { if ((e.key === 'Enter' || e.key === ' ') && !document.activeElement?.closest?.('button,a')) { e.preventDefault(); $('#btn-next').click(); } return; }
   const n = Number(/^(?:Digit|Numpad)([1-4])$/.exec(e.code)?.[1] ?? (/^[1-4]$/.test(e.key) ? e.key : NaN));
   if (!$('#answer-check').hidden) { if (n >= 1 && n <= 4 && !e.repeat) { e.preventDefault(); $('#check-options').children[n - 1]?.click(); } return; }

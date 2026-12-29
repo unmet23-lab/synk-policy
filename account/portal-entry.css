@@ -107,7 +107,9 @@
   position: absolute;
   left: 50%;
   top: 50%;
+  width: clamp(136px, min(64vw, 51vh), 448px);
   width: clamp(136px, min(64vw, 51svh), 448px);
+  height: clamp(136px, min(64vw, 51vh), 448px);
   height: clamp(136px, min(64vw, 51svh), 448px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -150,9 +152,11 @@
 }
 
 #portal-entry .circle-portal {
-  --orb-size: clamp(136px, min(64vw, 51svh), 448px);
+  --orb-size: clamp(136px, min(64vw, 51vh), 448px);
   position: relative;
+  width: min(var(--orb-size), calc(100vw - 24px), calc(100vh - 24px));
   width: min(var(--orb-size), calc(100vw - 24px), calc(100svh - 24px));
+  height: min(var(--orb-size), calc(100vw - 24px), calc(100vh - 24px));
   height: min(var(--orb-size), calc(100vw - 24px), calc(100svh - 24px));
   aspect-ratio: 1 / 1;
   border-radius: 50%;
@@ -161,6 +165,11 @@
   background: transparent;
   appearance: none;
   -webkit-appearance: none;
+}
+@supports (height: 1svh) {
+  #portal-entry .circle-portal {
+    --orb-size: clamp(136px, min(64vw, 51svh), 448px);
+  }
 }
 
 #portal-entry .circle-portal:disabled,

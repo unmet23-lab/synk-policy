@@ -29,6 +29,7 @@
   apply(current);
   if (dark && dark.addEventListener) dark.addEventListener('change', () => apply(current));
   const choose = value => { if (!CHOICES.includes(value)) return; current = value; save(current); apply(current); };
+  window.synkPlatformTheme = { reset() { try { localStorage.removeItem(KEY); } catch {} current = 'day'; apply('day'); } };
   function wire() {
     apply(current);
     const button = document.getElementById('theme-toggle');

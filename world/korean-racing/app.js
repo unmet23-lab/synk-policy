@@ -1180,9 +1180,9 @@ for (const direction of ['left', 'right']) {
 document.querySelector('[data-reload]').addEventListener('click', () => location.reload());
 window.addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
-  if (document.querySelector('dialog[open]')) return;   // 멈춤·코스 창이 열려 있으면 창이 키를 맡는다
+  if (e.defaultPrevented || document.querySelector('dialog[open]')) return;   // 멈춤·코스 창이 열려 있으면 창이 키를 맡는다
   // 기본 동작을 막는다: 막지 않으면 같은 Esc가 방금 연 멈춤 창을 바로 닫아(cancel) 이어 달린다.
-  if (e.code === 'Escape') { e.preventDefault(); if (garageOpen) garageUI.close(); else if (round.running) pause(); return; }
+  if (e.code === 'Escape') { if (e.repeat) return; e.preventDefault(); if (garageOpen) garageUI.close(); else if (round.running) pause(); return; }
   if (['ArrowUp', 'KeyW'].includes(e.code) && round.running && !round.paused) { e.preventDefault(); if (!e.repeat) chooseCurrentLane(); return; }
   const direction = ['ArrowLeft', 'KeyA'].includes(e.code) ? 'left' : ['ArrowRight', 'KeyD'].includes(e.code) ? 'right' : null;
   if (direction && round.running && !round.paused) { e.preventDefault(); if (round.gate?.announced) round.questionChosen = true; round.laneAim = null; round.auto = false; $('demo-indicator').hidden = true; round.inputs[direction] = true; }

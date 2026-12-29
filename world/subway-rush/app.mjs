@@ -60,7 +60,7 @@ const hud = createHud({ route: $('hud-route'), clock: $('hud-clock'), status: $(
 // 옛 index.html(캐시 10분)이 새 app.mjs를 부르면 #pick이 없다 — 그때는 판 자리를 만들어 붙인다(검수: root null로 모듈이 죽어 입구도 안 떴다)
 // 그때는 옛 style.css(판 규칙 없음)도 캐시에 있기 쉬워 판이 안 보이므로, 새 주소로 style.css를 한 번 더 붙인다(새 style.css는 옛 index.html과도 맞는다)
 const pickRoot = $('pick') || (() => {
-  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `style.css?v=34cea10197c8${Date.now()}` }));
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `style.css?v=5e2ce2670b8c${Date.now()}` }));
   return $('stage').appendChild(Object.assign(document.createElement('section'), { id: 'pick', className: 'pick', hidden: true }));
 })();
 const panel = createPickPanel({ root: pickRoot });
@@ -161,14 +161,16 @@ async function curtain(on) { const c = $('curtain'); if (on) { $('door-no').text
 
 // ── 고르기 ──
 let chooseResolve = null, hintShown = false;
-function pick(i) { const r = chooseResolve; if (!r) return; chooseResolve = null; r(i); }
+function pick(i) { if (paused || $('pause-dialog').open || $('voice-dialog').open) return; const r = chooseResolve; if (!r) return; chooseResolve = null; r(i); }
 $('zones').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(Number(b.dataset.i)); });
 let touchX = null;
 $('zones').addEventListener('pointerdown', (e) => { touchX = e.clientX; const b = e.target.closest('button'); if (b) panel.press(Number(b.dataset.i), true); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('zones').addEventListener(ev, () => { for (let i = 0; i < 3; i++) panel.press(i, false); });
 window.addEventListener('pointerup', (e) => { if (touchX === null || !chooseResolve) { touchX = null; return; } const dx = e.clientX - touchX; touchX = null; if (Math.abs(dx) > 44) { e.preventDefault(); pick(dx < 0 ? 0 : 2); } });
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!$('board').hidden && !$('voice-dialog').open) togglePause(); return; }
+  if (e.defaultPrevented) return;
+  if (e.key === 'Escape') { if (!$('board').hidden && !$('voice-dialog').open) { e.preventDefault(); if (!e.repeat) togglePause(); } return; }
+  if (paused || $('pause-dialog').open || $('voice-dialog').open) return;
   const i = { ArrowLeft: 0, a: 0, ArrowUp: 1, w: 1, ArrowRight: 2, d: 2, 1: 0, 2: 1, 3: 2 }[e.key]; if (i !== undefined) pick(i);
 });
 /** 고를 차례의 사진 가라앉힘(0~1): 셰이더 uFocus. */
@@ -657,6 +659,7 @@ function togglePause(force) {
   if (on) { sound.suspend(); if (!dlg.open) dlg.showModal(); } else { dlg.close(); sound.resume(); }
 }
 $('key-pause').addEventListener('click', () => togglePause(true));
+$('pause-dialog').addEventListener('close', () => { if (!$('pause-dialog').open) togglePause(false); });
 $('btn-resume').addEventListener('click', () => togglePause(false));
 $('btn-quit').addEventListener('click', () => { togglePause(false); location.reload(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !$('board').hidden && !AUTO) togglePause(true); });

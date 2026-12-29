@@ -131,6 +131,11 @@ const VISA_RE = /(D-\d)/;
 function nobrVisa(text) {
   return String(text).split(VISA_RE).filter((x) => x !== '').map((part) => (VISA_RE.test(part) ? el('span', { class: 'nobr', text: part }) : part));
 }
+const RATE_TOKEN_RE = /(₩[\d,.]+|\d+(?:\.\d+)?₮)/;
+/** 환율 안내 속 통화 표기(2.72₮, ₩1,000)가 소수점이나 통화 기호에서 줄바꿈되지 않게 묶는다. */
+function nobrRates(text) {
+  return String(text).split(RATE_TOKEN_RE).filter((x) => x !== '').map((part) => (RATE_TOKEN_RE.test(part) ? el('span', { class: 'nobr', text: part }) : part));
+}
 /** 바깥 링크. 끝의 ↗는 마지막 낱말과 묶어 혼자 다음 줄로 떨어지지 않게 한다. */
 function extLink(href, text, attrs = {}) {
   const i = text.lastIndexOf(' ');
@@ -517,7 +522,7 @@ function extrasBlock() {
           onClick: () => { resetCopy(); setState(currencyPatch(state, c.id)); }
         })), { label: L('fxCurrency'), key: 'cur' }),
         el('label', { class: 'label', for: 'fx', text: L('fxInput') }), el('div', { class: 'field' }, rate), rateErr,
-        el('p', { class: 'hint', text: L('fxHint') }))));
+        el('p', { class: 'hint' }, nobrRates(L('fxHint'))))));
   details.addEventListener('toggle', () => { extrasOpen = details.open; });
   return details;
 }

@@ -785,7 +785,7 @@ function syncSound() {
   const v = $('#voice-toggle'); v.setAttribute('aria-pressed', String(sound.isVoiceOn())); v.textContent = sound.isVoiceOn() ? '목소리 켜짐' : '목소리 꺼짐';
 }
 document.addEventListener('keydown', (e) => {
-  if ($('#game').hidden || $('#pause-dialog').open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.defaultPrevented || $('#game').hidden || $('#pause-dialog').open || e.altKey || e.ctrlKey || e.metaKey) return;
   // 초점이 단추·링크에 있으면 Enter·Space는 그 단추의 기본 동작에 맡긴다(연수 건너뛰기·다시 듣기·멈춤 등)
   if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.closest('button, a[href], input, textarea, select, [role="button"]')) return;
   // 연수 안내가 떠 있고 '다음'으로 넘기는 단계면 Enter가 '다음'이다
@@ -804,7 +804,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') { e.preventDefault(); decide('pass', e); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); startChoosing(e); }
   else if (e.code === 'KeyH' || e.key.toLowerCase() === 'h') { e.preventDefault(); useHint(e); }
-  else if (e.key === 'Escape') { e.preventDefault(); openPause(); }
+  else if (e.key === 'Escape') { if (e.repeat) return; e.preventDefault(); openPause(); }
 });
 let cushionTimer = 0;
 window.addEventListener('resize', () => {
