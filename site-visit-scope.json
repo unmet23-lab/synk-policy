@@ -46,7 +46,6 @@
     "/shift/solio/quotes/",
     "/shift/solio/business-plan/",
     "/shift/solio/grants/",
-    "/shift/ai-homework/",
     "/shift/motif/",
     "/en/entertainment/",
     "/en/shift/",
@@ -207,7 +206,8 @@
     "/en/classroom/",
     "/entertainment/academy/",
     "/en/entertainment/academy/",
-    "/ai/owners/first/"
+    "/ai/owners/first/",
+    "/shift/ai-homework/"
   ],
   "retiredMeasured": [
     {
@@ -265,6 +265,10 @@
     {
       "path": "/ai/owners/first/",
       "until": "2026-12-29T09:00:00.000Z"
+    },
+    {
+      "path": "/shift/ai-homework/",
+      "until": "2026-12-29T15:00:00.000Z"
     }
   ]
 }

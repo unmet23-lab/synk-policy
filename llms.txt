@@ -4,12 +4,12 @@
 
 지금 이용할 수 있는 서비스와 2027년 2월 정식 출시 예정 항목을 모든 페이지에 구분해 표시합니다. 측정하지 않은 효과나 입학, 비자, 취업, 매출 성과는 보장하지 않습니다. 홈페이지의 질문창은 공개한 안내 안에서 답을 찾아 보여 주며, 문의 접수나 결제, 계약 확정, 입학, 비자, 취업, 광고 성과 보장을 하지 않습니다.
 
-## 60초 맞춤 진단
+## 무엇부터 할까요
 
-회원가입 없이 네 가지 질문에 답하면 지금 사업에 가장 맞는 실행 경로(배우기, 직접 하기, 맡기기)와 바로 쓸 수 있는 실물 준비서 1장을 60초 안에 받습니다. 원하면 일회용 코드로 다음 화면에 조건을 그대로 이어받을 수 있습니다.
+짧은 문장의 빈칸을 바꾸면 PULSE, 솔리오, SHIFT Academy 중 무엇이 먼저인지와 바로 쓸 준비 글 한 장이 적힙니다. 로그인은 없고 적은 것은 어디에도 보내지 않습니다.
 
-- [60초 맞춤 진단 (한국어)](https://synk.im/diagnosis/)
-- [60s Diagnosis (English)](https://synk.im/en/diagnosis/)
+- [무엇부터 할까요 (한국어)](https://synk.im/diagnosis/)
+- [Where to start (English)](https://synk.im/en/diagnosis/)
 
 ## 두 줄기 사업 구조
 
@@ -25,13 +25,13 @@
 - **02 PULSE** 기업 광고와 브랜딩 캠페인, 버추얼 모델 섭외, 고객사 전용 마스코트 제작을 맡습니다.
   - 넷플릭스, tvN 출연 및 페이스북 1,000만 회 웹드라마 주연 이력을 가진 대표 양유호가 시선, 표정, 제품 연출을 직접 디렉팅하며 실제 상담과 의뢰, 재의뢰로 이어지는 고객 캠페인을 제작합니다.
   - 브랜드 맞춤 전속 모델과 고객사 전용 3D 마스코트 제작 시 브랜드 전용 모델 학습 파일, 캐릭터 시트, 활용 가이드북과 10가지 실전 특전을 고객 자산으로 인도합니다.
-  - 가격은 제품 광고 사진 5장 9만 9천 원, 15초 세로형 광고 29만 원, 30초 광고와 편집본 59만 원, 60초 브랜드 필름이나 짧은 편집본 없는 30초 시리즈 3편 129만 원이고, 기업 홍보영상과 캠페인은 250만 원부터 상담해 정합니다. 60초 광고 견적 무료 진단을 제공합니다.
+  - 가격은 제품 광고 사진 5장 9만 9천 원, 15초 세로형 광고 29만 원, 30초 광고와 편집본 59만 원, 60초 브랜드 필름이나 짧은 편집본 없는 30초 시리즈 3편 129만 원이고, 기업 홍보영상과 캠페인은 250만 원부터 상담해 정합니다. 광고를 직접 만지며 값을 보는 견적 화면이 있습니다.
   - 제품과 로고와 패키지 글자는 AI가 다시 그리지 않고 고객 원본 파일을 그대로 배치하며, PULSE 전용 방에서 모델, 글 콘티, 완성 화질 장면 이미지를 단계마다 먼저 승인받고 영상을 제작합니다.
   - 광고 스튜디오 PULSE 및 캠페인 안내 https://synk.im/studio/ , https://synk.im/en/studio/ , https://synk.im/entertainment/marketing/ , English https://synk.im/en/entertainment/marketing/
   - 한영 캐스팅북 https://synk.im/pulse/casting/ , https://synk.im/en/pulse/casting/
   - 브랜드 전속 1장 제안서 https://synk.im/pulse/casting/proposal/ , https://synk.im/en/pulse/casting/proposal/
-  - 무료 60초 광고 견적 진단 https://synk.im/studio/fit/
-  - 무료 60초 통합 맞춤 진단 https://synk.im/diagnosis/ , English https://synk.im/en/diagnosis/
+  - 광고를 직접 만지며 보는 견적 https://synk.im/studio/fit/ , English https://synk.im/en/studio/fit/
+  - 무엇부터 할까요 https://synk.im/diagnosis/ , English https://synk.im/en/diagnosis/
 - **03 LIFE** 외국인의 한국 유학과 어학 준비, 취업과 정착을 맡으며 입국 전 체험과 준비가 한국에서의 안전한 정착으로 이어지도록 돕습니다.
   - 어학 준비 과정으로 한글 첫 글자부터 배우는 앱 SYNK HANGUL 365(2027년 2월 첫 3주 한글 과정부터 출시 목표), TOPIK 3급부터 4급까지 이어지는 드라마 회화 앱 SYNK LEVEL(지금 웹 미리보기 이용 가능, 정식 앱 2027년 2월 출시 예정, 사전예약 https://synk.im/reserve/), 로그인 없는 하루 세 문제 관용구(https://synk.im/korean/idioms/), TOPIK 모의시험(https://synk.im/korean/topik-mock/)을 운영합니다.
   - 한글 첫 글자부터 배우는 SYNK HANGUL 365(2027년 2월 첫 3주 한글 과정 출시 목표), TOPIK 3급과 4급 공부로 이어지며 생활 한국어와 TOPIK I, II 듣기, 읽기, 쓰기 첨삭을 제공하는 SYNK LEVEL(지금 웹 미리보기 이용), 로그인 없이 한국어 소리를 듣고 따라 말하며 3일 복습과 결과 카드 저장까지 지원하는 오늘의 관용구 세 문제(지금 이용)를 함께 제공합니다.
@@ -89,9 +89,9 @@ Windows 64비트와 Mac(Apple Silicon, Intel, macOS 13 이상)용 Preview 0.6.56
 
 ## 무료 웹 체험과 도구
 
-- 60초 맞춤 진단: https://synk.im/diagnosis/ , English: https://synk.im/en/diagnosis/
-- 60초 광고 견적 진단: https://synk.im/studio/fit/
-- 내 업무 3분 웹 체험: https://synk.im/shift/ai-one-task/
+- 무엇부터 할까요: https://synk.im/diagnosis/ , English: https://synk.im/en/diagnosis/
+- 광고를 직접 만지며 보는 견적: https://synk.im/studio/fit/ , English: https://synk.im/en/studio/fit/
+- 가게의 하루(가게, 직장, 학교 일을 종이 한 장으로 끝내는 무료 화면): https://synk.im/shift/ai-one-task/
 - 60초 유학 자격과 첫해 비용 확인: https://synk.im/study-abroad/check/
 - 하루 세 문제 한국어 관용구(음성과 말하기 비교): https://synk.im/korean/idioms/
 - 한국어 관용구 88개의 영어 뜻, 글자 그대로의 뜻, 예문과 한국어 음성, 표준국어대사전 뜻(English): https://synk.im/en/korean/idioms/w/
@@ -119,7 +119,7 @@ Windows 64비트와 Mac(Apple Silicon, Intel, macOS 13 이상)용 Preview 0.6.56
 ## 주요 페이지 색인
 
 - 홈: https://synk.im/ | English: https://synk.im/en/ | Монгол: https://synk.im/reserve/?lang=mn
-- 60초 맞춤 진단: https://synk.im/diagnosis/ | English: https://synk.im/en/diagnosis/
+- 무엇부터 할까요: https://synk.im/diagnosis/ | English: https://synk.im/en/diagnosis/
 - SYNK 엔터테인먼트: https://synk.im/entertainment/ | English: https://synk.im/en/entertainment/
 - 엔터테인먼트 세 부서 상세(STUDIOS, LIFE, PULSE English) https://synk.im/en/entertainment/artist/ , https://synk.im/en/entertainment/contents/ , https://synk.im/en/entertainment/life/ , https://synk.im/en/entertainment/marketing/
 - SYNK SHIFT: https://synk.im/shift/ | English: https://synk.im/en/shift/
@@ -140,7 +140,7 @@ Windows 64비트와 Mac(Apple Silicon, Intel, macOS 13 이상)용 Preview 0.6.56
 
 SYNK operates two divisions with three departments each under one company. SYNK Entertainment runs STUDIOS, PULSE, and LIFE, and SYNK SHIFT runs PRODUCTS, LABS, and ACADEMY.
 
-- **60-Second Diagnosis** (https://synk.im/en/diagnosis/ , Korean https://synk.im/diagnosis/) Answer four questions without signing in to find whether to learn with ACADEMY, run work yourself with SOLIO, or delegate campaigns to PULSE, and receive a one-page action brief with a shareable result card.
+- **Where to start** (https://synk.im/en/diagnosis/ , Korean https://synk.im/diagnosis/) Change words in a short sentence to see if hiring PULSE, using SOLIO yourself, or learning at SHIFT Academy comes first, with a prep note ready to use. No login is needed, and nothing you write is sent anywhere.
 - **SYNK Entertainment** (https://synk.im/en/entertainment/)
   - **STUDIOS** (https://synk.im/en/entertainment/artist/ , https://synk.im/en/entertainment/contents/) Artist and content planning, original characters and series, and official channel operations. Roster includes 2 virtual idol groups with 8 members (RIVET and NOCTIN), 2 exclusive solo models (Noah, Siwoo), and 6 original characters (Mongle, Solio, Noya, Yuzu, Bito, Moru). Produces daily multilingual Korean short-form stories, virtual idol debut teasers and series, SYNK LEVEL speaking scenes, and live streams with in-house original audio and visuals without third-party tracks or clips and with transparent AI disclosure. SYNK channels feature only in-house artists and original characters while client-owned mascots remain separate client assets.
   - **PULSE** (https://synk.im/en/studio/ , https://synk.im/en/pulse/casting/ , https://synk.im/en/pulse/casting/proposal/ , https://synk.im/en/entertainment/marketing/) Corporate advertising and branding campaigns, model casting, and bespoke client mascots directed by founder Yuho Yang. Bespoke brand models and 3D mascots are delivered as client assets with trained LoRA model files, character sheets, guidebooks, and 10 commercial perks. Includes a 60-second ad quote check (https://synk.im/studio/fit/), original product and logo files preserved without redrawing, full-resolution scene image approval before video production, and set prices of KRW 99,000 for 5 product photos, KRW 290,000 for a 15s vertical ad, KRW 590,000 for a 30s ad with edits, and KRW 1,290,000 for a 60s brand film or a series of three 30s films (shorter edits not included). Corporate films start at KRW 2,500,000.

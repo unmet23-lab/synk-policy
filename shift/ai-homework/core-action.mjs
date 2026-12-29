@@ -32,7 +32,7 @@ const groupOf = (action) => GROUPS.find((g) => g.includes(action)) || [action];
 const onSite = (href) => { try { return /(^|\.)synk\.im$/.test(new URL(href).hostname); } catch { return false; } };
 
 /** 행동 하나를 보내 본다. 'sent' 보냄, 'skip' 세지 않는 자리(모르는 행동, synk.im 밖, 다른 쪽, 허락 없음), 'prerender' 브라우저가 미리 그리는 중, 'retry' 연결이 없어 못 보냄 */
-export async function tryHomeworkAction(action, { load = () => import(VISIT_ASSET), fetch: post = globalThis.fetch, win = globalThis.window, doc = globalThis.document, href = globalThis.location?.href } = {}) {
+export async function tryHomeworkAction(action, { load = () => import(VISIT_ASSET), fetch: post = globalThis.fetch, win = globalThis.window, doc = globalThis.document, href = globalThis.location?.href, page = HOMEWORK_PAGE } = {}) {
   if (!HOMEWORK_ACTIONS.includes(action) || !onSite(href)) return 'skip';
   let visit;
   try {
@@ -40,12 +40,12 @@ export async function tryHomeworkAction(action, { load = () => import(VISIT_ASSE
     visit = await load();
   } catch { return 'retry'; }
   let counted = false;
-  try { counted = visit.pageOf(href) === HOMEWORK_PAGE && Boolean(visit.counting(win, doc)); } catch { counted = false; }
+  try { counted = visit.pageOf(href) === page && Boolean(visit.counting(win, doc)); } catch { counted = false; }
   if (!counted) return 'skip';
   try {
     await post(visit.FORM.action, {
       method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
-      body: new URLSearchParams({ [visit.FORM.record]: JSON.stringify({ 판: 'action-v1', 쪽: HOMEWORK_PAGE, 행동: action }) }),
+      body: new URLSearchParams({ [visit.FORM.record]: JSON.stringify({ 판: 'action-v1', 쪽: page, 행동: action }) }),
     });
     return 'sent';
   } catch { return 'retry'; }

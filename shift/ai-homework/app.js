@@ -2,7 +2,7 @@
 // 계산과 저장은 core.mjs, 화면 글은 data.mjs(카본 작성), 행동 보내기는 core-action.mjs가 맡는다.
 // 손님이 적은 일 이름, 시간, 돈, 고른 길은 이 기기에만 둔다. 서버로는 방문과 행동 이름 일곱만 나간다.
 import * as C from './core.mjs?v=b30d235e3e8d';
-import { makeOnce } from './core-action.mjs?v=d5e7cfc6d3cd';
+import { makeOnce } from './core-action.mjs?v=ca819f6a0807';
 import { COPY } from './data.mjs?v=91ffd7069e1a';
 
 const doc = document;

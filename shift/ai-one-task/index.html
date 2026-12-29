@@ -2,37 +2,45 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>오늘 할 일 1가지, AI로 시간 단축하기 | SYNK 아카데미</title>
-<meta name="description" content="오늘 할 일 1개를 골라 빈칸만 채우면 3분 안에 AI 프롬프트가 완성됩니다. 로그인 없이 단축된 업무 시간도 바로 측정할 수 있습니다.">
-<meta property="og:title" content="오늘 할 일 1가지, AI로 시간 단축하기 | SYNK 아카데미">
-<meta property="og:description" content="빈칸 3개만 채우면 AI 프롬프트가 완성되고 단축된 시간을 바로 확인할 수 있습니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>종이 한 장으로 하루 일을 돕는 가게의 하루 | SYNK</title>
+<meta name="description" content="주문 답장, 홍보 글, 오늘 장부를 적으면 보낼 글과 계산을 바로 내줍니다. 가게와 직장, 학교 일까지 가입 없이 무료로 사용해 보세요.">
+<link rel="canonical" href="https://synk.im/shift/ai-one-task/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="SYNK">
+<meta property="og:title" content="종이 한 장으로 하루 일을 돕는 가게의 하루 | SYNK">
+<meta property="og:description" content="주문 답장, 홍보 글, 오늘 장부를 적으면 보낼 글과 계산을 바로 내줍니다. 가게와 직장, 학교 일까지 가입 없이 무료로 사용해 보세요.">
 <meta property="og:url" content="https://synk.im/shift/ai-one-task/">
-<meta property="og:image" content="https://synk.im/assets/v13/og/ai-one-task.jpg?v=cc1dc5f0ed">
+<meta property="og:image" content="https://synk.im/assets/v13/og/ai-one-task-20261229.jpg?v=4a859b1603a7">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
-<link rel="canonical" href="https://synk.im/shift/ai-one-task/">
-<link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="./assets/suit-one-task.woff2?v=3eaf479e8599" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=b175bd7726ab">
-<script defer src="/assets/me/me.js"></script>
-<script type="module" src="./app.js?v=43ba7f32e095"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-synk-20260919-32.png">
+<link rel="icon" href="/assets/v13/img/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://synk.im/#org","name":"SYNK","url":"https://synk.im/","logo":"https://synk.im/assets/v13/img/synk-master-dark.svg"},{"@type":"WebApplication","@id":"https://synk.im/shift/ai-one-task/#app","name":"가게의 하루","url":"https://synk.im/shift/ai-one-task/","description":"주문 답장, 홍보 글, 오늘 장부를 적으면 보낼 글과 계산을 바로 내줍니다. 가게와 직장, 학교 일까지 가입 없이 무료로 사용해 보세요.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@id":"https://synk.im/#org"}}]}</script>
 <script type="module" src="/assets/v10/visit-count.js?v=37cff7e301e4"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://synk.im/#org","name":"SYNK","url":"https://synk.im/","logo":"https://synk.im/assets/v13/img/synk-master-dark.svg"},{"@type":"WebApplication","@id":"https://synk.im/shift/ai-one-task/#app","name":"오늘 할 일 1가지, AI로 시간 단축하기 | SYNK 아카데미","url":"https://synk.im/shift/ai-one-task/","description":"오늘 할 일 1개를 골라 빈칸만 채우면 3분 안에 AI 프롬프트가 완성됩니다. 로그인 없이 단축된 업무 시간도 바로 측정할 수 있습니다.","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"publisher":{"@id":"https://synk.im/#org"}}]}</script>
+<meta name="theme-color" content="#0a0a0a">
+<link rel="preload" href="/assets/v13/fonts/SUIT.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/shift/ai-one-task/day/app.css?v=59d6395e9c17">
+<script defer src="/assets/me/me.js"></script>
 </head>
 <body>
-<main id="app">
-<!-- 첫 화면을 미리 그려 둔 판이다. 스크립트가 뜨면 앱이 이 자리를 다시 그린다. 앱 첫 화면 글을 바꾸면 이 판도 다시 받는다. -->
-<header class="top"><a class="brand" href="/ai/" aria-label="SYNK ACADEMY"><img src="./assets/brand/synk-master-dark.svg" alt="SYNK" height="20"><span class="brand-sub">ACADEMY</span></a><span class="meta">로그인 없이 3분 체험</span></header><section class="intro"><h1>오늘 할 일 1가지,<br>AI로 시간 단축하기</h1><p class="lead">메모 1줄과 조건만 더해도 AI의 답변이 달라집니다.</p><div class="pair"><figure class="case bad"><figcaption>그냥 질문했을 때</figcaption><p class="ask">회의록 써 줘.</p><p class="got-label">AI 답변</p><p class="got">회의 메모나 녹취록을 보내 줘. 논의 내용, 결정 사항, 할 일로 정리해 줄게.</p></figure><figure class="case good"><figcaption>메모와 조건을 넣었을 때</figcaption><p class="ask">회의록에 넣을 할 일을 한 문장으로 써 줘. 메모에 있는 사실만 써 줘. 메모: 박 대리 견적 3곳 비교, 금요일까지.</p><p class="got-label">AI 답변</p><p class="got">박 대리는 금요일까지 3곳의 견적을 비교한다.</p></figure></div><button type="button" class="primary">내 업무로 시작하기</button><p class="tried">&nbsp;</p><p class="note">입력 내용과 시간 기록은 이 사이트 서버로 전송되지 않으며 이 기기에만 저장됩니다.</p></section>
-<noscript><p class="note">이 페이지는 자바스크립트를 활성화해야 이용할 수 있습니다.</p></noscript>
+<noscript><h1 style="color:#fff;padding:24px">가게의 하루</h1><p style="color:#fff;padding:0 24px">주문 답장, 홍보 글, 오늘 장부를 적으면 보낼 글과 계산을 바로 내줍니다. 가게와 직장, 학교 일까지 가입 없이 무료로 사용해 보세요.</p></noscript>
+<main class="stage" id="stage" hidden>
+  <section class="film" id="film" aria-hidden="true">
+    <picture data-s="morning"><source media="(max-width:767px),(max-width:1100px) and (orientation:portrait)" srcset="/shift/ai-one-task/scene/morning.webp"><img src="/shift/ai-one-task/scene/morning_w.webp" alt=""></picture>
+    <picture data-s="noon"><source media="(max-width:767px),(max-width:1100px) and (orientation:portrait)" srcset="/shift/ai-one-task/scene/noon.webp"><img src="/shift/ai-one-task/scene/noon_w.webp" alt=""></picture>
+    <picture data-s="afternoon"><source media="(max-width:767px),(max-width:1100px) and (orientation:portrait)" srcset="/shift/ai-one-task/scene/afternoon.webp"><img src="/shift/ai-one-task/scene/afternoon_w.webp" alt=""></picture>
+    <picture data-s="closing"><source media="(max-width:767px),(max-width:1100px) and (orientation:portrait)" srcset="/shift/ai-one-task/scene/closing.webp"><img src="/shift/ai-one-task/scene/closing_w.webp" alt=""></picture>
+    <picture data-s="night"><source media="(max-width:767px),(max-width:1100px) and (orientation:portrait)" srcset="/shift/ai-one-task/scene/night.webp"><img src="/shift/ai-one-task/scene/night_w.webp" alt=""></picture>
+  </section>
+  <header class="top"><a class="brand" href="/" aria-label="SYNK 첫 화면"><img class="w" src="/assets/v13/img/synk-master-white.svg" alt=""><img class="k" src="/assets/v13/img/synk-master-dark.svg" alt=""></a><p class="sum" id="sum" aria-live="polite"></p><button type="button" id="every"></button></header>
+  <div class="left"><div class="words" id="words" aria-live="polite"></div><div class="acts" id="acts"><button type="button" class="cta" id="cta"></button></div></div>
+  <section class="paper" id="paper" tabindex="-1" aria-label="종이"><div class="in"></div></section>
+  <section class="day" id="day"><div class="rail"><div class="frames" id="frames"></div><div class="head" id="head" role="slider" tabindex="0" aria-label="하루의 시간" aria-valuemin="0"></div><div class="hours" id="hours"></div></div></section>
+  <div class="clash" id="clash" role="alert" hidden></div>
+  <p class="say" id="say" role="status"></p>
 </main>
-<nav class="site-links" aria-label="SYNK 다른 서비스">
-<a href="/ai/"><span>SYNK 아카데미 AI 실무 교육 및 출강 안내</span></a>
-<a href="/ai/book/"><span>실전 AI 매뉴얼 보기</span></a>
-<a href="/studio/fit/"><span>직접 제작이 막막한 신제품 광고 영상 무료 진단</span></a>
-<a href="/shift/solio/"><span>반복 업무를 매일 대신 처리하는 1인 AI 사무실 앱 솔리오</span></a>
-</nav>
+<dialog class="ask" id="ask"></dialog>
+<script type="module" src="/shift/ai-one-task/day/app.js?v=bb1148fd24e6"></script>
 </body>
 </html>
