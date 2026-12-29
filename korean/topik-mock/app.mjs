@@ -10,10 +10,10 @@ import {
   writingSelfScore, setSelfScore, levelPoints, broadcastPlan, broadcastReady, broadcastStep, notePos, roomTick, recordBook, createSeat, shortcut,
   underlineParts, mmss, serialize, restore, WARN_MS, SECTION_ORDER, STORAGE_KEY,
 } from './exam.mjs?v=47ae5fcf17c8';
-import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs?v=8ccc0f0cee45';
+import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs?v=4626de9be5f6';
 import { chartTree, renderTree } from './chart.mjs?v=b5b682f928ea';
 import { manuscript, marks, sheetRows, checkMockWriting, COLS } from './writing.mjs?v=f66d475fe1cf';
-import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=be164f0773d0';
+import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=49ad8b35dbf4';
 import { createAgain } from './again.mjs?v=43d8e834f871';
 import {
   FULL_MOCK_STATE_V, EMBED_EXAM, isEmbed, headNames, createLink, paperOf, copyBrief, planCopy, freshRun, withResult, withScore, rowOf, leftMs,
