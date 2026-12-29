@@ -10,10 +10,11 @@ import {
   writingSelfScore, setSelfScore, levelPoints, broadcastPlan, broadcastReady, broadcastStep, notePos, roomTick, recordBook, createSeat, shortcut,
   underlineParts, mmss, serialize, restore, WARN_MS, SECTION_ORDER, STORAGE_KEY,
 } from './exam.mjs?v=47ae5fcf17c8';
-import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs?v=9a2c273ffacb';
+import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs?v=8ccc0f0cee45';
 import { chartTree, renderTree } from './chart.mjs?v=b5b682f928ea';
 import { manuscript, marks, sheetRows, checkMockWriting, COLS } from './writing.mjs?v=f66d475fe1cf';
-import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=e040e1a97adb';
+import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=be164f0773d0';
+import { createAgain } from './again.mjs?v=43d8e834f871';
 import {
   FULL_MOCK_STATE_V, EMBED_EXAM, isEmbed, headNames, createLink, paperOf, copyBrief, planCopy, freshRun, withResult, withScore, rowOf, leftMs,
   areaCounts, nextStep, nextAreas, AREAS, fitInsert, capOf, capWriting, hasProgress, readRunCopy, isRun, isRow, START_HOW, BLANK_CAP,
@@ -97,6 +98,9 @@ function h(tag, props, ...kids) {
   return el;
 }
 const num = (value, cls = '') => h('span', { class: `num ${cls}`.trim() }, value);
+/** 이 기기의 SYNK LEVEL에 고친 문장과 틀린 문제를 건넬 저장 칸. 앱 안 모드(me가 없다)와, 다른 앱과 따로 쓰겠다고 하신 분, SYNK LEVEL만 떼어 두신 분은 건네지 않는다. 그 말씀을 읽지 못한 창도 건네지 않는다 */
+const levelBox = () => (me && me.sharing() !== false && me.links(ui.lang)?.find(x => x.app === 'level')?.on !== false ? store : null);
+const again = createAgain({ h, T, lang: () => ui.lang, level: levelBox });
 // 단위 글자(분 · min · мин)는 본문 글꼴로 두고 숫자만 고정폭 글꼴로 쓴다(고정폭 글꼴에는 한글 · 키릴 글자가 없다).
 const numIn = (key, n) => {
   const [before, after = ''] = T(key, { n: '\u0000', count: n }).split('\u0000');
@@ -574,7 +578,10 @@ function pick(item, choice) {
   if (next === ui.state) return;
   ui.state = setFocus(next, item.section, item.number);
   if (!saveNow()) return;
-  if (ui.state.mode === 'practice') me?.did({ act: 'answer', result: choice === item.answer ? 'right' : 'wrong' });
+  if (ui.state.mode === 'practice') {
+    me?.did({ act: 'answer', result: choice === item.answer ? 'right' : 'wrong' });
+    if (choice !== item.answer) again.one(item, choice);
+  }
   say(T('room.marked', { n: item.number, c: choice + 1 }));
   render();
   focusAnswer();
@@ -959,6 +966,9 @@ function markComplete() {
   import('./core-action.mjs').then(module => module.sendCoreAction()).catch(() => {});
   window.dispatchEvent(new CustomEvent('synk:core-action', { detail: { action: CORE_ACTION } }));
   remember();
+  // 틀린 문제를 SYNK LEVEL에 건네고 무엇을 건넸는지 결과에 함께 적는다. 결과를 다시 열어도 그 줄이 선다
+  const ids = again.real(ui.form, ui.state);
+  if (ids.length) update({ ...ui.state, again: ids });
 }
 
 function breakView() {
@@ -1082,9 +1092,16 @@ function itemView(item, { shared, focus, practice, inSet }) {
     revealed ? feedbackView(item, mine) : null);
 }
 
+/** 문장 부호가 낀 낱말을 한 덩이로 묶는다. 아이폰의 사파리는 부호 바로 뒤에서 줄을 바꿔 「(」만 줄 끝에 남긴다(docs/현장노트/시험_화면확인.md). 긴 낱말은 좁은 화면을 넘치지 않게 그대로 둔다. SYNK LEVEL의 tied와 같은 규칙이다(synk-level/press/paper.mjs) */
+const tied = text => String(text ?? '').split(/(\S+)/).reduce((out, x) => {
+  if (/[^\p{L}\p{N}]\S/u.test(x) && x.length < (/[가-힣]/.test(x) ? 17 : 25)) out.push(h('span', { class: 'held' }, x));
+  else if (typeof out[out.length - 1] === 'string') out[out.length - 1] += x;
+  else if (x) out.push(x);
+  return out;
+}, []);
 // 빈칸 「(    )」은 HTML이 띄어쓰기를 하나로 줄여 「( )」로 붙어 보인다 — 실제 시험지처럼 넓은 빈칸으로 그린다.
-const blankParts = text => String(text).split(/(\(\s{2,}\))/u).map((part, i) => (i % 2 ? h('span', { class: 'bl' }, '(', h('span', { class: 'bl-gap' }), ')') : part)).filter(part => part !== '');
-const markedParts = text => underlineParts(String(text ?? '')).map(part => (part.underline ? h('u', {}, part.text) : blankParts(part.text)));
+const blankParts = text => String(text).split(/(\(\s{2,}\))/u).map((part, i) => (i % 2 ? h('span', { class: 'bl' }, '(', h('span', { class: 'bl-gap' }), ')') : tied(part)));
+const markedParts = text => underlineParts(String(text ?? '')).map(part => (part.underline ? h('u', {}, tied(part.text)) : blankParts(part.text)));
 const questionParts = markedParts;
 
 function passageView(item) {
@@ -1120,7 +1137,7 @@ function choicesView(item, mine, { revealed }) {
     },
     h('span', { class: 'n num' }, c + 1),
     pictures ? (pictures[c].file ? h('img', { src: pictures[c].file, alt: '', loading: 'lazy', width: 480, height: 320 }) : h('span', { class: 't', lang: 'ko' }, choice))
-      : charts ? chartView(charts[c], true) : h('span', { class: 't' }, choice)));
+      : charts ? chartView(charts[c], true) : h('span', { class: 't' }, tied(choice))));
   }));
 }
 
@@ -1183,15 +1200,16 @@ function feedbackView(item, mine) {
   return h('div', { class: 'feedback', role: 'status' },
     h('p', { class: right ? 'verdict right' : 'verdict wrong', ...ANSWER_SPOT }, right ? T('practice.right') : T('practice.wrong', { c: item.answer + 1 })),
     h('h3', {}, T('result.explain')),
-    h('p', { lang: ui.lang }, explanationOf(item)),
+    h('p', { lang: ui.lang }, tied(explanationOf(item))),
     h('h3', {}, T('result.why')),
-    h('ol', { class: 'why', lang }, notes.map((note, c) => h('li', { class: c === item.answer ? 'right' : c === mine ? 'mine' : null }, h('span', { class: 'n' }, c + 1), h('span', {}, note)))),
-    item.script ? scriptFold(item) : null);
+    h('ol', { class: 'why', lang }, notes.map((note, c) => h('li', { class: c === item.answer ? 'right' : c === mine ? 'mine' : null }, h('span', { class: 'n' }, c + 1), h('span', {}, tied(note))))),
+    item.script ? scriptFold(item) : null,
+    right ? null : again.oneLine(item));
 }
 
 const scriptFold = item => fold(`script-${item.id}`, T('listen.script'), scriptView(item), 'script');
 function scriptView(item) {
-  return h('div', { class: 'script-lines', lang: 'ko' }, scriptLines(item).map(line => h('p', {}, line.speaker ? h('b', {}, `${line.speaker}: `) : null, line.text)));
+  return h('div', { class: 'script-lines', lang: 'ko' }, scriptLines(item).map(line => h('p', {}, line.speaker ? h('b', {}, `${line.speaker}: `) : null, tied(line.text))));
 }
 
 // ── 쓰기 ──
@@ -1372,12 +1390,12 @@ function bringMend() {
   return mending;
 }
 /** 이 문항의 고치는 화면. 찾은 것이 없거나 셈하는 파일이 아직 없으면 null이다. 무엇이 잘못되어도 던지지 않는다.
- *  손으로 고친 문장은 이 기기의 SYNK LEVEL에 건넨다(level). 앱 안 모드(me가 없다)와, 다른 앱과 따로 쓰겠다고 하신 분은 건네지 않는다. 그 말씀을 읽지 못한 창도 건네지 않는다 */
+ *  손으로 고친 문장은 이 기기의 SYNK LEVEL에 건넨다(levelBox) */
 function mendOf(item, kit) {
   if (!mender) return null;
   if (!ui.mends.has(item.id)) {
     let made = null;
-    try { made = mender.openMend(item, ui.state.writing[item.id], { h, T, say, lang: () => ui.lang, calm: reduced, level: () => (me && me.sharing() !== false ? store : null), onHelp: () => me?.did({ act: 'help' }), ...kit }); } catch { /* 찾은 것이 없는 것으로 친다 */ }
+    try { made = mender.openMend(item, ui.state.writing[item.id], { h, T, say, lang: () => ui.lang, calm: reduced, level: levelBox, onHelp: () => me?.did({ act: 'help' }), ...kit }); } catch { /* 찾은 것이 없는 것으로 친다 */ }
     ui.mends.set(item.id, made);
   }
   return ui.mends.get(item.id);
@@ -1489,7 +1507,7 @@ function resultView() {
         scored.map(id => skillsView(id)),
         traps.length ? h('section', { class: 'block' }, h('h2', {}, T('result.traps')), h('p', { class: 'fine' }, T('result.trapsLead')),
           h('ul', { class: 'traps' }, traps.map(row => h('li', {}, h('span', {}, T(`trap.${row.code}`)), h('b', {}, numIn('result.trapCount', row.count)))))) : null,
-        scored.length ? h('section', { class: 'block' }, h('h2', {}, T('result.notes')),
+        scored.length ? h('section', { class: 'block' }, h('h2', {}, T('result.notes')), again.realLine(s.again ?? [], form),
           notes.wrong.length ? notes.wrong.map(({ item, mine }) => noteView(item, mine)) : h('p', { class: 'ok-line' }, T('result.notesNone')),
           notes.missed.length ? fold('missed', T('result.missedCount', { n: notes.missed.length }), notes.missed.map(({ item }) => noteView(item, null)), 'missed') : null) : null,
         EMBED ? embedRowDo() : h('div', { class: 'row-do' },
@@ -1583,11 +1601,11 @@ function noteView(item, mine) {
     h('p', { class: 'nq', lang: 'ko' }, questionParts(item.question)),
     short ? passageView(item) : null,
     h('ul', { class: 'pair' },
-      mine != null ? h('li', { class: 'mine' }, h('span', { class: 'tag line' }, T('result.mine')), h('span', { lang: 'ko' }, `${mine + 1}. ${item.choices[mine]}`)) : null,
-      h('li', { class: 'right' }, h('span', { class: 'tag ink' }, T('result.correct')), h('span', { lang: 'ko' }, `${item.answer + 1}. ${item.choices[item.answer]}`))),
+      mine != null ? h('li', { class: 'mine' }, h('span', { class: 'tag line' }, T('result.mine')), h('span', { lang: 'ko' }, tied(`${mine + 1}. ${item.choices[mine]}`))) : null,
+      h('li', { class: 'right' }, h('span', { class: 'tag ink' }, T('result.correct')), h('span', { lang: 'ko' }, tied(`${item.answer + 1}. ${item.choices[item.answer]}`)))),
     noteFigures(item, mine),
-    h('p', { lang: ui.lang }, explanationOf(item)),
-    fold(`why-${item.id}`, T('result.why'), h('ol', { class: 'why', lang }, notes.map((note, c) => h('li', { class: c === item.answer ? 'right' : c === mine ? 'mine' : null }, h('span', { class: 'n' }, c + 1), h('span', {}, note))))),
+    h('p', { lang: ui.lang }, tied(explanationOf(item))),
+    fold(`why-${item.id}`, T('result.why'), h('ol', { class: 'why', lang }, notes.map((note, c) => h('li', { class: c === item.answer ? 'right' : c === mine ? 'mine' : null }, h('span', { class: 'n' }, c + 1), h('span', {}, tied(note)))))),
     item.script ? fold(`script-${item.id}`, T('listen.script'), scriptView(item)) : item.passage && !short ? fold(`passage-${item.id}`, T('result.passage'), passageView(item)) : null);
 }
 

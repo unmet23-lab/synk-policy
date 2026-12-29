@@ -172,11 +172,17 @@ export const COPY = Object.freeze({
   'mend.rest': { ko: '나머지는 아래처럼 고치면 돼요', en: 'You can fix the rest as shown below', mn: 'Үлдсэнийг нь доорх байдлаар засаарай' },
   'mend.all': { ko: '나머지 고치기', en: 'Fix the rest', mn: 'Үлдсэнийг засах' },
   'mend.list': { ko: '고친 말', en: 'What you fixed', mn: 'Зассан үгс' },
-  'mend.again': { ko: '직접 고친 문장만 내일부터 SYNK\u00a0LEVEL에서\u00a0물어봐요', en: 'Starting tomorrow, SYNK\u00a0LEVEL will quiz you only on sentences you fixed yourself', mn: 'Зөвхөн өөрөө зассан өгүүлбэрийг тань маргаашаас SYNK\u00a0LEVEL дээр асууна' },
+  'mend.again': { ko: '직접 고친 문장은 내일부터 SYNK\u00a0LEVEL에서\u00a0물어봐요', en: 'Starting tomorrow, SYNK\u00a0LEVEL will quiz you on the sentences you fixed yourself', mn: 'Таны өөрөө зассан өгүүлбэрээр маргаашаас SYNK\u00a0LEVEL\u00a0дээр асуулт\u00a0асууна' },
   'mend.level': { ko: 'SYNK LEVEL 열기', en: 'Open SYNK LEVEL', mn: 'SYNK LEVEL нээх' },
   'mend.unask': { ko: '묻지 않기', en: 'Don’t quiz me', mn: 'Бүү асуу' },
   'mend.unasked': { ko: '네, 고친 문장은 다시 묻지 않을게요', en: 'OK, we won’t quiz you on the sentences you\u00a0fixed', mn: 'За, зассан өгүүлбэрийг тань асуухгүй' },
   'mend.model': { ko: '모범 답 보기', en: 'See the model answer', mn: 'Жишиг хариултыг харах' },
+  // 틀린 문제 다시 묻기(again.mjs)
+  'again.real': { ko: '틀린 문제 {n}개는 내일부터 SYNK\u00a0LEVEL에서 다시\u00a0물어봐요', en: { one: 'Starting tomorrow, the question you got wrong will be asked\u00a0again in\u00a0SYNK\u00a0LEVEL', other: 'Starting tomorrow, {n} questions you got wrong will be asked\u00a0again in\u00a0SYNK\u00a0LEVEL' }, mn: 'Алдсан {n} асуултыг тань маргаашаас SYNK\u00a0LEVEL\u00a0дээр дахин асууна' },
+  'again.later': { ko: '틀린 문제 {n}개를 SYNK\u00a0LEVEL에서 다시 묻고\u00a0있어요', en: { one: 'The question you got wrong is being asked again in\u00a0SYNK\u00a0LEVEL', other: '{n} questions you got wrong are being asked again in\u00a0SYNK\u00a0LEVEL' }, mn: 'Алдсан {n} асуултыг тань SYNK\u00a0LEVEL\u00a0дээр дахин асууж\u00a0байна' },
+  'again.won': { ko: 'SYNK\u00a0LEVEL에서 {n}문제를 다시 맞혀 {p}점을 되찾았어요', en: { one: 'You got {n} question right in SYNK\u00a0LEVEL and won\u00a0back\u00a0{p}\u00a0points', other: 'You got {n} questions right in SYNK\u00a0LEVEL and won\u00a0back\u00a0{p}\u00a0points' }, mn: 'SYNK\u00a0LEVEL дээр {n} асуултад зөв хариулж, {p}\u00a0оноогоо буцааж авлаа' },
+  'again.one': { ko: '이 문제는 내일부터 SYNK\u00a0LEVEL에서 다시\u00a0물어봐요', en: 'Starting tomorrow, SYNK\u00a0LEVEL will ask you this\u00a0question again', mn: 'Энэ асуултыг маргаашаас SYNK\u00a0LEVEL\u00a0дээр дахин асууна' },
+  'again.unasked': { ko: '네, 틀린 문제는 다시 묻지 않을게요', en: 'OK, questions you got wrong won’t be asked\u00a0again', mn: 'За, алдсан асуултыг тань дахин асуухгүй' },
   'mend.open': { ko: '찾아 고치기', en: 'Find and fix', mn: 'Олж засах' },
 
   'restart.title': { ko: '처음부터 새로 시작할까요?', en: 'Start over?', mn: 'Шинээр эхлэх үү?' },
