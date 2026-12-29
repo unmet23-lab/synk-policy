@@ -4,10 +4,10 @@
  * 줄과 읽는 법은 shop-sheet.mjs, 이 기기에 두는 일은 store.mjs, 보내는 일은 send.mjs가 한다. 여기는 화면만 다룬다.
  * 들어오는 길: ?from=<보낸 곳>, #sheet=<다른 화면이 넘긴 한 장>. 둘 다 읽은 뒤 주소에서 한 장을 지운다. */
 import { LINES, cleanSheet, countLines, differentShop, exerciseSheet, packSheet, readSheetText, sheetText, unpackSheet } from './shop-sheet.mjs?v=f9c4be6f1';
-import { addSpace, canKeep, forgetSheet, fromDesk, giveWork, heldSheet, holdSheet, loadSheet, mergeSheet, putSheet, readHandoff, readWork, sameSheet, shareLines, space, STAFF, switchSpace, takeWork, wiped, workFields, writeWork } from './store.mjs?v=23a89a415';
+import { addSpace, canKeep, forgetSheet, fromDesk, giveWork, heldSheet, holdSheet, loadSheet, mergeSheet, orderBook, putSheet, readHandoff, readWork, sameSheet, shareLines, space, STAFF, switchSpace, takeWork, wiped, workFields, writeWork } from './store.mjs?v=23a89a415';
 import { NEED, check, fromKey, send, snsFrom } from './send.mjs?v=fc936a7fa';
 import { dropSecondPress } from './press.mjs';
-import { downloadReplyWallet } from './wallet.mjs?v=0f35cc4c3';
+import { downloadReplyWallet } from './wallet.mjs?v=eff67824f';
 
 const $ = (s, root = document) => root.querySelector(s), $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -444,8 +444,12 @@ for (const b of $$('[data-wallet]')) b.addEventListener('click', async () => {
   if (practice || switched()) return;
   if (lack()) return;
   const label = $('b', b) || b, was = b.dataset.was || (b.dataset.was = label.textContent);
-  const res = await downloadReplyWallet(S.sheet, { date: day(), from });
-  label.textContent = res.ok ? '받았습니다' : '받지 못했습니다';
+  if (timer) keep();
+  if (switched() || lack()) return;
+  const book = here ? orderBook(here,undefined,S.sheet) : undefined;
+  const res = await downloadReplyWallet(S.sheet, { date: day(), from, book });
+  if (!res.ok && !switched()) pull();
+  label.textContent = res.ok ? (res.number ? '받았습니다 (' + res.number + ')' : '받았습니다') : '한 장을 다시 확인해 주세요';
   clearTimeout(b.timer); b.timer = setTimeout(() => { label.textContent = was; }, 2600);
 });
 

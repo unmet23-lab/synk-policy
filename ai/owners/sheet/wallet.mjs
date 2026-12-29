@@ -3,7 +3,7 @@
  * - 구형 아이폰(iOS 15.0 이상 사파리) 호환을 위해 뒤보기 정규식과 새 전용 함수를 쓰지 않는다.
  * - 확인이 끝난 사실(sureSheet)만 품목, 가격, 운영 조건, 바로 답장에 싣고 개인 연락처와 신원번호는 걷어 낸다. */
 
-import { cleanSheet, countLines, dateScope, datedSheet, packSheet, sheetText, sureSheet } from './shop-sheet.mjs';
+import { branchMarks, cleanSheet, countLines, dateScope, datedSheet, packSheet, sheetText, sureSheet } from './shop-sheet.mjs?v=20261230a';
 
 export const WEB_SHEET_ORIGIN = 'https://synk.im/ai/owners/sheet/';
 export const SOLIO_APP_BASE = 'synk-solio:sheet?s=';
@@ -1220,7 +1220,7 @@ function safeJsonForScript(data) {
     .replace(/\u2029/g, '\\u2029');
 }
 
-export async function buildWalletOpening(sheet, { date = '', from = '' } = {}) {
+export async function buildWalletOpening(sheet, { date = '', from = '', bookId } = {}) {
   const raw = cleanSheet(sheet || {});
   const safeSheet = {}, steadySheet = {};
   const steady = datedSheet(raw, {evergreen:true});
@@ -1251,12 +1251,16 @@ export async function buildWalletOpening(sheet, { date = '', from = '' } = {}) {
   const solioAppUrl = pasteFallbackRequired ? '' : candidateAppUrl;
   const shopName = finalSheet.name || '우리 가게';
   const { storeKey, legacyStoreKeys } = computeStoreIdentity(raw.name || '', shopName);
+  if (bookId !== undefined && (typeof bookId !== 'string' || !/^[a-f0-9]{32}$/.test(bookId))) throw new TypeError('주문 보관함을 다시 확인해 주세요.');
+  // 같은 칸에서도 명시된 지점이 다를 수 있다. 직원용 번호와 계정, 보관함 이름을 장부에 싣지 않는다.
+  const ledgerKey = bookId && sha256HexSync(JSON.stringify(['wallet:v2',bookId,storeKey,branchMarks(raw)])).slice(0,32);
   const quickReplies = buildQuickReplies({ sheet: sure, items, rules });
 
   return {
     shopName,
     storeKey,
-    legacyStoreKeys,
+    legacyStoreKeys: ledgerKey ? [] : legacyStoreKeys,
+    ...(ledgerKey ? {ledgerKey} : {}),
     adProduct: '',
     webSheetUrl,
     solioAppUrl,
@@ -1307,12 +1311,15 @@ export function renderWalletHtml(opening) {
     typeof opening?.storeKey === 'string' && /^[0-9a-f]{12}$/.test(opening.storeKey)
       ? opening.storeKey
       : sha256HexSync(shopName).slice(0, 12);
+  const ledgerKey = opening?.ledgerKey;
+  if (ledgerKey !== undefined && (typeof ledgerKey !== 'string' || !/^[a-f0-9]{32}$/.test(ledgerKey))) throw new TypeError('주문 보관함을 다시 확인해 주세요.');
   const safeWebSheetUrl = sanitizeWebSheetUrl(opening?.webSheetUrl);
   const safeSolioAppUrl = sanitizeSolioAppUrl(opening?.solioAppUrl);
   const statePayload = {
     shopName,
     storeKey: safeStoreKey,
-    legacyStoreKeys: Array.isArray(opening?.legacyStoreKeys)
+    ...(ledgerKey ? {ledgerKey} : {}),
+    legacyStoreKeys: !ledgerKey && Array.isArray(opening?.legacyStoreKeys)
       ? opening.legacyStoreKeys.filter((k) => typeof k === 'string' && /^[0-9a-f]{12}$/.test(k))
       : [],
     adProduct: opening?.adProduct || '',
@@ -1614,6 +1621,7 @@ a{color:inherit;text-decoration:none}
           <h3 class="block-title">보낸 주문표와 예약금 확정</h3>
           <span class="block-hint">입금 확인을 누르면 거래액에 더합니다</span>
         </div>
+        ${ledgerKey ? '<div class="block-hint">주문 기록 번호 ' + ledgerKey.slice(0,8).toUpperCase() + '<br>같은 브라우저에서 번호가 같은 파일을 열면 주문이 이어집니다. 번호가 없는 예전 주문은 그때 쓰던 파일에서 확인해 주세요.</div>' : ''}
         <div class="ledger-metrics">
           <div class="metric"><span>보낸 주문표</span><strong id="m-issued">0건</strong></div>
           <div class="metric"><span>확정 주문</span><strong id="m-confirmed">0건</strong></div>
@@ -1687,7 +1695,8 @@ a{color:inherit;text-decoration:none}
   ]);
   var DATA = JSON.parse(document.getElementById('solio-room-data').textContent);
   var CONFIRM_BASE = 'https://synk.im/shift/solio/confirm/#';
-  var STORE_KEY = 'synk_solio_wallet_v1_' + (DATA.storeKey && /^[0-9a-f]{12}$/.test(DATA.storeKey) ? DATA.storeKey : simpleKey(DATA.shopName));
+  var STORE_KEY = DATA.ledgerKey ? 'synk_solio_wallet_v2_' + DATA.ledgerKey
+    : 'synk_solio_wallet_v1_' + (DATA.storeKey && /^[0-9a-f]{12}$/.test(DATA.storeKey) ? DATA.storeKey : simpleKey(DATA.shopName));
   function sha256Hex(str){
     var bytes = new TextEncoder().encode(String(str));
     var len = bytes.length, padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
@@ -2199,13 +2208,22 @@ a{color:inherit;text-decoration:none}
     return true;
   }
 
+  // 읽지 못한 장부를 빈 장부로 덮지 않는다. 다음 동작에서 다시 읽고 임시 주문과 합친다.
+  var ordersUnread;
   function loadOrders(){
     var primary = [];
+    ordersUnread = true;
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      var parsed = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(parsed)) primary = parsed;
-    } catch (_e) { primary = []; }
+      var parsed = raw === null ? [] : JSON.parse(raw);
+      if (!Array.isArray(parsed) || parsed.some(function(row){ return !row || !row.id; })) throw new Error('기록 형식');
+      primary = parsed;
+      ordersUnread = false;
+    } catch (_e) {
+      document.getElementById('status-right').textContent = '기존 주문을 열 수 없어 새 기록은 이 창에만 남습니다.';
+    }
+    // 이름밖에 없는 옛 주문은 어느 지점인지 모른다. 새 장부로 가져오지 않는다.
+    if (DATA.ledgerKey) return mergeOrderLists(primary, []);
     var extraKeys = [];
     if (DATA.shopName && DATA.shopName !== '우리 가게' && DATA.shopName.normalize){
       var altForms = [DATA.shopName.normalize('NFC'), DATA.shopName.normalize('NFKC')];
@@ -2281,6 +2299,7 @@ a{color:inherit;text-decoration:none}
     return out;
   }
   function saveOrders(){
+    if (ordersUnread) return false;
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state.orders));
       document.getElementById('status-right').textContent = '저장 상태: 이 기기에 자동 보관';
@@ -2643,7 +2662,7 @@ a{color:inherit;text-decoration:none}
         updateSlip();
         showToast(savedOk
           ? '답장과 주문 확인 링크를 복사했습니다. 대화창에 바로 붙여 넣으세요.'
-          : '답장은 복사했지만 기기 저장 공간이 부족해 창을 닫으면 기록이 사라집니다.');
+          : '답장은 복사했습니다. 새 주문은 이 창에만 남으니 닫기 전에 원장 기록을 저장해 주세요.');
       } else showToast('복사 권한을 확인해 주세요.');
     });
   });
@@ -2661,7 +2680,7 @@ a{color:inherit;text-decoration:none}
         updateSlip();
         showToast(savedOk
           ? '주문 확인 링크만 복사했습니다.'
-          : '링크는 복사했지만 기기 저장 공간이 부족해 창을 닫으면 기록이 사라집니다.');
+          : '링크는 복사했습니다. 새 주문은 이 창에만 남으니 닫기 전에 원장 기록을 저장해 주세요.');
       } else showToast('복사 권한을 확인해 주세요.');
     });
   });
@@ -2677,6 +2696,7 @@ a{color:inherit;text-decoration:none}
     return {
       schema: 'synk.solio-wallet-export.v1',
       shopName: DATA.shopName,
+      ledgerKey: DATA.ledgerKey,
       exportedAt: new Date().toISOString(),
       orders: latest
     };
@@ -2691,12 +2711,12 @@ a{color:inherit;text-decoration:none}
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = '솔리오원장기록.json';
+      a.download = '솔리오원장기록' + (DATA.ledgerKey ? '_' + DATA.ledgerKey.slice(0,8).toUpperCase() : '') + '.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-      showToast('원장 기록 파일을 저장했습니다.');
+      showToast(ordersUnread ? '열지 못한 주문은 제외하고 이 창의 기록만 저장했습니다.' : '원장 기록 파일을 저장했습니다.');
     } catch (_e) {
       copyText(json, function(ok){
         showToast(ok ? '원장 기록 JSON을 복사했습니다.' : '파일 저장 권한을 확인해 주세요.');
@@ -2791,11 +2811,21 @@ export function walletFilename(shopName) {
   return safe ? `${safe}_솔리오답장방.html` : '솔리오답장방.html';
 }
 
-export async function downloadReplyWallet(sheet, { date = '', from = '', doc = globalThis.document, urlApi = globalThis.URL } = {}) {
-  const opening = await buildWalletOpening(sheet, { date, from });
-  const html = renderWalletHtml(opening);
-  const filename = walletFilename(opening.shopName);
+export async function downloadReplyWallet(sheet, { date = '', from = '', doc = globalThis.document, urlApi = globalThis.URL, book } = {}) {
+  let opening, html, filename;
   try {
+    if (book === null) return {ok:false};
+    // 옛 화면이나 기기 보관이 안 되는 창도 상호만 같은 다른 파일과 주문을 섞지 않는다.
+    const bookId = book === undefined
+      ? Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('')
+      : book.id;
+    if (!bookId) return {ok:false};
+    opening = await buildWalletOpening(sheet, { date, from, bookId });
+    if (book && !book.ready()) return {ok:false};
+    html = renderWalletHtml(opening);
+    const number = !book || !book.saved || book.numbered ? opening.ledgerKey.slice(0,8).toUpperCase() : '';
+    filename = walletFilename(opening.shopName);
+    if (number) filename = filename.replace(/\.html$/, '_' + number + '.html');
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const href = urlApi.createObjectURL(blob);
     const link = doc.createElement('a');
@@ -2811,7 +2841,7 @@ export async function downloadReplyWallet(sheet, { date = '', from = '', doc = g
         try { urlApi.revokeObjectURL(href); } catch {}
       }, 1500);
     }
-    return { ok: true, filename, html, opening };
+    return { ok: true, filename, html, opening, number };
   } catch {
     return { ok: false, filename, html, opening };
   }
