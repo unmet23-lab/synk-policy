@@ -122,6 +122,9 @@
 .ab-film .ab-pause{position:absolute;z-index:3;right:calc(var(--pad) - 15px);bottom:40px}
 .ab-proof{padding:10px var(--pad) clamp(88px,12vh,140px);background:#0a0a0a;color:#fff}
 .ab-proof>p{max-width:36em;margin-bottom:56px;font-family:var(--kr);font-size:20px;font-weight:500;line-height:1.6;letter-spacing:-.02em}
+.ab-poster{display:grid;grid-template-columns:minmax(0,2.247fr) minmax(0,1fr);gap:16px;margin-bottom:72px} /* 서울시 전시 포스터 두 장. 두 그림의 높이가 같아지는 비율이다 */
+.ab-poster img{display:block;width:100%;height:auto}
+.ab-poster figcaption{grid-column:1/-1;font-family:var(--kr);font-size:16px;line-height:1.6;letter-spacing:-.02em;color:rgba(255,255,255,.72)}
 .ab-proof li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) auto;gap:32px;align-items:baseline;padding:26px 0;border-top:1px solid rgba(255,255,255,.14);font-family:var(--kr);font-size:18px;line-height:1.55;letter-spacing:-.02em}
 .ab-proof li:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
 .ab-proof b{font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1.25}
@@ -206,6 +209,8 @@
   .ab-film h2{font-size:calc(min(9.6vw,60px)/var(--tz,1));bottom:24px;right:var(--pad)}
   .ab-film .ab-pause{top:12px;bottom:auto;right:8px}
   .ab-proof>p{font-size:16px;margin-bottom:36px}
+  .ab-poster{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:48px}
+  .ab-poster figcaption{font-size:14px}
   .ab-proof li{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0;font-size:16px}
   .ab-proof b{grid-column:1/-1;font-size:22px}
   .ab-end{min-height:70vh}
