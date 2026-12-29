@@ -39,16 +39,17 @@ const START_SUFFIX_SRC = '(?:\\s*(?:부터|이상)|\\s*[~∼～](?!\\s*\\d))';
 
 const DEPOSIT_BASIS_SRC = '(?:(?:총\\s*금액|총액|주문\\s*금액|결제\\s*금액|전체\\s*금액|상품\\s*금액)의?\\s*)?';
 const DEPOSIT_VAL_SRC = `(?:(\\d{1,2}|100)\\s*(?:%|퍼센트)|(${PRICE_TOKEN_SRC})|(절반|반액))`;
-const COND_NEG_END_SRC = '(?:으?면|으?시면|(?:으?실|으?신|으?시는|는|은|을)\\s*(?:경우|시|때))';
+const COND_NEG_END_SRC =
+  '(?:(?:[어아]?\\s*주)?(?:시|으시|셨|으셨)?(?:으?면|(?:으?실|으?신|으?시는|을|은|는)\\s*(?:경우|시|때|분|예약|주문)))';
 const PAY_NEED_NO_SRC =
   '(?:(?:(?:입금|송금|이체|납부|결제)(?:하|해)?\\s*(?:실|주실|하실|할)?|(?:내|보내|받|넣|주)(?:실|으실)?|낼|보낼|받을|넣을|줄|할)\\s*)?필요(?:\\s*없|가?\\s*없|하지\\s*않)';
-const DEPOSIT_EXEMPT_CORE_SRC = `(?:(?:입금|송금|이체|납부|결제)\\s*)?(?:없[음어요습니시]|없이|안\\s*(?:(?:받|내|보내|넣|주|줘|하|해)(?!${COND_NEG_END_SRC})|(?:받을|낼|보낼|넣을|줄|할)(?!\\s*(?:경우|시|때)))|(?:받|내|보내|넣|주|하|(?:입금|송금|이체|납부|결제)하)지\\s*(?:않(?!${COND_NEG_END_SRC})|마)|${PAY_NEED_NO_SRC}|면제|불필요|제외)`;
+const DEPOSIT_EXEMPT_CORE_SRC = `(?:(?:입금|송금|이체|납부|결제)\\s*)?(?:없[음어요습니시]|없이(?!는)|(?!안내(?![셔시실도]))안\\s*(?:(?:(?:받(?:아)?|내(?:어)?|보내|넣(?:어)?|주|줘|(?:입금|송금|이체|납부|결제)?\\s*(?:하|해))(?:\\s*주)?)(?!${COND_NEG_END_SRC})|(?:받을|낼|보낼|넣을|줄|할)(?!\\s*(?:경우|시|때|분|예약|주문)))|(?:받(?:아)?|내(?:어)?|보내|넣(?:어)?|주|하|(?:입금|송금|이체|납부|결제)하)(?:\\s*주)?지\\s*(?:않(?!${COND_NEG_END_SRC})|마)|${PAY_NEED_NO_SRC}|면제|불필요|제외)`;
 const DEPOSIT_NEG_BEFORE_RE = new RegExp(
   `(?:예약금|보증금|선입금|계약금|선금)(?:은|는|이|을|도)?\\s*(?:${DEPOSIT_EXEMPT_CORE_SRC}|(?:^|\\s)0\\s*원)`,
   'u'
 );
 const DEPOSIT_NEG_TAIL_RE = new RegExp(
-  `^\\s*(?:은|는|이|을|를|도|만|까지)?\\s*(?:${DEPOSIT_EXEMPT_CORE_SRC}|환불|반환|돌려|공제|차감|소멸|몰수|위약금|미만|초과|이하)`,
+  `^\\s*(?:은|는|이|을|를|도|만|까지)?\\s*(?:${DEPOSIT_EXEMPT_CORE_SRC}|환불|반환|돌려|공제|차감|소멸|몰수|위약금|이상|미만|초과|이하)`,
   'u'
 );
 const DEPOSIT_RANGE_BEFORE_RE =
@@ -74,21 +75,25 @@ const BIZNO_LABELED_RE =
 
 const BANK_CORE_SRC =
   '(?:국민|신한|우리|하나|농협|기업|산업|수협|카카오뱅크|카뱅|카카오|토스뱅크|토뱅|토스|케이뱅크|케뱅|축협|SC제일|제일|씨티|대구|부산|경남|광주|전북|제주|새마을금고|새마을|신협|우체국|IBK|KB|NH)';
+const ACC_SEG_UNIT_GUARD_SRC =
+  '(?!\\d|(?:개|명|건|원|만원|천원|만|천|백|회|차|일|월|년|시|분|초|박|층|호|동|박스|상자|봉지|병|팩|인분|%))';
 const ACC_UNIT_GUARD_SRC =
   '(?!\\d|[.-]\\d|(?:개|명|건|원|만원|천원|만|천|백|회|차|일|월|년|시|분|초|박|층|호|동|박스|상자|봉지|병|팩|인분|%))';
+const ACC_HOLDER_STOP_SRC =
+  '[가-힣]{0,2}(?:하는|되는|있는|없는|같은|좋은)|[가-힣]{1,3}(?:결제|취소|예약|배송|배달|픽업|수령|발송|입금|송금|이체|환불|변경|확인|안내|문의|불가|가능|필수)|하루|이틀|사흘|나흘|닷새|반드시|노쇼|성함|이름|실명|본인|타인|주말만|평일만|매주|금주|차주|마감|계좌(?:번호)?|은행|입금|송금|이체|결제|선입금|선결제|선불|후불|착불|전액|전날(?:까지)?|전일|당일|익일|평일|주말|이번(?:주|달)?|다음(?:주|달)?|오늘|내일|모레|어제|오전|오후|현장|현금|무통장|예약금|보증금|계약금|위약금|잔금|수수료|부가세|별도|포함|제외|무료|유료|할인|취소|환불|변경|수령|픽업|배송|발송|방문|매장|출장|회사|행사|지점|본점|지사|본사|공장|창고|사무실|센터|문의|전화|연락처|휴대폰|핸드폰|담당자?|대표(?:자|이사)?|매니저|사업자|주문|예약|카드|확인|안내|완료|확정|필수|가능|불가|즉시|사전|사후|직접|자동|정상|분할|일괄|입니다|이에요|예요|으로|부터|까지|만원|천원';
 const ACC_HOLDER_BEFORE_SRC =
-  '(?:[ \\t]+(?:\\((?:예금주[ \\t]*[:：]?[ \\t]*)?[가-힣]{2,4}\\)|예금주[ \\t]*[:：]?[ \\t]*[가-힣]{2,4}|(?!(?:회사|행사|매장|지점|본점|주문|예약|입금|결제|은행|계좌)(?![가-힣]))[가-힣]{2,4}))?';
+  `(?:[ \\t]+(?:\\((?:예금주[ \\t]*[:：]?[ \\t]*)?[가-힣]{2,4}\\)|예금주[ \\t]*[:：]?[ \\t]*[가-힣]{2,4}|(?!(?:${ACC_HOLDER_STOP_SRC})(?![가-힣]))[가-힣]{2,4}))?`;
 const ACC_HOLDER_AFTER_SRC =
-  '(?:[ \\t]+(?:\\((?:예금주[ \\t]*[:：]?[ \\t]*)?[가-힣]{2,4}\\)|예금주[ \\t]*[:：]?[ \\t]*[가-힣]{2,4}|(?!(?:[가-힣]{0,2}(?:하는|되는|있는|없는|같은|좋은)|계좌(?:번호)?|은행|입금|송금|이체|결제|선입금|선결제|선불|후불|착불|전액|전날(?:까지)?|전일|당일|익일|평일|주말|이번(?:주|달)?|다음(?:주|달)?|오늘|내일|모레|어제|오전|오후|현장|현금|무통장|예약금|보증금|계약금|위약금|잔금|수수료|부가세|별도|포함|제외|무료|유료|할인|취소|환불|변경|수령|픽업|배송|발송|방문|매장|출장|회사|행사|지점|본점|지사|본사|공장|창고|사무실|센터|문의|전화|연락처|휴대폰|핸드폰|담당자?|대표(?:자|이사)?|매니저|사업자|주문|예약|카드|확인|안내|완료|확정|필수|가능|불가|입니다|이에요|예요|으로|부터|까지|만원|천원)(?![가-힣]))(?![가-힣]{1,3}(?:까지|부터|에서|으로|에게|한테|처럼|보다|마다|밖에)(?![가-힣]))[김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구라민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부][가-힣]{1,3}(?=$|[^가-힣A-Za-z0-9])))?';
+  `(?:[ \\t]+(?:\\((?:예금주[ \\t]*[:：]?[ \\t]*)?[가-힣]{2,4}\\)|예금주[ \\t]*[:：]?[ \\t]*[가-힣]{2,4}|(?!(?:${ACC_HOLDER_STOP_SRC})(?![가-힣]))(?![가-힣]{1,3}(?:까지|부터|에서|으로|에게|한테|처럼|보다|마다|밖에)(?![가-힣]))[김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구라민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부][가-힣]{1,3}(?![ \\t]+(?:안에|이내|전(?![가-힣])))(?=$|[^가-힣A-Za-z0-9])))?`;
 const ACC_NUM_BODY_SRC =
-  `(\\d{2,6}${ACC_UNIT_GUARD_SRC}(?:(?:[ \\t]*-[ \\t]*|[ \\t]+)\\d{2,7}${ACC_UNIT_GUARD_SRC}){1,3}|\\d[\\d-]{7,15}\\d${ACC_UNIT_GUARD_SRC})(?:번(?!길|지|[가-힣]))?`;
+  `(\\d{2,6}${ACC_SEG_UNIT_GUARD_SRC}(?:(?:[ \\t]*-[ \\t]*|[ \\t]+)\\d{1,7}${ACC_SEG_UNIT_GUARD_SRC}){1,3}|\\d[\\d-]{7,15}\\d${ACC_SEG_UNIT_GUARD_SRC})(?:번(?!길|지|[가-힣]))?`;
 
 const BANK_ACC_FOLD_RE = new RegExp(
   `(${BANK_CORE_SRC}(?:은행|뱅크)?(?:[ \\t]+계좌(?:번호)?)?)${ACC_HOLDER_BEFORE_SRC}[ \\t]*[:：]?[ \\t]*(?:\\r?\\n[ \\t]*)?${ACC_NUM_BODY_SRC}${ACC_HOLDER_AFTER_SRC}${ACC_UNIT_GUARD_SRC}`,
   'g'
 );
 const LABELED_ACC_FOLD_RE = new RegExp(
-  `((?:입금\\s*계좌|정산\\s*계좌|계좌\\s*번호|계좌))(?:[ \\t]*[:：]?[ \\t]*${BANK_CORE_SRC}(?:은행|뱅크)?)?${ACC_HOLDER_BEFORE_SRC}[ \\t]*[:：]?[ \\t]*(?:\\r?\\n[ \\t]*)?${ACC_NUM_BODY_SRC}${ACC_HOLDER_AFTER_SRC}${ACC_UNIT_GUARD_SRC}`,
+  `((?:입금\\s*계좌|정산\\s*계좌|계좌\\s*번호|계좌))(?:[ \\t]*[:：]?[ \\t]*${BANK_CORE_SRC}(?:은행|뱅크)?)?[ \\t]*[:：]?${ACC_HOLDER_BEFORE_SRC}[ \\t]*[:：]?[ \\t]*(?:\\r?\\n[ \\t]*)?${ACC_NUM_BODY_SRC}${ACC_HOLDER_AFTER_SRC}${ACC_UNIT_GUARD_SRC}`,
   'g'
 );
 const PHONE_SEP_SRC = '(?:[ \\t]*[-.)][ \\t]*(?:\\r?\\n[ \\t]*)?|[ \\t]*\\r?\\n[ \\t]*|[ \\t]+)';
@@ -116,8 +121,10 @@ const STREET_PAREN_ITEM =
 const STREET_PAREN_GROUP = `(?:,?(?:[ \\t]*\\r?\\n[ \\t]*|[ \\t]*)\\(\\s*${STREET_PAREN_ITEM}(?:(?:,[ \\t]*|[ \\t]*)${STREET_PAREN_ITEM})*\\s*\\))?`;
 const ADDR_NL_SEP = '(?:,?[ \\t]*\\r?\\n[ \\t]*|,?[ \\t]+)';
 const ADDR_OPT_SEP = '(?:,?[ \\t]*\\r?\\n[ \\t]*|,?[ \\t]*)';
+const STREET_BUILDING_DONG =
+  `(?!${STREET_PAREN_NON_DONG}(?:[,)\\s]|$))(?:제?[ \\t]*)?(?:\\d{1,4}|[A-Za-z]{1,2}|[가나다라마바사아자차카타파하])동(?![가-힣A-Za-z])`;
 const STREET_ADDR_TAIL =
-  `${STREET_PAREN_GROUP}(?:${ADDR_NL_SEP}(?:[가-힣A-Za-z0-9]{1,20}(?:아파트|빌라|오피스텔|타워|빌딩|맨션|연립|주택|하우스|상가|센터|플라자|스퀘어|파크|캐슬|자이|푸르지오|래미안|힐스테이트|아이파크|더샵|롯데캐슬)|[가-힣A-Za-z0-9]{1,16}(?=[ \\t]+(?:[가-힣A-Za-z]{1,2}|\\d{1,4})동(?:[ \\t,0-9]|$)|,?[ \\t]+(?:\\d{1,3}층[ \\t]*)?\\d{1,5}호)))?${STREET_PAREN_GROUP}(?:${ADDR_NL_SEP}(?:제?[ \\t]*)?(?:[가-힣A-Za-z]{1,4}|\\d{1,4})동)?(?:${ADDR_OPT_SEP}(?:지하[ \\t]*|B)?\\d{1,3}층)?(?:${ADDR_OPT_SEP}(?:[A-Za-z]?-?)?\\d{1,5}호)?${STREET_PAREN_GROUP}`;
+  `${STREET_PAREN_GROUP}(?:${ADDR_NL_SEP}(?:[가-힣A-Za-z0-9]{1,20}(?:아파트|빌라|오피스텔|타워|빌딩|맨션|연립|주택|하우스|상가|센터|플라자|스퀘어|파크|캐슬|자이|푸르지오|래미안|힐스테이트|아이파크|더샵|롯데캐슬)|[가-힣A-Za-z0-9]{1,16}(?=[ \\t]+${STREET_BUILDING_DONG}|,?[ \\t]+(?:\\d{1,3}층[ \\t]*)?\\d{1,5}호)))?${STREET_PAREN_GROUP}(?:${ADDR_NL_SEP}${STREET_BUILDING_DONG})?(?:${ADDR_OPT_SEP}(?:지하[ \\t]*|B)?\\d{1,3}층)?(?:${ADDR_OPT_SEP}(?:[A-Za-z]?-?)?\\d{1,5}호)?${STREET_PAREN_GROUP}`;
 const ADMIN_ROAD_ADDR_RE = new RegExp(
   `(?:${SIDO_SRC}\\s+(?:[가-힣]{1,5}(?:시|군|구)\\s+){0,2}|(?:${KR_SIGUNGU_ALT})\\s+(?:[가-힣0-9]{1,6}(?:구|읍|면|동)\\s+)?)(?!${NON_ROAD_WORD_SRC}\\s)[가-힣0-9.]{1,12}(?:로|길)(?:\\s*\\d+\\s*(?:번길|번안길|안길|길)\\s*\\d+|\\s*\\d+(?:\\s*(?:번길|번안길|안길|길)\\s*\\d+)?)(?:-\\d+)?(?![\\d-]|,\\d|(?:${ADDR_UNITS})(?![가-힣A-Za-z]))${STREET_ADDR_TAIL}`,
   'gu'
@@ -137,6 +144,8 @@ const LABELED_JIBUN_ADDR_RE = new RegExp(
 
 const PERSON_STOP =
   /^(?:키워드|특징|가격|금액|품목|매장|가게|공방|식당|카페|고객층|기술|제품군|분야|연락처|성함|상품|상품권|메뉴|메뉴판|제품|서비스|이사|사례|기업|브랜드|고객|업종|사업|아이템|작품|모델|성과|지표|이미지|번호|전화|메일|주소|경력|약력|소개|인사|역할|직함|한명|한분|본인|자신|혼자|이력|포함|변경|확인|부재|불일치|일치|서명|사정|이름|요청|직접|대리|동반|방문|입장|수령|픽업|배송|재배송|발송|입금|송금|결제|취소|환불|교환|반품|예약|주문|접수|신청|등록|지정|선택|동의|필수|불가|가능|금지|제한|원칙|기준|전용|우선|한정|제외|명의|정보|내역|문의|상담|안내|연락|전원|일동|미만|이상|이하|초과|이내|외|외에|외에는|없음|미정|별도|동일|누락|오류|착오|지연|변심|과실|귀책|부담|책임|신분증|신분|실명|한글|영문|현장|사전|사후|당일|전일|전날|익일|평일|주말|연중|오전|오후|야간|새벽|미입금|미결제|미수령|미방문|미확인|선입금|선결제|선불|후불|착불|완납|전액|잔금|예약금|보증금|계약금|위약금|수수료|배송비|배달비|택배비|출장비|추가금|현금|카드|무통장|영수증|세금계산서|현금영수증|지참|제시|작성|기재|입력|표기|자동|즉시|추가|기본|일반|개인|법인|단체|학생|성인|보호자|동반자|대리인|원장|원장님|사장|사장님|선생님|실장님|디자이너|직강|추천|특선|선물|답례품|스티커|볼펜|수건|족발|돈까스|순대국|떡케이크|수제청|필라테스|커트|컷|염색|펌|레슨|케이크|원두|김밥|김치|도시락|꽃다발|꽃바구니|음식|디저트|쿠키|마카롱|타르트|베이글|샌드위치|샐러드|파스타|국밥|냉면|밀면|치킨|피자|떡볶이|반찬|한우|한과|한식|백반|전골|강정|송편|홍차|세트|코스|수업|클래스|패키지|촬영|시술)$/;
+const MENU_ONLY_STOP_RE =
+  /^(?:상품권|메뉴판|스티커|볼펜|수건|족발|보쌈|돈까스|돈가스|순대국|떡케이크|수제청|필라테스|커트|컷|염색|펌|볼륨펌|레슨|케이크|원두|커피|라떼|아메리카노|김밥|김치|도시락|꽃다발|꽃바구니|음식|디저트|쿠키|마카롱|타르트|베이글|샌드위치|샐러드|파스타|국밥|국수|갈비|삼겹살|비빔밥|짜장면|짬뽕|냉면|밀면|치킨|피자|떡볶이|반찬|한우|한과|한식|백반|전골|강정|송편|홍차|네일|젤네일|왁싱|속눈썹|마사지|캔들|도자기|세트|코스|수업|클래스|패키지|촬영|시술)$/;
 const FIRM_STOP =
   /^(?:주민등록번호|주민번호|외국인등록번호|외국인번호|설립|전환|형태|법인|입니다|이며|이고|예정|등기|등록|사업계획서|계획서|제안서|보고서|소개서|문서|대표|대표이사|대표자|담당자|창업자|임원|직원|팀장|개요|소개|현황|전략|계획|내용|목차|요약|당사|본사|자사|귀사|우리|확보|발굴|관리|유치|만족|확대|목록|계약|정보|대상|명단|후보)$/;
 const KR_SURNAME_HEAD_RE =
@@ -418,17 +427,22 @@ export function sanitizePublicTerms(raw, maxLen = 180) {
     }
     return `${lead}${REMOVED_MARK}`;
   });
-  out = out.replace(ROLE_CHAIN_PERSON_RE, (full, pre, chain) => {
+  out = out.replace(ROLE_CHAIN_PERSON_RE, (full, pre, chain, offset, whole) => {
     const hasColon = /[:：]/.test(pre);
-    const roleTrim = pre.trim();
+    const roleTrim = pre.replace(/[:：\s]+$/u, '').trim();
     const stepRe = new RegExp(`^(${PERSON_TOKEN_SRC})((?:${PERSON_SEP_SRC}${PERSON_TOKEN_SRC})*)$`, 'u');
     const headMatch = stepRe.exec(String(chain || ''));
     if (!headMatch) return full;
     const firstRaw = headMatch[1];
     const firstNoParen = firstRaw.replace(/\([^()]*\)$/, '');
     const firstStem = firstNoParen.replace(/(?:님|씨)?(?:은|는|이|가|의|와|과|을|를|도|에게|에서|에|께|(?:으로|로)만?|랑|까지|부터|만)?$/u, '');
-    if (!firstStem || isPersonStop(firstNoParen) || isPersonStop(firstStem)) return full;
-    if (!hasColon && /^(?:대표|예약자|입금자|예금주|수령인|주문자)$/u.test(roleTrim)) {
+    const isMenuPrefixRole = (!hasColon && roleTrim === '대표') || /^(?:대표원장님?|원장님?|사장님?)$/u.test(roleTrim);
+    const tailAfterFirst = String(whole || '').slice(offset + pre.length + firstRaw.length, offset + pre.length + firstRaw.length + 32);
+    if (isMenuPrefixRole && /^[ \t]*(?:\([^)\n]{1,20}\)[ \t]*)?(?:₩[ \t]*\d|\d[\d,.\s]*(?:만|천|백)?[ \t]*원)/u.test(tailAfterFirst)) return full;
+    const isExplicitNameField = hasColon && /^(?:성명|담당자명?|예약자명?|입금자명?|예금주명?|수령인명?|주문자명?|수취인)$/u.test(roleTrim);
+    const checkStop = (w) => isExplicitNameField ? (isPersonStop(w) && !MENU_ONLY_STOP_RE.test(w)) : (isPersonStop(w) || MENU_ONLY_STOP_RE.test(w));
+    if (!firstStem || checkStop(firstNoParen) || checkStop(firstStem)) return full;
+    if (!hasColon && /^(?:대표|예약자|입금자|예금주|수령인|주문자|수취인)$/u.test(roleTrim)) {
       if (
         !/(?:님|씨)$/u.test(firstNoParen) &&
         (firstStem.length < 2 || firstStem.length > 3 || /(?:으로|로)만?$/u.test(firstNoParen) || !KR_SURNAME_HEAD_RE.test(firstStem))
@@ -443,7 +457,7 @@ export function sanitizePublicTerms(raw, maxLen = 180) {
       if (!nm) break;
       const candNoParen = nm[2].replace(/\([^()]*\)$/, '');
       const candStem = candNoParen.replace(/(?:님|씨)?(?:은|는|이|가|의|와|과|을|를|도|에게|에서|에|께|(?:으로|로)만?|랑|까지|부터|만)?$/u, '');
-      if (!candStem || isPersonStop(candNoParen) || isPersonStop(candStem)) break;
+      if (!candStem || checkStop(candNoParen) || checkStop(candStem)) break;
       rest = nm[3] || '';
     }
     return `${REMOVED_MARK}${rest}`;
@@ -579,11 +593,31 @@ function cleanItemLabel(raw) {
   return [...label].slice(0, 36).join('').trim();
 }
 
+const PAYMENT_METHOD_ONLY_ITEM_RE =
+  /^(?:신용\s*카드|체크\s*카드|카드|현금|계좌(?:\s*이체)?|무통장(?:\s*입금)?|간편\s*결제|페이|송금)(?:\s*(?:결제|입금))?(?:은|는|이|가|도|시)?$/u;
+const FIELD_NAME_ONLY_ITEM_RE =
+  /^(?:총|합계|최소|최대|약|평균|가격|값|금액|판매가|단가|정가|메뉴|상품|품목|대표\s*가격|기본\s*가격|잔금|잔액|수수료|할인|입금|계좌|결제|송금|이체)$/u;
+
 function isNonProductRuleItem(item) {
   if (!item) return true;
-  if (PURE_FEE_ITEM_RE.test(item)) return true;
-  if (PRODUCT_INCLUDE_HINT_RE.test(item)) return false;
-  return NON_PRODUCT_RULE_ITEM_RE.test(item);
+  const bare = String(item)
+    .replace(/(?:\s*(?:추가|별도|무료|제외|기준|규정|금액|안내|조건|시))+$/u, '')
+    .replace(/(?:은|는|이|가|도|만)$/u, '')
+    .trim();
+  if (!bare || FIELD_NAME_ONLY_ITEM_RE.test(bare) || PAYMENT_METHOD_ONLY_ITEM_RE.test(bare)) return true;
+  if (PURE_FEE_ITEM_RE.test(item) || PURE_FEE_ITEM_RE.test(bare)) return true;
+  if (PRODUCT_INCLUDE_HINT_RE.test(item)) {
+    if (/할인\s*(?:세트|패키지|구성|특선|메뉴|상품|코스)/u.test(item)) return false;
+    const stripped = item
+      .replace(/(?:제주|도서\s*산간|전국|지방|수도권|당일|익일|주말|평일|취소|환불|예약|주문|기본|추가|별도|총|전체)?\s*(?:배송비|배달비|택배비|퀵비|출장비|주차\s*요금|주차비|포장비|수수료|예약금|보증금|선입금|계약금|위약금|부가세)\s*포함(?:\s*(?:시|총|금액))?/gu, ' ')
+      .replace(/무료\s*배송(?:\s*(?:시|기준|혜택))?/gu, ' ')
+      .replace(/(?:^|\s)(?:시|총|금액|가격)(?=$|\s)/gu, ' ')
+      .replace(/^[\s,/()+-]+|[\s,/()+-]+$/gu, '')
+      .trim();
+    const cleanStripped = stripped.replace(/^(?:은|는|이|가|도|만|시)$/u, '').replace(/\s+/g, '');
+    return !/[가-힣A-Za-z0-9]/u.test(cleanStripped);
+  }
+  return NON_PRODUCT_RULE_ITEM_RE.test(item) || NON_PRODUCT_RULE_ITEM_RE.test(bare);
 }
 
 function parsePricePairsFromLine(line) {
@@ -614,13 +648,14 @@ function parsePricePairsFromLine(line) {
 
       if (UNSURE_CLAUSE_RE.test(head)) continue;
       const postFeeMatch = /^\s*(?:할인|수수료|감면|차감|공제|적립|페이백|캐시백)(?:액|금|비)?(?=$|[\s,/;.)])/u.exec(rawTail);
-      if (postFeeMatch && !/^\s*할인\s*(?:세트|패키지|구성|특선|메뉴|상품|코스)(?=$|[\s,/;.)])/u.test(rawTail)) {
+      if (postFeeMatch && !/^\s*할인\s*(?:세트|패키지|구성|특선|메뉴|상품|코스)(?=$|[\s,/;.:：()])/u.test(rawTail)) {
         cursor += postFeeMatch[0].length;
         continue;
       }
 
-      const item = cleanItemLabel(head.replace(/\([^)]*\)/g, ' '));
-      if (!item || /^\d+$/.test(item) || /^(?:총|합계|최소|최대|약|평균|잔금|잔액|수수료|할인|입금|계좌|결제|송금|이체)$/u.test(item)) continue;
+      const fullItem = cleanItemLabel(head);
+      const item = cleanItemLabel(head.replace(/\([^)]*\)/g, ' ')) || fullItem;
+      if (!item || /^\d+$/.test(item) || FIELD_NAME_ONLY_ITEM_RE.test(item)) continue;
       if (isNonProductRuleItem(item)) continue;
 
       const isRange = Boolean(m[1]);
@@ -629,13 +664,13 @@ function parsePricePairsFromLine(line) {
 
       const hasStartSuffix = Boolean(m[3]) || /^\s*(?:부터|이상|[~∼～])/.test(tailNote) || /\([^)]*(?:상이|변동|협의)[^)]*\)/u.test(tailNote);
       if (isRange) {
-        results.push({ item, price: 0, startPrice: 0 });
+        results.push({ item, fullItem, price: 0, startPrice: 0 });
       } else if (hasStartSuffix) {
-        results.push({ item, price: 0, startPrice: parsedWon });
+        results.push({ item, fullItem, price: 0, startPrice: parsedWon });
       } else if (UNSURE_CLAUSE_RE.test(tailNote.replace(/^\([^)]*(?:배송비|택배비|포장비|부가세)[^)]*\)/u, ''))) {
         continue;
       } else {
-        results.push({ item, price: parsedWon, startPrice: 0 });
+        results.push({ item, fullItem, price: parsedWon, startPrice: 0 });
       }
     }
   }
@@ -648,16 +683,27 @@ export function extractPriceCatalog(sheet) {
   if (sure.price) candidates.push(...parsePricePairsFromLine(sure.price));
   if (sure.goods) candidates.push(...parsePricePairsFromLine(sure.goods));
 
+  const baseCounts = new Map();
+  for (const row of candidates) {
+    const baseClean = sanitizePublicTerms(row.item, 36);
+    if (!baseClean || isNonProductRuleItem(baseClean)) continue;
+    const baseKey = baseClean.replace(/\s+/g, '').toLowerCase();
+    baseCounts.set(baseKey, (baseCounts.get(baseKey) || 0) + 1);
+  }
+
   const seen = new Map();
-  for (const { item, price, startPrice = 0 } of candidates) {
-    const cleanItem = sanitizePublicTerms(item, 36);
-    if (!cleanItem || isNonProductRuleItem(cleanItem)) continue;
-    const key = cleanItem.replace(/\s+/g, '').toLowerCase();
+  for (const { item, fullItem, price, startPrice = 0 } of candidates) {
+    const baseClean = sanitizePublicTerms(item, 36);
+    if (!baseClean || isNonProductRuleItem(baseClean)) continue;
+    const baseKey = baseClean.replace(/\s+/g, '').toLowerCase();
+    const chosen = (baseCounts.get(baseKey) || 0) > 1 && fullItem ? sanitizePublicTerms(fullItem, 36) || baseClean : baseClean;
+    if (!chosen || isNonProductRuleItem(chosen)) continue;
+    const key = chosen.replace(/\s+/g, '').toLowerCase();
     if (!seen.has(key)) {
       seen.set(key, {
         id: `item-${seen.size + 1}`,
-        item: cleanItem,
-        rawItem: cleanItem,
+        item: chosen,
+        rawItem: chosen,
         price,
         startPrice,
         fromAd: false,
@@ -703,18 +749,41 @@ function expandDayRange(startIdx, endIdx) {
   return out;
 }
 
-function extractDepositCondition(clause, spanStart) {
-  const head = clause.slice(0, spanStart + 16);
+function extractDepositCondition(clause, spanStart, spanEnd = spanStart) {
+  const cleanForCond = String(clause || '')
+    .replace(/(?:매주\s*)?(?:주말|평일|[일월화수목금토]요일)(?:\s*정기)?\s*(?:휴무|쉬는\s*날|쉼|(?:픽업|수령|배달|배송|택배|영업|운영)\s*(?:불가|어렵|없음))/gu, ' ')
+    .replace(new RegExp(`${PRICE_TOKEN_SRC}\\s*이상\\s*(?:무료\\s*배송|배송비\\s*무료)`, 'gu'), ' ')
+    .replace(/\d{1,4}\s*(?:개|건|명|인|장|세트|박스)\s*이상\s*(?:무료\s*배송|배송비\s*무료|할인)/gu, ' ')
+    .replace(/(?:무료\s*배송|배송비\s*무료|(?:당일\s*|전날\s*)?(?:환불|취소|변경|교환|반품)\s*(?:불가|어렵|없음))/gu, ' ');
+  const rawStr = String(clause || '');
+  const outsideRaw = `${rawStr.slice(0, Math.min(rawStr.length, spanStart))} ${rawStr.slice(Math.min(rawStr.length, spanEnd))}`
+    .replace(new RegExp(`${PRICE_TOKEN_SRC}\\s*이상\\s*(?:무료\\s*배송|배송비\\s*무료)`, 'gu'), ' ')
+    .replace(/\d{1,4}\s*(?:개|건|명|인|장|세트|박스)\s*이상\s*(?:무료\s*배송|배송비\s*무료|할인)/gu, ' ');
   let days = null;
   let minAmount = 0;
   let minCount = 0;
   let hasCondition = false;
   const condParts = [];
 
-  const weekendExcl = /주말(?:은|는)?\s*(?:제외|빼고)/u.test(clause);
-  const weekdayExcl = /평일(?:은|는)?\s*(?:제외|빼고)/u.test(clause);
-  const dayExclHits = [...clause.matchAll(/([일월화수목금토])요일(?:은|는)?\s*(?:제외|빼고)/gu)].map((m) => m[1]);
-  const dayRangeMatch = /([일월화수목금토])요일\s*(?:부터|[~∼～-])\s*([일월화수목금토])요일(?:까지)?/u.exec(clause);
+  const hasAnyDayExcl = /(?:주말|평일|(?:[일월화수목금토]요일(?:[\s,/]|및|와|과)*)+)(?:은|는)?\s*(?:제외|빼고|면제|없[음어요])/u.test(cleanForCond);
+  const allDaysHint =
+    !hasAnyDayExcl &&
+    (/(?:평일[\s,/및와과]*주말|주말[\s,/및와과]*평일)(?:\s*(?:모두|전부|동일|상관\s*없이|관계\s*없이|구분\s*없이|예약|주문|예약금|보증금|선입금|계약금|선금))?/u.test(cleanForCond) ||
+      /(?:주말|평일)에도/u.test(cleanForCond) ||
+      /요일(?:에|\s)*(?:상관\s*없이|관계\s*없이|무관)/u.test(cleanForCond));
+  const weekendExcl = !allDaysHint && /주말(?:은|는)?\s*(?:제외|빼고|면제|없[음어요])/u.test(cleanForCond);
+  const weekdayExcl = !allDaysHint && /평일(?:은|는)?\s*(?:제외|빼고|면제|없[음어요])/u.test(cleanForCond);
+  const dayExclHits = [];
+  if (!allDaysHint) {
+    for (const em of cleanForCond.matchAll(/((?:[일월화수목금토]요일(?:[\s,/]|및|와|과)*)+)(?:은|는)?\s*(?:제외|빼고|면제|없[음어요])/gu)) {
+      for (const dm of em[1].matchAll(/([일월화수목금토])요일/gu)) {
+        if (!dayExclHits.includes(dm[1])) dayExclHits.push(dm[1]);
+      }
+    }
+  }
+  const dayRangeMatch = !allDaysHint
+    ? /([일월화수목금토])요일\s*(?:부터|[~∼～-])\s*([일월화수목금토])요일(?:까지)?/u.exec(cleanForCond)
+    : null;
 
   if (weekendExcl) {
     days = [1, 2, 3, 4, 5];
@@ -728,21 +797,21 @@ function extractDepositCondition(clause, spanStart) {
     const exclIdx = new Set(dayExclHits.map((d) => DAY_INDEX[d]));
     days = ALL_DAYS.filter((d) => !exclIdx.has(d));
     hasCondition = true;
-    condParts.push(`${dayExclHits.map((d) => `${d}요일`).join(' ')} 제외`);
+    condParts.push(dayExclHits.map((d) => `${d}요일 제외`).join(' '));
   } else if (dayRangeMatch) {
     days = expandDayRange(DAY_INDEX[dayRangeMatch[1]], DAY_INDEX[dayRangeMatch[2]]);
     hasCondition = true;
     condParts.push(`${dayRangeMatch[1]}요일~${dayRangeMatch[2]}요일`);
-  } else if (/주말(?:에만|만|\s*예약|\s*주문)?/u.test(clause)) {
+  } else if (!allDaysHint && /주말(?:에만|만|은|는|\s*예약|\s*주문)?/u.test(cleanForCond)) {
     days = [0, 6];
     hasCondition = true;
     condParts.push('주말');
-  } else if (/평일(?:에만|만|\s*예약|\s*주문)?/u.test(clause)) {
+  } else if (!allDaysHint && /평일(?:에만|만|은|는|\s*예약|\s*주문)?/u.test(cleanForCond)) {
     days = [1, 2, 3, 4, 5];
     hasCondition = true;
     condParts.push('평일');
-  } else {
-    const dayLetters = [...clause.matchAll(/([일월화수목금토])요일(?:에만|만)?/gu)].map((m) => m[1]);
+  } else if (!allDaysHint) {
+    const dayLetters = [...cleanForCond.matchAll(/([일월화수목금토])요일(?:에만|만|은|는)?/gu)].map((m) => m[1]);
     if (dayLetters.length) {
       const uniqLetters = [...new Set(dayLetters)];
       days = uniqLetters.map((d) => DAY_INDEX[d]);
@@ -751,7 +820,7 @@ function extractDepositCondition(clause, spanStart) {
     }
   }
 
-  const amtCond = new RegExp(`(${PRICE_TOKEN_SRC})\\s*이상(?:만|시|일\\s*때)?`, 'u').exec(head);
+  const amtCond = new RegExp(`(${PRICE_TOKEN_SRC})\\s*이상(?:만|시|일\\s*때)?(?!\\s*(?:무료\\s*배송|배송비|할인))`, 'u').exec(outsideRaw);
   if (amtCond) {
     const won = parseWonAmount(amtCond[1]);
     if (won) {
@@ -761,14 +830,14 @@ function extractDepositCondition(clause, spanStart) {
     }
   }
 
-  const cntCond = /(\d{1,4})\s*(개|건|명|인|장|세트|박스)\s*이상(?:만|시|일\s*때)?/u.exec(head);
+  const cntCond = /(\d{1,4})\s*(개|건|명|인|장|세트|박스)\s*이상(?:만|시|일\s*때)?(?!\s*(?:무료\s*배송|배송비|할인))/u.exec(outsideRaw);
   if (cntCond) {
     minCount = Number(cntCond[1]);
     hasCondition = true;
     condParts.push(`${cntCond[1]}${cntCond[2]} 이상`);
   }
 
-  const unknownOnly = !hasCondition && /[가-힣0-9]+(?:에만|만)\s*(?:예약금|보증금|선입금|계약금|선금)/u.test(clause);
+  const unknownOnly = !hasCondition && !allDaysHint && /[가-힣0-9]+(?:에만|만)\s*(?:예약금|보증금|선입금|계약금|선금)/u.test(cleanForCond);
   return { hasCondition, unknownOnly, days, minAmount, minCount, condLabel: condParts.join(' ') };
 }
 
@@ -777,7 +846,7 @@ function parseDepositRuleFromClause(clause) {
   if (DEPOSIT_NEG_BEFORE_RE.test(clause)) return null;
 
   const afterWordRe = new RegExp(
-    `(?:예약금|보증금|선입금|계약금|선금)(?:은|는|이)?\\s*[:：]?\\s*${DEPOSIT_BASIS_SRC}${DEPOSIT_VAL_SRC}`,
+    `(?:예약금|보증금|선입금|계약금|선금)(?:\\s*(?:안내|기준|규정|금액))?(?:은|는|이)?\\s*[:：]?\\s*${DEPOSIT_BASIS_SRC}${DEPOSIT_VAL_SRC}`,
     'gu'
   );
   const beforeWordRe = new RegExp(
@@ -791,7 +860,7 @@ function parseDepositRuleFromClause(clause) {
       const tail = clause.slice(m.index + m[0].length);
       if (DEPOSIT_RANGE_BEFORE_RE.test(before) || DEPOSIT_REFUND_BEFORE_RE.test(before)) continue;
       if (DEPOSIT_RANGE_TAIL_RE.test(tail) || DEPOSIT_NEG_TAIL_RE.test(tail)) continue;
-      const cond = extractDepositCondition(clause, m.index);
+      const cond = extractDepositCondition(clause, m.index, m.index + m[0].length);
       if (cond.unknownOnly) return null;
 
       let kind = '';
@@ -835,23 +904,31 @@ function parseDepositRuleFromClause(clause) {
 
 function stripDepositConditionTokens(text) {
   return String(text || '')
-    .replace(/\(\s*(?:주말|평일|[일월화수목금토]요일)(?:은|는)?\s*(?:제외|빼고)\s*\)/gu, ' ')
-    .replace(/[일월화수목금토]요일\s*(?:부터|[~∼～-])\s*[일월화수목금토]요일(?:까지)?/gu, ' ')
-    .replace(/(?:주말|평일|[일월화수목금토]요일)(?:에만|만|은|는)?(?:\s*(?:제외|빼고|예약|주문))?/gu, ' ')
-    .replace(new RegExp(`${PRICE_TOKEN_SRC}\\s*이상(?:만|시|일\\s*때)?`, 'gu'), ' ')
-    .replace(/\d{1,4}\s*(?:개|건|명|인|장|세트|박스)\s*이상(?:만|시|일\s*때)?/gu, ' ')
-    .replace(/(?:예약\s*시|주문\s*시)/gu, ' ');
+    .replace(/\(\s*(?:주말|평일|(?:[일월화수목금토]요일(?:[\s,/]|및|와|과)*)+)(?:은|는)?\s*(?:제외|빼고|면제|없[음어요])(?:\s*[,/]\s*(?:주말|평일|(?:[일월화수목금토]요일(?:[\s,/]|및|와|과)*)+)(?:은|는)?\s*(?:제외|빼고|면제|없[음어요]))*\s*\)/gu, ' ')
+    .replace(/\(\s*(?:주말|평일|[일월화수목금토]요일)(?:에만|만)\s*\)/gu, ' ')
+    .replace(/[일월화수목금토]요일\s*(?:부터|[~∼～-])\s*[일월화수목금토]요일(?:까지)?(?:\s*(?:모두|전부))?/gu, ' ')
+    .replace(/(?:(?:주말|평일|(?:[일월화수목금토]요일(?:[\s,/]|및|와|과)*)+)(?:은|는)?\s*(?:제외|빼고|면제|없[음어요]))/gu, ' ')
+    .replace(/(?:주말|평일|[일월화수목금토]요일)(?:에만|만|은|는)?(?:\s*(?:모두|전부|제외|빼고|면제|예약|주문))?/gu, ' ')
+    .replace(new RegExp(`${PRICE_TOKEN_SRC}\\s*이상(?:만|시|일\\s*때)?(?!\\s*(?:무료\\s*배송|배송비|할인))`, 'gu'), ' ')
+    .replace(/\d{1,4}\s*(?:개|건|명|인|장|세트|박스)\s*이상(?:만|시|일\s*때)?(?!\s*(?:무료\\s*배송|배송비|할인))/gu, ' ')
+    .replace(/(?:예약\s*시|주문\s*시)/gu, ' ')
+    .replace(/\(\s*[,/;\s]+/gu, '(')
+    .replace(/[,/;\s]+\s*\)/gu, ')')
+    .replace(/\(\s*\)/gu, ' ');
 }
 
 function stripDepositPhraseFromClause(clause) {
   const parsed = parseDepositRuleFromClause(clause);
   if (!clause || !parsed) return clause;
   const [start, end] = parsed.span;
-  let before = clause.slice(0, start).replace(/(?:예약\s*시|주문\s*시)\s*$/u, '');
+  let before = clause.slice(0, start).replace(/(?:기본|일반|예약\s*시|주문\s*시)\s*$/u, '');
   let after = clause.slice(end);
+  if (/^\s*[을를이가은는]?\s*(?:시간\s*안에\s*|기한\s*내\s*)?(?:(?!안내)안\s+|[^\s,]*(?:지\s*않|미입금|미송금|없이는))/u.test(after)) {
+    return clause;
+  }
   if (parsed.hasCondition) {
     before = stripDepositConditionTokens(before);
-    after = after.replace(/\(\s*(?:주말|평일|[일월화수목금토]요일)(?:은|는)?\s*(?:제외|빼고)\s*\)/gu, ' ');
+    after = stripDepositConditionTokens(after);
   }
   const depBalanceTailRe =
     /^(?:\s*입금(?:\s*(?:뒤|후|시)(?:\s*확정)?)?)?\s*[,/]?\s*(?:잔금|잔액|나머지)(?:은|는|이)?\s*(?:\d{1,2}|100)\s*(?:%|퍼센트)(?:\s*(?:현장\s*결제|수령\s*시\s*결제|방문\s*결제|결제|납부|입금))?/u;
@@ -878,6 +955,15 @@ function joinTermsPreservingStrict(clauses, maxLen) {
   return sanitizePublicTerms(ordered.join(', '), maxLen);
 }
 
+const METHOD_CLAUSE_RE =
+  /^(?:(계좌\s*이체|무통장(?:\s*입금)?|계좌|송금)|(현금(?:\s*결제)?)|(신용\s*카드(?:\s*결제)?)|(체크\s*카드(?:\s*결제)?)|(카드(?:\s*결제)?)|(간편\s*결제|페이))(?:(?:\s*결제|\s*입금)?\s*시|(?:으로|로)(?:는|도)?|[은는이가도]|\s*[:：]|\s+)(.+)$/u;
+const BARE_METHOD_EXEMPT_TAIL_RE =
+  /^(?:면제|0\s*원)(?:\s*(?:입니다|이에요|예요))?$/u;
+const BARE_DEPOSIT_VAL_TAIL_RE = new RegExp(
+  `^\\s*${DEPOSIT_BASIS_SRC}${DEPOSIT_VAL_SRC}(?:\\s*(?:입금|송금|결제|선입금|선결제))?(?:\\s*(?:입니다|이에요|예요|받습니다|받아요))?\\s*$`,
+  'u'
+);
+
 function splitTermsClauses(raw) {
   const src = String(raw || '').replace(/\r\n?/g, '\n');
   const out = [];
@@ -903,7 +989,10 @@ function splitTermsClauses(raw) {
       }
       if (ch === ',') {
         const rest = src.slice(i + 1);
-        if (!/^\d{3}(?!\d)/.test(rest)) {
+        const isDayPairComma =
+          /^(?:(?:매주\s*)?(?:평일|주말|[일월화수목금토]요일))$/u.test(cur.trim()) &&
+          /^\s*(?:평일|주말|[일월화수목금토]요일)/u.test(rest);
+        if (!/^\d{3}(?!\d)/.test(rest) && !isDayPairComma) {
           if (cur.trim()) out.push(cur.trim());
           cur = '';
           continue;
@@ -912,9 +1001,22 @@ function splitTermsClauses(raw) {
       if (ch === '/') {
         const prevCh = i > 0 ? src[i - 1] : '';
         const nextCh = i + 1 < src.length ? src[i + 1] : '';
+        const hasAdjacentSpace = /\s/.test(prevCh) || /\s/.test(nextCh);
         const isNumericRatioOrDate = /\d/.test(prevCh) && /\d/.test(nextCh);
         const isUrlSlash = prevCh === ':' || prevCh === '/' || nextCh === '/' || /[A-Za-z]/.test(prevCh) && /[A-Za-z]/.test(nextCh);
-        if (!isNumericRatioOrDate && !isUrlSlash) {
+        const rightRest = (src.slice(i + 1).split(/[\n;,]/)[0] || '').trim();
+        const rightMethodMatch = METHOD_CLAUSE_RE.exec(rightRest);
+        const rightIsMethodDeposit = Boolean(
+          rightMethodMatch &&
+            (DEPOSIT_WORD.test(rightRest) ||
+              BARE_METHOD_EXEMPT_TAIL_RE.test(rightMethodMatch[7].trim()) ||
+              BARE_DEPOSIT_VAL_TAIL_RE.test(rightMethodMatch[7].trim()))
+        );
+        const bothStructuredClauses =
+          !hasAdjacentSpace &&
+          (/[:：]/.test(cur) || DEPOSIT_WORD.test(cur) || METHOD_CLAUSE_RE.test(cur.trim())) &&
+          (/[:：]/.test(rightRest) || DEPOSIT_WORD.test(rightRest) || rightIsMethodDeposit);
+        if (!isNumericRatioOrDate && !isUrlSlash && (hasAdjacentSpace || bothStructuredClauses)) {
           if (cur.trim()) out.push(cur.trim());
           cur = '';
           continue;
@@ -934,17 +1036,6 @@ function splitTermsClauses(raw) {
   if (cur.trim()) out.push(cur.trim());
   return out;
 }
-
-const METHOD_CLAUSE_RE =
-  /^(?:(계좌\s*이체|무통장(?:\s*입금)?|계좌|송금)|(현금(?:\s*결제)?)|(신용\s*카드(?:\s*결제)?)|(체크\s*카드(?:\s*결제)?)|(카드(?:\s*결제)?)|(간편\s*결제|페이))(?:(?:\s*결제|\s*입금)?\s*시|[은는이가도]|\s*[:：]|\s+)(.+)$/u;
-const BARE_EXEMPT_TAIL_RE = new RegExp(
-  `^(?:예약금|보증금|선입금|계약금|선금)?(?:은|는|이|도)?\\s*(?:${DEPOSIT_EXEMPT_CORE_SRC}|0\\s*원)`,
-  'u'
-);
-const BARE_DEPOSIT_VAL_TAIL_RE = new RegExp(
-  `^\\s*${DEPOSIT_BASIS_SRC}${DEPOSIT_VAL_SRC}(?:\\s*(?:입금|송금|결제|선입금|선결제))?\\s*$`,
-  'u'
-);
 
 function parseImplicitMethodDepositTail(clause, tailText) {
   const bm = BARE_DEPOSIT_VAL_TAIL_RE.exec(tailText);
@@ -1031,7 +1122,7 @@ export function extractDepositAndTerms(sheet) {
     if (parsed) {
       const condSig = parsed.cond ? JSON.stringify(parsed.cond) : 'all';
       addMethodSig(mKey, `${parsed.kind}:${parsed.value}:${condSig}`, clause);
-    } else if (DEPOSIT_WORD.test(clause) || BARE_EXEMPT_TAIL_RE.test(tailText)) {
+    } else if (DEPOSIT_WORD.test(clause) || BARE_METHOD_EXEMPT_TAIL_RE.test(tailText)) {
       addMethodSig(mKey, 'none', clause);
     } else if (anyDepositContext) {
       const implicit = parseImplicitMethodDepositTail(clause, tailText);
@@ -1045,10 +1136,14 @@ export function extractDepositAndTerms(sheet) {
   const hasConflictingMethodDeposit = methodRules.size > 1 && new Set(methodGroupSigs).size > 1;
 
   const depositRules = [];
+  const seenRuleSigs = new Set();
   if (!hasConflictingMethodDeposit) {
     for (const clause of uniq) {
       const parsed = parseDepositRuleFromClause(clause);
       if (parsed) {
+        const ruleSig = `${parsed.kind}:${parsed.value}:${parsed.cond ? JSON.stringify(parsed.cond) : 'all'}`;
+        if (seenRuleSigs.has(ruleSig)) continue;
+        seenRuleSigs.add(ruleSig);
         depositRules.push({
           kind: parsed.kind,
           value: parsed.value,
@@ -1977,6 +2072,7 @@ a{color:inherit;text-decoration:none}
   function walletIsPersonStop(w){
     return WALLET_PERSON_STOP.test(w) || (w.length >= 3 && /(?:시|중|전|후)$/.test(w) && WALLET_PERSON_STOP.test(w.slice(0, -1)));
   }
+  var WALLET_MENU_ONLY_STOP_RE = new RegExp(${safeRegexForScript(MENU_ONLY_STOP_RE)});
   var WALLET_FIRM_STOP = new RegExp(${safeRegexForScript(FIRM_STOP)});
   var WALLET_BANK_ACC_RE = new RegExp(${safeRegexForScript(BANK_ACC_FOLD_RE)}, 'g');
   var WALLET_LABELED_ACC_RE = new RegExp(${safeRegexForScript(LABELED_ACC_FOLD_RE)}, 'g');
@@ -2063,16 +2159,23 @@ a{color:inherit;text-decoration:none}
     out = out.replace(WALLET_BARE_ROAD_RE, '[주소]');
     out = out.replace(WALLET_JIBUN_RE, '[주소]');
     out = out.replace(WALLET_LABELED_JIBUN_RE, '$1[주소]');
-    out = out.replace(WALLET_ROLE_PERSON_RE, function(full, pre, chain){
+    out = out.replace(WALLET_ROLE_PERSON_RE, function(full, pre, chain, offset, whole){
       var hasColon = /[:：]/.test(pre);
-      var roleTrim = pre.trim();
+      var roleTrim = pre.replace(/[:：\\s]+$/, '').trim();
       var headMatch = WALLET_STEP_PERSON_RE.exec(String(chain || ''));
       if (!headMatch) return full;
       var firstRaw = headMatch[1];
       var first = firstRaw.replace(/\\([^()]*\\)$/, '');
       var firstStem = first.replace(/(?:님|씨)?(?:은|는|이|가|의|와|과|을|를|도|에게|에서|에|께|(?:으로|로)만?|랑|까지|부터|만)?$/, '');
-      if (!firstStem || walletIsPersonStop(first) || walletIsPersonStop(firstStem)) return full;
-      if (!hasColon && /^(?:대표|예약자|입금자|예금주|수령인|주문자)$/.test(roleTrim) && /^[가-힣]+$/.test(first)){
+      var isMenuPrefixRole = (!hasColon && roleTrim === '대표') || /^(?:대표원장님?|원장님?|사장님?)$/.test(roleTrim);
+      var tailAfterFirst = String(whole || '').slice(offset + pre.length + firstRaw.length, offset + pre.length + firstRaw.length + 32);
+      if (isMenuPrefixRole && /^[ \\t]*(?:\\([^)\\n]{1,20}\\)[ \\t]*)?(?:₩[ \\t]*\\d|\\d[\\d,.\\s]*(?:만|천|백)?[ \\t]*원)/.test(tailAfterFirst)) return full;
+      var isExplicitNameField = hasColon && /^(?:성명|담당자명?|예약자명?|입금자명?|예금주명?|수령인명?|주문자명?|수취인)$/.test(roleTrim);
+      function checkWalletStop(w){
+        return isExplicitNameField ? (walletIsPersonStop(w) && !WALLET_MENU_ONLY_STOP_RE.test(w)) : (walletIsPersonStop(w) || WALLET_MENU_ONLY_STOP_RE.test(w));
+      }
+      if (!firstStem || checkWalletStop(first) || checkWalletStop(firstStem)) return full;
+      if (!hasColon && /^(?:대표|예약자|입금자|예금주|수령인|주문자|수취인)$/.test(roleTrim) && /^[가-힣]+$/.test(first)){
         if (!/(?:님|씨)$/.test(first) && (firstStem.length < 2 || firstStem.length > 3 || /(?:으로|로)만?$/.test(first) || !/^[김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구라민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부]/.test(firstStem))) return full;
       }
       var maskedPrefix = '[사람]';
@@ -2082,7 +2185,7 @@ a{color:inherit;text-decoration:none}
         if (!nm) break;
         var baseTok = nm[2].replace(/\\([^()]*\\)$/, '');
         var stem = baseTok.replace(/(?:님|씨)?(?:은|는|이|가|의|와|과|을|를|도|에게|에서|에|께|(?:으로|로)만?|랑|까지|부터|만)?$/, '');
-        if (!stem || walletIsPersonStop(baseTok) || walletIsPersonStop(stem)) break;
+        if (!stem || checkWalletStop(baseTok) || checkWalletStop(stem)) break;
         maskedPrefix += nm[1] + '[사람]';
         rest = nm[3] || '';
       }
@@ -2455,6 +2558,25 @@ a{color:inherit;text-decoration:none}
     updateSlip();
   });
 
+  function findActiveDepositRule(draftDate, amount, count){
+    var matched = [];
+    for (var ri = 0; ri < ruleDeps.length; ri++){
+      if (matchesDepositCondition(ruleDeps[ri], draftDate, amount, count)) matched.push(ruleDeps[ri]);
+    }
+    if (!matched.length) return null;
+    matched.sort(function(a, b){
+      var ac = a.cond, bc = b.cond;
+      if (Boolean(ac) !== Boolean(bc)) return bc ? 1 : -1;
+      if (!ac || !bc) return 0;
+      if ((bc.minAmount || 0) !== (ac.minAmount || 0)) return (bc.minAmount || 0) - (ac.minAmount || 0);
+      if ((bc.minCount || 0) !== (ac.minCount || 0)) return (bc.minCount || 0) - (ac.minCount || 0);
+      var aDaySpec = (Array.isArray(ac.days) && ac.days.length) ? (7 - ac.days.length) : 0;
+      var bDaySpec = (Array.isArray(bc.days) && bc.days.length) ? (7 - bc.days.length) : 0;
+      return bDaySpec - aDaySpec;
+    });
+    return matched[0];
+  }
+
   function currentDraft(){
     var picked = catalog[state.selectedIdx] || catalog[0];
     var needCustom = Boolean(picked.custom || picked.price === 0);
@@ -2464,17 +2586,18 @@ a{color:inherit;text-decoration:none}
     var count = state.count;
     var amount = unitPrice > 0 ? Math.round(unitPrice * count) : 0;
     var draftDate = state.date, draftTime = state.time, draftId = state.draftId;
+    var matchedRule = ruleDeps.length ? findActiveDepositRule(draftDate, amount > 0 ? amount : 1, count) : null;
     var deposit = 0;
     if (amount > 0){
       if (state.depMode === '30') deposit = Math.round(amount * 0.3);
       else if (state.depMode === '50') deposit = Math.round(amount * 0.5);
       else if (state.depMode === 'rule' && ruleDeps.length){
-        var activeRule = null;
-        for (var ri = 0; ri < ruleDeps.length; ri++){
-          if (matchesDepositCondition(ruleDeps[ri], draftDate, amount, count)){ activeRule = ruleDeps[ri]; break; }
-        }
+        var activeRule = findActiveDepositRule(draftDate, amount, count);
         if (activeRule){
+          matchedRule = activeRule;
           deposit = activeRule.kind === 'percent' ? Math.round(amount * activeRule.value / 100) : Math.min(activeRule.value, amount);
+        } else {
+          matchedRule = null;
         }
       } else if (state.depMode === 'custom') deposit = Math.min(state.depCustomWon, amount);
     }
@@ -2521,6 +2644,7 @@ a{color:inherit;text-decoration:none}
     return {
       valid: valid, id: draftId, date: draftDate, time: draftTime, item: name, unitPrice: unitPrice,
       count: count, amount: amount, deposit: deposit, balance: balance, terms: terms,
+      ruleLabel: ruleDeps.length ? (matchedRule ? matchedRule.label : '예약금 없음') : '',
       confirmUrl: confirmUrl, replyMark: replyMark, message: message
     };
   }
@@ -2528,6 +2652,9 @@ a{color:inherit;text-decoration:none}
   function updateSlip(){
     document.getElementById('qty-val').textContent = state.count + '개';
     var d = currentDraft();
+    if (ruleDeps.length && d.ruleLabel){
+      depRuleBtn.textContent = d.ruleLabel;
+    }
     document.getElementById('slip-id').textContent = '#' + d.id.slice(0, 8);
     document.getElementById('slip-item').textContent = d.item
       ? (d.item + (d.count > 1 ? ' ' + d.count + '개' : ''))
