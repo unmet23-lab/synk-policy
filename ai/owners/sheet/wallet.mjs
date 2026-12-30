@@ -1987,7 +1987,7 @@ a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
-.shell{display:flex;flex-direction:column;height:100dvh;width:100%;max-width:1440px;margin:0 auto;border-left:1px solid var(--line-dark);border-right:1px solid var(--line-dark)}
+.shell{display:flex;flex-direction:column;height:100vh;height:100dvh;width:100%;max-width:1440px;margin:0 auto;border-left:1px solid var(--line-dark);border-right:1px solid var(--line-dark)}
 
 .topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 18px;border-bottom:1px solid var(--line-dark);background:var(--ink)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}

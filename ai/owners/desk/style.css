@@ -1484,6 +1484,7 @@ th {
 .split > .result {
   position: sticky;
   top: 0;
+  max-height: calc(100vh - var(--topbar-h) - 34px);
   max-height: calc(100dvh - var(--topbar-h) - 34px);
   overflow-y: auto;
   margin-top: -1px;
