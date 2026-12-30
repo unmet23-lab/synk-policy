@@ -8,17 +8,19 @@ import {
   pressureOf, describeChanges, easierSuggestion, closingObservation, assignmentOrders, orderTargetLabel, delayedOrders,
 } from './learning.js';
 import { CafeStage, FlatStage } from './stage.js';
-import { CafeAudio } from './audio.js?v=72dd2d3efbe5';
+import { CafeAudio } from './audio.js?v=0e5dba6ef4d6';
 import { customerOf, customerName, cupLabel } from './cafe.js';
 import { $, $$, el, esc, preloadImages, bindSoundToggles } from './kit/lab.js';
 import { ko, koIn, putReason } from './kit/ko.js';
+import { meet } from './kit/me.js';
+const me = meet('order');
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
 const progressStorage = globalThis.SynkPlayAccount.storage();
 
 const QA = new URLSearchParams(location.search).has('qa');
-const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !!me?.calm();
 const announce = (...parts) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 const punch = (node) => { if (!node) return; node.classList.remove('punch'); void node.offsetWidth; node.classList.add('punch'); };
 // 공통 코인 스크립트(collection.js)를 읽지 못했으면 코인 줄을 숨긴다(모듈은 본문 끝 스크립트 뒤에 돈다).
@@ -138,6 +140,9 @@ function updateLearning() {
 function selectOrder(orders) {
   if (!coach || learningFailed) return orders[0];
   try {
+    // 다른 놀이에서 놓치신 말이 든 주문이 있으면 첫 손님이 그 말을 하신다. 판을 열 때(start) 한 번만 본다
+    const missed = state.opening && !assignment() && me?.missed(orders, (o) => orderMetadata(o).conceptIds); state.opening = false;
+    if (missed) { const only = live ? chooseOrderLive(live, [missed]) : chooseOrder(coach, [missed]); if (only?.selected) { nextPlan = only; updateLearning(); return only.selected; } }
     const plan = live ? chooseOrderLive(live, orders) : chooseOrder(coach, orders);
     if (plan?.selected) { nextPlan = plan; updateLearning(); return plan.selected; }
   } catch (error) { noteLearningError(error); }
@@ -174,7 +179,7 @@ function startDelayed(){const next=!assignment()&&!learningFailed?delayedOrders(
 
 /* ── 상태 ── */
 const state = {
-  screen: 'lobby', mode: 'practice', shift: '한가한 오픈', review: false, session: null, ticket: null, served: null,
+  screen: 'lobby', mode: me?.hand() === 'fast' ? 'rush' : 'practice', shift: '한가한 오픈', review: false, session: null, ticket: null, served: null,
   cups: [makeCup()], active: 0, paused: false, celebrating: false, pendingServe: false, frame: 0, last: 0, coinRound: null, original: null,
 };
 let stage = null, celebrationTimer = 0, leaveTimer = 0, tipTimer = 0;
@@ -195,6 +200,7 @@ const audio = new CafeAudio((status) => {
   if (t) t.voice = status;
   if (t && t === ticket()) renderBubble();
 });
+audio.setOn(me?.hear(audio.storedOn) ?? audio.isOn(), false);
 // 끝까지 들은 뒤의 재생만 다시 듣기다. 첫 재생이 실패했거나 다른 손님을 눌러 끊긴 뒤의 재생은 아직 첫 듣기다.
 function playTicket(t) {
   if (!t) return;
@@ -216,7 +222,7 @@ function toggleText() {
   const t = ticket();
   if (!t || state.paused || state.celebrating) return;
   if (t.textShown) { t.textShown = false; renderBubble(); return; }
-  showOrderText(t);
+  me?.help(); showOrderText(t);
 }
 /** 소리를 끄면: 듣던 주문은 멈추고 글로 보여 준다. */
 function onSoundOff() {
@@ -270,8 +276,10 @@ function tip(text, ms = 0) {
 }
 
 /* ── 입구 ── */
+const unhand = state.mode === 'rush' ? me.handed($('.modes'), () => { state.mode = 'practice'; renderLobby(); $('.modes [data-mode=practice]').focus(); }) : () => {};
 function renderLobby() {
   const target = assignment();
+  if (target) { unhand(); state.mode = 'practice'; }
   for (const b of $$('.modes [data-mode]')) {
     b.hidden = !!target && b.dataset.mode !== 'practice';   // WORLD 과제는 한가한 오픈으로만
     b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
@@ -319,6 +327,7 @@ function start(isReview = false, delayed = null) {
   Object.assign(state, { celebrating: false, pendingServe: false, review: isReview, paused: false, ticket: null, served: null, cups: [makeCup()], active: 0 });
   audioTicket = null;
   startLive(isReview);
+  state.opening = true;
   state.session = new CafeSession(isReview ? 'practice' : state.mode, Date.now() >>> 0, {
     deck: delayed?[delayed]:targetDeck || (isReview ? REVIEW : ORDERS), selectOrder: coach ? selectOrder : null,
     orderLimit: delayed?1:targetDeck?.length || (isReview ? REVIEW.length : 8), tuning: live ? tuningFrom(live.settings().values) : null,
@@ -327,6 +336,7 @@ function start(isReview = false, delayed = null) {
   // 코인은 학습 기록에 쓰지 않는다.
   state.coinRound = isReview ? null : globalThis.SynkPlayCollection?.roundId('order-rush') || null;
   state.shift = delayed?'며칠 뒤 주문 확인':target ? '나의 목표 주문' : isReview ? '새 주문 연습' : state.mode === 'rush' ? '점심 러시' : '한가한 오픈';
+  me?.begin(state.shift);
   $('#pause-kicker').textContent = `PAUSED · ${state.mode === 'rush' && !isReview ? 'LUNCH RUSH' : 'OPEN'}`;
   audio.unlock();
   switchScreen('game');
@@ -360,7 +370,7 @@ function selectTicket(uid) {
   if (state.paused || state.celebrating) return;
   const t = state.session.queue.find((x) => x.uid === uid);
   if (!t) return;
-  if (uid === state.ticket) { playTicket(t); return; }   // 같은 손님을 다시 누르면 다시 듣기
+  if (uid === state.ticket) { me?.help(); playTicket(t); return; }   // 같은 손님을 다시 누르면 다시 듣기
   const previous = ticket();
   if (previous) { previous.draft = state.cups.map((c) => ({ ...c })); previous.activeCup = state.active; }
   state.ticket = uid;
@@ -509,6 +519,7 @@ function serve() {
   const before = state.session.score;
   const result = state.session.submit(t.uid, state.cups);
   if (!result) return;
+  me?.answer(undefined, undefined, { things: orderMetadata(t.order).conceptIds, right: result.correct, help: !!(t.help || t.note) }); // 손님이 무엇이 다른지 말해 준 뒤의 답은 도움을 받은 답이다
   if (result.correct) {
     // 맞음: 체크 배지·점수, 컵이 손님 쪽으로 나가고 손님이 받아 간다
     audio.stop();
@@ -636,6 +647,7 @@ function resume() {
 /** 처음으로: 끝까지 마치지 않은 판은 결과·코인 없이 입구로. 들었지만 답하지 않은 주문은 응답 없음으로 닫는다(평가하지 않음). */
 function quit() {
   if (state.screen !== 'game') return;
+  me?.quit();
   audio.stop();
   cancelAnimationFrame(state.frame);
   clearTimeout(celebrationTimer); clearTimeout(leaveTimer);
@@ -652,6 +664,7 @@ function quit() {
 /* ── 결과 ── */
 function finish() {
   if (state.screen !== 'game') return;
+  me?.done();
   state.session.finish();
   audio.stop();
   cancelAnimationFrame(state.frame);
@@ -752,9 +765,11 @@ function renderLog(s) {
       + (audio.isOn() ? `<button class="chip-btn say-again" type="button" aria-label="이 주문 다시 듣기: ${esc(r.order.text)}">듣기</button>` : '');
     li.querySelector('.body>small').append(...skill);
     li.querySelector('details').addEventListener('toggle', (e) => {
+      if (e.target.open) me?.help();
       if (e.target.open && !r.answerRevealed) { if (r.presentationId) learn('help', r.presentationId, 'answer'); r.answerRevealed = true; }
     });
     li.querySelector('.say-again')?.addEventListener('click', () => {
+      me?.help();
       if (!r.replayed) { learn('help', r.presentationId, 'replay'); r.replayed = true; }
       audioTicket = null;
       audio.unlock();
@@ -768,7 +783,8 @@ function renderLog(s) {
 for (const b of $$('.modes [data-mode]')) {
   b.addEventListener('click', () => {
     if (assignment() && b.dataset.mode !== 'practice') return;
-    state.mode = b.dataset.mode;
+    unhand(); state.mode = b.dataset.mode;
+    me?.mode(state.mode === 'rush' ? 'hard' : 'easy');
     renderLobby();
   });
 }
@@ -783,7 +799,7 @@ for (const b of $$('[data-ingredient]')) b.addEventListener('click', () => ingre
 $('#add-cup').addEventListener('click', addCup);
 $('#remove-cup').addEventListener('click', removeCup);
 $('#serve').addEventListener('click', serve);
-$('#listen').addEventListener('click', () => { if (!state.paused && !state.celebrating && ticket()) playTicket(ticket()); });
+$('#listen').addEventListener('click', () => { if (!state.paused && !state.celebrating && ticket()) { me?.help(); playTicket(ticket()); } });
 $('#show-text').addEventListener('click', toggleText);
 $('#pause').addEventListener('click', pause);
 $('#resume').addEventListener('click', () => { audio.unlock(); resume(); });
@@ -792,7 +808,7 @@ $('#pause-dialog').addEventListener('cancel', (e) => { e.preventDefault(); resum
 const syncSound = bindSoundToggles({
   isOn: () => audio.isOn(),
   setOn: (on) => {
-    audio.setOn(on);
+    audio.setOn(on); me?.sound(on);
     if (on) { audio.unlock(); audio.tone('tap'); } else onSoundOff();
     $('#sound-note').hidden = on;
     if (state.screen === 'game') renderBubble();
@@ -815,7 +831,7 @@ document.addEventListener('keydown', (e) => {
   const n = /^(?:Digit|Numpad)([1-6])$/.exec(code)?.[1] ?? (KEYS[key] ? key : null);
   if (n) { e.preventDefault(); ingredient(KEYS[n]); }
   else if (code === 'KeyQ' || key === 'q') { e.preventDefault(); addCup(); }
-  else if (code === 'KeyR' || key === 'r') { e.preventDefault(); if (ticket() && !state.celebrating) playTicket(ticket()); }
+  else if (code === 'KeyR' || key === 'r') { e.preventDefault(); if (ticket() && !state.celebrating) { me?.help(); playTicket(ticket()); } }
   else if (key === 'backspace') { e.preventDefault(); removeCup(); }
   else if (key === ' ' || code === 'Space') { e.preventDefault(); if (!settling()) serve(); }   // 문 단추를 스페이스로 두 번 눌러도 빈 컵이 나가지 않는다
 });

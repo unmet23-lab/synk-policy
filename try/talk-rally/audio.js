@@ -11,14 +11,15 @@ export const FILES = {
 const KEY = 'synk.talk-rally.sound';
 let ctx = null, bus = null, loading = null;
 const buffers = new Map(), voices = new Map();
-let enabled = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } })();
+export const storedOn = (() => { try { const value = localStorage.getItem(KEY); return value === null ? null : value !== 'off'; } catch { return null; } })();
+let enabled = storedOn ?? true;
 let log = null;   // 확인용(?qa): 울린 소리와 시각
 
 export const isOn = () => enabled;
 export const ready = () => !!ctx && ctx.state === 'running';
-export function setOn(value) {
+export function setOn(value, persist = true) {
   enabled = !!value;
-  try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* 이번 접속에만 */ }
+  try { if (persist) localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* 이번 접속에만 */ }
   if (bus) bus.out.gain.value = enabled ? 1 : 0;
   if (!enabled) stopNarration();   // 소리를 끄면 안내도 곧바로 멈추고 판을 붙잡지 않는다
 }

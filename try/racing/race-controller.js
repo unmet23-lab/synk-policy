@@ -7,7 +7,7 @@ import { STAGES, WORD_BY_ID, PROGRESS_KEY, loadProgress as readProgress, recordR
 import { campaignUnlocked, recommendedStage, medalFor } from './campaign.js';
 import { finaleUnlocked } from './finales.js';
 import { resolveContact, shieldContact, comboShield } from './driving.js';
-import { racingFollowUp, racingRecheck, linkRacingRecheck, BASE_CRUISE, racePressure, describeRace } from './personalization.js';
+import { racingFollowUp, racingRecheck, linkRacingRecheck, BASE_CRUISE, APPROACH, racePressure, describeRace } from './personalization.js';
 import { SHOP_ITEMS, awardRace as awardCoins } from './garage.js';
 import { createCoastDrive } from './coast-drive.js';
 import { createQuestionPace, gatePosition, QUESTION_LEAD, rewardBoost } from './race-pacing.js';
@@ -45,7 +45,7 @@ export function createRaceState(initial = {}) {
  *  tutorial { active(), chooseLane(), tapLane(id), render(), repeat(), delivered(), clearVoice() }
  *  coastRadio · clock{getDelta} · reducedMotion · coastDrive · questionPace (기본은 새로 만든다)
  */
-export function createRaceController({ view, sound, scene, learning, rewards, tutorial, coastRadio, clock, reducedMotion = false,
+export function createRaceController({ view, sound, scene, learning, rewards, tutorial, coastRadio, clock, me, reducedMotion = false,
   coastDrive = createCoastDrive(), questionPace = createQuestionPace(), state = {} }) {
   const s = createRaceState(state), { $, hud } = view, learn = (action, fallback = null) => learning.learn(action, fallback);
   const awardRace = rewards.awardRace || awardCoins, recordRound = rewards.recordRound || recordProgress, loadProgress = rewards.loadProgress || readProgress;
@@ -154,6 +154,7 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
 
   /* ── 한 판 초기화 ── */
   function reset(play) {
+    me?.quit();
     questionPace.reset();
     coastDrive.reset(); coastRadio.stop(); view.screenEl.classList.remove('coasting'); $('cruise-banner').hidden = true; $('cruise-action').hidden = true; $('cruise-loop').style.opacity = '0';
     scene.applyEquipment(); s.shield = 0; s.shieldBlocked = 0; s.shieldFlash = 0;
@@ -172,6 +173,7 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
     s.running = play; view.screenEl.classList.toggle('playing', play); $('demo-indicator').hidden = !s.auto;
     view.closeDialog($('pause-dialog')); $('world-error').hidden = true;
     scene.resetCamera(s.playerS);
+    if (play && !s.roundWasDemo) me?.begin(s.selectedStage.id);
   }
 
   /* ── 멈춤·이어하기 ── */
@@ -197,6 +199,7 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
   }
   function finish() {
     if (tutorial.active() || !coastDrive.complete(s.answers.length, s.questionBank.length)) return;
+    me?.done();
     // 마지막 해설은 드라이브 위에서 끝까지 듣는다(라디오는 그 아래로 낮춘다). 여기서 긴 말을 기다리면 차가 길 끝을 넘을 수 있다.
     s.finished = true; s.inputs.left = s.inputs.right = false; view.screenEl.classList.remove('boosting'); const flowEnd = learning.endLive();
     const rank = 1 + scene.rivals().filter(r => r.s > s.playerS).length, total = s.questionBank.length, passed = s.correct >= Math.ceil(total * .8);
@@ -289,6 +292,7 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
   function listenAgain(answer) {
     const q = s.questionBank.find(item => answer.id ? item.id === answer.id : item.answer === answer.answer);
     if (!q) return;
+    me?.help();
     if (!s.soundEnabled) { s.soundEnabled = true; s.soundTouched = true; view.syncSoundToggles(); }
     void sound.ensureAudio().then(() => speak(q.answerAudio || [q.answer], q.word, 'word', true));
   }
@@ -308,6 +312,7 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
   function judgeGate() {
     const gate = s.gate;
     if (!gate || gate.judged) return;
+    if (!s.roundWasDemo) me?.within(gate.readyAt != null && gate.choseAt >= gate.readyAt ? (gate.choseAt - gate.readyAt) * 1000 : undefined, (s.selectedStage.campaign ? APPROACH / s.cruise : Math.max(1, (gate.readyRoad ?? APPROACH) / s.cruise)) * 1000);
     questionPace.answered(s.elapsed);
     const lane = clamp(Math.round((s.playerOffset + 3.45) / 3.45), 0, 2), chosen = gate.types[lane], success = chosen === gate.q.answer;
     if (gate.presentationId && !s.roundWasDemo) {
@@ -448,6 +453,7 @@ export function createRaceController({ view, sound, scene, learning, rewards, tu
   /* ── 소리 켜고 끄기 ── */
   async function toggleSound() {
     s.soundTouched = true; s.soundEnabled = !s.soundEnabled; view.syncSoundToggles();
+    me?.sound(s.soundEnabled);
     syncCoastRadio();
     if (tutorial.active()) { silence(); tutorial.clearVoice(); if (s.soundEnabled) { await sound.ensureAudio(); if (s.running && !s.paused) tutorial.repeat(); } else tutorial.delivered(); tutorial.render(); return; }
     if (s.soundEnabled) { await sound.ensureAudio(); setQuestionExpanded(false); if (s.running && !s.paused && s.gate?.announced && !s.gate.judged) narrateQuestion(); } else { silence(); displayQuestion(); }

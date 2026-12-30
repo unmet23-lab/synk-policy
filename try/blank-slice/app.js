@@ -6,11 +6,14 @@ import { ITEMS, PRACTICE, SKILL_LABEL, KIND_LABEL } from './content.js';
 import { parts, filled, readBlank, shuffled, composeRound, pointsFor, scoreRound, hangTime, readDelay } from './core.js?v=95cb2ccf5b5e';
 import { josa } from './kit/josa.js';
 import { ko, koIn, named, putReason } from './kit/ko.js';
-import { GAME_ID, rankItems, createReadingConfirmation, skillReport, assignmentItems, assignmentLabel, FLOW_SLICE, FLOW_WORDS, sliceObservation, missedPractice } from './learning.js?v=a8500a70de0c';
-import * as sound from './audio.js?v=401d2aef76e6';
+import { GAME_ID, itemMetadata, rankItems, createReadingConfirmation, skillReport, assignmentItems, assignmentLabel, FLOW_SLICE, FLOW_WORDS, sliceObservation, missedPractice } from './learning.js?v=a8500a70de0c';
+import * as sound from './audio.js?v=c993c2f0ded4';
 import { swingPower } from './sfx.js';
 import { createStage, FEEL } from './stage.js';
+import { meet } from './kit/me.js';
+const me = meet('slice');
 
+sound.setOn(me?.hear(sound.storedOn) ?? sound.isOn(), false);
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
 const progressStorage = globalThis.SynkPlayAccount.storage();
@@ -18,7 +21,7 @@ const progressStorage = globalThis.SynkPlayAccount.storage();
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || me?.calm();
 const announce = (...parts) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 /** 진동(되는 기기만). 소리를 끄면 진동도 쉰다. */
 const buzz = (ms) => { try { if (sound.isOn() && navigator.vibrate) navigator.vibrate(ms); } catch { /* 진동 없는 기기 */ } };
@@ -33,9 +36,11 @@ const KEY = 'synk.blank-slice.v1';
 let saved = true;
 function load() {
   try { const p = JSON.parse(progressStorage.getItem(KEY) || 'null'); if (p && p.v === 1) return p; } catch { saved = false; }
-  return { v: 1, plays: 0, practiced: false, slow: false, best: null };
+  return { v: 1, plays: 0, practiced: false, best: null };
 }
 const progress = load();
+let slowMode = progress.slow ?? me?.hand() === 'slow';
+const unhand = progress.slow == null && slowMode ? me.handed($('#slow-toggle').parentElement, () => { slowMode = false; syncToggles(); $('#slow-toggle').focus(); }) : null;
 const save = () => { try { progressStorage.setItem(KEY, JSON.stringify(progress)); saved = true; } catch { saved = false; } };
 
 /* ── 아틀라스 ── */
@@ -124,7 +129,7 @@ function syncToggles() {
     t.setAttribute('aria-pressed', String(sound.isOn()));
     if (t.hasAttribute('data-sound-label')) t.textContent = sound.isOn() ? '소리 켜짐' : '소리 꺼짐';
   }
-  for (const t of [$('#slow-toggle'), $('#slow-toggle-2')]) { t.setAttribute('aria-pressed', String(progress.slow)); t.textContent = progress.slow ? '천천히 모드 켜짐' : '천천히 모드 꺼짐'; }
+  for (const t of [$('#slow-toggle'), $('#slow-toggle-2')]) { t.setAttribute('aria-pressed', String(slowMode)); t.textContent = slowMode ? '천천히 모드 켜짐' : '천천히 모드 꺼짐'; }
 }
 
 /* ── 한 판 ── */
@@ -158,7 +163,7 @@ async function startRound() {
   // 무대를 준비하는 동안에도 쉬기를 누를 수 있다. 상태를 먼저 정해 두고, 준비가 끝나면 쉬기 상태를 무대에 그대로 넘긴다
   const opening = startFlow();
   Object.assign(state, { index: 0, results: [], combo: 0, score: 0, cur: null, practice: null, paused: false,
-    queue: targetItems || composeRound(ITEMS, { ranked: state.ranked?.order, firstTime: progress.plays === 0, seed: progress.plays + 1, lead: target ? null : atlas((c) => missedPractice(c))?.target.id ?? null }) });
+    queue: targetItems || composeRound(ITEMS, { ranked: state.ranked?.order, firstTime: progress.plays === 0, seed: progress.plays + 1, lead: target ? null : atlas((c) => missedPractice(c))?.target.id ?? me?.missed(ITEMS, (x) => itemMetadata(x).conceptIds)?.id ?? null }) });
   countScore.token = (countScore.token || 0) + 1; countScore.anim = false;
   updateHud();
   try { await ensureStage(); }
@@ -170,6 +175,7 @@ async function startRound() {
     return;
   }
   if (!live(run)) return;
+  me?.begin(target ? 'assignment' : 'normal');
   stage.pause(state.paused);
   if (!target && !progress.practiced) startPractice();
   else { if (opening) tipFor(2600, opening); nextItem(); }
@@ -226,6 +232,7 @@ function practiceToss() {
   const words = pr.options.map((word, i) => ({ word, n: i + 1 }));
   stage.setTopPx(sentenceBottom());
   pr.token = stage.toss(words, { hang: hangTime({ slow: true }) * 1.15, highlight: pr.options.indexOf(PRACTICE.answer) });
+  pr.answerAt = performance.now(); pr.hangMs = hangTime({ slow: true }) * 1150; pr.answerPausedBase = state.pausedMs;
 }
 function practiceResult(correct, word, x, y) {
   const pr = state.practice;
@@ -233,14 +240,14 @@ function practiceResult(correct, word, x, y) {
     stage.settle();
     after(FEEL.stop.ok, () => flyToBlank(word, x, y, () => landed(word)));
     tip('좋아요! 이제부터 진짜예요. 빛나는 표시는 없어요.');
-    progress.practiced = true; save();
+    me?.read(); progress.practiced = true; save();
     state.practice = null;
     after(1700, () => { tip(null); nextItem(); });
     return;
   }
   after(word ? 240 : 0, () => sound.play(sound.pick('calm1', 'calm2')));
   stage.settle({ reveal: pr.options.indexOf(PRACTICE.answer) });
-  if (pr.tries >= 3) { tip('괜찮아요. 하다 보면 익숙해져요!'); state.practice = null; progress.practiced = true; save(); after(1400, () => { tip(null); nextItem(); }); return; }
+  if (pr.tries >= 3) { me?.read(); tip('괜찮아요. 하다 보면 익숙해져요!'); state.practice = null; progress.practiced = true; save(); after(1400, () => { tip(null); nextItem(); }); return; }
   tip(word ? [ko(`‘${word}’${josa(word, '은', '는')}`), ' 빈칸에 맞지 않아요. 빛나는 조각을 베어 봐요.'] : '조각이 떨어졌어요. 다시 던질게요!');
   after(1100, practiceToss);
 }
@@ -255,7 +262,7 @@ function nextItem() {
   hideExplain();
   hideAnswerCheck();
   announce(`${state.index + 1}번 문장. `, ko(readBlank(item.text)), ' 보기: ', ko(cur.options.map((w, i) => `${i + 1} ${w}`).join(', ')));
-  after(readDelay(item.text, { slow: progress.slow }), () => { if (state.cur === cur && !cur.done) tossCur(); });
+  after(readDelay(item.text, { slow: slowMode }), () => { if (state.cur === cur && !cur.done) tossCur(); });
 }
 
 function tossCur() {
@@ -263,8 +270,9 @@ function tossCur() {
   const words = cur.options.map((word, i) => ({ word, n: i + 1 }));
   stage.setTopPx(sentenceBottom());
   // 피곤한 날은 연속 가속을 쓰지 않는다. 순간 맞춤의 배율은 그 사람의 기본 체공 시간을 맞춘다.
-  const hang = hangTime({ difficulty: cur.item.difficulty, combo: state.tired ? 0 : state.combo, slow: progress.slow }) * hangScale();
+  const hang = hangTime({ difficulty: cur.item.difficulty, combo: state.tired ? 0 : state.combo, slow: slowMode }) * hangScale() * (me?.room() ?? 1);
   cur.tossAt = performance.now(); cur.hangMs = hang * 1000; cur.pausedBase = state.pausedMs;
+  cur.answerAt ??= cur.tossAt; cur.answerPausedBase ??= state.pausedMs;
   cur.token = stage.toss(words, { hang });
 }
 
@@ -287,6 +295,7 @@ function hit(verdict, nx, combo = 1, at = null) {
 function onSlice({ word, x, y, nx, token }) {
   if (state.practice) {
     if (token !== state.practice.token) return hit(null, nx, 1, { x, y });
+    me?.within(performance.now() - state.practice.answerAt - (state.pausedMs - state.practice.answerPausedBase), state.practice.hangMs);
     const ok = word === PRACTICE.answer;
     hit(ok ? 'ok' : 'wrong', nx, 1, { x, y });
     practiceResult(ok, word, x, y);
@@ -295,6 +304,7 @@ function onSlice({ word, x, y, nx, token }) {
   const cur = state.cur; if (!cur || cur.done || token !== cur.token) return hit(null, nx, 1, { x, y });
   // 벤 말이 이 문장의 답이다. 맞음·틀림 손맛(멈칫·번쩍임·‘팅’·점수)은 베는 순간에 바로 낸다(10-02 확정, 10-03 「3번」).
   cur.done = true; cur.confirmed = true;
+  me?.within(performance.now() - cur.answerAt - (state.pausedMs - cur.answerPausedBase), cur.hangMs, { things: itemMetadata(cur.item).conceptIds, right: word === cur.item.answer });
   const item = cur.item, correct = word === item.answer;
   const recorded = recordedOf(cur.check?.confirm(word));
   followFlow(cur, word);
@@ -340,6 +350,7 @@ function showAnswerCheck(cur) {
 function confirmReading(cur, word) {
   if (state.cur !== cur || cur.confirmed || state.paused || $('#answer-check').hidden || !cur.options.includes(word)) return;
   cur.confirmed = true;
+  me?.within(performance.now() - cur.answerAt - (state.pausedMs - cur.answerPausedBase), cur.hangMs, { things: itemMetadata(cur.item).conceptIds, right: word === cur.item.answer });
   const recorded = recordedOf(cur.check?.confirm(word));
   hideAnswerCheck();
   const item = cur.item, readingCorrect = word === item.answer;
@@ -469,6 +480,7 @@ function tipFor(ms, text, options) {
 
 /* ── 결과 ── */
 function finish() {
+  me?.done();
   endFlow();
   state.cur = null; stage.clear();
   const s = scoreRound(state.results);
@@ -555,6 +567,7 @@ $('#pause').onclick = () => pause(true);
 $('#resume').onclick = () => { sound.unlock(); pause(false); };
 $('#pause-dialog').addEventListener('cancel', (e) => { e.preventDefault(); pause(false); });
 $('#quit').onclick = () => {
+  me?.quit();
   // 풀던 문장은 응답 없음으로 닫는다(평가하지 않음)
   if (state.cur && !state.cur.confirmed) state.cur.check?.cancel();
   pause(false); endFlow(); state.cur = null; state.practice = null; tip(null); hideExplain(); hideAnswerCheck(); renderLobby();
@@ -565,8 +578,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !$(
 $('#btn-start').onclick = () => startRound();
 $('#r-again').onclick = () => startRound();
 $('#r-home').onclick = () => renderLobby();
-for (const t of document.querySelectorAll('[data-sound-toggle]')) t.onclick = () => { sound.setOn(!sound.isOn()); syncToggles(); if (sound.isOn()) { sound.unlock(); sound.play('tap'); } };
-for (const t of [$('#slow-toggle'), $('#slow-toggle-2')]) t.onclick = () => { progress.slow = !progress.slow; save(); syncToggles(); };
+for (const t of document.querySelectorAll('[data-sound-toggle]')) t.onclick = () => { sound.setOn(!sound.isOn()); me?.sound(sound.isOn()); syncToggles(); if (sound.isOn()) { sound.unlock(); sound.play('tap'); } };
+for (const t of [$('#slow-toggle'), $('#slow-toggle-2')]) t.onclick = () => { unhand?.(); progress.slow = slowMode = !slowMode; if (slowMode) me?.mode('easy'); save(); syncToggles(); };
 // 지우기 결과는 누른 단추 바로 옆(#learning-scope)에 남긴다: 추천·대기 글이 쓰는 칸이 아니라 덮이지 않고, 화면 읽기는 #sr-live로 듣는다.
 const RESET_NOTICE = {
   done: '이 브라우저의 모든 게임 학습 기록을 지웠어요. 최고 기록은 그대로 남아요.',

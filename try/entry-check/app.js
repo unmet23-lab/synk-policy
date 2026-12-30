@@ -3,11 +3,16 @@ import { VENUES, CAST, SKILL_LABEL } from './content.js';
 import { TUTORIAL, TUTORIAL_CASES, VOICE_ID } from './narration.js';
 import { koreanTime, minutes, venueById, activeRules, memoActive, judge, composeShift, scoreShift, unlocked, itemLabel } from './core.js';
 import { GAME_ID, caseMetadata, rankCases, recommendVenue, answerPayload, skillReport, FLOW_ENTRY, magnifierAfter, FLOW_WORDS, assignmentCases, assignmentVenues, entryTargetLabel, missedPractice, shiftPlan, soloGuestPlan } from './learning.js?v=f3f8772383bf';
-import * as sound from './audio.js?v=c1f9029db625';
+import * as sound from './audio.js?v=510a96da3b05';
 import { fitText, preloadImages } from './kit/lab.js';
 import { ko, koIn, named, putReason, quoted } from './kit/ko.js';
 import { josa } from './kit/josa.js';
+import { meet } from './kit/me.js';
 import { choiceId, choiceCorrection, immediateCheck, followUpResult } from './correction.js';
+const me = meet('entry');
+sound.setOn(me?.hear(sound.savedSound) ?? sound.isOn(), false);
+let calm = me?.calm();
+const ANSWER_TIME = 16000; // 제한 시간이 없는 읽기 문항이라 기본 머뭇거림 40초를 2.5로 나눈 16초를 보통 시간으로 쓴다
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
@@ -16,7 +21,7 @@ const progressStorage = globalThis.SynkPlayAccount.storage();
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || calm;
 const wait = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
 
 /* ── 저장: 근무지 별·첫 안내 여부. 학습 기록은 아틀라스가 따로 맡는다 ── */
@@ -75,8 +80,8 @@ function setScene(v) {
 }
 function applyMotion() {
   document.body.classList.toggle('still', !motionOn());
-  const t = $('#motion-toggle'); t.setAttribute('aria-pressed', String(progress.motion !== false));
-  t.textContent = progress.motion !== false ? '움직이는 장면 켜짐' : '움직이는 장면 꺼짐';
+  const t = $('#motion-toggle'); t.setAttribute('aria-pressed', String(!calm && progress.motion !== false));
+  t.textContent = !calm && progress.motion !== false ? '움직이는 장면 켜짐' : '움직이는 장면 꺼짐';
 }
 const unlockedIds = () => VENUES.filter((v) => unlocked(progress, v.id)).map((v) => v.id);
 const show = (id) => {
@@ -144,6 +149,7 @@ function startShift(venueId, { tutorial = !progress.tutorial, drill = null } = {
   if(drill)tutorial=false;
   $('#rec-drill-done').hidden=true;
   tut.on = tutorial && v.id === 'pool'; tut.i = 0; hideCoach();
+  tut.folded = tut.on && !progress.tutorial && arguments[1]?.tutorial !== true && me?.fold();
   state.ranked = progress.plays === 0 || tut.on || drill ? null : atlas((c) => rankCases(c, v.cases));
   // 재방문 맞춤 연습: 이 근무지의 새 손님이면 필요 순서 맨 앞에 두어 근무에 반드시 들어가게 한다(규칙·시각·알림 약속은 composeShift가 그대로 지킨다).
   state.returnPlan = target || tut.on || drill ? null : atlas((c) => missedPractice(c, [v.id]));
@@ -190,7 +196,7 @@ function startShift(venueId, { tutorial = !progress.tutorial, drill = null } = {
   $('#btn-begin').focus();
   setTimeout(() => { if (!$('#briefing').hidden) sound.say(VOICE_ID.brief(v.id)); }, 350);
 }
-$('#btn-begin').onclick = () => { sound.unlock(); sound.stopVoice(); sound.play('tap', .8); $('#briefing').hidden = true; setOverlay(false); holdInput(); nextGuest(); };
+$('#btn-begin').onclick = () => { if ($('#briefing').hidden) return; me?.begin(state.venue.id); if (tut.folded) tut.on = false; sound.unlock(); sound.stopVoice(); sound.play('tap', .8); $('#briefing').hidden = true; setOverlay(false); holdInput(); nextGuest(); };
 
 /** 연수 근무: 첫 손님은 통과(김보리), 둘째 손님은 거절(나구리·김밥). 나머지는 처음 근무와 같은 구성. */
 function tutorialQueue(v) {
@@ -415,7 +421,7 @@ function scheduleMagnifier(token) {
   };
   state.magnifierTimer = setTimeout(fire, after);
 }
-function useHint(e) { if (!guarded(e)) showClue(); }
+function useHint(e) { if (!guarded(e)) { if (state.cur && !state.cur.done && state.cur.hint < 2 && !tut.on) me?.help(); showClue(); } }
 function showClue() {
   const cur = state.cur; if (!cur || cur.done || cur.hint >= 2 || tut.on) return;
   cur.hint += 1; sound.play('ask', .7);
@@ -460,6 +466,7 @@ async function decide(choice, e) {
   // 손님을 본 때부터 도장까지 걸린 시간(쉬기 창을 연 동안은 빼고). 엔진은 돋보기 없이 바르게 찍은 시간만 모아
   // 이 사람의 '머뭇거림' 기준으로 쓴다.
   const latencyMs = cur.shownAt ? Math.min(600000, Math.max(0, performance.now() - cur.shownAt - cur.pausedMs)) : null;
+  me?.answer(cur.guided ? undefined : latencyMs, ANSWER_TIME, { things: caseMetadata(item).conceptIds, right: result.correct, help: cur.guided || cur.hint > 0 });
   const payload = answerPayload(result.correct, { selectedId: choiceId(choice), correctId: choiceId(item.answer) });
   const out = state.flow ? atlas(() => state.flow.answer(cur.pid, payload, { latencyMs })) : null;
   const rec = out ? out.recorded : atlas((c) => c.answer(cur.pid, payload));
@@ -595,6 +602,7 @@ async function next() {
 /* ── 근무 끝 ── */
 function finishShift() {
   if (state.drill) return finishDrill();
+  me?.done();
   const v = state.venue, score = scoreShift(state.results);
   // 정답 비율로 받는다. WORLD 과제 근무도 끝까지 마치면 받는다.
   const coinRound = state.coinRound; state.coinRound = null; $('#r-coins').textContent = '';
@@ -654,6 +662,7 @@ function finishShift() {
 
 /** 한 손님 연습의 끝: 별·근무 횟수·코인·오늘 완료·결과 화면을 지나지 않고 근무지 고르는 화면으로 돌아간다. 판정은 이미 학습 기록에 있다. */
 function finishDrill() {
+  me?.done();
   const line = ['한 손님 연습을 마치고 근무지 고르는 화면으로 돌아왔어요.', state.flowLine].filter(Boolean).join(' ');
   leaveShift(); renderLobby();
   $('#rec-drill-done').hidden = false; $('#rec-drill-done').textContent = line; announce(line);
@@ -708,6 +717,7 @@ $('#pause-dialog').addEventListener('close', () => { if (pausedAt && state.cur) 
 $('#pause').onclick = openPause;
 $('#resume').onclick = () => $('#pause-dialog').close();
 function leaveShift() {
+  me?.quit();
   if (state.cur && !state.cur.done) atlas((c) => c.answer(state.cur.pid, { correct: null, assessable: false, reason: 'unanswered' }));
   // 이 근무를 끝낸다: 기다리던 움직임·알림이 돌아와도 이어 가지 않는다
   clearTimeout(state.magnifierTimer); if (state.flow) { atlas(() => state.flow.end()); state.flow = null; }
@@ -726,7 +736,7 @@ $('#rec-practice').onclick = () => {
 };
 $('#voice-toggle').onclick = () => { sound.setVoiceOn(!sound.isVoiceOn()); syncSound(); };
 $('#motion-toggle').onclick = () => {
-  progress.motion = progress.motion === false; saveProgress(); applyMotion();
+  progress.motion = calm ? true : progress.motion === false; calm = false; saveProgress(); applyMotion();
   if (state.venue && !$('#game').hidden) setScene(state.venue);
 };
 // 지우기 결과는 누른 단추 바로 옆(#learning-scope)에 남긴다: 추천·대기 글이 쓰는 칸이 아니라 덮이지 않고, 화면 읽기는 #sr-live로 듣는다.
@@ -777,7 +787,7 @@ $('#reset-learning').onclick = () => {
   refreshStorageText();
 };
 for (const t of document.querySelectorAll('[data-sound-toggle]')) {
-  t.onclick = () => { sound.setOn(!sound.isOn()); syncSound(); if (sound.isOn()) { sound.unlock(); sound.play('tap', .7); } };
+  t.onclick = () => { sound.setOn(!sound.isOn()); me?.sound(sound.isOn()); syncSound(); if (sound.isOn()) { sound.unlock(); sound.play('tap', .7); } };
 }
 function syncSound() {
   for (const t of document.querySelectorAll('[data-sound-toggle]')) {
@@ -832,7 +842,7 @@ function tutAdvance({ show = true } = {}) {
   if (!tut.on) return;
   tut.i += 1;
   const s = tutStep();
-  if (!s) { endTutorial(); return; }
+  if (!s) { me?.read(); endTutorial(); return; }
   if (show && s.guest === state.index && !s.wait?.startsWith('next')) showCoach(); else if (show) hideCoach();
 }
 function endTutorial() {
@@ -896,8 +906,8 @@ function placeCoach() {
   card.style.left = `${L}px`; card.style.top = `${T}px`;
 }
 $('#coach-next').onclick = () => { sound.unlock(); sound.play('tap', .6); tutAdvance(); };
-$('#coach-skip').onclick = () => { endTutorial(); };
-$('#coach-replay').onclick = () => { const s = tutStep(); if (s) sound.say(VOICE_ID.tutorial(s.id)); };
+$('#coach-skip').onclick = () => { if (tut.on) me?.skip(); endTutorial(); };
+$('#coach-replay').onclick = () => { const s = tutStep(); if (s) { me?.help(); sound.say(VOICE_ID.tutorial(s.id)); } };
 const QA = new URLSearchParams(location.search).has('qa');
 const qaVoice = [], qaVoiceAt = [];   // 확인용(?qa)일 때만 쌓는다
 sound.onSpeaking((id) => {

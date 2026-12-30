@@ -9,6 +9,8 @@ import {recallRound,recallView} from './recall.js';
 import {KeepsakeStore,normalizeKeepsakes,normalizeKeptScene,keptSceneObjects,mergeSceneCollection} from './keepsakes.js';
 import {KeepsakeView} from './keepsake-view.js';
 import {ko as korean} from './kit/ko.js';
+import { meet } from './kit/me.js';
+const me=meet('magic'),WORLD=globalThis.document?.documentElement?.dataset?.host==='world'||globalThis.frameElement?.classList.contains('game-frame')||location.pathname.startsWith('/world/');
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
@@ -20,6 +22,7 @@ const voice=new VoiceBank(),learning=new MagicLearning(globalThis.SynkLearning,s
 const state={screen:'lobby',progress:saved,preview:false,sceneIndex:0,objects:[],selected:null,spell:null,busy:false,solved:false,tutorSeen:[],check:null,checkRound:[],heard:false,help:false,attempt:0,checkIndex:0,token:0,photoURL:null,assetReady:false,focusTarget:null,interrupted:null};
 const stage=new MagicStage($('#stage'),$('#objects'),selectObject);
 const heroStage=new MagicStage($('#hero-stage'),document.createElement('div'),()=>{});
+stage.reduced=heroStage.reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||!WORLD&&me?.calm();
 const say=(en,ko)=>state.progress.language==='ko'?ko:en;
 const query=new URLSearchParams(location.search),requestedChapter=/^[0-2]$/.test(query.get('chapter')||'')?Number(query.get('chapter')):null,launch={requested:query.get('play')==='lab'&&query.get('shop')!=='1',itemId:query.get('item'),checked:false,dismissed:false,busy:false,error:''};
 Object.assign(state,{pendingLab:false,labSet:'default',labHeardSpell:null,practiceActions:[],practicePending:false,practiceResult:null,recallRound:[],recallIndex:0,recallResults:[],recallFinished:false,keptScenePlay:false});
@@ -77,7 +80,7 @@ async function launchPlay(){
 }
 function sceneEntrance(){state.focusTarget=null;$('#scene-title').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 function toggleScreens(game){$('#lobby').hidden=game;$('#game').hidden=!game;$('#preview-note').hidden=!state.preview;}
-function showHome(){remember();stop();learning.abandon();state.keptScenePlay=false;if(state.preview){state.progress=clone(saved);state.preview=false;}state.screen='lobby';state.focusTarget=null;toggleScreens(false);renderHome();window.scrollTo({top:0,behavior:'instant'});$('#start').focus({preventScroll:true});}
+function showHome(){me?.quit();remember();stop();learning.abandon();state.keptScenePlay=false;if(state.preview){state.progress=clone(saved);state.preview=false;}state.screen='lobby';state.focusTarget=null;toggleScreens(false);renderHome();window.scrollTo({top:0,behavior:'instant'});$('#start').focus({preventScroll:true});}
 function renderHome(){
  const p=state.progress,all=p.completed.length===PUZZLES.length;
  document.documentElement.lang=p.language;
@@ -103,6 +106,8 @@ async function begin(index,preview,resume=false,playground=false,continueChecks=
  if(state.busy)return;state.busy=true;$('#start').disabled=true;$('#audio-status').textContent=say('Preparing your adventure…','모험을 준비하고 있어요…');
  try{await Promise.all([assets,preview?Promise.resolve():voice.prepare()]);}
  catch(error){$('#audio-status').textContent=state.assetReady?say('Korean voice is not ready yet. Try again, or explore with pictures.','한국어 소리를 아직 준비하지 못했어요. 다시 시도하거나 그림으로 체험할 수 있어요.'):say('Could not load the scene. Check your connection and try again.','장면을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.');$('#start').disabled=false;state.busy=false;return;}
+ const resumeForMe=!preview&&resume?(saved.resume?.screen==='lab'&&saved.adventureResume||saved.resume):null;
+ if(!showChapterEnd&&!playground&&!['ending','lab'].includes(resumeForMe?.screen))me?.begin(CHAPTERS[PUZZLES[resumeForMe?.sceneIndex??index].chapter].id);
  $('#audio-status').textContent='';$('#start').disabled=false;state.busy=false;state.preview=preview;state.pendingLab=playground;state.progress=preview?initialProgress():clone(saved);if(preview)state.progress.language=saved.language;state.sceneIndex=index;toggleScreens(true);const returning=state.progress.resume?.screen==='lab'&&state.progress.adventureResume,snapshot=returning||state.progress.resume;if(!preview&&resume&&snapshot){if(returning)state.progress.adventureResume=null;restoreScene(snapshot);remember();}else if(showChapterEnd){state.sceneIndex=Math.floor(index/6)*6+5;showEnding();}else if(continueChecks){state.progress.adventureResume=null;state.sceneIndex=Math.floor(index/6)*6+5;const status=chapterProgress(state.progress,Math.floor(index/6));state.checkRound=checkpointRound(Math.floor(index/6)).sort((a,b)=>Number(status.missing.includes(a.spell))-Number(status.missing.includes(b.spell)));await startCheck(2-status.missing.length,true);}else enterScene(index);
 }
 function restoreScene(snapshot){
@@ -124,7 +129,7 @@ function chapter(){return CHAPTERS[PUZZLES[state.sceneIndex].chapter];}
 async function beginRecall(){
  if(state.busy||!saved.introduced.length)return;state.busy=true;$('#start-recall').disabled=true;$('#audio-status').textContent=say('Preparing your familiar sounds…','배운 소리를 준비하고 있어요…');
  try{await Promise.all([assets,voice.prepare()]);}catch{$('#audio-status').textContent=say('Could not prepare the sounds. Tap to try again. Your adventure is still here.','소리를 준비하지 못했어요. 다시 눌러 주세요. 하던 모험은 그대로예요.');state.busy=false;$('#start-recall').disabled=false;return;}
- stop();learning.abandon();state.progress=clone(saved);state.preview=false;state.recallRound=recallRound(state.progress);state.recallIndex=0;state.recallResults=[];state.recallFinished=false;$('#audio-status').textContent='';$('#start-recall').disabled=false;toggleScreens(true);await startRecallQuestion();
+ stop();learning.abandon();state.progress=clone(saved);state.preview=false;state.recallRound=recallRound(state.progress);state.recallIndex=0;state.recallResults=[];state.recallFinished=false;me?.begin('recall');$('#audio-status').textContent='';$('#start-recall').disabled=false;toggleScreens(true);await startRecallQuestion();
 }
 async function startRecallQuestion(){
  stop();state.screen='recall';state.focusTarget=null;state.check=clone(state.recallRound[state.recallIndex]);state.sceneIndex=state.check.chapter*6;state.objects=[clone(state.check.object)];state.spell=null;state.selected=null;state.solved=false;state.heard=false;state.help=false;state.attempt=0;$('#feedback').textContent='';render();sceneEntrance();await replay();
@@ -139,7 +144,7 @@ function renderRecall(){
  if(finished)feedback('A small return to your words. Your main adventure is still as you left it.','배운 말을 한 번 더 만났어요. 하던 모험은 그대로 이어갈 수 있어요.');
 }
 function recallRespond(id){
- if(state.screen!=='recall'||state.recallFinished||state.busy||!state.heard||state.attempt>0||!state.check.choices.includes(id))return;const correct=id===state.check.spell;state.recallResults.push({spell:state.check.spell,correct,help:state.help});state.attempt=1;state.spell=id;state.solved=correct;state.objects=transform([state.check.object],state.check.object.id,state.check.spell).objects;render();feedback(correct?'That familiar sound changed a new object!':['This sound is ',word(state.check.spell),` — ${SPELLS[state.check.spell].en}. Watch its change.`],correct?'익숙한 소리로 다른 물건도 바꿨어요!':['이 소리는 ',korean(`${SPELLS[state.check.spell].ko}예요`),'. 실제 변화를 함께 봐요.']);$('#next').focus({preventScroll:true});
+ if(state.screen!=='recall'||state.recallFinished||state.busy||!state.heard||state.attempt>0||!state.check.choices.includes(id))return;me?.answer();const correct=id===state.check.spell;state.recallResults.push({spell:state.check.spell,correct,help:state.help});state.attempt=1;state.spell=id;state.solved=correct;state.objects=transform([state.check.object],state.check.object.id,state.check.spell).objects;render();feedback(correct?'That familiar sound changed a new object!':['This sound is ',word(state.check.spell),` — ${SPELLS[state.check.spell].en}. Watch its change.`],correct?'익숙한 소리로 다른 물건도 바꿨어요!':['이 소리는 ',korean(`${SPELLS[state.check.spell].ko}예요`),'. 실제 변화를 함께 봐요.']);$('#next').focus({preventScroll:true});
 }
 function render(){
  if(state.screen==='recall'){renderRecall();return;}
@@ -187,7 +192,7 @@ function selectObject(id){
  freshPracticeDay();
  if(state.busy||['checkpoint','recall','ending','tutorial'].includes(state.screen))return;state.selected=id;state.focusTarget={kind:'object',id};
  if(!state.spell){render();feedback('First choose a magic word below.','아래에서 마법을 먼저 골라 주세요.');return;}
- const r=transform(state.objects,id,state.spell);state.objects=r.objects;
+ const r=transform(state.objects,id,state.spell);if(['puzzle','lab'].includes(state.screen))me?.answer();state.objects=r.objects;
  if(state.screen==='puzzle')state.solved=isSolved(PUZZLES[state.sceneIndex],state.objects);
  if(state.screen==='lab'){saveLab();state.practiceActions=collectPractice(state.practiceActions,{set:state.labSet,spell:state.spell,objectId:id,heard:state.labHeardSpell===state.spell&&!state.preview,changed:r.changed});}
  if(state.solved){state.progress=complete(state.progress,PUZZLES[state.sceneIndex]);persist();voice.tone(true);}else if(r.changed)voice.tone();
@@ -195,30 +200,30 @@ function selectObject(id){
 }
 function goNext(){
  if(state.busy)return;
- if(state.screen==='recall'&&state.attempt>0){if(state.recallIndex<state.recallRound.length-1){state.recallIndex++;startRecallQuestion();}else{stop();state.recallFinished=true;render();sceneEntrance();}return;}
- if(state.screen==='tutorial'&&state.tutorSeen.length===2){if(state.pendingLab)openLab();else enterScene(state.sceneIndex);return;}
+ if(state.screen==='recall'&&state.attempt>0){if(state.recallIndex<state.recallRound.length-1){state.recallIndex++;startRecallQuestion();}else{stop();state.recallFinished=true;me?.done();render();sceneEntrance();}return;}
+ if(state.screen==='tutorial'&&state.tutorSeen.length===2){me?.read();if(state.pendingLab)openLab();else enterScene(state.sceneIndex);return;}
  if(state.screen==='puzzle'&&state.solved){if(state.sceneIndex%6===5){if(state.preview)showEnding();else startCheck(0);}else enterScene(state.sceneIndex+1);return;}
  if(state.screen==='checkpoint'&&state.solved){if(state.checkIndex===0)startCheck(1);else showEnding();return;}
- if(state.screen==='ending'){if(PUZZLES[state.sceneIndex].chapter===2)openLab();else enterScene(state.sceneIndex+1);}
+ if(state.screen==='ending'){if(PUZZLES[state.sceneIndex].chapter===2)openLab();else{me?.begin(CHAPTERS[PUZZLES[state.sceneIndex+1].chapter].id);enterScene(state.sceneIndex+1);}}
 }
 async function startCheck(index,preserveRound=false){
  stop();learning.abandon();state.focusTarget=null;state.screen='checkpoint';state.checkIndex=index;if(index===0&&!preserveRound)state.checkRound=checkpointRound(PUZZLES[state.sceneIndex].chapter);state.check=clone(state.checkRound[index]);state.objects=[clone(state.check.object)];state.selected=state.check.object.id;state.solved=false;state.spell=null;state.heard=false;state.help=false;state.attempt=0;learning.present(state.check);remember();render();sceneEntrance();await replay();
 }
-async function replay(){
- if(state.preview||state.busy||state.screen==='recall'&&state.recallFinished)return;const id=['checkpoint','recall'].includes(state.screen)?state.check.spell:state.spell;if(!id)return;
+async function replay(manual=false){
+ if(state.preview||state.busy||state.screen==='recall'&&state.recallFinished)return;const id=['checkpoint','recall'].includes(state.screen)?state.check.spell:state.spell;if(!id)return;if(manual)me?.help();
  if(state.screen==='recall'){if(state.heard)state.help=true;state.heard=false;}
  state.labHeardSpell=null;if(state.screen==='checkpoint'&&state.heard){state.help=true;learning.help('replay');}state.busy=true;const token=state.token;render();const ok=await voice.play(id);if(token!==state.token)return;state.busy=false;
  if(state.screen==='checkpoint'){learning.delivery(ok);if(ok)state.heard=true;}else if(state.screen==='recall'&&ok)state.heard=true;else if(state.screen==='lab'&&ok)state.labHeardSpell=id;render();feedback(ok?'Choose the change you heard.':'Sound stopped before the end. Please try again.',ok?'들린 말에 맞는 변화를 골라요.':'소리가 끝나기 전에 멈췄어요. 다시 들어 주세요.');
 }
 async function respond(id){
  if(state.solved||state.busy||!state.heard){feedback('Listen to the whole word first.','먼저 소리를 끝까지 들어 주세요.');return;}
- const result=checkAnswer(state.check,id,{heard:state.heard,help:state.help,attempt:state.attempt});
+ me?.answer();const result=checkAnswer(state.check,id,{heard:state.heard,help:state.help,attempt:state.attempt});
  if(state.attempt===0){learning.answer(result.correct);state.progress.checks.push({...result,at:new Date().toISOString(),id:state.check.id});persist();}
  state.attempt++;state.objects=transform(state.objects,state.check.object.id,id).objects;state.spell=id;state.solved=result.correct;
  if(!result.correct){state.help=true;learning.help('hint');}remember();render();
  feedback(result.correct?'You understood the word. Well discovered!':'That made a different change. Listen once more and try the other magic.',result.correct?'소리의 뜻을 알아냈어요!':'다른 변화가 일어났네요. 다시 듣고 다른 마법을 써 봐요.');if(result.correct){voice.tone(true);$('#next').focus({preventScroll:true});}
 }
-function showEnding(){stop();learning.abandon();state.focusTarget=null;state.screen='ending';state.solved=false;state.objects=[{id:'prize',asset:chapter().prize,x:475,y:345,size:1.55,open:false,level:0},{id:'friend',asset:'rabbit',x:720,y:377,size:.62,open:false,level:0}];remember();render();sceneEntrance();feedback('Keep playing with your words, or discover another game.','배운 말로 더 놀거나, 다른 놀이를 만나 보세요.');awardChapter();}
+function showEnding(){me?.done();stop();learning.abandon();state.focusTarget=null;state.screen='ending';state.solved=false;state.objects=[{id:'prize',asset:chapter().prize,x:475,y:345,size:1.55,open:false,level:0},{id:'friend',asset:'rabbit',x:720,y:377,size:.62,open:false,level:0}];remember();render();sceneEntrance();feedback('Keep playing with your words, or discover another game.','배운 말로 더 놀거나, 다른 놀이를 만나 보세요.');awardChapter();}
 async function awardChapter(){
  const c=chapter(),chapterIndex=PUZZLES[state.sceneIndex].chapter;chapterReward=null;$('#chapter-coins').textContent='';
  if(state.preview){renderReward();return;}
@@ -231,7 +236,7 @@ function renderReward(){
  $('#chapter-coins').textContent=result?.saved&&result.coins>0?say(`Adventure finished · +${result.coins} shared coins`,`모험 완주 · 공통 코인 +${result.coins}개`):result?.reason==='duplicate-round'?say('You already collected this adventure’s completion coins.','이 모험의 완주 코인은 이미 받았어요.'):result?.reason==='daily-limit'?say('Today’s shared completion coin limit is reached. Keep playing freely.','오늘의 공통 완주 코인 한도에 도달했어요. 놀이는 계속할 수 있어요.'):say('Could not save the coins. Allow browser storage and reopen this ending to retry.','코인을 저장하지 못했어요. 브라우저 저장을 허용한 뒤 이 완료 화면을 다시 열어 주세요.');
 }
 function openLab(){
- state.keptScenePlay=false;stop();learning.abandon();if(!state.progress.introduced.length)return;keepAdventure();state.focusTarget=null;state.screen='lab';state.pendingLab=false;state.labSet=Object.hasOwn(LAB_SETS,shop.look.toys)?shop.look.toys:'default';state.objects=clone(state.progress.labs[state.labSet]);state.spell=null;state.selected=null;state.solved=false;toggleScreens(true);remember();render();sceneEntrance();
+ state.keptScenePlay=false;stop();learning.abandon();if(!state.progress.introduced.length)return;keepAdventure();state.focusTarget=null;state.screen='lab';me?.begin('lab');state.pendingLab=false;state.labSet=Object.hasOwn(LAB_SETS,shop.look.toys)?shop.look.toys:'default';state.objects=clone(state.progress.labs[state.labSet]);state.spell=null;state.selected=null;state.solved=false;toggleScreens(true);remember();render();sceneEntrance();
 }
 function openSceneAlbum(opener,capture=false){
  if(state.preview)return;stop();remember();const scene=capture&&state.screen==='lab'?{set:state.labSet,objects:clone(state.objects),words:availableSpells(state.progress)}:null;sceneAlbum.open(opener,{capture:scene});
@@ -241,7 +246,7 @@ async function openKeptScene(scene,canCommit=()=>true){
  const owner=sceneOwner(),prepared=voice.prepare();state.busy=true;
  try{const [wallet]=await Promise.all([globalThis.SynkPlayCollection.load(),assets,prepared]);if(!canCommit()||owner!==sceneOwner())return {ok:false,reason:'stopped'};sceneGuard(true);if(!wallet)return {ok:false,reason:'storage'};if(record.set==='picnic'&&!wallet.owned.includes('magic-toys-picnic'))return {ok:false,reason:'not-owned'};
   const current=sceneStore.read();if(!current.available||!current.scenes.some(item=>item.id===record.id))return {ok:false,reason:'missing-scene'};
-  stop();learning.abandon();state.preview=false;state.keptScenePlay=true;state.focusTarget=null;state.screen='lab';state.pendingLab=false;state.labSet=record.set;state.objects=keptSceneObjects(record);state.spell=null;state.selected=null;state.solved=false;stage.appearance(shop.look);toggleScreens(true);render();feedback('Your kept scene is ready. Your current backdrop and frame stay on.','간직한 장면을 꺼냈어요. 현재 장착한 배경과 사진틀을 사용해요.');return {ok:true,afterClose:sceneEntrance};
+  stop();learning.abandon();state.preview=false;state.keptScenePlay=true;state.focusTarget=null;state.screen='lab';me?.begin('lab');state.pendingLab=false;state.labSet=record.set;state.objects=keptSceneObjects(record);state.spell=null;state.selected=null;state.solved=false;stage.appearance(shop.look);toggleScreens(true);render();feedback('Your kept scene is ready. Your current backdrop and frame stay on.','간직한 장면을 꺼냈어요. 현재 장착한 배경과 사진틀을 사용해요.');return {ok:true,afterClose:sceneEntrance};
  }catch(error){return {ok:false,reason:error.code==='REVISION_CONFLICT'?'conflict':error.code==='PLAY_SESSION_ENDED'?'stopped':'audio'};}finally{state.busy=false;}
 }
 function interruptSound(){state.interrupted=state.busy?(['checkpoint','recall'].includes(state.screen)?state.check.spell:state.spell):null;stop();remember();}
@@ -251,14 +256,14 @@ function showPause(){
  $('#pause-title').textContent=say('A little break','잠깐 쉬어 가요');$('#pause-copy').textContent=say('Your scene will wait here. Continue when you are ready.','바꾸던 장면은 그대로예요. 준비되면 이어 해요.');
  $('#resume-game').textContent=state.interrupted?say('Continue and hear again','이어서 다시 듣기'):say('Continue','이어서 하기');$('#pause-home').textContent=say('Save and return home','저장하고 처음으로');$('#pause-games').textContent=say('Explore other games','다른 놀이 둘러보기');$('#pause-dialog').showModal();
 }
-function showHelp(){
+function showHelp(){me?.help();
  interruptSound();if(state.screen==='checkpoint'){state.help=true;learning.help('hint');}
  if(state.screen==='recall')state.help=true;
  $('#help-title').textContent=say('A little magic','마법 쓰는 방법');$('#help-copy').replaceChildren();
  const lines=state.screen==='recall'?[say('Listen to the familiar sound, then pick one of the two picture changes.','배운 소리를 듣고 두 변화 그림 중 하나를 골라요.'),say('You can listen again, or return to your adventure at any time.','다시 듣거나 언제든 하던 모험으로 돌아가도 좋아요.')]:state.screen==='checkpoint'?[say('Listen to the whole word. Choose the picture showing that change.','소리를 끝까지 듣고, 그 변화가 그려진 단추를 골라요.'),say('You can always listen again. Assisted answers are kept separate.','언제든 다시 들어도 돼요. 도움을 받은 답은 별도로 남아요.')]:[say('Touch a word to hear it. Then touch an object to change it.','표현을 눌러 듣고, 물건을 누르면 마법이 생겨요.'),say('The small picture above the scene shows your goal. Change one or two objects to match it.','장면 위의 작은 그림이 목표예요. 한두 물건을 바꿔 맞춰 봐요.'),say('Nothing is lost if you try something else. You can undo a change with the other word.','다른 물건에 써도 괜찮아요. 반대 표현으로 다시 바꿀 수 있어요.')];for(const t of lines)$('#help-copy').append(el('p','',t));
  $('#show-hint').hidden=!['puzzle','checkpoint'].includes(state.screen);$('#show-hint').textContent=say('Show me a hint','힌트 보기');$('#close-help').textContent=state.interrupted?say('Back and hear again','돌아가서 다시 듣기'):say('Back to the adventure','다시 모험하기');$('#help-dialog').showModal();
 }
-function hint(){
+function hint(){me?.help();
  if(state.screen==='checkpoint'){state.help=true;learning.help('text');const p=el('p');p.append(word(state.check.spell),` = ${SPELLS[state.check.spell].en}`);$('#help-copy').append(p);return;}
  const scene=PUZZLES[state.sceneIndex],todo=solution(scene).find(a=>!scene.goals.filter(g=>g.id===a.objectId).every(g=>state.objects.find(o=>o.id===g.id)[g.property]===g.value));if(!todo)return;
  const p=el('p');p.append(`${labels[scene.objects.find(o=>o.id===todo.objectId).asset]} → `,word(todo.spell),` (${SPELLS[todo.spell].en})`);$('#help-copy').append(p);state.selected=todo.objectId;render();
@@ -273,12 +278,12 @@ $('#help').onclick=showHelp;$('#show-hint').onclick=hint;$('#close-help').onclic
 $('#open-keepsakes').onclick=()=>openSceneAlbum($('#open-keepsakes'));$('#lab-keepsakes').onclick=()=>openSceneAlbum($('#lab-keepsakes'));$('#keep-scene').onclick=()=>openSceneAlbum($('#keep-scene'),true);$('#photo-keep').onclick=()=>{$('#photo-dialog').close();openSceneAlbum($('#keep-scene'),true);};
 $('#resume-game').onclick=()=>continueSound($('#pause-dialog'));$('#pause-home').onclick=()=>{$('#pause-dialog').close();state.interrupted=null;showHome();};
 for(const dialog of [$('#help-dialog'),$('#pause-dialog')])dialog.addEventListener('cancel',e=>{e.preventDefault();continueSound(dialog);});
-for(const link of document.querySelectorAll('[data-leave-game]'))link.addEventListener('click',()=>{remember();stop();learning.abandon();});
+for(const link of document.querySelectorAll('[data-leave-game]'))link.addEventListener('click',()=>{me?.quit();remember();stop();learning.abandon();});
 $('#lab-reset').onclick=()=>{state.objects=clone(LAB_SETS[state.labSet].objects);state.selected=null;saveLab();remember();render();};
 $('#practice-retry').onclick=()=>awardPractice(true);
 $('#reset').onclick=()=>{$('#reset-title').textContent=say('Start a new adventure?','새 모험을 시작할까요?');$('#reset-copy').textContent=globalThis.SynkPlayAccount.status().mode==='account'?say('Reset Word Magic progress on your SYNK account, including other devices. Your coins and purchases stay.','다른 기기에서도 이 계정의 말의 마법사 진행이 초기화돼요. 코인과 구매품은 유지해요.'):say('This only clears Word Magic progress in this browser. Other games and shared learning records stay as they are.','이 브라우저의 말의 마법사 진행만 지워요. 다른 게임과 공통 학습 기록은 그대로 남아요.');$('#cancel-reset').textContent=say('Keep my progress','진행 유지');$('#confirm-reset').textContent=say('Reset Word Magic','말의 마법사 초기화');$('#reset-dialog').showModal();};
 $('#cancel-reset').onclick=()=>$('#reset-dialog').close();$('#confirm-reset').onclick=()=>{const previous=clone(state.progress),previousSaved=clone(saved),language=saved.language;state.progress=initialProgress();state.progress.language=language;state.progress.keepsakes=clone(previous.keepsakes);if(!persist()){state.progress=previous;saved=previousSaved;}$('#reset-dialog').close();renderHome();};
-document.addEventListener('keydown',e=>{if(e.defaultPrevented||document.querySelector('dialog[open]')||state.screen==='lobby'||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;const codes=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH'];if(codes.includes(e.code)){const ids=['checkpoint','recall'].includes(state.screen)?state.check.choices:state.screen==='lab'?availableSpells(state.progress):chapter().pair;const id=ids[codes.indexOf(e.code)];if(id){e.preventDefault();chooseSpell(id);}}else if(/^Digit[1-4]$/.test(e.code)){const o=state.objects[Number(e.code.at(-1))-1];if(o){e.preventDefault();selectObject(o.id);}}else if(e.code==='KeyR'){e.preventDefault();replay();}else if(e.code==='Escape'){e.preventDefault();showPause();}});
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||document.querySelector('dialog[open]')||state.screen==='lobby'||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;const codes=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH'];if(codes.includes(e.code)){const ids=['checkpoint','recall'].includes(state.screen)?state.check.choices:state.screen==='lab'?availableSpells(state.progress):chapter().pair;const id=ids[codes.indexOf(e.code)];if(id){e.preventDefault();chooseSpell(id);}}else if(/^Digit[1-4]$/.test(e.code)){const o=state.objects[Number(e.code.at(-1))-1];if(o){e.preventDefault();selectObject(o.id);}}else if(e.code==='KeyR'){e.preventDefault();replay(true);}else if(e.code==='Escape'){e.preventDefault();showPause();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.screen!=='lobby'){if(!document.querySelector('dialog[open]'))showPause();else{stop();remember();}if(state.screen==='checkpoint'&&!state.heard)learning.delivery(false);}});
 window.addEventListener('pagehide',()=>{remember();stop();learning.abandon();});
 window.addEventListener('pageshow',event=>{

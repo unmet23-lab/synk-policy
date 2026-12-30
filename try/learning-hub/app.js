@@ -1,5 +1,11 @@
 'use strict';
 const $ = id => document.getElementById(id);
+const me = globalThis.SynkMe?.start('hub');
+const dayNow = () => new Date().toDateString();
+let todayChoice = me?.seat('오늘은 가볍게')?.value === true ? 'no_time' : null, chosenOn = dayNow(); // 오늘 고르신 것은 날짜가 바뀌면 풀린다
+const games = { 'hangul-stage': ['listening'], 'racing': ['listening', 'reading'], 'rhythm': ['listening'], 'order-rush': ['listening'], 'runner': ['listening'], 'entry-check': ['reading'], 'story-classroom': ['reading'], 'blank-slice': ['reading'], 'talk-rally': ['listening'], 'word-magic': ['listening'] };
+const apps = { 'racing': 'racing', 'rhythm': 'rhythm', 'order-rush': 'order', 'runner': 'runner', 'entry-check': 'entry', 'story-classroom': 'story', 'blank-slice': 'slice', 'talk-rally': 'rally', 'word-magic': 'magic' };
+const cards = [...document.querySelectorAll('.games, .beginner-games')].map(group => ({ group, nodes: [...group.children] }));
 // Each entry names only ability/difficulty/format cells its game really has (catalog.test.js):
 // a cell no game can fill would stay "unseen" for ever and keep suggesting the same game.
 const catalog = [
@@ -37,13 +43,15 @@ try { coach = SynkLearning.createGame({ gameId: 'learning-hub', storage: localSt
 catch { $('reason').textContent = '기록을 연결하지 못했어요. 아래에서 원하는 게임을 골라 주세요.'; }
 const labels = { checking: '새 표현으로 더 확인해요', practice: '다시 연습할 표현이 있어요', supported: '도움을 받으며 연습했어요', 'recent-independent': '최근 새 문항을 혼자 수행했어요', review: '다시 살펴볼 때예요' };
 const formats = { 'single-choice': '보기 고르기', 'binary-choice': 'O/X 판단', 'cup-compose': '주문 조합', action: '행동 연습', unknown: '이전 연습' };
+const whys = new Map(); // 차례를 바꿔 둔 까닭. 바꿀 것이 없어지면 처음 차례로 돌려놓고 거둔다
 function render() {
-  if (!coach) return;
-  try {
+  let recommended = null;
+  if (coach) try {
     const plan = coach.recommend(catalog.map(entry => ({ ...entry, familyKeys: families[entry.id] })), { audioAvailable: $('audio').checked });
     $('recommend-title').textContent = plan.selected?.label || '원하는 게임을 골라 주세요';
     $('reason').textContent = plan.reason;
     $('start').href = plan.selected ? hrefFor(plan.selected) : '/try/racing/';
+    recommended = plan.selected?.href.split('?')[0];
     const summary = coach.summary(), observed = summary.skills.filter(s => s.status !== 'unseen');
     $('empty').hidden = observed.length > 0; $('skills').replaceChildren();
     for (const skill of observed) {
@@ -52,6 +60,20 @@ function render() {
     }
     $('storage').textContent = summary.storage.warning || '이 브라우저에 저장돼요. 함께 쓰는 기기라면 다른 사람이 시작하기 전에 기록을 지워 주세요.';
   } catch { $('reason').textContent = '기록을 확인하지 못했어요. 아래의 기본 게임은 계속 이용할 수 있어요.'; }
+  for (const { group, nodes } of cards) {
+    const first = nodes.find(n => n.getAttribute('href').split('?')[0] === recommended), rest = nodes.filter(n => n !== first);
+    // 하던 놀이를 이어서 하시는 분께는 그 놀이를 앞에, 늘 새것을 고르시는 분께는 뒤에 둔다
+    const fresh = me?.seat('권할 놀이')?.value === '새것', items = rest.map(n => { const id = n.getAttribute('href'), game = id.split('/')[2], last = apps[game] ? { last: [apps[game]] } : {}; return { id, for: { weak: games[game] || [], ...(fresh ? {} : last) }, not: fresh ? last : {} }; });
+    const order = me?.order?.('먼저 권할 놀이', items);
+    const arranged = order?.used ? [...(first ? [first] : []), ...order.items.map(item => rest.find(n => n.getAttribute('href') === item.id))] : nodes, said = whys.get(group), text = order?.used ? order.why('ko') : null;
+    if ((order?.used || said) && arranged.some((n, i) => group.children[i] !== n)) group.append(...arranged);
+    if (said?.text === text) continue;
+    said?.line?.remove(); whys.delete(group);
+    if (text === null) continue;
+    const line = me.line?.(order, { done: () => { group.append(...nodes); line.remove(); whys.delete(group); } });
+    if (line) { line.style.marginBottom = '12px'; group.before(line); }
+    whys.set(group, { text, line });
+  }
 }
 // Today's condition (Atlas design §8-3): pressed only by the person, kept until the end of the day,
 // never stored as a trait and never shown to anyone else. Games start gentler on a tired day.
@@ -59,13 +81,16 @@ const todayNotes = { good: '좋아요. 평소처럼 시작해요.', okay: '알�
 const todayDefault = '누르지 않아도 괜찮아요. 고르면 오늘 하루만, 속도와 도움을 맞추는 게임(주문 폭주·말의 리듬·빈칸 베기·입장 검사)의 시작에 반영해요.';
 function renderToday() {
   let value = null;
-  try { value = coach?.today?.() ?? null; } catch { value = null; }
+  try { value = coach?.today?.() ?? null; me?.tell({ easy: ['tired', 'no_time'].includes(value) ? true : null }); } catch { value = null; }
+  if (chosenOn !== dayNow()) { todayChoice = null; chosenOn = dayNow(); }
+  value ??= todayChoice;
   document.querySelectorAll('[data-today]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.today === value)));
   $('today-note').textContent = value ? todayNotes[value] : todayDefault;
 }
 document.querySelectorAll('[data-today]').forEach(b => b.addEventListener('click', () => {
-  if (!coach?.setToday) return;
-  try { coach.setToday(coach.today() === b.dataset.today ? null : b.dataset.today); } catch { /* the choice is only for today */ }
+  if (!coach?.setToday && !me) return;
+  todayChoice = b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.today; me?.pick('easy', ['tired', 'no_time'].includes(todayChoice) ? true : null);
+  try { coach?.setToday?.(todayChoice); } catch { /* the choice is only for today */ }
   renderToday();
 }));
 // The help style (Core personalization vocabulary, Flow.declaredFrom): pressed only by the person,
@@ -89,6 +114,6 @@ document.querySelectorAll('[data-help]').forEach(b => b.addEventListener('click'
   renderHelp(); render();
 }));
 $('audio').addEventListener('change', render);
-$('reset').addEventListener('click', () => { if (window.confirm('이 브라우저에서 여러 게임이 함께 쓰는 학습 기록을 지울까요?')) { coach?.reset(); render(); renderToday(); renderHelp(); } });
+$('reset').addEventListener('click', () => { if (window.confirm('이 브라우저에서 여러 게임이 함께 쓰는 학습 기록을 지울까요?')) { coach?.reset(); todayChoice = null; me?.pick('easy', null); render(); renderToday(); renderHelp(); } });
 const refreshAll = () => { render(); renderToday(); renderHelp(); };
 addEventListener('pageshow', refreshAll); addEventListener('focus', refreshAll); addEventListener('storage', refreshAll); refreshAll();

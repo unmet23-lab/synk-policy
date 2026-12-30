@@ -8,6 +8,7 @@ import { MusicPlayer } from './audio.js?v=9f06f0ae63fd';
 import { Stage } from './stage.js';
 import { josa } from './kit/josa.js';
 import { ko, putReason } from './kit/ko.js';
+import { meet } from './kit/me.js';
 import { rhythmItem, FLOW_RHYTHM, timingObservation, timingSummary, assignmentTracks, assignmentTrack, rhythmTargetLabel, nextTrackLine, RHYTHM_CANDIDATES, missedRhythm, returnLine } from './personalization.js?v=0d5532fcd148';
 import {rhythmSupport} from './shared/brand-opening/game-tutor-support.js';
 import {createSupplementalPanel} from './supplemental-player.js?v=b94626fcfb6b';
@@ -17,6 +18,7 @@ const tutorEvent=(kind,detail)=>gameTutor?.emit(kind,detail);
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
+const me = meet('rhythm');
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -69,9 +71,11 @@ function followTiming(event) {
 /* ── 설정: 배경 음악(내레이션은 늘 들린다) · 효과 줄이기 · 박자 보정 ── */
 const MUSIC_KEY = 'synk.korean-rhythm.music', OFFSET_KEY = 'synk.korean-rhythm.offset';
 const OFFSET_MAX = 200;
-const state = { track: 0, level: 'easy', screen: 'lobby', round: null, pressed: new Set(), paused: false, loading: false,
+const state = { track: 0, level: me?.hand() === 'fast' ? 'hard' : 'easy', screen: 'lobby', round: null, pressed: new Set(), paused: false, loading: false,
   offset: Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, Number(store.get(OFFSET_KEY)) || 0)), musicOn: store.get(MUSIC_KEY) !== 'off',
-  reduced: !!matchMedia('(prefers-reduced-motion: reduce)').matches, activeQuestion: null, recallIndex: 0 };
+  reduced: !!matchMedia('(prefers-reduced-motion: reduce)').matches || (!WORLD && me?.calm()), activeQuestion: null, recallIndex: 0 };
+// 배경 음악 단추는 이 놀이에만 쓴다. 문장은 음악을 꺼도 들리니 다른 놀이의 소리까지 끄지 않는다. 고르신 적이 없으면 다른 곳에서 소리를 꺼 두신 대로 연다
+if (!WORLD && store.get(MUSIC_KEY) === null) state.musicOn = me?.hear(null) ?? state.musicOn;
 let collectionRoundId = null;
 
 const music = new MusicPlayer({ onDelivery: (q, status) => { q.delivered = status.audio; if (q.presentationId) learn((c) => c.delivery(q.presentationId, status)); } });
@@ -155,7 +159,7 @@ function renderRecommendation(select = false) {
   const target = assignment(), candidates = assignmentTracks(target);
   const recommendation = learn((c) => c.recommend(candidates, { audioAvailable: true }));
   const plan = target ? null : returnPlan();
-  const candidate = plan?.target.item.kind === 'song' ? RHYTHM_CANDIDATES[plan.target.item.trackId] : recommendation?.selected || (target ? candidates[0] : null);
+  const candidate = plan?.target.item.kind === 'song' ? RHYTHM_CANDIDATES[plan.target.item.trackId] : (!target && me?.missed(candidates, (c) => c.conceptIds)) || recommendation?.selected || (target ? candidates[0] : null);
   for (const x of $('track-grid').children) x.classList.toggle('rec', !!candidate && Number(x.dataset.track) === candidate.trackId);
   if (candidate && select) selectTrack(candidate.trackId);
   // 안내는 실제로 시작할 곡(state.track)을 말한다. 직접 고른 곡이 추천과 다르면 고른 곡을 그대로 두고 그렇게 말한다.
@@ -167,8 +171,10 @@ function renderRecommendation(select = false) {
   $('reset-learning').hidden = hosted;
   return { candidate, reason: plan ? returnLine(plan) : recommendation?.reason || null };
 }
+const unhand = state.level === 'hard' ? me.handed(document.querySelector('.levels'), () => { selectLevel('easy'); document.querySelector('[data-level=easy]').focus(); }) : null;
 function selectLevel(level) {
   if (!LEVELS[level]) return;
+  unhand?.();
   state.level = level;
   syncSettings();
 }
@@ -220,7 +226,8 @@ async function start() {
     const target = assignment(), track = assignmentTrack(TRACKS[state.track], target);
     if (!track) throw new Error('과제 문항이 있는 곡을 준비하지 못했어요. WORLD에서 다시 열어 주세요.');
     // 재방문 맞춤 연습의 곡이면 그 문항이 첫 관문이다. 다른 곡을 직접 골랐으면 그 곡 그대로다(과제에서는 맞춤이 없다).
-    const missed = target ? null : returnPlan(), lead = missed?.target.item.kind === 'song' && missed.target.item.trackId === track.id ? missed.target.item.sourceIndex : null;
+    const missed = target ? null : returnPlan(), lead = missed?.target.item.kind === 'song' && missed.target.item.trackId === track.id ? missed.target.item.sourceIndex
+      : target || missed ? null : me?.missed(track.questions.map((_, sourceIndex) => ({ sourceIndex })), (x) => rhythmItem(track.id, x).conceptIds)?.sourceIndex ?? null;
     const round = new RoundState(track, state.level, crypto.getRandomValues(new Uint32Array(1))[0], { lead });
     const loading = music.prepare(track, round.questions);   // 소리 길은 누른 그 순간에 연다(휴대폰 자동 재생 규칙)
     state.round = round; state.pressed.clear(); state.paused = false;
@@ -233,6 +240,7 @@ async function start() {
     collectionRoundId = globalThis.SynkPlayCollection?.roundId('rhythm') || null;
     stage.reset(); startTiming(); tip(null); setMongle('smile');
     music.start(buffer, round.beat);
+    me?.begin(track.title);
     recordTrialStarted();
     tutorEvent('playing');
     lastFrame = performance.now(); lastUi = 0;
@@ -352,7 +360,7 @@ function showText(q) {
 $('q-text-btn').addEventListener('click', () => {
   const q = state.activeQuestion;
   if (!q || q.state !== 'pending' || state.paused) return;
-  if (!q.texted) { q.texted = true; if (q.presentationId) learn((c) => c.help(q.presentationId, 'text')); }
+  if (!q.texted) { me?.help(); q.texted = true; if (q.presentationId) learn((c) => c.help(q.presentationId, 'text')); }
   showText(q);
   announce(ko(`${q.prompt} ${q.question}`));
 });
@@ -374,6 +382,7 @@ function eventEffect(event) {
 /** 답이 정해졌다(박자에 맞춰 눌렀거나, 고른 채 선을 지났거나, 답하지 않았다). 기록하고 정답을 보여 준다. */
 function answered(event) {
   const q = event.q;
+  if (q.response !== null) me?.answer(undefined, undefined, { things: rhythmItem(state.round.track.id, q).conceptIds, right: event.correct, help: !!q.texted });
   if (!q.presentationId) q.presentationId = learn((c) => c.present(rhythmItem(state.round.track.id, q)));
   if (q.presentationId && !q.evidenceSaved) {
     q.evidenceSaved = true;
@@ -478,6 +487,7 @@ async function resume() {
 }
 /** 곡 중간에 나가기: 코인은 받지 않는다. */
 function leave() {
+  me?.quit();
   startGeneration += 1;
   music.stop(); cancelAnimationFrame(raf);
   state.pressed.clear(); state.paused = false; state.round = null;
@@ -489,6 +499,7 @@ function leave() {
 
 /* ── 결과 ── */
 function finish() {
+  me?.done();
   const r = state.round;
   for (const event of r.update(r.duration + 3, new Set())) eventEffect(event);
   music.stop(); cancelAnimationFrame(raf);
@@ -543,7 +554,7 @@ function renderLog(r) {
       + `<span class="body"><span class="line" translate="no">“${esc(q.prompt)}”</span><span class="sent"><span translate="no">${esc(q.question)}</span> <b>정답 ${esc(q.answer)}</b></span>`
       + `<small>${q.prompt.includes(q.category) ? `<span translate="no">${esc(q.category)}</span>` : esc(q.category)} · ${esc(chose)}${q.texted ? ' · 글로 봄' : ''}</small><span class="why">${esc(q.explanation)}</span></span>`
       + `<button class="chip-btn say-again" type="button" aria-label="${esc(`${i + 1}번 문장 다시 듣기`)}">다시 듣기</button>`;
-    li.querySelector('.say-again').addEventListener('click', () => playReview(q.voice));
+    li.querySelector('.say-again').addEventListener('click', () => { me?.help(); playReview(q.voice); });
     list.append(li);
   });
 }
@@ -589,6 +600,7 @@ async function recall() {
     b.setAttribute('aria-label', option === 'O' ? 'O, 맞아요' : 'X, 아니에요');
     b.addEventListener('click', () => {
       for (const x of options.children) x.disabled = true;
+      me?.answer(undefined, undefined, { things: rhythmItem(state.round.track.id, source, { recall: true }).conceptIds, right: option === q.answer });
       if (presentationId) source.recallLearning = learn((c) => c.answer(presentationId, { correct: option === q.answer, assessable: true }));
       b.classList.add('chosen');
       options.children[q.answer === 'O' ? 0 : 1].classList.add('right');   // 맞는 답에 펠트 체크(틀린 답에 X 표시 없음)
@@ -768,12 +780,12 @@ $('pause-dialog').addEventListener('cancel', (e) => { e.preventDefault(); resume
 $('leave-button').addEventListener('click', leave);
 $('back-button').addEventListener('click', () => { music.stop(); show('lobby'); renderRecommendation(!trackChosen); $('start-button').focus({ preventScroll: true }); });
 $('other-song').addEventListener('click', () => { music.stop(); show('lobby'); trackChosen = false; renderRecommendation(true); $('track-grid').scrollIntoView?.({ block: 'center' }); $('start-button').focus({ preventScroll: true }); });
-$('recall-button').addEventListener('click', recall);
+$('recall-button').addEventListener('click', () => { if ($('recall-button').textContent === '다시 듣기') me?.help(); return recall(); });
 $('settings-button').addEventListener('click', () => $('settings-dialog').showModal());
 $('settings-close').addEventListener('click', () => $('settings-dialog').close());
-for (const b of document.querySelectorAll('[data-level]')) b.addEventListener('click', () => selectLevel(b.dataset.level));
+for (const b of document.querySelectorAll('[data-level]')) b.addEventListener('click', () => { selectLevel(b.dataset.level); if (['easy', 'hard'].includes(b.dataset.level)) me?.mode(b.dataset.level); });
 for (const b of document.querySelectorAll('[data-sound-toggle]')) b.addEventListener('click', () => setMusic(!state.musicOn));
-for (const b of document.querySelectorAll('[data-effects-toggle]')) b.addEventListener('click', () => setReduced(!state.reduced));
+for (const b of document.querySelectorAll('[data-effects-toggle]')) b.addEventListener('click', () => { setReduced(!state.reduced); globalThis.SynkMe?.start('rhythm')?.pick('motion', state.reduced ? 'reduced' : 'full'); });
 for (const b of document.querySelectorAll('[data-timing-toggle]')) b.addEventListener('click', () => { store.set(TIMING_KEY, timingAuto() ? 'fixed' : 'auto'); syncSettings(); });
 for (const b of document.querySelectorAll('[data-offset]')) b.addEventListener('click', () => nudgeOffset(Number(b.dataset.offset)));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });

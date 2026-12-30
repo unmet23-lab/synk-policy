@@ -7,7 +7,7 @@ if(!Object.hasOwn)Object.defineProperty(Object,"hasOwn",{value:function(o,p){if(
 import { ITEMS, PRACTICE, SKILL_LABEL, KIND_LABEL } from './content.js?v=2296ead93ddc';
 import { shuffled, composeRound, pointsFor, isSmash, scoreRound, flightTime, swipeLane } from './core.js?v=dd5ce509a4a0';
 import { GAME_ID, rankItems, createExchange, skillReport, FLOW_RALLY, FLOW_WORDS, rallyObservation, missedPractice, hasEarlierRecord } from './learning.js?v=07b41b29bc60';
-import * as sound from './audio.js?v=dcdf61a015d0';
+import * as sound from './audio.js?v=8967723c8da4';
 import { swingPower } from './sfx.js';
 import { createStage, LANES, WALL_SRC } from './stage.js';
 import { fitText, preloadImages } from './kit/lab.js';
@@ -15,6 +15,10 @@ import { ko, koIn, named, putReason } from './kit/ko.js';
 import { DAILY_KEY, seoulDate, dailyRound, dailyOptions, emptyRecords, normalizeRecords, recordDaily, dailyStatus, recentDays } from './daily.js';
 import { NARRATION, NARRATION_LINES, resultLine } from './narration.js';
 import { createGearPanel, DEFAULT_GEAR } from './gear.js';
+import { meet } from './kit/me.js';
+const me = meet('rally');
+
+sound.setOn(me?.hear(sound.storedOn) ?? sound.isOn(), false);
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
@@ -23,7 +27,7 @@ const progressStorage = globalThis.SynkPlayAccount.storage();
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || me?.calm();
 const announce = (...parts) => { const n = $('#sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 const buzz = (ms) => { try { if (sound.isOn() && navigator.vibrate) navigator.vibrate(ms); } catch { /* 진동 없는 기기 */ } };
 const punch = (node) => { if (!node) return; node.classList.remove('punch'); void node.offsetWidth; node.classList.add('punch'); };
@@ -37,9 +41,11 @@ const KEY = 'synk.talk-rally.v1';
 let saved = true;
 function load() {
   try { const p = JSON.parse(progressStorage.getItem(KEY) || 'null'); if (p && p.v === 1) return p; } catch { saved = false; }
-  return { v: 1, plays: 0, practiced: false, slow: false, best: null };
+  return { v: 1, plays: 0, practiced: false, best: null };
 }
 const progress = load();
+let slowMode = progress.slow ?? me?.hand() === 'slow';
+const unhand = progress.slow == null && slowMode ? me.handed($('#slow-toggle').parentElement, () => { slowMode = false; syncToggles(); $('#slow-toggle').focus(); }) : null;
 const save = () => { try { progressStorage.setItem(KEY, JSON.stringify(progress)); saved = true; } catch { saved = false; } };
 /* ── 하루 도전 기록(이 브라우저, 날짜마다 최고·판 수). 저장이 막혀도 게임은 그대로이고 기록만 남지 않는다 ── */
 let dailySaved = true;
@@ -82,9 +88,14 @@ let gear = { ...DEFAULT_GEAR };
 const gearPanel = createGearPanel({ root: $('#gear'), onGear: (colors) => { gear = colors; stage?.setGear(colors); } });
 // 안내 음성(나레이션): 이번 접속에서 들려준 시작 안내(보통 판·하루 도전 각각 한 번)
 const heardIntro = new Set();
-let lineVoice = null;   // 다시 듣기·천천히 듣기·해설·결과에서 듣는 몽글의 말(한 번에 하나만)
-function playLine(item, { slow = false } = {}) { stopLine(); lineVoice = slow ? sound.speakSlow(item) : sound.speak(item); }
-function stopLine() { lineVoice?.stop(); lineVoice = null; }
+let lineVoice = null, lineEnded = null;   // 다시 듣기·천천히 듣기·해설·결과에서 듣는 몽글의 말(한 번에 하나만)
+function playLine(item, { slow = false } = {}) {
+  stopLine(); me?.help();
+  const cur = state.cur, since = performance.now();
+  lineEnded = () => { if (cur) cur.listenMs = (cur.listenMs || 0) + performance.now() - since; lineEnded = null; };
+  lineVoice = slow ? sound.speakSlow(item, { onEnd: lineEnded }) : sound.speak(item, { onEnd: lineEnded });
+}
+function stopLine() { lineVoice?.stop(); lineEnded?.(); lineVoice = null; }
 
 /** 멈춤을 아는 지연: 쉬는 동안은 시간이 흐르지 않고, 판이 바뀌면 취소된다. */
 function after(ms, fn) {
@@ -149,7 +160,7 @@ function syncToggles() {
     if (t.hasAttribute('data-sound-label')) t.textContent = sound.isOn() ? '소리 켜짐' : '소리 꺼짐';
   }
   $('#sound-note').hidden = sound.isOn();
-  for (const t of [$('#slow-toggle'), $('#slow-toggle-2')]) { t.setAttribute('aria-pressed', String(progress.slow)); t.textContent = progress.slow ? '천천히 모드 켜짐' : '천천히 모드 꺼짐'; }
+  for (const t of [$('#slow-toggle'), $('#slow-toggle-2')]) { t.setAttribute('aria-pressed', String(slowMode)); t.textContent = slowMode ? '천천히 모드 켜짐' : '천천히 모드 꺼짐'; }
   const n = $('#narration-toggle'); n.setAttribute('aria-pressed', String(sound.narrationIsOn())); n.textContent = sound.narrationIsOn() ? '안내 음성 켜짐' : '안내 음성 꺼짐';
 }
 
@@ -202,6 +213,7 @@ async function startRound(mode = 'normal') {
     if (!live(run)) return;
     tip(null);
   }
+  me?.begin(state.mode);
   if (!progress.practiced) { state.practice = true; tip('연습이에요! 공은 고를 때까지 기다려 줘요. 빛나는 카드를 위로 쓸어 올리거나 눌러 보세요.'); }
   else if (opening) tipFor(2600, opening);
   after(opening && !state.practice ? 1200 : 500, () => nextItem());
@@ -284,12 +296,19 @@ function speakCur(cur) {
   if (sound.isOn() && !cur.speech.heard) { cur.ex?.help('text'); cur.texted = true; tip(ko(`몽글: “${cur.item.line}”`)); }
 }
 
+/* 답할 시간에 곱할 값. 하루 도전은 모두 같은 공을 같은 빠르기로 받는 겨루기라 사람마다 다르게 하지 않는다 */
+const room = () => state.mode === 'daily' ? 1 : me?.room() ?? 1;
+/* 저절로 천천히 모드가 켜졌거나 답할 시간을 더 드렸을 때, 그러지 않았으면 공이 기다리기 시작했을 때(비행의 84.8%). 손수 천천히를 켜셨으면 그 빠르기가 기준이다 */
+const rushOf = (cur, given, least = 0) => {
+  const plain = flightTime({ rally: state.tired ? 0 : state.rally, difficulty: cur.item.difficulty, slow: slowMode && progress.slow != null }) * flightScale();
+  return state.practice || plain >= given ? Infinity : Math.max(plain, least) * 848;
+};
 function serve(cur) {
   cur.phase = 'flight'; stage.setFace('idle');
-  const slow = progress.slow || state.practice;
+  const slow = slowMode || state.practice;
   // 피곤한 날은 랠리 가속을 쓰지 않는다. 순간 맞춤의 배율은 그 사람의 기본 속도를 맞춘다(연습 공은 맞춤 없이 1.3배 느리게)
-  cur.flight = flightTime({ rally: state.tired ? 0 : state.rally, difficulty: cur.item.difficulty, slow }) * (state.practice ? 1.3 : flightScale());
-  cur.serveAt = performance.now(); cur.flightMs = cur.flight * 1000; cur.pausedBase = state.pausedMs;
+  cur.flight = flightTime({ rally: state.tired ? 0 : state.rally, difficulty: cur.item.difficulty, slow }) * (state.practice ? 1.3 : flightScale() * room());
+  cur.serveAt = performance.now(); cur.flightMs = cur.flight * 1000; cur.pausedBase = state.pausedMs; cur.rush = rushOf(cur, cur.flight);
   cur.token = stage.serve({ flight: cur.flight });
   if (cur.choice != null) stage.release(cur.token);   // 몽글이 말하는 중에 이미 골랐으면 공은 기다리지 않고 와서 받아친다
 }
@@ -302,7 +321,8 @@ function choose(lane, { tapped = false, power = 0.5 } = {}) {
     tip('빛나는 카드가 맞는 대답이에요. 그 카드를 골라 보세요.'); return false;
   }
   cur.choice = lane; cur.choseAt = performance.now(); cur.chosePausedMs = state.pausedMs;
-  cur.quick = !cur.waiting;   // 공이 라켓 앞에서 기다리기 전에 골랐다
+  // 공이 라켓 앞에서 기다리기 전에 골랐다. 저절로 더 드린 시간(rush)까지 기다려 고르신 것은 빠른 답이 아니다. 점수는 누구에게나 같은 때를 기준으로 준다
+  cur.quick = !cur.waiting && !(cur.phase === 'flight' && cur.choseAt - cur.serveAt - (cur.chosePausedMs - cur.pausedBase) - (cur.listenMs || 0) > cur.rush);
   stopLine(); hideWait();
   const cards = $('#cards'); cards.classList.add('locked');
   for (const b of cards.children) { const on = Number(b.dataset.lane) === lane; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('dim', !on); }
@@ -332,6 +352,7 @@ function onArrive(token) {
   const word = cur.options[cur.choice], correct = word === cur.item.answer;
   const rec = cur.ex?.confirm(word);
   cur.recorded = !!rec && rec.verdict !== 'unassessed';
+  me?.within(Math.max(0, cur.choseAt - cur.serveAt - (cur.chosePausedMs - cur.pausedBase) - (cur.listenMs || 0)), cur.flightMs);
   followFlow(cur, cur.choice);
   if (correct) state.rally += 1; else state.rally = 0;
   const smash = correct && isSmash(state.rally) && !state.practice;
@@ -372,7 +393,7 @@ function onCaught() {
   const cur = state.cur; if (!cur) return;
   cur.phase = 'done';
   if (state.practice) {
-    progress.practiced = true; save(); state.practice = false; state.rally = 0;
+    me?.read(); progress.practiced = true; save(); state.practice = false; state.rally = 0;
     // 안내 음성 「좋아요! 이제 시작해요.」가 끝나고(그리고 원래처럼 1.4초가 지나고) 첫 말로. 틀 수 없으면 1.4초만 기다린다
     tip(`${NARRATION.practiceDone.text} 공이 닿기 전에 고르면 ‘빠르게!’ 보너스예요.`);
     const run = state.run;
@@ -414,6 +435,7 @@ $('#wait-slow').onclick = () => replayWaiting(true);
 $('#wait-text').onclick = () => {
   const cur = state.cur; if (!cur || cur.choice != null || !cur.waiting) return;
   if (!cur.texted) cur.ex?.help('text');
+  me?.help();
   cur.texted = true; showWait(cur);
 };
 
@@ -465,6 +487,7 @@ function tipFor(ms, text, options) {
 
 /* ── 결과 ── */
 function finish() {
+  me?.done();
   endFlow();
   state.cur = null; stage.clear(); renderCards(null); tip(null); hideWait();
   stopLine();
@@ -584,6 +607,7 @@ $('#pause').onclick = () => pause(true);
 $('#resume').onclick = () => { sound.unlock(); pause(false); };
 $('#pause-dialog').addEventListener('cancel', (e) => { e.preventDefault(); pause(false); });
 $('#quit').onclick = () => {
+  me?.quit();
   // 대답하지 않은 말은 응답 없음으로 닫는다(평가하지 않음)
   const cur = state.cur;
   if (cur && !['hit', 'done'].includes(cur.phase)) cur.ex?.cancel();
@@ -617,8 +641,8 @@ $('#btn-daily').onclick = () => startRound('daily');
 $('#r-again').onclick = () => { stopLine(); startRound(); };
 $('#r-daily-again').onclick = () => { stopLine(); startRound('daily'); };
 $('#r-home').onclick = () => { stopLine(); renderLobby(); };
-for (const t of document.querySelectorAll('[data-sound-toggle]')) t.onclick = () => { sound.setOn(!sound.isOn()); syncToggles(); if (sound.isOn()) { sound.unlock(); sound.play('tap'); } };
-for (const t of [$('#slow-toggle'), $('#slow-toggle-2')]) t.onclick = () => { progress.slow = !progress.slow; save(); syncToggles(); };
+for (const t of document.querySelectorAll('[data-sound-toggle]')) t.onclick = () => { sound.setOn(!sound.isOn()); me?.sound(sound.isOn()); syncToggles(); if (sound.isOn()) { sound.unlock(); sound.play('tap'); } };
+for (const t of [$('#slow-toggle'), $('#slow-toggle-2')]) t.onclick = () => { unhand?.(); progress.slow = slowMode = !slowMode; if (slowMode) me?.mode('easy'); save(); syncToggles(); };
 $('#narration-toggle').onclick = () => { sound.setNarration(!sound.narrationIsOn()); syncToggles(); };
 // 지우기 결과는 누른 단추 바로 옆(#learning-scope)에 남긴다: 추천·대기 글이 쓰는 칸이 아니라 덮이지 않고, 화면 읽기는 #sr-live로 듣는다.
 const RESET_NOTICE = {

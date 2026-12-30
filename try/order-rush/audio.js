@@ -28,9 +28,9 @@ export class CafeAudio {
     this.guard = 0;
     this.order = null;
     this.held = false;   // 멈춤 창으로 잠깐 세운 재생(이어 하면 다시 튼다)
-    let on = true;
-    try { on = localStorage.getItem(SOUND_KEY) !== 'off'; } catch { /* 저장할 수 없으면 켠 채로 */ }
-    this.on = on;
+    this.storedOn = null;
+    try { const stored = localStorage.getItem(SOUND_KEY); this.storedOn = stored === null ? null : stored !== 'off'; } catch { /* 저장할 수 없으면 켠 채로 */ }
+    this.on = this.storedOn ?? true;
   }
 
   /** 이 브라우저에 적어 둔 소리. 고르신 적이 없거나 읽을 수 없으면 null */

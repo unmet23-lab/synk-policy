@@ -14,11 +14,12 @@ const buffers = new Map();
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장 불가: 이번 접속에만 적용 */ } };
 let enabled = read(KEY, 'on') !== 'off';
+export const savedSound = read(KEY, null) === null ? null : enabled;
 let voiceEnabled = read(VOICE_KEY, 'on') !== 'off';
 
 export const isOn = () => enabled;
-export function setOn(value) {
-  enabled = !!value; write(KEY, enabled ? 'on' : 'off');
+export function setOn(value, remember = true) {
+  enabled = !!value; if (remember) write(KEY, enabled ? 'on' : 'off');
   if (master) master.gain.value = enabled ? 0.9 : 0;
   if (!enabled) stopVoice();
 }

@@ -37,11 +37,13 @@ import { showScreen, currentScreen, openDialog, closeDialog } from './screens.js
 import { wireGameLinks } from './links.js';
 import { bindSoundToggles } from './kit/lab.js';
 import { koIn } from './kit/ko.js';
+import { meet } from './kit/me.js';
 import { installQaHook } from './qa-hook.js';
 import { createRaceController, LANES } from './race-controller.js';
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
+const me = meet('racing');
 const progressStorage = globalThis.SynkPlayAccount.storage();
 
 const $ = (id) => document.getElementById(id);
@@ -63,7 +65,8 @@ function learningScope() {
 // 순간 맞춤: 차가 달리는 속도와 맞춤 5문항이 고르는 문항 단계(FLOW_RACE). 레이스마다 하나, 시연·연습에는 없다. 잃어도 맞춤만 멈춘다.
 let live = null;
 function flowOf() { try { return coach && learningAvailable && typeof coach.live === 'function' ? coach.live(FLOW_RACE, { words: FLOW_WORDS }) : null; } catch { return null; } }
-function setCruise(value) { round.cruise = value; for (const r of rivals) r.speed = (r.base ??= r.speed) * round.cruise / BASE_CRUISE; }
+// 천천히 답하시는 분께는 처음부터 끝까지 같은 만큼 조금 느리게 달려 고를 시간을 더 드린다
+function setCruise(value) { round.cruise = value / (me?.room() ?? 1); for (const r of rivals) r.speed = (r.base ??= r.speed) * round.cruise / BASE_CRUISE; }
 function startLive() {
   live = round.roundWasDemo ? null : flowOf(); round.flowStart = null;
   try { round.flowStart = live ? live.settings().values : null; } catch { live = null; }
@@ -101,7 +104,7 @@ let stage = $('world');          // 3D 캔버스가 들어 있는 상자(레이�
 const screenEl = $('game');      // 레이스 화면: 상태 이름표(boosting·coasting·tutorial…)를 단다
 let worldShown = false;          // 3D가 화면에 보일 때만 그린다(입구·결과에서는 그리지 않는다)
 let mobile = matchMedia('(max-width: 650px)').matches;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches || (document.documentElement.dataset.host !== 'world' && me?.calm());
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 function roadPoint(s, offset = 0, y = 0) {
   return new THREE.Vector3(pathX(s) + Math.cos(pathAngle(s)) * offset, pathY(s) + y, s - Math.sin(pathAngle(s)) * offset);
@@ -141,6 +144,7 @@ let tutorialCompleted = false;
 // 재방문 맞춤 연습을 누른 순간의 첫 문제. 조작 연습을 거쳐도(건너뛰기·완료) 이 문제로 시작한다. 다른 코스를 고르거나 입구로 돌아오면 지운다.
 let returnLead = null;
 try { tutorialCompleted = loadTutorial(progressStorage).completed; } catch { /* 저장 공간이 없으면 연습부터 */ }
+if (!tutorialCompleted && me?.fold()) tutorialDismissed = true;
 const TUTORIAL_CLIPS = ['welcome', 'right', 'listen', 'choices', 'retry', 'correct', 'boost', 'finish', 'go'].map((id) => 'tutorial-' + id);
 const tutorialFruits = ['사과', '포도', '바나나'].map((word) => WORDS.find((w) => w.word === word));
 let garageSaved = true;
@@ -201,10 +205,11 @@ const race = createRaceController({
   rewards: { account: () => globalThis.SynkPlayAccount, storage: progressStorage, loadGarage: loadGarageSafe, storeGarage, wishText },
   tutorial: { active: () => !!tutorial, chooseLane: chooseTutorialLane, tapLane: tutorialTapLane, render: renderTutorial, repeat: repeatTutorial, delivered: tutorialDelivered,
     clearVoice: () => { tutorialVoicePending = false; } },
-  coastRadio, clock, reducedMotion, coastDrive, questionPace,
+  coastRadio, clock, reducedMotion, coastDrive, questionPace, me,
   state: { progress: initialProgress, selectedStage: initialStage, questionBank: makeQuestions(initialStage), garage: loadGarageSafe() },
 });
 const round = race.state;
+if (document.documentElement.dataset.host !== 'world') { round.soundEnabled = me?.hear(null) ?? round.soundEnabled; round.soundTouched = !round.soundEnabled; }
 const { speak, setQuestionExpanded, chooseCurrentLane, questionReady, displayQuestion, renderQuestion, narrateQuestion, makeGate, disposeGate, reset, showToast, silence, setText,
   pause, resume, showCruiseResults, returnToCruise, nextStage, continueFeedback, updateCoastDrive, updateGame, toggleSound, syncCoastRadio, isUnlocked } = race;
 const stageSize = (s) => (s.campaign ? s.items.length : s.words.length);
@@ -680,6 +685,7 @@ function tutorialTap(direction) {
   }
 }
 function finishTutorial() {
+  me?.read();
   round.running = false; round.finished = true; round.inputs.left = round.inputs.right = false; round.boost = 0; round.velocity = 0; screenEl.classList.remove('boosting'); screenEl.classList.add('tutorial-done'); silence();
   tutorialCompleted = true;
   try { tutorialSaved = saveTutorialCompleted(progressStorage); } catch { tutorialSaved = false; }
@@ -926,7 +932,7 @@ const QUALITY_NEXT = { auto: 'high', high: 'low', low: 'auto' }, QUALITY_LABEL =
 $('quality').addEventListener('click', () => { const next = QUALITY_NEXT[$('quality').value] || 'auto'; $('quality').value = next; $('quality').textContent = QUALITY_LABEL[next]; setQuality(next); });
 $('cruise-results').addEventListener('click', showCruiseResults);
 $('return-cruise').addEventListener('click', returnToCruise);
-$('cruise-track').addEventListener('click', async () => { round.soundEnabled = true; round.soundTouched = true; updateSoundButton(); await ensureAudio(); syncCoastRadio(); });
+$('cruise-track').addEventListener('click', async () => { round.soundEnabled = true; round.soundTouched = true; me?.sound(true); updateSoundButton(); await ensureAudio(); syncCoastRadio(); });
 for (const link of document.querySelectorAll('[data-open-garage]')) link.addEventListener('click', (e) => { e.preventDefault(); openGarage(); });
 $('result-garage').addEventListener('click', openGarage);
 wireGameLinks();
@@ -938,21 +944,23 @@ window.addEventListener('storage', (e) => {
 window.addEventListener('synk:collection-change',()=>{round.garage=loadGarageSafe();renderCollection();if(garageOpen){garageUI.render();previewEquipment(garageUI.previewItem);}});
 $('repeat-question').addEventListener('click', async () => {
   if (!round.running || round.paused || round.gate?.judged) return;
+  me?.help();
   if (!round.soundEnabled) { round.soundEnabled = true; round.soundTouched = true; updateSoundButton(); setQuestionExpanded(false); }
   await ensureAudio(); narrateQuestion(true);
 });
-$('subtitles').addEventListener('click', () => { round.subtitlesOn = !round.subtitlesOn; $('subtitles').setAttribute('aria-pressed', String(round.subtitlesOn)); displayQuestion(); });
-$('question-toggle').addEventListener('click', () => { if (!round.running || round.paused || !round.gate?.announced || round.gate.judged) return; setQuestionExpanded(!round.questionExpanded); });
+$('subtitles').addEventListener('click', () => { round.subtitlesOn = !round.subtitlesOn; if (round.subtitlesOn) me?.help(); $('subtitles').setAttribute('aria-pressed', String(round.subtitlesOn)); displayQuestion(); });
+$('question-toggle').addEventListener('click', () => { if (!round.running || round.paused || !round.gate?.announced || round.gate.judged) return; if (!round.questionExpanded) me?.help(); setQuestionExpanded(!round.questionExpanded); });
 $('go').addEventListener('click', chooseCurrentLane);
 $('feedback-continue').addEventListener('click', continueFeedback);
 $('tutorial-replay').addEventListener('click', () => { if (!ready) { lobbyNote('해안도로를 준비하고 있어요. 잠시 뒤에 다시 눌러 주세요.'); return; } startTutorial(); });
 $('tutorial-repeat').addEventListener('click', async () => {
   if (!tutorial || round.paused) return;
+  me?.help();
   if (!round.soundEnabled) { round.soundEnabled = true; round.soundTouched = true; updateSoundButton(); }
   await ensureAudio(); repeatTutorial();
 });
 function continueAfterTutorial() { if (!isUnlocked(round.selectedStage)) selectStage(recommendedStage(round.progress)); silence(); start(false, true); }
-$('tutorial-skip').addEventListener('click', () => { if (!tutorial) return; tutorialDismissed = true; continueAfterTutorial(); });
+$('tutorial-skip').addEventListener('click', () => { if (!tutorial) return; me?.skip(); tutorialDismissed = true; continueAfterTutorial(); });
 $('tutorial-race').addEventListener('click', continueAfterTutorial);
 $('tutorial-home').addEventListener('click', home);
 $('next-stage').addEventListener('click', () => { const next = nextStage(); if (next) { const demo = round.roundWasDemo; selectStage(next); start(demo); } });

@@ -12,7 +12,8 @@ export const FILES = {
 const KEY = 'synk.blank-slice.sound';
 let ctx = null, bus = null, loading = null;
 const buffers = new Map();
-let enabled = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } })();
+export const storedOn = (() => { try { const value = localStorage.getItem(KEY); return value === null ? null : value !== 'off'; } catch { return null; } })();
+let enabled = storedOn ?? true;
 // 손맛 소리는 A 「펠트 사각」(felt)이다. 주소에 ?sfx=clean이 있을 때만 그 접속에서 고르지 않은 후보 B를 들려준다(시청용, 기억하지 않는다).
 // 확정 전 시청 페이지가 브라우저에 기억해 둔 변형은 지운다(남아 있으면 그 브라우저만 계속 B가 난다)
 const variant = (() => {
@@ -24,9 +25,9 @@ let log = null;   // 확인용(?qa): 울린 소리와 시각. 시연 영상에 �
 
 export const isOn = () => enabled;
 export const sfxVariant = () => variant;
-export function setOn(value) {
+export function setOn(value, persist = true) {
   enabled = !!value;
-  try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* 이번 접속에만 */ }
+  try { if (persist) localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* 이번 접속에만 */ }
   if (bus) bus.out.gain.value = enabled ? 1 : 0;
 }
 

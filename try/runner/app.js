@@ -10,23 +10,25 @@ import { KeyboardInput, KEY_ACTIONS } from './controls.js';
 import { InstructionAudio } from './audio.js';
 import { instructionMetadata, chooseInstruction, actionEvidence, FLOW_RUN, TIRED_RUN, FLOW_WORDS, paceOf, runObservation } from './learning.js';
 import { mountListeningCheck } from './listening-check-ui.js?v=48a29b29635f';
-import { missedCheck } from './listening-check.js?v=513d3754352f';
+import { LISTENING_CHECKS, checkMetadata, missedCheck } from './listening-check.js?v=513d3754352f';
 import { scoreRun, skillReport, skillOf, SKILL_LABEL, STEP_WORD, runReason } from './report.js?v=858f3c8794f1';
 import { drawHeroRoad } from './hero.js';
 import { preloadImages } from './kit/lab.js';
 import { ko, putReason } from './kit/ko.js';
 import {runnerSupport,obstacleSupport,runnerCheckSupport} from './shared/brand-opening/game-tutor-support.js';
+import { meet } from './kit/me.js';
 
 let gameTutor=null;
 const tutorEvent=(kind,detail)=>gameTutor?.emit(kind,detail);
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
+const me = meet('runner');
 const progressStorage = globalThis.SynkPlayAccount.storage();
 
 const byId = (id) => document.getElementById(id);
 const QA = /[?&]qa(?:[=&]|$)/.test(location.search);
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || (!WORLD && me?.calm());
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const announce = (...parts) => { const n = byId('sr-live'); n.textContent = ''; requestAnimationFrame(() => { n.replaceChildren(...parts); }); };
 const punch = (node) => { if (!node || reduced()) return; node.classList.remove('punch'); void node.offsetWidth; node.classList.add('punch'); };
@@ -86,6 +88,7 @@ function endLive() { try { live?.end(); } catch { /* 이어 달리기 기억은 
 
 /* ── 소리: 미리 만든 MP3 목소리(InstructionAudio) + 작은 효과음·배경 가락(사운드킷 규칙: 사인·트라이앵글, 400ms 이하, C 펜타토닉, 실패음 없음) ── */
 let audio = null, master = null, voiceGain = null, voiceBank = null, sound = true, previewRevision = 0;
+if (!WORLD) sound = me?.hear(null) ?? sound;
 function audioInit() {
   if (!audio || audio.state === 'closed') {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -206,6 +209,7 @@ async function start() {
   // 공통 코인(play-common): 이 판의 번호. 90초를 끝까지 달린 판만 받는다(그만두거나 부딪혀 멈추면 받지 않는다). 코인은 학습 기록에 쓰지 않는다.
   collectionRoundId = globalThis.SynkPlayCollection?.roundId('runner') || null;
   resolvedSeen = 0; shields = 0; pendingInstruction = null; ending = false; paused = false; running = true; musicClock = 0; musicStep = 0;
+  me?.begin('tour');
   world.clear(); world.resize(); world.resetFrameBudget(); updateHud(true);
   lastFrame = performance.now();
   const opening = (() => { try { return live?.intro().line?.text || null; } catch { return null; } })();
@@ -240,6 +244,7 @@ function handle(n) {
     case 'stepResult': renderSteps(n.mission); break;
     case 'step': world?.light(n.step); SFX.step(); sparkle(); break;
     case 'correct': {
+      me?.answer();
       const rec = model.answers[resolvedSeen++]; if (rec) rec.texted = !!n.mission.texted;
       recordAction(n.mission, true); sayDone(n.mission);
       if (WORLD && worldSound) worldSound.verdict(true); else SFX.correct();   // WORLD: 판정 소리는 공통 verdict 하나(겹치지 않게)
@@ -248,6 +253,7 @@ function handle(n) {
       punch(byId('g-combo-wrap')); break;
     }
     case 'wrong': {
+      me?.answer();
       const rec = model.answers[resolvedSeen++]; if (rec) rec.texted = !!n.mission.texted;
       if (WORLD) worldSound?.verdict(false);
       recordAction(n.mission, false); sayMissed(n.mission, n.record || rec); tutorEvent('retry',{answer:true,support:runnerSupport(n.record||rec)}); break;
@@ -321,7 +327,7 @@ function renderSteps(m) {
 byId('say-text').addEventListener('click', () => {
   const m = model?.currentMission;
   if (!running || paused || !m || m.texted) return;
-  m.texted = true; if (m.presentationId && !m.learningClosed) learn('help', m.presentationId, 'text');
+  me?.help(); m.texted = true; if (m.presentationId && !m.learningClosed) learn('help', m.presentationId, 'text');
   sayText(m);
 });
 function placeTip() {
@@ -427,13 +433,14 @@ async function resume() {
   } catch { audioFault(resume); } finally { resuming = false; }
 }
 function home() {
+  me?.quit();
   closeUnanswered(); endLive();
   running = false; paused = false; ending = false; model = null; pendingInstruction = null;
   keyboard.reset(); cancelVoice(); closeDialogs(); tip(null); sayHide(); world?.clear();
   renderLobby();
 }
 byId('pause-button').addEventListener('click', () => pause());
-byId('resume').addEventListener('click', () => resume());
+byId('resume').addEventListener('click', () => { if (!sound) me?.sound(true); resume(); });
 byId('pause-dialog').addEventListener('cancel', (e) => { e.preventDefault(); resume(); });
 byId('back-home').addEventListener('click', () => home());
 byId('audio-retry').addEventListener('click', () => retryAudio?.());
@@ -445,6 +452,7 @@ function finish() {
   updateHud(); closeUnanswered(); endLive(); keyboard.reset(); cancelVoice(); clearTimeout(sayTimer); sayHide(); tip(null);
   ending = true; refreshRecommendation();
   const completed = model.reason === 'tour', distance = Math.floor(model.distance), newBest = distance > best;
+  if (completed) me?.done(); else me?.quit();
   if (newBest) { best = distance; store('best', best); }
   if (!WORLD) SFX.finish();   // WORLD: 끝 소리는 결과 한 장이 나올 때 공통 'reward'/'done' 한 번
   const snap = WORLD ? world?.snapshot?.(model) : null;   // WORLD: 그 판의 마지막 장면 한 장(결과의 인화지)
@@ -514,6 +522,7 @@ function renderSkills(s) {
   }
 }
 async function preview(item) {
+  me?.help();
   cancelVoice(); const revision = previewRevision; setSound(true);
   if (!await ensureVoices()) { if (revision === previewRevision) toast('목소리를 준비하지 못했어요. 다시 듣기를 한 번 더 눌러 주세요.'); return; }
   if (revision !== previewRevision || screen !== 'results') return;
@@ -654,7 +663,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && run
 window.addEventListener('blur', () => { keyboard.reset(); if (running && !paused && model && !model.finished) pause(); });
 
 /* ── 입구의 소리 단추 · 학습 기록 지우기 · 듣기 확인 ── */
-for (const t of document.querySelectorAll('[data-sound-toggle]')) t.addEventListener('click', () => { setSound(!sound); if (sound) { audioInit(); audio?.resume?.().catch(() => {}); tone(1046.5, 0.12, 'sine', 0.18); } });
+for (const t of document.querySelectorAll('[data-sound-toggle]')) t.addEventListener('click', () => { setSound(!sound); me?.sound(sound); if (sound) { audioInit(); audio?.resume?.().catch(() => {}); tone(1046.5, 0.12, 'sine', 0.18); } });
 byId('learning-reset').hidden = hosted;
 if (hosted) byId('learning-scope').textContent = '학습 기록은 WORLD 계정에 이어져요. 기록 공유와 삭제는 WORLD 계정 설정에서 할 수 있어요.';
 // 지우기 결과는 누른 단추 바로 옆(#learning-scope)에 남긴다: 추천·대기 글이 쓰는 칸이 아니라 덮이지 않고, 화면 읽기는 #sr-live로 듣는다.
@@ -712,7 +721,8 @@ function closeListeningCheck() {
   } else if (screen === 'lobby') { refreshRecommendation(); paintLobbyReason(); }   // 답·취소·소리 실패가 기록에 닫힌 뒤(listening-check-ui close)의 실제 다음 판으로 다시 쓴다
   tutorEvent('lobby');
 }
-const listeningCheck = mountListeningCheck({ coach, chooseLead: () => missedCheck(coach)?.target.item ?? null, beforeOpen: () => { if (running && !model?.finished) return false; cancelVoice(); return true; },onListen:()=>tutorEvent('listening'),onFeedback:(correct,detail)=>tutorEvent(correct?'success':'retry',{answer:true,support:!correct&&detail?runnerCheckSupport(detail.item,detail.choice,detail.feedback):[]}),onClose:closeListeningCheck });
+const listeningCheck = mountListeningCheck({ coach, chooseLead: () => missedCheck(coach)?.target.item ?? me?.missed(LISTENING_CHECKS, (x) => checkMetadata(x).conceptIds) ?? null, beforeOpen: () => { if (running && !model?.finished) return false; cancelVoice(); return true; },onListen:()=>tutorEvent('listening'),onFeedback:(correct,detail)=>tutorEvent(correct?'success':'retry',{answer:true,support:!correct&&detail?runnerCheckSupport(detail.item,detail.choice,detail.feedback):[]}),onClose:closeListeningCheck });
+byId('check-replay').addEventListener('click', () => me?.help());
 
 let resizeT = 0;
 window.addEventListener('resize', () => { cancelGesture(); clearTimeout(resizeT); resizeT = setTimeout(() => { if (screen === 'lobby') drawHeroRoad(byId('hero-road')); placeTip(); }, 140); });
