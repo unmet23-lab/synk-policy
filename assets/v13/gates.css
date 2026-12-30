@@ -1,0 +1,92 @@
+/* 엔터테인먼트와 SHIFT 쪽의 맨 아래에서 이어서 갈 두 곳. 문 너머의 첫 화면에 있는 물건을 문에 그대로 놓는다. 바탕은 pages.css */
+.gates{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.gates+.end{grid-template-rows:1fr;min-height:max(52vh,400px);min-height:max(52svh,400px)}
+.gate{--H:max(88*var(--sv),640px);position:relative;display:flex;flex-direction:column;min-width:0;height:var(--H);overflow:hidden;background:#0a0a0a;color:#fff;-webkit-tap-highlight-color:transparent}
+.gate.light{background:#fff;color:#0a0a0a}
+.gate .hd,.g-say{position:relative;z-index:2}
+.g-say{padding:2px var(--pad) 0;font-weight:700;font-size:calc(min(4.5vw,9.4*var(--sv))/var(--tz,1));line-height:1.15;letter-spacing:-.055em}
+.g-say span{display:block;margin-left:-.04em}
+.gate:focus-visible{outline:0}
+.gate:focus-visible::after{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 8px #0a0a0a}
+
+/* SHIFT: 가리키면 키가 눌리고, 그 키에서 원이 번지며 흑백이 뒤집힌다. SHIFT 쪽에서 Shift 키를 누를 때와 같은 움직임이다 */
+.k-key{--kx:48%;--ky:60%}
+.g-key,.g-key img,.g-flip{position:absolute;inset:0}
+.g-key img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.g-key .down{visibility:hidden}
+.press .g-key .down{visibility:visible}
+.g-key::after{content:'';position:absolute;inset:0;background:linear-gradient(#0a0a0a 14%,rgba(10,10,10,.72) 31%,transparent 48%)}
+.g-flip{z-index:3;background:#fff;color:#0a0a0a;border-right:1px solid #0a0a0a;clip-path:circle(0 at var(--kx) var(--ky));transition:clip-path .3s cubic-bezier(.45,0,.1,1)}
+.g-flip .g-key::after{background:linear-gradient(#fff 14%,rgba(255,255,255,.8) 31%,transparent 48%)}
+.g-flip .hd b{font-weight:800;white-space:nowrap}
+.flip .g-flip{clip-path:circle(120% at var(--kx) var(--ky));transition-duration:.56s}
+
+/* 앱 사전예약: 두 앱의 실제 화면. 아래는 칸 밖으로 이어진다 */
+.g-phones{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:36px var(--pad) 0}
+.g-phone{flex:0 0 auto;width:min(50% - 14px,32*var(--sv));transition:transform .6s cubic-bezier(.3,.7,.1,1)}
+.g-phone p{display:flex;flex-wrap:wrap;gap:0 9px;padding:0 4px 12px;font-size:15px;letter-spacing:-.02em}
+.g-phone p b{font-weight:800}
+.g-phone i{position:relative;display:block;padding:3.2%;border-radius:14%/6.6%;background:#0a0a0a}
+.g-phone i>span{position:relative;display:block;overflow:hidden;border-radius:11.4%/5.3%;transform:translateZ(0)}
+.g-phone i>span::before{content:'';display:block;padding-top:216.6%}
+.g-phone img,.g-phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* 광고 제작: 보내신 사진이 움직이는 광고로 바뀐다. 병은 제자리에 있고 둘레만 달라진다 */
+.k-ad{background:#d9d7d2;color:#0a0a0a;transition:color .7s}
+.k-ad[data-at="2"]{color:#fff}
+.g-ad{position:absolute;inset:0 0 -7%}
+.g-ad :is(div,img,video){position:absolute;inset:0;width:100%;height:100%}
+.g-ad :is(img,video){object-fit:cover;object-position:50% 100%}
+.g-ad video{opacity:0;transition:opacity .3s}
+.g-ad video.on{opacity:1}
+.g-ad div{opacity:0;transition:opacity 1.1s}
+.g-ad div:first-child,.k-ad[data-at="1"] .g-ad div:nth-child(2),.k-ad[data-at="2"] .g-ad div{opacity:1}
+.g-step{position:absolute;z-index:2;right:var(--pad);bottom:26px;display:grid;justify-items:end;font-size:17px;font-weight:600;letter-spacing:-.02em}
+.g-step span{grid-area:1/1;opacity:0;transition:opacity .25s}
+.g-step small{font-size:14px;font-weight:400;padding-top:2px}
+.k-ad:not([data-at]) .g-step span:nth-child(1),.k-ad[data-at="1"] .g-step span:nth-child(2),.k-ad[data-at="2"] .g-step span:nth-child(3){opacity:1;transition:opacity .4s .3s}
+
+/* 엔터테인먼트: 그 쪽 첫 화면의 출연진 */
+.g-crew{flex:1;position:relative;margin-top:22px}
+.g-crew img{position:absolute;top:0;left:calc(var(--x)*1%);height:calc(var(--H)*var(--h));width:auto;max-width:none;transform:translateX(-59%);transition:transform .7s cubic-bezier(.3,.7,.1,1) calc(var(--d,0)*45ms)}
+.g-crew .pal{top:auto;bottom:8px;height:auto;width:calc(var(--w)*1%);transform:translateX(-50%)}
+
+/* 지금 열리는 체험: 그 세계의 영상. 글은 위의 어두운 자리에 놓인다 */
+/* 아직 받지 않은 영상 칸은 숨긴다. 스크립트가 꺼진 화면에서도 재생 막대 대신 그림이 보인다 */
+:is(.world,.view,.full,.gate) video:not([src]){visibility:hidden}
+.g-film,.g-film :is(img,video){position:absolute;inset:0}
+.g-film :is(img,video){width:100%;height:100%;object-fit:cover;object-position:50% var(--y,40%)}
+.g-film::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(6,9,15,.82),rgba(6,9,15,.5) 34%,transparent 58%)}
+
+@media (hover:hover){
+  .gate:hover .go::after{transform:translateX(5px) rotate(45deg)}
+  .gate:hover .g-phone{transform:translateY(-16px)}
+  .gate:hover .g-phone+.g-phone{transition-delay:.06s}
+  .gate:hover .g-crew img:not(.pal){transform:translate(-59%,-12px)}
+  .gate:hover .g-crew .pal{transform:translate(-50%,-22px)}
+}
+.gate .go::after{transition:transform .3s}
+:lang(en) .g-say{letter-spacing:-.045em;word-spacing:.05em;font-size:calc(min(4vw,8.6*var(--sv))/var(--tz,1))}
+
+/* 눕힌 휴대폰에서는 이름과 단추가 한 줄, 설명이 그 아래 줄에 선다 */
+@media (max-height:560px) and (orientation:landscape){.gate .hd{flex-wrap:wrap;gap:0 16px;padding-top:14px}.gate .hd h2{margin-right:auto}.gate .hd p{flex:1 0 100%;order:3;margin:0 0 8px}}
+
+@media (max-width:560px),(max-width:1100px) and (orientation:portrait){
+  .gates{display:block}
+  .gates+.end{min-height:0}
+  .gate{--H:max(76*var(--sv),540px)}
+  .g-say{font-size:calc(min(10.6vw,7*var(--sv))/var(--tz,1));padding-top:0}
+  :lang(en) .g-say{font-size:calc(min(9.3vw,6.4*var(--sv))/var(--tz,1))}
+  .k-key{--ky:calc(100% - 39vw)}
+  .g-key img{top:auto;height:auto;aspect-ratio:1}
+  .g-key::after{background:linear-gradient(#0a0a0a calc(100% - 100vw),transparent calc(100% - 74vw))}
+  .g-flip{border-right:0}
+  .g-flip .g-key::after{background:linear-gradient(#fff calc(100% - 100vw),transparent calc(100% - 74vw))}
+  .g-phones{gap:14px;padding-top:24px}
+  .g-phone{width:min(50% - 7px,34*var(--sv))}
+  .g-phone p{font-size:calc(14px/max(1,var(--tz,1)/1.2));gap:0 7px;padding-bottom:9px}
+  .g-step{font-size:15px;bottom:18px}
+  .g-ad{inset:0}
+  .g-film{top:84px}
+  .g-film::after{background:linear-gradient(#0a0a0a,rgba(10,10,10,.5) 30%,transparent 52%)}
+}

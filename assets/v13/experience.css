@@ -1,0 +1,83 @@
+/* EXPERIENCE. 엔터테인먼트 쪽의 한 구역(#experience)과 /entertainment/experience/가 함께 쓴다. 바탕은 pages.css
+   한 세계가 화면을 채우고, 아래에는 같은 비율로 줄인 창이 --n개 놓인다. 창을 고르면 그 자리에서 커져 세계가 된다 */
+.worlds{--n:8;--H:max(100*var(--sv),640px);--t:calc(var(--H)/var(--n));--name:46px;--strip:calc(var(--t) + var(--name));--fs:min(6.6vw,12.4*var(--sv));
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:var(--H);overflow:hidden;background:#0a0a0a;color:#fff;touch-action:pan-y pinch-zoom}
+/* 링크의 몸은 작은 창 자리에 놓인다. 자판으로 고를 때 브라우저가 그 자리를 화면으로 데려온다 */
+.worlds .list{display:flex;flex-wrap:wrap}
+.world{flex:none;width:calc(100%/var(--n));height:var(--strip)}
+.worlds .hd{position:absolute;z-index:6;left:0;right:0;top:0;pointer-events:none}
+.worlds .hd a,.worlds .hd button{pointer-events:auto}
+.worlds .hd .pause{margin-right:-15px}
+/* 위와 아래의 글이 어느 장면에서도 읽히게 한다 */
+.worlds .veil{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(rgba(6,9,15,.66),rgba(6,9,15,.5) 30%,transparent 58%),linear-gradient(to top,rgba(6,9,15,.7) var(--strip),transparent 44%)}
+
+/* 세계 */
+.world .m{position:absolute;inset:0;z-index:1;display:none;transform-origin:0 0}
+.world.lit .m,.world.was .m{display:block}
+.world.lit .m{z-index:2}
+.world .m img,.world .m video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.world.lit:not(.first) .m{animation:world-in .9s linear both}
+.world.lit.grow .m{animation:world-grow .85s cubic-bezier(.3,.7,.1,1) both}
+@keyframes world-in{from{opacity:0}}
+@keyframes world-open{from{clip-path:inset(calc(100% - var(--t)*(2 - var(--r))) calc(75% - var(--c)*25%) calc(var(--t)*(1 - var(--r))) calc(var(--c)*25%))}to{clip-path:inset(0)}}
+@keyframes world-grow{from{transform:translate(calc(var(--i)*100%/var(--n)),calc(var(--H) - var(--strip))) scale(calc(1/var(--n)))}to{transform:none}}
+
+/* 큰 글자는 한 번에 하나만: 추구하는 것 한 문장이거나, 지금 열린 세계의 이름. 여덟 세계 모두 위쪽이 하늘이나 물이라 거기에 두어야 고래의 눈과 사람을 가리지 않는다 */
+.worlds .say,.world .cap{position:absolute;z-index:5;left:var(--pad);right:var(--pad);top:calc(88px + 60px*(max(1,var(--tz,1)) - 1));opacity:0;pointer-events:none;transition:opacity .35s}
+.worlds .say{font-weight:700;font-size:calc(var(--fs)*.84/var(--tz,1));line-height:1.16;letter-spacing:-.055em;margin-left:-.04em}
+.worlds .say span{display:block}
+.world .cap h3{font-weight:700;font-size:calc(var(--fs)/var(--tz,1));line-height:1.02;letter-spacing:-.06em;margin-left:-.045em;white-space:nowrap}
+.world .cap .row2{display:flex;align-items:center;gap:0 28px;flex-wrap:wrap;margin-top:12px}
+.world .cap .fact{max-width:46em;text-wrap:balance}
+.world .cap .go{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.world .cap .now{letter-spacing:-.02em}
+.world .cap .now+.go{margin-left:-12px}
+.world.on .cap,.worlds:not([data-on]) .say{opacity:1;transition:opacity .5s .28s}
+.world.on .cap,.world.on .m{pointer-events:auto}
+
+/* 창. 고른 창만 밝고 나머지는 어둡다 */
+.world .c{position:absolute;z-index:6;left:calc(var(--i)*100%/var(--n));bottom:0;width:calc(100%/var(--n));height:var(--strip);cursor:pointer;-webkit-user-select:none;user-select:none}
+.world .c img{display:block;width:100%;height:var(--t);object-fit:cover;object-position:var(--x,50%) 50%;transition:opacity .4s}
+.world .c b{display:grid;align-items:center;height:var(--name);padding:0 10px 0 14px;background:#0a0a0a;font-size:14px;font-weight:500;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
+.world .c b::after{content:attr(data-w);height:0;overflow:hidden;visibility:hidden;font-weight:800}
+.world:first-child .c b{padding-left:var(--pad)}
+/* 창마다 지금 할 수 있는지 적는다 */
+.world .c i{position:absolute;z-index:1;left:0;right:0;top:0;padding:9px 0 24px 14px;font-style:normal;font-size:13px;font-weight:600;letter-spacing:-.03em;line-height:1.3;white-space:nowrap;background:linear-gradient(rgba(6,9,15,.8),rgba(6,9,15,.58) 46%,transparent);pointer-events:none}
+.world .c .can{font-weight:800}
+.world:first-child .c i{padding-left:var(--pad)}
+.worlds[data-on] .world:not(.on) .c img{opacity:.5}
+.world.on .c::before{content:'';position:absolute;z-index:1;left:0;right:0;top:0;border-top:4px solid}
+.world.on .c b{font-weight:800}
+.world:focus-visible{outline:0}
+.world:focus-visible .c::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #0a0a0a}
+@media (hover:hover){.worlds .world:not(.on) .c:hover img{opacity:.8}}
+
+:lang(en) .worlds .say,:lang(en) .world .cap h3{letter-spacing:-.045em;word-spacing:.05em}
+:lang(en) .world .c i{letter-spacing:-.01em}
+:lang(en) .worlds{--fs:min(5.6vw,11.6*var(--sv))}
+/* 영어 설명은 두 줄이라 단추를 그 아래에 둔다 */
+@media (min-width:1101px),(min-width:561px) and (orientation:landscape){:lang(en) .world .cap .row2{display:grid;grid-template-columns:max-content max-content 1fr;gap:8px 28px}:lang(en) .world .cap .fact{grid-column:1/-1}}
+
+/* 창이 좁으면 이름을 창 안의 아래쪽에 두 줄로 적는다 */
+@media (max-width:1180px){.worlds{--name:0px;--t:max(calc(var(--H)/var(--n)),76px)}:lang(en) .worlds{--t:max(calc(var(--H)/var(--n)),92px)}:lang(en) .world .c i:not(.can){font-size:calc(min(12px,1.7vw)/max(1,var(--tz,1)/1.15));line-height:1.15;white-space:normal}.world .c b{position:absolute;left:0;right:0;bottom:0;display:block;height:auto;padding:24px 6px 9px 12px;background:linear-gradient(transparent,rgba(6,9,15,.8));font-size:calc(min(13px,3.5vw)/max(1,var(--tz,1)/1.15));line-height:1.25;white-space:normal;text-wrap:balance}.world .c b::after{display:none}.world .c i{padding-left:12px}}
+@media (max-width:560px),(max-width:1100px) and (orientation:portrait){
+  /* 창 여덟이 넷씩 두 줄로 놓인다. 고른 창은 그 자리에서 화면으로 넓어진다 */
+  .worlds{--H:max(100*var(--sv),calc(560px + var(--more,275px)*(max(1,var(--tz,1)) - 1)));--fs:min(13vw,9*var(--sv)); /* 글씨를 크게 쓰시면 소개와 이름이 겹치지 않을 만큼 길어진다 */
+    --t:max(9.6*var(--sv),76px);--strip:calc(var(--t)*2)}
+  .world{width:25%;height:var(--t)}
+  .world .c{left:calc(var(--c)*25%);bottom:calc((1 - var(--r))*var(--t));width:25%;height:var(--t)}
+  .world:nth-child(4n+1) .c :is(b,i){padding-left:var(--pad)}
+  .world.lit.grow .m{animation-name:world-open}
+  .worlds .veil{background:linear-gradient(rgba(6,9,15,.66),rgba(6,9,15,.42) 15%,transparent 32%),linear-gradient(to top,rgba(6,9,15,.9) var(--strip),rgba(6,9,15,.66) 38%,transparent 66%)}
+  .worlds .say,.world .cap{top:auto;bottom:calc(var(--strip) + 18px)}
+  .worlds .say{font-size:calc(var(--fs)*.74/var(--tz,1));text-wrap:balance}
+  :lang(en) .worlds{--more:350px;--fs:min(10.8vw,8.4*var(--sv));--t:max(9.6*var(--sv),92px)}
+  .world .c i{font-size:calc(min(12px,3.2vw)/max(1,var(--tz,1)/1.15));padding-top:8px} /* 손톱만 한 창의 글자는 글씨를 크게 쓰시는 화면에서도 1.15배까지만 커져 서로 겹치지 않는다 */
+  :lang(en) .world .c i:not(.can){font-size:calc(min(11px,2.9vw)/max(1,var(--tz,1)/1.15));padding-left:10px}
+  .world .cap h3{white-space:normal;text-wrap:balance}
+  .world .cap .row2{display:block;margin-top:10px}
+  .world .cap .fact{display:block;font-size:15px}
+  .world .cap .go{margin-top:2px;font-size:15px}
+  .world .cap .now{margin-right:14px;font-size:15px}
+  .world .cap .now+.go{margin-left:0}
+}
