@@ -1,6 +1,13 @@
 'use strict';
 const get=s=>document.querySelector(s);
-function fail(text){get('article').hidden=true;get('#status').textContent=text;}
+function markChoice(id){
+  for(const key of ['#ok','#edit'])get(key).setAttribute('aria-pressed',String(key===id));
+}
+function fail(text){
+  get('article').hidden=true;
+  markChoice(null);
+  get('#status').textContent=text;
+}
 window.addEventListener('hashchange',()=>location.reload());
 async function show(){
   const encoded=location.hash.slice(1);
@@ -57,11 +64,14 @@ async function show(){
     if(u.protocol!=='https:'||u.username||u.password||u.hash||u.search)throw Error();
     const link=get('#image');link.href=u.href;link.textContent='외부 시안 열기 ('+u.hostname+')';link.hidden=false;
   }
+  let copyAttempt=0;
   function select(change){
     if(!check())return;
+    markChoice(change?'#edit':'#ok');
     get('section').hidden=false;get('label').hidden=!change;
     function update(){
       if(!check())return;
+      copyAttempt++;
       const value=get('input').value.trim();
       get('#copied').textContent='';
       get('#copy').disabled=change&&!value;
@@ -75,22 +85,34 @@ async function show(){
   get('#copy').onclick=async()=>{
     const text=get('textarea').value;
     if(!check()||!text||get('#copy').disabled)return;
+    // 답을 바꿨다가 같은 답으로 돌아와도 앞선 복사가 초점과 안내를 가져가지 않는다.
+    const attempt=++copyAttempt;
+    const current=()=>check()&&attempt===copyAttempt&&text===get('textarea').value;
+    const note=get('#copied');
+    note.textContent='';
+    let limit;
     try{
-      await navigator.clipboard.writeText(text);
-      if(check()&&text===get('textarea').value)get('#copied').textContent='복사했습니다. 원래 대화에 붙여 넣어 보내세요.';
+      await Promise.race([
+        navigator.clipboard.writeText(text),
+        new Promise((_,reject)=>{limit=setTimeout(reject,2000);}),
+      ]);
+      if(!current())return;
+      note.textContent='복사했습니다. 원래 대화에 붙여 넣어 보내세요.';
     }catch{
-      if(!check()||text!==get('textarea').value)return;
-      get('textarea').select();get('#copied').textContent='위 내용을 직접 복사하세요.';
-    }
+      if(!current())return;
+      get('textarea').select();note.textContent='위 내용을 직접 복사하세요.';
+    }finally{clearTimeout(limit);}
+    note.scrollIntoView({block:'nearest'});
   };
   function refresh(){
     clearTimeout(timer);
     if(check())timer=setTimeout(refresh,Math.min(30000,Math.max(1,o.expires-Date.now())));
   }
   if(!check())return;
+  markChoice(null);
   get('article').hidden=false;
   window.addEventListener('pageshow',refresh);
   document.addEventListener('visibilitychange',refresh);
   refresh();
 }
-show().catch(()=>fail('견적을 읽을 수 없습니다. 받은 링크 전체를 다시 열어 주세요.'));
+show().catch(()=>fail('견적을 읽을 수 없습니다. 받은 링크 전체를 다시 열어 주세요. 안 되면 견적을 받은 대화에서 가게에 알려 주세요.'));
