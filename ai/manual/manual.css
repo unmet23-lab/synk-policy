@@ -99,6 +99,7 @@ ol,ul{list-style:none;padding:0}
 .mn-err:empty{display:none}
 .mn-aside{margin-top:clamp(28px,3vw,44px);font:600 16px/1.5 var(--sans);color:var(--sub);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .mn-aside .go{font-size:17px;color:var(--ink)}
+.mn-aside+.mn-aside{margin-top:clamp(18px,1.6vw,24px)}
 .mn-gatenote{transition:opacity .24s var(--ease)}
 .mn-peek{margin:clamp(28px,3.4vw,44px) 0 0}
 .mn-peek img{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:10px;background:#fff}
