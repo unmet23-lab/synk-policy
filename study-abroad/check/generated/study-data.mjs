@@ -37,8 +37,8 @@ export const RULES = Object.freeze([
   { id: 'finance-d4-local', kind: 'finance', visa: 'D-4', region: 'local', won: 8000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-29' },
   { id: 'finance-d4-metro', kind: 'finance', visa: 'D-4', region: 'metro', won: 10000000, status: 'in-force', basis: '2023-07-03', inCurrentGuide: true, source: KVAC_D4, checkedAt: '2026-12-29' },
   // 몽골에서 신청할 때 잔고 증명서를 내는 방법. 대조에는 쓰지 않고 재정 칸 아래 안내로 보인다.
-  { id: 'finance-proof-mn-d2', kind: 'finance-proof', visa: 'D-2', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D2, checkedAt: '2026-12-25' },
-  { id: 'finance-proof-mn-d4', kind: 'finance-proof', visa: 'D-4', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D4, checkedAt: '2026-12-25' },
+  { id: 'finance-proof-mn-d2', kind: 'finance-proof', visa: 'D-2', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D2, checkedAt: '2026-12-30' },
+  { id: 'finance-proof-mn-d4', kind: 'finance-proof', visa: 'D-4', issuedWithinDays: 14, heldDays: 30, status: 'in-force', basis: '2026-11-21', source: KVAC_D4, checkedAt: '2026-12-30' },
   // 계획 발표: 대조에는 쓰지 않고 안내 글로만 보인다. 시행일이 정해지면 in-force 규칙으로 바꾼다.
   { id: 'finance-topik4-waiver', kind: 'finance-waiver', topik: 4, status: 'announced', basis: '2026-10-07', source: MOJ_2026, checkedAt: '2026-12-27' }
 ].map(Object.freeze));
@@ -141,7 +141,7 @@ export function annualizeWon(won, period, { semestersPerYear, paidSemesters } = 
 // 투그릭 환산(대조표 다.5, 12-05). 몽골은행 공식 환율에서 1원이 몇 투그릭인지(perWon)와 그 환율이 쓰이는 날(rateDate)이다.
 // 자료 회차가 하루 두 번 고친다: tools/path자료/원문대조.mjs 받기가 환율을 받고, 확정이 아래 한 줄의 두 값만 바꾼다.
 // 이 줄의 꼴을 바꾸면 그 도구의 환율고친글도 함께 고친다. 환율이 MNT_STALE_DAYS보다 오래되면 화면은 투그릭을 감춘다.
-export const MNT_RATE = Object.freeze({ perWon: 2.71, rateDate: '2026-12-24', source: Object.freeze({ title: L('몽골은행 공식 환율', 'Bank of Mongolia official exchange rate'), url: 'https://www.mongolbank.mn/en/currency-rates' }) });
+export const MNT_RATE = Object.freeze({ perWon: 2.71, rateDate: '2026-12-29', source: Object.freeze({ title: L('몽골은행 공식 환율', 'Bank of Mongolia official exchange rate'), url: 'https://www.mongolbank.mn/en/currency-rates' }) });
 export const MNT_STALE_DAYS = 14;
 /** 원화 1원의 투그릭 값으로 받아들이는 범위. 벗어나면 화면도 도구도 그 값을 쓰지 않는다. */
 export const MNT_PER_WON_RANGE = Object.freeze([1, 6]);
@@ -215,7 +215,7 @@ export const PROGRAMS = Object.freeze([
       letter: L('등록금을 내고 원본 서류를 모두 낸 뒤에 받아요. 졸업예정자는 졸업증명서와 학력인증서를 낸 뒤에 받아요.', 'You get it after paying tuition and submitting every original document. If you are about to graduate, after submitting the graduation certificate and diploma verification.'),
       visa: L('외국에 있는 합격자는 1월에서 2월 사이에 신청해요.', 'Admitted students abroad apply between January and February.')
     }, '2027-01-20'),
-    accreditation: accredited('certified'), checkedAt: '2026-12-27', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-30', postedAt: '2026-11-21',
     source: { title: L('전북대학교 2027학년도 전기 학부 외국인특별전형 모집요강', 'Jeonbuk National University, Spring 2027 undergraduate international admissions guide'), url: 'https://ioffice.jbnu.ac.kr/bbs/ioffice/5310/401304/artclView.do' }
   },
   {
@@ -232,17 +232,17 @@ export const PROGRAMS = Object.freeze([
       'Tuition is ₩1,400,000 per term, four terms a year (raised from spring 2027). The application fee is ₩70,000. The institute only says the dormitory is “about ₩1,000,000 per term” for a triple room with three weekday meals, so the yearly cost is unknown and not included in the total.'),
     scholarship: [],
     applyOpens: null, applyRounds: [['2026-11-30', '2026-12-11'], ['2026-12-12', '2026-12-25']],
-    applyNote: L('봄학기 접수는 2026-11-30부터 12-25까지예요. 수업은 2027-03-02에 시작해요. 이번 접수를 놓치면 여름학기(2027-06-02 개강) 접수가 2027-03-01부터 03-26까지예요. 일정은 바뀔 수 있어요.', 'Spring term applications opened on 2026-11-30, and the last deadline is 12-25. Classes start on 2027-03-02. If you miss it, the summer term (classes from 2027-06-02) takes applications from 2027-03-01 to 03-26. Dates may change.'),
+    applyNote: L('봄학기 접수는 2026-12-25에 끝났고 수업은 2027-03-02에 시작해요. 여름학기 접수는 2027-03-01부터 03-26까지예요. 학당 첫 화면과 상세 일정표에 적힌 여름 개강일이 하루 다르니 출국 전에 학당에 확인하세요.', 'Spring applications closed on 2026-12-25. Classes begin on 2027-03-02. Summer applications run from 2027-03-01 to 03-26. The institute’s homepage and schedule differ by one day on the summer start date. Confirm it with the institute before booking travel.'),
     afterApply: after('2027-03-02', [
       ['2026-11-30', null, '2026-12-23', ['2026-12-23', '2026-12-30']],
       ['2026-12-12', null, '2027-01-06', ['2027-01-06', '2027-01-13']]
     ], {
-      interview: L('면접 없이 서류로 뽑아요.', 'There is no interview; places are decided on documents.'),
+      interview: L('제출한 서류를 심사해 입학 여부를 정해요.', 'The institute reviews your documents to decide on admission.'),
       result: L('지원한 사람마다 따로 알려 줘요.', 'Each applicant is told individually.'),
       letter: L('등록금을 낸 것을 확인한 뒤에 줘요.', 'Issued after your tuition payment is confirmed.'),
       visa: L('이 비자는 나오는 데 한 달 넘게 걸려요. 여유를 두고 신청하세요.', 'This visa takes a month or more, so apply early.')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-25', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-30', postedAt: '2026-11-21',
     source: { title: L('전북대학교 한국어학당 한국어 연수과정 안내', 'Jeonbuk National University Korean Language Institute program guide'), url: 'https://wz3.jbnu.ac.kr/lec_korean/10877/subview.do' }
   },
   {
@@ -272,7 +272,7 @@ export const PROGRAMS = Object.freeze([
       pay: L('이 기간에 내지 않으면 합격이 취소돼요.', 'If you do not pay in this period, you lose your place.'),
       letter: L('대학이 잔고증명서를 확인한 뒤에 줘요.', 'Issued after the university checks your bank balance certificate.')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-27', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-30', postedAt: '2026-11-21',
     source: { title: L('원광대학교 2027학년도 1학기(3월) 외국인 학부 신(편)입학 모집요강', 'Wonkwang University, Spring 2027 undergraduate international admissions guide'), url: 'https://ipsi.wku.ac.kr/detail.do?menuurl=qBExJT7yxTZkr1QAFxkj1g%3D%3D&board_seq=9786' }
   },
   {
@@ -288,14 +288,14 @@ export const PROGRAMS = Object.freeze([
       { kind: 'application-and-books', won: 100000, period: 'oneTime' },
       { kind: 'insurance', won: 100000, period: 'oneTime' }
     ],
-    costsNote: L('수강료는 한 학기 1,100,000원이고 한 해 네 학기예요. 처음 한 번 전형료 · 교재비 100,000원과 보험료 100,000원을 더 내요(요강의 한 해 합계 4,600,000원). 기숙사 2인실 관리비는 대학 정규 학기(방학 제외) 한 학기에 833,000원이고 식비는 따로예요(한 학기 하루 한 끼 491,000원, 세 끼 1,107,000원). 이 금액은 학생생활관 누리집(dorm.wku.ac.kr) 공지에 있어요. 연수는 방학에도 이어져 한 해 기숙사비를 알 수 없어서 합계에 넣지 않았어요.',
-      'Tuition is ₩1,100,000 per term, four terms a year. You also pay a one-time ₩100,000 for application and textbooks and ₩100,000 for insurance (the guide’s yearly total is ₩4,600,000). The double-room dormitory fee is ₩833,000 per regular university semester (excluding vacations), with meals extra (₩491,000 per semester for one meal a day, ₩1,107,000 for three), as posted on the residence hall site (dorm.wku.ac.kr). Language terms continue through vacations, so the yearly dormitory cost is unknown and not included in the total.'),
+    costsNote: L('한 학기 수강료는 1,100,000원이에요. 네 학기에 전형료와 교재비 100,000원, 보험료 100,000원을 한 번씩 더하면 한 해 4,600,000원이에요. 정규 학기 2인실 관리비는 한 학기 833,000원이에요. 센터 요강에는 한 학기 식비가 하루 한 끼 491,000원, 두 끼 861,000원, 세 끼 1,170,000원으로 나와요. 생활관(dorm.wku.ac.kr) 공지의 세 끼 식비는 1,107,000원이라 연수생에게 적용할 금액을 입사 전에 확인하세요. 방학 비용을 알 수 없어 기숙사비와 식비는 연간 합계에서 뺐어요.',
+      'Tuition is ₩1,100,000 per term. Four terms plus ₩100,000 for the application and books and ₩100,000 for insurance total ₩4,600,000 a year. A shared double room costs ₩833,000 per regular university semester. The center’s guide lists semester meal plans at ₩491,000 for one meal a day, ₩861,000 for two and ₩1,170,000 for three. The dormitory (dorm.wku.ac.kr) lists ₩1,107,000 for three meals. Check which rate applies to language students before moving in. Housing and meals are excluded from the annual total because vacation costs are unclear.'),
     scholarship: [],
     scholarshipNote: L('연수 과정 자체의 장학금은 요강에 없어요. 두 학기 이상 수료하고 원광대 학부에 들어가면 첫 학기 등록금을 100% 깎아 줘요.',
       'The guide lists no scholarship for the language program itself. If you complete two or more terms and enter Wonkwang University as an undergraduate, the first semester’s tuition is fully waived.'),
     applyOpens: null, applyRounds: [['2026-12-01', '2026-12-28']],
-    applyNote: L('봄학기 서류 접수는 2026-12-01부터 12-28까지예요. 수업은 2027-03-02에 시작해요. 이번 접수를 놓치면 여름학기(2027-06-02 개강) 접수가 2027-03-02부터 03-30까지예요. 일정은 바뀔 수 있어요.',
-      'Documents for the spring term are accepted from 2026-12-01 to 12-28. Classes start on 2027-03-02. If you miss it, the summer term (classes from 2027-06-02) takes applications from 2027-03-02 to 03-30. Dates may change.'),
+    applyNote: L('봄학기 서류 접수는 2026-12-28에 끝났고 수업은 2027-03-02에 시작해요. 여름학기 서류 접수는 2027-03-02부터 03-30까지이고 수업은 06-02에 시작해요. 일정은 바뀔 수 있어요.',
+      'Spring applications closed on 2026-12-28. Classes begin on 2027-03-02. Submit summer applications from 2027-03-02 to 03-30. Classes start on 2027-06-02. Dates may change.'),
     afterApply: after('2027-03-02', [
       ['2026-12-01', ['2026-12-30', '2026-12-31'], '2027-01-05', ['2027-01-05', '2027-01-10']]
     ], {
@@ -303,7 +303,7 @@ export const PROGRAMS = Object.freeze([
       letter: L('등록금을 낸 뒤에 줘요.', 'Issued after you pay tuition.'),
       start: L('개강하고 7일 안에 한국에 들어오지 못하면 등록이 취소돼요(전쟁 같은 특별한 경우는 빼고).', 'If you cannot enter Korea within 7 days of the first class, your registration is cancelled (except in special cases such as war).')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-27', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-30', postedAt: '2026-11-21',
     source: { title: L('2027학년도 원광대학교 한국문화교육센터 모집요강', 'Wonkwang University Korean Culture Education Center admissions guide, 2027'), url: 'https://kocult.wku.ac.kr/?page_id=842' }
   },
   {
@@ -322,7 +322,8 @@ export const PROGRAMS = Object.freeze([
     scholarshipNote: L('입학하는 학기에만 주는 장학금이에요. 신입생은 모두 등록금의 40%를 깎아 주고, TOPIK 3급은 50%, 4급은 70%, 5급 이상은 100%예요. 다음 학기부터는 TOPIK 급수와 직전 학기 성적으로 25%에서 100%까지 정해요.',
       'These apply to the entry semester only. Every freshman gets 40% off tuition; TOPIK level 3 gets 50%, level 4 gets 70%, and level 5 or higher gets 100%. From the next semester, 25% to 100% is decided by TOPIK level and the previous semester’s grades.'),
     applyOpens: null, applyRounds: [['2026-10-12', '2026-10-21'], ['2026-12-01', '2026-12-11'], ['2027-01-04', '2027-01-13']],
-    applyNote: L('1차 접수는 끝났어요. 2차는 2026-12-01부터 12-11까지, 3차는 2027-01-04부터 01-13까지예요. 서류는 기한까지 국제처에 도착해야 해요.', 'Round 1 has closed. Round 2 runs 2026-12-01 to 12-11 and round 3 runs 2027-01-04 to 01-13. Documents must arrive at the international office by the deadline.'),
+    applyNote: L('1차와 2차는 끝났어요. 3차 온라인 원서 접수는 2027-01-04부터 01-13까지예요. 제출할 자료는 2027-01-15까지 전주대 국제처에 도착해야 해요.',
+      'Rounds 1 and 2 have closed. Round 3 online applications run from 2027-01-04 to 2027-01-13. Your documents must reach the Jeonju University Office of International Affairs by 2027-01-15.'),
     afterApply: after('2027-03-02', [
       ['2026-10-12', null, '2026-11-11', ['2026-11-16', '2026-11-20']],
       ['2026-12-01', null, '2027-01-06', ['2027-01-11', '2027-01-15']],
@@ -333,7 +334,7 @@ export const PROGRAMS = Object.freeze([
       pay: L('내는 방법은 같은 사이트의 공지에 올라와요.', 'How to pay is posted on the same site.'),
       letter: L('등록금과 재정 서류를 확인한 뒤 차례로 보내 줘요.', 'Sent in turn after your tuition and financial documents are checked.')
     }),
-    accreditation: accredited('certified'), checkedAt: '2026-12-25', postedAt: '2026-11-21',
+    accreditation: accredited('certified'), checkedAt: '2026-12-30', postedAt: '2026-11-21',
     source: { title: L('2027학년도 전주대학교 전기 외국인 신 · 편입학 특별전형 모집요강', 'Jeonju University, Spring 2027 international admissions guide'), url: 'https://www.jj.ac.kr/global/admission/guidelines.do' }
   },
   {
@@ -361,7 +362,7 @@ export const PROGRAMS = Object.freeze([
       letter: L('등록금 입금이 확인되면 1주에서 2주 안에 발급돼요.', 'Issued within 1 to 2 weeks after tuition payment is confirmed.'),
       visa: L('서류 접수부터 비자 취득까지 한 달 넘게 걸릴 수 있어 미리 신청해야 해요.', 'Allow a month or more from document submission to receiving the visa.')
     }),
-    accreditation: accredited('top'), checkedAt: '2026-12-28', postedAt: '2026-12-07',
+    accreditation: accredited('top'), checkedAt: '2026-12-30', postedAt: '2026-12-07',
     source: { title: L('경희대학교 국제교육원 정규과정 안내', 'Kyung Hee University Institute of International Education regular program guide'), url: 'https://iie.khu.ac.kr/bbs/content.php?co_id=OnCampus&sub_me_code=202010' }
   },
   {
@@ -391,7 +392,7 @@ export const PROGRAMS = Object.freeze([
       pay: L('등록금 납부와 온라인 제출 서류의 원본 우편 도착이 모두 이 기간 마지막 날까지 확인되어야 해요.', 'Both tuition payment and postal arrival of original documents must be confirmed by the last day of this period.'),
       letter: L('원본 서류와 은행잔고증명원을 확인한 뒤 발표된 날부터 차례로 보내 줘요.', 'Sent in turn from this date after original documents and the bank balance certificate are verified.')
     }),
-    accreditation: accredited('top'), checkedAt: '2026-12-28', postedAt: '2026-10-22',
+    accreditation: accredited('top'), checkedAt: '2026-12-30', postedAt: '2026-10-22',
     source: { title: L('세종대학교 2027학년도 전기 학부 외국인 입학 안내', 'Sejong University, Spring 2027 undergraduate international admissions guide'), url: 'https://sos.sejong.ac.kr/kor/admission/guide/univ.do' }
   }
 ].map(p => Object.freeze({
