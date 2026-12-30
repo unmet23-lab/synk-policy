@@ -18,6 +18,8 @@ import { createTransientSession, createObjectUrlSlot, createRecordingWorkspace, 
 import { initTheme, cycleTheme, THEME_LABEL, icon as signalIcon, createSheet } from './signal/signal.mjs';
 
 const $ = id => document.getElementById(id);
+const me = globalThis.SynkMe?.start('care');
+const still = me?.calm() === true;
 const PUBLIC_WEB = document.querySelector('meta[name="synk-care-runtime"]')?.content === 'public-web';
 const STORAGE_KEY = 'synk.care.local.v1';
 const MAX_AUDIO = 20 * 1024 * 1024;
@@ -341,7 +343,7 @@ async function openCareFocus(action) {
     if (selected.kind === 'followup' && action !== 'history') { await beginFollowup(selected.followupId);return; }
     if (action === 'history') {
       if (!await choosePerson(selected.personId, 'history') || epoch !== authEpoch) return;
-      $('workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('workspace').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
       return;
     }
     if (selected.kind !== 'event') { await beginCheckin(selected.personId);return; }
@@ -527,7 +529,7 @@ async function openCareLog(eventId, date) {
   if(!await choosePerson(event.personId, 'history'))return; $('care-log-event').value = eventId;
   $('care-log-date').value = date <= today() ? date : today();
   logOccurrence = date <= today() ? `${eventId}:${date}` : null;
-  $('care-log-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('care-log-form').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
 }
 function renderCapturePeople() {
   const previous = $('capture-person').value;
@@ -825,7 +827,7 @@ function editEvent(id) {
   $('event-lunar-short-policy').value = event.lunarShortMonthPolicy || 'last-day';
   $('event-care-action').value = event.carePlan?.action || 'contact'; $('event-care-amount').value = event.carePlan?.amountWon ?? ''; $('event-care-note').value = event.carePlan?.note || '';
   document.querySelectorAll('[name=reminder]').forEach(input => { input.checked = event.reminderDays.includes(Number(input.value)); });
-  updateEventType(); $('event-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  updateEventType(); $('event-form').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
 }
 function renderMessageOptions() {
   const available = currentRows(); const previous = $('draft-event').value;
@@ -896,7 +898,7 @@ async function prepareEvent(eventId) {
     generateDraft({ silent: true });
   }
   updateMood();
-  $('workspace').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  $('workspace').scrollIntoView({ behavior: still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   return true;
 }
 async function beginCheckin(id, { followupId = '', fingerprint = '' } = {}) {
@@ -922,7 +924,7 @@ async function beginCheckin(id, { followupId = '', fingerprint = '' } = {}) {
   if (currentDraft?.eventType !== 'checkin' || !$('draft-text').value.trim()) {
     $('draft-style').value = defaultDraftApproach(person(), 'checkin');generateDraft({ silent: true });
   }
-  $('workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('workspace').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
   return true;
 }
 function followupFingerprint(id) {
@@ -1151,7 +1153,7 @@ on('care-brief', 'click', async e => {
     $('personal-memory').value=fresh.id;renderMemoryEvidence();$('memory-personalization').open=true;
     $('personal-memory-status').textContent='원래 글과 쓰는 방법을 보고 「이 기억으로 준비」를 눌러 주세요. 아직 문구는 그대로예요.';
     $('personal-memory-use').focus({preventScroll:true});
-    $('memory-personalization').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+    $('memory-personalization').scrollIntoView({behavior:still||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
   }
 });
 on('care-log-event', 'change', () => { logOccurrence = null; });
@@ -1187,7 +1189,7 @@ on('person-history', 'click', async e => {
   save(); render(); notify('기록을 지웠어요.');
 });
 on('add-person', 'click', () => openPersonDialog()); on('empty-add', 'click', () => openPersonDialog()); on('edit-person', 'click', () => openPersonDialog(true));
-on('home-add-person', 'click', () => openPersonDialog()); on('home-empty-add', 'click', async () => { if (state.people.length) { if(!await choosePerson(selectedId || state.people[0].id, 'events'))return; $('event-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); } else openPersonDialog(); }); on('show-home', 'click', showHome);
+on('home-add-person', 'click', () => openPersonDialog()); on('home-empty-add', 'click', async () => { if (state.people.length) { if(!await choosePerson(selectedId || state.people[0].id, 'events'))return; $('event-form').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); } else openPersonDialog(); }); on('show-home', 'click', showHome);
 on('home-view', 'click', async e => { const button = e.target.closest('button'); if (!button) return; if (button.dataset.homeDraft) await prepareEvent(button.dataset.homeDraft); if (button.dataset.homePerson) await choosePerson(button.dataset.homePerson, 'history'); if (button.dataset.ics) exportEvent(button); if (button.dataset.logEvent) await openCareLog(button.dataset.logEvent, button.dataset.logDate); });
 on('start-checkin','click',()=>beginCheckin($('checkin-person').value));
 on('care-focus-action','click',()=>openCareFocus('prepare'));on('care-focus-history','click',()=>openCareFocus('history'));on('care-focus-next','click',()=>openCareFocus('next'));
@@ -1204,7 +1206,7 @@ on('apply-personal-memory','click',async()=>{
   const destination=blocked?$('personal-memory-status'):use==='gift-preference'?$('care-preparation'):document.querySelector('.draft-window');
   if(!blocked&&use==='shared-memory')$('draft-text').focus({preventScroll:true});
   else if(!blocked){$('care-preparation').tabIndex=-1;$('care-preparation').focus({preventScroll:true});}
-  destination.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  destination.scrollIntoView({behavior:still||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
 });
 on('clear-personal-memory','click',async()=>{const epoch=authEpoch,owner=selectedId;if(currentDraft&&$('draft-text').value!==currentDraft.originalText&&!await confirmDelete('고른 기억을 빼고 기본 초안으로 바꿀까요? 다듬던 문구는 먼저 복사해 주세요.','기억 빼기','바꾸기'))return;if(epoch!==authEpoch||owner!==selectedId)return;resetPersonalMemory();resetDraft({preserveIntent:!$('draft-event').value});renderBrief();generateDraft({silent:true});});
 on('close-followup-calendar','click',()=>{$('followup-calendar-dialog').close();followupCalendar=null;});
@@ -1257,7 +1259,7 @@ on('capture-conversation', 'click', () => {
   const text = $('conversation-text').value.trim(); if (!text) throw Error('먼저 대화를 넣어 주세요.');
   showHome(); $('capture-person').value = selectedId; $('capture-source').value = text;
   $('capture-source-kind').value = $('transcript-text').value.trim() === text ? 'transcript' : 'text';
-  extractCapture(); $('capture-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  extractCapture(); $('capture-panel').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
 });
 on('text-file', 'change', async () => { const file = $('text-file').files[0], ownerId = selectedId; if (!file) return; if (file.size > 512 * 1024) throw Error('텍스트 파일은 512 KB까지 가져올 수 있어요.'); const text = await file.text(); if (ownerId !== selectedId || !person() || file !== $('text-file').files[0]) { notify('그사이 사람이 바뀌어 대화를 넣지 않았어요.'); return; } if (text.length > 50_000) throw Error('대화는 50,000자까지 넣을 수 있어요.'); $('conversation-text').value = text; $('self-text').value = ''; $('other-text').value = ''; $('speaker-confirm').checked = false; stashConversation(); notify('대화를 가져왔어요. 「나와 상대 말 나누기」를 눌러 주세요.'); });
 for (const field of ['conversation-text', 'self-text', 'other-text']) on(field, 'input', () => { $('speaker-confirm').checked = false; stashConversation(); });
