@@ -291,7 +291,8 @@ video.on{opacity:1}
 
 /* 9. 책 */
 .book{display:grid;grid-template-columns:1fr 1fr;min-height:max(100*var(--sv) - var(--nav),600px);background:#fff;color:#0a0a0a}
-.book>img{width:100%;height:100%;min-height:0;object-fit:cover;background:#110f0d}
+.book>picture{display:contents}.book>picture>source{display:none}
+.book>img,.book>picture>img{width:100%;height:100%;min-height:0;object-fit:cover;background:#110f0d}
 .book>div{display:flex;flex-direction:column;justify-content:space-between;gap:34px;padding:44px var(--pad) 26px 56px;min-width:0}
 .book .ttl{font-size:min(4.4vw,9.4vh);font-size:min(4.4vw,9.4svh)}
 .book dl div{padding:min(1.9vh,17px) 0;border-top:1px solid}
@@ -527,7 +528,7 @@ video.on{opacity:1}
   .work .play{left:12px;right:8px;bottom:12px;font-size:min(15px,3.85vw)}
 
   .book{grid-template-columns:1fr;min-height:0}
-  .book>img{height:auto;aspect-ratio:1/1.05}
+  .book>img,.book>picture>img{height:auto;aspect-ratio:1/1.05}
   .book>div{padding:32px var(--pad) 26px;gap:22px}
   .book .ttl{font-size:min(10.4vw,78px)}
   .book dt{font-size:min(6vw,42px)}

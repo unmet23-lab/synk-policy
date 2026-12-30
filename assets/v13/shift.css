@@ -168,7 +168,7 @@ body{background:var(--b);color:var(--a)}
   /* 링크는 다른 칸처럼 제목 줄에 두고, 책은 아래 글과 떨어지게 조금 작게 올린다 */
   .class .hd .go{display:inline-flex}
   .stage .go{display:none}
-  .stage .book{transform:translateY(-11%) scale(.84);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent)}
+  .stage .book:not(.living){transform:translateY(-11%) scale(.84);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 92%,transparent)}
   .stage .fact{left:var(--pad)}
   /* 영어 제목은 세 줄로 선다 */
   :lang(en) .keys{--fs:min(13.6vw,7*var(--sv))}

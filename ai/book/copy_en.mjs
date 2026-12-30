@@ -1,4 +1,4 @@
-// SYNK Book 01 Storefront Copy — English Edition (synk.im/ai/book/en/)
+// SYNK Book 01 Storefront Copy: English Edition (synk.im/ai/book/en/)
 // Authored directly by Neon (2026-12-07 external copy policy). Do not paraphrase or alter verbatim strings.
 
 export const LOCALE = Object.freeze({
@@ -16,19 +16,19 @@ export const LOCALE = Object.freeze({
 export const COPY = Object.freeze({
   logo: 'SYNK',
   navBuy: 'Get the Manual',
-  eyebrow: 'SYNK Book 01 · English Edition Rev 1.3',
+  eyebrow: 'SYNK Book 01, English Edition Rev 1.3',
   titleA: 'Practical AI &',
   titleB: 'Vibe Coding Manual',
   promise: 'Set up a real AI workspace on your own computer with zero coding background, and cut through weekly tool hype to keep only what actually ships.',
   setLabel: 'Included',
   setBody: 'Complete B5 eBook PDF, ready-to-unzip 11-file AI Workspace Kit, and 12-week Monday Live Patch Notes webbook.',
-  cta: 'Get the Manual — From $29',
+  cta: 'Get the Manual, From $29',
   ctaNote: 'Instant delivery after checkout: PDF manual, 11-file workspace kit, and your live webbook password.',
-  ctaSub: 'One-time purchase · By Yuho',
+  ctaSub: 'One-time purchase, By Yuho',
   inc: Object.freeze([
     Object.freeze({ big: 'B5', unit: 'PDF', name: 'Complete eBook Manual', body: 'Print-grade B5 PDF with 5 real screen captures, 20 architecture diagrams, and 24 comparison tables.' }),
     Object.freeze({ big: '12', unit: 'wks', name: 'Monday AI Tool Radar', body: 'Every Monday we test new releases, separate tools worth paying for from hype, and ship copy-paste prompts in the Live Webbook and Solio Desktop Library.' }),
-    Object.freeze({ big: '11', unit: 'files', name: 'AI Workspace Starter Kit', body: 'Unzip once—or install automatically inside the Solio Desktop Library—to set up your 4-folder constitution, brand voice, anti-slop bans, and audit workflow.' }),
+    Object.freeze({ big: '11', unit: 'files', name: 'AI Workspace Starter Kit', body: 'Unzip once (or install automatically inside the Solio Desktop Library) to set up your 4-folder constitution, brand voice, anti-slop bans, and audit workflow.' }),
   ]),
   planTitle: 'Choose Your Edition',
   common: 'Both include: Complete B5 eBook PDF + 11-File AI Workspace Starter Kit (yours forever)',
@@ -52,7 +52,7 @@ export const COPY = Object.freeze({
   agreeA: 'Refunds are limited once the PDF is downloaded or your live webbook password is used.',
   agreeB: 'I agree to the collection of my email for order fulfillment and digital delivery.',
   payLive: 'Pay {금액}',
-  payPreorder: 'Reserve Order — {금액}',
+  payPreorder: 'Reserve Order ({금액})',
   refund: 'Full refund within 7 days of purchase if you have not downloaded the PDF or logged into the live webbook.',
   reservedTitle: 'Your Order Reservation Is Confirmed',
   reservedBody: 'As soon as global card checkout opens, we will email your private checkout link. Right after payment completes, you will receive instant access to the PDF, 11-file Workspace Kit, and live webbook password.',
@@ -61,7 +61,7 @@ export const COPY = Object.freeze({
   faq: Object.freeze([
     Object.freeze({ q: 'What do I receive immediately after checkout?', a: 'Right on the confirmation screen and by email, you receive the complete English B5 PDF manual, the 11-file AI Workspace Starter Kit ZIP, and your private password for the Monday Live Patch Notes webbook.' }),
     Object.freeze({ q: 'Does this auto-renew after 12 or 24 weeks?', a: 'Never. It is a single one-time payment with zero automatic billing. The PDF manual and 11-file Workspace Starter Kit are yours to keep forever.' }),
-    Object.freeze({ q: 'Do I need any prior coding experience?', a: 'Zero. Every step—from opening your first local folder and terminal to running Claude, GPT, and Gemini as a cross-auditing team—is written for non-technical solo founders in plain English.' }),
+    Object.freeze({ q: 'Do I need any prior coding experience?', a: 'Zero. Every step, from opening your first local folder and terminal to running three AI tools as a cross-auditing team, is written for non-technical solo founders in plain English.' }),
     Object.freeze({ q: 'Where can I buy the English edition immediately?', a: 'You can purchase immediately through the official partner store links shown on this page, including the Kindle edition on Amazon, then link your Appendix 2 reader code inside the Solio Desktop Library for weekly English updates, automatic 11-file kit install, and a 30-day Solio Reader Pass.' }),
   ]),
   footBrand: 'SYNK',
@@ -83,7 +83,7 @@ export const UI = Object.freeze({
   skip: 'Skip to content',
   sheetLabel: 'Checkout',
   cmpTitle: 'Two Simple Editions',
-  cmpLead: 'Identical PDF manual and 11-file starter kit. The only difference is how many weeks of Monday live updates you want—never auto-renewed.',
+  cmpLead: 'Identical PDF manual and 11-file starter kit. The only difference is how many weeks of Monday live updates you want, with zero auto-renewal.',
   cmpHead: Object.freeze(['eBook PDF + 12 Weeks Live', 'eBook PDF + 24 Weeks Live']),
   cmpRows: Object.freeze([
     Object.freeze(['Complete B5 eBook PDF (EN)', 'Included', 'Included']),
@@ -99,13 +99,13 @@ export const UI = Object.freeze({
     Object.freeze(['Part 1', 'Mindset', 'Why mobile chat traps founders and the $200/month rule that breaks out']),
     Object.freeze(['Part 2', 'Workspace', 'Setting up a real local folder, terminal, and 1-second GitHub backup']),
     Object.freeze(['Part 3', 'Harness', 'Installing the 4-folder constitution that blocks AI slop at the source']),
-    Object.freeze(['Part 4', 'Big 3 AI', 'Splitting Claude, GPT, and Gemini into clear specialist roles']),
+    Object.freeze(['Part 4', 'Big 3 AI', 'Splitting three AI tools into clear specialist roles']),
     Object.freeze(['Part 5', 'Operations', 'Parallel workflows, adversarial cross-audits, and the 3-minute ship check']),
   ]),
   infoTitle: 'Edition Specs',
   info: Object.freeze([
     Object.freeze(['Title', 'Practical AI & Vibe Coding Manual']),
-    Object.freeze(['Edition', 'English Edition · Rev 1.3']),
+    Object.freeze(['Edition', 'English Edition, Rev 1.3']),
     Object.freeze(['Author', 'Yuho']),
     Object.freeze(['Format', 'B5 Print-Grade PDF + 11-File Starter Kit ZIP']),
     Object.freeze(['Live Sync', 'Season 1 (12-Week) or 24-Week Monday Patch Notes']),
@@ -128,10 +128,10 @@ export const UI = Object.freeze({
   errEmail: 'Please enter a valid email address.',
   errAgree: 'Please check the confirmation box to continue.',
   errProof: 'Please enter digits and hyphens only.',
-  errNetwork: 'Could not reach the checkout server. Check your internet connection and try again—no charge was made.',
+  errNetwork: 'Could not reach the checkout server. Check your internet connection and try again. No charge was made.',
   errServer: 'Could not submit your order right now. Please try again in a moment.',
   errPg: 'Payment did not complete. Please try again.',
-  errConfirm: 'Could not finish payment verification. Do not pay twice—save your order number and click Retry Verification.',
+  errConfirm: 'Could not finish payment verification. Do not pay twice. Save your order number and click Retry Verification.',
   errReceipt: 'Could not load this order. Please double-check the receipt link.',
   errReceiptNet: 'Could not load this order. Check your connection and reload.',
   errPgInit: 'Your order was created, but the payment window could not open. Please try again.',
