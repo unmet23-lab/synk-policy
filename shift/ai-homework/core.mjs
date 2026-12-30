@@ -296,7 +296,7 @@ export const isIOS = (ua = '') => /iPhone|iPad|iPod/.test(String(ua));
 export function taskFromSearch(search) {
   const q = new URLSearchParams(search || '');
   const task = q.get('task');
-  if (!task || !Object.hasOwn(TASK_TITLES, task)) return null;
+  if (!task || !Object.prototype.hasOwnProperty.call(TASK_TITLES, task)) return null;
   const role = q.get('role');
   return { task, role: ROLE_IDS.includes(role) ? role : null, title: TASK_TITLES[task] };
 }
@@ -467,7 +467,9 @@ export const dropRun = (state, i) => ({ ...state, runs: state.runs.filter((_, k)
 export const findRun = (runs, shown, i) => {
   const same = (r) => r && r.run === shown[i].run && r.fix === shown[i].fix;
   if (runs.filter(same).length < shown.filter(same).length) return -1;
-  return same(runs[i]) ? i : runs.findLastIndex(same);
+  if (same(runs[i])) return i;
+  for (let k = runs.length - 1; k >= 0; k -= 1) if (same(runs[k])) return k;
+  return -1;
 };
 
 export const timesComplete = (state) => weeklySaved(timesOf(state)) !== null;

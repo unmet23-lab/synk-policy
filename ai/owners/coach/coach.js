@@ -131,7 +131,7 @@ globalThis.Coach = (function(C){
     for(const s of transcript.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
       const m=/^(강사|학생)(?:\s*[:：]\s*|\s+|$)(.*)$/.exec(s);
       if(m)turns.push({speaker:m[1],text:m[2].trim()});
-      else {need(turns.length,'각 발언 앞에 강사 또는 학생을 적어 주세요.');turns.at(-1).text+=' '+s;}
+      else {need(turns.length,'각 발언 앞에 강사 또는 학생을 적어 주세요.');turns[turns.length-1].text+=' '+s;}
     }
     need(turns.every(x=>x.text.trim()),'강사나 학생 표시 뒤에 대사를 적어 주세요.');
     const teachers=turns.filter(x=>x.speaker==='강사'),students=turns.filter(x=>x.speaker==='학생');

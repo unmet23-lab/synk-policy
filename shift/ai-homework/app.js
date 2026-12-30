@@ -1,7 +1,7 @@
 // 7일 AI 숙제 화면(장 261214-ACADEMY-seven-day-ai-homework).
 // 계산과 저장은 core.mjs, 화면 글은 data.mjs(카본 작성), 행동 보내기는 core-action.mjs가 맡는다.
 // 손님이 적은 일 이름, 시간, 돈, 고른 길은 이 기기에만 둔다. 서버로는 방문과 행동 이름 일곱만 나간다.
-import * as C from './core.mjs?v=b30d235e3e8d';
+import * as C from './core.mjs?v=6f5b7efa2656';
 import { makeOnce } from './core-action.mjs?v=ca819f6a0807';
 import { COPY } from './data.mjs?v=91ffd7069e1a';
 
@@ -56,6 +56,22 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 const arrow = () => h('i', { 'aria-hidden': 'true' }, '→');
+
+// 좁은 아이폰(WebKit) 줄 끝에 여는 낫표 「가 남거나 다음 줄 첫머리에 닫는 낫표 」가 떨어지지 않게 앞뒤 어절을 묶는다
+const QUOTE_CHUNK = /「[^」\n]{1,10}」[가-힣]{0,3}|「[^\s」\n]+(?:」[가-힣]{0,3})?|[^\s「」\n]+」[가-힣]{0,3}/g;
+function keepQuotes(text) {
+  const s = String(text ?? '');
+  if (!s.includes('「')) return [s];
+  const out = [];
+  let at = 0;
+  for (const m of s.matchAll(QUOTE_CHUNK)) {
+    if (m.index > at) out.push(s.slice(at, m.index));
+    out.push(h('span', { class: 'nw' }, m[0]));
+    at = m.index + m[0].length;
+  }
+  if (at < s.length) out.push(s.slice(at));
+  return out;
+}
 
 /* ── 주소와 넘기기 ─────────────────────────────────────── */
 function urlFor(start, d = null) {
@@ -198,7 +214,7 @@ function paperBlock(text) {
   lines.forEach((line, i) => {
     if (line === '' && isLab(lines[i + 1])) return;
     if (isLab(line)) out.append(h('span', { class: i ? 'lab' : 'lab first' }, line.slice(1, -1)));
-    else out.append(line + (i < lines.length - 1 ? '\n' : ''));
+    else out.append(...keepQuotes(line + (i < lines.length - 1 ? '\n' : '')));
   });
   return out;
 }
@@ -331,7 +347,7 @@ function renderStart(focus, keep = null, oldCal = false) {
     if (!inApp || plan.passed) history.replaceState(null, '', urlFor(plan.start));
     if (plan.passed) { setTimeout(() => { route({ focus: true }); window.scrollTo(0, 0); }, 0); return; }
     confirm.replaceChildren(
-      h('p', { class: 'confirm' }, fill(opened, { time: `오늘 ${C.timeLabel(time)}` })),
+      h('p', { class: 'confirm' }, ...keepQuotes(fill(opened, { time: `오늘 ${C.timeLabel(time)}` }))),
       h('div', { class: 'btns' }, navLink({ class: 'btn', href: urlFor(plan.start), replace: true }, s.open_day1, arrow())));
   };
   google.addEventListener('click', () => commit(s.google_opened));
@@ -340,7 +356,7 @@ function renderStart(focus, keep = null, oldCal = false) {
   const copyStatus = h('p', { class: 'status', role: 'status' });
   const urlBox = h('p', { class: 'url-box', tabindex: '-1', hidden: true });
   const inAppBlock = inApp ? h('div', {},
-    h('p', { class: 'note' }, s.inapp_note),
+    h('p', { class: 'note' }, ...keepQuotes(s.inapp_note)),
     h('div', { class: 'btns' },
       h('button', { type: 'button', class: 'btn ghost', onclick: async () => {
         const ok = await copyText(moveUrl);
@@ -362,14 +378,14 @@ function renderStart(focus, keep = null, oldCal = false) {
         h('h1', { tabindex: '-1' }, s.title.split('\n').flatMap((part, i) => (i ? [h('br'), part] : [part]))),
         h('p', { class: 'lead' }, s.lead),
         // 들고 온 일이 실제로 숙제에 들어갈 때만 알린다(하던 과정을 이으면 그 과정의 일이 그대로다)
-        entry && task === entry.title ? h('p', { class: 'task-line' }, fill(s.task_line, { task: entry.title })) : null,
-        !entry && task && task === told()?.title ? h('p', { class: 'task-line' }, fill(s.task_told, { task })) : null,
+        entry && task === entry.title ? h('p', { class: 'task-line' }, ...keepQuotes(fill(s.task_line, { task: entry.title }))) : null,
+        !entry && task && task === told()?.title ? h('p', { class: 'task-line' }, ...keepQuotes(fill(s.task_told, { task }))) : null,
         !entry && task && task === told()?.title ? me.hello({ slots: ['이레 동안 할 일'], done: redraw }) : me?.hello()))),
     h('section', { class: 'dk cal' }, h('div', { class: 'wrap' }, h('div', { class: 'row' },
       h('h2', { class: 'row-head' }, s.calendar_head),
       h('div', { class: 'row-body' },
         h('p', {}, s.calendar_help),
-        oldCal ? h('p', { class: 'note old-cal' }, s.old_calendar_note) : null,
+        oldCal ? h('p', { class: 'note old-cal' }, ...keepQuotes(s.old_calendar_note)) : null,
         h('div', { class: 'cal-pick' }, h('label', { for: 'time' }, s.time_label), select),
         h('div', { class: 'btns' }, google, ics),
         h('p', { class: 'note' }, s.google_note),
@@ -401,8 +417,8 @@ function hero(n, title, lead, page) {
     h('div', {},
       // 좁은 화면에서 「한 장」 같은 낱말 덩어리가 두 줄로 갈리지 않게 붙여 둔다
       h('h1', { tabindex: '-1' }, title.replace(/한 장/g, '한\u00a0장')),
-      h('p', { class: 'lead' }, lead),
-      entryNote ? h('p', { class: 'task-line entry-note' }, fill(COPY.common.entry_kept, { new: entry.title }), ' ',
+      h('p', { class: 'lead' }, ...keepQuotes(lead)),
+      entryNote ? h('p', { class: 'task-line entry-note' }, ...keepQuotes(fill(COPY.common.entry_kept, { new: entry.title })), ' ',
         h('button', { type: 'button', class: 'text-btn', onclick: restartWithEntry }, fill(COPY.common.entry_restart, { new: entry.title }), arrow())) : null,
       page.view < page.current ? h('p', { class: 'task-line' }, fill(COPY.common.past_note, { n: page.view }), ' ',
         navLink({ class: 'text-btn', href: urlFor(page.start) }, COPY.common.today_link, arrow())) : null)));
@@ -533,8 +549,8 @@ function day6Body() {
   const runs = runsBlock();
   return [
     h('dl', { class: 'paths' },
-      h('dt', {}, d.choose_scheduled_head), h('dd', {}, d.scheduled_path, frameBlock(me?.seat('가게 한 장') ? d.template.replace(/\[여기에 우리 가게 한 장을 붙여 넣기\]/, () => `[우리 가게 한 장]\n${shopSheet(COPY.days[1].template)}`) : d.template), shopLine()),
-      h('dt', {}, d.choose_calendar_head), h('dd', {}, d.free_path)),
+      h('dt', {}, d.choose_scheduled_head), h('dd', {}, ...keepQuotes(d.scheduled_path), frameBlock(me?.seat('가게 한 장') ? d.template.replace(/\[여기에 우리 가게 한 장을 붙여 넣기\]/, () => `[우리 가게 한 장]\n${shopSheet(COPY.days[1].template)}`) : d.template), shopLine()),
+      h('dt', {}, d.choose_calendar_head), h('dd', {}, ...keepQuotes(d.free_path))),
     wrap, runs.el, doneRow(6, (st) => runs.commit(st)),
   ];
 }
@@ -547,7 +563,7 @@ function dayBody(n) {
     return [
       h('ul', { class: 'where-list' }, d.where.map((line) => {
         const i = line.indexOf(': ');
-        return i > 0 ? h('li', {}, h('b', {}, line.slice(0, i)), h('span', {}, line.slice(i + 2))) : h('li', {}, line);
+        return i > 0 ? h('li', {}, h('b', {}, line.slice(0, i)), h('span', {}, ...keepQuotes(line.slice(i + 2)))) : h('li', {}, ...keepQuotes(line));
       })),
       doneRow(3),
     ];
@@ -570,7 +586,7 @@ function renderDay(page, focus) {
     hero(page.view, d.title, d.homework, page),
     exampleBlock(d.example),
     section('sheet', COPY.common.mine_head, ...dayBody(page.view)),
-    section('sheet company', COPY.common.company_head, h('p', {}, d.company)),
+    section('sheet company', COPY.common.company_head, h('p', {}, ...keepQuotes(d.company))),
     footer(page),
   ], { focus, title: `${d.title} | ${COPY.meta.title}` });
 }
@@ -674,7 +690,7 @@ function renderDay7(page, focus, focusSel, runsNote, hold = false) {
   if (state.answer === 'applied' && sum) {
     const label = { none: d.band_none, under30: d.band_under30, '30plus': d.band_30plus };
     body.push(h('div', { class: 'choice' },
-      h('p', { class: 'q-sub', id: 'q-band', tabindex: '-1' }, d.band_head),
+      h('p', { class: 'q-sub', id: 'q-band', tabindex: '-1' }, ...keepQuotes(d.band_head)),
       h('div', { class: 'bands' }, C.BANDS.map((b) => h('button', {
         type: 'button', class: `btn ghost${b === sum.band ? ' calc' : ''}`, 'aria-pressed': state.band === b ? 'true' : 'false',
         onclick: () => {
@@ -724,7 +740,7 @@ function renderDay7(page, focus, focusSel, runsNote, hold = false) {
       h('p', {}, sched ? d.next_solio_text : d.next_lecture_text),
       h('div', { class: 'btns' }, h('a', { class: 'btn', href: sched ? '/shift/solio/' : '/ai/#ask' }, sched ? d.next_solio_button : d.next_lecture_button, arrow()),
         h('a', { class: 'text-btn', href: '/ai/owners/sheet/?from=homework' }, d.next_sheet_link, arrow()))) : null,
-    section('sheet company', COPY.common.company_head, h('p', {}, d.company)),
+    section('sheet company', COPY.common.company_head, h('p', {}, ...keepQuotes(d.company))),
     footer(page),
   ].filter(Boolean), { focus, title: `${d.title} | ${COPY.meta.title}` });
   if (focusSel) main.querySelector(focusSel)?.focus();
