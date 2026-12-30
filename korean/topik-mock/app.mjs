@@ -1642,9 +1642,21 @@ function selfMend(item) {
     ui.mendOpen = null; render();
     const box = document.querySelector(`.self [data-item="${item.number}"]`), next = box?.querySelector('.mend-door button, .levels button, .pick button'), top = box?.querySelector('.mend-door, .mended') ?? next;
     next?.focus({ preventScroll: true });
-    // 긴 글이 접히면 보던 자리가 위로 밀려 사라진다. 고친 말이 보이는 데로 옮긴다
-    const at = top?.getBoundingClientRect().top ?? 0;
-    if (at < (document.querySelector('.strip')?.getBoundingClientRect().bottom ?? 0) + 12 || at > window.innerHeight - 80) top?.scrollIntoView({ block: 'start' });
+    if (!top) return;
+    // 긴 글을 접거나 글꼴이 늦게 바뀌면 앞 문항이 짧아져 고친 말이 위 띠에 가릴 수 있다.
+    const focus = document.activeElement;
+    let position = window.scrollY;
+    const reveal = () => {
+      if (!top.isConnected || focus !== document.activeElement || Math.abs(window.scrollY - position) > 1) return;
+      const at = top.getBoundingClientRect().top;
+      if (at < (document.querySelector('.strip')?.getBoundingClientRect().bottom ?? 0) + 12 || at >= window.innerHeight - 80) {
+        top.scrollIntoView({ block: 'start' });
+        position = window.scrollY;
+      }
+    };
+    reveal();
+    window.requestAnimationFrame(reveal);
+    if (document.fonts?.status === 'loading') document.fonts.ready.then(reveal);
   };
   const mend = mendOf(item, { end: 'room.close', onEnd });
   if (!mend) return null;
