@@ -47,7 +47,7 @@ export function createProductAccount({
   const EXTRA = extraResources === null ? {} : extraResources;
   if (extraResources !== null && (!pathApp || typeof extraResources !== 'object' || Array.isArray(extraResources)
     || Object.keys(EXTRA).join(',') !== 'path-study' || typeof EXTRA['path-study'] !== 'function')) throw new TypeError('PATH 둘째 자원은 path-study 하나만 받아요.');
-  const validatorFor = name => (name === resource ? validateState : Object.hasOwn(EXTRA, name) ? EXTRA[name] : null);
+  const validatorFor = name => (name === resource ? validateState : Object.prototype.hasOwnProperty.call(EXTRA, name) ? EXTRA[name] : null);
   const LIMIT = 4 * 1024 * 1024 + 32768;
   const SESSION_KEY = `synk.oauth.session.${clientKey}`;
   const OPERATIONS = new Set(Object.values(operations));
@@ -63,13 +63,31 @@ export function createProductAccount({
   const guard = expected => { if (disposed || expected !== epoch) throw fault('ACCOUNT_CHANGED', '계정 연결이 바뀌었어요.'); };
   const binding = () => [config.supabaseUrl, config.accountApiUrl, config.clients[clientKey].clientId, config.clients[clientKey].redirectUri].join('|');
   function stopRequests() { for (const controller of controllers) controller.abort(); }
-  function clearSession(error, nextStatus = 'signed-out') {
-    epoch++; session = null; pendingExchange = null; nativeIdentity = null; nativeLoad = null; stopRequests();
-    if (!native) { try { storage?.removeItem(SESSION_KEY); } catch { error ||= fault('STORAGE', '화면의 로그인은 종료했지만 저장을 지우지 못했어요. 이 창을 닫아 주세요.'); } }
+  // Token claims only rule out a different login. SYNK verifies the bearer and the member before termination.
+  function sameLogin(a, b) {
+    try {
+      const read = token => JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const old = read(a), next = read(b);
+      return typeof old.sub === 'string' && !!old.sub && old.sub === next.sub &&
+        typeof old.session_id === 'string' && !!old.session_id && old.session_id === next.session_id;
+    } catch { return false; }
+  }
+  let openingToken = null;
+  function savedLogin() {
+    const text = storage?.getItem(SESSION_KEY);
+    if (!text || text.length > 65536) return null;
+    return JSON.parse(text);
+  }
+  function clearSession(error, nextStatus = 'signed-out', closing) {
+    epoch++; session = null; openingToken = null; pendingExchange = null; nativeIdentity = null; nativeLoad = null; stopRequests();
+    if (!native) try {
+      const stored = closing && savedLogin()?.access_token;
+      if (closing === undefined || (closing && (stored === closing.access_token || sameLogin(stored, closing.access_token)))) storage?.removeItem(SESSION_KEY);
+    } catch { error ||= fault('STORAGE', '화면의 로그인은 종료했지만 저장을 지우지 못했어요. 이 창을 닫아 주세요.'); }
     return emit({ signedIn: false, status: snapshot.configured ? nextStatus : 'unconfigured', accountId: null, account: null, error: error ? publicError(error) : null });
   }
   function saveSession(next) {
-    session = next;
+    session = next; openingToken = null;
     try { storage.setItem(SESSION_KEY, JSON.stringify({ ...next, configKey: binding() })); }
     catch { throw fault('STORAGE', '이 탭에 로그인을 보관하지 못했어요. 브라우저 저장 설정을 확인해 주세요.'); }
   }
@@ -98,31 +116,33 @@ export function createProductAccount({
     } catch (error) { if (error.code) throw error; throw fault('NETWORK', '계정 서버에 연결하지 못했어요. 현재 자료를 유지하고 다시 시도해 주세요.', { retryable: true }); }
     finally { clearTimeout(timer); controllers.delete(abort); }
   }
+  const requestRenewal = source => core.tokenRequest(config, { grant_type: 'refresh_token', client_id: config.clients[clientKey].clientId, refresh_token: source.refresh_token }, fetcher);
   async function refresh(expected) {
-    if (refreshing) return refreshing;
+    if (refreshing && refreshing.source === session) return refreshing.promise;
     const old = session;
     if (!old?.refresh_token) throw fault('AUTH_REQUIRED', 'SYNK ID로 다시 로그인해 주세요.');
+    const tokens = requestRenewal(old);
     const promise = (async () => {
-      const next = await core.tokenRequest(config, { grant_type: 'refresh_token', client_id: config.clients[clientKey].clientId, refresh_token: old.refresh_token }, fetcher);
+      const next = await tokens;
       guard(expected); saveSession({ ...next, refresh_token: next.refresh_token || old.refresh_token }); return session.access_token;
     })();
-    refreshing = promise;
-    try { return await promise; } finally { if (refreshing === promise) refreshing = null; }
+    refreshing = { source: old, tokens, promise };
+    try { return await promise; } finally { if (refreshing?.promise === promise) refreshing = null; }
   }
   function requestBody(operation, values = {}, validate = validateState) {
     if (!OPERATIONS.has(operation) || !values || typeof values !== 'object' || Array.isArray(values)) throw fault('INVALID_REQUEST', '제품 계정 요청을 확인해 주세요.');
     const careLibrarySave = clientKey === 'care' && endpoint === 'synk-care' && resource === null && operation === operations.save;
     const allowed = operation === operations.load ? [] : operation === operations.save ? ['expected_revision', 'state', ...(careLibrarySave ? ['messageLibraryVersion', 'checkinPreferenceVersion'] : [])] : ['expected_revision'];
     if (Object.keys(values).some(key => !allowed.includes(key))) throw fault('INVALID_REQUEST', '제품 계정 요청을 확인해 주세요.');
-    if (Object.hasOwn(values, 'messageLibraryVersion') && (!careLibrarySave || values.messageLibraryVersion !== 1)) throw fault('INVALID_REQUEST', '문구 보관함 자료 형식이 맞지 않아요.');
-    if (Object.hasOwn(values, 'checkinPreferenceVersion') && (!careLibrarySave || values.checkinPreferenceVersion !== 1)) throw fault('INVALID_REQUEST', '안부 설정 자료 형식이 맞지 않아요.');
+    if (Object.prototype.hasOwnProperty.call(values, 'messageLibraryVersion') && (!careLibrarySave || values.messageLibraryVersion !== 1)) throw fault('INVALID_REQUEST', '문구 보관함 자료 형식이 맞지 않아요.');
+    if (Object.prototype.hasOwnProperty.call(values, 'checkinPreferenceVersion') && (!careLibrarySave || values.checkinPreferenceVersion !== 1)) throw fault('INVALID_REQUEST', '안부 설정 자료 형식이 맞지 않아요.');
     if (operation === operations.load) return undefined;
     if (!Number.isSafeInteger(values.expected_revision) || values.expected_revision < 0) throw fault('INVALID_REQUEST', '저장할 자료의 버전을 확인해 주세요.');
-    return { action: operation === operations.save ? 'save' : 'delete', expected_revision: values.expected_revision, ...(operation === operations.save ? { state: validate(values.state) } : {}), ...(Object.hasOwn(values, 'messageLibraryVersion') ? { messageLibraryVersion: 1 } : {}), ...(Object.hasOwn(values, 'checkinPreferenceVersion') ? { checkinPreferenceVersion: 1 } : {}) };
+    return { action: operation === operations.save ? 'save' : 'delete', expected_revision: values.expected_revision, ...(operation === operations.save ? { state: validate(values.state) } : {}), ...(Object.prototype.hasOwnProperty.call(values, 'messageLibraryVersion') ? { messageLibraryVersion: 1 } : {}), ...(Object.prototype.hasOwnProperty.call(values, 'checkinPreferenceVersion') ? { checkinPreferenceVersion: 1 } : {}) };
   }
   function validateResponse(data, ownerId, res = resource, validate = validateState) {
     if (data?.ok !== true) throw fault(data?.error?.code || 'ACCOUNT_UNAVAILABLE', data?.error?.message || '계정 자료를 확인하지 못했어요.', { retryable: data?.error?.retryable === true, status: data?.error?.status, revision: data?.revision, ...missingAsset(data?.error) });
-    if (data.scope !== scope || res && data.resource !== res || typeof data.accountId !== 'string' || !data.accountId || data.accountId.length > 100 || !Number.isSafeInteger(data.revision) || data.revision < 0 || !Object.hasOwn(data, 'state')) throw fault('INVALID_RESPONSE', '계정 자료의 형식을 확인하지 못했어요. 현재 자료를 유지해 주세요.');
+    if (data.scope !== scope || res && data.resource !== res || typeof data.accountId !== 'string' || !data.accountId || data.accountId.length > 100 || !Number.isSafeInteger(data.revision) || data.revision < 0 || !Object.prototype.hasOwnProperty.call(data, 'state')) throw fault('INVALID_RESPONSE', '계정 자료의 형식을 확인하지 못했어요. 현재 자료를 유지해 주세요.');
     if (ownerId && data.accountId !== ownerId) throw fault('ACCOUNT_CHANGED', '다른 계정의 응답이 도착해 자료를 적용하지 않았어요.');
     return { ok: true, scope, ...(res ? { resource: res } : {}), accountId: data.accountId, revision: data.revision, updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null, state: data.state === null ? null : validate(data.state) };
   }
@@ -133,7 +153,7 @@ export function createProductAccount({
     let data;
     if (native && res !== resource) throw fault('INVALID_REQUEST', '이 자료는 웹에서만 열 수 있어요.');
     if (native) {
-      const params = operation === operations.load ? {} : operation === operations.save ? { expected_revision: body.expected_revision, state: body.state, ...(Object.hasOwn(body, 'messageLibraryVersion') ? { messageLibraryVersion: body.messageLibraryVersion } : {}), ...(Object.hasOwn(body, 'checkinPreferenceVersion') ? { checkinPreferenceVersion: body.checkinPreferenceVersion } : {}) } : { expected_revision: body.expected_revision };
+      const params = operation === operations.load ? {} : operation === operations.save ? { expected_revision: body.expected_revision, state: body.state, ...(Object.prototype.hasOwnProperty.call(body, 'messageLibraryVersion') ? { messageLibraryVersion: body.messageLibraryVersion } : {}), ...(Object.prototype.hasOwnProperty.call(body, 'checkinPreferenceVersion') ? { checkinPreferenceVersion: body.checkinPreferenceVersion } : {}) } : { expected_revision: body.expected_revision };
       data = await bridgeRequest.call(bridge, operation, params); guard(expected);
     } else {
       if (!session?.access_token) throw fault('AUTH_REQUIRED', 'SYNK ID로 로그인해 주세요.');
@@ -181,6 +201,10 @@ export function createProductAccount({
   }
   async function begin() {
     const expected = epoch;
+    // Sign-out can precede the first configuration reply. This value is only used to clear unchanged storage.
+    if (!native && !session) {
+      try { openingToken = savedLogin()?.access_token || null; } catch { openingToken = null; }
+    }
     platformEntry?.capture(storage);
     if (native) {
       const environment = await bridge.getEnvironment();
@@ -233,7 +257,7 @@ export function createProductAccount({
         const value = JSON.parse(text || 'null');
         if (value) {
           if (value.configKey !== binding() || typeof value.access_token !== 'string' || !value.access_token || value.access_token.length > 16384 || value.refresh_token !== null && typeof value.refresh_token !== 'string' || !Number.isFinite(value.expires_at)) throw Error('INVALID_SESSION');
-          session = { access_token: value.access_token, refresh_token: value.refresh_token, expires_at: value.expires_at };
+          session = { access_token: value.access_token, refresh_token: value.refresh_token, expires_at: value.expires_at }; openingToken = null;
         }
       } catch { storage.removeItem(SESSION_KEY); session = null; }
     }
@@ -309,27 +333,52 @@ export function createProductAccount({
   async function signOut() {
     loginIntent++;
     let entryError;try { platformEntry?.cancel(); } catch (error) { entryError = error; }
-    const old = session; clearSession(entryError);
+    const old = session, owner = snapshot.accountId, renewing = refreshing && refreshing.source === session ? refreshing.tokens : null;
+    const opening = openingToken;
+    let latest;
+    if (old && !native) try {
+      const saved = savedLogin();
+      if (saved?.configKey === binding() && Number.isFinite(saved.expires_at) && saved.expires_at > old.expires_at &&
+          typeof saved.access_token === 'string' && saved.access_token !== old.access_token && sameLogin(saved.access_token, old.access_token)) latest = saved;
+    } catch { /* clearSession reports storage errors */ }
+    clearSession(entryError, 'signed-out', old || (opening ? { access_token: opening } : null));
     if (native) { const result = await bridge.authSignOut(); await nativeStatus(await bridge.authStatus()); return result; }
-    let serverSessionRevoked = !old, refreshRevoked = !old;
-    if (old?.access_token && config) {
-      const accountUrl = `${config.accountApiUrl.replace(/\/$/, '')}/functions/v1/synk-account`;
-      try {
-        const loaded = await send(accountUrl, old.access_token);
-        const current = loaded.data?.sessions?.find(item => item.current && !item.revoked);
-        if (current?.id) {
-          const revoked = await send(accountUrl, old.access_token, { action: 'revoke-session', session_id: current.id });
-          serverSessionRevoked = revoked.response.ok && revoked.data?.ok === true;
-          // The central service may already revoke this provider session.
-          // Keep its explicit current-session confirmation instead of logging out twice.
-          refreshRevoked = serverSessionRevoked && revoked.data.current === true && revoked.data.refreshRevoked === true;
-        }
-      } catch { /* 로컬 로그인은 먼저 종료했다. 서버 종료 상태는 반환값으로 구분한다. */ }
-      if (!refreshRevoked) {
-        try { const result = await send(new URL('/auth/v1/logout?scope=local', config.supabaseUrl).href, old.access_token, {}, { logout: true }); refreshRevoked = result.response.ok || result.response.status === 404 || serverSessionRevoked && result.response.status === 401; } catch {}
-      }
+    const result = (serverSessionRevoked, refreshRevoked) => ({ ok: !snapshot.error, status: status(), serverRevoked: serverSessionRevoked && refreshRevoked, serverSessionRevoked, refreshRevoked });
+    if (!old?.access_token || !config) return result(!old && !opening, !old && !opening);
+    const source = latest || old;
+    let access = source.access_token;
+    if (renewing || source.expires_at <= now() + 5000) {
+      // Reuse an in-flight rotation. No token obtained for logout is ever put back in storage.
+      let candidate;
+      try { if (renewing || source.refresh_token) candidate = (await (renewing || requestRenewal(source)))?.access_token; }
+      catch { /* an early refresh can fail while the original credential is still valid */ }
+      if (candidate) {
+        if (!sameLogin(old.access_token, candidate)) return result(false, false);
+        access = candidate;
+      } else if (source.expires_at <= now()) return result(false, false);
     }
-    return { ok: !snapshot.error, status: status(), serverRevoked: serverSessionRevoked && refreshRevoked, serverSessionRevoked, refreshRevoked };
+    const recheck = access !== old.access_token;
+    if (recheck && !owner) return result(false, false);
+    const accountUrl = `${config.accountApiUrl.replace(/\/$/, '')}/functions/v1/synk-account`;
+    let current;
+    try {
+      const loaded = await send(accountUrl, access);
+      const active = loaded.response.ok && loaded.data?.ok === true && loaded.data.sessions?.filter(s => s.current === true && s.revoked === false);
+      if (recheck && (!['active', 'deletion-requested'].includes(loaded.data?.account?.status) ||
+        loaded.data.account.synk_user_id !== owner || active?.length !== 1 || !active[0].id)) return result(false, false);
+      if (active?.length === 1) current = active[0];
+    } catch { if (recheck) return result(false, false); }
+    let serverSessionRevoked = false, refreshRevoked = false;
+    if (current?.id) try {
+      const revoked = await send(accountUrl, access, { action: 'revoke-session', session_id: current.id });
+      serverSessionRevoked = revoked.response.ok && revoked.data?.ok === true;
+      refreshRevoked = serverSessionRevoked && revoked.data.current === true && revoked.data.refreshRevoked === true;
+    } catch {}
+    if (!refreshRevoked) try {
+      const local = await send(new URL('/auth/v1/logout?scope=local', config.supabaseUrl).href, access, {}, { logout: true });
+      refreshRevoked = local.response.ok || local.response.status === 404 || serverSessionRevoked && local.response.status === 401;
+    } catch {}
+    return result(serverSessionRevoked, refreshRevoked);
   }
   async function request(operation, values = {}, { resource: res = resource } = {}) {
     if (!snapshot.signedIn || !snapshot.accountId) throw fault('AUTH_REQUIRED', 'SYNK ID로 로그인한 뒤 계정 자료를 확인해 주세요.');
@@ -343,9 +392,9 @@ export function createProductAccount({
     if (clientKey !== 'care' || endpoint !== 'synk-care' || native) throw fault('PUSH_UNSUPPORTED', '예약 알림은 플레저 웹에서 설정해 주세요.');
     if (!snapshot.signedIn || !snapshot.accountId) throw fault('AUTH_REQUIRED', 'SYNK ID로 로그인한 뒤 알림을 설정해 주세요.');
     const allowed = { status: ['endpoint'], subscribe: ['subscription', 'hour', 'minute'], update: ['endpoint', 'hour', 'minute'], unsubscribe: ['endpoint'] };
-    if (!Object.hasOwn(allowed, action) || !values || typeof values !== 'object' || Array.isArray(values) || Object.keys(values).some(key => !allowed[action].includes(key))) throw fault('INVALID_REQUEST', '알림 설정 형식이 맞지 않아요.');
+    if (!Object.prototype.hasOwnProperty.call(allowed, action) || !values || typeof values !== 'object' || Array.isArray(values) || Object.keys(values).some(key => !allowed[action].includes(key))) throw fault('INVALID_REQUEST', '알림 설정 형식이 맞지 않아요.');
     if (['subscribe', 'update'].includes(action) && (!Number.isInteger(values.hour) || values.hour < 0 || values.hour > 23 || !Number.isInteger(values.minute) || values.minute < 0 || values.minute > 59)) throw fault('INVALID_REQUEST', '알림 시간이 맞지 않아요. 다시 골라 주세요.');
-    if ((action === 'update' || action === 'unsubscribe' || Object.hasOwn(values, 'endpoint')) && (typeof values.endpoint !== 'string' || values.endpoint.length > 2048 || !values.endpoint.startsWith('https://'))) throw fault('INVALID_REQUEST', '이 기기의 알림 연결이 끊겼어요. 알림을 다시 켜 주세요.');
+    if ((action === 'update' || action === 'unsubscribe' || Object.prototype.hasOwnProperty.call(values, 'endpoint')) && (typeof values.endpoint !== 'string' || values.endpoint.length > 2048 || !values.endpoint.startsWith('https://'))) throw fault('INVALID_REQUEST', '이 기기의 알림 연결이 끊겼어요. 알림을 다시 켜 주세요.');
     if (action === 'subscribe' && (!values.subscription || typeof values.subscription !== 'object' || Array.isArray(values.subscription))) throw fault('INVALID_REQUEST', '이 기기의 알림 연결이 끊겼어요. 알림을 다시 켜 주세요.');
     const body = { action, ...values };
     if (new TextEncoder().encode(JSON.stringify(body)).byteLength > 8192) throw fault('INVALID_REQUEST', '알림 설정이 너무 커서 저장할 수 없어요.');
@@ -374,7 +423,7 @@ export function createProductAccount({
   async function requestTranslate(body) {
     if (!pathApp || native) throw fault('TRANSLATE_UNSUPPORTED', '이 기능은 PATH 웹에서만 쓸 수 있어요.');
     if (!snapshot.signedIn || !snapshot.accountId) throw fault('AUTH_REQUIRED', 'SYNK ID로 로그인한 뒤 다시 눌러 주세요.');
-    if (!body || typeof body !== 'object' || Array.isArray(body) || !Object.hasOwn(PATH_AI_WAIT_MS, body.action)) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
+    if (!body || typeof body !== 'object' || Array.isArray(body) || !Object.prototype.hasOwnProperty.call(PATH_AI_WAIT_MS, body.action)) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
     if (new TextEncoder().encode(JSON.stringify(body)).byteLength > (PATH_AI_MAX_BYTES[body.action] || 65536)) throw fault('INVALID_REQUEST', '보낼 글이 너무 길어요.');
     const expected = epoch, ownerId = snapshot.accountId, wait = { timeoutMs: PATH_AI_WAIT_MS[body.action] };
     try {
@@ -437,7 +486,7 @@ export function createProductAccount({
   async function requestClassroom(method, route, { classId = null, body } = {}) {
     if (!pathApp || native) throw fault('CLASSROOM_UNSUPPORTED', '이 기능은 PATH 웹에서만 쓸 수 있어요.');
     if (!snapshot.signedIn || !snapshot.accountId) throw fault('AUTH_REQUIRED', 'SYNK ID로 로그인한 뒤 다시 눌러 주세요.');
-    if (typeof route !== 'string' || !Object.hasOwn(CLASSROOM_ROUTES, route) || !CLASSROOM_ROUTES[route].includes(method)) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
+    if (typeof route !== 'string' || !Object.prototype.hasOwnProperty.call(CLASSROOM_ROUTES, route) || !CLASSROOM_ROUTES[route].includes(method)) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
     if (route === 'care' ? typeof classId !== 'string' || !CLASS_ID.test(classId) : classId !== null) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
     const hasBody = method === 'POST';
     if (hasBody ? !body || typeof body !== 'object' || Array.isArray(body) : body !== undefined) throw fault('INVALID_REQUEST', '요청 형식이 맞지 않아요.');
@@ -463,7 +512,7 @@ export function createProductAccount({
     const data = result.data, status = result.response.status;
     if (!result.response.ok || data?.ok !== true) throw fault(typeof data?.error?.code === 'string' ? data.error.code : status === 401 || status === 403 ? 'CLASSROOM_AUTH' : 'CLASSROOM_UNAVAILABLE', '요청을 처리하지 못했어요.', { status, retryable: status === 429 || status >= 500 });
     // 응답에 계정 표시가 있으면 지금 계정과 대조한다(중앙이 accountId를 싣는 판부터). 다르면 결과를 쓰지 않는다.
-    if (Object.hasOwn(data, 'accountId') && data.accountId !== ownerId) throw fault('ACCOUNT_CHANGED', '계정이 바뀌어 결과를 보이지 않았어요.');
+    if (Object.prototype.hasOwnProperty.call(data, 'accountId') && data.accountId !== ownerId) throw fault('ACCOUNT_CHANGED', '계정이 바뀌어 결과를 보이지 않았어요.');
     return data;
   }
   function dispose() { disposed = true; epoch++; loginIntent++; session = null; pendingExchange = null; nativeIdentity = null; unsubscribe?.(); stopRequests(); }
