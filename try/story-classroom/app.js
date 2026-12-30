@@ -11,6 +11,8 @@ import { VOICE_LINE_BY_ID, voiceForMission } from './voice-lines.js';
 import { createStoryLearning, skillReport, assignmentMissions, storyTargetLabel, missionMetadata, SKILL_LABELS, returnLine } from './learning.js?v=64bc9a335a60';
 import { $, $$, esc, fitText } from './kit/lab.js';
 import { ko, koIn, named, putReason } from './kit/ko.js';
+import { meet } from './kit/me.js';
+const me = meet('story'), WORLD = globalThis.document?.documentElement?.dataset?.host === 'world' || globalThis.frameElement?.classList.contains('game-frame') || location.pathname.startsWith('/world/');
 
 // Restore the verified account before reading progress or enabling play.
 await globalThis.SynkPlayAccount.ready();
@@ -18,6 +20,7 @@ await globalThis.SynkPlayAccount.ready();
 const QA = new URLSearchParams(location.search).has('qa');
 const game = new StoryGame(), audio = new StoryAudio();
 const learning = createStoryLearning({ storage: localStorage });
+if (!WORLD) audio.enabled = me?.hear(null) ?? audio.enabled;
 const initialScope = learning.progressScope();
 const STORAGE = initialScope.persistent ? initialScope.key : null;
 const STORY_MISSIONS = EPISODE.acts.flatMap((a) => a.missions), ALL_MISSIONS = [...STORY_MISSIONS, ...EPISODE.review];
@@ -92,6 +95,7 @@ const stage = new StoryStage($('#stage'), { onActor: selectActor, onObject: sele
     return p.left < s.right - 1 && p.right > s.left + 1 ? Math.max(0, s.bottom - p.top) : 0;
   },
 });
+stage.reduced ||= !WORLD && me?.calm();
 
 /* ── 화면 ── */
 function show(id) {
@@ -222,6 +226,7 @@ async function start(resume = false, practiceId = null) {
   }
   $('#r-coins').textContent = coinState === 'done' ? '이번 판 보상은 벌써 차고에 들어갔어요.' : '';
   learning.beginRun({ restored: resume });
+  if (game.phase !== 'complete') me?.begin(practiceFocus || EPISODE.id);
   if (game.phase !== 'complete') show('game');
   render();
   void audio.start().then(syncToggles);
@@ -432,6 +437,7 @@ async function place(destination) {
   const actor = game.actor, object = game.held, result = game.place(destination);
   if (result.mission && result.moved) {
     const record = game.records.find((r) => r.id === result.mission.id);
+    me?.answer(undefined, undefined, { things: missionMetadata(result.mission).conceptIds, right: result.correct, help: record.helpUsed });
     learning.recordResponse(result, { attemptNo: record.attempts, requestId: `${result.mission.id}:${record.attempts}` });
   }
   if (!result.moved) { feedback = { type: 'tip', text: result.message, speaker: result.speaker, voiceId: result.voiceId }; render(); return; }
@@ -465,6 +471,7 @@ function undo() {
 }
 function hint() {
   if (busy || !playing()) return;
+  me?.help();
   const m = activeMission(), r = game.help(m && !done(m) ? m.id : undefined);
   if (r.mission) {
     activeId = r.mission.id;
@@ -506,7 +513,7 @@ function syncVoice() {
 /** 다시 듣기: 쪽지가 있으면 그 말, 부탁 중이면 지금 보는 부탁, 이야기 중이면 지금 대사 */
 function replay() {
   const lines = feedback?.voiceId ? [VOICE_LINE_BY_ID[feedback.voiceId]] : playing() ? [voiceForMission(activeMission().id)] : [game.currentVoiceLine].filter(Boolean);
-  void voice.speak(lines, { manual: true });
+  if (lines.length) me?.help(); void voice.speak(lines, { manual: true });
 }
 function setVoice() {
   const off = voice.readingOnly || !audio.enabled;
@@ -526,7 +533,7 @@ function syncToggles() {
   for (const t of [$('#voice-auto'), $('#voice-auto-2')]) { t.setAttribute('aria-pressed', String(voice.automatic)); t.textContent = `대사 읽어 주기 ${voice.automatic ? '켜짐' : '꺼짐'}`; }
   for (const t of [$('#reading-mode'), $('#reading-mode-2')]) { t.setAttribute('aria-pressed', String(voice.readingOnly)); t.textContent = `소리 없이 읽기 ${voice.readingOnly ? '켜짐' : '꺼짐'}`; }
 }
-function toggleSound() { audio.toggle(); voice.stop(); syncToggles(); setVoice(); if (started) { voiceKey = ''; render(); } }
+function toggleSound() { audio.toggle(); me?.sound(audio.enabled); voice.stop(); syncToggles(); setVoice(); if (started) { voiceKey = ''; render(); } }
 function toggleAuto() { voice.automatic = !voice.automatic; voice.stop(); syncToggles(); setVoice(); if (started && voice.automatic) void voice.speak(voiceLines()); }
 function toggleReading() {
   voice.readingOnly = !voice.readingOnly; voice.stop(); syncToggles(); setVoice();
@@ -564,6 +571,7 @@ function payCoins(correct, total) {
 }
 
 function showResults() {
+  me?.done();
   resultsShown = true; feedback = null;
   const recs = game.records, total = recs.length;
   const firstTry = recs.filter((r) => r.firstCorrect).length;
@@ -712,7 +720,7 @@ $('#restart').onclick = () => { $('#restart-row').hidden = true; $('#restart-con
 $('#keep-playing').onclick = () => { $('#restart-confirm').hidden = true; $('#restart-row').hidden = false; };
 // 맞춤 연습에서 다시 하면 같은 연습이다. 전체 이야기로 넘어가 이어 하기 저장본을 덮지 않는다.
 $('#confirm-restart').onclick = () => { $('#pause-dialog').close(); start(false, practiceFocus); };
-$('#quit').onclick = () => { $('#pause-dialog').close(); voice.stop(); persist(); renderLobby(); };
+$('#quit').onclick = () => { me?.quit(); $('#pause-dialog').close(); voice.stop(); persist(); renderLobby(); };
 $('#again').onclick = () => start(false, practiceFocus);
 $('#r-home').onclick = () => { voice.stop(); renderLobby(); };
 for (const t of $$('[data-sound-toggle]')) t.onclick = toggleSound;
@@ -723,7 +731,7 @@ document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-voice]');
   if (!button || button.disabled) return;
   const line = VOICE_LINE_BY_ID[button.dataset.voice];
-  if (line) void voice.speak([line], { manual: true });
+  if (line) { me?.help(); void voice.speak([line], { manual: true }); }
 });
 window.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.repeat || $('#game').hidden || e.key !== 'Escape' || $('#pause-dialog').open || $('#journal-dialog').open) return;
