@@ -67,14 +67,60 @@
       const u = src(w), show = () => { if (im.getAttribute('src') === u) im.style.visibility = ''; };
       im.style.visibility = 'hidden'; im.alt = `${NAME[now]} 홈페이지의 ${w === 'pc' ? 'PC' : '휴대폰'} 화면 전체`; im.src = u; im.decode().then(show, show); view.scrollTop = 0;
     };
-    for (const b of $$('[data-full]')) b.addEventListener('click', () => {
-      now = b.dataset.full; const w = narrow.matches ? 'phone' : 'pc';
+    // 방문 기록에는 공개된 견본과 보기 크기만 넣는다. 주소와 다른 구역의 상태는 그대로 둔다.
+    const keys = $$('[data-full]');
+    const show = (shop, w) => {
+      now = shop;
       if (!box.showModal) { location.href = src(w); return; } // 창을 띄우지 못하는 옛 아이폰에서는 그림을 바로 연다
-      $('header span', box).textContent = NAME[now]; box.showModal(); draw(w); document.documentElement.classList.add('watching'); // 닫힌 창은 스크롤을 되돌리지 못하니 연 뒤에 그린다
+      $('header span', box).textContent = NAME[now];
+      if (!box.open) box.showModal();
+      draw(w); document.documentElement.classList.add('watching');
+    };
+    const entry = () => {
+      try {
+        const v = history.state?.solioExample;
+        if (keys.some(b => b.dataset.full === v?.shop) && ['pc', 'phone'].includes(v.w)) return v;
+      } catch { /* 방문 기록을 막은 브라우저 */ }
+    };
+    const remember = (w, replace) => {
+      try {
+        history[replace ? 'replaceState' : 'pushState']({ ...history.state, solioExample: { shop: now, w } }, '');
+      } catch { /* 방문 기록이 없어도 열고 닫을 수 있다 */ }
+    };
+    for (const b of keys) b.addEventListener('click', () => {
+      const w = narrow.matches ? 'phone' : 'pc';
+      show(b.dataset.full, w);
+      if (box.open) remember(w, !!entry());
     });
-    for (const b of $$('.seg button', box)) b.addEventListener('click', () => draw(b.dataset.w));
+    for (const b of $$('.seg button', box)) b.addEventListener('click', () => {
+      draw(b.dataset.w);
+      if (entry()) remember(b.dataset.w, true);
+    });
     $('.x', box).addEventListener('click', () => box.close());
-    box.addEventListener('close', () => document.documentElement.classList.remove('watching'));
+    let returning = false;
+    const restoreFocus = () => {
+      if (box.open) return;
+      const button = keys.find(b => b.dataset.full === now);
+      if (!button) return;
+      button.focus({ preventScroll: true });
+      const r = button.getBoundingClientRect();
+      if (r.bottom < 40 || r.top > innerHeight - 40) button.scrollIntoView({ block: 'center', behavior: 'instant' });
+    };
+    box.addEventListener('close', () => {
+      if (box.open) return; // 닫힘 소식보다 다음 견본이 먼저 열린 경우
+      document.documentElement.classList.remove('watching');
+      restoreFocus();
+      if (entry()) { try { returning = true; history.back(); } catch { returning = false; } }
+    });
+    const restore = () => {
+      const v = entry();
+      if (v && box.showModal) show(v.shop, v.w);
+      else if (box.open) box.close();
+      else if (returning) requestAnimationFrame(restoreFocus); // 사파리는 이동하면서 먼저 돌려준 초점을 푼다
+      returning = false;
+    };
+    addEventListener('popstate', restore);
+    restore();
   }
 
   // ── 브랜드 셋: 좁은 화면에서 옆으로 넘어갈 때만 자판으로도 넘기게 한다
