@@ -23,15 +23,15 @@
           waveY: '34',
           accentFinal: false,
           hint: {
-            ko: 'Анужин의 부드러운 발음을 또렷하게 살린 기본 한글 표기',
-            en: 'Clear standard Hangul spelling preserving the gentle sound of Анужин',
+            ko: 'Анужин의 부드러운 발음을 그대로 살린 한글 이름',
+            en: 'A Hangul name that keeps the gentle sound of Анужин',
             mn: 'Анужин нэрийн зөөлөн дуудлагыг тод хадгалсан үндсэн хангил бичиглэл'
           }
         }
       ],
       note: {
-        ko: '부드러운 발음을 그대로 살린 무료 가상 미리보기입니다.',
-        en: 'A free virtual preview showing a clear, gentle Hangul spelling.',
+        ko: 'Анужин을 한글 「아누진」으로 적은 예시입니다.',
+        en: 'This sample shows Анужин written in Hangul as 아누진.',
         mn: 'Дуудлагад ойр, зөөлөн тод хангил бичиглэлийн үнэгүй урьдчилсан харагдац.'
       }
     },
@@ -47,8 +47,8 @@
           waveY: '45',
           accentFinal: true,
           hint: {
-            ko: '철자 그대로 또렷하게 읽히는 ㄴ 받침 표기',
-            en: 'Clean letter-by-letter ending sound with final ㄴ',
+            ko: '글자 그대로 또렷하게 읽는 ㄴ 받침',
+            en: 'Clear, letter-by-letter sound ending in ㄴ',
             mn: 'Үсгийн дагуу цэвэр тод уншигдах ㄴ дэвсгэртэй бичиглэл'
           }
         },
@@ -59,15 +59,15 @@
           waveY: '34',
           accentFinal: true,
           hint: {
-            ko: '말할 때의 부드러운 울림을 살린 ㅇ 받침 표기',
-            en: 'Softer spoken resonant ending sound with final ㅇ',
+            ko: '말할 때 나는 부드러운 소리를 살린 ㅇ 받침',
+            en: 'Keeps the soft spoken sound, ending in ㅇ',
             mn: 'Ярианы зөөлөн цуурайт дуудлагад ойр ㅇ дэвсгэртэй бичиглэл'
           }
         }
       ],
       note: {
-        ko: '끝소리 받침 느낌에 따라 두 가지 한글 표기 중 마음에 드는 쪽을 고를 수 있습니다.',
-        en: 'Choose between two Hangul spellings depending on the ending sound you prefer.',
+        ko: '「나란」으로도 「나랑」으로도 쓸 수 있어 마음에 드는 쪽을 고릅니다.',
+        en: 'You can write it as 나란 or 나랑 in Hangul. Pick the one you like.',
         mn: 'Төгсгөлийн авианы мэдрэмжээс хамааран хоёр бичиглэлийн аль дуртайгаа сонгож болно.'
       }
     }
@@ -75,72 +75,72 @@
 
   const COPY = {
     ko: {
-      eyebrow: '이름 기념품 한글 견본',
-      title: '몽골 이름을 한글로 미리 보기',
-      lead: '몽골어 이름이 한글로 어떻게 보이는지 무료 가상 미리보기 두 장을 살펴보고, 원하시면 맞춤 한글 도안 제작을 위한 무료 견적을 문의해 보세요.',
-      langGroupLabel: '표시 언어 전환',
+      eyebrow: '포스터와 연습지 무료 미리 보기',
+      title: '몽골 이름 예시를 한글로 확인하기',
+      lead: '포스터와 따라 쓰기 연습지 PDF 두 쪽을 미리 봅니다. 화면의 몽골 이름은 예시이며 다른 나라 분도 물어볼 수 있습니다.',
+      langGroupLabel: '언어 바꾸기',
       langBaseLabel: '한국어',
-      langSwitchNote: '몽골어(Монгол)로 전환하면 한글 표기 설명과 견적 안내를 몽골어로 볼 수 있습니다. 아래 기존 양식은 몽골어가 아닙니다.',
-      selectorHeading: '가상 이름과 선호 한글 표기 고르기',
-      privacyTag: '실제 이름은 입력받지 않습니다',
-      nameGroupLabel: '가상 이름 선택',
-      spellingGroupLabel: '선호 한글 표기 선택',
-      previewHeading: '무료 가상 미리보기 두 장',
-      previewNotice: '아래 두 장은 이해를 돕기 위한 무료 가상 미리보기입니다. 표기를 고르면 두 장이 동시에 바뀝니다.',
-      posterHeader: '한글 이름 포스터 견본',
-      posterSourceLabel: '원어 이름',
-      posterSyllableLabel: '음절 구성',
-      posterAriaPrefix: '한글 타이포 포스터 미리보기:',
-      traceHeader: '따라쓰기 카드 견본',
-      traceLegendGhost: '흐린 본보기',
-      traceLegendBlank: '빈칸 연습',
-      traceAriaPrefix: '음절별 한글 따라쓰기 카드 미리보기:',
-      jamoInitial: '초성',
-      jamoMedial: '중성',
-      jamoFinal: '종성',
+      langSwitchNote: 'Монгол을 누르면 이 칸의 설명이 몽골어로 바뀝니다. 아래 문의 양식은 한국어이고 한국어나 영어로 적습니다.',
+      selectorHeading: '예시 이름과 한글로 쓰는 법 고르기',
+      privacyTag: '실제 이름을 적는 곳이 아닙니다',
+      nameGroupLabel: '예시 이름 고르기',
+      spellingGroupLabel: '한글로 쓰는 법 고르기',
+      previewHeading: '무료 미리 보기 두 장',
+      previewNotice: '아래 그림 두 장은 한글 포스터와 따라 쓰기 연습지의 예시입니다. 위에서 이름을 고르면 바뀝니다.',
+      posterHeader: '한글 이름 포스터 예시',
+      posterSourceLabel: '원래 이름',
+      posterSyllableLabel: '글자 나누기',
+      posterAriaPrefix: '한글 이름 포스터 미리 보기:',
+      traceHeader: '따라 쓰기 연습지 예시',
+      traceLegendGhost: '글자 따라 쓰기',
+      traceLegendBlank: '빈칸에 쓰기',
+      traceAriaPrefix: '한글 따라 쓰기 연습지 미리 보기:',
+      jamoInitial: '첫소리',
+      jamoMedial: '가운뎃소리',
+      jamoFinal: '끝소리',
       jamoNone: '없음',
       statuses: {
-        previewReady: '무료 가상 미리보기 두 장을 확인하고 표기를 골라 볼 수 있어요.',
-        spellingSelected: '선택한 한글 표기가 미리보기 두 장에 동시에 반영되었습니다.'
+        previewReady: '예시 이름이나 쓰는 법을 고르면 아래 두 장이 함께 바뀝니다.',
+        spellingSelected: '아래 두 장이 고른 한글 이름으로 함께 바뀌었습니다.'
       },
       actions: {
-        selectSpelling: '표기 선택'
+        selectSpelling: '한글 쓰는 법'
       },
-      quoteNotice: '견적을 원하시면 아래 기존 양식(몽골어 아님)에 본인이 예산과 통화, 구매 시기, 회신 이메일을 적고 필수 동의에 체크해 주세요.'
+      quoteNotice: '이름이 여러 개면 개수만큼 값을 받습니다. 아래 문의 양식은 주문서가 아니며 전체 금액과 받는 법을 무료로 묻습니다. 예산과 원이나 달러 같은 돈 종류, 필요한 날짜, 답 받을 이메일을 적습니다.'
     },
     en: {
-      eyebrow: 'Name Souvenir Sample',
-      title: 'Name Gift: Hangul Preview & Free Quote Inquiry',
-      lead: 'Explore two free virtual previews of Mongolian names in Hangul, and see the guide below if you would like a paid custom Hangul PDF.',
-      langGroupLabel: 'Display language',
+      eyebrow: 'Free Hangul Name Gift Sample',
+      title: 'Preview Mongolian Names in Hangul (Korean\u00a0Alphabet)',
+      lead: 'Preview the 2-page PDF: a poster and a tracing sheet. The Mongolian names here are samples. People from any country can ask.',
+      langGroupLabel: 'Change language',
       langBaseLabel: 'English',
-      langSwitchNote: 'Switch to Монгол to read the Hangul spelling notes and quote guide in Mongolian. The existing form below is not in Mongolian.',
-      selectorHeading: 'Choose a Virtual Name & Preferred Spelling',
-      privacyTag: 'No personal names collected (virtual sample selection only)',
-      nameGroupLabel: 'Choose virtual name',
-      spellingGroupLabel: 'Choose preferred spelling',
-      previewHeading: 'Two Free Virtual Preview Cards',
-      previewNotice: 'These two cards are free virtual previews to help you see how the names look. Selecting a spelling updates both cards at once.',
-      posterHeader: 'Hangul Typography Poster (Free Sample)',
+      langSwitchNote: 'Press Монгол to see this part in Mongolian. The contact form below is in Korean. You can write in Korean or English.',
+      selectorHeading: 'Choose a Sample Name and Hangul Spelling',
+      privacyTag: 'You do not type a real name here',
+      nameGroupLabel: 'Choose a sample name',
+      spellingGroupLabel: 'Choose a Hangul spelling',
+      previewHeading: 'Two Free Previews',
+      previewNotice: 'Below are two sample Hangul poster and tracing sheet images. Pick a name above to change both.',
+      posterHeader: 'Hangul Name Poster Sample',
       posterSourceLabel: 'Original Name',
-      posterSyllableLabel: 'Syllables',
-      posterAriaPrefix: 'Hangul typographic poster preview:',
-      traceHeader: 'Hangul Tracing Card (Free Sample)',
-      traceLegendGhost: 'Faint guide',
-      traceLegendBlank: 'Blank box',
-      traceAriaPrefix: 'Syllable-by-syllable Hangul tracing card preview:',
-      jamoInitial: 'Initial',
-      jamoMedial: 'Medial',
-      jamoFinal: 'Final',
+      posterSyllableLabel: 'Syllable blocks',
+      posterAriaPrefix: 'Hangul name poster preview:',
+      traceHeader: 'Hangul Tracing Sheet Sample',
+      traceLegendGhost: 'Trace letters',
+      traceLegendBlank: 'Write in blanks',
+      traceAriaPrefix: 'Hangul tracing sheet preview:',
+      jamoInitial: 'First sound',
+      jamoMedial: 'Middle sound',
+      jamoFinal: 'End sound',
       jamoNone: 'None',
       statuses: {
-        previewReady: 'View the two free virtual previews and try selecting a spelling.',
-        spellingSelected: 'Your chosen Hangul spelling is now shown on both preview cards.'
+        previewReady: 'Pick a sample name or spelling to update both previews below at once.',
+        spellingSelected: 'Both previews below now show the Hangul name you chose.'
       },
       actions: {
-        selectSpelling: 'Choose spelling'
+        selectSpelling: 'Hangul spelling'
       },
-      quoteNotice: 'If you want a quote, please enter your budget and currency, purchase timing, and reply email yourself in the existing form below (not in Mongolian) and check the required consent.'
+      quoteNotice: 'For more names, you pay per name. Below is a free contact form, not an order, to ask total price and how to get it. Enter budget, currency like KRW or USD, needed date, and reply email.'
     },
     mn: {
       eyebrow: 'Дурсгалын хангил жишээ',
@@ -520,8 +520,11 @@
   function setLanguage(nextLang) {
     if (nextLang !== baseLang && nextLang !== 'mn') return;
     if (state.lang === nextLang) return;
+    // 단추 위의 소개 글 길이가 언어마다 달라, 누른 단추가 손가락 밑에 그대로 있게 화면을 맞춘다
+    const top = langRow.getBoundingClientRect().top;
     state.lang = nextLang;
     renderAll();
+    window.scrollBy({ top: langRow.getBoundingClientRect().top - top, behavior: 'instant' });
   }
 
   function selectPreviewName(previewId) {

@@ -149,7 +149,7 @@
         if (!t.querySelector('[data-sf-jump]')) {
           const wrap = t.insertBefore(el('p', 'sf-row'), t.firstChild);
           wrap.setAttribute('data-sf-jump', '1');
-          wrap.appendChild(jumpLink('sf-btn sf-alt sf-link', kind === 'gift' ? (en ? '↑ Go to Hangul name poster and tracing card sample above' : '↑ 위에서 이름 포스터와 따라쓰기 카드 미리 보기') : (en ? '↑ Go to free hotel guest service practice above' : '↑ 위에서 호텔 응대 무료로 연습하기'), sfId, root));
+          wrap.appendChild(jumpLink('sf-btn sf-alt sf-link', kind === 'gift' ? (en ? '↑ Go to Hangul name poster and tracing sheet sample above' : '↑ 위에서 이름 포스터와 따라 쓰기 연습지 미리 보기') : (en ? '↑ Go to free hotel guest service practice above' : '↑ 위에서 호텔 응대 무료로 연습하기'), sfId, root));
         }
         Promise.resolve().then(() => {
           if (root.children.length && !root.querySelector('a[href="#' + tid + '"]')) root.appendChild(el('p', 'sf-note')).appendChild(jumpLink('sf-link', en ? '↓ Jump to free quote' : '↓ 무료 견적 안내 보기', tid, t));

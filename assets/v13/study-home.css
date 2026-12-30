@@ -31,6 +31,7 @@
 .sh-eyebrow{font-family:var(--kr);font-size:15px;font-weight:600;letter-spacing:-.01em;color:rgba(255,255,255,.9);text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .sh-hero h1{font-family:var(--kr);font-size:calc(min(5.6vw,9vh,92px)/var(--tz,1));line-height:1.08;letter-spacing:-.05em;margin-top:18px;text-shadow:0 2px 28px rgba(0,0,0,.26)}
 .sh-hero h1>span{display:block;white-space:nowrap}
+.sh-page .nw{white-space:nowrap}
 .sh-hero h1 .l1{font-weight:300}
 .sh-hero h1 .l2{font-weight:800}
 /* 영어 제목은 한 줄이 한국어보다 길어 글자를 줄이고, 그래도 넘치면 줄을 바꾼다 */
@@ -238,6 +239,7 @@ html[lang="en"] .sh-dues .u{white-space:normal;line-height:1.35}
 @media (max-width:380px){
   /* 아주 좁은 폰: 머리 칸과 금액은 두 줄로 접고, 긴 과정 이름은 칸 안에서 접어 표가 화면 안에 들게 한다 */
   .sh-tbl thead th,.sh-tbl th.r,.sh-tbl td.r{white-space:normal}
+  .sh-tbl td.r{word-break:normal} /* 아이폰은 keep-all이면 「8,/000원」처럼 쉼표 뒤를 자른다 */
   .sh-tbl tbody th a{overflow-wrap:anywhere}
   .sh-tbl thead th:last-child,.sh-tbl td:last-child{padding-left:10px}
   /* 영어는 「Wonkwan/g」처럼 낱말 한가운데가 끊기지 않게, 글자와 칸 여백을 조금 줄여 가장 긴 낱말(Undergraduate)이 통째로 들어가게 한다(320에서 표 최소 폭 268px) */
