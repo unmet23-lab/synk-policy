@@ -149,14 +149,15 @@
 .ab-fly .big.come{opacity:1}
 .ab-fly.off{opacity:0;pointer-events:none} /* 덮고 있는 동안에는 밑에 가려진 메뉴가 눌리지 않는다 */
 
-/* 낮은 노트북 화면: 여섯 팀이 제목부터 마지막 줄까지 한 화면에 들게 조인다 */
+/* 낮은 노트북 화면: 일곱 팀이 제목부터 마지막 줄까지 한 화면에 들게 조인다 */
 @media (min-width:1101px) and (min-height:521px) and (max-height:940px){
-  .ab-list{gap:20px;padding-top:36px;padding-bottom:22px}
+  .ab-list{gap:16px;padding-top:32px;padding-bottom:16px}
   .ab-list>h2,:lang(en) .ab-list>h2{font-size:calc(min(3.3vw,5.8vh)/var(--tz,1))}
   .ab-motto{margin-top:-10px;font-size:18px}
-  .ab-list ul+.ab-div{margin-top:12px}
-  .ab-list li a{grid-template-columns:96px minmax(0,1fr);gap:0 12px;padding:6px 0}
-  .ab-list .org-desc{margin-top:0;line-height:1.4}
+  .ab-list ul+.ab-div{margin-top:10px}
+  .ab-list .ab-div{padding-bottom:7px}
+  .ab-list li a{grid-template-columns:96px minmax(0,1fr);gap:0 12px;padding:4.5px 0}
+  .ab-list .org-desc{margin-top:0;line-height:1.35}
 }
 @media (min-width:701px) and (max-width:1100px){
   .js .ab-say{grid-template-columns:minmax(0,2fr) minmax(0,3fr) minmax(0,3fr);gap:20px}
