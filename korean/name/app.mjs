@@ -221,20 +221,11 @@ function invalidatePendingSave() {
 }
 
 function dataUrlToPngFile(dataUrl, filename) {
-  if (
-    typeof dataUrl !== 'string' ||
-    !dataUrl.startsWith('data:image/png;base64,') ||
-    typeof atob !== 'function' ||
-    typeof File !== 'function'
-  ) {
-    return null;
-  }
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/png;base64,')) return null;
   try {
-    const commaIndex = dataUrl.indexOf(',');
-    if (commaIndex < 0) {
-      return null;
-    }
-    const binary = atob(dataUrl.slice(commaIndex + 1));
+    // 접근 자체가 차단된 기능이 있어도 완성한 카드와 작성 중인 견적을 유지한다.
+    if (typeof atob !== 'function' || typeof File !== 'function') return null;
+    const binary = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) {
       bytes[i] = binary.charCodeAt(i);
@@ -327,14 +318,24 @@ function triggerDownload(pngUrl) {
   if (!document.body) {
     return;
   }
-  const anchor = document.createElement('a');
-  anchor.href = pngUrl;
-  anchor.download = DOWNLOAD_FILENAME;
-  anchor.rel = 'noopener';
-  anchor.hidden = true;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
+  let anchor;
+  try {
+    anchor = document.createElement('a');
+    anchor.href = pngUrl;
+    anchor.download = DOWNLOAD_FILENAME;
+    anchor.rel = 'noopener';
+    anchor.hidden = true;
+    document.body.appendChild(anchor);
+    anchor.click();
+  } catch {
+    // 자동으로 내려받지 못해도 완성한 카드는 화면에서 길게 눌러 저장할 수 있다.
+  } finally {
+    try {
+      anchor?.remove();
+    } catch {
+      try { anchor?.parentNode?.removeChild(anchor); } catch { /* 그림은 그대로 둔다. */ }
+    }
+  }
 }
 
 function showCard(png) {
@@ -354,88 +355,70 @@ function showCard(png) {
   scrollToSection(resultEl);
 }
 
-async function handleShareClick() {
-  if (isSharing || !resultEl || resultEl.hidden) {
-    return;
+function canShare(data) {
+  try { return navigator.canShare(data); } catch { return undefined; }
+}
+
+function sharePayload(file) {
+  if (!file || typeof navigator === 'undefined') return null;
+  try {
+    if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return null;
+  } catch {
+    return null;
   }
+  const picture = { files: [file] };
+  const guide = { text: TEXT_SHARE_BODY, url: SHARE_URL };
+  const withLink = { ...picture, ...guide };
+  const acceptsFile = canShare(picture);
+  // files를 무시하는 기기는 안내만 넣어도 true라서 함께 보낼 수 있다고 단정할 수 없다.
+  if (canShare(withLink)) {
+    if (acceptsFile) return withLink;
+    // 일부 앱은 파일 목록을 생략할 때 오류를 내므로 빈 목록으로 확인한다.
+    const acceptsGuide = canShare(guide) ?? canShare({ ...guide, files: [] });
+    if (acceptsGuide === false) return withLink;
+  }
+  return acceptsFile ? picture : null;
+}
+
+async function handleShareClick() {
+  if (isSharing || !resultEl || resultEl.hidden) return;
 
   const requestId = ++shareVersion;
   isSharing = true;
-  if (shareBtn) {
-    shareBtn.disabled = true;
-  }
+  if (shareBtn) shareBtn.disabled = true;
   setShareStatus('');
   setShareManualVisible(false);
 
   try {
-    if (
-      shareFile &&
-      typeof navigator !== 'undefined' &&
-      typeof navigator.share === 'function' &&
-      typeof navigator.canShare === 'function'
-    ) {
-      let canShareFiles = false;
+    const content = sharePayload(shareFile);
+    if (content) {
       try {
-        canShareFiles = Boolean(navigator.canShare({ files: [shareFile] }));
-      } catch {
-        canShareFiles = false;
-      }
-
-      if (canShareFiles) {
-        try {
-          await navigator.share({
-            files: [shareFile],
-            text: TEXT_SHARE_BODY,
-            url: SHARE_URL,
-          });
-          if (requestId !== shareVersion) {
-            return;
-          }
-          showShareDone('');
-          return;
-        } catch (error) {
-          if (requestId !== shareVersion) {
-            return;
-          }
-          if (error && error.name === 'AbortError') {
-            return;
-          }
-        }
-      }
-    }
-
-    if (
-      typeof navigator !== 'undefined' &&
-      navigator.clipboard &&
-      typeof navigator.clipboard.writeText === 'function'
-    ) {
-      try {
-        await navigator.clipboard.writeText(SHARE_URL);
-        if (requestId !== shareVersion) {
-          return;
-        }
-        showShareDone(TEXT_SHARE_COPIED);
+        await navigator.share(content);
+        if (requestId === shareVersion) showShareDone('');
         return;
-      } catch {
-        if (requestId !== shareVersion) {
-          return;
-        }
+      } catch (error) {
+        if (requestId !== shareVersion || error?.name === 'AbortError') return;
       }
     }
 
-    if (requestId !== shareVersion) {
-      return;
+    try {
+      // 일부 앱 안에서는 클립보드 권한을 확인하는 순간에도 예외가 난다.
+      const clipboard = navigator.clipboard;
+      if (typeof clipboard?.writeText === 'function') {
+        await clipboard.writeText(SHARE_URL);
+        if (requestId === shareVersion) showShareDone(TEXT_SHARE_COPIED);
+        return;
+      }
+    } catch {
+      // 아래에서 주소를 직접 복사할 수 있게 한다.
     }
-    if (shareUrlEl) {
-      shareUrlEl.textContent = SHARE_URL;
-    }
+    if (requestId !== shareVersion) return;
+    if (shareUrlEl) shareUrlEl.textContent = SHARE_URL;
     setShareManualVisible(true);
   } finally {
     if (requestId === shareVersion) {
       isSharing = false;
-      if (shareBtn) {
-        shareBtn.disabled = false;
-      }
+      if (shareBtn) shareBtn.disabled = false;
     }
   }
 }
