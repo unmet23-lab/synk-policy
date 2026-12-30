@@ -32,7 +32,7 @@ a.mark { padding-right: 10px; pointer-events: auto; }
 .front h1 small { display: block; margin-bottom: 12px; font-size: 16px; font-weight: 500; line-height: 1.5; letter-spacing: -0.02em; white-space: normal; word-break: keep-all; }
 .front h1.is-away { opacity: 0; transform: translateY(6px); transition-duration: 0.22s; }
 
-.shelf { position: absolute; left: 0; right: 0; bottom: 0; height: var(--shelf); padding: 0 16px var(--safe-b); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #000; color: #fff; pointer-events: auto; transition: background-color 0.3s; }
+.shelf { position: absolute; left: 0; right: 0; bottom: 0; height: var(--shelf); padding: 0 16px var(--safe-b); display: grid; --shelf-slots: 6; grid-template-columns: repeat(var(--shelf-slots), minmax(0, 1fr)); background: #000; color: #fff; pointer-events: auto; transition: background-color 0.3s; }
 .calm[data-thing="curtain"] .shelf { background: transparent; transition: opacity 0.4s 0.36s; } /* 자락 아래는 이미 어두운 마루다. 천이 끝까지 드리울 때 까만 판이 천 위에 비치지 않게 하고, 되돌아올 때는 천이 올라간 뒤에 나타난다 */
 .calm[data-thing="curtain"]:not([data-view="home"]) .shelf { opacity: 0; transition: opacity 0.12s; }
 .shelf::before { content: ''; pointer-events: none; position: absolute; left: 0; right: 0; bottom: 100%; height: 44px; background: linear-gradient(0deg, #000, rgba(0, 0, 0, 0.62) 34%, transparent); transition: opacity 0.42s; } /* 무대의 마루가 선반의 어둠으로 이어진다 */
@@ -40,7 +40,7 @@ a.mark { padding-right: 10px; pointer-events: auto; }
 [data-thing="window"] .shelf::before { height: 26px; } /* 창에서는 창틀의 아랫변만 어둠에 잠긴다 */
 [data-thing="strings"] .shelf::before { height: 72px; }
 .shelf button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 16px; font-size: 14.5px; font-weight: 400; letter-spacing: -0.035em; color: rgba(255, 255, 255, 0.74); transition: color 0.4s; }
-.shelf img { display: block; flex: none; width: 74px; height: 74px; margin-bottom: 1px; transform-origin: 50% 91%; transform: scale(0.92); opacity: 0.8; transition: transform 0.7s var(--give), opacity 0.4s; -webkit-user-drag: none; }
+.shelf img { display: block; flex: none; max-width: 94%; object-fit: contain; width: 74px; height: 74px; margin-bottom: 1px; transform-origin: 50% 91%; transform: scale(0.92); opacity: 0.8; transition: transform 0.7s var(--give), opacity 0.4s; -webkit-user-drag: none; }
 .shelf [aria-current] { color: #fff; font-weight: 750; }
 .shelf [aria-current] img { transform: scale(1.08); opacity: 1; }
 .shelf button:active img { transform: scale(0.95); opacity: 1; }
@@ -102,6 +102,6 @@ a.mark { padding-right: 10px; pointer-events: auto; }
   .front :is(.mark, .past) { animation-delay: 1.1s; }
   .front .shelf button { animation-delay: calc(1.2s + 0.13s * var(--i)); }
 }
-.shelf button:nth-child(1) { --i: 0; } .shelf button:nth-child(2) { --i: 1; } .shelf button:nth-child(3) { --i: 2; } .shelf button:nth-child(4) { --i: 3; } .shelf button:nth-child(5) { --i: 4; }
+.shelf button:nth-child(1) { --i: 0; } .shelf button:nth-child(2) { --i: 1; } .shelf button:nth-child(3) { --i: 2; } .shelf button:nth-child(4) { --i: 3; } .shelf button:nth-child(5) { --i: 4; } .shelf button:nth-child(6) { --i: 5; }
 @keyframes lit { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

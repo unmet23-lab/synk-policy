@@ -1,9 +1,9 @@
 // 물건을 바꾸거나 방으로 들어가는 사이에 덮는 그림 한 장. 방이 뒤에서 열리는 동안, 방이 그림을 놓을 바로 그 자리에 그 방의 첫 빛을 걸어 두었다가 다 열리면 걷는다.
 import { ASSETS } from '../ui/dom.mjs';
-import { WIDE, hang, hemOf, readView } from '../rooms/seats.mjs';
+import { WIDE, hang, hemOf, readView, seats } from '../rooms/seats.mjs';
 
 const FADE_MS = 420;
-const GROUND = { curtain: '#dfe4ec', window: '#5f646d', strings: '#000', noya: '#000', water: '#000' }; // 그림이 풀리기 전의 바탕빛
+const GROUND = { whale: '#041d2c', curtain: '#dfe4ec', window: '#5f646d', strings: '#000', noya: '#000', water: '#000' }; // 그림이 풀리기 전의 바탕빛
 const FRONT = ['window', 'noya', 'curtain']; // 첫 화면의 그림이 따로 있는 방. 유리창에는 한 글자가 적혀 있고, 노야는 마루에 누워 있고, 커튼은 주름이 깊다
 
 /** 덮는 그림의 커튼 자락. 살아 있는 커튼의 자락(rooms/cloth.mjs의 edge)과 같은 물결로 자른다 */
@@ -21,7 +21,7 @@ export function mountCover(app) {
 
   /** 그 방의 첫 빛으로 찍어 둔 온 그림. 거는 자리는 방과 같은 셈으로 정한다(rooms/seats.mjs) */
   const stillOf = (id) => `${ASSETS}/home/${FRONT.includes(id) ? `front-${id}` : id}${wide.matches ? '-pc' : ''}.webp`;
-  /** 다섯 그림을 미리 받아 둔다. 고른 뒤에 받으면 까만 데서 바뀐다 */
+  /** 여섯 그림을 미리 받아 둔다. 고른 뒤에 받으면 까만 데서 바뀐다 */
   function stock() { held = Object.keys(GROUND).map((id) => Object.assign(new Image(), { src: stillOf(id) })); }
 
   /**
@@ -118,6 +118,7 @@ export function mountCover(app) {
 
   return {
     open, stillOf, stock,
+    has: (id) => Boolean(GROUND[id] && seats[id]),
     /** 그림이 아직 덮고 있는지 */
     get on() { return Boolean(cover); },
   };

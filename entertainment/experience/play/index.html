@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko" data-edition="web"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a"><meta name="synk-visit-scope" content="excluded">
+<title>SYNK EXPERIENCE</title><link rel="icon" href="synk.svg"><link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="main.mjs"><link rel="modulepreload" href="three.module.js"><link rel="modulepreload" href="three.core.js">
+</head><body data-phase="home">
+<main id="app">
+  <canvas id="scene" aria-label="체험 무대" tabindex="0"></canvas>
+  <div class="shade"></div>
+  <header>
+    <button id="brand" aria-label="작품 목록"><img src="synk.svg" alt="SYNK"><span>EXPERIENCE</span></button>
+    <div id="meters"></div>
+    <div class="tools">
+      <button id="camera" class="tool" title="동작으로 하기" aria-label="동작으로 하기"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2.2"/><path d="M3 7l9 2 9-2M12 9v5m-5 7 5-7 5 7"/></svg><span>동작 인식</span></button>
+      <button class="tool" id="sound" aria-label="소리 켜기"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="speaker" d="m16 10 5 5m0-5-5 5"/></svg></button>
+      <button class="tool" id="full" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+      <button class="tool" id="pause" aria-label="잠시 멈추기"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
+    </div>
+  </header>
+  <section id="home">
+    <div id="hero">
+      <div id="label"></div><h1></h1>
+      <p id="subtitle"></p>
+      <button id="play" class="primary" disabled>시작하기<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    </div>
+    <nav id="rail" aria-label="다섯 작품"></nav>
+  </section>
+  <section id="live" hidden>
+    <div id="stageHud"></div>
+    <div id="flash" role="status"></div>
+    <div id="prompt"><div id="coach"></div><div id="explain"></div><div id="timer"><div></div></div></div>
+    <div id="pads"></div>
+    <div id="actions"></div>
+  </section>
+  <div id="notice" role="status"></div>
+  <div id="waiting" role="status">장면을 열고 있어요</div>
+  <div id="failure" hidden role="alert">장면을 이어 가지 못했어요. 다시 열어 주세요.<br><button class="primary" type="button" onclick="location.reload()">다시 열기</button></div>
+  <dialog id="panel" aria-labelledby="heading"><div class="sheet">
+    <button id="close" type="button" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    <div id="eyebrow"></div><h2 id="heading"></h2><p id="detail"></p>
+    <div id="extra"></div><div id="choices"></div>
+  </div></dialog>
+</main>
+<script type="module" src="main.mjs" onerror="document.getElementById('waiting').hidden=true;document.getElementById('failure').hidden=false"></script>
+</body></html>

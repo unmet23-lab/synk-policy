@@ -115,6 +115,7 @@ export const ROOMS = deepFreeze([
   { id: 'strings', name: '가야금', best: 'focus' },
   { id: 'noya', name: '노야', best: 'sleep' },
   { id: 'water', name: '물그릇', best: null, own: true, rests: true },
+  { id: 'whale', name: '고래의 심장', best: null, own: true, rests: true },
 ]);
 /** 쉰 날로 남는 방인지. 유리창에 다녀간 것은 어디에도 남기지 않는다 */
 export const restsIn = (room) => Boolean(room) && (!room.own || Boolean(room.rests));

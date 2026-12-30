@@ -1,26 +1,19 @@
 // 첫 화면. 물건 하나가 화면을 채우고 있고, 손을 대면 그 자리에서 바로 숨이 시작된다. 나머지 물건은 아래 선반에 작은 모습 그대로 놓여 있다.
-// 눈이 가는 차례: 큰 물건 -> 언제 무엇을 하는지 두 줄 -> 선반의 다섯 물건.
+// 눈이 가는 차례: 큰 물건 -> 언제 무엇을 하는지 두 줄 -> 선반의 여섯 물건.
 // 커튼, 유리창, 가야금, 노야는 진짜 방을 그대로 연 것이고(room/shell.mjs와 room/own.mjs), 이 파일은 그 위의 글과 선반만 맡는다. 물그릇은 pond.mjs가 무대에 세우고, 손을 대면 제 방으로 다가간다.
 import { UX_COPY } from '../core/index.mjs';
 import { ASSETS, ICON, esc } from '../ui/dom.mjs';
 import { mountPond } from './pond.mjs';
 
 const THINGS = [
+  { id: 'whale', name: '고래', when: '고래의 심장', what: '바다를 톡 건드려요' },
   { id: 'curtain', name: '커튼', when: '머리가 뜨거울 때', what: '커튼을 지그시 눌러요' },
   { id: 'window', name: '유리창', when: '마음에 걸리는 말은', what: '창에 적으면 사라져요' },
   { id: 'strings', name: '가야금', when: '생각이 흩어질 때', what: '가야금 줄을 쓸어요' },
   { id: 'noya', name: '노야', when: (hour) => (hour >= 21 || hour < 5 ? '잠이 오지 않을 때' : '잠깐 쉬고 싶을 때'), what: '자는 노야를 쓰다듬어요' },
   { id: 'water', name: '물그릇', when: '마음이 출렁일 때', what: '물결을 잠재워요' },
 ];
-const SEEN = 'synk.calm.met'; // 한 번이라도 다녀간 손님인지
 const thing = (id) => THINGS.find((one) => one.id === id);
-
-/** 처음 온 손님에게는 노야가 맞는다. 자는 고양이를 어떻게 하는지는 누구나 안다. 그 뒤로는 하루의 때를 따른다 */
-export function thingOfHour(hour, met = true) {
-  if (!met || hour >= 21 || hour < 5) return 'noya';
-  if (hour < 11) return 'curtain';
-  return hour < 17 ? 'strings' : 'water';
-}
 
 export const frontMarkup = ({ platform }) => {
   const logo = `<img class="lt" src="${ASSETS}/brand/synk-master-dark.svg" alt="SYNK" /><img class="dk" src="${ASSETS}/brand/synk-master-white.svg" alt="SYNK" />Calm`;
@@ -73,6 +66,8 @@ export function mountFront(app) {
     return opened;
   }
   async function raise(id) {
+    // 옛 조각이 남았을 때 index.html이 새 판을 받을 때까지 없는 방을 열지 않는다.
+    if (id === 'whale' && (!app.own.has?.(id) || !app.cover.has?.(id))) return false;
     root.dataset.thing = id;
     for (const b of list) {
       const mine = b.dataset.thing === id;
@@ -89,10 +84,24 @@ export function mountFront(app) {
 
   /** 무대에 선 물건을 시작한다. 글쇠로 다니거나 화면을 귀로 듣는 손님은 무대를 만지는 대신 선반의 같은 물건을 한 번 더 누른다 */
   function start() {
-    eager = root.dataset.ready !== 'true';
-    if (eager) return;
+    eager = root.dataset.ready !== 'true' || (now === 'whale' && app.cover.on);
+    if (eager) {
+      if (now === 'whale') {
+        app.sound.engage(true);
+        head.lastChild.textContent = '바다에 들어가요';
+      }
+      return;
+    }
+    if (now === 'whale') { app.own.room?.start(); return; }
     if (now === 'water') pond.start(); else if (now === 'window') { app.setView('room'); app.own.focus(); } else app.shell.begin();
   }
+
+  // 첫 그림도 손을 받는다. 이때 한 번 누른 손을 방이 열릴 때까지 기억한다.
+  root.addEventListener('pointerdown', (e) => {
+    if (now !== 'whale' || app.view !== 'home' || e.button !== 0 || app.sheets.open) return;
+    if (!e.target.closest('.cover') || e.target.closest('button, a')) return;
+    start();
+  }, { capture: true });
 
   node.querySelector('.shelf').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -119,10 +128,8 @@ export function mountFront(app) {
     get now() { return now; },
     /** 앱을 열었다 */
     open() {
-      let met = false;
-      try { met = Boolean(localStorage.getItem(SEEN)); localStorage.setItem(SEEN, '1'); } catch (_) { /* 저장을 막은 브라우저 */ }
       const asked = new URLSearchParams(window.location.search).get('thing');
-      const opened = show(thing(asked) ? asked : thingOfHour(new Date().getHours(), met));
+      const opened = show(thing(asked) ? asked : 'whale');
       opened.then(app.cover.stock);
       return opened;
     },
@@ -134,6 +141,9 @@ export function mountFront(app) {
     },
     /** 글쇠로 물그릇을 들여다본다. 나머지 물건의 글쇠는 그 방이 듣는다 */
     key(e) {
+      if (now === 'whale' && (e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('button, a')) {
+        e.preventDefault(); if (!e.repeat) start(); return true;
+      }
       if (now === 'window' && (e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('button, a')) app.setView('room'); // 글쇠로 입김을 분다. 유리창은 손이 닿은 때를 여기서 알려 주어야 한다
       if (now !== 'water') return false;
       if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('button, a')) { e.preventDefault(); pond.start(); }

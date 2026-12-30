@@ -49,6 +49,11 @@ export function hemOf({ w, h, phone, shelf }) {
 }
 
 export const seats = {
+  whale(view) {
+    const [, , w, h] = SHOT.whale[artOf(view)];
+    const scale = Math.max(view.w / w, view.h / h);
+    return [(view.w - w * scale) / 2, (view.h - h * scale) / 2, scale];
+  },
   /** 물그릇의 사진. 그릇의 굽이 선반 바로 위에 온다 */
   water({ w, h, phone, shelf = 0 }) {
     const [a, b] = phone ? [1024, 2219] : SIZE.pc;
@@ -124,6 +129,7 @@ export const seats = {
 // 그 방의 빛으로 온 그림을 찍어 둔 것(home/cover.mjs의 stillOf)이 담은 자리. [왼쪽, 위, 너비, 높이](그림 픽셀).
 // 가야금은 위아래로 나무가 어둠에 잠기는 데까지, 눕힌 휴대폰에서 줄이 물러서는 만큼 오른쪽으로도 더 담았다
 const SHOT = {
+  whale: { ph: [0, 0, 936, 2026], pc: [0, 0, 2160, 1350] },
   water: { ph: [0, 0, 1024, 2219], pc: [0, 0, 1586, 992] },
   curtain: { ph: [0, 0, 852, 1847], pc: [0, 0, 1586, 992] },
   window: { ph: [0, 0, 852, 1846], pc: [0, 0, 1585, 992] },

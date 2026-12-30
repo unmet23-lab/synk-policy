@@ -1,13 +1,14 @@
 // 숨을 이끌지 않는 방의 껍데기. 방은 빈 칸 하나를 받아 되풀이와 손끝과 글을 스스로 갖고, 여기서는 들고 나기와 소리와 위 줄만 맡는다.
 // 방(rooms/)이 내놓는 것: id, edge(화면 위아래 끝의 빛깔), ear, shaders, warm(), prepare(), voice(소리 장치, 나갈 곳), open(칸, 도구)
 //   open은 곧바로 { ready, leave, close, see, key, focus, flat }을 돌려준다. ready는 첫 장을 그린 때를 알리는 약속이고, 나머지는 여기서 때에 맞춰 부른다
-import { DEFAULT_LAYERS } from '../core/index.mjs';
+import { DEFAULT_LAYERS, getRoom } from '../core/index.mjs';
 import { frost } from '../rooms/window.mjs';
 import { bowl } from '../rooms/water.mjs';
+import { whale } from '../rooms/whale.mjs';
 import { pause, rehearse } from '../rooms/gl.mjs';
 import { hang, readView } from '../rooms/seats.mjs';
 
-const KINDS = { window: frost, water: bowl };
+const KINDS = { window: frost, water: bowl, whale };
 const EAR_SEC = 0.032; // 소리 단추의 선은 1초에 30장이면 된다
 /** 지금까지 바뀐 것이 화면에 나간 뒤. 숨은 화면에는 장이 나가지 않으니 오래 기다리지 않는다 */
 const shown = () => Promise.race([new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); }), pause(150)]);
@@ -54,6 +55,8 @@ export function createOwn(app) {
   /** 방이 쓰는 것. grown은 첫 화면의 그림이 자라며 들어올 때다 */
   const tools = (grown, mine) => ({
     root, grown,
+    begin: () => { if (mine === visit && app.view === 'home') app.setView('room'); },
+    get blocked() { return app.sheets.open || app.cover.on; },
     get still() { return app.still; },
     /** 첫 화면의 그림이 아직 덮고 있거나, 첫 화면의 물그릇으로 다가가는 중인지 */
     get covered() { return app.cover.on || app.front.pond.nearing; },
@@ -162,7 +165,7 @@ export function createOwn(app) {
 
   return {
     enter, leave, clear, snap,
-    has: (id) => id in KINDS,
+    has: (id) => Boolean(KINDS[id] && getRoom(id)?.own),
     /** 곧 열 방이 쓸 것을 미리 받는다 */
     stock: (id) => KINDS[id].prepare().catch(() => {}),
     /** 첫 화면이 한가할 때 하나씩 해 둘 일 */

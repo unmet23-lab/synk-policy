@@ -1,0 +1,103 @@
+import {Act,clamp,approach} from './base.mjs'
+export const FINISH=1380,GRAVITY=26
+export const marks=[130,290,440,595,780,970,1120,1310]
+export const bridges=marks.map((z,i)=>({z,x:[-5.6,2,5.8,-2.4,-6.1,4,0,-4][i],i,span:i<2?6.2:5}))
+export const vessels=[215,362,515,712,853,1055,1220].map((z,i)=>({z,i}))
+export const ferry=(i,t)=>6.8*Math.sin(t*.46+i*1.95)
+export const section=z=>z<440?0:z<970?1:2
+export const metronome=.21,late=.113
+export class River extends Act {
+  stage='run'
+  y=3.9
+  vy=0
+  x=0
+  z=0
+  velocity=0
+  speed=26
+  score=0
+  chain=0
+  perfect=0
+  hit=0
+  gates=0
+  jumps=0
+  bestChain=0
+  energy=5
+  stamp=-5
+  lastJump=false
+  boost=0
+  air=0
+  splash=0
+  shake=0
+  contact=null
+  finishHeight=0
+  spin=false
+  get ready(){return this.vy<=0&&(this.contact!==null||this.toWater<metronome)}
+  get toWater(){return (this.vy+Math.sqrt(this.vy**2+2*GRAVITY*this.y))/GRAVITY}
+  bounce(){
+    const diff=(this.contact??this.t)-this.stamp
+    const perfect=diff>=-.075&&diff<.115
+    const valid=diff>=-late&&diff<metronome
+    const rank=perfect?2:valid?1:0
+    this.contact=null
+    this.jumps++;this.stamp=-5;this.hit=rank;this.splash=1
+    if(rank){
+      this.chain++;this.bestChain=Math.max(this.bestChain,this.chain)
+      this.score+=(rank===2?125:65)+this.chain*10
+      if(rank===2)this.perfect++
+      if(this.chain%3===0){
+        this.boost=2.25;this.energy=Math.min(5,this.energy+1);this.cue('burst')
+      }
+    }else{
+      this.chain=0;this.energy--;this.boost=0
+    }
+    this.spin=this.chain>0&&this.chain%3===0
+    this.vy=this.spin?20.2:rank===2?13.75:rank===1?12.3:11.8
+    this.air=this.vy*2/GRAVITY
+    this.y=0;this.cue('skip',rank)
+    if(this.energy<=0)this.enter('lost')
+  }
+  step(dt,c={}){
+    if(this.stage==='flight'){
+      this.advance(dt)
+      if(this.age>=4.18)this.enter('win')
+      return
+    }
+    if(this.stage!=='run')return
+    this.advance(dt)
+    // One attempt per descent. A late grace window helps a real reaction,
+    // while a flurry of taps cannot overwrite an earlier miss.
+    if(c.jump&&!this.lastJump&&this.vy<=0&&this.stamp<0)this.stamp=this.t
+    this.lastJump=!!c.jump
+    this.boost=Math.max(0,this.boost-dt)
+    this.splash=Math.max(0,this.splash-dt*2.55)
+    this.shake=Math.max(0,this.shake-dt*2.25)
+    const steer=Number.isFinite(c.aim)?clamp((c.aim*10-this.x)*.9,-1,1):(c.lean||0)
+    this.velocity=approach(this.velocity,steer*15.4,9,dt)
+    this.x=clamp(this.x+this.velocity*dt,-10.5,10.5)
+    const z0=this.z
+    this.speed=approach(this.speed,26+section(this.z)*2.5+Math.min(10,this.chain*1.25)+(this.boost?11:0),3,dt)
+    this.z+=dt*this.speed
+    if(this.contact===null){
+      this.y+=dt*(this.vy-GRAVITY*dt*.5)
+      this.vy-=GRAVITY*dt
+    }
+    const arch=bridges.find(b=>z0<b.z&&this.z>=b.z)
+    const boat=vessels.find(b=>z0<b.z&&this.z>=b.z)
+    if(arch&&Math.abs(this.x-arch.x)<arch.span){
+      this.gates++;this.score+=240;this.cue('gate')
+    }else if((arch&&Math.abs(Math.abs(this.x-arch.x)-arch.span)<1.12)
+      ||(boat&&Math.abs(this.x-ferry(boat.i,this.t))<2.22&&this.y<1.6)){
+      this.shake=1;this.cue('crash');this.chain=0;this.energy--;this.speed*=.76
+    }
+    if(this.energy<=0)this.enter('lost')
+    else if(this.z>=FINISH){
+      this.z=FINISH;this.finishHeight=Math.max(0,this.y)
+      this.enter(this.bestChain>=3?'flight':'win')
+    }else if(this.y<=0){
+      this.y=this.vy=0
+      this.contact??=this.t
+      // Briefly skim the water so a press seen just after contact can still land.
+      if(this.stamp>=this.contact-metronome||this.t-this.contact>=late)this.bounce()
+    }
+  }
+}
