@@ -760,8 +760,10 @@ function suggest() {
   const seat = slot => (unstarted() ? me.seat(slot) : null);
   if (!mine.exam) { hint.exam = seat('볼 시험'); ui.pick.exam = hint.exam ? 'topik-i' : 'topik-ii'; }
   if (!mine.scope) {
-    const weak = hint.exam ? null : seat('먼저 볼 영역');
-    hint.scope = weak && SECTION_ORDER[ui.pick.exam].includes(weak.value) ? weak : null;
+    // 아쉬웠던 영역을 알면 그것부터, 모르면 늘 짧게 쓰시는 분께만 첫 영역 하나를 골라 둔다
+    const has = part => (part && SECTION_ORDER[ui.pick.exam].includes(part.value) ? part : null);
+    const refused = ['먼저 볼 영역', '한 번에 볼 만큼'].some(slot => me.refused?.(slot)); // 한 번 전체로 물리셨으면 다른 까닭으로 다시 골라 두지 않는다
+    hint.scope = refused ? null : has(seat('먼저 볼 영역')) ?? has(seat('한 번에 볼 만큼'));
     ui.pick.scope = hint.scope?.value ?? 'all';
   }
 }
