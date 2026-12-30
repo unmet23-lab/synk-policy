@@ -2470,6 +2470,7 @@ main *,
     if (!el || !window.getSelection || !document.createRange) return;
     try {
       var selection = window.getSelection();
+      if (!selection || !selection.isCollapsed) return;
       var range = document.createRange();
       range.selectNodeContents(el);
       selection.removeAllRanges();
@@ -2493,7 +2494,7 @@ main *,
     }
   }
 
-  function clearAllCopyFeedback() {
+  function clearAllCopyFeedback(keepSelection) {
     state.copyEpoch += 1;
     for (var i = 0; i < state.activeFeedback.length; i += 1) {
       clearSingleFeedback(state.activeFeedback[i]);
@@ -2503,7 +2504,7 @@ main *,
     if (live) {
       live.textContent = '';
     }
-    if (window.getSelection) {
+    if (!keepSelection && window.getSelection) {
       try {
         var sel = window.getSelection();
         if (sel && sel.rangeCount > 0) {
@@ -2525,9 +2526,10 @@ main *,
   function announceLive(message) {
     var live = byId('copy-live');
     if (!live) return;
+    var epoch = state.copyEpoch;
     live.textContent = '';
     setTimeout(function () {
-      if (live) live.textContent = message;
+      if (state.copyEpoch === epoch) live.textContent = message;
     }, 20);
   }
 
@@ -2536,16 +2538,28 @@ main *,
     var payload = textEl.textContent || '';
     if (!payload) return;
 
-    removeEntryForButton(btn);
+    clearAllCopyFeedback(true);
     var epochAtClick = state.copyEpoch;
+    var focus = document.activeElement;
+    var settled = false;
     var entry = { btn: btn, helpEl: helpEl, timer: null };
     state.activeFeedback.push(entry);
 
+    // 늦게 끝난 요청이 새 예문의 선택과 안내를 덮지 않도록 한 번만 반영한다.
+    function finish() {
+      if (settled || state.copyEpoch !== epochAtClick) return false;
+      settled = true;
+      clearTimeout(entry.timer);
+      entry.timer = null;
+      return btn.isConnected && textEl.isConnected && textEl.textContent === payload &&
+        !textEl.closest('details:not([open])');
+    }
+
     function showFailure() {
-      if (state.copyEpoch !== epochAtClick) return;
+      if (!finish()) return;
       btn.textContent = state.ui.copy;
       btn.removeAttribute('data-copied');
-      selectElementText(textEl);
+      if (document.activeElement === focus) selectElementText(textEl);
       if (helpEl) {
         helpEl.textContent = state.ui.fail;
         helpEl.hidden = false;
@@ -2554,7 +2568,7 @@ main *,
     }
 
     function showSuccess() {
-      if (state.copyEpoch !== epochAtClick) return;
+      if (!finish()) return;
       if (helpEl) {
         helpEl.hidden = true;
         helpEl.textContent = '';
@@ -2572,9 +2586,14 @@ main *,
       }, 2200);
     }
 
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      navigator.clipboard.writeText(payload).then(showSuccess, showFailure);
-    } else {
+    entry.timer = setTimeout(showFailure, 2000);
+    try {
+      var clipboard = navigator.clipboard;
+      if (!clipboard || typeof clipboard.writeText !== 'function') return showFailure();
+      var request = clipboard.writeText(payload);
+      if (!request || typeof request.then !== 'function') return showFailure();
+      request.then(showSuccess, showFailure);
+    } catch (_) {
       showFailure();
     }
   }
