@@ -119,20 +119,48 @@ if (today) {
   today.textContent = today.dataset.today.replace('{날짜}', `${end.year}년\u00a0${end.month}월\u00a0${end.day}일`);
   today.hidden = false;
 }
-$$('[data-copy]').forEach((b) => {
-  const label = b.textContent;
-  let t = 0;
+// 결제 모듈이 늦어도 예문은 바로 복사할 수 있다. 영수증 단추는 여기서 다루지 않는다.
+let lastPrompt;
+$$('.prompt [data-copy]').forEach((b) => {
+  const pre = $('[data-prompt]', b.parentElement), label = b.textContent;
+  const reset = () => { b.textContent = label; b.removeAttribute('data-on'); };
+  let t;
   b.addEventListener('click', async () => {
-    const pre = $('[data-prompt]', b.parentElement);
-    let ok = true;
-    try { await navigator.clipboard.writeText(pre.textContent); } catch {
-      // 클립보드를 못 쓰는 창에서는 글을 골라 두어 바로 복사할 수 있게 한다
-      const sel = getSelection(); sel.removeAllRanges(); const range = document.createRange(); range.selectNodeContents(pre); sel.addRange(range);
-      try { ok = document.execCommand('copy'); } catch { ok = false; }
+    const text = pre?.textContent;
+    if (!text) return;
+    const attempt = {}, focus = document.activeElement;
+    // 앞서 고른 글은 바꿔도 된다. 복사를 기다리면서 새로 고른 글만 지킨다.
+    const before = window.getSelection?.();
+    const { anchorNode, anchorOffset, focusNode, focusOffset } = before || {};
+    lastPrompt = attempt;
+    clearTimeout(t);
+    reset();
+    let ok = false, timer, timedOut = false;
+    try {
+      const request = navigator.clipboard?.writeText?.(text);
+      if (typeof request?.then === 'function') ok = await Promise.race([
+        Promise.resolve(request).then(v => v !== false),
+        new Promise(resolve => { timer = setTimeout(() => { timedOut = true; resolve(false); }, 2000); }),
+      ]);
+    } catch { /* 직접 선택할 수 있게 한다. */ }
+    finally { clearTimeout(timer); }
+    if (lastPrompt !== attempt || !b.isConnected || b.closest('[hidden]') || pre.textContent !== text ||
+        document.documentElement.dataset.sheet === '1' || focus !== document.activeElement || document.hidden || !document.hasFocus()) return;
+    if (!ok) {
+      try {
+        const sel = getSelection();
+        if (!sel || sel.anchorNode !== anchorNode || sel.anchorOffset !== anchorOffset ||
+            sel.focusNode !== focusNode || sel.focusOffset !== focusOffset) return;
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        if (!timedOut && sel.rangeCount === 1 && sel.getRangeAt(0).toString() === text) ok = document.execCommand('copy') === true;
+      } catch { /* 원문과 직접 복사 안내를 남긴다. */ }
     }
     b.textContent = ok ? b.dataset.done : b.dataset.fail;
     b.toggleAttribute('data-on', ok);
-    clearTimeout(t); t = setTimeout(() => { b.textContent = label; b.removeAttribute('data-on'); }, 2200);
+    t = setTimeout(reset, 2200);
   });
 });
 

@@ -841,6 +841,7 @@ function boot() {
 
   /* --- 시트 열고 닫기 --- */
   let openedAt = 0;
+  let lastCopy;
   /** 주문 제출은 창을 연 뒤 0.6초가 지난 뒤에 받는다. */
   const justOpened = () => Date.now() - openedAt < 600;
   const protect = guardCheckoutOpening(document);
@@ -858,6 +859,7 @@ function boot() {
     // 결제 · 확인 중에는 닫지 않는다(영수증이나 확인 경고가 닫힌 시트 안에 묻히지 않게)
     if (html.dataset.sheet !== '1' || busy) return;
     protect(event?.detail ? event : null, true);
+    lastCopy = null;
     html.dataset.sheet = '0';
     sheet.inert = true;
     sheet.setAttribute('inert', '');
@@ -973,17 +975,48 @@ function boot() {
     if (!(out && out.kind === 'receipt-failed' && out.retryable)) scrubUrl(['token']);
     render(out, { resumed: true });
   }
+  // 영수증을 닫거나 새로 고르면 이전 요청으로 선택과 안내를 덮지 않는다.
   result.addEventListener('click', async (e) => {
     const copyBtn = e.target.closest('[data-copy]');
     if (copyBtn) {
-      const text = copyBtn.dataset.copy;
-      try { await navigator.clipboard.writeText(text); } catch {
-        const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-        document.body.append(t); t.select(); try { document.execCommand('copy'); } catch { /* 복사를 막은 창 */ } t.remove();
-      }
-      copyBtn.textContent = UI.copied; copyBtn.dataset.done = '1';
+      const code = copyBtn.closest('.rc-order')?.querySelector('code');
+      const text = code?.textContent;
+      if (!text || text !== copyBtn.dataset.copy) return;
+      const attempt = {}, focus = document.activeElement;
+      // 앞서 고른 글은 바꿔도 된다. 복사를 기다리면서 새로 고른 글만 지킨다.
+      const before = window.getSelection?.();
+      const { anchorNode, anchorOffset, focusNode, focusOffset } = before || {};
+      lastCopy = attempt;
       clearTimeout(copyBtn._t);
-      copyBtn._t = setTimeout(() => { copyBtn.textContent = copyBtn.dataset.label; copyBtn.dataset.done = '0'; }, 1600);
+      const reset = () => { copyBtn.textContent = copyBtn.dataset.label; copyBtn.dataset.done = '0'; };
+      reset();
+      let copied = false, timer, timedOut = false;
+      try {
+        const request = navigator.clipboard?.writeText?.(text);
+        if (typeof request?.then === 'function') copied = await Promise.race([
+          Promise.resolve(request).then(v => v !== false),
+          new Promise(resolve => { timer = setTimeout(() => { timedOut = true; resolve(false); }, 2000); }),
+        ]);
+      } catch { /* 이 창에서 복사를 허용하지 않는다. */ }
+      finally { clearTimeout(timer); }
+      if (lastCopy !== attempt || !copyBtn.isConnected || html.dataset.sheet !== '1' || code.textContent !== text) return;
+      if (!copied && focus === document.activeElement && !document.hidden && document.hasFocus()) {
+        // 보이는 값 하나만 고른다. 이전 방식까지 막히면 이대로 직접 복사할 수 있다.
+        try {
+          const selection = document.getSelection();
+          if (!selection || selection.anchorNode !== anchorNode || selection.anchorOffset !== anchorOffset ||
+              selection.focusNode !== focusNode || selection.focusOffset !== focusOffset) return;
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          if (!timedOut && selection.toString() === text) copied = document.execCommand('copy') === true;
+        } catch { /* 보이는 값은 그대로 둔다. */ }
+      }
+      if (copied) {
+        copyBtn.textContent = UI.copied; copyBtn.dataset.done = '1';
+        copyBtn._t = setTimeout(reset, 1600);
+      }
       return;
     }
     if (e.target.closest('[data-qa=back]')) backToForm();
