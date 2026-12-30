@@ -85,7 +85,7 @@
     const DAY = 1440, SEC = 6, FRAMES = 144;
     // phase: 0 멈춤, 1 재생을 기다림, 2 떠날 칸의 장을 기다림, 3 하루를 도는 중
     // home은 떠난 10분 칸, far는 거기서 앞으로 간 장의 수, held는 손님이 고른 칸
-    let phase = 0, turnNo = 0, here = false, toured = false, kicks = 0, held = null, home = 0, far = 0, shown = -1, wait = 0, want = '';
+    let phase = 0, turnNo = 0, here = false, toured = false, kicks = 0, held = null, home = 0, far = 0, shown = -1, said = '', wait = 0, want = '';
     const place = (i) => (i + 0.3) / FRAMES * SEC;      // 그 10분 칸의 장이 서 있는 시각
     const slotOf = (t) => Math.floor(t / SEC * FRAMES + 0.05) % FRAMES;      // 장의 시각은 백만분의 1초에서 잘려 온다
     const kind = () => (phone.matches ? 't' : 'w');
@@ -98,7 +98,7 @@
       clock.textContent = pick ? pick.dataset.c : hhmm(m);
       zone.hidden = !!pick && !/^\d\d:\d\d$/.test(pick.dataset.c);      // 「30분마다」 앞에는 「서울 시각」을 붙여 읽지 않는다
       if (name.textContent !== n) name.textContent = n;
-      if (slot !== shown || +bar.value !== slot) { shown = slot; bar.value = slot; bar.setAttribute('aria-valuetext', (document.documentElement.lang === 'en' ? String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0') + ', ' : Math.floor(m / 60) + '시 ' + Math.floor(m % 60) + '분, ') + n); }
+      if (slot !== shown || n !== said || +bar.value !== slot) { shown = slot; said = n; bar.value = slot; bar.setAttribute('aria-valuetext', (document.documentElement.lang === 'en' ? String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0') + ', ' : Math.floor(m / 60) + '시 ' + Math.floor(m % 60) + '분, ') + n); }
     };
     const closer = (k) => { stage.dataset.k = k; near.forEach((p) => p.classList.toggle('on', +p.dataset.k === k)); six.forEach((b) => b.setAttribute('aria-pressed', +b.dataset.k === k)); };
     const lit = (m) => six.forEach((b) => b.classList.toggle('lit', m !== null && Math.abs(+b.dataset.t - m) < 45));

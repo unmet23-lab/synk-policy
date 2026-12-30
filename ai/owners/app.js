@@ -64,7 +64,7 @@
 
   function syncTaskRequirementUI() {
     taskCustom.setAttribute('aria-required', taskSelect.value === 'direct' && !taskDirectAuto ? 'true' : 'false');
-    if (taskLabel) taskLabel.textContent = selectedOrder.length > 0 ? '실습 과제 (선택)' : '실습 과제 (배울 일을 고르지 않으면 필수)';
+    if (taskLabel) taskLabel.textContent = selectedOrder.length > 0 ? '해 볼 가게 일 (선택)' : '해 볼 가게 일 (배울 일을 고르지 않으면 필수)';
   }
 
   function syncTopicUI(isOpen) {
@@ -100,7 +100,7 @@
     if (topicPrimarySelect && topicPrimaryWrap) {
       var emptyOpt = topicPrimarySelect.options[0];
       if (emptyOpt && !emptyOpt.value) {
-        emptyOpt.textContent = (count >= 2 && !primaryKey) ? '가장 먼저 배울 일을 다시 골라 주세요' : '먼저 배울 일을 골라 주세요';
+        emptyOpt.textContent = (count >= 2 && !primaryKey) ? '먼저 배울 일을 다시 골라 주세요' : '먼저 배울 일을 골라 주세요';
         emptyOpt.disabled = count > 0;
         emptyOpt.hidden = count > 0;
       }
@@ -123,36 +123,36 @@
     if (topicsSummary) {
       if (!isOpen) {
         if (count === 0) {
-          topicsSummary.textContent = '아직 고른 일이 없습니다. 미리 골라 두시면 신청서가 열릴 때 그대로 담깁니다.';
+          topicsSummary.textContent = '아직 고른 일이 없습니다. 지금은 무엇을 배울지 미리 살펴보는 자리입니다.';
         } else if (count === 1) {
-          topicsSummary.textContent = '1개를 고르셨습니다. 가장 먼저 배울 일은 ' + endCopula(primaryName) + '. 신청서가 열리면 그대로 담깁니다.';
+          topicsSummary.textContent = '1개를 고르셨습니다. 먼저 배울 일은 ' + endCopula(primaryName) + '.';
         } else if (!primaryName) {
-          topicsSummary.textContent = count + '개를 고르셨습니다. 신청서가 열리면 가장 먼저 배울 일 하나를 다시 골라 주세요.';
+          topicsSummary.textContent = count + '개를 고르셨습니다. 신청서가 열리면 먼저 배울 일 하나를 다시 골라 주세요.';
         } else {
-          topicsSummary.textContent = count + '개를 고르셨습니다. 가장 먼저 배울 일은 ' + endCopula(primaryName) + '. 나머지 ' + restCount + '개와 함께 신청서에 담깁니다.';
+          topicsSummary.textContent = count + '개를 고르셨습니다. 먼저 배울 일은 ' + endCopula(primaryName) + '.';
         }
       } else {
         if (count === 0) {
           topicsSummary.textContent = '아직 고른 일이 없습니다. 목록이나 신청서에서 배우고 싶은 일을 골라 주세요.';
         } else if (count === 1) {
-          topicsSummary.textContent = '1개를 고르셨습니다. 가장 먼저 배울 일은 ' + endCopula(primaryName) + '. 신청서에 바로 담았습니다.';
+          topicsSummary.textContent = '1개를 고르셨습니다. 먼저 배울 일은 ' + endCopula(primaryName) + '. 신청서에 저절로 적혔습니다.';
         } else if (!primaryName) {
-          topicsSummary.textContent = count + '개를 고르셨습니다. 신청서에서 가장 먼저 배울 일 하나를 다시 골라 주세요.';
+          topicsSummary.textContent = count + '개를 고르셨습니다. 신청서에서 먼저 배울 일 하나를 다시 골라 주세요.';
         } else {
-          topicsSummary.textContent = count + '개를 고르셨습니다. 가장 먼저 배울 일은 ' + endCopula(primaryName) + '. 나머지 ' + restCount + '개도 신청서에 담았습니다.';
+          topicsSummary.textContent = count + '개를 고르셨습니다. 먼저 배울 일은 ' + endCopula(primaryName) + '. 나머지 ' + restCount + '개도 신청서에 저절로 적혔습니다.';
         }
       }
     }
 
     if (formTopicsStatus) {
       if (count === 0) {
-        formTopicsStatus.textContent = '아직 고른 일이 없습니다. 아래 실습 과제만 적어도 신청하실 수 있습니다.';
+        formTopicsStatus.textContent = '아직 고른 일이 없습니다. 아래에 배울 일만 적어도 신청할 수 있습니다.';
       } else if (count === 1) {
-        formTopicsStatus.textContent = '1개 고름. 가장 먼저 배울 일은 ' + endCopula(primaryName) + '.';
+        formTopicsStatus.textContent = '1개를 고르셨습니다. 먼저 배울 일은 ' + endCopula(primaryName) + '.';
       } else if (!primaryName) {
-        formTopicsStatus.textContent = count + '개 고름. 가장 먼저 배울 일 하나를 다시 골라 주세요.';
+        formTopicsStatus.textContent = count + '개를 고르셨습니다. 먼저 배울 일 하나를 다시 골라 주세요.';
       } else {
-        formTopicsStatus.textContent = count + '개 고름. 가장 먼저 배울 일은 ' + endCopula(primaryName) + '. 나머지 ' + restCount + '개는 희망 사항으로 함께 보냅니다.';
+        formTopicsStatus.textContent = count + '개를 고르셨습니다. 먼저 배울 일은 ' + endCopula(primaryName) + '. 나머지 ' + restCount + '개는 희망 사항으로 함께 보냅니다.';
       }
     }
 
@@ -523,7 +523,7 @@
     if (isSubmitting) {
       return;
     }
-    submitBtn.textContent = '맞춤 출강 신청 보내기';
+    submitBtn.textContent = '맞춤 수업 신청서 보내기';
     submitBtn.disabled = false;
   }
 
@@ -566,19 +566,19 @@
       form.hidden = true;
       gate.disabled = true;
       submitBtn.disabled = true;
-      openStatus.textContent = '한국 시간 2027년 2월 1일 0시부터 맞춤 출강을 신청할 수 있습니다.';
+      openStatus.textContent = '아직 신청 전이며 한국 시간 2027년 2월 1일 0시부터 신청받습니다.';
     } else {
       preopenBox.hidden = true;
       form.hidden = false;
       gate.disabled = false;
-      openStatus.textContent = '지금 신청을 받고 있습니다. 담당자 회신으로 확정됩니다.';
+      openStatus.textContent = '지금 신청을 받습니다. 담당자가 메일로 안내해 확정합니다.';
     }
 
     var applySection = form.closest('section[aria-labelledby]') || form.closest('section');
     if (applySection) {
       applySection.setAttribute('aria-labelledby', isOpen ? 'active-title' : 'form-title');
     }
-    if (customOpenNote) customOpenNote.textContent = isOpen ? '마감 없이 언제든 신청하실 수 있습니다.' : '2027년 2월 1일 0시부터 언제든 신청할 수 있습니다. 그 전에는 메일로 상의하실 수 있습니다.';
+    if (customOpenNote) customOpenNote.textContent = isOpen ? '마감 없이 언제든 신청할 수 있습니다.' : '아직 신청 전이며 2027년 2월 1일 0시에 열립니다. 지금은 메일로 먼저 상의합니다.';
     if (jumpApply) jumpApply.hidden = !isOpen;
     if (seeCustom) seeCustom.classList.toggle('btn-solid', !isOpen);
     syncFormUI(isOpen);
@@ -595,11 +595,11 @@
     }
     if (selected && selected !== 'direct') {
       if (customRaw.length > 0 && !customText) {
-        return { error: '공백만 입력할 수 없습니다. 반복할 일을 구체적으로 적어 주세요.', target: taskCustom };
+        return { error: '띄어쓰기만 적을 수 없습니다. 배울 일을 구체적으로 적어 주세요.', target: taskCustom };
       }
       if (customText) {
         if (customText.length > 80) {
-          return { error: '직접 입력 과제는 80자 이내로 적어 주세요.', target: taskCustom };
+          return { error: '직접 적는 일은 80자 이내로 줄여 주세요.', target: taskCustom };
         }
         return { value: selected + ' / ' + customText };
       }
@@ -608,24 +608,24 @@
 
     if (selected === 'direct') {
       if (customRaw.length > 0 && !customText) {
-        return { error: '공백만 입력할 수 없습니다. 반복할 일을 구체적으로 적어 주세요.', target: taskCustom };
+        return { error: '띄어쓰기만 적을 수 없습니다. 배울 일을 구체적으로 적어 주세요.', target: taskCustom };
       }
       if (!customText) {
-        return { error: '직접 입력란에 원하시는 실습 내용을 적어 주세요.', target: taskCustom };
+        return { error: '직접 입력 칸에 배우고 싶은 일을 적어 주세요.', target: taskCustom };
       }
       if (customText.length > 80) {
-        return { error: '직접 입력 과제는 80자 이내로 적어 주세요.', target: taskCustom };
+        return { error: '직접 적는 일은 80자 이내로 줄여 주세요.', target: taskCustom };
       }
       return { value: customText };
     }
 
     if (customRaw.length > 0 && !customText) {
-      return { error: '공백만 입력할 수 없습니다. 반복할 일을 구체적으로 적어 주세요.', target: taskCustom };
+      return { error: '띄어쓰기만 적을 수 없습니다. 배울 일을 구체적으로 적어 주세요.', target: taskCustom };
     }
 
     if (customText) {
       if (customText.length > 80) {
-        return { error: '직접 입력 과제는 80자 이내로 적어 주세요.', target: taskCustom };
+        return { error: '직접 적는 일은 80자 이내로 줄여 주세요.', target: taskCustom };
       }
       return { value: customText };
     }
@@ -634,7 +634,7 @@
       return { value: '' };
     }
 
-    return { error: '배우고 싶은 일이나 실습 과제를 하나 이상 고르거나, 원하시는 내용을 직접 적어 주세요.', target: taskSelect };
+    return { error: '배우고 싶은 일을 하나 이상 고르거나 직접 적어 주세요.', target: taskSelect };
   }
 
   if (pickCustom) pickCustom.addEventListener('click', openForm);
@@ -691,26 +691,26 @@
     var dayVal = dayInput.value.trim();
     if (!dayVal || !isValidYmd(dayVal)) {
       e.preventDefault();
-      showError('희망 수업일을 선택해 주세요.', dayInput);
+      showError('원하시는 수업 날짜를 골라 주세요.', dayInput);
       return;
     }
     if (dayVal <= today) {
       e.preventDefault();
-      showError('당일과 지난 날짜는 신청할 수 없습니다. 내일 이후 날짜를 선택해 주세요.', dayInput);
+      showError('오늘과 지난 날짜는 신청할 수 없습니다. 내일 이후 날짜를 골라 주세요.', dayInput);
       return;
     }
 
     var peopleRaw = peopleInput.value.trim();
     if (!/^[1-9]\d*$/.test(peopleRaw) || !peopleInput.checkValidity() || !Number.isSafeInteger(Number(peopleRaw))) {
       e.preventDefault();
-      showError('인원은 유효한 범위의 양의 정수로 입력해 주세요.', peopleInput);
+      showError('인원은 알맞은 숫자로 적어 주세요.', peopleInput);
       return;
     }
 
     var modeVal = modeSelect.value;
     if (modeVal !== 'online' && modeVal !== 'visit') {
       e.preventDefault();
-      showError('수업 방식을 선택해 주세요.', modeSelect);
+      showError('수업 방식을 골라 주세요.', modeSelect);
       return;
     }
 
@@ -719,7 +719,7 @@
       areaTrimmed = areaInput.value.trim();
       if (!areaTrimmed) {
         e.preventDefault();
-        showError('방문 출강은 찾아갈 지역을 시·군·구까지 적어 주세요.', areaInput);
+        showError('방문 수업은 찾아갈 곳을 시, 군, 구까지 적어 주세요.', areaInput);
         return;
       }
       areaInput.value = areaTrimmed;
@@ -727,7 +727,7 @@
 
     if (selectedOrder.length >= 2 && (!primaryKey || selectedOrder.indexOf(primaryKey) === -1)) {
       e.preventDefault();
-      showError('가장 먼저 배우고 싶은 한 가지를 다시 선택해 주세요.', topicPrimarySelect);
+      showError('먼저 배울 일 하나를 다시 골라 주세요.', topicPrimarySelect);
       return;
     }
 
@@ -771,7 +771,7 @@
     var emailTrimmed = emailInput.value.trim(); emailInput.value = emailTrimmed;
     if (!emailTrimmed || emailTrimmed.length > 254 || !emailInput.checkValidity() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
       e.preventDefault();
-      showError('이메일을 확인하세요.', emailInput);
+      showError('메일 주소를 바르게 적어 주세요.', emailInput);
       return;
     }
     emailInput.value = emailTrimmed;
