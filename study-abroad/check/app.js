@@ -7,11 +7,11 @@ import {
   windowText, lineLabel, missingNames, conditionTexts, livingLine, localText, gapSentence, programNotes,
   currencyPatch, proofText, hiddenText, scholarshipPendingText, dataNoteText, conditionsLine, glossaryText,
   hasConditionalScholarship, hasNextPublishedSchedule
-} from './core.mjs?v=400146093605';
+} from './core.mjs?v=c2d87d790527';
 import {
   LANGS, LANG_NAMES, HTML_LANG, CURRENCIES, t, pickData, dataLang, formatWon, formatWonShort, formatGap, regionName, hashLang
-} from './i18n.mjs?v=0b28ac560c84';
-import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=f3239c893d9f';
+} from './i18n.mjs?v=fce2405f0290';
+import { buildShareCardModel, saveShareCard } from './share-card.mjs?v=b8e37ed79d0a';
 
 const root = document.getElementById('app');
 const store = createStore(() => window.sessionStorage);
