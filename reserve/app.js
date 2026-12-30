@@ -156,9 +156,10 @@
     return q === '0' ? false : q === '1' ? true : Boolean(C.GUIDE && C.GUIDE.on);
   }
 
-  /** ig-* 링크로 온 몽골어 손님에게만 사전예약 첫 쪽 머리말에 이름 카드 칸을 낸다. */
+  /** ig-* 링크나 p-lab-tiktok 링크로 온 몽골어 손님에게만 사전예약 첫 쪽 머리말에 이름 카드 칸을 낸다. */
   function showNameCardPanel(lang, from, page) {
-    return page === 'main' && lang === 'mn' && typeof from === 'string' && from.startsWith('ig-');
+    return page === 'main' && lang === 'mn' && typeof from === 'string' &&
+      (from.startsWith('ig-') || from === 'p-lab-tiktok');
   }
 
   /** 그 밖의 몽골어 손님(이름 카드에서 온 경우 제외)에게는 기존 띠를 낸다. 칸과 띠는 동시에 서지 않는다. */
@@ -315,8 +316,11 @@
         }
       } else {
         const hasState = typeof state === 'object' && state !== null;
-        const panelOn = hasState && showNameCardPanel(state.lang, state.from, PAGE);
-        const ribbonOn = hasState && showNameCardRibbon(state.lang, state.from, PAGE);
+        // 같은 탭에 남은 값은 집계에만 쓰고 이 칸은 지금 주소로 고른다.
+        const origin = hasState && state.from;
+        const from = origin === 'p-lab-tiktok' && params.get('from') !== origin ? 'direct' : origin;
+        const panelOn = hasState && showNameCardPanel(state.lang, from, PAGE);
+        const ribbonOn = hasState && showNameCardRibbon(state.lang, from, PAGE);
         if (panel) {
           panel.hidden = !panelOn;
           if (panelOn) nameCardTracker.warm();
