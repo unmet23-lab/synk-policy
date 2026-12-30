@@ -35,7 +35,7 @@
   };
   const here = () => { try { return `${root.location.origin}${root.location.pathname}`; } catch { return ''; } };
   // 등록한 주소(synk.im의 도구 페이지)에서만 연다. 미리보기·다른 주소에서는 단추를 숨긴다.
-  const available = () => CONFIG.redirects.includes(here()) && !!root.crypto?.subtle && !!root.sessionStorage;
+  const available = () => { try { return CONFIG.redirects.includes(here()) && !!root.crypto?.subtle && !!root.sessionStorage; } catch { return false; } }; // 저장을 막은 브라우저는 저장소를 읽는 것만으로 멈춘다
   const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
   async function begin() {

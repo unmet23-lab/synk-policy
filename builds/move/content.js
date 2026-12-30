@@ -421,7 +421,7 @@
       title: '새 컴퓨터로 이사,<br><span class="hl">내 PC에 맞는 목록으로</span>',
       lead: '어떻게 옮기는지, 이 컴퓨터로 무슨 일을 하는지, 옛 컴퓨터를 어떻게 할지만 고르면 「절대 두고 가면 안 되는 것」부터 끝났는지 확인하는 법까지 내 PC에 맞춘 이사 목록을 만들어 드려요. AI에 이사를 맡길 때 그대로 붙여 넣을 프롬프트도 함께 드려요. Windows에서 Windows로 옮기는 경우가 기준이에요.',
       meta: ['약 1분', '질문 3개', 'Windows → Windows', '로그인 없음'],
-      privacy: '고른 답만 이 기기에 저장돼요. 내 컴퓨터의 파일은 읽지 않아요.',
+      privacy: '고른 답만 기기에 저장되고, 로그인하면 맞춤 카드에도 남아요. 내 컴퓨터의 파일은 읽지 않아요.',
       start: '내 이사 목록 만들기',
     },
     steps, SOURCES, TIPS, COMPONENTS, ITEMS, onedrive, story,

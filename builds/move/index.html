@@ -85,13 +85,15 @@ dl.facts dd{margin:0;font-size:15.5px;line-height:1.55;color:var(--ink)}
   <div id="live" class="sr" aria-live="polite"></div>
 </div>
 <noscript><p style="max-width:680px;margin:40px auto;padding:0 20px;font-size:17px">이사 목록은 브라우저에서 만들어요. 자바스크립트를 켜 주세요.</p></noscript>
+<script defer src="/assets/me/me.js"></script>
 <script src="atlas-engine.js"></script>
-<script src="content.js?v=20261209"></script>
+<script src="content.js?v=13a580b2"></script>
 <script src="rules.js?v=20261209"></script>
 <script src="view.js?v=20261209"></script>
 <script src="account.js"></script>
-<script src="wizard.js?v=20261209"></script>
+<script src="wizard.js?v=4c839ca6"></script>
 <script>
+document.addEventListener('DOMContentLoaded', () => {
 SynkWizard.start({
   root: document.getElementById('app'),
   tool: {
@@ -104,6 +106,7 @@ SynkWizard.start({
       { id: 'deep', pace: 'deep', minutes: 8 }
     ]
   }
+});
 });
 </script>
 </body>
