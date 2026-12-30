@@ -1,3 +1,44 @@
+// 출강 문의에 쓰는 주소만 복사한다. 복사가 막히거나 스크립트를 못 읽어도 주소를 직접 선택할 수 있다.
+(() => {
+  const button = document.getElementById('copyBtn'), field = document.getElementById('mailAddress');
+  if (!button || !field) return;
+  const en = document.documentElement.lang.startsWith('en'), idle = button.textContent;
+  let reset, busy = false;
+  // 이미 고른 주소 위를 다시 눌러도 Chrome이 선택을 한 글자로 줄이지 않게 한다.
+  field.addEventListener('mousedown', e => {
+    if (e.button === 0 && field.selectionStart === 0 && field.selectionEnd === field.value.length) e.preventDefault();
+  });
+  field.addEventListener('click', () => { field.focus({ preventScroll: true }); field.select(); });
+  button.addEventListener('click', async () => {
+    // Safari에서는 단추를 눌러도 문의 구역에 초점이 남을 수 있다.
+    button.focus({ preventScroll: true });
+    if (busy) return;
+    busy = true;
+    clearTimeout(reset);
+    let ok = false, timeout;
+    try {
+      await Promise.race([navigator.clipboard.writeText(field.value),
+        new Promise((_, reject) => { timeout = setTimeout(reject, 1200); })]);
+      ok = true;
+    } catch {
+      field.hidden = false;
+      // 다른 칸으로 옮겨 간 손님의 선택이나 초점을 빼앗지 않는다.
+      if (document.activeElement === button) {
+        field.focus({ preventScroll: true });
+        field.select();
+        try { ok = document.execCommand('copy'); } catch { /* 직접 선택을 유지한다. */ }
+        if (ok) button.focus({ preventScroll: true });
+        else field.scrollIntoView({ block: 'nearest' });
+      }
+    } finally { clearTimeout(timeout); busy = false; }
+    if (ok && document.activeElement !== field) field.hidden = true;
+    button.textContent = ok ? (en ? 'Copied' : '복사했습니다') : (en ? 'Copy manually' : '직접 복사');
+    reset = setTimeout(() => { button.textContent = idle; }, ok ? 2200 : 3200);
+  });
+  field.hidden = true;
+  button.hidden = false;
+})();
+
 // /ai/, /en/ai/ 전용: 강의실의 슬라이드, 사무실의 하루, 여섯 역할, 긴 책상
 // 멈춤 단추와 전체 보기 창은 홈과 같은 home-daynight.js가 맡고, 여기서는 그 상태(html의 stopped, watching)를 따른다
 (() => {

@@ -84,25 +84,6 @@ if (clr) clr.addEventListener('click', () => {
   if (mbtn) mbtn.focus({ preventScroll: true }); else if (askEl) askEl.focus({ preventScroll: true });
 });
 
-const copy = $('#copyBtn');
-if (copy) {
-  const idle = copy.textContent;
-  let t = 0;
-  copy.addEventListener('click', async () => {
-    let ok = false;
-    try { await Promise.race([navigator.clipboard.writeText(MAIL), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 1200))]); ok = true; } catch {
-      const ta = document.createElement('textarea');
-      ta.value = MAIL; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.append(ta); ta.select();
-      try { ok = document.execCommand('copy'); } catch { /* fallback */ }
-      ta.remove();
-    }
-    copy.textContent = ok ? 'Copied' : 'Copy manually: ' + MAIL;
-    clearTimeout(t);
-    t = setTimeout(() => { copy.textContent = idle; }, ok ? 2200 : 3200);
-  });
-}
-
 const sec = $('#curriculum');
 if (!sec) return;
 const tabs = $$('[role=tab]', sec), rows = $$('.cur-row', sec), stage = $('#curStage', sec), panel = $('#curPanel', sec);

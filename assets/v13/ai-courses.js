@@ -79,26 +79,6 @@ if (clr) clr.addEventListener('click', () => {
   if (mbtn) mbtn.focus({ preventScroll: true }); else if (askEl) askEl.focus({ preventScroll: true });
 });
 
-// 메일 주소 복사
-const copy = $('#copyBtn');
-if (copy) {
-  const idle = copy.textContent;
-  let t = 0;
-  copy.addEventListener('click', async () => {
-    let ok = false;
-    try { await Promise.race([navigator.clipboard.writeText(MAIL), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 1200))]); ok = true; } catch {
-      const ta = document.createElement('textarea');
-      ta.value = MAIL; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.append(ta); ta.select();
-      try { ok = document.execCommand('copy'); } catch { /* 직접 복사 안내 */ }
-      ta.remove();
-    }
-    copy.textContent = ok ? '복사했습니다' : '직접 복사: ' + MAIL;
-    clearTimeout(t);
-    t = setTimeout(() => { copy.textContent = idle; }, ok ? 2200 : 3200);
-  });
-}
-
 // 60초 진단 이어받기(diag-handoff.js)가 부르는 훅: 탭과 과정 고르기, 문의 메일 끝의 진단 조건 한 줄, 과정 문의로 바로 가기
 const cur = { selectCourse: null };
 window.__synkAi = {

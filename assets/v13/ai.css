@@ -314,6 +314,9 @@ video.on{opacity:1}
 .how .line:focus-visible,.how .line:focus-visible b{font-weight:800}
 @media (hover:hover){.how .line:hover,.how .line:hover b,button.line#copyBtn:hover{font-weight:800}}
 #copyBtn::after{content:none}
+#copyBtn[hidden],#mailAddress[hidden]{display:none}
+#mailAddress{display:block;box-sizing:border-box;width:calc(100% - 2 * var(--pad));max-width:24em;margin:0 0 16px;padding:10px 12px;min-height:48px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:clamp(18px,2vw,26px);line-height:1.3;cursor:text;user-select:all}
+@media(max-width:560px),(orientation:portrait){#mailAddress{margin-inline:var(--pad)}}
 .ask .fold{border-top:1px solid}
 .ask .fold .sf{--sf-ink:#fff;--sf-text:#fff;--sf-mute:#fff;--sf-strong:#fff}
 .ask .fold>summary.line{height:min(6.2vw,11vh);height:min(6.2vw,11svh)}
