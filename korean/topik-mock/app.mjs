@@ -7,18 +7,18 @@
 import {
   itemsOf, pagesOf, newSession, currentSection, remainingMs, startClock, pauseClock, submitSection, closedKey, advance, skipBreak,
   choose, setWriting, reveal, unanswered, nextUnanswered, isAnswered, setFocus, scoreSection, scoredSections, resultLeadKeys, weakness, missedTraps, wrongNotes,
-  writingSelfScore, setSelfScore, levelPoints, broadcastPlan, broadcastReady, broadcastStep, notePos, roomTick, recordBook, createSeat, shortcut,
+  writingSelfScore, setSelfScore, levelPoints, broadcastPlan, broadcastReady, broadcastStep, notePos, roomTick, recordBook, createSeat, createBack, shortcut,
   underlineParts, mmss, serialize, restore, WARN_MS, SECTION_ORDER, STORAGE_KEY,
-} from './exam.mjs?v=47ae5fcf17c8';
+} from './exam.mjs?v=905ad329eb23';
 import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs?v=4626de9be5f6';
 import { chartTree, renderTree } from './chart.mjs?v=b5b682f928ea';
 import { manuscript, marks, sheetRows, checkMockWriting, COLS } from './writing.mjs?v=f66d475fe1cf';
 import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=49ad8b35dbf4';
-import { createAgain } from './again.mjs?v=43d8e834f871';
+import { createAgain } from './again.mjs?v=a7eaa8de15ee';
 import {
   FULL_MOCK_STATE_V, EMBED_EXAM, isEmbed, headNames, createLink, paperOf, copyBrief, planCopy, freshRun, withResult, withScore, rowOf, leftMs,
   areaCounts, nextStep, nextAreas, AREAS, fitInsert, capOf, capWriting, hasProgress, readRunCopy, isRun, isRow, START_HOW, BLANK_CAP,
-} from './embed.mjs?v=3f7a79fb788a';
+} from './embed.mjs?v=8730f65f0ccc';
 
 const EXAM_FILES = { 'topik-i': 'data/topik-i-m01.json', 'topik-ii': 'data/topik-ii-m01.json' };
 const EXAM_NAMES = { 'topik-i': 'TOPIK I', 'topik-ii': 'TOPIK II' };
@@ -51,6 +51,8 @@ const ui = {
   gapMark: 0, needTap: false, speaking: null, playFailed: null, scrollTo: null, focusItem: false, bigSheet: false,
   ephemeral: false, back: null,
   mends: new Map(), mendOpen: null, // 쓴 글 스스로 고치기: 문항마다의 고치는 화면(찾은 것이 없으면 null)과 스스로 매기기에서 펼친 문항. 이 창에서만 기억한다
+  aside: null, // 틀린 문제를 연습하는 동안 결과(back)와 함께 치워 둔 고치는 화면들
+  anew: false, // 첫 화면에서 풀 영역을 새로 고르셨다. 풀던 것이 있어도 단추는 새로 시작이다(누르면 이어 풀지 묻는다)
 };
 // 앱 안 모드의 상태: 부모와의 말길, 열쇠 머리, 시험지 준비, 지금 연 길(copy · new · view)과 회 번호, 지난 회 줄, 결과의 단추를 정하는 값.
 const embed = EMBED ? {
@@ -149,7 +151,11 @@ const makeSeat = names => createSeat({
 let book = recordBook(storage);
 let seat = makeSeat();
 // 첫 화면은 그릴 때 본 기록만 지운다. 지울지 묻는 동안에는 새로 그리지 않아서, 그사이 다른 창에서 적은 답이 있으면 지우지 않고 다시 고르게 한다.
-function refreshEntry() { if (ui.view === 'entry' && !busy && !ui.dialog) render(); }
+function refreshEntry() {
+  if (ui.view !== 'entry' || busy || ui.dialog) return;
+  if (kept('open') && !holds(ui.pick.exam, 'open')) suggest(); // 다른 창에서 풀기 시작한 시험이 있으면 그것을 편다. 직접 고르신 시험은 바꾸지 않는다
+  render();
+}
 window.addEventListener('storage', () => { seat.heard(); refreshEntry(); });
 
 let saveTimer = 0, refused = false, lastSave = null;
@@ -206,25 +212,24 @@ async function loadForm(exam) {
     if (!res.ok) throw new Error(String(res.status));
     const form = await res.json();
     if (form.schema !== 'topik-mock-1' || form.exam !== exam || !Array.isArray(form.items)) throw new Error('시험지 꼴');
-    ui.forms[exam] = form;
-    return form;
+    return ui.forms[exam] ??= form; // 여는 중에 물러났다가 다시 누르면 두 번 받는다. 먼저 닿은 한 벌만 쓴다
   } finally { window.clearTimeout(timer); }
 }
 
 // ── 시작 · 이어 풀기 · 넘겨받기 ──
 // 시험을 열고 넘겨받고 지우는 일은 한 번에 하나만 한다(끝나기 전에 또 누른 것은 받지 않는다).
-let busy = false;
+let busy = null; // 하고 있는 일. 여는 중에 뒤로 가시면 놓아주고, 그 일은 제가 아직 주인일 때만 화면을 바꾼다
 const alone = job => async (...args) => {
   if (busy) return;
-  busy = true;
-  try { await job(...args); } finally { busy = false; }
+  const mine = busy = {};
+  try { await job(...args); } finally { if (busy === mine) busy = null; }
 };
 
 // 새 시험이나 저장본을 열 때와 첫 화면으로 갈 때: 이 창에 남은 소리 · 확인 창 · 답안지 · 지난 알림을 치운다.
 function resetRoom() {
   silence();
   Object.assign(ui, {
-    paused: false, ephemeral: false, back: null, dialog: null, sheetOpen: false, needTap: false, playFailed: null, warnSaid: null, mends: new Map(), mendOpen: null,
+    paused: false, ephemeral: false, back: null, dialog: null, sheetOpen: false, needTap: false, playFailed: null, warnSaid: null, mends: new Map(), mendOpen: null, aside: null, anew: false,
     notice: ui.notice === 'blocked' ? 'blocked' : null,
   });
 }
@@ -270,10 +275,13 @@ const begin = alone(async ({ resume = false, only = null, mode = 'real' } = {}) 
   const back = only ? ui.state : null;
   ui.view = 'loading'; ui.dialog = null;
   render();
-  let form;
-  try { form = await loadForm(exam); } catch { ui.loadError = true; toEntry(); return; }
-  ui.loadError = false;
-  if (!(await seat.take(exam))) { toEntry('otherTab'); return; }
+  const mine = busy, form = await loadForm(exam).catch(() => ui.forms[exam] ?? null); // 다시 누른 쪽이 실패해도 먼저 누른 쪽이 받아 둔 것이 있으면 그것으로 연다
+  if (busy !== mine) return;
+  ui.loadError = !form;
+  if (!form) { toEntry(); return; }
+  const mySeat = await seat.take(exam);
+  if (busy !== mine) return;
+  if (!mySeat) { toEntry('otherTab'); return; }
   ui.form = form; ui.plan = broadcastPlan(form);
   if (resume) { openSaved(mode); return; }
   // 새로 시작하면 같은 방식의 옛 기록만 지운다. 화면이 보여 준 기록과 달라졌으면 지우지 않고 첫 화면에서 다시 고르게 한다.
@@ -283,8 +291,9 @@ const begin = alone(async ({ resume = false, only = null, mode = 'real' } = {}) 
     const sections = [...new Set(form.items.filter(item => only.includes(item.id)).map(item => item.section))];
     state = { ...state, order: SECTION_ORDER[exam].filter(id => sections.includes(id)) };
   }
+  const aside = only ? ui.mends : null;
   resetRoom();
-  Object.assign(ui, { state, back, ephemeral: Boolean(only), view: 'exam' });
+  Object.assign(ui, { state, back, aside, ephemeral: Boolean(only), view: 'exam' });
   saveNow();
   window.scrollTo({ top: 0 });
   render();
@@ -646,6 +655,22 @@ function keepRowVisible() {
 
 const pageOf = (section, number) => pagesOf(itemsOf(ui.form, section)).find(page => page.items.some(item => item.number === number));
 
+// ── 뒤로 단추 ──
+// 펼친 것부터 닫고, 그다음은 한 화면씩 물러난다. 시험을 풀다 눌러도 답을 적어 두고 첫 화면에 서서 「이어 풀기」를 가장 큰 단추로 보인다.
+const depth = () => Number(ui.view !== 'entry') + (ui.paused ? 0 : Number(ui.view === 'self' || Boolean(ui.back)) + Number(Boolean(ui.mendOpen || practiceMend()))) + Number(Boolean(ui.dialog)) + Number(ui.sheetOpen);
+function stepBack() {
+  if (ui.dialog) closeDialog();
+  else if (ui.sheetOpen) closeSheet();
+  else if (ui.view === 'loading') { busy = null; toEntry(); }
+  else if (ui.paused) goHome();
+  else if (ui.mendOpen) closeMend();
+  else if (practiceMend()) backToWriting(practiceMend());
+  else if (ui.view === 'self') closeSelf();
+  else if (ui.back) backToResult();
+  else goHome();
+}
+const settleBack = EMBED ? null : createBack(window, { depth, step: stepBack }); // 앱 안 모드의 방문 기록은 부모 앱의 것이다
+
 // ── 그리기 ──
 function render() {
   const root = document.getElementById('app');
@@ -677,6 +702,7 @@ function render() {
     if (sheet && !sheet.contains(document.activeElement)) sheet.querySelector('button')?.focus({ preventScroll: true });
   }
   clearSayOnNewScreen();
+  settleBack?.();
   if (ui.view === 'exam' && ui.state?.stage === 'section' && ui.state.mode === 'real') paintClock();
   keepRowVisible();
   if (!FIELD_SIZING) for (const box of root.querySelectorAll('.wbox')) fitBox(box);
@@ -754,11 +780,14 @@ function topBar() {
 // ── 다른 SYNK 앱에서 알려 주신 것 ──
 // 볼 시험이나 먼저 볼 영역 하나를 골라만 두고, 까닭과 되돌리기를 그 곁에 둔다. 직접 누르신 것은 바꾸지 않고, 풀던 기록이 있으면 그것이 먼저라 건드리지 않는다.
 const hint = { exam: null, scope: null }, mine = { exam: false, scope: false };
-const unstarted = () => !EXAMS.some(exam => ['real', 'practice'].some(mode => book.peek(exam, mode) === 'open'));
+/** 이 기기의 기록이 그런 시험. 둘 다면 TOPIK II다 */
+const kept = kind => ['topik-ii', 'topik-i'].find(exam => holds(exam, kind));
+const holds = (exam, kind) => ['real', 'practice'].some(mode => book.peek(exam, mode) === kind);
+const unstarted = () => !kept('open');
 function suggest() {
+  const seat = slot => (me && unstarted() ? me.seat(slot) : null);
+  if (!mine.exam) { hint.exam = seat('볼 시험'); ui.pick.exam = kept('open') ?? (hint.exam ? 'topik-i' : kept('result') ?? 'topik-ii'); } // 풀던 시험을 먼저 편다
   if (!me) return;
-  const seat = slot => (unstarted() ? me.seat(slot) : null);
-  if (!mine.exam) { hint.exam = seat('볼 시험'); ui.pick.exam = hint.exam ? 'topik-i' : 'topik-ii'; }
   if (!mine.scope) {
     // 아쉬웠던 영역을 알면 그것부터, 모르면 늘 짧게 쓰시는 분께만 첫 영역 하나를 골라 둔다
     const has = part => (part && SECTION_ORDER[ui.pick.exam].includes(part.value) ? part : null);
@@ -807,8 +836,10 @@ function entryView() {
   const exam = ui.pick.exam;
   const sections = SECTION_ORDER[exam];
   if (ui.pick.scope !== 'all' && !sections.includes(ui.pick.scope)) { ui.pick.scope = 'all'; hint.scope = null; }
-  const pickExam = value => { hint.exam = null; mine.exam = true; ui.pick.exam = value; ui.loadError = false; render(); };
-  const pickScope = value => { hint.scope = null; mine.scope = true; mine.exam ||= !hint.exam; ui.pick.scope = value; render(); }; // 영역까지 고르셨으면 펴 두신 시험도 고르신 것이다. 골라 둔 시험은 까닭과 되돌리기를 남긴다
+  const lead = !going(exam, 'real') && going(exam, 'practice') ? 'practice' : 'real'; // 크고 검게 둘 단추. 풀던 것이 연습뿐이면 연습이다
+  const saved = ['real', 'practice'].map(mode => savedView(exam, mode)).filter(Boolean);
+  const pickExam = value => { hint.exam = null; mine.exam = true; ui.pick.exam = value; ui.loadError = ui.anew = false; render(); };
+  const pickScope = value => { hint.scope = null; mine.scope = true; mine.exam ||= !hint.exam; ui.pick.scope = value; ui.anew = true; render(); }; // 영역까지 고르셨으면 펴 두신 시험도 고르신 것이다. 골라 둔 시험은 까닭과 되돌리기를 남긴다
   return h('main', { class: 'entry' },
     h('section', { class: 'hero' }, topBar(),
       h('div', { class: 'hero-in' },
@@ -817,7 +848,6 @@ function entryView() {
     h('div', { class: 'body' },
       noticeView(),
       ui.loadError ? h('div', { class: 'notice', role: 'alert' }, h('p', {}, T('notice.loadFail'))) : null,
-      savedView(exam, 'real'), savedView(exam, 'practice'),
       // 두 시험은 홈페이지의 두 문처럼 이름을 크게 둔다. 단추 이름은 시험 이름 그대로, 설명은 따로 읽힌다.
       h('div', { class: 'doors', role: 'group', 'aria-label': T('entry.exam') }, EXAMS.map(value => h('button', {
         type: 'button', class: value === exam ? 'door on' : 'door', 'aria-pressed': String(value === exam), 'aria-label': EXAM_NAMES[value], 'aria-describedby': `about-${value}`,
@@ -827,38 +857,43 @@ function entryView() {
       h('span', { class: 'about', id: `about-${value}` }, T(value === 'topik-i' ? 'entry.aboutI' : 'entry.aboutII'))))),
       hintView('exam'),
       h('div', { class: 'grid' },
-        h('div', {},
+        h('div', { class: 'format' },
           h('p', { class: 'label' }, T('entry.structure')),
           h('ul', { class: 'plan' }, PLAN_ROWS[exam].map(([id, period, items, minutes]) => h('li', { class: ui.pick.scope === 'all' || ui.pick.scope === id ? null : 'off' },
             h('span', { class: 'per' }, T('entry.period', { n: period })),
             h('span', { class: 'sec' }, T(`section.${id}`)),
             h('span', {}, T('entry.items', { n: items })),
             h('span', {}, T('entry.minutes', { n: minutes })))))),
-        h('div', {},
-          h('div', { class: 'scope-row' },
-            h('span', {}, T('entry.scope')),
-            picker(T('entry.scope'), [{ value: 'all', label: T('scope.all') }, ...sections.map(id => ({ value: id, label: T(`section.${id}`) }))], ui.pick.scope, pickScope, { compact: true }),
-            hintView('scope')),
-          h('div', { class: 'starts' },
-            h('div', { class: 'mode' },
-              h('button', { type: 'button', class: 'go', 'data-key': 'start', onclick: () => startNew('real') }, T('entry.startReal')),
-              h('p', {}, T('entry.modeReal'))),
-            h('div', { class: 'mode' },
-              h('button', { type: 'button', class: 'second', 'data-key': 'start-practice', onclick: () => startNew('practice') }, T('entry.practiceBtn')),
-              h('p', {}, T('entry.modePractice')))),
-          book.peek(exam, 'real') === 'result' ? h('button', { type: 'button', class: 'plain last', 'data-key': 'last', onclick: () => begin({ resume: true }) }, T('entry.lastResult')) : null)),
+        h('div', { class: 'scope-row' },
+          h('span', {}, T('entry.scope')),
+          picker(T('entry.scope'), [{ value: 'all', label: T('scope.all') }, ...sections.map(id => ({ value: id, label: T(`section.${id}`) }))], ui.pick.scope, pickScope, { compact: true }),
+          hintView('scope')),
+        h('div', { class: `modes ${lead}` }, h('p', { id: 'mode-real' }, T('entry.modeReal')), h('p', { id: 'mode-practice' }, T('entry.modePractice'))),
+        // 좁은 화면에서는 이 줄이 화면 바닥에 늘 서 있어, 어느 휴대폰에서나 첫눈에 시작할 수 있다(app.css의 .starts)
+        h('div', { class: `starts ${lead}` }, startButton(exam, 'real', lead), startButton(exam, 'practice', lead)),
+        // 풀던 기록은 넓은 창에서 단추 아래에 선다. 기록이 몇 줄이든 단추를 창 밖으로 밀지 않는다. 좁은 화면에서는 시험 이름 위에 선다
+        saved.length ? h('div', { class: 'saved' }, saved) : null,
+        book.peek(exam, 'real') === 'result' ? h('button', { type: 'button', class: 'plain last', 'data-key': 'last', onclick: () => begin({ resume: true }) }, T('entry.lastResult')) : null),
       h('div', { class: 'foot' }, h('p', { class: 'fine' }, T('app.notOfficial')), sharingView())));
 }
 
-// 이 기기에 풀던 기록이 있으면 실전과 연습을 따로 보이고 따로 지운다.
+const going = (exam, mode) => book.peek(exam, mode) === 'open' && !ui.anew;
+/** 실전과 연습의 단추. 풀던 것이 있으면 시작이 아니라 이어 풀기다. lead는 크고 검게 둘 쪽이다 */
+function startButton(exam, mode, lead) {
+  const real = mode === 'real', open = going(exam, mode);
+  return h('button', {
+    type: 'button', class: mode === lead ? 'go' : 'second', 'aria-describedby': `mode-${mode}`,
+    'data-key': open ? (real ? 'resume' : 'resume-practice') : real ? 'start' : 'start-practice',
+    onclick: () => (open ? begin({ resume: true, mode }) : startNew(mode)),
+  }, T(open ? (real ? 'entry.resume' : 'entry.resumePractice') : real ? 'entry.startReal' : 'entry.practiceBtn'));
+}
+
+// 이 기기에 풀던 기록이 있으면 실전과 연습을 따로 알리고 따로 지운다. 이어 푸는 단추는 시작 단추의 자리에 있다(startButton).
 function savedView(exam, mode) {
   if (book.peek(exam, mode) !== 'open') return null;
-  const real = mode === 'real';
   return h('div', { class: 'resume' },
-    h('p', {}, T(real ? 'entry.resumeNote' : 'entry.resumePracticeNote', { exam: EXAM_NAMES[exam] })),
-    h('div', { class: 'resume-do' },
-      h('button', { type: 'button', class: 'go small', 'data-key': real ? 'resume' : 'resume-practice', onclick: () => begin({ resume: true, mode }) }, T(real ? 'entry.resume' : 'entry.resumePractice')),
-      h('button', { type: 'button', class: 'plain', 'data-key': `discard-${mode}`, onclick: () => askRestart(mode, () => discard(mode)) }, T('entry.discard'))));
+    h('p', {}, T(mode === 'real' ? 'entry.resumeNote' : 'entry.resumePracticeNote', { exam: EXAM_NAMES[exam] })),
+    h('button', { type: 'button', class: 'plain', 'data-key': `discard-${mode}`, onclick: () => askRestart(mode, () => discard(mode)) }, T('entry.discard')));
 }
 
 function pausedView() {
@@ -877,7 +912,7 @@ function stripView(title) {
 function guideView() {
   const s = ui.state, exam = s.exam;
   return h('div', { class: 'shell' }, stripView(T('guide.title')),
-    h('main', { class: 'center' }, h('article', { class: 'card' },
+    h('main', { class: 'center' }, h('article', { class: 'card brief' },
       noticeView(),
       h('h1', { class: 'title' }, T('guide.title')),
       h('h2', { class: 'label' }, T('guide.order')),
@@ -893,8 +928,9 @@ function guideView() {
         s.order.includes('writing') ? h('li', {}, T('guide.differCells')) : null,
         h('li', {}, T(EMBED ? 'guide.localApp' : 'guide.local'))),
       h('p', { class: 'fine' }, T('app.notOfficial')),
-      h('button', { type: 'button', class: 'go', 'data-key': 'guide-go', onclick: () => update(advance(ui.state)) }, T('guide.begin')),
-      restartTop())));
+      h('div', { class: 'stand' },
+        h('button', { type: 'button', class: 'go', 'data-key': 'guide-go', onclick: () => update(advance(ui.state)) }, T('guide.begin')),
+        restartTop()))));
 }
 
 function readyView() {
@@ -1385,7 +1421,7 @@ function repaintWriting(item) {
 // 모범 답을 보기 전에 내 글의 확실한 실수를 스스로 찾아 고친다(mend.mjs, 설계 4절). 찾는 셈과 낱말집이 커서 첫 화면에 싣지 않고
 // 연습에서 글을 쓰기 시작할 때와 스스로 매기기를 열 때 받는다. 실전을 치르는 동안에는 받지 않는다. 못 받으면 고치기 없이 전처럼 모범 답으로 간다.
 // 한 번 못 받은 파일을 같은 주소로는 다시 받지 않는 브라우저가 있어 문을 셋 둔다. 공개 검사가 읽을 수 있게 주소를 글자 그대로 적는다.
-const MEND_DOORS = [() => import('./mend.mjs?v=3f0b9c235897'), () => import('./mend.mjs?v=3f0b9c235897&again=1'), () => import('./mend.mjs?v=3f0b9c235897&again=2')];
+const MEND_DOORS = [() => import('./mend.mjs?v=e47ebe5ddf8a'), () => import('./mend.mjs?v=e47ebe5ddf8a&again=1'), () => import('./mend.mjs?v=e47ebe5ddf8a&again=2')];
 const MEND_MS = 2500; // 「다 썼어요」를 누르고 기다리는 끝
 let mender = null, mending = null, mendDoor = 0, asked = null; // asked: 「다 썼어요」를 누르고 기다리는 문항 { number }. 누를 때마다 새것이다
 function bringMend() {
@@ -1403,6 +1439,15 @@ function mendOf(item, kit) {
     ui.mends.set(item.id, made);
   }
   return ui.mends.get(item.id);
+}
+/** 연습에서 펼쳐 둔 고치는 글. 쓰던 글로 물러나 접어 두었거나(shut) 모범 답을 열었으면 null이다 */
+function mendUp(item) { const mend = ui.mends.get(item.id); return mend && !mend.shut && !ui.state.revealed[item.id] ? mend : null; }
+/** 접어 두었던 것을 지금 글에 맞춰 다시 편다. 고친 문장을 거두는 단추와 그대로 두기로 한 말이 그대로 이어진다 */
+function unfoldMend(item) {
+  const mend = ui.mends.get(item.id);
+  if (!mend?.shut) return;
+  mend.shut = false;
+  try { mend.renew(ui.state.writing[item.id]); } catch { ui.mends.delete(item.id); }
 }
 
 // ── 제출 확인 창 ──
@@ -1638,29 +1683,30 @@ function openSelf() {
     window.scrollBy(0, place(eye && document.querySelector(`[data-key="${eye.dataset.key}"]`)) - was);
   });
 }
+function closeMend() {
+  const shut = itemsOf(ui.form, 'writing').find(item => item.id === ui.mendOpen);
+  ui.mendOpen = null; render();
+  const box = document.querySelector(`.self [data-item="${shut?.number}"]`), next = box?.querySelector('.mend-door button, .levels button, .pick button'), top = box?.querySelector('.mend-door, .mended') ?? next;
+  next?.focus({ preventScroll: true });
+  if (!top) return;
+  // 긴 글을 접거나 글꼴이 늦게 바뀌면 앞 문항이 짧아져 고친 말이 위 띠에 가릴 수 있다.
+  const focus = document.activeElement;
+  let position = window.scrollY;
+  const reveal = () => {
+    if (!top.isConnected || focus !== document.activeElement || Math.abs(window.scrollY - position) > 1) return;
+    const at = top.getBoundingClientRect().top;
+    if (at < (document.querySelector('.strip')?.getBoundingClientRect().bottom ?? 0) + 12 || at >= window.innerHeight - 80) {
+      top.scrollIntoView({ block: 'start' });
+      position = window.scrollY;
+    }
+  };
+  reveal();
+  window.requestAnimationFrame(reveal);
+  if (document.fonts?.status === 'loading') document.fonts.ready.then(reveal);
+}
 // 여기서는 옮긴 글을 고친다. 시험에서 쓴 글과 점수는 그대로다.
 function selfMend(item) {
-  const onEnd = () => {
-    ui.mendOpen = null; render();
-    const box = document.querySelector(`.self [data-item="${item.number}"]`), next = box?.querySelector('.mend-door button, .levels button, .pick button'), top = box?.querySelector('.mend-door, .mended') ?? next;
-    next?.focus({ preventScroll: true });
-    if (!top) return;
-    // 긴 글을 접거나 글꼴이 늦게 바뀌면 앞 문항이 짧아져 고친 말이 위 띠에 가릴 수 있다.
-    const focus = document.activeElement;
-    let position = window.scrollY;
-    const reveal = () => {
-      if (!top.isConnected || focus !== document.activeElement || Math.abs(window.scrollY - position) > 1) return;
-      const at = top.getBoundingClientRect().top;
-      if (at < (document.querySelector('.strip')?.getBoundingClientRect().bottom ?? 0) + 12 || at >= window.innerHeight - 80) {
-        top.scrollIntoView({ block: 'start' });
-        position = window.scrollY;
-      }
-    };
-    reveal();
-    window.requestAnimationFrame(reveal);
-    if (document.fonts?.status === 'loading') document.fonts.ready.then(reveal);
-  };
-  const mend = mendOf(item, { end: 'room.close', onEnd });
+  const mend = mendOf(item, { end: 'room.close', onEnd: closeMend });
   if (!mend) return null;
   if (ui.mendOpen === item.id) return mend.el();
   return [mend.phase === 'done' ? null : h('div', { class: 'mend-door' }, h('b', {}, mend.name),
@@ -1677,8 +1723,9 @@ function selfView() {
       items.map(item => selfItem(item)),
       h('div', { class: 'row-do' },
         h('p', { class: 'self-total' }, num(total.running, 'big'), `/ ${total.max}`),
-        h('button', { type: 'button', class: 'go', 'data-key': 'self-done', onclick: () => { ui.view = 'exam'; window.scrollTo({ top: 0 }); render(); } }, T('self.done'))))));
+        h('button', { type: 'button', class: 'go', 'data-key': 'self-done', onclick: closeSelf }, T('self.done'))))));
 }
+function closeSelf() { ui.view = 'exam'; ui.mendOpen = null; window.scrollTo({ top: 0 }); render(); }
 
 function selfItem(item) {
   const s = ui.state, mine = s.writing[item.id] || {}, scored = s.selfScore[item.id] || {};
@@ -1731,9 +1778,9 @@ function practiceAgain() {
 }
 function backToResult() {
   if (!saveNow()) return;
-  const result = ui.back;
+  const { back: state, aside: mends } = ui;
   resetRoom();
-  ui.state = result;
+  Object.assign(ui, { state, mends });
   window.scrollTo({ top: 0 });
   render();
 }
@@ -1766,9 +1813,28 @@ function practiceView() {
             : h('button', { type: 'button', 'data-key': 'p-again', onclick: () => askRestart('practice', practiceAgain, { here: true }) }, T('practice.restart'))))));
 }
 
+/** 연습에서 「다 썼어요」를 누르고 고칠 말을 찾는 중이거나 고치는 글을 편 문항 */
+function practiceMend() {
+  const item = ui.view === 'exam' && ui.state?.mode === 'practice' ? practiceItem() : null;
+  return item && (asked?.number === item.number || mendUp(item)) ? item : null;
+}
+// 고치는 글에서 물러나면 쓰던 글로 돌아간다. 그때까지 고친 말은 글에 들어 있고, 다시 다 쓰셨을 때 하던 데서 잇는다.
+function backToWriting(item) {
+  const mend = ui.mends.get(item.id);
+  if (mend) mend.shut = true;
+  asked = null; render();
+  document.querySelector(`[data-key="w-done-${item.number}"]`)?.focus({ preventScroll: true });
+}
+
 function practiceWriting(item) {
-  const open = ui.state.revealed[item.id], mend = ui.mends.get(item.id) ?? null;
-  const show = () => { update(reveal(ui.state, item)); focusAnswer(); };
+  const open = ui.state.revealed[item.id], up = mendUp(item), mend = open ? ui.mends.get(item.id) ?? null : null;
+  const show = () => {
+    unfoldMend(item); update(reveal(ui.state, item)); focusAnswer();
+    if (!ui.mends.get(item.id)) return;
+    // 고친 말의 목록이 앞에 서므로 모범 답의 첫머리로 옮긴다. 초점은 모범 답으로 가니 그 위의 한 줄은 소리로도 알린다
+    document.querySelector('.practice-w .feedback')?.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+    if (document.querySelector('.practice-w .again')) say(T('mend.again'));
+  };
   // 「다 썼어요」: 글에 확실한 실수가 있으면 모범 답보다 먼저 스스로 찾아 고친다. 없거나 셈하는 파일을 제때 못 받았으면 바로 모범 답이다.
   const finish = async event => {
     if (!Object.values(ui.state.writing[item.id] ?? {}).join('').trim()) { show(); return; }
@@ -1778,21 +1844,18 @@ function practiceWriting(item) {
     if (!mender) await Promise.race([bringMend(), new Promise(done => { window.setTimeout(done, MEND_MS); })]);
     if (asked !== mine) return; // 기다리는 사이에 더 썼거나 다른 데로 갔다
     asked = null;
+    unfoldMend(item);
     const made = mendOf(item, {
       end: 'mend.model',
       onText: wrote => { ui.state = setWriting(ui.state, item, wrote, performance.now()); saveSoon(); },
-      onEnd: () => {
-        show();
-        document.querySelector('.practice-w .feedback')?.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
-        if (document.querySelector('.practice-w .again')) say(T('mend.again')); // 초점은 모범 답으로 가니 그 위의 한 줄은 소리로도 알린다
-      },
+      onEnd: show,
     });
-    if (!made) { show(); return; }
+    if (!made || made.phase === 'done') { show(); return; } // 물러나기 전에 다 살펴보셨으면 바로 모범 답이다
     render(); made.start();
   };
   return h('div', { class: 'practice-w' },
     writingQuestion(item),
-    mend && !open ? mend.el() : writingAnswer(item, { locked: open, mend }),
+    up ? up.el() : writingAnswer(item, { locked: open, mend }),
     open ? h('div', { class: 'feedback' },
       mend?.again() ?? null,
       item.number <= 52
@@ -1800,7 +1863,7 @@ function practiceWriting(item) {
         : [h('h3', ANSWER_SPOT, T('writing.model')), h('p', { class: 'essay', ...KO }, item.model),
           h('h3', {}, T('writing.rubric')), h('ul', { class: 'rubric' }, item.rubric.map(area => h('li', {}, h('b', {}, T(`self.area.${area.area}`)), h('span', { lang: 'ko' }, area.levels[0]))))],
       h('h3', {}, T('result.explain')), h('p', { lang: ui.lang }, explanationOf(item)))
-      : mend ? null : h('div', { class: 'row-do' },
+      : up ? null : h('div', { class: 'row-do' },
         h('button', { type: 'button', class: 'go', 'data-key': `w-done-${item.number}`, disabled: asked?.number === item.number ? true : null, onclick: finish }, T('writing.done')),
         h('button', { type: 'button', class: 'plain', 'data-key': `w-peek-${item.number}`, onclick: () => { me?.did({ act: 'help' }); show(); } }, T('writing.peek'))));
 }

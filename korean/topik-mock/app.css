@@ -37,6 +37,7 @@ img, svg, canvas { display: block; max-width: 100%; }
 .fine { font-size: 13.5px; color: var(--k3); line-height: 1.6; }
 /* 화면 말에 맞는 글꼴: .lang-en · .lang-mn이 --sans를 바꾸므로 여기서 다시 읽는다(body에서 물려받은 값은 SUIT가 앞이라 라틴 글자만 SUIT로 찍혔다) */
 .app { min-height: 100vh; font-family: var(--sans); }
+#say { top: 0; } /* 화면 아래에 두면 쪽이 창보다 1px 길어져 헛스크롤이 생긴다 */
 
 /* ── 단추 ─────────────────────────────── */
 .go { display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 28px; border-radius: 8px; background: var(--night); color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; transition: background-color .25s var(--ease), color .25s var(--ease); }
@@ -76,22 +77,23 @@ img, svg, canvas { display: block; max-width: 100%; }
 
 /* ── 첫 화면 ─────────────────────────────── */
 .entry { min-height: 100vh; background: var(--paper); }
-.entry .hero { background: var(--night); color: #fff; padding: 0 var(--gut) clamp(52px, 7vh, 88px); }
+/* 제목과 시험 이름의 크기는 창 높이도 따른다. 노트북 창에서도 시작 단추까지 한 화면에 선다 */
+.entry .hero { background: var(--night); color: #fff; padding: 0 var(--gut) clamp(28px, 5vh, 64px); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 88px; }
 .top .logo { display: block; height: 26px; width: auto; }
 .entry .hero-in { max-width: 1240px; margin: 0 auto; }
-.entry .hero .top { max-width: 1240px; margin: 0 auto; }
-.entry .eyebrow { margin-top: clamp(28px, 5vh, 72px); font-size: clamp(22px, 2.4vw, 34px); font-weight: 300; line-height: 1.25; letter-spacing: -.035em; color: #fff; }
-.entry h1 { margin-top: 14px; max-width: 15em; text-wrap: balance; font-size: clamp(40px, 6vw, 88px); font-weight: 700; line-height: 1.08; letter-spacing: -.05em; }
-.lang-mn .entry h1, .lang-en .entry h1 { max-width: 17em; font-size: clamp(36px, 4.8vw, 72px); letter-spacing: -.045em; }
-.entry .body { max-width: 1240px; margin: 0 auto; padding: 0 var(--gut) 72px; }
-.entry .body > .notice { margin: 32px 0 0; }
-.entry .resume { margin-top: 32px; padding: 18px 20px; box-shadow: inset 0 0 0 1px var(--k); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
-.entry .resume p { font-size: 15.5px; font-weight: 600; color: var(--k); }
-.entry .resume-do { display: flex; flex-wrap: wrap; gap: 8px; }
+.entry .hero .top { max-width: 1240px; height: clamp(64px, 9vh, 88px); margin: 0 auto; }
+.entry .eyebrow { margin-top: clamp(4px, 2.2vh, 40px); font-size: clamp(20px, min(2.1vw, 3.6vh), 32px); font-weight: 300; line-height: 1.25; letter-spacing: -.035em; color: #fff; }
+.entry h1 { margin-top: 10px; text-wrap: balance; font-size: clamp(40px, min(5vw, 8.6vh), 80px); font-weight: 700; line-height: 1.08; letter-spacing: -.05em; }
+.lang-mn .entry h1, .lang-en .entry h1 { font-size: clamp(34px, min(4.2vw, 7.2vh), 66px); letter-spacing: -.045em; }
+.entry .body { max-width: calc(1240px + 2 * var(--gut)); margin: 0 auto; padding: 0 var(--gut) clamp(28px, 4.4vh, 72px); }
+.entry .body > .notice { margin: 16px 0 0; padding-top: 6px; padding-bottom: 6px; }
+.entry .resume { padding: 6px 6px 6px 20px; box-shadow: inset 0 0 0 1px var(--k); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.entry .resume p { font-size: 15.5px; font-weight: 600; line-height: 1.45; color: var(--k); }
+.entry .resume .plain { flex: none; }
 /* 시험 고르기: 홈페이지 두 문처럼 이름을 크게 두고, 고르지 않은 쪽은 흐리게 둔다 */
-.doors { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--k); border-bottom: 1px solid var(--line); }
-.door { display: grid; align-content: start; gap: 14px; padding: 30px 32px 34px 0; text-align: left; }
+.doors { margin-top: clamp(20px, 3.6vh, 40px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--k); border-bottom: 1px solid var(--line); }
+.door { display: grid; align-content: start; gap: clamp(8px, 1.6vh, 14px); padding: clamp(18px, 3vh, 30px) 32px clamp(20px, 3.4vh, 34px) 0; text-align: left; }
 /* 흐리게 하는 것은 큰 이름뿐이다. 고르지 않은 쪽 설명도 읽혀야 고를 수 있다. */
 .door .big { opacity: .6; transition: opacity .35s var(--ease); }
 .door + .door { padding-left: 32px; box-shadow: inset 1px 0 0 var(--line); }
@@ -100,9 +102,10 @@ img, svg, canvas { display: block; max-width: 100%; }
 .door.on { box-shadow: inset 0 3px 0 var(--k); }
 .door:not(.on) .about { color: var(--k3); }
 .door + .door.on { box-shadow: inset 1px 0 0 var(--line), inset 0 3px 0 var(--k); }
-.door .big { font-family: var(--latin); font-size: clamp(44px, 5.4vw, 80px); font-weight: 800; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.door .big { font-family: var(--latin); font-size: clamp(44px, min(5.4vw, 9.4vh), 80px); font-weight: 800; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
 .door .about { max-width: 26em; font-size: 16px; font-weight: 500; line-height: 1.55; color: var(--k2); text-wrap: balance; }
-.entry .grid { margin-top: 36px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+.entry .grid { margin-top: clamp(22px, 3.6vh, 36px); display: grid; grid-template: "format scope" auto "format starts" auto "format modes" auto "format saved" auto "format last" 1fr / minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 64px; align-items: start; }
+.entry .format { grid-area: format; }
 .entry .label { font-size: 13px; font-weight: 700; color: var(--k3); letter-spacing: 0; }
 .entry .plan { margin-top: 10px; border-top: 1px solid var(--k); }
 .entry .plan li { display: grid; grid-template-columns: minmax(64px, max-content) minmax(0, 1fr) auto auto; gap: 16px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; color: var(--k2); transition: color .2s; }
@@ -110,23 +113,27 @@ img, svg, canvas { display: block; max-width: 100%; }
 .entry .plan li .sec { color: var(--k); font-weight: 700; }
 .entry .plan li.off { color: var(--k4); }
 .entry .plan li.off .sec, .entry .plan li.off .per { color: var(--k4); font-weight: 500; }
-.entry .scope-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.entry .scope-row { grid-area: scope; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .entry .scope-row > span { font-size: 13px; font-weight: 700; color: var(--k3); }
 /* 다른 SYNK 앱에서 알려 주신 것으로 골라 둔 까닭과 되돌리기, 함께 쓰기를 켜고 끄는 줄 */
 .because { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font-size: 14px; line-height: 1.5; color: var(--k); }
 .because button { min-height: 44px; font-weight: 700; color: var(--k); }
 .because button:hover, .because a:hover { opacity: .6; }
 .doors + .because { margin-top: 8px; }
-.entry .starts { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.entry .starts .mode { display: grid; gap: 8px; }
-.entry .starts .go, .entry .starts .second { width: 100%; }
-.entry .starts .mode p { font-size: 14px; color: var(--k3); line-height: 1.55; text-wrap: balance; }
-.entry .last { margin-top: 10px; padding: 0; height: 36px; }
-.entry .foot { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); }
+/* 두 방식의 단추와, 넓은 창에서 그 바로 아래에 서는 설명 */
+.entry .starts, .entry .modes { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; }
+.entry .starts.practice, .entry .modes.practice { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); } /* 풀던 것이 연습이면 연습 단추가 크다 */
+.entry .starts { grid-area: starts; margin-top: 20px; }
+.entry .starts button { width: 100%; height: auto; min-height: 56px; padding: 8px 14px; line-height: 1.25; text-align: center; text-wrap: balance; white-space: normal; }
+.entry .modes { grid-area: modes; margin-top: 10px; }
+.entry .modes p { font-size: 14px; color: var(--k3); line-height: 1.55; text-wrap: balance; }
+.entry .saved { grid-area: saved; margin-top: 20px; display: grid; gap: 8px; }
+.entry .last { grid-area: last; justify-self: start; margin-top: 10px; padding: 0; }
+.entry .foot { margin-top: clamp(28px, 4.4vh, 64px); padding-top: 20px; border-top: 1px solid var(--line); }
 
 /* ── 안내 카드(안내 · 준비 · 영역 끝 · 쉬는 시간 · 다른 창) ─────────────────────────────── */
 .shell { min-height: 100vh; display: flex; flex-direction: column; }
-.center { flex: 1; display: grid; justify-items: center; align-content: start; padding: 64px 24px 72px; }
+.center { flex: 1; display: grid; justify-items: center; align-content: start; padding: clamp(24px, 7.1vh, 64px) 24px 72px; }
 .card { width: 100%; max-width: 680px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); border-top: 2px solid var(--k); padding: 44px 48px 48px; }
 .card.narrow { max-width: 540px; }
 h1.title { text-wrap: balance; font-size: 34px; font-weight: 700; line-height: 1.2; letter-spacing: -.04em; }
@@ -439,8 +446,8 @@ details[open] summary::before { content: "− "; }
 .wbox.set { min-height: 0; height: auto; white-space: pre-wrap; }
 /* 손가락으로 누른 자리에 새로 놓인 단추가 눌린 것처럼 보이지 않게 한다(휴대폰은 뗀 뒤에도 hover가 남는다) */
 @media (hover: none) {
-  .mend .second:hover:not(:disabled) { background: var(--paper); color: var(--k); }
-  .mend .go:hover:not(:disabled) { background: var(--night); color: #fff; }
+  :is(.mend, .starts, .card) .second:hover:not(:disabled) { background: var(--paper); color: var(--k); }
+  :is(.mend, .starts, .card) .go:hover:not(:disabled) { background: var(--night); color: #fff; }
   .levels button:hover:not(.on) { background: none; }
 }
 .practice-w .feedback { scroll-margin-top: calc(var(--strip) + 16px); }
@@ -554,7 +561,7 @@ details[open] summary::before { content: "− "; }
 .next-up .next-lead { font-size: 15px; line-height: 1.6; color: var(--dsoft); }
 .next-up .next-go { margin-top: 14px; height: auto; min-height: 52px; padding: 12px 24px; white-space: normal; text-align: center; line-height: 1.3; background: #fff; color: var(--night); box-shadow: none; }
 .next-up .next-go:hover { background: var(--solio); color: var(--night); }
-.card > .restart-top { display: flex; width: 100%; margin-top: 10px; }
+:is(.card, .stand) > .restart-top { display: flex; width: 100%; margin-top: 10px; }
 
 /* ── 쓰기 스스로 매기기 ─────────────────────────────── */
 .self-blank { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
@@ -577,6 +584,12 @@ details[open] summary::before { content: "− "; }
 
 /* ── 다른 창 ─────────────────────────────── */
 .center > .card .go { margin-top: 24px; width: 100%; }
+/* 시험 안내가 창보다 길어도 넘어가는 단추는 늘 보인다. 다 읽으면 카드의 맨 아래에 선다. 1px은 카드의 테두리 자리다 */
+.card.brief { padding-bottom: 1px; }
+.brief .stand { position: sticky; bottom: 0; margin: 28px -47px 0; padding: 16px 47px; background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
+.center > .brief .stand .go { margin-top: 0; }
+/* 눕힌 휴대폰에서는 영역 준비와 영역 끝, 쉬는 시간의 짧은 카드도 창보다 길다. 그 단추도 창 바닥에 세운다 */
+@media (max-height: 420px) { .center > .card > .go { position: sticky; bottom: 10px; box-shadow: 0 0 0 10px var(--paper); } }
 
 /* ── 태블릿 · 휴대폰 ─────────────────────────────── */
 @media (min-width: 761px) and (max-width: 1023px) {
@@ -586,28 +599,49 @@ details[open] summary::before { content: "− "; }
   .paper { padding: 32px 24px 24px; }
   .wdesk { grid-template-columns: minmax(0, 1fr); }
   .wq { position: static; max-height: none; overflow: visible; }
-  .entry .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1023px) {
+  /* 한 줄로 내려가는 화면: 시작하거나 이어 푸는 두 단추는 시험장의 아래 막대처럼 화면 바닥에 늘 서 있다 */
+  .entry { display: flex; flex-direction: column; }
+  .entry .body { flex: 1; width: 100%; padding-bottom: 0; display: flex; flex-direction: column; }
+  .entry .grid { display: contents; }
+  .entry .body > .notice { order: -2; }
+  .entry .saved { order: -1; margin-top: 24px; }
+  .entry .format { margin-top: 24px; }
+  .entry .scope-row { margin-top: 20px; }
+  .entry .modes, .entry .modes.practice { margin-top: 14px; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .entry .last { align-self: flex-start; }
+  .entry .foot { order: 1; padding-bottom: 28px; }
+  .entry .starts { order: 2; position: sticky; bottom: 0; z-index: 10; margin: auto calc(-1 * var(--gut)) 0; padding: 10px var(--gut) calc(env(safe-area-inset-bottom, 0px) + 10px); gap: 8px; background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
 }
 @media (max-width: 760px) {
   .result.self .wrap { padding-top: 32px; }
   :root { --strip: 56px; --gut: 20px; }
   .top { height: 68px; }
   .top .logo { height: 22px; }
-  .entry .hero { padding-bottom: 52px; }
-  .entry .eyebrow { margin-top: 36px; font-size: 21px; }
-  .entry h1 { font-size: calc((100vw - 40px) / 9.2); line-height: 1.14; }
-  .lang-mn .entry h1, .lang-en .entry h1 { font-size: calc((100vw - 40px) / 11); }
-  .entry .body { padding-bottom: 48px; }
-  .doors { margin-top: 36px; }
-  .door { padding: 22px 14px 24px 0; gap: 10px; }
+  .entry .hero { padding-bottom: 28px; }
+  .entry .hero .top { height: 60px; }
+  .entry .eyebrow { margin-top: 8px; font-size: 19px; text-wrap: balance; }
+  .lang-mn .entry .eyebrow, .lang-en .entry .eyebrow { font-size: clamp(15px, calc((100vw - 40px) / 21), 19px); } /* 360px부터 한 줄에 선다 */
+  .entry h1 { margin-top: 8px; font-size: min(calc((100vw - 40px) / 9.2), 12vh); line-height: 1.14; } /* 뒤의 값은 휴대폰을 눕혔을 때다. 제목이 시작 단추를 창 밖으로 밀지 않는다 */
+  .lang-mn .entry h1, .lang-en .entry h1 { font-size: min(calc((100vw - 40px) / 11.5), 9vh); }
+  .entry .saved { margin-top: 20px; }
+  .entry .resume { padding-left: 14px; }
+  .entry .resume p { font-size: 14.5px; }
+  .entry .resume .plain { padding: 0 10px; font-size: 14px; }
+  .doors { margin-top: 20px; }
+  .door { padding: 16px 14px 18px 0; gap: 8px; }
   .door + .door { padding-left: 14px; }
   .door .big { font-size: 40px; }
   .door .about { font-size: 14px; }
-  .entry .grid { margin-top: 32px; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .entry .plan li { grid-template-columns: minmax(52px, max-content) minmax(0, 1fr) auto auto; gap: 10px; font-size: 14.5px; }
-  .entry .foot { margin-top: 44px; }
+  .entry .plan li { grid-template-columns: minmax(52px, max-content) minmax(0, 1fr) auto auto; gap: 10px; padding: 10px 0; font-size: 14.5px; }
+  .entry .scope-row .pick button { height: 44px; }
+  .entry .starts button { min-height: 52px; padding: 8px 12px; font-size: 16px; }
+  .entry .starts.practice { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } /* 「실전 모의시험 시작」이 360px에서도 한 줄에 선다 */
+  .entry .foot { margin-top: 32px; }
   .center { padding: 24px 16px 40px; }
   .card { padding: 30px 20px 28px; }
+  .brief .stand { margin: 22px -19px 0; padding: 10px 19px calc(env(safe-area-inset-bottom, 0px) + 10px); }
   h1.title { font-size: 28px; }
 
   .strip-in { grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; padding: 0 16px; }

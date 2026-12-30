@@ -64,7 +64,7 @@ const ROW_KEYS = ['run', 'endedAt', 'formHash', 'listening', 'reading', 'writing
 
 /** 끝난 회 줄(약 200바이트): 회 번호, 끝낸 때, 문항 지문, 듣기와 읽기의 맞은 수와 문항 수, 쓰기 점수와 매긴 때. */
 export function isRow(row) {
-  return isObject(row) && Object.keys(row).length === ROW_KEYS.length && ROW_KEYS.every(key => Object.hasOwn(row, key))
+  return isObject(row) && Object.keys(row).length === ROW_KEYS.length && ROW_KEYS.every(key => Object.prototype.hasOwnProperty.call(row, key))
     && isRun(row.run) && isTime(row.endedAt) && typeof row.formHash === 'string' && row.formHash.length > 0 && row.formHash.length <= 128
     && area(row.listening) && area(row.reading) && writing(row.writing);
 }

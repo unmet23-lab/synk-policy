@@ -421,27 +421,40 @@ export const webNames = Object.freeze({
   lock: exam => `${STORAGE_KEY}.${exam}`,
 });
 
+// 손대지 않은 시험: 실전은 안내와 첫 준비만 보았고, 연습은 첫 문제를 펴기만 했다. 고른 답도, 연 모범 답도, 흐른 시간도 없다.
+// 이어 풀 것이 없으니 첫 화면에서 풀던 기록으로 치지 않고, 지워도 잃을 것이 없다.
+const untouched = ({ mode, stage, current, practiceAt, answers, writing, revealed }) => (mode === 'practice'
+  ? !practiceAt && !Object.keys({ ...answers, ...revealed }).length && !Object.values(writing ?? {}).some(own => Object.values(own ?? {}).some(filled))
+  : !current && ['guide', 'ready'].includes(stage));
+
 // 기록장: 이 창이 마지막으로 읽거나 적은 저장본을 기억한다. 그사이 다른 창이 바꾼 기록은 덮어쓰지도 지우지도 않는다.
 export function recordBook(storage, names = webNames) {
   const keyOf = names.record, ownerKey = names.owner;
   const seen = new Map();
+  const lost = new Map(); // 저장소가 거절해 적지 못한 글. 창이 열려 있는 동안은 이것으로 이어 푼다
   const note = (key, raw) => { seen.set(key, raw); return raw; };
+  // 이 창에서 이어 풀 글. 적지 못한 글이 있으면 저장본보다 새것이다. 그사이 다른 창이 저장본을 바꿨으면 그쪽을 따른다.
+  const latest = key => {
+    let raw;
+    try { raw = storage.getItem(key); } catch (error) { if (lost.has(key)) return lost.get(key); throw error; }
+    if (raw !== (seen.get(key) ?? null)) lost.delete(key);
+    note(key, raw);
+    return lost.get(key) ?? raw;
+  };
   const same = (exam, mode) => {
     const raw = storage.getItem(keyOf(exam, mode));
     if (raw === (seen.get(keyOf(exam, mode)) ?? null)) return true;
     // 주인 표시까지 없으면 사이트 자료를 통째로 지운 것이다. 다른 창이 고친 기록이 아니므로 이어서 적는다.
     return raw === null && storage.getItem(ownerKey(exam)) === null;
   };
-  // 답을 하나도 적지 않은 풀던 기록이나 읽을 수 없는 기록: 지워도 잃을 것이 없다. 끝낸 결과는 답이 비었어도 지키는 기록이다.
-  const blank = raw => {
-    try { const value = JSON.parse(raw); return value?.stage !== 'result' && !Object.keys({ ...value?.answers, ...value?.writing }).length; } catch { return true; }
-  };
+  // 지워도 잃을 것이 없는 글: 없거나, 읽을 수 없거나, 손대지 않은 시험이다.
+  const blank = raw => { try { const value = JSON.parse(raw); return !value || untouched(value); } catch { return true; } };
   const book = {
-    // 첫 화면이 보여 줄 기록: null(없음) · open(풀던 것) · result(끝낸 결과).
+    // 첫 화면이 보여 줄 기록: null(없거나 손대지 않은 시험) · open(풀던 것) · result(끝낸 결과).
     peek(exam, mode) {
       try {
-        const value = JSON.parse(note(keyOf(exam, mode), storage.getItem(keyOf(exam, mode))));
-        if (value?.v !== 1 || value.exam !== exam || value.mode !== mode) return null;
+        const value = JSON.parse(latest(keyOf(exam, mode)));
+        if (value?.v !== 1 || value.exam !== exam || value.mode !== mode || untouched(value)) return null;
         return value.stage === 'result' ? 'result' : 'open';
       } catch { return null; }
     },
@@ -452,7 +465,7 @@ export function recordBook(storage, names = webNames) {
     // 저장본을 읽기만 한다. 시험지가 바뀌었거나(mismatch) 깨진 기록(broken)이어도 지우지 않는다.
     read(form, mode) {
       let raw;
-      try { raw = note(keyOf(form.exam, mode), storage.getItem(keyOf(form.exam, mode))); } catch { return { state: null, notice: 'blocked' }; }
+      try { raw = latest(keyOf(form.exam, mode)); } catch { return { state: null, notice: 'blocked' }; }
       const found = restore(raw, form);
       return found.state && found.state.mode !== mode ? { state: null, notice: 'broken' } : found;
     },
@@ -469,17 +482,18 @@ export function recordBook(storage, names = webNames) {
         return raw !== null && raw === seen.get(key);
       } catch { return false; }
     },
-    // saved · changed(다른 창이 바꿔서 적지 않았다) · blocked(저장소가 거절했다)
+    // saved · changed(다른 창이 바꿔서 적지 않았다) · blocked(저장소가 거절해 이 창이 들고 있다)
     save(state, now) {
+      const key = keyOf(state.exam, state.mode), raw = serialize(state, now);
       try {
         if (!same(state.exam, state.mode)) return 'changed';
-        const raw = serialize(state, now);
-        storage.setItem(keyOf(state.exam, state.mode), raw);
-        note(keyOf(state.exam, state.mode), raw);
+        storage.setItem(key, raw);
+        note(key, raw);
+        lost.delete(key);
         return 'saved';
-      } catch { return 'blocked'; }
+      } catch { lost.set(key, raw); return 'blocked'; }
     },
-    // 화면이 보여 준 기록 그대로이거나 답 없는 풀던 기록일 때만 지운다. 그사이 다른 창에서 답을 적었거나 시험을 끝냈으면 false.
+    // 화면이 보여 준 기록 그대로이거나 손대지 않은 시험일 때만 지운다. 그사이 다른 창에서 풀었거나 시험을 끝냈으면 false.
     remove(exam, mode) {
       const key = keyOf(exam, mode);
       try {
@@ -487,10 +501,41 @@ export function recordBook(storage, names = webNames) {
         storage.removeItem(key);
         note(key, null);
       } catch { /* 저장소가 막혀 있다 */ }
+      lost.delete(key);
       return true;
     },
   };
   return book;
+}
+
+// ── 뒤로 단추 ──
+/**
+ * 휴대폰의 뒤로 단추. 안으로 들어온 만큼 한 걸음씩 물러나고, 첫 화면에서만 앱을 떠난다. 주소는 바뀌지 않는다.
+ * depth()는 첫 화면에서 몇 걸음 들어와 있는지, step()은 한 걸음 물러나는 일이다. 돌려주는 함수는 화면을 새로 그릴 때마다 부른다.
+ * 아이폰은 손이 닿지 않은 동안 쌓은 방문 기록을 뒤로 단추에서 건너뛴다. 그래서 누른 바로 그때에만 쌓고, 화면의 단추로 물러난 몫은 첫 화면에 닿으면 한꺼번에 되감는다.
+ */
+export function createBack(win, { depth, step }) {
+  const { history } = win, clock = () => win.performance.now();
+  let at = history.state?.deep ?? 0, until = 0; // 지금 쌓여 있는 칸 수. 스스로 되감는 중이면 소식을 기다리는 끝
+  try { history.scrollRestoration = 'manual'; } catch { /* 못 바꾸는 브라우저 */ } // 되감을 때 보던 자리가 튀지 않게 한다
+  function settle(touched = false) {
+    if (clock() < until) return;
+    const want = depth();
+    try {
+      while (touched && at < want) { history.pushState({ ...history.state, deep: at + 1 }, ''); at += 1; }
+      if (!want && at) { until = clock() + 3000; history.go(-at); }
+    } catch { /* 방문 기록을 못 쓰는 환경 */ }
+  }
+  win.addEventListener('popstate', event => {
+    const to = event.state?.deep ?? 0, back = to < at, own = clock() < until;
+    at = to; until = 0;
+    if (back && !own && depth()) step();
+    settle(own && win.navigator.userActivation?.isActive !== false); // 되감는 사이에 다시 들어갔으면 그만큼 쌓는다. 손이 닿았는지 알려 주지 않는 옛 브라우저에서도 쌓는다
+  });
+  win.addEventListener('pageshow', event => { if (event.persisted) { at = history.state?.deep ?? 0; until = 0; settle(); } }); // 얼려 두었다가 되살린 쪽은 지금 선 칸에서 다시 센다. 모자란 칸은 다음에 누를 때 쌓는다
+  win.addEventListener('click', () => settle(true)); // 단추가 제 일을 마친 뒤에 닿는다
+  settle();
+  return settle;
 }
 
 // ── 창 자리 ──

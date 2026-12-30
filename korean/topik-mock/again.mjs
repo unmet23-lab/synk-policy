@@ -1,7 +1,7 @@
 // 틀린 듣기와 읽기 문제를 SYNK LEVEL이 다음 날부터 다시 묻게 잇는 일과 그것을 알리는 한 줄(설계 4절 「틀린 문제 다시 묻기」). 목록은 두 앱이 함께 쓰는 missed.mjs가 적는다.
 // 실전은 결과가 처음 열릴 때 한 번, 연습은 틀린 답을 고를 때마다 건넨다. 무엇을 적든 문제의 이름과 고른 번호, 날짜뿐이고 이 기기 밖으로 나가지 않는다.
 import { ENOUGH, back, dayOf, give, named, read } from './vendor/missed.mjs?v=ce73c2d03dc6';
-import { scoredSections, wrongNotes } from './exam.mjs?v=47ae5fcf17c8';
+import { scoredSections, wrongNotes } from './exam.mjs?v=905ad329eb23';
 
 const MOST = 12, SENT = 'synk.topikMock.asked';
 /** 실전 한 번에 건넬 문제들 [{ id, mine }]: 쉬운 것부터, 듣기와 읽기를 번갈아 열둘까지. 맞힐 수 있었던 문제를 먼저 되찾게 한다. 그림이 든 문제는 LEVEL이 물을 수 없어 뺀다 */

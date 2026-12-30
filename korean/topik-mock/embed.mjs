@@ -7,8 +7,8 @@
 import {
   FULL_MOCK_STATE_V, isKeyHead, runKey, runOwnerKey, runLeftKey, runLockName, isRun, isRow, makeRow, rowFromCopy, readRunCopy,
   envelope, isEnvelope, PARENT_TYPES, START_HOW, AREAS, nextAreas,
-} from './vendor/level-full-mock.mjs?v=c88f35d85cea';
-import { itemsOf, newSession, scoreSection, scoredSections, writingSelfScore, broadcastPlan, broadcastReady, remainingMs, restore } from './exam.mjs?v=47ae5fcf17c8';
+} from './vendor/level-full-mock.mjs?v=710be2e5d108';
+import { itemsOf, newSession, scoreSection, scoredSections, writingSelfScore, broadcastPlan, broadcastReady, remainingMs, restore } from './exam.mjs?v=905ad329eb23';
 import { cellsOf } from './writing.mjs?v=f66d475fe1cf';
 
 export { FULL_MOCK_STATE_V, isRun, isRow, makeRow, rowFromCopy, readRunCopy, runKey, START_HOW, AREAS, nextAreas };
