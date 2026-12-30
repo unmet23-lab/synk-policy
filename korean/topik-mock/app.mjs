@@ -235,7 +235,9 @@ function resetRoom() {
 }
 
 function toEntry(notice = null) {
+  const anew = ui.view === 'loading' && ui.anew; // 시험지를 열다 말았으면 고르신 영역도 새로 시작하려던 뜻도 그대로다. 여기서 놓으면 같은 단추가 묻지 않고 풀던 것을 연다
   resetRoom();
+  ui.anew = anew;
   seat.leave();
   ui.state = null;
   ui.view = 'entry';
@@ -248,7 +250,9 @@ function toEntry(notice = null) {
 function openSaved(mode) {
   const found = book.load(ui.form, mode);
   if (!found.state) { toEntry(found.notice || 'gone'); return; }
+  const mending = ui.paused && JSON.stringify(ui.state.writing) === JSON.stringify(found.state.writing) && { mends: ui.mends, mendOpen: ui.mendOpen }; // 다른 창에 자리를 내준 사이 글이 그대로면 고치던 것도 그대로 잇는다
   resetRoom();
+  Object.assign(ui, mending);
   // 창 이름을 바꿔 바로 적어 둔다. 얼어 있던 앞 창이 깨어나도 저장본이 달라져 있어서 옛 답으로 덮지 못한다.
   ui.state = { ...found.state, tabId: TAB };
   ui.view = 'exam';
@@ -1421,7 +1425,7 @@ function repaintWriting(item) {
 // 모범 답을 보기 전에 내 글의 확실한 실수를 스스로 찾아 고친다(mend.mjs, 설계 4절). 찾는 셈과 낱말집이 커서 첫 화면에 싣지 않고
 // 연습에서 글을 쓰기 시작할 때와 스스로 매기기를 열 때 받는다. 실전을 치르는 동안에는 받지 않는다. 못 받으면 고치기 없이 전처럼 모범 답으로 간다.
 // 한 번 못 받은 파일을 같은 주소로는 다시 받지 않는 브라우저가 있어 문을 셋 둔다. 공개 검사가 읽을 수 있게 주소를 글자 그대로 적는다.
-const MEND_DOORS = [() => import('./mend.mjs?v=e47ebe5ddf8a'), () => import('./mend.mjs?v=e47ebe5ddf8a&again=1'), () => import('./mend.mjs?v=e47ebe5ddf8a&again=2')];
+const MEND_DOORS = [() => import('./mend.mjs?v=a791e739f6f8'), () => import('./mend.mjs?v=a791e739f6f8&again=1'), () => import('./mend.mjs?v=a791e739f6f8&again=2')];
 const MEND_MS = 2500; // 「다 썼어요」를 누르고 기다리는 끝
 let mender = null, mending = null, mendDoor = 0, asked = null; // asked: 「다 썼어요」를 누르고 기다리는 문항 { number }. 누를 때마다 새것이다
 function bringMend() {
