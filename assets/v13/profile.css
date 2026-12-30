@@ -113,6 +113,7 @@ html[style*="--tz"]:lang(en) .hof-head h2{font-size:calc(42px/var(--tz))}
 [data-for].on{opacity:1;visibility:visible;z-index:1;transition:opacity .45s var(--ease)}
 /* 바탕이 없는 글은 겹치면 읽히지 않아 옛 줄이 바로 물러난다 */
 span[data-for],span[data-for].on{transition:none}
+b[data-for],b[data-for].on{transition:none}
 
 /* 솔리오: 사무실 한 장이 화면을 채우고, 벽의 빈 자리에 제목과 고르는 칸이 선다. 그림 셋의 갈림은 html의 <source>와 같아야 한다 */
 .sl-room{position:relative;aspect-ratio:2/1;background:#bdaea0;overflow:hidden;color:#0b0b0b}
@@ -143,11 +144,12 @@ span[data-for],span[data-for].on{transition:none}
 .mt .lede{margin-top:24px;max-width:27em}
 .mt .pick{margin-top:clamp(28px,2.8vw,44px)}
 .mt .note{max-width:34em}
-.sl .note{text-wrap:pretty}
+.sl .note,.mt .note{text-wrap:pretty}
 .mt-ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.7vw,34px)}
 .mt-ph li{display:flex;flex-direction:column}
 .mt-ph p{display:grid;flex:1 0 auto;align-content:start;font-family:var(--kr);font-size:clamp(14px,1.1vw,18px);font-weight:500;line-height:1.45;letter-spacing:-.02em;color:var(--mute);margin-bottom:16px}
 .mt-ph p b{color:#fff;font-weight:700}
+.mt-ph p b{grid-area:1/1}
 .mt-ph p span{grid-area:2/1;text-wrap:balance}
 .ph{position:relative;aspect-ratio:702/1500;overflow:hidden;border-radius:clamp(20px,2.2vw,40px) clamp(20px,2.2vw,40px) 0 0;border:1px solid rgba(255,255,255,.28);border-bottom:0;background:#0b0b0b}
 .ph img{position:absolute;inset:0 0 auto;width:100%;height:auto}
