@@ -29,6 +29,7 @@ a.mark { padding-right: 10px; pointer-events: auto; }
 .front h1 { position: absolute; left: 24px; right: 24px; top: calc(var(--safe-t) + 68px); font-size: min(9.4vw, 42px); line-height: 1.2; letter-spacing: -0.045em; white-space: nowrap; transition: opacity 0.5s, transform 0.8s var(--go); }
 .front h1 span { display: block; font-weight: 300; letter-spacing: -0.05em; }
 .front h1 strong { display: block; font-weight: 780; }
+.front h1 small { display: block; margin-bottom: 12px; font-size: 16px; font-weight: 500; line-height: 1.5; letter-spacing: -0.02em; white-space: normal; word-break: keep-all; }
 .front h1.is-away { opacity: 0; transform: translateY(6px); transition-duration: 0.22s; }
 
 .shelf { position: absolute; left: 0; right: 0; bottom: 0; height: var(--shelf); padding: 0 16px var(--safe-b); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #000; color: #fff; pointer-events: auto; transition: background-color 0.3s; }

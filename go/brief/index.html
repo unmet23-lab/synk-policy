@@ -19,6 +19,15 @@
   <link rel="preload" href="/assets/v13/fonts/SUIT.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/v13/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/go/style.css?v=748fa8ca38df">
+  <script defer src="/assets/me/me.js"></script>
+  <script type="module">
+    const me = window.SynkMe && window.SynkMe.start('go'), nav = document.querySelector('.stack'), links = [...nav.querySelectorAll('.card-link')], lang = document.documentElement.lang.slice(0, 2);
+    if (me && me.order) {
+      nav.addEventListener('click', (e) => { const a = e.target.closest('[data-door]'); if (a) me.did({ act: 'go', door: a.dataset.door }); });
+      const put = (list) => nav.append(...list), got = me.order('먼저 보일 것', links.map((a, id) => ({ id, for: a.dataset.door ? { door: [a.dataset.door], ...(a.dataset.door === 'work' && { goal: ['work', 'auto', 'mvp', 'quality'], job: ['shop', 'solo', 'team', 'service'] }), ...(a.dataset.door === 'ads' && { goal: ['video'], job: ['brand'] }), ...(a.dataset.door === 'korean' && { aim: ['exam', 'study', 'degree', 'language'] }) } : {} })));
+      if (got && got.used) { put(got.items.map((x) => links[x.id])); const line = me.line(got, { lang, done: () => { put(links); line.remove(); } }); if (line) links[0].parentNode.querySelector('.card-link').before(line); }
+    }
+  </script>
   <script>(function(c,l,a,r,i,t,y){if(c.location.hostname!=="synk.im"||c.navigator.webdriver)return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","z67ez8kfp3");</script>
 </head>
 <body class="theme-light accent-lapis">
@@ -38,41 +47,41 @@
         <p>매주 월요일 아침 8시, 한 주 동안 나온 새 AI 모델 중 꼭 볼 것만 골라 정리합니다.</p>
       </section>
       <nav class="stack" aria-label="SYNK 브리핑 공식 링크">
-        <a class="card-featured" href="https://blog.naver.com/synkshift/224508900227" target="_blank" rel="noopener noreferrer">
+        <a class="card-featured" href="https://blog.naver.com/synkshift/224508900227" target="_blank" rel="noopener noreferrer" data-door="work">
           <span class="feat-eyebrow">최신호 (2026.12.07)</span>
           <span class="feat-title">주간 AI 레이더 1호 (24종 전체 정리)</span>
           <span class="feat-desc">새로 공개된 AI 모델 24종 전체 표와 실무 핵심 8종 요약, 무료 여부, 공식 링크를 한 번에 확인하세요.</span>
           <span class="feat-cta">네이버 블로그에서 바로 보기<span class="sr-only"> (새 창에서 열림)</span><svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 14L14 6M14 6H7.5M14 6V12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
-        <a class="card-link" href="https://yuhobuilds.tistory.com/50" target="_blank" rel="noopener noreferrer">
+        <a class="card-link" href="https://yuhobuilds.tistory.com/50" target="_blank" rel="noopener noreferrer" data-door="work">
           <span class="card-text">
             <span class="card-title">티스토리 1호 아카이브 (24종 정리)<span class="sr-only"> (새 창에서 열림)</span></span>
             <span class="card-desc">구글과 다음 검색에서도 보기 편하게 정리한 주간 AI 레이더 1호 전체 원고입니다.</span>
           </span>
           <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 14L14 6M14 6H7.5M14 6V12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="card-link" href="https://synk.im/shift/ai-one-task/?from=go-brief">
+        <a class="card-link" href="https://synk.im/shift/ai-one-task/?from=go-brief" data-door="work">
           <span class="card-text">
             <span class="card-title">내 일 하나, AI로 줄여 보기</span>
             <span class="card-desc">빈칸 몇 개만 채우면 내 업무에 바로 쓸 수 있는 AI 프롬프트가 1분 만에 완성됩니다.</span>
           </span>
           <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="card-link" href="https://synk.im/prompts/?from=go-brief">
+        <a class="card-link" href="https://synk.im/prompts/?from=go-brief" data-door="work">
           <span class="card-text">
             <span class="card-title">무료 실전 AI 프롬프트 모음</span>
             <span class="card-desc">영상과 기획, 문서, 코딩까지 바로 복사해 쓰는 실전 AI 프롬프트와 자료를 모아 두었습니다.</span>
           </span>
           <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="card-link" href="https://synk.im/shift/?from=go-brief">
+        <a class="card-link" href="https://synk.im/shift/?from=go-brief" data-door="work">
           <span class="card-text">
             <span class="card-title">SYNK SHIFT 업무 AI 도구 모음</span>
             <span class="card-desc">업무용 AI PC 앱 솔리오, 한 번 알려 주면 사업을 기억하는 모티프, AI 실무 교육 안내를 한곳에서 확인하세요.</span>
           </span>
           <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="card-link" href="https://synk.im/ai/?from=go-brief">
+        <a class="card-link" href="https://synk.im/ai/?from=go-brief" data-door="work">
           <span class="card-text">
             <span class="card-title">AI 특강과 업무 자동화 안내 (SYNK SHIFT)</span>
             <span class="card-desc">기관과 기업 현장에 맞춘 AI 실무 강의와 자동화 도입 사례를 확인하세요.</span>

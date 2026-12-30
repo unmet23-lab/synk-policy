@@ -44,6 +44,9 @@ export function mountCalm(root) {
   const session = createSessionEngine({ soundEngine: sound, storage, now, byEar: globalThis.__synkCalmClock === undefined });
   const platform = detectPlatformContext(window);
   const prefs = storage.getPrefs();
+  // SYNK 앱들이 함께 쓰는 상자(play-common/me). 말, 소리, 움직임, 끝까지 쉬셨는지만 오간다. 느낌과 창에 쓰신 말은 이 앱 밖으로 나가지 않는다. 못 받았으면 이 앱의 기록만 쓴다
+  const me = globalThis.SynkMe?.start('calm') ?? null;
+  const usual = me?.seat('처음 길이')?.value; // 다른 앱에서 늘 짧게 쓰시는지(short), 오래 쓰시는지(long)
   storage.tidy();
   const alone = !way && !query.get('drawer') && storage.isLight(); // 방 하나만 놓아 드린다. 주소로 고른 방이나 시트가 있으면 그대로 둔다
   let met = storage.today(); // 앱이 맞이한 날
@@ -57,8 +60,9 @@ export function mountCalm(root) {
 
   // 움직임 줄이기. 앱을 연 뒤에 켜도 곧바로 따른다. 크롬은 바뀐 값을 누가 먼저 읽어 가면 바뀌었다고 알려 주지 않아서, 그림마다 읽지 않고 알림이 올 때 적어 둔다
   const quiet = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let still = quiet.matches;
-  quiet.addEventListener('change', () => { still = quiet.matches; app.sheets?.still(); });
+  const hushed = () => quiet.matches || me?.calm() === true;
+  let still = hushed();
+  quiet.addEventListener('change', () => { still = hushed(); app.sheets?.still(); });
   const app = {
     root, sound, session, storage, platform, now,
     stones: new Stones(localStore(), () => app.turn()), // 물그릇에 모은 조약돌. 지난 일주일에도 같은 돌이 놓이고, 펴 둔 채 숨을 마쳤으면 그 자리에서 놓인다
@@ -67,7 +71,11 @@ export function mountCalm(root) {
     fast: globalThis.__synkCalmClock !== undefined,
     protocol: () => session.getState().protocol,
     /** 장면마다 고른 길이(초). 고른 적이 없으면 그 장면에 권하는 길이 */
-    lengthOf: (scene) => storage.getPrefs().length[scene] ?? null,
+    lengthOf(scene) {
+      const { durationsSec } = getProtocol(scene);
+      return storage.getPrefs().length[scene] ?? (usual === 'short' ? durationsSec[0] : usual === 'long' ? durationsSec.at(-1) : null);
+    },
+    eve: me?.seat('첫 줄') ?? null, // 내일이 정하신 시험 날이면 첫 화면이 한 줄을 건넨다
     remember: (partial) => storage.savePrefs(partial),
     /** 지난 이레와 그날의 조약돌. 물 한 그릇만 따로 여는 쪽(synk.im/calm-water)에서 모은 돌에는 쉰 날이 적혀 있지 않다. 돌이 놓인 날은 물그릇에서 쉰 날이다 */
     week() {
@@ -171,7 +179,7 @@ export function mountCalm(root) {
       own.clear();
       const kept = storage.getPrefs();
       const which = scene || kept.scene[id] || room.best || sceneOfHour(new Date().getHours());
-      opened = shell.enter(id, { scene: which, length: length ?? kept.length[which] ?? null, grown: !bare, only, front });
+      opened = shell.enter(id, { scene: which, length: length ?? app.lengthOf(which), grown: !bare, only, front });
     }
     if (!(await opened)) return false;
     await cover?.covered;
@@ -235,6 +243,7 @@ export function mountCalm(root) {
     else if (!shell.S.only) shell.choose(preset.protocolId);
   };
   app.mute = (on) => {
+    me?.pick('sound', !on);
     sound.mute(on);
     app.remember({ muted: on });
     shell.muted(on);
@@ -260,14 +269,18 @@ export function mountCalm(root) {
   });
 
   // ---------------------------------------------------------------- 세션에서 일이 나면 방과 시트와 잠금 화면에 비춘다
+  let ended = false; // 한 번의 쉼을 한 번만 센다
   session.subscribe((state) => {
+    if (state.lastResult && !ended) me?.did({ act: state.lastResult.completed ? 'done' : 'quit' });
+    ended = !!state.lastResult;
     shell.render(state);
     app.sheets.sync(state);
     if (app.view !== 'home') app.device.sync(state);
   });
   session.setNsdrEnabled(prefs.guide);
-  if (prefs.muted) sound.mute(true);
-  shell.muted(prefs.muted);
+  const muted = prefs.muted || me?.quiet() === true;
+  if (muted) sound.mute(true);
+  shell.muted(muted);
 
   // ---------------------------------------------------------------- 소리
   // 소리 장치를 처음 만들고 셰이더를 짓는 동안에는 화면이 잠깐 멈칫한다. 첫 화면이 다 뜬 뒤 한가할 때 하나씩 미리 해 두고, 누르는 순간에는 켜기만 한다

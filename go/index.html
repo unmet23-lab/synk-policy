@@ -19,6 +19,15 @@
   <link rel="preload" href="/assets/v13/fonts/SUIT.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/v13/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/go/style.css?v=748fa8ca38df">
+  <script defer src="/assets/me/me.js"></script>
+  <script type="module">
+    const me = window.SynkMe && window.SynkMe.start('go'), nav = document.querySelector('.stack'), links = [...nav.querySelectorAll('.card-link')], lang = document.documentElement.lang.slice(0, 2);
+    if (me && me.order) {
+      nav.addEventListener('click', (e) => { const a = e.target.closest('[data-door]'); if (a) me.did({ act: 'go', door: a.dataset.door }); });
+      const put = (list) => nav.append(...list), got = me.order('먼저 보일 것', links.map((a, id) => ({ id, for: a.dataset.door ? { door: [a.dataset.door], ...(a.dataset.door === 'work' && { goal: ['work', 'auto', 'mvp', 'quality'], job: ['shop', 'solo', 'team', 'service'] }), ...(a.dataset.door === 'ads' && { goal: ['video'], job: ['brand'] }), ...(a.dataset.door === 'korean' && { aim: ['exam', 'study', 'degree', 'language'] }) } : {} })));
+      if (got && got.used) { put(got.items.map((x) => links[x.id])); const line = me.line(got, { lang, done: () => { put(links); line.remove(); } }); if (line) links[0].parentNode.querySelector('.card-link').before(line); }
+    }
+  </script>
   <script>(function(c,l,a,r,i,t,y){if(c.location.hostname!=="synk.im"||c.navigator.webdriver)return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","z67ez8kfp3");</script>
 </head>
 <body class="theme-light">
@@ -38,28 +47,28 @@
         <p>관심 있는 채널을 고르면 최신 콘텐츠와 안내 페이지로 바로 이동합니다.</p>
       </section>
       <nav class="stack" aria-label="SYNK 공식 채널 목록">
-        <a class="card-link" href="/go/brief/">
+        <a class="card-link" href="/go/brief/" data-door="work">
           <span class="card-text">
             <span class="card-title">SYNK 브리핑 (@synkbrief)</span>
             <span class="card-desc">매주 월요일 실무 AI 소식과 주간 AI 레이더 전체 정리</span>
           </span>
           <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="card-link" href="/go/pulse/">
+        <a class="card-link" href="/go/pulse/" data-door="ads">
           <span class="card-text">
             <span class="card-title">SYNK PULSE (@synkpulse)</span>
             <span class="card-desc">AI 광고 영상, 버추얼 아이돌 캐스팅북과 제작 문의</span>
           </span>
           <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="card-link" href="/go/yuho/">
+        <a class="card-link" href="/go/yuho/" data-door="work">
           <span class="card-text">
             <span class="card-title">유호 작업실 (@yuhobuilds)</span>
             <span class="card-desc">실전 AI &amp; 바이브 코딩 매뉴얼과 AI로 회사 만들기 기록</span>
           </span>
           <svg class="arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="card-link" href="/mn/">
+        <a class="card-link" href="/mn/" data-door="korean">
           <span class="card-text">
             <span class="card-title">SYNK 몽골 (@synk.mn)</span>
             <span class="card-desc">몽골어 화자를 위한 한국어 학습 앱, 2027년 2월 출시 사전예약 안내</span>

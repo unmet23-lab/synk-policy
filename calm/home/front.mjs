@@ -41,6 +41,7 @@ export function mountFront(app) {
   const pond = mountPond(app);
   const list = [...node.querySelectorAll('.shelf button')];
   const past = node.querySelector('.past');
+  if (app.eve) { const small = document.createElement('small'); small.textContent = app.eve.why('ko'); head.prepend(small); }
   let now = null;
   let turn = 0;
   let eager = false; // 물건이 다 놓이기 전에 시작을 눌렀다

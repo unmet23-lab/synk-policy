@@ -162,7 +162,7 @@
         </div>
       </div>
     </div>
-    <p class="fine" style="margin-top:12px" data-t="privacy">Sin registro. Nada de lo que escribes sale de tu dispositivo.</p>
+    <p class="fine" style="margin-top:12px" data-t="privacy">Sin registro, nada sale de tu dispositivo. Con tu cuenta, tu nombre queda en tu tarjeta SYNK.</p>
   </section>
 
   <section>
@@ -182,11 +182,13 @@
   </section>
 </main>
 
+<script defer src="/assets/me/me.js"></script>
 <script src="names.js"></script>
 <script src="rules.js"></script>
 <script>
-(function(){
+document.addEventListener('DOMContentLoaded', function(){
   'use strict';
+  var me = globalThis.SynkMe?.start('nombre'), mine = false; // 예시로 넣어 본 이름은 본인 이름으로 적지 않는다
   var N = window.SynkName, D = window.SynkNames;
 
   /* ── 화면 글 ── */
@@ -194,7 +196,7 @@
     es: {
       title: 'Tu nombre en coreano', lead: 'Escribe tu nombre y míralo en hangul con la regla oficial coreana. Es tu nombre, sin inventar uno nuevo.',
       askLang: '¿En qué idioma se dice tu nombre?', askName: 'Tu nombre', copy: 'Copiar', copyIntro: 'Copiar la frase', save: 'Guardar imagen',
-      cardNote: 'La imagen se hace aquí mismo, en tu navegador. No se envía a ningún lado.', privacy: 'Sin registro. Nada de lo que escribes sale de tu dispositivo.',
+      cardNote: 'La imagen se hace aquí mismo, en tu navegador. No se envía a ningún lado.', privacy: 'Sin registro, nada sale de tu dispositivo. Con tu cuenta, tu nombre queda en tu tarjeta SYNK.', mine: ['Usamos el nombre que escribiste aquí', 'Deshacer'],
       mistTitle: 'Cuatro errores que ves en internet', srcTitle: 'De dónde sale la regla',
       srcEs: 'español: tabla 2 y cap. 3 §4; portugués: tabla 17 y cap. 3 §19.',
       srcEn: 'Nombres en inglés: la ortografía no dice cómo suenan, así que solo usamos la lista oficial de nombres ya decididos en Corea (157 nombres).',
@@ -218,7 +220,7 @@
     pt: {
       title: 'Seu nome em coreano', lead: 'Digite seu nome e veja em hangul pela regra oficial coreana. É o seu nome, sem inventar outro.',
       askLang: 'Em que língua se diz o seu nome?', askName: 'Seu nome', copy: 'Copiar', copyIntro: 'Copiar a frase', save: 'Salvar imagem',
-      cardNote: 'A imagem é feita aqui mesmo, no seu navegador. Não é enviada a lugar nenhum.', privacy: 'Sem cadastro. Nada do que você digita sai do seu aparelho.',
+      cardNote: 'A imagem é feita aqui mesmo, no seu navegador. Não é enviada a lugar nenhum.', privacy: 'Sem cadastro, nada sai do seu aparelho. Com sua conta, seu nome fica salvo no cartão SYNK.', mine: ['Usamos o nome que você escreveu aqui', 'Desfazer'],
       mistTitle: 'Quatro erros que você vê na internet', srcTitle: 'De onde vem a regra',
       srcEs: 'espanhol: tabela 2 e cap. 3 §4; português: tabela 17 e cap. 3 §19.',
       srcEn: 'Nomes em inglês: a grafia não diz o som, então usamos só a lista oficial de nomes já decididos na Coreia (157 nomes).',
@@ -242,7 +244,7 @@
     en: {
       title: 'Your name in Korean', lead: 'Type your name and see it in Hangul the official Korean way. Your own name, not a made-up Korean one.',
       askLang: 'What language is your name in?', askName: 'Your name', copy: 'Copy', copyIntro: 'Copy the sentence', save: 'Save image',
-      cardNote: 'The picture is made right here in your browser and sent nowhere.', privacy: 'No sign-up. Nothing you type leaves your device.',
+      cardNote: 'The picture is made right here in your browser and sent nowhere.', privacy: 'No sign-up needed, and it stays on your device. When signed in, your name is kept on your SYNK card.',
       mistTitle: 'Four mistakes you see online', srcTitle: 'Where the rule comes from',
       srcEs: 'Spanish: table 2 and ch. 3 §4; Portuguese: table 17 and ch. 3 §19.',
       srcEn: 'English names: the spelling doesn’t tell the sound, so we only use the official list of names already decided in Korea (157 names).',
@@ -327,7 +329,28 @@
     $('ex').innerHTML = EX[lang].map(function (n) { return '<button class="chip" type="button">' + esc(n) + '</button>'; }).join('');
   }
 
-  function render() {
+  // 전에 적으신 이름으로 칸을 채운 까닭과 되돌리는 단추. 손수 적으시거나 예시를 고르시면 물러난다
+  var seat = null, note = null, before = null; // before는 이름에 맞춰 발음 언어를 바꾸기 전의 것
+  function reason() {
+    var old = note; note = seat && me.line?.(seat, { lang: 'en', done: function () { seat = null; $src.value = ''; mine = false; choice = null; if (before) { lang = before; before = null; setLangs(); setExamples(); $src.placeholder = EX[lang][0]; } reason(); render(); $src.focus(); } });
+    if (note) {
+      if (T[ui].mine) { note.firstChild.textContent = T[ui].mine[0]; note.lastChild.textContent = T[ui].mine[1]; }
+      note.style.margin = '6px 0 0'; $src.after(note);
+    }
+    old?.remove();
+  }
+  // 적어 두신 한글 표기(ko)가 나오는 발음 말과 갈래를 찾는다. 다시 여셨을 때 지난번과 다른 이름이 보이지 않게 한다
+  function match(raw, ko, langs) {
+    for (const l of langs) {
+      const words = N.lookup(raw, l, D).words, w = words.find(function (x) { return x.alts && x.alts.length; });
+      if (words.map(function (x) { return x.ko; }).join(' ').trim() === ko) return { lang: l, choice: null };
+      const a = w && w.alts.find(function (x) { return words.map(function (y) { return y === w ? x.ko : y.ko; }).join(' ').trim() === ko; });
+      if (a) return { lang: l, choice: { ko: a.ko, src: w.src } };
+    }
+    return null;
+  }
+
+  function render(picked = false) {
     var raw = $src.value.trim();
     if (!raw) { $out.hidden = true; card.clear(); return; }
     var r = N.lookup(raw, lang, D);
@@ -367,6 +390,7 @@
     $('other').innerHTML = o.length ? esc(t.otherLead) + o.map(function (k) { return t.other[k] + ': <span class="kr">' + esc(r.other[k]) + '</span>'; }).join(' · ') : '';
     // 자기소개
     var ok = !!main && !miss.length;
+    if (picked && mine && ok && raw.length <= 20) me?.pick('name', { raw: raw, ko: main });
     $('intro').hidden = !ok;
     if (ok) { var s = N.intro(main); $('introk').textContent = s; $('introt').textContent = t.intro(raw); $('intror').textContent = N.readAloud(s.replace(/\.$/, '')); }
     $('copys').disabled = !ok;
@@ -375,17 +399,18 @@
 
   $('alts').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-ko]'); if (!b) return;
-    choice = { ko: b.getAttribute('data-ko'), src: b.getAttribute('data-src') }; render();
+    choice = { ko: b.getAttribute('data-ko'), src: b.getAttribute('data-src') }; render(true);
   });
-  $src.addEventListener('input', function () { choice = null; render(); });
-  $('ex').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; $src.value = b.textContent; choice = null; render(); });
+  $src.addEventListener('input', function () { choice = null; mine = true; if (seat) { seat = null; reason(); } render(); });
+  $src.addEventListener('change', function () { render(true); });
+  $('ex').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; $src.value = b.textContent; choice = null; mine = false; if (seat) { seat = null; reason(); } render(); });
+  function setLangs() { document.querySelectorAll('#langs button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.lang === lang)); }); }
   $('langs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-lang]'); if (!b) return;
-    lang = b.dataset.lang; choice = null;
-    document.querySelectorAll('#langs button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    setExamples(); $src.placeholder = EX[lang][0]; render();
+    lang = b.dataset.lang; choice = null; before = null; setLangs();
+    setExamples(); $src.placeholder = EX[lang][0]; render(true);
   });
-  document.querySelectorAll('.langbtn').forEach(function (b) { b.addEventListener('click', function () { ui = b.dataset.ui; try { localStorage.setItem('synk.nombre.ui', ui); } catch (e) {} setText(); render(); }); });
+  document.querySelectorAll('.langbtn').forEach(function (b) { b.addEventListener('click', function () { ui = b.dataset.ui; try { localStorage.setItem('synk.nombre.ui', ui); } catch (e) {} setText(); reason(); render(); }); });
 
   function copyText(text, btn) {
     var old = btn.textContent;
@@ -461,9 +486,13 @@
   if (T[q.get('ui')]) ui = q.get('ui');
   lang = ({ es: 'es', pt: 'br', en: 'en' })[ui];
   if (['es', 'br', 'pt', 'en'].indexOf(q.get('lang')) >= 0) lang = q.get('lang');
-  document.querySelectorAll('#langs button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.lang === lang)); });
-  setText(); setExamples();
-})();
+  if (!$src.value && (seat = me?.seat('이름 칸'))) {
+    $src.value = seat.value; mine = true;
+    var known = match(seat.value, me.seat('첫 낱말')?.value, q.get('lang') ? [lang] : [lang, 'es', 'br', 'pt', 'en']);
+    if (known) { if (known.lang !== lang) before = lang; lang = known.lang; choice = known.choice; }
+  }
+  setLangs(); setText(); setExamples(); reason(); render();
+});
 </script>
 </body>
 </html>
