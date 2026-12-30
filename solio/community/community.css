@@ -279,10 +279,13 @@ select.field {
 
 /* 창: 머리 · 스크롤 본문 · 고정 단추 줄을 세로로 나눠 단추 줄이 본문을 가리지 않게 */
 .modal {
+  position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 40;
   width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px);
   padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
   background: var(--paper); color: var(--text); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16);
 }
+.modal:not([open]) { display: none; }
+.modal[data-synk-modal][open] { box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16), 0 0 0 100vmax rgba(0, 0, 0, 0.32); }
 .modal::backdrop { background: rgba(0, 0, 0, 0.32); }
 .modal[open] { animation: rise 220ms var(--ease); display: flex; flex-direction: column; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
