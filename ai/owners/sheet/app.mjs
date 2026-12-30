@@ -61,13 +61,15 @@ const phone = matchMedia('(max-width:560px),(max-width:1100px) and (orientation:
 /** 휴대폰 첫 화면에서 종이를 하나씩 고르는가. 키가 큰 휴대폰은 셋이 함께 보여 고르는 줄이 없다 */
 const oneByOne = () => getComputedStyle($('.picks')).display !== 'none';
 function aim(still) {
-  const W = app.clientWidth, H = app.clientHeight, paperTone = app.dataset.tone === 'paper';
+  const W = app.clientWidth, H = app.clientHeight, paperTone = app.dataset.tone === 'paper', head = $('.top').offsetHeight;
+  // 예시 종이가 움직이는 동안에도 메뉴 아래에서만 보인다. 자판이 올라오거나 기기를 돌리면 머리줄 높이도 바뀐다.
+  $('.stage').style.clipPath = `inset(${head}px 0 0)`;
   let box = S.view === 'ask' ? LIT[FIRST[S.at]] : S.view === 'send' ? 'tent' : 'all', r;
   if (!phone.matches) {
-    const low = H < 600, top = low ? 46 : box === 'all' ? 52 : 88, side = box === 'all' ? 12 : low ? 20 : 48;
-    r = { x: W / 2 + side, y: top, w: W / 2 - side * 2, h: H - top - (low ? 28 : 62) };
+    const low = H < 600, side = box === 'all' ? 12 : low ? 20 : 48;
+    r = { x: W / 2 + side, y: head, w: W / 2 - side * 2, h: H - head - (low ? 28 : 62) };
   } else if (paperTone) {
-    const band = parseFloat(getComputedStyle(app, '::before').top) || 0, head = $('.top').offsetHeight;
+    const band = parseFloat(getComputedStyle(app, '::before').top) || 0;
     r = { x: 20, y: head + 4, w: W - 40, h: band - head - ($('.stage .made').offsetHeight ? 38 : 24) }; // 한 장, 붙이기, 고르기에서는 띠가 머리줄뿐이라 무대를 접는다
   } else {
     const w = $(`[data-v="${S.view}"] [data-window]`).getBoundingClientRect(), a = app.getBoundingClientRect();

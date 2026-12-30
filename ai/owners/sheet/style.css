@@ -108,6 +108,7 @@ main{position:absolute;inset:var(--told,0px) 0 0;z-index:2;pointer-events:none}
 .start .fire{min-height:0;background:var(--paper);color:var(--ink);font-size:21px}
 .start .fire:focus-visible{outline-offset:-8px}
 .made{position:absolute;left:50%;right:0;bottom:26px;z-index:1;text-align:center;font-size:15px;font-weight:500;letter-spacing:-.015em;color:#b8b8b8}
+.stage .made{background:var(--ink)}
 .app:is([data-view=send],[data-view=sent],[data-view=paste],[data-view=clash]) .made,.v-open .made{display:none}
 
 /* 흰 종이 쪽 */
