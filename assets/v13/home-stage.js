@@ -38,13 +38,19 @@
   sort();
 
   /* ── 영상 ── */
+  // AV1을 지원하는 브라우저는 더 가벼운 AV1(data-av1)을 먼저 쓰고, 재생에 실패하면 H.264(data-src)로 바로 내려앉는다
+  const av1 = (() => { try { return !!document.createElement('video').canPlayType('video/mp4; codecs="av01.0.08M.08"'); } catch (e) { return false; } })();
   // 밑에 깔린 그림과 같은 판을 받는다. 화면을 돌리면 자리를 지킨 채 그 판으로 바꾼다
-  const fit = (v) => v.dataset['src' + v.previousElementSibling.dataset.v.toUpperCase()] || v.dataset.src;
+  const rawSrc = (v) => v.dataset['src' + v.previousElementSibling.dataset.v.toUpperCase()] || v.dataset.src;
+  const av1Src = (v) => { const k = v.previousElementSibling.dataset.v.toUpperCase(); return k ? v.dataset['av1' + k] : v.dataset.av1; };
+  const fit = (v) => (av1 && !v.dataset.noAv1 && av1Src(v)) || rawSrc(v);
+  let pairTimer = 0, fresh0 = false, direct = false;
   const load = (v) => {
     const url = fit(v);
     if (v.dataset.now === url) return;
     const time = v.currentTime;
     v.dataset.now = url;
+    delete v.dataset.aligned;
     v.classList.remove('on', 'lost');
     v.muted = true;
     v.preload = 'auto';
@@ -54,22 +60,76 @@
   const clear = (v) => {
     v.classList.remove('on', 'lost');
     delete v.dataset.now;
+    delete v.dataset.aligned;
     v.removeAttribute('src');
     v.load();
   };
   // 받다 만 영상 가운데 지금도 다음에도 안 쓰는 것은 그만 받는다. 한 번이라도 돈 영상은 그대로 둔다
   const drop = (v, i) => { if (v.dataset.now && !v.classList.contains('on') && (stopped || ![...films[i], ...films[after(i)]].includes(v))) clear(v); };
+  const playOne = (v) => v.play().catch((e) => { if (e.name === 'NotAllowedError' && loops.every((x) => x.paused)) stop(true); });
+  // 첫 장면의 밤과 낮은 둘 다 준비됐을 때 한 박자에 출발해 처음 400ms 어긋남을 없앤다(한쪽이 느려도 900ms 안에 출발)
+  const kickPair = () => {
+    clearTimeout(pairTimer);
+    pairTimer = 0;
+    if (stopped || document.hidden || at !== 0) return;
+    const [n, d] = films[0];
+    if (n.readyState >= 2 && d.readyState >= 2 && Math.abs(n.currentTime - d.currentTime) > 0.04) d.currentTime = n.currentTime;
+    films[0].forEach((x) => { if (!x.classList.contains('lost')) playOne(x); });
+  };
+  const checkPair = () => {
+    if (!pairTimer || stopped || document.hidden || at !== 0) return;
+    if (films[0].every((x) => x.readyState >= 3 || x.classList.contains('lost'))) kickPair();
+  };
   const run = (v) => {
     if (stopped || document.hidden || !films[at].includes(v)) { v.pause(); return; }
     load(v);
+    if (!direct && at === 0 && films[0].length === 2 && films[0].every((x) => !x.classList.contains('on'))) {
+      films[0].forEach(load);
+      if (films[0].every((x) => x.readyState >= 3 || x.classList.contains('lost'))) { kickPair(); return; }
+      if (!pairTimer) pairTimer = setTimeout(kickPair, 900);
+      return;
+    }
     // 절전 모드처럼 브라우저가 저절로 도는 것을 막으면 단추를 재생으로 바꿔, 누르면 돌게 한다
-    v.play().catch((e) => { if (e.name === 'NotAllowedError' && loops.every((x) => x.paused)) stop(true); });
+    playOne(v);
   };
   // 다음 장면의 영상은 지금 장면이 다 돌기 시작한 뒤에 미리 받는다
   const ahead = () => { if (!stopped && films[at].every((v) => v.classList.contains('on'))) films[after(at)].forEach(load); };
+  const alignLate = (v) => {
+    if (at !== 0 || !films[0].includes(v) || v.classList.contains('on') || v.dataset.aligned) return;
+    const other = films[0][0] === v ? films[0][1] : films[0][0];
+    if (other && other.classList.contains('on') && !other.paused && other.readyState >= 2 && v.readyState >= 2 && Math.abs(other.currentTime - v.currentTime) > 0.08) {
+      v.dataset.aligned = '1';
+      v.currentTime = v.duration ? other.currentTime % v.duration : other.currentTime;
+    }
+  };
   loops.forEach((v) => {
-    v.addEventListener('playing', () => { v.classList.remove('cued'); v.classList.add('on'); ahead(); });
-    v.addEventListener('error', () => { v.classList.add('lost'); still(); });
+    v.addEventListener('canplay', () => { if (pairTimer) checkPair(); else alignLate(v); });
+    v.addEventListener('playing', () => {
+      v.classList.remove('cued');
+      alignLate(v);
+      v.classList.add('on');
+      ahead();
+      // 첫 장면의 영상이 실제로 돌기 시작하면 처음 예약한 전환을 미루고, 두 영상이 다 돌거나 한쪽 실패가 확정된 시점부터 6.5초를 센다
+      if (at === 0 && fresh0 && !held.length) {
+        if (films[0].every((x) => x.classList.contains('on') || x.classList.contains('lost'))) fresh0 = false;
+        wait();
+      }
+    });
+    v.addEventListener('error', () => {
+      if (v.dataset.now && v.dataset.now === av1Src(v) && !v.dataset.noAv1) {
+        v.dataset.noAv1 = '1';
+        delete v.dataset.now;
+        if (!stopped && !document.hidden && films[at].includes(v)) run(v);
+        return;
+      }
+      v.classList.add('lost');
+      checkPair();
+      if (at === 0 && fresh0 && !held.length && films[0].some((x) => x.classList.contains('on')) && films[0].every((x) => x.classList.contains('on') || x.classList.contains('lost'))) {
+        fresh0 = false;
+        wait();
+      }
+      still();
+    });
   });
 
   /* ── 장면 넘기기 ── */
@@ -100,7 +160,10 @@
   };
   const show = (i) => {
     if (i !== at) { films[at].forEach(leaf); stage.classList.remove('melt'); }
+    clearTimeout(pairTimer);
+    pairTimer = 0;
     at = i;
+    fresh0 = i === 0 && !films[0].every((x) => x.classList.contains('on'));
     still();
     stage.dataset.at = i;
     delete stage.dataset.pick;
@@ -143,7 +206,7 @@
   };
 
   button.hidden = false;
-  button.addEventListener('click', () => stop(!stopped));
+  button.addEventListener('click', () => { direct = true; try { stop(!stopped); } finally { direct = false; } });
   // 쪽을 연 뒤에 움직임 줄이기나 데이터 절약을 켜도 바로 멈춘다. 다시 켜는 것은 손님이 단추로 한다.
   // 통신 상태의 change는 속도가 달라질 때마다 오니, 데이터 절약을 새로 켠 순간에만 멈춘다
   calm.addEventListener('change', () => { if (calm.matches && !stopped) stop(true); });
@@ -153,6 +216,11 @@
     if (barMoved()) return;
     sort();
     loops.forEach((v) => { if (v.dataset.now && v.dataset.now !== fit(v) && (stopped || !films[at].includes(v))) clear(v); });
+    if (!stopped && !document.hidden && at === 0 && films[0].some((v) => v.dataset.now !== fit(v))) {
+      clearTimeout(pairTimer);
+      pairTimer = 0;
+      films[0].forEach(load);
+    }
     films[at].forEach(run);
     still();
   }, { passive: true });

@@ -11,8 +11,11 @@
   let watching = false, moved = false;
 
   /* ── 저절로 도는 영상 ── */
+  const av1 = (() => { try { return !!document.createElement('video').canPlayType('video/mp4; codecs="av01.0.08M.08"'); } catch (e) { return false; } })();
+  const pickAv1 = (v) => (phone.matches && v.dataset.srcM) ? v.dataset.av1M : v.dataset.av1;
+  const pickRaw = (v) => (phone.matches && v.dataset.srcM) || v.dataset.src;
   const load = (v) => {
-    const url = (phone.matches && v.dataset.srcM) || v.dataset.src;
+    const url = (av1 && !v.dataset.noAv1 && pickAv1(v)) || pickRaw(v);
     if (v.dataset.now === url) return;
     const at = v.currentTime;
     v.dataset.now = url;
@@ -40,7 +43,16 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) set.add(e.target); else set.delete(e.target); then(e.target); }), { rootMargin });
     loops.forEach((v) => io.observe(v));
   };
-  loops.forEach((v) => v.addEventListener('playing', () => v.classList.add('on')));
+  loops.forEach((v) => {
+    v.addEventListener('playing', () => v.classList.add('on'));
+    v.addEventListener('error', () => {
+      if (v.dataset.now && v.dataset.now === pickAv1(v) && !v.dataset.noAv1) {
+        v.dataset.noAv1 = '1';
+        delete v.dataset.now;
+        run(v);
+      }
+    });
+  });
   watch(near, '80% 0px', ahead);
   // 맞닿기만 한 다음 칸은 아직 보이는 것이 아니다
   watch(seen, '-1px 0px', run);
@@ -120,16 +132,17 @@
   const box = document.querySelector('.player');
   if (!box || !box.showModal) return;
   const film = box.querySelector('video'), bar = box.querySelector('.bar'), fill = bar.querySelector('i'), name = box.querySelector('.name'), hold = box.querySelector('.hold');
-  let from = null, drag = false, timer = 0, woke = false;
+  let from = null, drag = false, timer = 0, woke = false, wantPlay = false, savedAt = 0, pendingAt = 0;
   const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const show = () => {
     const d = film.duration || 0, t = film.currentTime;
+    if (t > 0) savedAt = t;
     fill.style.transform = 'scaleX(' + (d ? t / d : 0) + ')';
     bar.setAttribute('aria-valuemax', Math.round(d) || 1);
     bar.setAttribute('aria-valuenow', Math.round(t));
     bar.setAttribute('aria-valuetext', clock(t) + ' / ' + clock(d));
   };
-  const toggle = () => { if (film.paused) film.play().catch(mark); else film.pause(); };
+  const toggle = () => { if (film.paused) { wantPlay = true; film.play().catch(mark); } else { wantPlay = false; film.pause(); } };
   const mark = () => { box.classList.toggle('still', film.paused); hold.setAttribute('aria-label', film.paused ? hold.dataset.play : hold.dataset.stop); };
   // 보는 동안에는 이름과 단추가 물러나고, 손을 대거나 멈추면 돌아온다
   const wake = () => {
@@ -137,17 +150,22 @@
     clearTimeout(timer);
     timer = setTimeout(() => { if (watching && !film.paused && !drag) box.classList.add('rest'); }, 2600);
   };
-  const jump = (t) => { if (film.duration) { film.currentTime = Math.max(0, Math.min(film.duration - 0.2, t)); show(); } };
+  const jump = (t) => { if (film.duration) { const p = Math.max(0, Math.min(film.duration - 0.2, t)); film.currentTime = savedAt = p; show(); } };
   const open = (a) => {
     // 그림 위의 이름표를 눌러도, 닫은 뒤 초점은 같은 작품의 큰 칸으로 돌아간다
     from = all('[data-film]').find((x) => x.dataset.film === a.dataset.film && !x.closest('[aria-hidden="true"]')) || a;
     watching = true;
+    wantPlay = true;
+    savedAt = 0;
+    pendingAt = 0;
     loops.forEach((v) => v.pause());
     root.classList.add('watching');
     name.textContent = a.dataset.title;
     box.setAttribute('aria-label', a.dataset.title);
     film.poster = a.dataset.still;
-    film.src = a.dataset.film;
+    const av1Film = av1 && a.dataset.filmAv1;
+    film.dataset.fallback = av1Film ? a.dataset.film : '';
+    film.src = av1Film || a.dataset.film;
     show();
     box.showModal();
     box.focus();
@@ -161,6 +179,9 @@
   const close = () => {
     if (!watching) return;
     watching = false;
+    wantPlay = false;
+    savedAt = 0;
+    pendingAt = 0;
     drop();
     film.pause();
     film.removeAttribute('src');
@@ -189,9 +210,29 @@
   film.addEventListener('click', toggle);
   hold.addEventListener('click', toggle);
   film.addEventListener('timeupdate', show);
-  film.addEventListener('loadedmetadata', show);
+  film.addEventListener('loadedmetadata', () => {
+    if (watching && pendingAt > 0) {
+      const t = pendingAt;
+      pendingAt = 0;
+      const cap = film.duration ? Math.max(0, film.duration - 0.1) : t;
+      film.currentTime = Math.min(t, cap);
+    }
+    show();
+  });
   film.addEventListener('ended', close);
-  film.addEventListener('error', () => { if (watching && film.hasAttribute('src') && from) location.href = from.href; });
+  film.addEventListener('error', () => {
+    if (watching && film.dataset.fallback) {
+      const fb = film.dataset.fallback;
+      pendingAt = Math.max(savedAt, film.currentTime || 0);
+      const shouldPlay = wantPlay;
+      film.dataset.fallback = '';
+      film.src = fb;
+      if (shouldPlay) film.play().catch(mark);
+      else mark();
+      return;
+    }
+    if (watching && film.hasAttribute('src') && from) location.href = from.href;
+  });
   const seek = (e) => { const r = bar.getBoundingClientRect(); jump((e.clientX - r.left) / r.width * film.duration); };
   bar.addEventListener('pointerdown', (e) => { if (e.button) return; drag = true; bar.classList.add('drag'); bar.setPointerCapture(e.pointerId); seek(e); });
   bar.addEventListener('pointermove', (e) => { if (drag) seek(e); });

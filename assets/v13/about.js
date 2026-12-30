@@ -15,8 +15,18 @@
   // ── 화면 속 움직임: 보이는 것만 틀고, 멈춤 단추 하나로 모두 멈춘다
   let stopped = calm.matches, playing = null;
   const eyes = new Map(), clips = all('main video[loop]');
-  const load = (v) => { if (!v.src && v.dataset.src) v.src = v.dataset.src; };
+  const av1 = (() => { try { return !!document.createElement('video').canPlayType('video/mp4; codecs="av01.0.08M.08"'); } catch (e) { return false; } })();
+  const load = (v) => {
+    const url = (av1 && !v.dataset.noAv1 && v.dataset.av1) || v.dataset.src;
+    if (url && v.dataset.now !== url) { v.dataset.now = url; v.src = url; }
+  };
   const roll = (v) => { const go = eyes.get(v) && !stopped && (!v.closest('.ab-show') || v === playing); if (go) { load(v); v.play().catch(() => {}); } else if (!v.paused) v.pause(); };
+  clips.forEach((v) => v.addEventListener('error', () => {
+    if (v.dataset.av1 && v.dataset.now === v.dataset.av1 && !v.dataset.noAv1) {
+      v.dataset.noAv1 = '1';
+      roll(v);
+    }
+  }));
   if (!lean) {
     const o = new IntersectionObserver((es) => es.forEach((e) => { eyes.set(e.target, e.isIntersecting); roll(e.target); }), { threshold: 0.12 });
     clips.forEach((v) => o.observe(v));
