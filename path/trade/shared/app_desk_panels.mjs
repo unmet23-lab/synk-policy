@@ -1,5 +1,5 @@
 // The paper card, the order list on the monitor and the progress chips of the six desks that handle orders.
-import { make } from './workplace_app.mjs?v=5a606771cc75';
+import { make } from './workplace_app.mjs?v=8b19dcff8b42';
 
 /**
  * listName: id prefix and prop of the monitor list ('pos', 'emr', 'erp'); listTitle(caseId): its heading.

@@ -1,3 +1,137 @@
+/* Keep the title, shift choices and job buttons clear of the language toolbar. */
+@media (max-width: 720px), (max-height: 500px) {
+  .phase-title .title-bar {
+    bottom: calc(12px + var(--safe-b));
+    max-height: calc(100vh - 110px - var(--safe-t) - var(--safe-b));
+    max-height: calc(100dvh - 110px - var(--safe-t) - var(--safe-b));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px 14px 10px;
+    row-gap: 8px;
+  }
+  .phase-title .title-actions, .phase-title .mode-toggle { min-width: 0; }
+  .phase-title .job-tab, .phase-title .mode-opt, .phase-title #btn-start {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .phase-title .mode-opt { flex: 1 1 auto; padding: 8px 6px; min-height: 36px; }
+  .phase-title .job-tab { padding: 5px 6px; font-size: 12px; justify-content: center; }
+  .phase-title .job-switch { gap: 4px; }
+  .phase-title .title-bar h1 { font-size: 21px; line-height: 1.18; }
+  .phase-title .title-bar p { font-size: 14px; line-height: 1.34; }
+}
+@media (max-width: 385px), (max-height: 500px) {
+  .phase-title .job-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phase-title .title-bar .notice { padding-top: 6px; }
+}
+@media (max-width: 455px) and (max-height: 620px) {
+  .phase-title .top-controls { top: calc(8px + var(--safe-t)); }
+  .phase-title .title-bar {
+    bottom: calc(8px + var(--safe-b));
+    max-height: calc(100vh - 98px - var(--safe-t) - var(--safe-b));
+    max-height: calc(100dvh - 98px - var(--safe-t) - var(--safe-b));
+    padding: 10px 12px 8px;
+    row-gap: 6px;
+  }
+  .phase-title .title-actions { gap: 8px; }
+  .phase-title .mode-opt { padding-block: 6px; }
+  .phase-title .title-bar p { font-size: 13px; }
+  .phase-title #btn-start { padding-block: 10px; min-height: 44px; }
+}
+@media (max-width: 455px) and (max-height: 540px) {
+  .phase-title .title-bar { row-gap: 4px; padding-block: 6px; }
+  .phase-title .title-bar h1 { margin: 3px 0 2px; }
+  .phase-title .title-actions { gap: 6px; }
+}
+@media (min-width: 456px) and (max-height: 500px) {
+  .phase-title .top-controls { display: flex; top: calc(6px + var(--safe-t)); flex-direction: row; align-items: center; }
+  .phase-title .title-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'tabs tabs' 'copy btn' 'notice notice';
+    bottom: calc(6px + var(--safe-b));
+    max-height: calc(100vh - 54px - var(--safe-t) - var(--safe-b));
+    max-height: calc(100dvh - 54px - var(--safe-t) - var(--safe-b));
+    text-align: center;
+    padding: 8px 12px;
+    gap: 6px 14px;
+  }
+  .phase-title .title-actions { flex-direction: column; align-items: stretch; gap: 6px; }
+  .phase-title .mode-opt { flex: 1; padding: 6px 4px; }
+  .phase-title .job-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .phase-title .title-bar h1 { margin: 4px 0 2px; font-size: 18px; }
+  .phase-title .title-bar p { font-size: 13px; }
+  .phase-title #btn-start { padding: 10px 12px; min-height: 44px; }
+}
+.phase-title { --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+.phase-title .title-bar { max-width: calc(100vw - 16px - var(--safe-x) - var(--safe-x)); }
+@media (min-width: 721px) {
+  .phase-title .top-controls { right: calc(16px + var(--safe-x)); }
+}
+@media (max-width: 720px) {
+  .phase-title .top-controls { right: calc(10px + var(--safe-x)); }
+}
+.phase-title .edge-left { left: calc(10px + var(--safe-x)); }
+.phase-title .edge-right { right: calc(10px + var(--safe-x)); }
+/* The title used to cover the centre of each arrow. Keep both beside the controls. */
+@media (max-width: 910px), (max-height: 500px) {
+  .phase-title .edge-arrow {
+    top: calc(14px + var(--safe-t));
+    transform: none;
+    width: 36px;
+    height: 36px;
+  }
+  .phase-title .edge-right { left: calc(52px + var(--safe-x)); right: auto; }
+}
+@media (max-width: 910px) and (max-height: 620px), (max-height: 500px) {
+  .phase-title .edge-arrow { top: calc(6px + var(--safe-t)); }
+}
+@media (max-width: 355px), (min-width: 456px) and (max-width: 600px) and (max-height: 500px) {
+  .phase-title .top-toolbar, .phase-title .top-controls { gap: 4px; }
+  .phase-title .lang-opt { min-width: 28px; padding-inline: 4px; }
+  .phase-title .mini { padding-inline: 5px; min-width: 36px; }
+}
+@media (max-width: 455px) and (max-height: 480px) {
+  .phase-title .title-bar {
+    grid-template-areas: 'tabs' 'title' 'intro' 'hint' 'btn' 'brand' 'notice';
+    width: calc(100vw - 16px);
+    padding-inline: 6px;
+  }
+  .phase-title .title-actions { display: grid; grid-template-columns: 5fr 3fr; gap: 4px; }
+  .phase-title .title-actions .mode-opt { font-size: 12px; padding: 5px 3px; }
+  .phase-title #btn-start { padding: 6px 4px; font-size: 15px; }
+  .phase-title .title-copy { display: contents; }
+  .phase-title .title-copy .brand-lockup { grid-area: brand; justify-self: center; }
+  .phase-title .title-bar h1 { grid-area: title; font-size: 18px; margin: 1px 0; }
+  .phase-title .title-bar p { grid-area: intro; }
+  .phase-title .title-bar .lang-help { grid-area: hint; margin-top: 0; }
+  .phase-title .job-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  .phase-title .job-tab { padding: 3px 4px; }
+}
+@media (max-width: 455px) and (max-height: 385px) {
+  .phase-title .title-bar { grid-template-areas: 'tabs' 'title' 'btn' 'intro' 'hint' 'brand' 'notice'; }
+}
+@media (min-width: 456px) and (max-height: 290px) {
+  .phase-title .title-bar { width: min(800px, calc(100vw - 16px)); padding: 4px 6px; gap: 4px 8px; }
+  .phase-title .job-tab { padding: 2px; }
+  .phase-title .title-bar h1 { margin: 0; }
+  .phase-title .title-actions { gap: 4px; }
+  .phase-title .title-copy .brand-lockup { height: 14px; }
+  .phase-title .brand-logo-svg { height: 14px; width: auto; }
+  .phase-title .title-bar p { line-height: 1.24; }
+  .phase-title .title-bar .lang-help { margin-top: 2px; }
+  .phase-title .mode-opt { flex: 1 1 auto; font-size: 12px; line-height: 1.18; padding: 3px 2px; }
+}
+@media (max-width: 455px) and (max-height: 330px) {
+  .phase-title .title-bar { grid-template-areas: 'title' 'btn' 'tabs' 'intro' 'hint' 'brand' 'notice'; }
+}
+@media (min-width: 456px) and (max-height: 245px) {
+  .phase-title .title-bar { padding-block: 3px; row-gap: 3px; }
+  .phase-title .job-switch { margin-bottom: 0; }
+  .phase-title .title-actions { gap: 2px; }
+}
 @font-face {
   font-family: 'SUIT';
   src: url('/assets/v13/fonts/SUIT.woff2') format('woff2');
@@ -66,7 +200,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 /* ---------- top corner mini controls ---------- */
 .top-controls {
   position: fixed;
-  top: 16px;
+  top: calc(16px + var(--safe-t));
   right: 16px;
   display: flex;
   align-items: center;
@@ -521,7 +655,7 @@ a.job-tab:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.5); bac
 /* ---------- badge toast ---------- */
 .badge-toast {
   position: fixed;
-  top: 64px;
+  top: calc(64px + var(--safe-t));
   left: 50%;
   transform: translate(-50%, -6px);
   z-index: 34;
@@ -750,12 +884,12 @@ a.job-tab:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.5); bac
 @media (max-width: 720px) {
   /* Six language codes do not fit beside the dots and the caption and sound buttons at 360 to 375px:
      the dots and buttons stay on the first line and the languages move to a second line under them. */
-  .top-controls { top: 10px; right: 10px; gap: 6px; display: grid; grid-template-columns: auto auto; justify-content: end; justify-items: end; align-items: center; }
+  .top-controls { top: calc(10px + var(--safe-t)); right: 10px; gap: 6px; display: grid; grid-template-columns: auto auto; justify-content: end; justify-items: end; align-items: center; }
   .top-controls .shift-dots { grid-column: 1; grid-row: 1; }
   .top-controls .top-toolbar { grid-column: 2; grid-row: 1; }
   .top-controls .lang-switch { grid-column: 1 / -1; grid-row: 2; }
   .hint { top: calc(96px + var(--safe-t)); }
-  .badge-toast { top: 96px; }
+  .badge-toast { top: calc(96px + var(--safe-t)); }
   .lang-opt { min-width: 30px; padding: 0 5px; font-size: 11px; }
   .job-tab { padding: 6px 10px; font-size: 12px; }
   .voice-hint-box { padding: 6px 12px; }

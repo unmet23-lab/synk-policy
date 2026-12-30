@@ -9,9 +9,9 @@ import { createVrSfx } from './sfx_vr.mjs?v=68c4519b0a81';
 import * as view from './cinema_ui.mjs?v=68c4519b0a81';
 import * as words from './i18n_hints.mjs?v=30a1ea811181';
 import * as card from './record_card.mjs?v=a54041e22f56';
-import { make, startWorkplace } from '../shared/workplace_app.mjs?v=5a606771cc75';
-import { renderPerks } from '../shared/app_desk_panels.mjs?v=c5870c40f894';
-import { screenLanguage } from '../shared/app_screen_lang.mjs?v=fa600703f29b';
+import { make, startWorkplace } from '../shared/workplace_app.mjs?v=8b19dcff8b42';
+import { renderPerks } from '../shared/app_desk_panels.mjs?v=7968e3239778';
+import { screenLanguage } from '../shared/app_screen_lang.mjs?v=cd6b225df5d0';
 
 const PHONE_FIRST_MS = 4000;
 const PHONE_EVERY_MS = 11000;
@@ -130,9 +130,9 @@ function frontDeskPanels(app) {
 // The lobby phone keeps ringing softly while the listed guests wait in the rush hour.
 const lobbyPhone = {
   fields: () => ({ phoneAt: 0 }),
-  tick({ ui, sfx }, snap, mode) {
+  tick({ ui, sfx, now }, snap, mode) {
     if (mode?.phone && (mode.phoneGuests || []).includes(snap.guestId)) {
-      const nowMs = Date.now();
+      const nowMs = now();
       if (!ui.phoneAt) ui.phoneAt = nowMs + PHONE_FIRST_MS;
       if (nowMs >= ui.phoneAt) {
         sfx.playPhoneSoft();
@@ -175,7 +175,6 @@ startWorkplace({
   captionAriaLabel: true,
   toastOverDone: true,
   quietColdEnd: true,
-  arrowsWithModifiers: true,
   lang: screenLanguage({
     words,
     card,

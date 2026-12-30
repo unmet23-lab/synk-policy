@@ -1,5 +1,5 @@
 // Language kit of the five desks whose screen stays Korean and shows hint lines in the visitor's language.
-import { ALL_HINT_LANG_KEYS, arrowKeyGroup, make } from './workplace_app.mjs?v=5a606771cc75';
+import { ALL_HINT_LANG_KEYS, arrowKeyGroup, make } from './workplace_app.mjs?v=8b19dcff8b42';
 
 /**
  * hints: the workplace's hint_lang.mjs. card: its record_card.mjs. slug: public folder and reserve id.

@@ -1,6 +1,6 @@
 // Language kit of the hotel front and the export trade desk: the whole screen follows the chosen language,
 // and the address keeps it (?lang=). Words come from the workplace's i18n_hints.mjs.
-import { htmlLang, make } from './workplace_app.mjs?v=5a606771cc75';
+import { htmlLang, make } from './workplace_app.mjs?v=8b19dcff8b42';
 
 const JOB_TAB_KEY = { hub: 'hubTab', hotel: 'hotelTab', trade: 'tradeTab', medical: 'medicalTab', kbeauty: 'kbeautyTab', cafe: 'cafeTab', startup: 'startupTab', airport: 'airportTab' };
 
@@ -25,6 +25,15 @@ export function screenLanguage({ words, card, slug, reserveFrom, text, applyOwn 
     const LINKS = [...document.querySelectorAll('nav.job-switch a.job-tab'), $(text.switchId), $('btn-other-jobs')];
     LINKS.forEach((a) => { a.dataset.href = a.getAttribute('href'); });
 
+    function syncAddress() {
+      const url = new URL(location.href);
+      if (ui.lang === 'ko') url.searchParams.delete('lang');
+      else url.searchParams.set('lang', ui.lang);
+      if (url.href !== location.href) {
+        try { history.replaceState(history.state, '', url.href); } catch { /* read-only history */ }
+      }
+    }
+
     function applyLang(lang, { push = false } = {}) {
       ui.lang = normalizeLang(lang);
       const L = ui.lang;
@@ -32,10 +41,7 @@ export function screenLanguage({ words, card, slug, reserveFrom, text, applyOwn 
       document.querySelectorAll('.lang-opt').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === L ? 'true' : 'false'));
       if (push) {
         me?.pick('lang', L);
-        const url = new URL(location.href);
-        if (L === 'ko') url.searchParams.delete('lang');
-        else url.searchParams.set('lang', L);
-        history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
+        syncAddress();
       }
       $('lang-switch').setAttribute('aria-label', T('언어 선택'));
       document.querySelectorAll('.job-tab[data-job]').forEach((el) => { el.textContent = common(L, JOB_TAB_KEY[el.dataset.job]); });
@@ -46,7 +52,7 @@ export function screenLanguage({ words, card, slug, reserveFrom, text, applyOwn 
       document.querySelector('.title-copy p').textContent = T(text.lead);
       document.querySelector('.mode-toggle').setAttribute('aria-label', T('근무 방식'));
       document.querySelectorAll('.mode-opt').forEach((b) => { b.textContent = T(b.dataset.mode === 'rush' ? text.rush : '기본 근무'); });
-      $('btn-start').textContent = T(text.start);
+      ui.startText = T(text.start);
       document.querySelectorAll(noticeSelector).forEach((el) => { el.textContent = common(L, 'notice'); });
       $('btn-cc').textContent = common(L, 'cc');
       $('done-badges').setAttribute('aria-label', T(text.badges));
@@ -163,6 +169,7 @@ export function screenLanguage({ words, card, slug, reserveFrom, text, applyOwn 
       bindControls() {
         document.querySelectorAll('.lang-opt').forEach((b) => b.addEventListener('click', () => applyLang(b.dataset.lang, { push: true })));
       },
+      syncAddress,
       begin() { applyLang(ui.lang); },
       shareRecord,
       saveRecord,

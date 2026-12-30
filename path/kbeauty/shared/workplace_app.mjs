@@ -10,6 +10,7 @@
 
 const $ = (id) => document.getElementById(id);
 const PATIENCE_TICK_MS = 400;
+const CONTINUE = { ko: '이어서 하기', mn: 'Үргэлжлүүлэх', en: 'Continue', vi: 'Tiếp tục', 'zh-Hans': '继续', uz: 'Davom etish' };
 const STAMP_STORAGE_KEY = 'synk-path-vr-stamps';
 const BOOTH_SESSION_KEY = 'synk-path-vr-booth';
 // Every desk that remembers a hint language. A kiosk clears all of them between visitors.
@@ -63,6 +64,7 @@ export function readBoothKiosk(params, normalizeLang) {
 export function arrowKeyGroup(buttons, pick) {
   buttons.forEach((b, idx) => {
     b.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
       e.preventDefault();
       e.stopPropagation();
@@ -121,13 +123,17 @@ export function createBoothTimer(boothKiosk, isMediaBusy) {
 }
 
 async function boot(job) {
+  $('btn-start').disabled = true;
   const params = new URLSearchParams(location.search);
   const FAST = params.get('fast') === '1';
   const NO_VIDEO = FAST || params.get('novideo') === '1';
   const { view } = job;
 
   const pilot = await (await fetch(job.pilotUrl, { cache: 'no-cache' })).json();
-  const state = job.createState(pilot);
+  let paused = null, idleMs = 0, inTurn = false, warmup;
+  const now = () => (paused?.at ?? Date.now()) - idleMs;
+  const freshState = () => job.createState(pilot, { now });
+  const state = freshState();
   const sfx = job.createVrSfx();
   const boothKiosk = readBoothKiosk(params, job.lang.normalizeLang);
   const me = boothKiosk?.enabled ? null : globalThis.SynkMe?.start('desk6');
@@ -141,6 +147,7 @@ async function boot(job) {
   let touchBoothIdle = () => {};
 
   const ui = {
+    startText: $('btn-start').textContent,
     captions: false,
     captionsChosen: false, // the visitor pressed the caption button themselves
     videoFallback: false,
@@ -212,10 +219,26 @@ async function boot(job) {
 
   // What the language kit and the panels work with.
   const app = {
-    job, $, pilot, state, sfx, stage, voice, ui, boothKiosk, me,
+    job, $, pilot, state, sfx, stage, voice, ui, boothKiosk, me, now,
     hint, toast, render, renderDebrief, syncCaption, setCaptions, setMuted, withBoothQuery, act
   };
   const lang = job.lang.create(app);
+
+  // A reload can leave our extra history entry, but its in-memory turn is gone.
+  // Read the language first and settle on the original title before accepting Start.
+  if (!boothKiosk && globalThis.history?.state?.synkWorkplace === job.key && history.length > 1) {
+    await new Promise(resolve => {
+      function ready() {
+        clearTimeout(timer);
+        window.removeEventListener('popstate', ready);
+        resolve();
+      }
+      const timer = setTimeout(ready, 600);
+      window.addEventListener('popstate', ready);
+      try { history.go(-1); } catch { ready(); }
+    });
+    lang.syncAddress?.();
+  }
   const { T } = lang;
   app.T = T;
   const panels = job.panels(app);
@@ -359,6 +382,7 @@ async function boot(job) {
   function renderMode(snap) {
     document.querySelectorAll('.mode-opt').forEach((b) => b.setAttribute('aria-checked', b.dataset.mode === snap.mode ? 'true' : 'false'));
     const lang = document.documentElement.lang;
+    $('btn-start').textContent = canContinue(snap) ? (CONTINUE[lang] || CONTINUE.ko) : ui.startText;
     if (handed ? handedLine?.lang === lang : !handedLine) return;
     handedLine?.remove();
     handedLine = handed && me.line?.(handed, { lang, done: () => { handed = null; act(state.setMode('standard')); document.querySelector('.mode-opt[data-mode="standard"]')?.focus(); } });
@@ -576,32 +600,100 @@ async function boot(job) {
     return ok;
   }
 
-  function start() {
-    sfx.playTap();
+  // Only the workplace id belongs in history. A paused turn stays in this document.
+  function canContinue(snap) {
+    return paused && !paused.done && snap.mode === paused.mode;
+  }
+
+  function openTurn() {
+    if (boothKiosk || inTurn) return;
+    try {
+      if (history.state?.synkWorkplace !== job.key) {
+        history.pushState({ ...history.state, synkWorkplace: job.key }, '');
+      }
+      inTurn = true;
+    } catch { /* The practice still works without the History API. */ }
+  }
+
+  function clearStage() {
+    dropVoice();
+    ui.voiceCode = null;
+    ui.playingClip = null;
+    ui.lastSnap = null;
+    $('voice-live').textContent = '';
+    clearTimeout(warmup);
+    clearTimeout(ui.toastTimer);
+    $('badge-toast').classList.remove('show');
+    hint('');
+    panels.forget();
+    stage.stopVideo();
+    stage.setTension(0);
+    stage.lookYaw(0);
+  }
+
+  function showTitle() {
+    const snap = state.snapshot();
+    if (snap.phase === 'title') return;
+    paused = { at: Date.now(), mode: snap.mode, done: snap.phase === 'complete', turn: { ...state } };
+    clearStage();
+    sfx.stopAmbience();
+    // Panels hold this object. Keep its identity and swap only the state machine's methods.
+    Object.assign(state, freshState());
+    state.setMode(snap.mode);
+    render();
+    $('btn-start').focus({ preventScroll: true });
+  }
+
+  function continueTurn() {
+    idleMs += Date.now() - paused.at;
+    Object.assign(state, paused.turn);
+    paused = null;
+    const snap = state.snapshot();
+    working = snap.phase !== 'complete';
+    if (working) startMedia();
+    // A held frame, an earned badge and the closing stamp have already been seen.
+    if (snap.clipHold) ui.playingClip = snap.clip;
+    ui.lastSnap = snap;
+    ui.lastPhase = snap.phase;
+    render(snap);
+    if (!working) renderDebrief();
+  }
+
+  if (!boothKiosk) window.addEventListener('popstate', event => {
+    const forward = event.state?.synkWorkplace === job.key;
+    if (forward === inTurn || (forward && !paused)) return;
+    inTurn = forward;
+    lang.syncAddress?.();
+    if (forward) continueTurn();
+    else showTitle();
+  });
+
+  function startMedia() {
     sfx.startAmbience();
+    warmup = setTimeout(() => { void voice.warmup(); }, 600);
+  }
+
+  function start() {
+    if (state.snapshot().phase !== 'title') return;
+    openTurn();
+    sfx.playTap();
+    if (canContinue(state.snapshot())) return continueTurn();
+    if (paused && working) me?.did({ act: 'quit' });
+    paused = null;
+    startMedia();
     ui.pulsed = {};
     if (job.phone) Object.assign(ui, job.phone.fields());
     else ui.rushPhoneRung = {};
     const res = state.start();
     if (res.ok) working = true;
     render(res.snapshot);
-    // Load the speech model quietly while the first person speaks.
-    setTimeout(() => { void voice.warmup(); }, 600);
   }
 
   function replay(mode) {
     if (working) me?.did({ act: 'quit' }); working = false;
     me?.did({ act: 'again' });
-    dropVoice();
-    ui.voiceCode = null;
-    ui.playingClip = null;
-    ui.lastSnap = null;
-    clearTimeout(ui.toastTimer);
-    $('badge-toast').classList.remove('show');
-    panels.forget();
-    stage.stopVideo();
-    stage.setTension(0);
-    stage.lookYaw(0);
+    paused = null;
+    clearStage();
     state.reset(typeof mode === 'string' ? mode : undefined);
     if (typeof mode === 'string') setMode(mode);
     start();
@@ -632,13 +724,16 @@ async function boot(job) {
 
   // ---------- VR panel ----------
   function syncXrPanel(snap) {
-    stage.setXrPanel(view.xrPanelSpec(snap, {
+    const panel = view.xrPanelSpec(snap, {
       pilot,
       debrief: snap.phase === 'complete' ? state.buildDebrief() : null,
       voiceListening: ui.voiceListening,
       voiceLive: $('voice-live').textContent,
       voiceCode: ui.voiceCode
-    }));
+    });
+    const begin = panel?.buttons?.find(button => button.id === 'start');
+    if (begin) begin.label = $('btn-start').textContent;
+    stage.setXrPanel(panel);
   }
 
   function handleXrAction(id) {
@@ -670,6 +765,7 @@ async function boot(job) {
   function setMuted(on) {
     ui.muted = Boolean(on);
     sfx.setMuted(ui.muted);
+    if (paused) sfx.stopAmbience();
     stage.setMuted(ui.muted);
     const btn = $('btn-sound');
     // Hint-language desks read "sound on" as pressed; the translated screens read "muted" as pressed.
@@ -704,8 +800,7 @@ async function boot(job) {
     if (id) stage.triggerProp(id);
   });
   window.addEventListener('keydown', (e) => {
-    // The hotel also turns on Alt, Ctrl or Command with an arrow key.
-    if (!job.arrowsWithModifiers && (e.altKey || e.ctrlKey || e.metaKey)) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowLeft') { stepLook(-1); e.preventDefault(); return; }
     if (e.key === 'ArrowRight') { stepLook(1); e.preventDefault(); return; }
     const id = view.shortcutProp(e, state.snapshot());
@@ -720,6 +815,7 @@ async function boot(job) {
   });
 
   lang.begin();
+  $('btn-start').disabled = false;
   if (me?.quiet()) { setMuted(true); setCaptions(true, { auto: true }); }
 
   // Debug handle for automated browser checks.
