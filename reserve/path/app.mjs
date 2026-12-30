@@ -106,8 +106,13 @@ function mount(doc, win) {
   const $ = (id) => doc.getElementById(id);
   const form = $('form');
   if (!form) return;
+  // 전시장 로비에서 넘어오신 창에서는 여러 분이 같은 기기를 쓰시니 아무것도 읽거나 적지 않는다
+  let inBooth = false; try { inBooth = JSON.parse(win.sessionStorage.getItem('synk-path-vr-booth'))?.enabled === true; } catch { /* 저장이 막힌 창 */ }
+  const me = inBooth ? null : globalThis.SynkMe?.start('pathreserve');
+  me?.calm();
+  const sharedLang = !new URLSearchParams(win.location.search).has('lang') && me?.lang();
   const state = {
-    lang: pickLang(win.location.search, win.navigator.languages || [win.navigator.language]),
+    lang: LANGS.includes(sharedLang) ? sharedLang : pickLang(win.location.search, win.navigator.languages || [win.navigator.language]),
     from: snsOrigin1219('land',win) || fromKey(win.location.search),
     openedAt: Date.now(),
     sending: false,
@@ -119,6 +124,17 @@ function mount(doc, win) {
   const live = $('live');
   const say = (msg) => { if (live) { live.textContent = ''; win.setTimeout(() => { live.textContent = msg; }, 30); } };
   const T = () => COPY[state.lang];
+  // 두 칸이 처음부터 켜져 있다. 무엇 때문에 오셨는지 알면 그 칸만 켜 두고, 하나만 고르셨을 때만 그것을 적는다
+  const chips = [...form.querySelectorAll('input[name="interest"]')], seat = me?.seat('관심'), known = seat?.value;
+  let lent = chips.some((c) => c.value === known), why = null;
+  if (lent) for (const c of chips) c.checked = c.value === known;
+  function reason() { // 화면 말을 바꾸시면 까닭도 그 말로 다시 적고, 손수 고르시면 거둔다
+    const old = why;
+    why = lent ? me.line?.(seat, { lang: state.lang, done: () => { for (const c of chips) c.checked = true; lent = false; reason(); chips[0].focus(); } }) : null;
+    if (why) chips[0].closest('.pr-chips').after(why);
+    old?.remove();
+  }
+  for (const c of chips) c.addEventListener('change', () => { lent = false; reason(); const on = chips.filter((x) => x.checked); me?.pick('aim', on.length === 1 ? on[0].value : null); });
 
   // 안내문에 미리 적어 둔 주소만 연결한다. 신청자가 쓴 값은 링크에 넣지 않는다.
   function withContact(el, text) {
@@ -134,6 +150,7 @@ function mount(doc, win) {
     const t = T();
     doc.documentElement.lang = t.htmlLang;
     doc.title = t.title;
+    reason();
     for (const el of doc.querySelectorAll('[data-t]')) {
       const k = el.getAttribute('data-t');
       if (k === 'doneHelp') withContact(el, t[k]);
@@ -286,6 +303,7 @@ function mount(doc, win) {
   for (const b of doc.querySelectorAll('[data-lang]')) {
     b.addEventListener('click', () => {
       state.lang = b.getAttribute('data-lang');
+      me?.pick('lang', state.lang);
       const u = new URL(win.location.href);
       u.searchParams.set('lang', state.lang);
       win.history.replaceState(null, '', u.pathname + u.search + u.hash);

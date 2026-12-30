@@ -1,5 +1,5 @@
 // Language kit of the five desks whose screen stays Korean and shows hint lines in the visitor's language.
-import { ALL_HINT_LANG_KEYS, arrowKeyGroup, make } from './workplace_app.mjs?v=6d08c68a5215';
+import { ALL_HINT_LANG_KEYS, arrowKeyGroup, make } from './workplace_app.mjs?v=5a606771cc75';
 
 /**
  * hints: the workplace's hint_lang.mjs. card: its record_card.mjs. slug: public folder and reserve id.
@@ -24,7 +24,10 @@ export function hintLanguage({ hints, card, slug, rememberEverywhere = false, qu
   }
 
   function create(app) {
-    const { $, pilot, state, sfx, stage, ui, boothKiosk, hint, toast, render, renderDebrief, syncCaption, setCaptions, withBoothQuery } = app;
+    const { $, pilot, state, sfx, stage, ui, boothKiosk, hint, toast, render, renderDebrief, syncCaption, setCaptions, withBoothQuery, me } = app;
+    const stored = readStoredLang(boothKiosk), shared = me?.lang();
+    if (LANGS.includes(stored)) me?.tell({ lang: stored }, true); // 이 일터에 남아 있던 옛 답이다. 그 뒤에 다른 일터에서 고르신 말을 덮지 않는다
+    if (!stored && !new URLSearchParams(location.search).has('lang') && !new URLSearchParams(location.search).has('hint') && LANGS.includes(shared)) ui.lang = shared;
     const { view } = app.job;
     // The label a screen reader gets is Korean here in every hint language.
     app.orderLabel = view.orderLabel;
@@ -40,6 +43,7 @@ export function hintLanguage({ hints, card, slug, rememberEverywhere = false, qu
     function setLang(next, { remember = true } = {}) {
       ui.lang = normalizeLang(next);
       if (remember) storeLang(ui.lang, boothKiosk);
+      if (remember) me?.pick('lang', ui.lang);
       document.querySelectorAll('.lang-opt').forEach((b) => b.setAttribute('aria-checked', b.dataset.lang === ui.lang ? 'true' : 'false'));
       const help = hintUi(ui.lang);
       $('lang-help').textContent = help ? help.title : '';

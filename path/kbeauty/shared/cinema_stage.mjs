@@ -218,6 +218,7 @@ export function defineCinemaStage(THREE, theme) {
     pilot,
     timeScale = 1,
     videoEnabled = true,
+    reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
     onProp = () => {},
     onXrAction = () => {},
     onXrState = () => {},
@@ -907,7 +908,7 @@ export function defineCinemaStage(THREE, theme) {
       const t = now / 1000;
 
       if (!renderer.xr.isPresenting) {
-        const k = 1 - Math.pow(0.0009, dt);
+        const k = reducedMotion ? 1 : 1 - Math.pow(0.0009, dt);
         look.yaw += (look.tYaw - look.yaw) * k;
         look.pitch += (look.tPitch - look.pitch) * k;
         rig.rotation.y = look.yaw;
@@ -915,7 +916,7 @@ export function defineCinemaStage(THREE, theme) {
       }
 
       // Crossfade the two video layers and the posters.
-      const step = dt * 1000 / CROSSFADE_MS;
+      const step = reducedMotion ? 1 : dt * 1000 / CROSSFADE_MS;
       for (const s of slots) {
         if (s.alpha < s.target) s.alpha = Math.min(s.target, s.alpha + step);
         else if (s.alpha > s.target) s.alpha = Math.max(s.target, s.alpha - step);
@@ -934,7 +935,7 @@ export function defineCinemaStage(THREE, theme) {
       const pm = frontUniforms.uPosterMix;
       pm.value += Math.sign(posterTarget - pm.value) * Math.min(Math.abs(posterTarget - pm.value), step);
       tension += (tensionTarget - tension) * (1 - Math.pow(0.05, dt));
-      frontUniforms.uTension.value = tension;
+      frontUniforms.uTension.value = reducedMotion ? 0 : tension;
 
       // Clip progress, fallback timers and stall guard.
       if (current && !current.ended && !current.loop) {
@@ -953,10 +954,10 @@ export function defineCinemaStage(THREE, theme) {
         p.active += (want - p.active) * (1 - Math.pow(0.002, dt));
         const hov = p.id === hoverProp ? 1 : 0;
         p.hover += (hov - p.hover) * (1 - Math.pow(0.001, dt));
-        p.uniforms.uTime.value = t;
+        p.uniforms.uTime.value = reducedMotion ? 0 : t;
         p.uniforms.uActive.value = p.active;
         p.uniforms.uHover.value = p.hover;
-        p.uniforms.uRipple.value = p.rippleAt < 0 ? 9 : (now - p.rippleAt) / 1000;
+        p.uniforms.uRipple.value = reducedMotion || p.rippleAt < 0 ? 9 : (now - p.rippleAt) / 1000;
         p.halo.visible = p.active > 0.01 || p.uniforms.uRipple.value < 0.8;
       }
 

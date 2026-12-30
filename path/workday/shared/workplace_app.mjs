@@ -130,6 +130,14 @@ async function boot(job) {
   const state = job.createState(pilot);
   const sfx = job.createVrSfx();
   const boothKiosk = readBoothKiosk(params, job.lang.normalizeLang);
+  const me = boothKiosk?.enabled ? null : globalThis.SynkMe?.start('desk6');
+  let working = false;
+  window.addEventListener('pagehide', () => { if (working) { working = false; me?.did({ act: 'quit' }); } });
+  let savedMode; try { if (me) savedMode = localStorage.getItem(`synk-path-${job.key}-mode`); } catch {}
+  const pace = savedMode || ({ slow: 'standard', fast: 'rush' }[me?.seat('처음 권하는 빠르기')?.value]);
+  if (pace) state.setMode(pace);
+  // 늘 어려운 쪽을 고르시는 분께 골라 둔 까닭. 이 일터에서 직접 고르시면 거둔다
+  let handed = !savedMode && pace === 'rush' ? me.seat('처음 권하는 빠르기') : null, handedLine = null;
   let touchBoothIdle = () => {};
 
   const ui = {
@@ -166,6 +174,7 @@ async function boot(job) {
     pilot,
     timeScale: FAST ? 0.12 : 1,
     videoEnabled: !NO_VIDEO,
+    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || me?.calm() === true,
     onProp: handleProp,
     onXrAction: handleXrAction,
     onVideoFallback: handleVideoFallback,
@@ -203,7 +212,7 @@ async function boot(job) {
 
   // What the language kit and the panels work with.
   const app = {
-    job, $, pilot, state, sfx, stage, voice, ui, boothKiosk,
+    job, $, pilot, state, sfx, stage, voice, ui, boothKiosk, me,
     hint, toast, render, renderDebrief, syncCaption, setCaptions, setMuted, withBoothQuery, act
   };
   const lang = job.lang.create(app);
@@ -315,6 +324,7 @@ async function boot(job) {
     const done = snap.phase === 'complete';
     $('complete-card').classList.toggle('hidden', !done);
     if (done && phaseChanged) {
+      if (working) { working = false; me?.did({ act: 'done', post: job.key }); }
       // The hotel lets its last badge finish over the closing card and leaves the focus alone.
       if (!job.toastOverDone) {
         clearTimeout(ui.toastTimer);
@@ -348,6 +358,14 @@ async function boot(job) {
 
   function renderMode(snap) {
     document.querySelectorAll('.mode-opt').forEach((b) => b.setAttribute('aria-checked', b.dataset.mode === snap.mode ? 'true' : 'false'));
+    const lang = document.documentElement.lang;
+    if (handed ? handedLine?.lang === lang : !handedLine) return;
+    handedLine?.remove();
+    handedLine = handed && me.line?.(handed, { lang, done: () => { handed = null; act(state.setMode('standard')); document.querySelector('.mode-opt[data-mode="standard"]')?.focus(); } });
+    if (handedLine) {
+      handedLine.lang = lang; Object.assign(handedLine.style, { display: 'inline-flex', justifyContent: 'center' }); // 휴대폰에서는 제목을 따라 가운데로 온다
+      document.querySelector('.title-copy')?.append(handedLine);
+    }
   }
 
   function renderVoice(snap) {
@@ -446,7 +464,9 @@ async function boot(job) {
 
   // ---------- events from the stage ----------
   function handleClipEnded(clip) {
+    const reading = state.snapshot().phase === 'orient_speak';
     const res = state.clipEnded(clip);
+    if (reading && res.ok) me?.did({ act: 'read' });
     if (res.ok) render(res.snapshot);
   }
 
@@ -467,7 +487,9 @@ async function boot(job) {
 
   function handleProp(id) {
     touchBoothIdle();
+    const reading = state.snapshot().phase === 'orient_speak';
     const res = state.triggerProp(id);
+    if (reading && res.ok) me?.did({ act: 'skip' });
     const sound = job.sounds[res.sound];
     if (sound) sfx[sound]();
     else if (panels.paperNames.includes(res.opened)) sfx[panels.paperSound]();
@@ -548,7 +570,10 @@ async function boot(job) {
 
   // ---------- start / replay ----------
   function setMode(mode) {
-    return act(state.setMode(mode)).ok;
+    handed = null;
+    const ok = act(state.setMode(mode)).ok;
+    if (ok) { me?.did({ act: 'mode', pick: mode === 'rush' ? 'hard' : 'easy' }); try { if (me) localStorage.setItem(`synk-path-${job.key}-mode`, mode); } catch {} }
+    return ok;
   }
 
   function start() {
@@ -558,12 +583,15 @@ async function boot(job) {
     if (job.phone) Object.assign(ui, job.phone.fields());
     else ui.rushPhoneRung = {};
     const res = state.start();
+    if (res.ok) working = true;
     render(res.snapshot);
     // Load the speech model quietly while the first person speaks.
     setTimeout(() => { void voice.warmup(); }, 600);
   }
 
   function replay(mode) {
+    if (working) me?.did({ act: 'quit' }); working = false;
+    me?.did({ act: 'again' });
     dropVoice();
     ui.voiceCode = null;
     ui.playingClip = null;
@@ -575,6 +603,7 @@ async function boot(job) {
     stage.setTension(0);
     stage.lookYaw(0);
     state.reset(typeof mode === 'string' ? mode : undefined);
+    if (typeof mode === 'string') setMode(mode);
     start();
   }
 
@@ -629,6 +658,7 @@ async function boot(job) {
   function setCaptions(on, { auto = false } = {}) {
     ui.captions = Boolean(on);
     if (!auto) ui.captionsChosen = true;
+    if (!auto && on) me?.did({ act: 'help' });
     const btn = $('btn-cc');
     const label = T(ui.captions ? '자막 끄기' : '자막 켜기');
     btn.setAttribute('aria-pressed', ui.captions ? 'true' : 'false');
@@ -659,7 +689,7 @@ async function boot(job) {
   $('btn-replay').addEventListener('click', () => replay());
   $('btn-replay-rush').addEventListener('click', () => replay($('btn-replay-rush').dataset.mode || 'rush'));
   $('btn-cc').addEventListener('click', () => setCaptions(!ui.captions));
-  $('btn-sound').addEventListener('click', () => setMuted(!ui.muted));
+  $('btn-sound').addEventListener('click', () => { setMuted(!ui.muted); me?.pick('sound', !ui.muted); });
   $('btn-vr').addEventListener('click', () => {
     if ($('btn-vr').getAttribute('aria-pressed') === 'true') void stage.exitXr();
     else void stage.enterXr();
@@ -690,6 +720,7 @@ async function boot(job) {
   });
 
   lang.begin();
+  if (me?.quiet()) { setMuted(true); setCaptions(true, { auto: true }); }
 
   // Debug handle for automated browser checks.
   return {

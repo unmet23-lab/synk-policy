@@ -1,11 +1,11 @@
 // The cinema room of the hotel front desk.
 // Room, film and headset code: path-vr-shared/cinema_stage.mjs. Only the colours and switches of this workplace are here.
 import * as THREE from '../vendor/three.module.js?v=8ecd4ee66737';
-import { defineCinemaStage } from '../shared/cinema_stage.mjs?v=68c4519b0a81';
+import { defineCinemaStage } from '../shared/cinema_stage.mjs?v=604bb0886c44';
 
 export {
   FRONT_Z, HALO_Z, propSpanHalfWidth, fitVerticalFov, horizontalFov, lookStepDeg, fitFontSize, planPosterSwap
-} from '../shared/cinema_stage.mjs?v=68c4519b0a81';
+} from '../shared/cinema_stage.mjs?v=604bb0886c44';
 
 function paintMarble(g) {
   g.fillStyle = '#3b3530';

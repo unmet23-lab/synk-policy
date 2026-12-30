@@ -1,11 +1,11 @@
 // The cinema room of the export trade desk.
 // Room, film and headset code: path-vr-shared/cinema_stage.mjs. Only the colours and switches of this workplace are here.
 import * as THREE from '../vendor/three.module.js?v=8ecd4ee66737';
-import { defineCinemaStage } from '../shared/cinema_stage.mjs?v=3bd8a2f193c2';
+import { defineCinemaStage } from '../shared/cinema_stage.mjs?v=604bb0886c44';
 
 export {
   FRONT_Z, HALO_Z, propSpanHalfWidth, fitVerticalFov, horizontalFov, lookStepDeg, fitFontSize, planPosterSwap
-} from '../shared/cinema_stage.mjs?v=3bd8a2f193c2';
+} from '../shared/cinema_stage.mjs?v=604bb0886c44';
 
 const stage = defineCinemaStage(THREE, {
   halo: ['#E2C078'],

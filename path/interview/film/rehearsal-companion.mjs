@@ -522,6 +522,34 @@ export async function downloadInterviewRecord(model, { doc = document, urlApi = 
 
 function mount() {
   let lang = langFromSearch(location.search);
+  const BOOTH_SESSION_KEY = 'synk-path-vr-booth';
+  const boothKiosk = (() => {
+    const sp = new URLSearchParams(location.search || '');
+    const raw = String(sp.get('booth') || '').trim().toLowerCase();
+    if (raw === '0' || raw === 'false' || raw === 'off') {
+      try { sessionStorage.removeItem(BOOTH_SESSION_KEY); } catch {}
+      return null;
+    }
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(BOOTH_SESSION_KEY) || 'null'); } catch {}
+    if (raw === '1' || raw === 'true' || raw === 'on') {
+      const n = Number(sp.get('idle'));
+      const idleSec = Number.isFinite(n) && n > 0 ? Math.min(300, Math.max(10, Math.round(n))) : 30;
+      // Keep the kiosk's own language; a visitor arriving with ?lang= must not replace it.
+      const baseLang = saved?.enabled && saved?.baseLang
+        ? normalizeLang(saved.baseLang)
+        : normalizeLang(sp.get('lang') || sp.get('hint') || 'ko');
+      try { sessionStorage.setItem(BOOTH_SESSION_KEY, JSON.stringify({ enabled: true, idleSec, baseLang })); } catch {}
+      return { enabled: true, idleSec, baseLang };
+    }
+    if (saved && saved.enabled) {
+      const n = Number(saved.idleSec);
+      return { enabled: true, idleSec: Number.isFinite(n) && n > 0 ? Math.min(300, Math.max(10, Math.round(n))) : 30, baseLang: normalizeLang(saved.baseLang || 'ko') };
+    }
+    return null;
+  })();
+  const me = boothKiosk?.enabled ? null : globalThis.SynkMe?.start('interview'), shared = me?.lang(); // 전시장에서는 여러 분이 같은 기기를 쓰시니 아무것도 읽거나 적지 않는다
+  if (!new URLSearchParams(location.search).has('lang') && LANGS.includes(shared)) lang = shared;
   let lastQuestion = '';
 
   const elLobbyTop = document.getElementById('btn-back-lobby');
@@ -576,7 +604,6 @@ function mount() {
     }
   }
 
-  const BOOTH_SESSION_KEY = 'synk-path-vr-booth';
   const BOOTH_HINT_LANG_KEYS = [
     'synk-path-airport-hint-lang',
     'synk-path-medical-hint-lang',
@@ -584,31 +611,6 @@ function mount() {
     'synk-path-cafe-hint-lang',
     'synk-path-startup-hint-lang'
   ];
-  const boothKiosk = (() => {
-    const sp = new URLSearchParams(location.search || '');
-    const raw = String(sp.get('booth') || '').trim().toLowerCase();
-    if (raw === '0' || raw === 'false' || raw === 'off') {
-      try { sessionStorage.removeItem(BOOTH_SESSION_KEY); } catch {}
-      return null;
-    }
-    let saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem(BOOTH_SESSION_KEY) || 'null'); } catch {}
-    if (raw === '1' || raw === 'true' || raw === 'on') {
-      const n = Number(sp.get('idle'));
-      const idleSec = Number.isFinite(n) && n > 0 ? Math.min(300, Math.max(10, Math.round(n))) : 30;
-      // Keep the kiosk's own language; a visitor arriving with ?lang= must not replace it.
-      const baseLang = saved?.enabled && saved?.baseLang
-        ? normalizeLang(saved.baseLang)
-        : normalizeLang(sp.get('lang') || sp.get('hint') || 'ko');
-      try { sessionStorage.setItem(BOOTH_SESSION_KEY, JSON.stringify({ enabled: true, idleSec, baseLang })); } catch {}
-      return { enabled: true, idleSec, baseLang };
-    }
-    if (saved && saved.enabled) {
-      const n = Number(saved.idleSec);
-      return { enabled: true, idleSec: Number.isFinite(n) && n > 0 ? Math.min(300, Math.max(10, Math.round(n))) : 30, baseLang: normalizeLang(saved.baseLang || 'ko') };
-    }
-    return null;
-  })();
 
   function lobbyHref(nextLang) {
     let out = withLang('/path/vr/', nextLang);
@@ -657,6 +659,7 @@ function mount() {
     const t = COPY[lang];
     document.documentElement.lang = t.htmlLang;
     if (push) {
+      me?.pick('lang', lang);
       const url = new URL(location.href);
       if (lang === 'ko') url.searchParams.delete('lang');
       else url.searchParams.set('lang', lang);

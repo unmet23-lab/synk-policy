@@ -1,6 +1,6 @@
 // Language kit of the hotel front and the export trade desk: the whole screen follows the chosen language,
 // and the address keeps it (?lang=). Words come from the workplace's i18n_hints.mjs.
-import { htmlLang, make } from './workplace_app.mjs?v=3bd8a2f193c2';
+import { htmlLang, make } from './workplace_app.mjs?v=5a606771cc75';
 
 const JOB_TAB_KEY = { hub: 'hubTab', hotel: 'hotelTab', trade: 'tradeTab', medical: 'medicalTab', kbeauty: 'kbeautyTab', cafe: 'cafeTab', startup: 'startupTab', airport: 'airportTab' };
 
@@ -14,7 +14,9 @@ export function screenLanguage({ words, card, slug, reserveFrom, text, applyOwn 
   const { LANGS, captionLines, common, langFromSearch, normalizeLang, personName, tipTranslation, tr, voiceHintView, withLang } = words;
 
   function create(app) {
-    const { $, pilot, state, sfx, stage, ui, render, renderDebrief, setCaptions, setMuted, withBoothQuery } = app;
+    const { $, pilot, state, sfx, stage, ui, render, renderDebrief, setCaptions, setMuted, withBoothQuery, me } = app;
+    const shared = me?.lang();
+    if (!new URLSearchParams(location.search).has('lang') && LANGS.includes(shared)) ui.lang = shared;
     const { view } = app.job;
     const T = (ko) => tr(ui.lang, ko);
     app.common = (key) => common(ui.lang, key);
@@ -29,6 +31,7 @@ export function screenLanguage({ words, card, slug, reserveFrom, text, applyOwn 
       document.documentElement.lang = htmlLang(L);
       document.querySelectorAll('.lang-opt').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === L ? 'true' : 'false'));
       if (push) {
+        me?.pick('lang', L);
         const url = new URL(location.href);
         if (L === 'ko') url.searchParams.delete('lang');
         else url.searchParams.set('lang', L);

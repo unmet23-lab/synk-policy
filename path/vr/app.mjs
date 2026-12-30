@@ -23,8 +23,8 @@ import {
   markPracticed,
   createShadowRecorder,
 } from './shadow_recorder.mjs?v=5';
-import { EXPLORER_QUESTIONS, EXPLORER_COPY, matchWorkplaces } from './explorer_data.mjs?v=5';
-import { buildExplorerCardModel, renderExplorerCardBlob } from './explorer_card.mjs?v=287808857da6';
+import { EXPLORER_QUESTIONS, EXPLORER_COPY, matchWorkplaces } from './explorer_data.mjs?v=4fde91b7f715';
+import { buildExplorerCardModel, renderExplorerCardBlob } from './explorer_card.mjs?v=76b1c0e37969';
 import { BOOTH_SLIDES, BOOTH_COPY, parseBoothConfig, resetBoothStorage, withBoothParams } from './booth_mode.mjs?v=9b3df945a054';
 import { AUTOPLAY_GAP_MS, QUIZ_COPY, buildQuizRound, evaluateQuizPick } from './phrase_quiz.mjs?v=05d69c33c7b7';
 import {
@@ -157,6 +157,22 @@ function renderQrModal(doc, lang) {
 function boot() {
   let lang = pickLang(new URLSearchParams(location.search).get('lang'));
   const boothCfg = parseBoothConfig(location.search);
+  const me = boothCfg.enabled ? null : globalThis.SynkMe?.start('vrhub');
+  if (!new URLSearchParams(location.search).has('lang') && LANGS.includes(me?.lang())) lang = me?.lang();
+  const still = (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || me?.calm() === true;
+  const cards = [...document.querySelectorAll('.hub-card')];
+  const near = { hotel: ['travel-stay'], airport: ['travel-planning'], cafe: ['cooking', 'travel-food'], startup: ['ai-tools'] }; // 관심사와 가까운 일터
+  const ordered = me?.order?.('먼저 보일 일터', cards.map(({ dataset: { card: id } }) => ({ id, for: { post: [id], topics: near[id] ?? [] } })));
+  if (ordered?.used) {
+    for (const item of ordered.items) { const card = cards.find((el) => el.dataset.card === item.id); card?.parentNode.append(card); }
+  }
+  let lent = ordered?.used, why = null;
+  function reason() { // 화면 말을 바꾸시면 까닭도 그 말로 다시 적는다
+    const old = why;
+    why = lent ? me.line?.(ordered, { lang, done: () => { for (const card of cards) card.parentNode.append(card); lent = false; reason(); } }) : null;
+    if (why) { why.style.marginBottom = '12px'; cards[0].parentNode.before(why); }
+    old?.remove();
+  }
 
   let activeFilter = 'all';
   let phraseMode = 'browse'; // 'browse' | 'quiz'
@@ -295,7 +311,7 @@ function boot() {
       syncPhraseStates();
       const card = document.querySelector(`.phrase-card[data-phrase-id="${item.id}"]`);
       if (card && typeof card.scrollIntoView === 'function') {
-        try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
+      try { card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }); } catch {}
       }
       audio.addEventListener('ended', () => {
         if (activeAudio !== audio || !autoPlayActive || seq !== autoPlaySeq) return;
@@ -426,7 +442,7 @@ function boot() {
     renderPhrasebook();
     const card = document.querySelector(`.phrase-card[data-phrase-id="${phrase.id}"]`);
     if (card) {
-      try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+      try { card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); } catch {}
       const recBtn = card.querySelector('.phrase-record');
       if (recBtn) recBtn.focus();
     }
@@ -518,7 +534,7 @@ function boot() {
     slowBtn.type = 'button';
     slowBtn.className = 'quiz-slow-btn';
     slowBtn.textContent = qc.quizSlowBtn;
-    slowBtn.addEventListener('click', () => playQuizAudio(phrase, 0.8));
+    slowBtn.addEventListener('click', () => { me?.did({ act: 'help' }); playQuizAudio(phrase, 0.8); });
     audioBar.append(playBtn, slowBtn);
     panel.append(audioBar);
 
@@ -1061,6 +1077,8 @@ function boot() {
           btn.textContent = qCopy.options[opt.id];
           btn.addEventListener('click', () => {
             explorerAnswers = { ...explorerAnswers, [q.id]: opt.id };
+            const chosen = matchWorkplaces(explorerAnswers, 3);
+            if (chosen.complete) me?.pick('post', chosen.picks);
             renderExplorer();
           });
           optRow.append(btn);
@@ -1290,7 +1308,7 @@ function boot() {
     renderPhrasebook();
     const target = document.getElementById(mode === 'quiz' ? 'phrase-quiz-panel' : 'phrase-list') || document.getElementById('phrasebook');
     if (target) {
-      try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch {}
+    try { target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); } catch {}
     }
     const focusEl = mode === 'quiz'
       ? document.getElementById('btn-quiz-play')
@@ -1653,7 +1671,7 @@ function boot() {
       syncBoothSlide();
     }, 4500);
     const vid = document.getElementById('booth-loop-video');
-    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = still;
     if (vid && !reduced) {
       if (!vid.getAttribute('src')) {
         vid.setAttribute('src', 'assets/promo/booth_loop.mp4');
@@ -1713,6 +1731,7 @@ function boot() {
     const t = COPY[nextLang];
     doc.documentElement.lang = t.htmlLang || langAttr(nextLang);
     doc.title = t.title;
+    reason();
     doc.querySelectorAll('[data-copy]').forEach((el) => {
       const v = t[el.dataset.copy];
       if (typeof v === 'string') el.textContent = v;
@@ -1756,6 +1775,7 @@ function boot() {
   document.querySelectorAll('#lang-switch [data-lang]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = pickLang(btn.dataset.lang);
+      me?.pick('lang', next);
       if (next === lang) return;
       lang = next;
       applyLang(document, lang);
@@ -1783,6 +1803,7 @@ function boot() {
   document.querySelectorAll('#phrase-speed-group [data-speed]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = normalizeSpeed(btn.dataset.speed);
+      if (next === 0.8) me?.did({ act: 'help' });
       if (next === playbackSpeed) return;
       playbackSpeed = next;
       syncSpeedButtons();
@@ -2135,7 +2156,7 @@ function boot() {
   const presentPlayBtn = document.getElementById('btn-present-play');
   if (presentPlayBtn) presentPlayBtn.addEventListener('click', () => playPresentAudio(1));
   const presentSlowBtn = document.getElementById('btn-present-slow');
-  if (presentSlowBtn) presentSlowBtn.addEventListener('click', () => playPresentAudio(0.8));
+  if (presentSlowBtn) presentSlowBtn.addEventListener('click', () => { me?.did({ act: 'help' }); playPresentAudio(0.8); });
   const presentTrBtn = document.getElementById('btn-present-tr');
   if (presentTrBtn) {
     presentTrBtn.addEventListener('click', () => {

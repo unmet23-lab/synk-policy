@@ -1,5 +1,5 @@
 // The paper card, the order list on the monitor and the progress chips of the six desks that handle orders.
-import { make } from './workplace_app.mjs?v=2c8503c45fa7';
+import { make } from './workplace_app.mjs?v=5a606771cc75';
 
 /**
  * listName: id prefix and prop of the monitor list ('pos', 'emr', 'erp'); listTitle(caseId): its heading.
@@ -92,6 +92,7 @@ export function deskPanels({ listName, listTitle, paper, confirmText, mono = [],
 
     function pickOrder(no) {
       const res = state.selectOrder(no);
+      if (res.order || res.ok) app.me?.did({ act: 'answer' });
       if (res.ok) sfx.playTap();
       else if (res.hint) sfx.playWarn();
       render(res.snapshot);

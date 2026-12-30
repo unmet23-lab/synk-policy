@@ -39,7 +39,7 @@ export const EXPLORER_QUESTIONS = Object.freeze([
   },
 ]);
 
-export function matchWorkplaces(answers = {}) {
+export function matchWorkplaces(answers = {}, count = 2) {
   const tallies = Object.fromEntries(EXPLORER_WORKPLACES.map((id) => [id, 0]));
   let answered = 0;
   for (const q of EXPLORER_QUESTIONS) {
@@ -63,7 +63,7 @@ export function matchWorkplaces(answers = {}) {
     complete: true,
     answered,
     total: EXPLORER_QUESTIONS.length,
-    picks: ranked.slice(0, 2),
+    picks: ranked.slice(0, count),
   };
 }
 

@@ -3,15 +3,15 @@
 // The engine is path-vr-shared/workplace_app.mjs. The passport slip, room assignment, guest dots and
 // lobby phone belong to the hotel only and live here.
 import { createCinemaState } from './cinema_state.mjs?v=68c4519b0a81';
-import { createCinemaStage } from './cinema_stage.mjs?v=cc81b93f5dd8';
+import { createCinemaStage } from './cinema_stage.mjs?v=d86d4ead22cd';
 import { createVoiceMic } from './voice_mic.mjs?v=68c4519b0a81';
 import { createVrSfx } from './sfx_vr.mjs?v=68c4519b0a81';
 import * as view from './cinema_ui.mjs?v=68c4519b0a81';
 import * as words from './i18n_hints.mjs?v=30a1ea811181';
 import * as card from './record_card.mjs?v=a54041e22f56';
-import { make, startWorkplace } from '../shared/workplace_app.mjs?v=68c4519b0a81';
-import { renderPerks } from '../shared/app_desk_panels.mjs?v=68c4519b0a81';
-import { screenLanguage } from '../shared/app_screen_lang.mjs?v=68c4519b0a81';
+import { make, startWorkplace } from '../shared/workplace_app.mjs?v=5a606771cc75';
+import { renderPerks } from '../shared/app_desk_panels.mjs?v=c5870c40f894';
+import { screenLanguage } from '../shared/app_screen_lang.mjs?v=fa600703f29b';
 
 const PHONE_FIRST_MS = 4000;
 const PHONE_EVERY_MS = 11000;
@@ -89,6 +89,7 @@ function frontDeskPanels(app) {
 
   function pickRoom(no) {
     const res = state.selectRoom(no);
+    app.me?.did({ act: 'answer' });
     if (res.ok) sfx.playTap();
     else if (res.hint) sfx.playWarn();
     render(res.snapshot);

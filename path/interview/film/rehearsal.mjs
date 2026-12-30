@@ -10,6 +10,15 @@ import { createListeningSequence, LISTENING_CLIP_IDS } from './listening-sequenc
 const $ = (id) => document.getElementById(id);
 const ui = Object.fromEntries(['film-stage', 'reference', 'phase-label', 'timer', 'pause-overlay', 'complete-overlay', 'question-caption', 'status', 'turn-label', 'voice-prepare', 'voice-status', 'microphone-check', 'mic-meter', 'mic-check-result', 'room-preview', 'answer-area', 'answer-context', 'answer', 'partial', 'start', 'submit', 'retry', 'repeat', 'pause', 'stop', 'vr', 'vr-status', 'result', 'branch-result', 'vr-stage', 'quality-control', 'quality', 'quality-note', 'media-limit'].map((id) => [id, $(id)]));
 const session = createRehearsalSession();
+// 전시장에 세워 둔 화면(주소의 booth, 없으면 이 창에 적힌 것)에서는 여러 분이 같은 기기를 쓰시니 아무것도 읽거나 적지 않는다. rehearsal-companion.mjs와 같은 잣대다.
+const inBooth = (() => {
+  const raw = String(new URLSearchParams(location.search).get('booth') || '').trim().toLowerCase();
+  if (['0', 'false', 'off'].includes(raw)) return false;
+  if (['1', 'true', 'on'].includes(raw)) return true;
+  try { return JSON.parse(sessionStorage.getItem('synk-path-vr-booth') || 'null')?.enabled === true; } catch { return false; }
+})();
+const me = inBooth ? null : globalThis.SynkMe?.start('interview');
+let practicing = false;
 ui.confirm = $('confirm'); ui['recognition-note'] = $('recognition-note');
 const durationProfile = REHEARSAL_DURATION_PROFILES.quest;
 const speechTurn = createSpeechTurn();
@@ -39,6 +48,7 @@ function getState() {
 function render() {
   if (disposed) return;
   const state = getState(), active = activePhases.includes(state.phase);
+  if (practicing && state.phase === 'complete') { practicing = false; me?.did({ act: 'done' }); }
   const qualities = rehearsalMediaQualities(manifest);
   ui['quality-control'].hidden = qualities.length < 2;
   ui.quality.disabled = active || busy || preparingVoice || checkingMic || !!vr?.active;
@@ -231,7 +241,7 @@ async function ensureFilm(token) {
   }
   playbackManifest = selected; filmQuality = selectedQuality;
   listeningSequence = createListeningSequence({ availableClipIds: readyListeningIds() });
-  film = createFilmPlayer({ mount: ui['film-stage'], manifest: playbackManifest, transitionMs: 150,
+  film = createFilmPlayer({ mount: ui['film-stage'], manifest: playbackManifest, transitionMs: (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || me?.calm()) ? 0 : 150,
     onState(event) { if (event.state === 'error') report(new Error(event.message)); else { render(); if (event.state === 'playing') scheduleListeningSuccessor(event.current); } },
     onEnded(event) {
       if (session.snapshot().paused || !['question', 'followup'].includes(session.snapshot().phase)) return;
@@ -242,6 +252,7 @@ async function ensureFilm(token) {
 }
 async function start() {
   if (!getState().canStart) return;
+  if (practicing) { practicing = false; me?.did({ act: 'quit' }); }
   stopListeningSequence();
   const token = ++epoch; busy = true; partial = ''; voicePrefix = ''; voicePrefixResult = { text: '' }; voiceReview = null; voiceAssessment = null; clarificationBase = null; confirmedSpans = []; reviewPage = 0; voiceFailed = false; speechTurn.reset(); ui.answer.value = ''; session.start(); render();
   try {
@@ -255,7 +266,7 @@ async function start() {
     await film.prepare(Object.values(CLIPS)); guard(token);
     await vr.warmVideoFrames(); guard(token);
     settling = true; render(); await waitActive(durationProfile.leadInMs, token); settling = false;
-    await film.play(CLIPS.question); guard(token); session.prepared(); busy = false; render();
+    await film.play(CLIPS.question); guard(token); session.prepared(); practicing = true; busy = false; render();
   } catch (error) { if (current(token)) report(error); }
 }
 async function startMicrophone(token) {
@@ -405,6 +416,7 @@ async function resume() {
   guard(token); busy = false; lastTick = performance.now(); render();
 }
 async function stop() {
+  if (practicing) { practicing = false; me?.did({ act: 'quit' }); }
   stopListeningSequence();
   epoch++; busy = false; micActive = false; settling = false; checkingMic = false; speechTurn.reset(); const stopped = micStopping = voice?.stop(); film?.stop(); session.reset(); partial = ''; voicePrefix = ''; voicePrefixResult = { text: '' }; voiceReview = null; voiceAssessment = null; clarificationBase = null; confirmedSpans = []; reviewPage = 0; ui.answer.value = ''; render();
   await stopped?.catch(() => {});
@@ -477,7 +489,7 @@ const timer = setInterval(() => {
   const state = session.tick(Math.min(delta, 500)); render();
   if (state.remainingMs === 0 || mode === 'voice' && micActive && speechTurn.poll().submit) void submit();
 }, 100);
-window.addEventListener('pagehide', () => { stopListeningSequence(); disposed = true; epoch++; clearInterval(timer); session.dispose(); film?.dispose(); void voice?.dispose(); void vr.dispose(); }, { once: true });
+window.addEventListener('pagehide', () => { if (practicing) { practicing = false; me?.did({ act: 'quit' }); } stopListeningSequence(); disposed = true; epoch++; clearInterval(timer); session.dispose(); film?.dispose(); void voice?.dispose(); void vr.dispose(); }, { once: true });
 render();
 void loadManifest().then(render).catch(() => { /* Start retries a failed manifest request and reports its error. */ });
 void vr.check().then((supported) => { vrSupported = supported; if (supported && session.snapshot().phase === 'idle') { mode = 'voice'; document.querySelector('input[name="mode"][value="voice"]').checked = true; } render(); }).catch(() => { vrSupported = false; render(); });

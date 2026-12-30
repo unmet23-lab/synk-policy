@@ -1,4 +1,3 @@
-if(!Object.hasOwn)Object.defineProperty(Object,"hasOwn",{value:function(o,p){if(o==null)throw new TypeError("Cannot convert undefined or null to object");return Object.prototype.hasOwnProperty.call(Object(o),p)},writable:true,enumerable:false,configurable:true});if(!Array.prototype.at)Object.defineProperty(Array.prototype,"at",{value:function(n){if(this==null)throw new TypeError("Cannot convert undefined or null to object");var o=Object(this),l=o.length>>>0,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k]},writable:true,enumerable:false,configurable:true});if(!String.prototype.at)Object.defineProperty(String.prototype,"at",{value:function(n){if(this==null)throw new TypeError("Cannot convert undefined or null to object");var s=String(this),l=s.length,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:s.charAt(k)},writable:true,enumerable:false,configurable:true});if(typeof Int8Array==="function"){var __tp=Object.getPrototypeOf(Int8Array.prototype);if(__tp&&!__tp.at)Object.defineProperty(__tp,"at",{value:function(n){var l=this.length>>>0,k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:this[k]},writable:true,enumerable:false,configurable:true});}if(!Array.prototype.findLast)Object.defineProperty(Array.prototype,"findLast",{value:function(fn,t){if(this==null)throw new TypeError("Cannot convert undefined or null to object");if(typeof fn!=="function")throw new TypeError("predicate must be a function");var o=Object(this),k=(o.length>>>0)-1;for(;k>=0;k--){var v=o[k];if(fn.call(t,v,k,o))return v}return undefined},writable:true,enumerable:false,configurable:true});if(!Array.prototype.findLastIndex)Object.defineProperty(Array.prototype,"findLastIndex",{value:function(fn,t){if(this==null)throw new TypeError("Cannot convert undefined or null to object");if(typeof fn!=="function")throw new TypeError("predicate must be a function");var o=Object(this),k=(o.length>>>0)-1;for(;k>=0;k--)if(fn.call(t,o[k],k,o))return k;return -1},writable:true,enumerable:false,configurable:true});if(typeof Crypto==="function"&&Crypto.prototype&&!Crypto.prototype.randomUUID)Object.defineProperty(Crypto.prototype,"randomUUID",{value:function(){var b=new Uint8Array(16);this.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;var h="";for(var i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?"-":"")+b[i].toString(16).padStart(2,"0");return h},writable:true,enumerable:false,configurable:true});if(typeof structuredClone!=="function")Object.defineProperty(globalThis,"structuredClone",{value:function __sc(v,s){if(v===null||v===undefined)return v;var t=typeof v;if(t==="boolean"||t==="number"||t==="bigint"||t==="string")return v;if(t==="symbol"||t==="function")throw new DOMException("Cannot clone value","DataCloneError");var g=Object.prototype.toString.call(v);if(g==="[object Date]")return new Date(Date.prototype.getTime.call(v));if(g==="[object RegExp]")return new RegExp(v.source,v.flags);if(g==="[object ArrayBuffer]")return ArrayBuffer.prototype.slice.call(v,0);if(ArrayBuffer.isView(v)){var ab=ArrayBuffer.prototype.slice.call(v.buffer,v.byteOffset,v.byteOffset+v.byteLength);return g==="[object DataView]"?new DataView(ab):new(({Int8Array:Int8Array,Uint8Array:Uint8Array,Uint8ClampedArray:Uint8ClampedArray,Int16Array:Int16Array,Uint16Array:Uint16Array,Int32Array:Int32Array,Uint32Array:Uint32Array,Float32Array:Float32Array,Float64Array:Float64Array}[g.slice(8,-1)]||v.constructor))(ab);}if(g==="[object Boolean]")return new Boolean(Boolean.prototype.valueOf.call(v));if(g==="[object Number]")return new Number(Number.prototype.valueOf.call(v));if(g==="[object String]")return new String(String.prototype.valueOf.call(v));var m=s||new Map();if(m.has(v))return m.get(v);if(Array.isArray(v)){if(Object.getOwnPropertySymbols(v).length)throw new DOMException("Cannot clone symbol property","DataCloneError");var a=new Array(v.length);m.set(v,a);var ak=Object.keys(v);for(var i=0;i<ak.length;i++){var x=ak[i];if(x==="__proto__")Object.defineProperty(a,x,{value:__sc(v[x],m),writable:true,enumerable:true,configurable:true});else a[x]=__sc(v[x],m);}return a;}if(g==="[object Map]"){var c=new Map();m.set(v,c);Map.prototype.forEach.call(v,function(w,k){c.set(__sc(k,m),__sc(w,m));});return c;}if(g==="[object Set]"){var d=new Set();m.set(v,d);Set.prototype.forEach.call(v,function(w){d.add(__sc(w,m));});return d;}var p=Object.getPrototypeOf(v);if(p!==null&&(g!=="[object Object]"||Object.getPrototypeOf(p)!==null))throw new DOMException("Cannot clone object","DataCloneError");if(Object.getOwnPropertySymbols(v).length)throw new DOMException("Cannot clone symbol property","DataCloneError");var o=p===null?Object.create(null):{};m.set(v,o);var ks=Object.keys(v);for(var j=0;j<ks.length;j++){var k=ks[j];if(k==="__proto__")Object.defineProperty(o,k,{value:__sc(v[k],m),writable:true,enumerable:true,configurable:true});else o[k]=__sc(v[k],m);}return o;},writable:true,enumerable:false,configurable:true});(function __synkDialogPolyfill(){if(typeof document==="undefined"||typeof document.createElement!=="function")return;var probe=document.createElement("dialog");if(typeof probe.showModal==="function"&&typeof probe.close==="function")return;var proto=Object.getPrototypeOf(probe)||(typeof HTMLElement!=="undefined"?HTMLElement.prototype:null);if(!proto||Object.getPrototypeOf(proto)===null)return;var isDlg=function(el){return Boolean(el&&el.nodeType===1&&el.tagName==="DIALOG");};var topModal=function(){var list=document.querySelectorAll("dialog[data-synk-modal][open]"),best=null,bs=-1;for(var i=0;i<list.length;i++){var d=list[i],s=d.__synkSeq||0;if(s>=bs){bs=s;best=d;}}return best;};if(!("open" in probe))Object.defineProperty(proto,"open",{configurable:true,get:function(){return isDlg(this)?this.hasAttribute("open"):false;},set:function(v){if(!isDlg(this))return;if(v)this.setAttribute("open","");else{this.removeAttribute("open");this.removeAttribute("data-synk-modal");}}});if(!("returnValue" in probe)){var rv=new WeakMap();Object.defineProperty(proto,"returnValue",{configurable:true,get:function(){return rv.has(this)?rv.get(this):"";},set:function(v){rv.set(this,String(v));}});}if(typeof proto.show!=="function")Object.defineProperty(proto,"show",{configurable:true,writable:true,value:function(){if(!isDlg(this)||this.hasAttribute("open"))return;this.setAttribute("open","");}});var focusIn=function(dlg){var f=dlg.querySelector("[autofocus]:not([disabled])")||dlg.querySelector("button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[href],[tabindex]:not([tabindex=\"-1\"])");if(f&&typeof f.focus==="function")try{f.focus();}catch(e){}};if(typeof proto.showModal!=="function")Object.defineProperty(proto,"showModal",{configurable:true,writable:true,value:function(){if(!isDlg(this))return;if(this.hasAttribute("open"))throw new DOMException("Dialog is already open","InvalidStateError");this.__synkPrevFocus=document.activeElement;var depth=Math.min(4,(document.querySelectorAll("dialog[data-synk-modal][open]").length||0)+1);document.__synkModalSeq=(document.__synkModalSeq||0)+1;this.__synkSeq=document.__synkModalSeq;this.setAttribute("data-synk-modal",String(depth));this.setAttribute("open","");focusIn(this);}});if(typeof proto.close!=="function")Object.defineProperty(proto,"close",{configurable:true,writable:true,value:function(ret){if(!isDlg(this)||!this.hasAttribute("open"))return;if(ret!==undefined)this.returnValue=String(ret);this.removeAttribute("open");this.removeAttribute("data-synk-modal");var prev=this.__synkPrevFocus;this.__synkPrevFocus=null;this.dispatchEvent(new Event("close"));if(prev&&prev.isConnected&&typeof prev.focus==="function")try{prev.focus();}catch(e){}}});if(!document.__synkDialogWired&&typeof document.addEventListener==="function"){document.__synkDialogWired=true;var root=typeof window!=="undefined"&&typeof window.addEventListener==="function"?window:document;var lastSub=null;var block=function(e){if(e.isTrusted===false)return;var top=topModal();if(!top)return;var t=e.target;if(t&&((typeof top.contains==="function"&&top.contains(t))||(t.tagName==="A"&&typeof t.hasAttribute==="function"&&t.hasAttribute("download"))))return;e.preventDefault();if(typeof e.stopPropagation==="function")e.stopPropagation();if(typeof e.stopImmediatePropagation==="function")e.stopImmediatePropagation();if(e.type==="click"&&typeof MouseEvent==="function")top.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,clientX:e.clientX||0,clientY:e.clientY||0}));};root.addEventListener("pointerdown",block,true);root.addEventListener("mousedown",block,true);root.addEventListener("mouseup",block,true);root.addEventListener("click",block,true);root.addEventListener("dblclick",block,true);root.addEventListener("focusin",function(e){var top=topModal();if(!top)return;var t=e.target;if(t&&t!==document&&t!==root&&typeof top.contains==="function"&&!top.contains(t))focusIn(top);},true);document.addEventListener("click",function(e){var t=e.target;var b=t&&typeof t.closest==="function"?t.closest("button,input[type=submit],input[type=image]"):null;if(b&&!b.disabled&&(b.tagName!=="BUTTON"||!b.hasAttribute("type")||String(b.getAttribute("type")).toLowerCase()==="submit"))lastSub=b;},true);root.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var top=topModal();if(!top)return;e.preventDefault();var ev=new Event("cancel",{cancelable:true});if(top.dispatchEvent(ev)&&top.hasAttribute("open"))top.close();},true);document.addEventListener("submit",function(e){var form=e.target;if(!form||typeof form.getAttribute!=="function"||String(form.getAttribute("method")||"").toLowerCase()!=="dialog")return;var dlg=typeof form.closest==="function"?form.closest("dialog[open]"):null;if(!dlg)return;e.preventDefault();var sub=e.submitter||(lastSub&&(lastSub.form===form||(typeof form.contains==="function"&&form.contains(lastSub)))?lastSub:null);if(!sub){var ae=document.activeElement;if(ae&&!ae.disabled&&(ae.form===form||(typeof form.contains==="function"&&form.contains(ae)))&&(ae.tagName==="BUTTON"||(ae.tagName==="INPUT"&&/^(?:submit|image)$/i.test(ae.type||""))))sub=ae;}lastSub=null;var val=sub?(typeof sub.getAttribute==="function"&&sub.hasAttribute("value")?sub.getAttribute("value"):sub.value||""):"";dlg.close(val);});}})();
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __esm = (fn, res, err) => function __init() {
@@ -85,10 +84,14 @@ async function createPKCE(cryptoAPI = globalThis.crypto) {
   const challenge = base64url(new Uint8Array(await cryptoAPI.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   return { verifier, state, challenge };
 }
+function screenLanguage() {
+  const lang = String(globalThis.document?.documentElement?.lang || "").slice(0, 2).toLowerCase();
+  return ["ko", "en", "mn"].includes(lang) ? { lang } : {};
+}
 async function beginOAuth({ config, product, storage, now = Date.now(), cryptoAPI }) {
   const client = config.clients[product];
   if (!config.configured || !client?.clientId || !client.redirectUri) throw new Error("이 화면의 로그인 설정이 아직 없어요.");
-  const pkce = await createPKCE(cryptoAPI), transaction = { ...pkce, product, clientId: client.clientId, redirectUri: client.redirectUri, createdAt: now };
+  const pkce = await createPKCE(cryptoAPI), transaction = { ...pkce, product, clientId: client.clientId, redirectUri: client.redirectUri, createdAt: now, ...screenLanguage() };
   storage.setItem(`synk.oauth.pending.${product}`, JSON.stringify(transaction));
   const url = new URL("/auth/v1/oauth/authorize", config.supabaseUrl);
   url.search = new URLSearchParams({
@@ -220,7 +223,7 @@ function scopedStorage(storage, accountKey, revision2, guard) {
 var PRODUCTS, nativeSchemes, isLoopback, base64url;
 var init_core = __esm({
   "experiences/synk-account/src/core.mjs"() {
-    PRODUCTS = Object.freeze({ platform: "SYNK 플랫폼", world: "SYNK WORLD", messenger: "SYNK Workspace", care: "SYNK 플레저", path: "SYNK PATH", "path-travel": "SYNK PATH 여행", "path-app": "SYNK PATH" });
+    PRODUCTS = Object.freeze({ platform: "SYNK 플랫폼", world: "SYNK LEVEL", messenger: "SYNK Workspace", care: "SYNK 플레저", path: "SYNK PATH", "path-travel": "SYNK PATH 여행", "path-app": "SYNK PATH" });
     nativeSchemes = /* @__PURE__ */ new Set(["synktalk:", "im.synk.platform:", "im.synk.world:", "im.synk.messenger:", "im.synk.care:"]);
     isLoopback = (hostname) => ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
     base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -228,6 +231,245 @@ var init_core = __esm({
 });
 
 // experiences/path-app/old-safari.mjs
+if (!Object.hasOwn) Object.defineProperty(Object, "hasOwn", { value: function(o, p) {
+  if (o == null) throw new TypeError("Cannot convert undefined or null to object");
+  return Object.prototype.hasOwnProperty.call(Object(o), p);
+}, writable: true, enumerable: false, configurable: true });
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { value: function(n) {
+  if (this == null) throw new TypeError("Cannot convert undefined or null to object");
+  var o = Object(this), l = o.length >>> 0, k = Math.trunc(+n) || 0;
+  if (k < 0) k += l;
+  return k < 0 || k >= l ? void 0 : o[k];
+}, writable: true, enumerable: false, configurable: true });
+if (!String.prototype.at) Object.defineProperty(String.prototype, "at", { value: function(n) {
+  if (this == null) throw new TypeError("Cannot convert undefined or null to object");
+  var s = String(this), l = s.length, k = Math.trunc(+n) || 0;
+  if (k < 0) k += l;
+  return k < 0 || k >= l ? void 0 : s.charAt(k);
+}, writable: true, enumerable: false, configurable: true });
+if (typeof Int8Array === "function") {
+  __tp = Object.getPrototypeOf(Int8Array.prototype);
+  if (__tp && !__tp.at) Object.defineProperty(__tp, "at", { value: function(n) {
+    var l = this.length >>> 0, k = Math.trunc(+n) || 0;
+    if (k < 0) k += l;
+    return k < 0 || k >= l ? void 0 : this[k];
+  }, writable: true, enumerable: false, configurable: true });
+}
+var __tp;
+if (!Array.prototype.findLast) Object.defineProperty(Array.prototype, "findLast", { value: function(fn, t) {
+  if (this == null) throw new TypeError("Cannot convert undefined or null to object");
+  if (typeof fn !== "function") throw new TypeError("predicate must be a function");
+  var o = Object(this), k = (o.length >>> 0) - 1;
+  for (; k >= 0; k--) {
+    var v = o[k];
+    if (fn.call(t, v, k, o)) return v;
+  }
+  return void 0;
+}, writable: true, enumerable: false, configurable: true });
+if (!Array.prototype.findLastIndex) Object.defineProperty(Array.prototype, "findLastIndex", { value: function(fn, t) {
+  if (this == null) throw new TypeError("Cannot convert undefined or null to object");
+  if (typeof fn !== "function") throw new TypeError("predicate must be a function");
+  var o = Object(this), k = (o.length >>> 0) - 1;
+  for (; k >= 0; k--) if (fn.call(t, o[k], k, o)) return k;
+  return -1;
+}, writable: true, enumerable: false, configurable: true });
+if (typeof Crypto === "function" && Crypto.prototype && !Crypto.prototype.randomUUID) Object.defineProperty(Crypto.prototype, "randomUUID", { value: function() {
+  var b = new Uint8Array(16);
+  this.getRandomValues(b);
+  b[6] = b[6] & 15 | 64;
+  b[8] = b[8] & 63 | 128;
+  var h = "";
+  for (var i = 0; i < 16; i++) h += (i === 4 || i === 6 || i === 8 || i === 10 ? "-" : "") + b[i].toString(16).padStart(2, "0");
+  return h;
+}, writable: true, enumerable: false, configurable: true });
+if (typeof structuredClone !== "function") Object.defineProperty(globalThis, "structuredClone", { value: function __sc(v, s) {
+  if (v === null || v === void 0) return v;
+  var t = typeof v;
+  if (t === "boolean" || t === "number" || t === "bigint" || t === "string") return v;
+  if (t === "symbol" || t === "function") throw new DOMException("Cannot clone value", "DataCloneError");
+  var g = Object.prototype.toString.call(v);
+  if (g === "[object Date]") return new Date(Date.prototype.getTime.call(v));
+  if (g === "[object RegExp]") return new RegExp(v.source, v.flags);
+  if (g === "[object ArrayBuffer]") return ArrayBuffer.prototype.slice.call(v, 0);
+  if (ArrayBuffer.isView(v)) {
+    var ab = ArrayBuffer.prototype.slice.call(v.buffer, v.byteOffset, v.byteOffset + v.byteLength);
+    return g === "[object DataView]" ? new DataView(ab) : new ({ Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array }[g.slice(8, -1)] || v.constructor)(ab);
+  }
+  if (g === "[object Boolean]") return new Boolean(Boolean.prototype.valueOf.call(v));
+  if (g === "[object Number]") return new Number(Number.prototype.valueOf.call(v));
+  if (g === "[object String]") return new String(String.prototype.valueOf.call(v));
+  var m = s || /* @__PURE__ */ new Map();
+  if (m.has(v)) return m.get(v);
+  if (Array.isArray(v)) {
+    if (Object.getOwnPropertySymbols(v).length) throw new DOMException("Cannot clone symbol property", "DataCloneError");
+    var a = new Array(v.length);
+    m.set(v, a);
+    var ak = Object.keys(v);
+    for (var i = 0; i < ak.length; i++) {
+      var x = ak[i];
+      if (x === "__proto__") Object.defineProperty(a, x, { value: __sc(v[x], m), writable: true, enumerable: true, configurable: true });
+      else a[x] = __sc(v[x], m);
+    }
+    return a;
+  }
+  if (g === "[object Map]") {
+    var c = /* @__PURE__ */ new Map();
+    m.set(v, c);
+    Map.prototype.forEach.call(v, function(w, k2) {
+      c.set(__sc(k2, m), __sc(w, m));
+    });
+    return c;
+  }
+  if (g === "[object Set]") {
+    var d = /* @__PURE__ */ new Set();
+    m.set(v, d);
+    Set.prototype.forEach.call(v, function(w) {
+      d.add(__sc(w, m));
+    });
+    return d;
+  }
+  var p = Object.getPrototypeOf(v);
+  if (p !== null && (g !== "[object Object]" || Object.getPrototypeOf(p) !== null)) throw new DOMException("Cannot clone object", "DataCloneError");
+  if (Object.getOwnPropertySymbols(v).length) throw new DOMException("Cannot clone symbol property", "DataCloneError");
+  var o = p === null ? /* @__PURE__ */ Object.create(null) : {};
+  m.set(v, o);
+  var ks = Object.keys(v);
+  for (var j = 0; j < ks.length; j++) {
+    var k = ks[j];
+    if (k === "__proto__") Object.defineProperty(o, k, { value: __sc(v[k], m), writable: true, enumerable: true, configurable: true });
+    else o[k] = __sc(v[k], m);
+  }
+  return o;
+}, writable: true, enumerable: false, configurable: true });
+(function __synkDialogPolyfill() {
+  if (typeof document === "undefined" || typeof document.createElement !== "function") return;
+  var probe = document.createElement("dialog");
+  if (typeof probe.showModal === "function" && typeof probe.close === "function") return;
+  var proto = Object.getPrototypeOf(probe) || (typeof HTMLElement !== "undefined" ? HTMLElement.prototype : null);
+  if (!proto || Object.getPrototypeOf(proto) === null) return;
+  var isDlg = function(el) {
+    return Boolean(el && el.nodeType === 1 && el.tagName === "DIALOG");
+  };
+  var topModal = function() {
+    var list = document.querySelectorAll("dialog[data-synk-modal][open]"), best = null, bs = -1;
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i], s = d.__synkSeq || 0;
+      if (s >= bs) {
+        bs = s;
+        best = d;
+      }
+    }
+    return best;
+  };
+  if (!("open" in probe)) Object.defineProperty(proto, "open", { configurable: true, get: function() {
+    return isDlg(this) ? this.hasAttribute("open") : false;
+  }, set: function(v) {
+    if (!isDlg(this)) return;
+    if (v) this.setAttribute("open", "");
+    else {
+      this.removeAttribute("open");
+      this.removeAttribute("data-synk-modal");
+    }
+  } });
+  if (!("returnValue" in probe)) {
+    var rv = /* @__PURE__ */ new WeakMap();
+    Object.defineProperty(proto, "returnValue", { configurable: true, get: function() {
+      return rv.has(this) ? rv.get(this) : "";
+    }, set: function(v) {
+      rv.set(this, String(v));
+    } });
+  }
+  if (typeof proto.show !== "function") Object.defineProperty(proto, "show", { configurable: true, writable: true, value: function() {
+    if (!isDlg(this) || this.hasAttribute("open")) return;
+    this.setAttribute("open", "");
+  } });
+  var focusIn = function(dlg) {
+    var f = dlg.querySelector("[autofocus]:not([disabled])") || dlg.querySelector('button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[href],[tabindex]:not([tabindex="-1"])');
+    if (f && typeof f.focus === "function") try {
+      f.focus();
+    } catch (e) {
+    }
+  };
+  if (typeof proto.showModal !== "function") Object.defineProperty(proto, "showModal", { configurable: true, writable: true, value: function() {
+    if (!isDlg(this)) return;
+    if (this.hasAttribute("open")) throw new DOMException("Dialog is already open", "InvalidStateError");
+    this.__synkPrevFocus = document.activeElement;
+    var depth = Math.min(4, (document.querySelectorAll("dialog[data-synk-modal][open]").length || 0) + 1);
+    document.__synkModalSeq = (document.__synkModalSeq || 0) + 1;
+    this.__synkSeq = document.__synkModalSeq;
+    this.setAttribute("data-synk-modal", String(depth));
+    this.setAttribute("open", "");
+    focusIn(this);
+  } });
+  if (typeof proto.close !== "function") Object.defineProperty(proto, "close", { configurable: true, writable: true, value: function(ret) {
+    if (!isDlg(this) || !this.hasAttribute("open")) return;
+    if (ret !== void 0) this.returnValue = String(ret);
+    this.removeAttribute("open");
+    this.removeAttribute("data-synk-modal");
+    var prev = this.__synkPrevFocus;
+    this.__synkPrevFocus = null;
+    this.dispatchEvent(new Event("close"));
+    if (prev && prev.isConnected && typeof prev.focus === "function") try {
+      prev.focus();
+    } catch (e) {
+    }
+  } });
+  if (!document.__synkDialogWired && typeof document.addEventListener === "function") {
+    document.__synkDialogWired = true;
+    var root = typeof window !== "undefined" && typeof window.addEventListener === "function" ? window : document;
+    var lastSub = null;
+    var block = function(e) {
+      if (e.isTrusted === false) return;
+      var top = topModal();
+      if (!top) return;
+      var t = e.target;
+      if (t && (typeof top.contains === "function" && top.contains(t) || t.tagName === "A" && typeof t.hasAttribute === "function" && t.hasAttribute("download"))) return;
+      e.preventDefault();
+      if (typeof e.stopPropagation === "function") e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+      if (e.type === "click" && typeof MouseEvent === "function") top.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: e.clientX || 0, clientY: e.clientY || 0 }));
+    };
+    root.addEventListener("pointerdown", block, true);
+    root.addEventListener("mousedown", block, true);
+    root.addEventListener("mouseup", block, true);
+    root.addEventListener("click", block, true);
+    root.addEventListener("dblclick", block, true);
+    root.addEventListener("focusin", function(e) {
+      var top = topModal();
+      if (!top) return;
+      var t = e.target;
+      if (t && t !== document && t !== root && typeof top.contains === "function" && !top.contains(t)) focusIn(top);
+    }, true);
+    document.addEventListener("click", function(e) {
+      var t = e.target;
+      var b = t && typeof t.closest === "function" ? t.closest("button,input[type=submit],input[type=image]") : null;
+      if (b && !b.disabled && (b.tagName !== "BUTTON" || !b.hasAttribute("type") || String(b.getAttribute("type")).toLowerCase() === "submit")) lastSub = b;
+    }, true);
+    root.addEventListener("keydown", function(e) {
+      if (e.key !== "Escape") return;
+      var top = topModal();
+      if (!top) return;
+      e.preventDefault();
+      var ev = new Event("cancel", { cancelable: true });
+      if (top.dispatchEvent(ev) && top.hasAttribute("open")) top.close();
+    }, true);
+    document.addEventListener("submit", function(e) {
+      var form = e.target;
+      if (!form || typeof form.getAttribute !== "function" || String(form.getAttribute("method") || "").toLowerCase() !== "dialog") return;
+      var dlg = typeof form.closest === "function" ? form.closest("dialog[open]") : null;
+      if (!dlg) return;
+      e.preventDefault();
+      var sub = e.submitter || (lastSub && (lastSub.form === form || typeof form.contains === "function" && form.contains(lastSub)) ? lastSub : null);
+      if (!sub) {
+        var ae = document.activeElement;
+        if (ae && !ae.disabled && (ae.form === form || typeof form.contains === "function" && form.contains(ae)) && (ae.tagName === "BUTTON" || ae.tagName === "INPUT" && /^(?:submit|image)$/i.test(ae.type || ""))) sub = ae;
+      }
+      lastSub = null;
+      var val = sub ? typeof sub.getAttribute === "function" && sub.hasAttribute("value") ? sub.getAttribute("value") : sub.value || "" : "";
+      dlg.close(val);
+    });
+  }
+})();
 var TIMES = /(?:([*+?])|\{(\d+)(?:(,)(\d*))?\})(\??)/y;
 var GROUP = /\((?:\?(?:([:=!])|<([=!])|<([A-Za-z_$][\w$]*)>))?/y;
 var EDGE = /\^|\$|\\[bB]/y;
@@ -1601,7 +1843,7 @@ function validatePathDocument(raw) {
 
 // experiences/path-vr/interview/study/account.mjs
 var CONFIG_URL = "/path/app/config.json";
-function createInterviewAccount({ accountFactory = createProductAccount, uuid = () => globalThis.crypto.randomUUID(), onChange = () => {
+function createInterviewAccount({ accountFactory = createProductAccount, uuid = () => __synkUUID(), onChange = () => {
 }, options = {} } = {}) {
   let account2 = null, starting = null, owner = null;
   const watch = (s) => {
@@ -1655,6 +1897,16 @@ function createInterviewAccount({ accountFactory = createProductAccount, uuid = 
       }
     }
   };
+}
+function __synkUUID() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  b[6] = b[6] & 15 | 64;
+  b[8] = b[8] & 63 | 128;
+  let h = "";
+  for (let i = 0; i < 16; i++) h += (i === 4 || i === 6 || i === 8 || i === 10 ? "-" : "") + b[i].toString(16).padStart(2, "0");
+  return h;
 }
 
 // experiences/path-vr/interview/study/consent-mn.mjs
@@ -1726,6 +1978,19 @@ var ids = [
   "vr-stage"
 ];
 var ui = Object.fromEntries(ids.map((id) => [id, $(id)]));
+var inBooth = (() => {
+  const raw = String(new URLSearchParams(location.search).get("booth") || "").trim().toLowerCase();
+  if (["0", "false", "off"].includes(raw)) return false;
+  if (["1", "true", "on"].includes(raw)) return true;
+  try {
+    return JSON.parse(sessionStorage.getItem("synk-path-vr-booth") || "null")?.enabled === true;
+  } catch {
+    return false;
+  }
+})();
+var me = inBooth ? null : globalThis.SynkMe?.start("interview");
+var still = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches || me?.calm() === true;
+var practicing = false;
 var interview = createStudyInterview({ seed: Math.floor(Math.random() * 2) });
 var account = createInterviewAccount({ onChange: () => accountChanged() });
 var speechTurn = createSpeechTurn();
@@ -1984,7 +2249,7 @@ function getVoice() {
       if (checkingMic) micPeak = Math.max(micPeak, value);
       if (micActive) speechTurn.level(value);
       ui["mic-meter"].value = value;
-      document.body.style.setProperty("--lv", Math.max(0, Math.min(1, Number(value) || 0)).toFixed(3));
+      document.body.style.setProperty("--lv", still ? "0" : Math.max(0, Math.min(1, Number(value) || 0)).toFixed(3));
     },
     onStatus(event) {
       ui["voice-status"].textContent = event.state === "loading" ? event.progress ? `음성 모델 준비 ${Math.round(event.progress * 100)}%` : "음성 모델을 이 기기에 준비하고 있어요." : event.state === "ready" ? "음성 입력을 준비했어요." : event.state === "error" ? voiceError(event.error || event).message : "";
@@ -2093,11 +2358,12 @@ async function start() {
   epoch++;
   stopSpeaking();
   aiNote = reviewNote = notice = micError = "";
-  session = crypto.randomUUID();
+  session = __synkUUID2();
   ui.answer.value = "";
   partial = "";
   reviewPage = 0;
   interview.start();
+  practicing = true;
   render();
   if (!vr.active) globalThis.scrollTo?.({ top: 0 });
   void prepareFilm().then(() => {
@@ -2224,12 +2490,20 @@ async function finish() {
   ui.film.pause();
   interview.complete(review);
   render();
+  if (practicing) {
+    practicing = false;
+    me?.did({ act: "done" });
+  }
   if (!vr.active) {
     ui["result-title"].focus({ preventScroll: false });
   }
 }
 var noteOf = (status) => ({ limit: "오늘 쓸 수 있는 AI 면접을 다 썼어요. 정해 둔 질문으로 이어 갔어요. 울란바토르 시각 08:00(서울 09:00)에 다시 채워져요.", unavailable: "AI 질문이 잠시 쉬어요. 정해 둔 질문으로 이어 갔어요.", busy: "AI 질문이 늦어져 정해 둔 질문으로 이어 갔어요.", refused: "", done: "", done_before: "" })[status] ?? "";
 function wipe() {
+  if (practicing) {
+    practicing = false;
+    me?.did({ act: "quit" });
+  }
   interview.reset();
   ui.answer.value = "";
   ui.transcript.replaceChildren();
@@ -2307,6 +2581,10 @@ async function resume() {
   else if (["question", "followup"].includes(s.phase)) await present();
 }
 async function stop() {
+  if (practicing) {
+    practicing = false;
+    me?.did({ act: "quit" });
+  }
   epoch++;
   stopSpeaking();
   busy = checkingMic = false;
@@ -2350,11 +2628,28 @@ for (const [id, name] of Object.entries(INTERVIEW_PROGRAMS)) {
   o.textContent = `${name} 학부`;
   ui.program.append(o);
 }
+var grade = me?.seat("한국어 급수");
 try {
   const v = JSON.parse(sessionStorage.getItem("synk-path-interview") || "null");
   if (v && Object.prototype.hasOwnProperty.call(INTERVIEW_PROGRAMS, v.program)) ui.program.value = v.program;
-  if (v && Number.isInteger(v.topik) && v.topik >= 0 && v.topik <= 6) ui.topik.value = String(v.topik);
+  if (v && Number.isInteger(v.topik) && v.topik >= 0 && v.topik <= 6) {
+    ui.topik.value = String(v.topik);
+    grade = null;
+  }
 } catch {
+}
+if (ui.topik.value === "0" && [...ui.topik.options].some((o) => o.value === String(grade?.value))) {
+  ui.topik.value = String(grade.value);
+  const why = me.line?.(grade, { done: () => {
+    ui.topik.value = "0";
+    why.remove();
+    ui.topik.focus();
+    render();
+  } });
+  if (why) {
+    ui.topik.after(why);
+    ui.topik.addEventListener("change", () => why.remove(), { once: true });
+  }
 }
 $("consent-ask").before(...CONSENT_KO.map(([k, v]) => {
   const row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
@@ -2458,3 +2753,13 @@ void vr.check().then((supported) => {
   render();
 }).catch(() => {
 });
+function __synkUUID2() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  b[6] = b[6] & 15 | 64;
+  b[8] = b[8] & 63 | 128;
+  let h = "";
+  for (let i = 0; i < 16; i++) h += (i === 4 || i === 6 || i === 8 || i === 10 ? "-" : "") + b[i].toString(16).padStart(2, "0");
+  return h;
+}

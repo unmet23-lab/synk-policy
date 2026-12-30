@@ -4,15 +4,15 @@
 // Hint languages sit under the Korean lines for international students.
 // The engine is path-vr-shared/workplace_app.mjs; this file names the parts of this workplace.
 import { createMedicalState } from './medical_state.mjs?v=2c8503c45fa7';
-import { createMedicalStage } from './medical_stage.mjs?v=836cd62744c0';
+import { createMedicalStage } from './medical_stage.mjs?v=1e66b91c551a';
 import { createVoiceMic } from './voice_mic.mjs?v=2c8503c45fa7';
 import { createVrSfx } from './sfx_vr.mjs?v=2c8503c45fa7';
 import * as hints from './hint_lang.mjs?v=2ae0baf676b6';
 import * as card from './record_card.mjs?v=005b24bd149c';
 import * as view from './medical_ui.mjs?v=25adf1ca1727';
-import { startWorkplace } from '../shared/workplace_app.mjs?v=2c8503c45fa7';
-import { deskPanels } from '../shared/app_desk_panels.mjs?v=2c8503c45fa7';
-import { hintLanguage } from '../shared/app_hint_lang.mjs?v=2c8503c45fa7';
+import { startWorkplace } from '../shared/workplace_app.mjs?v=5a606771cc75';
+import { deskPanels } from '../shared/app_desk_panels.mjs?v=c5870c40f894';
+import { hintLanguage } from '../shared/app_hint_lang.mjs?v=b66b59d67796';
 
 startWorkplace({
   key: 'medical',

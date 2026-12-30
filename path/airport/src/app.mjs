@@ -3,15 +3,15 @@
 // and closing debrief.
 // The engine is path-vr-shared/workplace_app.mjs; this file names the parts of this workplace.
 import { createAirportState } from './airport_state.mjs?v=cf1f31238c53';
-import { createAirportStage } from './airport_stage.mjs?v=94907618f452';
+import { createAirportStage } from './airport_stage.mjs?v=b0766aee52a8';
 import { createVoiceMic } from './voice_mic.mjs?v=cf1f31238c53';
 import { createVrSfx } from './sfx_vr.mjs?v=cf1f31238c53';
 import * as hints from './hint_lang.mjs?v=d23e159c87d1';
 import * as card from './record_card.mjs?v=aa319f84991d';
 import * as view from './airport_ui.mjs?v=da2fee459e86';
-import { startWorkplace } from '../shared/workplace_app.mjs?v=cf1f31238c53';
-import { deskPanels } from '../shared/app_desk_panels.mjs?v=cf1f31238c53';
-import { hintLanguage } from '../shared/app_hint_lang.mjs?v=cf1f31238c53';
+import { startWorkplace } from '../shared/workplace_app.mjs?v=5a606771cc75';
+import { deskPanels } from '../shared/app_desk_panels.mjs?v=c5870c40f894';
+import { hintLanguage } from '../shared/app_hint_lang.mjs?v=b66b59d67796';
 
 startWorkplace({
   key: 'airport',

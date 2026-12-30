@@ -5,10 +5,15 @@ import { COPY, LANGS, SLOW_RATE, pickLang, pageLinks, qrTargets, copyAt, sampleA
 import { renderQrSvg } from './qr_svg.mjs?v=1';
 
 const LANG_ATTR = { ko: 'ko', mn: 'mn', en: 'en', vi: 'vi', zh: 'zh-Hans', uz: 'uz' };
+// 전시장 로비에서 넘어오신 창에서는 여러 분이 같은 기기를 쓰시니 아무것도 읽거나 적지 않는다
+const inBooth = (() => { try { return JSON.parse(sessionStorage.getItem('synk-path-vr-booth'))?.enabled === true; } catch { return false; } })();
+const me = inBooth ? null : globalThis.SynkMe?.start('partners');
 
 function currentLangFromUrl() {
   try {
-    return pickLang(new URLSearchParams(location.search).get('lang'));
+    const params = new URLSearchParams(location.search);
+    const shared = params.has('lang') ? null : me?.lang();
+    return pickLang(params.has('lang') ? params.get('lang') : LANGS.includes(shared) ? shared : null);
   } catch {
     return 'ko';
   }
@@ -155,16 +160,21 @@ function printProposal() {
 }
 
 function init() {
+  me?.calm();
   activeLang = setLang(currentLangFromUrl());
   for (const btn of document.querySelectorAll('.lang-btn')) {
     btn.addEventListener('click', () => {
       activeLang = setLang(btn.dataset.lang);
+      me?.pick('lang', activeLang);
       rememberLang(activeLang);
     });
   }
   for (const id of ['btn-print-proposal', 'btn-print-hero']) {
     const btn = document.getElementById(id);
     if (btn) btn.addEventListener('click', printProposal);
+  }
+  for (const link of document.querySelectorAll('[data-link="reserve"], a[href="mailto:hello@synk.im"]')) {
+    link.addEventListener('click', () => me?.did({ act: 'go', door: 'abroad' }));
   }
   wireSamples();
 }
