@@ -10,6 +10,11 @@ const words = {
   again: '한 번 더 숨 고르기',
   dive: '다시 잠수하기',
   play: '다른 체험 보기',
+  enter: '바다에 들어가기',
+  gather: '물고기가 모이고 있어요',
+  near: '고래가 다가오고 있어요',
+  call: '한 번 눌러 고래 부르기',
+  meet: '한 번 눌러 수면으로 올라가기',
   light: '물결을 따라 숨을 골라요',
   rise: '편안히 들이쉬고',
   fall: '천천히 내쉬어요',
@@ -48,6 +53,30 @@ function quiet(tools) {
   };
 }
 
+// 스위치나 화면 읽기 기능은 꾹 누르는 대신 한 번씩 실행한다.
+// 고래를 부른 손길로 수면까지 지나치지 않도록 지금 가능한 한 동작만 받는다.
+export function seaAction(trip) {
+  if (!trip || trip.done || trip.arms) return null;
+  if (!trip.live) return 'enter';
+  const { stage, near, released } = trip.g;
+  if (stage === 'call') return 'call';
+  if (stage === 'meet' && near === 1 && released) return 'meet';
+  return null;
+}
+
+// 고래가 다가오는 동안에도 스위치의 자리를 유지한다. 다른 곳을
+// 고른 뒤에는 초점을 되찾아 오지 않고, 다음 동작만 다시 드러낸다.
+export function updateSeaStep(step, trip) {
+  const action = seaAction(trip);
+  const waiting = !action && trip.live && !trip.done && !trip.arms && step.matches(':focus')
+    && (trip.g.stage === 'shoal' || trip.g.stage === 'meet');
+  if (step.hidden !== !(action || waiting)) step.hidden = !(action || waiting);
+  if (step.hidden) return;
+  const label = action ? words[action] : trip.g.stage === 'shoal' ? words.gather : words.near;
+  if (step.textContent !== label) step.textContent = label;
+  if (step.getAttribute('aria-disabled') !== String(waiting)) step.setAttribute('aria-disabled', String(waiting));
+}
+
 function open(place, tools) {
   place.classList.add('whale');
   place.innerHTML = `
@@ -56,6 +85,7 @@ function open(place, tools) {
     <div class="sea-hint" role="status" aria-live="polite" aria-atomic="true">
       <strong></strong><span></span><i aria-hidden="true"></i>
     </div>
+    <button type="button" class="sea-step" hidden></button>
     <div class="sea-choices" hidden>
       <button type="button">${words.again}</button>
       <button type="button">${words.dive}</button>
@@ -64,11 +94,13 @@ function open(place, tools) {
   const canvas = place.querySelector('canvas');
   const hint = place.querySelector('.sea-hint');
   const [lead, detail, line] = hint.children;
+  const step = place.querySelector('.sea-step');
   const choices = place.querySelector('.sea-choices');
   const [more, again] = choices.children;
   const voice = tools.voice;
   let trip, sea, instrument, hands, eager = false, closed = false;
   let frame = 0, was = 0, clock = 0, drawn = -1, visible = !document.hidden;
+  let assisted = null;
   let hand = null, down = false, lastX = 0, lastY = 0, lastAt = 0;
   const listeners = new AbortController();
   const on = (el, name, fn) => el.addEventListener(name, fn, { signal: listeners.signal });
@@ -82,7 +114,7 @@ function open(place, tools) {
     trip.start();
     tools.awake(true);
     tools.buzz(9);
-    place.focus({ preventScroll: true });
+    if (!step.matches(':focus')) place.focus({ preventScroll: true });
   }
   function repeat(dive) {
     tools.claim();
@@ -101,10 +133,21 @@ function open(place, tools) {
     hand = null; down = false; trip?.release();
   }
   place.tabIndex = -1;
+  place.setAttribute('role', 'group');
   place.setAttribute('aria-label', words.name);
+  on(step, 'keydown', (e) => { if (e.repeat) e.preventDefault(); });
+  on(step, 'click', () => {
+    if (closed || !visible || tools.blocked || hands?.busy || down) return;
+    const action = seaAction(trip);
+    if (!action) return;
+    if (action === 'enter') { start(); return; }
+    tools.claim();
+    assisted = action;
+  });
   on(place, 'pointerdown', (e) => {
     if (e.target.closest('a,button,dialog') || hand !== null || e.button !== 0 || tools.blocked) return;
     e.preventDefault();
+    assisted = null;
     hand = e.pointerId;
     place.setPointerCapture(hand);
     start();
@@ -116,7 +159,7 @@ function open(place, tools) {
   for (const key of ['pointerup', 'pointercancel', 'lostpointercapture']) on(place, key, release);
   on(place, 'contextmenu', (e) => { if (!e.target.closest('a')) e.preventDefault(); });
   on(window, 'keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') release(); });
-  on(window, 'blur', () => release());
+  on(window, 'blur', () => { assisted = null; release(); });
   on(more, 'click', () => repeat(false));
   on(again, 'click', () => repeat(true));
   on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); still(); });
@@ -124,6 +167,7 @@ function open(place, tools) {
   function tell() {
     const { g, done, live } = trip;
     const [first, next, amount] = trip.message;
+    updateSeaStep(step, trip);
     const status = !live ? 'home' : done ? 'end' : g.stage;
     if (place.dataset.sea !== status) {
       place.dataset.sea = status;
@@ -160,7 +204,8 @@ function open(place, tools) {
     const paused = tools.blocked || hands?.busy;
     if (paused && down) release();
     if (instrument && instrument.paused !== (paused || !tools.live)) instrument.pause(paused || !tools.live);
-    trip.held = down;
+    if (paused || (assisted && seaAction(trip) !== assisted)) assisted = null;
+    trip.held = down || !!assisted;
     trip.frame(dt, paused);
     if (paused) return;
     clock += dt;
@@ -175,7 +220,7 @@ function open(place, tools) {
     visible = onScreen;
     cancelAnimationFrame(frame);
     was = 0;
-    if (!visible) { hands?.stop(); release(); instrument?.pause(true); }
+    if (!visible) { assisted = null; hands?.stop(); release(); instrument?.pause(true); }
     else if (trip && !closed) frame = requestAnimationFrame(animate);
   }
   function close() {
@@ -223,7 +268,7 @@ function open(place, tools) {
     key(e) {
       if ((e.key !== ' ' && e.key !== 'Enter') || e.target.closest?.('button, a')) return;
       e.preventDefault();
-      if (!e.repeat) { start(); down = true; }
+      if (!e.repeat) { assisted = null; start(); down = true; }
     },
   };
 }

@@ -22,6 +22,21 @@
   .calm .whale { background-image: url('../assets/home/whale-pc.webp'); }
 }
 .whale canvas { pointer-events: none; }
+.calm[data-view="home"] .whale .sea-step, .whale .sea-step[hidden] { display: none; }
+.whale .sea-step {
+  position: absolute; z-index: 2; left: 50%; bottom: calc(var(--safe-b) + 10px);
+  transform: translateX(-50%); width: max-content; max-width: 90%; min-height: 46px;
+  padding: 0 16px; background: #091824; color: #fff; font: inherit; font-size: 16px;
+}
+.whale .sea-step:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; clip-path: inset(50%); }
+.whale .sea-step:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.whale[data-sea="home"] .sea-step { bottom: calc(var(--safe-b) + 78px); }
+@media (max-height: 780px) {
+  .whale[data-sea="home"] .sea-step { bottom: 48%; }
+}
+@media (max-height: 610px) {
+  .whale .sea-step { bottom: 48%; }
+}
 .whale canvas[hidden], .sea-choices [hidden], .sea-choices[hidden] { display: none !important; }
 .whale .sea-hint, .whale .sea-choices {
   position: absolute; bottom: calc(var(--safe-b) + clamp(54px, 12dvh, 148px));
