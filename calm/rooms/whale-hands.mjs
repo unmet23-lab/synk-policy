@@ -23,6 +23,10 @@ export function mountHands(place, tools, kit, trip, start) {
   const text = control.lastElementChild;
   text.textContent = copy.ask;
   const dialog = document.createElement('dialog');
+  if (typeof dialog.showModal !== 'function') {
+    if (!kit.showPanel) return null;
+    dialog.hidden = true;
+  }
   dialog.className = 'sea-panel';
   dialog.setAttribute('aria-labelledby', 'sea-heading');
   dialog.innerHTML = `<h2 id="sea-heading">${copy.heading}</h2>
@@ -35,7 +39,8 @@ export function mountHands(place, tools, kit, trip, start) {
   let sensor = null, seen = 0, readyAt = 0, closed = false;
   const show = (message) => {
     if (line.textContent !== message) line.textContent = message;
-    if (!dialog.open) dialog.showModal();
+    if (kit.showPanel) kit.showPanel(dialog);
+    else if (!dialog.open && typeof dialog.showModal === 'function') dialog.showModal();
     manual.textContent = trip.live ? copy.back : copy.touch;
   };
   const stop = () => {

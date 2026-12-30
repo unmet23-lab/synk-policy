@@ -89,7 +89,7 @@ function open(place, tools) {
     <div class="sea-choices" hidden>
       <button type="button">${words.again}</button>
       <button type="button">${words.dive}</button>
-      <a href="${player}">${words.play}</a>
+      <a href="${player}#works">${words.play}</a>
     </div>`;
   const canvas = place.querySelector('canvas');
   const hint = place.querySelector('.sea-hint');

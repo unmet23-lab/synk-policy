@@ -40,7 +40,7 @@ h1{font-size:clamp(54px,6.05vw,134px);line-height:1.08;letter-spacing:-.063em;fo
 #rail{position:absolute;bottom:var(--foot);left:var(--gutter);right:var(--gutter);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.35vw}
 #rail button{position:relative;min-width:0;display:flex;align-items:center;gap:1vw;padding-top:1.8dvh;font-size:clamp(15px,1.24vw,25px);font-weight:650;letter-spacing:-.04em;border-top:var(--rim);opacity:.74;transition:opacity .22s}
 #rail button:hover,#rail [aria-current=true]{opacity:1;border-color:#fff}
-#rail img{width:clamp(40px,4vw,85px);aspect-ratio:1.25;object-fit:cover}
+#rail :is(img,.work-still){width:clamp(40px,4vw,85px);aspect-ratio:1.25;object-fit:cover}
 #rail small{display:block;font-size:12px;font-weight:500;letter-spacing:.07em;margin-bottom:3px}
 #waiting,#failure,#notice{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);font-size:17px;text-align:center}
 #notice{top:16%;z-index:5;background:#0a0a0aee;font-size:14px;padding:9px 14px}
@@ -51,10 +51,10 @@ html[data-edition=web] #app:not([data-work]) :is(header,#home),html[data-edition
 html[data-edition=web] #app:not([data-work]) #waiting{top:50%;width:90%;font-size:15px;color:#ccc}
 html[data-edition=web] #app:not([data-work]) #waiting::before{content:"";display:block;background:center/contain no-repeat url('synk.svg');height:32px;margin-bottom:19px}
 html[data-edition=web] #failure{width:min(90vw,480px);top:50%;line-height:1.55;text-wrap:balance}
-html[data-edition=web] #failure .primary{margin-top:22px}
+html[data-edition=web] #failure :is(.primary,.secondary){margin:22px 4px 0}
 @media(max-width:930px){
  #rail button{flex-direction:column;gap:9px;font-size:15px;align-items:flex-start;line-height:1.3}
- #rail img{width:100%;max-width:118px;aspect-ratio:2}
+ #rail :is(img,.work-still){width:100%;max-width:118px;aspect-ratio:2}
  #hero{bottom:calc(var(--foot) + 165px)}
  #rail small{display:none}
  #brand{gap:10px}
@@ -70,7 +70,7 @@ html[data-edition=web] #failure .primary{margin-top:22px}
  #subtitle{font-size:16px;max-width:20em}
  #rail{gap:8px}
  #rail button{font-size:clamp(11px,3.14vw,15px);padding-top:10px;letter-spacing:-.05em;word-break:keep-all}
- #rail img{aspect-ratio:1.24}
+ #rail :is(img,.work-still){aspect-ratio:1.24}
  #brand img{width:74px}
  #brand span{font-size:10px;letter-spacing:.08em}
 }
@@ -79,7 +79,7 @@ html[data-edition=web] #failure .primary{margin-top:22px}
  #hero{bottom:calc(var(--foot) + 20dvh)}
  h1{font-size:clamp(26px,8.6dvh,48px);margin:5px 0}
  #rail button{padding-top:5px;font-size:13px;flex-direction:row;align-items:center}
- #rail img,#rail small{display:none}
+ #rail :is(img,.work-still),#rail small{display:none}
  #play{min-height:42px;margin-top:10px;font-size:14px}
  #label{font-size:10px}
  #subtitle{font-size:14px}
@@ -115,6 +115,7 @@ body[data-phase=home] #app:is([data-work=harbor],[data-work=climb]) h1{font-size
 .pad.pressed{color:var(--ink);background:#fff}
 #pads [data-key=KeyD]{margin-right:auto}
 #app[data-work=harbor] #pads [data-key=Space]{margin-left:auto}
+dialog:not([open]){display:none}
 dialog{background:var(--ink);color:white;border:0;padding:0;width:min(calc(100vw - 32px),560px);max-height:calc(100dvh - 32px);overscroll-behavior:contain}
 dialog::backdrop{background:#0007;backdrop-filter:blur(9px)}
 .sheet{position:relative;padding:clamp(24px,4.4vw,44px)}
@@ -129,6 +130,20 @@ h2{margin:20px 0 13px;font-weight:750;font-size:clamp(26px,3vw,39px);letter-spac
 #extra dd{text-align:right;font-weight:700;padding-left:12px}
 #choices,#remotes{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
 #choices>*{flex-grow:1}
+#choices>.work-pick{display:grid;grid-template-columns:clamp(60px,21vw,98px) 1fr 12px;gap:clamp(10px,3vw,21px);align-items:center;flex-basis:100%;min-height:52px;padding:8px 0;text-align:left;font-size:clamp(16px,3.8vw,21px);line-height:1.28;letter-spacing:-.04em;font-weight:700;word-break:keep-all}
+.work-pick+.work-pick{border-top:1px solid var(--line)}
+.work-still{display:grid;place-items:center;color:#ddd;background:#202020;font:600 15px/1 Inter,sans-serif;letter-spacing:.06em}
+.work-still::before{content:attr(data-number)}
+.work-pick:focus-visible{outline-color:#fff;outline-offset:2px}
+.work-pick :is(img,.work-still){width:100%;aspect-ratio:16/9;object-fit:cover}
+.work-pick::after{content:"";width:8px;height:8px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg)}
+#choices:has(>.work-pick){gap:0;margin-top:18px}
+@media(hover:hover){.work-pick:hover img{filter:brightness(1.23)}}
+@media(max-height:475px) and (min-width:560px){
+ #choices:has(>.work-pick){margin-top:10px;column-gap:18px}
+ #choices>.work-pick{grid-template-columns:58px 1fr 10px;flex:0 1 calc(50% - 9px);font-size:15px;gap:10px;min-height:48px;padding:6px 0}
+ .work-pick:nth-child(2){border-top:0}
+}
 #extra img{display:block;width:min(245px,100%);margin:0 auto;background:white}
 .parts{display:grid;gap:6px;grid-template-columns:repeat(5,1fr)}
 .parts button{padding:0}
@@ -147,7 +162,7 @@ h2{margin:20px 0 13px;font-weight:750;font-size:clamp(26px,3vw,39px);letter-spac
 @media(max-width:920px){
  body:not([data-phase=home]) #brand img{width:70px}
  #meters{font-size:14px}
- #rail img{max-width:100%}
+ #rail :is(img,.work-still){max-width:100%}
  #rail button{align-items:stretch;text-align:center}
  #actions{gap:7px 12px}
  .text-action{font-size:15px}

@@ -4,6 +4,7 @@ import {startRest,tide} from './tide.mjs'
 import {Sound} from './sound.mjs'
 import {coaching} from './words.mjs'
 export {device,feedback} from './camera.mjs'
+export {showPanel} from './panel.mjs'
 
 // Calm owns audio, the screen lock, and the seven-day journal. The dive and
 // the breathing clock run only while this room is in front of the guest.

@@ -1,6 +1,7 @@
 import {works,playNames,coaching,hudText} from './words.mjs'
 import {clamp} from './logic/base.mjs'
 import {FINISH} from './logic/river.mjs'
+import {showPanel} from './panel.mjs'
 export const el=id=>document.getElementById(id)
 export const touch=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=750
 export function write(node,text){if(node.textContent!==text)node.textContent=text}
@@ -124,7 +125,7 @@ export function sheet(title,description,options,{tag='',extra=null,dismiss}={}){
     for(const b of buttons)b.disabled=true
     unlockPanel=setTimeout(()=>{for(const b of buttons)b.disabled=false},520)
   }
-  if(!node.open)node.showModal()
+  showPanel(node)
   // A Space press intended for the last jump must not confirm the next
   // dialog. Focus the heading on automatic transitions, then Tab to act.
   const passive=arrival||!dismiss

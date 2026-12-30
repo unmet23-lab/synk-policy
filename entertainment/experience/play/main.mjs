@@ -1,4 +1,4 @@
-import {web,routes} from './routes.mjs'
+import * as entry from './routes.mjs'
 import {T} from './view/common.mjs'
 import {works,lessons,ui,playHelp,boatKeys} from './words.mjs'
 import {el,write,touch,button,notice,update,controls,message,sheet,helpTable} from './hud.mjs'
@@ -15,6 +15,9 @@ import {Climb} from './logic/climb.mjs'
 import {Harbor} from './logic/harbor.mjs'
 import {River} from './logic/river.mjs'
 
+// A cached copy of routes.mjs can precede the web collection.
+const {web,routes,collectionHashes=['','#works']}=entry
+const gallery=web&&entry.galleryFor?.(document.referrer,location.origin)
 const catalog=[
   [Dive,async()=>new (await import('./view/ocean.mjs')).Ocean()],
   [Ensemble,async()=>new (await import('./view/stage.mjs')).Stage()],
@@ -38,13 +41,16 @@ function routeToCalm(){
   location.replace(routes.ocean)
   return true
 }
-if(!routeToCalm()){
+// The collection and Calm do not need a 3D stage behind the artwork.
+function prepareScene(){
+  if(renderer||!running)return
   try{
     renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
     renderer.debug.onShaderError=(_,program,vert,frag)=>{
       rendererError=true
       console.error('장면 셰이더',_.getShaderInfoLog(vert),_.getShaderInfoLog(frag))
     }
+    resize();previous=performance.now();requestAnimationFrame(animate)
   }catch{showError(ui.unsupported)}
 }
 function showError(text){
@@ -56,6 +62,7 @@ function showError(text){
   el('home').hidden=true;el('live').hidden=true
   el('failure').hidden=false
   el('failure').replaceChildren(text,document.createElement('br'),button(ui.reload,()=>location.reload(),'primary'))
+  if(web)el('failure').append(button(ui.catalog,listWorks))
   running=false
 }
 function resize(){
@@ -67,7 +74,13 @@ function resize(){
   drawOnce=true
 }
 window.addEventListener('resize',resize)
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(playing())pause();showError(ui.contextLost)})
+canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault()
+  // No WebGL is needed in the collection. Only reload when a game is chosen.
+  if(web&&index===undefined&&panel.open){running=false;return}
+  if(playing())pause()
+  showError(ui.contextLost)
+})
 function setSound(on){
   const audible=sound.toggle(on)
   const name=audible?ui.mute:ui.unmute
@@ -130,6 +143,7 @@ function clear(){
   if(el('panel').open)el('panel').close()
 }
 async function choose(next,{store=true}={}){
+  prepareScene()
   if(!renderer||!running)return
   const token=++revision
   clear();changePhase('home')
@@ -172,6 +186,22 @@ async function choose(next,{store=true}={}){
     console.error(e);showError(ui.loadError)
   }
 }
+// Preserve each tap target when a cover is delayed, offline or interrupted.
+function coverPhoto(i){
+  const slot=document.createElement('span')
+  slot.className='work-still'
+  slot.setAttribute('aria-hidden','true')
+  slot.dataset.number=String(i+1).padStart(2,'0')
+  const photo=new Image()
+  const url='assets/'+works[i].id+'.webp'
+  photo.alt=''
+  photo.addEventListener('load',()=>slot.replaceWith(photo),{once:true})
+  photo.addEventListener('error',()=>{
+    setTimeout(()=>{if(slot.isConnected)photo.src=url},450)
+  },{once:true})
+  photo.src=url
+  return slot
+}
 for(const [i,item] of works.entries()){
   const b=button('',()=>{
     if(web&&item.id==='ocean')return location.assign(routes.ocean)
@@ -179,9 +209,8 @@ for(const [i,item] of works.entries()){
     else choose(i)
   },'cover')
   b.setAttribute('aria-label',item.name)
-  const pic=new Image();pic.src='assets/'+item.id+'.webp';pic.alt=''
   const label=document.createElement('span'),number=document.createElement('small')
-  number.textContent='0'+(i+1);label.append(number,item.short);b.append(pic,label)
+  number.textContent='0'+(i+1);label.append(number,item.short);b.append(coverPhoto(i),label)
   el('rail').append(b)
 }
 function home(){
@@ -191,17 +220,41 @@ function home(){
 el('brand').onclick=()=>{
   if(phase!=='home')return pause(true)
   if(!web)return choose(0)
-  // Keep a one-tap route back to the gallery in the language it was opened in.
-  // A shared link can be the visitor's first page. Give it its own full list.
-  const gallery=['/entertainment/experience/','/en/entertainment/experience/']
-    .find(path=>document.referrer.split(/[?#]/)[0]===location.origin+path)
-  if(gallery)return location.assign(gallery)
+  listWorks()
+}
+function listWorks(){
+  if(!web)return home()
   if(camera.source)camera.stop()
-  sheet(ui.catalog,'',works.map((item,i)=>[item.name,()=>{
-    if(item.id==='ocean')return location.assign(routes.ocean)
+  if(gallery){
+    sound.silence()
+    return location.assign(gallery)
+  }
+  if(!running)return location.hash==='#works'?location.reload():location.replace('#works')
+  // A menu opened from a shared game has the same Back behavior as the first menu.
+  if(history.state?.synkFromMenu)return history.back()
+  history.pushState({synkFromGame:true},'','#works')
+  openRoute()
+}
+function openWorks(){
+  const select=i=>{
+    if(works[i].id==='ocean')return location.assign(routes.ocean)
     panel.close()
-    if(i!==index)choose(i)
-  }]),{tag:'SYNK EXPERIENCE',dismiss:()=>panel.close()})
+    history.pushState({synkFromMenu:true},'','#'+works[i].id)
+    openRoute()
+  }
+  const dismiss=()=>{
+    if(gallery)return location.replace(gallery)
+    if(history.state?.synkFromGame)return history.back()
+    panel.close()
+    history.replaceState(null,'','#'+works[fromHash()].id)
+    openRoute()
+  }
+  sheet(ui.catalog,'',works.map((item,i)=>[item.name,()=>select(i)]),{tag:'SYNK EXPERIENCE',dismiss})
+  el('heading').focus({preventScroll:true})
+  for(const [i,b] of [...el('choices').children].entries()){
+    b.className='work-pick'
+    b.prepend(coverPhoto(i))
+  }
 }
 el('pause').onclick=()=>pause()
 el('play').onclick=()=>startLesson()
@@ -263,9 +316,9 @@ function pause(leave=false,reason=''){
   if(capture){resetMovie();actions();notice(ui.cancelled)}
   tick(0,true);sound.pause(true);input.reset(id)
   const active=camera.state==='ready'
-  const list=leave?[[ui.exit,home],[ui.resume,resume]]:[
+  const list=leave?[[ui.exit,listWorks],[ui.resume,resume]]:[
     [ui.resume,resume],[active?ui.motionSettings:ui.motion,()=>openCamera(resume)],
-    [ui.restart,()=>repeat(false,pause)],[ui.catalog,home]
+    [ui.restart,()=>repeat(false,pause)],[ui.catalog,listWorks]
   ]
   const lesson=playHelp(id,game)
   sheet(leave?ui.leave:reason||ui.paused,leave?ui.willLose:lesson.intro+' '+(active?lesson.motion:touch()?lesson.touch:''),list,
@@ -305,7 +358,7 @@ function lostSignal(){
   sheet(title,description,[
     [action,()=>openCamera(resume,()=>{camWasOn=true;lostSignal()})],
     [ui.manual,()=>{camera.stop();camWasOn=repeatBody=false;controls(id,game,false);actions();resume()}],
-    [ui.catalog,home]
+    [ui.catalog,listWorks]
   ],{tag:works[index].name})
 }
 function signalText(){
@@ -348,10 +401,11 @@ window.addEventListener('pageshow',e=>{
 })
 window.addEventListener('hashchange',()=>{
   if(camera.source)camera.stop()
-  if(!routeToCalm())choose(fromHash(),{store:false})
+  if(!routeToCalm())openRoute()
 })
 window.addEventListener('keydown',e=>{
-  if(panel.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+  // Escape may already have resumed play in the dialog before it bubbles here.
+  if(e.defaultPrevented||panel.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
   if(phase==='home'){
     if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();choose(index+(e.code==='ArrowLeft'?-1:1))}
     if(['Space','Enter'].includes(e.code)&&!e.target.closest('button,a')){e.preventDefault();startLesson()}
@@ -385,7 +439,7 @@ function actions(){
     calm.href='https://synk.im/calm/?room=water';calm.target='_blank';calm.rel='noopener noreferrer'
     calm.textContent=ui.waterRoom
     calm.className='text-action';list.append(calm)
-    action(ui.catalog,home)
+    action(ui.catalog,listWorks)
   }
   if(capture){
     action(ui.encode(0),()=>{resetMovie();if(duet?.frame)finishReplay();else actions()})
@@ -401,7 +455,7 @@ function actions(){
     a.download=ui.filename+filmType;list.append(a)
     action(ui.remake,record)
   }else if(window.VideoEncoder)action(ui.makeMovie,record)
-  action(ui.catalog,home)
+  action(ui.catalog,listWorks)
 }
 let filmType,filmScene
 const stageVersion=()=>game.formation+':'+game.canon
@@ -507,7 +561,7 @@ function result(reelStatus=''){
     sound.silence();sound.cue('reveal')
     changePhase('switch')
     sheet(ui.reveal,g.tape.length+ui.attackInfo,[
-      [ui.face,()=>begin(true)],[ui.pass,passBoat],[ui.menu,home]
+      [ui.face,()=>begin(true)],[ui.pass,passBoat],[ui.menu,listWorks]
     ],{tag:ui.secondScene,extra:touch()?null:helpTable(boatKeys)})
     return
   }
@@ -539,7 +593,7 @@ function result(reelStatus=''){
   }
   changePhase('result');sound.silence();sound.cue('stage',won?'win':'lost')
   if(camera.source)camera.stop()
-  sheet(title,sub,[...buttons,[ui.catalog,home]],{tag:works[index].name,extra:helpTable(metrics),dismiss:home})
+  sheet(title,sub,[...buttons,[ui.catalog,listWorks]],{tag:works[index].name,extra:helpTable(metrics),dismiss:home})
 }
 function refresh(){
   el('app').dataset.step=game.stage
@@ -591,7 +645,7 @@ function animate(now){
   if(!running)return
   requestAnimationFrame(animate)
   const dt=Math.max(0,Math.min(.18,(now-previous)/1000));previous=now
-  if(document.hidden||!world||capture)return
+  if(document.hidden||!world||capture||(panel.open&&phase==='home'&&!drawOnce))return
   try{
     if(!panel.open){
       if(phase==='home')sceneTime+=dt
@@ -614,4 +668,21 @@ function fromHash(){
   const found=works.findIndex(w=>w.id===location.hash.slice(1))
   return found<0?(web?1:0):found
 }
-if(renderer){resize();choose(fromHash(),{store:false});previous=performance.now();requestAnimationFrame(animate)}
+function openRoute(){
+  // A failed scene leaves its context unusable. A new URL can still open the collection.
+  if(!running){if(web)location.reload();return}
+  if(web&&collectionHashes.includes(location.hash)){
+    if(index!==undefined){
+      ++revision
+      clear();changePhase('home');world?.destroy()
+      world=game=id=index=undefined
+      delete el('app').dataset.work
+    }
+    el('waiting').hidden=true
+    el('app').classList.add('sea-poster')
+    document.title=ui.catalog+' | SYNK EXPERIENCE'
+    return openWorks()
+  }
+  choose(fromHash(),{store:false})
+}
+if(!routeToCalm())openRoute()
