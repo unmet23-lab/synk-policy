@@ -14,8 +14,14 @@
   var template = form.getAttribute('data-template');
   var msg = { empty: form.getAttribute('data-msg-empty'), done: form.getAttribute('data-msg-done'), fail: form.getAttribute('data-msg-fail') };
   var current = { ready: false, text: '' };
+  var copyTurn = 0, copyTimer;
+  function cancelCopy() { copyTurn++; if (copyTimer != null) { clearTimeout(copyTimer); copyTimer = null; } }
+  ['pointerdown', 'keydown', 'focusin', 'visibilitychange'].forEach(function (type) {
+    document.addEventListener(type, cancelCopy, true);
+  });
 
   function update() {
+    cancelCopy();
     current = H.request(template, kindEl.value, objectEl.value);
     out.value = current.text;
     copyBtn.disabled = !current.ready;
@@ -35,17 +41,28 @@
 
   copyBtn.addEventListener('click', function () {
     if (!current.ready) return;
-    var ok = function () { status.textContent = msg.done; };
-    var fallback = function () {
+    cancelCopy();
+    var turn = copyTurn;
+    status.textContent = '';
+    function finish(copied, timedOut) {
+      if (turn !== copyTurn) return;
+      cancelCopy();
+      if (copied) { status.textContent = msg.done; return; }
       // 앱 안 브라우저처럼 클립보드가 막힌 곳: 요청문 칸을 골라 execCommand로, 그것도 막히면 길게 눌러 복사하게 둔다
       out.focus();
       out.setSelectionRange(0, out.value.length);
       var done = false;
-      try { done = document.execCommand('copy'); } catch (e) { done = false; }
-      if (done) ok(); else status.textContent = msg.fail;
-    };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(current.text).then(ok, fallback);
-    else fallback();
+      if (!timedOut) {
+        try { done = document.execCommand('copy'); } catch (e) { done = false; }
+      }
+      status.textContent = done ? msg.done : msg.fail;
+    }
+    function blocked() { finish(false); }
+    copyTimer = setTimeout(function () { finish(false, true); }, 2000);
+    try {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(current.text).then(function () { finish(true); }, blocked);
+      else blocked();
+    } catch (e) { blocked(); }
   });
 
   // 화면을 다시 불러왔을 때 브라우저가 입력칸을 되살려 두면 그 값으로 그린다
