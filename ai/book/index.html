@@ -326,7 +326,10 @@ html[data-live] .ans-t:not(.in){opacity:0;transform:translateY(10px)}
 .paper textarea::placeholder{color:rgba(20,20,20,.5)}
 .paper.free :is(.gap,.bump){display:none}
 .paper.free .ask-t{max-height:calc(680*var(--s));overflow-y:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere}
-.paper.free .bar{white-space:normal}
+.paper.free .bar{display:inline-grid;white-space:normal}
+.paper.free .bar>*{grid-area:1/1}
+.paper.free .bar>span{justify-self:center}
+.paper.free .bar em{position:relative;inset:auto;padding:0 .3em;white-space:nowrap}
 .track{margin-bottom:22px}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:18px}
 .weekly,.toc,.kit,.faq{background:var(--wh);padding:max(var(--gap),calc(var(--top) + 36px)) 0 var(--gap)}
@@ -598,12 +601,12 @@ dialog::backdrop{background:rgba(0,0,0,.82)}
 <link rel="modulepreload" href="live/spread.mjs?v=1610d7eb3f">
 <link rel="modulepreload" href="live/fill.mjs?v=900bd5152f">
 <link rel="modulepreload" href="live/board.mjs?v=02546d9a5b">
-<link rel="modulepreload" href="live/mask.mjs?v=53b7049223">
-<link rel="modulepreload" href="live/stand.mjs?v=884538352d">
+<link rel="modulepreload" href="live/mask.mjs?v=02c2bac1f5">
+<link rel="modulepreload" href="live/stand.mjs?v=a27c6dc610">
 <link rel="modulepreload" href="live/phone.mjs?v=b83443a0c5">
 <link rel="modulepreload" href="live/hush.mjs?v=f4916f9b18">
 <link rel="modulepreload" href="live/alive.mjs?v=418bcecaa6">
-<script>function plain(){var d=document,h=d.documentElement;if(h.dataset.live)return;h.dataset.plain='1';function go(){d.querySelectorAll('[data-screen] noscript').forEach(function(n){n.parentNode.innerHTML=n.textContent})}d.readyState==='loading'?d.addEventListener('DOMContentLoaded',go):go()}addEventListener('load',plain)</script><script>document.addEventListener('synk-book-store',function(e){var d=document,b=d.body.dataset,s=e.detail.open?'own':'market',t;if(s===b.shop)return;b.shop=s;t=JSON.parse(d.getElementById('live').textContent).says[s];d.querySelectorAll('[data-say]').forEach(function(n){n.innerHTML=t[n.dataset.say]})})</script><script type="module" src="book-ko.mjs?v=f2b0fed815" onerror="plain()" onload="plain()"></script>
+<script>function plain(){var d=document,h=d.documentElement;if(h.dataset.live)return;h.dataset.plain='1';function go(){d.querySelectorAll('[data-screen] noscript').forEach(function(n){n.parentNode.innerHTML=n.textContent})}d.readyState==='loading'?d.addEventListener('DOMContentLoaded',go):go()}addEventListener('load',plain)</script><script>document.addEventListener('synk-book-store',function(e){var d=document,b=d.body.dataset,s=e.detail.open?'own':'market',t;if(s===b.shop)return;b.shop=s;t=JSON.parse(d.getElementById('live').textContent).says[s];d.querySelectorAll('[data-say]').forEach(function(n){n.innerHTML=t[n.dataset.say]})})</script><script type="module" src="book-ko.mjs?v=3eff05e78b" onerror="plain()" onload="plain()"></script>
 </head>
 <body data-shop="market">
 <a class="skip" href="#main">본문으로 바로 가기</a>

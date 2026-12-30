@@ -4,7 +4,7 @@ import { $, $$, copy, clamp, glide, still, tabs, wide } from './live/dom.mjs?v=3
 import { stage as makeStage } from './live/stage.mjs?v=343cff7497'
 import { spread } from './live/spread.mjs?v=1610d7eb3f'
 import { board } from './live/board.mjs?v=02546d9a5b'
-import { stand } from './live/stand.mjs?v=884538352d'
+import { stand } from './live/stand.mjs?v=a27c6dc610'
 import { phone } from './live/phone.mjs?v=b83443a0c5'
 import { alive } from './live/alive.mjs?v=418bcecaa6'
 
