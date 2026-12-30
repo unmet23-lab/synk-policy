@@ -131,23 +131,36 @@ html[lang="mn"] .story .today-log p + p { font-weight: 400; }
 
 /* 그날 밤의 방(5화): 단톡방과 같은 흰 화면. 방 이름 옆의 인원은 작고 흐리다 */
 .glass.room .room .count { display: inline; margin-left: 6px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--on-paper-2); font-variant-numeric: tabular-nums; }
-/* 짧은 화면(주소창이 뜬 360×640, 320×568): 내 차례 판이 서면 방에 남는 높이가 말풍선 하나뿐이다. 상태 줄을 걷고 어둠을 줄이고, 방금 읽은 말은 한국어만 남겨 대답할 말이 보이게 한다 */
-@media (max-height: 660px) {
+/* 권한을 허용하는 순간에도 같은 손가락 밑에 취소가 남도록 안내만 위로 늘린다. */
+.app.room-cancel .mic { align-self: stretch; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: ". orb cancel" "status status status"; }
+.app.room-wait .mic { grid-template-areas: "hint hint hint" ". orb cancel" "status status status"; }
+.app.room-cancel .mic-sub, .app.room-cancel .mic-hint { display: contents; }
+.app.room-cancel .orb-btn { grid-area: orb; }
+.app.room-cancel .mstate { grid-area: status; }
+.app.room-cancel .mic-sub button { grid-area: cancel; justify-self: center; align-self: center; min-width: 44px; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+.app.room-wait .mic-hint .fine { grid-area: hint; max-width: 300px; text-align: center; }
+.app.room-wait .panel.busy .turn > .row.aux { display: none; }
+.app.room-mic .story-layer[data-view="phone"] { --fade: 38px; }
+.app.room-mic .glass.room .scroll { --tail: 58px; }
+/* 주소창과 언어에 따라 말풍선 한 줄만 남는 화면에서는 내 차례에 방 머리와 판을 줄인다. */
+@media (max-height: 760px) {
   .story-layer[data-view="phone"]:has(.glass.room) { --fade: 38px; }
   .glass.room .scroll { --tail: 58px; }
   .glass.room .bar { display: none; }
   .glass.room .head { padding: 10px 16px 8px 12px; }
   .glass.room .head .room b, .glass.room .head .room > span { display: inline; }
   .glass.room .head .room > span { margin-left: 8px; }
-  .app:has(#mic:not([hidden]), .swatches) .glass.room .gloss { display: none; }
-  /* 글이 긴 언어에서는 내 차례 판이 더 높다(320×568 몽골어 360px). 방 이름을 한국어 한 줄로 줄이고 어둠을 더 줄여, 대답할 말이 어둠에 묻히지 않고 다 보이게 한다 */
-  .app.crowded:has(#mic:not([hidden]), .swatches) .story-layer[data-view="phone"]:has(.glass.room) { --fade: 16px; }
-  .app.crowded:has(#mic:not([hidden]), .swatches) .glass.room .head { padding: 6px 16px 5px 12px; }
-  .app.crowded:has(#mic:not([hidden]), .swatches) .glass.room .head .room > span:not(.count) { display: none; }
+  .app.room-turn .glass.room .gloss { display: none; }
+  .app.room-turn .story-layer[data-view="phone"] { --fade: 16px; }
+  .app.room-turn .glass.room .head { padding: 4px 16px 3px 12px; }
+  .app.room-turn .glass.room .head .room > span:not(.count) { display: none; }
+  .app.room-turn .panel:not(.bare) { padding-block: 8px; }
+  .app.room-mic .dock { gap: 6px; }
+  .app.room-turn .turn > .row.aux { margin-bottom: 4px; }
 }
 /* 앱의 위 띠까지 얹힌 320×568(안쪽 높이 500): 판 위에 휴대폰 머리 한 줄만 남는다. 말은 방금 다 읽었으니 휴대폰을 내려놓고 뒤의 사진을 보인다 */
 @media (max-height: 540px) {
-  .app:has(#mic:not([hidden]), .swatches) .story-layer[data-view="phone"]:has(.glass.room) { visibility: hidden; }
+  .app.room-turn .story-layer[data-view="phone"] { visibility: hidden; }
   .app:has(.turn.typed) .story-layer[data-view="phone"] { visibility: hidden; }
 }
 .says .sys { justify-self: center; max-width: 92%; margin: 4px 0 6px; text-align: center; font-size: 12px; line-height: 1.5; color: var(--on-paper-2); }

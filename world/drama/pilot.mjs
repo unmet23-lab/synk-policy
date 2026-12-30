@@ -33,11 +33,20 @@ const dockEl = document.querySelector('.dock');
 // 자막 · 표지를 띄우는 순간에도 직접 잰다(크기 감시는 다음 그림 때 돌아 한 박자 늦을 수 있다).
 function syncDock() {
  if (!dockEl) return;
+ // :has를 모르는 기기에서도 권한 대기와 녹음 중 취소를 같은 자리에 둔다.
+ const room = !!ui.app.querySelector('.glass.room');
+ const mic = room && !ui.mic.hidden;
+ ui.app.classList.toggle('room-turn', room && (mic || !!ui.panel.querySelector('.swatches')));
+ ui.app.classList.toggle('room-mic', mic);
+ ui.app.classList.toggle('room-wait', mic && !!ui.micSub.querySelector('.mic-hint'));
+ ui.app.classList.toggle('room-cancel', mic && !!ui.micSub.querySelector('[data-go="cancel"]'));
  const dh = Math.ceil(dockEl.getBoundingClientRect().height);
  ui.app.style.setProperty('--dock-h', `${dh}px`);
  ui.app.classList.toggle('crowded', dh > ui.app.clientHeight - 230);
  // 표지는 키가 커서 자막보다 먼저 얼굴에 닿는다 — 표지 키(약 140)와 얼굴 자리(화면 위 30%)를 뺀 만큼만 판이 높을 때 띄운다.
  ui.app.classList.toggle('slate-tight', dh > ui.app.clientHeight * .7 - 174);
+ // 한 그림 안에서 판이 접혔다 같은 높이로 돌아오면 크기 감시만으로는 놓친다.
+ S.story?.alignRoom?.();
 }
 if (window.ResizeObserver && dockEl) new ResizeObserver(syncDock).observe(dockEl);
 
@@ -422,8 +431,17 @@ function slate(title, { k = '', sub = '', ms = 1400 } = {}) {
 }
 
 /* ───────── 대화창(<dialog>) ───────── */
-let dialogResolve = null;
-function closeDialog(value = null) { if (ui.dialog.open) ui.dialog.close(); const r = dialogResolve; dialogResolve = null; if (r) r(value); }
+let dialogResolve = null, dialogFrom = null;
+function closeDialog(value = null) {
+ if (ui.dialog.classList.contains('in-page')) {
+  ui.dialog.removeAttribute('open');
+  ui.dialog.classList.remove('in-page');
+  ui.app.classList.remove('behind-sheet');
+  dialogFrom?.focus?.({ preventScroll: true });
+  dialogFrom = null;
+ } else if (ui.dialog.open) ui.dialog.close();
+ const r = dialogResolve; dialogResolve = null; if (r) r(value);
+}
 function ask({ title, body, note, buttons, link = null }) {
  closeDialog();
  return new Promise((res) => {
@@ -432,10 +450,25 @@ function ask({ title, body, note, buttons, link = null }) {
    h('h2', {}, title), body ? h('p', {}, body) : null, note ? h('p', { class: 'fine' }, note) : null,
    link ? h('p', { class: 'fine' }, h('a', { class: 'policy', href: link.href, target: '_blank', rel: 'noopener' }, link.label)) : null,
    h('div', { class: 'row' }, buttons.map((b) => h('button', { type: 'button', class: b.primary ? 'pill' : 'ghost', data: { go: `dialog-${b.value}` }, on: { click: () => closeDialog(b.value) } }, b.label)))));
-  ui.dialog.showModal();
+  ui.dialog.setAttribute('aria-label', title);
+  if (typeof ui.dialog.showModal === 'function' && typeof ui.dialog.close === 'function') ui.dialog.showModal();
+  else {
+   // 대화창을 지원하지 않는 브라우저에서도 같은 안내와 선택지를 쓴다. 뒤의 수업은 크기를 유지한 채 초점에서 뺀다.
+   dialogFrom = document.activeElement;
+   ui.app.classList.add('behind-sheet');
+   ui.dialog.classList.add('in-page');
+   ui.dialog.setAttribute('role', 'dialog');
+   ui.dialog.setAttribute('aria-modal', 'true');
+   ui.dialog.setAttribute('open', '');
+   ui.dialog.querySelector('button')?.focus();
+  }
  });
 }
 ui.dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeDialog(null); });
+ui.dialog.addEventListener('keydown', (e) => {
+ e.stopPropagation();
+ if (e.key === 'Escape' && ui.dialog.classList.contains('in-page')) { e.preventDefault(); closeDialog(null); }
+});
 
 /* ───────── 서버 ───────── */
 async function api(path, { method = 'GET', json, body, signal } = {}) {
@@ -446,7 +479,7 @@ async function api(path, { method = 'GET', json, body, signal } = {}) {
  let data = null; try { data = await r.json(); } catch {}
  return { ok: r.ok, status: r.status, data };
 }
-const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15; return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
+const uuid = () => (crypto.randomUUID ? __synkUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15; return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
 const analysisCapable = () => !!S.boot?.capabilities?.analysis;
 const analysisOn = () => analysisCapable() && S.consent === 'yes';
 // 소리가 안 들린 응답(무음·받아 적은 글 없음). 녹음은 했어도 「말해 본 시도」로 세지 않는다.
@@ -824,7 +857,7 @@ async function bootStory() {
  S.step = 'boot';
  panel(h('div', { class: 'wait' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), tx('loading')));
  try {
-  const story = await import('./story/screen.mjs?v=482b1714a0bc');
+  const story = await import('./story/screen.mjs?v=d966206702ec');
   await story.start({ ep: STORY, S, W, ui, h, tx, anim, panel, cardIn, subs, stageMode, slate, hideSlate, hideMic, orbMode, newScope, isScopeActive: live, sleep, choose, setProg, showTag, playUrl, followCues, soundBtn, mineBtn, takeById,
    line, meaningOf, meaningLang, syncDock, studentTurn, retakeResult, runTransfer, pickNote, coachSay, endingFix, planRevisit, newAttemptState, findDramaHost, openTrail, worldAnalysis, updateChip, reduceMotion,
    recordOnce, addTake, playTake, micUnusable, micWaitPanel, recordingPanel });
@@ -1766,3 +1799,4 @@ window.addEventListener('pagehide', () => { stopRecorder(true); S.upload?.abort(
 applyStaticText();
 initOrb();
 boot();
+function __synkUUID(){if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;let h='';for(let i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?'-':'')+b[i].toString(16).padStart(2,'0');return h;}

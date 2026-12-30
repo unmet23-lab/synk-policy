@@ -244,7 +244,7 @@ export function createLayer({ h, anim, app, before, lang: langNow, home, words }
   }
   // 내 마지막 말 옆의 안 읽은 사람 수. 한 명씩 줄어든다.
   async function unread(item, { wait, hurried }) {
-    const mine = phone && [...phone.list.querySelectorAll('.say.mine')].at(-1);
+    const mine = phone && __synkAt([...phone.list.querySelectorAll('.say.mine')], -1);
     if (!mine) return;
     const num = h('b', {}, String(item.counts[0]));
     const el = h('span', { class: 'unread' }, h('span', { class: 'cap' }, words().unread), ' ', num);
@@ -259,7 +259,7 @@ export function createLayer({ h, anim, app, before, lang: langNow, home, words }
   }
   // 「나에게서만 삭제」: 내 화면에서만 그 말이 사라진다.
   function erase() {
-    const mine = phone && [...phone.list.querySelectorAll('.say.mine')].at(-1);
+    const mine = phone && __synkAt([...phone.list.querySelectorAll('.say.mine')], -1);
     if (!mine) return;
     const a = anim(mine, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.96)' }], { duration: 320 });
     if (a) a.onfinish = () => mine.remove(); else mine.remove();
@@ -416,7 +416,7 @@ export function createLayer({ h, anim, app, before, lang: langNow, home, words }
   }
   const sentStatus = (line) => h('p', { class: 'sent', role: 'status' }, h('span', { lang: 'ko' }, line.text), gloss(line, 'gloss'));
   function threadStatus(line) {
-    const mine = phone?.view === 'chat' && [...phone.list.querySelectorAll('.say.mine')].at(-1);
+    const mine = phone?.view === 'chat' && __synkAt([...phone.list.querySelectorAll('.say.mine')], -1);
     if (!mine) return;
     const el = sentStatus(line);
     mine.append(el); rise(el, 4); settle();
@@ -530,5 +530,6 @@ export function createLayer({ h, anim, app, before, lang: langNow, home, words }
     for (const day of phone.list.querySelectorAll('.day')) day.textContent = day.dataset[lang] ?? day.dataset.ko;
   }
   return Object.freeze({ el: layer, clear, newScene, notice, result, postit, form, fridge, chat, unread, erase, lower, relabel, call, monitor, script: scriptPage, room: chatRoom, roomSay, roomMine, roomAsk, paper, thread, threadMine, threadStatus, seats, reward,
-    get phone() { return !!phone; }, get phoneView() { return phone?.view ?? null; }, get board() { return !!board; }, get page() { return !!page; } });
+    scrollToLast: bottom, get phone() { return !!phone; }, get phoneView() { return phone?.view ?? null; }, get board() { return !!board; }, get page() { return !!page; } });
 }
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}

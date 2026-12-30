@@ -23,7 +23,7 @@
 //  · 다른 파일은 정적 import, import('…'), new URL('…', import.meta.url) 세 꼴로만 부른다(공개 빌드가 주소를 바꾼다).
 import { BRIDGES, OWN_LINES, branchOf, breakLines, cellKey, endsFormal, familyOff, fillLine, innerLine, itemFor, lineToRetry, myLines, newLineItem, offBranch, pickNewLines, promptOf, rawLines, readMs, roomModel, sceneLines, screensOf, sentenceWith, spokenLines, stillAt, stillBefore, timeScreens, weightOf } from './flow.mjs?v=ec060039fee8';
 import { fan, sceneCount } from './lesson-shape.mjs?v=f0ce1dc564e9';
-import { byWord, createLayer, createShots } from './views.mjs?v=5012ef1e6c21';
+import { byWord, createLayer, createShots } from './views.mjs?v=a7e83cdc1b3f';
 import { wordsOf } from './words.mjs?v=1d1d29e5416e';
 
 // 화마다 한 줄. n은 화 번호, presentations는 한 판의 보임 수(이야기 장면의 내 줄 + 다시 하기 1 + 처음 보는 대사 2), lesson은 강의를 받는 길이다.
@@ -79,7 +79,7 @@ export async function start(ctx) {
   const words = () => texts[S.lang];
   const T = (v) => v?.[S.lang] ?? v?.en ?? '';
 
-  await stylesheet(new URL('./story.css?v=0828ff1f9a54', import.meta.url).href);
+  await stylesheet(new URL('./story.css?v=330f321d87fa', import.meta.url).href);
   document.body.classList.add('story');
   document.body.dataset.ep = ep;                       // 4화부터의 겉만 다르게 둘 때 쓴다(story.css)
 
@@ -109,10 +109,15 @@ export async function start(ctx) {
   document.addEventListener('pointerdown', () => { byKey = false; }, true);
   const usable = (el) => !!el && el !== document.body && el.isConnected && !el.disabled && el.getClientRects().length > 0;
   function focus() {
-    ui.panel.classList.toggle('bare', !!ui.panel.querySelector(':scope > .go-row'));
+    const bare = !!ui.panel.querySelector(':scope > .go-row');
+    if (ui.panel.classList.contains('bare') !== bare) {
+      // 다음 단추와 답변 카드는 안쪽 여백이 달라 줄 수도 바뀐다. 바뀐 높이로 첫 그림부터 마지막 말을 맞춘다.
+      ui.panel.classList.toggle('bare', bare);
+      syncDock();
+    }
     if (!byKey) return;
     queueMicrotask(() => {
-      if (ui.dialog.open || sheet || usable(document.activeElement)) return;
+      if (ui.dialog.hasAttribute('open') || sheet || usable(document.activeElement)) return;
       const next = ui.panel.querySelector('.pill:not(:disabled)')
         ?? (!ui.mic.hidden && S.orbAction && !ui.orbBtn.disabled ? ui.orbBtn : ui.panel.querySelector('button:not(:disabled), a[href]'));
       next?.focus({ preventScroll: true });
@@ -205,6 +210,7 @@ export async function start(ctx) {
     item: null,                                        // 지금 하는 처음 보는 대사(runTransfer('story'))
     phase(name) { at.phase = name === 'intro' || name === 'wrap' ? name : 'scene'; paintTop(); },
     focus,
+    alignRoom() { if (layer.phoneView === 'room') layer.scrollToLast(); },
     attempts(id) { if (!attempts.has(id)) attempts.set(id, newAttemptState()); return attempts.get(id); },
     reveal: (id) => reveals[id] ?? null,
     // 방의 답(5화)에서는 받는 멤버가 방에 글 말풍선으로 되묻는다. 자막을 띄우지 않으라고 quiet를 단다.
@@ -688,7 +694,7 @@ export async function start(ctx) {
     const first = lastTake(retake.of);
     const pickedTake = first ? await chooseTake(first, take) : take;
     run.takes[retake.of] = pickedTake.id;
-    if (pickedTake === take) { const mine = run.reel.findLast((x) => x.kind === 'mine' && x.id === retake.of); if (mine) mine.line = { text: shown.text }; }
+    if (pickedTake === take) { const mine = [...run.reel].reverse().find((x) => x.kind === 'mine' && x.id === retake.of); if (mine) mine.line = { text: shown.text }; }
   }
   const lastTake = (id) => [...S.takes].reverse().find((x) => x.lineId === id && x.phase === 'scene') ?? null;
   // 두 녹음 가운데 하나. 누르면 들리면서 골라지고, 아래 단추로 정한다. 처음에는 방금 한 것이 골라져 있다.
@@ -861,7 +867,7 @@ export async function start(ctx) {
       await choose(s, (go) => {
         const w = words();                              // 화면 언어를 바꾸면 까닭과 단추도 함께 다시 그린다
         return [h('div', { class: 'block' }, h('p', { class: 'lead strong', role: 'alert' }, w.doorFail[what]),
-          h('p', { class: 'fine' }, Object.hasOwn(w.saveWhy, out?.reason ?? '') ? w.saveWhy[out.reason] : w.doorLead),
+          h('p', { class: 'fine' }, Object.prototype.hasOwnProperty.call(w.saveWhy, out?.reason ?? '') ? w.saveWhy[out.reason] : w.doorLead),
           h('div', { class: 'row main' }, button('pill', 'save-again', w.saveAgain, () => go('again')), road('ghost')))];
       });
       check(s);
@@ -871,16 +877,16 @@ export async function start(ctx) {
   async function passed(first) {
     const out = await mustSave('pass', () => toHost(() => host.pass()), first);
     run.door = out.door === 'actor' ? 'actor' : 'idol';
-    run.bridge = Object.hasOwn(BRIDGES, out.bridge) ? out.bridge : null;
+    run.bridge = Object.prototype.hasOwnProperty.call(BRIDGES, out.bridge) ? out.bridge : null;
     S.boot.lesson.scene = spokenLines(lesson, where());
   }
   // 5화 마침이 모자란 까닭마다 되돌아갈 장면: 합격이 없으면 합격 전화가 오는 장면, 방의 것이 없으면 방 장면
   const JOIN_BACK = { 합격없음: 'pass', 초대없음: 'room', 첫대화없음: 'room', 멤버색없음: 'room' };
   function backScene(reason) {
-    if (!Object.hasOwn(JOIN_BACK, reason ?? '')) return null;
+    if (!Object.prototype.hasOwnProperty.call(JOIN_BACK, reason ?? '')) return null;
     return lesson.scenes.find((sc) => (JOIN_BACK[reason] === 'room' ? !!sc.roomScene : rawLines(sc, where().dream).some((x) => x.event === 'pass'))) ?? null;
   }
-  const lastRoomLine = (item) => !!current?.roomScene && inRoom(item) && current.roomScene.lines.at(-1)?.id === item.id;
+  const lastRoomLine = (item) => !!current?.roomScene && inRoom(item) && __synkAt(current.roomScene.lines, -1)?.id === item.id;
 
   /* ── 줄: 멤버 색(5화) ── */
   // 아이돌 문만. 세 색 가운데 하나를 누르고 「정하기」를 한 번 더 눌러야 적는다. 적힌 뒤에는 바꿀 수 없다는 말과 「다음으로」만 남는다.
@@ -1144,7 +1150,7 @@ export async function start(ctx) {
       // 5화는 합격부터 멤버 색까지 적힌 뒤에만 마친다. 모자란 것이 있으면 다시 저장해도 같으므로, 그것을 적는 장면으로 되돌아가는 단추를 둔다
       const back = state === 'failed' ? backScene(reason) : null;
       if (back) return h('div', { class: 'save-row' }, h('p', { class: 'lead', role: 'alert' }, w.joinWhy[reason]), fine(w.joinLead), button('pill', 'scene-back', w.sceneBack(T(back.title)), () => go('back')));
-      if (state === 'failed') return h('div', { class: 'save-row' }, h('p', { class: 'lead', role: 'alert' }, w.notSaved), fine(Object.hasOwn(w.saveWhy, reason ?? '') ? w.saveWhy[reason] : w.saveWhy.그밖), button('pill', 'save-again', w.saveAgain, () => go('save')),
+      if (state === 'failed') return h('div', { class: 'save-row' }, h('p', { class: 'lead', role: 'alert' }, w.notSaved), fine(Object.prototype.hasOwnProperty.call(w.saveWhy, reason ?? '') ? w.saveWhy[reason] : w.saveWhy.그밖), button('pill', 'save-again', w.saveAgain, () => go('save')),
         after ? button('ghost', 'go-unsaved', w.goUnsaved, () => go('after')) : null);
       // 마지막 화(8화)는 저장한 뒤에 내 객석부터 쿠키까지 이어진다. 내 길로 가는 단추는 쿠키에 있다
       return h('div', { class: 'save-row' }, h('p', { class: 'fine', role: 'status' }, state === 'account' ? w.savedAccount : w.savedDevice), after ? button('pill', 'next', tx('next'), () => go('after')) : road('pill'));
@@ -1312,7 +1318,7 @@ export async function start(ctx) {
     const [opened, analysis, trail] = await Promise.all([toHost(() => host.open()), W.host ? worldAnalysis() : false, openTrail()]);
     check(s);
     if (!opened?.ok) {
-      const reason = Object.hasOwn(words().stop, opened?.reason ?? '') ? opened.reason : '읽지못함';
+      const reason = Object.prototype.hasOwnProperty.call(words().stop, opened?.reason ?? '') ? opened.reason : '읽지못함';
       stop(() => words().stop[reason], { retry: RETRY.has(reason) ? go : null });
       return false;
     }
@@ -1336,7 +1342,7 @@ export async function start(ctx) {
     if (passAt && run.scene > passAt && !run.door) await passed(toHost(() => host.pass()));
     if (lesson.family) await askFamily();
     let tried = [], back = false, saved = null;
-    const after = lesson.scenes.at(-1).after ?? null;
+    const after = __synkAt(lesson.scenes, -1).after ?? null;
     for (;;) {
       for (const scene of lesson.scenes.slice(run.scene - 1)) {
         const part = saved && !back ? partAt(scene.n) : null;
@@ -1370,3 +1376,4 @@ export async function start(ctx) {
   }
   await go();
 }
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}
