@@ -130,9 +130,9 @@
 
 /* 위 띠: 유리 한 줄(문제 · 속도 · 순위 · 멈춤). 코스 진행은 아래 머리카락 선. */
 :root[data-host=world] .game-bar{position:absolute;z-index:6;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:8px;min-height:48px;padding:0 6px 0 16px;margin:0;border:0;border-radius:999px;background:var(--w-glass);box-shadow:var(--w-glass-edge);-webkit-backdrop-filter:var(--w-blur);backdrop-filter:var(--w-blur);color:var(--w-ink)}
-:root[data-host=world] .game-bar .hud{display:flex;flex:1;align-items:center;gap:16px;min-width:0}
-:root[data-host=world] .game-bar .pill{display:inline-flex;align-items:baseline;gap:6px;min-height:0;padding:0;background:none;box-shadow:none;filter:none;color:var(--w-ink);font:600 15px/1.2 var(--w-sans);font-variant-numeric:tabular-nums}
-:root[data-host=world] .game-bar .pill small{font:500 11.5px/1.2 var(--w-sans);color:var(--w-ink-3)}
+:root[data-host=world] .game-bar .hud{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,max-content);align-items:center;gap:16px;min-width:0}
+:root[data-host=world] .game-bar .pill{display:grid;grid-template-columns:minmax(0,max-content) max-content;justify-items:stretch;align-items:baseline;gap:6px;min-width:auto;min-height:0;padding:0;background:none;box-shadow:none;filter:none;color:var(--w-ink);font:600 15px/1.2 var(--w-sans);font-variant-numeric:tabular-nums}
+:root[data-host=world] .game-bar .pill small{margin:-.2em -1px;padding:.2em 1px;font:500 11.5px/1.2 var(--w-sans);color:var(--w-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 번역해 길어지면 이름표만 줄임표로 접히고, 띠는 한 줄로 남아 문제를 덮지 않는다 */
 :root[data-host=world] .game-bar .pill b{font-weight:640}
 :root[data-host=world] .game-bar .speed-pill b i{color:var(--w-ink-3);font-weight:500}
 :root[data-host=world] .game-bar .disc-btn{flex:none;width:36px;height:36px;margin-left:auto;background:rgba(255,255,255,.1);box-shadow:none;font-size:0;-webkit-mask:none}

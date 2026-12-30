@@ -257,11 +257,12 @@
 :root[data-host=world] .game-bar{position:absolute;z-index:7;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 0;background:none;border:0;pointer-events:none}
 :root[data-host=world] .game-bar>*{pointer-events:auto}
 :root[data-host=world] .game-bar>:is(.logo-mini,.game-title){display:none}
-:root[data-host=world] .game-bar .hud{flex:none;display:flex;align-items:center;gap:0;height:44px;margin:0 0 0 auto;padding:0 6px;border-radius:999px;background:var(--w-glass-dark);box-shadow:var(--w-glass-edge);
+:root[data-host=world] .game-bar .hud{flex:0 1 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,max-content);align-items:center;gap:0;height:44px;margin:0 0 0 auto;padding:0 6px;border-radius:999px;background:var(--w-glass-dark);box-shadow:var(--w-glass-edge);
   -webkit-backdrop-filter:var(--w-blur);backdrop-filter:var(--w-blur);transition:background var(--e-slow)}
-:root[data-host=world] .game-bar .pill{display:flex;align-items:baseline;gap:6px;min-width:0;padding:0 10px;background:none;animation:none}
+:root[data-host=world] .game-bar .pill{display:grid;grid-template-columns:minmax(0,max-content) max-content;justify-items:stretch;align-items:baseline;gap:6px;min-width:auto;padding:0 10px;background:none;animation:none}   /* 자리가 모자라면 이름표만 줄임표로 접히고 숫자는 제 폭을 지킨다 */
 :root[data-host=world] .game-bar .pill+.pill{box-shadow:inset 1px 0 0 var(--w-line-2)}
 :root[data-host=world] .game-bar .pill small{font:550 13px/1 var(--w-sans);letter-spacing:0;color:var(--w-ink-3);white-space:nowrap}
+:root[data-host=world] .game-bar .pill small{margin:-.2em -1px;padding:.2em 1px;overflow:hidden;text-overflow:ellipsis}
 :root[data-host=world] .game-bar .pill b{font:500 19px/1 var(--w-mono);font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--w-ink);background:none}
 :root[data-host=world] .game-bar .pill.combo{display:none}   /* 연속은 3 · 5 · 8에서만 칩으로(#w-combo) */
 /* 러시 끝 10초: 시간 캡슐만 코랄(1초마다 똑딱은 world-play.mjs) */
@@ -271,7 +272,7 @@
 :root[data-host=world] .hud[data-last] .w-roll{color:var(--w-on-face)}
 /* 자리마다 굴러가는 숫자(world-fx.mjs roller): 원래 숫자는 읽기 프로그램용으로 남기고 그림 층만 굴린다 */
 :root[data-host=world] .w-roll-src{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-:root[data-host=world] .w-roll{display:inline-flex;font:500 19px/1 var(--w-mono);font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--w-ink)}
+:root[data-host=world] .w-roll{display:inline-flex;direction:ltr;font:500 19px/1 var(--w-mono);font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--w-ink)}
 :root[data-host=world] .w-roll-d{display:inline-block;width:1ch;height:1em;overflow:hidden}
 :root[data-host=world] .w-roll-s{display:block;width:1ch;line-height:1em;word-break:break-all;transform:translateY(calc(var(--d) * -1em))}
 :root[data-host=world] .w-roll-c{display:inline-block;white-space:pre}
@@ -543,6 +544,7 @@
   :root[data-host=world] .lobby>.hero{--hero-h:calc(100vh - 20px)}
   @supports (height:1svh){:root[data-host=world] .lobby>.hero{--hero-h:calc(100svh - 20px)}}
 }
+@media (min-width:560px) and (max-width:579px) and (max-height:500px){:root[data-host=world] .game-bar .pill{padding:0 8px}}   /* 작은 폰을 눕히면 띠가 화면의 절반이라, 점수가 길어져도 이름표가 접히지 않게 */
 @media (max-width:359px){
   :root[data-host=world] .lobby .hero-copy{left:16px}
   :root[data-host=world] .ing span{left:9px;right:26px}

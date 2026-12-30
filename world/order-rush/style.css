@@ -181,8 +181,9 @@ body.playing>.game>.game-bar{flex:none}
   :root:not([data-host=world]) body.playing>.synk-play-account:not([data-phase=guest])~.game .bench{min-height:66px}
   :root:not([data-host=world]) body.playing>.synk-play-account:not([data-phase=guest])~.game>.game-bar{padding-block:4px}
 }
-/* 게임 바: 375px 휴대폰에서 멈춤 단추가 밀려나지 않게 작은 로고는 뺀다(게임 이름은 남긴다) */
-@media (max-width:379px){.game-bar .logo-mini{display:none}}
+/* 게임 바: 좁은 휴대폰에서 멈춤 단추가 밀려나지 않게 작은 로고는 뺀다(게임 이름은 남긴다) */
+@media (max-width:389px){.game-bar .logo-mini{display:none}}
+@media (min-width:390px) and (max-width:396px){.game-bar{padding-right:calc(100vw - 384.9px)}}   /* 로고와 이름이 함께 서려면 384.9px이 든다. 모자란 만큼은 오른쪽 여백에서 얻는다 */
 /* ── 아주 좁은 화면(359px 이하) ── */
 @media (max-width:359px){
   .modes{gap:8px}

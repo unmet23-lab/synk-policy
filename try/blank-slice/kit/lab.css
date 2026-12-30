@@ -195,6 +195,18 @@ dialog.lab-dialog p{margin:0 0 14px;color:var(--ink-2);font-size:15px}
   .res-hero{padding:4px 32px 64px}
   .res-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);padding:0 32px 48px;align-items:start}
 }
+/* 브라우저가 쪽을 번역하면 이름과 이름표가 길어져 맨 끝의 멈춤 단추를 화면 밖으로 민다(영어 주문 폭주, 390px에서 65px).
+   그래서 좁은 화면에서는 이름이 먼저 비켜 준다. 통째로 들어갈 자리가 있으면 첫 줄에 서고, 없으면 가려진 둘째 줄로 내려가 이름표에 자리를 준다.
+   번역했다는 표시를 남기지 않는 브라우저도 있어 이 규칙은 표시를 보지 않는다. 표시가 있으면 이름표가 낱말째 서도록 칸도 조금 좁힌다. */
+@media (max-width:767px){
+  .game-title{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;height:1.6em;margin-right:-10px;padding:.2em 0;overflow:hidden}   /* 칸 앞의 간격 10px까지 쓰고도 모자랄 때만 비킨다. 글꼴을 받지 못해 글자가 넓어져도 한국어 이름은 남는다 */
+  .game-title::before{content:'';height:1.6em}
+  .game-bar .hud{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,max-content)}   /* 칸은 이름표만큼만 줄고 숫자보다 좁아지지 않는다 */
+  .game-bar .pill small{font-family:var(--sans)}   /* 폭이 고른 글꼴로는 번역된 이름표가 넓어진다. 한글은 두 글꼴에서 같은 글자다 */
+  :where(.translated-ltr,.translated-rtl,:root:not([lang|=ko])) .game-title{margin-right:-4px}
+  :where(.translated-ltr,.translated-rtl,:root:not([lang|=ko])) .game-bar .pill{padding-left:8px;padding-right:8px}
+  :where(.translated-ltr,.translated-rtl,:root:not([lang|=ko])) .game-bar .pill small{letter-spacing:0}   /* 한글에 맞춘 자간을 빼야 번역된 이름표가 낱말째 선다 */
+}
 @media (max-width:359px){
   .game-title,.logo-mini{display:none}
   .pill{min-width:46px;padding:3px 8px 6px}
