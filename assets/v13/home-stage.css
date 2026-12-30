@@ -66,21 +66,21 @@ i{font-style:normal}
 .half{position:relative;overflow:hidden}
 /* 그림이 오기 전에도 글이 읽히게 첫 장면과 비슷한 밝기를 먼저 깐다 */
 .night{background:#1d1e22}
-.day{--glow:rgba(255,255,255,.5);--floor:transparent;background:#a69f9c}
+.day{--glow:rgba(255,255,255,.5);--floor:rgba(255,255,255,.78);background:#a69f9c}
 /* 컷마다 자리를 따로 잡아 얼굴이 메뉴와 문장 사이에 오게 한다: 첫 컷과 q는 얼굴 하나, g는 여럿 */
-.night img,.night video{object-position:50% 100%}
-.night.q video{object-position:50% 82%}
-.night.g video{object-position:50% 12%}
+.night img,.night video{object-position:50% 80%}
+.night.q video{object-position:50% 72%}
+.night.g video{object-position:50% 42%}
 .day img,.day video{object-position:50% 60%}
-.day.q video{object-position:50% 40%}
-.day.g video{object-position:50% 0}
+.day.q video{object-position:50% 45%}
+.day.g video{object-position:50% 55%}
 /* 받침: 밤은 어둠이 짙어지고 낮은 햇빛이 번져, 메뉴와 첫 문장이 어느 컷에서도 읽힌다 */
 .half::after{content:'';position:absolute;inset:0}
-.night::after{background:linear-gradient(rgba(6,9,15,.42),transparent 120px),linear-gradient(transparent 44%,rgba(6,9,15,.4) 76%)}
-.day::after{background:linear-gradient(var(--glow),transparent 120px),linear-gradient(to top,var(--floor) calc(var(--foot) + var(--fs)*.75),transparent calc(var(--foot) + var(--fs)*1.75))}
+.night::after{background:linear-gradient(rgba(6,9,15,.42),transparent 120px),linear-gradient(transparent 42%,rgba(6,9,15,.52) 78%)}
+.day::after{background:linear-gradient(var(--glow),transparent 120px),linear-gradient(to top,rgba(255,255,255,.86),var(--floor) calc(var(--foot) + var(--fs)*.82),transparent calc(var(--foot) + var(--fs)*1.85))}
 .mw .day{--glow:rgba(6,9,15,.42)}
-/* 넓은 창에서는 문장이 옷 위에 놓인다. 여럿이 선 컷에서만 바닥의 햇빛을 문장 높이까지 올린다 */
-@media (min-aspect-ratio:3/2){.day.g{--floor:rgba(255,255,255,.6)}}
+/* 넓은 창에서는 문장이 옷 위에 놓인다. 여럿이 선 컷에서는 바닥의 햇빛을 조금 더 올린다 */
+@media (min-aspect-ratio:3/2){.day.g{--floor:rgba(255,255,255,.82)}}
 .say{position:absolute;inset:auto 0 var(--foot);display:grid;grid-template-columns:1fr 1fr;align-items:end;font-size:calc(var(--fs)/var(--tz,1));font-weight:700;line-height:1.02;letter-spacing:-.055em;white-space:nowrap}
 .say b,.say i{display:block}
 .say b{font-weight:inherit}
@@ -212,16 +212,17 @@ i{font-style:normal}
   .pause{right:5px;bottom:calc(var(--band) + 4px)}
 
   .duo{--fs:min(20.6*var(--cw),13*var(--ch));grid-template-columns:1fr;grid-template-rows:1fr 1fr}
-  .night img,.night video{object-position:50% 60%}
-  .night.q video{object-position:50% calc(90px - 38.75*var(--cw))}
-  .night.g video{object-position:50% calc(52px - 26*var(--cw))}
-  .day img,.day video{object-position:50% min(0px,var(--P)/2 - 52px - 79*var(--cw))}
-  .day.q video{object-position:50% 0}
-  .day::after{content:none}
+  .night img,.night video{object-position:50% 54%}
+  .night.q video{object-position:50% 50%}
+  .night.g video{object-position:50% 44%}
+  .day img,.day video{object-position:50% min(0px,var(--P)/2 - 86*var(--cw))}
+  .day.q video{object-position:50% 0%}
+  .day.g video{object-position:50% 8%}
+  .day::after{background:linear-gradient(rgba(255,255,255,.62),transparent 46%)}
   .say{inset:0;grid-template-columns:1fr;grid-template-rows:1fr 1fr;padding:0 var(--pad)}
   .say .n{justify-self:start;padding:0 0 .04em}
   .say .d{align-self:start;padding:.02em 0 0}
-  .sw .say .d{color:#fff}
+  /* 한낮 컷은 모두 밝아 sw 구간에서도 검은 문장을 유지해 대비를 지킨다 */
   .tags{display:none}
 
   /* 경계는 로고 오른쪽 끝보다 안으로 들어오지 않는다 */
