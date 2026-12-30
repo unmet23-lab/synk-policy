@@ -62,8 +62,8 @@ const phone = matchMedia('(max-width:560px),(max-width:1100px) and (orientation:
 const oneByOne = () => getComputedStyle($('.picks')).display !== 'none';
 function aim(still) {
   const W = app.clientWidth, H = app.clientHeight, paperTone = app.dataset.tone === 'paper', head = $('.top').offsetHeight;
-  // 예시 종이가 움직이는 동안에도 메뉴 아래에서만 보인다. 자판이 올라오거나 기기를 돌리면 머리줄 높이도 바뀐다.
-  $('.stage').style.clipPath = `inset(${head}px 0 0)`;
+  // 종이가 이동하는 중에도 머리줄과 예시 영역 밖의 글은 가리지 않는다.
+  let clipTop = head, clipBottom = 0;
   let box = S.view === 'ask' ? LIT[FIRST[S.at]] : S.view === 'send' ? 'tent' : 'all', r;
   if (!phone.matches) {
     const low = H < 600, side = box === 'all' ? 12 : low ? 20 : 48;
@@ -74,8 +74,11 @@ function aim(still) {
   } else {
     const w = $(`[data-v="${S.view}"] [data-window]`).getBoundingClientRect(), a = app.getBoundingClientRect();
     r = { x: 8, y: w.top - a.top + 14, w: W - 16, h: w.height - 28 };
+    clipTop = Math.max(head, w.top - a.top);
+    clipBottom = Math.max(0, a.bottom - w.bottom);
     if (S.view === 'open' && oneByOne()) box = S.look;
   }
+  $('.stage').style.clipPath = `inset(${clipTop}px 0 ${clipBottom}px)`;
   if (r.h < 40) { cam.style.visibility = 'hidden'; return; }
   cam.style.visibility = '';
   const [x0, y0, x1, y1] = BOX[box] || BOX.all, k = Math.min(r.w / (x1 - x0), r.h / (y1 - y0), Math.max(1.3, H / 760));
@@ -685,6 +688,7 @@ const size = () => {
   // 두 손가락으로 키운 동안에는 그대로 둔다. 자판 때문에 줄어든 때만 맞춘다
   if (vv && vv.scale < 1.01) for (const [k, v] of [['--vh', vv.height], ['--vt', vv.offsetTop]]) document.documentElement.style.setProperty(k, `${Math.round(v)}px`);
   app.toggleAttribute('data-low', phone.matches && app.clientHeight < 520);
+  if (S.view === 'open') lamp(); // 높이만 바뀌어도 예시를 하나씩 고르는 줄이 나타나거나 사라진다.
   aim(true);
 };
 vv?.addEventListener('resize', size); vv?.addEventListener('scroll', size); addEventListener('resize', size); phone.addEventListener('change', () => { paint(); lamp(); aim(true); });
