@@ -5,14 +5,42 @@
 <link>https://synk.im/</link>
 <description>SYNK는 버추얼 아티스트와 브랜드 필름, 업무용 AI 앱 솔리오, 한국어 앱 SYNK LEVEL과 SYNK HANGUL 365를 만들고 기업과 사장님에게 찾아가 AI 실무를 가르칩니다.</description>
 <language>ko</language>
-<lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0000</lastBuildDate>
 <atom:link href="https://synk.im/rss.xml" rel="self" type="application/rss+xml"/>
 <item>
 <title>강사가 찾아가는 기업 AI 교육과 출강 | SYNK SHIFT</title>
 <link>https://synk.im/ai/</link>
 <guid isPermaLink="true">https://synk.im/ai/</guid>
 <description>기업, 공공기관, 가게로 강사가 찾아가 AI로 일하는 법을 가르칩니다. 개발을 몰라도 보고서나 웹 도구 등 내 업무 한 건을 완성합니다. 90분 특강부터 4주 과정까지 2027년 2월 시작합니다.</description>
-<pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+</item>
+<item>
+<title>AI 가상 아이돌과 캐릭터 소개 | SYNK 엔터테인먼트</title>
+<link>https://synk.im/entertainment/artist/</link>
+<guid isPermaLink="true">https://synk.im/entertainment/artist/</guid>
+<description>AI 가상 걸그룹 RIVET과 보이그룹 NOCTIN의 사진과 소개를 보는 곳입니다. 솔로 광고 모델 2명과 캐릭터 6종도 한눈에 확인합니다.</description>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+</item>
+<item>
+<title>한국어 학습과 AI 가상 아이돌 영상 | SYNK 엔터테인먼트</title>
+<link>https://synk.im/entertainment/contents/</link>
+<guid isPermaLink="true">https://synk.im/entertainment/contents/</guid>
+<description>한국어를 배우는 짧은 애니메이션과 드라마 회화, AI 가상 아이돌 영상을 한곳에서 봅니다. AI로 일하는 모습을 그대로 보여 주는 생방송도 있습니다.</description>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+</item>
+<item>
+<title>AI 광고 모델 섭외와 기업 전용 모델 | SYNK PULSE</title>
+<link>https://synk.im/entertainment/marketing/</link>
+<guid isPermaLink="true">https://synk.im/entertainment/marketing/</guid>
+<description>PULSE는 AI 가상 모델이 나오는 제품 광고와 기업 홍보영상을 만드는 팀입니다. 가상 아이돌 2팀 8명과 솔로 모델 2명 가운데 광고에 어울리는 모델을 고릅니다.</description>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+</item>
+<item>
+<title>AI 광고 영상 제작 비용과 기업 홍보영상 견적 | SYNK PULSE</title>
+<link>https://synk.im/studio/</link>
+<guid isPermaLink="true">https://synk.im/studio/</guid>
+<description>AI 가상 모델이 나오는 제품 광고와 기업 홍보영상을 만듭니다. 15초 광고 29만 원, 홍보영상은 250만 원부터입니다. 제품 주소로 무료 초안을 보고 의뢰할 수 있습니다.</description>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>광고와 AI, 무엇부터 할까요 | SYNK</title>
@@ -141,13 +169,6 @@
 <pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
-<title>AI 광고 모델 섭외와 소속 버추얼 모델 | SYNK PULSE</title>
-<link>https://synk.im/entertainment/marketing/</link>
-<guid isPermaLink="true">https://synk.im/entertainment/marketing/</guid>
-<description>PULSE 캐스팅북에서 캠페인에 맞는 자체 버추얼 그룹과 솔로 AI 모델을 고를 수 있습니다. 소속 모델 배정과 콘티 기획, 연출, 편집으로 기업 필름과 제품 화보를 완성합니다.</description>
-<pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
 <title>AI 모델 광고 영상 제작 비용과 진행 절차 | SYNK 가이드</title>
 <link>https://synk.im/guides/ai-video-ad-cost/</link>
 <guid isPermaLink="true">https://synk.im/guides/ai-video-ad-cost/</guid>
@@ -197,13 +218,6 @@
 <pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
-<title>AI 광고 영상 제작 비용과 기업 홍보영상 견적 | SYNK PULSE</title>
-<link>https://synk.im/studio/</link>
-<guid isPermaLink="true">https://synk.im/studio/</guid>
-<description>15초 세로 광고는 29만 원, 기업 홍보영상은 250만 원부터입니다. 실제 제품과 로고 원본을 반영하고 제작 전 모델, 콘티, 장면을 확인합니다. 광고를 직접 만지며 견적을 바로 비교해 보세요.</description>
-<pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
 <title>SYNK LEVEL</title>
 <link>https://synk.im/world/</link>
 <guid isPermaLink="true">https://synk.im/world/</guid>
@@ -232,25 +246,11 @@
 <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
-<title>STUDIOS 콘텐츠 | SYNK 엔터테인먼트</title>
-<link>https://synk.im/entertainment/contents/</link>
-<guid isPermaLink="true">https://synk.im/entertainment/contents/</guid>
-<description>몽글 한국어 단편, RIVET과 NOCTIN 시리즈, SYNK LEVEL 회화, AI 실무 라이브.</description>
-<pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
 <title>한국 직장 대화 VR과 면접 연습 | SYNK 라이프</title>
 <link>https://synk.im/job/</link>
 <guid isPermaLink="true">https://synk.im/job/</guid>
 <description>한국 일터 일곱 곳의 업무 대화를 웹 VR 장면으로 연습하고 요양보호사 면접 질문에 한국어로 답해 봅니다.</description>
 <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
-<title>STUDIOS 아티스트 | SYNK 엔터테인먼트</title>
-<link>https://synk.im/entertainment/artist/</link>
-<guid isPermaLink="true">https://synk.im/entertainment/artist/</guid>
-<description>SYNK STUDIOS 소속 RIVET, NOCTIN, 전속 솔로, 오리지널 캐릭터 룩북.</description>
-<pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>기업과 기관 AI 실무 출강 커리큘럼과 강사 섭외 기준 | SYNK 가이드</title>

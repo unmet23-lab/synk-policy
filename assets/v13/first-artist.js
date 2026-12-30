@@ -10,59 +10,59 @@
 
   const COPY = isEn
     ? {
-        eyebrow: "Two-Part Short Stories",
-        title: "Two Scenes with RIVET and NOCTIN",
-        lead: "Four members share the same space, each bringing a different warmth to the night. Read the full ensemble scene, or follow a single member from Episode 1 through the Episode 2 finale.",
-        fictionNotice: "These fictional short scenes are inspired by each member's personality and way of speaking, not actual events.",
-        followLink: "Explore official channels and artist updates",
+        eyebrow: "Complete 2-Part Short Stories",
+        title: "Virtual Idol Stories: RIVET & NOCTIN",
+        lead: "In virtual girl group RIVET and boy group NOCTIN, the four members meet in one place and each say a few words. Read each group's story from Episode 1 to the end of Episode 2.",
+        fictionNotice: "This story is made up, not a real event.",
+        followLink: "See official channels and artist news",
         labels: {
           group: "Group",
           episode: "Episode",
-          member: "Perspective",
-          controlsNav: "Story perspective controls",
-          flowNav: "Story progression"
+          member: "Member",
+          controlsNav: "Choose group, episode, and member",
+          flowNav: "Keep reading the story"
         },
-        memberHint: "Pick a member to follow their perspective, or choose Both episodes to read Parts 1 and 2 side by side.",
-        badgeComplete: "2-Part Complete",
+        memberHint: "Pick a name to read only that member's parts. Choose Both episodes to see both on one screen.",
+        badgeComplete: "Complete in 2 Episodes",
         statusEpisode1: "Reading Episode 1",
-        statusEpisode2: "Reading Episode 2 (Finale)",
+        statusEpisode2: "Reading Episode 2 (Final episode)",
         statusBoth: "Reading Episodes 1 & 2",
         statusAllMembers: "Showing all four members",
         statusOneMember: function (name) {
-          return "Following " + name + "'s perspective";
+          return "Showing only " + name + "'s words and actions";
         },
         btnAllMembers: "All members",
         btnEp1: "Episode 1",
         btnEp2: "Episode 2",
         btnBothEps: "Both episodes",
         followInline: function (name) {
-          return "Follow " + name;
+          return "Show only " + name;
         },
         followArcInline: function (name) {
-          return "Read " + name + "'s 2-part story";
+          return "Read only " + name + " in Episodes 1 & 2";
         },
         nextEpAll: "Continue to Episode 2",
         nextEpMember: function (name) {
-          return "Follow " + name + " into Episode 2";
+          return "Continue to " + name + "'s Episode 2 ending";
         },
         viewMemberBoth: function (name) {
           return "Read " + name + "'s Episodes 1 & 2 together";
         },
         viewAllBoth: "Read Episodes 1 & 2 together",
         backToEp1: "Back to Episode 1",
-        peerPromptEp1: "Same Episode 1 moment, through a teammate's eyes",
-        peerPromptEp2: "Same Episode 2 finale, through a teammate's eyes",
-        peerPromptBoth: "Follow a teammate across both episodes",
+        peerPromptEp1: "What other members say and do in Episode 1",
+        peerPromptEp2: "What other members say and do in the Episode 2 ending",
+        peerPromptBoth: "Read another member's Episodes 1 & 2",
         peerBtn: function (name) {
-          return name + "'s perspective";
+          return "See " + name + "'s reaction";
         },
         showAllBtn: "Show all four members",
         switchGroupBtn: function (otherGroupName) {
           return "Read " + otherGroupName + "'s story";
         },
         restartBtn: "Read again from Episode 1",
-        endingHeading: "Episode 2 Finale, Where the Night Settles",
-        copyBtn: "Copy story excerpt",
+        endingHeading: "End of Episode 2",
+        copyBtn: "Copy these lines",
         groups: [
           {
             id: "rivet",
@@ -203,59 +203,59 @@
         ]
       }
     : {
-        eyebrow: "2화 완결 연작",
-        title: "리벳과 녹틴의 두 장면 이야기",
-        lead: "같은 공간에 모인 네 멤버가 각자의 방식으로 밤을 채웁니다. 네 사람의 대사를 모두 따라가거나, 한 멤버의 시선을 골라 1화부터 2화 결말까지 이어 읽어 보세요.",
-        fictionNotice: "멤버별 성격과 말투를 바탕으로 구성한 가상의 짧은 이야기이며, 실제 일화가 아닙니다.",
-        followLink: "공식 채널과 아티스트 소식 보러 가기",
+        eyebrow: "2화 완결 짧은 글",
+        title: "가상 그룹 리벳과 녹틴 이야기",
+        lead: "걸그룹 리벳과 보이그룹 녹틴의 네 멤버가 한 장소에 모여 저마다 한마디씩 합니다. 그룹마다 1화부터 2화 결말까지 이어 읽습니다.",
+        fictionNotice: "실제 있었던 일이 아니라 지어낸 이야기입니다.",
+        followLink: "공식 채널과 아티스트 소식 보기",
         labels: {
           group: "그룹",
-          episode: "장면",
-          member: "시선",
-          controlsNav: "이야기 시선 및 장면 선택",
+          episode: "회차",
+          member: "멤버",
+          controlsNav: "그룹, 회차, 멤버 선택",
           flowNav: "이야기 이어 읽기"
         },
-        memberHint: "궁금한 멤버를 고르면 그 시선만 따라 읽고, 1, 2화 함께 보기로 두 장면을 나란히 볼 수 있어요.",
+        memberHint: "이름을 고르면 그 멤버만 모아 읽습니다. 「1, 2화 함께 보기」로 두 화를 한 화면에 봅니다.",
         badgeComplete: "2화 완결",
         statusEpisode1: "1화 읽는 중",
-        statusEpisode2: "2화(완결) 읽는 중",
+        statusEpisode2: "마지막 2화 읽는 중",
         statusBoth: "1, 2화 이어 읽는 중",
-        statusAllMembers: "멤버 전체 대사를 보고 있습니다",
+        statusAllMembers: "네 멤버의 말과 행동을 보고 있습니다",
         statusOneMember: function (name) {
-          return name + "의 시선을 따라가고 있습니다";
+          return name + "의 말과 행동만 보고 있습니다";
         },
         btnAllMembers: "멤버 전체",
         btnEp1: "1화",
         btnEp2: "2화",
         btnBothEps: "1, 2화 함께 보기",
         followInline: function (name) {
-          return name + " 시선으로 보기";
+          return name + " 말과 행동만 보기";
         },
         followArcInline: function (name) {
-          return name + "의 1, 2화 이어 보기";
+          return name + "의 1, 2화만 모아 보기";
         },
         nextEpAll: "2화 이어 읽기",
         nextEpMember: function (name) {
-          return name + "의 시선으로 2화 결말 보기";
+          return name + "의 2화 결말 이어 읽기";
         },
         viewMemberBoth: function (name) {
-          return name + "의 1, 2화 나란히 보기";
+          return name + "의 1, 2화 함께 보기";
         },
         viewAllBoth: "1, 2화 한눈에 보기",
-        backToEp1: "1화 장면 다시 보기",
-        peerPromptEp1: "같은 1화 상황, 동료의 시선으로 보기",
-        peerPromptEp2: "같은 2화 결말, 동료의 시선으로 보기",
-        peerPromptBoth: "동료의 시선으로 1, 2화 이어 보기",
+        backToEp1: "1화 다시 읽기",
+        peerPromptEp1: "같은 1화 속 다른 멤버의 말과 행동",
+        peerPromptEp2: "같은 2화 결말 속 다른 멤버의 말과 행동",
+        peerPromptBoth: "다른 멤버의 1, 2화 이어 보기",
         peerBtn: function (name) {
-          return name + "의 반응";
+          return name + "의 반응 보기";
         },
-        showAllBtn: "네 멤버 대사 모두 보기",
+        showAllBtn: "네 멤버 모두 보기",
         switchGroupBtn: function (otherGroupName) {
-          return otherGroupName + " 이야기 이어 읽기";
+          return otherGroupName + " 이야기 읽기";
         },
         restartBtn: "처음부터 다시 읽기",
-        endingHeading: "2화 결말, 남겨진 온기",
-        copyBtn: "인상 깊은 장면 복사",
+        endingHeading: "2화 이야기 끝",
+        copyBtn: "지금 보는 대사 복사",
         groups: [
           {
             id: "rivet",
