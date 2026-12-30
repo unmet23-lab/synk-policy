@@ -18,6 +18,7 @@ const COPY = {
     errBody: '네트워크나 차단 확장 프로그램 영향일 수 있습니다. 아래에서 바로 문의하실 수 있습니다.',
     retry: '다시 시도',
     email: 'hello@synk.im 메일 문의',
+    copy: '복사', copied: '복사했습니다', manual: '직접 복사',
     fit: '광고 직접 만지며 견적 보기',
     fitHref: '/studio/fit/',
     close: '닫기',
@@ -31,6 +32,7 @@ const COPY = {
     errBody: 'A network issue or blocker may be active. You can still reach us directly below.',
     retry: 'Try again',
     email: 'Email hello@synk.im',
+    copy: 'Copy', copied: 'Copied', manual: 'Copy this',
     fit: 'See live ad rates',
     fitHref: '/en/studio/fit/',
     close: 'Close',
@@ -44,6 +46,7 @@ const COPY = {
     errBody: 'Сүлжээ эсвэл хөтчийн хориглолт нөлөөлсөн байж магадгүй. Доорх холбоосоор шууд холбогдоорой.',
     retry: 'Дахин оролдох',
     email: 'hello@synk.im имэйл',
+    copy: 'Хуулах', copied: 'Хууллаа', manual: 'Гараар хуулна уу',
     fit: '60 секундийн үнэгүй шалгалт',
     fitHref: '/en/studio/fit/',
     close: 'Хаах',
@@ -329,8 +332,9 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
       width: min(334px, calc(100vw - var(--ask-right) - max(16px, env(safe-area-inset-left))));
       max-height: calc(100vh - var(--ask-bottom) - max(12px, env(safe-area-inset-top)));
       max-height: calc(100dvh - var(--ask-bottom) - max(12px, env(safe-area-inset-top)));
-      overflow: auto;
-      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       overflow-wrap: anywhere;
       padding: 16px;
       border-radius: 16px;
@@ -341,6 +345,7 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
       backdrop-filter: blur(14px);
     }
     .fb-head {
+      flex: none;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -353,6 +358,9 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
       margin: 0;
     }
     .fb-x {
+      flex: 0 0 44px;
+      min-height: 44px;
+      margin: -10px -10px -6px 0;
       background: none;
       border: 0;
       color: rgba(243, 241, 236, 0.6);
@@ -360,6 +368,13 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
       line-height: 1;
       cursor: pointer;
       padding: 2px 4px;
+    }
+    .fb-scroll {
+      min-height: 0;
+      margin: 0 -4px;
+      padding: 3px 4px;
+      overflow: auto;
+      overscroll-behavior: contain;
     }
     .fb-body {
       font-size: 12.5px;
@@ -373,7 +388,12 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
       gap: 8px;
     }
     .fb-btn {
-      display: block;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
       text-align: center;
       padding: 9px 12px;
       border-radius: 10px;
@@ -389,6 +409,14 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
       background: #F3F1EC;
       color: #0C0C0B;
       border-color: #F3F1EC;
+    }
+    .fb-email { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+    .fb-email .fb-btn { padding-inline: 8px; }
+    .fb-manual:not([hidden]) { display: grid; gap: 4px; font-size: 13px; }
+    .fb-manual input {
+      box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px;
+      font-size: 16px; padding-inline: 8px; border-radius: 8px; border: 0;
+      background: #F3F1EC; color: #0C0C0B; user-select: text; -webkit-user-select: text;
     }
   `;
 
@@ -505,18 +533,66 @@ function renderLauncher(lang, t, dockOffset, { failed = false } = {}) {
       openWidget();
     };
 
+    const mail = 'hello@synk.im';
+    const email = document.createElement('div');
+    email.className = 'fb-email';
     const aEmail = document.createElement('a');
     aEmail.className = 'fb-btn';
-    aEmail.href = 'mailto:hello@synk.im';
-    aEmail.textContent = t.email;
+    aEmail.id = 'contact-email';
+    aEmail.href = 'mailto:' + mail;
+    aEmail.textContent = mail;
+    aEmail.setAttribute('aria-label', t.email);
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'fb-btn fb-copy';
+    copy.setAttribute('aria-describedby', aEmail.id);
+    copy.setAttribute('aria-live', 'polite');
+    copy.textContent = t.copy;
+    email.append(aEmail, copy);
+    const manual = document.createElement('label');
+    manual.className = 'fb-manual';
+    manual.hidden = true;
+    const address = document.createElement('input');
+    address.value = mail;
+    address.readOnly = true;
+    address.addEventListener('click', () => address.select());
+    manual.append(t.manual, address);
+    let reset;
+    copy.onclick = async () => {
+      if (copy.hasAttribute('aria-busy')) return;
+      clearTimeout(reset);
+      copy.focus({ preventScroll: true });
+      copy.setAttribute('aria-busy', 'true');
+      copy.textContent = t.copy;
+      let timer, ok = false;
+      try {
+        await Promise.race([navigator.clipboard.writeText(mail),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), 1200); })]);
+        ok = true;
+      } catch { /* 직접 고를 수 있게 한다. */ }
+      finally { clearTimeout(timer); }
+      if (!box.isConnected) return;
+      copy.removeAttribute('aria-busy');
+      manual.hidden = ok;
+      if (ok) {
+        copy.textContent = t.copied;
+        reset = setTimeout(() => { copy.textContent = t.copy; }, 1800);
+      } else if (shadow.activeElement === copy) {
+        address.focus();
+        address.select();
+      }
+    };
 
     const aFit = document.createElement('a');
     aFit.className = 'fb-btn';
     aFit.href = t.fitHref || '/studio/fit/';
     aFit.textContent = t.fit;
 
-    links.append(retry, aEmail, aFit);
-    box.append(head, body, links);
+    links.append(retry, email, manual, aFit);
+    const scroll = document.createElement('div');
+    scroll.className = 'fb-scroll';
+    scroll.append(body, links);
+    box.append(head, scroll);
     shadow.append(box);
     // 늦게 온 실패 안내가 다른 칸에 적고 있는 글이나 다른 링크의 초점을 빼앗지 않는다.
     const active = document.activeElement;
