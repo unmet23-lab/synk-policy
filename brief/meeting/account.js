@@ -22,10 +22,11 @@
     textSize: { large: '큰 글씨', standard: '보통 글씨' }, explanation: { brief: '짧은 설명', standard: '보통 설명', detailed: '자세한 설명' },
     motion: { reduced: '움직임 줄이기', full: '움직임 그대로' } });
   const object = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const hasOwn = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
   const clean = value => {
     if (!object(value)) return null;
     const out = {};
-    for (const [key, choice] of Object.entries(value)) if (Object.hasOwn(VOCAB, key) && VOCAB[key].includes(choice)) out[key] = choice;
+    for (const [key, choice] of Object.entries(value)) if (hasOwn(VOCAB, key) && VOCAB[key].includes(choice)) out[key] = choice;
     return Object.keys(out).length ? out : null;
   };
   const store = {

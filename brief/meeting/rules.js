@@ -106,18 +106,19 @@
     other: { v: '클로바노트에 파일 올리기', t: r('녹음 파일을 네이버 클로바노트에 올려 한국어로 받아 적으세요. 개인은 매달 300분까지 무료이고, 한 번에 180분까지 올릴 수 있어요.', 'nv-clova') },
   };
 
+  const hasOwn = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
   function sanitize(a) {
     const pick = (v, allowed) => (allowed.includes(v) ? v : undefined);
     const out = {};
     out.meet = pick(a && a.meet, Object.keys(MEET));
-    out.record = list(a && a.record).filter(x => Object.hasOwn(RECORD, x));
+    out.record = list(a && a.record).filter(x => hasOwn(RECORD, x));
     const au = (a && a.audio) || {};
     out.audio = { device: pick(au.device, ['galaxy', 'iphone', 'meetingapp', 'other']), mins: pick(au.mins, ['u10', 'u60', 'o60']) };
     out.length = pick(a && a.length, ['short', 'mid', 'long']);
     const ai = (a && a.ai) || {};
     out.ai = { app: pick(ai.app, ['chatgpt', 'claude', 'gemini', 'none']), plan: pick(ai.plan, ['free', 'paid', 'work']) };
     out.freq = pick(a && a.freq, ['once', 'weekly', 'many']);
-    out.share = list(a && a.share).filter(x => Object.hasOwn(SHARE, x));
+    out.share = list(a && a.share).filter(x => hasOwn(SHARE, x));
     out.channel = pick(a && a.channel, Object.keys(CHANNEL));
     out.sensitive = pick(a && a.sensitive, ['none', 'internal', 'personal', 'unsure']);
     return out;

@@ -86,16 +86,17 @@
     return word + (/[013678LMNlmn]$/.test(last) ? withBatchim : without);
   };
 
+  const hasOwn = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
   function sanitize(a) {
     const out = {};
     const pick = (v, allowed) => (allowed.includes(v) ? v : undefined);
     out.owned = pick(a && a.owned, ['have', 'new', 'extra']);
-    out.uses = list(a && a.uses).filter(u => Object.hasOwn(USE_LABEL, u));
+    out.uses = list(a && a.uses).filter(u => hasOwn(USE_LABEL, u));
     const v = (a && a.video) || {};
     out.video = { app: pick(v.app, Object.keys(VIDEO_APP)), res: pick(v.res, ['fhd', '4k']), load: pick(v.load, ['light', 'heavy']) };
     out.photo = pick(a && a.photo, Object.keys(PHOTO));
     out.code = pick(a && a.code, Object.keys(CODE));
-    out.localai = list(a && a.localai).filter(x => Object.hasOwn(AI, x));
+    out.localai = list(a && a.localai).filter(x => hasOwn(AI, x));
     out.multitask = pick(a && a.multitask, Object.keys(TABS));
     const c = (a && a.current) || {};
     out.current = { ram: pick(c.ram, ['4', '8', '16', '32', 'unknown']), os: pick(c.os, ['win11', 'win10', 'mac_as', 'mac_intel', 'unknown']), kind: pick(c.kind, ['laptop', 'desktop']), feel: pick(c.feel, ['ok', 'slow', 'untried']) };
