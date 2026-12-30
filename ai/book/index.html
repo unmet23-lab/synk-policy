@@ -348,7 +348,7 @@ html[data-live] .ans-t:not(.in){opacity:0;transform:translateY(10px)}
 .cols pre{margin:14px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font:500 15px/1.72 var(--kr);letter-spacing:-.02em;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .cols pre span{display:block}
 .cols .btn{width:100%;margin-top:18px}
-.clip.shut{position:relative;max-height:12.2em;overflow:hidden;-webkit-mask:linear-gradient(#000 58%,transparent);mask:linear-gradient(#000 58%,transparent)}
+.clip.shut{position:relative;max-height:11.9em;overflow:hidden;-webkit-mask:linear-gradient(#000 58%,transparent);mask:linear-gradient(#000 58%,transparent)}
 .unfold{display:block;min-height:44px;font-weight:800;font-size:16px}
 .s-made .photo{margin-block:0 26px}
 .screen{position:absolute;left:calc(28*var(--s));top:calc(27*var(--s));width:calc(453*var(--s));height:calc(903*var(--s));border-radius:calc(38*var(--s));overflow:hidden;background:#fff;opacity:var(--lit)}
@@ -359,7 +359,7 @@ html[data-live] .ans-t:not(.in){opacity:0;transform:translateY(10px)}
 .flaws li{display:grid;padding:12px 0;border-top:1px solid var(--line-d);font-size:16.5px;line-height:1.5;letter-spacing:-.025em}
 .flaws .a{color:rgba(255,255,255,.8)}
 .flaws .b{margin-top:2px;font-weight:700;transition:opacity .4s,transform .45s var(--out)}
-html[data-live] .flaws li:not([data-on]) .b{opacity:0;transform:translateX(-10px)}
+html[data-live] .flaws li:not([data-on]) .b{opacity:0;transform:translateX(-10px);pointer-events:none}
 .end{margin-top:18px;padding-top:18px;border-top:1px solid var(--line-d);font-size:17px;line-height:1.62;letter-spacing:-.02em}
 .t-now section{padding:26px 0 8px;border-top:1px solid var(--bk)}
 .t-now section+section{margin-top:26px}
@@ -517,7 +517,7 @@ dialog::backdrop{background:rgba(0,0,0,.82)}
   .s-made .photo{margin:0}
   .screen{left:calc(831*var(--s));top:calc(168*var(--s));width:calc(300*var(--s));height:calc(594*var(--s));border-radius:calc(20*var(--s))}
   html[data-live] .flaws span{grid-area:1/1;margin:0;transition:opacity .35s,transform .45s var(--out)}
-  html[data-live] .flaws [data-on] .a{opacity:0;transform:translateX(10px)}
+  html[data-live] .flaws [data-on] .a{opacity:0;transform:translateX(10px);pointer-events:none}
   .w-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:end}
   .w-top p{margin:0 0 .4em}
   .dates{margin:52px 0 0;padding:0;overflow:visible;justify-content:space-between;-webkit-mask:none;mask:none}
