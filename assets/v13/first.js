@@ -18,7 +18,8 @@
     if (typeof onClick === 'function') node.addEventListener('click', onClick);
     return node;
   }
-  function copy(text, parent) {
+  const latestCopy = new WeakMap();
+  async function copy(text, parent) {
     const val = String(text == null ? '' : text), en = isEn();
     let box = parent && parent.nodeType === 1 ? parent : mountedRoot;
     if (box && /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(box.tagName)) box = box.parentElement || mountedRoot;
@@ -27,19 +28,44 @@
       status = box.appendChild(el('div', 'sf-note'));
       [['data-sf-copy', '1'], ['role', 'status'], ['aria-live', 'polite']].forEach(([k, v]) => status.setAttribute(k, v));
     }
-    const active = inGesture || !!(navigator.userActivation && navigator.userActivation.isActive);
-    const fallback = () => {
-      if (!status) return false;
+    const attempt = {}, focus = document.activeElement;
+    if (status) {
+      latestCopy.set(status, attempt);
+      status.style.width = '';
       status.textContent = '';
-      status.appendChild(el('p', 'sf-note', en ? 'Select and copy the text below.' : '아래 문구를 선택해 복사해 주세요.'));
-      const ta = status.appendChild(Object.assign(el('textarea', 'sf-result'), { readOnly: true, rows: val.includes('\n') ? 3 : 2, value: val }));
-      ta.setAttribute('aria-label', en ? 'Copyable text' : '복사할 문구');
-      ta.addEventListener('click', () => ta.select());
-      if (active) { ta.focus(); ta.select(); }
-      return false;
-    };
-    if (!active || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') return Promise.resolve(fallback());
-    return navigator.clipboard.writeText(val).then(() => { if (status) status.textContent = en ? 'Copied.' : '복사되었습니다.'; return true; }, fallback);
+    }
+    let ok = false, timer;
+    try {
+      const clipboard = (inGesture || navigator.userActivation?.isActive) && navigator.clipboard;
+      const request = clipboard?.writeText?.(val);
+      if (typeof request?.then === 'function') {
+        ok = await Promise.race([
+          Promise.resolve(request).then(result => result !== false),
+          new Promise(resolve => { timer = setTimeout(() => resolve(false), 2000); }),
+        ]);
+      }
+    } catch (_) {
+      // Some embedded browsers deny access before writeText can return a promise.
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
+    if (!status?.isConnected || status.parentElement !== box || latestCopy.get(status) !== attempt) return ok;
+    if (ok) {
+      status.textContent = en ? 'Copied.' : '복사되었습니다.';
+      return true;
+    }
+    status.appendChild(el('p', 'sf-note', en ? 'Select and copy the text below.' : '아래 문구를 선택해 복사해 주세요.'));
+    const ta = status.appendChild(Object.assign(el('textarea', 'sf-result'), { readOnly: true, rows: val.includes('\n') ? 3 : 2, value: val }));
+    ta.setAttribute('aria-label', en ? 'Copyable text' : '복사할 문구');
+    // Show the whole staff line where possible and keep longer excerpts scrollable.
+    status.style.width = '100%';
+    Object.assign(ta.style, { width: '100%', boxSizing: 'border-box', maxHeight: '50vh', fontFamily: 'inherit', fontSize: '16px' });
+    ta.style.height = Math.max(44, ta.scrollHeight + ta.offsetHeight - ta.clientHeight + 2) + 'px';
+    const select = () => { ta.select(); ta.scrollTop = 0; };
+    ta.addEventListener('click', select);
+    // A delayed rejection must not move someone who has started another task.
+    if (inGesture && focus === document.activeElement) { ta.focus(); select(); }
+    return false;
   }
   function jumpLink(cls, txt, id, dest) {
     const a = Object.assign(el('a', cls, txt), { href: '#' + id });
