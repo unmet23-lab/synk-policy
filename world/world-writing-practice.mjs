@@ -116,10 +116,16 @@ const uuid=()=>globalThis.crypto?.randomUUID?.()||'10000000-1000-4000-8000-10000
  * feedback: 로그인했고 그 통로가 있을 때만 {status():Promise<{enabled,dailyLimit,bankHash}>, request(payload):Promise<result>}.
  * coach(): 이 활동의 Atlas 코치(없거나 TOPIK II 쓰기 항목을 모르면 null/예외 — 그때는 기기 기록만 남긴다).
  */
-export function createWritingPractice({show,home,getOwner=()=>'guest',storage=globalThis.localStorage,feedback=null,coach=null,now=Date.now,doc=globalThis.document,lang=currentLang,fetcher}={}){
+export function createWritingPractice({show,home,getOwner=()=>'guest',storage=globalThis.localStorage,feedback=null,coach=null,onSignIn=null,now=Date.now,doc=globalThis.document,lang=currentLang,fetcher}={}){
  let openSeq=0,tries={},bank=null,view={kind:'list'},owner=getOwner(),state=readStore(storage,owner),stage=null,ticker=null,offLang=null,shownAt=0,status=null,ai={},pids={},aiSeen={},results={},modelOpen={},stopped=false;
  const timerOn=()=>{try{return storage?.getItem(TIMER_KEY)!=='off';}catch{return true;}};
  const save=()=>writeStore(storage,owner,state);
+ function saveAnswer(){
+  const saved=!!storage&&save(),note=stage?.querySelector('[data-ww-save-note]');
+  if(note){const message=t(saved?'writing.saved':'msg.saveFailedKept');if(note.textContent!==message)note.textContent=message;}
+  return saved;
+ }
+ const canSignIn=()=>owner==='guest'&&owner===getOwner()&&!view.mock&&!feedback&&typeof onSignIn==='function';
  const item=id=>bank?.open.find(i=>i.id===id)||null;
  const draftOf=id=>state.drafts[id]||(state.drafts[id]={answer:item(id)?.type<=52?{}:'',spentMs:0,updatedAt:null,checkedAt:null});
  function syncOwner(){const next=getOwner();if(next!==owner){owner=next;state=readStore(storage,owner);ai={};pids={};tries={};aiSeen={};results={};status=null;view={kind:'list'};shownAt=0;}}
@@ -168,7 +174,7 @@ export function createWritingPractice({show,home,getOwner=()=>'guest',storage=gl
    +`<div class="ww-bar"><button class="quiet-button" data-ww-back>← ${esc(t('writing.back'))}</button><span class="ww-type">${esc(t(`writing.type.${it.type}`))}${view.mock?` · ${esc(t('writing.mock.step',{n:mockStep}))}`:''}</span>`
    +`<span class="ww-timer" data-ww-timer ${on?'':'hidden'}>${esc(timerText(it))}</span><button class="quiet-button ww-timer-toggle" data-ww-timer-toggle aria-pressed="${on?'true':'false'}">${esc(t(on?'writing.timer.hide':'writing.timer.show'))}</button></div>`
    +`<section class="ww-question" lang="ko" aria-label="${esc(t('writing.exam'))}">${questionHtml(it)}</section>`
-   +`<section class="ww-answer" aria-label="${esc(t('writing.answer'))}">${answerHtml(it,draft)}<p class="ww-note">${esc(t('writing.saved'))}</p></section>`
+   +`<section class="ww-answer" aria-label="${esc(t('writing.answer'))}">${answerHtml(it,draft)}<p class="ww-note" data-ww-save-note role="status">${esc(t('writing.saved'))}</p></section>`
    +`<div class="ww-actions-wrap" data-ww-actions>${actionsHtml(it,lastStep)}</div>`
    +`<section class="ww-results" data-ww-results aria-live="polite">${results[it.id]?checksHtml(it,results[it.id]):''}</section>`
    +`<section class="ww-feedback" data-ww-feedback aria-live="polite">${ai[it.id]?feedbackHtml(it,ai[it.id],lang()):''}</section>`
@@ -178,6 +184,7 @@ export function createWritingPractice({show,home,getOwner=()=>'guest',storage=gl
   const sending=ai[it.id]?.status==='sending';
   return `<div class="ww-actions"><button class="felt-button" data-ww-check>${esc(t('writing.check.run'))}</button><button class="plain-button" data-ww-model aria-expanded="${modelOpen[it.id]?'true':'false'}">${esc(t(modelOpen[it.id]?'writing.model.hide':'writing.model.show'))}</button>`
    +(aiAvailable()?`<button class="plain-button" data-ww-ai ${sending?'disabled':''}>${esc(t('writing.ai.button'))}</button>`:'')
+   +(canSignIn()?`<button class="plain-button" data-ww-signin>${esc(t('writing.ai.title'))} <span aria-hidden="true">/</span> ${esc(t('account.login'))}</button>`:'')
    +(view.mock?`<button class="plain-button" data-ww-next>${esc(t(lastStep?'writing.finish':'writing.next'))}</button>`:'')
    +`<button class="quiet-button" data-ww-clear ${sending?'disabled':''}>${esc(t('writing.clear'))}</button></div>`
    +(aiAvailable()?`<p class="ww-note ww-ai-notice">${esc(t('writing.ai.notice',{n:status.dailyLimit}))}</p>`:'');
@@ -235,7 +242,7 @@ export function createWritingPractice({show,home,getOwner=()=>'guest',storage=gl
   if(el.matches('[data-ww-blank]')){d.answer={...(d.answer||{}),[el.dataset.wwBlank]:el.value};const c=stage.querySelector(`[data-ww-count="${el.dataset.wwBlank}"]`);if(c)c.textContent=t('writing.countOne',{n:writingLength(el.value.trim())});}
   else if(el.matches('[data-ww-text]')){d.answer=el.value;const c=stage.querySelector('[data-ww-count="text"]');if(c){c.textContent=t('writing.count',{n:writingLength(el.value),min:it.min,max:it.max});c.dataset.tone=toneOf(it,el.value);}}
   else return;
-  d.updatedAt=new Date(now()).toISOString();save();
+  d.updatedAt=new Date(now()).toISOString();saveAnswer();
  }
  function onClick(event){
   const button=event.target.closest('button');if(!button||!stage?.contains(button))return;
@@ -244,6 +251,11 @@ export function createWritingPractice({show,home,getOwner=()=>'guest',storage=gl
   if(button.hasAttribute('data-ww-mock')){startMock();return;}
   if(button.hasAttribute('data-ww-back')){track();save();view={kind:'list'};render();return;}
   if(!it)return;
+  if(button.hasAttribute('data-ww-signin')){
+   if(!canSignIn())return;
+   track();if(saveAnswer())onSignIn(it.id);
+   return;
+  }
   if(button.hasAttribute('data-ww-check')){track();save();runCheck(it);}
   else if(button.hasAttribute('data-ww-model')){modelOpen[it.id]=!modelOpen[it.id];const box=stage.querySelector('[data-ww-model-out]');box.hidden=!modelOpen[it.id];box.innerHTML=modelOpen[it.id]?modelHtml(it):'';button.setAttribute('aria-expanded',String(!!modelOpen[it.id]));button.textContent=t(modelOpen[it.id]?'writing.model.hide':'writing.model.show');}
   else if(button.hasAttribute('data-ww-ai'))void askFeedback(it);

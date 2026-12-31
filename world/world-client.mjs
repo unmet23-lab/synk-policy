@@ -5,13 +5,13 @@ export class WorldClient {
     this.account=account;this.mode=account?'account':'rehearsal';this.fetcher=fetcher;this.storage=storage;this.tabStorage=tabStorage;this.onChange=onChange;
     let tabId;try{tabId=tabStorage?.getItem('synk-world-v1-tab');}catch{}
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tabId||'')){
-      tabId=crypto.randomUUID();try{tabStorage?.setItem('synk-world-v1-tab',tabId);}catch{}
+      tabId=__synkUUID();try{tabStorage?.setItem('synk-world-v1-tab',tabId);}catch{}
     }
     this.tabId=tabId.toLowerCase();
     this.snapshot=null;this.generation=0;this.pending=null;this.status='welcome';this.busy=false;this.accessToken=null;this.appearanceNotice=null;this.broadcastAppearance=broadcastAppearance;
   }
   invalidate(){this.generation++;this.snapshot=null;this.pending=null;this.accessToken=null;this.status='welcome';this.rotateTab();this.emit();}
-  rotateTab(){this.tabId=crypto.randomUUID();try{this.tabStorage?.setItem('synk-world-v1-tab',this.tabId);}catch{}}
+  rotateTab(){this.tabId=__synkUUID();try{this.tabStorage?.setItem('synk-world-v1-tab',this.tabId);}catch{}}
   emit(){
     this.onChange(this);
     if(typeof Event==='function')globalThis.dispatchEvent?.(new Event('synk-world-session'));
@@ -62,18 +62,18 @@ export class WorldClient {
     if(this.busy)throw Object.assign(Error('BUSY'),{code:'BUSY'});this.busy=true;this.emit();
     try{return this.adopt(await this.request(path,{method,body}));}finally{this.busy=false;this.emit();}
   }
-  async start(){return this.command('play/start',{requestId:crypto.randomUUID()});}
-  async complete(runId,answers,requestId=crypto.randomUUID()){return this.command('play/complete',{runId,answers,requestId});}
+  async start(){return this.command('play/start',{requestId:__synkUUID()});}
+  async complete(runId,answers,requestId=__synkUUID()){return this.command('play/complete',{runId,answers,requestId});}
   async equip(slots,dyes){
     if(!this.snapshot)throw Object.assign(Error('AUTH_REQUIRED'),{code:'AUTH_REQUIRED'});
     if(this.busy||this.pending)throw Object.assign(Error('BUSY'),{code:'BUSY'});
-    this.pending={slots:{body:slots.body||'',neck:slots.neck||''},...(dyes===undefined?{}:{dyes:structuredClone(dyes)}),expectedRevision:this.snapshot.revision,requestId:crypto.randomUUID()};this.persistPending();
+    this.pending={slots:{body:slots.body||'',neck:slots.neck||''},...(dyes===undefined?{}:{dyes:__synkClone(dyes)}),expectedRevision:this.snapshot.revision,requestId:__synkUUID()};this.persistPending();
     return this.sendPending();
   }
   async saveLooks(looks){
     if(!this.snapshot)throw Object.assign(Error('AUTH_REQUIRED'),{code:'AUTH_REQUIRED'});
     if(this.busy||this.pending)throw Object.assign(Error('BUSY'),{code:'BUSY'});
-    this.pending={looks:looks.map(({id,name,slots,dyes})=>({id,name,slots:{body:slots.body||'',neck:slots.neck||''},...(dyes===undefined?{}:{dyes:structuredClone(dyes)})})),expectedRevision:this.snapshot.revision,requestId:crypto.randomUUID()};this.persistPending();
+    this.pending={looks:looks.map(({id,name,slots,dyes})=>({id,name,slots:{body:slots.body||'',neck:slots.neck||''},...(dyes===undefined?{}:{dyes:__synkClone(dyes)})})),expectedRevision:this.snapshot.revision,requestId:__synkUUID()};this.persistPending();
     return this.sendPending();
   }
   async sendPending(){
@@ -89,3 +89,6 @@ export class WorldClient {
     try{if(this.account)await this.account.logout();else await this.request('rehearsal/logout',{method:'POST',body:{}});}finally{if(this.generation===generation)this.accessToken=null;}
   }
 }
+
+function __synkClone(v,s){if(typeof structuredClone==='function')return structuredClone(v);if(v===null||v===undefined)return v;const t=typeof v;if(t==='boolean'||t==='number'||t==='bigint'||t==='string')return v;if(t==='symbol'||t==='function')throw new DOMException('Cannot clone value','DataCloneError');if(v instanceof Date)return new Date(v.getTime());if(v instanceof RegExp)return new RegExp(v.source,v.flags);if(v instanceof ArrayBuffer)return v.slice(0);if(ArrayBuffer.isView(v))return v instanceof DataView?new DataView(v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength)):new v.constructor(v);if(v instanceof Boolean)return new Boolean(v.valueOf());if(v instanceof Number)return new Number(v.valueOf());if(v instanceof String)return new String(v.valueOf());const m=s||new Map();if(m.has(v))return m.get(v);if(Array.isArray(v)){const a=new Array(v.length);m.set(v,a);for(let i=0;i<v.length;i++)if(i in v)a[i]=__synkClone(v[i],m);return a;}if(v instanceof Map){const c=new Map();m.set(v,c);for(const [k,x]of v)c.set(__synkClone(k,m),__synkClone(x,m));return c;}if(v instanceof Set){const c=new Set();m.set(v,c);for(const x of v)c.add(__synkClone(x,m));return c;}const p=Object.getPrototypeOf(v);if(p!==null&&p!==Object.prototype)throw new DOMException('Cannot clone object','DataCloneError');if(Object.getOwnPropertySymbols(v).length)throw new DOMException('Cannot clone symbol property','DataCloneError');const o=p===null?Object.create(null):{};m.set(v,o);for(const k of Object.keys(v))o[k]=__synkClone(v[k],m);return o;}
+function __synkUUID(){if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;let h='';for(let i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?'-':'')+b[i].toString(16).padStart(2,'0');return h;}

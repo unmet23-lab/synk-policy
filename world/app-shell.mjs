@@ -1,15 +1,15 @@
-import {WorldClient} from './world-client.mjs';
+import {WorldClient} from './world-client.mjs?v=9ef430f863b6';
 import {clearMonthAnswer} from './world-month-answer.mjs';
 import {mountEnrollment} from './enrollment.mjs';
 import {mountClassroomLessons} from './classroom-lessons.mjs';
-import {mountClassroomHomework,homeworkWeek} from './classroom-homework.mjs';
+import {mountClassroomHomework,homeworkWeek} from './classroom-homework.mjs?v=6b8cc76614b6';
 import {createWorldAccount,loadWorldConfig,createLifeProgressPort,createLocalWorldLearningHost,worldLearning,createWorldLearningPlan,createDeviceRecordsOffer,noteDeviceSignOut,noteDeviceAccount,worldPosition,worldTownCheck} from './world-account.bundle.mjs';
 import {createWorldEducation} from './world-learning-ui.mjs';
 import {PACKS,LESSONS} from './life-content.mjs';
-import {createLifeProgress} from './life-progress.mjs';
+import {createLifeProgress} from './life-progress.mjs?v=fba1951d977f';
 import {restoreTutorSelection,commitTutorSelection,tutorSelectionStatus,createWorldEntryGate} from './tutor-selection-sync.mjs';
 import {createLifeExperience} from './life-ui.mjs';
-import {createWritingPractice,writingRow,loadWritingBank,writingReady,WRITING_CANDIDATES,readWritingSummary} from './world-writing-practice.mjs';
+import {createWritingPractice,writingRow,loadWritingBank,writingReady,WRITING_CANDIDATES,readWritingSummary} from './world-writing-practice.mjs?v=f83187c76ea4';
 import {createWorldReminders,createTrailTimes} from './world-reminder-device.mjs';
 import {createWorldPush} from './world-push.mjs';
 import {createTownWorldHost} from './world-town-client.mjs';
@@ -230,7 +230,7 @@ const ep4Asked=ep4Open({search:location.search,hostname:location.hostname})||ep5
 const ep3Asked=ep3Open({search:location.search,hostname:location.hostname})||ep4Asked,ep3On=()=>ep3Asked;
 const ep2Asked=ep2Open({search:location.search,hostname:location.hostname})||ep3Asked,ep2On=()=>ep2Asked;
 // 화 이름으로 그 화의 스위치를 본다(그 밖의 이름은 2화 스위치). 저장 통로, 게임 열기, 서울행 입구가 같은 것을 본다
-const LATER_ON=Object.freeze({s1e03:()=>ep3On(),s1e04:()=>ep4On(),s1e05:()=>ep5On(),s1e06:()=>ep6On(),s1e07:()=>ep7On(),s1e08:()=>ep8On()}),epOn=ep=>(Object.hasOwn(LATER_ON,ep)?LATER_ON[ep]:ep2On)();
+const LATER_ON=Object.freeze({s1e03:()=>ep3On(),s1e04:()=>ep4On(),s1e05:()=>ep5On(),s1e06:()=>ep6On(),s1e07:()=>ep7On(),s1e08:()=>ep8On()}),epOn=ep=>(Object.prototype.hasOwnProperty.call(LATER_ON,ep)?LATER_ON[ep]:ep2On)();
 // 내 길의 2화 칸에서 로그인한 탭의 표시(keep4Mark와 같은 꼴, 30분): 로그인은 전체 페이지 이동이라 돌아온 주소에 쿼리가 없다. 표시가 있으면 첫 장면 대신 저장된
 // 내 길로 간다(seoul-entry seoulDecision toEp2). /world/?seoul=road(2화 재생기가 저장 통로를 찾지 못했을 때 두는 링크)도 같은 표시다. 다른 바로가기가 오면 지운다.
 const EP2_PENDING='synk.world.ep2.pending';
@@ -758,7 +758,9 @@ function openWriting(button){
  if(!writing||writingOwner!==owner){
   writing?.dispose();writingCoach?.release();writingOwner=owner;writingCoach=practiceCoach('world-writing',owner);
   const feedback=operating&&client.snapshot&&account?.supportsWriting?{status:()=>account.writingRequest({action:'status'}),request:payload=>account.writingRequest(payload)}:null;
-  writing=createWritingPractice({show:(title,html)=>show(title,html,'world-writing'),home,getOwner:writingOwnerId,feedback,coach:writingCoach});
+  // 손님 글은 손님 칸에만 남긴다. 로그인 안내에서 돌아오는 단추에는 문항 번호만 싣는다.
+  const onSignIn=operating&&!client.snapshot?id=>{if(!client.snapshot)signIn(undefined,t('writing.saved'),t('writing.continue'),id);}:null;
+  writing=createWritingPractice({show:(title,html)=>show(title,html,'world-writing'),home,getOwner:writingOwnerId,feedback,onSignIn,coach:writingCoach});
  }
  return writing.open(button?.dataset?.writingRoute||'writing');
 }
@@ -874,7 +876,9 @@ const accountPrint=()=>`<span class="world-account-mascot w-print"><img src="${w
 // 계정 연결 머리: 왼쪽 큰 글 한 줄 + 오른쪽 인화지(가운데 정렬 대신 한쪽으로 기울인 배치)
 const signInHead=line=>`<div class="ws-signin-head"><p class="ws-lead">${line}</p>${accountPrint()}</div>`;
 // 첫 자리에는 부른 단추나 놀이 이름이 오고 쓰지 않는다. 글을 바꿔 띄울 때 뒤의 둘을 넘긴다.
-function signIn(_from,lead,guestLabel){if(operating){show(t('account.title'),`<div class="ws-signin">${signInHead(typeof lead==='string'?escape(lead):t('account.lead'))}${notice('ACCOUNT','info',t('account.oneId'),t('account.oneIdBody'))}<div class="world-actions"><button class="felt-button" data-world="account-login" data-world-submit>${t('account.login')}</button><button class="plain-button" data-world="guest">${typeof guestLabel==='string'?escape(guestLabel):t('account.guest')}</button></div></div>`,'world-signin');return;}show(t('account.title'),`<div class="ws-signin">${signInHead(t('account.testLead'))}${notice('REHEARSAL','info',t('account.testTitle'),t('account.testBody'))}<div class="world-actions"><button class="felt-button" data-world="login-a" data-world-submit>${t('account.testA')}</button><button class="plain-button" data-world="login-b" data-world-submit>${t('account.testB')}</button></div><p class="dialog-note">${t('account.testNote')}</p></div>`,'world-signin');}
+function signIn(_from,lead,guestLabel,writingId){if(operating){
+ const back=writingId?`data-world="writing" data-writing-route="writing:${escape(writingId)}"`:'data-world="guest"';
+ show(t('account.title'),`<div class="ws-signin">${signInHead(typeof lead==='string'?escape(lead):t('account.lead'))}${notice('ACCOUNT','info',t('account.oneId'),t('account.oneIdBody'))}<div class="world-actions"><button class="felt-button" data-world="account-login" data-world-submit>${t('account.login')}</button><button class="plain-button" ${back}>${typeof guestLabel==='string'?escape(guestLabel):t('account.guest')}</button></div></div>`,'world-signin');return;}show(t('account.title'),`<div class="ws-signin">${signInHead(t('account.testLead'))}${notice('REHEARSAL','info',t('account.testTitle'),t('account.testBody'))}<div class="world-actions"><button class="felt-button" data-world="login-a" data-world-submit>${t('account.testA')}</button><button class="plain-button" data-world="login-b" data-world-submit>${t('account.testB')}</button></div><p class="dialog-note">${t('account.testNote')}</p></div>`,'world-signin');}
 async function login(account){accountActionPending=true;authBoundary++;entryGate?.invalidate();try{await client.signIn(account);sessionConfirmed=true;try{localStorage.setItem('synk-world-v1-welcomed','1');}catch{}close();home.toast(t('account.loaded'));if(worldRequested)await entryGate?.start();if(wardrobeRequested&&entryGate?.state().phase==='ready')wardrobe();}catch(e){home.toast(errorText(e));}finally{accountActionPending=false;}}
 function about(){if(operating){show(t('account.aboutTitle'),`<div class="review-note"><p>${t('account.about1')}</p><p>${t('account.about2')}</p></div>`,'world-about');return;}show('SYNK LEVEL 소개','<div class="review-note"><p><strong>지금 되는 것</strong><br>테스트 계정으로 첫 문장 놀이를 마치고, 받은 목도리와 앞치마를 함께 입어요. 같은 계정의 다른 화면에서도 차림을 불러오고, 지금 차림을 3D 사진으로 남겨요.</p><p><strong>아직 확인할 것</strong><br>실제 SYNK 로그인, 설치형 앱 실행, 휴대폰 성능은 따로 확인해야 해요. 미니게임과 노래는 지금도 열 수 있어요.</p><p>이 개발판은 이 PC의 로컬 서버와 합성 계정만 써요. 운영 계정과 공개 앱은 바뀌지 않아요.</p></div>','world-about');}
 async function photo(){
@@ -1202,9 +1206,10 @@ async function play(){
  if(home.ensureTutor)return home.ensureTutor(()=>startFirstPlay());
  return startFirstPlay();
 }
+function __synkUUID(){if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;let h='';for(let i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?'-':'')+b[i].toString(16).padStart(2,'0');return h;}
 async function startFirstPlay(){
  if(!client.snapshot)return signIn();
- try{let run=client.snapshot.activeRun;if(!run){const result=await client.start();run=result.run||result.activeRun;}if(!run)throw Error('NO_RUN');const previous=readDraft(run);draftRun={...run,requestId:previous?.requestId||crypto.randomUUID()};answers=previous?.answers||[];questionIndex=Math.min(answers.length,run.questions.length-1);showQuestion();}
+ try{let run=client.snapshot.activeRun;if(!run){const result=await client.start();run=result.run||result.activeRun;}if(!run)throw Error('NO_RUN');const previous=readDraft(run);draftRun={...run,requestId:previous?.requestId||__synkUUID()};answers=previous?.answers||[];questionIndex=Math.min(answers.length,run.questions.length-1);showQuestion();}
  catch(e){home.toast(errorText(e));}
 }
 function showQuestion(){
@@ -1352,7 +1357,7 @@ const STORY_TITLES=Object.freeze({s1e02:'dramaTitle2',s1e03:'dramaTitle3',s1e04:
 function openPlayDoor(id){const door=playDoor(id,currentLang());if(!door)return;if(window.synkDesktop||window.synkProduct)learnSoon.open();else location.assign(door);}
 async function launchGame(id,{seoul:fromSeoul=false,ep=null}={}){
  if(id==='drama'&&dramaInvite.language&&operating&&!client.snapshot)return signInForDramaInvite();
- const second=id==='drama'&&fromSeoul&&Object.hasOwn(STORY_TITLES,ep);
+ const second=id==='drama'&&fromSeoul&&Object.prototype.hasOwnProperty.call(STORY_TITLES,ep);
  if(second){if(!epOn(ep))return;if(!client.snapshot)return ep==='s1e02'?signInForEp2():undefined;gameAgain={seoul:true,ep};}
  else gameAgain=null;   // 패널을 닫지 않은 채 다른 놀이나 1화로 옮겨 가도 2화 다시 열기가 남지 않는다
  // 게임 문을 치운다 — 패널이 닫히면 겉과 그 판을 닫는다(4-6c).

@@ -16,7 +16,7 @@ const time=value=>Number.isSafeInteger(value)&&value>=0;
 const empty=owner=>({version:LIFE_PROGRESS_VERSION,owner,revision:0,activeLessonId:null,activeReview:null,lessons:{},reviews:{}});
 // 12-17 마린 · 까몽 퇴역: 새 기록에는 유주 · 노야만 쓰고, 이미 저장된 옛 id(marin · kkamong)는 그대로 읽은 뒤 새 id로 바꿔 돌려준다.
 // 사진 이름으로만 쓰던 marine은 예전에도 저장 기록에서 잘못된 값이었으니 여기서도 받지 않는다.
-const TUTORS=new Set(['yuzu','noya','mongle']),LEGACY_TUTOR={marin:'yuzu',kkamong:'noya'},STORED_TUTORS=new Set([...TUTORS,...Object.keys(LEGACY_TUTOR)]),tutorIdOf=id=>typeof id==='string'&&Object.hasOwn(LEGACY_TUTOR,id)?LEGACY_TUTOR[id]:id,OUTCOMES=new Set(['independent','assisted','retry']),DISPLAY_LANGS=new Set(['en','mn','ko']);
+const TUTORS=new Set(['yuzu','noya','mongle']),LEGACY_TUTOR={marin:'yuzu',kkamong:'noya'},STORED_TUTORS=new Set([...TUTORS,...Object.keys(LEGACY_TUTOR)]),tutorIdOf=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(LEGACY_TUTOR,id)?LEGACY_TUTOR[id]:id,OUTCOMES=new Set(['independent','assisted','retry']),DISPLAY_LANGS=new Set(['en','mn','ko']);
 // 첫 실행의 「한글을 읽을 수 있어요?」 답(10-19). 능력 판정이 아니라 고른 출발점이고, 한글 만나기를 마치거나 건너뛰면 바뀐다.
 const HANGUL_ANSWERS=new Set(['new','reads']),HANGUL_VIA=new Set(['question','graduation','skip','unskip']);
 const dailyId=value=>safeId(value)&&!['constructor','prototype'].includes(value);
@@ -109,7 +109,7 @@ function validate(raw,owner){
  return value;
 }
 
-export function createLifeProgress({storage=globalThis.localStorage,owner='guest',now=Date.now,uuid=()=>crypto.randomUUID(),onChange=()=>{},guard=()=>{},mode='local',scoped=mode==='account',save=null,getSaveStatus=null}={}){
+export function createLifeProgress({storage=globalThis.localStorage,owner='guest',now=Date.now,uuid=()=>__synkUUID(),onChange=()=>{},guard=()=>{},mode='local',scoped=mode==='account',save=null,getSaveStatus=null}={}){
  if(typeof owner!=='string'||!owner||owner.length>200)throw TypeError('Life progress owner required');
  const key=scoped?LIFE_PROGRESS_KEY:`${LIFE_PROGRESS_KEY}:${encodeURIComponent(owner)}`;
  // savedRaw: 이 화면이 저장소에서 마지막으로 읽었거나 저장소에 적은 글. 서버에서 받은 기록과 견줘 다른 창이나 기기가 더한 것이 있는지 본다(season1-host.mjs).
@@ -469,3 +469,5 @@ export function createLifeProgress({storage=globalThis.localStorage,owner='guest
   setDueSource(source){dueSource=typeof source==='function'?source:null;emit();}});
  return api;
 }
+
+function __synkUUID(){if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;let h='';for(let i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?'-':'')+b[i].toString(16).padStart(2,'0');return h;}

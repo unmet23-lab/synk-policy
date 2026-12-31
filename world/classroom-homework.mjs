@@ -96,8 +96,8 @@ export function markParagraphs(text,marks){
  const paragraphs=[[]];
  for(const seg of markSegments(text,marks))seg.text.split(/\n{2,}/).forEach((piece,i,pieces)=>{
   if(i)paragraphs.push([]);const end=i===pieces.length-1;
-  if(seg.mark===undefined){if(piece)paragraphs.at(-1).push({text:piece});}
-  else if(piece||end)paragraphs.at(-1).push({text:piece,mark:seg.mark,...(end?{end:true}:{})});
+  if(seg.mark===undefined){if(piece)__synkAt(paragraphs, -1).push({text:piece});}
+  else if(piece||end)__synkAt(paragraphs, -1).push({text:piece,mark:seg.mark,...(end?{end:true}:{})});
  });
  return paragraphs;
 }
@@ -123,7 +123,7 @@ function dropDraft(storage,key){try{storage?.removeItem(key);}catch{}}
 // 내기 요청 번호를 다시 쓸지 정하는 지문: 키 차례와 상관없이 같은 내용이면 같은 글자열(서버의 같은 요청 판정과 같은 갈래·답·다시 쓴 줄·자료 판).
 export const homeworkSignature=value=>JSON.stringify(value,(name,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
 
-export function mountClassroomHomework({container,load,submit,loadContent,loadKey,owner,storage=globalThis.localStorage,guard=()=>{},now=Date.now,randomId=()=>globalThis.crypto.randomUUID()}){
+export function mountClassroomHomework({container,load,submit,loadContent,loadKey,owner,storage=globalThis.localStorage,guard=()=>{},now=Date.now,randomId=()=>__synkUUID()}){
  const doc=container.ownerDocument;
  const node=(tag,className,value)=>{const el=doc.createElement(tag);if(className)el.className=className;if(value!==undefined&&value!==null)el.textContent=value;return el;};
  const led=tone=>{const el=node('i','ws-led');el.dataset.tone=tone;el.setAttribute('aria-hidden','true');return el;};
@@ -349,7 +349,7 @@ export function mountClassroomHomework({container,load,submit,loadContent,loadKe
   if(state.sub?.feedback)return feedbackView(c,week,state.sub);
   if(state.sub&&!model.editing.has(key))return submittedView(c,week,state.sub);
   const box=node('div','ws-hw-write'),draft=readDraft(storage,draftKey);
-  const answers=structuredClone(draft?.answers||state.sub?.answers||{}),retry={...(draft?.retry||state.sub?.retry||{})};
+  const answers=__synkClone(draft?.answers||state.sub?.answers||{}),retry={...(draft?.retry||state.sub?.retry||{})};
   // 「아직 비어 있는 칸」 안내는 다시 쓰기 시작하면 지운다(입력 중에는 칸을 다시 그리지 않으므로 그 줄만 뗀다).
   const save=()=>{writeDraft(storage,draftKey,{answers,retry},draftTime(state.sub));if(model.notice.get(key)?.tone==='check'){model.notice.delete(key);root.querySelector(`.ws-hw-task[data-kind="writing"][data-week="${week}"]>.ws-hw-notice`)?.remove();}};
   if(w.intro)box.append(blocks(w.intro,'ws-hw-intro'));
@@ -373,7 +373,7 @@ export function mountClassroomHomework({container,load,submit,loadContent,loadKe
    const missing=missingFields(w.parts.flatMap(p=>p.fields),answers);
    if(missing.length){model.notice.set(key,{tone:'check',text:`아직 비어 있는 칸이 있어요: ${missing[0].label}`});paint();
     const first=missing[0];const target=root.querySelector(`[data-homework-key="field:${key}:${first.id}${first.row!==undefined?`:${first.row}:${first.column}`:''}"]`);target?.focus();return;}
-   send_(c,week,'writing',{answers:structuredClone(answers),retry:{...retry},expectedRevision:state.sub?.revision||0});
+   send_(c,week,'writing',{answers:__synkClone(answers),retry:{...retry},expectedRevision:state.sub?.revision||0});
   });
   send.disabled=!!model.busy;box.append(send);
   return box;
@@ -432,7 +432,7 @@ export function mountClassroomHomework({container,load,submit,loadContent,loadKe
   if(!c.readOnly)box.append(button(T.resubmit,'plain-button ws-hw-again',`edit:${key}`,()=>{
    // 이 기기의 쓰던 글이 낸 글보다 오래됐으면(다른 기기에서 고쳐 냈으면) 낸 글에서 다시 시작한다.
    const draftKey=homeworkDraftKey(owner,c.classId,w.id),draft=readDraft(storage,draftKey);
-   if(!draft||olderThan(draft,sub))writeDraft(storage,draftKey,{answers:structuredClone(sub.answers),retry:{...(sub.retry||{})}},draftTime(sub));
+   if(!draft||olderThan(draft,sub))writeDraft(storage,draftKey,{answers:__synkClone(sub.answers),retry:{...(sub.retry||{})}},draftTime(sub));
    model.editing.add(key);model.notice.delete(key);paint();}));
   return box;
  }
@@ -630,3 +630,7 @@ export function mountClassroomHomework({container,load,submit,loadContent,loadKe
   state:()=>({phase:model.phase==='closed'?'closed':root.hidden?'hidden':model.phase,classes:model.classes.length,open:model.open,key:model.keyState}),
   dispose(){if(disposed)return;disposed=true;generation++;doc.removeEventListener('visibilitychange',onVisibility);root.remove();}});
 }
+
+function __synkClone(v,s){if(typeof structuredClone==='function')return structuredClone(v);if(v===null||v===undefined)return v;const t=typeof v;if(t==='boolean'||t==='number'||t==='bigint'||t==='string')return v;if(t==='symbol'||t==='function')throw new DOMException('Cannot clone value','DataCloneError');if(v instanceof Date)return new Date(v.getTime());if(v instanceof RegExp)return new RegExp(v.source,v.flags);if(v instanceof ArrayBuffer)return v.slice(0);if(ArrayBuffer.isView(v))return v instanceof DataView?new DataView(v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength)):new v.constructor(v);if(v instanceof Boolean)return new Boolean(v.valueOf());if(v instanceof Number)return new Number(v.valueOf());if(v instanceof String)return new String(v.valueOf());const m=s||new Map();if(m.has(v))return m.get(v);if(Array.isArray(v)){const a=new Array(v.length);m.set(v,a);for(let i=0;i<v.length;i++)if(i in v)a[i]=__synkClone(v[i],m);return a;}if(v instanceof Map){const c=new Map();m.set(v,c);for(const [k,x]of v)c.set(__synkClone(k,m),__synkClone(x,m));return c;}if(v instanceof Set){const c=new Set();m.set(v,c);for(const x of v)c.add(__synkClone(x,m));return c;}const p=Object.getPrototypeOf(v);if(p!==null&&p!==Object.prototype)throw new DOMException('Cannot clone object','DataCloneError');if(Object.getOwnPropertySymbols(v).length)throw new DOMException('Cannot clone symbol property','DataCloneError');const o=p===null?Object.create(null):{};m.set(v,o);for(const k of Object.keys(v))o[k]=__synkClone(v[k],m);return o;}
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}
+function __synkUUID(){if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;let h='';for(let i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?'-':'')+b[i].toString(16).padStart(2,'0');return h;}
