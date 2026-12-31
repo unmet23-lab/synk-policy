@@ -1,4 +1,4 @@
-// /entertainment/experience/: 여섯 사람이 저마다 몸짓을 하고, 그 뒤로 세계가 열린다.
+// /entertainment/experience/: 한 줄로 선 사람들이 저마다 몸짓을 하고, 그 뒤로 세계가 열린다.
 // 사람은 관절 열세 곳의 자리(100이 1미터, 위가 +)로 적고, 옆에서 도는 영상의 시각에 맞춰 그 영상 속 몸짓을 그대로 한다.
 // 쪽을 굽는 sections/bake.mjs도 이 파일의 draw와 still을 불러 처음 자세를 새긴다
 const TAU = Math.PI * 2;
@@ -28,10 +28,17 @@ const pet = (t) => {
   return [22 + s * 1.2, 108, 6, 82, 12, 82, 10, 58, 34 + s * 3, 64 + s, 28, 42, 57 + s * 8, 47 - s * s * 2.2, -16, 36, -11, 36, 21, 42, 29, 39, -8, 8, 8, 8].map((v, i) => (i % 2 ? v : v + x));
 };
 
+// 무릎을 안고 앉아 귀를 기울인다. hug는 0이 고개를 든 몸, 1이 무릎을 안은 몸, 2가 바짝 웅크린 몸이다. 적은 차례는 머리, 어깨, 팔꿈치, 손
+const SIT = [[-27, 95, -33, 65, -6, 50, 22, 50], [-14, 91, -26, 64, 2, 52, 27, 40], [2, 82, -18, 59, 7, 46, 30, 33]];
+const sit = (hug, dip = 0, turn = 0) => {
+  const i = hug < 1 ? 0 : 1, [hx, hy, sx, sy, ex, ey, ax, ay] = SIT[i].map((v, k) => mix(v, SIT[i + 1][k], hug - i));
+  return [hx + turn, hy - dip, sx - 3, sy, sx + 3, sy, ex - 2, ey + 1, ex + 2, ey - 1, ax - 2, ay + 2, ax + 2, ay - 2, -43, 12, -37, 12, 15, 64, 21, 62, 32, 8, 38, 8];
+};
+
 /* ── 세계마다의 몸짓. s는 장면의 시각(초)이다 ── */
 // 영상은 저마다 표지로 쓴 순간에서 시작해 한 바퀴를 돈다. [가로, 세로]의 시작 시각과 한 바퀴의 길이
-const FROM = { seoul: [3.6, 3.6], calm: [5.2, 5.2], ocean: [3.9, 4], stage: [0, 0], climb: [3, 3], snow: [3.45, 3.8] };
-export const LONG = { seoul: 9, calm: 9, ocean: 9, stage: 247 / 30, climb: 9, snow: 9 };
+const FROM = { seoul: [3.6, 3.6], calm: [5.2, 5.2], ocean: [3.9, 4], stage: [0, 0], climb: [3, 3], snow: [3.45, 3.8], closet: [6.9, 6.9] };
+export const LONG = { seoul: 9, calm: 9, ocean: 9, stage: 247 / 30, climb: 9, snow: 9, closet: 9 };
 const swell = (s, a, b, c, d) => ease((s - a) / (b - a)) * (1 - ease((s - c) / (d - c))); // a에서 b까지 차오르고 c에서 d까지 가라앉는다
 // 몽글이 친구의 왼손에서 뛰어 머리 위 정자에 들렀다가 오른팔로 건너가는 길. 팔 위의 자리는 어깨가 0, 팔꿈치가 1, 손이 2
 const palm = (J, s, u) => { const k = u < 1 ? 0 : 1, i = (1 + s + k * 2) * 2; return [mix(J[i], J[i + 4], u - k), mix(J[i + 1], J[i + 5], u - k) + 6]; };
@@ -59,23 +66,29 @@ const act = {
   stage: (s) => { const p = s / LONG.stage * 16 * Math.PI, l = Math.max(0, Math.sin(p)), r = Math.max(0, -Math.sin(p)); return front({ lean: .3 * Math.sin(p), squat: .12, la: .5 + .3 * r, lf: 1 - .2 * l, ra: .5 + .3 * l, rf: 1 - .2 * r, lt: .1 + .3 * l, ls: .03, rt: .1 + .3 * r, rs: .03, hop: .05 * Math.abs(Math.sin(p)) }); },
   // 친구가 팔을 벌려 산이 된다. 몸 뒤에 몽글의 자리와 크기를 붙여 보낸다
   climb: (s) => { const k = swell(s, 1.7, 2.6, 8.1, 8.9), J = front({ la: mix(.16, .5, k), lf: mix(.18, .5, k), lt: .07 }); return [...J, ...mongle(J, s)]; },
+  // 불이 꺼지면 무릎을 안고 고개를 끄덕이며 열을 센다. 등 뒤에서 문이 벌어지는 만큼 웅크리고, 불이 켜지면 고개를 들어 둘러본다. 때는 exp-room/tools/night.json과 같다
+  closet: (s) => {
+    const q = (s + .5) % 9, n = (q - 3.4) / .546, look = ease((q - .3) / .8) * (1 - ease((q - 2.3) / .7)); // q는 불이 켜진 뒤로 흐른 시간
+    return sit(1.8 * (1 - ease(q / .8)) + ease((q - 2.9) / .8) + .8 * ease((q - 5.8) / 1.7), n > 0 && n < 10 ? 2 - 2 * Math.cos(n * TAU) : 0, 7 * look * Math.sin((q - .3) * 3));
+  },
 };
 export const pose = (id, time, tall = false) => { const D = LONG[id]; return act[id](((time + FROM[id][+tall]) % D + D) % D); };
 // 줄에 서서 기다릴 때는 저마다 가장 잘 보이는 순간에 멈춰 있다
-const WAIT = { seoul: () => act.seoul(6.4), calm: () => pet(.3), ocean: () => front({ la: .22, lf: .28 }), stage: () => act.stage(.257), climb: () => act.climb(2.95), snow: () => ride(roll(front({ lean: -.3, squat: .5, la: .17, ra: .3, lf: .24, rf: .4, lt: .17, ls: .07 }), -10)) };
+const WAIT = { seoul: () => act.seoul(6.4), calm: () => pet(.3), ocean: () => front({ la: .22, lf: .28 }), stage: () => act.stage(.257), climb: () => act.climb(2.95), snow: () => ride(roll(front({ lean: -.3, squat: .5, la: .17, ra: .3, lf: .24, rf: .4, lt: .17, ls: .07 }), -10)), closet: () => sit(1) };
 export const still = (id) => WAIT[id]();
 
 /* ── 그리기 ── */
 const n1 = (v) => Math.round(v * 10) / 10, line = (J, list) => list.map((i, k) => `${k ? 'L' : 'M'}${n1(J[i * 2])} ${n1(-J[i * 2 + 1])}`).join('');
 // 관절 차례: 머리, 어깨 둘, 팔꿈치 둘, 손 둘, 골반 둘, 무릎 둘, 발 둘
 export const draw = (J) => ({ body: `${line(J, [1, 2, 8, 7])}Z`, legs: line(J, [7, 9, 11]) + line(J, [8, 10, 12]), arms: line(J, [1, 3, 5]) + line(J, [2, 4, 6]), head: `translate(${n1(J[0])} ${n1(-J[1])})` });
-// 머리. 헤드셋을 쓴 얼굴은 앞에서 본 것과 옆에서 본 것이 있고, 친구는 맨얼굴이다
+// 머리. 헤드셋을 쓴 얼굴은 앞에서 본 것과 옆에서 본 것이 있고, 친구는 맨얼굴이다. 소리로 하는 체험은 두 귀를 덮는다
 const FACE = {
   bare: '<circle r="14.5"/>',
   front: '<path d="M-10.6-9.9A14.5 14.5 0 0 1 10.6-9.9ZM-11.7 8.6A14.5 14.5 0 0 0 11.7 8.6Z"/><rect x="-17.5" y="-7" width="35" height="12.8" rx="5"/>',
   side: '<path d="M10.6-9.9A14.5 14.5 0 1 0 11.7 8.6H1.6V-9.9Z"/><rect x="4.4" y="-7" width="16" height="12.8" rx="4.5"/>',
+  ears: '<circle r="14.5"/><path d="M-21.6-1V-1.6A21.6 21.6 0 0 1 21.6-1.6V-1H18.2V-1.6A18.2 18.2 0 0 0-18.2-1.6V-1Z"/><rect x="-23.4" y="-4.6" width="6.6" height="13.6" rx="3.3"/><rect x="16.8" y="-4.6" width="6.6" height="13.6" rx="3.3"/>',
 };
-const faceOf = (id) => FACE[id === 'climb' ? 'bare' : id === 'calm' ? 'side' : 'front'];
+const faceOf = (id) => FACE[{ climb: 'bare', calm: 'side', closet: 'ears' }[id] || 'front'];
 const man = (d, face) => `<path class="b" d="${d.body}"/><path class="l" d="${d.legs}"/><path class="a" d="${d.arms}"/><g class="h" transform="${d.head}">${face}</g>`;
 const BOARD = 'M-54 0Q-48 7-38 7H38Q48 7 54 0';
 const CAT = 'M51-3C61-3 62-14 58-21L59-34 49-27Q45-29 41-27L32-34 33-22C25-32 3-30-3-15-7-5-4-3 3-3Z';
@@ -120,10 +133,9 @@ const start = () => {
   const person = (svg, film, tall) => {
     const id = svg.dataset.act, put = limbs(svg), board = svg.querySelector('.o'), small = svg.querySelector('.s');
     const me = { live: false, clock: 0, J: still(id), step(dt) {
-      const on = me.live && !stopped(); let t = 0, up = tall();
-      if (film && film.readyState > 1 && (on ? !film.paused : film.classList.contains('on'))) { t = me.clock = film.currentTime; up = /-m-/.test(film.currentSrc); }
-      else if (on) t = me.clock += dt;
-      const far = near(me.J, me.live ? pose(id, t, up) : still(id), 1 - Math.exp(-dt * (on ? 20 : 11))); // 멈춰 두면 줄에서는 기다리고, 창 안에서는 보이는 그림의 순간으로 선다. 돌다 멈춘 영상이면 그 자리, 아직 돌지 않았으면 표지다
+      const on = me.live && !stopped(), shown = !!film && film.classList.contains('on');
+      if (!shown) me.clock = 0; else if (film.readyState > 1) me.clock = film.currentTime; // 영상이 아직 오지 않았거나, 화면을 돌려 새 영상을 기다리는 동안에는 사람도 보이는 표지의 순간에 선다
+      const far = near(me.J, me.live ? pose(id, me.clock, shown ? /-m-/.test(film.currentSrc) : tall()) : still(id), 1 - Math.exp(-dt * (on ? 20 : 11))); // 멈춰 두면 줄에서는 기다리고, 창 안에서는 보이는 그림의 순간으로 선다. 돌다 멈춘 영상이면 그 자리, 아직 돌지 않았으면 표지다
       put(me.J);
       const x = extra(id, me.J);
       if (board) board.setAttribute('transform', x.board);
