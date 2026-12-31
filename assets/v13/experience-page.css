@@ -8,23 +8,17 @@
 .man .o{stroke-width:6}
 .man .f{fill:currentColor;stroke-width:5}
 .man .p{fill:currentColor;fill-rule:evenodd;stroke:none}
-.man circle{fill:currentColor}
-.touch .r{stroke-width:7}
-.touch .l{stroke-width:17}
-.touch .b{stroke-width:8}
-.touch .cut path{stroke:var(--bg);fill:var(--bg)}
-.touch .cut .b{stroke-width:28}
-.touch .cut .l{stroke-width:37;fill:none}
-.touch .gap{stroke:var(--bg);stroke-width:2.6}
+.man .h *{fill:currentColor;stroke:none}
 .big2{font-weight:300;font-size:calc(var(--fs)/var(--tz,1));line-height:1.14;letter-spacing:-.06em}
 .big2 :is(span,b){display:block;margin-left:-.045em}
 .big2 b{font-weight:800}
 
 /* 첫 화면: --n 사람이 한 줄로 서 있고, 고른 사람 뒤로 그 세계의 창이 바닥에서 올라온다. 창에 걸친 글은 흰색이 된다 */
-.stand{--n:6;--H:max(100*var(--sv),600px);--up:88px;--bar:108px;--foot:var(--bar);--h:calc(var(--H) - var(--up) - var(--foot));--W:calc(var(--h)*.527);--w1:calc((100% - var(--W))/(var(--n) - 1));--m:calc(12*var(--sv));--fs:min(6.5vw,11.6*var(--sv));--go:.75s cubic-bezier(.3,.7,.1,1);
+.stand{--n:6;--H:max(100*var(--sv),600px);--up:88px;--bar:calc(108px*min(max(1,var(--tz,1)),1.6));--foot:var(--bar);--h:calc(var(--H) - var(--up) - var(--foot));--W:calc(var(--h)*.527);--w1:calc((100% - var(--W))/(var(--n) - 1));--m:calc(12*var(--sv));--fs:min(6.5vw,11.6*var(--sv));--go:.75s cubic-bezier(.3,.7,.1,1);
   position:relative;height:var(--H);overflow:hidden;background:#fff;color:#0a0a0a;touch-action:pan-y pinch-zoom}
 .stand::after{content:'';position:absolute;z-index:2;left:0;right:0;bottom:var(--bar);border-top:1px solid}
-.stand .big2{position:absolute;z-index:1;right:var(--pad);top:calc(var(--up) + 3*var(--sv))} /* 처음 열린 창에 글자가 잘리지 않게 창의 오른쪽 흰 자리에 둔다 */
+.hey{position:absolute;z-index:1;right:var(--pad);top:calc(var(--up) + 2.4*var(--sv))} /* 처음 열린 창에 글자가 잘리지 않게 창의 오른쪽 흰 자리에 둔다 */
+.kind{margin-bottom:.35em;font-size:clamp(17px,1.4vw,30px);font-weight:700;line-height:1.3;letter-spacing:-.03em;white-space:nowrap}
 .view{--L:calc(var(--i)*var(--w1));--R:calc(100% - var(--L) - var(--W));position:absolute;inset:0;z-index:2;display:none;color:#fff;clip-path:inset(var(--up) var(--R) var(--foot) var(--L))}
 .view.on,.view.off{display:block}
 .view.on{animation:win-up var(--go)}
@@ -57,17 +51,28 @@
 @media (max-width:1280px) and (orientation:landscape){.one:not(.on) .nm{font-size:13px}}
 @media (max-width:980px) and (orientation:landscape){.one:not(.on) .nm{display:none}}
 /* 눕힌 휴대폰: 고른 세계의 이름만 바닥선 아래에 남긴다 */
-@media (max-height:560px) and (orientation:landscape){.stand{--H:max(100*var(--sv),330px);--up:60px;--bar:46px}.one .tx,.one.on .tx{top:calc(100% - var(--bar) + 12px)}.one.on .tx{left:calc(var(--pad) - var(--i)*(100vw - var(--W))/(var(--n) - 1));width:max-content;margin:0;padding:0;text-align:left;white-space:nowrap}.one.on .ft{display:none}.stand .pause{bottom:-2px}}
+@media (max-height:560px) and (orientation:landscape){.stand{--H:max(100*var(--sv),330px);--up:60px;--bar:46px}.one .tx,.one.on .tx{top:calc(100% - var(--bar) + 12px)}.one.on .tx{left:calc(var(--pad) - var(--i)*(100vw - var(--W))/(var(--n) - 1));width:max-content;margin:0;padding:0;text-align:left;white-space:nowrap}.one.on .ft{display:none}.stand .pause{bottom:-2px}.hey{top:calc(var(--up) + 1.6*var(--sv))}.kind{margin-bottom:0;font-size:15px}}
 
 /* 세계 하나가 한 화면. 다음 세계가 앞 세계를 덮으며 올라온다 */
-.full{--fs:min(6vw,11*var(--sv));--you:min(20vw,36*var(--sv),320px);position:sticky;top:calc(var(--nav) - 1px);height:calc(max(100*var(--sv),600px) - var(--nav) + 1px);overflow:hidden;background:#0a0a0a;color:#fff}
+.full{--fs:min(5.2vw,9.4*var(--sv));--you:min(16vw,30*var(--sv),270px);position:sticky;top:calc(var(--nav) - 1px);height:calc(max(100*var(--sv),600px) - var(--nav) + 1px);overflow:hidden;background:#0a0a0a;color:#fff}
 .full .m{position:absolute;inset:0}
 .full.gone .m>*{display:none}
-.full::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(6,9,15,.55),transparent 22%),linear-gradient(to top,rgba(6,9,15,.86),rgba(6,9,15,.6) 30%,transparent 66%)}
+@media (min-width:1101px),(min-width:561px) and (orientation:landscape){.full .m{background:var(--s) 50%/cover}
+  /* 춤추는 사람들은 방의 왼쪽까지 서 있다. 글을 좁은 기둥으로 세우고 방을 오른쪽으로 조금 밀어, 맨 왼쪽 사람의 헤드셋까지 다 보이게 한다 */
+  #stage+.full .feel{max-width:15.5em}:lang(en) #stage+.full .feel{max-width:17.5em}
+  #stage+.full .m{background-position:20% 50%}#stage+.full .m :is(img,video){object-position:20% 50%}
+  #climb+.full .m{background-position:30% 50%}#climb+.full .m :is(img,video){object-position:30% 50%}} /* 친구가 벌린 손이 글 끝에 닿지 않게 */
+/* 여섯 장면 모두 방의 왼쪽 위가 빈 벽이다. 글은 그 벽에 서고, 솟은 도시와 고양이와 사람은 가리지 않는다 */
+.full::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(98% 96% at 0 0,rgba(6,9,15,.82),rgba(6,9,15,.6) 44%,transparent 86%),linear-gradient(rgba(6,9,15,.5),transparent 16%)}
 .full .hd{position:relative;z-index:2}
-.full .txt{position:absolute;z-index:2;left:var(--pad);right:calc(var(--you) + 36px);bottom:38px}
+.full .txt{position:absolute;z-index:2;left:var(--pad);right:var(--pad);top:calc(58px + 1.5*var(--sv))}
 .full .big2{text-wrap:balance}
-.full .fact{margin-top:14px;max-width:42em;font-weight:500;text-wrap:balance}
+/* 눈, 귀, 손, 몸에 닿는 것을 한 줄에 나란히 적는다 */
+.feel{display:grid;gap:7px;margin-top:calc(8px + 1.6*var(--sv));max-width:34em;font-size:clamp(16px,1vw,24px);font-weight:500}
+.feel div{display:grid;grid-template-columns:auto 1fr;gap:0 13px}
+.feel dt{font-weight:800}
+.feel dd{text-wrap:balance}
+:lang(en) .feel dt{min-width:2.9em} /* 말의 시작을 한 줄로 맞춘다. 한글은 모두 한 글자다 */
 /* 화상 통화의 내 화면처럼, 모서리에서 내가 같은 몸짓을 한다 */
 .you{position:absolute;z-index:2;right:0;bottom:0;display:flex;flex-direction:column;width:var(--you);height:calc(var(--you)*1.14);padding:18px 22px 14px;background:#0a0a0a;color:#fff}
 .you .man{flex:1;min-height:0;width:100%}
@@ -86,22 +91,24 @@
 .two .man{position:absolute;z-index:2;left:50%;bottom:26px;transform:translateX(-50%)}
 .two .sea .man{height:26%;aspect-ratio:220/213}
 .two .hands .man{height:56%;aspect-ratio:400/213}
+.note{padding:16px var(--pad);font-size:14px;color:#a6a6a6}
 
 main+.end{grid-template-rows:1fr;min-height:max(52vh,400px);min-height:max(52svh,400px)}
 
 :lang(en) .big2{letter-spacing:-.045em;word-spacing:.05em}
-:lang(en) .stand{--fs:min(6.2vw,11.6*var(--sv));--bar:134px} /* 이름이 두 줄이어도 상태 글이 멈춤 단추에 닿지 않는다 */
-:lang(en) .full{--fs:min(4.9vw,10*var(--sv))}
+:lang(en) .stand{--fs:min(6.2vw,11.6*var(--sv));--bar:calc(134px*min(max(1,var(--tz,1)),1.6))} /* 이름이 두 줄이어도 상태 글이 멈춤 단추에 닿지 않는다 */
+:lang(en) .full{--fs:min(4.5vw,8.8*var(--sv))}
 :lang(en) .why>.big2{--fs:min(5vw,10*var(--sv))}
 :lang(en) .two>div{--fs:min(3.3vw,6.6*var(--sv))}
 :lang(en) .one .tx{letter-spacing:-.01em}
 @media (max-height:640px){.full{position:relative;top:0}}
-@media (max-height:560px) and (orientation:landscape){:lang(en) .stand{--bar:46px}.full{height:calc(max(100*var(--sv),330px) - var(--nav) + 1px)}.full .txt{bottom:22px}.full .fact{margin-top:8px;font-size:15px}.you{padding:12px 14px 8px}}
+@media (max-height:560px) and (orientation:landscape){:lang(en) .stand{--bar:46px}.full{height:calc(max(100*var(--sv),330px) - var(--nav) + 1px)}.full .txt{top:56px}.feel{gap:4px;margin-top:8px;max-width:20em;font-size:15px}.you{padding:12px 14px 8px}}
 
 /* 휴대폰과 세로로 세운 태블릿: 아래 줄의 작은 사람을 고르면 그 사람이 창으로 걸어 들어간다 */
 @media (max-width:560px),(max-width:1100px) and (orientation:portrait){
-  .stand{--H:max(100*var(--sv),540px);--up:68px;--bar:calc(116px*min(max(1,var(--tz,1)),1.6));--rows:max(11.5*var(--sv),66px);--foot:calc(var(--bar) + var(--rows));--W:100vw;--m:min(4.3*var(--sv),8.4vw);--fs:min(12.4vw,7*var(--sv))}
-  .stand .big2{left:var(--pad);right:auto;top:calc(var(--up) + 1.6*var(--sv))}
+  .stand{--H:max(100*var(--sv),540px);--up:68px;--bar:calc(clamp(94px,17*var(--sv),116px)*min(max(1,var(--tz,1)),1.6));--rows:max(11.5*var(--sv),66px);--foot:calc(var(--bar) + var(--rows));--W:100vw;--m:min(4.3*var(--sv),8.4vw);--fs:min(12.4vw,7*var(--sv))}
+  .hey{left:var(--pad);right:auto;top:calc(var(--up) + 1.6*var(--sv))}
+  .stand{--kh:calc(25px*min(max(1,var(--tz,1)),1.2))}.kind{height:var(--kh);margin:0;font-size:calc(min(15px,4.1vw)/max(1,var(--tz,1)/1.2))}
   .view.off{animation:none;z-index:1} /* 창이 화면을 다 채우므로 새 창이 앞 창을 덮으며 올라온다 */
   .row{inset:auto 0 var(--bar);height:var(--rows)}
   .one,.one.on{position:static;width:calc(100%/var(--n))}
@@ -115,15 +122,19 @@ main+.end{grid-template-rows:1fr;min-height:max(52vh,400px);min-height:max(52svh
   .stand .pause{right:8px;bottom:auto;top:calc(100% - var(--bar) + 6px)}
   .full{--fs:min(9.3vw,6.6*var(--sv)); /* 두 줄이 접히지 않는 가장 큰 크기 */
     --you:clamp(108px,30*var(--sv) - 102px,132px);display:flex;flex-direction:column;height:auto;min-height:calc(max(100*var(--sv),540px) - var(--nav) + 1px)}
-  /* 장면, 글, 띠가 위에서부터 차례로 쌓인다. 장면은 친구들의 얼굴(--f)이 글 위로, 머리(--a)가 이름 아래로 오도록 올라가고 자리가 남으면 발끝(--b)까지 보인다. 글씨를 크게 쓰셔서 자리가 모자라면 칸이 길어진다 */
-  .full .m{--h:max(189.75vw,100*var(--sv) - 160px);--y:min(0px,100% - var(--f)*var(--h),max(100% - var(--b)*var(--h),44px - var(--a)*var(--h)));flex:1 0 min(62vw,38*var(--sv));position:relative;inset:auto}
+  /* 장면, 글, 띠가 위에서부터 차례로 쌓인다. 장면은 볼 것의 맨 아래(--b)가 글 위로, 맨 위(--a)가 이름 아래로 오도록 올라간다. 글씨를 크게 쓰셔서 자리가 모자라면 칸이 길어진다 */
+  .full .m{--h:max(189.75vw,100%/var(--b));--y:min(0px,max(100% - var(--b)*var(--h),44px - var(--a)*var(--h)));flex:1 0 min(62vw,38*var(--sv));position:relative;inset:auto}
   .full .m :is(img,video){top:var(--y);bottom:auto;height:var(--h)}
+  .full .m::after{content:'';position:absolute;left:0;right:0;top:calc(var(--y) + var(--h) - 150px);height:151px;background:linear-gradient(transparent,#0a0a0a)}
   .full .hd{position:absolute;left:0;right:0;top:0}
+  /* 첫 창은 큰 글이 위에 있으므로, 장면마다 볼 것의 맨 위(--t)를 그 글 바로 아래에 맞춘다. 글은 작은 한 줄(--kh)과 큰 두 줄(--fs의 2.28배)이다 */
+  .view .m{--h:max(189.75vw,100%);--y:max(100% - var(--h),min(0px,14px + 1.6*var(--sv) + var(--kh) + 2.28*var(--fs) - var(--t)*var(--h)))}
+  .view .m :is(img,video){top:var(--y);bottom:auto;height:var(--h)}
   .full .txt{position:relative;inset:auto;margin:0 var(--pad) 18px}
   /* 읽히게 하는 그늘은 글이 지고 다닌다. 장면 속 친구들은 어두워지지 않는다 */
   .full .txt::before{content:'';position:absolute;z-index:-1;inset:-80px calc(-1*var(--pad)) -19px;background:linear-gradient(transparent,rgba(6,9,15,.72) 92px,#0a0a0a 250px)}
   .full::before{background:linear-gradient(rgba(6,9,15,.55),transparent 20%)}
-  .full .fact{margin-top:10px}
+  .feel{gap:5px;margin-top:14px;max-width:none}
   .big .full{position:relative;top:0}.big .full .m{flex-basis:62vw}
   /* 모서리 칸은 아래에 한 줄로 눕고 나는 오른쪽에 선다 */
   .you{position:relative;width:auto;height:auto;min-height:var(--you);padding:6px 10px 14px var(--pad);align-items:flex-end;justify-content:flex-end}
@@ -135,7 +146,7 @@ main+.end{grid-template-rows:1fr;min-height:max(52vh,400px);min-height:max(52svh
   .two .hands{height:auto}
   .two .hands .man{position:relative;left:auto;bottom:auto;transform:none;height:auto;width:min(92%,70*var(--sv));margin:44px auto 0}
   main+.end{min-height:0}
-  :lang(en) .stand{--fs:min(11.4vw,7*var(--sv));--bar:calc(116px*min(max(1,var(--tz,1)),1.6))}
+  :lang(en) .stand{--fs:min(11.4vw,7*var(--sv));--bar:calc(clamp(94px,17*var(--sv),116px)*min(max(1,var(--tz,1)),1.6))}
   :lang(en) .full{--fs:min(8.2vw,6*var(--sv))}
   :lang(en) .why>.big2{--fs:min(9.4vw,74px)}
   :lang(en) .two>div{--fs:min(7.8vw,60px)}

@@ -33,12 +33,12 @@
       setTimeout(() => { if (lit === a) old.classList.remove('was'); }, 950);
     };
     const next = (wait) => {
-      const stay = wait || (at < 0 ? 5200 : 7600), live = () => seen && !hold && !stopped() && !document.hidden; // 다른 탭을 보시는 동안에는 넘기지도 받지도 않는다
+      const stay = wait || 9000, live = () => seen && !hold && !stopped() && !document.hidden; // 다른 탭을 보시는 동안에는 넘기지도 받지도 않는다
       clearTimeout(timer); clearTimeout(early);
       timer = setTimeout(() => { if (live()) show((at + 1) % list.length); next(); }, stay);
       early = setTimeout(() => { if (live()) ready(list[(at + 1) % list.length]); }, stay - 3000);
     };
-    const pick = (i) => { show(i, true); next(9000); };
+    const pick = (i) => { show(i, true); next(); };
     // 이름과 설명이 차지한 높이를 적어 두면 휴대폰의 장면이 그만큼 올라간다. 언어와 글자 크기에 따라 달라진다
     const caps = list.map((a) => a.querySelector('.cap'));
     const room = new ResizeObserver(() => { const tall = caps.map((c) => c.offsetHeight); list.forEach((a, i) => a.style.setProperty('--cap', `${tall[i]}px`)); box.style.setProperty('--caps', `${Math.max(...tall)}px`); });

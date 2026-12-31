@@ -9,13 +9,15 @@
 .worlds .hd a,.worlds .hd button{pointer-events:auto}
 .worlds .hd .pause{margin-right:-15px}
 /* 위와 아래의 글이 어느 장면에서도 읽히게 한다 */
-.worlds .veil{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(rgba(6,9,15,.66),rgba(6,9,15,.5) 30%,transparent 58%),linear-gradient(to top,rgba(6,9,15,.7) var(--strip),transparent 44%)}
+.worlds .veil{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(118% 88% at 0 0,rgba(6,9,15,.8),rgba(6,9,15,.6) 40%,transparent 82%),linear-gradient(rgba(6,9,15,.46),transparent 15%),linear-gradient(to top,rgba(6,9,15,.62) var(--strip),transparent calc(var(--strip) + 90px))}
 
 /* 세계 */
 .world .m{position:absolute;inset:0;z-index:1;display:none;transform-origin:0 0}
 .world.lit .m,.world.was .m{display:block}
 .world.lit .m{z-index:2}
 .world .m img,.world .m video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 넓은 화면에서는 장면이 작은 창 줄 위에서 끝난다. 바닥에 솟은 도시와 춤추는 발이 창 뒤로 숨지 않는다. 큰 그림이 오기 전에는 같은 자리에 작은 그림이 깔린다 */
+@media (min-width:1101px),(min-width:561px) and (orientation:landscape){.world .m :is(img,video){height:calc(100% - var(--strip));object-position:50% var(--v)}.world .m img{background:var(--s) 50% var(--v)/cover}}
 .world.lit:not(.first) .m{animation:world-in .9s linear both}
 .world.lit.grow .m{animation:world-grow .85s cubic-bezier(.3,.7,.1,1) both}
 @keyframes world-in{from{opacity:0}}
@@ -61,10 +63,12 @@
   .world .c{left:calc(var(--c)*100%/3);bottom:calc((1 - var(--r))*var(--t));width:calc(100%/3);height:var(--t)}
   .world:nth-child(3n+1) .c b{padding-left:var(--pad)}
   .world.lit.grow .m{animation-name:world-open}
-  .worlds .veil{background:linear-gradient(rgba(6,9,15,.66),rgba(6,9,15,.42) 15%,transparent 32%),linear-gradient(to top,rgba(6,9,15,.9) var(--strip),rgba(6,9,15,.66) calc(var(--strip) + var(--caps,180px)),transparent calc(var(--strip) + var(--caps,180px) + 110px))} /* 그늘은 가장 긴 이름과 설명까지만 덮는다 */
+  .worlds .veil{background:linear-gradient(rgba(6,9,15,.66),rgba(6,9,15,.42) 15%,transparent 32%),linear-gradient(to top,rgba(6,9,15,.9) var(--strip),rgba(6,9,15,.66) calc(var(--strip) + var(--caps,180px)),transparent calc(var(--strip) + var(--caps,180px) + 64px))} /* 그늘은 가장 긴 이름과 설명까지만 덮는다 */
   .worlds .say,.world .cap{top:auto;bottom:calc(var(--strip) + 18px)}
-  /* 장면은 작은 창들 위에 선다. 이름과 설명이 차지한 높이(--cap)만큼 비켜서, 친구들의 얼굴(--f)이 이름 위로, 머리(--a)가 위쪽 소개 아래로 오도록 올라가고 자리가 남으면 발끝(--b)까지 보인다 */
-  .world .m :is(img,video){--say:calc(18px + var(--cap,160px));--line:calc(100% - var(--strip) - var(--say));--h:max(189.75vw,100% - var(--strip),var(--say)/(1 - var(--f)),min(var(--say)/(1 - var(--b)),(100% - var(--strip))/(1 - var(--a))));top:min(0px,var(--line) - var(--f)*var(--h),max(var(--line) - var(--b)*var(--h),var(--hd,104px)*max(1,var(--tz,1)) - var(--a)*var(--h)));bottom:auto;height:var(--h)}
+  /* 볼 것의 맨 아래(--b)가 이름 바로 위에 오게 장면을 올리고, 맨 위(--a)는 소개 글 아래에 남긴다. 사진이 끝나는 자리부터는 어둠으로 이어져 글과 작은 창이 선다 */
+  .world .m{--line:calc(100% - var(--strip) - 18px - var(--cap,160px));--h:max(189.75vw,var(--line)/var(--b));--y:min(0px,max(var(--line) - var(--b)*var(--h),var(--hd,104px)*max(1,var(--tz,1)) - var(--a)*var(--h)))}
+  .world .m :is(img,video){top:var(--y);bottom:auto;height:var(--h)}
+  .world .m::after{content:'';position:absolute;left:0;right:0;top:calc(var(--y) + var(--h) - 150px);height:151px;background:linear-gradient(transparent,#0a0a0a)}
   .worlds .say{font-size:calc(var(--fs)*.74/var(--tz,1));text-wrap:balance}
   :lang(en) .worlds{--more:350px;--fs:min(10.8vw,8.4*var(--sv));--t:max(9.6*var(--sv),92px)}
   .world .cap h3{white-space:normal;text-wrap:balance}
