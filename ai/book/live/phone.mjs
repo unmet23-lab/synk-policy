@@ -10,7 +10,16 @@ export function phone({ scene, live, stage }) {
   let fixed = 0, wipe = null, frames = []
   function show(v) {
     screen.style.setProperty('--v', v); screen.style.setProperty('--edge', v > .01 && v < .99 ? 1 : 0); screen.toggleAttribute('data-now', v >= .5)
-    wipe?.style.setProperty('--v', v); frames.forEach((f, i) => { f.tabIndex = i === +(v >= .5) ? 0 : -1 })
+    screen.toggleAttribute('data-mixed', v > 0 && v < 1)
+    wipe?.style.setProperty('--v', v)
+    // 가려진 주문 버튼은 Tab뿐 아니라 이름으로도 찾거나 누르지 않게 한다. 창을 떼지 않아 양쪽 수량은 남는다
+    frames.forEach((f, i) => {
+      const active = i === +(v >= .5)
+      f.tabIndex = active ? 0 : -1
+      f.inert = !active
+      if (active) f.removeAttribute('aria-hidden')
+      else f.setAttribute('aria-hidden', 'true')
+    })
   }
   function move(v) {
     pull.node.classList.remove('call'); show(v)
@@ -18,7 +27,7 @@ export function phone({ scene, live, stage }) {
     ends[0].toggleAttribute('data-on', v < .5); ends[1].toggleAttribute('data-on', v >= .5)
     if (n > fixed) stage()?.pop(.35); fixed = n
   }
-  const pull = lever({ label: T.lever, flat: true, stay: true, say: v => (v < .5 ? T.from : T.to), onmove: move })
+  const pull = lever({ label: T.lever, flat: true, stay: true, say: v => (v === 0 ? T.from : v === 1 ? T.to : `${T.to} ${Math.round(v * 100)}%`), onmove: move })
   $('[data-lever]', sec).append(pull.node); move(0); pull.node.classList.add('call')
   // 두 화면은 이 장면이 가까워지면 심는다. 첫 화면이 뜨는 동안에는 돌지 않는다
   new IntersectionObserver((seen, io) => {

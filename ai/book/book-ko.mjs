@@ -5,7 +5,7 @@ import { stage as makeStage } from './live/stage.mjs?v=343cff7497'
 import { spread } from './live/spread.mjs?v=2da61d6d83'
 import { board } from './live/board.mjs?v=02546d9a5b'
 import { stand } from './live/stand.mjs?v=a27c6dc610'
-import { phone } from './live/phone.mjs?v=b83443a0c5'
+import { phone } from './live/phone.mjs?v=f6b8eede0c'
 import { alive } from './live/alive.mjs?v=418bcecaa6'
 
 document.documentElement.dataset.live = '1'

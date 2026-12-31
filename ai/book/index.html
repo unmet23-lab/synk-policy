@@ -404,11 +404,11 @@ html[data-plain] .issue .unfold[data-rest]{display:none}
 .screen iframe{position:absolute;left:0;top:0;border:0;width:calc(100%/var(--z,1));height:calc(100%/var(--z,1));transform:scale(var(--z,1));transform-origin:0 0;background:#fff}
 .wipe{--v:0;position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--v)*100%) 0 0)}
 .screen::after{content:'';position:absolute;top:0;bottom:0;left:calc(var(--v,0)*100%);width:2px;margin-left:-1px;background:#141414;opacity:var(--edge,0);pointer-events:none}
-.screen:not([data-now]) .wipe{pointer-events:none}
+.screen:not([data-mixed]):not([data-now]) .wipe,.screen:not([data-mixed])[data-now] .was{visibility:hidden}
 .flaws li{display:grid;padding:12px 0;border-top:1px solid var(--line-d);font-size:16.5px;line-height:1.5;letter-spacing:-.025em}
 .flaws .a{color:rgba(255,255,255,.8)}
 .flaws .b{margin-top:2px;font-weight:700;transition:opacity .4s,transform .45s var(--out)}
-html[data-live] .flaws li:not([data-on]) .b{opacity:0;transform:translateX(-10px);pointer-events:none}
+html[data-live] .flaws li:not([data-on]) .b{opacity:0;visibility:hidden;transition:opacity .4s,transform .45s var(--out),visibility 0s .4s;transform:translateX(-10px);pointer-events:none}
 .end{margin-top:18px;padding-top:18px;border-top:1px solid var(--line-d);font-size:17px;line-height:1.62;letter-spacing:-.02em}
 .t-now section{padding:26px 0 8px;border-top:1px solid var(--bk)}
 .t-now section+section{margin-top:26px}
@@ -575,7 +575,7 @@ dialog::backdrop{background:rgba(0,0,0,.82)}
   .s-made .photo{margin:0}
   .screen{left:calc(831*var(--s));top:calc(168*var(--s));width:calc(300*var(--s));height:calc(594*var(--s));border-radius:calc(20*var(--s))}
   html[data-live] .flaws span{grid-area:1/1;margin:0;transition:opacity .35s,transform .45s var(--out)}
-  html[data-live] .flaws [data-on] .a{opacity:0;transform:translateX(10px);pointer-events:none}
+  html[data-live] .flaws [data-on] .a{opacity:0;visibility:hidden;transition:opacity .35s,transform .45s var(--out),visibility 0s .35s;transform:translateX(10px);pointer-events:none}
   .w-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:end}
   .w-top p{margin:0 0 .4em}
   .dates{margin-top:52px;border-top:0;justify-content:space-between}
@@ -669,10 +669,10 @@ dialog::backdrop{background:rgba(0,0,0,.82)}
 <link rel="modulepreload" href="live/board.mjs?v=02546d9a5b">
 <link rel="modulepreload" href="live/mask.mjs?v=02c2bac1f5">
 <link rel="modulepreload" href="live/stand.mjs?v=a27c6dc610">
-<link rel="modulepreload" href="live/phone.mjs?v=b83443a0c5">
+<link rel="modulepreload" href="live/phone.mjs?v=f6b8eede0c">
 <link rel="modulepreload" href="live/hush.mjs?v=f4916f9b18">
 <link rel="modulepreload" href="live/alive.mjs?v=418bcecaa6">
-<script>function plain(){var d=document,h=d.documentElement;if(h.dataset.live)return;h.dataset.plain='1';function go(){d.querySelectorAll('[data-screen] noscript').forEach(function(n){n.parentNode.innerHTML=n.textContent})}d.readyState==='loading'?d.addEventListener('DOMContentLoaded',go):go()}addEventListener('load',plain)</script><script>document.addEventListener('synk-book-store',function(e){var d=document,b=d.body.dataset,s=e.detail.open?'own':'market',t;if(s===b.shop)return;b.shop=s;t=JSON.parse(d.getElementById('live').textContent).says[s];d.querySelectorAll('[data-say]').forEach(function(n){n.innerHTML=t[n.dataset.say]})})</script><script type="module" src="book-ko.mjs?v=2dcdd07ee9" onerror="plain()" onload="plain()"></script>
+<script>function plain(){var d=document,h=d.documentElement;if(h.dataset.live)return;h.dataset.plain='1';function go(){d.querySelectorAll('[data-screen] noscript').forEach(function(n){n.parentNode.innerHTML=n.textContent})}d.readyState==='loading'?d.addEventListener('DOMContentLoaded',go):go()}addEventListener('load',plain)</script><script>document.addEventListener('synk-book-store',function(e){var d=document,b=d.body.dataset,s=e.detail.open?'own':'market',t;if(s===b.shop)return;b.shop=s;t=JSON.parse(d.getElementById('live').textContent).says[s];d.querySelectorAll('[data-say]').forEach(function(n){n.innerHTML=t[n.dataset.say]})})</script><script type="module" src="book-ko.mjs?v=17791b93e4" onerror="plain()" onload="plain()"></script>
 </head>
 <body data-shop="own">
 <a class="skip" href="#main">본문으로 바로 가기</a>
