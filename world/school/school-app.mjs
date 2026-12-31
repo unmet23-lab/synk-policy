@@ -2,7 +2,7 @@
 // 움직임과 짜임은 승인 시안 2판 그대로다. 글 · 추천 · 기록은 host(HOST.md)와 순수 모듈에서 온다.
 // 인라인 스타일 속성을 쓰지 않는다(CSP) — 자리 값은 data-st에 두고 paint()가 CSSOM으로 옮긴다.
 import {SCHOOL_PEOPLE,PEOPLE_ORDER,MOMENT_NAMES,ASK_QUESTIONS,ASK_BASIS,STATUS_TEXT,selectSchoolSpeech,askSeoha,metPerson,createSaidStore,dayKey,deviceOffset,lay} from './school-people-lines.mjs';
-import {ROOMS,DREAMS,LANG_NAMES,PLATE,LIT_PIECES,litSrc,placesFor,roomOf,itemId,sayOf,stampOf,computeCampusLights,beenTo,roomOfRoute,itemOfRoute,firstMeet,personView,doesView} from './school-data.mjs';
+import {ROOMS,DREAMS,LANG_NAMES,PLATE,LIT_PIECES,litSrc,placesFor,roomOf,itemId,sayOf,stampOf,computeCampusLights,beenTo,roomOfRoute,itemOfRoute,personView,doesView} from './school-data.mjs';
 import {UI as T4,loadBank,mountTopik4,mountMock,cleanAnswers,bankSummary,createAided,keepDate,STATUSES} from './school-topik4.mjs';
 import {connectHost,safeState} from './school-host.mjs';
 import {K4,keep4Model,keep4CardHtml,mountKeep4,cannotDownload} from './keep4-view.mjs';
@@ -284,9 +284,8 @@ function setSay(line,swap){const box=$('.say',room);if(!box)return;const draw=()
 const itemLine=it=>lineOf(rVoice?it.say:it.name);
 function syncRoom(say){
  $$('.ri',room).forEach((b,i)=>{b.classList.toggle('on',i===rFocus);b.tabIndex=i===rFocus?0:-1;if(i===rFocus)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
- const it=cur.items[rFocus],fm=firstMeet(it,S.arrival),start=$('.start',room);
- start.setAttribute('aria-label',`${both(it.name)} — ${ui(fm?fm.action:TXT.start)}`);$('.start small',room).textContent=ui(fm?fm.action:TXT.start);
- const meet=$('.meet',room);meet.hidden=!fm||!engaged;if(fm)meet.textContent=ui(fm.text);
+ const it=cur.items[rFocus],start=$('.start',room);
+ start.setAttribute('aria-label',`${both(it.name)} — ${ui(TXT.start)}`);$('.start small',room).textContent=ui(TXT.start);
  if(say)setSay(itemLine(it),true);
 }
 function engageNow(){if(engaged)return;engaged=true;syncRoom(true);if(calm){engage=1;roomF(camF);return;}const t0=performance.now(),from=engage,mine=cur;(function step(at){if(cur!==mine)return;const k=clamp((at-t0)/760,0,1);engage=lerp(from,1,k*k*(3-2*k));roomF(camF);if(k<1)rRaf=requestAnimationFrame(step);})(t0);}
@@ -304,7 +303,7 @@ function openRoom(id,{i=null,onBack,same=false}={}){
  room.setAttribute('aria-label',both(r.name));
  put(room,`<div class="view rview"><div class="rstage" data-st="width:${r.w}px;height:${r.h}px"><img src="${r.photo}" alt="${esc(ui(r.name))}">${r.items.map(it=>`<button class="hit" type="button" tabindex="-1" data-st="left:${it.x-it.r*.8}px;top:${it.y-it.r*.8}px;width:${it.r*1.6}px;height:${it.r*1.6}px" aria-label="${esc(both(it.name))}"></button>`).join('')}</div><div class="beam"></div></div>
   <div class="pane"><header class="r-top"><button class="r-back" type="button" aria-label="${esc(`${both(r.name)} — ${ui(TXT.leave)}`)}">${CHEV}<b lang="ko">${esc(r.name.ko)}</b>${small(r.name)}</button></header>
-  <div class="r-foot"><div class="say" aria-live="polite">${voice?`<img src="${personView(who,S.dream).face}" alt="">`:''}<div>${voice?`<span class="nm" lang="ko">${esc(nameOf(who).ko)}</span>`:''}<div class="say-t">${lineHtml(first)}</div><p class="meet" hidden></p></div><button class="start" type="button"><i>${ARROW}</i><small></small></button></div>
+  <div class="r-foot"><div class="say" aria-live="polite">${voice?`<img src="${personView(who,S.dream).face}" alt="">`:''}<div>${voice?`<span class="nm" lang="ko">${esc(nameOf(who).ko)}</span>`:''}<div class="say-t">${lineHtml(first)}</div></div><button class="start" type="button"><i>${ARROW}</i><small></small></button></div>
   <div class="rail" id="rrail" role="group" aria-label="${esc(both(r.name))}">${r.items.map((it,k)=>riHtml(it.name,tr(it.name),{now:k===todayItem,dot:true,stamp:stampOf(it)})).join('')}</div></div></div>`);
  room.style.setProperty('--pc',SCHOOL_PEOPLE[who].color);room.classList.add('on');
  rRail?.destroy();rRail=Rail($('#rrail'),{onF:roomF,onPick:i=>startItem(i),onTouch:()=>engageNow()});
