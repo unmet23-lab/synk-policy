@@ -3,7 +3,7 @@
    이어받기 코드, 메일 주소 같은 개인 식별 값은 싣지 않는다.
    한국어와 영문 화면이 함께 쓰는 정본이다. 언어마다 다른 글, 주소, 흐름 값은 data.mjs에만 두고,
    고친 뒤 node experiences/boss-diagnosis/sync-en.mjs로 영문 폴더에 옮긴다. */
-import { COPY, PATHS, QUESTIONS, CARD, DOC } from './data.mjs?v=59db9abcd81b';
+import { COPY, PATHS, QUESTIONS, CARD, DOC } from './data.mjs?v=b70f3af86db8';
 
 export const CARD_FILE_NAME = CARD.fileName;
 export const CARD_LABEL = CARD.label;

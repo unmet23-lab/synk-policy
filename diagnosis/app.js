@@ -3,15 +3,15 @@
    고친 뒤 node experiences/boss-diagnosis/sync-en.mjs로 영문 폴더에 옮긴다. */
 import {
   COPY, QUESTIONS, PATHS, STORE_KEY, HANDOFF_SESSION_KEY, AI_HANDOFF_STORE_KEY, SOLIO_HANDOFF_STORE_KEY, FLOW,
-} from './data.mjs?v=116aee73fc9f';
+} from './data.mjs?v=24b03bb1c8ed';
 import {
   cleanPick, isComplete, recommendLadder, buildDeliverable, buildHandoffPayload, makeStore, freshState, firstOpenStep,
   idempotencyKeyOf, nextUrlOf, newNonce, withdrawnState, addOrphan, dropOrphan, expiresAtOf, deliverableMailHref,
-} from './core.mjs?v=782d704d98f3';
+} from './core.mjs?v=e504033c2726';
 import {
   requestHandoff, withdrawHandoff, handoffRequestBody, writeSessionRecord, markRevoked, HANDOFF_ENDPOINT, HANDOFF_WITHDRAW_URL,
-} from './handoff-client.mjs?v=f3b35e503ebc';
-import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=82e0d26e8a83';
+} from './handoff-client.mjs?v=61ab21e0a82a';
+import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=7d3515137965';
 
 const app = document.getElementById('app');
 

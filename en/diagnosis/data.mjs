@@ -124,7 +124,7 @@ export const QUESTIONS = [
     key: 'mode', no: 'Q3', title: 'Which working style fits you best right now?', short: 'Working style',
     list: [
       { id: 'learn', for: { goal: ['work', 'quality'], gap: ['align', 'work', 'quality', 'verify'] }, label: 'Learn Directly and Build Internal Skill', sub: 'Hands-on Academy workshops and team training' },
-      { id: 'diy', for: { goal: ['auto', 'mvp'], gap: ['auto', 'infra'], chore: ['reply', 'papers', 'meeting', 'mail', 'data', 'routine'] }, label: 'Run Faster Yourself with AI Tools', sub: 'SYNK SHIFT SOLIO and Practical AI Manual' },
+      { id: 'diy', for: { goal: ['auto', 'mvp'], gap: ['auto', 'infra'], chore: ['reply', 'papers', 'meeting', 'mail', 'data', 'routine'] }, label: 'Run Faster Yourself with AI Tools', sub: 'SYNK SHIFT SOLIO and an AI book rechecked weekly' },
       { id: 'delegate', for: { goal: ['video'], gap: ['video'], chore: ['ad'] }, label: 'Delegate to a Production Team', sub: 'SYNK Marketing and PULSE ad production' },
       { id: 'recommend', label: 'Recommend Based on My Current Situation', sub: 'Automatic priority pick by cost and speed' },
     ],
@@ -156,7 +156,7 @@ export const PATHS = {
     title: 'Cut your daily repetitive work yourself with SOLIO',
     desc: 'In the SOLIO PC app, draft replies to customer inquiries, make quotes, and record orders and payments received in one place.',
     cta: { label: 'Explore SYNK SHIFT', href: '/en/shift/' },
-    sub: { label: 'Practical AI Book', href: '/ai/book/en/' },
+    sub: { label: 'AI book, rechecked weekly', href: '/ai/book/en/' },
     short: 'Build Yourself (SYNK SHIFT)',
     target: 'shift', purpose: 'solio-setup', nextStep: 'solio-setup',
     nextLabel: 'Install the SOLIO preview and make your first connection',

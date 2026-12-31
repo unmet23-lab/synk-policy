@@ -63,7 +63,7 @@
   - 모티프 안내 https://synk.im/founder/#motif , https://synk.im/shift/#labs
 - **03 ACADEMY** 1인 사업자와 창업자 대상 AI 실무 교육, 기업 출강과 도서를 맡습니다.
   - SYNK 강사가 기업, 공공기관, 가게로 찾아가 AI로 실제 업무를 하는 법을 가르칩니다. 개발을 몰라도 수업 시간에 보고서나 웹 도구 등 자기 업무 한 건을 직접 해 봅니다.
-  - 기업과 공공기관, 소상공인이 고를 수 있는 4가지 과정(단일 특별강의 90분에서 2시간, 실무 집중 워크숍 4시간, 하루 마스터 7시간, 기관 맞춤 및 4주 과정)과 6개 수업 주제를 2027년 2월부터 운영합니다. 전자책 『살아있는 책, AI로 혼자 일하는 법』(https://synk.im/ai/book/)과 종이 한 장으로 하루 일을 돕는 가게의 하루(https://synk.im/shift/ai-one-task/)도 제공합니다.
+  - 기업과 공공기관, 소상공인이 고를 수 있는 4가지 과정(단일 특별강의 90분에서 2시간, 실무 집중 워크숍 4시간, 하루 마스터 7시간, 기관 맞춤 및 4주 과정)과 6개 수업 주제를 2027년 2월부터 운영합니다. 낡은 AI 활용법을 매주 최신으로 고치는 책 『살아있는 책, AI로 혼자 일하는 법』(https://synk.im/ai/book/)과 종이 한 장으로 하루 일을 돕는 가게의 하루(https://synk.im/shift/ai-one-task/)도 제공합니다.
   - 아카데미 안내 https://synk.im/ai/ , English https://synk.im/en/ai/
   - 독자 전용 매주 업데이트 웹북 https://synk.im/ai/manual/
 - SYNK SHIFT 안내: https://synk.im/shift/ , English: https://synk.im/en/shift/
@@ -104,8 +104,8 @@ Windows 64비트와 Mac(Apple Silicon, Intel, macOS 13 이상)용 Preview 0.6.63
 
 ## 출판 도서
 
-- 양유호 저자의 『살아있는 책, AI로 혼자 일하는 법』은 코딩을 몰라도 상세페이지, 문의 답장, 회의록 같은 글과 문서를 AI에게 맡기고 고치는 법을 배우는 SYNK의 웹 책입니다. 84쪽 PDF와 내 말투, 기준을 적어 두는 파일 11개짜리 작업 폴더를 함께 받습니다.
-한국어판은 공식 홈페이지(https://synk.im/ai/book/)에서 구성을 확인하고 현재 크몽에서 구매할 수 있습니다. 영어판은 외부 판매처(아마존 킨들, Gumroad, Whop)에서 판매 중이며, 판매 조건은 각 판매처에서 확인해 주세요.
+- 양유호 저자의 『살아있는 책, AI로 혼자 일하는 법』은 코딩을 몰라도 상세페이지, 문의 답장, 회의록 같은 글과 문서를 AI에게 맡기고 고치는 법을 배우는 SYNK의 웹 책입니다. 입금이 확인되어 책이 열린 날부터 1년 동안 SYNK가 매주 모든 내용을 AI 회사들의 공식 안내와 견주어 낡은 방법을 지금 방법으로 업데이트합니다. 84쪽 PDF와 내 말투, 기준을 적어 두는 파일 11개짜리 작업 폴더를 함께 받습니다.
+한국어판은 공식 홈페이지(https://synk.im/ai/book/)에서 구성을 고르고 계좌 이체로 구매할 수 있습니다. 영어판은 외부 판매처(아마존 킨들, Gumroad, Whop)에서 판매 중이며, 판매 조건은 각 판매처에서 확인해 주세요.
 가격은 따로 적지 않으므로 안내 직전에 상품 정보 https://synk.im/products/ai-manual.json 과 스토어 최신 정보 https://workspace.synk.im/api/store/books 의 금액, 통화, 기간, 상태를 대조해 일치할 때만 사용해 주세요.
   - 한국어: https://synk.im/ai/book/
   - English: https://synk.im/ai/book/en/
@@ -153,7 +153,7 @@ SYNK operates two divisions under one company. SYNK Entertainment runs STUDIOS, 
 - **SYNK SHIFT** (https://synk.im/en/shift/)
   - **PRODUCTS** (https://synk.im/shift/solio/ , https://synk.im/shift/solio/#platform , https://synk.im/solio/community/) Develops and operates SOLIO, a desktop app for solo business owners. Enter a business plan or store details, and six AI teammates prepare quotes, email replies, marketing copy, bookkeeping, tax schedules, and grant documents while tracking security, unpaid invoices, and key deadlines. Owners review and edit each draft, and send messages or file taxes themselves. Available now as a free member preview (SYNK Platform Preview 0.6.63) on Windows 64-bit and macOS 13 or later; website and brand creation arrive with the official launch in February 2027. Quote management organizes inquiry terms, drafts prices and replies from past records, and tracks receivables and profit. Business plan review checks 7 startup grant criteria and outputs a new file with numbers matched to store data. Public grant matching filters recent notices by industry, lists required documents, and sets deadline alerts. From store details, SOLIO drafts promo posts, blog posts, card news copy, and a captioned scene outline for a 15-second video (https://synk.im/shift/shortform/). Add one store photo to also get three captioned cards and a silent 15-second draft; finished promo videos with sound and motion are planned for the February 2027 launch. Custom enterprise software is not offered as a standing service and is only reviewed when repeat demand and practical utility are verified.
   - **LABS** (https://synk.im/en/founder/#motif , https://synk.im/en/shift/#labs) Motif carries your tastes and choices across SYNK, from favorite food to the work you do. It picks up habits like how long you spend in a sitting and the tasks you do most, without you typing a thing. New apps open ready and get more convenient and satisfying with use. Motif now runs across more than 20 SYNK services. Your tastes, choices, and habits carry over only with Share across SYNK apps turned on, and you can reset or delete them anytime.
-  - **ACADEMY** (https://synk.im/en/ai/ , Korean https://synk.im/ai/) Instructors visit companies, public agencies, and solo owners in Korea to teach AI for real work. Even without coding, participants finish one work task in class, such as a report or a web tool. Starting February 2027, offers 6 topics in 4 formats: 90-min to 2-hour lecture, 4-hour workshop, 7-hour course, and custom or 4-week course. Also provides a Korean one-page workday tool (https://synk.im/shift/ai-one-task/) and SYNK Book No.01 "Practical AI & Vibe Coding Manual" (https://synk.im/ai/book/en/).
+  - **ACADEMY** (https://synk.im/en/ai/ , Korean https://synk.im/ai/) Instructors visit companies, public agencies, and solo owners in Korea to teach AI for real work. Even without coding, participants finish one work task in class, such as a report or a web tool. Starting February 2027, offers 6 topics in 4 formats: 90-min to 2-hour lecture, 4-hour workshop, 7-hour course, and custom or 4-week course. Also provides a Korean one-page workday tool (https://synk.im/shift/ai-one-task/) and SYNK Book No.01 "Practical AI & Vibe Coding Manual", a self-study AI book rechecked every week (https://synk.im/ai/book/en/).
 - **Practical Guides (English)** (https://synk.im/en/guides/):
   - Virtual AI Model Ad Pricing and Production Steps: https://synk.im/en/guides/ai-video-ad-cost/
   - Corporate AI Training Courses and Instructor Guide: https://synk.im/en/guides/company-ai-training/

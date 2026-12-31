@@ -3,7 +3,7 @@
    기본 서버 주소는 아래 상수 그대로 둔다(미리보기 서버가 이 글자를 로컬 주소로 바꿔 끼운다).
    한국어와 영문 화면이 함께 쓰는 정본이다. 언어마다 다른 글, 주소, 흐름 값은 data.mjs에만 두고,
    고친 뒤 node experiences/boss-diagnosis/sync-en.mjs로 영문 폴더에 옮긴다. */
-import { HANDOFF_SESSION_KEY, FLOW } from './data.mjs?v=59db9abcd81b';
+import { HANDOFF_SESSION_KEY, FLOW } from './data.mjs?v=b70f3af86db8';
 
 export const HANDOFF_ENDPOINT = 'https://workspace.synk.im/api/public/handoff';
 /** 철회 주소. 공개 사본 검사(허용API)가 이 글자 그대로의 const만 바깥 fetch 주소로 인정한다 */

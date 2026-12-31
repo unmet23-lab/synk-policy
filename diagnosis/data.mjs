@@ -121,7 +121,7 @@ export const QUESTIONS = [
     key: 'mode', no: 'Q3', title: '어떤 방식으로 진행하는 편이 맞습니까?', short: '선호 방식',
     list: [
       { id: 'learn', for: { goal: ['work', 'quality'], gap: ['align', 'work', 'quality', 'verify'] }, label: '직접 배워서 내부 역량으로 남기기', sub: '아카데미 실무 교육·출강 중심' },
-      { id: 'diy', for: { goal: ['auto', 'mvp'], gap: ['auto', 'infra'], chore: ['reply', 'papers', 'meeting', 'mail', 'data', 'routine'] }, label: 'AI 도구로 직접 빠르게 돌리기', sub: 'SHIFT 솔리오와 실전 AI 매뉴얼 중심' },
+      { id: 'diy', for: { goal: ['auto', 'mvp'], gap: ['auto', 'infra'], chore: ['reply', 'papers', 'meeting', 'mail', 'data', 'routine'] }, label: 'AI 도구로 직접 빠르게 돌리기', sub: 'SHIFT 솔리오와 매주 업데이트하는 살아있는 책 중심' },
       { id: 'delegate', for: { goal: ['video'], gap: ['video'], chore: ['ad'] }, label: '전문가 팀에 맡겨 완성품 받기', sub: '마케팅 광고·브랜딩 납품 중심' },
       { id: 'recommend', label: '현재 상황에 맞춰 추천받기', sub: '비용과 시간 기준으로 1순위 자동 판정' },
     ],
@@ -153,7 +153,7 @@ export const PATHS = {
     title: '솔리오로 매일 반복되는 일을 직접 줄입니다',
     desc: 'PC 앱 솔리오로 손님 문의에 보낼 답장 초안과 견적을 만들고, 주문과 받은 돈을 한곳에 적어 둡니다.',
     cta: { label: '솔리오 안내와 내려받기', href: '/shift/solio/' },
-    sub: { label: '실전 AI 매뉴얼 보기', href: '/ai/book/' },
+    sub: { label: '매주 업데이트되는 책 보기', href: '/ai/book/' },
     short: '직접 하기 (SYNK SHIFT)',
     target: 'shift', purpose: 'solio-setup', nextStep: 'solio-setup',
     nextLabel: '솔리오 미리보기 설치와 첫 연결',
