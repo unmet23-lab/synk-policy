@@ -124,6 +124,14 @@ tabs.forEach((b, i) => {
     if (k) { e.preventDefault(); pick(tabs[(i + k + tabs.length) % tabs.length], true); }
   });
 });
+window.__synkAi = {
+  selectCourse(tabId, courseId) {
+    const b = tabs.find(t => t.id === tabId);
+    if (b) pick(b);
+    const row = rows.find(r => r.dataset.id === courseId);
+    if (row && !row.parentNode.hidden) show(courseId);
+  },
+};
 rows.forEach((r) => r.addEventListener('click', () => {
   show(r.dataset.id);
   if (innerWidth <= 860) stage.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });

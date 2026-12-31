@@ -1,3 +1,71 @@
+// 문의한 과정만 배움의 목표로 남긴다. 보러 온 주소, 추천을 펼친 사실이나 메일 내용은 기록하지 않는다.
+(() => {
+  const menu = window.__synkAi, sec = document.getElementById('curriculum'), panel = document.getElementById('curPanel');
+  if (!sec || !panel || !menu || !menu.selectCourse || !window.SynkMe || !window.SynkMe.start) return;
+  const me = window.SynkMe.start('lecture');
+  if (!me || !['ready', 'seat', 'order', 'line', 'tell', 'meet', 'sharing'].every(k => typeof me[k] === 'function')) return;
+  const fit = {
+    talk: { goal: ['work'], gap: ['work', 'align'] },
+    report: { goal: ['quality'], gap: ['quality'], chore: ['papers', 'meeting', 'mail'] },
+    automation: { goal: ['auto'], gap: ['auto'], chore: ['routine', 'data'] },
+    maker: { goal: ['mvp'], gap: ['infra'] },
+    video: { goal: ['video'], gap: ['video'] },
+    promo: { chore: ['ad', 'reply', 'growth'] },
+  };
+  const tab = () => sec.querySelector('[role=tab][aria-selected=true]');
+  const course = () => sec.querySelector('.cur-row[aria-current=true]').dataset.id;
+  const banner = document.getElementById('diagBanner');
+  const explicit = () => (banner && !banner.hidden) || /[?&#](askLabel|askKind|handoff)=/.test(location.search + location.hash);
+  let touched = false, hint = null, pickedTab = false;
+  const clear = () => { if (hint) hint.remove(); hint = null; };
+  const reset = () => { clear(); if (!touched && (!banner || banner.hidden)) menu.selectCourse('cur-tab-all', 'talk'); };
+  const keep = () => { touched = true; clear(); };
+  const choosing = e => e.target.closest('[role=tab], .cur-row, .long i, .cur-go');
+  // 화면을 밀거나 설명을 펴는 동안에는 추천과 되돌리기를 그대로 둔다.
+  sec.addEventListener('pointerdown', e => { if (!hint && choosing(e)) touched = true; });
+  sec.addEventListener('keydown', e => {
+    if (e.target.closest('[role=tab]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      pickedTab = true; keep();
+    }
+  });
+  sec.addEventListener('click', e => {
+    if (!choosing(e)) return;
+    keep();
+    if (e.target.closest('[role=tab]')) pickedTab = true;
+    if (!e.target.closest('.cur-go') || e.button || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const choice = fit[course()];
+    if (me.sharing() && choice) me.tell({ job: pickedTab && tab().dataset.aud || undefined, goal: choice.goal && choice.goal[0] }, false, true);
+  });
+  // 진단에서 따로 이어받은 과정이 나중에 도착해도 추천보다 먼저다.
+  if (banner) new MutationObserver(() => { if (!banner.hidden) keep(); }).observe(banner, { attributes: true, attributeFilter: ['hidden'] });
+  const check = () => {
+    if (me.meet() || !me.sharing()) {
+      if (hint) reset();
+      pickedTab = false;
+    }
+  };
+  for (const event of ['storage', 'pageshow']) addEventListener(event, check);
+  Promise.resolve(me.ready()).then(() => {
+    me.meet();
+    if (touched || explicit() || !me.sharing() || !tab() || !sec.querySelector('.cur-row[aria-current=true]')) return;
+    const audience = me.seat('듣는 분');
+    const target = audience && [...sec.querySelectorAll('[role=tab]')].find(b => b.dataset.aud === audience.value);
+    if (target) menu.selectCourse(target.id, '');
+    const options = [...sec.querySelectorAll('.cur-row')].filter(r => !r.parentNode.hidden).map(r => ({ id: r.dataset.id, for: fit[r.dataset.id] || {} }));
+    const order = me.order('먼저 보일 강의', options);
+    const best = order && order.used && order.items[0];
+    const changed = best && best.id !== course();
+    if (changed) menu.selectCourse(tab().id, best.id);
+    if (!target && !changed) return;
+    // 두 자리를 함께 맞춰도 교육 대상을 고른 까닭을 보여 준다. 되돌리면 둘 다 거둔다.
+    const reason = target && changed ? { ...audience, undo() { audience.undo(); order.undo(); } } : target ? audience : order;
+    const lang = document.documentElement.lang.startsWith('en') ? 'en' : 'ko';
+    hint = me.line(reason, { lang, done: reset });
+    if (hint) panel.before(hint);
+    else reset();
+  });
+})();
+
 // 출강 문의에 쓰는 주소만 복사한다. 복사가 막히거나 스크립트를 못 읽어도 주소를 직접 선택할 수 있다.
 (() => {
   const button = document.getElementById('copyBtn'), field = document.getElementById('mailAddress');
