@@ -29,10 +29,19 @@ export class Ensemble extends Act {
   formation=0
   canon=false
   retake=false
+  bows=0
   live=pose()
   get count(){return this.takes.filter(Boolean).length}
   get beat(){return Math.floor(this.t*2)}
   get timeLeft(){return Math.max(0,this.next-this.t)}
+  // The move on show. The next one starts a beat early, so there is time to catch it.
+  get shown(){return Math.min(PARTS-1,this.slot+Number(this.stage==='record'&&!this.retake&&this.timeLeft<.5))}
+  // What Bito has to say right now, by name.
+  get line(){
+    if(this.stage==='count')return this.retake?'retake':'count'
+    if(this.stage==='record')return 'move'+this.shown
+    return this.bows===1&&this.age<2.4?'done':''
+  }
   redo(slot){
     if(this.stage!=='show'||!this.takes[slot])return
     this.slot=slot;this.retake=true;this.pending=[]
@@ -41,7 +50,7 @@ export class Ensemble extends Act {
   }
   show(){
     if(!this.count)return
-    this.pending=[];this.retake=false;this.enter('show')
+    this.pending=[];this.retake=false;this.bows++;this.enter('show')
   }
   step(dt,c={}){
     const beat=this.beat

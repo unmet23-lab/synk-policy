@@ -1,6 +1,7 @@
 import {T,World,v3,mat,flat,group,sky,light,studio,shadow,glow,shape} from './common.mjs'
 import {dance} from '../logic/ensemble.mjs'
 import {clamp,mix,ease,approach} from '../logic/base.mjs'
+import {Teacher} from './teacher.mjs'
 
 const backdrop=`
 uniform float pulse;
@@ -78,6 +79,9 @@ export class Stage extends World {
       x:0,z:-5,s:0,y:0,base:shadow(this.scene,this.glowMap,0,.007,0,2.4,1.3),
       l:glow(this.scene,this.glowMap,0xff804d,v3(),.61),r:glow(this.scene,this.glowMap,0xffd2a6,v3(),.62)
     }))
+    // The stage still works if the teacher cannot make it.
+    const teacher=new Teacher()
+    this.teacher=await teacher.init(this.scene,this.glowMap).then(()=>teacher,()=>null)
   }
   piece(type,p,q,sx=1,sz=sx,sy=sx){
     const o=this.obj,b=this.bodies[type],i=b.n++
@@ -128,7 +132,7 @@ export class Stage extends World {
       this.piece('joint',foot.clone().add(v3(sign*.018,-.022,.063)),null,.057,.14,.049)
     }
   }
-  render(g,{t,dt,aspect,home,reduced}){
+  render(g,{t,dt,aspect,home,reduced,film}){
     const time=home?t*(reduced?.4:1):g.t
     this.frame(time,aspect)
     const portrait=aspect<.94,show=home||g.stage==='show'
@@ -150,6 +154,7 @@ export class Stage extends World {
     else this.camera.zoom=1
     this.camera.updateProjectionMatrix()
     this.sun.intensity=3.1+pulse*2.43
+    this.teacher?.render(g,{t:time,dt,home,portrait,film,dist,wide:Math.tan(Math.PI/8)*aspect})
     for(const b of Object.values(this.bodies))b.n=0
     for(let i=0;i<10;i++){
       const f=home?dance(time-.187*i,i):g.read(i),p=this.people[i]

@@ -15,7 +15,8 @@ export class Sound {
       .then(res=>res.ok?res.arrayBuffer():Promise.reject())
       .then(b=>this.ctx.decodeAudioData(b))
       .then(buffer=>{if(this.loads.get(file)===pending)this.buffers.set(file,buffer)})
-      .catch(()=>null)
+      // Whatever did not arrive is asked for again the next time it is needed.
+      .catch(()=>{if(this.loads.get(file)===pending)this.loads.delete(file)})
     this.loads.set(file,pending)
   }
   unlock(){
@@ -24,8 +25,8 @@ export class Sound {
       this.ctx=new AudioContext()
       this.master=this.ctx.createGain()
       this.master.gain.value=.74;this.master.connect(this.ctx.destination)
-      for(const file of files)this.load(file)
     }
+    for(const file of files)this.load(file)
     this.load(music[this.id])
     this.ctx.resume().catch(()=>{})
     return true
@@ -35,7 +36,9 @@ export class Sound {
     if(!this.enabled)this.silence()
     return this.enabled
   }
-  effect(id,volume=.45,rate=1,pan=0,loop=false,offset=0){
+  // While a friend speaks, the score steps back.
+  hush(seconds){this.quiet=(this.ctx?.currentTime||0)+seconds}
+  effect(id,volume=.45,rate=1,pan=0,loop=false,offset=0,length=0){
     if(!this.enabled||!this.buffers.has(id)||this.paused)return
     const ctx=this.ctx,node=ctx.createBufferSource(),gain=ctx.createGain()
     node.buffer=this.buffers.get(id);node.loop=loop;node.playbackRate.value=rate
@@ -46,8 +49,13 @@ export class Sound {
       out.pan.value=Math.max(-1,Math.min(1,pan));gain.connect(out);out.connect(this.master)
     }else gain.connect(this.master)
     node.onended=()=>{this.nodes.delete(node);node.disconnect();gain.disconnect()}
-    this.nodes.add(node);node.start(0,offset%node.buffer.duration)
-    return {node,gain,started:ctx.currentTime,offset}
+    this.nodes.add(node)
+    const from=offset%node.buffer.duration
+    if(length)node.start(0,from,length)
+    else node.start(0,from)
+    // A voice cut short leaves in a breath, not with a click.
+    const stop=()=>{gain.gain.setTargetAtTime(0,ctx.currentTime,.02);node.stop(ctx.currentTime+.1)}
+    return {node:length?{stop}:node,gain,started:ctx.currentTime,offset}
   }
   heartbeat(strength){
     if(!this.enabled||this.paused||!this.ctx)return
@@ -85,13 +93,14 @@ export class Sound {
   update(g,replay){
     if(!this.enabled||this.paused||!this.id)return
     const id=this.id,beat=id==='stage',tide=['ocean','river','harbor'].includes(id)
+    const back=this.quiet>this.ctx.currentTime?.6:1
     if(!beat&&music[id]){
       const track=music[id]
       const cursor=replay?0:id==='harbor'?(g.stage==='boat'?19:0)+g.age:g.t
       if(!this.musicNode)this.musicNode=this.effect(track,.36,1,0,true,cursor)
       const mix=id==='climb'?(g.endangered?.11:g.stage==='celebrate'?.27:.46):
         id==='harbor'?(g.sank?.09:g.stage==='boat'?.38:.51):g.stage==='flight'?.56:.36
-      this.musicNode?.gain.gain.setTargetAtTime(mix,this.ctx.currentTime,.12)
+      this.musicNode?.gain.gain.setTargetAtTime(mix*back,this.ctx.currentTime,.12)
     }
     if(!beat&&!tide)return
     if(!this.bed)this.bed=this.effect(beat?'beat':'tide',beat?.62:.38,beat?1:id==='ocean'?.84:1.18,0,true,g.t)
@@ -99,6 +108,7 @@ export class Sound {
     if(beat){
       const drift=g.t-(this.ctx.currentTime-this.bed.started+this.bed.offset)
       if(Math.abs(drift)>.085){this.bed.node.stop();this.bed=null}
+      else this.bed.gain.gain.setTargetAtTime(.62*back,this.ctx.currentTime,.1)
     }else{
       const target=id==='ocean'?.22+g.open*.26+g.wake*.16+(g.swell||0)*.25:id==='river'?.4+g.boost*.069:.28
       this.bed.gain.gain.setTargetAtTime(target,this.ctx.currentTime,.23)
@@ -124,7 +134,9 @@ export class Sound {
       case 'land':case 'jump':case 'dodge':return this.effect('spring',.47,type==='land'?.73:1.3)
       case 'stage':if(v==='win'||v==='sky')return this.effect('bell',.68,.84);break
       case 'fall':return this.effect('slosh',.72,1.17)
-      case 'rescue':case 'key':case 'gate':case 'star':return this.effect('bell',.46,type==='key'?1.36:1.11)
+      case 'crew':this.effect('spring',.7,.58);return this.effect('bell',.74,1.23)
+      case 'rescue':this.effect('spring',.5,1.24)
+      case 'key':case 'gate':case 'star':return this.effect('bell',.46,type==='key'?1.36:1.11)
     }
   }
 }

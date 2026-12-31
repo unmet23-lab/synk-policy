@@ -19,6 +19,7 @@ export class Climb extends Act {
   y=LOW_DOCK
   vx=0
   vy=0
+  hop=0
   floor='pier'
   right=0
   left=0
@@ -85,7 +86,26 @@ export class Climb extends Act {
   get window(){
     return this.ready&&this.t-this.lastLift[this.handSide<0?0:1]<.32
   }
-  say(text,time=.9){this.chat=text;this.talk=time}
+  // The arm is still up from last time. It has to come down before it can throw him.
+  get spent(){return this.ready&&!this.window&&(this.handSide<0?this.left:this.right)>.69}
+  // Standing where he needs the giant, he hops on the spot.
+  get eager(){return this.floor==='body'&&Math.abs(this.vx)<.5&&(this.waiting||this.ready)&&!this.slipping}
+  say(line,time=.9){this.chat=line;this.talk=time}
+  // The one thing Mongle has to say right now, by name. The bubble and his
+  // voice both follow it. What he needs from the giant always comes first.
+  get line(){
+    if(this.stage==='celebrate')return 'top'
+    if(this.stage==='win')return ''
+    if(this.endangered)return 'help'
+    if(this.slipping)return 'slip'
+    // The arm just went up. Whatever else he was saying, this is the moment.
+    if(this.window)return 'now'
+    if(this.talk>0)return this.chat
+    if(this.ready)return this.spent?'lower':this.handSide<0?'left':'right'
+    if(this.waiting&&this.bow<.8)return 'bow'
+    if(this.floor==='crown')return 'both'
+    return this.floor==='pier'&&!this.round&&this.x<0&&this.t<2.9?'start':''
+  }
   // Each hand is a stable, compliant platform. Lifting it briefly opens a shared jump window.
   arms(dt,c){
     this.bow=approach(this.bow,!this.round&&!this.key?clamp(Number(c.bow)||0):0,10,dt)
@@ -95,9 +115,14 @@ export class Climb extends Act {
       if((this[id]-before)/dt>1.15&&intent>.55)this.lastLift[i]=this.t
     }
   }
+  // Where he is in his little hops, kept with the run so a replay puts him down on the same beat.
+  patter(dt){
+    const run=this.floor?Math.min(1,Math.abs(this.vx)/3.4)*13:0,pace=this.eager?Math.max(run,8.4):run
+    this.hop=pace?(this.hop+pace*dt)%(Math.PI*2):approach(this.hop,this.hop>Math.PI?Math.PI*2:0,12,dt)
+  }
   launch(s){
     const toward=Math.abs(this.vx)>.62?sign(this.vx):this.round===1?-1:1
-    this.tossTime=this.t;this.latch=0;this.say(this.streak>1?'한 번 더!':'날아간다!',.83)
+    this.tossTime=this.t;this.latch=0;this.say('fly'+Math.min(this.streak,2),.83)
     this.vy=Math.sqrt(41*Math.max(4.96,9.72-this.y));this.vx=toward*5.7
     this.floor=null;this.boost=1;this.from=s;this.grace=0
     this.buffer=0
@@ -133,6 +158,7 @@ export class Climb extends Act {
     this.lastJump=!!c.jump
     // Slow the fall, never the player's hands. Filter them in real time.
     this.arms(dt/this.pace,c)
+    this.patter(dt)
     if(this.freeze>0){this.freeze-=dt;return}
     this.grip=Math.max(0,this.grip-dt)
     const s=sign(this.x),a=Math.abs(this.x)
@@ -149,7 +175,7 @@ export class Climb extends Act {
       // Keep the rider within reach while the pair calls the jump.
       // A held direction still walks off after the short grace period.
       if(this.ready&&a>5.25&&!this.latch){
-        this.latch=1;this.grip=Math.max(this.grip,1.16);this.say('팔 좀 들어봐!',1.2)
+        this.latch=1;this.grip=Math.max(this.grip,1.16);this.talk=0
       }
       if(this.latch){
         // Aiming after a stop must not outrun a camera-tracked lift.
@@ -189,12 +215,12 @@ export class Climb extends Act {
     if(!this.round&&!this.key&&this.y<7.2&&this.giggle<=0){
       if(!this.headStart&&this.x> -1.47&&oldX<=-1.47){
         if(this.bow<.83||this.floor!=='body'){this.x=-1.47;this.vx=0}
-        else{this.headStart=true;this.cue('bow');this.say('그대로!',.47)}
+        else{this.headStart=true;this.cue('bow');this.say('keep',.47)}
       }
       if(this.headStart&&this.x< -1.48)this.headStart=false
       if(this.headStart&&this.bow<.42){
         this.giggle=1;this.headStart=false;this.grace=0;this.floor=null
-        this.vy=10.6;this.vx=-6.55;this.wing=.66;this.cue('pop');this.say('아직이야!',.9)
+        this.vy=10.6;this.vx=-6.55;this.wing=.66;this.cue('pop');this.say('early',.9)
       }
     }
     // A falling rider has a short landing window on the friend's palm.
@@ -225,17 +251,17 @@ export class Climb extends Act {
       }
       if(this.round===1&&!this.key&&this.boost&&this.from===1&&nextA<=1.15&&this.y>6.4)this.collect()
       if(this.round===2&&!this.key&&this.boost&&this.from===-1&&nextA<=1.55&&this.y>7.2)this.collect()
-      if(this.round===2&&this.floor==='body'&&this.key){this.key=false;this.say('한 번 더!')}
+      if(this.round===2&&this.floor==='body'&&this.key){this.key=false;this.say('fly1')}
       // Two hands lift a safety sail. One rescue per crossing.
       if(this.y<.85&&this.y>FLOOR&&!this.saved&&this.left>.61&&this.right>.61){
         this.savedAt=this.t;this.catchX=this.x;this.catchY=this.y
         this.vy=15;this.vx=-s*5;this.wing=.48;this.saved=1;this.rescues++
-        this.cue('save');this.say('살았다!')
+        this.cue('save');this.say('saved')
       }
       if(this.y<FLOOR){
         if(this.round===2)this.key=false
         this.saved=0;this.savedAt=-10;this.steadiness=0;this.wobble=0
-        this.falls++;this.streak=0;this.headStart=false;this.latch=0;this.say('다시 해보자!');this.x=this.saveX;this.vx=0;this.wing=0
+        this.falls++;this.streak=0;this.headStart=false;this.latch=0;this.say('again',1.1);this.x=this.saveX;this.vx=0;this.wing=0
         this.land('pier',dock(this,sign(this.x)));this.freeze=.42;this.cue('fall')
       }
     }

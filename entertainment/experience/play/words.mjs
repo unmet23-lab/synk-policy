@@ -138,7 +138,6 @@ export function coaching(id,g,cam,touch){
 }
 
 export const ui={
-  people:'명',
   unsupported:'이 브라우저에서는 체험 화면을 열 수 없어요. 크롬이나 사파리 같은 최신 브라우저로 다시 열어 주세요.',
   reload:'다시 열기',
   contextLost:'입체 화면 연결이 끊겼어요. 다시 열어 주세요.',
@@ -273,12 +272,7 @@ export const hudText={
   key:'빛을 잡았어요',
   star:'성공!',
   crash:'충돌!',
-  rescue:Object.assign(who=>names[who]+' 탑승!',{toString:()=>'구조 성공'}),
-  saveMe:'잡아 줘!',
-  slipping:'앗, 흔들려!',
-  raiseLeft:'왼팔!',
-  raiseRight:'오른팔!',
-  duck:'고개 숙여!',
+  rescue:who=>names[who]+' 탑승!',
   crew:'여섯 친구를 모두 태웠어요!',
   dodge:'피했어요',
   left:'왼팔',

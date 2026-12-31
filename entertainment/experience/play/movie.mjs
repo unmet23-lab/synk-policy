@@ -88,7 +88,7 @@ export async function movie({renderer,world,game,duet,sound,reduced,portrait,sig
       const recorded=reel?.frames[i]
       const pose=recorded?.frame??take
       if(!recorded)take.t=BAR+i/FPS
-      world.render(pose,{t:pose.t,dt:i||recorded?1/FPS:2,aspect,home:false,reduced,replay:recorded?.clip})
+      world.render(pose,{t:pose.t,dt:i||recorded?1/FPS:2,aspect,home:false,reduced,replay:recorded?.clip,film:true})
       renderer.render(world.scene,world.camera)
       await video.add(i/FPS,1/FPS)
       if(performance.now()-last>36){

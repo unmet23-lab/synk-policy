@@ -1,5 +1,4 @@
-import {works,playNames,coaching,hudText} from './words.mjs'
-import * as copy from './words.mjs'
+import {works,playNames,coaching,hudText,says,names,ui} from './words.mjs'
 import {clamp} from './logic/base.mjs'
 import {FINISH} from './logic/river.mjs'
 import {showPanel} from './panel.mjs'
@@ -32,7 +31,7 @@ export function message(type,value,g){
   if(type==='star')flash(hudText.star,610)
   if(type==='stage'&&playNames[g.round]&&['relay','summit'].includes(value))flash(playNames[g.round],945)
   if(type==='crash')flash(hudText.crash,420)
-  if(type==='rescue')flash(typeof hudText.rescue==='string'?hudText.rescue:hudText.rescue(value),640)
+  if(type==='rescue')flash(hudText.rescue(value),640)
   if(type==='crew')flash(hudText.crew,1700)
   if(type==='dodge'&&g.hull)flash(hudText.dodge,344)
 }
@@ -41,6 +40,7 @@ export function controls(id,g,camera){
   write(el('meters'),'')
   const hud=el('stageHud')
   hud.replaceChildren();hud.removeAttribute('style');hud.className='';hud.hidden=false
+  el('say').hidden=true
   el('actions').replaceChildren();el('pads').replaceChildren()
   let keys=[]
   if(id==='stage'){
@@ -51,16 +51,42 @@ export function controls(id,g,camera){
     if(!camera)keys=[[hudText.left,'KeyA'],[hudText.bow,'KeyS'],[hudText.right,'KeyD']]
     keys.push(['←','ArrowLeft'],['→','ArrowRight'],[hudText.jump,'Space'])
   }else if(id==='harbor'){
-    if(g.stage==='boat')keys=[['←','ArrowLeft'],['→','ArrowRight'],[hudText.hurdle,'Space']]
-    else keys=[[hudText.wave,'KeyW']]
+    if(g.stage==='boat'){
+      // One bubble for the friend who calls, one for the friend who came aboard.
+      for(let i=0;i<2;i++){
+        const b=document.createElement('p')
+        b.className='bubble';b.hidden=true;hud.append(b)
+      }
+      keys=[['←','ArrowLeft'],['→','ArrowRight'],[hudText.hurdle,'Space']]
+    }else keys=[[hudText.wave,'KeyW']]
   }
   for(const [text,key] of keys){
     const b=button(text,()=>{},'pad')
     b.dataset.key=key;b.tabIndex=-1;el('pads').append(b)
   }
 }
+// A bubble never leaves the screen, and its tail stays on whoever speaks.
+function bubble(node,text,at,world){
+  if(!node)return
+  node.hidden=!text
+  if(!text)return
+  const p=world.project(at.x,at.y,at.z),x=(.5+p.x*.5)*innerWidth
+  if(node.textContent!==text||node.wide!==innerWidth){write(node,text);node.wide=innerWidth;node.half=node.offsetWidth/2}
+  const half=node.half,left=clamp(x,half+9,innerWidth-half-9)
+  node.style.left=left+'px'
+  node.style.top=clamp(50-p.y*50,16,76)+'%'
+  node.style.setProperty('--tail',clamp(x-left,16-half,half-16)+'px')
+}
 export function update(id,g,hasCamera,world){
-  const [text,note,ratio]=coaching(id,g,hasCamera,touch())
+  let [text,note,ratio]=coaching(id,g,hasCamera,touch())
+  if(id==='stage'){
+    // On a wide screen Bito says it himself. On a tall one his words stay at the
+    // foot, clear of the dance, until the show begins and the buttons go there.
+    const {line}=g,words=!line?'':line.startsWith('move')?says.stage.moves[line.slice(4)]:says.stage[line]
+    const at=innerWidth>innerHeight||g.stage==='show'?world.teacher?.talking:null
+    bubble(el('say'),at?words:'',at,world)
+    if(words&&g.stage!=='show')text=!at?words:g.stage==='record'?'':text
+  }
   const timer=el('timer')
   write(el('coach'),text);write(el('explain'),note)
   timer.hidden=!Number.isFinite(ratio)
@@ -79,17 +105,16 @@ export function update(id,g,hasCamera,world){
     for(let j=0;j<hud.children.length;j++)hud.children[j].className=j===g.slot?'now':g.takes[j]?'done':''
   }else if(id==='climb'){
     output=(g.round+1)+' / 3     '+playNames[g.round]
-    const label=g.endangered?hudText.saveMe:g.slipping?hudText.slipping:g.talk>0?g.chat:g.ready?g.window?hudText.now:g.handSide<0?hudText.raiseLeft:hudText.raiseRight:g.waiting&&g.bow<.8?hudText.duck:''
-    hud.hidden=!label||g.y>7.7
-    if(label){
-      const at=world.project(g.x,g.y+1.2,.3)
-      hud.style.left=clamp(50+at.x*50,18,82)+'%'
-      hud.style.top=clamp(50-at.y*50,16,76)+'%'
-      write(hud,label);hud.classList.toggle('go',g.endangered||g.window||!!g.boost)
-    }
+    bubble(hud,g.y>7.7?'':says.climb[g.line]||'',{x:g.x,y:g.y+(world.tall??1.2),z:.3},world)
+    hud.classList.toggle('go',g.endangered||g.window||!!g.boost)
   }else if(id==='harbor'){
     if(g.stage==='raid')output=hudText.base+g.buildings.size+hudText.attacks+g.tape.length+hudText.times+Math.max(0,Math.ceil(18-g.age))+hudText.seconds
-    else if(g.stage==='boat')output=hudText.lives+g.hull+hudText.saved+g.saved+'     '+g.impacts.length+' / '+g.tape.length
+    else if(g.stage==='boat'){
+      output=hudText.lives+g.hull+hudText.saved+g.met.length+'     '+g.impacts.length+' / '+g.tape.length
+      const {hail,guest}=world.crew,[kind,who]=g.line.split('-')
+      bubble(hud.children[0],hail&&kind==='call'?says.harbor.call[who]:'',hail,world)
+      bubble(hud.children[1],guest&&kind==='thanks'?says.harbor.thanks[who]:'',guest,world)
+    }
   }else if(id==='river'){
     output=Math.floor(g.z)+' m  /  '+FINISH+' m       '+g.chain+hudText.chainLives+g.energy
     const delta=world.project(g.x,g.y+.2,0)
@@ -110,7 +135,7 @@ export function update(id,g,hasCamera,world){
 export function faces(met,sheet){
   const row=document.createElement('div')
   row.className='faces'
-  Object.keys(copy.names).forEach((who,i)=>{
+  Object.keys(names).forEach((who,i)=>{
     const face=document.createElement('canvas')
     face.width=face.height=128
     face.getContext('2d').drawImage(sheet,0,1152+i*128,128,128,0,0,128,128)
@@ -118,7 +143,7 @@ export function faces(met,sheet){
     row.append(face)
   })
   row.setAttribute('role','img')
-  row.setAttribute('aria-label',met.map(who=>copy.names[who]).join(', ')||copy.ui.nobody)
+  row.setAttribute('aria-label',met.map(who=>names[who]).join(', ')||ui.nobody)
   return row
 }
 export function sheet(title,description,options,{tag='',extra=null,dismiss}={}){

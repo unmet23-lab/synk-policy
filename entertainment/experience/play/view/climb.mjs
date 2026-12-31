@@ -1,6 +1,7 @@
 import {T,rigid,World,v3,shape,box,cylinder,sphere,group,studio,sky,mat,flat,batch,glow,shadow,line,light,align,Spray} from './common.mjs'
 import {random,mix,approach,clamp,ease} from '../logic/base.mjs'
 import {heightAt,dock,SHOULDER,PALM,REACH} from '../logic/climb.mjs'
+import {Mongle,sheet} from './friends.mjs'
 
 const clouds=`
 uniform float uDusk;
@@ -86,38 +87,6 @@ function rescueSilk(scene){
     }
     positions.needsUpdate=true
   }
-}
-
-function performer(parent,world,rng){
-  const body=group(parent)
-  const geo=new T.SphereGeometry(1,60,44)
-  const a=geo.attributes.position
-  for(let i=0;i<a.count;i++){
-    const x=a.getX(i),s=a.getY(i),z=a.getZ(i),angle=Math.atan2(z,x)
-    const r=s<0?(.34-.06*s+.015*Math.sin(angle*9))/Math.max(.09,Math.hypot(x,z)):.34
-    const f=s<-.925?Math.sqrt(clamp(1-((s+.925)/.075)**2)):1
-    const y=s<0?.435+.39*s+.029*Math.sin(9*angle)*s**4:.435+s*.389
-    a.setXYZ(i,x*r*f,y,z*r*f)
-  }
-  geo.computeVertexNormals()
-  const red=mat(0xfa553b,.98,0,{emissive:0x621507})
-  shape(body,geo,red)
-  const pupil=mat(0x0d0c0c,.3,.12)
-  for(const i of [-1,1])sphere(body,pupil,i*.13,.543,.291,.045,.048,.048)
-  const wool=new T.BufferGeometry(),points=[]
-  for(let i=0;i<3500;i++){
-    const angle=rng()*Math.PI*2,s=rng()*1.9-.9,r=(s<0?.34-.06*s+.015*Math.sin(angle*9):.34*Math.sqrt(1-s*s))+.012*rng()
-    points.push(Math.cos(angle)*r,s<0?.435+.39*s+.029*Math.sin(9*angle)*s**4:.435+s*.389,Math.sin(angle)*r)
-  }
-  wool.setAttribute('position',new T.Float32BufferAttribute(points,3))
-  body.add(new T.Points(wool,new T.PointsMaterial({color:0xffab87,size:.006,transparent:true,opacity:.32})))
-  const stitch=new T.CylinderGeometry(.005,.005,.047,4)
-  batch(body,stitch,flat(0xffdcac),42,(o,k)=>{
-    const b=k*Math.PI*2/42,r=.396+.015*Math.sin(9*b)
-    o.position.set(Math.cos(b)*r,.119+.02*Math.sin(b*9),Math.sin(b)*r)
-    o.rotation.order='YXZ';o.rotation.y=-b;o.rotation.x=Math.PI/2-.39*Math.cos(9*b)
-  })
-  return body
 }
 
 function pine(parent,x,y,z,sz,rng,red){
@@ -299,7 +268,8 @@ export class Climb extends World {
       return [0xff8c35,0xe8af44,0xc13b19,0xffd66a][i%4]
     })
     this.lamps=lanterns(scene,r,this.glowMap)
-    this.player=performer(scene,this,r)
+    // Close enough to the lens that neither finger nor cliff covers him.
+    this.player=new Mongle(scene,await sheet('mongle.webp'),.8)
     this.base=shadow(scene,this.glowMap,0,0,0,1.42,.51)
     this.light=glow(scene,this.glowMap,0xffd14f,v3(),2)
     this.net=rescueSilk(scene)
@@ -347,8 +317,8 @@ export class Climb extends World {
       eye.position.x=(i?.514:-.514)+.056*clamp(x/4,-1,1)
     })
     const n=g.handSide
-    this.target.visible=!home&&!finale&&!replay&&!g.endangered&&(g.waiting||!!n&&!g.boost)
-    const marker=g.waiting?0:n
+    const marker=g.waiting?0:n,there=g.waiting?g.bow>.7:Math.abs(x-n*PALM)<1.5
+    this.target.visible=!home&&!finale&&!replay&&!g.endangered&&!there&&(g.waiting||!!n&&!g.boost)
     this.target.position.set(marker*PALM,(g.waiting?7.55-3.56*bow:n?heightAt(g,n*PALM)+1:g.y+1.16)+.115*Math.sin(loop*6),.95)
     this.target.rotation.z=g.waiting?Math.PI:0
     this.target.scale.setScalar(mobile?1.58:1.06)
@@ -374,16 +344,23 @@ export class Climb extends World {
       }
       verts.needsUpdate=true
     })
-    this.player.position.set(x,y+rise*.47*Math.abs(Math.sin(finale*5)),.32)
-    this.player.rotation.y=home?-.27:finale?rise*Math.PI*2:clamp(g.vx*.12,-.55,.55)
-    this.player.rotation.z=home?.11*Math.sin(loop*4):g.giggle>0?Math.PI*2*ease((1-g.giggle)*1.31):-g.vx*.027+g.vy*.016
-    const bounce=clamp(g.vy*.022,-.14,.17)
-    if(g.slipping&&!reduced)this.player.rotation.z-=g.wobble*.42
-    this.player.scale.setScalar(mobile?1.32:1.055)
-    this.player.scale.y*=1+bounce+.03*Math.sin(loop*6)
+    if(cut)this.player.reset()
+    const size=mobile?1.5:1.26,top=y+rise*.47*Math.abs(Math.sin(finale*5))
+    const palm=home?heightAt(preview,5.6)+.14:0
+    const vy=home?dt>0?(y-(this.lastY??y))/dt:0:finale?rise*2.35*Math.cos(finale*5)*Math.sign(Math.sin(finale*5)):g.vy
+    this.lastY=y
+    this.player.render(cam,{x,y:top,z:.32,size,dt,t:loop,vx:home||finale?0:g.vx,vy,still:reduced,
+      floor:home?y<palm+.03:finale?Math.abs(Math.sin(finale*5))<.12:g.floor,
+      // He looks at the hand he waits for, and at you when he waits for you.
+      look:home?-.3:finale?0:g.waiting?.12*Math.sin(loop*2):Math.abs(g.vx)>.4?clamp(g.vx*.16,-.7,.7):n*.42,
+      eager:!home&&!finale&&g.eager?1:0,hop:g.hop,
+      over:g.giggle>0?ease((1-g.giggle)*1.31):0,spin:finale?rise:0,
+      lean:home?.05*Math.sin(loop*2.3):finale?0:-g.vx*.02-(g.slipping&&!reduced?g.wobble*.42:0)})
+    this.player.card.material.color.setRGB(1-.06*this.u.uDusk.value,1-.17*this.u.uDusk.value,1-.24*this.u.uDusk.value)
+    this.tall=size+.12
     this.base.position.set(x,(Math.abs(x)<REACH?heightAt(preview,x):dock(g,x<0?-1:1))+.048,.32)
     this.base.visible=Math.abs(x)<REACH||Math.abs(x)>7.56
-    this.light.position.copy(this.player.position);this.light.position.y+=.43;this.light.position.z-=.47
+    this.light.position.set(x,top+size*.46,-.15)
     this.light.material.opacity=g.boost?.96:.31
     this.pickups[0].position.set(g.round===0?1.44:0,[3.83,8.15,9][g.round]+.14*Math.cos(loop*3),1)
     this.pickups[0].visible=!g.key

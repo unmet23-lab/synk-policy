@@ -2,6 +2,8 @@ import {T,rigid,v3,shape,group,mat,flat,box,cylinder,sphere,line,glow,batch,ligh
 import {Waterfront,boat} from './waterfront.mjs'
 import {random,mix,clamp,ease,approach} from '../logic/base.mjs'
 import {blast,sites,WARN} from '../logic/harbor.mjs'
+import {sheet} from './friends.mjs'
+import {Crew} from './crew.mjs'
 
 function tentacle(scene,material,plates,ember,side,num){
   const rings=42,n=10,verts=[],faces=[]
@@ -163,7 +165,7 @@ export class Harbor extends Waterfront{
       glow(g,this.glowMap,0xff922d,v3(0,h+.28,.13),1.45,.81)
       return rigid(g)
     })
-    this.rider=boat(scene,mat(0xed4f19),mat(0xffebbe),mat(0x143138,.16,.8))
+    this.rider=boat(scene,mat(0xf4efe4),mat(0xffc13b),mat(0x143138,.16,.8))
     this.rider.scale.setScalar(.74)
     this.rider.rotation.y=Math.PI
     this.wave=breaker(scene)
@@ -187,13 +189,7 @@ export class Harbor extends Waterfront{
       box(this.aim,beacon,0,s*.52,0,.57,.05,.05)
     }
     const orb=shape(this.aim,new T.OctahedronGeometry(.126),emit)
-    this.buoy=group(scene)
-    cylinder(this.buoy,mat(0xf85722),0,.21,0,.231,.373,.41)
-    cylinder(this.buoy,beacon,0,.46,0,.18,.227,.13)
-    shape(this.buoy,new T.OctahedronGeometry(.241),flat(0xafffea),0,.921,0)
-    this.buoyHalo=shape(this.buoy,new T.TorusGeometry(.534,.065,6,28),flat(0x31ffc9),0,.1,0)
-    this.buoyHalo.rotation.x=Math.PI/2
-    glow(this.buoy,this.glowMap,0x58ffce,v3(0,.92,0),1.86,.9)
+    this.crew=new Crew(scene,await sheet('crew.webp'),this.glowMap)
     this.mark=glow(scene,this.glowMap,0xff4c08,v3(),5.65,.87)
     this.atmosphere=batch(scene,new T.OctahedronGeometry(.026,0),emit,310,o=>{
       o.position.set((r()-.5)*36,r()*15-1,(r()-.5)*21)
@@ -262,8 +258,6 @@ export class Harbor extends Waterfront{
       danger.visible=!blue
       arrows.position.z=-.25+Math.sin(t*8)*.29
     })
-    this.buoyHalo.scale.setScalar(.98+.17*Math.cos(t*7))
-    this.buoy.visible=!raid&&g.hull>0&&g.buoy!==null;this.buoy.position.set(g.buoy||0,.05+.073*Math.sin(4*t),3.49)
     this.rider.visible=!raid;this.rider.position.set(g.x,g.y+.09+.07*Math.sin(t*4),3.53)
     this.rider.rotation.z=g.speed*.022+g.sank*2.27
     this.rider.rotation.x=.09*Math.sin(t*3.54)
@@ -274,5 +268,6 @@ export class Harbor extends Waterfront{
     const z=home?(mobile?23:18.41):Math.max(22.5,(wide+1.2)/(.814*aspect)+3.68)
     const offset=raid?0:3.42
     this.placeCamera(shake*Math.sin(t*57),home?3.32:6.67+offset+shake*Math.sin(t*94),z,0,home&&mobile?-.31:3.11,-2)
+    this.crew.render(this.camera,g,{t,dt,boat:this.rider,big:mobile,wave:surf})
   }
 }

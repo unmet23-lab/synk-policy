@@ -1,9 +1,10 @@
 import * as entry from './routes.mjs'
 import {T} from './view/common.mjs'
 import {works,lessons,ui,playHelp,boatKeys} from './words.mjs'
-import {el,write,touch,button,notice,update,controls,message,sheet,helpTable} from './hud.mjs'
+import {el,write,touch,button,notice,update,controls,message,sheet,faces,helpTable} from './hud.mjs'
 import {startRest,tide} from './tide.mjs'
 import {Sound} from './sound.mjs'
+import {Talk} from './talk.mjs'
 import {Input} from './input.mjs'
 import {Connection} from './connection.mjs'
 import {movie} from './movie.mjs'
@@ -25,7 +26,7 @@ const catalog=[
   [Harbor,async()=>new (await import('./view/harbor.mjs')).Harbor()],
   [River,async()=>new (await import('./view/river.mjs')).River()]
 ]
-const canvas=el('scene'),panel=el('panel'),sound=new Sound()
+const canvas=el('scene'),panel=el('panel'),sound=new Sound(),talk=new Talk(sound)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const playing=()=>phase==='live'&&!panel.open&&!!world
 const input=new Input(canvas,el('pads'),playing,()=>{if(sound.enabled)sound.unlock()})
@@ -264,6 +265,7 @@ function startLesson(){
   if(!world)return
   gesture()
   if(id==='ocean')return begin()
+  talk.load(id)
   const lesson=lessons[id]
   const withBody=camera.tracking
   sheet(lesson.title,lesson.intro+' '+(withBody?lesson.motion:touch()?lesson.touch:''),[
@@ -303,7 +305,7 @@ function begin(replay=false){
   camWasOn=camera.tracking
   usedMotion=id==='stage'&&camWasOn;repeatBody=camWasOn
   if(!camWasOn&&camera.source)camera.stop()
-  sound.setScene(id);changePhase('live')
+  sound.setScene(id);talk.reset();talk.load(id);changePhase('live')
   canvas.focus({preventScroll:true})
   controls(id,game,camWasOn)
   tick=clock(step)
@@ -566,7 +568,7 @@ function result(reelStatus=''){
     return
   }
   const won=g.stage==='win'
-  let title,sub,metrics,buttons
+  let title,sub,metrics,buttons,crew
   if(id==='climb'){
     title=ui.lit
     sub=reelStatus||ui.swap
@@ -587,13 +589,17 @@ function result(reelStatus=''){
   }else{
     title=won?ui.survived:ui.lostBoat
     sub=won?ui.compare:ui.tryAgain
-    metrics=[[ui.score,g.score.toLocaleString('ko-KR')],[ui.bases,g.buildings.size+' / 6'],[ui.saved,g.saved+ui.people],[ui.near,g.near+ui.count]]
+    metrics=[[ui.score,g.score.toLocaleString('ko-KR')],[ui.bases,g.buildings.size+' / 6'],[ui.saved,g.met.length+' / 6'],[ui.near,g.near+ui.count]]
     if(g.takes>1)metrics.push([ui.best,g.best.toLocaleString('ko-KR')])
     buttons=[[ui.retry,()=>repeat(true)],[ui.pass,()=>challenge(g)],[ui.newAttack,()=>repeat()]]
+    crew=faces(g.met,world.crew.sheet)
   }
   changePhase('result');sound.silence();sound.cue('stage',won?'win':'lost')
   if(camera.source)camera.stop()
-  sheet(title,sub,[...buttons,[ui.catalog,listWorks]],{tag:works[index].name,extra:helpTable(metrics),dismiss:home})
+  const table=document.createElement('div')
+  if(crew)table.append(crew)
+  table.append(helpTable(metrics))
+  sheet(title,sub,[...buttons,[ui.catalog,listWorks]],{tag:works[index].name,extra:table,dismiss:home})
 }
 function refresh(){
   el('app').dataset.step=game.stage
@@ -613,6 +619,7 @@ function step(dt){
   if(duet&&!danger&&game.endangered)sound.heartbeat(.9)
   if(id==='ocean'&&tide(game,dt,sound)==='rested')actions()
   duet?.record(game)
+  talk[id]?.(game,world)
   for(const {type,value} of game.events){sound.cue(type,value);message(type,value,game)}
   game.events.length=0
   if(prev!==game.stage){
