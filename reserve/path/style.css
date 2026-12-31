@@ -214,10 +214,44 @@ button, input { font: inherit; color: inherit; }
   height: 14px;
   flex: none;
   border: 1.5px solid currentColor;
-  border-radius: 50%;
+  border-radius: 3px;
 }
+#interest-hint[lang], .pr-chip small[lang], #done-guide[lang], .pr-error span[lang] {
+  font-family: "Segoe UI", Roboto, "Noto Sans", Arial, system-ui, sans-serif;
+  word-break: normal;
+}
+.pr-chip { min-width: 0; max-width: 100%; }
+.pr-chip span:has(small) {
+  display: inline-grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 1px 8px;
+  padding-block: 7px;
+  text-align: left;
+  line-height: 1.4;
+}
+.pr-chip span:has(small)::before { grid-row: 1 / 3; }
+.pr-chip small { grid-column: 2; font-size: 13px; font-weight: 500; }
+.pr-error span[lang] { display: block; margin-top: 6px; }
 .pr-chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #ffffff; }
 .pr-chip input:checked + span::before { background: var(--accent); border-color: var(--accent); }
+.pr-chip input:checked + span::after {
+  /* 색만으로 선택을 구별하지 않는다. 빈 사각형과 같은 자리에 체크를 그린다. */
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 50%;
+  width: 6px;
+  height: 10px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-60%) rotate(45deg);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .pr-chip input { opacity: 1; z-index: 1; inset: auto; left: 14px; top: 50%; transform: translateY(-50%); }
+  .pr-chip span::before, .pr-chip input:checked + span::after { visibility: hidden; }
+  .pr-chip input:checked + span { border-color: Highlight; }
+}
 .pr-chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
 #interests[aria-invalid='true'] .pr-chip span { border-color: var(--err); }
 

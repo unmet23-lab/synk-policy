@@ -39,7 +39,7 @@ export const ko = Object.freeze({
   imgAlt: '햇살이 들어오는 5성급 호텔 로비 대리석 카운터 앞에서 박은정 지배인이 환하게 웃으며 맞이하는 모습',
   formTitle: '이메일로 사전예약',
   interestLabel: '알림 받을 분야',
-  interestHint: '관심 분야를 선택하세요. 복수 선택도 가능합니다.',
+  interestHint: "관심 분야를 하나 또는 둘 다 선택하세요. 이미 선택된 항목을 누르면 해제됩니다.",
   interestStudy: '한국 유학',
   interestJob: '한국 취업',
   emailLabel: '이메일',
@@ -107,7 +107,7 @@ export const en = Object.freeze({
   imgAlt: 'Hotel manager Park Eunjeong smiling warmly behind a sunlit five-star hotel lobby marble counter',
   formTitle: 'Pre-register with your email',
   interestLabel: 'What you want updates on',
-  interestHint: 'Pick one or both areas that interest you.',
+  interestHint: "Select one or both areas of interest. Click or tap a selected item to deselect it.",
   interestStudy: 'Studying in Korea',
   interestJob: 'Working in Korea',
   emailLabel: 'Email',
@@ -162,3 +162,39 @@ export const en = Object.freeze({
 });
 
 export const COPY = Object.freeze({ ko, en });
+
+// 신청서의 언어와 별개인 안내다. 동의문과 보내는 본문은 ko, en만 쓴다.
+export const PRACTICE_GUIDES = Object.freeze({
+  mn: Object.freeze({
+    lang: 'mn',
+    instructions: "Энэ маягт солонгос, англи хэлээр байна. Сонирхсон чиглэлээсээ нэгийг эсвэл хоёуланг нь сонгоно уу. Сонгогдсон чиглэл дээр дарвал сонголт цуцлагдана. Эцэст нь имэйл хаягаа бичнэ үү.",
+    study: "Солонгост суралцах",
+    job: "Солонгост ажиллах",
+    done: "Хүсэлтийг хүлээн авсан тохиолдолд нээлтийн мэдээг имэйлээр илгээнэ. Тусдаа баталгаажуулах имэйл илгээхгүй.",
+    retry: "Одоогоор хүсэлт илгээгдсэн эсэхийг шалгах боломжгүй байна. Таны оруулсан мэдээлэл хэвээр байгаа тул дахин оролдож болно.",
+  }),
+  vi: Object.freeze({
+    lang: 'vi',
+    instructions: "Biểu mẫu này sử dụng tiếng Hàn và tiếng Anh. Hãy chọn một hoặc cả hai lĩnh vực bạn quan tâm. Nhấn vào mục đã được chọn để bỏ chọn. Cuối cùng, hãy nhập địa chỉ email của bạn.",
+    study: "Du học Hàn Quốc",
+    job: "Làm việc tại Hàn Quốc",
+    done: "Nếu thông tin đăng ký được tiếp nhận, chúng tôi sẽ gửi thông báo ra mắt qua email cho bạn. Sẽ không có email xác nhận riêng.",
+    retry: "Hiện tại chưa thể xác nhận thông tin đã được gửi hay chưa. Nội dung bạn đã nhập vẫn còn trên màn hình này nên bạn có thể thử lại.",
+  }),
+  zh: Object.freeze({
+    lang: 'zh',
+    instructions: "这份表格使用韩语和英语。请选择一个或两个您感兴趣的领域。点击已选中的项目即可取消选择。最后请填写您的邮箱地址。",
+    study: "韩国留学",
+    job: "韩国就业",
+    done: "若您的申请受理成功，我们会通过邮件向您发送上线通知，不会另行发送确认邮件。",
+    retry: "目前无法确认是否提交成功。您填写的内容仍保留在当前页面，您可以重试。",
+  }),
+  uz: Object.freeze({
+    lang: 'uz',
+    instructions: "Ushbu shakl koreys va ingliz tillarida taqdim etilgan. O‘zingizni qiziqtirgan yo‘nalishlardan birini yoki ikkalasini tanlang. Tanlashni bekor qilish uchun tanlangan bandni bosing. Oxirida elektron pochta manzilingizni kiriting.",
+    study: "Koreyada o‘qish",
+    job: "Koreyada ishlash",
+    done: "So‘rovingiz qabul qilinsa, xizmat ishga tushgani haqida elektron pochtangizga xabar yuboramiz. Alohida tasdiqlash xati yuborilmaydi.",
+    retry: "Hozircha so‘rovingiz yuborilgan-yuborilmaganini tasdiqlab bo‘lmaydi. Kiritgan ma’lumotlaringiz shu ekranda saqlanib qoladi, shuning uchun qayta urinib ko‘rishingiz mumkin.",
+  }),
+});

@@ -9,7 +9,7 @@
  *   다시 등록: ...   (이메일을 고쳐 다시 보낸 때만)
  * 기록: 이 기기에는 아무것도 남기지 않는다.
  */
-import { FORM, INTERESTS, LANGS, COPY } from './copy.mjs?v=2027e77cbe9a';
+import { FORM, INTERESTS, LANGS, COPY, PRACTICE_GUIDES } from './copy.mjs?v=c5ad84d92dbd';
 
 export const PUBLIC_URL = 'https://synk.im/reserve/path/';
 export const DEFAULT_FROM = 'path-reserve';
@@ -28,16 +28,25 @@ export function pickLang(search, navLangs) {
   return 'en';
 }
 
-/** 신청서가 지원하지 않는 언어도 일터로 돌아갈 때에는 원래 고른 안내로 이어 준다. */
-export function practiceHref(target, search) {
-  if (!/^\/path\/(?:vr|workday|trade|medical|airport|cafe|kbeauty|startup)\/(?:\?lang=en)?$/.test(target)) return target;
+// 연습 화면으로 돌아가는 링크와 신청서 안의 짧은 안내에 같은 언어를 쓴다.
+function practiceLanguage(search) {
   const query = new URLSearchParams(search || '');
   const lang = query.get('lang');
   const hint = query.get('hint');
-  const extra = ['mn', 'vi', 'zh', 'uz'];
   const fromDesk = /^path-(?:(?:medical|airport|cafe|kbeauty|startup)-vr|care-interview)$/.test(query.get('from'));
-  const choice = lang === 'en' && fromDesk && extra.includes(hint) ? hint : lang;
-  if (!LANGS.includes(choice) && !extra.includes(choice)) return target;
+  return lang === 'en' && fromDesk && Object.hasOwn(PRACTICE_GUIDES, hint) ? hint : lang;
+}
+
+export function practiceGuide(search) {
+  const lang = practiceLanguage(search);
+  return Object.hasOwn(PRACTICE_GUIDES, lang) ? PRACTICE_GUIDES[lang] : null;
+}
+
+/** 신청서가 지원하지 않는 언어도 일터로 돌아갈 때에는 원래 고른 안내로 이어 준다. */
+export function practiceHref(target, search) {
+  if (!/^\/path\/(?:vr|workday|trade|medical|airport|cafe|kbeauty|startup)\/(?:\?lang=en)?$/.test(target)) return target;
+  const choice = practiceLanguage(search);
+  if (!LANGS.includes(choice) && !Object.hasOwn(PRACTICE_GUIDES, choice)) return target;
   return target.split('?')[0] + '?lang=' + choice;
 }
 
@@ -136,7 +145,18 @@ function mount(doc, win) {
     lastInterests: '',
   };
   const live = $('live');
-  const say = (msg) => { if (live) { live.textContent = ''; win.setTimeout(() => { live.textContent = msg; }, 30); } };
+  let announcement = 0;
+  function say(msg, translation) {
+    if (!live) return;
+    const turn = ++announcement;
+    live.textContent = '';
+    if (!msg) return;
+    win.setTimeout(() => {
+      if (turn !== announcement) return;
+      live.textContent = msg;
+      if (translation) live.append(' ', translation.cloneNode(true));
+    }, 30);
+  }
   const T = () => COPY[state.lang];
   // 두 칸이 처음부터 켜져 있다. 무엇 때문에 오셨는지 알면 그 칸만 켜 두고, 하나만 고르셨을 때만 그것을 적는다
   const chips = [...form.querySelectorAll('input[name="interest"]')];
@@ -165,7 +185,51 @@ function mount(doc, win) {
     el.replaceChildren(before, contact, after);
   }
 
+  function renderGuide() {
+    const guide = practiceGuide(practiceSearch);
+    const lead = $('interest-hint');
+    const note = $('done-guide');
+    const title = $('done-title');
+    if (!guide) {
+      lead?.removeAttribute('lang');
+      if (note) {
+        note.hidden = true;
+        note.textContent = '';
+        note.removeAttribute('lang');
+        title.removeAttribute('aria-describedby');
+      }
+      return;
+    }
+    lead.lang = guide.lang;
+    lead.textContent = guide.instructions;
+    // apply()가 먼저 두 선택지의 기본 문구를 새로 썼으므로 풀이가 겹치지 않는다.
+    for (const [key, label] of [['interestStudy', guide.study], ['interestJob', guide.job]]) {
+      const line = doc.createElement('small');
+      line.lang = guide.lang;
+      line.textContent = label;
+      form.querySelector('[data-t="' + key + '"]').append(line);
+    }
+    if (note) {
+      note.lang = guide.lang;
+      note.textContent = guide.done;
+      note.hidden = false;
+      title.setAttribute('aria-describedby', note.id);
+    }
+  }
+
+  function renderError(err, key) {
+    withContact(err, key ? T()[key] : '');
+    const guide = key === 'errSend' && practiceGuide(practiceSearch);
+    if (guide) {
+      const line = doc.createElement('span');
+      line.lang = guide.lang;
+      line.textContent = guide.retry;
+      err.append(line);
+    }
+  }
+
   function apply() {
+    say('');
     const t = T();
     doc.documentElement.lang = t.htmlLang;
     doc.title = t.title;
@@ -175,6 +239,7 @@ function mount(doc, win) {
       if (k === 'doneHelp') withContact(el, t[k]);
       else if (k in t) el.textContent = t[k];
     }
+    renderGuide();
     for (const el of doc.querySelectorAll('[data-t-attr]')) {
       for (const pair of el.getAttribute('data-t-attr').split(';')) {
         const [attr, k] = pair.split(':').map((s) => s.trim());
@@ -191,7 +256,7 @@ function mount(doc, win) {
     if (shareOut && shareOut.dataset.mode === 'copied') shareOut.textContent = t.copied;
     else if (shareOut && shareOut.dataset.mode === 'url') shareOut.textContent = shareUrl(state.lang);
     const err = $('send-error');
-    if (err && err.dataset.key) withContact(err, t[err.dataset.key] || '');
+    if (err && err.dataset.key) renderError(err, err.dataset.key);
     const sub = $('f-submit');
     if (sub) sub.textContent = state.sending ? t.sending : t.submit;
   }
@@ -208,12 +273,12 @@ function mount(doc, win) {
   function showError(key, field, focusTarget = field) {
     const err = $('send-error');
     err.dataset.key = key || '';
-    withContact(err, key ? T()[key] : '');
+    renderError(err, key);
     err.hidden = !key;
     for (const el of form.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
     if (field) field.setAttribute('aria-invalid', 'true');
     if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
-    if (key) say(T()[key]);
+    say(key ? T()[key] : '', err.querySelector('span[lang]'));
   }
 
   function values() {
