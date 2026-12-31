@@ -1,5 +1,5 @@
 // 방의 모양. 헤드셋이 준 평면이든 사진이든 휴대폰이든, 바닥 둘레와 천장 높이와 가구로 바꾼다.
-import {clamp,ease,mix,smooth} from './base.mjs'
+import {clamp,mix} from './base.mjs'
 
 export const MAXWALL=12
 export const plain={floor:[[-2.1,-2.7],[2.1,-2.7],[2.1,2.7],[-2.1,2.7]],height:2.4,things:[]}
@@ -43,15 +43,15 @@ export function insideOf(floor,x,z){
   for(let i=0,j=floor.length-1;i<floor.length;j=i++){const [a,b]=floor[i],[c,d]=floor[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}
   return r
 }
-/** 고래가 들어올 벽: 지금 보는 쪽에 있고, 넓고, 너무 멀거나 붙지 않은 벽 */
+/** 녹아 열릴 벽: 지금 보는 쪽에 있고, 넓고, 너무 멀거나 붙지 않은 벽. 보는 벽에 바짝 서 있으면 고래가 들어설 틈이 없으니, 앞이나 옆에 트인 벽이 있으면 그쪽을 연다 */
 export function gateOf(floor,[x,z],[fx,fz]){
-  let best=null
+  let best=null,free=false
   const seen=w=>{for(let u=.1;u<.95;u+=.1)if(!insideOf(floor,mix(x,(w.a[0]+w.b[0])/2,u),mix(z,(w.a[1]+w.b[1])/2,u)))return false;return true}
   for(const w of wallsOf(floor)){
     const face=-(w.n[0]*fx+w.n[1]*fz),far=w.n[0]*x+w.n[1]*z+w.d
     if(far<=0)continue
-    const score=face*1.6+Math.min(w.length,4)*.35-Math.abs(clamp(far,1.8,3.2)-far)*.5-(seen(w)?0:4)      // 모퉁이 너머의 벽은 마지막에 고른다
-    if(!best||score>best.score)best={...w,score,far}
+    const open=seen(w),roomy=far>=1.7&&open&&face>-.35,score=face*1.6+Math.min(w.length,4)*.35-Math.abs(clamp(far,1.8,3.2)-far)*.5-Math.max(0,1.7-far)*4.5-(open?0:4)      // 모퉁이 너머의 벽은 마지막에 고른다
+    if(!best||roomy&&!free||roomy===free&&score>best.score){best={...w,score,far};free=roomy}
   }
   return best
 }
@@ -72,28 +72,8 @@ export function turnRoom(room,[x,z],[fx,fz]){
   // 사람은 방 가운데보다 조금 뒤에 선다.
   return {...room,floor:room.floor.map(([a,b])=>{const q=b-.4;return [x+a*c-q*s,z+a*s+q*c]})}
 }
-const REACH=1.18               // 고래의 눈과 내 얼굴 사이
-/** 고래의 자리. 눈이 있을 곳과 몸의 방향을 준다. side가 1이면 왼쪽으로 헤엄친다. */
-export function swim(state,{at:[x,z],eye,gate,side=1}){
-  const out=[-gate.n[0],-gate.n[1]],left=[out[1]*side,-out[0]*side]
-  const c=state.come,g=state.gone
-  const far=mix(5.2,0,c)+8*smooth(0,1,g)+3*smooth(0,.4,g)
-  const back=mix(5.4,0,c)
-  const fwd=-back+state.drift+15.5*ease(g)
-  const turn=mix(.02,.20,ease(c))-.30*smooth(0,.6,g)       // 머리를 방 안쪽으로 조금 튼다
-  const e=[x+out[0]*(REACH+far)+left[0]*fwd,z+out[1]*(REACH+far)+left[1]*fwd]
-  const dir=[left[0]*Math.cos(turn)-out[0]*Math.sin(turn),left[1]*Math.cos(turn)-out[1]*Math.sin(turn)]
-  return {eye:[e[0],eye-.03+.5*(1-c)*.6-.9*g-3.2*(state.sink||0),e[1]],dir,turn}
-}
-// 몸의 굵기: [머리에서 잰 거리, 반너비]. 사람을 치지 않는지 재는 데 쓴다.
-export const girth=[[0,.1],[.45,.78],[1.7,1.24],[3.3,1.46],[5.6,1.6],[8.5,1.1],[10,.7],[12.4,.4],[13.4,2.9]]
-export function gapTo(pose,[x,z],side=1){
-  let best=Infinity
-  const [dx,dz]=pose.dir,nx=dz*side,nz=-dx*side // 사람 쪽을 보는 옆구리
-  for(let u=0;u<=14;u+=.2){
-    let w=0;for(let i=0;i<girth.length-1;i++)if(u>=girth[i][0]&&u<=girth[i+1][0])w=mix(girth[i][1],girth[i+1][1],(u-girth[i][0])/(girth[i+1][0]-girth[i][0]))
-    const cx=pose.eye[0]+dx*(3.283-u)-nx*1.453,cz=pose.eye[2]+dz*(3.283-u)-nz*1.453
-    best=Math.min(best,Math.hypot(cx-x,cz-z)-w)
-  }
-  return best
+/** 지금 선 자리와 보는 쪽으로 무대를 세운다. 원점은 선 자리의 마루, 앞(-z)은 열릴 벽이다. */
+export function stand(floor,[x,z],gaze){
+  const gate=gateOf(tidy(floor),[x,z],gaze),yaw=Math.atan2(gate.n[0],gate.n[1]),c=Math.cos(yaw),s=Math.sin(yaw),to=([a,b])=>[(a-x)*c-(b-z)*s,(a-x)*s+(b-z)*c]
+  return {gate,yaw,at:[x,z],far:gate.far,floor:floor.map(to),to}
 }
