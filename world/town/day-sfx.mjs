@@ -1,7 +1,7 @@
 /** The town's hand sounds (vertical slice W8, design §11-4 · W8 note §2-9; W8b gathering, design §20-8): one short
  * synthesised sound the moment a hand does something — a cup set down, tea poured, a spoon of honey, 「다 됐어요」, a cup
  * carried and served, a guest pleased; a young leaf picked, its landing in the basket, a dark leaf brushed, leaves given
- * to the cafe owner, a first find written in the field book. Like blank-slice/sfx.mjs and talk-rally/sfx.mjs this is the brand sound kit's third family, game
+ * to the cafe owner, a first find written in the field book. This is the brand sound kit's third family, game
  * sounds (docs/브랜드_사운드킷/_사운드킷.md), and keeps its four rules: ① one sound lasts 400ms or less (presses stay
  * under 250ms — a slow sound reads as lag), ② no failure sound (a cup a guest wants changed makes none, emptying a cup
  * is a soft brush, never a falling buzzer), ③ tones are sine or triangle only, ④ every pitch, and both ends of every
@@ -89,7 +89,7 @@ export function score(name, { vessel = 'warm', tea = 'barley', honey = 1, step =
 export const lengthOf = notes => notes.reduce((end, n) => Math.max(end, n.kind === 'tone' ? n.at + n.attack + n.decay : n.at + n.dur), 0);
 export const NAMES = Object.freeze(Object.keys(LEVEL));
 
-/** Soft limiter: untouched to −3dBFS, a curve above so overlapping sounds never pass −0.6dBFS (blank-slice's shape). */
+/** Soft limiter: untouched to −3dBFS, a curve above so overlapping sounds never pass −0.6dBFS. */
 function softLimit(knee = .7, top = .93, n = 4097) {
   const curve = new Float32Array(n);
   for (let i = 0; i < n; i++) {

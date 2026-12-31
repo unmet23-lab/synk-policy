@@ -91,7 +91,7 @@ const glyph = id => pack.byId.get(id).glyph;
 const isFinal = id => pack.byId.get(id)?.role === 'final';
 const nameOf = id => (isFinal(id) ? tr('final', { glyph: glyph(id) }) : glyph(id));
 // 졸업 뒤 미니게임으로: 공통 서버(학습 허브와 같은 출처)에서 열었을 때만 허브로 잇는다. WORLD 안에서는 위의 게임 목록을 쓴다.
-const HUB = !hosted ? 'https://synk.im/account/client.html?product=world&play=learning-hub' : null;
+const HUB = !hosted ? 'https://synk.im/try/learning-hub/' : null;
 
 if (new URLSearchParams(location.search).get('qa') === 'silent') audio.setSilent(true);
 audio.initAudio();

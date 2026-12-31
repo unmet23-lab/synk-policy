@@ -1,75 +1,58 @@
-const PUBLIC_GAME_SLUGS={"korean-racing":"racing","korean-runner":"runner","korean-rhythm":"rhythm","word-magic":"word-magic","spaceship-coop":"spaceship-coop","learning-hub":"learning-hub","order-rush":"order-rush","entry-check":"entry-check","blank-slice":"blank-slice","talk-rally":"talk-rally","story-classroom":"story-classroom"};
-const gameList=[
- ['racing','한국어 레이싱','다음 완주를 향한 나의 차고','korean-racing','medal','완주 기록과 모은 칭호를 확인하고, 나만의 차로 다시 출발해요.',''],
- ['rhythm','말의 리듬','듣고 연주하며 쌓이는 플레이 기록','korean-rhythm','headphones','한국어 소리와 리듬에 귀를 기울여요. 모은 코인으로 고른 무대에서 다음 한 곡을 시작해요.',''],
- ['order-rush','주문 폭주','손님의 주문을 듣고 차리는 한 잔','order-rush','coffee','주문에 맞게 재료를 담고 손님에게 건네요. 내 가게의 꾸미기와 지금까지의 영업 기록을 함께 모아요.',''],
- ['runner','바람길','짧은 부탁을 듣고 움직이는 여행','korean-runner','lantern','한국어로 들리는 부탁에 맞춰 움직여요. 한 판을 마친 기록을 남기고 다시 여행해요.',''],
- ['entry-check','입장 검사','규칙을 읽고 손님을 맞이하는 근무','entry-check','stamp','손님의 표와 입장 조건을 확인해요. 한 번씩 판단하며 쌓은 근무 기록과 칭호를 살펴봐요.',''],
- ['story-classroom','선생님이 돌아왔다','친구의 부탁으로 이어지는 이야기','story-classroom','notebook','친구의 말을 듣고 필요한 물건을 옮겨요. 이야기를 끝낸 기록과 모은 칭호가 남아요.',''],
- ['blank-slice','빈칸 베기','빈칸에 맞는 표현을 고르는 한 판','blank-slice','sparkle','문장의 빈칸에 알맞은 표현을 골라 베어요. 모은 기록을 확인하고 다음 한 판으로 이어 가요.','']
-];
-const beginnerShops=[
- ['magic','말의 마법사','Word Magic','새 소품에 배운 말을 써 보고 사진으로 남겨요.','Try familiar words on new toys, then take a photo.','/try/word-magic/?shop=1','word-magic',['magic-scene','magic-frame','magic-toys']]
-];
-const shopArt={magic:['/try/word-magic/assets/objects/rabbit.webp','/try/word-magic/assets/objects/camera.webp']};
-for(const [id,name,en,copy,copyEn,href] of beginnerShops){const card=document.createElement('article');card.className='beginner-shop-card';card.dataset.beginnerShop=id;card.innerHTML=`<span class="beginner-card-art art-${id}" aria-hidden="true"><img src="${shopArt[id][0]}" alt="" width="140" height="186"><img class="art-companion" src="${shopArt[id][1]}" alt="" width="80" height="80"></span><h3>${name}<span lang="en">${en}</span></h3><p>${copy}<br><span lang="en">${copyEn}</span></p><div class="shop-play-owned" hidden><span class="owned-play-label">내가 모은 놀이 · <span lang="en">Yours to play</span></span><a class="shop-use"><img alt="" width="52" height="52"><span><b></b><span lang="en"></span></span></a></div><span class="shop-goal" role="status"></span><span class="shop-owned"></span><a class="shop-visit" href="${href}"><strong>상점에서 골라 보기 · <span lang="en">Visit shop</span> →</strong></a>`;document.getElementById('beginner-shop-cards').append(card);}
-function updateOwnedPlay(card,id,state){
- const owned=state.items.filter(item=>item.owned&&item.price>0),host=card.querySelector('.shop-play-owned'),link=host.querySelector('a');
- host.hidden=!state.available||owned.length===0;if(host.hidden){link.removeAttribute('href');delete link.dataset.ownedPlay;return;}
- let href,ko,en,image,item;
- if(id==='magic'){
-  item=(state.goal?.owned&&state.goal)||owned.find(i=>i.id==='magic-toys-picnic')||owned.find(i=>i.equipped)||owned[0];
-  href=`/try/word-magic/?play=lab&item=${encodeURIComponent(item.id)}`;
-  const picnic=item.id==='magic-toys-picnic';ko=picnic?'내 소풍 실험실 열기':'내 마법 실험실 열기';en=picnic?'Play with my picnic toys':'Open my magic playground';image=picnic?'/try/word-magic/assets/objects/bear.webp':shopArt.magic[1];
- }
- link.href=href;link.dataset.ownedPlay=item?.id||id;link.querySelector('b').textContent=ko;link.querySelector('[lang=en]').textContent=en;link.querySelector('img').src=image;
-}
-let beginnerShopRevision=0;
-for(const card of document.querySelectorAll('[data-beginner-shop]')){const next=document.createElement('div');next.className='shop-next';next.hidden=true;const copy=document.createElement('p'),ko=document.createElement('span'),en=document.createElement('span'),link=document.createElement('a');en.lang='en';copy.append(ko,en);link.className='shop-visit';next.append(copy,link);card.querySelector('.shop-owned').after(next);}
-async function updateBeginnerShops(){
- const revision=++beginnerShopRevision;
- const results=await Promise.all(beginnerShops.map(async row=>({state:await SynkPlayCollection.beginnerProgress(row[6]),route:await SynkPlayCollection.beginnerRewardRoute?.(row[6])})));
- if(revision!==beginnerShopRevision)return;
- beginnerShops.forEach(([id,,,,,,,kinds],index)=>{
-  const {state,route}=results[index],items=state.items.filter(item=>kinds.includes(item.kind)&&item.price>0),count=items.filter(item=>item.owned).length;
-  const card=document.querySelector(`[data-beginner-shop="${id}"]`),goal=state.goal;
-  card.querySelector('.shop-owned').textContent=state.available?`모은 물건 ${count}/${items.length} · Collected ${count}/${items.length}`:'저장을 사용할 수 없어요 · Storage unavailable';
-  const status=card.querySelector('.shop-goal');status.replaceChildren();
-  const line=document.createElement('span'),translation=document.createElement('span');translation.lang='en';
-  line.textContent=!state.available?'':!goal?(count?'내가 모은 놀이가 기다리고 있어요.':'어떤 놀이를 갖고 싶나요?'):`${goal.name} · ${state.owned?'목표 달성! 바로 써 보세요':state.affordable?'이제 살 수 있어요':`${state.remaining}코인 더 모으면 돼요`}`;
-  translation.textContent=!state.available?'':!goal?(count?'Your play things are ready whenever you are.':'Choose something to play with.'):`${goal.nameEn} · ${state.owned?'Yours! Ready to use.':state.affordable?'Ready to buy.':`${state.remaining} more coins to go.`}`;
-  status.append(line,translation);status.hidden=!state.available;
-  const next=card.querySelector('.shop-next');next.hidden=!state.available||!goal||state.owned||state.affordable;
-  if(!next.hidden){const coins=route?.potentialCoins;next.querySelector('p>span:first-child').textContent=route?.available?(route.kind==='magic-practice'?`오늘 첫 실험 보상 ${coins}코인 · 두 말로 놀이`:`아직 받지 않은 첫 완주 보상 ${coins}코인 · 도움 무료`):route?.description||'학습은 계속 무료예요. 다음 놀이를 직접 골라요.';next.querySelector('p>[lang=en]').textContent=route?.available?(route.kind==='magic-practice'?`Today’s one-time experiment reward: ${coins} coins.`:`First completion reward: ${coins} coins. Help is free.`):route?.descriptionEn||'Learning stays free. Choose your next activity.';const link=next.querySelector('a');link.href=route?.href||'/try/learning-hub/#beginner-title';link.textContent=route?`${route.label} · ${route.labelEn} →`:'다음 무료 학습 고르기 · Choose my next free activity →';}
-  updateOwnedPlay(card,id,state);
- });
-}
-updateBeginnerShops();addEventListener('synk:collection-change',updateBeginnerShops);addEventListener('pageshow',updateBeginnerShops);addEventListener('focus',updateBeginnerShops);
-for(const [game,name,description,path,art,journey,anchor] of gameList){
-  const card=document.createElement('article');card.className='collection-game';card.dataset.game=game;
-  card.innerHTML=`<div class="collection-game-heading"><img src="./assets/progress/${art}.webp" alt=""><div><h2>${name}</h2><p>${description}</p><span data-play-title="${game}" hidden></span></div></div><p class="collection-journey">${journey}</p><p class="collection-owned" role="status">나의 진행을 불러오고 있어요.</p><a class="play-felt-button collection-play" href="/try/${PUBLIC_GAME_SLUGS[path]||path}/${anchor?'#'+anchor:''}">이어서 플레이 →</a><details class="play-common-extras"><summary>상점과 공통 컬렉션</summary><div class="collection-goal"></div></details>`;
-  document.getElementById('collection-games').append(card);
-  SynkPlayProgress.mount({game,home:card.querySelector('.collection-goal'),...(game==='racing'||game==='runner'?{nativeShop:()=>{location.href=`/try/${PUBLIC_GAME_SLUGS[path]||path}/?${game==='racing'?'garage':'shop'}=1`;},nativeShopLabel:game==='racing'?'나의 차고':'바람상점',nativeShopDescription:description+'. 게임에서 미리 보고 골라요.'}:{})});
-}
-let summaryRevision=0;
-async function updateSummary(){
- const revision=++summaryRevision;
- const states=await Promise.all(gameList.map(([game])=>SynkPlayCollection.progress(game)));
- if(revision!==summaryRevision)return;
- const available=states.every(state=>state.available);
- document.getElementById('wallet').textContent=available?`${states[0].coins} 코인`:'코인 확인 필요';
- document.getElementById('collection-summary').textContent=available?`모은 칭호 ${states.reduce((sum,state)=>sum+state.achievements.filter(a=>a.unlocked).length,0)} / 28 · 일곱 게임의 기록이 차곡차곡`:'컬렉션 기록을 읽지 못했어요. 저장 연결을 확인한 뒤 이 화면으로 돌아오면 다시 확인해요.';
-}
-updateSummary();addEventListener('synk:collection-change',updateSummary);addEventListener('pageshow',updateSummary);addEventListener('focus',updateSummary);
+/* 코인, 칭호, 꾸미기를 보는 자리. 읽기만 하고 아무것도 바꾸지 않는다. 지갑을 읽고 고치는 셈은 collection.js가 맡고, 이름은 그 목록에서 온다.
+ * 2026-12-30에 옛 놀이를 내리면서 놀이로 가는 단추와 상점을 걷었다. 전에 모은 것은 여기에 그대로 보인다. */
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  // 갈래 이름은 차고와 말 랠리 상점이 쓰던 말이다. 여기 없는 갈래는 물건 이름만으로 무엇인지 안다.
+  const KIND = { vehicle: '한국어 레이싱 차량', paint: '한국어 레이싱 도색', wheels: '한국어 레이싱 휠', trail: '한국어 레이싱', badge: '한국어 레이싱 배지', racket: '말 랠리', ball: '말 랠리' };
+  // 칭호가 없던 놀이. 끝낸 판이 놀이별 셈(gameStats)에 없고 보상 영수증(rewardedRounds)에만 있다.
+  const GAME = { 'talk-rally': '말 랠리', 'word-magic': '말의 마법사', 'subway-rush': '환승 러시', 'spaceship-coop': '우주선 고치기' };
 
-// Use the canonical shared ledger. Optional journey modules are not shipped here.
-async function updateJourneys(){
- await Promise.allSettled(gameList.map(async([game])=>{
-  const target=document.querySelector(`[data-game="${game}"] .collection-owned`);
-  try{
-   const current=await SynkPlayCollection.progress(game);
-   target.textContent=!current.available?'이 브라우저에서 기록을 읽을 수 없어요.':current.stats.rounds?`완료 ${current.stats.rounds}판 · 모은 칭호 ${current.achievements.filter(a=>a.unlocked).length}/${current.achievements.length}`:'첫 한 판을 마치고 나의 기록을 남겨 보세요.';
-  }catch{target.textContent='게임에서 나의 진행을 확인해 주세요.';}
- }));
-}
-updateJourneys();addEventListener('synk:collection-change',updateJourneys);addEventListener('focus',updateJourneys);addEventListener('storage',updateJourneys);
+  /** 놀이마다 끝낸 판. 영수증 이름은 「놀이:번호」이고 레이싱만 앞말 없이 번호만 적었다. 하루 한 번의 연습(beginner-practice)은 판이 아니다. */
+  function played(state, names) {
+    const receipts = {};
+    for (const key of Object.keys(state.rewardedRounds)) {
+      const head = key.split(':')[0], id = typeof names[head] === 'string' ? head : head === 'beginner-practice' ? '' : 'racing';
+      receipts[id] = (receipts[id] ?? 0) + 1;
+    }
+    return Object.entries(names).map(([id, name]) => [name, Math.max(state.gameStats[id]?.rounds ?? 0, receipts[id] ?? 0)]).filter(([, rounds]) => rounds > 0);
+  }
+
+  /** 지갑에서 보일 것만 고른다. 처음부터 주는 물건(0코인)은 모은 것이 아니라 뺀다. */
+  function kept(state, { PLAY_GAMES, PLAY_ACHIEVEMENTS, SHOP_ITEMS }) {
+    const game = { ...Object.fromEntries(PLAY_GAMES.map(g => [g.id, g.name])), ...GAME };
+    const used = item => item.slot ? state.gameEquipment[item.game]?.[item.slot] === item.value : state.equipped[item.kind] === item.value;
+    const owned = SHOP_ITEMS.filter(item => item.price !== 0 && state.owned.includes(item.id));
+    const line = item => [item.name, [KIND[item.kind] ?? game[item.game], used(item) && '장착 중'].filter(Boolean).join(', '), item.color];
+    return [
+      ['모은 칭호', PLAY_ACHIEVEMENTS.filter(a => state.achievements[a.id]).map(a => { const title = owned.find(item => item.id === a.rewardId); return title ? line(title).slice(0, 2) : [a.title, game[a.game]]; })],
+      ['내가 고른 소품', owned.filter(item => item.slot !== 'title').map(line)],
+      ['완료한 판', played(state, game).map(([name, rounds]) => [name, `${rounds.toLocaleString('ko-KR')}판`])],
+    ].filter(([, rows]) => rows.length);
+  }
+
+  function row([name, about, color]) {
+    const li = document.createElement('li'), b = document.createElement('b'), span = document.createElement('span');
+    if (color) { const swatch = document.createElement('i'); swatch.style.background = color; li.append(swatch); }
+    b.textContent = name; span.textContent = about ?? ''; li.append(b, span); return li;
+  }
+  function group([name, rows]) {
+    const section = document.createElement('section'), h2 = document.createElement('h2'), ul = document.createElement('ul');
+    h2.textContent = name; ul.append(...rows.map(row)); section.append(h2, ul); return section;
+  }
+
+  let turn = 0;
+  async function draw() {
+    // 지갑 코드를 받지 못했어도 「불러오고 있어요」에 멈춰 있지 않고 읽지 못했다고 말한다.
+    const mine = ++turn; let state = null; try { state = await SynkPlayCollection.load(); } catch { /* 아래 안내로 간다 */ }
+    if (mine !== turn) return;
+    const note = byId('note'), groups = state ? kept(state, SynkCollectionEconomy) : [];
+    const coins = byId('wallet'); coins.textContent = state ? state.coins.toLocaleString('ko-KR') : ''; coins.style.setProperty('--digits', Math.max(3, coins.textContent.length));
+    // 코인이나 영수증이 하나라도 있으면 모은 것이 없다고 말하지 않는다. 첫 코인을 받기 전에 멈춘 놀이의 진도는 저장되어 있으므로 「기록이 없다」고도 하지 않는다.
+    const none = state && !groups.length && !state.coins && !state.totalEarned && !Object.keys(state.rewardedRounds).length;
+    note.textContent = !state ? '이 브라우저에서 기록을 읽을 수 없어요.' : none ? '아직 모은 것이 없어요.' : '';
+    note.hidden = !note.textContent; byId('records').replaceChildren(...groups.map(group));
+  }
+  void draw();
+  for (const event of ['synk:collection-change', 'pageshow', 'focus']) addEventListener(event, () => void draw());
+})();

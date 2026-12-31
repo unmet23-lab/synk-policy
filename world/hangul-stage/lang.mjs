@@ -34,7 +34,7 @@ export const STRINGS={
  'start.sub':{ko:'{n}문제 · {min}분쯤',en:'{n} questions · about {min} min',mn:'{n} асуулт · {min} минут орчим'},
  'start.subDone':{ko:'하루에 풀 수 있는 회차를 다 했어요',en:'You’ve done all of today’s sessions',mn:'Өнөөдрийн бүх хичээлээ хийлээ'},
  'toGames':{ko:'미니게임 하러 가기',en:'Go to mini games',mn:'Мини тоглоом руу очих'},
- 'gamesNote':{ko:'놀이 목록의 바람길·말의 리듬으로 이어서 연습해요.',en:'Keep practicing with Wind Run and Speech Rhythm in the Play list.',mn:'Тоглоомын жагсаалтын «Салхин зам», «Үгийн хэмнэл»-ээр үргэлжлүүлэн дасгал хийгээрэй.'},
+ 'gamesNote':{ko:'배운 글자를 놀이 목록의 빈칸 베기에서 읽어 봐요.',en:'Try Slice the Blanks in the Play list to read your new letters.',mn:'Тоглоомын жагсаалтаас «Зай хэрчих» тоглоомыг нээгээд, сурсан үсгээ уншаад үзээрэй.'},
  'section.songs':{ko:'노래',en:'Songs',mn:'Дуу'},
  'section.songsFine':{ko:'노래에 맞춰 글자가 켜져요',en:'Letters light up with the song',mn:'Дууны хэмнэлээр үсгүүд асна'},
  'section.road':{ko:'한글 길',en:'Hangul road',mn:'Үсгийн зам'},
@@ -194,7 +194,7 @@ export const STRINGS={
  'grad.title':{ko:'한글 단계, 졸업!',en:'Hangul stage complete!',mn:'Солонгос үсгийн шатыг давлаа!'},
  'grad.line':{ko:'이제 받침이 있는 낱말도 읽을 수 있어요.',en:'Now you can read words with final consonants, too.',mn:'Одоо эцсийн гийгүүлэгчтэй үгийг ч уншиж чадна.'},
  'grad.fine':{ko:'헷갈리기 쉬운 글자는 가끔 짧은 몸풀기로 다시 만나요. 글자 상자는 그대로 남아요.',en:'Letters that are easy to mix up come back now and then in a short warm-up. Your letter box stays.',mn:'Андуурдаг үсгүүд хааяа богино бэлтгэл дасгалаар дахин гарч ирнэ. Үсгийн хайрцаг хэвээр үлдэнэ.'},
- 'grad.note':{ko:'바람길·말의 리듬으로 이어서 연습해요.',en:'Keep practicing with Wind Run and Speech Rhythm.',mn:'«Салхин зам», «Үгийн хэмнэл»-ээр үргэлжлүүлэн дасгал хийгээрэй.'},
+ 'grad.note':{ko:'방금 배운 글자를 빈칸 베기에서 낱말로 읽어 봐요.',en:'Try Slice the Blanks to read real words with your new letters.',mn:'Сая сурсан үсгээ ашиглан «Зай хэрчих» тоглоомд үг уншаад үзээрэй.'},
  'error.title':{ko:'한글 단계를 열지 못했어요',en:'Couldn’t open Meet Hangul',mn:'Солонгос үсгийн шатыг нээж чадсангүй'},
  'error.body':{ko:'필요한 파일을 불러오지 못했어요. 새로고침해 주세요.',en:'Some files didn’t load. Please refresh the page.',mn:'Шаардлагатай файлыг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.'},
  'sheet.title':{ko:'한글을 읽을 수 있나요?',en:'Can you read Hangul?',mn:'Та солонгос үсэг уншиж чадах уу?'},
@@ -208,7 +208,7 @@ function fill(text,vars){
  return String(text??'').replace(/\{(\w+)\}/g,(_,name)=>vars&&vars[name]!=null?String(vars[name]):'');
 }
 export function t(key,vars,lang=currentLang()){
- const entry=Object.hasOwn(STRINGS,key)?STRINGS[key]:null;
+ const entry=Object.prototype.hasOwnProperty.call(STRINGS,key)?STRINGS[key]:null;
  if(!entry){missing.set(`*:${key}`,{key,lang:'*'});return fill(key,vars);}
  let text=entry[lang];
  if(text==null||text===''){if(lang!=='ko')missing.set(`${lang}:${key}`,{key,lang});text=entry.ko;}

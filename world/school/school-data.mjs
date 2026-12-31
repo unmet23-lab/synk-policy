@@ -1,12 +1,12 @@
 // 새솔대학교 자리 · 물건 · 불 — 화면이 읽는 표(승인 시안 2판 그대로, 글은 세 언어).
 // 물건 하나 = 지금 기능 하나. route는 host.open에 넘기는 값이고 panel이 있으면 학교 안에서 바로 연다.
-// 자물쇠는 없다. 이야기에서 아직 안 만난 놀이는 「N화에서 처음 만나요 · 먼저 해 볼래요」를 달고 누르면 연다.
+// 자물쇠는 없다. 옛 한국어 놀이는 12-30에 내렸고, 그 물건은 새 게임(route.kind 'play' — ../brand-opening/play-doors.mjs)의 문이 됐다.
 import {sawEpisode} from './school-people-lines.mjs';
 
 const t=(ko,en,mn)=>Object.freeze({ko,en,mn});
 export const LANG_NAMES=Object.freeze({ko:'한국어',en:'English',mn:'Монгол'});
 
-// 물건: key(우표 열쇠) · 이름 · 사진 속 자리(그림 픽셀) · 그 자리 사람이 하는 말 · 여는 길 · 이야기에서 처음 만나는 회차(meets)
+// 물건: key(우표 열쇠) · 이름 · 사진 속 자리(그림 픽셀) · 그 자리 사람이 하는 말 · 여는 길
 const item=(key,name,at,say,route,more={})=>Object.freeze({key,name,...at,say,route:Object.freeze(route),...more});
 // 2화의 오디션 공고는 두 꿈에 하나다(학교 방송국 가을 축제 특별 기획의 「학교 축제 신인 공개 오디션」, 웹드라마 「안녕, 서울」 주연 한 명 ·
 // docs/WORLD_그룹합류_설계_20261207.md 3-1). 방은 꿈마다 달라도 「꿈 장면」 자리의 말은 같은 공고를 가리킨다.
@@ -23,7 +23,7 @@ const DREAM_ROOMS={
   items:[
    item('stage-0',t('꿈 장면','Dream scenes','Мөрөөдлийн хэсэг'),{x:205,y:505,r:210,z:1.1},DREAM_POSTER,{kind:'drama',gameId:'drama'},{phoneOnly:true,before:DREAM_POSTER_BEFORE}),
    item('stage-1',t('말하기 연습','Speaking','Ярианы дасгал'),{x:356,y:770,r:190,z:1.12},t('마이크 잡아. 말하기 여섯 가지 다 여기 있어.','Grab the mic. All six speaking types are here.','Микрофоноо ав. Ярианы зургаан төрөл бүгд энд бий.'),{kind:'speaking'},{phoneOnly:true}),
-   item('stage-2',t('말의 리듬','Rhythm','Ярианы хэмнэл'),{x:116,y:1010,r:130,z:1.12,ty:.55},t('박자 타면 말도 붙어. 들어 봐.','Catch the beat and the words stick.','Хэмнэлд орвол үг ч тогтоно. Сонсоод үз.'),{kind:'game',gameId:'rhythm'}),
+   item('stage-2',t('노래','Song','Дуу'),{x:116,y:1010,r:130,z:1.12,ty:.55},t('박자 타면 말도 붙어. 들어 봐.','Catch the beat and the words stick.','Хэмнэлд орвол үг ч тогтоно. Сонсоод үз.'),{kind:'play',play:'song'}),
    item('stage-3',t('내 길 · 내 객석','My road','Миний зам'),{x:807,y:978,r:160,z:1.12},t('그 신발, 서울 올 때 챙겨 온 거지? 네 길도 여기서 봐.','You packed those shoes for Seoul, right? Your road starts here too.','Чи тэр гутлаа Сөүлд ирэхдээ авчирсан биз дээ? Түүнээс хойш туулсан замаа эндээс харж болно.'),{kind:'road'}),
   ]},
  actor:{name:t('대본 읽는 방','Script room','Зохиол унших өрөө'),go:t('대본 읽는 방으로','To the script room','Зохиол унших өрөө рүү'),photo:'assets/v2/r-script.webp',w:941,h:1672,fx:386,fy:760,
@@ -32,7 +32,7 @@ const DREAM_ROOMS={
   items:[
    item('stage-0',t('꿈 장면','Dream scenes','Мөрөөдлийн хэсэг'),{x:135,y:480,r:270,z:1.02},DREAM_POSTER,{kind:'drama',gameId:'drama'},{phoneOnly:true,before:DREAM_POSTER_BEFORE}),
    item('stage-1',t('말하기 연습','Speaking','Ярианы дасгал'),{x:318,y:960,r:180,z:1.02,cx:386,ty:.5},t('마이크 잡아. 말하기 여섯 가지 다 여기 있어.','Grab the mic. All six speaking types are here.','Микрофоноо ав. Ярианы зургаан төрөл бүгд энд бий.'),{kind:'speaking'},{phoneOnly:true}),
-   item('stage-2',t('말의 리듬','Rhythm','Ярианы хэмнэл'),{x:590,y:968,r:150,z:1.02,cx:390,ty:.5},t('박자 맞춰 읽어 봐. 말이 살아나.','Read it on the beat. The line comes alive.','Хэмнэлтэй уншаад үз. Үг амилна.'),{kind:'game',gameId:'rhythm'}),
+   item('stage-2',t('노래','Song','Дуу'),{x:590,y:968,r:150,z:1.02,cx:390,ty:.5},t('박자 맞춰 읽어 봐. 말이 살아나.','Read it on the beat. The line comes alive.','Хэмнэлтэй уншаад үз. Үг амилна.'),{kind:'play',play:'song'}),
    item('stagea-3',t('내 길 · 내 객석','My road','Миний зам'),{x:330,y:1400,r:340,z:1.02},t('그 대본, 서울 올 때 챙겨 온 거지? 네 길도 여기서 봐.','You packed that script for Seoul, right? Your road starts here too.','Чи тэр зохиолоо Сөүлд ирэхдээ авчирсан биз дээ? Түүнээс хойш туулсан замаа эндээс харж болно.'),{kind:'road'}),
   ]},
 };
@@ -49,9 +49,8 @@ export const ROOMS=Object.freeze({
   place:t('주문할 때 쓰는 말을 연습하는 곳이에요.','Where you practise ordering.','Захиалахдаа хэлдэг үгээ дасгалжуулдаг газар.'),
   hello:t('왔어요? 오늘 당번은 저예요. 당번 더 구해요.','You made it. I’m on shift today. We need more helpers.','Ирчихэв үү? Өнөөдрийн жижүүр нь би. Дахиад жижүүр хайж байна.'),
   items:[
-   item('cafe-0',t('말 랠리','Talk rally','Үгийн ралли'),{x:405,y:1174,r:280,z:1.06},t('말을 주고받아요. 탁구처럼요.','Trade lines, like table tennis.','Ширээний теннис шиг үг солилцоно.'),{kind:'game',gameId:'rally'},{meets:3}),
    item('cafe-1',t('카페에서 말하기','Café talk','Кафед ярих'),{x:606,y:833,r:210,z:1.14},t('주문할 때 쓰는 말, 여기서 연습해요.','Practise what you say when ordering.','Захиалахдаа хэлдэг үгээ энд дасгалжуулна.'),{kind:'cafe'}),
-   item('cafe-2',t('주문 폭주','Order rush','Захиалгын шуурга'),{x:763,y:886,r:130,z:1.16},t('주문이 밀려요! 잘 듣고 빨리 만들어요.','Orders are piling up! Listen and make them fast.','Захиалга овоорлоо! Сайн сонсоод хурдан хийгээрэй.'),{kind:'game',gameId:'order'},{meets:3}),
+   item('cafe-2',t('부엌','Kitchen','Гал тогоо'),{x:763,y:886,r:130,z:1.16},t('손님 말을 듣고 냄비에 끓여 내요.','Hear the order. Cook and serve.','Үйлчлүүлэгчийн хэлснээр хоол хийнэ.'),{kind:'play',play:'kitchen'}),
    item('cafe-3',t('싱크타운 카페','Sync Town café','Синктаун кафе'),{x:466,y:431,r:250,z:1.08},t('언젠가 이런 간판, 직접 달아요. 조금 더 배우면요.','One day you’ll hang your own sign. A little more Korean first.','Хэзээ нэгэн цагт ийм хаягийг өөрөө зүүнэ шүү. Жаахан л сурчихвал.'),{kind:'town',place:'cafe'}),
   ]},
  library:{name:t('도서관','Library','Номын сан'),go:t('도서관으로','To the library','Номын сан руу'),photo:'assets/v2/r-library.webp',w:941,h:1672,fx:469,fy:888,who:'moon',
@@ -63,7 +62,7 @@ export const ROOMS=Object.freeze({
    item('library-2',t('TOPIK 듣기','Listening','Сонсгол'),{x:438,y:1011,r:156,z:1.14},t('듣기는 눈 감고 먼저 들어 봐요.','Listening: try it first with your eyes closed.','Сонсголыг эхлээд нүдээ аниад сонс.'),{kind:'topik4',section:'listening'},{panel:'topik4'}),
    item('library-3',t('TOPIK 쓰기','Writing','Бичих'),{x:724,y:1175,r:197,z:1.12},t('쓰기는 51번부터 54번까지 있어요.','Writing has questions 51 to 54.','Бичих хэсэгт 51-ээс 54 хүртэл асуулт бий.'),{kind:'writing'}),
    item('library-4',t('시험처럼 풀기','Timed practice','Шалгалт шиг бодох'),{x:687,y:1015,r:156,z:1.1},t('시험지 올려 뒀어요. 점수는 안 매겨요.','There’s a test on the desk. No scores.','Шалгалтын хуудас тавьсан. Оноо тавихгүй.'),{kind:'mock'},{panel:'mock'}),
-   item('library-5',t('빈칸 베기','Blank slice','Хоосон зай зүсэх'),{x:650,y:1364,r:139,z:1.14},t('빈칸에 맞는 말을 베어 내요. 놀면서요.','Slice the right word into the blank.','Хоосон зайд тохирох үгийг зүсээрэй.'),{kind:'game',gameId:'blank'},{meets:4}),
+   item('library-5',t('빈칸 베기','Slice the Blanks','Зай хэрчих'),{x:650,y:1364,r:139,z:1.14},t('떡을 썰어 이야기를 바꿔 봐요. 놀면서요.','Slice a rice cake and change the story.','Будааны бялуу хэрчиж үлгэрийг өөрчлөөрэй.'),{kind:'play',play:'blank'}),
    item('home',t('4급 지키기','Keep level 4','4-р түвшнээ хадгалах'),{x:100,y:840,r:140,z:1.08},t('성적은 2년 동안 쓸 수 있어요. 날짜를 적어 두면 편해요.','A result is valid for two years. It helps to note the date.','Дүн хоёр жил хүчинтэй. Өдрөө тэмдэглэвэл амар.'),{kind:'keep4'},{panel:'keep4',id:'keep4'}),
   ]},
  board:{name:t('게시판','Notice board','Мэдээллийн самбар'),go:t('게시판으로','To the notice board','Мэдээллийн самбар руу'),photo:'assets/v2/r-board.webp',w:941,h:1672,fx:470,fy:760,who:'jiho',
@@ -72,9 +71,8 @@ export const ROOMS=Object.freeze({
   items:[
    item('board-0',t('이번 주 계획','This week','Энэ долоо хоног'),{x:606,y:430,r:140,z:1,cx:490,ty:.193},t('이번 주 계획은 여기 있습니다. 오늘 칸은 이거예요.','This week’s plan is here. Today’s box is this one.','Энэ долоо хоногийн төлөвлөгөө энд бий. Өнөөдрийнх нь энэ.'),{kind:'week'},{panel:'week'}),
    item('board-1',t('다시 보기','Review','Давталт'),{x:665,y:1045,r:300,z:1,cx:490,ty:.561},t('다시 볼 말은 이 종이에 있습니다.','The words to review are on this sheet.','Давтах үгс энэ цаасан дээр бий.'),{kind:'review'},{panel:'review'}),
-   item('board-2',t('게시판 해독','Board decode','Самбар тайлах'),{x:255,y:1050,r:300,z:1,cx:490,ty:.564},t('공고문 읽는 법, 여기서 익혀요.','Learn to decode notices here.','Зарлал унших аргыг эндээс сур.'),{kind:'game',gameId:'board'},{meets:6}),
+   item('board-2',t('사건 수첩','Mystery','Нууц'),{x:255,y:1050,r:300,z:1,cx:490,ty:.564},t('멈춘 방의 비밀을 풀어요.','Solve a mystery.','Нэг нууц тайлна.'),{kind:'play',play:'case'}),
    item('board-3',t('알림 받기','Reminders','Сануулга'),{x:280,y:490,r:300,z:1,cx:490,ty:.229},t('공지는 제가 알려 드립니다. 저녁 8시 괜찮아요?','I’ll remind you. Is 8 pm okay?','Би сануулж өгье. Оройн 8 цаг болох уу?'),{kind:'reminder'},{panel:'reminder'}),
-   item('board-4',t('입장 검사','Entry check','Нэвтрэх шалгалт'),{x:700,y:555,r:140,z:1,cx:490,ty:.268},t('스태프는 입구를 봐요. 표 확인해 보실래요?','Staff work the gate. Want to check tickets?','Ажилтнууд үүдийг хариуцна. Тасалбар шалгаад үзэх үү?'),{kind:'game',gameId:'entry'},{meets:5}),
   ]},
  office:{name:t('국제처','International Office','Гадаад харилцааны алба'),go:t('국제처로','To the International Office','Гадаад харилцааны алба руу'),photo:'assets/v2/r-office.webp',w:940,h:1672,fx:470,fy:900,who:'park',
   place:t('서류 일을 보는 곳이에요.','Where paperwork gets done.','Бичиг баримтын ажил хийдэг газар.'),
@@ -89,9 +87,7 @@ export const ROOMS=Object.freeze({
   place:t('학교 밖 서울을 만나는 곳이에요.','Where Seoul begins.','Сургуулийн гаднах Сөүлтэй уулздаг газар.'),
   hello:t('학교 밖으로 나가면 서울이에요.','Past the gate, it’s Seoul.','Сургуулиас гарвал Сөүл.'),
   items:[
-   item('gate-0',t('MT 레이스','School trip race','MT уралдаан'),{x:182,y:1474,r:210,z:1,cx:386},t('MT(학교 단체 여행) 가는 길이에요. 달려 봐요.','MT means the school trip. Let’s ride!','MT (сургуулийн хамт олны аялал) явах зам. Уралдаад үзье.'),{kind:'game',gameId:'racing'},{meets:4}),
-   item('gate-1',t('환승 러시','Subway rush','Метро солих'),{x:350,y:850,r:260,z:1,cx:560},t('환승 한번 해 볼래요? 은근 어려워요.','Try a transfer? It’s harder than it looks.','Метро сольж үзэх үү? Бодсоноос хэцүү шүү.'),{kind:'game',gameId:'subway'},{meets:1}),
-   item('gate-2',t('찰칵 낱말','Snap words','Зураг авч үг сур'),{x:790,y:850,r:240,z:1.04,cx:600},t('보이는 걸 찰칵, 낱말로 바꿔요.','Snap what you see into words.','Харсан зүйлээ зураг авч үг болгоорой.'),{kind:'game',gameId:'snap'},{meets:1}),
+   item('gate-0',t('길','Road','Зам'),{x:315,y:812,r:240,z:1,cx:560},t('길 안내를 들으며 운전해요.','Listen and drive.','Зам заалгаж машин барина.'),{kind:'play',play:'road'}),
    item('gate-3',t('싱크타운','Sync Town','Синктаун'),{x:815,y:1115,r:220,z:1.04,cx:600},t('우리 동네예요. 조금 더 배우면 같이 가요.','That’s our neighbourhood. A little more Korean, then let’s go.','Манай хороолол. Жаахан сурчихаад хамт явъя.'),{kind:'town'}),
   ]},
  classroom:{name:t('강의실','Classroom','Анги'),go:t('강의실로','To the classroom','Анги руу'),photo:'assets/v2/r-class.webp',w:941,h:1672,fx:520,fy:760,who:'moon',conditional:'classroom',
@@ -162,7 +158,6 @@ export function beenTo(id,{seenPlaces=[],visited=[],progress={},dream='idol'}={}
 }
 
 // ── 오늘 갈 곳 ── plan.selected.route → 자리(설계 8절 표). 추천이 없으면 자리를 찍지 않는다(null).
-const GAME_ROOM=Object.freeze({blank:'library',rhythm:'stage',order:'cafe',rally:'cafe',board:'board',entry:'board',subway:'gate',snap:'gate',racing:'gate',runner:'gate',drama:'stage'});
 export function roomOfRoute(selected){
  if(!selected)return null;
  switch(selected.route){
@@ -171,7 +166,7 @@ export function roomOfRoute(selected){
   case 'practice':case 'mock':case 'writing':case 'topik4':return 'library';
   case 'speaking':case 'drama':return 'stage';
   case 'position':return 'office';
-  case 'game':return GAME_ROOM[selected.gameId]||null;
+  case 'game':return selected.gameId==='drama'?'stage':null;
   default:return null;
  }
 }
@@ -185,21 +180,15 @@ export function itemOfRoute(selected,dream='idol'){
  return room.items.findIndex(it=>it.route.kind===kind&&(kind!=='game'||it.route.gameId===selected.gameId)&&(kind!=='lesson'||it.route.mode==='learn')&&(kind!=='topik4'||(it.route.section||'reading')===(/listening/.test(selected.skillId||'')?'listening':'reading')));
 }
 
-// ── 먼저 해 볼래요 ── 자물쇠가 아니다. 아직 안 본 회차의 놀이에 다는 한 줄이고, 눌러도 그대로 열린다.
-export function firstMeet(it,arrival){
- if(!it?.meets||sawEpisode(arrival,it.meets))return null;
- return {episode:it.meets,locked:false,text:t(`${it.meets}화에서 처음 만나요`,`You’ll meet this in episode ${it.meets}`,`${it.meets}-р ангид анх таарна`),action:t('먼저 해 볼래요','Try it first','Түрүүлээд үзье')};
-}
-
 // ── 학교 사람 벽 ── 사람마다 맡는 일(자리 · 물건). @home = 오늘의 하루, @hangul = 한글 처음부터.
 const does=(...rows)=>Object.freeze(rows.map(([room,id])=>Object.freeze({room,id})));
 export const PEOPLE=Object.freeze({
- seoha:{room:'cafe',photo:'assets/v2/p-seoha.webp',face:'assets/v2/f-seoha.webp',line:t('오늘 뭐 할지 모르겠으면\n저한테 와요.','Not sure what to do today? Come find me.','Өнөөдөр юу хийхээ мэдэхгүй бол надад ирээрэй.'),does:does(['@home','home'],['cafe','cafe-1'],['cafe','cafe-2'],['cafe','cafe-0'],['@hangul','hangul'])},
+ seoha:{room:'cafe',photo:'assets/v2/p-seoha.webp',face:'assets/v2/f-seoha.webp',line:t('오늘 뭐 할지 모르겠으면\n저한테 와요.','Not sure what to do today? Come find me.','Өнөөдөр юу хийхээ мэдэхгүй бол надад ирээрэй.'),does:does(['@home','home'],['cafe','cafe-1'],['cafe','cafe-2'],['@hangul','hangul'])},
  moon:{room:'library',photo:'assets/v2/p-moon.webp',face:'assets/v2/f-moon.webp',line:t('시험 공부는 도서관에서요.\n모르는 거 있으면 언제든지 와요.','Study for the test at the library. Ask me anything, any time.','Шалгалтын хичээлээ номын санд. Мэдэхгүй зүйл байвал хэзээ ч ирээрэй.'),does:does(['library','library-0'],['library','library-2'],['library','library-3'],['library','library-4'],['library','library-5'])},
  imo:{room:'union',photo:'assets/v2/p-imo.webp',face:'assets/v2/f-imo.webp',line:t('어서 와.\n여기선 오늘 쓸 말부터 해.','Come on in. We start with today’s words.','Орж ир. Өнөөдөр хэрэглэх үгнээс эхэлдэг юм.'),does:does(['union','union-1'],['union','union-2'],['union','union-0'])},
- jiho:{room:'board',photo:'assets/v2/p-jiho.webp',face:'assets/v2/f-jiho.webp',line:t('규정상, 공지는 제가 붙입니다.\n다시 볼 말도 붙여 둬요.','By the rules, I put up the notices. Words to review go up too.','Дүрмээр бол зарлалыг би наадаг. Давтах үгсийг ч наана.'),does:does(['board','board-1'],['board','board-0'],['board','board-3'],['board','board-2'],['board','board-4'])},
+ jiho:{room:'board',photo:'assets/v2/p-jiho.webp',face:'assets/v2/f-jiho.webp',line:t('규정상, 공지는 제가 붙입니다.\n다시 볼 말도 붙여 둬요.','By the rules, I put up the notices. Words to review go up too.','Дүрмээр бол зарлалыг би наадаг. Давтах үгсийг ч наана.'),does:does(['board','board-1'],['board','board-0'],['board','board-3'],['board','board-2'])},
  harin:{room:'stage',photo:'assets/v2/p-harin.webp',face:'assets/v2/f-harin.webp',photoActor:'assets/v2/p-harin-a.webp',faceActor:'assets/v2/f-harin-a.webp',line:t('웬일로 내가 먼저 왔네.\n말하기는 여기서 해.','For once I’m first. Speaking happens here.','Юу ч болов би түрүүлээд ирлээ. Ярианы дасгалыг энд хийдэг.'),lineActor:t('웬일로 내가 먼저 왔네.\n대본은 여기서 읽어.','For once I’m first. We read scripts here.','Юу ч болов би түрүүлээд ирлээ. Зохиолыг энд уншдаг.'),does:does(['stage','stage-1'],['stage','stage-0'],['stage','stage-2'],['stage','stage-3'])},
- taeo:{room:'gate',photo:'assets/v2/p-taeo.webp',face:'assets/v2/f-taeo.webp',line:t('학교 밖은 제 담당이에요.\n길 잃으면 제 잘못이고요.','Off campus is my department. If you get lost, that’s on me.','Сургуулийн гадна талыг би хариуцдаг. Төөрвөл миний буруу.'),does:does(['gate','gate-1'],['gate','gate-2'],['gate','gate-0'],['gate','gate-3'])},
+ taeo:{room:'gate',photo:'assets/v2/p-taeo.webp',face:'assets/v2/f-taeo.webp',line:t('학교 밖은 제 담당이에요.\n길 잃으면 제 잘못이고요.','Off campus is my department. If you get lost, that’s on me.','Сургуулийн гадна талыг би хариуцдаг. Төөрвөл миний буруу.'),does:does(['gate','gate-0'],['gate','gate-3'])},
  park:{room:'office',photo:'assets/v2/p-park.webp',face:'assets/v2/f-park.webp',line:t('국제처 담당 박입니다.\n서류 일은 여기서 봐 드립니다.','I’m Park from the International Office. I handle the paperwork here.','Гадаад харилцааны албаны Пак. Бичиг баримтын ажлыг энд хийж өгнө.'),does:does(['office','office-1'],['office','office-2'],['office','office-3'],['office','office-0'])},
 });
 export function personView(id,dream='idol'){

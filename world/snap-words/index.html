@@ -2,19 +2,29 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부엌 | SYNK LAB</title>
+<meta name="robots" content="noindex">
 <meta name="synk-visit-scope" content="excluded">
-<meta name="theme-color" content="#060709">
-<title>찰칵 낱말 · SYNK LEVEL</title>
-<meta name="description" content="캠퍼스를 둘러보며 간판과 물건을 찍어 낱말을 모으는 한국어 읽기 게임.">
-<link rel="preload" href="../brand-opening/assets/SUIT.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=b5959ceac969">
-<script src="./atlas-learning.js?v=97f91020666e"></script>
-<script type="module" src="../brand-opening/panel-press.mjs?v=5a80bb568e2a" data-panel-entry="[data-go=album], [data-go=sound], button.alb-card"></script>
-<script type="module" src="./app.mjs?v=da1ebb0bd4cc"></script>
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://synk.im/try/kitchen/">
+<script>
+(function () {
+  var asked = new URLSearchParams(location.search), lang = asked.get('lang');
+  var dest = "/try/kitchen/";
+  if (lang === 'ko' || lang === 'en' || lang === 'mn') dest += (dest.indexOf('?') < 0 ? '?' : '&') + 'lang=' + lang;
+  location.replace(dest);
+})();
+</script>
+<meta http-equiv="refresh" content="0; url=/try/kitchen/">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-synk-20260919-32.png">
+<link rel="icon" type="image/svg+xml" href="/assets/v13/img/favicon.svg">
+<style>body{margin:0;padding:48px 24px;font:500 17px/1.6 system-ui,-apple-system,sans-serif;color:#ffffff;background:#04060d}main{max-width:520px;margin:0 auto}h1{font-size:22px;margin:0 0 12px}a{color:#ffffff;font-weight:700}</style>
 </head>
 <body>
-<main id="app"></main>
-<p id="live" class="vh" aria-live="polite"></p>
+<main>
+<h1>부엌</h1>
+<p><a href="/try/kitchen/">부엌 열기 · <span lang="en">Open Kitchen</span> →</a></p>
+</main>
 </body>
 </html>

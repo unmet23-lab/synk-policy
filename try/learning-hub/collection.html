@@ -1,5 +1,29 @@
 <!doctype html>
-<html lang="ko"><head>
-<link rel="canonical" href="https://synk.im/try/learning-hub/collection.html"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>플레이 여정과 입문 상점 · SYNK LAB</title><meta name="synk-visit-scope" content="excluded"><link rel="stylesheet" href="./assets/scrapbook.css"><link rel="stylesheet" href="./progress-ui.css"><link rel="stylesheet" href="./collection.css"><script src="./collection.js" defer></script><script src="./progress-ui.js" defer></script><script src="./collection-page.js" defer></script><link rel="stylesheet" href="./beginner-cards.css"><script src="/assets/launch-notice.js" defer></script>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 플레이 컬렉션 | SYNK LAB</title>
+<meta name="synk-visit-scope" content="excluded">
+<link rel="canonical" href="https://synk.im/try/learning-hub/collection.html">
+<link rel="stylesheet" href="./collection.css?v=1">
+<script src="./collection.js?v=1" defer></script>
+<script src="./collection-page.js?v=1" defer></script>
+<script src="/assets/launch-notice.js" defer></script>
 </head>
-<body><main><header><a href="./">← 게임 고르기</a><span>SYNK LAB PLAY</span><strong id="wallet">나의 코인</strong></header><section class="collection-intro"><img src="./assets/progress/medal.webp" alt=""><p>MY PLAY COLLECTION</p><h1>오늘은 어떤 이야기를<br>이어 볼까요?</h1><p>한 판의 기록, 내가 고른 소품, 함께 만든 추억.<br>모은 놀이를 다시 열고 다음 장면을 만들어 봐요.</p><div id="collection-summary" role="status"></div></section><section class="beginner-shops" aria-labelledby="beginner-shops-title"><h2 id="beginner-shops-title">갖고 싶은 것, 해 보고 싶은 놀이</h2><p>모은 코인으로 새 소품, 배경 빛, 사진틀을 골라 배운 말로 만든 장면을 찍어 남겨요.<br><span lang="en">Pick new props, lighting, and frames with your coins, and save photos of your scenes.</span></p><div id="beginner-shop-cards"></div></section><section id="collection-games" class="collection-grid" aria-label="일곱 게임의 목표와 상점"></section><footer>SYNK ID로 연결하면 코인·구매품·게임 진도를 다른 기기에서도 이어갈 수 있어요.<br>칭호는 게임 안에서 해낸 기록이며 한국어 급수나 합격 판정은 아니에요.</footer></main></body></html>
+<body>
+<main>
+<div class="top">
+<nav><a href="./">← 게임 고르기</a></nav>
+<h1>나의 코인</h1>
+<strong id="wallet"></strong>
+<p>한 판의 기록, 내가 고른 소품, <br>함께 만든 추억.</p>
+</div>
+<div class="kept">
+<p id="note" role="status">나의 진행을 불러오고 있어요.</p>
+<div id="records"></div>
+<footer>SYNK ID로 연결하면 코인, 구매품, 게임 진도를 다른 기기에서도 이어갈 수 있어요. 칭호는 게임 안에서 해낸 기록이며 한국어 급수나 합격 판정은 아니에요.</footer>
+</div>
+</main>
+</body>
+</html>

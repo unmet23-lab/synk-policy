@@ -2,19 +2,29 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#04060d">
-<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>부엌 | SYNK LAB</title>
 <meta name="robots" content="noindex">
 <meta name="synk-visit-scope" content="excluded">
+<meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://synk.im/try/kitchen/">
-<!-- 「한국어 처음」 카페는 2026-12-29에 부엌(experiences/synk-kitchen/web)으로 바뀌었다. 옛 주소와 상점, 소풍 바로가기로 오신 손님도 부엌을 만난다 -->
-<script src="./beginner-moved.js"></script>
-<meta http-equiv="refresh" content="0; url=../kitchen/">
-<style>html{background:#04060d}body{margin:0;padding:48px 24px;font:500 17px/1.6 system-ui,-apple-system,sans-serif;color:#fff;word-break:keep-all}a{color:inherit;font-weight:700}</style>
+<script>
+(function () {
+  var asked = new URLSearchParams(location.search), lang = asked.get('lang');
+  var dest = "/try/kitchen/";
+  if (lang === 'ko' || lang === 'en' || lang === 'mn') dest += (dest.indexOf('?') < 0 ? '?' : '&') + 'lang=' + lang;
+  location.replace(dest);
+})();
+</script>
+<meta http-equiv="refresh" content="0; url=/try/kitchen/">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-synk-20260919-32.png">
+<link rel="icon" type="image/svg+xml" href="/assets/v13/img/favicon.svg">
+<style>body{margin:0;padding:48px 24px;font:500 17px/1.6 system-ui,-apple-system,sans-serif;color:#ffffff;background:#04060d}main{max-width:520px;margin:0 auto}h1{font-size:22px;margin:0 0 12px}a{color:#ffffff;font-weight:700}</style>
 </head>
 <body>
-<p><a href="../kitchen/">부엌 열기 · <span lang="en">Open Kitchen</span> →</a></p>
+<main>
+<h1>부엌</h1>
+<p><a href="/try/kitchen/">부엌 열기 · <span lang="en">Open Kitchen</span> →</a></p>
+</main>
 </body>
 </html>

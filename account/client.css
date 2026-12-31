@@ -503,7 +503,7 @@ html[data-platform-portal-boot="true"] .client-portal-orb:empty::after,html[data
 .sc.world-app .wp-games{padding:16px}
 .sc.world-app .wp-games>.wp-head{justify-content:flex-start;margin:2px 4px 12px}
 .sc.world-app .wp-games>.wp-head h3{font-size:var(--t17);color:var(--ink)}
-.sc.world-app .game-links{grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:0}
+.sc.world-app .game-links{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:0}
 .sc.world-app .game-links>button,.sc.world-app .game-links>button:first-child{flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;min-height:0;padding:14px 6px 12px;border:0;border-radius:16px;background:var(--paper);color:var(--ink);font-size:var(--t13);line-height:1.35;text-align:center;transition:box-shadow .15s var(--ease),transform .15s var(--ease)}
 .sc.world-app .game-links>button:hover:not(:disabled),.sc.world-app .game-links>button:first-child:hover:not(:disabled){background:var(--paper);box-shadow:0 6px 16px -8px rgba(60,40,20,.22)}
 .sc.world-app .game-links>button:active:not(:disabled){transform:scale(.98)}
@@ -526,9 +526,6 @@ html[data-platform-portal-boot="true"] .client-portal-orb:empty::after,html[data
 .sc.world-app .wp-idnum>.small{min-width:0;overflow-wrap:anywhere}
 .sc.world-app #account>.actions{margin-top:20px;padding-top:0;border-top:0}
 
-@media (max-width:1100px){
-  .sc.world-app .game-links{grid-template-columns:repeat(5,minmax(0,1fr))}
-}
 @media (max-width:900px){
   .sc.world-tab-practice #world-games{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"hero hero" "skills rec" "skills ways" "games games" "save play" "sacts pacts" "close close" "frame frame"}
   .sc.world-tab-practice #world-games:has(>.wp-play-acts>:is([data-play-action="retry"],[data-play-action="remote"]):not([hidden])){grid-template-areas:"save play" "sacts pacts" "hero hero" "skills rec" "skills ways" "games games" "close close" "frame frame"}
@@ -555,14 +552,11 @@ html[data-platform-portal-boot="true"] .client-portal-orb:empty::after,html[data
   .sc .wp-tabs{width:100%}
   .sc .wp-tab{flex:1;padding:0 8px}
 }
-.sc.world-app .game-links>button[data-game="korean-runner"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h11a3 3 0 1 0-3-3'/%3E%3Cpath d='M3 12h15a3 3 0 1 1-3 3'/%3E%3Cpath d='M3 16h7'/%3E%3C/svg%3E")}
-.sc.world-app .game-links>button[data-game="korean-racing"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h12l-2.5 4L17 12H5'/%3E%3C/svg%3E")}
-.sc.world-app .game-links>button[data-game="korean-rhythm"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Cpath d='M9 18a3 2.5 0 1 1-3-2.5h3z' fill='%231d1d1f'/%3E%3Cpath d='M20 16a3 2.5 0 1 1-3-2.5h3z' fill='%231d1d1f'/%3E%3C/svg%3E")}
-.sc.world-app .game-links>button[data-game="order-rush"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z'/%3E%3Cpath d='M17 10h1.5a2.5 2.5 0 0 1 0 5H17'/%3E%3Cpath d='M9 3v2M13 3v2'/%3E%3C/svg%3E")}
-.sc.world-app .game-links>button[data-game="entry-check"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z'/%3E%3Cpath d='M9 11h6M9 14h4'/%3E%3C/svg%3E")}
-.sc.world-app .game-links>button[data-game="story-classroom"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z'/%3E%3Cpath d='M12 5.5V19'/%3E%3C/svg%3E")}
-.sc.world-app .game-links>button[data-game="blank-slice"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 16h5M16 16h5'/%3E%3Cpath d='M10 18h4'/%3E%3Cpath d='M12 5v9'/%3E%3Cpath d='M10 5h4'/%3E%3C/svg%3E")}
-.sc.world-app .game-links>button[data-game="talk-rally"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h10v7H8l-4 3z'/%3E%3Cpath d='M10 15v2h6l4 3v-8h-3'/%3E%3C/svg%3E")}
+.sc.world-app .game-links>button[data-game="road"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h12l-2.5 4L17 12H5'/%3E%3C/svg%3E")}
+.sc.world-app .game-links>button[data-game="song"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Cpath d='M9 18a3 2.5 0 1 1-3-2.5h3z' fill='%231d1d1f'/%3E%3Cpath d='M20 16a3 2.5 0 1 1-3-2.5h3z' fill='%231d1d1f'/%3E%3C/svg%3E")}
+.sc.world-app .game-links>button[data-game="kitchen"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z'/%3E%3Cpath d='M17 10h1.5a2.5 2.5 0 0 1 0 5H17'/%3E%3Cpath d='M9 3v2M13 3v2'/%3E%3C/svg%3E")}
+.sc.world-app .game-links>button[data-game="case"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z'/%3E%3Cpath d='M12 5.5V19'/%3E%3C/svg%3E")}
+.sc.world-app .game-links>button[data-game="blank"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 16h5M16 16h5'/%3E%3Cpath d='M10 18h4'/%3E%3Cpath d='M12 5v9'/%3E%3Cpath d='M10 5h4'/%3E%3C/svg%3E")}
 .sc.world-app .game-links>button[data-game="learning-hub"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l-1 12H6z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E")}
 /* WORLD 앱 창 — 강제 색 모드: 고른 탭 · 고른 기술 · 고른 방식은 선으로, 추천 게임은 강조 색 선으로, 판은 테두리로 가른다 */
 @media (forced-colors:active){

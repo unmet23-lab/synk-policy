@@ -2,20 +2,29 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYNK LEVEL</title>
+<meta name="robots" content="noindex">
 <meta name="synk-visit-scope" content="excluded">
-<meta name="theme-color" content="#23262b">
-<title>게시판 해독 · SYNK LEVEL</title>
-<meta name="description" content="친구의 부탁으로 캠퍼스 공지를 읽고 답하는 한국어 읽기 게임.">
-<link rel="icon" href="data:,">
-<link rel="preload" href="../brand-opening/assets/SUIT.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/board-pencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=f052e7b94658">
-<script type="module" src="../brand-opening/panel-press.mjs?v=5a80bb568e2a" data-panel-entry=".lobby-links [data-panel], .book-btn[data-panel], button[data-album]"></script>
-<script type="module" src="./app.mjs?v=ec8d3d391bba"></script>
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://synk.im/level/">
+<script>
+(function () {
+  var asked = new URLSearchParams(location.search), lang = asked.get('lang');
+  var dest = "/level/?play=case";
+  if (lang === 'ko' || lang === 'en' || lang === 'mn') dest += (dest.indexOf('?') < 0 ? '?' : '&') + 'lang=' + lang;
+  location.replace(dest);
+})();
+</script>
+<meta http-equiv="refresh" content="0; url=/level/?play=case">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-synk-20260919-32.png">
+<link rel="icon" type="image/svg+xml" href="/assets/v13/img/favicon.svg">
+<style>body{margin:0;padding:48px 24px;font:500 17px/1.6 system-ui,-apple-system,sans-serif;color:#0a0a0a;background:#ffffff}main{max-width:520px;margin:0 auto}h1{font-size:22px;margin:0 0 12px}a{color:#0a0a0a;font-weight:700}</style>
 </head>
 <body>
-<main id="app"></main>
-<p id="live" class="vh" aria-live="polite"></p>
+<main>
+<h1>SYNK LEVEL</h1>
+<p><a href="/level/?play=case">SYNK LEVEL 페이지로 이동 →</a></p>
+</main>
 </body>
 </html>

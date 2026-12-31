@@ -201,7 +201,7 @@ export function haptic(kind='ok'){
 }
 
 /** 단추를 누를 때마다 「tap」을 낸다. 문서(또는 루트)마다 한 번만 부른다. data-sound="none"이면 건너뛴다. */
-export function bindTaps(root=document,{selector='button,[role=button],a.felt-button,a.plain-button'}={}){
+export function bindTaps(root=document,{selector='button,[role=button],a.felt-button,a.plain-button,a.play-door'}={}){
   if(!root||root.__synkTapsBound)return()=>{};root.__synkTapsBound=true;
   const handler=event=>{if(event.button&&event.button!==0)return;const el=event.target?.closest?.(selector);if(!el||el.disabled||el.closest('[data-sound=none]'))return;play('tap');};
   root.addEventListener('pointerdown',handler,{passive:true});

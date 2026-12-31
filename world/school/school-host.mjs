@@ -92,7 +92,7 @@ export function adaptFrontHost(front,{firstShowMs=3000}={}){
     return {ok:true};
    }
    if(route?.kind==='position'&&front.openAll)return front.openAll();
-   if(route?.kind==='game'&&front.openTab)return front.openTab('play');
+   if(['game','play'].includes(route?.kind)&&front.openTab)return front.openTab('play');
    if(['lesson','review','cafe','speaking','writing'].includes(route?.kind)&&front.openTab)return front.openTab('learn');
    if(['settings','id'].includes(route?.kind)&&front.openMe)return front.openMe();
    return {unavailable:true};

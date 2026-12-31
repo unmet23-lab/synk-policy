@@ -16,6 +16,7 @@ import {GOAL_REASONS,goalPatch} from './world-front-entry.mjs';
 import {createKeep4Host} from './keep4/keep4-host.mjs';
 import {keep4ProfileChange,keep4SkipLine} from './keep4/keep4-core.mjs';
 import {sendWorldAction} from './world-core-action.mjs';
+import {playDoor} from './brand-opening/play-doors.mjs';
 
 // 스위치: 참이면 서울행을 끝낸 학생에게 학교를 연다. 거짓이면 ?school=1만(로컬 확인은 ?schoolAuto=1). 켜는 것도 끄는 것도 공개 한 번이다.
 export const SCHOOL_AUTO=true;
@@ -38,7 +39,7 @@ const SCHOOL_LABELS=Object.freeze({ko:'새솔대학교',en:'Saesol University',m
 // 바탕을 깔아, 덜 그려진 학교 틀과 겹치지 않게 한다. 시작하다 깨진 학교는 host.fail()로 알려 바로 물러난다.
 const WAIT_NOTES=Object.freeze({ko:'학교를 불러오고 있어요',en:'Loading your school…',mn:'Сургуулийг ачаалж байна…'});
 const WAIT_NOTE_STYLE='position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:32px;background:#05060c;color:rgba(250,250,249,.76);font-size:16px;font-weight:550;line-height:1.6;text-align:center;word-break:keep-all;text-wrap:balance';
-const GAME_IDS=new Set(['runner','rhythm','hangul','order','entry','blank','snap','racing','rally','subway','board','drama']);
+const GAME_IDS=new Set(['hangul','drama']);
 const PC_CLOSED=new Set(['speaking','drama']);
 const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const list=value=>Array.isArray(value)?value:[];
@@ -538,6 +539,10 @@ export function createSchoolEntry({client,life,home={},worldUrl,launchGame,openL
  async function open(route){
   if(!same())return {error:true};
   const r=object(route)?route:{},pc=!!native(),ed=education(),showSoon=soonOf();
+  // 새 게임(12-30)은 이미 문을 연 제 주소로 간다 — 「준비 중」이어도 연다. 내린 놀이의 이름(공개 직후 캐시에 남은 옛 학교 화면)도 이어받은 게임으로 보낸다.
+  // 데스크톱 앱 창은 그 주소로 가지 못해 안내를 띄운다.
+  const door=r.kind==='play'?playDoor(r.play,currentLang()):r.kind==='game'&&!GAME_IDS.has(r.gameId)?playDoor(r.gameId,currentLang()):null;
+  if(door){if(pc)return showSoon?soonNow(showSoon):{phoneOnly:true};location.assign(door);return {ok:true};}
   if(showSoon){
    // 이번 주 계획 종이의 읽기 · 듣기 줄(from:'week')은 이미 이번 주 종이 안이다 — 같은 종이로 돌려보내지 않고 준비 중 안내를 띄운다.
    if(r.kind==='week'&&r.from==='week')return soonNow(showSoon);

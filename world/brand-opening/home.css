@@ -202,63 +202,29 @@ dialog .home-toast{position:sticky;bottom:12px;left:auto;transform:none;margin:1
 .audio-player{width:100%;margin-top:16px}
 .video-description{font-size:13px;line-height:1.7;color:var(--w-ink-3);margin-top:14px}
 
-/* 놀이 시트: 게임마다 코랄 포스터(그 게임을 설명하는 펠트 사진 한 장 + 큰 한글), 그 밖은 1px 선 목록 */
-.play-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.play-list button{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:206px;padding:16px;border-radius:var(--w-r-lg);text-align:left;background:var(--w-face);color:var(--w-on-face);transition:transform .14s var(--w-ease),box-shadow .2s var(--w-ease)}
-.play-list button::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--w-studio)}
-.play-list button::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--w-grain);opacity:.1;mix-blend-mode:overlay}
-.play-list button:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--w-glow) 28%,transparent)}
-.play-list button:active{transform:scale(.98)}
-.play-list button:first-child{grid-column:1/-1;min-height:220px}
-.play-art{position:absolute;z-index:-1;top:12px;right:12px;width:76px}
-.play-list button:first-child .play-art{top:18px;right:20px;width:142px}
-.play-copy{position:relative;display:grid;gap:4px;max-width:100%}
-.play-label{font-family:var(--w-mono);font-size:var(--t-mono);font-weight:500;letter-spacing:var(--track-mono);text-transform:uppercase;color:rgba(30,14,10,.62)}
-.play-copy strong{display:block;font-size:27px;line-height:1;font-weight:var(--wt-poster);letter-spacing:-.06em;word-break:keep-all}
-.play-list button:first-child .play-copy strong{font-size:52px;letter-spacing:-.065em}
-.play-copy small:last-child{font-size:14px;line-height:1.45;font-weight:var(--wt-label);color:rgba(30,14,10,.74);text-wrap:balance}
-.play-list .arrow{position:absolute;top:14px;left:14px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:0;background:rgba(30,14,10,.1);box-shadow:inset 0 0 0 1px rgba(30,14,10,.16)}
-.play-list .arrow::before{content:'';width:13px;height:13px;background:currentColor;-webkit-mask:var(--w-arrow-up-right) center/contain no-repeat;mask:var(--w-arrow-up-right) center/contain no-repeat}
-/* 리듬(2차): 코랄 포스터는 첫 게임 하나. 나머지 게임은 어두운 카드 + 흰 인화지(기울기·자리를 달리한다) */
-.play-list button:not(:first-child){background:var(--w-s1);color:var(--w-ink);box-shadow:var(--w-card-edge);min-height:196px}
-.play-list button:not(:first-child)::before{display:none}
-.play-list button:not(:first-child)::after{opacity:.05}
-.play-list button:not(:first-child) .play-label{color:var(--w-ink-3)}
-.play-list button:not(:first-child) .play-copy strong{font-size:22px;line-height:1.15;font-weight:var(--wt-display);letter-spacing:var(--track-title)}
-.play-list button:not(:first-child) .play-copy small:last-child{color:var(--w-ink-3)}
-/* 작은 카드의 그림은 글과 같은 흐름(위·오른쪽)에 둔다 — 몽골어·영어 제목이 두세 줄이 되어도 머리글·제목이 그림 밑에 깔리지 않고 카드가 자란다(10-22). */
-.play-list button:not(:first-child) .play-art{position:relative;top:auto;right:auto;align-self:flex-end;margin:0 0 auto;width:70px}
-/* 큰 카드도 영어·몽골어 제목(Wind Run · Салхин зам)은 그림 모서리에 걸린다 — 한국어가 아니면 그림을 같은 흐름에 두어 제목이 그림 아래로 온다. 자리(위 18 · 오른쪽 20)는 그대로. */
-html:not([lang=ko]) .play-list button:first-child .play-art{position:relative;top:auto;right:auto;align-self:flex-end;margin:2px 4px auto 0}
-.play-list button:nth-child(3) .play-art{transform:rotate(3deg)}
-.play-list button:not(:first-child) .arrow{background:var(--w-s2);box-shadow:inset 0 0 0 1px var(--w-line)}
-.play-list button:not(:first-child):hover{box-shadow:var(--w-card-edge),0 0 0 4px var(--w-line)}
-/* 해금(11-03, play-unlocks.mjs): 넷째 놀이부터 짝이 안 맞는 마지막 카드는 한 줄을 다 쓴다. 잠긴 놀이는 가라앉힌 카드 —
-   그림은 흐리게, 화살표 자리에 자물쇠, 설명 자리에 버터 LED와 「이야기에서 열려요 — 여는 자리」 */
-.play-list>button:last-child:nth-child(even){grid-column:1/-1}
-.play-list button[data-locked]{cursor:default}
-.play-list button[data-locked] .play-art{opacity:.45;filter:grayscale(.7)}
-.play-list button[data-locked] .play-copy strong{color:var(--w-ink-2)}
-.play-list button[data-locked] .arrow::before{width:14px;height:14px;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='7' width='9' height='6.5' rx='1.6' fill='black'/%3E%3Cpath d='M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='7' width='9' height='6.5' rx='1.6' fill='black'/%3E%3Cpath d='M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E")}
-.play-list button[data-locked]:hover{box-shadow:var(--w-card-edge)}
-.play-list button[data-locked]:active{transform:none}
-.play-lock{display:inline-flex;align-items:baseline;gap:8px;color:var(--w-check-text)}
-.play-lock::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--w-led-check);transform:translateY(-1px)}
-/* 열린 뒤 처음 한 번(data-new, home.mjs): 자물쇠 자리에 화살표가 튀어나오고(빠른 공간), 그림이 흑백에서 색으로(느린 효과), 빛이 한 번 훑는다.
- * 그 뒤로는 다른 놀이와 똑같다. 움직임 줄이기면 「새로 열림」 글만 남는다. */
-.play-list button[data-new] .play-art{animation:playUnlockArt .3s cubic-bezier(.34,.88,.34,1) .32s both}
-@keyframes playUnlockArt{from{opacity:.45;filter:grayscale(.7)}to{opacity:1;filter:none}}
-.play-list button[data-new] .arrow{animation:playUnlockArrow .35s cubic-bezier(.42,1.67,.21,.9) .2s both}
-@keyframes playUnlockArrow{from{transform:scale(.55) rotate(-25deg)}to{transform:none}}
-.play-sheen{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;border-radius:inherit}
-.play-sheen::before{content:'';position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.2) 45%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.2) 55%,transparent);
-  transform:translateX(0) skewX(-12deg);animation:playSheen .7s cubic-bezier(.34,.88,.34,1) .55s both}
-@keyframes playSheen{from{transform:translateX(0) skewX(-12deg)}to{transform:translateX(420%) skewX(-12deg)}}
-.play-new{display:inline-flex;align-items:center;margin-right:4px;padding:2px 8px 3px;border-radius:999px;background:var(--w-ink);color:var(--w-on-ink);font-weight:650;font-size:12px;line-height:1.3;vertical-align:1px}
-@media (prefers-reduced-motion:reduce){.play-list button[data-new] :is(.play-art,.arrow),.play-sheen::before{animation:none}.play-sheen{display:none}}
-:root[data-motion=reduced] .play-list button[data-new] :is(.play-art,.arrow),:root[data-motion=reduced] .play-sheen::before{animation:none}
-:root[data-motion=reduced] .play-sheen{display:none}
-@container (min-width:600px){.play-list{grid-template-columns:1.3fr 1fr}.play-list button:first-child{grid-column:auto;grid-row:span 2;min-height:400px}.play-list button:first-child .play-art{width:190px}}
+/* 놀이 시트(12-30): 놀이마다 그 게임의 장면 한 장이 먼저 보이고, 이름과 한 줄이 그 아래에 온다. 번호 · 꼬리표 · 화살표 · 자물쇠는 두지 않는다. */
+.play-doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+.play-door{display:flex;flex-direction:column;gap:10px;min-width:0;border-radius:16px;text-align:left;text-decoration:none;color:var(--w-ink);transition:transform .14s var(--w-ease)}
+.play-door:active{transform:scale(.98)}
+.play-shot{display:block;overflow:hidden;aspect-ratio:8/5;border-radius:16px;background:var(--w-s1);transition:box-shadow .2s var(--w-ease)}
+.play-shot img{display:block;width:100%;height:100%;object-fit:cover}
+.play-words{display:grid;gap:3px;min-width:0;padding:0 2px}
+.play-words strong{font-size:19px;line-height:1.2;font-weight:700;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+.play-words small{font-size:14px;line-height:1.45;font-weight:500;color:var(--w-ink-2);text-wrap:balance}
+.play-door:first-child{grid-column:1/-1}
+.play-door:first-child .play-shot{aspect-ratio:560/253}
+.play-door:first-child strong{font-size:30px;font-weight:800;letter-spacing:-.04em}
+/* 물건 사진(흰 바탕)은 종이에 바로 놓는다 */
+.play-door.is-thing img{object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.045) contrast(1.04)}
+/* 한글 만나기: WORLD 안에서 열리는 첫걸음이라 끝에 한 줄로 둔다 */
+.play-door.is-row{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:10px 16px 10px 10px;background:var(--w-s1)}
+.play-door.is-row .play-shot{flex:none;width:76px;aspect-ratio:1}
+@media(hover:hover){.play-door:not(.is-row):hover .play-shot{box-shadow:0 0 0 4px var(--w-line)}.play-door.is-row:hover{background:var(--w-s2)}}
+@container (min-width:600px){
+ .play-doors{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px}
+ .play-door:first-child{grid-column:span 2}
+ .play-door:nth-child(2) .play-shot{flex:1;aspect-ratio:auto;min-height:0}
+}
 .play-more{display:grid;margin-top:22px}
 .play-more .eyebrow{margin-bottom:6px}
 .play-more button{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 4px;border-bottom:1px solid var(--w-line);text-align:left;color:var(--w-ink)}
@@ -364,8 +330,6 @@ noscript{position:fixed;inset:auto 20px 100px;background:var(--w-panel);color:va
  .world-nav{left:8px;right:8px;height:62px}
  .world-panel{padding-left:16px;padding-right:16px}
  .panel-header h2{font-size:21px}
- .play-list button:first-child .play-copy strong{font-size:44px}.play-copy strong{font-size:26px}
- .play-art{width:80px}.play-list button:first-child .play-art{width:116px}
 }
 @media(max-height:700px){
  :root:not([data-layout=landscape]) .place-heading{top:calc(74px + var(--safe-top))}
@@ -446,38 +410,7 @@ noscript{position:fixed;inset:auto 20px 100px;background:var(--w-panel);color:va
 .classroom-enrollment .error{display:flex;gap:8px;align-items:baseline;color:var(--w-alert-text)}
 .classroom-enrollment .error::before{content:'';flex-shrink:0;width:7px;height:7px;border-radius:50%;background:var(--w-led-alert);transform:translateY(-1px)}
 
-/* ── 놀이 목록 · 종이 겉(2026-11-23 유호님 승인 「종이」 · 「학생 시트만」, world-ui.css #world-panel.is-paper) ──
- * 코랄 포스터 · 어두운 카드 대신 종이 위에 놓는다: 펠트 물건 사진은 흰 인화지 없이 종이에 바로 얹고(곱하기), 번호는 DM Mono, 영문 대문자 꼬리표는 뺀다.
- * 오늘 해 볼 놀이(첫 줄)는 큰 제목 한 줄, 나머지는 옅은 종이 칸. 잠긴 놀이는 자물쇠 그림과 여는 자리 한 줄. */
-#world-panel.is-paper .play-list{gap:12px}
-#world-panel.is-paper .play-list button{background:var(--w-s1);color:var(--w-ink);box-shadow:none}
-#world-panel.is-paper .play-list button::before,#world-panel.is-paper .play-list button::after{display:none}
-#world-panel.is-paper .play-list button:hover{background:var(--w-s2);box-shadow:none}
-/* 첫 줄은 종이 바탕 그대로(사진의 흰 바탕이 곱하기로 종이에 녹도록 판 색을 깐다) */
-#world-panel.is-paper .play-list button:first-child{min-height:228px;padding:18px 0 20px;border-radius:0;background:var(--w-panel);border-bottom:1px solid var(--w-line)}
-#world-panel.is-paper .play-list button:first-child:hover{background:var(--w-panel)}
-#world-panel.is-paper .play-list button:first-child:hover .play-copy strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--w-ink-4)}
-#world-panel.is-paper .play-art.w-print{padding:0;border-radius:6px;background:none;box-shadow:none;mix-blend-mode:multiply}
-#world-panel.is-paper .play-art.w-print img{border-radius:0;filter:brightness(1.045) contrast(1.04)}
-#world-panel.is-paper .play-list button:first-child .play-art{top:6px;right:-6px;width:164px;transform:rotate(-7deg)}
-#world-panel.is-paper .play-label{font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--w-ink-3)}
-#world-panel.is-paper .play-label-en{display:none}
-#world-panel.is-paper .play-copy strong{font-weight:800;letter-spacing:-.035em}
-#world-panel.is-paper .play-list button:first-child .play-copy strong{font-size:46px;line-height:1.08;letter-spacing:-.045em}
-#world-panel.is-paper .play-list button:not(:first-child) .play-copy strong{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.025em}
-#world-panel.is-paper .play-copy small:last-child{color:var(--w-ink-2);font-weight:500}
-#world-panel.is-paper .play-list .arrow{background:none;color:var(--w-ink-2);box-shadow:inset 0 0 0 1.5px var(--w-line-2)}
-#world-panel.is-paper .play-list button:first-child .arrow{top:18px;left:auto;right:4px;opacity:0}
-#world-panel.is-paper .play-list button[data-locked] .play-copy strong{color:var(--w-ink-3)}
-#world-panel.is-paper .play-list button[data-locked]:hover{background:var(--w-s1)}
-#world-panel.is-paper .play-lock{gap:6px;color:var(--w-ink-2)}
-#world-panel.is-paper .play-lock::before{width:12px;height:12px;border-radius:0;background:currentColor;transform:translateY(1px);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='9' rx='2' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='9' rx='2' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+/* ── 놀이 판 아래 줄 · 종이 겉(2026-11-23 유호님 승인 「종이」 · 「학생 시트만」, world-ui.css #world-panel.is-paper) ── */
 #world-panel.is-paper .play-more .eyebrow{font-family:var(--w-sans);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
 #world-panel.is-paper .play-more .eyebrow::after{flex:1;width:auto;background:var(--w-line)}
 #world-panel.is-paper .play-more img{box-shadow:0 4px 10px rgba(30,20,10,.16)}
-@container (min-width:600px){
-  #world-panel.is-paper .play-list button:first-child{min-height:400px;padding:22px 24px 26px 0;border-bottom:0;box-shadow:inset -1px 0 0 var(--w-line)}
-  #world-panel.is-paper .play-list button:first-child .play-art{top:24px;right:30px;width:220px}
-  #world-panel.is-paper .play-list button:first-child .play-copy strong{font-size:56px}
-}
-@media(max-width:359px){#world-panel.is-paper .play-list button:first-child .play-copy strong{font-size:40px}#world-panel.is-paper .play-list button:first-child .play-art{width:132px}}

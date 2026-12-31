@@ -1,11 +1,38 @@
-@font-face{font-family:SUIT;src:url('./assets/SUIT-Variable.woff2');font-weight:100 900;font-display:swap}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#10131a;font:500 15px/1.6 SUIT,system-ui,sans-serif;word-break:keep-all}main{max-width:1220px;margin:auto;padding:26px 32px 48px}main>header{display:flex;align-items:center;gap:24px;justify-content:space-between;font-size:12px}main>header a{color:inherit;padding:12px 0;min-height:44px}main>header strong{background:url('./assets/progress/cream.webp') center/100% 100% no-repeat;padding:16px 25px}.collection-intro{position:relative;padding:55px 0 38px;max-width:800px}.collection-intro>img{position:absolute;width:190px;height:220px;object-fit:contain;right:0;top:50px;transform:rotate(8deg)}.collection-intro>p:first-of-type{font-size:11px;letter-spacing:.16em;color:#7a7668}h1{font-size:clamp(34px,5vw,58px);line-height:1.2;letter-spacing:-.05em;margin:12px 0 20px}.collection-intro>p{color:#657369}.collection-intro>div{font-size:12px;margin-top:25px}.collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.collection-game{background:#fffefa;padding:24px;border:1px solid #dfd6c980;border-radius:8px;box-shadow:0 8px 24px #30432b07;min-width:0}.collection-game-heading{display:flex;align-items:center;gap:18px;margin-bottom:12px}.collection-game-heading>img{width:78px;height:90px;object-fit:contain}.collection-game h2{font-size:23px;letter-spacing:-.04em;margin:0}.collection-game-heading p{font-size:12px;color:#728070;margin:4px 0}.collection-game .play-journey-strip{grid-template-columns:1fr;padding:16px;background:#f8f4e9}.collection-game .play-journey-art{display:none}.collection-game .play-journey-actions{display:flex}.collection-game .play-journey-copy{min-height:84px}.collection-play{display:block;width:max-content;max-width:100%;margin:16px 0 0 auto;text-decoration:none;text-align:center}.collection-game:last-child{grid-column:1/-1;max-width:100%}main>footer{text-align:center;color:#778173;font-size:11px;line-height:1.9;padding:40px 0 0}
-@media(max-width:650px){main{padding:16px}.collection-grid{grid-template-columns:1fr}.collection-intro{padding-top:32px}.collection-intro>img{width:48px;height:54px;right:4px;top:6px;opacity:.95}.collection-intro>p{font-size:13px;max-width:84%}.collection-intro h1{font-size:36px}.collection-game{padding:18px}.collection-game h2{font-size:21px}main>header{gap:10px}main>header>span{display:none}.collection-game-heading>img{width:66px;height:76px}}
-
-.collection-game-heading>img,.collection-intro>img{mix-blend-mode:multiply}
-
-.collection-journey{font-size:14px;line-height:1.9;color:#465c50;min-height:80px}.collection-owned{font-size:12px;color:#58775c;background:url(./assets/progress/cream.webp) center/100% 100%;padding:14px 18px;min-height:52px}.collection-game .collection-play{margin:18px 0;width:100%}.collection-game .play-common-extras{margin-bottom:0}.collection-game-heading p{font-weight:700;color:#536e60;font-size:13px}.collection-intro{max-width:960px}.collection-intro h1{max-width:720px}.collection-intro>img{right:0;opacity:.85}@media(max-width:650px){.collection-intro>p{max-width:100%}.collection-journey{min-height:0}}
-
-.collection-game:last-child{grid-column:auto}
-
-.shop-goal{display:grid;gap:4px;line-height:1.65;padding:14px 0 10px;border-top:1px solid #e8e1d4;color:#365a4c;font-size:14px}.shop-goal>span:first-child{font-weight:800}.shop-goal>[lang=en]{font-size:12px;color:#64736d}.shop-goal[hidden]{display:none}.beginner-shops .shop-owned{font-size:12px;color:#687770}
+/* 코인, 칭호, 꾸미기를 보는 자리(collection.html). 위는 순흑에 코인 숫자 하나, 아래는 순백에 1px 선으로 나눈 기록이다. */
+@font-face{font-family:'SYNK Sans';src:url('./assets/SUIT-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url('./assets/InterTight-700.woff2') format('woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+html{background:#fff;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:#0a0a0a;font:400 16px/1.6 'SYNK Sans',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+/* 로그인 띠는 collection.js가 넣는다. 이 쪽에서는 위의 검은 면에 잇는다. 연결이 끊긴 때의 크림색 바탕까지 덮어야 흰 글이 읽힌다. */
+body .synk-play-account[data-phase]{background:#0a0a0a;color:rgba(255,255,255,.72);border-bottom:1px solid rgba(255,255,255,.14);font-family:inherit}
+body .synk-play-account a{color:#fff;text-decoration:none}
+.top{background:#0a0a0a;color:#fff;padding:0 24px 44px}
+.top>*{max-width:1072px;margin-left:auto;margin-right:auto}
+nav a{display:inline-block;padding:20px 0;min-height:44px;color:#fff;font-size:15px;font-weight:700;text-decoration:none}
+nav a:focus-visible,body .synk-play-account a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+h1{margin-top:44px;margin-bottom:0;font-size:17px;font-weight:300;line-height:1.5}
+#wallet{display:block;min-height:1em;margin-top:2px;margin-bottom:20px;font:700 min(clamp(104px,33vw,232px),calc((100vw - 48px)/(var(--digits,3)*.62)))/.95 'Inter Tight','SYNK Sans',sans-serif;letter-spacing:-.06em;font-variant-numeric:lining-nums}
+.top p{margin-top:0;margin-bottom:0;font-size:20px;font-weight:300;line-height:1.55;letter-spacing:-.03em}
+.kept{max-width:1120px;margin:0 auto;padding:0 24px 72px}
+#note{margin:0;padding:40px 0;font-size:20px;font-weight:300;letter-spacing:-.03em}
+section{padding:44px 0 8px}
+h2{margin:0 0 14px;font-size:28px;font-weight:800;line-height:1.3;letter-spacing:-.045em}
+ul{margin:0;padding:0;list-style:none;border-top:1px solid #0a0a0a}
+li{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 0;border-bottom:1px solid rgba(10,10,10,.14)}
+li i{flex:none;width:32px;height:32px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(10,10,10,.14)}
+li b{font-size:18px;font-weight:700;letter-spacing:-.03em}
+li span{margin-left:auto;text-align:right;font-size:15px;font-weight:400}
+footer{margin-top:44px;font-size:13px;line-height:1.75;color:rgba(10,10,10,.62)}
+@media (min-width:900px){
+  .top{padding-bottom:72px}
+  h1{margin-top:64px;font-size:20px}
+  .top p br{display:none}
+  .top p{font-size:26px}
+  section{display:grid;grid-template-columns:336px 1fr;padding:64px 0 0}
+  h2{font-size:34px}
+  li{min-height:72px}
+  li b{font-size:20px}
+  footer{margin:72px 0 0 336px;max-width:560px}
+  #note{padding:64px 0 0 336px}
+}

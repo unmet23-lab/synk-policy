@@ -3,7 +3,7 @@ import {clearMonthAnswer} from './world-month-answer.mjs';
 import {mountEnrollment} from './enrollment.mjs';
 import {mountClassroomLessons} from './classroom-lessons.mjs';
 import {mountClassroomHomework,homeworkWeek} from './classroom-homework.mjs';
-import {createWorldAccount,loadWorldConfig,createLifeProgressPort,createLocalWorldLearningHost,worldLearning,createWorldLearningPlan,GUEST_TRIAL_GAMES,createGuestTrials,createGuestTrialPlayHost,createDeviceRecordsOffer,noteDeviceSignOut,noteDeviceAccount,worldPosition,worldTownCheck} from './world-account.bundle.mjs';
+import {createWorldAccount,loadWorldConfig,createLifeProgressPort,createLocalWorldLearningHost,worldLearning,createWorldLearningPlan,createDeviceRecordsOffer,noteDeviceSignOut,noteDeviceAccount,worldPosition,worldTownCheck} from './world-account.bundle.mjs';
 import {createWorldEducation} from './world-learning-ui.mjs';
 import {PACKS,LESSONS} from './life-content.mjs';
 import {createLifeProgress} from './life-progress.mjs';
@@ -30,6 +30,7 @@ import {ep2Open,ep3Open,ep4Open,ep5Open,ep6Open,ep7Open,ep8Open,createGuestSeaso
 import {createSeason1Host} from './season1-host.mjs';
 import {sendWorldAction} from './world-core-action.mjs';
 import {LEARN_SOON,installLearnSoon} from './world-learn-soon.mjs';
+import {playDoor} from './brand-opening/play-doors.mjs';
 const $=s=>document.querySelector(s);
 // pagehide closes this capability object; a restored document must reverify it.
 // 첫 await보다 먼저 듣는다: 입장(세션 복원·학습 준비·오프닝)이 끝나기 전에 떠났다가 돌아온 문서도 다시 불러야 한다(10-19).
@@ -109,10 +110,9 @@ function lazyAtlasNext(owner){
   dispose(){disposed=true;reopeners.clear();gameMisses.clear();made?.dispose();}};
 }
 // 10-19 결정 「WORLD 손님」(공개판 설계 §2): 손님(로그인 전)에게 한글 만나기를 연다 — 진도는 그 기기에 남는다.
-// 바람길·말의 리듬은 한 판씩 체험으로 연다(guest-trial.mjs, 기록·코인은 로그인 뒤). 체험을 마친 게임은 로그인부터 열고, 추천도 같은 목록을 쓴다.
 const GUEST_GAMES=new Set(['hangul']);
-const guestTrials=createGuestTrials({storage:(()=>{try{return localStorage;}catch{return null;}})()});
-const guestGames=()=>[...GUEST_GAMES,...guestTrials.open()];
+// 옛 한국어 놀이 열하나를 내렸다(12-30). WORLD 안에서 여는 배우기 놀이는 한글 만나기뿐이라, 추천과 이번 주 계획도 회원과 손님 모두 이 목록만 본다.
+const openGames=()=>[...GUEST_GAMES];
 const worldUrl=path=>new URL(connection.basePath+path,location.origin).href;
 // 배우기 · 놀이 판의 레슨 · 게임 단추는 「준비 중 · 2027년 2월」 안내를 띄운다(유호님 11-24). 켜고 끄는 한 줄은 world-learn-soon.mjs의 LEARN_SOON이다.
 const learnSoon=installLearnSoon({lang:currentLang,art:worldUrl('brand-opening/assets/world-felt/plans.webp')});
@@ -580,7 +580,7 @@ function mountLifeLearning({owner,progress,keep}){
  // 새 길 홈(4-3 — 단계4_계획 §20-4): 생활 판정이 있을 때만. 홈은 생활 판정의 판을 따르고(ask — 열지 못한 판이면 단추를 누를 때 다시 묻는다), 홈 코치 ·
  // 플래너는 입구가 준다. 「내 성향」 답과 손님이 열 수 있는 게임은 createPlan과 같은 값이다.
  const homeNext=lifeDue?{coach:pool=>atlasNext.homeCoach(pool),planner:()=>atlasNext.homePlanner(),retired:(coach,fn)=>atlasNext.retired(coach,fn),planLog:coach=>atlasNext.planLog(coach),lookback:coach=>atlasNext.lookbackOf(coach),firstAnswers:coach=>atlasNext.firstAnswersOf(coach),note:(kind,outcome)=>atlasNext.note(kind,outcome),life:()=>lifeDue.state(),ask:()=>lifeDue.coach(),
-  judge:(snapshot,now)=>lifeDue.judge(snapshot,now),answers:()=>life.answers,openGames:()=>operating&&!client.snapshot?guestGames():null,
+  judge:(snapshot,now)=>lifeDue.judge(snapshot,now),answers:()=>life.answers,openGames,
   // 줄이 없는 날(다 한 날 · 상한 날)의 「다음 연습」은 생활 팩으로 · 홈 계획을 새로 그린 뒤 보고 있는 허브 포스터를 맞춘다(§20-8).
   packs:()=>life.ui?.packs?.(),painted:()=>{life.ui?.syncToday?.();if(typeof school!=='undefined')school?.refresh?.();}}:null;
  const ui=keep('ui',createLifeExperience({home,getProgress:()=>life.progress,asset:path=>worldUrl('brand-opening/assets/'+path),show:(title,html,options)=>show(title,html,options.type,{eyebrow:options.eyebrow,nav:options.nav}),onSummary:value=>{if(value?.owner===owner)homeLife=value;education?.refresh();queueMicrotask(repaintWritingRow);},onNext:()=>education?.next(),presentation:()=>education?.presentation(),
@@ -591,10 +591,10 @@ function mountLifeLearning({owner,progress,keep}){
   today:()=>education?.today?.()??null,
   // 배움의 거울(Atlas × WORLD D, 11-08 — life-trail.mjs): 생활 화면이 먼저 서므로 학습 호스트는 늦게 읽는다.
   learning:{coach:()=>education?.lifeLearning?.coach()??null,prepare:()=>education?.lifeLearning?.prepare(),life:worldLearning.life,...(lifeNext?{next:lifeNext}:{})}}));
- // 공개판(계정 모드)의 손님은 GUEST_GAMES와 체험이 남은 게임만 바로 열고 나머지는 로그인부터 연다(launchGame). 추천도 같은 목록을 써야 로그인 창을 맴돌지 않는다.
+ // 추천은 WORLD 안에서 열 수 있는 놀이만 고른다(openGames). 공개판(계정 모드)의 손님도 그 놀이는 로그인 없이 연다(launchGame).
  // 「내 성향」 답(life.answers)은 이 주인의 것이 늦게 와도 그때부터 쓴다.
  // 새 길이면 생활 복습 후보도 진도에 넣은 판정(lifeDue)에서 고른다(§19-1 ⑤ M8 — 확인 중이면 복습 후보 없음).
- const createPlan=options=>createWorldLearningPlan({...options,answers:life.answers,openGames:operating&&!client.snapshot?guestGames():null,...(lifeDue?{due:lifeDue.judge(options.progress,Number.isFinite(+options.now)?+options.now:Date.now())}:{})});
+ const createPlan=options=>createWorldLearningPlan({...options,answers:life.answers,openGames:openGames(),...(lifeDue?{due:lifeDue.judge(options.progress,Number.isFinite(+options.now)?+options.now:Date.now())}:{})});
  // 내 위치(10-19 결정): 짧은 진단 듣기 문항의 녹음은 게임 폴더(korean-runner·korean-rhythm)에서 부른다.
  education=keep('education',createWorldEducation({home,getProgress:()=>life.progress,engine:worldLearning,createPlan,target:window,position:worldPosition,audioUrl:worldUrl,responses:responsesOn,
   atlasNext,
@@ -616,10 +616,8 @@ function mountLifeLearning({owner,progress,keep}){
   prepare:()=>prepareLearningHost(),
   // 싱크타운 「마을 준비 확인」(학습·개인화 다리 §4-2): 판정은 서버(town/check), 판은 진단과 같다. 계정 모드에서만.
   town:operating&&owner!=='guest'?{kit:worldTownCheck,check:body=>client.request('town/check',{method:'POST',body}),open:()=>town(),
-   passed:result=>{townEntry=result;},evidence:()=>quietTownCheck()}:null}),value=>{value.dispose();home.connectEducation?.(null);home.connectPlayLevel?.(null);});
+   passed:result=>{townEntry=result;},evidence:()=>quietTownCheck()}:null}),value=>{value.dispose();home.connectEducation?.(null);});
  home.connectEducation?.(education);window.__synkEducation=education;
- // 게시판 해독 해금(11-04): TOPIK II 첫 답 기록은 코치에 있고 홈 진도에는 없어 여기서 잇는다.
- home.connectPlayLevel?.(()=>{const evidence=education.townEvidence?.();return worldTownCheck.topik2Near({events:evidence?.events||[],evidenceComplete:evidence?.evidenceComplete===true});});
  // 학습 알림(10-19 결정 · 1단 기기 예약, world-reminder-device.mjs): 주인마다 이 기기에 따로 두고, 무엇을 알릴지는 복습 일정·이번 주 시험 계획·Core 추천에서 읽는다.
  // 「공부한 시각」은 읽기 전용 학습 기록(trail)에서 읽는다. 주인이 바뀔 때 보내지 않은 예약을 지우는 일(forgetPending)은 생활 세션이 한다.
  // 손님 기기 코치는 다른 WORLD 코치처럼 재확인을 지키며 접는다(followups) — 읽기만 하지만 놓을 때(dispose)의 마지막 저장이 장부를 접을 수 있다.
@@ -853,8 +851,8 @@ function welcome(){show('SYNK LEVEL 시작하기',`<div class="welcome-art"><img
 const accountPrint=()=>`<span class="world-account-mascot w-print"><img src="${worldUrl('brand-opening/assets/world-felt/account.webp')}" alt="" width="640" height="640"></span>`;
 // 계정 연결 머리: 왼쪽 큰 글 한 줄 + 오른쪽 인화지(가운데 정렬 대신 한쪽으로 기울인 배치)
 const signInHead=line=>`<div class="ws-signin-head"><p class="ws-lead">${line}</p>${accountPrint()}</div>`;
-// trial: 체험 판을 마친 게임(launchGame·체험 결과의 로그인 단추가 넘긴다). 단추가 바로 부를 때는 단추 요소가 온다.
-function signIn(trial,lead,guestLabel){if(operating){const game=typeof trial==='string'&&GUEST_TRIAL_GAMES.includes(trial)?games[trial]:null;show(t('account.title'),`<div class="ws-signin">${signInHead(game?t('account.trialLead',{title:game.title}):typeof lead==='string'?escape(lead):t('account.lead'))}${game?notice('TRIAL','info',t('account.trialTitle'),t('account.trialBody')):notice('ACCOUNT','info',t('account.oneId'),t('account.oneIdBody'))}<div class="world-actions"><button class="felt-button" data-world="account-login" data-world-submit>${t('account.login')}</button><button class="plain-button" data-world="guest">${typeof guestLabel==='string'?escape(guestLabel):t('account.guest')}</button></div></div>`,'world-signin');return;}show(t('account.title'),`<div class="ws-signin">${signInHead(t('account.testLead'))}${notice('REHEARSAL','info',t('account.testTitle'),t('account.testBody'))}<div class="world-actions"><button class="felt-button" data-world="login-a" data-world-submit>${t('account.testA')}</button><button class="plain-button" data-world="login-b" data-world-submit>${t('account.testB')}</button></div><p class="dialog-note">${t('account.testNote')}</p></div>`,'world-signin');}
+// 첫 자리에는 부른 단추나 놀이 이름이 오고 쓰지 않는다. 글을 바꿔 띄울 때 뒤의 둘을 넘긴다.
+function signIn(_from,lead,guestLabel){if(operating){show(t('account.title'),`<div class="ws-signin">${signInHead(typeof lead==='string'?escape(lead):t('account.lead'))}${notice('ACCOUNT','info',t('account.oneId'),t('account.oneIdBody'))}<div class="world-actions"><button class="felt-button" data-world="account-login" data-world-submit>${t('account.login')}</button><button class="plain-button" data-world="guest">${typeof guestLabel==='string'?escape(guestLabel):t('account.guest')}</button></div></div>`,'world-signin');return;}show(t('account.title'),`<div class="ws-signin">${signInHead(t('account.testLead'))}${notice('REHEARSAL','info',t('account.testTitle'),t('account.testBody'))}<div class="world-actions"><button class="felt-button" data-world="login-a" data-world-submit>${t('account.testA')}</button><button class="plain-button" data-world="login-b" data-world-submit>${t('account.testB')}</button></div><p class="dialog-note">${t('account.testNote')}</p></div>`,'world-signin');}
 async function login(account){accountActionPending=true;authBoundary++;entryGate?.invalidate();try{await client.signIn(account);sessionConfirmed=true;try{localStorage.setItem('synk-world-v1-welcomed','1');}catch{}close();home.toast(t('account.loaded'));if(worldRequested)await entryGate?.start();if(wardrobeRequested&&entryGate?.state().phase==='ready')wardrobe();}catch(e){home.toast(errorText(e));}finally{accountActionPending=false;}}
 function about(){if(operating){show(t('account.aboutTitle'),`<div class="review-note"><p>${t('account.about1')}</p><p>${t('account.about2')}</p></div>`,'world-about');return;}show('SYNK LEVEL 소개','<div class="review-note"><p><strong>지금 되는 것</strong><br>테스트 계정으로 첫 문장 놀이를 마치고, 받은 목도리와 앞치마를 함께 입어요. 같은 계정의 다른 화면에서도 차림을 불러오고, 지금 차림을 3D 사진으로 남겨요.</p><p><strong>아직 확인할 것</strong><br>실제 SYNK 로그인, 설치형 앱 실행, 휴대폰 성능은 따로 확인해야 해요. 미니게임과 노래는 지금도 열 수 있어요.</p><p>이 개발판은 이 PC의 로컬 서버와 합성 계정만 써요. 운영 계정과 공개 앱은 바뀌지 않아요.</p></div>','world-about');}
 async function photo(){
@@ -1235,23 +1233,7 @@ function mountRewardTutor(){
   review.querySelectorAll('p')[index]?.append(button);
  }
 }
-const games={runner:{get title(){return t('game.runner.title');},path:'korean-runner/'},rhythm:{get title(){return t('game.rhythm.title');},path:'korean-rhythm/'},hangul:{get title(){return t('game.hangul.title');},path:'hangul-stage/'},
- // 주문 폭주(11-03, 캠퍼스 판 겉 — order-rush/world-skin.css): 홈 「놀이」가 해금 표(brand-opening/play-unlocks.mjs)로 연 뒤에만 여기로 온다.
- order:{get title(){return t('game.order.title');},path:'order-rush/'},
- // 입장 검사(11-04, 캠퍼스 판 겉 — entry-check/world-skin.css): 위와 같이 홈 「놀이」가 해금 표로 연 뒤에만 온다.
- entry:{get title(){return t('game.entry.title');},path:'entry-check/'},
- // 빈칸 베기(11-04, 캠퍼스 판 겉 — blank-slice/world-skin.css): 위와 같이 홈 「놀이」가 해금 표로 연 뒤에만 온다.
- blank:{get title(){return t('game.blank.title');},path:'blank-slice/'},
- // MT 바닷가 레이스(11-04, 1인칭 자전거 판 — korean-racing/world-skin.css): 홈 「놀이」가 해금 표로 연 뒤에만 여기로 온다.
- racing:{get title(){return t('game.racing.title');},path:'korean-racing/'},
- // 말 랠리(11-04, 캠퍼스 판 겉 — talk-rally/world-skin.css): 홈 「놀이」가 해금 표로 연 뒤에만 여기로 온다.
- rally:{get title(){return t('game.rally.title');},path:'talk-rally/'},
- // 환승 러시(11-04): 홈 「놀이」와 이번 주 계획 · 튜터 후보가 해금 표로 연 뒤에만 여기로 온다. 찰칵 낱말처럼 시험 목표 급을 넘긴다 — 3급 이상이면 고른 난도가 없을 때 바쁜 아침부터(level.mjs).
- subway:{get title(){return t('game.subway.title');},get path(){let grade=0;try{grade=Number(life.progress?.learningProfileValues?.().targetGrade)||0;}catch{grade=0;}return grade>=3?`subway-rush/?grade=${grade}`:'subway-rush/';}},
- // 찰칵 낱말(11-04): 학생이 고른 시험 목표 급을 넘긴다 — 능력 판단이 아니라 3급 안내문을 켠 채 시작할지 정하는 데만 쓴다.
- snap:{get title(){return t('game.snap.title');},get path(){let grade=0;try{grade=Number(life.progress?.learningProfileValues?.().targetGrade)||0;}catch{grade=0;}return grade>=3?`snap-words/?grade=${grade}`:'snap-words/';}},
- // 게시판 해독(11-04): 3→4급 읽기. 홈 「놀이」가 해금 표로 연 뒤에만 여기로 온다.
- board:{get title(){return t('game.board.title');},path:'board-decode/'},
+const games={hangul:{get title(){return t('game.hangul.title');},path:'hangul-stage/'},
  // 드라마 말하기 1화(11-02, 설계 experiences/drama/qa/WORLD올리기-20261102/설계.md): 지금은 코호트 바로가기(?drama=1)로만 연다 — 첫 화면 줄은 입구 작업과 함께 정한다.
  // 제목은 번역 표 밖의 고정 글(새 키를 넣으면 모든 화면 언어의 검수가 따라온다).
  drama:{get title(){return currentLang()==='ko'?'드라마 말하기 · 1화':'Korean drama · Episode 1';},path:'drama/',microphone:true}};
@@ -1343,6 +1325,8 @@ const STORY_TITLES=Object.freeze({s1e02:'dramaTitle2',s1e03:'dramaTitle3',s1e04:
 // ep:'s1e03'(장 261217-LIFE-seoul-drama-ep3-play): 3화도 같은 길로 연다. 3화 스위치를 보고, 손님에게는 아무것도 열지 않는다(3화 칸에 손님의 단추가 없다).
 // ep:'s1e04', 's1e05'(장 261219-LIFE-seoul-drama-ep4-5-play), 's1e06', 's1e07', 's1e08'(장 261220-LIFE-seoul-drama-ep6-8-play): 3화와 같다.
 // second는 1화 다음의 화(2화부터 8화)이고, 이름은 2화 때 지은 그대로다.
+// 내린 놀이의 이름으로 오면(하다 만 옛 기록 · 옛 단추) 그 자리를 이어받은 게임의 주소로 간다. 데스크톱 앱 창은 그 주소로 가지 못해 「준비 중」 안내를 띄운다.
+function openPlayDoor(id){const door=playDoor(id,currentLang());if(!door)return;if(window.synkDesktop||window.synkProduct)learnSoon.open();else location.assign(door);}
 async function launchGame(id,{seoul:fromSeoul=false,ep=null}={}){
  if(id==='drama'&&dramaInvite.language&&operating&&!client.snapshot)return signInForDramaInvite();
  const second=id==='drama'&&fromSeoul&&Object.hasOwn(STORY_TITLES,ep);
@@ -1350,18 +1334,18 @@ async function launchGame(id,{seoul:fromSeoul=false,ep=null}={}){
  else gameAgain=null;   // 패널을 닫지 않은 채 다른 놀이나 1화로 옮겨 가도 2화 다시 열기가 남지 않는다
  // 게임 문을 치운다 — 패널이 닫히면 겉과 그 판을 닫는다(4-6c).
  const closeDoor=door=>{if(!door)return;door.dispose();if(window.SYNKAtlasGame===door.api)delete window.SYNKAtlasGame;};
- const listed=games[id];if(!listed)return;const game=fromSeoul?{...listed,title:seoulText('dramaTitle')}:listed;
+ const listed=games[id];if(!listed)return openPlayDoor(id);const game=fromSeoul?{...listed,title:seoulText('dramaTitle')}:listed;
  if(second)Object.assign(game,{title:seoulText(STORY_TITLES[ep]),path:`${listed.path}?ep=${ep}`});
- const owner=client.snapshot?.accountId;let launchTicket=gameLaunch,session,trialHost=null,companion,dramaHost=null,gameDoor=null,gameMiss=null,loadingShown=false;
+ const owner=client.snapshot?.accountId;let launchTicket=gameLaunch,session,companion,dramaHost=null,gameDoor=null,gameMiss=null,loadingShown=false;
  // 2화 통로는 여는 머리에서 새로 낸다 — 앞 판의 말한 줄 셈이 비워져, 열다 만 판이 객석에 팬을 앉히지 않는다(season1-host lines). 틀이 떠 있는 동안만 부모 창에 둔다.
  const story=second?season1.story(ep):null,dropStory=()=>{if(story&&window.SYNKStoryHost===story)delete window.SYNKStoryHost;};
  try{
  if(!fromSeoul&&!front?.free()&&!(typeof school!=='undefined'&&school?.free())&&home.ensureTutor&&!home.tutor()?.tutor)return await home.ensureTutor(()=>launchGame(id));
- // 손님의 한글 만나기는 계정 놀이 기록 없이 기기 진도로, 바람길·리듬은 체험이 남아 있으면 한 판 체험으로 연다(계정 호스트를 설치하지 않는다).
- const guest=operating&&!client.snapshot,trial=guest&&guestTrials.open().includes(id);
+ // 손님의 한글 만나기는 계정 놀이 기록 없이 기기 진도로 연다(계정 호스트를 설치하지 않는다).
+ const guest=operating&&!client.snapshot;
  // 서울행 내 길의 1화는 손님도 로그인 없이 연다(받아쓰기 없는 통로 — mountDramaHost guest). 다른 입구(?drama=1 · 놀이)의 드라마는 그대로 로그인부터다.
  const seoulGuest=guest&&fromSeoul&&id==='drama';
- if(operating&&!(guest&&(GUEST_GAMES.has(id)||trial||seoulGuest))){
+ if(operating&&!(guest&&(GUEST_GAMES.has(id)||seoulGuest))){
   if(!client.snapshot)return signIn(id);
   const accountId=client.snapshot.accountId;
   show(game.title,`<p class="panel-description" role="status">${t('account.gameLoading')}</p>`,'world-game-loading');loadingShown=true;
@@ -1385,8 +1369,6 @@ async function launchGame(id,{seoul:fromSeoul=false,ep=null}={}){
  // 새 엔진 게임 문(4-6c — 단계4_계획 §23-2): 틀보다 먼저 둔다. 새 길을 열 수 없거나 기다리는 사이 생활 기록이 다시 섰으면(그 입구의 문은 닫혔다) 틀을 열지 않고 알린다(showGameClosed). 틀의 게임이 셸 창의 게임 코치를 겉으로 받는다(입구가 판을 정한다). 문은 게임 이름(주소의 폴더 — korean-runner)으로 청한다. 셸의 짧은 이름(runner)은 게임 이름이 아니다. 기다리는 동안 패널을 닫거나 다른 화면을 열면 gameLaunch가 바뀐다 — 패널이 열려 있는지는 묻지 않는다(패널 없이 여는 길 · 리허설 · 운영 손님, 4-6 브라우저 확인). 문을 보기 전에 생활 세션이 다 서기를 기다린다 — 로그인 직후 바로 연 게임이 입구가 서기 전이라 문 없이 옛 길로 열렸다(같은 확인). 계정 길이 띄운 로딩 패널을 기다리는 사이 닫았으면(닫기 전환 160ms 동안은 gameLaunch가 그대로다 — 홈은 패널 종류를 곧바로 비운다) 열지 않는다(다시 보기 GB4). 패널을 연 채 시작한 열기(놀이 목록에서 연 손님 · 리허설 게임)도 그 패널이 닫히거나 바뀌면 열지 않는다 — 로딩 패널이 없어 닫기를 놓쳤다(5-3 ② 넷째 검수 GA3). 닫기는 패널 종류가 아니라 「시작할 때 떠 있던 패널이 아직 떠 있는가」로 본다 — 닫기 전환 동안 판은 열린 채 is-closing이고 놀이 목록은 종류가 빈 글이라, 종류만 보면 Escape로 닫는 사이 온 진도에 게임 화면이 다시 섰다(리허설 GD2 escapeWhileWaiting · 설계 주인 11-26 밤). 종류가 그대로인 다시 그리기(진도가 와 고친 놀이 목록)는 그대로 연다. 문을 만든 뒤 틀의 지금 문서를 돌려주는 함수를 건다(watchFrame) — 첫 open을 기다리다 떠난 틀 문서는 겉이 없어 알리지 못하므로, 문이 open을 시작한 문서와 답이 온 때의 문서를 견준다(5-3 ② 여섯째 검수 GB1).
  {const gameName=String(listed.path).split(/[/?#]/)[0],doorTicket=gameLaunch;const doorKind=()=>typeof home.openPanel==='function'?home.openPanel()||'':'';const doorUp=()=>worldPanel.open&&!worldPanel.classList?.contains('is-closing');const doorHeld=!loadingShown&&doorUp();const doorPanel=doorHeld?doorKind():'';const loadingGone=()=>loadingShown?!worldPanel.open||typeof home.openPanel==='function'&&home.openPanel()!=='world-game-loading':doorHeld&&(!doorUp()||doorKind()!==doorPanel);await life.ensure();if(!life.atlasNext&&!life.closed&&doorTicket===gameLaunch&&!loadingGone())await life.reload();if(doorTicket!==gameLaunch||loadingGone()){session?.dispose();return;}const next=life.atlasNext,ready=next?await next.gameReady(gameName).catch(()=>({ok:false})):{ok:false};if(ready.ok)gameDoor=await next.gameDoor(gameName).catch(()=>null);if(doorTicket!==gameLaunch||loadingGone()){gameDoor?.dispose();gameDoor=null;session?.dispose();return;}if(!ready.ok||next!==life.atlasNext){gameDoor?.dispose();gameDoor=null;session?.dispose();showGameClosed(id,ready.code);return;}if(gameDoor){gameDoor.watchFrame?.(()=>worldPanel.querySelector?.('iframe.game-frame')?.contentDocument??null);window.SYNKAtlasGame=gameDoor.api;gameMiss=next.gameUnavailable(miss=>{if(miss?.gameId===gameName&&gameDoor&&window.SYNKAtlasGame===gameDoor.api)showGameClosed(id,miss.code);});}}
  if(life.education?.applyPreferences()===false)throw Error('도움 방식을 저장하지 못했어요. 잠시 뒤 다시 저장해 주세요.');
- // 체험 판의 틀은 메모리 호스트를 받는다: 판이 끝나면 그 게임의 체험을 닫고 추천을 다시 고르며, 결과의 로그인 단추는 계정 연결을 연다.
- if(trial){trialHost=createGuestTrialPlayHost({game:id,onRound:()=>{guestTrials.finish(id);life.education?.refresh();},signIn:()=>setTimeout(()=>{if(client.snapshot)return;close();signIn(id);},0)});window.SYNKPlayHost=trialHost;}
  // 드라마 통로는 틀보다 먼저 둔다 — 틀 안 화면이 처음 읽을 때 있어야 한다.
  if(story)window.SYNKStoryHost=story;
  dramaHost=id==='drama'?mountDramaHost({guest:seoulGuest}):null;
@@ -1396,10 +1378,9 @@ async function launchGame(id,{seoul:fromSeoul=false,ep=null}={}){
  life.stale?.();
  companion=home.mountGameTutor?.(id,{frame:document.querySelector('.game-frame')});
  if(session)activeGameSession=session;
- home.attachPanelResource({dispose:()=>{gameMiss?.();closeDoor(gameDoor);companion?.dispose();dramaHost?.dispose();dropStory();if(session){if(activeGameSession===session)activeGameSession=null;session.closeGame();}if(trialHost){if(window.SYNKPlayHost===trialHost)delete window.SYNKPlayHost;trialHost.stop();}queueMicrotask(()=>{if(second)redrawLife();refreshLife();});}});
+ home.attachPanelResource({dispose:()=>{gameMiss?.();closeDoor(gameDoor);companion?.dispose();dramaHost?.dispose();dropStory();if(session){if(activeGameSession===session)activeGameSession=null;session.closeGame();}queueMicrotask(()=>{if(second)redrawLife();refreshLife();});}});
  }catch(error){
   gameMiss?.();closeDoor(gameDoor);companion?.dispose();dramaHost?.dispose();dropStory();if(session){if(activeGameSession===session)activeGameSession=null;session.dispose();}
-  if(trialHost){if(window.SYNKPlayHost===trialHost)delete window.SYNKPlayHost;trialHost.stop();}
   if(launchTicket!==gameLaunch||client.snapshot?.accountId!==owner)return;
   show(t('account.gameCheck'),`${notice('PLAY','check',t('account.gameCheckNotice'),escape(errorText(error)))}<div class="world-actions"><button class="felt-button" data-world-game="${id}">${t('account.reconnect')}</button><button class="plain-button" data-world="profile">${t('account.checkMine')}</button></div>`,'world-game-error');
  }
@@ -1438,9 +1419,6 @@ document.addEventListener('click',event=>{
  const button=event.target.closest('button');if(!button)return;
  if(button.dataset.worldGame){event.preventDefault();event.stopImmediatePropagation();void launchAgain(button.dataset.worldGame);return;}
  if(button.dataset.worldSong){event.preventDefault();event.stopImmediatePropagation();playSong(button.dataset.worldSong);return;}
- if(['runner','rhythm'].includes(button.dataset.launch)&&(operating||home.isMaru)){
-  event.preventDefault();event.stopImmediatePropagation();launchGame(button.dataset.launch);return;
- }
  if(button.dataset.action==='hangul'&&(operating||home.isMaru)){
   event.preventDefault();event.stopImmediatePropagation();launchGame('hangul');return;
  }

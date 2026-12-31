@@ -15,7 +15,7 @@ import {motionOn,slidePill,spring,bindPress} from './world-motion.mjs';
 // 화면 언어(10-19 1판): 기능 글·안내는 고른 언어, 학습 내용은 한국어. 표는 world-strings.mjs, 첫 실행의 언어 고르기는 lang-picker.mjs.
 import {t,tMessage,onLang,translateTree,currentLang,setLang} from './world-lang.mjs';
 import {createLangStep,langSettingsMarkup} from './lang-picker.mjs';
-import {PLAY_UNLOCKS,playRecord,playState,playOrder} from './play-unlocks.mjs';
+import {playDoor} from './play-doors.mjs';
 // 문 열림은 이름 없이 꺼내 쓴다: 공개 직후 캐시에 doors가 없는 옛 world-motion.mjs가 남아 있어도 홈은 뜨고 장소만 바로 바뀐다.
 import * as worldMotion from './world-motion.mjs';
 const $=selector=>document.querySelector(selector);
@@ -26,30 +26,14 @@ for(const [key,file] of Object.entries({'drinks':'cafe-drinks-v2.png','room':'ca
 const panel=$('#world-panel'),content=$('#panel-content'),scene=$('.maru-scene');
 const landscape=matchMedia('(orientation:landscape)'),spacious=matchMedia('(min-width:600px) and (min-height:600px) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
 // 이름·설명은 화면 언어로 그때그때 읽는다(game.<id>.title·detail).
+// 옛 한국어 놀이 열하나를 내렸다(12-30 유호님 「나머지는 전부 내려」). WORLD 안에서 여는 놀이는 한글 만나기 하나고, 새 게임 다섯은 제 주소로 간다(play-doors.mjs).
 const games={
- runner:{get title(){return t('game.runner.title');},get detail(){return t('game.runner.detail');},label:'LISTEN & RUN',path:'../korean-runner/',image:'world-felt/runner.webp',area:'짧은 지시의 방향·동작·부정·순서 듣기 연습'},
- hangul:{get title(){return t('game.hangul.title');},get detail(){return t('game.hangul.detail');},label:'HANGUL',path:'../hangul-stage/',image:'world-felt/hangul.webp',area:'한글 자모와 음절의 소리·글자 연결 연습'},
- // 말의 리듬(11-04, 캠퍼스 판 겉 — 축제 무대 연습실): 그림은 실사 인화지(흰 바탕 마이크). 해금은 축제 무대 연습 회차가 생기면 play-unlocks.mjs로.
- rhythm:{get title(){return t('game.rhythm.title');},get detail(){return t('game.rhythm.detail');},label:'RHYTHM',path:'../korean-rhythm/',image:'world-play/rhythm.webp',area:'짧은 발화를 듣고 내용 일치 판단 연습'},
- // 주문 폭주(11-03, 캠퍼스 판 겉): 싱크타운 카페 이야기에서 열린다(play-unlocks.mjs). 그림은 손님 실사 판의 인화지 한 장.
- order:{get title(){return t('game.order.title');},get detail(){return t('game.order.detail');},label:'LISTEN & MAKE',path:'../order-rush/',image:'world-play/order-rush.webp',area:'주문의 수량·온도·추가·빼기·바꾸기 듣기 연습'},
- // 입장 검사(11-04, 캠퍼스 판 겉 — 봄 축제 입장 스태프 알바): 싱크타운 카페 이야기에서 열린다(play-unlocks.mjs). 그림은 손님 실사 판의 인화지 한 장.
- entry:{get title(){return t('game.entry.title');},get detail(){return t('game.entry.detail');},label:'READ & STAMP',path:'../entry-check/',image:'world-play/entry-check.webp',area:'안내문의 세부 정보·부정·조건을 읽고 손님에게 적용하기'},
- // 빈칸 베기(11-04, 캠퍼스 판 겉 — 중간고사 전날 밤 도서관): 레슨 한 번 뒤 열린다(play-unlocks.mjs). 그림은 찢긴 단어 카드 인화지 한 장.
- blank:{get title(){return t('game.blank.title');},get detail(){return t('game.blank.detail');},label:'READ & SLICE',path:'../blank-slice/',image:'world-play/blank-slice.webp',area:'빈칸에 맞는 낱말·조사·문형 읽기 연습'},
- // MT 바닷가 레이스(11-04, 1인칭 자전거 판 — korean-racing/world-skin.css): 지도 찾기 이야기에서 열린다(play-unlocks.mjs). 그림은 자전거 벨 한 컷.
- racing:{get title(){return t('game.racing.title');},get detail(){return t('game.racing.detail');},label:'LISTEN & RIDE',path:'../korean-racing/',image:'world-play/racing.webp',area:'문장을 듣고 답이 있는 길로 옮기는 듣기 연습'},
- // 찰칵 낱말(11-04, 새 게임): 「처음 만난 날」 이야기 뒤에 열린다(play-unlocks.mjs). 그림은 흰 바탕 위 물건 하나 — 필름 카메라.
- snap:{get title(){return t('game.snap.title');},get detail(){return t('game.snap.detail');},label:'SNAP & READ',path:'../snap-words/',image:'world-play/snap-words.webp',area:'간판·안내판 낱말 읽기 연습'},
- // 환승 러시(11-04, 캠퍼스 판): 레슨 하나를 마치면 열린다(play-unlocks.mjs). 열린 뒤에는 바람길 카드 자리를 이어받는다.
- subway:{get title(){return t('game.subway.title');},get detail(){return t('game.subway.detail');},label:'LISTEN & GO',path:'../subway-rush/',image:'world-play/subway-rush.webp',area:'지하철 안내방송을 듣고 문·통로·출구 고르기 연습'},
- // 말 랠리(11-04, 캠퍼스 판 겉 — 동아리 탁구장): 태오 선배와 주고받는다. 레슨 한 번 뒤 열린다(play-unlocks.mjs). 그림은 라켓과 공 인화지 한 장.
- rally:{get title(){return t('game.rally.title');},get detail(){return t('game.rally.detail');},label:'LISTEN & RALLY',path:'../talk-rally/',image:'world-play/talk-rally.webp',area:'묻는 말 · 이어지는 말을 듣고 알맞은 대답 고르기 연습'},
- // 게시판 해독(11-04, 새 게임): 3→4급 읽기. 실력 기록으로 열린다(play-unlocks.mjs). 그림은 흰 바탕 위 물건 하나 — 압정으로 꽂은 빈 종이.
- board:{get title(){return t('game.board.title');},get detail(){return t('game.board.detail');},label:'READ & ANSWER',path:'../board-decode/',image:'world-play/board-decode.webp',area:'공지 · 안내문 읽기 연습'}
+ hangul:{get title(){return t('game.hangul.title');},path:'../hangul-stage/'}
 };
+// 놀이 판의 새 게임 카드: 이름과 한 줄은 game.<id>.title·detail, 그림은 그 게임의 장면이다. 앞의 것이 큰 자리다.
+const PLAY_CARDS={kitchen:'kitchen',song:'song',road:'road',case:'case',blank:'slice'};
 let lastFocus=null,panelKind='',inView=true,manualReduced=false,frameTimer,displayPreference='auto',layout='portrait';
-let learningUI=null,learningLoader=null,education=null,reminders=null,playLevel=null;
+let learningUI=null,learningLoader=null,education=null,reminders=null;
 let host=null,panelResource=null,sceneActive=false,entryPhase='restoring',toastTimer,equipment={slots:{},dyes:{}},accountOwner='guest',learningData={},photoBusy=false,panelEpoch=0;
 // 새 길 홈의 세 줄(Atlas 재설계 단계 4-3 — 단계4_계획 §20-8). 지금 판이면 null이다.
 let todayNow=null;
@@ -202,7 +186,7 @@ function openPanel(title,html,{type='',eyebrow='SYNK LEVEL',nav='home',paper=fal
  // 집중 화면(레슨·문제·카페·결과·이야기·게임·옷장·마을·보상)은 PC 가로 틀에서 가운데 최대 1120px(home.css .is-wide), 나머지 시트는 오른쪽 680px 패널.
  panel.classList.toggle('is-wide',/^(?:game|life-(?:lesson|question|cafe|cafe-complete|complete|review|review-complete|story)|wardrobe|world-(?:wardrobe|town|reward|hanger|hanger-list|writing|game-[a-z-]+))$/.test(type));
  // 종이 겉(11-23 유호님 승인 「학생 시트만」): 레슨 소개 · 이야기 · 문제 · 배우기 · 놀이 · 로그인 시트만 종이다(world-ui.css #world-panel.is-paper).
- // 놀이 목록은 판 종류를 비워 둔다 — 열린 채 돌아오면 계정 진도를 다시 읽고(app-shell refreshTutorAccount) refreshOpenPlay가 잠김을 고친다. 종이는 paper로 따로 받는다.
+ // 놀이 목록은 판 종류를 비워 둔다 — 열린 채 돌아와도 계정 진도를 다시 읽는다(app-shell refreshTutorAccount). 종이는 paper로 따로 받는다.
  panel.classList.toggle('is-paper',paper||/^(?:life-(?:library|lesson|story|question)|world-signin)$/.test(type));
  if(type==='game')panel.classList.add('game-panel');
  else if(type==='wardrobe'||type==='world-wardrobe')panel.classList.add('wardrobe-dialog');
@@ -218,9 +202,7 @@ function callHost(command,...args){
  return true;
 }
 function openGame(id){
- if(!games[id])return;
- const state=playState(id,playRecordNow(),seenPlays());
- if(!state.open){toast(lockText(state));if(state.lockOnly&&education){const go=education.examType?.()==='topik2'?education.position:education.plan;if(go){closePanel();go();}}return;}   // 잠긴 놀이는 이야기에서 연다
+ if(!games[id]){launchGame(id);return;}
  void openTutor({then:()=>launchGame(id)});
 }
 // 첫 실행 순서(10-19 확정): 화면 언어 고르기 → (한글을 읽을 수 있는지 묻기) → 튜터 고르기. 언어는 튜터를 아직 고르지 않은
@@ -253,8 +235,9 @@ function startLifeLesson(id){
  queueMicrotask(()=>void openTutor({then:async()=>{if(host){callHost('lesson',id);return;}try{(await loadLearning())?.start?.(id);}catch{}}}));
 }
 function launchGame(id){
- const game=games[id];if(!game)return;
  if(callHost('launchGame',id))return;
+ // 내린 놀이의 이름으로 오면(옛 기록 · 옛 단추) 이어받은 게임으로 간다.
+ const game=games[id];if(!game){const door=playDoor(id,currentLang());if(door)location.assign(door);return;}
  const path=asset(game.path);
  openPanel(game.title,`<div class="frame-loader" role="status"><p>${t('game.loading')}</p><a href="${path}">${t('game.openNew')}</a></div><iframe class="game-frame" title="${game.title}" src="${path}" allow="autoplay; fullscreen" allowfullscreen></iframe>`,{type:'game',nav:'play'});
  const frame=content.querySelector('iframe');frame.addEventListener('load',()=>{if(!frame.isConnected)return;clearTimeout(frameTimer);content.querySelector('.frame-loader')?.remove();},{once:true});
@@ -285,19 +268,6 @@ function loadLearning(){
  if(!learningLoader)learningLoader=import('./content/life-standalone.mjs').then(({setupLife})=>{learningUI=setupLife(home,path=>asset('assets/'+path));return learningUI;}).catch(error=>{learningLoader=null;toast(t('msg.lifeLoadFailed'));throw error;});
  return learningLoader;
 }
-// 놀이 목록이 열린 채 학습 진도가 도착하면(진도를 읽는 중에 연 목록 · 게임을 닫자마자 연 목록 · 다른 기기 진도 · 계정 바뀜) 카드의 차례나 잠김이 showPlay가 그릴 결과와 다를 때만 판 전체를 다시 그린다.
-// showPlay와 같은 기록 · 본 놀이 · 차례로 모든 카드를 견준다: 실력으로 열린 게시판과 「새로 열림」을 본 sticky 놀이는 어긋나지 않아 다시 그리지 않는다. 진도를 읽는 중(record 없음)이면 그대로 둔다.
-// 다시 그려도 스크롤과 초점을 지킨다. 초점 카드가 교체로 사라지면(runner → subway) 같은 자리의 카드로 옮긴다.
-function refreshOpenPlay(){
- const cards=panel.open&&!panel.__closeTimer?[...content.querySelectorAll('.play-list>[data-game]')]:[],record=cards.length?playRecordNow():null;
- if(!record)return;
- const seen=seenPlays(),want=playOrder(Object.keys(games),record).map(id=>`${id}:${playState(id,record,seen).open}`).join();
- if(want===cards.map(card=>`${card.dataset.game}:${!card.hasAttribute('data-locked')}`).join())return;
- const active=document.activeElement?.closest?.('[data-game],[data-world]'),name=active&&(active.dataset.game?`[data-game="${active.dataset.game}"]`:`[data-world="${active.dataset.world}"]`),at=cards.indexOf(active),top=panel.scrollTop;
- showPlay();
- panel.scrollTop=top;
- if(name)(content.querySelector(name)||content.querySelectorAll('.play-list>[data-game]')[at])?.focus({preventScroll:true});
-}
 // 조용히 다시 읽기(12-05 — home-tutor.mjs createLearningHold): 앱 껍데기가 같은 주인의 계정 기록을 다시 세우기 직전에 holdLearning을 부르면, 새 계획이 설
 // 때까지 홈은 앞 요약 · 앞 계획을 그대로 두고 시작 단추가 눌린다. 그사이 누른 학습 길(callLearningReady)은 새 계획이 선 뒤에 연다.
 const learningHold=(homeTutorKit.createLearningHold||(()=>({start:()=>false,learning:()=>false,study:()=>false,active:()=>false,wait:()=>Promise.resolve()})))({paintLearning:(summary,details)=>updateLearning(summary,details),paintStudy:plan=>updateStudy(plan)});
@@ -312,7 +282,6 @@ function updateLearning(summary,details){
  homeTutor?.update(summary,details);town.setProgress(summary);
  learningData={summary,snapshot:details?.snapshot,lessons:details?.lessons,details};
  void memory.update({owner:accountOwner,...learningData});
- refreshOpenPlay();
  const next=summary.nextLesson,button=$('#life-next-button'),label=$('#life-next-title'),kicker=$('#life-next-kicker'),caption=$('#life-progress-caption'),review=$('#life-review-count');
  if(!button)return;
  button.disabled=summary.status?.phase==='loading'||button.dataset.checking==='true';
@@ -421,18 +390,11 @@ function updateStudy(plan){
 }
 function showPlay(){
  const more=host?`<section class="play-more" aria-label="${t('play.more')}"><p class="eyebrow">${t('play.more')}</p><button data-world="play"><img src="${asset('assets/world-felt/sentence.webp')}" alt=""><span><strong>${t('play.first.title')}</strong><small>${t('play.first.detail')}</small></span></button><button data-world="town"><img src="${asset('assets/world-felt/town.webp')}" alt=""><span><strong>${t('play.town.title')}</strong><small>${t('play.town.detail')}</small></span></button><button data-world="songs"><img src="${asset('assets/world-felt/songs.webp')}" alt=""><span><strong>${t('play.songs.title')}</strong><small>${t('play.songs.detail')}</small></span></button></section>`:'';
- // 해금 표(play-unlocks.mjs) + 학생 기록: 열린 놀이는 그대로, 잠긴 놀이는 이름과 「이야기에서 열려요 — 여는 자리」 한 줄(누르면 같은 말을 알린다).
- // 표로 잠겼던 놀이가 열린 뒤 처음 볼 때 한 번만 「새로 열림」(자물쇠가 열리고 흑백 → 색 · 빛 한 번 — home.css). 본 것은 계정마다 이 기기에 남긴다.
- const record=playRecordNow(),seen=seenPlays(),fresh=[];
- openPanel(t('play.title'),`<div class="play-list">${playOrder(Object.keys(games),record).map(id=>[id,games[id]]).map(([id,g],i)=>{const state=playState(id,record,seen),lock=state.open?'':lockText(state);const isNew=!lock&&PLAY_UNLOCKS[id]&&seen&&!seen.includes(id);if(isNew)fresh.push(id);return `<button data-game="${id}"${lock?` data-locked="" aria-disabled="true" aria-label="${g.title}. ${lock}"`:''}${isNew?' data-new=""':''}><span class="play-art w-print"><img src="${asset(`assets/${g.image}`)}" alt=""></span>${isNew?'<span class="play-sheen" aria-hidden="true"></span>':''}<span class="play-copy"><small class="play-label">${String(i+1).padStart(2,'0')}<span class="play-label-en"> · ${g.label}</span></small><strong>${g.title}</strong><small>${isNew?`<span class="play-new">${t('play.new')}</span> `:''}${lock?`<span class="play-lock">${lock}</span>`:g.detail}</small></span><span class="arrow" aria-hidden="true">↗</span></button>`;}).join('')}</div><p class="panel-note">${t('play.note')}</p>${more}`,{eyebrow:'PLAY',nav:'play',paper:true});
- if(fresh.length)markPlaysSeen([...seen,...fresh]);
+ // 새 게임은 그 주소로 가는 링크다. 한글 만나기는 WORLD 안에서 열리는 단추라 「준비 중」인 동안 막힌다(synk-world-app/world-learn-soon.mjs).
+ const words=id=>`<span class="play-words"><strong>${t(`game.${id}.title`)}</strong><small>${t(`game.${id}.detail`)}</small></span>`;
+ const doors=Object.entries(PLAY_CARDS).map(([id,art])=>`<a class="play-door" href="${playDoor(id,currentLang())}" data-play="${id}"><span class="play-shot"><img src="${asset(`assets/world-play/${art}.webp`)}" alt=""></span>${words(id)}</a>`).join('');
+ openPanel(t('play.title'),`<div class="play-doors">${doors}<button class="play-door is-thing is-row" data-game="hangul"><span class="play-shot"><img src="${asset('assets/world-felt/hangul.webp')}" alt=""></span>${words('hangul')}</button></div><p class="panel-note">${t('play.note')}</p>${more}`,{eyebrow:'PLAY',nav:'play',paper:true});
 }
-/** 「새로 열림」을 이미 본 놀이(계정마다). 저장소를 못 쓰면 null — 그때는 「새로 열림」을 띄우지 않는다(열 때마다 되풀이되지 않게). */
-// 해금에 쓰는 기록: 생활 진도 + 앱 껍데기가 넘긴 실력 기록(게시판 해독). 못 읽으면 거짓(잠김).
-function playRecordNow(){let near=false;try{near=playLevel?.()===true;}catch{near=false;}return playRecord(learningData,{topik2Near:near});}
-const lockText=state=>state.lockOnly?t(state.where):t('play.locked',{where:t(state.where)});
-function seenPlays(){try{const raw=localStorage.getItem(`synk.world.play-seen.${accountOwner}`);const list=raw?JSON.parse(raw):[];return Array.isArray(list)?list.filter(x=>typeof x==='string'):[];}catch{return null;}}
-function markPlaysSeen(list){try{localStorage.setItem(`synk.world.play-seen.${accountOwner}`,JSON.stringify([...new Set(list)]));}catch{}}
 function showWardrobe(){if(callHost('wardrobe'))return;openPanel(t('wardrobe.title'),`<span class="panel-print w-print"><img src="${asset('assets/world-felt/wardrobe.webp')}" alt="${t('wardrobe.alt')}"></span><p class="panel-description">${t('wardrobe.lead')}</p><div class="panel-actions"><a class="felt-button" href="${asset('../mobile.html?wardrobe=1&opening=off')}">${t('wardrobe.open')} <span aria-hidden="true">↗</span></a></div><p class="panel-note">${t('wardrobe.note')}</p>`,{eyebrow:'MY WARDROBE',nav:'wardrobe'});}
 function showMe(){if(callHost('profile'))return;openPanel(t('home.myAccount'),`<span class="panel-print w-print"><img src="${asset('assets/world-felt/account.webp')}" alt="${t('me.alt')}"></span><p class="panel-description">${t('me.guest')}</p><div class="panel-actions"><a class="felt-button" href="${asset('../mobile.html?opening=off')}">${t('home.account.connect')} <span aria-hidden="true">↗</span></a><button class="quiet-button" data-close>${t('me.later')}</button></div>`,{eyebrow:'ACCOUNT',nav:'me'});}
 function prefRows(){
@@ -532,17 +494,14 @@ export const home={
  planLabel:next=>planLabel(next),
  // 사진은 3D 방에서 찍는다. 동네에서 부르면 문 열림 없이 바로 방으로 들어간다(capture는 방이 다 불러질 때까지 기다린다).
  photo:()=>{if(place!=='room'||trip)void go('room',{instant:true});return photo();},
- connectEducation(value){education=value;},connectPlayLevel(value){playLevel=value;},connectReminders(value){reminders=value;},openLearningGame:launchGame,
+ connectEducation(value){education=value;},connectReminders(value){reminders=value;},openLearningGame:launchGame,
  hangulReading,setHangulReading,startLifeLesson,firstRun:()=>({order:[...firstRun.order],active:firstRun.active()}),
  scene:()=>living.metrics(),memory:()=>memory.snapshot(),town:()=>({place,moving:trip?.to||null,...town.metrics()}),enterRoom:()=>go('room'),leaveRoom:()=>go('town'),
  planLabel:next=>planLabel(next), showPlay:()=>showPlay(),showSettings:()=>showSettings(),
  startTutorial:()=>openTutor(),chooseTutor:()=>openTutor({force:true}),ensureTutor:then=>openTutor({then}),tutor:()=>tutorUI.metrics(),homeTutor:()=>homeTutor?.metrics(),
  applyTutorChoice:(id,owner)=>tutorUI.applyChoice(id,owner),refreshTutorStatus:()=>tutorUI.refreshStatus()
 };
-// 캠퍼스 판 놀이에는 게임 곁 튜터(마스코트 사진 · 말풍선 · 조작 연습)를 붙이지 않는다(앱에서 마스코트를 뺀다, 설계 11-1). 주문 폭주처럼 안내표가 없는 놀이는 원래 안 붙는다.
-const CAMPUS_NO_TUTOR=new Set(['rhythm']);
 home.mountGameTutor=(game,{frame=null,practiceEnabled=true,presentation=education?.presentation?.()||null}={})=>{
- if(CAMPUS_NO_TUTOR.has(game))return null;
  const companion=createGameTutor({tutorId:tutorUI.choice()?.id,game,container:content,frame,reduced:()=>home.state.reduced,owner:tutorUI.metrics().owner,onExit:closePanel,practiceEnabled,presentation});
  if(!companion)return null;
  window.__synkGameTutor=companion;
@@ -572,7 +531,7 @@ window.__synkHome=home;
 // 단추를 누를 때의 짧은 소리(효과음 스위치를 따른다). 시트 안 단추도 문서 하나로 묶인다.
 bindTaps(document);
 // 10-17 단추 젤리: 알약·선택지·아래 탭을 누르면 쏙 들어갔다가 놓으면 통 튀어나온다(튜터 고르기·동네 이름표는 각자 묶는다).
-bindPress(document,':is(.felt-button,.quiet-button,.world-nav button,.life-choice,.game-tutor-help,.life-tutor-help,.home-tutor-action,.home-tutor-choose,.home-tutor-practice,.play-list>button,.life-row,.close-button):not(#world-panel.tutor-panel *)');
+bindPress(document,':is(.felt-button,.quiet-button,.world-nav button,.life-choice,.game-tutor-help,.life-tutor-help,.home-tutor-action,.home-tutor-choose,.home-tutor-practice,.play-list>button,.play-door,.life-row,.close-button):not(#world-panel.tutor-panel *)');
 export default home;
 // 고정 글과, 진도를 받기 전까지 보이는 자리 글을 지금 화면 언어로(한국어면 원문 그대로).
 // 장소 제목은 JS가 쓰는 자리라 여기서 함께 쓴다 — 언어를 고른 뒤 다시 열면 제목만 한국어로 남았다(11-08 프론트 검수).
