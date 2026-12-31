@@ -9,9 +9,9 @@ import { createVrSfx } from './sfx_vr.mjs?v=cf1f31238c53';
 import * as hints from './hint_lang.mjs?v=d23e159c87d1';
 import * as card from './record_card.mjs?v=aa319f84991d';
 import * as view from './airport_ui.mjs?v=da2fee459e86';
-import { startWorkplace } from '../shared/workplace_app.mjs?v=b1dde025e4fe';
-import { deskPanels } from '../shared/app_desk_panels.mjs?v=e9c75756f19c';
-import { hintLanguage } from '../shared/app_hint_lang.mjs?v=8acb9c97c34c';
+import { startWorkplace } from '../shared/workplace_app.mjs?v=52573c441d05';
+import { deskPanels } from '../shared/app_desk_panels.mjs?v=490f2402b763';
+import { hintLanguage } from '../shared/app_hint_lang.mjs?v=726eabe5a653';
 
 startWorkplace({
   key: 'airport',

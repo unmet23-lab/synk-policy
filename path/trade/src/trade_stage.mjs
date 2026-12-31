@@ -34,7 +34,7 @@ const stage = defineCinemaStage(THREE, {
     mutedText: '#a3acb9',
     buttonText: '#f6f2e9'
   },
-  caption: { fill: 'rgba(0, 0, 0, 0.66)' },
+  caption: { fill: 'rgba(0, 0, 0, 0.66)', sub: '#bfe9e3' },
   ray: 0xe2c078
 });
 

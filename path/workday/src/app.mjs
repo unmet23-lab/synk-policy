@@ -3,15 +3,15 @@
 // The engine is path-vr-shared/workplace_app.mjs. The passport slip, room assignment, guest dots and
 // lobby phone belong to the hotel only and live here.
 import { createCinemaState } from './cinema_state.mjs?v=68c4519b0a81';
-import { createCinemaStage } from './cinema_stage.mjs?v=d86d4ead22cd';
+import { createCinemaStage } from './cinema_stage.mjs?v=ec2bb68736e3';
 import { createVoiceMic } from './voice_mic.mjs?v=68c4519b0a81';
 import { createVrSfx } from './sfx_vr.mjs?v=68c4519b0a81';
 import * as view from './cinema_ui.mjs?v=68c4519b0a81';
-import * as words from './i18n_hints.mjs?v=30a1ea811181';
-import * as card from './record_card.mjs?v=a54041e22f56';
-import { make, startWorkplace } from '../shared/workplace_app.mjs?v=b1dde025e4fe';
-import { renderPerks } from '../shared/app_desk_panels.mjs?v=e9c75756f19c';
-import { screenLanguage } from '../shared/app_screen_lang.mjs?v=9e94ef773cf7';
+import * as words from './i18n_hints.mjs?v=419d2ecd118a';
+import * as card from './record_card.mjs?v=4e47923841b5';
+import { make, startWorkplace } from '../shared/workplace_app.mjs?v=52573c441d05';
+import { renderPerks } from '../shared/app_desk_panels.mjs?v=490f2402b763';
+import { screenLanguage } from '../shared/app_screen_lang.mjs?v=6d4a1d521ab0';
 
 const PHONE_FIRST_MS = 4000;
 const PHONE_EVERY_MS = 11000;
@@ -45,14 +45,16 @@ function frontDeskPanels(app) {
     const id = snap.idCard;
     if (slip.dataset.guest === snap.guestId) return;
     slip.dataset.guest = snap.guestId;
-    $('slip-tag').textContent = id.tag;
+    slip.tabIndex = 0;
+    slip.scrollTop = 0;
+    $('slip-tag').textContent = T(id.tag);
     $('slip-title').textContent = T(id.title);
     slip.setAttribute('aria-label', T(id.title));
     const rows = $('slip-rows');
     rows.textContent = '';
     for (const [k, v] of id.rows) {
       const row = document.createElement('div');
-      row.append(make('dt', '', k), make('dd', k === '여권 번호' ? 'mono' : '', v));
+      row.append(make('dt', '', T(k)), make('dd', k === '여권 번호' ? 'mono' : '', app.paperValue(k, v)));
       rows.append(row);
     }
   }

@@ -1,5 +1,5 @@
 // The paper card, the order list on the monitor and the progress chips of the six desks that handle orders.
-import { make } from './workplace_app.mjs?v=b1dde025e4fe';
+import { make } from './workplace_app.mjs?v=52573c441d05';
 
 /**
  * listName: id prefix and prop of the monitor list ('pos', 'emr', 'erp'); listTitle(caseId): its heading.
@@ -39,6 +39,7 @@ export function deskPanels({ listName, listTitle, paper, confirmText, mono = [],
       if (app.job.focusPanels && snap[paperOpen] && wasHidden) $(`btn-${paper}-ok`)?.focus();
       if (!snap[paperOpen] || card.dataset.case === snap.caseId) return;
       card.dataset.case = snap.caseId;
+      if (app.job.key === 'trade') card.tabIndex = 0;
       const doc = snap.docCard;
       $('doc-tag').textContent = doc.tag;
       $('doc-title').textContent = T(doc.title);
@@ -47,8 +48,13 @@ export function deskPanels({ listName, listTitle, paper, confirmText, mono = [],
       rows.textContent = '';
       for (const [k, v] of doc.rows) {
         const row = document.createElement('div');
-        const dd = make('dd', alert.includes(k) ? 'alert' : mono.includes(k) ? 'mono' : '', v);
-        row.append(make('dt', '', k), dd);
+        const dd = make('dd', alert.includes(k) ? 'alert' : mono.includes(k) ? 'mono' : '', app.paperValue ? app.paperValue(k, v) : T(v));
+        // Keep all digits together, including the space in the Uzbek quantity.
+        if (app.job.key === 'trade' && k === '품목 및 수량') {
+          const parts = dd.textContent.split(/(\d{1,3}(?:[ ,.\u00a0\u202f]\d{3})+)/);
+          dd.replaceChildren(...parts.map((part, i) => i % 2 ? make('span', 'doc-quantity', part) : part));
+        }
+        row.append(make('dt', '', T(k)), dd);
         rows.append(row);
       }
     }

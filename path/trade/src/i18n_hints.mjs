@@ -1,10 +1,10 @@
 // Export trade words for the native language hint mode. Helpers and common words live in path-vr-shared/i18n_common.mjs.
-import { defineJobI18n, durationText, normalizeLang } from '../shared/i18n_common.mjs?v=3bd8a2f193c2';
+import { defineJobI18n, durationText, normalizeLang } from '../shared/i18n_common.mjs?v=70bd09dd82cc';
 
 export {
   LANGS, HINT_LANGS, LANG_BUTTONS, normalizeLang, langFromSearch, withLang,
   COMMON_I18N, common, durationText, formatDuration, EXAMPLE_PREFIX
-} from '../shared/i18n_common.mjs?v=3bd8a2f193c2';
+} from '../shared/i18n_common.mjs?v=70bd09dd82cc';
 
 // ---------- captions (Korean stays on the first line) ----------
 export const CAPTION_I18N = Object.freeze({
@@ -104,6 +104,20 @@ export const CAPTION_I18N = Object.freeze({
 // ---------- screen words, keyed by the Korean text ----------
 const TEXT = {
   mn: {
+    '문서 번호': 'Баримтын дугаар',
+    '수하인': 'Хүлээн авагч',
+    '목적항 및 조건': 'Хүрэх боомт ба нөхцөл',
+    '호치민 (VNSGN), FOB 부산': 'Хо Ши Мин (VNSGN), FOB Пусан',
+    '품목 및 수량': 'Бараа ба тоо хэмжээ',
+    '스테인리스 텀블러 1,000개': 'Халуун барьдаг зэвэрдэггүй ган аяга 1,000 ширхэг',
+    '선적 마감': 'Ачилтын эцсийн хугацаа',
+    '오늘 오후 3시': 'Өнөөдөр 15:00',
+    '바이어': 'Худалдан авагч',
+    '스테인리스 텀블러 3,000개': 'Халуун барьдаг зэвэрдэггүй ган аяга 3,000 ширхэг',
+    '필수 요청': 'Заавал биелүүлэх шаардлага',
+    '정기 단가, 원산지 증명서, 영문 포장 변경': 'Тогтмол захиалгын нэгж үнэ, гарал үүслийн гэрчилгээ, англи бичвэртэй савлагаанд шилжих',
+    '발주 일정': 'Захиалгын хуваарь',
+    '오늘 확정 시 즉시 본 발주': 'Өнөөдөр баталгаажвал үндсэн захиалгыг шууд өгнө',
     '서울 강남 수출 회사, 세 건의 실전 무역 업무': 'Сөүлийн Гангнам дахь экспортын компани, гурван бодит худалдааны ажил',
     '선적 마감 러시': 'Ачилтын хаалтын яаруу цаг',
     '출근하기': 'Ажилдаа гарах',
@@ -176,6 +190,20 @@ const TEXT = {
     '유나 바이어': 'Худалдан авагч Юна'
   },
   en: {
+    '문서 번호': 'Document No.',
+    '수하인': 'Consignee',
+    '목적항 및 조건': 'Destination Port & Terms',
+    '호치민 (VNSGN), FOB 부산': 'Ho Chi Minh City (VNSGN), FOB Busan',
+    '품목 및 수량': 'Item & Quantity',
+    '스테인리스 텀블러 1,000개': 'Stainless Steel Tumblers, 1,000 pcs',
+    '선적 마감': 'Shipping Deadline',
+    '오늘 오후 3시': 'Today, 3:00 PM',
+    '바이어': 'Buyer',
+    '스테인리스 텀블러 3,000개': 'Stainless Steel Tumblers, 3,000 pcs',
+    '필수 요청': 'Mandatory Requirements',
+    '정기 단가, 원산지 증명서, 영문 포장 변경': 'Repeat-order unit price, Certificate of Origin, packaging text changed to English',
+    '발주 일정': 'Order Schedule',
+    '오늘 확정 시 즉시 본 발주': 'Will place a full order immediately if confirmed today',
     '서울 강남 수출 회사, 세 건의 실전 무역 업무': 'An export company in Gangnam, Seoul, with three live trade tasks',
     '선적 마감 러시': 'Shipping cutoff rush',
     '출근하기': 'Start work',
@@ -248,6 +276,20 @@ const TEXT = {
     '유나 바이어': 'Buyer Yuna'
   },
   vi: {
+    '문서 번호': 'Số chứng từ',
+    '수하인': 'Người nhận hàng',
+    '목적항 및 조건': 'Cảng đích & điều kiện',
+    '호치민 (VNSGN), FOB 부산': 'TP. Hồ Chí Minh (VNSGN), FOB Busan',
+    '품목 및 수량': 'Mặt hàng & số lượng',
+    '스테인리스 텀블러 1,000개': '1.000 ly giữ nhiệt inox',
+    '선적 마감': 'Hạn xuất hàng',
+    '오늘 오후 3시': '15:00 hôm nay',
+    '바이어': 'Bên mua',
+    '스테인리스 텀블러 3,000개': '3.000 ly giữ nhiệt inox',
+    '필수 요청': 'Yêu cầu bắt buộc',
+    '정기 단가, 원산지 증명서, 영문 포장 변경': 'Đơn giá đặt hàng định kỳ, giấy chứng nhận xuất xứ, đổi nội dung bao bì sang tiếng Anh',
+    '발주 일정': 'Lịch đặt hàng',
+    '오늘 확정 시 즉시 본 발주': 'Nếu chốt hôm nay thì sẽ đặt đơn chính thức ngay',
     '서울 강남 수출 회사, 세 건의 실전 무역 업무': 'Công ty xuất khẩu ở Gangnam, Seoul với ba nhiệm vụ thương mại thực tế',
     '선적 마감 러시': 'Cao điểm chốt lô hàng',
     '출근하기': 'Bắt đầu làm việc',
@@ -320,6 +362,20 @@ const TEXT = {
     '유나 바이어': 'Khách hàng Yuna'
   },
   zh: {
+    '문서 번호': '单据编号',
+    '수하인': '收货人',
+    '목적항 및 조건': '目的港及条款',
+    '호치민 (VNSGN), FOB 부산': '胡志明市 (VNSGN)，FOB 釜山',
+    '품목 및 수량': '品名及数量',
+    '스테인리스 텀블러 1,000개': '不锈钢保温杯 1,000个',
+    '선적 마감': '装运截止',
+    '오늘 오후 3시': '今天下午3点',
+    '바이어': '买方',
+    '스테인리스 텀블러 3,000개': '不锈钢保温杯 3,000个',
+    '필수 요청': '硬性要求',
+    '정기 단가, 원산지 증명서, 영문 포장 변경': '复购单价、原产地证书、包装文案改为英文',
+    '발주 일정': '下单时间',
+    '오늘 확정 시 즉시 본 발주': '今日确认后立即下正式订单',
     '서울 강남 수출 회사, 세 건의 실전 무역 업무': '首尔江南的出口公司，三项实战贸易业务',
     '선적 마감 러시': '装运截止高峰',
     '출근하기': '开始上班',
@@ -392,6 +448,20 @@ const TEXT = {
     '유나 바이어': '买家 Yuna'
   },
   uz: {
+    '문서 번호': 'Hujjat raqami',
+    '수하인': 'Yuk oluvchi',
+    '목적항 및 조건': 'Yetib borish porti va shartlar',
+    '호치민 (VNSGN), FOB 부산': 'Xoshimin (VNSGN), FOB Pusan',
+    '품목 및 수량': 'Mahsulot va miqdor',
+    '스테인리스 텀블러 1,000개': 'Zanglamas poʻlat termos-stakan, 1 000 dona',
+    '선적 마감': 'Joʻnatishning oxirgi muddati',
+    '오늘 오후 3시': 'Bugun soat 15:00',
+    '바이어': 'Xaridor',
+    '스테인리스 텀블러 3,000개': 'Zanglamas poʻlat termos-stakan, 3 000 dona',
+    '필수 요청': 'Majburiy talablar',
+    '정기 단가, 원산지 증명서, 영문 포장 변경': 'Takroriy buyurtma uchun birlik narxi, kelib chiqish sertifikati, qadoq matnini ingliz tiliga oʻzgartirish',
+    '발주 일정': 'Buyurtma jadvali',
+    '오늘 확정 시 즉시 본 발주': 'Bugun tasdiqlansa, darhol asosiy buyurtma beriladi',
     '서울 강남 수출 회사, 세 건의 실전 무역 업무': 'Seul Gangnamdagi eksport kompaniyasi, uchta amaliy savdo vazifasi',
     '선적 마감 러시': 'Yuklash muddati tigʻizligi',
     '출근하기': 'Ishni boshlash',

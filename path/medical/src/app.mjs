@@ -10,9 +10,9 @@ import { createVrSfx } from './sfx_vr.mjs?v=2c8503c45fa7';
 import * as hints from './hint_lang.mjs?v=2ae0baf676b6';
 import * as card from './record_card.mjs?v=005b24bd149c';
 import * as view from './medical_ui.mjs?v=25adf1ca1727';
-import { startWorkplace } from '../shared/workplace_app.mjs?v=b1dde025e4fe';
-import { deskPanels } from '../shared/app_desk_panels.mjs?v=e9c75756f19c';
-import { hintLanguage } from '../shared/app_hint_lang.mjs?v=8acb9c97c34c';
+import { startWorkplace } from '../shared/workplace_app.mjs?v=52573c441d05';
+import { deskPanels } from '../shared/app_desk_panels.mjs?v=490f2402b763';
+import { hintLanguage } from '../shared/app_hint_lang.mjs?v=726eabe5a653';
 
 startWorkplace({
   key: 'medical',

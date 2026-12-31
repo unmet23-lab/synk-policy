@@ -1,10 +1,10 @@
 // Hotel front words for the native language hint mode. Helpers and common words live in path-vr-shared/i18n_common.mjs.
-import { defineJobI18n, durationText, normalizeLang } from '../shared/i18n_common.mjs?v=68c4519b0a81';
+import { defineJobI18n, durationText, normalizeLang } from '../shared/i18n_common.mjs?v=70bd09dd82cc';
 
 export {
   LANGS, HINT_LANGS, LANG_BUTTONS, normalizeLang, langFromSearch, withLang,
   COMMON_I18N, common, durationText, formatDuration, EXAMPLE_PREFIX
-} from '../shared/i18n_common.mjs?v=68c4519b0a81';
+} from '../shared/i18n_common.mjs?v=70bd09dd82cc';
 
 // ---------- captions (Korean stays on the first line) ----------
 export const CAPTION_I18N = Object.freeze({
@@ -104,6 +104,15 @@ export const CAPTION_I18N = Object.freeze({
 // ---------- screen words, keyed by the Korean text ----------
 const TEXT = {
   mn: {
+    '성명': 'Овог, нэр',
+    '국적': 'Иргэншил',
+    '대한민국': 'Өмнөд Солонгос',
+    '여권 번호': 'Паспортын дугаар',
+    '요청': 'Хүсэлт',
+    '조용한 고층 방, 15분 뒤 화상회의': 'Дээд давхрын чимээгүй өрөө, 15 минутын дараа видео хуралтай',
+    '지난 방문': 'Өмнөх зочлолт',
+    '남산 뷰 고층 객실': 'Намсан харагддаг дээд давхрын өрөө',
+    '남산 뷰 고층, 조식 쿠폰, 오후 2시 체크아웃': 'Намсан харагддаг дээд давхрын өрөө, өглөөний цайны купон, 14:00 цагт өрөө хүлээлгэж өгөх',
     '보고 듣고 직접 말하며 손님 세 분을 맞이해 보세요': 'Гурван зочныг харж, сонсож, өөрөө ярьж угтаарай',
     '러시아워': 'Ачаалалтай цаг',
     '근무 시작': 'Ээлж эхлүүлэх',
@@ -115,6 +124,7 @@ const TEXT = {
     '여권을 먼저 확인해 주세요': 'Эхлээд паспортыг шалгаарай',
     '단골 카드를 먼저 확인해 주세요': 'Эхлээд байнгын зочны картыг шалгаарай',
     '여권': 'Паспорт',
+    '단골': 'Байнгын зочин',
     '단골 카드': 'Байнгын зочны карт',
     '확인': 'Батлах',
     '객실 배정': 'Өрөө хуваарилах',
@@ -155,6 +165,15 @@ const TEXT = {
     '도심 뷰': 'Хотын харагдац'
   },
   en: {
+    '성명': 'Full Name',
+    '국적': 'Nationality',
+    '대한민국': 'South Korea',
+    '여권 번호': 'Passport No.',
+    '요청': 'Request',
+    '조용한 고층 방, 15분 뒤 화상회의': 'Quiet high-floor room, video meeting in 15 min',
+    '지난 방문': 'Previous Visit',
+    '남산 뷰 고층 객실': 'High-floor room with a Namsan view',
+    '남산 뷰 고층, 조식 쿠폰, 오후 2시 체크아웃': 'Namsan view, high floor, breakfast voucher, 2 PM checkout',
     '보고 듣고 직접 말하며 손님 세 분을 맞이해 보세요': 'See, listen and speak for yourself as you welcome three guests',
     '러시아워': 'Rush hour',
     '근무 시작': 'Start shift',
@@ -166,6 +185,7 @@ const TEXT = {
     '여권을 먼저 확인해 주세요': 'Please check the passport first',
     '단골 카드를 먼저 확인해 주세요': 'Please check the regular guest card first',
     '여권': 'Passport',
+    '단골': 'Regular guest',
     '단골 카드': 'Regular guest card',
     '확인': 'Confirm',
     '객실 배정': 'Room assignment',
@@ -206,6 +226,15 @@ const TEXT = {
     '도심 뷰': 'City view'
   },
   vi: {
+    '성명': 'Họ và tên',
+    '국적': 'Quốc tịch',
+    '대한민국': 'Hàn Quốc',
+    '여권 번호': 'Số hộ chiếu',
+    '요청': 'Yêu cầu',
+    '조용한 고층 방, 15분 뒤 화상회의': 'Phòng tầng cao yên tĩnh, 15 phút nữa có cuộc họp video',
+    '지난 방문': 'Lần lưu trú trước',
+    '남산 뷰 고층 객실': 'Phòng tầng cao hướng Namsan',
+    '남산 뷰 고층, 조식 쿠폰, 오후 2시 체크아웃': 'Tầng cao hướng Namsan, phiếu ăn sáng, trả phòng 14:00',
     '보고 듣고 직접 말하며 손님 세 분을 맞이해 보세요': 'Xem, nghe và tự nói để đón ba vị khách',
     '러시아워': 'Giờ cao điểm',
     '근무 시작': 'Bắt đầu ca',
@@ -217,6 +246,7 @@ const TEXT = {
     '여권을 먼저 확인해 주세요': 'Hãy kiểm tra hộ chiếu trước',
     '단골 카드를 먼저 확인해 주세요': 'Hãy kiểm tra thẻ khách quen trước',
     '여권': 'Hộ chiếu',
+    '단골': 'Khách quen',
     '단골 카드': 'Thẻ khách quen',
     '확인': 'Xác nhận',
     '객실 배정': 'Xếp phòng',
@@ -257,6 +287,15 @@ const TEXT = {
     '도심 뷰': 'Hướng thành phố'
   },
   zh: {
+    '성명': '姓名',
+    '국적': '国籍',
+    '대한민국': '韩国',
+    '여권 번호': '护照号码',
+    '요청': '需求',
+    '조용한 고층 방, 15분 뒤 화상회의': '安静的高楼层房间，15分钟后有视频会议',
+    '지난 방문': '上次入住',
+    '남산 뷰 고층 객실': '南山景观高层房',
+    '남산 뷰 고층, 조식 쿠폰, 오후 2시 체크아웃': '南山景观高层，早餐券，下午2点退房',
     '보고 듣고 직접 말하며 손님 세 분을 맞이해 보세요': '看一看、听一听、亲口说一说，接待三位客人',
     '러시아워': '高峰时段',
     '근무 시작': '开始上班',
@@ -268,6 +307,7 @@ const TEXT = {
     '여권을 먼저 확인해 주세요': '请先查看护照',
     '단골 카드를 먼저 확인해 주세요': '请先查看常客卡',
     '여권': '护照',
+    '단골': '常客',
     '단골 카드': '常客卡',
     '확인': '确认',
     '객실 배정': '分配客房',
@@ -308,6 +348,15 @@ const TEXT = {
     '도심 뷰': '城市景观'
   },
   uz: {
+    '성명': 'Toʻliq ism',
+    '국적': 'Fuqarolik',
+    '대한민국': 'Janubiy Koreya',
+    '여권 번호': 'Pasport raqami',
+    '요청': 'Soʻrov',
+    '조용한 고층 방, 15분 뒤 화상회의': 'Yuqori qavatdagi tinch xona, 15 daqiqadan soʻng videouchrashuv bor',
+    '지난 방문': 'Oldingi tashrif',
+    '남산 뷰 고층 객실': 'Yuqori qavatdagi Namsan manzarali xona',
+    '남산 뷰 고층, 조식 쿠폰, 오후 2시 체크아웃': 'Namsan manzarali yuqori qavat, nonushta kuponi, 14:00 da chiqish',
     '보고 듣고 직접 말하며 손님 세 분을 맞이해 보세요': 'Uch mehmonni koʻrib, tinglab va oʻzingiz gapirib kutib oling',
     '러시아워': 'Tigʻiz vaqt',
     '근무 시작': 'Smenani boshlash',
@@ -319,6 +368,7 @@ const TEXT = {
     '여권을 먼저 확인해 주세요': 'Avval pasportni tekshiring',
     '단골 카드를 먼저 확인해 주세요': 'Avval doimiy mehmon kartasini tekshiring',
     '여권': 'Pasport',
+    '단골': 'Doimiy mehmon',
     '단골 카드': 'Doimiy mehmon kartasi',
     '확인': 'Tasdiqlash',
     '객실 배정': 'Xona ajratish',

@@ -2,7 +2,7 @@
 // Shared by the hotel front and the export trade desk; each passes its own words in (defineJobRecordCard).
 // No library, nothing sent anywhere. buildRecordCardModel() is pure so Node can check every line.
 
-import { common, durationText, normalizeLang } from './i18n_common.mjs?v=68c4519b0a81';
+import { common, durationText, normalizeLang } from './i18n_common.mjs?v=70bd09dd82cc';
 
 export const CARD_W = 1080;
 export const CARD_H = 1350;

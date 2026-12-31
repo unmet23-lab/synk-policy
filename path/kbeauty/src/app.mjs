@@ -9,9 +9,9 @@ import { createVrSfx } from './sfx_vr.mjs?v=ed7d2e9a9ee6';
 import * as hints from './hint_lang.mjs?v=22919d0d6910';
 import * as card from './record_card.mjs?v=3602973defd9';
 import * as view from './kbeauty_ui.mjs?v=9e0d93ece680';
-import { startWorkplace } from '../shared/workplace_app.mjs?v=b1dde025e4fe';
-import { deskPanels } from '../shared/app_desk_panels.mjs?v=e9c75756f19c';
-import { hintLanguage } from '../shared/app_hint_lang.mjs?v=8acb9c97c34c';
+import { startWorkplace } from '../shared/workplace_app.mjs?v=52573c441d05';
+import { deskPanels } from '../shared/app_desk_panels.mjs?v=490f2402b763';
+import { hintLanguage } from '../shared/app_hint_lang.mjs?v=726eabe5a653';
 
 startWorkplace({
   key: 'kbeauty',

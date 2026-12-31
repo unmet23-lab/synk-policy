@@ -49,10 +49,10 @@ const stage = defineCinemaStage(THREE, {
     mutedText: '#9c917f',
     buttonText: '#f6efe2'
   },
-  caption: { fill: 'rgba(0, 0, 0, 0.66)' },
+  caption: { fill: 'rgba(0, 0, 0, 0.66)', sub: '#fbe5b4' },
   ray: 0xe8c680,
   minLabel: 20,
-  squeezeText: false
+  squeezeText: true
 });
 
 export const { ROOM, CAMERA_POS, uvToWorld } = stage;

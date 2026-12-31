@@ -132,6 +132,201 @@
   .phase-title .job-switch { margin-bottom: 0; }
   .phase-title .title-actions { gap: 2px; }
 }
+
+/* Give the active task and the customer’s caption separate space. */
+.task-open main {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  padding: calc(96px + var(--safe-t)) 16px calc(12px + var(--safe-b));
+}
+.task-open main > :is(.passport-slip, .doc-card, .pms-panel, .erp-panel, .voice-dock) {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  align-self: end;
+  width: min(368px, 100%);
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--gold) transparent;
+  scroll-padding-bottom: 56px;
+}
+/* The error message grows after a tap. Anchor the controls inside a stable scroll area in WebKit. */
+.task-open main > .voice-dock {
+  min-height: 0;
+  pointer-events: none;
+  align-self: stretch;
+  justify-content: safe flex-end;
+  align-content: safe end;
+  transform: none;
+  animation-name: rise;
+  justify-self: center;
+  width: min(560px, 100%);
+  padding: 4px;
+}
+.task-open main > .voice-dock > * { flex-shrink: 0; max-width: 100%; pointer-events: auto; }
+@media (max-height: 480px) {
+  .task-open main > .voice-dock { gap: 3px; }
+  .task-open .voice-orb { width: 58px; height: 58px; margin: 1px; }
+  .task-open .voice-hint-box { line-height: 1.25; gap: 1px; padding: 3px 8px; }
+  .task-open :is(.voice-prompt, .voice-status, .voice-label) { padding: 3px 8px; text-align: center; }
+  .task-open .link-skip { min-height: 36px; }
+}
+@media (min-width: 340px) and (max-height: 400px) {
+  .task-open main > .voice-dock:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 32%;
+    justify-items: center;
+  }
+  .task-open .voice-dock > * { grid-column: 1 / -1; }
+  .task-open .voice-dock .voice-prompt { grid-area: 1 / 1; }
+  .task-open .voice-dock .voice-hint-box { grid-area: 2 / 1 / 4 / 2; }
+  .task-open .voice-dock .voice-orb { grid-area: 1 / 2 / 3 / 3; }
+  .task-open .voice-dock .voice-label { grid-area: 3 / 2; }
+}
+@media (max-height: 310px) {
+  .task-open .voice-hint-box { line-height: 1.15; padding: 2px; }
+  .task-open .voice-dock .voice-label { padding-inline: 3px; }
+}
+@media (min-width: 340px) and (max-height: 335px) {
+  .task-open .voice-dock:not(.hidden):has(.voice-status:empty):has(.voice-live:empty) {
+    grid-template-columns: minmax(0, 1fr) min(46%, 208px);
+    grid-template-rows: 60px auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .task-open .voice-dock:has(.voice-status:empty):has(.voice-live:empty) .voice-orb { grid-row: 1; }
+  .task-open .voice-dock:has(.voice-status:empty):has(.voice-live:empty) .voice-label { grid-row: 2; }
+  .task-open .voice-dock:has(.voice-status:empty):has(.voice-live:empty) .link-skip {
+    grid-area: 3 / 2;
+    padding: 3px;
+  }
+}
+/* Keep a retry, the reason and the alternative in the first two rows after rotation. */
+.task-open main > .voice-dock:not(.hidden):has(.voice-status:not(:empty)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(38%, 168px);
+  grid-template-rows: repeat(5, max-content);
+  justify-items: center;
+  overflow-anchor: none;
+}
+.task-open .voice-dock:has(.voice-status:not(:empty)) .voice-status { grid-area: 1 / 1; }
+.task-open .voice-dock:has(.voice-status:not(:empty)) .voice-orb { grid-area: 1 / 2; }
+.task-open .voice-dock:has(.voice-status:not(:empty)) .link-skip { grid-area: 2 / 1; }
+.task-open .voice-dock:has(.voice-status:not(:empty)) .voice-label { grid-area: 2 / 2; }
+.task-open .voice-dock:has(.voice-status:not(:empty)) .voice-live { grid-area: 3 / 1 / 4 / -1; min-height: auto; }
+.task-open .voice-dock:has(.voice-status:not(:empty)) .voice-prompt { grid-area: 4 / 1 / 5 / -1; }
+.task-open .voice-dock:has(.voice-status:not(:empty)) .voice-hint-box { grid-area: 5 / 1 / 6 / -1; }
+.task-open .voice-dock > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-height: 420px) {
+  .task-open .voice-dock .link-skip.emphasis { padding: 4px 6px; }
+}
+/* Keep the explanation outside the scrollable choices. It must never cover a button. */
+.task-open main > :is(.erp-panel, .pms-panel):not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.task-open .desk-choices {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--gold) transparent;
+  padding: 3px;
+  margin: -3px;
+}
+.task-open .desk-choices:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.task-open :is(.erp-hint, .pms-hint) { flex-shrink: 0; overflow-wrap: anywhere; }
+.task-open main > :is(.passport-slip, .doc-card) > button {
+  position: sticky;
+  bottom: 0;
+  min-height: 40px;
+  width: 100%;
+  box-shadow: 0 8px 0 8px #111;
+}
+.task-open main > :is(.passport-slip, .doc-card) dt { word-break: normal; }
+.task-open main > :is(.passport-slip, .doc-card) dl > div {
+  grid-template-columns: min(96px, 40%) minmax(0, 1fr);
+}
+/* On a narrow phone the caption occupies its own row. On a wider one it sits beside the task. */
+.task-open main:has(> .caption:not(.hidden)) {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 8px;
+}
+body.task-open main > #caption {
+  position: relative;
+  inset: auto;
+  transform: none;
+  grid-area: 1 / 1;
+  width: 100%;
+  max-width: none;
+  padding: 6px 8px;
+  font-size: 14px;
+  line-height: 1.32;
+  background: rgba(0, 0, 0, 0.78);
+  align-self: center;
+  max-height: calc(100vh - 204px - var(--safe-t) - var(--safe-b));
+  max-height: calc(100dvh - 204px - var(--safe-t) - var(--safe-b));
+  overflow-y: auto;
+  pointer-events: auto;
+}
+.task-open main:has(> .caption:not(.hidden)) > :is(.passport-slip, .doc-card, .pms-panel, .erp-panel, .voice-dock) { grid-area: 2 / 1; }
+@media (min-width: 444px) {
+  .task-open main:has(> .caption:not(.hidden)) {
+    grid-template: minmax(0, 1fr) / min(51%, 368px) minmax(0, 1fr);
+  }
+  .task-open main:has(> .caption:not(.hidden)) > :is(.passport-slip, .doc-card, .pms-panel, .erp-panel, .voice-dock) { grid-area: 1 / 1; }
+  body.task-open main > #caption {
+    grid-area: 1 / 2;
+    justify-self: center;
+    max-width: 760px;
+    max-height: 100%;
+  }
+}
+@media (min-width: 721px) {
+  .task-open main {
+    padding: calc(68px + var(--safe-t)) max(62px, 4vw) calc(20px + var(--safe-b));
+  }
+}
+@media (min-width: 960px) and (min-height: 544px) {
+  body.task-open main > #caption {
+    align-self: end;
+    margin-bottom: 6px;
+    font-size: clamp(14px, 1.45vw, 19px);
+    line-height: 1.45;
+  }
+}
+@media (max-height: 420px) {
+  .task-open main > :is(.passport-slip, .doc-card) { padding: 8px 10px; }
+  .task-open main > :is(.passport-slip, .doc-card) button { min-height: 36px; padding: 6px; }
+  .task-open main > :is(.passport-slip, .doc-card) dl > div { grid-template-columns: min(88px, 43%) minmax(0, 1fr); }
+  body.task-open main > #caption { font-size: 13px; line-height: 1.25; }
+}
+@media (max-width: 720px) {
+  .task-open main > .edge-arrow {
+    inset: calc(54px + var(--safe-t)) auto auto 10px;
+    width: 40px;
+    height: 36px;
+    transform: none;
+  }
+  .task-open main > .edge-right { left: 56px; }
+}
+@media (min-width: 444px) and (max-width: 599px) and (max-height: 300px) {
+  .task-open main { padding-inline: 8px; padding-bottom: calc(4px + var(--safe-b)); }
+  body.task-open main > #caption { padding: 3px; font-size: 12px; line-height: 1.2; }
+}
+@media (max-width: 443px) and (max-height: 330px) {
+  .task-open main {
+    padding-inline: 8px;
+    padding-bottom: calc(4px + var(--safe-b));
+    gap: 4px;
+  }
+  body.task-open main > #caption { padding: 3px; font-size: 12px; line-height: 1.2; }
+  .task-open main > :is(.passport-slip, .doc-card) > :first-child { flex-wrap: nowrap; font-size: 13px; }
+}
 @font-face {
   font-family: 'SUIT';
   src: url('/assets/v13/fonts/SUIT.woff2') format('woff2');
@@ -341,6 +536,17 @@ body.phase-complete .caption, body.phase-title .caption { display: none; }
 body.dock-on .caption { bottom: calc(236px + var(--safe-b)); }
 /* The speaking helper makes the dock taller in every hint language. */
 body.dock-on.lang-hint .caption { bottom: calc(330px + var(--safe-b)); }
+/* Trade hides the microphone during an interruption. Keep the caption clear of the toolbar and arrows. */
+@media (max-height: 420px) {
+  body:not(.task-open) .caption {
+    width: max-content;
+    max-width: calc(100vw - 116px);
+    padding: 5px 6px;
+    font-size: 13px;
+    line-height: 1.3;
+    bottom: calc(10px + var(--safe-b));
+  }
+}
 /* While the shipping papers or ERP card covers the lower viewport, lift captions clear of the card. */
 body.panel-open .caption { top: calc(62px + var(--safe-t)); bottom: auto; }
 
@@ -469,6 +675,8 @@ a.job-tab:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.5); bac
 .doc-card::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, var(--gold), #ffffff 60%, var(--gold)); opacity: 0.8; }
 .doc-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-weight: 800; font-size: 15px; margin-bottom: 10px; }
 .doc-tag { font: 700 10px/1 'InterTight', sans-serif; letter-spacing: 0.14em; color: var(--gold); border: 1px solid var(--hair); padding: 4px 6px; border-radius: 4px; white-space: nowrap; }
+.doc-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.doc-quantity { white-space: nowrap; }
 .doc-rows { margin: 0 0 12px; display: grid; gap: 7px; }
 .doc-rows div { display: grid; grid-template-columns: 86px 1fr; gap: 8px; align-items: baseline; }
 .doc-rows dt { font-size: 12px; color: var(--ink-faint); }

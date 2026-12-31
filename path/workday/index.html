@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <title>SYNK PATH | 호텔 프런트</title>
   <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css?v=6ff13d3c90a6" />
+  <link rel="stylesheet" href="style.css?v=b9f31c20343d" />
   <link rel="preload" href="assets/cinema/poster_eunjeong.webp" as="image" />
 </head>
 <body class="phase-title">
@@ -91,9 +91,11 @@
   </section>
 
   <section id="pms-panel" class="glass-card pms-panel hidden" aria-label="객실 배정">
-    <div id="pms-head" class="pms-head">객실 배정</div>
-    <div id="pms-rooms" class="pms-rooms"></div>
-    <div id="pms-perks" class="pms-perks hidden" role="group" aria-label="함께 챙길 요청"></div>
+    <div class="desk-choices" role="group" aria-labelledby="pms-head" tabindex="0">
+      <div id="pms-head" class="pms-head">객실 배정</div>
+      <div id="pms-rooms" class="pms-rooms"></div>
+      <div id="pms-perks" class="pms-perks hidden" role="group" aria-label="함께 챙길 요청"></div>
+    </div>
     <div id="pms-hint" class="pms-hint" aria-live="polite"></div>
   </section>
 
@@ -134,6 +136,6 @@
   </main>
 
   <script defer src="/assets/me/me.js"></script>
-  <script type="module" src="src/app.mjs?v=6296f23f77c0"></script>
+  <script type="module" src="src/app.mjs?v=f041dd5bbb7d"></script>
 </body>
 </html>

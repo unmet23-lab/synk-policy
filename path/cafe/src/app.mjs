@@ -9,9 +9,9 @@ import { createVrSfx } from './sfx_vr.mjs?v=6d08c68a5215';
 import * as hints from './hint_lang.mjs?v=0e1fae4811a6';
 import * as card from './record_card.mjs?v=543da780497d';
 import * as view from './cafe_ui.mjs?v=ca351cd25c2b';
-import { startWorkplace } from '../shared/workplace_app.mjs?v=b1dde025e4fe';
-import { deskPanels } from '../shared/app_desk_panels.mjs?v=e9c75756f19c';
-import { hintLanguage } from '../shared/app_hint_lang.mjs?v=8acb9c97c34c';
+import { startWorkplace } from '../shared/workplace_app.mjs?v=52573c441d05';
+import { deskPanels } from '../shared/app_desk_panels.mjs?v=490f2402b763';
+import { hintLanguage } from '../shared/app_hint_lang.mjs?v=726eabe5a653';
 
 startWorkplace({
   key: 'cafe',

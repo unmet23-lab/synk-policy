@@ -174,6 +174,7 @@ async function boot(job) {
 
   // The mic is wanted now. The hotel state names the kind of words it waits for instead of a flag.
   const voiceWanted = job.voiceWanted || ((snap) => snap.voiceOn);
+  const fitPanels = job.key === 'hotel' || job.key === 'trade';
   const actionBtn = () => $(job.actionButtonId || 'prop-exec-btn');
 
   let stage = null;
@@ -190,7 +191,8 @@ async function boot(job) {
       const btn = $('btn-vr');
       btn.classList.toggle('hidden', !supported);
       btn.setAttribute('aria-pressed', presenting ? 'true' : 'false');
-      if (job.vrButtonText) btn.textContent = presenting ? job.vrButtonText.exit : job.vrButtonText.enter;
+      if (job.lang.labelHeadset) job.lang.labelHeadset(btn, ui.lang, presenting, job.vrButtonText);
+      else if (job.vrButtonText) btn.textContent = presenting ? job.vrButtonText.exit : job.vrButtonText.enter;
       else btn.title = presenting ? '헤드셋 보기 마치기' : '헤드셋으로 보기';
       if (stage) syncXrPanel(state.snapshot());
       ui.xrPresenting = Boolean(presenting);
@@ -211,8 +213,7 @@ async function boot(job) {
       // The hotel keeps its status line as it is when the model fails.
       else if (job.showModelFailure !== false && status === 'failed' && (ui.voiceCode === 'model-loading' || ui.voiceListening)) ui.voiceCode = 'model-failed';
       if (voiceWanted(state.snapshot())) {
-        renderVoice(state.snapshot());
-        syncXrPanel(state.snapshot());
+        refreshVoice();
       }
     },
     onFinal: (result) => handleVoiceFinal(result)
@@ -221,7 +222,7 @@ async function boot(job) {
   // What the language kit and the panels work with.
   const app = {
     job, $, pilot, state, sfx, stage, voice, ui, boothKiosk, me, now,
-    hint, toast, render, renderDebrief, syncCaption, setCaptions, setMuted, withBoothQuery, act
+    hint, toast, render, renderDebrief, syncCaption, labelVoice, setCaptions, setMuted, withBoothQuery, act
   };
   const lang = job.lang.create(app);
 
@@ -309,15 +310,27 @@ async function boot(job) {
     renderMode(snap);
 
     $('title-bar').classList.toggle('hidden', snap.phase !== 'title');
+    const paper = fitPanels ? $(job.key === 'hotel' ? 'passport-slip' : 'doc-card') : null;
+    const paperWasHidden = paper?.classList.contains('hidden');
     panels.renderPaper(snap);
 
     const list = $(panels.listPanelId);
     const listWasHidden = list.classList.contains('hidden');
     const listOpen = panels.isListOpen(snap);
     list.classList.toggle('hidden', !listOpen);
+    if (fitPanels) {
+      const paperOpen = !paper.classList.contains('hidden');
+      document.body.classList.toggle('task-open', voiceOn || listOpen || paperOpen);
+      // The card becomes a scroll container only in task-open. Leave an open reader in place.
+      if (paperWasHidden && paperOpen) paper.scrollTop = 0;
+      if (listWasHidden && listOpen) {
+        const choices = list.querySelector('.desk-choices') || list;
+        choices.scrollTop = 0;
+      }
+    }
     if (listOpen) {
       panels.renderList(snap);
-      if (listWasHidden) {
+      if (listWasHidden && !fitPanels) {
         requestAnimationFrame(() => {
           placeNear(list, panels.listProp, 'right');
           if (job.focusPanels) (list.querySelector('.order-btn:not(.is-locked)') || list.querySelector('.order-btn'))?.focus();
@@ -334,6 +347,10 @@ async function boot(job) {
     }
     if (voiceOn) {
       renderVoice(snap);
+      if (fitPanels && (dockWasHidden || phaseChanged)) {
+        dock.tabIndex = 0;
+        dock.scrollTop = 0;
+      }
       // focusPanels: keyboard focus follows each panel as it opens (airport).
       if (job.focusPanels && dockWasHidden) $('voice-orb')?.focus();
     }
@@ -393,9 +410,7 @@ async function boot(job) {
     }
   }
 
-  function renderVoice(snap) {
-    $('voice-prompt').textContent = T(snap.voicePrompt);
-    $('btn-voice-skip').textContent = T(snap.voiceSkipLabel);
+  function labelVoice() {
     const orb = $('voice-orb');
     const label = T(ui.voiceBusy === 'starting'
       ? '마이크 여는 중'
@@ -409,9 +424,20 @@ async function boot(job) {
     if (job.orbTitle !== false) orb.title = label;
     orb.disabled = Boolean(ui.voiceBusy);
     $('voice-label').textContent = label;
-    $('voice-status').textContent = T(view.voiceStatusText(ui.voiceCode, snap));
-    $('btn-voice-skip').classList.toggle('emphasis', view.VOICE_STUCK.includes(ui.voiceCode));
+  }
+
+  function renderVoice(snap) {
+    $('voice-prompt').textContent = T(snap.voicePrompt);
+    $('btn-voice-skip').textContent = T(snap.voiceSkipLabel);
+    labelVoice();
+    const status = $('voice-status');
+    const next = T(view.voiceStatusText(ui.voiceCode, snap));
+    const changed = status.textContent !== next;
+    if (changed) status.textContent = next;
+    const stuck = view.VOICE_STUCK.includes(ui.voiceCode);
+    $('btn-voice-skip').classList.toggle('emphasis', stuck);
     lang.renderVoiceHint(snap);
+    if (fitPanels && changed) $('voice-dock').scrollTop = 0;
   }
 
   // The closing card: one article per person met.
@@ -524,11 +550,18 @@ async function boot(job) {
   }
 
   // ---------- voice ----------
+  // The headset has no HTML mic button to read while start/stop waits for the device.
+  function refreshVoice() {
+    const snap = state.snapshot();
+    renderVoice(snap);
+    if (stage) syncXrPanel(snap);
+  }
+
   async function toggleVoice() {
     if (!voiceWanted(state.snapshot()) || ui.voiceBusy) return;
     if (ui.voiceListening) {
       ui.voiceBusy = 'processing';
-      renderVoice(state.snapshot());
+      refreshVoice();
       await voice.stop('user');
       return;
     }
@@ -539,7 +572,7 @@ async function boot(job) {
     ui.voiceBusy = 'starting';
     ui.voiceCode = null;
     $('voice-live').textContent = '';
-    renderVoice(state.snapshot());
+    refreshVoice();
     const res = await voice.start();
     if (ui.activeVoiceToken !== tok || state.snapshot().phase !== phase) {
       if (res.ok) void voice.cancel();
@@ -725,16 +758,16 @@ async function boot(job) {
 
   // ---------- VR panel ----------
   function syncXrPanel(snap) {
+    const debrief = snap.phase === 'complete' ? state.buildDebrief() : null;
+    const voiceLive = $('voice-live').textContent;
     const panel = view.xrPanelSpec(snap, {
-      pilot,
-      debrief: snap.phase === 'complete' ? state.buildDebrief() : null,
-      voiceListening: ui.voiceListening,
-      voiceLive: $('voice-live').textContent,
-      voiceCode: ui.voiceCode
+      pilot, debrief, voiceListening: ui.voiceListening, voiceLive, voiceCode: ui.voiceCode
     });
     const begin = panel?.buttons?.find(button => button.id === 'start');
     if (begin) begin.label = $('btn-start').textContent;
-    stage.setXrPanel(panel);
+    const mic = panel?.buttons?.find(button => button.id === 'voice');
+    if (mic && (!lang.labelPanel || ui.lang === 'ko')) mic.label = $('voice-label').textContent;
+    stage.setXrPanel(lang.labelPanel ? lang.labelPanel(panel, snap, debrief, voiceLive) : panel);
   }
 
   function handleXrAction(id) {
@@ -812,7 +845,7 @@ async function boot(job) {
   });
   window.addEventListener('resize', () => {
     const list = $(panels.listPanelId);
-    if (!list.classList.contains('hidden')) placeNear(list, panels.listProp, 'right');
+    if (!fitPanels && !list.classList.contains('hidden')) placeNear(list, panels.listProp, 'right');
   });
 
   lang.begin();
