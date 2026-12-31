@@ -39,7 +39,6 @@
 /* PULSE 쪽 목록에서 눌러 온 작품 칸은 진한 1px 선으로 가리킨다 */
 @media (min-width:861px){.ps-works article:target{box-shadow:inset 0 0 0 1px var(--ink)}}
 /* 작품 목록 아래 선정 이력 한 줄 */
-.ps-after{margin-top:24px;max-width:72ch;font-family:var(--kr);font-size:15px;font-weight:500;line-height:1.7;letter-spacing:-.02em;color:#555}
 
 /* ───────── 제작비: 왼쪽 약속 셋, 오른쪽 큰 숫자 표 ───────── */
 .ps-rates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px clamp(40px,6vw,110px);align-items:start}
@@ -77,6 +76,10 @@
 .dp-marketing .list h3 small{line-height:1.5;text-wrap:balance}
 @media (min-width:1101px){.dp-marketing .list p{padding-top:8px}}
 .dp-marketing .list .pic img{aspect-ratio:4/3}
+/* 공개 전이라 장면을 보일 수 없는 선정작은 그림 자리에 결과를 크게 세운다 */
+.dp-marketing .list .plate{display:flex;align-items:flex-end;aspect-ratio:4/3;padding:clamp(16px,1.6vw,24px);background:#0a0a0a;color:#fff}
+.dp-marketing .list .plate b{font-weight:300;font-size:clamp(48px,4.7vw,68px);letter-spacing:-.07em;line-height:.94;margin-left:-.04em}
+:lang(en) .dp-marketing .list .plate b,.dp-marketing:lang(en) .list .plate b{font-size:clamp(38px,3.6vw,52px);letter-spacing:-.05em}
 /* 대표 필름 칸은 영상과 같은 16:9로 두어 위아래가 비거나 자막이 잘리지 않는다. 바탕색은 영상이 뜨기 전 표지가 비치지 않게 둔다 */
 .dp-marketing .d-reel .screen{aspect-ratio:16/9}
 .dp-marketing .d-reel video.wide{background:#141414}

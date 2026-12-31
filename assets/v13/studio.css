@@ -259,7 +259,8 @@ video[data-src].on,video[data-v].on{opacity:1}
   .cta{min-width:0;padding:8px 22px}
   .cta b{font-size:20px}
   .cta small{font-size:13px}
-  .one{--H:max(100*var(--sv),350px);--V:calc(var(--H) - 66px)}
+  /* 218px은 제목 위와 수상 세 줄, 사이 여백의 합이다. 제목은 수상 줄에 닿기 전까지만 커진다 */
+  .one{--H:max(100*var(--sv),350px);--V:calc(var(--H) - 66px);--fs:min((77vw - var(--V)*.586 - var(--pad) - var(--gap))/5.3,17vh,(var(--H) - 218px)/2.72)}
   .one h1{top:64px}
   .one .won{bottom:6px;font-size:13px}
   .one .cap{bottom:12px;font-size:12px}
@@ -459,7 +460,7 @@ video[data-src].on,video[data-v].on{opacity:1}
 :lang(en) .rates li b i{margin:0 .16em 0 0;font-size:.42em;font-weight:500;letter-spacing:-.01em}
 @media (min-width:561px) and (orientation:landscape){
   :lang(en) .ttl{font-size:min(4.7vw,9.4vh);font-size:min(4.7vw,9.4svh)}
-  :lang(en) .one{--fs:min((77vw - var(--V)*.586 - var(--pad) - var(--gap))/5.55,(var(--V)*.83 - 104px)/3.98)}
+  :lang(en) .one{--fs:min((77vw - var(--V)*.586 - var(--pad) - var(--gap))/5.55,(var(--V)*.83 - 130px)/3.98)}
   :lang(en) .cells b{font-size:min(1.85vw,3.7vh);font-size:min(1.85vw,3.7svh)}
   :lang(en) .faces .ttl{font-size:min(3.5vw,7.6vh);font-size:min(3.5vw,7.6svh)}
   :lang(en) .six p{font-size:min(1.55vw,3vh)}
@@ -508,6 +509,7 @@ video[data-src].on,video[data-v].on{opacity:1}
   :lang(en) .one .bar .cta small span{display:block;margin:0}
 }
 @media (max-width:1000px) and (orientation:landscape){
+  :lang(en) .one{--fs:min((77vw - var(--V)*.586 - var(--pad) - var(--gap))/5.55,(var(--V)*.83 - 104px)/3.98)}
   :lang(en) .one .bar .cta{padding:4px 16px;gap:0}
   :lang(en) .one .bar .cta b{font-size:17px}
   :lang(en) .one .bar .cta small{font-size:12px}
@@ -546,13 +548,21 @@ video[data-src].on,video[data-v].on{opacity:1}
   :lang(en) .one .thumbs button{width:104px}
   :lang(en) .one .bar .cta{padding:6px 22px}
 }
+/* 눕힌 휴대폰의 영어: 긴 소개 이름을 빼고 장면 단추가 그 자리를 채워 초안 단추가 화면 안에 선다 */
+@media (min-width:561px) and (max-width:830px) and (orientation:landscape){
+  :lang(en) .one .bar{padding-left:0}
+  :lang(en) .one .bar>.fact{display:none}
+  :lang(en) .one .thumbs{flex:1}
+  :lang(en) .one .thumbs button{flex:1}
+}
 /* 가장 작은 눕힌 휴대폰(폭 640px 이하) */
 @media (min-width:561px) and (max-width:640px) and (orientation:landscape){
   .one .bar>.fact{padding-right:12px}
-  :lang(en) .one .bar>.fact{display:none}
-  .one .thumbs,:lang(en) .one .thumbs{flex:1}
-  :lang(en) .one .bar{padding-left:0}
-  .one .thumbs button{flex:1}
+  .one .bar>.fact b{font-size:14px}
+  .one .thumbs{flex:1;min-width:0}
+  .one .thumbs button{flex:1;min-width:0}
+  .one .bar .pause{width:44px}
+  .one .bar .cta{padding:4px 12px}
   .credits .go{white-space:normal}
 }
 /* 글자를 키워 둔 낮은 휴대폰의 첫 화면 제목 */
