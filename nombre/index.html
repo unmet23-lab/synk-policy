@@ -186,7 +186,7 @@
 <script src="names.js"></script>
 <script src="rules.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function(){
+document.addEventListener('DOMContentLoaded', async function(){
   'use strict';
   var me = globalThis.SynkMe?.start('nombre'), mine = false; // 예시로 넣어 본 이름은 본인 이름으로 적지 않는다
   var N = window.SynkName, D = window.SynkNames;
@@ -407,6 +407,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function setLangs() { document.querySelectorAll('#langs button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.lang === lang)); }); }
   $('langs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-lang]'); if (!b) return;
+    chosePronunciation = true;
     lang = b.dataset.lang; choice = null; before = null; setLangs();
     setExamples(); $src.placeholder = EX[lang][0]; render(true);
   });
@@ -485,13 +486,27 @@ document.addEventListener('DOMContentLoaded', function(){
   var q = new URLSearchParams(location.search);
   if (T[q.get('ui')]) ui = q.get('ui');
   lang = ({ es: 'es', pt: 'br', en: 'en' })[ui];
-  if (['es', 'br', 'pt', 'en'].indexOf(q.get('lang')) >= 0) lang = q.get('lang');
-  if (!$src.value && (seat = me?.seat('이름 칸'))) {
+  var chosePronunciation = ['es', 'br', 'pt', 'en'].indexOf(q.get('lang')) >= 0;
+  if (chosePronunciation) lang = q.get('lang');
+  function suggestName() {
+    if ($src.value || !(seat = me?.seat('이름 칸'))) return;
     $src.value = seat.value; mine = true;
-    var known = match(seat.value, me.seat('첫 낱말')?.value, q.get('lang') ? [lang] : [lang, 'es', 'br', 'pt', 'en']);
+    var known = match(seat.value, me.seat('첫 낱말')?.value, chosePronunciation ? [lang] : [lang, 'es', 'br', 'pt', 'en']);
     if (known) { if (known.lang !== lang) before = lang; lang = known.lang; choice = known.choice; }
   }
+  suggestName();
   setLangs(); setText(); setExamples(); reason(); render();
+  if (me?.ready && !$src.value) {
+    var touched = false, mark = function(){ touched = true; };
+    var events = ['input', 'change'];
+    events.forEach(function(e){ $src.addEventListener(e, mark); });
+    await me.ready();
+    events.forEach(function(e){ $src.removeEventListener(e, mark); });
+    if (!touched && !$src.value) {
+      suggestName();
+      if (seat) { setLangs(); setText(); setExamples(); reason(); render(); }
+    }
+  }
 });
 </script>
 </body>

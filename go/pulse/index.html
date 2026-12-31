@@ -24,8 +24,24 @@
     const me = window.SynkMe && window.SynkMe.start('go'), nav = document.querySelector('.stack'), links = [...nav.querySelectorAll('.card-link')], lang = document.documentElement.lang.slice(0, 2);
     if (me && me.order) {
       nav.addEventListener('click', (e) => { const a = e.target.closest('[data-door]'); if (a) me.did({ act: 'go', door: a.dataset.door }); });
-      const put = (list) => nav.append(...list), got = me.order('먼저 보일 것', links.map((a, id) => ({ id, for: a.dataset.door ? { door: [a.dataset.door], ...(a.dataset.door === 'work' && { goal: ['work', 'auto', 'mvp', 'quality'], job: ['shop', 'solo', 'team', 'service'] }), ...(a.dataset.door === 'ads' && { goal: ['video'], job: ['brand'] }), ...(a.dataset.door === 'korean' && { aim: ['exam', 'study', 'degree', 'language'] }) } : {} })));
-      if (got && got.used) { put(got.items.map((x) => links[x.id])); const line = me.line(got, { lang, done: () => { put(links); line.remove(); } }); if (line) links[0].parentNode.querySelector('.card-link').before(line); }
+      let touched = false, line = null;
+      const mark = () => { touched = true; };
+      const events = ['pointerdown', 'keydown', 'focusin'];
+      const put = list => nav.append(...list);
+      function recommend() {
+        const got = me.order('먼저 보일 것', links.map((a, id) => ({ id, for: a.dataset.door ? { door: [a.dataset.door], ...(a.dataset.door === 'work' && { goal: ['work', 'auto', 'mvp', 'quality'], job: ['shop', 'solo', 'team', 'service'] }), ...(a.dataset.door === 'ads' && { goal: ['video'], job: ['brand'] }), ...(a.dataset.door === 'korean' && { aim: ['exam', 'study', 'degree', 'language'] }) } : {} })));
+        line?.remove();
+        if (!got?.used) { put(links); return; }
+        put(got.items.map(x => links[x.id]));
+        line = me.line(got, { lang, done: () => { touched = true; put(links); line?.remove(); } });
+        if (line) nav.querySelector('.card-link').before(line);
+      }
+      recommend();
+      if (me.ready) {
+        for (const type of events) nav.addEventListener(type, mark, true);
+        try { await me.ready(); } finally { for (const type of events) nav.removeEventListener(type, mark, true); }
+        if (!touched) recommend();
+      }
     }
   </script>
   <script>(function(c,l,a,r,i,t,y){if(c.location.hostname!=="synk.im"||c.navigator.webdriver)return;c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","z67ez8kfp3");</script>

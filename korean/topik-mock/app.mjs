@@ -42,6 +42,8 @@ const reduced = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: redu
 const phone = () => Boolean(window.matchMedia?.('(max-width: 760px)').matches);
 // SYNK 앱들이 함께 쓰는 상자(play-common/me). 못 받았으면 지금처럼 이 앱의 기록만 쓴다. 앱 안 모드는 부모가 말과 기록을 준다.
 const me = EMBED ? null : globalThis.SynkMe?.start('mock');
+// 시험과 영역을 처음 고를 때만 기다린다. 앱 안에서는 부모가 넘긴 설정을 쓴다.
+if (me?.ready) await me.ready();
 const FIELD_SIZING = Boolean(window.CSS?.supports?.('field-sizing', 'content'));
 
 const ui = {

@@ -137,6 +137,7 @@ async function boot(job) {
   const sfx = job.createVrSfx();
   const boothKiosk = readBoothKiosk(params, job.lang.normalizeLang);
   const me = boothKiosk?.enabled ? null : globalThis.SynkMe?.start('desk6');
+  if (me?.ready) await me.ready();
   let working = false;
   window.addEventListener('pagehide', () => { if (working) { working = false; me?.did({ act: 'quit' }); } });
   let savedMode; try { if (me) savedMode = localStorage.getItem(`synk-path-${job.key}-mode`); } catch {}

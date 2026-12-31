@@ -176,7 +176,7 @@
 <script defer src="/assets/me/me.js"></script>
 <script src="rules.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function(){
+document.addEventListener('DOMContentLoaded', async function(){
   'use strict';
   var me = globalThis.SynkMe?.start('nombre');
   var RL = window.SynkRL;
@@ -284,14 +284,27 @@ document.addEventListener('DOMContentLoaded', function(){
     var w = ''; try { w = decodeURIComponent((location.hash.match(/^#w=(.+)$/) || [, ''])[1] || ''); } catch (e) {}
     return /[가-힣]/.test(w) ? w.slice(0, 40) : '';
   }
-  var first = me?.seat('첫 낱말'), mineFirst = !fromHash() && first && /[ㄹᄅᆯ]/.test(first.value.normalize('NFD'));
-  $src.value = fromHash() || (mineFirst ? first.value : '사랑');
-  if (mineFirst) { // 이름으로 채운 까닭과 되돌리는 단추. 손수 적거나 고르시면 물러난다
-    var why = me.line?.(first, { lang: 'en', done: function(){ why.remove(); $src.value = '사랑'; render(); } }), gone = function(){ if (why) why.remove(); };
-    if (why) { why.style.margin = '8px 0 0'; $src.after(why); $src.addEventListener('input', gone, { once: true }); document.getElementById('chips').addEventListener('click', gone, { once: true }); $mine.addEventListener('click', gone, { once: true }); }
+  var touched = false, why;
+  function gone() { touched = true; why?.remove(); }
+  function suggestWord() {
+    var first = !fromHash() && me?.seat('첫 낱말');
+    var mineFirst = first && /[ㄹᄅᆯ]/.test(first.value.normalize('NFD'));
+    why?.remove();
+    $src.value = fromHash() || (mineFirst ? first.value : '사랑');
+    render();
+    if (!mineFirst) return;
+    why = me.line?.(first, { lang: 'en', done: function(){ gone(); $src.value = '사랑'; render(); } });
+    if (why) { why.style.margin = '8px 0 0'; $src.after(why); }
   }
-  window.addEventListener('hashchange', function () { var w = fromHash(); if (w) { if (gone) gone(); $src.value = w; render(); } });
-  render(); showMine();
+  $src.addEventListener('input', gone);
+  document.getElementById('chips').addEventListener('click', gone);
+  $mine.addEventListener('click', gone);
+  window.addEventListener('hashchange', function () { var w = fromHash(); if (w) { gone(); $src.value = w; render(); } });
+  suggestWord(); showMine();
+  if (me?.ready && !fromHash()) {
+    await me.ready();
+    if (!touched) suggestWord();
+  }
 });
 </script>
 </body>

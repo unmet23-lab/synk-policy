@@ -2,12 +2,12 @@
   "version": 1,
   "product": "path-app",
   "targetUrl": "https://synk.im/path/app/",
-  "builtOn": "850a81628d1d1b521dde6f63174854b979ef767e",
+  "builtOn": "19d3c73a622d98d999f2da9d12c00e1b7c0aa130",
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
-    "sha256": "4b34e3910967a95a72eb57aa244afe501be8b7738aa3f2f4be0e77694b431610",
-    "esbuildVersion": "0.28.1",
+    "sha256": "54484e1819c28a07b98933b227648d3b6c723e9ab0e212d6c59520473bdd763d",
+    "esbuildVersion": "0.28.2",
     "homeFeed": {
       "file": "experiences/path-app/home-feed.mjs",
       "version": 1,
@@ -65,7 +65,7 @@
     },
     {
       "file": "experiences/path-app/app.mjs",
-      "sha256": "f2a92a51c0e0b8b1df2127528242064404a114397682df0ca461a3892f59928b"
+      "sha256": "6c5e6e0021ee3e30696e0eff87a82fe10bcc34ffbc96419931ed89a18c756ea2"
     },
     {
       "file": "experiences/path-app/ask-app.mjs",
@@ -463,8 +463,8 @@
   "files": [
     {
       "name": "app.mjs",
-      "bytes": 1506744,
-      "sha256": "401669cc6c4450d70b971e95ac90183aaed6eadf8f63405740b724a825e05de3"
+      "bytes": 1506776,
+      "sha256": "f672d75cbf19eba2f835bfc078b2c5007aaf15e91396f2fef8ff1b867c43ce42"
     },
     {
       "name": "assets/PathSans-first.woff2",
@@ -719,17 +719,17 @@
     {
       "name": "index.html",
       "bytes": 23827,
-      "sha256": "72b4448edd28e31a85d64b8e4cb258a1eac10c2e91d58b965f60788c7e17f36c"
+      "sha256": "7c04fedae90d32799f31bee103ae021986e2868bf45846ba8276de09ab92d386"
     }
   ],
   "outputFiles": [
     {
       "file": "app.mjs",
-      "sha256": "401669cc6c4450d70b971e95ac90183aaed6eadf8f63405740b724a825e05de3"
+      "sha256": "f672d75cbf19eba2f835bfc078b2c5007aaf15e91396f2fef8ff1b867c43ce42"
     },
     {
       "file": "index.html",
-      "sha256": "72b4448edd28e31a85d64b8e4cb258a1eac10c2e91d58b965f60788c7e17f36c"
+      "sha256": "7c04fedae90d32799f31bee103ae021986e2868bf45846ba8276de09ab92d386"
     },
     {
       "file": "styles.css",
@@ -752,5 +752,5 @@
     "browserVerified": false,
     "deployed": false
   },
-  "seal": "b26ad0d57e913d04e62dc90b1191743b9113c434fbeb89770964a60fccb7ae2a"
+  "seal": "76e83d4fad85686d249b31fa612dba243b1c6eba59c68ad96543ab5fa0389cfa"
 }

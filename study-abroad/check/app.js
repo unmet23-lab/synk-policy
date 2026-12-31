@@ -21,6 +21,7 @@ let state = store.load() || { ...DEFAULT_STATE };
 const urlLang = hashLang(location.hash);
 // SYNK 앱들이 함께 쓰는 상자(play-common/me). 어느 앱에서든 나중에 고르신 말로 연다. 상자를 못 받았으면 지금처럼 이 앱의 기록만 쓴다.
 const me = globalThis.SynkMe?.start('cost');
+if (me?.ready) await me.ready();
 const saidLang = me?.lang() ?? null;
 const dropHash = () => { try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* 주소를 못 고쳐도 화면은 그대로 */ } };
 if (urlLang) {

@@ -378,13 +378,24 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   })}
   rise();
-  if(!location.hash){
-    var plain=[items,later,toc].map(function(box){return [box,Array.from(box.querySelectorAll(box===toc?'li':'.item'))]});
+  var plain=[items,later,toc].map(function(box){return [box,Array.from(box.querySelectorAll(box===toc?'li':'.item'))]});
+  var why, sorted=false;
+  function restoreOrder(){
+    if(!sorted)return;
+    plain.forEach(function(p){p[1].forEach(function(a){p[0].appendChild(a)})});
+    why?.remove();sorted=false;rise();
+  }
+  function recommend(){
+    if(location.hash) return;
+    restoreOrder();
     var ordered=me?.order?.('먼저 보일 것',Array.from(document.querySelectorAll('.item'),function(a){var t=a.dataset.tool;return {id:a.id,for:{chore:a.dataset.chore?[a.dataset.chore]:[],aitool:t?[t,t+'-o',t+'-a',t+'-g']:[],size:a.dataset.size?[a.dataset.size]:[]}}}));
     if(ordered?.used){ordered.items.forEach(function(item){var a=document.getElementById(item.id);a.parentNode.appendChild(a)});[items,later].forEach(function(group){group.querySelectorAll('.item').forEach(function(a){toc.appendChild(toc.querySelector('a[href="#'+a.id+'"]').parentNode)})});
-      var why=me.line?.(ordered,{done:function(){plain.forEach(function(p){p[1].forEach(function(a){p[0].appendChild(a)})});rise();why.remove();toc.querySelector('a').focus()}});/* 적던 빈칸은 그대로 두고 차례만 되돌린다 */
+      sorted=true;
+      why=me.line?.(ordered,{done:function(){cancelCopy();restoreOrder();toc.querySelector('a').focus()}});/* 적던 빈칸은 그대로 두고 차례만 되돌린다 */
       if(why){var ws=why.querySelector('span'),ai=me.card?.('ko')?.find(function(f){return f.axis==='aitool'});if(ws&&ws.textContent==='쓴다고 하신 AI에 맞는 것부터 앞에 두었어요'&&ai?.said!==true)ws.textContent='최근 복사하신 프롬프트에 맞는 것부터 앞에 두었어요';why.style.margin='0 0 12px';toc.parentNode.insertBefore(why,toc)}}
   }
+  recommend();
+  if(me?.ready) me.ready().then(function(){if(!copyTurn && !window.scrollY) recommend()});
   if(!later.querySelector('.item'))later.hidden=true;
   if(moved&&location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
   document.querySelectorAll('.item').forEach(function(item){

@@ -154,11 +154,24 @@ function renderQrModal(doc, lang) {
   }
 }
 
-function boot() {
+async function boot() {
   let lang = pickLang(new URLSearchParams(location.search).get('lang'));
   const boothCfg = parseBoothConfig(location.search);
   const me = boothCfg.enabled ? null : globalThis.SynkMe?.start('vrhub');
-  if (!new URLSearchParams(location.search).has('lang') && LANGS.includes(me?.lang())) lang = me?.lang();
+  let earlyLang;
+  if (me?.ready) {
+    const take = e => {
+      const button = e.target.closest?.('#lang-switch [data-lang]');
+      if (button) earlyLang = pickLang(button.dataset.lang);
+    };
+    document.addEventListener('click', take, true);
+    try { await me.ready(); } finally { document.removeEventListener('click', take, true); }
+  }
+  if (earlyLang) {
+    lang = earlyLang;
+    me.pick('lang', lang);
+    try { history.replaceState(null, '', location.pathname + lobbySearch(location.search, lang) + location.hash); } catch {}
+  } else if (!new URLSearchParams(location.search).has('lang') && LANGS.includes(me?.lang())) lang = me?.lang();
   const still = (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || me?.calm() === true;
   const cards = [...document.querySelectorAll('.hub-card')];
   const near = { hotel: ['travel-stay'], airport: ['travel-planning'], cafe: ['cooking', 'travel-food'], startup: ['ai-tools'] }; // 관심사와 가까운 일터

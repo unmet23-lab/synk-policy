@@ -125,9 +125,14 @@ function mount(doc, win) {
   const say = (msg) => { if (live) { live.textContent = ''; win.setTimeout(() => { live.textContent = msg; }, 30); } };
   const T = () => COPY[state.lang];
   // 두 칸이 처음부터 켜져 있다. 무엇 때문에 오셨는지 알면 그 칸만 켜 두고, 하나만 고르셨을 때만 그것을 적는다
-  const chips = [...form.querySelectorAll('input[name="interest"]')], seat = me?.seat('관심'), known = seat?.value;
-  let lent = chips.some((c) => c.value === known), why = null;
-  if (lent) for (const c of chips) c.checked = c.value === known;
+  const chips = [...form.querySelectorAll('input[name="interest"]')];
+  let seat = null, lent = false, why = null;
+  function suggest() {
+    const wasLent = lent;
+    seat = me?.seat('관심');
+    lent = chips.some(c => c.value === seat?.value);
+    if (wasLent || lent) for (const c of chips) c.checked = !lent || c.value === seat.value;
+  }
   function reason() { // 화면 말을 바꾸시면 까닭도 그 말로 다시 적고, 손수 고르시면 거둔다
     const old = why;
     why = lent ? me.line?.(seat, { lang: state.lang, done: () => { for (const c of chips) c.checked = true; lent = false; reason(); chips[0].focus(); } }) : null;
@@ -300,8 +305,10 @@ function mount(doc, win) {
     }
   });
 
+  let choseLang = new URLSearchParams(win.location.search).has('lang');
   for (const b of doc.querySelectorAll('[data-lang]')) {
     b.addEventListener('click', () => {
+      choseLang = true;
       state.lang = b.getAttribute('data-lang');
       me?.pick('lang', state.lang);
       const u = new URL(win.location.href);
@@ -311,6 +318,22 @@ function mount(doc, win) {
     });
   }
 
+  // 폼은 즉시 쓸 수 있다. 입력이나 제출을 시작했다면 뒤늦게 관심사를 바꾸지 않는다.
+  suggest();
+  if (me?.ready) {
+    let touched = false;
+    const mark = () => { touched = true; };
+    const events = ['input', 'change', 'submit'];
+    for (const e of events) form.addEventListener(e, mark, true);
+    const finish = () => {
+      for (const e of events) form.removeEventListener(e, mark, true);
+      const language = !choseLang && me.lang?.();
+      if (!touched) suggest();
+      if (LANGS.includes(language) && state.lang !== language) { state.lang = language; apply(); }
+      else if (!touched) reason();
+    };
+    me.ready().then(finish, finish);
+  }
   apply();
   doc.documentElement.classList.add('js');
 }

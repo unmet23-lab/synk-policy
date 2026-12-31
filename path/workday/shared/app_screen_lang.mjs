@@ -1,6 +1,6 @@
 // Language kit of the hotel front and the export trade desk: the whole screen follows the chosen language,
 // and the address keeps it (?lang=). Words come from the workplace's i18n_hints.mjs.
-import { htmlLang, make } from './workplace_app.mjs?v=8b19dcff8b42';
+import { htmlLang, make } from './workplace_app.mjs?v=b1dde025e4fe';
 
 const JOB_TAB_KEY = { hub: 'hubTab', hotel: 'hotelTab', trade: 'tradeTab', medical: 'medicalTab', kbeauty: 'kbeautyTab', cafe: 'cafeTab', startup: 'startupTab', airport: 'airportTab' };
 

@@ -108,9 +108,9 @@
     let chosen = account ? account.read() : null;
     const chosenTips = () => { const s = chosen && chosen.presentation && chosen.presentation.support; return s ? s === 'step' : true; };
     let tipsOn = mem.support() ? mem.support() !== 'choose' : chosen?.presentation?.support ? chosenTips() : !me?.seat('첫 설명')?.value;
-    function applyLook() {
+    function applyLook(write = true) {
       const p = (chosen && chosen.presentation) || {};
-      me?.tell({ text: p.textSize });
+      if (write) me?.tell({ text: p.textSize });
       try {
         document.documentElement.classList.toggle('synk-text-large', (p.textSize || me?.seat('글자 크기')?.value) === 'large');
         document.documentElement.classList.toggle('synk-motion-reduced', p.motion === 'reduced' || me?.calm() === true);
@@ -412,6 +412,21 @@
     syncTips();
     syncAccount();
     render(false);
+    if (me?.ready) {
+      // 첫 설명만 다시 맞춘다. 작성 중인 답과 직접 고른 설명 방식은 바꾸지 않는다.
+      let touched = false;
+      const mark = () => { touched = true; };
+      const events = ['input', 'click', 'change', 'focusin'];
+      for (const type of events) el.addEventListener(type, mark, true);
+      const refresh = () => {
+        for (const type of events) el.removeEventListener(type, mark, true);
+        applyLook(false);
+        if (touched || mem.support() || chosen?.presentation?.support) return;
+        const next = !me.seat('첫 설명')?.value;
+        if (next !== tipsOn) { tipsOn = next; syncTips(); render(false); }
+      };
+      me.ready().then(refresh, refresh);
+    }
     // SYNK 로그인에서 돌아온 경우: 고른 설정만 받아 적용한다(core/account.js가 토큰을 바로 버린다).
     if (account && account.available()) account.finish().then(result => {
       if (!result) return;

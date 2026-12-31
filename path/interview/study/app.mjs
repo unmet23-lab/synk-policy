@@ -2628,17 +2628,34 @@ for (const [id, name] of Object.entries(INTERVIEW_PROGRAMS)) {
   o.textContent = `${name} 학부`;
   ui.program.append(o);
 }
-var grade = me?.seat("한국어 급수");
+var choseGrade = false;
 try {
   const v = JSON.parse(sessionStorage.getItem("synk-path-interview") || "null");
   if (v && Object.prototype.hasOwnProperty.call(INTERVIEW_PROGRAMS, v.program)) ui.program.value = v.program;
   if (v && Number.isInteger(v.topik) && v.topik >= 0 && v.topik <= 6) {
     ui.topik.value = String(v.topik);
-    grade = null;
+    choseGrade = true;
   }
 } catch {
 }
-if (ui.topik.value === "0" && [...ui.topik.options].some((o) => o.value === String(grade?.value))) {
+async function suggestGrade() {
+  if (!me || choseGrade) return;
+  if (me.ready) {
+    const mark = () => {
+      choseGrade = true;
+    };
+    ui.topik.addEventListener("change", mark);
+    ui.start.addEventListener("click", mark);
+    try {
+      await me.ready();
+    } finally {
+      ui.topik.removeEventListener("change", mark);
+      ui.start.removeEventListener("click", mark);
+    }
+  }
+  if (choseGrade || disposed || ui.topik.value !== "0") return;
+  const grade = me.seat("한국어 급수");
+  if (![...ui.topik.options].some((o) => o.value === String(grade?.value))) return;
   ui.topik.value = String(grade.value);
   const why = me.line?.(grade, { done: () => {
     ui.topik.value = "0";
@@ -2651,6 +2668,7 @@ if (ui.topik.value === "0" && [...ui.topik.options].some((o) => o.value === Stri
     ui.topik.addEventListener("change", () => why.remove(), { once: true });
   }
 }
+void suggestGrade();
 $("consent-ask").before(...CONSENT_KO.map(([k, v]) => {
   const row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
   dt.textContent = k;

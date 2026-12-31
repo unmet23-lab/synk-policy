@@ -9,9 +9,9 @@ import { createVrSfx } from './sfx_vr.mjs?v=3bd8a2f193c2';
 import * as view from './trade_ui.mjs?v=3bd8a2f193c2';
 import * as words from './i18n_hints.mjs?v=1af22fa272b3';
 import * as card from './record_card.mjs?v=3b46b456e11f';
-import { startWorkplace } from '../shared/workplace_app.mjs?v=8b19dcff8b42';
-import { deskPanels } from '../shared/app_desk_panels.mjs?v=7968e3239778';
-import { screenLanguage } from '../shared/app_screen_lang.mjs?v=cd6b225df5d0';
+import { startWorkplace } from '../shared/workplace_app.mjs?v=b1dde025e4fe';
+import { deskPanels } from '../shared/app_desk_panels.mjs?v=e9c75756f19c';
+import { screenLanguage } from '../shared/app_screen_lang.mjs?v=9e94ef773cf7';
 
 let chipNames = null;
 

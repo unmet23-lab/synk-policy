@@ -9,9 +9,9 @@ import { createVrSfx } from './sfx_vr.mjs?v=68c4519b0a81';
 import * as view from './cinema_ui.mjs?v=68c4519b0a81';
 import * as words from './i18n_hints.mjs?v=30a1ea811181';
 import * as card from './record_card.mjs?v=a54041e22f56';
-import { make, startWorkplace } from '../shared/workplace_app.mjs?v=8b19dcff8b42';
-import { renderPerks } from '../shared/app_desk_panels.mjs?v=7968e3239778';
-import { screenLanguage } from '../shared/app_screen_lang.mjs?v=cd6b225df5d0';
+import { make, startWorkplace } from '../shared/workplace_app.mjs?v=b1dde025e4fe';
+import { renderPerks } from '../shared/app_desk_panels.mjs?v=e9c75756f19c';
+import { screenLanguage } from '../shared/app_screen_lang.mjs?v=9e94ef773cf7';
 
 const PHONE_FIRST_MS = 4000;
 const PHONE_EVERY_MS = 11000;

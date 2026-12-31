@@ -264,7 +264,8 @@
   const params = new URLSearchParams(location.search);
   const PAGE = pageOf(document.documentElement.dataset.page);
   const me = globalThis.SynkMe?.start('reserve'); // 상자를 못 받았으면 지금처럼 기기 언어로 열고 처음부터 묻는다
-  const reduceMotion = (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || me?.calm() === true;
+  const deviceStill = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reduceMotion = deviceStill() || me?.calm() === true;
   const state = {
     lang: pageLang((!C.LANGS.includes(params.get('lang')) && me?.lang()) || pickLang(location.search, navigator.languages || [navigator.language]), PAGE),
     from: snsOrigin1219('land') || fromKey(location.search),
@@ -626,7 +627,9 @@
     el.hidden = !el.textContent;
   }
 
+  let choseLang = C.LANGS.includes(params.get('lang'));
   function setLang(lang) {
+    choseLang = true;
     if (!C.LANGS.includes(lang) || pageLang(lang, PAGE) !== lang || lang === state.lang) return;
     state.lang = lang;
     me?.pick('lang', lang);
@@ -1071,7 +1074,17 @@
     });
   }
 
-  function guideStart() {
+  async function guideStart() {
+    // 폼은 바로 쓸 수 있다. 먼저 고르신 앱은 guideDone이 지킨다.
+    if (me?.ready) {
+      await me.ready();
+      reduceMotion = deviceStill() || me.calm?.() === true;
+      const shared = !choseLang && me.lang?.();
+      if (C.LANGS.includes(shared) && pageLang(shared, PAGE) !== state.lang) {
+        state.lang = pageLang(shared, PAGE);
+        render();
+      }
+    }
     const box = $('#guide');
     if (!box || !guideOn(location.search, PAGE)) return;
     Object.assign(orb, { w: $('.s-orbw', box), bob: $('.s-bob', box), eyes: $('.so-eyes', box), eye: $$('.so-eye', box), pool: $('.s-pool', box), contact: $('.s-contact', box) });
