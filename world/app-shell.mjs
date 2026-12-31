@@ -138,6 +138,7 @@ window.addEventListener('pagehide',()=>{if(shellOpen)return;shellHidden=true;aut
 // 결과·오류를 그 자리에서 받아 둔다(미처리 거절 없음). 판단은 시도한 인증 경계로 한다(restoreCurrent).
 const initialRestore=attemptRestore();
 initialRestore.then(()=>warmAtlas());
+await window.__synkWorldMe?.ready;
 // 첫 화면 모듈이나 그 아래 파일을 놓치면 <script>의 error가 오지 않으므로 직접 알린다(world-bootstrap.js가 한 번 다시 열거나 단추를 보인다).
 const home=window.__synkHome||(await import(worldUrl('brand-opening/home.mjs')).catch(error=>{window.__synkWorldOpen?.miss();throw error;})).home;
 window.__synkWorldOpen?.done();

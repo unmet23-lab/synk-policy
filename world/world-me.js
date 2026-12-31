@@ -4,14 +4,22 @@
 (function () {
   var me = window.SynkMe && window.SynkMe.start('world');
   if (!me) return;
-  var lang = me.lang(), preview = false;
-  try {
-    preview = !!new URLSearchParams(location.search).get('lang'); // 주소의 ?lang=은 이번 화면에서만 쓰는 미리 보기다
-    if (lang && !preview && lang !== localStorage.getItem('synk.world.lang')) localStorage.setItem('synk.world.lang', lang);
-    if (me.quiet()) localStorage.setItem('synk.world.sound', 'false');
-    if (me.calm()) localStorage.setItem('synk.world.maru.reduced', 'true');
-  } catch (error) { /* 저장이 막힌 브라우저에는 옮길 칸도 없다 */ }
+  var preview = !!new URLSearchParams(location.search).get('lang');
+  function apply() {
+    var lang = me.lang();
+    if (!preview && ['ko', 'mn', 'en'].includes(lang)) {
+      // 계정을 기다리는 사이 화면 언어 모듈이 이미 기기의 말을 읽었을 수도 있다.
+      if (window.__synkWorldLang && window.__synkWorldLang.set) window.__synkWorldLang.set(lang, { save: false });
+      try { localStorage.setItem('synk.world.lang', lang); } catch (error) { /* 저장이 막혀도 화면은 열린다 */ }
+    }
+    try {
+      if (me.quiet()) localStorage.setItem('synk.world.sound', 'false');
+      if (me.calm()) localStorage.setItem('synk.world.maru.reduced', 'true');
+    } catch (error) { /* 저장이 막힌 브라우저에는 옮길 칸도 없다 */ }
+  }
+  var pending = me.ready && me.ready();
+  var ready = pending && pending.then ? pending.then(apply, apply) : apply();
   // told: 다른 앱에서 고르셨고 아직 학교 계정이 받지 못한 말. 계정에 전에 고르신 말이 남아 있어도 이 말이 먼저다.
   // 계정이 받으면 학교에서 고르신 것으로도 적혀(app-shell.mjs tellLanguage) 여기는 비고, 그다음부터는 계정의 말을 따른다
-  window.__synkWorldMe = { me: me, preview: preview, told: function () { var seat = me.seat('화면 말'); return seat && seat.from.length ? seat.value : null; } };
+  window.__synkWorldMe = { me: me, preview: preview, ready: ready, told: function () { var seat = me.seat('화면 말'); return seat && seat.from.length ? seat.value : null; } };
 })();
