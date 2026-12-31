@@ -143,7 +143,7 @@ export function screenLanguage({ words, card, slug, reserveFrom, text, applyOwn 
       T,
       // Reuse the screen labels in the headset. The learner's own speech stays verbatim.
       labelPanel(panel, snap, raw, live) {
-        if (!panel || ui.lang === 'ko') return panel;
+        if (!panel || (ui.lang === 'ko' && !snap.orders?.length)) return panel;
         const entries = snap.rooms || snap.orders || [];
         const label = button => {
           const { id } = button;
@@ -158,7 +158,13 @@ export function screenLanguage({ words, card, slug, reserveFrom, text, applyOwn 
           const entry = entries.find(o => 'order-' + o.no === id || 'room-' + o.no === id);
           return entry ? app.orderLabel(entry) : T(button.label);
         };
-        const buttons = panel.buttons.map(button => ({ ...button, label: label(button) }));
+        const buttons = panel.buttons.map(button => {
+          const next = { ...button, label: ui.lang === 'ko' ? button.label : label(button) };
+          const order = snap.orders?.find(o => 'order-' + o.no === button.id);
+          if (order?.status && order.note) next.labelRows = [order.no + ' ' + T(order.status), T(order.note)];
+          return next;
+        });
+        if (ui.lang === 'ko') return { ...panel, buttons };
         if (panel.id === 'title') {
           return { ...panel, title: common(ui.lang, text.titleTab), lines: [T(text.lead)], buttons };
         }

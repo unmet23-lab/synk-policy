@@ -233,7 +233,8 @@ export function withLang(href, lang) {
 
 export function reserveHref(lang) {
   const code = normalizeLang(lang);
-  return `/reserve/path/?from=path-care-interview&lang=${code === 'ko' ? 'ko' : 'en'}`;
+  const hint = code === 'ko' || code === 'en' ? '' : '&hint=' + code;
+  return `/reserve/path/?from=path-care-interview&lang=${code === 'ko' ? 'ko' : 'en'}${hint}`;
 }
 
 export function questionHintView(questionText, lang) {

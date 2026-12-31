@@ -3,7 +3,7 @@
 // team lead's closing words. The film leads; pressure is felt (a hairline, a pulse), not counted.
 // The engine is path-vr-shared/workplace_app.mjs; this file names the parts of this workplace.
 import { createTradeState } from './trade_state.mjs?v=3bd8a2f193c2';
-import { createTradeStage } from './trade_stage.mjs?v=2efc11b9c889';
+import { createTradeStage } from './trade_stage.mjs?v=488445d07c14';
 import { createVoiceMic } from './voice_mic.mjs?v=3bd8a2f193c2';
 import { createVrSfx } from './sfx_vr.mjs?v=3bd8a2f193c2';
 import * as view from './trade_ui.mjs?v=3bd8a2f193c2';
@@ -11,7 +11,7 @@ import * as words from './i18n_hints.mjs?v=c89165904cfd';
 import * as card from './record_card.mjs?v=d2128ca3995d';
 import { startWorkplace } from '../shared/workplace_app.mjs?v=52573c441d05';
 import { deskPanels } from '../shared/app_desk_panels.mjs?v=490f2402b763';
-import { screenLanguage } from '../shared/app_screen_lang.mjs?v=6d4a1d521ab0';
+import { screenLanguage } from '../shared/app_screen_lang.mjs?v=7cab15ac6910';
 
 let chipNames = null;
 

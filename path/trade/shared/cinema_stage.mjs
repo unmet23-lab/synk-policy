@@ -67,6 +67,20 @@ export function fitFontSize(measure, text, maxWidth, start = 32, min = 20) {
   return min;
 }
 
+/** Keep the order number and status together. A second line must fit inside the same button. */
+export function fitPanelLabel(measure, button, width, height, min = 16) {
+  const { id, label, labelRows } = button;
+  const size = fitFontSize((text, px) => measure(text, px), label, width, 32, min);
+  const single = { lines: [label], size };
+  if (size >= 22 || !id?.startsWith('order-EX-') || !Array.isArray(labelRows)
+      || labelRows.length !== 2 || labelRows.join(' ') !== label) return single;
+  const limit = Math.min(32, Math.floor((height - 12) / 2.5));
+  for (let px = limit; px >= min; px -= 1) {
+    if (labelRows.every(line => measure(line, px) <= width)) return { lines: labelRows, size: px };
+  }
+  return single;
+}
+
 /** Poster slot swap: the incoming portrait goes into the hidden slot, then the mix fades to it.
  * Either person can follow the other without a black frame or a wrong face. */
 export function planPosterSwap({ a, b, target }, key) {
@@ -737,11 +751,17 @@ export function defineCinemaStage(THREE, theme) {
         g.stroke();
         g.fillStyle = b.tone === 'gold' ? panelInk.goldText : b.tone === 'muted' ? panelInk.mutedText : panelInk.buttonText;
         const maxW = bw - 28;
-        const size = fitFontSize((text, px) => { g.font = `700 ${px}px SUIT, sans-serif`; return g.measureText(text).width; }, b.label, maxW, 32, theme.minLabel ?? 16);
+        const measure = (text, px) => { g.font = `700 ${px}px SUIT, sans-serif`; return g.measureText(text).width; };
+        const { size, lines } = fitPanelLabel(measure, b, maxW, bh, theme.minLabel ?? 16);
         g.font = `700 ${size}px SUIT, sans-serif`;
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.fillText(b.label, x + bw / 2, y + bh / 2, squeeze(maxW));
+        if (lines.length === 1) {
+          g.fillText(b.label, x + bw / 2, y + bh / 2, squeeze(maxW));
+        } else {
+          g.fillText(lines[0], x + bw / 2, y + bh / 2 - size * 0.61);
+          g.fillText(lines[1], x + bw / 2, y + bh / 2 + size * 0.61);
+        }
         g.textAlign = 'left';
         g.textBaseline = 'top';
         return { ...b, x, y, w: bw, h: bh };

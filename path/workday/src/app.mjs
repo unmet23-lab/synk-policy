@@ -3,7 +3,7 @@
 // The engine is path-vr-shared/workplace_app.mjs. The passport slip, room assignment, guest dots and
 // lobby phone belong to the hotel only and live here.
 import { createCinemaState } from './cinema_state.mjs?v=68c4519b0a81';
-import { createCinemaStage } from './cinema_stage.mjs?v=ec2bb68736e3';
+import { createCinemaStage } from './cinema_stage.mjs?v=40384519715a';
 import { createVoiceMic } from './voice_mic.mjs?v=68c4519b0a81';
 import { createVrSfx } from './sfx_vr.mjs?v=68c4519b0a81';
 import * as view from './cinema_ui.mjs?v=68c4519b0a81';
@@ -11,7 +11,7 @@ import * as words from './i18n_hints.mjs?v=419d2ecd118a';
 import * as card from './record_card.mjs?v=4e47923841b5';
 import { make, startWorkplace } from '../shared/workplace_app.mjs?v=52573c441d05';
 import { renderPerks } from '../shared/app_desk_panels.mjs?v=490f2402b763';
-import { screenLanguage } from '../shared/app_screen_lang.mjs?v=6d4a1d521ab0';
+import { screenLanguage } from '../shared/app_screen_lang.mjs?v=7cab15ac6910';
 
 const PHONE_FIRST_MS = 4000;
 const PHONE_EVERY_MS = 11000;

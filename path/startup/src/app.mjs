@@ -3,7 +3,7 @@
 // partner demo staging build & checklist) and closing debrief.
 // The engine is path-vr-shared/workplace_app.mjs; this file names the parts of this workplace.
 import { createStartupState } from './startup_state.mjs?v=159d3f420f28';
-import { createStartupStage } from './startup_stage.mjs?v=e56450c5be4a';
+import { createStartupStage } from './startup_stage.mjs?v=4bf704a550a4';
 import { createVoiceMic } from './voice_mic.mjs?v=159d3f420f28';
 import { createVrSfx } from './sfx_vr.mjs?v=159d3f420f28';
 import * as hints from './hint_lang.mjs?v=2d52a9e0f441';
@@ -11,7 +11,7 @@ import * as card from './record_card.mjs?v=dd5f07da4279';
 import * as view from './startup_ui.mjs?v=744a6b9d9d5d';
 import { startWorkplace } from '../shared/workplace_app.mjs?v=52573c441d05';
 import { deskPanels } from '../shared/app_desk_panels.mjs?v=490f2402b763';
-import { hintLanguage } from '../shared/app_hint_lang.mjs?v=726eabe5a653';
+import { hintLanguage } from '../shared/app_hint_lang.mjs?v=2661536de7eb';
 
 startWorkplace({
   key: 'startup',

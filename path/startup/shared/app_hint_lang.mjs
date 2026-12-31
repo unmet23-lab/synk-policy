@@ -1,6 +1,21 @@
 // Language kit of the five desks whose screen stays Korean and shows hint lines in the visitor's language.
 import { ALL_HINT_LANG_KEYS, arrowKeyGroup, make } from './workplace_app.mjs?v=52573c441d05';
 
+// A link can override stored preferences. An explicit choice takes over from that link.
+export function chosenHintHref(href, lang) {
+  const url = new URL(href);
+  if (!url.searchParams.has('lang') && !url.searchParams.has('hint')) return href;
+  url.searchParams.delete('hint');
+  url.searchParams.set('lang', lang);
+  return url.href;
+}
+
+// The reservation form has two languages. Keep the hint for the return trip only.
+export function deskReserveHref(slug, lang) {
+  const hint = ['mn', 'vi', 'zh', 'uz'].includes(lang) ? '&hint=' + lang : '';
+  return `/reserve/path/?from=path-${slug}-vr&lang=${lang === 'ko' ? 'ko' : 'en'}${hint}`;
+}
+
 /**
  * hints: the workplace's hint_lang.mjs. card: its record_card.mjs. slug: public folder and reserve id.
  * rememberEverywhere: a pick is stored for every desk (airport).
@@ -43,14 +58,20 @@ export function hintLanguage({ hints, card, slug, rememberEverywhere = false, qu
     function setLang(next, { remember = true } = {}) {
       ui.lang = normalizeLang(next);
       if (remember) storeLang(ui.lang, boothKiosk);
-      if (remember) me?.pick('lang', ui.lang);
+      if (remember) {
+        me?.pick('lang', ui.lang);
+        try {
+          const href = chosenHintHref(location.href, ui.lang);
+          if (href !== location.href) history.replaceState(history.state, '', href);
+        } catch { /* The language selection still works when history is read-only. */ }
+      }
       document.querySelectorAll('.lang-opt').forEach((b) => b.setAttribute('aria-checked', b.dataset.lang === ui.lang ? 'true' : 'false'));
       const help = hintUi(ui.lang);
       $('lang-help').textContent = help ? help.title : '';
       $('lang-help').lang = help ? langTag(ui.lang) : '';
       NAV_LINKS.forEach((a) => a.setAttribute('href', withHintLang(a.dataset.href, ui.lang)));
       const reserve = $('btn-reserve-path');
-      if (reserve) reserve.setAttribute('href', `/reserve/path/?from=path-${slug}-vr&lang=${ui.lang === 'ko' ? 'ko' : 'en'}`);
+      if (reserve) reserve.setAttribute('href', deskReserveHref(slug, ui.lang));
       // Choosing a hint language is asking for the lines on screen.
       if (ui.lang !== 'ko' && !ui.captions) setCaptions(true, { auto: true });
       else syncCaption();

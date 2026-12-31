@@ -1,11 +1,11 @@
 // The cinema room of the Seoul Seongsu K-beauty flagship (POS monitor, skin check clipboard, tax-refund guide card, extension phone).
 // Room, film and headset code: path-vr-shared/cinema_stage.mjs. Only the colours and switches of this workplace are here.
 import * as THREE from '../vendor/three.module.js?v=8ecd4ee66737';
-import { defineCinemaStage } from '../shared/cinema_stage.mjs?v=604bb0886c44';
+import { defineCinemaStage } from '../shared/cinema_stage.mjs?v=3a4db7ac45c2';
 
 export {
   FRONT_Z, HALO_Z, propSpanHalfWidth, fitVerticalFov, horizontalFov, lookStepDeg, fitFontSize, planPosterSwap
-} from '../shared/cinema_stage.mjs?v=604bb0886c44';
+} from '../shared/cinema_stage.mjs?v=3a4db7ac45c2';
 
 const stage = defineCinemaStage(THREE, {
   halo: ['#EEBFA3', '#9CDBD1', 0.14],
