@@ -9,11 +9,11 @@
   <meta name="community-account-origin" content="https://qiwxeddwwnzkwalpsuty.supabase.co">
   <script src="./assets/supabase.js?v=59d39487c358"></script>
   <title>솔리오 커뮤니티 | SYNK</title>
-  <meta name="description" content="다른 가게는 AI 직원을 어떻게 쓰는지 보고, 잘 먹힌 규칙과 지시문을 그대로 가져가세요.">
+  <meta name="description" content="다른 사장님이 솔리오를 쓰는 방법을 살펴보고, 바로 쓸 수 있는 우리 가게 기준과 요청 문장을 복사해 가세요.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://synk.im/solio/community/">
   <meta property="og:title" content="솔리오 커뮤니티 | SYNK">
-  <meta property="og:description" content="다른 가게는 AI 직원을 어떻게 쓰는지 보고, 잘 먹힌 규칙과 지시문을 그대로 가져가세요.">
+  <meta property="og:description" content="다른 사장님이 솔리오를 쓰는 방법을 살펴보고, 바로 쓸 수 있는 우리 가게 기준과 요청 문장을 복사해 가세요.">
   <meta property="og:image" content="https://synk.im/assets/v13/og/solio-community.jpg?v=dfb856b1f4">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -23,9 +23,9 @@
   <link rel="canonical" href="https://synk.im/solio/community/">
   <link rel="icon" type="image/svg+xml" href="/assets/v13/img/favicon.svg">
   <link rel="preload" href="/assets/v13/fonts/SUIT.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./community.css?v=29a1c321981d">
-  <script type="module" src="./app.js?v=f259f74de7ea"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://synk.im/#org","name":"SYNK","url":"https://synk.im/","logo":"https://synk.im/assets/v13/img/synk-master-dark.svg"},{"@type":"WebSite","@id":"https://synk.im/solio/community/#website","name":"솔리오 커뮤니티 | SYNK","url":"https://synk.im/solio/community/","description":"다른 가게는 AI 직원을 어떻게 쓰는지 보고, 잘 먹힌 규칙과 지시문을 그대로 가져가세요.","inLanguage":"ko","publisher":{"@id":"https://synk.im/#org"}}]}</script>
+  <link rel="stylesheet" href="./community.css?v=c52a2ce268b1">
+  <script type="module" src="./app.js?v=6c3339a27f8b"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://synk.im/#org","name":"SYNK","url":"https://synk.im/","logo":"https://synk.im/assets/v13/img/synk-master-dark.svg"},{"@type":"WebSite","@id":"https://synk.im/solio/community/#website","name":"솔리오 커뮤니티 | SYNK","url":"https://synk.im/solio/community/","description":"다른 사장님이 솔리오를 쓰는 방법을 살펴보고, 바로 쓸 수 있는 우리 가게 기준과 요청 문장을 복사해 가세요.","inLanguage":"ko","publisher":{"@id":"https://synk.im/#org"}}]}</script>
 </head>
 <body>
   <a class="skip" role="link" tabindex="0" aria-disabled="true">본문으로 건너뛰기</a>
@@ -37,6 +37,7 @@
       <kbd class="search-key" aria-hidden="true">/</kbd>
     </form>
     <div class="top-actions">
+      <a class="text-btn top-app-link" href="/shift/solio/">무료 앱 받기</a>
       <div id="account"></div>
       <button type="button" class="pill primary" id="write">새 글 쓰기</button>
     </div>
@@ -44,8 +45,8 @@
   <div class="layout">
     <!-- 첫 화면을 미리 그려 둔 판이다. 스크립트가 뜨면 앱이 이 자리를 다시 그린다. 앱 첫 화면 글을 바꾸면 이 판도 다시 받는다. -->
     <nav class="side" id="board-nav" aria-label="게시판"><ul class="nav-list"><li><a class="nav-item" href="#/" data-board="all" aria-current="page">전체</a></li><li><a class="nav-item" href="#/b/cases" data-board="cases">AI 활용 사례</a></li><li><a class="nav-item" href="#/b/qna" data-board="qna">질문과 답변</a></li><li><a class="nav-item" href="#/b/rules" data-board="rules">규칙과 지시문 공유</a></li><li class="nav-gap"><a class="nav-item" href="#/mine">내가 쓴 글</a></li></ul></nav>
-    <main class="main" id="main" tabindex="-1"><div class="page-head"><h1 class="page-title">AI 직원 활용 노트</h1><p class="sub">다른 가게는 AI 직원을 어떻게 쓰는지 보고, 잘 먹힌 규칙과 지시문을 그대로 가져가세요.</p></div><div class="feed-tools"><div class="sort ready" role="tablist" aria-label="정렬"><span class="jelly" aria-hidden="true"></span><button type="button" role="tab" class="sort-tab" aria-selected="true" data-sort="latest">최신순</button><button type="button" role="tab" class="sort-tab" aria-selected="false" data-sort="bounty">크레딧 의뢰순</button><button type="button" role="tab" class="sort-tab" aria-selected="false" data-sort="reactions">공감순</button><button type="button" role="tab" class="sort-tab" aria-selected="false" data-sort="unanswered">답변 기다림</button></div><label class="filter-check"><input type="checkbox"><span>솔리오 진단서 포함만 보기</span></label></div><div class="feed-wrap" aria-live="polite"><div class="state" aria-busy="true"><span class="bone wide"></span><span class="bone"></span></div></div></main>
-    <aside class="aside" id="aside" aria-label="도움말"><section class="aside-section"><h2 class="aside-title">안심하고 나누세요</h2><ul class="promise"><li>비밀번호나 로그인 키는 올리기 전에 자동으로 막습니다.</li><li>전화번호와 메일 같은 개인정보는 <span class="mask-sample">●●●</span>로 자동으로 가립니다.</li><li>신고하신 글은 운영자가 바로 살피고, 필요하면 곧바로 숨깁니다.</li></ul></section><div class="aside-who"><section class="aside-section"><h2 class="aside-title">SYNK ID 로그인</h2><p class="sub small">읽기는 로그인 없이 하실 수 있고, 글쓰기와 댓글, 공감은 로그인하면 바로 됩니다.</p><button type="button" class="aside-link as-btn">SYNK ID로 로그인</button></section></div></aside>
+    <main class="main" id="main" tabindex="-1"><div class="page-head"><h1 class="page-title">AI 직원 활용 노트</h1><p class="sub">다른 사장님이 솔리오를 쓰는 방법을 살펴보고, 바로 쓸 수 있는 우리 가게 기준과 요청 문장을 복사해 가세요.</p></div><div class="feed-tools" hidden><div class="sort ready" role="tablist" aria-label="정렬"><span class="jelly" aria-hidden="true"></span><button type="button" role="tab" class="sort-tab" aria-selected="true" data-sort="latest">최신순</button><button type="button" role="tab" class="sort-tab" aria-selected="false" data-sort="bounty">크레딧 의뢰순</button><button type="button" role="tab" class="sort-tab" aria-selected="false" data-sort="reactions">공감순</button><button type="button" role="tab" class="sort-tab" aria-selected="false" data-sort="unanswered">답변 기다림</button></div><label class="filter-check"><input type="checkbox"><span>솔리오 진단서 포함만 보기</span></label></div><div class="feed-wrap" aria-live="polite"><div class="state" aria-busy="true"><span class="bone wide"></span><span class="bone"></span></div></div></main>
+    <aside class="aside" id="aside" aria-label="도움말"><section class="aside-section"><h2 class="aside-title">솔리오 PC 앱</h2><p class="sub small">사업계획서 한 장만 적으면 문의 답장, 홍보 글, 매출 장부, 지원사업 공고 초안을 여섯 AI 직원이 미리 준비해 둡니다.</p><a class="aside-link" href="/shift/solio/">솔리오 무료로 받기</a></section><section class="aside-section"><h2 class="aside-title">안심하고 나누세요</h2><ul class="promise"><li>비밀번호나 로그인 키는 올리기 전에 자동으로 막습니다.</li><li>전화번호와 메일 같은 개인정보는 <span class="mask-sample">●●●</span>로 자동으로 가립니다.</li><li>신고하신 글은 운영자가 바로 살피고, 필요하면 곧바로 숨깁니다.</li></ul></section><div class="aside-who"><section class="aside-section"><h2 class="aside-title">SYNK ID 로그인</h2><p class="sub small">읽기는 로그인 없이 하실 수 있고, 글쓰기와 댓글, 공감은 로그인하면 바로 됩니다.</p><button type="button" class="aside-link as-btn">SYNK ID로 로그인</button></section></div></aside>
   </div>
   <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
 </body>
