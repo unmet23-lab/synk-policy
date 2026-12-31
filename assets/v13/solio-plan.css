@@ -44,8 +44,8 @@
 .s2-top{--st:max(100px,13*var(--sv));--fs:min(4.8vw,7.8*var(--sv));--gp:min(3.4*var(--sv),34px)}
 /* 가로가 조금 짧은 창은 왼쪽 끝의 몽글부터 보이고, 정사각형에 가까운 창(반쪽 창, 세로로 든 태블릿)은 여섯이 다 보이는 그림을 쓴다. 그 그림은 위로 벽이 넓어 글을 키우되 간판 위나 왼쪽에 선다 */
 @media (max-aspect-ratio:31/20){.stage img{object-position:calc(-27.75*var(--sv)) 50%}}
-@media (min-width:701px) and (min-aspect-ratio:3/4) and (max-aspect-ratio:9/7){.stage img{object-position:14% 100%}.s2-top{--st:max(100px,11*var(--sv));--fs:max(5.2vw,min(7.4vw,(100*var(--sv) - 54vw - var(--st) - 28px)/2.34))}.act{flex-wrap:wrap;gap:2px 30px;max-width:52vw}}
-@media (max-height:760px) and (min-width:701px){.s2-top{--st:86px;--gp:16px}.s2-top .seg button{height:38px;padding:0 16px;font-size:calc(15px*min(1,1.12/var(--tz,1)))}}
+@media (min-width:701px) and (min-aspect-ratio:3/4) and (max-aspect-ratio:9/7){.stage img{object-position:14% 100%}.s2-top{--st:max(100px,11*var(--sv));--fs:max(5.2vw,min(7.4vw,(100*var(--sv) - 54vw - var(--st) - 28px)/2.34))}.act{flex-wrap:wrap;gap:10px 18px;max-width:54vw}}
+@media (max-height:760px) and (min-width:701px){.s2-top{--st:86px;--gp:16px}.s2-top .seg button{height:38px;padding:0 16px;font-size:calc(15px*min(1,1.12/var(--tz,1)))}.s2-top .act .go{height:46px;padding:0 18px;font-size:16px}}
 @media (max-height:640px) and (min-width:701px){.s2-top{--st:74px;--gp:12px}}
 @media (max-height:480px) and (min-width:701px){.s2-top{--gp:44px}}
 .say{top:var(--st)}
@@ -53,13 +53,17 @@
 .s2-top .nm{margin:0 auto 0 30px;align-self:center;font-size:17px;font-weight:600;letter-spacing:-.035em;white-space:nowrap}
 .say small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .say span{display:block}
-.act{top:calc(var(--st) + var(--fs)*2.34 + var(--gp));display:flex;align-items:center;gap:30px}
-.act .go{order:1;font-size:18px;font-weight:600;letter-spacing:-.035em}
+.act{top:calc(var(--st) + var(--fs)*2.34 + var(--gp));display:flex;align-items:center;gap:18px}
+.act .go{order:1;height:56px;padding:0 22px;border:1px solid rgba(255,255,255,.52);background:rgba(10,10,10,.62);color:#fff;font-size:18px;font-weight:700;letter-spacing:-.035em;transition:opacity .36s,background-color .24s,color .24s,border-color .24s}
+.s2-top:not([data-s=blank]) .act .go{height:50px;border-color:rgba(10,10,10,.28);background:rgba(255,255,255,.84);color:#0a0a0a}
 .s2-top:not([data-s=blank]) .h0,.s2-top[data-s=blank] .h1,.s2-top:not([data-s=blank]) .wake,.s2-top[data-s=blank] .seg{display:none}
-.wake{height:56px;padding:0 26px;background:#fff;color:#0a0a0a;font-size:calc(18px*min(1,1.2/var(--tz,1)));font-weight:800;letter-spacing:-.04em;white-space:nowrap}
-.s2-top .seg{background:rgba(10,10,10,.14)}
+.wake{display:inline-flex;align-items:center;gap:14px;height:56px;padding:0 26px;background:#fff;color:#0a0a0a;font-size:calc(18px*min(1,1.2/var(--tz,1)));font-weight:800;letter-spacing:-.04em;white-space:nowrap;transition:opacity .36s,background-color .24s,color .24s}
+.turning .act .go,.turning .wake{transition-duration:.26s}
+.wake::after{content:'';flex:none;width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.s2-top .seg{background:rgba(255,255,255,.64);box-shadow:inset 0 0 0 1px rgba(10,10,10,.16)}
 .s2-top .seg button{height:42px}
-@media (hover:hover){.wake:hover{background:#0a0a0a;color:#fff}.seg button:not([aria-pressed=true]):hover{font-weight:800}}
+.s2-top .seg [aria-pressed=true]{box-shadow:0 1px 2px rgba(10,10,10,.16)}
+@media (hover:hover){.wake:hover{background:#0a0a0a;color:#fff}.s2-top[data-s=blank] .act .go:hover{background:#fff;color:#0a0a0a;border-color:#fff}.s2-top:not([data-s=blank]) .act .go:hover{background:#0a0a0a;color:#fff;border-color:#0a0a0a}.seg button:not([aria-pressed=true]):hover{font-weight:800}}
 
 /* 60초 진단에서 넘어오신 분께만 첫 화면 바로 아래에 서는 안내(diag-handoff.js가 채운다) */
 .diag-bar{display:flex;align-items:flex-start;gap:26px 48px;padding:34px var(--pad);background:var(--a);color:var(--b);scroll-margin-top:0}
@@ -204,9 +208,10 @@
   .s2-top .nm,.act .go{display:none}
   .say small{position:static;display:block;width:auto;height:auto;clip-path:none;overflow:visible;font-size:calc(15px*min(1,1.2/var(--tz,1)));font-weight:700;letter-spacing:-.04em;line-height:1.4;margin-bottom:.35em}
   /* 도구 막대가 화면을 줄여도, 무대가 화면보다 길어도 단추는 첫 화면 맨 아래에 선다 */
-  .act,.s2-top:not([data-s=blank]) .act{position:-webkit-sticky;position:sticky;z-index:10;top:auto;bottom:0;left:auto;max-width:none;display:flex;height:76px;align-items:center;background:#fff}
-  .wake{width:100%;height:76px;padding:0 var(--pad);text-align:left;font-size:calc(21px*min(1,1.2/var(--tz,1)))}
-  .act .seg{flex:1;margin:0 12px;background:#e8e8e8}
+  .act,.s2-top:not([data-s=blank]) .act{position:-webkit-sticky;position:sticky;z-index:10;top:auto;bottom:0;left:auto;max-width:none;display:flex;height:76px;align-items:center;padding:0 12px;background:#0a0a0a;border-top:1px solid rgba(255,255,255,.16)}
+  .s2-top:not([data-s=blank]) .act{background:#fff;border-top-color:rgba(10,10,10,.12)}
+  .wake{width:100%;height:54px;padding:0 20px;justify-content:space-between;text-align:left;font-size:calc(19px*min(1,1.2/var(--tz,1)))}
+  .act .seg{flex:1;margin:0;background:#e8e8e8;box-shadow:none}
   .act .seg button{flex:1 1 auto;padding:0 4px;text-align:center}
   .diag-bar{flex-direction:column;gap:14px;padding:24px var(--pad) 20px}
   .diag-label,.diag-text,.diag-actions{font-size:15px}
