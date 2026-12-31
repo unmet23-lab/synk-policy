@@ -2,7 +2,7 @@
 //   이 파일이 오지 않아도 모든 글은 불이 켜진 채로 읽힌다(page.css의 scripting 조건, page.mjs의 PLAIN).
 import { $, $$, copy, clamp, glide, still, tabs, wide } from './live/dom.mjs?v=3f1069e868'
 import { stage as makeStage } from './live/stage.mjs?v=343cff7497'
-import { spread } from './live/spread.mjs?v=1610d7eb3f'
+import { spread } from './live/spread.mjs?v=2da61d6d83'
 import { board } from './live/board.mjs?v=02546d9a5b'
 import { stand } from './live/stand.mjs?v=a27c6dc610'
 import { phone } from './live/phone.mjs?v=b83443a0c5'
@@ -80,10 +80,17 @@ addEventListener('popstate', () => setTimeout(() => { if (bought && document.act
 // 차례에서 고른 이야기는 첫 장면의 책에서 펼쳐진다
 const story = id => { $('#book').scrollIntoView({ behavior: 'auto' }); parts.book.read(id) }
 $$('[data-open]').forEach(a => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); story(a.dataset.open) }))
+// 「내게 맞는 이야기」는 첫 장면의 책에서 물음 셋을 연다
+$$('[data-match]').forEach(a => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); $('#book').scrollIntoView({ behavior: 'auto' }); parts.book.ask() }))
 
-/* ---------- 이번 주에 실린 글 ---------- */
+/* ---------- 매주 업데이트한 기록 ---------- */
+// 고친 곳이 여섯을 넘으면 나머지를 펼친다. 편 뒤에는 새로 나온 첫 줄에 초점을 옮긴다
+$$('.unfold[data-rest]').forEach(b => b.addEventListener('click', () => {
+  const box = $('#' + b.getAttribute('aria-controls')), first = $('li', box)
+  box.classList.add('open'); b.hidden = true; first.tabIndex = -1; first.focus({ preventScroll: true })
+}))
 const issues = $$('.issue')
-const dates = $('[data-dates]'); dates.scrollLeft = dates.scrollWidth
+const dates = $('[data-dates]')
 tabs($$('[role=tab]', dates), i => { issues.forEach((n, k) => { n.hidden = k !== i }); fold() })
 // 휴대폰에서 긴 글은 접어 두고 누르면 끝까지 편다
 function fold() {
@@ -104,7 +111,7 @@ $$('[data-copy]').forEach(b => {
     b.textContent = ok ? b.dataset.done : b.dataset.fail; t = setTimeout(() => { b.textContent = label }, ok ? 2600 : 9000)
   })
 })
-// 오늘 시작하면 언제까지 새 글이 오는지 적는다. 회사 서버와 같은 셈이다(입금이 확인되어 책이 열린 때부터 52 × 7일, 한국 날짜)
+// 오늘 시작하면 언제까지 업데이트되는지 적는다. 회사 서버와 같은 셈이다(입금이 확인되어 책이 열린 때부터 52 × 7일, 한국 날짜)
 const today = $('[data-today]')
 if (today) {
   const d = Object.fromEntries(new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(Date.now() + Number(today.dataset.days) * 864e5).map(x => [x.type, x.value]))

@@ -120,6 +120,7 @@ button[data-open-checkout][aria-busy="true"]::after{content:"";position:absolute
 .b-faq{display:grid;grid-template-columns:1fr 1fr;margin-top:24px;border-top:1px solid var(--hair)}
 .b-faq div{padding:24px 28px 24px 0;border-bottom:1px solid var(--hair)}
 .b-faq div:nth-child(even){padding-left:28px;border-left:1px solid var(--hair)}
+.b-faq div:last-child:nth-child(odd){grid-column:1/-1;padding-right:0}
 .b-faq h3{margin:0 0 8px;font:500 16px/1.45 var(--sans)}
 .b-faq p{margin:0;font:400 14px/1.7 var(--sans);color:var(--soft)}
 

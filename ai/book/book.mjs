@@ -107,7 +107,7 @@ export function useLocale(pack) {
 }
 useLocale(KO);
 /** <html lang> → 문구 묶음(같은 폴더의 공용 파일. 빌드가 ?v= 지문을 붙인다) */
-export const LOCALE_PACKS = Object.freeze({ en: './copy_en.mjs?v=7d33d8fc28', mn: './copy_mn.mjs?v=dfe4ff610a' });
+export const LOCALE_PACKS = Object.freeze({ en: './copy_en.mjs?v=c7b44a5cfb', mn: './copy_mn.mjs?v=c73931efb4' });
 
 export const DEFAULT_API = 'https://workspace.synk.im';
 export const CONSENT_VERSION = '2026-12-v1';

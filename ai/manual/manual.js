@@ -54,11 +54,12 @@
     return r.hashes.includes(h) ? h : null;
   }
 
-  function isMonday(day) {
-    if (!DAY.test(day)) return false;
+  function isDay(day) {
+    if (typeof day !== 'string' || !DAY.test(day)) return false;
     const d = new Date(day + 'T00:00:00Z');
-    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === day && d.getUTCDay() === 1;
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === day;
   }
+  const isMonday = day => isDay(day) && new Date(day + 'T00:00:00Z').getUTCDay() === 1;
 
   const str = v => typeof v === 'string' && v.trim().length > 0;
 
@@ -123,10 +124,10 @@
       seen.add(w.week);
       if (prev && w.week >= prev) add(at + '.week', '새 주가 맨 앞이어야 해요(날짜가 내려가는 순서)');
       prev = w.week;
-      if (!DAY.test(w.published || '')) add(at + '.published', '올린 날짜(YYYY-MM-DD)여야 해요');
+      if (!isDay(w.published)) add(at + '.published', '올린 날짜(YYYY-MM-DD)여야 해요');
       else if (w.published < w.week) add(at + '.published', '그 주 월요일보다 앞이에요');
       if (w.revised !== undefined) {
-        if (!w.revised || !DAY.test(w.revised.date || '') || !str(w.revised.note)) add(at + '.revised', '{ date, note }여야 해요');
+        if (!w.revised || !isDay(w.revised.date) || !str(w.revised.note)) add(at + '.revised', '{ date, note }여야 해요');
         else if (w.revised.date < w.published) add(at + '.revised.date', '올린 날보다 앞이에요');
       }
       const v = w.verdict || {};
@@ -141,6 +142,66 @@
       for (const k of Object.keys(w)) if (!allowed.has(k)) add(at + '.' + k, '모르는 칸이에요');
       if (PLACEHOLDER.test(JSON.stringify(w))) add(at, '자리 글(TODO · 예시 글 따위)이 남았어요');
     });
+    return errors;
+  }
+
+  const PAIR = ['job', 'was', 'now', 'why'];
+  const SCOPE = ['stories', 'pages', 'files', 'prompts'];
+  const VERSION = /^\d{1,3}(\.\d{1,3}){1,2}$/;
+  const tidy = s => s.replace(/\s+/g, ' ').trim();
+  function validateReviews(data, need = SCOPE, weeks = null) {
+    const errors = [];
+    const add = (where, msg) => errors.push(`${where}: ${msg}`);
+    if (!isObj(data)) return ['맨 위가 객체가 아니에요'];
+    const keys = (obj, where, allowed) => { for (const k of Object.keys(obj)) if (!allowed.includes(k)) add(`${where}.${k}`, '모르는 칸이에요'); };
+    const pair = (x, at) => {
+      if (!isObj(x)) { add(at, '{ job, was, now, why }여야 해요'); return; }
+      for (const k of PAIR) if (!str(x[k])) add(`${at}.${k}`, '비었어요');
+      if (str(x.was) && str(x.now) && tidy(x.was) === tidy(x.now)) add(at, '예전 방법과 지금 방법이 같아요');
+    };
+    if (data.version !== 1) add('version', '1이어야 해요');
+    keys(data, 'reviews.json', ['version', 'reviews', 'weekly']);
+    if (!Array.isArray(data.reviews)) { add('reviews', '목록이어야 해요'); return errors; }
+    const seen = new Set(), editions = new Map();
+    let prev = null;
+    data.reviews.forEach((r, i) => {
+      const at = `reviews[${i}]${r && r.on ? ` (${r.on})` : ''}`;
+      if (!isObj(r)) { add(at, '객체가 아니에요'); return; }
+      keys(r, at, ['on', 'week', 'scope', 'pdf', 'checked', 'fixes']);
+      if (!isMonday(r.week)) add(at + '.week', '그 주 월요일 날짜(YYYY-MM-DD)여야 해요');
+      if (seen.has(r.week)) add(at + '.week', '한 주에 기록은 하나예요');
+      seen.add(r.week);
+      if (weeks && !weeks.includes(r.week)) add(at + '.week', `그 주(${r.week})의 글이 패치노트에 없어 보일 자리가 없어요`);
+      const days = (Date.parse(r.on) - Date.parse(r.week)) / 864e5;
+      if (!isDay(r.on) || !(days >= 0 && days < 7)) add(at + '.on', '그 주 안의 확인한 날(YYYY-MM-DD)이어야 해요');
+      if (prev && !(r.on < prev)) add(at + '.on', '새 기록이 맨 앞이어야 해요');
+      prev = r.on;
+      if (!isObj(r.scope) || !Object.keys(r.scope).length) add(at + '.scope', '무엇을 확인했는지 적어요');
+      else { keys(r.scope, at + '.scope', SCOPE); for (const [k, n] of Object.entries(r.scope)) if (!Number.isInteger(n) || n < 1) add(`${at}.scope.${k}`, '1 이상의 정수여야 해요'); for (const k of need) if (!(k in r.scope)) add(`${at}.scope.${k}`, '책 전체를 확인한 날의 기록에는 꼭 있어야 해요'); }
+      if (r.pdf !== undefined && !(isObj(r.pdf) && Object.keys(r.pdf).sort().join() === 'pages,version' && typeof r.pdf.version === 'string' && VERSION.test(r.pdf.version) && Number.isInteger(r.pdf.pages) && r.pdf.pages > 0)) add(at + '.pdf', '{ version: 판 번호, pages: 고친 쪽의 수 }여야 해요');
+      else if (r.pdf && isObj(r.scope) && r.scope.pages < r.pdf.pages) add(at + '.pdf.pages', '고친 쪽이 PDF의 쪽수보다 많아요');
+      if (isObj(r.pdf) && str(r.pdf.version)) { if (editions.has(r.pdf.version)) add(at + '.pdf.version', `이미 ${editions.get(r.pdf.version)}에 낸 판이에요. 새 판의 번호를 적어요`); else editions.set(r.pdf.version, r.on); }
+      if (r.pdf !== undefined && Array.isArray(r.fixes) && !r.fixes.length) add(at + '.pdf', '고칠 곳이 없던 주에는 새 판을 적지 않아요. 지난 기록을 옮겨 왔다면 pdf를 지워요');
+      if (r.checked !== undefined && (!Number.isInteger(r.checked) || r.checked < 1)) add(at + '.checked', '견줘 본 사실의 수(1 이상의 정수)여야 해요');
+      if (!Array.isArray(r.fixes)) { add(at + '.fixes', '목록이어야 해요(고칠 곳이 없던 주는 빈 목록)'); return; }
+      const ids = new Set();
+      r.fixes.forEach((x, j) => {
+        const f = `${at}.fixes[${j}]${x && x.id ? ` (${x.id})` : ''}`;
+        pair(x, f);
+        if (!isObj(x)) return;
+        keys(x, f, ['id', 'where', 'sources', ...PAIR, 'show']);
+        if (!str(x.id) || !ID.test(x.id) || ids.has(x.id)) add(f + '.id', '겹치지 않는 영소문자 · 숫자 · 하이픈이어야 해요');
+        ids.add(x.id);
+        if (!str(x.where)) add(f + '.where', '고친 자리를 적어요');
+        if (!Array.isArray(x.sources) || !x.sources.length || !x.sources.every(httpsUrl)) add(f + '.sources', '견준 안내의 https:// 주소를 하나 이상 적어요');
+        if (x.show !== undefined) { pair(x.show, f + '.show'); if (isObj(x.show)) keys(x.show, f + '.show', PAIR); }
+      });
+    });
+    if (data.weekly !== undefined) {
+      if (!isObj(data.weekly)) add('weekly', '{ 월요일: 짝 }이어야 해요');
+      else for (const [w, x] of Object.entries(data.weekly)) { if (!isMonday(w)) add(`weekly.${w}`, '월요일 날짜(YYYY-MM-DD)여야 해요'); else if (weeks && !weeks.includes(w)) add(`weekly.${w}`, '그 주의 글이 패치노트에 없어 보일 자리가 없어요'); pair(x, `weekly.${w}`); if (!isObj(x)) continue; keys(x, `weekly.${w}`, [...PAIR, 'did', 'show']); if (x.did !== undefined && !str(x.did)) add(`weekly.${w}.did`, '무엇을 바꿨는지 한 줄로 적어요'); if (x.show !== undefined) { pair(x.show, `weekly.${w}.show`); if (isObj(x.show)) keys(x.show, `weekly.${w}.show`, PAIR); } }
+    }
+    if (PLACEHOLDER.test(JSON.stringify(data))) add('reviews', '자리 글(TODO · 예시 글 따위)이 남았어요');
     return errors;
   }
 
@@ -339,10 +400,14 @@
   function weekText(w) {
     return [w.verdict.headline, w.verdict.body, w.waste.name, w.waste.why, w.waste.instead, w.recipe.title, w.recipe.when, w.recipe.prompt, ...(w.summary || []), w.revised ? w.revised.note : ''].join('\n');
   }
-  function filterWeeks(weeks, q) {
+  function reviewText(r) {
+    return r ? r.fixes.map(x => [x.job, x.was, x.now, x.why, x.where].join('\n')).join('\n') : '';
+  }
+  const reviewFor = (reviews, week) => (reviews || []).find(r => r.week === week) || null;
+  function filterWeeks(weeks, q, reviews) {
     const words = fold(q).split(/\s+/).filter(Boolean);
     if (!words.length) return weeks.slice();
-    return weeks.filter(w => { const t = fold(weekText(w)); return words.every(x => t.includes(x)); });
+    return weeks.filter(w => { const t = fold(`${weekText(w)}\n${reviewText(reviewFor(reviews, w.week))}`); return words.every(x => t.includes(x)); });
   }
   function splitHits(text, q) {
     const s = String(text || '');
@@ -555,7 +620,7 @@
   }
 
   const api = {
-    normalizeCode, codeProblem, hashCode, checkCode, isMonday, validatePatchnotes, validateBook, validateKit, jsonForScript, pickWeeks, fill, countLabel,
+    normalizeCode, codeProblem, hashCode, checkCode, isMonday, validatePatchnotes, validateReviews, reviewFor, validateBook, validateKit, jsonForScript, pickWeeks, fill, countLabel,
     fmtDate, dateParts, weekTitle, stamp, filterWeeks, splitHits, validEmail, fromKey, buildBody, buildPayload, readChecks, codeFromHash, parseRoute, fmtBytes,
     cleanValue, clipRaw, stepsSig, localDay, labTask, buildLab, readLab, labJSON, saveLab, sameValues, LAB_MAX, SAVED_MAX, promptParts,
     cleanDone, labValues, labUnsaved, syncSavedDone, savedText, kitOrder, validateChannels, approvedChannels, httpsUrl, CHANNEL_STATUS,
@@ -592,6 +657,7 @@
     kit: RAW.kit || { howto: [], files: [] }, lab: RAW.lab && RAW.lab.tasks && RAW.lab.tasks.length ? RAW.lab : null,
   };
   const FALLBACK = readJSON('pn-fallback');
+  const REVIEWS = (readJSON('review-data') || {}).reviews || [];
   const ASSETS = readJSON('asset-info') || {};
 
   async function copyText(text) {
@@ -687,6 +753,60 @@
   }
   function goSlide(state, i) { state.slide = Math.max(0, Math.min(SLIDES, i)); renderSlides(state); }
 
+  const FIRST_FIXES = 6;
+  const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+  function fixItem(x, q) {
+    return h('li', { class: 'mn-fix' }, hitsInto(h('h4'), x.job, q),
+      h('div', {},
+        h('dl', { class: 'mn-dl' }, h('dt', { text: T.reviewWas }), hitsInto(h('dd'), x.was, q), h('dt', { class: 'is-now', text: T.reviewNow }), hitsInto(h('dd', { class: 'is-now' }), x.now, q)),
+        hitsInto(h('p', { class: 'mn-fix-why' }), x.why, q),
+        h('p', { class: 'mn-fix-from' },
+          h('span', {}, h('span', { class: 'mn-fix-k', text: T.reviewWhere }), hitsInto(h('span'), x.where, q)),
+          h('span', {}, h('span', { class: 'mn-fix-k', text: T.reviewSources }), x.sources.flatMap((u, i) => [i ? ', ' : null, h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: hostOf(u) })])))));
+  }
+  function fixList(r, q) {
+    if (!r.fixes.length) return [];
+    const cut = q ? r.fixes.length : FIRST_FIXES, rest = r.fixes.slice(cut), id = `fixes-${r.on}`;
+    const list = h('ol', { class: 'mn-fixes' }, r.fixes.slice(0, cut).map(x => fixItem(x, q)));
+    if (!rest.length) return [list];
+    const panel = h('div', { class: 'mn-fold', id }, h('ol', { class: 'mn-fixes' }, rest.map(x => fixItem(x, q))));
+    const more = h('button', { type: 'button', class: 'mn-textbtn mn-fixmore', 'aria-expanded': 'false', 'aria-controls': id, text: fill(T.reviewMore, { n: rest.length }) });
+    more.addEventListener('click', () => {
+      const open = !panel.classList.contains('is-open'), tall = panel.offsetHeight;
+      panel.classList.toggle('is-open', open);
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = open ? T.reviewLess : fill(T.reviewMore, { n: rest.length });
+      follow(panel, open ? 0 : tall);
+    });
+    return [list, panel, more];
+  }
+  let folding = 0;
+  function follow(panel, tall) {
+    const mine = ++folding, end = performance.now() + 600, root = document.documentElement;
+    let moved = 0;
+    root.style.overflowAnchor = tall ? 'none' : '';
+    const step = () => {
+      if (mine !== folding || !tall) return;
+      const y = scrollY;
+      if (panel.isConnected) scrollBy(0, panel.offsetHeight - tall - moved);
+      moved += scrollY - y;
+      if (panel.isConnected && performance.now() < end) requestAnimationFrame(step); else root.style.overflowAnchor = '';
+    };
+    step();
+  }
+  const reviewHead = r => (r.fixes.length ? fill(r.fixes.length === 1 ? T.reviewTitleOne : T.reviewTitle, { n: r.fixes.length }) : T.reviewNone);
+  function getable(state, version) {
+    if (state.grant) return state.grant.lang === C.LANG && Boolean(state.grant.current && state.grant.current.files.pdf) && state.grant.current.version === version;
+    const last = (state.reviews || []).find(r => r.pdf);
+    return Boolean(last) && last.pdf.version === version;
+  }
+  const reviewScope = (r, state) => fill(T.reviewScope, r.scope) + (r.pdf ? ' ' + fill(getable(state, r.pdf.version) ? T.reviewPdf : T.reviewPdfPast, r.pdf) : '');
+  function reviewBox(r, state) {
+    return h('div', { class: 'mn-wk mn-grid mn-review' },
+      h('div', {}, h('p', { class: 'mn-lbl', text: T.reviewTab }), h('p', { class: 'mn-meta' }, h('span', { class: 'num', text: fmtDate(r.on) }))),
+      h('div', {}, h('h3', { text: reviewHead(r) }), h('p', { class: 'mn-verdict-b', text: reviewScope(r, state) }), fixList(r, '')));
+  }
+
   function renderWeek(state) {
     const root = $('#week-body');
     root.replaceChildren();
@@ -711,6 +831,8 @@
       h('div', {}, h('h3', { text: w.recipe.title }),
         h('p', { class: 'mn-when' }, h('span', { class: 'mn-when-k', text: T.recipeWhen }), w.recipe.when),
         promptBox(w.recipe.prompt, w.recipe.title)));
+    const review = reviewFor(state.reviews, w.week);
+    if (review) root.append(reviewBox(review, state));
     root.append(verdict, waste, recipe);
     if (state.stale) root.prepend(h('p', { class: 'mn-note mn-stale', role: 'status', text: T.stale }));
   }
@@ -862,12 +984,15 @@
   }
 
   function hitsInto(el, text, q) {
-    for (const part of splitHits(text, q)) el.append(part.hit ? h('b', { text: part.text }) : document.createTextNode(part.text));
+    const whole = s => s.replace(/\/(?=[가-힣])/g, '/\u2060');
+    for (const part of splitHits(text, q)) el.append(part.hit ? h('b', { text: part.text }) : document.createTextNode(whole(part.text)));
     return el;
   }
   function weekDetail(w, q) {
     const box = h('div', { class: 'mn-detail' });
     box.append(hitsInto(h('p', { class: 'mn-detail-b' }), w.verdict.body, q));
+    const r = reviewFor(page.state.reviews, w.week);
+    if (r) box.append(h('div', { class: 'mn-sub-wk mn-review' }, h('p', { class: 'mn-lbl', text: T.reviewTab }), h('h4', { text: reviewHead(r) }), h('p', { class: 'mn-when', text: reviewScope(r, page.state) }), fixList(r, q)));
     if (w.revised) box.append(h('p', { class: 'mn-revised' }, h('span', { class: 'num', text: fill(T.revised, { date: fmtDate(w.revised.date) }) }), hitsInto(h('span'), w.revised.note, q)));
     box.append(
       h('div', { class: 'mn-sub-wk mn-waste' }, h('p', { class: 'mn-lbl', text: T.waste }), hitsInto(h('h4'), w.waste.name, q),
@@ -881,7 +1006,7 @@
     const list = $('#archive-list');
     const q = $('#archive-q').value;
     const past = state.weeks.slice(1);
-    const shown = filterWeeks(past, q);
+    const shown = filterWeeks(past, q, state.reviews);
     $('#archive-count').textContent = fill(T.weeksCount, { n: shown.length });
     list.replaceChildren();
     if (state.grant && !P.isActive(state.grant)) list.append(h('li', { class: 'mn-note mn-endedline', text: fill(T.endedWeeks, { end: endDay(state.grant) }) }));
@@ -1409,6 +1534,7 @@
     page = { state, active: false, repaint: () => {
       page.active = P.isActive(state.grant);
       state.weeks = P.weeksFor(state.all, state.grant);
+      state.reviews = P.weeksFor(REVIEWS.map(r => ({ ...r, published: r.on })), state.grant);
       renderSlides(state); renderWeek(state); renderArchive(state); renderLatest(state);
     } };
     page.repaint();

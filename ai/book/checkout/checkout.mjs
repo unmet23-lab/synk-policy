@@ -95,9 +95,9 @@ import {
   keepOrder, missing, orderBody, orderLink, readLink, receiptOf, requestIdFor, savedOrders, stacked, tieRequest, timeText, tokenOf, viewOf, waits, webbookLink, won, writable,
 } from './core.mjs?v=9675fd65b0';
 import { dropConfirm, heldConfirm, heldForm, keepConfirm, keepForm, openPayment, readReturn } from './pay.mjs?v=9675fd65b0';
-import { W, fill } from './words.mjs?v=9675fd65b0';
+import { W, fill } from './words.mjs?v=8caee84f77';
 
-const V = '?v=9675fd65b0';   // 내보낼 때 files.mjs가 내용 지문으로 바꾼다
+const V = '?v=db91dfc82e';   // 내보낼 때 files.mjs가 내용 지문으로 바꾼다
 const WIDE = '(min-width:640px) and (min-aspect-ratio:1/1)';
 const asset = (name) => new URL(`assets/${name}${V}`, import.meta.url).href;
 const MAIL_SLOT = /\{문의\}/, TO_SLOT = /\{메일\}/, POLL = 15000, POLL_SLOW = 60000, SLOW_AFTER = 40, NO_ORDER = ['write', 'load', 'closed', 'lost', 'offline'];   // 주문 없이도 서는 장면

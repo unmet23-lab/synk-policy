@@ -131,6 +131,22 @@ ol,ul{list-style:none;padding:0}
 .mn-when-k{color:var(--ink);margin-right:6px}
 .mn-stale{margin-top:16px;color:var(--red)}
 
+.mn-fixes{margin:0;padding:0;list-style:none}
+.mn-review p+.mn-fixes{margin-top:clamp(20px,2.2vw,30px);border-top:1px solid var(--hair)}
+.mn-fix{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:8px 24px;padding:20px 0;border-bottom:1px solid var(--hair2)}
+.mn-review .mn-fix h4{margin:0;font:800 17px/1.5 var(--sans);letter-spacing:-.02em;text-wrap:balance}
+.mn-review .mn-fix .mn-dl{margin-top:0;gap:2px 14px;font-size:16px}
+.mn-fix dd{color:var(--sub)}
+.mn-fix .is-now{color:var(--ink);font-weight:800}
+.mn-fix-why{margin-top:8px;max-width:38em;font:600 15px/1.6 var(--sans);color:var(--sub)}
+.mn-fix-from{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:6px;font:600 14px/1.6 var(--sans);color:var(--sub)}
+.mn-fix-k{margin-right:6px}
+.mn-fix-from a{color:var(--ink);overflow-wrap:anywhere}
+.mn-fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .5s var(--ease),visibility 0s .5s}
+.mn-fold.is-open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .5s var(--ease),visibility 0s}
+.mn-fold>.mn-fixes{min-height:0;overflow:hidden}
+.mn-textbtn.mn-fixmore{margin-top:12px;min-height:44px;padding-left:0;font-weight:800;font-size:17px;letter-spacing:-.02em;color:var(--ink)}
+
 .mn-promptbox{margin-top:20px}
 .mn-prompt,.mn-file{margin:0;padding:clamp(18px,2vw,26px);border-radius:8px;border:1px solid var(--hair2);background:var(--box);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:500 clamp(15px,1.15vw,17px)/1.72 var(--sans);color:var(--ink);max-height:24em;overflow:auto}
 .mn-prompt:focus-visible,.mn-file:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -285,6 +301,9 @@ ol,ul{list-style:none;padding:0}
   .mn-row-h{grid-area:h}
   .mn-dl{grid-template-columns:1fr;gap:0}
   .mn-dl dd+dt{margin-top:8px}
+  .mn-fix{grid-template-columns:minmax(0,1fr)}
+  .mn-review .mn-fix .mn-dl{grid-template-columns:auto minmax(0,1fr);gap:2px 12px}
+  .mn-fix .mn-dl dd+dt{margin-top:0}
   .mn-nav .logo{font-size:23px}
   .mn-toc{gap:2px 18px;font-size:15px}
 }

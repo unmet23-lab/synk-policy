@@ -56,7 +56,7 @@
    "verdict": {
     "light": "change",
     "headline": "Before AI answers a customer, give it ten lines of your shop rules.",
-    "body": "This week we made up a lunchbox shop that does not deliver and sent its customer messages to the free, logged-out versions of ChatGPT and Gemini. With no rules, ChatGPT promised to do its best on a discount, and two of Gemini's four drafts said delivery was fine. With only five lines of rules, both tools told the customer there was no group discount, which we had never written. Once we gave them ten lines covering discounts, refunds, add-on orders, and \"we will check and get back to you\" for anything undecided, neither one made up a promise. If you use the workspace folder from the book, save those ten lines in brand_voice.md inside the 01_brand folder."
+    "body": "This week we made up a lunchbox shop that does not deliver and sent its customer messages to the free, logged-out versions of ChatGPT and Gemini. With no rules, ChatGPT promised to do its best on a discount, and two of Gemini's four drafts said delivery was fine. With only five lines of rules, both tools told the customer there was no group discount, which we had never written. Once we gave them ten lines covering discounts, refunds, add-on orders, and \"we will check and get back to you\" for anything undecided, neither one made up a promise. If you use the workspace folder from the book, save those ten lines in brand_voice.md inside the 01_brand folder. If you sign in, paste those ten lines once into the instructions box of a Project (or a Notebook in Gemini). Inside it, you will not need to paste them again each time you write a reply."
    },
    "waste": {
     "name": "Buying a reply tool before writing down your own rules",
@@ -104,7 +104,7 @@
    "verdict": {
     "light": "keep",
     "headline": "If you set up your workspace from the manual, keep it as is.",
-    "body": "If you installed the 11-file Workspace Kit from the book appendix, there is no reason to touch your rule files. The kit already includes CLAUDE.md for Claude Code, AGENTS.md for Codex, and GEMINI.md for Gemini CLI, and both secondary entry files already point straight to CLAUDE.md. The only time to edit them is when you bring Codex or Gemini CLI into an older folder that only has CLAUDE.md. Copying rules into three separate files guarantees drift, so use the recipe below to link AGENTS.md and GEMINI.md to CLAUDE.md, then open a fresh session and ask the model to recite your three safety guardrails to confirm it read them."
+    "body": "If you installed the 11-file Workspace Kit from the book appendix, there is no reason to touch your rule files. The kit already includes CLAUDE.md for Claude Code, AGENTS.md for Codex, and GEMINI.md for Antigravity, and both secondary entry files already point straight to CLAUDE.md. The only time to edit them is when you bring Codex or Antigravity into an older folder that only has CLAUDE.md. Copying rules into three separate files guarantees drift, so use the recipe below to link AGENTS.md and GEMINI.md to CLAUDE.md, then open a fresh session and ask the model to recite your three safety guardrails to confirm it read them."
    },
    "waste": {
     "name": "Paid prompt-pack subscriptions",
@@ -113,8 +113,8 @@
    },
    "recipe": {
     "title": "Unify Three AI Tools Under One Rule File",
-    "when": "When adding Codex or Gemini CLI to an older folder that only has CLAUDE.md",
-    "prompt": "Read CLAUDE.md in this folder. Create AGENTS.md and GEMINI.md in the same folder, and write only one line in each file: \"Before starting any task, read CLAUDE.md and every startup document listed inside it in that exact order, and follow them strictly.\" Do not copy the rule text into the other files. If a file with the same name already exists, do not overwrite it—show me its contents first and ask. When finished, list the created filenames and the exact line written."
+    "when": "When adding Codex or Antigravity to an older folder that only has CLAUDE.md",
+    "prompt": "Read CLAUDE.md in this folder. Create AGENTS.md and GEMINI.md in the same folder. In AGENTS.md, write only one line: \"Before starting any task, read CLAUDE.md and every startup document listed inside it in that exact order, and follow them strictly.\" In GEMINI.md, write that same line and add one more line below it: \"@[Workspace constitution](CLAUDE.md)\". Do not copy the rule text into the other files. If a file with the same name already exists, do not overwrite it. Show me its contents first and ask. When finished, list the created filenames and the exact contents written."
    },
    "summary": [
     "Verdict: If you installed the 11-file Workspace Kit, all three tool entry files are already wired—keep them as is.",
