@@ -127,7 +127,7 @@ function recommendAcademy(payload) {
 }
 
 /** 진단 조건으로 /shift/solio/ 에서 먼저 열 예시 사업(만드는 일, 찾아가는 일, 회사), 첫 자동화 대상 3개, 3분 체험 주소를 고른다 */
-const SHIFT_SHOPS = { store: 'biz-lamp', brand: 'biz-lamp', solo: 'biz-piano', org: 'biz-paddy' };
+const SHIFT_SHOPS = { store: 'biz-cafe', brand: 'biz-cafe', solo: 'biz-house', org: 'biz-paddy' };
 function recommendSolio(payload) {
   const p = sanitizePayload(payload);
   const { role } = p;

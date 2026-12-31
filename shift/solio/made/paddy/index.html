@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>논물지기, 농업용 물 높이 센서와 알림 서비스</title>
+<meta name="description" content="벼농사 20년 농부와 통신 개발자가 함께 만든 논물 높이 알림 센서입니다.">
+<meta property="og:title" content="논물지기, 농업용 물 높이 센서와 알림 서비스">
+<meta property="og:description" content="벼농사 20년 농부와 통신 개발자가 함께 만든 논물 높이 알림 센서입니다.">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<meta name="synk-visit-scope" content="excluded">
+<style>
+@font-face{font-family:"Solio Sans";font-weight:300;font-display:swap;src:url(font/sans-300.woff2) format("woff2")}
+@font-face{font-family:"Solio Sans";font-weight:700;font-display:swap;src:url(font/sans-700.woff2) format("woff2")}
+@font-face{font-family:"Solio Sans";font-weight:500;font-display:swap;src:url(font/sans-500.woff2) format("woff2")}
+:root{--stage:#dbe4e6;--paper:#ffffff;--ink:#0b1f2e;--accent:#ffd23f;--on:#0b1f2e;--line:#c9ced1;--soft:#edf2f3;--fh:"Solio Sans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;--fb:"Solio Sans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;--thin:300;--bold:700;--track:-.068em;--pad:clamp(20px,3.34vw,56px);--head:1;--space:1;--shade:0;--dim:0}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font:500 17px/1.7 var(--fb);color:var(--ink);background:var(--paper);letter-spacing:-.022em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;font-synthesis:none}
+img{display:block;max-width:100%;height:auto}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}ul,ol,dl{padding:0;list-style:none}dd{margin:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+h1,h2{font-family:var(--fh);font-weight:var(--thin);letter-spacing:var(--track);line-height:1.1}h1 span,h2 span,h1 b,h2 b{display:block}h1 b,h2 b{font-weight:var(--bold)}p,dd{text-wrap:pretty}
+h1{--fit:calc((100vw - 2*var(--pad))/var(--em,8));font-size:min(calc(min(6.7vw,13.2svh)*var(--head)),var(--fit))}
+h2{font-size:calc(clamp(34px,4.7vw,76px)*var(--head))}
+.nav{position:absolute;z-index:6;left:0;right:0;top:0;display:flex;align-items:center;gap:30px;height:76px;padding:0 var(--pad);font-size:16px;font-weight:700;letter-spacing:-.035em}
+.nav .mark{font-family:var(--fh);font-size:25px;font-weight:var(--bold);letter-spacing:var(--track)}.nav div{display:flex;gap:28px;margin-left:auto}.nav div a{padding:10px 0}.nav .now{padding-left:28px;border-left:1px solid currentColor;line-height:1.1}
+.act{display:inline-flex;align-items:center;justify-content:center;min-height:68px;padding:0 34px;background:var(--accent);color:var(--on);font-size:19px;font-weight:700;letter-spacing:-.04em}
+.act.big{min-height:84px;padding:0 48px;font-size:23px}
+.dark{color:var(--ink);--veil:var(--paper);--v:255 255 255}.light{color:#fff;--veil:#05080b;--v:5 8 11}
+.veil{position:absolute;inset:0;background:var(--veil);opacity:calc(1 - (1 - var(--need,0))*(1 - var(--shade)));pointer-events:none}
+.pane{position:absolute;inset:0;overflow:hidden;container-type:size}.land{--w:max(100cqw,100cqh*var(--ar));--h:calc(var(--w)/var(--ar));position:absolute;left:clamp(100cqw - var(--w),50cqw - var(--fx)*var(--w),0px);top:clamp(100cqh - var(--h),50cqh - var(--fy)*var(--h),0px);width:var(--w);aspect-ratio:var(--ar)}.land img{width:100%;height:100%;object-fit:cover}
+/* 사진 위에 선 메뉴 한 줄의 막. --bw는 넓은 화면, --bm은 휴대폰에서 잰 만큼이다 */
+.brow{--t:calc(1 - (1 - var(--bw))*(1 - var(--shade)));position:absolute;inset:0 0 auto;height:150px;background:linear-gradient(rgb(var(--v)/min(1,var(--t)*1.15)) 0,rgb(var(--v)/var(--t)) 45%,rgb(var(--v)/0));pointer-events:none}
+.faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;padding:calc(min(11vw,168px)*var(--space)) var(--pad)}
+/* 제목이 좁은 칸에서 세 줄로 꺾이지 않게 글자 너비에 맞춘다 */
+.faq h2{font-size:min(calc(clamp(34px,4.7vw,76px)*var(--head)),calc((100vw - 2*var(--pad) - 48px)*.41/var(--em)))}
+.faq dl>div{padding:30px 0;border-top:1px solid var(--line)}.faq dl>div:first-child{border-top:0;padding-top:8px}
+.faq dt{font-size:clamp(20px,1.75vw,27px);font-weight:700;letter-spacing:-.045em;line-height:1.4}.faq dd{margin-top:8px;max-width:34em}
+.foot{padding:calc(min(7vw,104px)*var(--space)) var(--pad) 0;overflow:hidden}
+.foot .info{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:36px}
+.foot dl{display:flex;flex-wrap:wrap;gap:22px clamp(32px,5vw,84px)}.foot dt{font-size:15px}.foot dd{font-size:clamp(19px,1.8vw,28px);font-weight:700;letter-spacing:-.045em;line-height:1.4}
+.giant{margin:calc(min(5vw,72px)*var(--space)) 0 .03em -.045em;font-family:var(--fh);font-size:min(calc((100vw - 2*var(--pad))/var(--em)),58vw);font-weight:var(--bold);letter-spacing:-.075em;line-height:1.02;white-space:nowrap}
+.step{display:inline-flex;align-items:center}.step button{width:1.5em;min-width:48px;min-height:48px;font-weight:300;line-height:1;text-align:center}.step output{text-align:center;font-variant-numeric:tabular-nums}
+/* 단추의 색이 곧 검정인 안. 어두운 바탕에서는 흰빛으로 뒤집고, 여는 때는 오늘의 막대만 채운다 */
+.mono .order,.mono .price,.mono .watch,.mono .visit,.mono .hero.light,.mono.look-field .hero.bare{--accent:var(--paper);--on:var(--ink)}
+.mono .bars li:not(.today):not(.shut) p{background:none;color:inherit;box-shadow:inset 0 0 0 1px currentColor}.mono .bars li:not(.today) i{color:inherit;border-color:currentColor}
+.mono .room figure:last-of-type figcaption{background:var(--paper);color:var(--ink)}.mono .split li:nth-child(2){background:color-mix(in srgb,var(--ink) 66%,#fff);color:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:760px){
+  .brow{--t:calc(1 - (1 - var(--bm))*(1 - var(--shade)))}
+  body{font-size:16px}.nav{height:64px;gap:14px;font-size:14px}.nav div{display:none}.nav .now{margin-left:auto;padding-left:0;border:0}.nav .mark{font-size:22px}
+  h1{font-size:min(calc(60px*var(--head)),var(--fit))}h2{font-size:calc(clamp(32px,9.6vw,54px)*var(--head))}
+  .faq h2{font-size:min(calc(clamp(32px,9.6vw,54px)*var(--head)),calc((100vw - 2*var(--pad))/var(--em)))}
+  .faq{grid-template-columns:minmax(0,1fr);gap:30px;padding:calc(88px*var(--space)) var(--pad)}.act{min-height:64px}.act.big{width:100%;font-size:20px;min-height:70px}.foot .info{display:grid}.giant{margin-top:52px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:var(--ink)}
+/* 막은 메뉴가 서는 위(--t)와 제목이 서는 아래(--b)를 사진에서 잰 만큼만 따로 덮고 가운데는 비워 둔다 */
+.veil.fall{--t:calc(1 - (1 - var(--wt))*(1 - var(--shade)));--b:calc(1 - (1 - var(--wb))*(1 - var(--shade)));opacity:1;background:linear-gradient(rgb(var(--v)/calc(var(--t)*1.15)) 0,rgb(var(--v)/var(--t)) 9%,rgb(var(--v)/calc(var(--b)*.2)) 25%,rgb(var(--v)/calc(var(--b)*.2)) 38%,rgb(var(--v)/calc(var(--b)*1.05)) 60%,rgb(var(--v)/calc(var(--b)*1.25)) 100%)}
+.spot{position:absolute;transform:translate(-50%,-50%);font-size:clamp(14px,1.25vw,19px);font-weight:700;letter-spacing:-.04em;line-height:1.25;white-space:nowrap}.spot.alert{padding:12px 16px 11px;background:var(--accent);color:var(--on)}
+.hero .say{position:absolute;left:var(--pad);right:var(--pad);bottom:min(48px,5.4svh);display:flex;align-items:flex-end;justify-content:space-between;gap:40px}.hero h1{font-size:calc(min(7.6vw,14.6svh)*var(--head))}
+.hero .say p{margin-top:24px;max-width:27em;font-size:20px;font-weight:700;line-height:1.55;letter-spacing:-.035em}.hero .act{flex:none}
+@media (min-width:761px){.hero:not(.band) .brow{display:none}.hero.band{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}.band .pane{position:relative;inset:auto;grid-area:1/1;min-height:0}.band .veil{display:none}.hero.band .say{position:static;grid-area:2/1;display:grid;background:var(--stage);color:var(--ink)}.mono .hero.band .say{--accent:var(--ink);--on:var(--paper)}.hero.band .say{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:min(4vw,60px);padding:min(2.7vw,39px) var(--pad) min(2.9vw,42px)}.hero.band h1{font-size:min(calc(min(5.2vw,9.2svh)*var(--head)),var(--fit))}.hero.band .say p{margin-top:14px;font-size:18px}
+.hero.sky h1{font-size:min(calc(min(7.6vw,14.6svh)*var(--head)),calc((100vw*var(--free) - var(--pad) - 1.6vw)/var(--em,8)))}.hero.sky .say{top:calc(72px + 5.4svh);align-items:stretch}.sky .say>div{align-self:flex-start}.sky .act{align-self:flex-end}.sky .veil.fall{background:linear-gradient(rgb(var(--v)/calc(var(--t)*1.15)) 0,rgb(var(--v)/var(--t)) 9%,rgb(var(--v)/var(--shade)) 22%,rgb(var(--v)/var(--shade)) 48%,rgb(var(--v)/0) 70%)}}
+.hero.bare{color:var(--paper)}.hero.bare h1{font-size:min(calc(min(9.8vw,19svh)*var(--head)),var(--fit))}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:40px}.top p{max-width:25em;font-size:19px;line-height:1.65}
+.watch{position:relative;height:100svh;min-height:660px;overflow:hidden;color:#fff;background:var(--ink)}.watch>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.watch .night{opacity:var(--at)}
+/* 처음은 어둡게, 마지막은 글이 읽히는 만큼만(--n) 남기고 걷힌다 */
+.watch .veil{--d:calc(1 - (1 - var(--n))*(1 - var(--dim)));--a:max(.14,var(--d));--b:max(.07,var(--d));--c:max(.26,var(--d) + .06);opacity:1;background:linear-gradient(rgb(4 16 28/calc(.74 + (var(--a) - .74)*var(--at))) 0,rgb(4 16 28/calc(.68 + (var(--b) - .68)*var(--at))) 34%,rgb(4 16 28/calc(.66 + (var(--b) - .66)*var(--at))) 60%,rgb(4 16 28/calc(.8 + (var(--c) - .8)*var(--at))) 100%)}
+.watch .top{position:absolute;left:var(--pad);right:var(--pad);top:calc(min(6vw,84px)*var(--space));align-items:start}
+.watch .big p{position:absolute;left:calc(var(--pad) - .06em);top:47%;opacity:0;font-family:var(--fh);font-size:min(25vw,44svh);font-weight:var(--thin);letter-spacing:-.08em;line-height:.9;transform:translateY(-34%);transition:opacity .45s}.watch .big p.on{opacity:1}.watch .big small{font-size:.36em;letter-spacing:-.05em;margin-left:.12em}.watch.words .big p{font-size:min(15vw,26svh)}
+/* 때의 글은 저마다 같은 너비 안에 서고, 길면 두 줄로 접힌다. 이웃한 글이 붙지 않는다 */
+.watch .rail{position:absolute;left:var(--pad);right:var(--pad);bottom:min(26px,3svh);padding-top:34px;border-top:1px solid currentColor}.watch .rail u{position:absolute;left:calc(var(--at)*100%);top:-24px;width:16px;height:48px;margin-left:calc(var(--at)*-16px);background:var(--accent)}
+.watch ol{display:grid}.watch li{grid-area:1/1;justify-self:start;position:relative;left:calc(var(--k)*100%);max-width:calc((100% - (var(--n) - 1)*28px)/var(--n));transform:translateX(calc(var(--k)*-100%));opacity:.72;transition:opacity .3s}.watch li b{display:block;font-size:16px;letter-spacing:-.04em;line-height:1.3}.watch li:nth-child(n+2):not(:last-child){text-align:center}.watch li:last-child{text-align:right}
+.watch li p{font-size:clamp(19px,1.9vw,29px);letter-spacing:-.055em;line-height:1.3;text-wrap:balance}.watch li.on{opacity:1}.watch li:last-child.on p{padding:3px 12px 2px;margin:2px 0 0;background:var(--accent);color:var(--on);font-weight:700}
+.watch input{position:absolute;inset:34% 0 0;width:100%;height:66%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.watch:has(input:focus-visible){outline:4px solid var(--accent);outline-offset:-4px}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);background:var(--stage)}.setup>img{width:100%;height:min(66vw,96svh);object-fit:cover}
+.setup .in{display:flex;flex-direction:column;justify-content:center;padding:min(6vw,84px) min(5vw,72px) min(6vw,84px) var(--pad)}.setup .in>p{margin-top:20px}.setup ol{margin-top:min(4vw,56px)}.setup li{display:grid;grid-template-columns:minmax(0,9.6em) minmax(0,1fr);align-items:baseline;gap:16px;padding:22px 0;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}.setup li b{font-size:clamp(20px,1.9vw,28px);letter-spacing:-.055em;line-height:1.3;white-space:nowrap}.setup li p{font-size:17px;line-height:1.5}
+.setup.plain{grid-template-columns:minmax(0,1fr)}
+.price{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);background:var(--ink);color:var(--paper)}
+.map{position:relative;display:grid;grid-template:repeat(3,1fr)/repeat(4,1fr);min-height:min(66vw,96svh);overflow:hidden}.map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.map i{position:relative;background:color-mix(in srgb,var(--ink) 84%,transparent);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--paper) 30%,transparent);transition:background .45s}.map i.on{background:transparent;box-shadow:none}.map.bare i.on{background:var(--accent);box-shadow:inset 0 0 0 .5px var(--ink)}
+.ask{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:min(6vw,84px) var(--pad) min(6vw,84px) min(5vw,72px)}.ask h2+p{margin-top:20px;max-width:23em;font-size:18px;line-height:1.65}
+.many{margin:min(3vw,42px) 0 0 -.12em;font-family:var(--fh);font-size:clamp(56px,7.4vw,118px);letter-spacing:-.07em;line-height:1}.many .step button{width:.86em}.many output{min-width:1.95em;font-weight:var(--bold)}
+.sum{margin-top:16px;font-family:var(--fh);font-size:clamp(36px,4.3vw,66px);font-weight:var(--thin);letter-spacing:-.065em;line-height:1.15;font-variant-numeric:tabular-nums}.month{font-size:19px}.ask ul{align-self:stretch;margin-top:min(2.6vw,36px)}.ask ul li{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--paper) 30%,transparent)}.ask em{font-style:normal;font-variant-numeric:tabular-nums}.ask .cheap [data-unit]{padding:1px 7px;background:var(--accent);color:var(--on)}.ask .note{margin-top:10px;font-size:15px}.ask .act{margin-top:32px}
+.look-field .foot{background:var(--stage)}
+@media (max-width:760px){
+  .veil.fall{--t:calc(1 - (1 - var(--mt))*(1 - var(--shade)));--b:calc(1 - (1 - var(--mb))*(1 - var(--shade)));background:linear-gradient(rgb(var(--v)/calc(var(--t)*1.15)) 0,rgb(var(--v)/var(--t)) 8%,rgb(var(--v)/calc(var(--b)*.2)) 20%,rgb(var(--v)/calc(var(--b)*.2)) 40%,rgb(var(--v)/calc(var(--b)*1.1)) 60%,rgb(var(--v)/calc(var(--b)*1.25)) 100%)}
+  .hero{min-height:560px}.hero .say{display:grid;gap:22px;bottom:20px}.hero.msky .say{top:84px;align-items:stretch;grid-template-rows:minmax(0,1fr) auto}.msky .say>div{align-self:start}.msky .veil.fall{background:linear-gradient(rgb(var(--v)/calc(var(--t)*1.15)) 0,rgb(var(--v)/var(--t)) 8%,rgb(var(--v)/var(--shade)) 18%,rgb(var(--v)/var(--shade)) 40%,rgb(var(--v)/0) 60%)}.hero h1,.hero.bare h1{font-size:min(calc(64px*var(--head)),var(--fit))}.hero .say p{margin-top:14px;font-size:17px}.hero .act{width:100%}.spot{font-size:14px}.spot.alert{padding:10px 12px 9px}
+  .hero:not(.mband) .brow{display:none}.hero.mband{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}.mband .pane{position:relative;inset:auto;grid-area:1/1;min-height:0}.mband .veil{display:none}.hero.mband .say{position:static;grid-area:2/1;display:grid;background:var(--stage);color:var(--ink)}.mono .hero.mband .say{--accent:var(--ink);--on:var(--paper)}.hero.mband .say{gap:18px;padding:26px var(--pad) 20px}.hero.mband h1{font-size:min(calc(46px*var(--head)),var(--fit))}.hero.mband .say p{margin-top:10px;font-size:16px}
+  .top{grid-template-columns:minmax(0,1fr);gap:14px}.top p{font-size:17px}
+  .watch{min-height:600px}.watch .top{top:calc(56px*var(--space))}.watch .big p{top:56%;font-size:46vw}.watch.words .big p{font-size:22vw}.watch .rail{bottom:24px}.watch li{left:0;max-width:none;transform:none;text-align:left!important;opacity:0}.watch li p{display:inline-block;font-size:21px}.watch input{inset:40% 0 0;height:60%}
+  .setup{grid-template-columns:minmax(0,1fr)}.setup>img{order:-1;height:92vw}.setup .in{padding:44px var(--pad) 68px}.setup ol{margin-top:30px}.setup li{grid-template-columns:minmax(0,7.2em) minmax(0,1fr);padding:18px 0;gap:12px}.setup li p{font-size:16px}
+  .price{grid-template-columns:minmax(0,1fr)}.map{min-height:78vw}.ask{padding:44px var(--pad) 72px}.ask .act{width:100%}
+}
+.made{padding:22px var(--pad);background:var(--ink);color:#fff;font-size:15px;line-height:1.6}.made a{font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body class="look-field">
+<header class="hero light" id="top" data-hero><div class="pane"><div class="land" style="--ar:1.5004;--fx:0.632;--fy:0.5"><img src="img/p1.webp" srcset="img/p1-s.webp 900w, img/p1.webp 2000w" sizes="100vw" width="2000" height="1333" alt="" style="object-position:63.2% 50%" fetchpriority="high" decoding="async"></div></div><div class="veil fall" style="--wt:0.392;--wb:0.25;--mt:0.392;--mb:0.167"></div><div class="pane"><div class="land" style="--ar:1.5004;--fx:0.632;--fy:0.5"><p class="spot alert" data-over style="left:63.2%;top:46%">5cm 아래로 내려갔습니다</p></div></div><nav class="nav" aria-label="차례"><a class="mark" href="#top">논물지기</a><div><a href="#watch">시간별 모습</a><a href="#setup">설치 방법</a><a href="#price">가격 계산</a><a href="#faq">질문과 답</a></div><p class="now" data-now hidden></p></nav><div class="say"><div><h1 data-headline style="--em:6.34"><span>논을 돌지 않아도</span> <b>물 댈 논을 압니다</b></h1><p>벼농사 20년 농부와 통신 개발자가 함께 만든 논물 높이 알림 센서입니다.</p></div><a class="act big" href="#price">도입 문의</a></div></header>
+<main>
+<section class="watch" id="watch" data-sec="watch" style="--at:1"><img class="day" src="img/p2.webp" srcset="img/p2-s.webp 900w, img/p2.webp 2000w" sizes="100vw" width="2000" height="1333" alt="" style="object-position:72% 50%" loading="lazy" decoding="async"><img class="night" src="img/p3.webp" srcset="img/p3-s.webp 900w, img/p3.webp 2000w" sizes="100vw" width="2000" height="1333" alt="" style="object-position:72% 50%" loading="lazy" decoding="async"><div class="veil" style="--n:0.000"></div>
+<div class="top"><h2><span>밤새 줄어드는 논물을</span> <b>농부 대신 지켜봅니다</b></h2><p>한 시간마다 재어 정한 높이를 벗어나면 휴대폰으로 알립니다. 새벽마다 두세 시간씩 돌지 않으셔도 됩니다.</p></div>
+<div class="big" aria-hidden="true"><p>7<small>cm</small></p><p>6<small>cm</small></p><p class="on">5<small>cm</small></p></div>
+<div class="rail"><u></u><ol style="--n:3"><li style="--k:0.000"><b>해 질 녘</b><p>맞춰 둔 물 높이 7cm</p></li><li style="--k:0.500"><b>한밤</b><p>밤사이 줄어든 6cm</p></li><li class="on" style="--k:1.000"><b>새벽</b><p>5cm 아래, 알림을 보냅니다</p></li></ol></div>
+<input type="range" min="0" max="2" step="0.01" value="2" aria-label="해 질 녘부터 새벽까지 넘겨 보기"></section>
+<section class="setup" id="setup" data-sec="setup"><div class="in"><h2><span>혼자 5분이면 꽂고</span> <b>한 해 내내 씁니다</b></h2><ol><li><b>논에 꽂기</b><p>말뚝처럼 꽂으면 건전지 하나로 한 해 농사를 버팁니다.</p></li><li><b>기준 정하기</b><p>지켜야 할 물 높이를 휴대폰에서 직접 정해 둡니다.</p></li><li><b>알림 받기</b><p>휴대폰이 잘 안 터지는 논도 벗어나면 알려 줍니다.</p></li></ol></div><img src="img/p4.webp" srcset="img/p4-s.webp 900w, img/p4.webp 2000w" sizes="(max-width:760px) 100vw, 56vw" width="2000" height="1333" alt="" style="object-position:36% 40%" loading="lazy" decoding="async"></section>
+<section class="price" id="price" data-sec="price" data-tally><div class="map" aria-hidden="true"><img src="img/p1.webp" srcset="img/p1-s.webp 900w, img/p1.webp 2000w" sizes="100vw" width="2000" height="1333" alt="" style="object-position:50% 50%" loading="lazy" decoding="async"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="ask"><h2><span>흩어진 논 수만큼만</span> <b>장만하는 도입 비용</b></h2><div class="many" data-all="3" data-min="1" data-max="12" data-pack="1"><span class="step"><button type="button" data-step="-1" aria-label="줄이기">−</button><output><span data-places>3</span>곳</output><button type="button" data-step="1" aria-label="늘리기">+</button></span></div>
+<p class="sum" data-sum aria-live="polite">507,000원</p><p class="month">매달 <b data-month>9,000원</b></p>
+<ul><li data-row data-n="3" data-price="89000" data-follow="1" data-bulk="10:79000"><span>물 높이 센서</span><em><span data-unit>89,000원</span> × <span data-count>3</span></em></li><li data-row data-n="1" data-price="240000"><span>마을 수신기</span><em><span data-unit>240,000원</span> × <span data-count>1</span></em></li><li data-row data-n="3" data-price="3000" data-follow="1" data-monthly="1"><span>월 알림 서비스</span><em><span data-unit>3,000원</span> × <span data-count>3</span></em></li></ul><p class="note">10대 이상은 센서 한 대에 79,000원</p></div></section>
+<section class="faq" id="faq" data-sec="faq"><h2 style="--em:6.34"><span>논에 꽂아 쓰실 때</span> <b>궁금해하시는 점</b></h2><dl><div><dt>언제 알려 주나요?</dt><dd>높이는 직접 정하십니다. 7cm로 맞춰 두면 5cm 아래로 내려갈 때 알려 드립니다.</dd></div><div><dt>비가 와도 되나요?</dt><dd>네, 물에 잠겨도 됩니다.</dd></div><div><dt>겨울에는 어떻게 하나요?</dt><dd>뽑아서 창고에 두었다가 이듬해 봄에 다시 꽂으시면 됩니다.</dd></div></dl></section>
+</main>
+<footer class="foot" id="contact" data-sec="foot"><div class="info"><dl><div><dt>평일</dt><dd>09:00 ~ 18:00</dd></div><div><dt>위치</dt><dd>전북 김제시</dd></div></dl></div><p class="giant" aria-hidden="true" style="--em:3.28">논물지기</p></footer>
+<p class="made">솔리오가 지은 예시 홈페이지입니다. 실제로 있는 가게가 아닙니다. <a href="/shift/solio/" target="_top">솔리오 보기</a></p>
+<script>const less=matchMedia('(prefers-reduced-motion:reduce)'),still=f=>less.addEventListener('change',()=>{if(less.matches)f()}),once=(e,part,wait,go)=>{if(!e||less.matches||!('IntersectionObserver'in window)||e.getBoundingClientRect().top<innerHeight*.5)return;let over=false;const o=new IntersectionObserver(s=>{if(s.some(x=>x.isIntersecting))end()},{threshold:part}),end=()=>{if(over)return;over=true;o.disconnect();go()};wait?.();o.observe(e);still(end)};
+{const T=[null,[540,1080,[[540,1080]]],[540,1080,[[540,1080]]],[540,1080,[[540,1080]]],[540,1080,[[540,1080]]],[540,1080,[[540,1080]]],null],O=[2026,9,0],W={"now":"지금 영업 중입니다","today":"오늘 {t}에 엽니다","next":"{d} {t}에 엽니다","soon":"{y}년 {m}에 엽니다","tomorrow":"내일","am":"오전","pm":"오후","day":"{a}요일"},d=new Date(Date.now()+324e5),w=d.getUTCDay(),n=d.getUTCHours()*60+d.getUTCMinutes(),h=n=>{const a=Math.floor(n/60)%24,m=n%60;return(a<12?W.am:W.pm)+' '+(a%12||12)+'시'+(m?' '+m+'분':'')};
+const e=document.querySelector('[data-now]'),early=O&&d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCDate()<O[0]*1e4+O[1]*100+O[2];
+let s='',day=w,at=n,live=null,next=Infinity;
+if(early)s=W.soon.replace('{y}',O[0]).replace('{m}',O[1]+'월'+(O[2]?' '+O[2]+'일':''));else{
+  for(let i=-1;i<=7;i++){
+    const k=(w+i+7)%7,t=T[k],v=n-i*1440;if(!t)continue;
+    for(const [a,z] of t[2]||[t]){
+      if(v>=a&&v<z){live=t;day=k;at=v}
+      if(a>v)next=Math.min(next,i*1440+a)
+    }
+  }
+  const off=Math.floor(next/1440);
+  if(live)s=W.now;else if(off===0)s=W.today.replace('{t}',h(next));else if(isFinite(next))s=W.next.replace('{d}',off===1?W.tomorrow:W.day.replace('{a}','일월화수목금토'[(w+off)%7])).replace('{t}',h(next))
+}
+if(e&&s){e.textContent=s;e.hidden=false}
+if(!early)for(const l of document.querySelectorAll('.bars li'))if(l.dataset.days.includes(day)){l.classList.add('today');if(live){const u=document.createElement('u');u.style.left=(at-live[0])/(live[1]-live[0])*100+'%';l.querySelector('p').append(u)}}}
+{const s=document.querySelector('.watch'),r=s.querySelector('input'),L=[...s.querySelectorAll('li')],G=[...s.querySelectorAll('.big p')],m=+r.max;let id=0;
+const run=()=>{const v=+r.value,k=Math.round(v);s.style.setProperty('--at',v/m);L.forEach((l,i)=>l.classList.toggle('on',i===k));G.forEach((g,i)=>g.classList.toggle('on',i===k))},stop=()=>{cancelAnimationFrame(id);id=0};
+r.addEventListener('input',()=>{stop();run()});r.addEventListener('pointerdown',stop);
+s.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||id)return;const q=s.getBoundingClientRect();if(e.clientY-q.top<q.height*.34)return;r.value=Math.min(m,Math.max(0,(e.clientX-q.left)/q.width*1.12-.06)*m);run()});
+still(()=>{if(id){stop();r.value=m;run()}});once(s,.6,()=>{r.value=0;run()},()=>{if(less.matches){r.value=m;return run()}const t0=performance.now(),D=1500*m,go=t=>{const x=Math.min(1,(t-t0-500)/D);if(x>0){r.value=m*(x<.5?2*x*x:1-2*(1-x)**2);run()}id=x<1?requestAnimationFrame(go):0};id=requestAnimationFrame(go)})}
+{const s=document.querySelector('.price');s.addEventListener('tally',e=>[...s.querySelectorAll('.map i')].forEach((x,i)=>x.classList.toggle('on',i<e.detail)))}
+for(const box of document.querySelectorAll('[data-tally]')){const R=[...box.querySelectorAll('[data-row]')],f=n=>Math.round(n).toLocaleString('ko-KR'),put=(q,v)=>{for(const e of box.querySelectorAll(q))e.textContent=v},all=box.querySelector('[data-all]');
+const run=()=>{let s=0,m=0;for(const r of R){const d=r.dataset,n=+(d.follow&&all?all.dataset.all:d.n),on=r.getAttribute('aria-pressed')!=='false'&&!r.classList.contains('off'),b=(d.bulk||'').split(',').map(x=>x.split(':').map(Number)).filter(x=>x[0]&&n>=x[0]).pop(),p=b?b[1]:+d.price,c=on?n*p+(+d.plus||0):0;d.monthly?m+=c:s+=c;const o=r.querySelector('[data-cost]');if(o)o.textContent=f(n*p)+'원';const q=r.querySelector('[data-count]');if(q)q.textContent=n*(+d.pack||1);const u=r.querySelector('[data-unit]');if(u)u.textContent=f(p)+'원';r.classList.toggle('cheap',!!b)}
+put('[data-sum]',f(s)+'원');put('[data-month]',f(m)+'원');for(const e of box.querySelectorAll('.month:has([data-month])'))e.hidden=!m;for(const e of box.querySelectorAll('[data-part]'))e.textContent=f(s*e.dataset.part/100)+'원';if(all)put('[data-places]',all.dataset.all*(+all.dataset.pack||1));box.dispatchEvent(new CustomEvent('tally',{detail:all?+all.dataset.all:+R[0].dataset.n}))};
+box.addEventListener('click',e=>{const s=e.target.closest('[data-step]');if(s){const h=s.closest('[data-all]')||s.closest('[data-row]'),k=h.dataset.all?'all':'n',v=Math.max(+(h.dataset.min||1),Math.min(+(h.dataset.max||99),+h.dataset[k]+ +s.dataset.step));h.dataset[k]=v;if(h.classList.contains('off')){h.classList.remove('off');h.querySelector('[data-pick]')?.setAttribute('aria-pressed','true')}return run()}
+const p=e.target.closest('[data-pick]');if(p){const r=p.closest('[data-row]'),off=r.classList.toggle('off');p.setAttribute('aria-pressed',String(!off));run()}});run()}</script>
+</body>
+</html>

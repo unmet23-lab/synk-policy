@@ -298,6 +298,7 @@ const CSS_TEXT = `
   color: rgba(255, 255, 255, .82);
 }
 #solio-practice .sp-msg-err { color: #fca5a5; font-weight: 600; }
+#solio-practice .sp-whole { white-space: nowrap; }
 
 /* 그래프 문법: 각진 가로 막대, 모서리 0, 값 직접 표기, 강조색은 남는 돈(#fed027) 또는 적자(#ef4444) 한 곳만 */
 #solio-practice .sp-visuals {
@@ -573,27 +574,51 @@ const CSS_TEXT = `
 
 const PRESETS = [
   {
-    id: 'lamp',
-    name: '조명 공방',
-    unit: '개',
-    guide: '조명 1개 기준 예시 값입니다. 숫자를 직접 적거나 막대와 단추로 바꾸면 바로 계산합니다.',
+    id: 'cafe',
+    name: '카페',
+    unit: '잔',
+    guide: '음료 1잔 기준 예시 값입니다. 숫자를 직접 적거나 막대와 단추로 바꾸면 바로 계산합니다.',
     labels: {
-      price: '개당 판매 가격',
-      qty: '월 판매 수량',
-      unitCost: '개당 재료와 포장비',
+      price: '한 잔 판매 가격',
+      qty: '월 판매 잔 수',
+      unitCost: '한 잔 재료와 포장비',
       fixedCost: '월 고정비'
     },
     defaults: {
-      price: '68000',
-      qty: '60',
-      unitCost: '24000',
-      fixedCost: '1800000'
+      price: '4000',
+      qty: '2000',
+      unitCost: '1200',
+      fixedCost: '4000000'
     },
     sliders: {
-      price: { min: 10000, max: 300000, step: 2000 },
-      qty: { min: 0, max: 200, step: 5 },
-      unitCost: { min: 0, max: 150000, step: 1000 },
-      fixedCost: { min: 0, max: 6000000, step: 100000 }
+      price: { min: 1000, max: 15000, step: 100 },
+      qty: { min: 0, max: 6000, step: 50 },
+      unitCost: { min: 0, max: 8000, step: 100 },
+      fixedCost: { min: 0, max: 15000000, step: 100000 }
+    }
+  },
+  {
+    id: 'house',
+    name: '인테리어',
+    unit: '건',
+    guide: '욕실 공사 1건 기준 예시 값입니다. 숫자를 직접 적거나 막대와 단추로 바꾸면 바로 계산합니다.',
+    labels: {
+      price: '건당 공사 금액',
+      qty: '월 공사 건수',
+      unitCost: '건당 자재와 인건비',
+      fixedCost: '월 고정비'
+    },
+    defaults: {
+      price: '4200000',
+      qty: '4',
+      unitCost: '2600000',
+      fixedCost: '3000000'
+    },
+    sliders: {
+      price: { min: 500000, max: 20000000, step: 100000 },
+      qty: { min: 0, max: 20, step: 1 },
+      unitCost: { min: 0, max: 15000000, step: 100000 },
+      fixedCost: { min: 0, max: 15000000, step: 100000 }
     }
   },
   {
@@ -618,30 +643,6 @@ const PRESETS = [
       qty: { min: 0, max: 150, step: 2 },
       unitCost: { min: 0, max: 120000, step: 1000 },
       fixedCost: { min: 0, max: 5000000, step: 100000 }
-    }
-  },
-  {
-    id: 'video',
-    name: '영상 제작 대행',
-    unit: '편',
-    guide: '영상 1편 기준 예시 값입니다. 숫자를 직접 적거나 막대와 단추로 바꾸면 바로 계산합니다.',
-    labels: {
-      price: '편당 계약 금액',
-      qty: '월 제작 편수',
-      unitCost: '편당 외주와 진행비',
-      fixedCost: '월 고정비'
-    },
-    defaults: {
-      price: '900000',
-      qty: '6',
-      unitCost: '250000',
-      fixedCost: '1500000'
-    },
-    sliders: {
-      price: { min: 100000, max: 5000000, step: 50000 },
-      qty: { min: 0, max: 30, step: 1 },
-      unitCost: { min: 0, max: 2500000, step: 50000 },
-      fixedCost: { min: 0, max: 6000000, step: 100000 }
     }
   }
 ];
@@ -729,28 +730,19 @@ function roundSharesTo100(amounts) {
   return floors;
 }
 
-function parseSteppableInteger(raw) {
+// 한 칸에 적힌 수 하나를 읽는다. 쉼표는 천 단위에 맞을 때만, 붙은 말은 그 칸의 단위일 때만 받는다.
+// 「3, 4건」처럼 수가 둘이거나 다른 말이 섞이면 읽지 않고 적으신 그대로 둔다
+function parseSteppableInteger(raw, unit) {
   if (raw === undefined || raw === null) return null;
   let s = String(raw).trim();
   if (s === '') return '';
   s = s.replace(/[\uFF10-\uFF19]/g, function (ch) {
     return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
   });
-  s = s.replace(/[\s,]/g, '');
-  s = s.replace(/(원|개|명|편)$/, '');
-  let mult = 1;
-  if (/^\d+억$/.test(s)) {
-    mult = 100000000;
-    s = s.slice(0, -1);
-  } else if (/^\d+만$/.test(s)) {
-    mult = 10000;
-    s = s.slice(0, -1);
-  } else if (/^\d+천$/.test(s)) {
-    mult = 1000;
-    s = s.slice(0, -1);
-  }
-  if (!/^\d+$/.test(s)) return null;
-  const num = Number(s) * mult;
+  const parts = /^(\d{1,3}(?:,\d{3})+|\d+)\s*(억|만|천)?\s*(\D*)$/.exec(s);
+  if (!parts || (parts[3] && parts[3] !== unit)) return null;
+  const mult = { 억: 100000000, 만: 10000, 천: 1000 }[parts[2]] || 1;
+  const num = Number(parts[1].replace(/,/g, '')) * mult;
   if (!Number.isSafeInteger(num)) return null;
   return num;
 }
@@ -1234,7 +1226,7 @@ export function initSolioPractice(sectionEl) {
     function stepBy(dir) {
       const preset = PRESETS[currentPresetIndex];
       const step = preset.sliders[key].step;
-      const parsedVal = parseSteppableInteger(inputEl.value);
+      const parsedVal = parseSteppableInteger(inputEl.value, rule.isMoney ? '원' : preset.unit);
       if (parsedVal === null) {
         renderCalculation(false);
         inputEl.focus();
@@ -1456,12 +1448,16 @@ export function initSolioPractice(sectionEl) {
   let lastRememberAt = 0;
   let lastSavedSignature = '';
 
+  function snapshot() {
+    return { i: currentPresetIndex, id: PRESETS[currentPresetIndex].id, v: readRawInputs() };
+  }
+
   function writeHistoryState() {
     if (rememberRetryTimer) {
       clearTimeout(rememberRetryTimer);
       rememberRetryTimer = null;
     }
-    const payload = { i: currentPresetIndex, v: readRawInputs() };
+    const payload = snapshot();
     const sig = JSON.stringify(payload);
     if (sig === lastSavedSignature) return;
     try {
@@ -1504,9 +1500,12 @@ export function initSolioPractice(sectionEl) {
   function recall() {
     let was = null;
     try { was = history.state && history.state.solioPractice; } catch (err) { was = null; }
-    if (!was || !PRESETS[was.i] || !was.v) return false;
-    selectPreset(was.i);
-    const preset = PRESETS[was.i];
+    if (!was || !was.v) return false;
+    // 2026-12-31에 첫째 업종을 카페로, 셋째를 인테리어로 바꿨다. 그 전 기록에는 업종 이름이 없으니 자리가 그대로인 둘째만 되살린다
+    const at = PRESETS.findIndex(function (p) { return p.id === (was.id || (was.i === 1 ? 'class' : '')); });
+    if (!PRESETS[at]) return false;
+    selectPreset(at);
+    const preset = PRESETS[at];
     for (let i = 0; i < FIELD_ORDER.length; i += 1) {
       const key = FIELD_ORDER[i];
       if (typeof was.v[key] === 'string') {
@@ -1522,7 +1521,7 @@ export function initSolioPractice(sectionEl) {
         }
       }
     }
-    lastSavedSignature = JSON.stringify({ i: currentPresetIndex, v: readRawInputs() });
+    lastSavedSignature = JSON.stringify(snapshot());
     return true;
   }
 
@@ -1672,7 +1671,11 @@ export function initSolioPractice(sectionEl) {
     marginMetricVal.textContent = outcome.marginText;
     gapMetricVal.textContent = outcome.gapText;
     shortfallMetricVal.textContent = outcome.shortfallText;
-    msgEl.textContent = outcome.message;
+    // 사파리는 금액의 쉼표 뒤에서 줄을 바꾸기도 한다. 쉼표가 든 말은 한 덩이로 묶는다
+    msgEl.textContent = '';
+    outcome.message.split(/(\S*\d,\d\S*)/).forEach(function (part, i) {
+      msgEl.appendChild(i % 2 ? el('span', { className: 'sp-whole' }, [part]) : document.createTextNode(part));
+    });
 
     if (tone === 'error') {
       msgEl.className = 'sp-msg sp-msg-err';
