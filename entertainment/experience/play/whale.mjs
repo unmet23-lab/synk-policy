@@ -1,10 +1,10 @@
-import {clock,clamp,ease} from './logic/base.mjs'
-import {Dive} from './logic/dive.mjs'
-import {startRest,tide} from './tide.mjs'
-import {Sound} from './sound.mjs'
-import {coaching} from './words.mjs'
-export {device,feedback} from './camera.mjs'
-export {showPanel} from './panel.mjs'
+import {clock,clamp,ease} from './logic/base.web.mjs'
+import {Dive} from './logic/dive.web.mjs'
+import {startRest,tide} from './tide.web.mjs'
+import {Sound} from './sound.web.mjs'
+import {coaching} from './words.web.mjs'
+export {device,feedback} from './camera.web.mjs'
+export {showPanel} from './panel.web.mjs'
 
 // Calm owns audio, the screen lock, and the seven-day journal. The dive and
 // the breathing clock run only while this room is in front of the guest.
@@ -91,7 +91,7 @@ export function voice(ac,out){
 // WebGL and the mesh load independently of the phone controls. The latter
 // stay operable even if graphics are unavailable in an embedded browser.
 export async function openSea(canvas){
-  const [{T},{Ocean}]=await Promise.all([import('./view/common.mjs'),import('./view/ocean.mjs')])
+  const [{T},{Ocean}]=await Promise.all([import('./view/common.web.mjs'),import('./view/ocean.web.mjs')])
   const ocean=new Ocean()
   let renderer=null,failed=false
   const destroy=()=>{
