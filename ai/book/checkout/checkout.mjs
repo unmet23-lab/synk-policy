@@ -93,11 +93,11 @@ try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("lan
 import {
   DEFAULT_API, MARKET, ORDER_ID, PLANS, StoreError, bookLink, cleanName, createClient, dateText, dayText, monthDay, downloadHref, dropOrder, fileSize, forgetRequest,
   keepOrder, missing, orderBody, orderLink, readLink, receiptOf, requestIdFor, savedOrders, stacked, tieRequest, timeText, tokenOf, viewOf, waits, webbookLink, won, writable,
-} from './core.mjs?v=5a9eb1bdd5';
-import { dropConfirm, heldConfirm, heldForm, keepConfirm, keepForm, openPayment, readReturn } from './pay.mjs?v=5a9eb1bdd5';
-import { W, fill } from './words.mjs?v=6bdf11714d';
+} from './core.mjs?v=9675fd65b0';
+import { dropConfirm, heldConfirm, heldForm, keepConfirm, keepForm, openPayment, readReturn } from './pay.mjs?v=9675fd65b0';
+import { W, fill } from './words.mjs?v=9675fd65b0';
 
-const V = '?v=99639d0b7d';   // 내보낼 때 files.mjs가 내용 지문으로 바꾼다
+const V = '?v=9675fd65b0';   // 내보낼 때 files.mjs가 내용 지문으로 바꾼다
 const WIDE = '(min-width:640px) and (min-aspect-ratio:1/1)';
 const asset = (name) => new URL(`assets/${name}${V}`, import.meta.url).href;
 const MAIL_SLOT = /\{문의\}/, TO_SLOT = /\{메일\}/, POLL = 15000, POLL_SLOW = 60000, SLOW_AFTER = 40, NO_ORDER = ['write', 'load', 'closed', 'lost', 'offline'];   // 주문 없이도 서는 장면
@@ -109,6 +109,148 @@ const units = (text) => [...text].reduce((n, c) => n + (/[\u1100-\u11ff\u3130-\u
 /** 펼친 쪽의 큰 제목. 이름이 길면 작아지고, 아주 길 때만 두 줄이 된다. */
 const ownSize = (text) => Math.max(6, Math.min(11.4, 84 / (units(text) * 0.95)));
 const nameSize = (text, tail) => { const n = units(text); return n > 12 ? Math.max(4.4, 82 / n) : Math.min(15.5, 82 / (n * 0.95 + tail)); };
+
+/** 계좌와 이 주문의 열쇠(링크, 개인 코드)만 다룬다. 다른 주문이나 새 복사로 옮기면 앞 요청의 대답을 버린다. */
+export function orderCopier({ dialog, anchor, h, say, size, live }) {
+  const doc = dialog.ownerDocument, nav = doc.defaultView.navigator;
+  let serial = 0, touched = false, panel, field, restore, timer, last, pending, shareGuard, writing = false, sharing = null;
+  function release() { pending?.button?.removeAttribute?.('aria-busy'); pending = null; }
+  function announce(message) { last = message; say(message); }
+  function clear() {
+    serial += 1; touched = false; release(); clearTimeout(shareGuard);
+    if (last && live?.textContent === last) live.textContent = '';
+    last = '';
+    clearTimeout(timer); restore?.(); restore = null;
+    if (panel) {
+      if (field) field.value = '';
+      panel.remove(); panel = field = null; delete dialog.dataset.manual; size();
+    }
+  }
+  function show(message, text, label) {
+    panel = h('div', { class: 'od-note' }, h('p', { text: message }));
+    dialog.dataset.manual = '';
+    if (text) {
+      field = h('input', { class: 'od-manual', type: 'text', readonly: true, autocomplete: 'off', spellcheck: 'false', 'aria-label': label });
+      field.value = text; panel.append(field);
+    }
+    // 입금 알림 오류는 해당 단추 바로 위에, 복사한 결과는 그 아래에 둔다.
+    const after = dialog.dataset.view === 'pay' ? dialog.querySelector('[data-qa="sent"]')?.parentElement : null;
+    (after || anchor).after(panel); size(); announce(message);
+    if (field) {
+      field.focus({ preventScroll: true }); field.select(); field.setSelectionRange(0, text.length);
+    }
+    const side = panel.parentElement;
+    (side && side.offsetHeight < doc.defaultView.innerHeight - 56 ? side : panel).scrollIntoView?.({ block: 'nearest' });
+  }
+  // 모달 바깥에는 초점을 둘 수 없다. 예전 방식도 이 창 안에서만 시도하고 곧바로 비운다.
+  function legacy(text) {
+    const before = doc.activeElement, box = h('textarea', { class: 'od-hide', readonly: true, tabindex: '-1' });
+    try {
+      box.value = text; dialog.append(box); box.select(); box.setSelectionRange(0, text.length);
+      return doc.execCommand('copy') === true;
+    } catch { return false; }
+    finally { box.value = ''; box.remove(); before?.focus?.({ preventScroll: true }); }
+  }
+  async function copy(text, label, { share = false, node, copied, done } = {}) {
+    const repeated = share && sharing === serial;
+    if (repeated && shareGuard != null) return;
+    if (dialog.open && pending?.text === text && text) { pending.again(); return; }
+    clear();
+    if (!dialog.open || !text) return;
+    touched = true;
+    const button = node ? node.closest?.('button') : dialog.querySelector?.('[data-qa="link"]');
+    const mine = serial, here = () => mine === serial && dialog.open;
+    const position = () => {
+      const s = doc.defaultView.getSelection?.();
+      return [doc.activeElement, s?.anchorNode, s?.anchorOffset, s?.focusNode, s?.focusOffset];
+    };
+    let chosen = position();
+    const stayed = () => here() && position().every((value, i) => value === chosen[i]);
+    const result = (ok) => {
+      // 입금 알림이 실패했다면 복사 결과와 함께 남겨 두고, 입금 알림을 다시 보낼 때 지운다.
+      if (!ok) show(node ? W.manual : W.link.manual, text, label);
+      else if (!node) show(W.link.done);
+    };
+    if (repeated) { result(false); return; }
+    if (share && nav.share) {
+      // 같은 화면의 연속 누름만 막는다. 공유 창이 답하지 않아도 새 주문을 가로막지 않는다.
+      sharing = mine;
+      pending = { button };
+      button?.setAttribute?.('aria-busy', 'true');
+      const unlock = () => { if (mine === serial) { release(); shareGuard = null; } };
+      const guard = shareGuard = setTimeout(unlock, 2000);
+      try { await nav.share({ title: W.link.title, url: text }); return; }
+      catch (error) {
+        if (error?.name === 'AbortError' || !stayed()) return;
+        if (error?.name === 'InvalidStateError') { result(false); return; }
+      } finally {
+        clearTimeout(guard); unlock();
+        if (sharing === mine) sharing = null;
+      }
+    }
+    // 브라우저에 보낸 쓰기는 취소할 수 없다. 앞선 쓰기가 멎어 있으면 새 값은 직접 고르게 한다.
+    if (writing) { result(false); return; }
+    // 띠지와 아래 단추가 같은 계좌를 가리킨다. 쓰기는 한 번, 초점은 마지막으로 누른 자리에서 본다.
+    pending = { text, button, again() { chosen = position(); } };
+    button?.setAttribute?.('aria-busy', 'true');
+    let timeout, slow = false, ok = false;
+    try {
+      const write = nav.clipboard?.writeText?.(text);
+      if (typeof write?.then === 'function') {
+        writing = true;
+        const finish = Promise.resolve(write).then((v) => v !== false).finally(() => { writing = false; });
+        ok = await Promise.race([finish, new Promise((resolve) => {
+          timeout = setTimeout(() => { slow = true; resolve(false); }, 2000);
+        })]);
+      }
+    } catch { /* 아래에서 직접 복사할 길을 연다 */ }
+    finally { clearTimeout(timeout); if (mine === serial) release(); }
+    if (!here() || (!ok && !stayed())) return;   // 기다리다 다른 칸을 누르거나 글을 골랐다면 초점을 뺏지 않는다
+    if (!ok && !slow) ok = legacy(text);
+    if (!here()) return;
+    if (!ok || !node) { result(ok); return; }
+    const was = node.textContent;
+    node.textContent = copied; announce(copied); done?.();
+    restore = () => { node.textContent = was; };
+    timer = setTimeout(() => { if (here()) clear(); }, 1800);
+  }
+  return { copy, clear, get touched() { return touched; } };
+}
+
+// 이전 주문의 답을 기다리는 동안 새 주문에서 지금 실행할 수 없는 동작만 표시한다.
+export function setOrderWait(side, view, waiting) {
+  if (view !== 'pay' && view !== 'late') return;
+  for (const name of ['sent', 'renew']) {
+    const button = side.querySelector(`[data-qa="${name}"]`);
+    if (!button) continue;
+    button.disabled = waiting;
+    if (waiting) button.setAttribute('aria-busy', 'true');
+    else button.removeAttribute('aria-busy');
+  }
+}
+
+// 입금이나 기한 연장을 다시 시도할 때 이전 단추가 같은 오류를 읽지 않게 한다.
+export function showOrderNotice(el, view, text = '', button = null) {
+  el.errorFor?.removeAttribute('aria-describedby');
+  el.errorFor = null;
+  if (text && (view === 'pay' || view === 'late')) {
+    // 움직이는 사이 입금 기한이 지나면 같은 동작의 새 단추에서 읽는다.
+    const action = button?.dataset?.qa;
+    if (action === 'sent' || action === 'renew') el.errorFor = el.side.querySelector(`[data-qa="${action}"]`);
+  }
+  el.note.textContent = text; el.note.hidden = !text;
+  el.errorFor?.setAttribute('aria-describedby', 'od-payment-error');
+}
+
+// 이미 산 책은 바로 열린다. 제목으로 초점이 옮겨지면 제목을 한 번만 읽고, 닫기나 본문에 머무르면 열림을 따로 알린다.
+export function finishOrderScene(stage, heading, view, quick, say) {
+  const doc = stage.ownerDocument, selection = doc.defaultView.getSelection?.();
+  if (!stage.contains(doc.activeElement) && !(selection?.isCollapsed === false && stage.contains(selection.anchorNode))) heading?.focus({ preventScroll: true });
+  if (view !== 'open') return;
+  // 낭독용 안내에는 주문자 이름을 옮기지 않는다. 제목으로 갔으면 본문 안내만 보탠다.
+  if (doc.activeElement !== heading) say([W.open.headPlain.join(' '), W.open.lead].join('. '));
+  else if (!quick) say(W.open.lead);
+}
 
 let mounted = null;
 export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
@@ -148,7 +290,11 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   const onSale = () => PLANS.filter((p) => !s.catalog?.plans.length || s.catalog.plans.some((x) => x.productId === p.productId)), bothWays = () => Boolean(s.catalog?.live && s.catalog?.bank);
   const move = (node, frames, options) => node.animate(frames, still.matches ? { ...options, duration: 1, delay: 0 } : options).finished.catch(() => {});
   const say = (text) => { el.live.textContent = ''; el.live.textContent = text; };
-  const note = (text = '') => { el.note.textContent = text; el.note.hidden = !text; };
+  function clearFeedback() {
+    el.copier?.clear();
+    if (el.live) el.live.textContent = '';
+  }
+  const note = (text, button) => showOrderNotice(el, s.view, text, button);
   const words = (error) => {
     if (!(error instanceof StoreError) || error.kind === 'network') return W.error.network;
     if (error.kind === 'pg') return W.error.cardStop;
@@ -162,7 +308,7 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   const pic = (kind, name) => h('picture', {}, h('source', { media: WIDE, srcset: asset(`${name}_w.webp`) }), h('img', { class: `od-at od-${kind}`, src: asset(`${name}_m.webp`), alt: '', draggable: 'false' }));
   const title = () => h('div', { class: 'od-title' }, h('i', { text: W.cover[0] }), h('b', { text: W.cover[1] }));
   function build() {
-    el = { live: h('p', { class: 'od-hide', role: 'status', 'aria-live': 'polite' }), note: h('p', { class: 'od-note', role: 'alert', hidden: true }) };
+    el = { live: h('p', { class: 'od-hide', role: 'status', 'aria-live': 'polite' }), note: h('p', { class: 'od-note', id: 'od-payment-error', role: 'alert', hidden: true }) };
     el.face = h('div', { class: 'od-face' }); el.side = h('section', { class: 'od-side' }); el.pages = h('div', { class: 'od-pages' }); el.mongle = pic('mongle', 'mongle');
     el.band = h('div', { class: 'od-at od-band' }, h('div', { class: 'od-paper' }), el.face);
     el.leaf = h('div', { class: 'od-leaf' }, h('div', { class: 'od-front' }, title()), h('div', { class: 'od-back' }));
@@ -191,6 +337,8 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
       const here = doc.activeElement, side = e.shiftKey ? 2 : 4;   // 문서에서 앞에 있나(2) 뒤에 있나(4)
       if (stops.length && !stops.some((n) => n !== here && here.compareDocumentPosition(n) & side)) { e.preventDefault(); stops[e.shiftKey ? stops.length - 1 : 0].focus(); }
     });
+    el.copier = orderCopier({ dialog, anchor: el.note, h, say, size, live: el.live });
+    dialog.addEventListener('input', () => el.copier.clear());
     doc.body.append(dialog);
     if (win.ResizeObserver) new win.ResizeObserver(size).observe(el.side);
     win.addEventListener('resize', size);
@@ -307,6 +455,11 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     const rows = savedOrders(local).filter((r) => !['refunded', 'reserved'].includes(r.view) && (r.view !== 'card' || heldConfirm(local, r.orderId))), rest = rows.filter((r) => r.view !== 'sent');
     return (rest.length < rows.length && rest.find((r) => pressed(r, s.from))) || rest.find((r) => r.view !== 'open') || rest[0] || rows[0];
   }
+  const helpLabel = (o) => (!o.helpBack && W.open.help[o.productId]) || W.open.helpPlain;
+  const bookTerms = () => {
+    const back = refundLine(s.order);
+    return [s.order.mailedTo ? h('span', {}, withTo(W.open.mailed, s.order.mailedTo)) : null, back ? h('span', {}, withMail(back)) : null].filter(Boolean);
+  };
   const sides = {
     write() {
       const radio = (name, value, now, onchange, ...kids) => { const input = h('input', { type: 'radio', name, value, onchange }); input.checked = now; return h('label', {}, input, h('span', {}, kids)); };
@@ -344,8 +497,8 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     },
     open() {
       const name = units(s.name) > 8 ? '' : s.name, href = bookLink(s.order), web = webbookLink(s.order), values = { 이름: name };   // 긴 이름은 펼친 쪽에만 크게 적는다
-      const read = href ? h('a', { class: 'od-go on', href, text: W.open.read, 'data-qa': 'read' }) : null, weekly = web ? h('a', { class: `od-go${read ? '' : ' on'}`, href: web, text: W.open.weekly, 'data-qa': 'webbook' }) : null, back = refundLine(s.order);
-      return [head(name ? W.open.head : W.open.headPlain, values), h('p', { class: 'od-lead', text: W.open.lead }), el.note, read && weekly ? h('div', { class: 'od-two' }, read, weekly) : read || weekly, h('p', { class: 'od-promise' }, s.order.mailedTo ? h('span', {}, withTo(W.open.mailed, s.order.mailedTo)) : null, back ? h('span', {}, withMail(back)) : null), smallNo(again())];
+      const read = href ? h('a', { class: 'od-go on', href, text: W.open.read, 'data-qa': 'read' }) : null, weekly = web ? h('a', { class: `od-go${read ? '' : ' on'}`, href: web, text: W.open.weekly, 'data-qa': 'webbook' }) : null;
+      return [head(name ? W.open.head : W.open.headPlain, values), h('p', { class: 'od-lead', text: W.open.lead }), el.note, read && weekly ? h('div', { class: 'od-two' }, read, weekly) : read || weekly, el.bookTerms = h('p', { class: 'od-promise' }, bookTerms()), smallNo(again())];
     },
     /** 우리가 돈을 받을 길이 없는 동안에는 크몽의 같은 책으로 잇는다. 그사이 길이 열려 주문서로 넘어가는 중이면 단추가 밖으로 데려가지 않는다. */
     closed: () => [head(W.closed.head), h('p', { class: 'od-lead', text: W.closed.lead }), el.note,
@@ -360,8 +513,8 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     const o = s.order, name = s.name, files = o.files;
     const row = (tag, props, label, value, use) => h(tag, { class: 'od-row', ...props }, h('span', {}, label, use ? h('small', { text: use }) : null), value ? h('i', { text: value }) : null);
     const file = (kind, label, use) => (files?.[kind] ? row('a', { href: downloadHref(client.base, kind, o.downloads?.[kind]), download: files[kind].fileName, rel: 'noopener', 'data-qa': kind, onclick: took }, label, fileSize(files[kind].size), use) : null);
-    const code = o.accessCode ? row('button', { type: 'button', 'data-qa': 'code', onclick: async (e) => { const i = e.currentTarget.querySelector('i'); if (await copyText(o.accessCode)) { i.textContent = W.open.copied; say(W.open.copied); setTimeout(() => { i.textContent = o.accessCode; }, 1800); } } }, W.open.code, o.accessCode, W.open.codeUse) : null;
-    const help = row('a', { href: mailto(), 'data-qa': 'help' }, (!o.helpBack && W.open.help[o.productId]) || W.open.helpPlain, '', W.mail);   // 오른쪽 아래에는 몽글이 앉아 있어 주소를 왼쪽에 둔다
+    const code = o.accessCode ? row('button', { type: 'button', 'data-qa': 'code', onclick: (e) => el.copier.copy(o.accessCode, W.open.code, { node: e.currentTarget.querySelector('i'), copied: W.open.copied }) }, W.open.code, o.accessCode, W.open.codeUse) : null;
+    const help = el.help = row('a', { href: mailto(), 'data-qa': 'help' }, helpLabel(o), '', W.mail);   // 오른쪽 아래에는 몽글이 앉아 있어 주소를 왼쪽에 둔다
     const whose = name ? fill(W.open.name, { 이름: name }) : W.open.namePlain;
     const own = h('div', { class: 'od-own', style: `--fs:${ownSize(whose).toFixed(2)}` }, h('h3', { text: whose }), h('p', { text: fill(W.open.until, { 날짜: dateText(o.updatesUntil).replaceAll(' ', '\u00a0') }) }));
     el.pages.replaceChildren(h('div', { class: 'od-at od-left' }, own.cloneNode(true)), h('div', { class: 'od-at od-right' }, own,
@@ -384,10 +537,11 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   const ready = () => { const ok = s.view !== 'write' || !missing(s); dialog.toggleAttribute('data-ok', ok); if (s.view === 'write') el.go?.classList.toggle('on', ok); };
   function paintSide() { el.side.replaceChildren(...(sides[s.view] || sides.line)(s.view).flat().filter(Boolean)); s.drawn = shape(); shown(); size(); }
   function paint(view) {
+    clearFeedback();
     s.view = view; dialog.dataset.view = view; s.edit = null; note(); if (landed === job) s.busy = false;   // 답이 와서 그린 장면의 단추는 움직임이 끝나기 전에도 눌린다
     // 보이지 않는 장면의 조각은 비운다. 남겨 두면 Tab이 앞에 본 책의 파일로 간다
     el.face.replaceChildren(...(view === 'open' ? [] : lineView(view) ? faces.line(view) : faces[view]())); el.pages.replaceChildren(); if (view === 'open') pages();
-    paintSide(); ready();
+    paintSide(); if (s.busy) setOrderWait(el.side, view, true); ready();
   }
   /** 다시 그려도 초점은 있던 자리에 둔다. */
   function holding(work) {
@@ -432,7 +586,6 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     await move(el.leaf, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(-178deg)' }], { duration: 1050, easing: ease });
     delete dialog.dataset.turning; if (gone()) return;
     await Promise.all([move(el.pages, [{ opacity: 0 }, { opacity: 1 }], { duration: 420 }), move(el.side, [{ opacity: 0 }, { opacity: 1 }], { duration: 420 })]); if (gone()) return;
-    focusHead(); say([el.side.querySelector('h2')?.textContent, W.open.lead].join('. '));
   }
   const focusHead = () => el.side.querySelector('h2')?.focus({ preventScroll: true });
   /** 주문서면 적을 칸으로 간다. 휴대폰에서는 글자판이 갑자기 올라오지 않게 제목으로 간다. */
@@ -440,10 +593,15 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
 
   /* ---------- 하는 일 ---------- */
   /** 답을 기다리는 동안에는 적는 칸과 고르는 칸을 잠근다. 그사이 고친 글이 늦게 온 답에 덮이지 않고, 주문한 구성과 화면이 고른 구성이 어긋나지 않는다. */
-  const busy = (on) => { s.busy = on; for (const n of el.stage.querySelectorAll('input')) { if (n.type === 'radio') n.disabled = on; else n.readOnly = on; } };
+  const busy = (on) => {
+    s.busy = on;
+    if (!on) setOrderWait(el.side, s.view, false);
+    for (const n of el.stage.querySelectorAll('input:not(.od-manual)')) { if (n.type === 'radio') n.disabled = on; else n.readOnly = on; }
+  };
   /** 일 하나를 시키고 답을 그린다. 그사이 창을 닫았거나 다른 주문으로 옮겼으면 그 주문의 줄만 고쳐 적고 화면은 건드리지 않는다. */
   async function act(button, work) {
     if (s.busy) return null;
+    el.copier.clear();
     const mine = (job += 1), here = turn; busy(true); note(); button?.setAttribute('aria-busy', 'true');
     try {
       const order = await work();
@@ -455,7 +613,7 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
       landed = mine;
       if (error.code === 'INVALID_EMAIL' && s.view === 'write') complain('email');
       else if (error.status === 402) await declined();
-      else { note(words(error)); if (error.code === 'ORDER_OUTDATED') loadCatalog(true); }
+      else { note(words(error), button); if (error.code === 'ORDER_OUTDATED') loadCatalog(true); }
       return null;
     } finally {
       if (job === mine) busy(false);
@@ -535,21 +693,16 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     if (!saved || s.view !== 'sent') return;
     paint('sent'); say(W.sent.saved); el.save.textContent = W.sent.saved; setTimeout(paintSave, 1800);
   }
-  async function copyText(text) {
-    try { await win.navigator.clipboard.writeText(text); return true; } catch { /* 아래 옛 방법으로 */ }
-    const box = h('textarea', { class: 'od-hide', readonly: true }); box.value = text; dialog.append(box); box.select();
-    let ok = false; try { ok = doc.execCommand('copy'); } catch { ok = false; } box.remove(); return ok;
+  function copyAccount(node) {
+    if (!s.order?.payment?.account) return;
+    return el.copier.copy(s.order.payment.account, W.pay.copy, { node, copied: W.pay.copied, done: () => {
+      hop(0.5);
+      if (el.sent && s.view === 'pay') { el.copy.classList.remove('on'); el.sent.classList.add('on'); }
+    } });
   }
-  async function copyAccount(node) {
-    if (!(await copyText(s.order.payment.account))) return;
-    const before = node === el.copy ? W.pay.copy : W.pay.copyShort; node.textContent = W.pay.copied; say(W.pay.copied); hop(0.5);
-    if (el.sent && s.view === 'pay') { el.copy.classList.remove('on'); el.sent.classList.add('on'); }
-    setTimeout(() => { node.textContent = before; }, 1800);
-  }
-  async function keepAddress() {
-    const url = orderLink(win.location.href, s.order.orderId, s.token);
-    if (touch.matches && win.navigator.share) { try { await win.navigator.share({ title: W.link.title, url }); return; } catch (error) { if (error?.name === 'AbortError') return; } }
-    if (await copyText(url)) note(W.link.done);
+  function keepAddress() {
+    if (!s.order) return;
+    return el.copier.copy(orderLink(win.location.href, s.order.orderId, s.token), W.link.copy, { share: touch.matches });
   }
   /** 주문 화면을 닫고 판매 쪽의 맛보기로 간다. 구매 단추를 다시 누르면 이 주문으로 돌아온다. */
   function peek(node) {
@@ -582,21 +735,38 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   const mark = (orderId, token = s.token) => address(tokenOf(kept, orderId) || !token ? `#order=${orderId}` : `#order=${orderId}&token=${token}`);   // 열쇠는 저장소가 모두 막힌 창에서만 주소에 둔다
   /** 빈 주문서로 간다. 받을 길이 없는 동안이면 크몽의 같은 책으로 잇는다. */
   async function blank({ quick = false } = {}) {
+    clearFeedback();
     const here = (turn += 1); s.order = null; s.token = ''; recall(); fit(); address(`#buy=${s.plan}`);
     await to(able() ? 'write' : 'closed', { quick }); if (here !== turn) return;
     if (doc.activeElement?.tagName !== 'INPUT') aim();   // 띠지가 자리 잡는 사이에 먼저 누르신 칸이 있으면 그대로 둔다
     loadCatalog(!able());
   }
   /** 주문에서 화면에 보이는 값. 내려받기 표는 물을 때마다 새로 나와서 뺀다. */
-  const seen = (o) => JSON.stringify([o.name, o.payment, o.files, o.refundBy, o.helpRefund, o.helpBack, o.mailedTo, o.accessCode, o.readUrl, o.linkedToAccount, o.updatesUntil, o.receiptType]);
+  const seen = (o) => JSON.stringify([o.orderId, o.productId, o.name, o.payment, o.files, o.accessCode, o.readUrl, o.webbookUrl, o.linkedToAccount, o.updatesUntil, o.receiptType]);
   async function apply(order, { quick = false } = {}) {
-    const here = turn, before = s.order ? seen(s.order) : '', view = viewOf(order); s.order = order; s.name = order.name || s.name;
+    const here = turn, before = s.order ? seen(s.order) : '', previous = s.order, view = viewOf(order); s.order = order; s.name = order.name || s.name;
     keepOrder(local, { orderId: order.orderId, token: s.token, productId: order.productId, view, name: s.name }); mark(order.orderId);
     if (known(order.productId)) pick(order.productId);
     if (view === 'open' || view === 'refunded') { forgetRequest(local, order.orderId); if (heldConfirm(local, order.orderId)) dropConfirm(local, order.orderId); }   // 끝난 주문이다. 같은 내용을 다시 적으면 새 주문이 된다
-    if (view !== s.view || quick) { await to(view, { quick }); if (here === turn && (quick || !el.stage.contains(doc.activeElement))) focusHead(); }
-    else if (seen(order) !== before) { if (!s.edit?.changed) holding(() => steady(() => paint(view))); }   // 이름을 고치는 중이면 다 고친 뒤에 그린다
-    else if (order.downloads) for (const kind of ['pdf', 'kit']) el.pages.querySelector(`[data-qa="${kind}"]`)?.setAttribute('href', downloadHref(client.base, kind, order.downloads[kind]));
+    if (view !== s.view) el.copier.clear();
+    if (view !== s.view || quick) {
+      await to(view, { quick });
+      // 누른 단추가 초점을 받지 않는 기기도 있다. 새 장면에서 이미 복사하거나 자리를 고른 손님은 그대로 둔다.
+      if (here === turn && view === s.view && !el.copier.touched) {
+        finishOrderScene(el.stage, el.side.querySelector('h2'), view, quick, say);
+      }
+    } else if (seen(order) !== before) { if (!s.edit?.changed) holding(() => steady(() => paint(view))); }   // 이름을 고치는 중이면 다 고친 뒤에 그린다
+    else {
+      // 메일 발송과 환불 안내가 늦게 도착해도 같은 주문에서 선택한 칸과 문의 링크의 초점을 지킨다.
+      if (view === 'open' && ['mailedTo', 'refundBy', 'helpRefund', 'helpBack'].some((key) => previous?.[key] !== order[key])) {
+        const onMail = el.bookTerms.contains(doc.activeElement);
+        el.bookTerms.replaceChildren(...bookTerms());
+        if (onMail) (el.bookTerms.querySelector('a') || el.side.querySelector('h2'))?.focus({ preventScroll: true });
+        if (previous?.helpBack !== order.helpBack) el.help.querySelector('span').replaceChildren(helpLabel(order), h('small', { text: W.mail }));
+        size();
+      }
+      if (order.downloads) for (const kind of ['pdf', 'kit']) el.pages.querySelector(`[data-qa="${kind}"]`)?.setAttribute('href', downloadHref(client.base, kind, order.downloads[kind]));
+    }
     if (here === turn) wait();
   }
   function wait() {
@@ -615,11 +785,13 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   }
   doc.addEventListener('visibilitychange', () => { if (!doc.hidden && dialog?.open && s.order && (waits(s.view) || s.view === 'open')) look(); });
   /** buying은 판매 쪽의 단추로 들어왔다는 뜻이다. 결제창을 열었다가 그만둔 카드 주문이면 적던 주문서를 보인다. */
-  async function resume(orderId, token, { quick = false, buying = false } = {}) {
+  async function resume(orderId, token, { quick = false, buying = false, reconnecting = false } = {}) {
+    el.copier.clear();
     const here = (turn += 1), row = savedOrders(local).find((r) => r.orderId === orderId), key = token || row?.token || '';
+    const focusReload = () => { if (!reconnecting || !el.stage.contains(doc.activeElement)) focusHead(); };
     s.token = key; s.name = row?.name || ''; s.order = null; s.polls = 0;
     await to(key ? 'load' : 'lost', { quick }); if (here !== turn) return;
-    focusHead(); if (!key) return;
+    focusReload(); if (!key) return;
     try {
       const order = await client.read(orderId, key);
       if (here !== turn) { remember(order); return; }
@@ -631,12 +803,12 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
       if (error.status === 403 || error.status === 404) {
         const own = tokenOf(local, orderId);   // 열쇠가 틀린 주소로 들어왔어도 이 브라우저에 맞는 열쇠가 있으면 그것으로 연다
         if (own && own !== key) { await resume(orderId, own, { quick, buying }); return; }
-        dropOrder(local, orderId); await to('lost'); if (here === turn) focusHead(); return;
+        dropOrder(local, orderId); await to('lost'); if (here === turn) focusReload(); return;
       }
-      s.failed = words(error); s.wanted = [orderId, token]; await to('offline', { quick }); if (here === turn) focusHead();
+      s.failed = words(error); s.wanted = [orderId, token]; await to('offline', { quick }); if (here === turn) focusReload();
     }
   }
-  const retry = () => resume(...s.wanted);
+  const retry = () => resume(...s.wanted, { reconnecting: true });
   win.addEventListener('online', () => { if (dialog?.open && s.view === 'offline') retry(); });
   /** 판매 쪽에도 우리가 주문을 받는지 알린다. 사는 순서와 결제, 환불을 묻는 답이 그에 맞춰 바뀐다(src/ko/page.mjs의 STORE). */
   const tellStore = () => root.dispatchEvent(new win.CustomEvent('synk-book-store', { detail: { open: able() } }));
@@ -665,6 +837,7 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     doc.documentElement.classList.add('od-lock'); size();
   }
   function hide() {
+    clearFeedback();
     turn += 1; job += 1; s.busy = false; clearTimeout(timer); doc.documentElement.classList.remove('od-lock');
     if (dialog?.open) {
       for (const a of dialog.getAnimations?.({ subtree: true }) || []) { try { a.finish(); } catch { /* 끝이 없는 움직임 */ } }
@@ -710,13 +883,14 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     win.history.replaceState(null, '', win.location.pathname + `#order=${back.orderId}`);
     s.token = tokenOf(local, back.orderId); s.name = form.name || ''; s.email = form.email || ''; s.from = form.from || ''; if (known(form.plan)) pick(form.plan); s.method = 'card'; turn += 1; show();
     if (back.stopped) { dropOrder(local, back.orderId); await blank({ quick: true }); note(W.error.cardStop); return; }
-    keepConfirm(local, back.orderId, back.body); s.order = { orderId: back.orderId, productId: s.plan }; paint('card');
+    keepConfirm(local, back.orderId, back.body); s.order = { orderId: back.orderId, productId: s.plan }; paint('card'); focusHead();
     await act(el.check, checkCard);
   }
 
   root.addEventListener('click', (e) => { const b = e.target.closest?.('[data-buy]'); if (!b || e.defaultPrevented || e.metaKey || e.ctrlKey) return; e.preventDefault(); open(b.dataset.buy); });
   win.addEventListener('popstate', follow); win.addEventListener('hashchange', follow);
   /* 결제 쪽으로 넘어갔다가 뒤로 오면 브라우저가 이 쪽을 떠날 때 모습 그대로 되살린다. 멈춘 단추를 풀고 지금 상태를 다시 본다 */
+  win.addEventListener('pagehide', clearFeedback);
   win.addEventListener('pageshow', (e) => {
     if (!e.persisted || !dialog?.open) return;
     if (s.paying) { dropOrder(local, s.paying); s.paying = ''; }

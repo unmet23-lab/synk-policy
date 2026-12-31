@@ -1,6 +1,6 @@
 // 카드와 간편결제 길. 서버가 pg_live라고 답할 때만 쓰므로 가맹이 끝나기 전에는 화면에 나오지 않는다.
 //   금액, 결제 번호, 주문 이름은 서버가 준 payment에서만 가져온다. 결제 뒤 확인만 실패하면 확인할 값을 남겨 두 번 결제하지 않게 한다.
-import { ORDER_ID, StoreError } from './core.mjs?v=5a9eb1bdd5';
+import { ORDER_ID, StoreError } from './core.mjs?v=9675fd65b0';
 
 export const TOSS_SDK = 'https://js.tosspayments.com/v2/standard', PORTONE_SDK = 'https://cdn.portone.io/v2/browser-sdk.js';
 /** 결제창에서 돌아온 주소라는 표. 옛 결제 창(book.mjs)은 이 표가 있으면 비켜선다. */

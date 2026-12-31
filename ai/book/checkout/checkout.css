@@ -41,14 +41,14 @@
 .od[data-turning] .od-side{opacity:0}
 .od-leaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
 .od-leaf>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.od-leaf .od-front{background:url(assets/cover_m.webp?v=5a9eb1bdd5) center/100% 100%}
+.od-leaf .od-front{background:url(assets/cover_m.webp?v=9675fd65b0) center/100% 100%}
 .od-back{background:linear-gradient(90deg,#d9d4cb,#efeae2 30%,#e6e1d8);transform:rotateY(180deg)}
 .od-mongle{--l:620;--t:869;--w:299;--h:358;z-index:4;pointer-events:none;transform-origin:50% 96%}
 .od .od-mongle{top:min(calc(var(--y) + var(--u)*869),calc(var(--H) - var(--panel) - 46px))}
 
 /* 띠지: 이름을 적고, 계좌가 찍히는 자리 */
 .od-band{--l:59;--t:430;--w:779;--h:475;z-index:3;color:#141414;box-shadow:0 3px 7px rgba(0,0,0,.55),0 -1px 3px rgba(0,0,0,.45)}
-.od-paper{position:absolute;inset:0;background:url(assets/band_m.webp?v=5a9eb1bdd5) center/100% 100%}
+.od-paper{position:absolute;inset:0;background:url(assets/band_m.webp?v=9675fd65b0) center/100% 100%}
 .od-face{position:absolute;inset:0;padding:0 calc(var(--c)*8)}
 .od-face>*{height:100%;display:flex;flex-direction:column;justify-content:center}
 .od-who{--fs:8.8;display:flex;align-items:flex-end;height:calc(var(--b)*43);padding-bottom:calc(var(--b)*4);font-size:max(16px,calc(var(--c)*var(--fs)));line-height:1.12;letter-spacing:-.06em;white-space:nowrap;cursor:text}
@@ -140,6 +140,7 @@
 .od .od-go.on{background:#fff;color:#0a0a0a;border-color:#fff}
 .od .od-go:active{transform:scale(.985)}
 .od .od-go[aria-busy]{opacity:.72;pointer-events:none}
+.od button:is([data-qa=account],[data-qa=link],[data-qa=code],[data-qa=copy])[aria-busy]{opacity:.62;cursor:progress;pointer-events:auto}
 .od-two{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
 .od .od-promise{font-size:14px;line-height:1.45;font-weight:500;margin-block:10px 0!important;text-align:center}
 .od-promise>span{display:block}
@@ -151,6 +152,11 @@
 .od[data-view=open] .od-promise>span{text-wrap:balance}   /* 환불 안내가 두세 줄이라 끝말 하나가 홀로 떨어지지 않게 */
 .od .od-note{font-size:15px;line-height:1.45;font-weight:700;margin-block:0 10px!important;text-wrap:balance}
 .od[data-view=write] .od-note{text-align:center}
+.od[data-view=pay] .od-two+.od-note{margin-block:8px 2px!important}
+.od input.od-manual{display:block;width:100%;min-height:44px;margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff;color:#0a0a0a;font-size:16px;user-select:text;-webkit-user-select:text}
+.od input.od-manual:focus-visible{outline-color:#fff}
+.od[data-manual] .od-stage{height:max(var(--H),calc(var(--panel) + 282px))}
+.od[data-view=open] .od-stage{height:max(var(--H),calc(var(--panel) + 354px))}
 .od-small{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 22px;margin-top:4px!important;font-size:15px}
 .od .od-small button{min-height:44px;font-weight:700}
 .od .od-small .od-fine{margin:0!important;min-height:36px;display:flex;flex-wrap:wrap;justify-content:inherit;align-items:center;gap:0 12px}
@@ -159,16 +165,17 @@
 @media (min-width:640px) and (min-aspect-ratio:1/1){
   .od{--gut:clamp(20px,4.4vw,64px);--col:min(500px,46vw);--u:min(max(calc(100vw/1585),calc(var(--H)/992)),calc(var(--H)/800));
     --x:max(calc(100vw - var(--u)*1585),calc(var(--col) - var(--u)*709));--y:calc((var(--H) - var(--u)*992)*.42);--c:calc(var(--u)*5.41);--b:calc(var(--u)*3.62);--p:calc(var(--u)*4.78);--shift:max(0px,calc(min(452px,43vw) - var(--x) - var(--u)*480))}
-  .od-stage{height:max(var(--H),calc(var(--panel) + 116px))}   /* 글이 길면 제목이 위의 로고에 닿지 않을 만큼 무대만 길어지고, 책은 그대로다 */
+  .od-stage,.od[data-view=open] .od-stage{height:max(var(--H),calc(var(--panel) + 116px))}   /* 글이 길면 제목이 위의 로고에 닿지 않을 만큼 무대만 길어지고, 책은 그대로다 */
+  .od[data-manual] .od-stage{height:max(var(--H),calc(var(--panel) + 168px))}
   .od-room,.od-open{--w:1585;--h:992;-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%);mask-image:linear-gradient(90deg,#0000,#000 12%)}
   .od[data-view=open] .od-scene{transform:translateX(var(--shift))}
   .od-shut,.od-cover{--l:711;--t:114;--w:528;--h:702}
   .od-title{height:calc(var(--u)*262);padding-left:calc(var(--u)*56)}
   .od .od-title i{font-size:calc(var(--u)*22)}
   .od .od-title b{font-size:calc(var(--u)*80)}
-  .od-leaf .od-front{background-image:url(assets/cover_w.webp?v=5a9eb1bdd5)}
+  .od-leaf .od-front{background-image:url(assets/cover_w.webp?v=9675fd65b0)}
   .od-band{--l:709;--t:378;--w:541;--h:362}
-  .od-paper{background-image:url(assets/band_w.webp?v=5a9eb1bdd5)}
+  .od-paper{background-image:url(assets/band_w.webp?v=9675fd65b0)}
   .od-mongle{--l:1223;--t:536;--w:322;--h:456}
   .od .od-mongle{top:calc(var(--y) + var(--u)*536)}
   .od .od-left{display:flex;flex-direction:column;justify-content:center;--l:505;--t:123;--w:478;--h:686;padding:0 calc(var(--p)*9) calc(var(--p)*8)}
@@ -218,7 +225,7 @@
   .od[data-view=open] .od-side{width:calc(var(--x) + var(--shift) + var(--u)*711 - var(--gut) - 24px)}
 }
 @media (min-width:640px) and (min-aspect-ratio:1/1) and (max-height:560px){
-  .od-stage{height:max(var(--H),calc(var(--panel) + 108px))}
+  .od-stage,.od[data-view=open] .od-stage{height:max(var(--H),calc(var(--panel) + 108px))}
   .od-side{top:84px;transform:none}
   .od-top{position:fixed;background:linear-gradient(#050505 36%,#0000)}
   .od h3{font-size:calc(var(--p)*min(8.6,var(--fs,8.6)))}
