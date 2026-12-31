@@ -39,6 +39,10 @@
       early = setTimeout(() => { if (live()) ready(list[(at + 1) % list.length]); }, stay - 3000);
     };
     const pick = (i) => { show(i, true); next(9000); };
+    // 이름과 설명이 차지한 높이를 적어 두면 휴대폰의 장면이 그만큼 올라간다. 언어와 글자 크기에 따라 달라진다
+    const caps = list.map((a) => a.querySelector('.cap'));
+    const room = new ResizeObserver(() => { const tall = caps.map((c) => c.offsetHeight); list.forEach((a, i) => a.style.setProperty('--cap', `${tall[i]}px`)); box.style.setProperty('--caps', `${Math.max(...tall)}px`); });
+    caps.forEach((c) => room.observe(c));
 
     list.forEach((a, i) => {
       const c = a.querySelector('.c');

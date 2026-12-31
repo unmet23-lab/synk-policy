@@ -40,40 +40,77 @@ const pet = (t) => {
 };
 
 /* ── 세계마다의 몸짓. t는 영상의 시각(초), tall은 세로 영상 ── */
-// 눈길: 보드 끝이 화면에서 움직인 자리를 0.2초마다 잰 값
+// 영상은 놀이의 몇 대목을 이어 붙인 것이다. [가로, 세로]마다 [영상의 시각, 그때 놀이의 시각]을 적는다. 항구에서 괴물인 대목은 놀이의 시각에 100을 더했다
+const CUT = {
+  stage: Array(2).fill([[0, 40.67], [1.23, 42.53], [5.57, 37.33]]),
+  climb: [[[0, 18.63], [.57, 2], [2.77, 7.2], [6.2, 15.4]], [[0, 18.5], [.63, 2], [2.83, 7.2], [6.27, 15.4]]],
+  harbor: [[[0, 8], [2.77, 105.9], [4.37, 5.13]], [[0, 8.03], [1.23, 105.9], [2.83, 3.63]]],
+};
+const when = (id, t, tall) => CUT[id][+tall].reduce((g, [a, b], i) => (!i || t > a - 1e-6 ? b + t - a : g), 0); // 나머지 셈의 끝자리 오차로 앞 장면에 머물지 않게 한다
+// 눈길: 영상 속 보드가 기운 만큼을 0.2초마다 적은 값. 점프대에서 뛰어올라 내릴 때까지는 1.73초다
 const LEAN = [
-  [.71, .26, .06, .01, 0, 0, 0, 0, 0, -.07, -.61, -.91, -1, -.51, -.12, -.12, -.06, -.05, -.01, -.05, -.02, .26, .57, .2, .04, .01, 0, 0, 0, 0, 0, .03, .07, .57, .78],
-  [.8, .27, .06, .01, 0, 0, 0, 0, 0, -.12, -.74, -.94, -.99, -.5, -.14, -.14, -.08, -.05, -.02, -.06, -.02, .36, .65, .21, .05, .01, 0, 0, 0, 0, 0, 0, .12, .7, .9],
+  [0, 0, .22, .7, .59, .12, .01, 0, 0, -.28, 0, 0, 0, 0, 0, 0, -.39, -.54, -.2, -.03, 0, 0, 0, .4, .71, .87, .94, .97, .82, .33, .11, .02, 0, 0, 0, 0],
+  [0, 0, .39, .71, .42, .07, .01, 0, 0, -.39, 0, 0, 0, 0, 0, 0, -.48, -.51, -.11, -.01, 0, 0, .11, .52, .77, .9, .96, .98, .63, .23, .07, .01, 0, 0, 0, 0],
 ];
-const HIT = [.87, 2.67, 4.67, 6.57], AIM = [[-.5, -1], [0, -.45], [.87, -.5], [1.9, .55], [2.8, .55], [4, 0], [5, 0], [5.8, -.9], [6.8, -.9], [7.8, 0], [9, 0]];
+// 협동: 팔을 들어 던지고 내리기, 몽글이 있는 자리. 팔 위의 자리는 어깨가 0, 팔꿈치가 1, 손이 2
+const toss = (g, at) => ease((g - at) / .4) * ease((at + .95 - g) / .4);
+const palm = (J, s, u) => { const k = u < 1 ? 0 : 1, i = (1 + s + k * 2) * 2; return [mix(J[i], J[i + 4], u - k), mix(J[i + 1], J[i + 5], u - k) + 6]; };
+const fly = (A, B, up, u) => { const v = clamp(u, 0, 1); return [mix(A[0], B[0], ease(v)), mix(A[1], B[1], v) + up * 4 * v * (1 - v)]; };
+const rise = (r) => front({ la: .2, ra: mix(.2, .74, r), lean: r * .1, lt: .09 }), TOP = palm(rise(toss(7.8, 7.48)), 1, 1.9); // 두 번째로 던질 때 손을 떠나는 자리
+const mongle = (J, g) => {
+  if (g > 15) return [J[0], J[1] + 14 + (g < 15.7 ? 32 * (1 - ((g - 15) / .7) ** 2) : g > 16.6 ? 11 * Math.abs(Math.sin((g - 16.6) / .53 * Math.PI)) : 0)];
+  if (g < 2.5) return fly(palm(J, 0, .2), palm(J, 1, .2), 54, (g - 1.95) / .55);
+  if (g < 3.28) return palm(J, 1, mix(.2, 1.9, ease((g - 2.5) / .62)));
+  if (g < 5) return fly(palm(J, 1, 1.9), [98, 190], 22, (g - 3.28) / .8);
+  if (g < 7.8) return palm(J, 1, 1.9); // 들어 올리는 손에 얹혀 오르다가
+  if (g < 9.28) return fly(TOP, palm(J, 0, 1.6), 60, (g - 7.8) / 1.48); // 머리 위로 건너간다
+  return g < 10.08 ? palm(J, 0, mix(1.6, 1.9, ease((g - 9.83) / .2))) : fly(palm(J, 0, 1.9), [-98, 190], 22, (g - 10.08) / .8);
+};
 const act = {
   seoul: (t) => walk(t * TAU * .75),
   calm: pet,
-  snow: (t, tall) => { const k = along(LEAN[+tall], .2, t); return ride(roll(front({ lean: k * .5, squat: .5, la: .34 + .1 * k, ra: .34 - .1 * k, lf: .42 + .1 * k, rf: .42 - .1 * k, lt: .2, ls: .1 }), k * 15)); },
+  snow: (t, tall) => {
+    const k = along(LEAN[+tall], .2, t), u = (t - [4.37, 4.3][+tall]) / 1.73, up = Math.max(0, 4 * u * (1 - u)), low = ease((u + .3) / .16) * ease((.04 - u) / .06) + ease((u - .97) / .04) * ease((1.16 - u) / .14);
+    const a = .34 + .12 * up, f = .42 + .14 * up;
+    return ride(roll(front({ lean: k * .5, squat: .5 + .45 * low, la: a + .1 * k, ra: a - .1 * k, lf: f + .1 * k, rf: f - .1 * k, lt: .2, ls: .1 }), k * 15), 26 * up);
+  },
   // 고래가 다가와 눈을 맞출 때까지 두 팔을 벌리고 있다가, 물고기가 모이는 동안 내리고 기다린다
   ocean: (t) => { const k = ease((5 - t) / .8) + ease((t - 6.6) / 1), b = .012 * Math.sin(t * 1.8); return front({ la: mix(.08, .53 + b, k), lf: mix(.09, .56 + b, k), squat: .04 }); },
-  stage: (t) => {
-    const f = (t + .033) * TAU, a = Math.sin(f), b = Math.cos(f * .5), q = Math.sin(f * 2 + .54), e = .31 * Math.sin(f * .5 - 1);
-    return front({ lean: .46 * a, squat: .13 + .13 * q, la: .5 + .46 * b, ra: .5 - .46 * b, lf: .65 + e, rf: .65 - e, lt: .17 + .17 * a, rt: .17 - .17 * a, ls: .12 + .14 * b, rs: .12 - .14 * b, nod: .18 * a, hop: .08 * (1 - q) });
+  // 비토를 따라 두 팔을 들고 박자마다 뛰다가, 팔을 옆으로 펴고 몸을 크게 흔든다
+  stage: (t, tall) => {
+    const b = (when('stage', t, tall) - 42.05) * 2, h = (.5 + .5 * Math.cos(b * TAU)) ** 2.2, k = .62 * Math.sin(b * Math.PI / 2);
+    return b < 0 ? front({ squat: .08 + .62 * h, la: .92 - .06 * h, lf: 1.05 - .05 * h, lt: .14 + .06 * h, ls: .1, hop: .1 * (1 - h) })
+      : front({ lean: k, squat: .2, la: .54, ra: .54, lf: .68 + .2 * k, rf: .68 - .2 * k, lt: .2 + Math.max(0, .31 * k), rt: .2 + Math.max(0, -.31 * k), ls: .16 });
   },
-  climb: (t, tall) => { const T = (t + (tall ? 5.19 : 5.25)) * 1.46, l = mix(.3, .74, .47 + .45 * Math.cos(T)), r = mix(.3, .74, .55 + .44 * Math.sin(T)); return front({ la: l, ra: r, lean: (r - l) * .12, lt: .09 }); },
-  harbor: (t) => {
-    let up = 0, down = 0;
-    for (const h of HIT) { up = Math.max(up, ease((t - h + .62) / .42) * ease((h + .06 - t) / .12)); down = Math.max(down, ease((t - h + .04) / .1) * ease((h + .75 - t) / .5)); }
-    let i = 0; while (i < AIM.length - 2 && AIM[i + 1][0] <= t) i++;
-    const x = mix(AIM[i][1], AIM[i + 1][1], ease((t - AIM[i][0]) / (AIM[i + 1][0] - AIM[i][0]))), a = mix(mix(.3, .9, up), .16, down), f = mix(mix(.52, 1.02, up), -.02, down);
-    return front({ lean: x * .8, squat: .1 + .75 * down, la: a, lf: f, lt: .13 + .1 * down, ls: .08 });
+  // 거인은 고개를 숙여 다리가 되고, 한 팔을 들어 몽글을 던지고, 끝에는 두 팔을 함께 든다. 몸 뒤에 몽글의 자리를 붙여 보낸다
+  climb: (t, tall) => {
+    const g = when('climb', t, tall), both = ease((g - 15.72) / .4), l = Math.max(both, toss(g, 9.98)), r = Math.max(both, toss(g, 3.18), toss(g, 7.48));
+    const J = front({ la: mix(.2, .74, l), ra: mix(.2, .74, r), lean: (r - l) * .1, lt: .09, squat: .55 * ease((2.55 - g) / .2) });
+    return [...J, ...mongle(J, g)];
+  },
+  harbor: (t, tall) => {
+    const g = when('harbor', t, tall), a = g - 100, on = (at, d = .3) => ease((g - at) / d);
+    if (a > 0) { // 괴물: 노리는 쪽으로 기울며 두 팔을 들었다가 내려친다
+      const up = on(106.1, .45) * ease((6.76 - a) / .12), down = on(106.64, .1) * ease((7.4 - a) / .5);
+      return front({ lean: .8 * Math.sin(a * 1.7), squat: .1 + .75 * down, la: mix(mix(.3, .9, up), .16, down), lf: mix(mix(.52, 1.02, up), -.02, down), lt: .13 + .1 * down, ls: .08 });
+    }
+    // 뗏목: 친구가 있는 쪽으로 몸을 기울이고, 파도가 오면 뛰어넘는다
+    const u = (g - 7.48) / .76, up = Math.max(0, 4 * u * (1 - u)), low = on(7.2, .22) * ease((7.54 - g) / .08) + on(8.2, .06) * ease((8.55 - g) / .28);
+    const sway = Math.sin(g * 2.6) * .09; // 물결에 출렁인다
+    return front({ lean: -.55 * on(6.5) + 1.05 * on(7.86) - .8 * on(10.5) + sway, squat: .2 + .05 * Math.sin(g * 3.4) + .5 * low, la: .3 + .25 * up + sway * .4, ra: .3 + .25 * up - sway * .4, lf: .42 + .3 * up + sway * .4, rf: .42 + .3 * up - sway * .4, lt: .16, ls: .09, hop: .2 * up });
   },
   river: (t) => { const T = t + 6.05, s = Math.max(0, Math.sin(T * 2.86)); return ride(front({ lean: .2 * Math.sin(T * 1.17), squat: 1.05 * (1 - s), la: .26 + .34 * s, lf: .5 + .2 * s, lt: .24 - .13 * s, ls: .08 }), 10 * s); },
 };
-const LONG = { seoul: [8, 8], calm: [7.5, 6.833], snow: [6.9, 6.9], ocean: [12.4, 12.4], stage: [6, 6], climb: [8.3, 8.3], harbor: [8.767, 8.767], river: [7.133, 7.133] };
+const LONG = { seoul: [8, 8], calm: [7.5, 6.833], snow: [7.2, 7.2], ocean: [12.4, 12.4], stage: [8.9, 8.9], climb: [9.433, 9.367], harbor: [7.233, 7.233], river: [7.133, 7.133] };
 export const pose = (id, time, tall = false) => {
   const D = LONG[id][+tall], t = (time % D + D) % D, J = act[id](t, tall), over = (t - D + .5) / .5; // 영상이 처음으로 이어지는 동안 몸짓도 처음 자세로 이어진다
   return over > 0 && id !== 'seoul' && id !== 'calm' ? J.map((v, i) => mix(v, act[id](t - D, tall)[i], ease(over))) : J;
 };
 // 줄에 서서 기다릴 때의 자세
-const WAIT = { seoul: () => walk(1.45), calm: () => pet(.3), snow: () => ride(roll(front({ lean: -.3, squat: .5, la: .17, ra: .3, lf: .24, rf: .4, lt: .17, ls: .07 }), -10)), ocean: () => front({ la: .22, lf: .28 }), stage: () => pose('stage', 1.2), climb: () => front({ la: .2, ra: .8, lt: .09 }), harbor: () => front({ squat: .1, la: .9, lf: 1.02, lt: .13, ls: .08 }), river: () => ride(front({ squat: 1.05, la: .17, lf: .6, lt: .21, ls: .08 })) };
-export const still = (id) => WAIT[id]();
+const WAIT = { seoul: () => walk(1.45), calm: () => pet(.3), snow: () => ride(roll(front({ lean: -.3, squat: .5, la: .17, ra: .3, lf: .24, rf: .4, lt: .17, ls: .07 }), -10)), ocean: () => front({ la: .22, lf: .28 }), stage: () => front({ lean: .3, squat: .16, la: .14, ra: .9, lf: .3, rf: 1, lt: .2, rt: .15, ls: .14 }), climb: () => { const J = front({ la: .2, ra: .74, lt: .09 }); return [...J, ...palm(J, 1, 1.9)]; }, harbor: () => front({ squat: .1, la: .9, lf: 1.02, lt: .13, ls: .08 }), river: () => ride(front({ squat: 1.05, la: .17, lf: .6, lt: .21, ls: .08 })) };
+// 세계마다의 칸에서는 뒤에 걸린 표지처럼 기다린다. 거인은 두 팔을 들고 몽글이 머리 위에 앉아 있고, 춤추는 사람은 비토를 따라 두 팔을 든다
+const CARD = { climb: () => { const J = front({ la: .74, lt: .09 }); return [...J, J[0], J[1] + 14]; }, stage: () => act.stage(0, false) };
+export const still = (id, card = false) => (card && CARD[id] || WAIT[id])();
 
 /* ── 그리기 ── */
 const n1 = (v) => Math.round(v * 10) / 10, line = (J, list) => list.map((i, k) => `${k ? 'L' : 'M'}${n1(J[i * 2])} ${n1(-J[i * 2 + 1])}`).join('');
@@ -81,16 +118,19 @@ const n1 = (v) => Math.round(v * 10) / 10, line = (J, list) => list.map((i, k) =
 export const draw = (J) => ({ body: `${line(J, [1, 2, 8, 7])}Z`, legs: line(J, [7, 9, 11]) + line(J, [8, 10, 12]), arms: line(J, [1, 3, 5]) + line(J, [2, 4, 6]), head: [n1(J[0]), n1(-J[1])] });
 const BOARD = 'M-54 0Q-48 7-38 7H38Q48 7 54 0';
 const CAT = 'M51-3C61-3 62-14 58-21L59-34 49-27Q45-29 41-27L32-34 33-22C25-32 3-30-3-15-7-5-4-3 3-3Z';
-// 몸에 딸린 것: 보드, 자는 고양이, 팔 위를 건너는 작은 사람
-export const extra = (id, J, time = 0, tall = false) => {
+// 거인의 팔을 건너는 몽글. 발밑 가운데가 0이고, 까만 구슬 눈 두 개는 뒤가 비쳐 보이게 뚫는다
+const MONGLE = 'M-11 0V-14.5A11 12 0 0 1 11-14.5V0q-3.67 4-7.33 0q-3.67 4-7.34 0q-3.67 4-7.33 0ZM-5.7-14.5a1.8 1.9 0 1 0 3.6 0a1.8 1.9 0 1 0-3.6 0ZM2.1-14.5a1.8 1.9 0 1 0 3.6 0a1.8 1.9 0 1 0-3.6 0Z';
+// 몸에 딸린 것: 보드, 자는 고양이, 몽글
+export const extra = (id, J) => {
   if (id === 'snow' || id === 'river') { const x = (J[22] + J[24]) / 2, y = (J[23] + J[25]) / 2 - 7.3, a = Math.atan2(J[25] - J[23], J[24] - J[22]) * -180 / Math.PI; return { board: `translate(${n1(x)} ${n1(-y)}) rotate(${n1(a)})` }; }
-  if (id === 'climb') { const T = (time + (tall ? 5.19 : 5.25)) * 1.46, up = Math.max(0, Math.sin(T - .43)) ** 4 * 24; return { small: `translate(${n1(mix(J[8], J[12], .86))} ${n1(-mix(J[9], J[13], .86) - 6 - up)}) scale(.3)` }; }
+  if (id === 'climb') return { small: `translate(${n1(J[26])} ${n1(-J[27])})` };
   return {};
 };
-export const markup = (id, J = still(id)) => {
-  const d = draw(J), x = extra(id, J), man = (m, sw = '') => `<path class="b" d="${m.body}"/><path class="l" d="${m.legs}"/><path class="a" d="${m.arms}"/><circle r="14.5" cx="${m.head[0]}" cy="${m.head[1]}"/>${sw}`;
-  const more = id === 'snow' || id === 'river' ? `<path class="o" d="${BOARD}" transform="${x.board}"/>` : id === 'calm' ? `<path class="f" d="${CAT}"/>` : id === 'climb' ? `<g class="s" transform="${x.small}">${man(draw(front({ la: .3, lf: .5, lt: .1 })))}</g>` : '';
-  return `<svg class="man" data-act="${id}" viewBox="-110 -205 220 213" aria-hidden="true" focusable="false">${man(d)}${more}</svg>`;
+// card는 세계마다의 칸에 혼자 선 사람. 협동은 몽글이 머리 위로 날 자리까지 담느라 조금 물러나 그린다
+export const markup = (id, card = false) => {
+  const J = still(id, card), d = draw(J), x = extra(id, J), man = (m, sw = '') => `<path class="b" d="${m.body}"/><path class="l" d="${m.legs}"/><path class="a" d="${m.arms}"/><circle r="14.5" cx="${m.head[0]}" cy="${m.head[1]}"/>${sw}`;
+  const more = id === 'snow' || id === 'river' ? `<path class="o" d="${BOARD}" transform="${x.board}"/>` : id === 'calm' ? `<path class="f" d="${CAT}"/>` : id === 'climb' ? `<g class="s" transform="${x.small}"><path class="p" d="${MONGLE}"/></g>` : '';
+  return `<svg class="man" data-act="${id}" viewBox="${card && id === 'climb' ? '-132 -246 264 256' : '-110 -205 220 213'}" aria-hidden="true" focusable="false">${man(d)}${more}</svg>`;
 };
 
 /* ── 손끝으로 하는 두 세계: 모서리 칸에서 손이 동네를 골라 길을 잇고, 자는 고양이를 쓰다듬는다 ── */
@@ -136,9 +176,9 @@ const start = () => {
   const wake = (m) => { awake.add(m); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const limbs = (g) => { const [b, l, a, c] = [':scope>.b', ':scope>.l', ':scope>.a', ':scope>circle'].map((s) => g.querySelector(s)); return (J) => { const d = draw(J); b.setAttribute('d', d.body); l.setAttribute('d', d.legs); a.setAttribute('d', d.arms); c.setAttribute('cx', d.head[0]); c.setAttribute('cy', d.head[1]); }; };
   const near = (J, to, k) => { let far = 0; for (let i = 0; i < J.length; i++) { const d = to[i] - J[i]; J[i] += d * k; far = Math.max(far, Math.abs(d)); } return far; };
-  const person = (svg, film) => {
+  const person = (svg, film, card) => {
     const id = svg.dataset.act, put = limbs(svg), board = svg.querySelector('.o'), small = svg.querySelector('.s');
-    const me = { live: false, clock: 0, J: still(id), step(dt) {
+    const rest = [still(id, card), still(id, true)], me = { live: false, clock: 0, J: [...rest[0]], step(dt) { // 멈춰 두면 줄에서는 기다리고, 창 안에서는 표지처럼 선다
       const on = me.live && !stopped(); let t = 0, tall = false;
       if (on) {
         me.clock += dt;
@@ -146,9 +186,9 @@ const start = () => {
         t = rolling ? film.currentTime : me.clock; tall = rolling && /-m-/.test(film.currentSrc);
         if (rolling) me.clock = t;
       }
-      const far = near(me.J, on ? pose(id, t, tall) : still(id), 1 - Math.exp(-dt * (on ? 20 : 11)));
+      const far = near(me.J, on ? pose(id, t, tall) : rest[+me.live], 1 - Math.exp(-dt * (on ? 20 : 11)));
       put(me.J);
-      const x = extra(id, me.J, t, tall);
+      const x = extra(id, me.J);
       if (board) board.setAttribute('transform', x.board);
       if (small) small.setAttribute('transform', x.small);
       return on || far > .15;
@@ -224,7 +264,7 @@ const start = () => {
   }
 
   /* 세계 하나가 한 화면. 다 덮인 세계는 영상을 멈춘다 */
-  const full = all('.full').map((el) => { const m = el.querySelector('.man'); return { el, on: false, man: m.dataset.touch ? toucher(m) : person(m, el.querySelector('video')) }; });
+  const full = all('.full').map((el) => { const m = el.querySelector('.man'); return { el, on: false, man: m.dataset.touch ? toucher(m) : person(m, el.querySelector('video'), true) }; });
   crew.push(...full.map((f) => f.man));
   let queued = false;
   const look = () => {

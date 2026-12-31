@@ -7,6 +7,7 @@
 .man .a{stroke-width:11.5}
 .man .o{stroke-width:6}
 .man .f{fill:currentColor;stroke-width:5}
+.man .p{fill:currentColor;fill-rule:evenodd;stroke:none}
 .man circle{fill:currentColor}
 .touch .r{stroke-width:7}
 .touch .l{stroke-width:17}
@@ -65,8 +66,7 @@
 /* 세계 하나가 한 화면. 다음 세계가 앞 세계를 덮으며 올라온다 */
 .full{--fs:min(6vw,11*var(--sv));--you:min(20vw,36*var(--sv),320px);position:sticky;top:calc(var(--nav) - 1px);height:calc(max(100*var(--sv),600px) - var(--nav) + 1px);overflow:hidden;background:#0a0a0a;color:#fff}
 .full .m{position:absolute;inset:0}
-.full.gone .m{display:none}
-#snow+.full .m{bottom:-22%} /* 보드에 적힌 글자가 큰 글 뒤에 비치지 않게 화면 아래로 내린다 */
+.full.gone .m>*{display:none}
 .full::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(6,9,15,.55),transparent 22%),linear-gradient(to top,rgba(6,9,15,.86),rgba(6,9,15,.6) 30%,transparent 66%)}
 .full .hd{position:relative;z-index:2}
 .full .txt{position:absolute;z-index:2;left:var(--pad);right:calc(var(--you) + 36px);bottom:38px}
@@ -140,16 +140,24 @@ main+.end{grid-template-rows:1fr;min-height:max(52vh,400px);min-height:max(52svh
   .one:focus-visible::after{inset:auto;left:calc(var(--i)*12.5%);bottom:0;width:12.5%;height:100%}
   .stand .pause{right:8px;bottom:auto;top:calc(100% - var(--bar) + 6px)}
   .full{--fs:min(9.3vw,6.6*var(--sv)); /* 두 줄이 접히지 않는 가장 큰 크기 */
-    --you:132px;height:calc(max(100*var(--sv),540px) - var(--nav) + 1px)}
-  .full .txt{right:var(--pad);bottom:calc(var(--you) + 18px)}
+    --you:clamp(108px,30*var(--sv) - 102px,132px);display:flex;flex-direction:column;height:auto;min-height:calc(max(100*var(--sv),540px) - var(--nav) + 1px)}
+  /* 장면, 글, 띠가 위에서부터 차례로 쌓인다. 장면은 친구들의 얼굴(--f)이 글 위로, 머리(--a)가 이름 아래로 오도록 올라가고 자리가 남으면 발끝(--b)까지 보인다. 글씨를 크게 쓰셔서 자리가 모자라면 칸이 길어진다 */
+  .full .m{--h:max(189.75vw,100*var(--sv) - 160px);--y:min(0px,100% - var(--f)*var(--h),max(100% - var(--b)*var(--h),44px - var(--a)*var(--h)));flex:1 0 min(62vw,38*var(--sv));position:relative;inset:auto}
+  .full .m :is(img,video){top:var(--y);bottom:auto;height:var(--h)}
+  .full .hd{position:absolute;left:0;right:0;top:0}
+  .full .txt{position:relative;inset:auto;margin:0 var(--pad) 18px}
+  /* 읽히게 하는 그늘은 글이 지고 다닌다. 장면 속 친구들은 어두워지지 않는다 */
+  .full .txt::before{content:'';position:absolute;z-index:-1;inset:-80px calc(-1*var(--pad)) -19px;background:linear-gradient(transparent,rgba(6,9,15,.72) 92px,#0a0a0a 250px)}
+  .full::before{background:linear-gradient(rgba(6,9,15,.55),transparent 20%)}
   .full .fact{margin-top:10px}
-  .full::before{background:linear-gradient(rgba(6,9,15,.55),transparent 20%),linear-gradient(to top,rgba(6,9,15,.9),rgba(6,9,15,.72) 44%,transparent 76%)}
+  .big .full{position:relative;top:0}.big .full .m{flex-basis:62vw}
   /* 모서리 칸은 아래에 한 줄로 눕는다: 왼쪽은 글, 오른쪽은 나 */
-  .you{flex-direction:row;align-items:flex-end;left:0;width:auto;height:var(--you);padding:0 10px 14px var(--pad);font-size:16px}
-  .you>b{position:absolute;left:var(--pad);top:20px;font-size:15px}
-  .you .man{flex:0 0 auto;order:2;width:118px;height:112px;margin:0 0 0 auto}
-  .you .go{font-size:22px;letter-spacing:-.04em;justify-content:flex-start;gap:12px;min-height:44px}
-  .you .now{min-height:44px;font-size:22px;font-weight:800;letter-spacing:-.04em}
+  .you{position:relative;display:grid;grid-template:auto 1fr/minmax(0,1fr) auto;gap:4px 10px;width:auto;height:auto;min-height:var(--you);padding:20px 10px 14px var(--pad);font-size:16px}
+  .you>b{font-size:15px}
+  .you .man{grid-area:1/2/3/3;align-self:end;width:auto;height:calc(var(--you) - 20px);aspect-ratio:220/213;margin:-14px 0 0}
+  .you :is(.go,.now){align-self:end;min-height:44px;font-size:calc(22px*min(1,1.5/var(--tz,1)));letter-spacing:-.04em}
+  .you .go{justify-content:flex-start;gap:12px}
+  .you .now{font-weight:800}
   .why>.big2{--fs:min(9.3vw,86px);padding:4px var(--pad) 34px}
   .two{grid-template-columns:1fr}
   .two>div{--fs:min(8.6vw,66px);height:max(62*var(--sv),420px)}
