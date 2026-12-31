@@ -201,7 +201,7 @@ export class Harbor extends Waterfront{
     const mobile=aspect<1,raid=home||g.stage==='raid'||g.stage==='empty'||g.stage==='switch'
     const hero=home&&!mobile?3.42:0
     const aim=home?Math.sin(t*.91)*4.73:g.aim
-    const hit=raid?g.tape.at(-1):g.impacts.at(-1)
+    const recent=raid?g.tape:g.impacts,hit=recent[recent.length-1]
     if(hit&&hit!==this.last){
       this.last=hit;this.punch=1;this.tx=hit.x
       this.u.uImpact.value.set(hit.x,3.6,0)
@@ -213,8 +213,8 @@ export class Harbor extends Waterfront{
     }
     if(raid&&g.tape.length===0){this.last=null;this.waveAt=undefined}
     const surf=raid?this.waveAt===undefined?-1:(t-this.waveAt)*1.52:
-      !g.hull?-1:g.impacts.at(-1)?.kind==='wave'&&g.age-g.impacts.at(-1).time<.37?
-        1+(g.age-g.impacts.at(-1).time)/WARN:
+      !g.hull?-1:hit?.kind==='wave'&&g.age-hit.time<.37?
+        1+(g.age-hit.time)/WARN:
         g.incoming?.kind==='wave'?1-g.countdown/WARN:-1
     this.wave(home?-1:surf,t)
     const idle=home?.16+.11*Math.sin(t*.73):0

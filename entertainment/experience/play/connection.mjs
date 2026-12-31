@@ -10,7 +10,13 @@ export class Connection {
   socket=null
   last=0
   opened=false
-  get tracking(){return !!this.source&&['ready','lost','center'].includes(this.state)}
+  duo=false
+  work(id){
+    if(this.source&&this.duo!==(id==='climb'))this.stop()
+    this.duo=id==='climb'
+  }
+  get tracking(){return !!this.source&&['ready','lost','center','choose'].includes(this.state)}
+  get prompt(){return this.state==='choose'?feedback.choose:''}
   constructor(input,changed){
     this.input=input;this.changed=changed
     this.local=device(data=>{if(this.source==='local')this.receive(data)})
@@ -26,6 +32,7 @@ export class Connection {
     this.last=performance.now()
     if(data.state==='ready')this.input.receive(data)
     if(this.state===data.state)return
+    if(data.state!=='ready')this.input.disconnect()
     this.state=data.state
     el('camera').dataset.on=String(this.state==='ready')
     if(this.opened)this.update()
@@ -43,7 +50,7 @@ export class Connection {
     this.stop();this.source='remote'
     const seq=this.pending;this.state='waiting';this.update()
     try{
-      const r=await fetch('/pair',{method:'POST'})
+      const r=await fetch(this.duo?'/pair?climb':'/pair',{method:'POST'})
       if(!r.ok)throw Error()
       const {qr}=await r.json()
       if(this.pending!==seq)return
@@ -61,7 +68,7 @@ export class Connection {
     this.stop();this.source='local';this.state='starting'
     this.preview=document.createElement('div')
     this.preview.className='preview';this.update()
-    this.local.start(this.preview)
+    this.local.start(this.preview,false,this.duo)
   }
   open(back,manual,cancel){
     this.opened=true;this.back=back;this.manual=manual;this.cancel=cancel;this.update()
@@ -79,13 +86,15 @@ export class Connection {
     if(!this.opened)return
     const ready=this.state==='ready',local=this.source==='local'
     const info={
+      ready:this.duo?feedback.chosen:feedback.ready,
       qr:cameraText.scan,
       waiting:cameraText.waiting,
       unavailable:cameraText.unavailable,
       disconnected:cameraText.disconnected,
       starting:cameraText.starting
     }
-    const status=this.source?(info[this.state]||feedback[this.state]):cameraText.permission
+    const permission=this.duo?cameraText.together:cameraText.permission
+    const status=this.source?(info[this.state]||feedback[this.state]):permission
     const opts=[]
     if(this.tracking)opts.push([ready?cameraText.ready:cameraText.arm,()=>this.finish(true)])
     if(!local||['blocked','idle'].includes(this.state))opts.push([cameraText.here,()=>this.pc()])

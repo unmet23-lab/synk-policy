@@ -4,10 +4,42 @@ import {resetEstimate,updateStance} from './stance.mjs'
 
 const joints=[11,12,23,24,25,26,27,28]
 
+// A diagonal reach can look short from the side. Check the whole arm,
+// not just the distance between wrists. Missing wrists keep the existing
+// cropped-frame estimate and never qualify for this correction.
+function reachShape(p,order,ok,aspect,torso,spread){
+  if(!ok(13)||!ok(14)||!ok(15)||!ok(16))return spread
+  let low=true,high=true,curved=true,wide=true,width=0
+  for(let i=0;i<2;i++){
+    const arm=order[i],dir=i?-1:1
+    const s=p[11+arm],e=p[13+arm],w=p[15+arm]
+    const x=(e.x-s.x)*aspect*dir/torso,y=(s.y-e.y)/torso
+    const u=(w.x-e.x)*aspect*dir/torso,v=(e.y-w.y)/torso
+    const out=x+u,up=y+v
+    const straight=(x*u+y*v)/Math.max(.001,Math.hypot(x,y)*Math.hypot(u,v))
+    width+=out
+    // Both hands reaching well below shoulder level, away from the hips.
+    low&&=x>.16&&u>.13&&out>.4&&out>-.59*up&&up<.18&&straight>.78
+    // An oblique view can shorten one arm. Both elbows and wrists must
+    // still extend outwards, unlike a vertical hand beside the head.
+    high&&=x>.1&&u>-.03&&out>.18&&up>.23&&straight>.55&&(up<.78||out>.32*up)
+    curved&&=up>.42&&v>.23&&straight<.71
+    // Two bent arms still form an invitation if both hands continue
+    // clearly outwards beyond their elbows, away from the head.
+    wide&&=u>.28&&out>.72
+  }
+  if(curved&&!wide)return 0
+  // This correction can invite the whale. The harbor still needs the
+  // full original span to trigger a wave when the arms are low.
+  if(low&&width>.94)return Math.max(spread,.69)
+  if(high&&width>.94)return Math.max(spread,clamp(width*.75))
+  return spread
+}
+
 // Normalized joint angles. Source images and skeletal landmarks stay on the camera device.
 export const neutral=state=>({state})
 export function packet(input){
-  if(['lost','idle','center','blocked'].includes(input?.state))return neutral(input.state)
+  if(['lost','idle','center','blocked','choose'].includes(input?.state))return neutral(input.state)
   if(input?.state!=='ready'||!Array.isArray(input.figure)||input.figure.length!==12)return null
   if(input.figure.some(x=>!Number.isFinite(x)||Math.abs(x)>1.25)||typeof input.jump!=='boolean')return null
   if(!Number.isFinite(input.open)||input.open<0||input.open>1)return null
@@ -21,20 +53,22 @@ export class Motion {
   reset(){
     this.prev=-1;this.since=-1;this.base=null;this.good=0;this.armed=false;this.low=null
     this.figure=pose();this.count=0;this.absent=false;this.hiddenKnee=0;this.open=0;this.bow=0;this.lastDown=-2000
+    this.lastReach=-Infinity
   }
   lost(){
     resetEstimate(this.base)
+    this.lastReach=-Infinity
     this.armed=false;this.low=null;this.since=-1;this.count=0;this.absent=true;this.hiddenKnee=0
     return neutral('lost')
   }
-  read(p,t,aspect=1){
+  read(p,t,aspect=1,front,crop=1,resuming=false){
     const ok=(i,min=.42)=>p?.[i]?.visibility>=min && p[i].x>.006 && p[i].x<.994 && p[i].y>.005 && p[i].y<.995
     const tracked=i=>ok(i)||(p?.[i]?.visibility>.75&&Number.isFinite(p[i].x)&&Number.isFinite(p[i].y)&&p[i].x>-.32&&p[i].x<1.32&&p[i].y>-.24&&p[i].y<1.08)
     const mid=(i,axis)=>(p[i][axis]+p[i+1][axis])*.5
     if(t-this.good>650){
       // A rendering stall is not a new stance. Forget a pending jump, but
       // do not teach a crouch as upright unless tracking was actually lost.
-      if(!this.base||this.absent||t-this.good>=1700)this.reset()
+      if(!this.base||this.absent&&!resuming||t-this.good>=1700)this.reset()
       else{this.armed=false;this.low=null;this.lastDown=-2000;resetEstimate(this.base)}
     }
     // A bent knee can partly hide one ankle. Require a planted, visible
@@ -62,9 +96,10 @@ export class Motion {
     const ankle=mid(27,'y'),torso=mid(23,'y')-mid(11,'y'),legs=ankle-mid(23,'y')
     const short=this.base
       ? torso<Math.max(.035,.37*this.base.torso)||legs<(this.figure[1]>.5 ? .02 : .045)
-      : torso<.07||legs<.085||legs+torso<(joints.every(i=>ok(i,.8)) ? .20 : .28)
+      : torso<.07*crop||legs<.085*crop||legs+torso<crop*(joints.every(i=>ok(i,.8)) ? .20 : .28)
     if(short)return this.lost()
-    const dt=clamp((t-this.prev)/1000,.003,.09);this.prev=this.good=t;this.absent=false
+    const interval=t-this.prev
+    const dt=clamp(interval/1000,.003,.09);this.prev=this.good=t;this.absent=false
     const neck=tracked(0)?(mid(11,'y')-p[0].y)/torso:null
     const bend=(mid(23,'x')-mid(11,'x'))*aspect/torso
     const span=i=>Math.hypot((p[i].x-p[i+1].x)*aspect,p[i].y-p[i+1].y)
@@ -105,7 +140,7 @@ export class Motion {
     const bentBy=Math.max(clamp((1-legs/standing-.06)/.06),clamp((this.figure[1]-.1)*5))
     const side=Math.sign(lean)*clamp((Math.abs(lean)-.035)/.35)
     const target=pose(side+(lateral-side)*bentBy,.12,.12,squat)
-    const order=p[11].x>p[12].x?[0,1]:[1,0]
+    const order=(front??(axis>0))?[0,1]:[1,0]
     const tips=[]
     const rotation=clamp(Math.atan(lean)/Math.PI,-.14,.14)
     let raised=1
@@ -129,8 +164,8 @@ export class Motion {
         // continues beyond the elbow, unlike a wrist copied across the body.
         const opposite=j=>(p[j].x-mid(11,'x'))*aspect*dir
         const otherHand=16-arm
-        if(ok(otherHand)&&opposite(elbow)>0&&opposite(hand)-opposite(elbow)<.2*torso&&
-           opposite(hand)>.1*torso&&opposite(otherHand)>.1*torso&&
+        if(ok(otherHand)&&opposite(elbow)>-.12*torso&&opposite(hand)-opposite(elbow)<.27*torso&&
+           opposite(hand)>.07*torso&&opposite(otherHand)>.1*torso&&
            p[hand].y<mid(11,'y')&&p[otherHand].y<mid(11,'y'))upper=Math.min(.5,upper)
       }
       target[2+i]=clamp(upper,-.38,1.18)
@@ -145,6 +180,14 @@ export class Motion {
       if(ok(hand)&&tracked(elbow)){
         let fore=angle(elbow,hand)
         if(fore<-.75||fore<-.6&&target[2+i]>.36)fore+=2
+        // With overlapping shoulders a folded forearm can point upwards
+        // while the wrist is still below the shoulder. Do not lift both hands.
+        if(front!=null&&Math.abs(axis)<.24*torso&&p[elbow].y>p[shoulder].y&&
+           p[hand].y>p[shoulder].y-.04*torso)fore=Math.min(fore,upper)
+        // A raised fist can fold back toward the face. In Climb the
+        // platform still rises when both elbow and hand clear the shoulder.
+        if(front!=null&&fore<0&&upper>.58&&p[elbow].y<p[shoulder].y-.12*torso&&
+           p[hand].y<p[shoulder].y-.12*torso)fore=upper
         target[4+i]=clamp(fore,-.6,1.22)
       }
       target[6+i]=clamp(angle(23+arm,25+arm),-.6,.78)
@@ -163,10 +206,17 @@ export class Motion {
     // raised hand alone cannot substitute for two outstretched arms.
     const left=(tips[0]-p[11+order[0]].x)*aspect/torso
     const right=(p[11+order[1]].x-tips[1])*aspect/torso
-    const spread=raised*clamp(Math.min((left+right-.32)/1.32,Math.min(left,right)/.64))
+    const spread=reachShape(p,order,ok,aspect,torso,raised*clamp(Math.min((left+right-.32)/1.32,Math.min(left,right)/.64)))
     this.base.neck??=neck
     this.bow=approach(this.bow,neck===null?0:clamp((this.base.neck-neck-.048)/.19),16,dt)
-    this.open=approach(this.open,spread,13,dt)
+    // A foreshortened wrist can jitter for a few frames in dim light.
+    // Allow two observations on slower cameras, only while both arms
+    // still point outwards. A lost body clears the hold immediately.
+    const bridge=clamp(2.1*interval,200,510)
+    if(spread>.67)this.lastReach=t
+    if(!(t-this.lastReach<bridge&&raised>.8&&spread>.16&&spread<this.open)){
+      this.open=approach(this.open,spread,13,dt)
+    }
     const down=this.figure[1]
     if(down>.49&&(!this.base.retreat||this.armed)){
       this.low??=t

@@ -45,7 +45,7 @@ export class Talk {
   harbor(g){
     const {line}=g,call=line.startsWith('call')
     // Let the arm hit the water before anybody calls.
-    if(this.news(line))this.due=g.t+(call?Math.max(0,.24-g.age+(g.impacts.at(-1)?.time??0)):0)
+    if(this.news(line))this.due=g.t+(call?Math.max(0,.24-g.age+(g.impacts[g.impacts.length-1]?.time??0)):0)
     else if(!line)this.due=0
     if(this.due&&g.t>=this.due){
       this.due=0

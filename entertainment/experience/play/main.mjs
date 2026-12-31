@@ -150,6 +150,7 @@ async function choose(next,{store=true}={}){
   clear();changePhase('home')
   index=(next+catalog.length)%catalog.length
   const item=works[index];id=item.id
+  camera.work(id)
   const calm=web&&id==='ocean'
   if(calm&&camera.source)camera.stop()
   el('camera').hidden=calm
@@ -364,6 +365,7 @@ function lostSignal(){
   ],{tag:works[index].name})
 }
 function signalText(){
+  if(camera.prompt)return [ui.lost,camera.prompt,ui.realign]
   return camera.tracking?[ui.lost,ui.lostInfo,ui.realign]:[ui.disconnected,ui.reconnectInfo,ui.reconnect]
 }
 function cameraChanged(state){

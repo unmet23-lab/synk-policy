@@ -62,7 +62,7 @@ export class Duet {
     this.time+=dt*(key!=='finale'&&since>=-.03&&since<.91?.56:1.08)
     while(this.cursor+1<frames.length&&frames[this.cursor+1].t<=this.time)this.cursor++
     this.frame=frames[this.cursor]
-    if(this.time>frames.at(-1).t+1/rate)return this.start()
+    if(this.time>frames[frames.length-1].t+1/rate)return this.start()
     return true
   }
 }

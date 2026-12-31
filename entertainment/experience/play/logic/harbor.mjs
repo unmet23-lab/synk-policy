@@ -47,7 +47,8 @@ export class Harbor extends Act {
   get replayAim(){
     const pos=Math.max(0,(this.age-WARN)*24),i=Math.floor(pos)
     if(!this.path.length)return 0
-    return mix(this.path[i]??this.path.at(-1),this.path[i+1]??this.path.at(-1),pos-i)
+    const last=this.path[this.path.length-1]
+    return mix(this.path[i]??last,this.path[i+1]??last,pos-i)
   }
   get incoming(){return this.tape[this.impacts.length]}
   get countdown(){return this.incoming?this.incoming.time-this.age:Infinity}
@@ -152,7 +153,7 @@ export class Harbor extends Act {
       }
       this.cue('break',h)
     }
-    if(this.hull&&!this.incoming&&this.age>this.tape.at(-1).time+(this.aboard.length?2.1:1.16))this.complete()
+    if(this.hull&&!this.incoming&&this.age>this.tape[this.tape.length-1].time+(this.aboard.length?2.1:1.16))this.complete()
   }
   board(who){
     this.saved++;this.aboard.push(who)

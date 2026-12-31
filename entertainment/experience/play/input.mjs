@@ -103,12 +103,12 @@ export class Input {
     this.held.clear();this.taps.clear();this.pads.clear();this.touches.clear()
     this.wake=0;this.swipe=null;this.pointer=false;this.mode=id;this.hands.clear()
     this.jump=false;this.spread=false;this.waveInBend=false;this.recentOpen=0;this.prevX=.5
-    this.palms=[.21,.21];this.armMemory=[0,0];this.lowElbows=0;this.lean=0;this.rise=0
+    this.palms=[.21,.21];this.armMemory=[0,0];this.lowElbows=0;this.nearElbows=0;this.lean=0;this.rise=0
     document.querySelectorAll('#pads .pressed').forEach(b=>b.classList.remove('pressed'))
   }
   disconnect(){
     this.camera=null;this.jump=false;this.spread=false;this.waveInBend=false;this.recentOpen=0
-    this.armMemory=[0,0];this.lowElbows=0
+    this.armMemory=[0,0];this.lowElbows=0;this.nearElbows=0
   }
   receive(frame){
     if(frame.state!=='ready')return
@@ -168,11 +168,15 @@ export class Input {
           // With the wrist already beside the face the platform can be at
           // its limit. Detect the elbow itself crossing shoulder height.
           const arm=1<<i
-          if(forearm<.62)this.lowElbows&=~arm
-          else if(upper<.42)this.lowElbows|=arm
-          else if(upper>.55&&(this.lowElbows&arm)){
-            c.elbow=(c.elbow||0)|arm
-            this.lowElbows&=~arm
+          if(forearm<.62){
+            this.lowElbows&=~arm;this.nearElbows&=~arm
+          }else if(upper<.42)this.lowElbows|=arm
+          else if(upper<.48)this.nearElbows|=arm
+          else if(upper>.55&&(this.lowElbows&arm)||upper>.62&&(this.nearElbows&arm)){
+            // A bent arm can start just below the shoulder. In that case
+            // insist on a higher finish and a lead over the other elbow.
+            if((this.lowElbows&arm)||upper>body[3-i]+.10)c.elbow=(c.elbow||0)|arm
+            this.lowElbows&=~arm;this.nearElbows&=~arm
           }
           // Track an arm held high without repeatedly launching the rider.
           // A lowered hand primes one short lift window on the next rise.
@@ -212,6 +216,10 @@ export class Input {
         c.instant=game.stage==='raid'&&c.strike
       }
     }else if(this.mode==='river'){
+      if(body){
+        c.bend=body[1]
+        c.kneeJump=this.jump&&!jump
+      }
       if(this.pointer&&!cam&&!dir)c.aim=clamp((this.x-.5)*2.3,-1,1)
     }
     this.jump=false;t.clear();this.wake*=Math.exp(-dt*3.65)

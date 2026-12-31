@@ -24,7 +24,7 @@ export class Crew {
     // on screen it is exactly as far to the side as the boat has to go.
     const side=(x,z)=>x*(camera.position.z-z)/(camera.position.z-BOAT)
     if(this.now&&this.turn<g.impacts.length){
-      const {who,x}=this.now,saved=g.aboard.at(-1)===who
+      const {who,x}=this.now,saved=g.aboard[g.aboard.length-1]===who
       this.left={who:saved?null:who,flip:who==='bito',x,age:0}
       if(saved){
         const seat=this.count++%seats.length
@@ -95,7 +95,7 @@ export class Crew {
       const crown=y+mix(size,scale,u)*1.18
       if(u===1)top=Math.max(top,crown)
       // The newest one is talking already on the way over.
-      if(r===this.riders.at(-1))this.guest={who:r.who,x,z,y:crown}
+      if(r===this.riders[this.riders.length-1])this.guest={who:r.who,x,z,y:crown}
     })
     // The words go over everybody's head, whoever says them.
     if(this.guest)this.guest.y=Math.max(this.guest.y,top)

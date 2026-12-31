@@ -6,6 +6,9 @@ export const vessels=[215,362,515,712,853,1055,1220].map((z,i)=>({z,i}))
 export const ferry=(i,t)=>6.8*Math.sin(t*.46+i*1.95)
 export const section=z=>z<440?0:z<970?1:2
 export const metronome=.21,late=.113
+// The shared knee pulse fires before the player is quite upright. A finished
+// camera stroke can earn a normal bounce. Perfect timing is always unassisted.
+const extension=.17,finishBy=.205
 export class River extends Act {
   stage='run'
   y=3.9
@@ -23,6 +26,11 @@ export class River extends Act {
   bestChain=0
   energy=5
   stamp=-5
+  knee=false
+  extended=false
+  deepest=0
+  rising=-1
+  deadline=late
   lastJump=false
   boost=0
   air=0
@@ -32,13 +40,22 @@ export class River extends Act {
   finishHeight=0
   spin=false
   get ready(){return this.vy<=0&&(this.contact!==null||this.toWater<metronome)}
+  get tooEarly(){
+    // The knee signal arrives before the legs finish straightening.
+    // Keep the beat visible while this same landing can still succeed.
+    if(this.stamp<0)return false
+    const finishing=this.knee&&(this.extended||this.t-this.stamp<=extension)
+    const lead=(this.contact??this.t)+this.toWater-this.stamp
+    return lead>metronome+(finishing?extension:0)
+  }
   get toWater(){return (this.vy+Math.sqrt(this.vy**2+2*GRAVITY*this.y))/GRAVITY}
   bounce(){
     const diff=(this.contact??this.t)-this.stamp
     const perfect=diff>=-.075&&diff<.115
-    const valid=diff>=-late&&diff<metronome
+    const valid=diff>=-(this.knee?this.deadline:late)&&diff<metronome+(this.extended?extension:0)
     const rank=perfect?2:valid?1:0
     this.contact=null
+    this.deepest=0;this.rising=-1;this.knee=this.extended=false;this.deadline=late
     this.jumps++;this.stamp=-5;this.hit=rank;this.splash=1
     if(rank){
       this.chain++;this.bestChain=Math.max(this.bestChain,this.chain)
@@ -66,8 +83,24 @@ export class River extends Act {
     this.advance(dt)
     // One attempt per descent. A late grace window helps a real reaction,
     // while a flurry of taps cannot overwrite an earlier miss.
-    if(c.jump&&!this.lastJump&&this.vy<=0&&this.stamp<0)this.stamp=this.t
+    if(c.jump&&!this.lastJump&&this.vy<=0&&this.stamp<0){
+      this.stamp=this.t
+      this.knee=!!c.kneeJump
+    }
     this.lastJump=!!c.jump
+    if(this.vy<=0&&Number.isFinite(c.bend)){
+      // A slow camera can deliver the first frame of the rise just after
+      // contact. Only a crouch already seen on the descent can qualify.
+      if(this.contact===null)this.deepest=Math.max(this.deepest,c.bend)
+      if(this.deepest>.49&&this.deepest-c.bend>.12){
+        this.rising=this.t
+        if(this.contact!==null&&this.t-this.contact<=late&&this.stamp<0)this.deadline=finishBy
+        this.deepest=c.bend
+      }
+      if(this.knee&&this.t-this.stamp<=extension&&c.bend<.08)this.extended=true
+    }else{
+      this.deepest=0;this.rising=-1
+    }
     this.boost=Math.max(0,this.boost-dt)
     this.splash=Math.max(0,this.splash-dt*2.55)
     this.shake=Math.max(0,this.shake-dt*2.25)
@@ -95,9 +128,13 @@ export class River extends Act {
       this.enter(this.bestChain>=3?'flight':'win')
     }else if(this.y<=0){
       this.y=this.vy=0
-      this.contact??=this.t
+      if(this.contact===null){
+        this.contact=this.t
+        // Wait for a knee that was already straightening on approach.
+        if(this.t-this.rising<.18&&this.stamp<0)this.deadline=finishBy
+      }
       // Briefly skim the water so a press seen just after contact can still land.
-      if(this.stamp>=this.contact-metronome||this.t-this.contact>=late)this.bounce()
+      if(this.stamp>=this.contact-metronome-(this.extended?extension:0)||this.t-this.contact>=this.deadline)this.bounce()
     }
   }
 }
