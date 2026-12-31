@@ -152,7 +152,8 @@ export class Breath {
       }
     }
     Object.assign(this, { rising, by, u: ago, from: this.amount, gone: 0, stood: this.swing.p, guided: this.step === 'lead' });
-    this.len = this.step === 'lead' ? this.plan[rising ? 'inn' : 'out'] : clamp((rising ? this.list.at(-1)?.inn : this.list.at(-1)?.out || this.inn * 1.2) || GUESS, 1.2, 8);      // 읽는 동안에는 앞의 숨만큼 가리라 어림한다
+    const prev = this.list[this.list.length - 1];
+    this.len = this.step === 'lead' ? this.plan[rising ? 'inn' : 'out'] : clamp((rising ? prev?.inn : prev?.out || this.inn * 1.2) || GUESS, 1.2, 8);      // 읽는 동안에는 앞의 숨만큼 가리라 어림한다
     return { rising, sec: Math.max(0.6, this.len - ago), by };
   }
 

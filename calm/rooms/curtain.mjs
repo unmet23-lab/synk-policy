@@ -79,7 +79,7 @@ function make(host) {
       host.buzz(12);
       if (S.step === 'pick') host.learn();
       if (S.step !== 'learn') return;
-      const last = holds.at(-1);
+      const last = holds[holds.length - 1];
       if (last && !last.out) last.out = finger.at - last.off; // 그림이 아니라 손이 움직인 때로 재야 느린 기기에서도 맞는다
       holds.push({ on: finger.at });
       S.going = S.t;
@@ -89,11 +89,11 @@ function make(host) {
     up() {
       host.buzz([8, 60, 8]);
       if (S.step !== 'learn') return;
-      const last = holds.at(-1);
+      const last = holds[holds.length - 1];
       S.going = S.t;
       if (last && finger.at - last.on < 0.5) {
         holds.pop();
-        if (holds.length) holds.at(-1).out = 0;
+        if (holds.length) holds[holds.length - 1].out = 0;
         host.say('꾹 누르고 들이쉬어 보세요', '천이 다 부풀면 손을 떼고 내쉽니다');
         return;
       }

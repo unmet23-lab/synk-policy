@@ -232,7 +232,7 @@ function open(place, tools) {
       b.dataset.d = e.d;
       b.setAttribute('aria-label', about(e).join(' '));
       Object.assign(b.style, { left: `${(e.x + shape.hx) * short - 22}px`, top: `${(shape.hy - e.y) * short - 22}px` });
-      b.addEventListener('focus', () => { e.near = b.matches(':focus-visible'); if (e.near && s.day > 0 && s.pick !== e.d) s.day = 1e-6; }); // 다른 돌로 옮겨 가면 앞의 날은 접는다
+      b.addEventListener('focus', () => { e.near = (() => { try { return b.matches(':focus-visible'); } catch { return b.matches(':focus'); } })(); if (e.near && s.day > 0 && s.pick !== e.d) s.day = 1e-6; }); // 다른 돌로 옮겨 가면 앞의 날은 접는다
       b.addEventListener('blur', () => { e.near = false; });
       b.addEventListener('click', () => tell(e));
       return b;
@@ -571,7 +571,7 @@ function open(place, tools) {
     });
     for (const name of ['contextmenu', 'dragstart', 'selectstart']) listen(basin, name, (e) => e.preventDefault()); // touchstart는 막지 않는다. 막으면 아이폰에서 화면 왼쪽 끝을 밀어 뒤로 갈 수 없다. 밀림과 확대는 touch-action이 막는다
     press(again, () => { if (held || performance.now() - offered < 600) return; begin(); wake(); if (!touched) guide(0); });
-    listen(window, 'keyup', (e) => { if (down.delete(e.key) && hand?.kind === 'key') hand.point = KEYS[[...down].at(-1)] ?? null; }); // 둘을 누르다 하나만 떼면 남은 쪽으로 기운다
+    listen(window, 'keyup', (e) => { if (down.delete(e.key) && hand?.kind === 'key') { const keys = [...down]; hand.point = KEYS[keys[keys.length - 1]] ?? null; } }); // 둘을 누르다 하나만 떼면 남은 쪽으로 기운다
     listen(window, 'blur', () => { if (down.size && hand?.kind === 'key') hand.point = null; down.clear(); }); // 누른 채 다른 창으로 가면 뗀 것을 듣지 못한다
     listen(window, 'storage', sync);
     let waiting = 0;

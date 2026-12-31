@@ -62,7 +62,7 @@ function start() {
   // 뒤로 가기 저장(bfcache)으로 되살아나면 다시 받아 처음부터 시작한다. 새로 받는 동안 앞 이야기가 보이지 않게 떠날 때 먼저 걷는다.
   addEventListener('pagehide', e => {
     if (!e.persisted) return;
-    if (ep.open) ep.close();
+    closeEp();
     body.replaceChildren();
     story?.remove();
   });
@@ -81,6 +81,51 @@ function start() {
 
   /* ── 1화 ── 전체 화면 판 안에서 연다. 닫으면 이야기로 돌아간다 */
   const ep = $('#ep'), body = $('#ep-body');
+  const isEpOpen = () => Boolean(ep.open || ep.hasAttribute('open'));
+  const syncEpBackdrop = open => {
+    if (story) {
+      story.inert = open;
+      if (open) { story.setAttribute('tabindex', '-1'); story.setAttribute('aria-hidden', 'true'); }
+      else { story.removeAttribute('tabindex'); story.removeAttribute('aria-hidden'); }
+    }
+    const failBox = $('#fail');
+    if (failBox) failBox.inert = open;
+  };
+  const epFocusables = () => [...ep.querySelectorAll('button:not([disabled]),a[href],iframe,[tabindex]:not([tabindex="-1"])')]
+    .filter(el => !el.hidden && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0));
+  const openEp = () => {
+    syncEpBackdrop(true);
+    if (typeof ep.showModal === 'function') ep.showModal();
+    else ep.setAttribute('open', '');
+  };
+  const closeEp = () => {
+    if (!isEpOpen()) { syncEpBackdrop(false); return; }
+    if (typeof ep.close === 'function') ep.close();
+    else { ep.removeAttribute('open'); ep.dispatchEvent(new Event('close')); }
+    syncEpBackdrop(false);
+  };
+  ep.addEventListener('close', () => syncEpBackdrop(false));
+  addEventListener('keydown', e => {
+    if (typeof ep.showModal === 'function' || !isEpOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeEp(); return; }
+    if (e.key === 'Tab') {
+      const els = epFocusables();
+      if (!els.length) { e.preventDefault(); return; }
+      const ae = document.activeElement, idx = els.indexOf(ae);
+      if (e.shiftKey && (!ep.contains(ae) || idx <= 0)) {
+        e.preventDefault();
+        els[els.length - 1].focus({ preventScroll: true });
+      } else if (!e.shiftKey && (!ep.contains(ae) || idx === -1 || idx >= els.length - 1)) {
+        e.preventDefault();
+        els[0].focus({ preventScroll: true });
+      }
+    }
+  }, true);
+  addEventListener('focusin', e => {
+    if (typeof ep.showModal === 'function' || !isEpOpen() || !e.target || ep.contains(e.target)) return;
+    const els = epFocusables();
+    (els[0] || $('#ep-close'))?.focus({ preventScroll: true });
+  }, true);
   function openEpisode({ onScene = () => {} } = {}) {
     return new Promise(resolve => {
       let lines = null, watcher = null, finished = false;
@@ -92,20 +137,47 @@ function start() {
       // 받아쓰기(외부 AI) 없이 녹음을 들어 보고 스스로 확인하는 손님 통로. 틀보다 먼저 둔다 — 틀이 처음 읽을 때 있어야 한다.
       const dramaHost = Object.freeze({ status: async () => ({ ok: true, guest: true, dramaEnabled: false }), take: async () => ({ ok: true, status: 'off' }) });
       window.SYNKDramaHost = dramaHost;
+      const frameTargets = new Set();
+      const onFrameKey = e => {
+        if (e.key === 'Escape' && !e.defaultPrevented && typeof ep.showModal !== 'function' && isEpOpen()) {
+          e.preventDefault();
+          closeEp();
+        }
+      };
+      const bindFrameEsc = () => {
+        if (finished || typeof ep.showModal === 'function') return;
+        for (const key of ['contentWindow', 'contentDocument']) {
+          try {
+            const target = frame[key];
+            if (target && typeof target.addEventListener === 'function' && !frameTargets.has(target)) {
+              target.addEventListener('keydown', onFrameKey);
+              frameTargets.add(target);
+            }
+          } catch { /* 다른 출처면 둔다 */ }
+        }
+      };
       const done = () => {
         if (finished) return;
         finished = true;
         ep.removeEventListener('close', done);
+        frame.removeEventListener('load', bindFrameEsc);
+        for (const target of frameTargets) {
+          try { target.removeEventListener('keydown', onFrameKey); } catch { /* 사라진 창 */ }
+        }
+        frameTargets.clear();
         watcher?.dispose();
         if (window.SYNKDramaHost === dramaHost) delete window.SYNKDramaHost;
         body.replaceChildren();
+        syncEpBackdrop(false);
         try { story?.contentWindow?.focus(); } catch { /* 틀이 없으면 둔다 */ }
         resolve(lines ? { status: 'wrap', lines } : { status: 'closed' });
       };
       ep.addEventListener('close', done);
+      frame.addEventListener('load', bindFrameEsc);
       frame.src = `/world/drama/?lang=${lang}`;
       body.replaceChildren(frame);
-      ep.showModal();
+      openEp();
+      bindFrameEsc();
       frame.focus({ preventScroll: true });   // 판을 열자마자 닫기 단추에 초점 테두리가 서지 않게 — 첫 초점은 1화다
       void watching.then(mod => {
         if (!mod || finished) return;
@@ -120,7 +192,7 @@ function start() {
       });
     });
   }
-  $('#ep-close').addEventListener('click', () => ep.close());
+  $('#ep-close').addEventListener('click', () => closeEp());
 
   // 오늘 기록 아래 띠: 체험 끝 안내와 사전예약(새 탭 — 이야기는 이 탭에서 이어진다), 내 팬 보기. 1화 틀을 가리지 않고 그만큼 줄인다.
   function showEnd() {
@@ -142,7 +214,7 @@ function start() {
     fans.type = 'button';
     fans.className = 'pl-btn line';
     fans.textContent = t('toCrowd');
-    fans.addEventListener('click', () => { try { api?.wake(); } catch { /* 소리를 못 깨워도 간다 */ } ep.close(); });
+    fans.addEventListener('click', () => { try { api?.wake(); } catch { /* 소리를 못 깨워도 간다 */ } closeEp(); });
     row.append(go, fans);
     band.append(say, row);
     body.append(band);

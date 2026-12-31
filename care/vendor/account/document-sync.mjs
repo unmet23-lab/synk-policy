@@ -158,7 +158,7 @@ export function createDocumentSync({ transport, storage, onState = () => {}, onS
           if (!removeEntries(context, new Map([...context.owned].filter(([key]) => key !== context.currentDraft.key)))) return false;
           context.storageError = false; return true;
         }
-        const draftId = globalThis.crypto.randomUUID(), key = context.key + ':draft:' + draftId;
+        const draftId = __synkUUID(), key = context.key + ':draft:' + draftId;
         const raw = JSON.stringify({ version: 1, accountId: context.accountId, draftId, createdAt: new Date().toISOString(),
           baseRevision: context.baseRevision, state: context.state, pending: true });
         storage.setItem(key, raw); // Do not delete the previous recovery copy until this succeeds.
@@ -207,7 +207,7 @@ export function createDocumentSync({ transport, storage, onState = () => {}, onS
     if (!isCurrent(context)) throw failure('CARE_SESSION_ENDED');
     if (reply?.ok === false) throw Object.assign(failure(reply.error?.code || reply.code || 'CARE_SYNC_FAILED', reply.revision), typeof reply.error?.assetId==='string'&&UUID.test(reply.error.assetId)?{assetId:reply.error.assetId}:{});
     if (!reply || reply.ok !== true || reply.scope !== scope || resource && reply.resource !== resource || !validRevision(reply.revision)
-      || !Object.hasOwn(reply, 'state')) throw failure('INVALID_CARE_RESPONSE');
+      || !Object.prototype.hasOwnProperty.call(reply, 'state')) throw failure('INVALID_CARE_RESPONSE');
     if (reply.accountId !== context.accountId) throw failure('CARE_ACCOUNT_MISMATCH');
     let state;
     try { state = reply.state === null ? emptyState() : clone(reply.state); }
@@ -380,4 +380,7 @@ export function createDocumentSync({ transport, storage, onState = () => {}, onS
     });
   }
   return { open, change, flush, refresh, resolveRemote, resolveLocal, selectLocalDraft, remove, close, localRecords, exportLocalRecords, clearLocalRecords };
+}
+function __synkUUID(){
+  if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;let h='';for(let i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?'-':'')+b[i].toString(16).padStart(2,'0');return h;
 }

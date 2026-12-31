@@ -82,7 +82,7 @@ export function recommendCareFocus({ state, now = new Date() } = {}) {
     if (interval === 0) continue;
     const last = latest.get(person.id), days = last ? Math.round((dayNumber(date) - dayNumber(last)) / DAY) : null;
     if (days !== null && days < interval) continue;
-    const intervalReason = Object.hasOwn(person, 'checkinIntervalDays') ? ` ${interval}일마다 안부를 챙기기로 했어요.` : '';
+    const intervalReason = Object.prototype.hasOwnProperty.call(person, 'checkinIntervalDays') ? ` ${interval}일마다 안부를 챙기기로 했어요.` : '';
     add({ key: `checkin:${person.id}`, personId: person.id, personName: person.name, kind: 'checkin', eventId: '', followupId: '', occurrenceId: '',
       title: '가볍게 안부를 준비해 볼까요?',
       reason: (last ? `마지막 챙김 기록은 ${last}(${days}일 전)이에요.` : '아직 챙김 기록이 없어요. 첫 안부를 준비해 보세요.') + intervalReason,

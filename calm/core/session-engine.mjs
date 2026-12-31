@@ -110,7 +110,7 @@ export function createSessionEngine({
     const completedSec = clamp(t, 0, total());
     const done = wholeBreaths(course, completedSec);
     const from = natural ? { inn: natural.period * natural.share, out: natural.period * (1 - natural.share) } : course.list[0];
-    const to = done.at(-1) || course.list[0];
+    const to = done[done.length - 1] || course.list[0];
     status = SESSION_STATUS.COMPLETED;
     base = completedSec;
     call(soundEngine, 'stop');

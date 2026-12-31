@@ -112,7 +112,7 @@ export function todayCards({ state, now = new Date(), limit = TODAY_LIMIT } = {}
  */
 export function recordTodayContact(state, input, now = new Date()) {
   exact(input, ['personId', 'how', 'eventId', 'occurrenceId', 'followupId', 'note', 'item', 'amountWon'], '연락 기록');
-  if (!Object.hasOwn(TODAY_ACTIONS, input.how)) throw new Error('어떻게 챙겼는지 골라 주세요.');
+  if (!Object.prototype.hasOwnProperty.call(TODAY_ACTIONS, input.how)) throw new Error('어떻게 챙겼는지 골라 주세요.');
   const current = importBackup(state), person = current.people.find(item => item.id === input.personId);
   if (!person) throw new Error('사람을 다시 골라 주세요.');
   const today = koreanDate(now), how = input.how;
@@ -125,7 +125,7 @@ export function recordTodayContact(state, input, now = new Date()) {
     if (followup?.personId === person.id && followup.status === 'done') return current;
     if (!followup || followup.personId !== person.id || followup.status !== 'pending') throw new Error('이미 끝냈거나 지운 일이에요. 화면을 새로 열어 주세요.');
   }
-  const kind = Object.hasOwn(CONTACT_CHANNELS, how) ? 'contact' : how;
+  const kind = Object.prototype.hasOwnProperty.call(CONTACT_CHANNELS, how) ? 'contact' : how;
   let next = recordCareAction(current, {
     personId: person.id, eventId, kind, direction: 'sent', occurredOn: today, note: input.note ?? '',
     ...(kind === 'contact' ? { channel: how } : {}),
@@ -169,7 +169,7 @@ export function clearTodaySnooze(state, personId) {
 
 function clearSnooze(state, personId) {
   return { ...state, people: state.people.map(item => {
-    if (item.id !== personId || !Object.hasOwn(item, 'careSnooze')) return item;
+    if (item.id !== personId || !Object.prototype.hasOwnProperty.call(item, 'careSnooze')) return item;
     const { careSnooze: _snooze, ...rest } = item;
     return rest;
   }) };

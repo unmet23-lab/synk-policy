@@ -40,7 +40,7 @@ export function trace(lines, { x, y, size, r, lead = 1.4, tilt = -0.035 }) {
         const [before, after] = [points[i - 1], points[i + 2]];
         for (let k = 0; k < 9; k += 1) way.push(between(before && !same(before, a) ? before : a, a, b, after && !same(after, b) ? after : b, k / 9));
       }
-      way.push(points.at(-1));
+      way.push(points[points.length - 1]);
       const thick = (i) => r * (1.04 - 0.2 * i / way.length);
       for (let i = 1; i < way.length; i += 1) out.push(...place(way[i - 1]), ...place(way[i]), thick(i - 1), thick(i));
     }

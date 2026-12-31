@@ -25,10 +25,10 @@ function monthParts(value) {
 
 /** 직접 고른 분류만 사용한다. 관계 문구로 가족이나 친구를 자동 추정하지 않는다. */
 export function filterPeople(people = [], { query = '', group = 'all' } = {}) {
-  if (group !== 'all' && !Object.hasOwn(PEOPLE_GROUPS, group)) throw new Error('사람 분류를 다시 골라 주세요.');
+  if (group !== 'all' && !Object.prototype.hasOwnProperty.call(PEOPLE_GROUPS, group)) throw new Error('사람 분류를 다시 골라 주세요.');
   const words = normalize(query).split(' ').filter(Boolean);
   return people.filter(person => {
-    const savedGroup = Object.hasOwn(PEOPLE_GROUPS, person.group) ? person.group : 'other';
+    const savedGroup = Object.prototype.hasOwnProperty.call(PEOPLE_GROUPS, person.group) ? person.group : 'other';
     if (group !== 'all' && savedGroup !== group) return false;
     const memories = Array.isArray(person.memories) ? person.memories.map(item => typeof item === 'string' ? item : item?.text ?? item?.note ?? '').join(' ') : '';
     const haystack = normalize([person.name, person.relationship, person.notes, memories].join(' '));

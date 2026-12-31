@@ -73,7 +73,7 @@ export function mountCalm(root) {
     /** 장면마다 고른 길이(초). 고른 적이 없으면 그 장면에 권하는 길이 */
     lengthOf(scene) {
       const { durationsSec } = getProtocol(scene);
-      return storage.getPrefs().length[scene] ?? (usual === 'short' ? durationsSec[0] : usual === 'long' ? durationsSec.at(-1) : null);
+      return storage.getPrefs().length[scene] ?? (usual === 'short' ? durationsSec[0] : usual === 'long' ? durationsSec[durationsSec.length - 1] : null);
     },
     eve: me?.seat('첫 줄') ?? null, // 내일이 정하신 시험 날이면 첫 화면이 한 줄을 건넨다
     remember: (partial) => storage.savePrefs(partial),

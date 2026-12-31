@@ -1,3 +1,4 @@
+if (!Object.hasOwn) Object.defineProperty(Object, "hasOwn", { value: (o, p) => Object.prototype.hasOwnProperty.call(Object(o), p), configurable: true, writable: true }); const __synkAtlasAt = function (n) { if (this == null) throw new TypeError("at"); const o = Object(this), l = o.length >>> 0; let k = Math.trunc(+n) || 0; if (k < 0) k += l; return k < 0 || k >= l ? undefined : typeof this === "string" ? String(this).charAt(k) : o[k]; }; if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { value: __synkAtlasAt, configurable: true, writable: true }); if (!String.prototype.at) Object.defineProperty(String.prototype, "at", { value: __synkAtlasAt, configurable: true, writable: true });
 /* Core's field-based understanding and decision policy.
  * Products supply the meaning of facts, eligible candidates and objectives.
  * This pure module owns evidence resolution and ranking, not authentication,

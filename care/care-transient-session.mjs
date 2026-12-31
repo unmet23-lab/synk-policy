@@ -127,6 +127,15 @@ export function createRecordingWorkspace({ view, urls = globalThis.URL, AbortCon
  * 잠금 동안 닫아 둔 창. suspend는 열린 창을 닫고 기억하며, restore는 기억한 창을 다시 연다.
  * 주인이 바뀌면 기억만 버린다(창 자체는 그 창의 주인이 닫는다).
  */
+const openDialogNode = node => {
+  if (typeof node.showModal === 'function') node.showModal();
+  else { node.open = true; node.setAttribute?.('open', ''); }
+};
+const closeDialogNode = node => {
+  if (typeof node.close === 'function') node.close();
+  else { node.open = false; node.removeAttribute?.('open'); node.dispatchEvent?.(new Event('close')); }
+};
+
 export function createDialogSuspension({ ids, dialog }) {
   const watched = Object.freeze([...ids]);
   let suspended = [];
@@ -136,27 +145,60 @@ export function createDialogSuspension({ ids, dialog }) {
     suspend() {
       for (const id of watched) {
         const node = dialog(id);
-        if (node.open) { if (!suspended.includes(id)) suspended.push(id); node.close(); }
+        if (node.open || node.hasAttribute?.('open')) { if (!suspended.includes(id)) suspended.push(id); closeDialogNode(node); }
       }
     },
-    restore() { const reopen = suspended; suspended = []; for (const id of reopen) dialog(id).showModal(); },
+    restore() { const reopen = suspended; suspended = []; for (const id of reopen) openDialogNode(dialog(id)); },
     clearForOwnerChange() { suspended = []; },
   });
 }
 
 /**
  * 확인창 하나. 묻는 순간의 주인 표(ownerToken)를 붙잡아, 창이 닫힐 때 주인이 바뀌었으면
- * 「확인」을 눌렀어도 false로 끝난다. 잠그면 「취소」로 닫는다.
+ * 「확인」을 눌렀어도 false로 끝난다. 이미 표시 중인 질문이 있으면 뒤 질문은 직렬 대기시켜
+ * 새 질문이 앞 질문의 문구를 덮어쓰거나 다른 질문의 응답을 가로채지 못하게 한다.
  */
 export function createConfirmation({ dialog, present, ownerToken }) {
+  let active = null;
+  const queue = [];
+  function pump() {
+    if (active || !queue.length) return;
+    const next = queue.shift();
+    if (next.token !== ownerToken()) { next.resolve(false); pump(); return; }
+    active = next;
+    const node = dialog();
+    present(next.spec);
+    node.returnValue = 'cancel';
+    openDialogNode(node);
+    node.addEventListener('close', () => {
+      const done = active;
+      active = null;
+      done?.resolve(done.token === ownerToken() && node.returnValue === 'confirm');
+      pump();
+    }, { once: true });
+  }
+  function clearPendingQueue() {
+    while (queue.length) queue.shift().resolve(false);
+  }
+  function abortAll() {
+    clearPendingQueue();
+    const node = dialog();
+    if (active || node.open || node.hasAttribute?.('open')) {
+      node.returnValue = 'cancel';
+      closeDialogNode(node);
+    }
+  }
   return Object.freeze({
     ask({ message, title, button }) {
-      const token = ownerToken(), node = dialog();
-      present({ title, message, button });
-      node.returnValue = 'cancel'; node.showModal();
-      return new Promise(resolve => node.addEventListener('close', () => resolve(token === ownerToken() && node.returnValue === 'confirm'), { once: true }));
+      const token = ownerToken();
+      if (active && active.token !== token) abortAll();
+      return new Promise(resolve => {
+        queue.push({ spec: { title, message, button }, token, resolve });
+        pump();
+      });
     },
-    suspend() { const node = dialog(); if (node.open) { node.returnValue = 'cancel'; node.close(); } },
+    suspend: abortAll,
+    clearForOwnerChange: clearPendingQueue,
   });
 }
 

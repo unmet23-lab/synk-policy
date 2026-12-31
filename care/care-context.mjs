@@ -36,7 +36,7 @@ const recent = (a, b) => compare(b.date, a.date) || Date.parse(b.recordedAt) - D
 export function buildCareContext(state, { personId, today, eventType = 'checkin', followupId = '' } = {}) {
   const currentDay = dayNumber(today);
   if (!Number.isFinite(currentDay)) throw new Error('한국 날짜를 읽지 못했어요.');
-  if (!Object.hasOwn(MESSAGE_TYPES, eventType)) throw new Error('일정 종류를 읽지 못했어요.');
+  if (!Object.prototype.hasOwnProperty.call(MESSAGE_TYPES, eventType)) throw new Error('일정 종류를 읽지 못했어요.');
   const who = list(state?.people).find(item => item?.id === personId);
   const result = { personId: who?.id ?? null, today, lastCare: null, selectedFollowup: null, followups: [], memories: [], exchanges: [], previousDraft: null };
   if (!who) return result;
@@ -49,7 +49,7 @@ export function buildCareContext(state, { personId, today, eventType = 'checkin'
       && source.text.includes(item.sourceQuote) ? { sourceId: source.id, sourceTitle: text(source.title), sourceQuote: item.sourceQuote } : null;
   };
 
-  const activities = list(state.activities).filter(item => item?.personId === personId && Object.hasOwn(ACTION_LABELS, item.kind)
+  const activities = list(state.activities).filter(item => item?.personId === personId && Object.prototype.hasOwnProperty.call(ACTION_LABELS, item.kind)
     && Number.isFinite(dayNumber(item.occurredOn)) && item.occurredOn <= today && observed(item.createdAt)
     && (!item.eventId || events.has(item.eventId))).map(item => ({
     sourceKind: 'activity', id: item.id, personId, kind: item.kind, date: item.occurredOn, recordedAt: item.createdAt,

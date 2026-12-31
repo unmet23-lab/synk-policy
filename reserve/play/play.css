@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .pl-noscript{position:relative;grid-area:1/1;padding:24px;background:var(--sky)}
 
 .pl-ep{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}
+.pl-ep:not([open]){display:none}
 .pl-ep[open]{display:flex;flex-direction:column}
 .pl-ep::backdrop{background:#000}
 .pl-ep-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:env(safe-area-inset-top,0px) max(8px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}

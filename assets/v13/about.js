@@ -132,8 +132,9 @@
 
   // 자판으로 옮겨 다닐 때, 초점이 간 것이 가려져 있지 않게 화면을 데려온다
   let led = false;
+  const focusVis = (el) => { if (!el || typeof el.matches !== 'function') return false; try { return el.matches(':focus-visible'); } catch (e) { return el.matches(':focus'); } };
   tape.addEventListener('focus', () => { if (!full && !led) jump(top(day) + (GROW + 4) * unit()); });
-  $('.ab-line').addEventListener('focusin', (e) => { if (full && e.target.matches(':focus-visible')) jump(top(day)); });
+  $('.ab-line').addEventListener('focusin', (e) => { if (full && focusVis(e.target)) jump(top(day)); });
 
   // ── 낱말을 누르면 작은 화면이 커지며 그 장면으로 간다
   const team = (() => { // 여섯 팀: 가리키거나 지나가는 줄의 작품이 옆에 뜬다
@@ -174,7 +175,7 @@
   film.addEventListener('loadeddata', () => { idle = 0; shown = ''; });
   if (document.fonts) document.fonts.ready.then(() => { shown = ''; });
   size(); settle(N0);
-  new IntersectionObserver((es) => { const was = seen; seen = es.at(-1).isIntersecting; if (seen && !was) { before = performance.now(); requestAnimationFrame(frame); } }).observe(day);
+  new IntersectionObserver((es) => { const was = seen; seen = es[es.length - 1].isIntersecting; if (seen && !was) { before = performance.now(); requestAnimationFrame(frame); } }).observe(day);
   before = performance.now(); requestAnimationFrame(frame);
   const ready = (f) => { if (document.readyState === 'complete') f(); else addEventListener('load', () => setTimeout(f), { once: true }); };
   if (left) ready(() => { const y = top(day) + left.y * unit(); if (Math.abs(scrollY - y) > 2) jump(y); requestAnimationFrame(() => { home = true; }); });

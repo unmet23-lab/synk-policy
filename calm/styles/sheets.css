@@ -86,7 +86,7 @@
 .paper-say { margin-top: 5px; font: 500 15px/1.65 var(--kr); }
 
 @media (max-width: 860px) and (orientation: portrait), (max-width: 559px) {
-  .sheet { --pad: 24px; top: auto; left: 0; width: auto; max-height: min(88svh, 780px); border-left: 0; border-radius: 28px 28px 0 0; transform: translate3d(0, 102%, 0); background: #111112; }
+  .sheet { --pad: 24px; top: auto; left: 0; width: auto; max-height: min(88vh, 780px); max-height: min(88svh, 780px); border-left: 0; border-radius: 28px 28px 0 0; transform: translate3d(0, 102%, 0); background: #111112; }
   .sheet-head { padding: 30px calc(var(--pad) - 13px) 8px var(--pad); touch-action: none; cursor: grab; }
   .sheet-grip { display: block; position: absolute; left: 50%; top: 11px; width: 40px; height: 5px; margin-left: -20px; border-radius: 9px; background: rgba(255, 255, 255, 0.26); }
   .sheet-title { font-size: 24px; }

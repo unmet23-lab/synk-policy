@@ -63,7 +63,7 @@ const YEAR_DATA = Object.freeze([
 const DAY = 86_400_000;
 const EPOCH = Date.UTC(1900, 0, 31);
 const YEAR_STARTS = [0];
-for (const data of YEAR_DATA) YEAR_STARTS.push(YEAR_STARTS.at(-1) + ((data >>> 17) & 0x1ff));
+for (const data of YEAR_DATA) YEAR_STARTS.push(__synkAt(YEAR_STARTS, -1) + ((data >>> 17) & 0x1ff));
 Object.freeze(YEAR_STARTS);
 const pad = value => String(value).padStart(2, '0');
 const dateString = (year, month, day) => `${year}-${pad(month)}-${pad(day)}`;
@@ -158,3 +158,4 @@ export function lunarDateInYear(input, targetYear) {
   const date = lunarToSolar({ year: targetYear, month: original.month, day, leapMonth });
   return date ? { date, lunarDate: dateString(targetYear, original.month, day), leapMonth } : null;
 }
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}

@@ -13,6 +13,20 @@
   <meta name="synk-visit-scope" content="excluded" />
   <title>SYNK Calm</title>
   <script>
+    // 구형 사파리(iOS 15.0~15.3)에도 없는 기본 함수와 :focus-visible 검사를 모듈보다 먼저 메운다
+    (function () {
+      if (!Object.hasOwn) Object.defineProperty(Object, 'hasOwn', { value: function (o, p) { if (o == null) throw new TypeError('Object.hasOwn'); return Object.prototype.hasOwnProperty.call(Object(o), p); }, configurable: true, writable: true });
+      var at = function (n) { if (this == null) throw new TypeError('at'); var o = Object(this), l = o.length >>> 0, k = Math.trunc(+n) || 0; if (k < 0) k += l; return k < 0 || k >= l ? undefined : typeof this === 'string' ? String(this).charAt(k) : o[k]; };
+      if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { value: at, configurable: true, writable: true });
+      if (!String.prototype.at) Object.defineProperty(String.prototype, 'at', { value: at, configurable: true, writable: true });
+      if (typeof Int8Array === 'function') { var tp = Object.getPrototypeOf(Int8Array.prototype); if (tp && !tp.at) Object.defineProperty(tp, 'at', { value: at, configurable: true, writable: true }); }
+      if (typeof Element === 'function' && Element.prototype.matches) {
+        var orig = Element.prototype.matches;
+        try { document.documentElement.matches(':focus-visible'); } catch (_) {
+          Element.prototype.matches = function (s) { try { return orig.call(this, s); } catch (e) { return typeof s === 'string' && s.indexOf(':focus-visible') >= 0 ? orig.call(this, s.replace(/:focus-visible/g, ':focus')) : false; } };
+        }
+      }
+    })();
     // 새 판이 올라온 직후에는 브라우저에 남은 옛 조각 때문에 앱이 멈추거나 옛 앱이 설 수 있다. 그러면 조각을 모두 새로 받아 한 번만 다시 연다
     addEventListener('DOMContentLoaded', async () => {
       // DOMContentLoaded는 main.mjs가 회원 응답을 기다리는 중에도 온다. 같은 요청이 끝난 뒤에만 복구를 판단한다.

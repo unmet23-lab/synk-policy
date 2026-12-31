@@ -20,7 +20,7 @@ const HINT = {
 };
 // 손을 뗀 뒤 흐른 시간(초)과 걷힌 데(0 위, 1 아래). 풍경은 7초쯤, 불 켜진 창은 20초쯤 드러나고 38초면 끝난다
 const CLEAR = [[0, -0.06], [3, 0.26], [7, 0.58], [13, 0.8], [21, 1], [30, 1.21], [38, 1.6]];
-const END = CLEAR.at(-1)[0];
+const END = CLEAR[CLEAR.length - 1][0];
 const HOLD_SEC = 0.42; // 이만큼 가만히 누르면 입김이다
 const WET_PX = 40; // 이만큼 문지른 획에는 물이 모여 한 줄기 흘러내린다
 const MIST_SEC = 0.35; // 보이는 채로 적은 것을 지울 때는 이만큼에 걸쳐 하얗게 덮는다
@@ -33,7 +33,7 @@ const rise = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (
 /** 적어 둔 점들 사이를 잇는다 */
 function along(rows, x) {
   const i = rows.findIndex(([at]) => x <= at);
-  if (i < 1) return i ? rows.at(-1)[1] : rows[0][1];
+  if (i < 1) return i ? rows[rows.length - 1][1] : rows[0][1];
   const [[a, u], [b, v]] = [rows[i - 1], rows[i]];
   return mix(u, v, (x - a) / (b - a));
 }

@@ -14,7 +14,7 @@ const won = value => `${Number(value || 0).toLocaleString('ko-KR')}원`;
 const short = date => { const [, m, d] = String(date).split('-').map(Number); return m && d ? `${m}월 ${d}일` : ''; };
 
 export function createCareSignal({ $, getState, commit, getSelectedId, getActiveView, setActiveView, notify, choosePerson, download }) {
-  let ledgerYear = '', ledgerDirection = '', ledgerPreview = null, amountPerson = null, memorialPerson = null;
+  let ledgerYear = '', ledgerDirection = '', ledgerPreview = null, amountPerson = null, memorialPerson = null, ownerGeneration = 0, csvReadSeq = 0;
   const person = id => getState().people.find(item => item.id === id) || null;
 
   // ── 오늘 챙길 사람 ─────────────────────────────────────
@@ -54,15 +54,17 @@ export function createCareSignal({ $, getState, commit, getSelectedId, getActive
   // ── 경조사 장부 ───────────────────────────────────────
   function renderLedger() {
     const view = $('ledger-view'); if (!view) return;
-    view.hidden = getActiveView() !== 'ledger';
+    const mainHidden = typeof document !== 'undefined' && Boolean(document.querySelector('.main-grid')?.hidden);
+    view.hidden = mainHidden || getActiveView() !== 'ledger';
     if (view.hidden) return;
-    const state = getState();
+    const state = getState(), all = ledgerSummary(state);
+    if (ledgerYear && !all.years.some(y => String(y) === ledgerYear)) ledgerYear = '';
     const filters = { ...(ledgerYear ? { year: Number(ledgerYear) } : {}), ...(ledgerDirection ? { direction: ledgerDirection } : {}) };
-    const summary = ledgerSummary(state, filters), all = ledgerSummary(state);
+    const summary = ledgerSummary(state, filters);
     const t = summary.totals;
     view.innerHTML = `<div class="ledger-head"><div><p class="kicker">PLEASURE · LEDGER</p><h2 id="ledger-title" class="page-title" tabindex="-1">보내고 받은<br><span class="hl">경조사 장부</span></h2><p class="lead">축의금과 조의금, 선물, 참석 기록을 사람별로 모아요. 다음에 얼마를 할지 정할 때 지난 기록을 함께 봐요.</p></div>
       <div class="poster low" data-word="장부" data-len="2"><span class="label">02 / LEDGER</span><img class="cut" src="assets/art/piggy.webp" alt="코럴색 펠트 저금통" width="629" height="720"></div></div>
-      <ul class="meta"><li><small class="ko">보낸 것</small><span class="big">${won(t.sent.totalWon)}</span><span class="small muted">${t.sent.count}건</span></li><li><small class="ko">받은 것</small><span class="big">${won(t.received.totalWon)}</span><span class="small muted">${t.received.count}건</span></li><li><small class="ko">사람</small><span class="big">${summary.people.length}</span></li><li><small class="ko">기록한 해</small>${all.years.length ? `${all.years.at(-1)}–${all.years[0]}` : '—'}</li></ul>
+      <ul class="meta"><li><small class="ko">보낸 것</small><span class="big">${won(t.sent.totalWon)}</span><span class="small muted">${t.sent.count}건</span></li><li><small class="ko">받은 것</small><span class="big">${won(t.received.totalWon)}</span><span class="small muted">${t.received.count}건</span></li><li><small class="ko">사람</small><span class="big">${summary.people.length}</span></li><li><small class="ko">기록한 해</small>${all.years.length ? `${__synkAt(all.years, -1)}–${all.years[0]}` : '—'}</li></ul>
       <div class="ledger-tools"><div class="seg" role="group" aria-label="방향">${[['', '전체'], ['sent', '보낸 것'], ['received', '받은 것']].map(([id, label]) => `<button type="button" data-ledger-direction="${id}" aria-pressed="${ledgerDirection === id}">${label}</button>`).join('')}</div>
         <label class="ledger-year">연도<select id="ledger-year"><option value="">모든 해</option>${all.years.map(y => `<option value="${y}" ${String(y) === ledgerYear ? 'selected' : ''}>${y}년</option>`).join('')}</select></label>
         <span class="grow"></span><button type="button" class="soft-button" data-amount-open="">금액 도우미</button><button type="button" class="soft-button" data-ledger-export ${summary.entries.length ? '' : 'disabled'}>CSV 내보내기</button><label class="soft-button file-button" for="ledger-import">CSV 가져오기<input id="ledger-import" type="file" accept=".csv,text/csv" class="visually-hidden"></label></div>
@@ -91,8 +93,10 @@ export function createCareSignal({ $, getState, commit, getSelectedId, getActive
       <label>지난번 받은 금액 <span class="optional">원 · 선택</span><input id="amount-received" type="number" min="0" step="10000" inputmode="numeric" value="${esc(received)}"></label></div>
       <label class="check-label"><input id="amount-attending" type="checkbox" checked><span>직접 가요</span></label>`;
     renderAmount();
-    $('amount-dialog').showModal();
+    openModal($('amount-dialog'));
   }
+  const openModal = dlg => (typeof dlg.showModal === 'function' ? dlg.showModal() : dlg.setAttribute('open', ''));
+  const closeModal = dlg => (typeof dlg.close === 'function' ? dlg.close() : (dlg.removeAttribute('open'), dlg.dispatchEvent(new Event('close'))));
   function renderAmount() {
     try {
       const result = suggestAmounts({ occasion: $('amount-occasion').value, relation: $('amount-relation').value, venue: $('amount-venue').value, attending: $('amount-attending').checked, receivedWon: $('amount-received').value ? Number($('amount-received').value) : null });
@@ -108,7 +112,7 @@ export function createCareSignal({ $, getState, commit, getSelectedId, getActive
     $('memorial-unmark').hidden = !isDeceased(who);
     $('memorial-save').textContent = isDeceased(who) ? '기일 정보 저장' : '고인으로 표시';
     previewMemorial();
-    $('memorial-dialog').showModal();
+    openModal($('memorial-dialog'));
   }
   function previewMemorial() {
     const value = $('memorial-died').value, target = $('memorial-preview');
@@ -157,21 +161,22 @@ export function createCareSignal({ $, getState, commit, getSelectedId, getActive
     if (t.dataset.amountOpen !== undefined) { openAmount(t.dataset.amountOpen); return true; }
     if (t.id === 'open-amount') { openAmount(getSelectedId()); return true; }
     if (t.dataset.ledgerExport !== undefined) { download(exportLedgerCsv(state, { ...(ledgerYear ? { year: Number(ledgerYear) } : {}), ...(ledgerDirection ? { direction: ledgerDirection } : {}) }), 'synk-care-ledger.csv', 'text/csv;charset=utf-8'); notify('장부를 CSV로 내려받아요. 엑셀에서 바로 열 수 있어요.'); return true; }
-    if (t.dataset.ledgerCancel !== undefined) { ledgerPreview = null; renderLedger(); return true; }
+    if (t.dataset.ledgerCancel !== undefined) { csvReadSeq++; ledgerPreview = null; renderLedger(); return true; }
     if (t.dataset.ledgerApply !== undefined) {
+      csvReadSeq++;
       const choices = [...document.querySelectorAll('[data-preview-index]:checked')].map(box => { const row = ledgerPreview.rows[Number(box.dataset.previewIndex)]; return { index: row.index, ...(row.match.status === 'none' ? { newPerson: true } : {}), ...(row.duplicate ? { allowDuplicate: true } : {}) }; });
       const result = applyLedgerImport(state, ledgerPreview, choices); ledgerPreview = null; commit(result.state); notify(`장부에 ${result.added}줄을 더했어요.${result.createdPeople ? ` 새 사람 ${result.createdPeople}명도 수첩에 넣었어요.` : ''}`); return true;
     }
-    if (t.dataset.closeDialog) { $(t.dataset.closeDialog).close(); return true; }
+    if (t.dataset.closeDialog) { closeModal($(t.dataset.closeDialog)); return true; }
     if (t.id === 'open-memorial') { openMemorial(); return true; }
     if (t.id === 'memorial-save') {
       const diedOn = $('memorial-died').value;
       let next = markDeceased(state, memorialPerson, { diedOn });
       const keys = [...document.querySelectorAll('[data-memorial-key]:checked')].map(box => box.dataset.memorialKey);
       if (diedOn && keys.length) next = addMemorialEvents(next, memorialPerson, keys);
-      commit(next); $('memorial-dialog').close(); notify(keys.length ? '고인으로 표시하고 기일을 일정에 더했어요.' : '고인으로 표시했어요. 축하 대신 조용한 안내만 드려요.'); return true;
+      commit(next); closeModal($('memorial-dialog')); notify(keys.length ? '고인으로 표시하고 기일을 일정에 더했어요.' : '고인으로 표시했어요. 축하 대신 조용한 안내만 드려요.'); return true;
     }
-    if (t.id === 'memorial-unmark') { commit(unmarkDeceased(state, memorialPerson)); $('memorial-dialog').close(); notify('고인 표시를 해제했어요.'); return true; }
+    if (t.id === 'memorial-unmark') { commit(unmarkDeceased(state, memorialPerson)); closeModal($('memorial-dialog')); notify('고인 표시를 해제했어요.'); return true; }
     if (t.dataset.wishGiven) { const notes = giftNotes(state, getSelectedId()), wish = notes.wishes.open.find(w => w.id === t.dataset.wishGiven); if (!wish) return true; const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date()); commit(recordGift(state, { personId: getSelectedId(), item: wish.text, occurredOn: today, direction: 'sent', wishId: wish.id })); notify('드린 선물로 기록했어요.'); return true; }
     if (t.dataset.wishRemove) { commit(removeWish(state, { personId: getSelectedId(), wishId: t.dataset.wishRemove })); return true; }
     if (t.id === 'show-ledger') { setActiveView('ledger'); return true; }
@@ -181,9 +186,11 @@ export function createCareSignal({ $, getState, commit, getSelectedId, getActive
     const input = event.target;
     if (input.id === 'ledger-year') { ledgerYear = input.value; renderLedger(); return true; }
     if (input.id === 'ledger-import' && input.files[0]) {
-      const file = input.files[0]; input.value = '';
+      const file = input.files[0], generation = ownerGeneration, readSeq = ++csvReadSeq, beforeState = getState(); input.value = '';
       if (file.size > LEDGER_FILE_LIMIT) throw new Error('파일은 4 MB까지 가져올 수 있어요.');
-      ledgerPreview = previewLedgerCsv(getState(), await file.text()); renderLedger(); return true;
+      const csvText = await file.text();
+      if (readSeq !== csvReadSeq || generation !== ownerGeneration || getState() !== beforeState) return true;
+      ledgerPreview = previewLedgerCsv(getState(), csvText); renderLedger(); return true;
     }
     if (['amount-occasion', 'amount-relation', 'amount-venue', 'amount-attending', 'amount-received'].includes(input.id)) { renderAmount(); return true; }
     if (input.id === 'memorial-died') { previewMemorial(); return true; }
@@ -199,6 +206,23 @@ export function createCareSignal({ $, getState, commit, getSelectedId, getActive
     if (event.target.id !== 'wish-text') return;
     try { const result = checkGiftOverlap(getState(), { personId: getSelectedId(), item: event.target.value }); $('wish-overlap').textContent = event.target.value.trim() ? result.message || '' : ''; } catch { $('wish-overlap').textContent = ''; }
   }
+  function clearForOwnerChange() {
+    ownerGeneration++; csvReadSeq++;
+    ledgerYear = ''; ledgerDirection = '';
+    ledgerPreview = null; amountPerson = null; memorialPerson = null;
+    const amountDlg = $('amount-dialog'), memorialDlg = $('memorial-dialog');
+    if (amountDlg) closeModal(amountDlg);
+    if (memorialDlg) closeModal(memorialDlg);
+    if ($('amount-fields')) $('amount-fields').innerHTML = '';
+    if ($('amount-result')) $('amount-result').innerHTML = '';
+    if ($('memorial-title')) $('memorial-title').textContent = '';
+    if ($('memorial-preview')) $('memorial-preview').innerHTML = '';
+    if ($('memorial-died')) $('memorial-died').value = '';
+    if ($('wish-text')) $('wish-text').value = '';
+    if ($('wish-overlap')) $('wish-overlap').textContent = '';
+    if ($('ledger-import')) $('ledger-import').value = '';
+  }
   function shownEventIds() { try { return new Set(todayCards({ state: getState() }).cards.map(card => card.eventId).filter(Boolean)); } catch { return new Set(); } }
-  return { render, upcomingLabel, shownEventIds, onClick, onChange, onSubmit, onInput };
+  return { render, upcomingLabel, shownEventIds, onClick, onChange, onSubmit, onInput, clearForOwnerChange };
 }
+function __synkAt(v,n,q){if(q&&v==null)return undefined;if(typeof v?.at==='function')return v.at(n);if(v==null)throw new TypeError('Cannot convert undefined or null to object');if(typeof v==='string'){const l=v.length;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:v.charAt(k);}const o=Object(v),l=o.length>>>0;let k=Math.trunc(+n)||0;if(k<0)k+=l;return k<0||k>=l?undefined:o[k];}

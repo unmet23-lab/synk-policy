@@ -36,7 +36,7 @@ export class Hand {
     const tips = new Map();                                 // 닿아 있는 손끝들. 하나를 떼어도 남은 손끝으로 계속 기울인다
     el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { if (this.pull) e.home = [e.clientX, e.clientY]; tips.set(e.pointerId, e); this.touch(e); } }, on);      // 숨을 따라갈 때(pull)는 닿은 자리가 반듯한 자리다. 화면 어디에 대든 아래로 당기면 들숨이다
     el.addEventListener('pointermove', (e) => { const was = tips.get(e.pointerId); if (was) { e.home = was.home; tips.set(e.pointerId, e); } else if (e.pointerType !== 'mouse') return; this.touch(e); }, on);
-    for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, (e) => { if (!tips.delete(e.pointerId)) return; const left = [...tips.values()].at(-1); if (this.kind === 'key') return; if (left) this.touch(left); else this.point = null; }, on);      // 그사이 방향 글쇠를 눌렀으면 글쇠대로 둔다
+    for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, (e) => { if (!tips.delete(e.pointerId)) return; const vals = [...tips.values()], left = vals[vals.length - 1]; if (this.kind === 'key') return; if (left) this.touch(left); else this.point = null; }, on);      // 그사이 방향 글쇠를 눌렀으면 글쇠대로 둔다
     el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && this.kind !== 'key') this.point = null; }, on);
   }
 

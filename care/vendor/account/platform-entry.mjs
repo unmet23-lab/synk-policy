@@ -89,7 +89,7 @@ export function platformCompanyEntry(href, identity) {
   return url.href;
 }
 export function platformPublicEntry(id, identity) {
-  if (!Object.hasOwn(PUBLIC, id)) return null;
+  if (!Object.prototype.hasOwnProperty.call(PUBLIC, id)) return null;
   const url = new URL(PUBLIC[id]);
   if (identity?.signedIn === true && identity.status === 'signed-in' && validId(identity.accountId)) url.hash = new URLSearchParams({ [PARAM]: identity.accountId }).toString();
   return url.href;

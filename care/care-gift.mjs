@@ -55,7 +55,7 @@ export function recordGift(state, { wishId = '', ...input } = {}, now = new Date
   const allowed = ['personId', 'direction', 'item', 'occurredOn', 'amountWon', 'note', 'occasion', 'eventId'];
   if (Object.keys(input).some(key => !allowed.includes(key))) throw new Error('선물 기록의 항목이 맞지 않아요.');
   if (!String(input.item ?? '').trim()) throw new Error('어떤 선물인지 적어 주세요.');
-  if (input.occasion && !Object.hasOwn(OCCASION_TYPES, input.occasion)) throw new Error('행사 종류를 다시 골라 주세요.');
+  if (input.occasion && !Object.prototype.hasOwnProperty.call(OCCASION_TYPES, input.occasion)) throw new Error('행사 종류를 다시 골라 주세요.');
   let next = recordCareAction(importBackup(state), { direction: 'sent', occurredOn: koreanDate(now), ...input, kind: 'gift' }, now);
   if (wishId) {
     const person = personOf(next, input.personId);

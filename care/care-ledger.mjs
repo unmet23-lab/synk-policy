@@ -36,8 +36,8 @@ function entryOf(item, person, event) {
 /** 장부 줄 목록(최근 날짜 먼저). filters: year·personId·occasion·direction */
 export function ledgerEntries(state, { year = null, personId = null, occasion = null, direction = null } = {}) {
   if (year !== null && !Number.isInteger(year)) throw new Error('연도를 다시 골라 주세요.');
-  if (occasion !== null && !Object.hasOwn(OCCASION_TYPES, occasion)) throw new Error('행사 종류를 다시 골라 주세요.');
-  if (direction !== null && !Object.hasOwn(LEDGER_DIRECTION_LABELS, direction)) throw new Error('보냄·받음을 다시 골라 주세요.');
+  if (occasion !== null && !Object.prototype.hasOwnProperty.call(OCCASION_TYPES, occasion)) throw new Error('행사 종류를 다시 골라 주세요.');
+  if (direction !== null && !Object.prototype.hasOwnProperty.call(LEDGER_DIRECTION_LABELS, direction)) throw new Error('보냄·받음을 다시 골라 주세요.');
   const current = importBackup(state);
   const people = new Map(current.people.map(item => [item.id, item])), events = new Map(current.events.map(item => [item.id, item]));
   return current.activities.filter(inLedger).map(item => entryOf(item, people.get(item.personId), events.get(item.eventId)))

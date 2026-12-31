@@ -6,7 +6,7 @@ export function createCareSync(options) {
   const transport = (action, body) => options.transport(action, action === 'careSave' ? { ...body, messageLibraryVersion: 1, checkinPreferenceVersion: 1 } : body);
   const requiresConflictReview = (local, remote) => {
     const localPeople = new Map(local.people.map(person => [person.id, person]));
-    return remote.people.some(person => ['messageLibrary', 'checkinIntervalDays'].some(field => Object.hasOwn(person, field) && !Object.hasOwn(localPeople.get(person.id) ?? {}, field)));
+    return remote.people.some(person => ['messageLibrary', 'checkinIntervalDays'].some(field => Object.prototype.hasOwnProperty.call(person, field) && !Object.prototype.hasOwnProperty.call(localPeople.get(person.id) ?? {}, field)));
   };
   return createDocumentSync({ ...options, transport, emptyState, validateState: importBackup, requiresConflictReview, scope: 'synk-care', cachePrefix: 'synk.care.account.v1.' });
 }

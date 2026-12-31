@@ -6,7 +6,7 @@ export function resolveCareMemory({ state, personId, eventType = 'checkin', memo
   if (memorySelection === null || memorySelection === undefined) return null;
   if (!memorySelection || typeof memorySelection !== 'object' || Array.isArray(memorySelection)
     || Object.keys(memorySelection).some(key => !['memoryId', 'use', 'confirmed'].includes(key))
-    || memorySelection.confirmed !== true || !Object.hasOwn(MEMORY_USES, memorySelection.use)
+    || memorySelection.confirmed !== true || !Object.prototype.hasOwnProperty.call(MEMORY_USES, memorySelection.use)
     || typeof memorySelection.memoryId !== 'string' || !memorySelection.memoryId) throw new Error('이번에 쓸 기억과 쓰는 방법을 골라 주세요.');
   const person = state?.people?.find(item => item.id === personId);
   const memory = state?.memories?.find(item => item.id === memorySelection.memoryId);
