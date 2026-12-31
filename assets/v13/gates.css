@@ -51,12 +51,8 @@
 .g-crew img{position:absolute;top:0;left:calc(var(--x)*1%);height:calc(var(--H)*var(--h));width:auto;max-width:none;transform:translateX(-59%);transition:transform .7s cubic-bezier(.3,.7,.1,1) calc(var(--d,0)*45ms)}
 .g-crew .pal{top:auto;bottom:8px;height:auto;width:calc(var(--w)*1%);transform:translateX(-50%)}
 
-/* 지금 열리는 체험: 그 세계의 영상. 글은 위의 어두운 자리에 놓인다 */
 /* 아직 받지 않은 영상 칸은 숨긴다. 스크립트가 꺼진 화면에서도 재생 막대 대신 그림이 보인다 */
 :is(.world,.view,.full,.gate) video:not([src]){visibility:hidden}
-.g-film,.g-film :is(img,video){position:absolute;inset:0}
-.g-film :is(img,video){width:100%;height:100%;object-fit:cover;object-position:50% var(--y,40%)}
-.g-film::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(6,9,15,.82),rgba(6,9,15,.5) 34%,transparent 58%)}
 
 @media (hover:hover){
   .gate:hover .go::after{transform:translateX(5px) rotate(45deg)}
@@ -87,6 +83,4 @@
   .g-phone p{font-size:calc(14px/max(1,var(--tz,1)/1.2));gap:0 7px;padding-bottom:9px}
   .g-step{font-size:15px;bottom:18px}
   .g-ad{inset:0}
-  .g-film{top:84px}
-  .g-film::after{background:linear-gradient(#0a0a0a,rgba(10,10,10,.5) 30%,transparent 52%)}
 }

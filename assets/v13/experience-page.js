@@ -1,4 +1,4 @@
-// /entertainment/experience/: 여덟 사람이 저마다 몸짓을 하고, 그 뒤로 세계가 열린다.
+// /entertainment/experience/: 여섯 사람이 저마다 몸짓을 하고, 그 뒤로 세계가 열린다.
 // 사람은 관절 열세 곳의 자리(100이 1미터, 위가 +)로 적고, 옆에서 도는 영상의 시각에 맞춰 그 영상 속 몸짓을 그대로 한다.
 // 쪽을 굽는 sections/bake.mjs도 이 파일의 draw와 still을 불러 처음 자세를 새긴다
 const TAU = Math.PI * 2;
@@ -40,11 +40,10 @@ const pet = (t) => {
 };
 
 /* ── 세계마다의 몸짓. t는 영상의 시각(초), tall은 세로 영상 ── */
-// 영상은 놀이의 몇 대목을 이어 붙인 것이다. [가로, 세로]마다 [영상의 시각, 그때 놀이의 시각]을 적는다. 항구에서 괴물인 대목은 놀이의 시각에 100을 더했다
+// 영상은 놀이의 몇 대목을 이어 붙인 것이다. [가로, 세로]마다 [영상의 시각, 그때 놀이의 시각]을 적는다
 const CUT = {
   stage: Array(2).fill([[0, 40.67], [1.23, 42.53], [5.57, 37.33]]),
   climb: [[[0, 18.63], [.57, 2], [2.77, 7.2], [6.2, 15.4]], [[0, 18.5], [.63, 2], [2.83, 7.2], [6.27, 15.4]]],
-  harbor: [[[0, 8], [2.77, 105.9], [4.37, 5.13]], [[0, 8.03], [1.23, 105.9], [2.83, 3.63]]],
 };
 const when = (id, t, tall) => CUT[id][+tall].reduce((g, [a, b], i) => (!i || t > a - 1e-6 ? b + t - a : g), 0); // 나머지 셈의 끝자리 오차로 앞 장면에 머물지 않게 한다
 // 눈길: 영상 속 보드가 기운 만큼을 0.2초마다 적은 값. 점프대에서 뛰어올라 내릴 때까지는 1.73초다
@@ -88,26 +87,14 @@ const act = {
     const J = front({ la: mix(.2, .74, l), ra: mix(.2, .74, r), lean: (r - l) * .1, lt: .09, squat: .55 * ease((2.55 - g) / .2) });
     return [...J, ...mongle(J, g)];
   },
-  harbor: (t, tall) => {
-    const g = when('harbor', t, tall), a = g - 100, on = (at, d = .3) => ease((g - at) / d);
-    if (a > 0) { // 괴물: 노리는 쪽으로 기울며 두 팔을 들었다가 내려친다
-      const up = on(106.1, .45) * ease((6.76 - a) / .12), down = on(106.64, .1) * ease((7.4 - a) / .5);
-      return front({ lean: .8 * Math.sin(a * 1.7), squat: .1 + .75 * down, la: mix(mix(.3, .9, up), .16, down), lf: mix(mix(.52, 1.02, up), -.02, down), lt: .13 + .1 * down, ls: .08 });
-    }
-    // 뗏목: 친구가 있는 쪽으로 몸을 기울이고, 파도가 오면 뛰어넘는다
-    const u = (g - 7.48) / .76, up = Math.max(0, 4 * u * (1 - u)), low = on(7.2, .22) * ease((7.54 - g) / .08) + on(8.2, .06) * ease((8.55 - g) / .28);
-    const sway = Math.sin(g * 2.6) * .09; // 물결에 출렁인다
-    return front({ lean: -.55 * on(6.5) + 1.05 * on(7.86) - .8 * on(10.5) + sway, squat: .2 + .05 * Math.sin(g * 3.4) + .5 * low, la: .3 + .25 * up + sway * .4, ra: .3 + .25 * up - sway * .4, lf: .42 + .3 * up + sway * .4, rf: .42 + .3 * up - sway * .4, lt: .16, ls: .09, hop: .2 * up });
-  },
-  river: (t) => { const T = t + 6.05, s = Math.max(0, Math.sin(T * 2.86)); return ride(front({ lean: .2 * Math.sin(T * 1.17), squat: 1.05 * (1 - s), la: .26 + .34 * s, lf: .5 + .2 * s, lt: .24 - .13 * s, ls: .08 }), 10 * s); },
 };
-const LONG = { seoul: [8, 8], calm: [7.5, 6.833], snow: [7.2, 7.2], ocean: [12.4, 12.4], stage: [8.9, 8.9], climb: [9.433, 9.367], harbor: [7.233, 7.233], river: [7.133, 7.133] };
+const LONG = { seoul: [8, 8], calm: [7.5, 6.833], snow: [7.2, 7.2], ocean: [12.4, 12.4], stage: [8.9, 8.9], climb: [9.433, 9.367] };
 export const pose = (id, time, tall = false) => {
   const D = LONG[id][+tall], t = (time % D + D) % D, J = act[id](t, tall), over = (t - D + .5) / .5; // 영상이 처음으로 이어지는 동안 몸짓도 처음 자세로 이어진다
   return over > 0 && id !== 'seoul' && id !== 'calm' ? J.map((v, i) => mix(v, act[id](t - D, tall)[i], ease(over))) : J;
 };
 // 줄에 서서 기다릴 때의 자세
-const WAIT = { seoul: () => walk(1.45), calm: () => pet(.3), snow: () => ride(roll(front({ lean: -.3, squat: .5, la: .17, ra: .3, lf: .24, rf: .4, lt: .17, ls: .07 }), -10)), ocean: () => front({ la: .22, lf: .28 }), stage: () => front({ lean: .3, squat: .16, la: .14, ra: .9, lf: .3, rf: 1, lt: .2, rt: .15, ls: .14 }), climb: () => { const J = front({ la: .2, ra: .74, lt: .09 }); return [...J, ...palm(J, 1, 1.9)]; }, harbor: () => front({ squat: .1, la: .9, lf: 1.02, lt: .13, ls: .08 }), river: () => ride(front({ squat: 1.05, la: .17, lf: .6, lt: .21, ls: .08 })) };
+const WAIT = { seoul: () => walk(1.45), calm: () => pet(.3), snow: () => ride(roll(front({ lean: -.3, squat: .5, la: .17, ra: .3, lf: .24, rf: .4, lt: .17, ls: .07 }), -10)), ocean: () => front({ la: .22, lf: .28 }), stage: () => front({ lean: .3, squat: .16, la: .14, ra: .9, lf: .3, rf: 1, lt: .2, rt: .15, ls: .14 }), climb: () => { const J = front({ la: .2, ra: .74, lt: .09 }); return [...J, ...palm(J, 1, 1.9)]; } };
 // 세계마다의 칸에서는 뒤에 걸린 표지처럼 기다린다. 거인은 두 팔을 들고 몽글이 머리 위에 앉아 있고, 춤추는 사람은 비토를 따라 두 팔을 든다
 const CARD = { climb: () => { const J = front({ la: .74, lt: .09 }); return [...J, J[0], J[1] + 14]; }, stage: () => act.stage(0, false) };
 export const still = (id, card = false) => (card && CARD[id] || WAIT[id])();
@@ -122,14 +109,14 @@ const CAT = 'M51-3C61-3 62-14 58-21L59-34 49-27Q45-29 41-27L32-34 33-22C25-32 3-
 const MONGLE = 'M-11 0V-14.5A11 12 0 0 1 11-14.5V0q-3.67 4-7.33 0q-3.67 4-7.34 0q-3.67 4-7.33 0ZM-5.7-14.5a1.8 1.9 0 1 0 3.6 0a1.8 1.9 0 1 0-3.6 0ZM2.1-14.5a1.8 1.9 0 1 0 3.6 0a1.8 1.9 0 1 0-3.6 0Z';
 // 몸에 딸린 것: 보드, 자는 고양이, 몽글
 export const extra = (id, J) => {
-  if (id === 'snow' || id === 'river') { const x = (J[22] + J[24]) / 2, y = (J[23] + J[25]) / 2 - 7.3, a = Math.atan2(J[25] - J[23], J[24] - J[22]) * -180 / Math.PI; return { board: `translate(${n1(x)} ${n1(-y)}) rotate(${n1(a)})` }; }
+  if (id === 'snow') { const x = (J[22] + J[24]) / 2, y = (J[23] + J[25]) / 2 - 7.3, a = Math.atan2(J[25] - J[23], J[24] - J[22]) * -180 / Math.PI; return { board: `translate(${n1(x)} ${n1(-y)}) rotate(${n1(a)})` }; }
   if (id === 'climb') return { small: `translate(${n1(J[26])} ${n1(-J[27])})` };
   return {};
 };
 // card는 세계마다의 칸에 혼자 선 사람. 협동은 몽글이 머리 위로 날 자리까지 담느라 조금 물러나 그린다
 export const markup = (id, card = false) => {
   const J = still(id, card), d = draw(J), x = extra(id, J), man = (m, sw = '') => `<path class="b" d="${m.body}"/><path class="l" d="${m.legs}"/><path class="a" d="${m.arms}"/><circle r="14.5" cx="${m.head[0]}" cy="${m.head[1]}"/>${sw}`;
-  const more = id === 'snow' || id === 'river' ? `<path class="o" d="${BOARD}" transform="${x.board}"/>` : id === 'calm' ? `<path class="f" d="${CAT}"/>` : id === 'climb' ? `<g class="s" transform="${x.small}"><path class="p" d="${MONGLE}"/></g>` : '';
+  const more = id === 'snow' ? `<path class="o" d="${BOARD}" transform="${x.board}"/>` : id === 'calm' ? `<path class="f" d="${CAT}"/>` : id === 'climb' ? `<g class="s" transform="${x.small}"><path class="p" d="${MONGLE}"/></g>` : '';
   return `<svg class="man" data-act="${id}" viewBox="${card && id === 'climb' ? '-132 -246 264 256' : '-110 -205 220 213'}" aria-hidden="true" focusable="false">${man(d)}${more}</svg>`;
 };
 
