@@ -1,4 +1,4 @@
-import {WorldClient} from './world-client.mjs?v=9ef430f863b6';
+import {WorldClient} from './world-client.mjs';
 import {clearMonthAnswer} from './world-month-answer.mjs';
 import {mountEnrollment} from './enrollment.mjs';
 import {mountClassroomLessons} from './classroom-lessons.mjs';
@@ -6,7 +6,7 @@ import {mountClassroomHomework,homeworkWeek} from './classroom-homework.mjs?v=6b
 import {createWorldAccount,loadWorldConfig,createLifeProgressPort,createLocalWorldLearningHost,worldLearning,createWorldLearningPlan,createDeviceRecordsOffer,noteDeviceSignOut,noteDeviceAccount,worldPosition,worldTownCheck} from './world-account.bundle.mjs';
 import {createWorldEducation} from './world-learning-ui.mjs';
 import {PACKS,LESSONS} from './life-content.mjs';
-import {createLifeProgress} from './life-progress.mjs?v=fba1951d977f';
+import {createLifeProgress} from './life-progress.mjs';
 import {restoreTutorSelection,commitTutorSelection,tutorSelectionStatus,createWorldEntryGate} from './tutor-selection-sync.mjs';
 import {createLifeExperience} from './life-ui.mjs';
 import {createWritingPractice,writingRow,loadWritingBank,writingReady,WRITING_CANDIDATES,readWritingSummary} from './world-writing-practice.mjs?v=f83187c76ea4';
