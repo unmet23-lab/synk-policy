@@ -160,10 +160,17 @@ function printProposal() {
 }
 
 function init() {
+  let picked = false;
   me?.calm();
   activeLang = setLang(currentLangFromUrl());
+  me?.ready?.()?.then(() => {
+    me.calm();
+    const next = currentLangFromUrl();
+    if (!picked && next !== activeLang) activeLang = setLang(next);
+  });
   for (const btn of document.querySelectorAll('.lang-btn')) {
     btn.addEventListener('click', () => {
+      picked = true;
       activeLang = setLang(btn.dataset.lang);
       me?.pick('lang', activeLang);
       rememberLang(activeLang);

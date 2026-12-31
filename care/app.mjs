@@ -19,7 +19,8 @@ import { initTheme, cycleTheme, THEME_LABEL, icon as signalIcon, createSheet } f
 
 const $ = id => document.getElementById(id);
 const me = globalThis.SynkMe?.start('care');
-const still = me?.calm() === true;
+let still = me?.calm() === true;
+me?.ready?.()?.then(() => { still = me.calm() === true; });
 const PUBLIC_WEB = document.querySelector('meta[name="synk-care-runtime"]')?.content === 'public-web';
 const STORAGE_KEY = 'synk.care.local.v1';
 const MAX_AUDIO = 20 * 1024 * 1024;

@@ -1,13 +1,13 @@
 import {
   localDateKey, ensureToday, answer, isDone, nextIndex, score, weekStamps, streak,
-  choices, exampleParts, literalDiffers, makeStore,
-} from './core.mjs?v=ff71b0ac1ddf';
+  choices, exampleParts, literalDiffers, makeStore, recall,
+} from './core.mjs?v=467f8694059c';
 import { buildShareCardModel, downloadShareCard } from './share-card.mjs?v=1';
 
 const app = document.getElementById('app');
 // SYNK 앱들이 함께 쓰는 상자(play-common/me). 푼 말과 맞았는지만 적는다. 못 받았으면 지금처럼 이 앱의 기록만 쓴다
 const me = globalThis.SynkMe?.start('idiom');
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches || me?.calm() === true;
+let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 const ASK = {
   meaning: ['알맞은 뜻을 선택하세요', 'What does it mean?'],
@@ -479,7 +479,7 @@ function renderDone() {
     h('a', { class: 'secondary', href: '/level/?from=idiom-daily' },
       '토픽 4급 공부 먼저 해 보기', h('span', { class: 'en', lang: 'en' }, 'Try TOPIK 4 prep')),
     store.ok ? null : h('p', { class: 'note' }, '이 브라우저는 기록 저장이 제한되어 있습니다. 문제는 그대로 풀 수 있습니다.', en('This browser can’t save your stamps.')),
-    h('p', { class: 'note' }, '뜻과 예문은 표준국어대사전을 기준으로 작성했습니다. 기록은 이 기기에만 저장됩니다.'));
+    h('p', { class: 'note' }, '뜻과 예문은 표준국어대사전을 기준으로 작성했습니다. 기록은 이 기기에 남고, 로그인하면 맞춤 카드에도 저장됩니다.'));
   app.replaceChildren(top(null, null), section);
   window.scrollTo(0, 0);
 }
@@ -527,17 +527,21 @@ function fail() {
 }
 
 async function start() {
+  const synced = me?.ready?.(); // 로그인하신 분은 다른 기기에서 놓치신 말이 올 때까지 잠깐(길어도 2초) 기다렸다가 오늘 문제를 정한다
   let data;
   try {
     const res = await fetch('./data.json?v=c7ba95e6a583', { cache: 'no-cache' });
     if (!res.ok) throw new Error(String(res.status));
     data = await res.json();
   } catch { fail(); return; }
+  await synced;
+  still = still || me?.calm() === true;
   items = data.items;
   byId = new Map(items.map((x) => [x.id, x]));
   store = makeStore(() => window.localStorage);
   today = localDateKey();
-  state = ensureToday(items, store.load(), today);
+  const elsewhere = (me?.seat('다시 볼 관용구')?.value ?? []).map((thing) => thing.replace(/^ko\.idiom\./, ''));
+  state = ensureToday(items, recall(store.load(), elsewhere, today), today);
   store.save(state);
   const day = state.days[today];
   if (isDone(day)) renderDone();

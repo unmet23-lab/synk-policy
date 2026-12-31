@@ -82,10 +82,23 @@ export function planToday(items, key, state) {
   return order.map((id, i) => ({ id, format: formats[i], review: i === 0 ? tag : null }));
 }
 
-/** 오늘 계획이 없으면 만들어 넣은 새 상태를 돌려준다. 한번 정한 오늘 계획은 바뀌지 않는다. */
+/** 다른 기기에서 헷갈리신 말(ids)도 다시 볼 말에 넣는다. 이 기기의 기록에 이미 있는 말은 그대로 둔다. 빌려 온 말(lent)은 지금 상자에 없으면 거둔다. 같은 기기를 쓰시는 다른 분께 넘어가지 않는다. */
+export function recall(state, ids, key) {
+  const s = cleanState(state);
+  s.review = s.review.filter((r) => !r.lent || ids.includes(r.id));
+  const mine = new Set([...s.review, ...s.recheck].map((r) => r.id));
+  for (const id of ids) if (!mine.has(id)) s.review.push({ id, from: addDays(key, -2), format: FORMATS[FORMATS.length - 1], lent: true });
+  return s;
+}
+
+/** 오늘 계획이 없으면 만들어 넣은 새 상태를 돌려준다. 한번 정한 오늘 계획은 바뀌지 않는다. 빌려 온 말로 짰는데 답하시기 전에 그 말이 거둬졌을 때만 다시 짠다. */
 export function ensureToday(items, state, key) {
   const s = cleanState(state);
-  if (!s.days[key]) s.days[key] = { q: planToday(items, key, s), a: [null, null, null] };
+  const borrowed = (id) => s.review.some((r) => r.lent && r.id === id), had = s.days[key];
+  if (!had || (had.lent && had.a[0] === null && !borrowed(had.q[0].id))) {
+    const q = planToday(items, key, s);
+    s.days[key] = { q, a: [null, null, null], ...(borrowed(q[0].id) && { lent: true }) };
+  }
   return prune(s, key);
 }
 

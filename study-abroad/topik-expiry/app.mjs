@@ -153,3 +153,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) rend
 $('home').setAttribute('href', TOPIK_HOME);
 applyLang();
 loadCalendar();
+// 날짜 입력을 막지 않는다. 방금 누른 언어도 주소의 #ko, #en, #mn에 남는다.
+me?.ready?.()?.then(() => {
+  const next = pickLang(location.hash, [me.lang(), lang]);
+  if (next !== lang) { lang = next; applyLang(); }
+});
