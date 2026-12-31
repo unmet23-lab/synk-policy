@@ -1,171 +1,74 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" translate="no">
 <head>
-<link rel="canonical" href="https://synk.im/try/blank-slice/">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f96859">
+<!-- 저절로 번역하는 브라우저가 떡에 찍힌 말의 이야기까지 바꾼다. 읽고 들어야 할 한국어라 이 쪽은 번역하지 않는다 -->
+<meta name="google" content="notranslate">
+<link rel="canonical" href="https://synk.im/try/blank-slice/">
 <meta name="synk-visit-scope" content="excluded">
-<title>빈칸 베기 · SYNK LAB PLAY</title>
-<meta name="description" content="문장을 읽고 빈칸에 맞는 낱말 조각을 베는 한국어 읽기 게임. TOPIK I 읽기의 빈칸 채우기(낱말·조사·문형)를 연습해요.">
-<link rel="icon" href="kit/felt/sparkle.webp" type="image/webp">
-<link rel="preload" href="kit/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<script src="kit/early-start.js?v=b9145c0dd902" data-start="#btn-start"></script>
-<link rel="stylesheet" href="kit/lab.css">
-<link rel="stylesheet" href="style.css">
-<script src="./atlas-learning.js?v=97f91020666e"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>빈칸 베기 | SYNK LAB</title>
+<meta name="description" content="사자가자 떡을 어디서 베느냐에 따라 사자가 길을 나서거나 잠듭니다. 가래떡을 썰면 말이 갈라지고 창호지에 그림자극이 벌어지는 한국어 띄어쓰기 놀이입니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://synk.im/try/blank-slice/">
+<meta property="og:title" content="빈칸 베기 | SYNK LAB">
+<meta property="og:description" content="사자가자 떡을 어디서 베느냐에 따라 사자가 길을 나서거나 잠듭니다. 가래떡을 썰면 말이 갈라지고 창호지에 그림자극이 벌어지는 한국어 띄어쓰기 놀이입니다.">
+<meta property="og:image" content="https://synk.im/try/blank-slice/a-1d8d390cd39e/og.jpg">
+<link rel="icon" href="a-1d8d390cd39e/icon.webp" type="image/webp">
+<link rel="preload" href="a-1d8d390cd39e/font/suit.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"SUIT Variable";src:url(a-1d8d390cd39e/font/suit.woff2) format("woff2");font-weight:300 800;font-display:block}
+@font-face{font-family:"Inter Tight Variable";src:url(a-1d8d390cd39e/font/inter.woff2) format("woff2");font-weight:400 800;font-display:swap}
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{font-family:"Inter Tight Variable","SUIT Variable",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0;overflow:hidden}
+/* 첫 그림이 오기 전: 달 뜬 문과 떡을 흐리게 깔고 등불처럼 천천히 숨 쉬게 한다. 그림이 서면 그 위로 또렷해진다(on) */
+#game::before{content:"";position:absolute;inset:-28px;background:#000 url(data:image/webp;base64,UklGRi4DAABXRUJQVlA4ICIDAAAQDwCdASosAF8APrVKnkunJCKhrjYLMOAWiUAYP/gwf03emAbuwbqumbaMUk/gONhyfoc6tSFc1GFLHi+S8BVof96ETvkhAR9sis+0fBYxFPZWRxr2l9XsBYPCa19YoP881zLI9QUPompNVs8oDPDYONe1SCd/BfoCHjT2wEhrlAAA/v71tyEXd0lP801wjZglFfpm1c1t47FKEEAfGadegAYmBdIO0zoxVPuxV7Ty5G6a2snX1UVvtsMyZY4hm1zvm+sXLckFPpAHwHEUjOqZHHDMBLnG8/M2r2K2GIopzt6q/yFov0iHKBu4OYSrp/jvBZzMrFfcd15Eaq397mxEydRevWiMmFkeFJ40ixnApFqf6q5aggW8tGTAyuZqL3qETV4rEY0kUVQ4lJAl9kLzAu0SyIP8Zx+qCbqmo+irf0LBz6L746CUb5P4GqMG94Bkw1rhbhdKIVunYz853mq9N/8uHyTqZvTc+X3p8ZucsaoTvSL3jECqak2mgFuyicox1ImY8JWWuCMOQYozswpxycHPHg74JCC2c9i6DoeopGBkl45HS4p2++nbFsRbLTM9vWfGthAfxy5YkYHSjxV3P8i9tZ+EzMgC0PbnWgPYbW/727U1h0Yc0QgaGg6mvStJ84Hvrvw/BYumJuRSMRQMQF6BrVvVRH0sqYLKguEQjmBQWNFKdq3Oi+ZBhiTSWnZiLqhK8uSM+1omdhT08NiYqntxUt7xzRpqJwauu3pWPz/YowWbloBIu+CREA7oUTH0qAUc54f4nZDw++kXTRoypLbmC7e/B6tzij9RJZctj0qLU+eRZhx4SOT2B3svtcc2TJx8xNz2bbUFj/K8jEozkZ1O17pWrZ1ttjRaDb/Prd5Mv53Llpzc/Lo3wS3tv7Pod7R/2puW80s1t/NtCeszeqRKgArmkRv0gjc3yVqnXyvxqz7N4+vczMHs8W4lRYYhM+1zYQ7MhUQEs8nFHpf8yb5mbuOCSfj2zsk3+KQ1MzDrHaEq1UdQ9s7XrY5Phv2M6//UY86VAV3LJlIh0JCDVJaELkncnMgpwKe8aSDnQEAA) center/cover;filter:blur(14px);pointer-events:none;animation:wait 2.2s ease-in-out infinite alternate}
+#game.on::before{animation:none}
+@media (min-aspect-ratio:19/20){#game::before{background-image:url(data:image/webp;base64,UklGRlgCAABXRUJQVlA4IEwCAACwDACdASpQADIAPrVQn0ynJKKoKzJLsQAWiUAZE02pqxW9KHrFRqCBI1IIv7mR1Tz+haWKd43nZ95dk7J825IcNniiuJuW1PYDSIsEx0YWzsHJLNrFZYppbd3KtyIKfE6hMqefeRXW02E7XuJEMAD+/dlek+9xLy6JtgSXRiMhSv4v3JWEHwEjD94XRfiimGw/43Hz/G+KdPgEkqe5x+usetBtntyJvEfmNdUd2ZVJIYHk9ph+U+sbaPrBghl+CQSrhhmntLvE5HrRznr5VS4DNWVZr8bMHJBhCt2Orq8xQ4+UR9uCpAzWiMBsTJn6KZZ2+IP9q12ei55ljwmpFUOVlW622yPLoKX1NGAz+TJ0kwUZUzCf7aWCD8VBtFf6TX8HzYuzuyIfogSrfTA1drcJXd8atIPTcYYunIix+zuHD66ZCH/+7cfk9PvqRfjNvuz4fXXyF25gVxDL6QAJEliqtbrJeoT7Y/VhIjlu/w0/xMNMXuvRGUSzlltJqgf+t8wY6o5rdkmAD31wa4lR/mugAT/PRS38G4o8JQLLCqjfAPdA6TXp5oN9MDFHf1Qd7pPQ6Am2S3kl0X4vj/+U2vYjiPcMTdiQBJr6DCyjIAMhQmwP/z9jA7XY1mkqrhBamrzL6by2jBXUnxfN7vtOlKONSVyqTkXQwBR/HWEtIdjR3QzbdanU4tDV6LX8wTfEKj7OxXBb9xSzDDRVywoiojkMAY8RXAkLSadLPtQLfkUcW+L86Fib0rCXdlwwewOTbcOhFBMGm6rBozo6AAA=)}}
+@keyframes wait{from{opacity:.55}to{opacity:1}}
+#game .sl{background:none}#game .sl canvas{opacity:0;transition:opacity .7s ease-out}#game.on .sl:not(.dim) canvas{opacity:1}#game .sl.dim canvas{transition:none}
+html[data-state=shut] #game::before,html[data-state=flat] #game::before{animation:none;opacity:.3}
+#card{position:fixed;left:0;right:0;top:50%;transform:translateY(-58%);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 24px;text-align:center}
+#card[hidden]{display:none}
+#card b{font-family:"SUIT Variable",sans-serif;font-weight:800;font-size:clamp(34px,min(10vw,11vh),60px);line-height:1.14;letter-spacing:-.034em}
+#card span{max-width:24em;font-weight:500;font-size:clamp(16px,min(4.4vw,5vh),19px);line-height:1.45;letter-spacing:-.006em;color:rgba(255,255,255,.86);text-wrap:balance;word-break:keep-all}
+.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:20px 0 0}
+.ways button,.ways a{box-sizing:border-box;min-height:48px;display:inline-flex;align-items:center;border:0;border-radius:6px;padding:0 24px;background:#fff;color:#0a0a0a;font:700 17px/1 "Inter Tight Variable","SUIT Variable",sans-serif;letter-spacing:-.012em;text-decoration:none;cursor:pointer}
+.ways a{background:none;color:#fff;padding:0 4px}.ways button[hidden]{display:none}
+.ways button:focus-visible,.ways a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* 출시 안내 띠(/assets/launch-notice.js)는 #eve가 열려 있는 동안, 곧 첫 떡을 써시기 전까지만 맨 위에 선다. 위쪽 단추 둘은 띠의 높이만큼 내려선다 */
+#eve{position:fixed;left:0;right:0;top:0;height:0;z-index:5}
+#game .sl .ic{margin-top:var(--synk-launch-h,0px);transition:opacity .2s,margin-top .3s ease-out}
+/* 위의 까닭 한 줄. 세로 화면에서는 나가기와 소리 단추 사이에, 가로 화면에서는 나가기 옆에 선다 */
+.synk-me{position:fixed;left:58px;right:58px;top:calc(env(safe-area-inset-top,0px) + 9px);margin:0;display:block!important;text-align:center!important;line-height:1.4!important;color:rgba(255,255,255,.9);text-wrap:balance;word-break:keep-all}
+.synk-me button{display:inline-block;min-height:0!important;margin:-13px 0 -13px 4px;padding:13px 6px!important}
+@media (min-aspect-ratio:19/20){.synk-me{left:66px;right:auto;top:calc(env(safe-area-inset-top,0px) + 16px);max-width:min(30vw,420px);text-align:left!important}}
+@media (prefers-reduced-motion:reduce){#game::before{animation:none}#game .sl canvas{transition-duration:.01s}}
+</style>
 <script defer src="/assets/me/me.js"></script>
-<script type="module" src="./app.js?v=1eaa2a9681ac"></script>
-<script src="/assets/launch-notice.js" defer></script>
-<style id="synk-phone-fold">@media (max-width:599px){.hero-art{height:min(38vw,148px)}.hero-pieces{top:auto;bottom:-6px;left:2%;width:min(62%,250px)}.slash{top:auto;bottom:calc(-6px + min((100vw - 48px)*.62,250px)*.2377);left:calc(2% + min(62%,250px)*.161);width:calc(min(62%,250px)*.355)}.hero-mongle{width:min(24vw,96px)}}</style>
+<script defer src="/assets/launch-notice.js" data-mode="overlay" data-anchor="#eve"></script>
 </head>
 <body>
-<p id="sr-live" class="sr" aria-live="polite"></p>
-<!-- 놀이 칸의 이름. 칸에 aria-label로 적으면 크롬 번역이 그 안에 나중에 뜨는 안내와 풀이를 번역하지 않는다 -->
-<span id="arena-name" hidden>베기 판</span>
-
-<!-- 입구 -->
-<main id="lobby" class="screen lobby">
-  <header class="topbar on-field">
-    <a class="logo-tag" href="./" aria-label="빈칸 베기 처음으로"><img src="kit/brand/logo-lab.webp" alt="SYNK LAB" width="96" height="30"></a>
-    <span class="kicker">LAB · READ &amp; PLAY</span>
-    <button class="sound-toggle" type="button" aria-pressed="true" data-sound-toggle><span class="sr">소리</span></button>
-  </header>
-
-  <section class="hero">
-    <div class="hero-copy">
-      <span class="kicker">FILL THE BLANK · AN ACTION GAME</span>
-      <h1>빈칸 베기</h1>
-      <p class="lede">문장을 읽고,<br><mark class="crayon-under">빈칸에 맞는 낱말만</mark> 베어요!</p>
-      <p class="sub">낱말 조각 네 개가 튀어 올라요. 빈칸에 맞는 조각을 손가락이나 마우스로 그어서 베면 빈칸이 채워져요. 연달아 맞힐수록 조각이 빨라져요.</p>
-    </div>
-    <figure class="hero-art" aria-hidden="true">
-      <div class="hero-sentence paper" translate="no">목이 말라요. <b class="hb">물</b>을 마시고 싶어요.</div>
-      <img class="hero-pieces" src="assets/hero-pieces.webp" alt="" width="1100" height="414">
-      <i class="slash"></i>
-      <img class="hero-mongle diecut" src="kit/brand/mongle-cheer.webp" alt="">
-    </figure>
-  </section>
-
-  <section class="plan">
-    <article class="paper start-card">
-      <span class="tag">오늘의 한 판</span>
-      <h2>문장 <b id="l-count">12</b>개</h2>
-      <p id="l-reason" class="reason">처음이라 쉬운 문장부터 시작해요. 첫 문장은 연습이에요.</p>
-      <button id="btn-start" class="felt-cta coral" type="button"><span>시작</span><i class="disc" aria-hidden="true"></i></button>
-      <div class="start-options">
-        <button id="slow-toggle" class="chip-btn" type="button" aria-pressed="false">천천히 모드 꺼짐</button>
-        <span class="fine" id="best-line" hidden></span>
-      </div>
-      <p id="storage-note" class="fine" hidden></p>
-      <p class="synk-collection-line"><span data-collection-balance>코인을 불러오고 있어요.</span><a data-collection-garage href="/try/racing/?garage=1">공통 차고 →</a></p>
-    </article>
-    <section class="paper how" aria-labelledby="how-title">
-      <span class="tag" id="how-title">하는 방법</span>
-      <ol class="how-steps">
-        <li><b class="num">1</b><strong>문장 읽기</strong><span>빈칸이 있는 문장이 화면 위에 나와요.</span></li>
-        <li><b class="num">2</b><strong>맞는 조각 베기</strong><span>튀어 오르는 낱말 네 개 중에서 빈칸에 맞는 것을 그어서 베요.</span></li>
-        <li><b class="num">3</b><strong>빈칸 채우기</strong><span>맞으면 빈칸이 채워지고, 틀리면 정답과 이유가 나와요.</span></li>
-      </ol>
-      <p class="fine">컴퓨터에서는 숫자 키 1~4로도 벨 수 있어요. 조각을 두 번 다 놓치면 멈춘 화면에서 시간 제한 없이 답을 고를 수 있어요.</p>
-    </section>
-  </section>
-
-  <footer class="lobby-foot">
-    <p>TOPIK I 읽기 34~39번처럼 빈칸에 맞는 낱말·조사·문형을 고르는 연습이에요. 점수와 별은 TOPIK 급수와 상관없어요.</p>
-    <p><span id="learning-scope">학습 기록은 이 브라우저에만 저장되고, 같은 주소에서 연 다른 SYNK 게임과 같이 써요.</span> <button id="reset-learning" class="text-link" type="button">이 브라우저의 모든 게임 학습 기록 지우기</button></p>
-  </footer>
-</main>
-
-<!-- 게임 -->
-<main id="game" class="screen game" hidden>
-  <header class="topbar game-bar">
-    <img class="logo-mini" src="kit/brand/logo-lab.webp" alt="SYNK LAB" width="78" height="24">
-    <strong class="game-title">빈칸 베기</strong>
-    <div class="hud" aria-live="off">
-      <span class="pill"><small>문장</small><b id="g-count">1 / 12</b></span>
-      <span class="pill"><small>점수</small><b id="g-score">0</b></span>
-      <span class="pill combo" id="g-combo-wrap"><small>연속</small><b id="g-combo">0</b></span>
-    </div>
-    <button id="pause" class="disc-btn" type="button" aria-label="잠깐 멈춤"><span aria-hidden="true" translate="no">Ⅱ</span></button>
-  </header>
-
-  <section class="arena" id="arena" aria-labelledby="arena-name">
-    <canvas id="trail" class="trail" aria-hidden="true"></canvas>
-    <article class="sentence paper" id="sentence">
-      <span class="kicker ko" id="s-kicker">1번 문장</span>
-      <p id="s-text" class="s-text" translate="no"></p>
-    </article>
-    <p class="tip" id="tip" hidden></p>
-    <p class="pop" id="pop" hidden aria-hidden="true"></p>
-    <section class="answer-check paper" id="answer-check" hidden aria-labelledby="check-title">
-      <span class="kicker ko">읽기 확인 · 시간 제한 없음</span>
-      <h2 id="check-title" tabindex="-1">빈칸에 맞는 말을 골라요</h2>
-      <p id="check-sentence" translate="no"></p>
-      <p class="fine" id="check-note">조각은 놓쳤어도 답은 고를 수 있어요. 여기서 고른 답이 읽기 기록에 남아요.</p>
-      <div class="check-options" id="check-options" translate="no"></div>
-    </section>
-    <section class="explain paper" id="explain" hidden>
-      <span class="kicker ko" id="x-kicker">정답</span>
-      <p class="x-sentence" id="x-sentence" translate="no"></p>
-      <p class="x-why"><b>왜?</b> <span id="x-why"></span></p>
-      <button id="btn-next" class="felt-cta coral" type="button"><span>다음 문장</span><i class="disc" aria-hidden="true"></i></button>
-    </section>
-  </section>
-</main>
-
-<!-- 결과 -->
-<main id="results" class="screen results" hidden>
-  <header class="topbar on-field">
-    <span class="logo-tag"><img src="kit/brand/logo-lab.webp" alt="SYNK LAB" width="96" height="30"></span>
-    <span class="kicker">ROUND COMPLETE</span>
-  </header>
-  <section class="res-hero">
-    <div>
-      <span class="kicker ko" id="r-kicker">빈칸 베기 · 한 판</span>
-      <h1 id="r-title" tabindex="-1">좋아요!</h1>
-      <p class="big"><b id="r-correct">9</b><span>/ <i id="r-total">12</i></span></p>
-      <p class="stars" id="r-stars" aria-label="별 3개 중 2개"></p>
-      <p class="r-note" id="r-note"></p>
-      <p class="synk-collection-line"><span id="r-coins" role="status"></span><a data-collection-garage href="/try/racing/?garage=1">공통 차고 →</a></p>
-    </div>
-    <img class="res-mongle diecut" id="r-mongle" src="kit/brand/mongle-smile.webp" alt="">
-  </section>
-  <section class="res-grid">
-    <article class="paper log">
-      <span class="tag">이번 판의 문장</span>
-      <ol id="r-log"></ol>
-    </article>
-    <article class="paper skills">
-      <span class="tag">읽기 능력 기록</span>
-      <ul id="r-skills"></ul>
-      <p class="fine">이 브라우저에 남은 학습 기록 중에서 보기를 하나 고른 답만 모아 봐요. 벤 낱말과, 놓친 문장을 멈춘 화면에서 고른 답이에요. TOPIK 급수나 합격 여부를 알려 주는 것은 아니에요.</p>
-    </article>
-    <article class="paper next">
-      <span class="tag">다음 판</span>
-      <p id="r-next-reason" class="reason"></p>
-      <button id="r-again" class="felt-cta coral" type="button"><span>다음 판 시작</span><i class="disc" aria-hidden="true"></i></button>
-      <div class="r-actions">
-        <button id="r-home" class="chip-btn" type="button">처음으로</button>
-        <a id="r-hub" class="chip-btn" href="/try/learning-hub/" hidden>다른 게임 보기</a>
-      </div>
-    </article>
-  </section>
-</main>
-
-<dialog id="pause-dialog" class="paper lab-dialog">
-  <span class="kicker">PAUSED</span>
-  <h2>잠깐 쉬어요</h2>
-  <p>조각이 멈춰 있어요. 이어서 하거나 처음으로 돌아갈 수 있어요.</p>
-  <div class="dialog-actions">
-    <button id="resume" class="felt-cta coral" type="button"><span>이어 하기</span><i class="disc" aria-hidden="true"></i></button>
-    <div class="dialog-toggles">
-      <button class="chip-btn" type="button" data-sound-toggle data-sound-label aria-pressed="true">소리 켜짐</button>
-      <button class="chip-btn" type="button" id="slow-toggle-2" aria-pressed="false">천천히 모드 꺼짐</button>
-    </div>
-    <button id="quit" class="chip-btn wide" type="button">처음으로</button>
-  </div>
-</dialog>
-<script src="./collection.js"></script>
+<div id="eve"></div>
+<main id="game"></main>
+<div id="card" role="status" hidden><b lang="ko"></b><span></span><p class="ways"><button type="button" id="again"></button><a id="hub" href="../learning-hub/"></a></p></div>
+<noscript><p style="position:fixed;left:0;right:0;bottom:12%;margin:0;padding:0 24px;text-align:center;font-size:17px;line-height:1.5">자바스크립트를 켜고 빈칸 베기를 열어 주세요.<br>Turn on JavaScript to open Slice the Blanks.<br>JavaScript идэвхжүүлээд Зай хэрчих тоглоомыг нээнэ үү.</p></noscript>
+<script>
+/* 앱 파일을 끝내 못 받았을 때. 앱 없이 이 쪽에 있는 것만으로 까닭과 다시 여는 단추를 보인다. 글과 말을 고르는 차례는 앱의 것(copy.mjs)을 지을 때 옮겨 적는다 */
+function noApp() {
+  const COPY = {"ko":["인터넷이 잘 되는지 보고 다시 열어 주세요","다시 열기","다른 놀이 보기"],"en":["Please check your internet connection and try again","Try again","See other games"],"mn":["Интернэт холболтоо шалгаад дахин оролдоно уу","Дахин нээх","Бусад тоглоом үзэх"]}, asked = (here, from, kept) => [...[here, from].map((u) => { try { const a = new URL(u); return a.origin === new URL(here).origin ? a.searchParams.get('lang') : null; } catch { return null; } }), kept].find((l) => Object.keys(COPY).includes(l)) ?? null; function tongue({ location, document, history, navigator }, box) {
+  const told = asked(location.href, document.referrer, history?.state?.lang); if (told) history?.replaceState?.({ lang: told }, '');
+  const picked = box?.lang() ?? box?.card?.('en')?.find((x) => x.axis === 'lang')?.value, own = [...(navigator.languages ?? []), navigator.language].map((l) => String(l).slice(0, 2));
+  return { lang: [told, picked, ...own].find((l) => Object.keys(COPY).includes(l)) ?? 'en', hub: `../learning-hub/${told ? `?lang=${told}` : ''}` };
+}
+  let box = null; try { box = window.SynkMe.start('slice'); } catch { /* 회원 상자도 못 받았다 */ }
+  const s = (q) => document.querySelector(q), { lang, hub } = tongue(window, box), [why, again, others] = COPY[lang], html = document.documentElement;
+  html.lang = lang; html.dataset.state = 'shut'; s('#card b').textContent = '문이 안 열려요'; s('#card span').textContent = why; s('#again').textContent = again; s('#again').onclick = () => location.reload(); s('#hub').textContent = others; s('#hub').href = hub; s('#card').hidden = false;
+}
+</script>
+<script type="module" src="./app.js?v=484ddf428052" onerror="noApp()"></script>
 </body>
 </html>

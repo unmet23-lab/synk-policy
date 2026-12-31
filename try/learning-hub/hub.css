@@ -1,0 +1,72 @@
+/* 놀이 고르기. 다섯 놀이가 저마다의 장면이 비치는 띠로 서고, 하나만 크다. 휴대폰은 위아래로, 넓은 화면은 옆으로 선다. SYNK LEVEL의 놀이 고르기(synk-level/press/way.mjs)와 같은 짜임이다. */
+@font-face{font-family:"SUIT Variable";src:url(./font/suit.woff2?v=1) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Inter Tight Variable";src:url(./font/inter.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}
+*{box-sizing:border-box}
+html{height:100%;background:#000;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;margin:0;padding-top:env(safe-area-inset-top,0px);background:#000;color:#fff;font-family:"Inter Tight Variable","SUIT Variable",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden}
+main{flex:1 0 auto;min-height:432px;display:flex}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#ways{flex:1;min-width:0;display:grid;grid-template:var(--tracks,3.4fr 1fr 1fr 1fr 1fr) / 100%;margin:0;padding:0;list-style:none;transition:grid-template .46s cubic-bezier(.3,.75,.2,1)}
+#ways li{position:relative;min-width:0;min-height:0;overflow:hidden;background:#000}
+#ways a{position:absolute;inset:0;display:block;color:#fff;text-decoration:none;touch-action:manipulation;outline:none}
+/* 그림은 제 자리(.pic)를 꽉 채운다. x와 y는 장면에서 눈이 갈 자리다 */
+.pic{position:absolute;inset:0;transition:inset .46s cubic-bezier(.3,.75,.2,1)}
+.pic img,.pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) var(--y,50%)}
+.pic video{opacity:0;transition:opacity .35s}.pic video[data-on]{opacity:1}
+/* 글이 앉는 곳에서는 장면이 어둠에서 떠오른다 */
+#ways a::after{content:"";position:absolute;inset:0;transition:opacity .3s}
+.say{position:absolute;z-index:1;left:24px;right:24px;display:flex;flex-direction:column;gap:5px;transition:opacity .2s}
+.say b{font:800 clamp(28px,8.4vw,36px)/1.05 "SUIT Variable",sans-serif;letter-spacing:-.045em;white-space:nowrap}
+.say small{font-weight:500;font-size:14px;line-height:1.35;letter-spacing:-.01em;opacity:.9;text-wrap:balance}
+#ways a:active{filter:brightness(1.12)}
+#ways a:focus-visible::before{content:"";position:absolute;inset:4px;z-index:2;border:2px solid #fff;border-radius:4px}
+nav{flex:none;display:flex;justify-content:space-between;gap:12px;padding:0 24px env(safe-area-inset-bottom,0px)}
+nav a{display:inline-flex;align-items:center;min-height:52px;color:rgba(255,255,255,.82);font-weight:500;font-size:15px;letter-spacing:-.012em;text-decoration:none}
+nav a:hover{color:#fff}nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* 앞에 세운 까닭 한 줄(play-common/me). 띠의 자리를 덜 먹게 촘촘히 둔다 */
+#why:empty{display:none}#why{flex:none;padding:6px 24px 0;font-size:13px}#why>*{margin:0!important;padding:0!important;flex-wrap:nowrap!important;line-height:1.35!important}#why button{flex:none;white-space:nowrap}
+/* 말을 고르기 전에 한국어가 번쩍이지 않는다. 대본이 끝내 오지 않으면 한국어로라도 보인다(못 받았으면 바로, 늦으면 1.5초 뒤에) */
+html:not([data-lang]) :is(small,nav a){visibility:hidden;animation:late .01s 1.5s forwards}@keyframes late{to{visibility:visible}}
+/* 하나를 누르셨다. 그 띠가 화면을 채우고 나머지는 접힌다. 보이지 않는 아래의 두 길은 눌리지도 않는다 */
+html[data-go] :is(nav,#why,.say){opacity:0;transition:opacity .16s}html[data-go] :is(nav,#why){visibility:hidden;pointer-events:none;transition:opacity .16s,visibility 0s .16s}html[data-go] #ways a::after{opacity:0}
+
+[data-way=kitchen]{--x:49%;--y:34%}[data-way=song]{--x:50%;--y:62%}[data-way=road]{--x:50%;--y:64%}[data-way=case]{--x:50%;--y:46%}
+/* 휴대폰: 띠가 위아래로 선다. 작은 띠는 왼쪽에 글, 오른쪽에 장면이다 */
+@media (max-aspect-ratio:1/1){
+  #ways li:not([data-big]) .say{top:50%;transform:translateY(-50%)}
+  #ways li:not([data-big]) .pic{left:34%}
+  #ways li:not([data-big]) a::after{background:linear-gradient(90deg,#000 34%,rgba(0,0,0,.62) 54%,rgba(0,0,0,.24) 70%,rgba(0,0,0,0) 86%)}
+  #ways li[data-big] .say{top:20px}
+  #ways li[data-big] .say b{font-size:clamp(40px,12.4vw,54px)}
+  #ways li[data-big] a::after{background:linear-gradient(180deg,rgba(0,0,0,.76),rgba(0,0,0,.5) 32%,rgba(0,0,0,0) 60%)}
+  /* 빈칸 베기의 글은 무대 위의 어둠에 앉고, 창호지와 여섯 친구와 떡은 그 아래에 온전히 선다 */
+  #ways li[data-big][data-way=slice] .pic{top:clamp(0px,calc(100% - 59.4vw),104px)}
+}
+/* 넓은 화면: 띠가 옆으로 선다. 정사각형 창은 세로로 친다(1001/1000). 두 규칙이 함께 걸리면 글과 장면이 어긋난다 */
+@media (min-aspect-ratio:1001/1000){
+  #ways{grid-template:100% / var(--tracks,3.4fr 1fr 1fr 1fr 1fr)}
+  .say{left:28px;right:16px;top:30px}
+  .say b{font-size:clamp(28px,2.9vw,46px)}.say small{font-size:clamp(13px,1.05vw,17px)}
+  /* 작은 띠의 이름은 자리가 모자라면 띄어 쓴 데서 줄을 바꾼다 */
+  #ways li:not([data-big]) .say b{white-space:normal}
+  #ways a::after{background:linear-gradient(180deg,rgba(0,0,0,.74),rgba(0,0,0,.3) 24%,rgba(0,0,0,0) 44%)}
+  #ways li[data-big] .say b{font-size:clamp(36px,4.2vw,68px)}
+  #ways li[data-big][data-way=slice] .pic{top:22%}
+  nav{padding:0 max(28px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(28px,env(safe-area-inset-left,0px))}
+}
+/* 눕힌 휴대폰: 다섯 띠와 아래의 두 길이 한 화면에 선다. 카메라가 있는 옆 끝에는 글을 두지 않는다 */
+@media (min-aspect-ratio:1001/1000) and (max-width:1000px){
+  main{min-height:226px}
+  .say{left:16px;right:8px;top:24px}
+  #ways li:first-child .say{left:max(16px,env(safe-area-inset-left,0px))}#ways li:last-child .say{right:max(8px,env(safe-area-inset-right,0px))}
+  #ways li:not([data-big]) .say b{font-size:24px}#ways li:not([data-big]) .say small{font-size:12px}
+  nav{padding:0 max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+}
+/* 무대의 위 끝이 어둠에 녹아든다 */
+#ways li[data-way=slice] .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000,rgba(0,0,0,0) 14%);opacity:0;transition:opacity .3s}#ways li[data-way=slice][data-big] .pic::after{opacity:1}
+/* 노래의 글은 노란 막에 까맣게 찍힌다. 어둡게 덮으면 노랑이 탁해진다. 그림이 아직 오지 않았어도 글이 읽히게 막의 색을 먼저 깐다 */
+[data-way=song] .pic{background:#ecbf28}
+@media (min-aspect-ratio:1001/1000){[data-way=song] .say{color:#0a0a0a}#ways [data-way=song] a::after{background:none}}
+@media (max-aspect-ratio:1/1){#ways [data-way=song][data-big] .say{color:#0a0a0a;left:max(24px,calc(10.6vw - 17px))}#ways [data-way=song][data-big] a::after{background:none}#ways li[data-way=song][data-big]{--y:0%}}
+html[data-go] #ways li[data-way] .pic{inset:0}
+@media (prefers-reduced-motion:reduce){#ways,.pic,.pic video,.pic::after,.say,#ways a::after{transition:none}}
