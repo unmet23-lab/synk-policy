@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"><meta name="robots" content="noindex"><meta name="synk-visit-scope" content="excluded">
+<title>하나부터 열까지</title><link rel="icon" href="synk.svg"><link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="assets/door/p0.webp" media="(max-aspect-ratio:849/1000)" fetchpriority="high"><link rel="preload" as="image" href="assets/door/l0.webp" media="(min-aspect-ratio:85/100)" fetchpriority="high">
+<link rel="modulepreload" href="words.mjs"><link rel="modulepreload" href="door.mjs"><link rel="modulepreload" href="play.mjs"><link rel="modulepreload" href="mic.mjs"><link rel="modulepreload" href="ear.mjs"><link rel="modulepreload" href="beat.mjs"><link rel="modulepreload" href="taps.mjs"><link rel="modulepreload" href="dsp.mjs">
+</head><body>
+<main id="app" data-at="load">
+  <div id="door" role="button" tabindex="0"><canvas></canvas></div>
+  <div id="lamp" aria-hidden="true"></div>
+  <header><img id="brand" src="synk.svg" alt="SYNK EXPERIENCE"><button id="quit" type="button" hidden></button></header>
+  <span id="left" class="tag" hidden></span><span id="right" class="tag" hidden></span>
+  <section id="speak" hidden><p id="ask"></p><p id="big" aria-live="assertive"></p><p id="hint" role="status"></p></section>
+  <section id="say">
+    <h1 id="word"></h1>
+    <p id="line" aria-live="polite"></p>
+    <p id="sub"></p>
+    <button id="memo" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><b></b><time></time><i></i></button>
+    <p id="open" hidden><button id="go" type="button"></button><button id="copy" type="button"></button></p>
+    <ul id="note"></ul>
+  </section>
+  <aside id="qr" hidden><img src="assets/qr.svg" alt=""><p></p></aside>
+  <section id="white" role="alertdialog" aria-modal="true" aria-labelledby="halted" hidden>
+    <h2 id="halted"></h2><p></p>
+    <div><button id="resume" type="button"></button><button id="leave" type="button"></button></div>
+  </section>
+</main>
+<script type="module" src="main.mjs"></script>
+</body></html>
