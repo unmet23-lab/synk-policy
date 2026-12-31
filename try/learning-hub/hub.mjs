@@ -3,7 +3,15 @@ import { first, tongue } from './order.mjs?v=1';
 import { WORDS } from './words.mjs?v=1';
 
 const html = document.documentElement, $ = (s) => document.querySelector(s), ways = $('#ways'), list = [...ways.children], name = (li) => li.dataset.way;
-const box = globalThis.SynkMe?.start('hub') ?? null, { lang, asked } = tongue(globalThis, box), T = WORDS[lang];
+const box = globalThis.SynkMe?.start('hub') ?? null;
+// 회원 응답이 오기 전에도 링크를 누를 수 있다. 먼저 짚은 띠가 손가락 밑에서 바뀌지 않게 한다.
+let touched = false;
+if (box?.ready) {
+  const mark = () => { touched = true; }, events = ['pointerdown', 'focusin', 'keydown'];
+  for (const type of events) ways.addEventListener(type, mark, true);
+  try { await box.ready(); } finally { for (const type of events) ways.removeEventListener(type, mark, true); }
+}
+const { lang, asked } = tongue(globalThis, box), T = WORDS[lang];
 const still = matchMedia('(prefers-reduced-motion:reduce)'), calm = () => still.matches || box?.calm?.() === true, mouse = matchMedia('(hover:hover) and (pointer:fine)');
 
 html.lang = lang; html.dataset.lang = lang; document.title = T.title; $('h1').textContent = T.ask; $('#letters').textContent = T.letters; $('#mine').textContent = T.mine;
@@ -44,7 +52,8 @@ function recheck() {
   if ($('#why').firstChild && !first(box, list.map(name))) plain();
 }
 
-arrange(); big(ways.firstElementChild); ways.addEventListener('click', go);
+if (!touched) arrange();
+big(ways.firstElementChild); ways.addEventListener('click', go);
 // 마우스를 움직여 얹으신 띠가 커진다. 띠가 움직여 가만히 있는 마우스 밑으로 들어온 것은 고르신 것이 아니다(pointerover는 그때도 온다)
 let eye = null; ways.addEventListener('pointermove', (e) => { const li = e.target.closest('li'); if (li === eye) return; eye = li; clearTimeout(soon); if (li && e.pointerType === 'mouse' && mouse.matches && !html.hasAttribute('data-go')) soon = setTimeout(() => big(li), 90); });
 ways.addEventListener('pointerleave', () => { eye = null; clearTimeout(soon); }); ways.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) big(e.target.closest('li')); });
