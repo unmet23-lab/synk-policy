@@ -11,10 +11,10 @@ export const LEARN_SOON=true;
 // 배우기 · 놀이 판의 표시: 패널 내용이 이 가운데 하나를 품으면 막는 판이다.
 // .life-hub 배우기 판 · .life-pack-head 팩 한 장 · .life-stories-poster 이야기 모음 · .play-doors · .play-more 놀이 판 · .ws-songs-head 노래 목록
 export const SOON_SCREENS='.life-hub,.life-pack-head,.life-stories-poster,.play-doors,.play-more,.ws-songs-head';
-// 들어가는 단추: 팩 · 레슨 · 다음 할 일 · 복습 · 이야기 · 내 위치 · 이번 주 계획 · 한글 만나기 · 노래 · 쓰기 · 말하기.
-// 놀이 판의 새 게임(data-play, 12-30)은 이미 문을 연 제 주소로 가는 링크라 막지 않는다. 데스크톱 앱 창만 그 주소로 가지 못해 같은 안내를 띄운다(SOON_DESKTOP_ENTRIES).
+// 들어가는 단추: 팩 · 레슨 · 다음 할 일 · 복습 · 이야기 · 내 위치 · 이번 주 계획 · 노래 · 쓰기 · 말하기.
+// 놀이 판의 새 게임과 한글 만나기, 배우기 판이 다음 할 일로 권하는 한글 만나기(data-play 링크, 12-30과 12-31)는 이미 문을 연 제 주소로 가므로 막지 않는다. 데스크톱 앱 창만 그 주소로 가지 못해 같은 안내를 띄운다(SOON_DESKTOP_ENTRIES).
 // 팩 목록으로 돌아가기(data-life-packs) · 닫기(data-close) · 학습 알림 묻기(data-world="reminder-…")는 막지 않는다.
-export const SOON_ENTRIES='[data-life-pack],[data-life-lesson],[data-life-next],[data-life-review],[data-life-stories],[data-view],[data-game],[data-world-game],[data-world-song],[data-world]:not([data-world^="reminder-"])';
+export const SOON_ENTRIES='[data-life-pack],[data-life-lesson],[data-life-next],[data-life-review],[data-life-stories],[data-view],[data-world-game],[data-world-song],[data-world]:not([data-world^="reminder-"])';
 // 우리 동네 홈 카드(패널 밖): 판을 거치지 않고 바로 열리는 「복습」 줄임 단추 · 「내 위치 보기」 · 「이번 주 계획」(시험을 고른 사람만)을 막는다.
 // 「맞춤 연습 시작」(#life-next-button[data-view="learn"])은 지나간다. 카페 · 생활 팩 · 이야기 줄임 단추는 막는 판을 열어 그 안에서 막힌다.
 export const SOON_HOME='.life-home-board';

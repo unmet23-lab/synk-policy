@@ -39,7 +39,7 @@ const SCHOOL_LABELS=Object.freeze({ko:'새솔대학교',en:'Saesol University',m
 // 바탕을 깔아, 덜 그려진 학교 틀과 겹치지 않게 한다. 시작하다 깨진 학교는 host.fail()로 알려 바로 물러난다.
 const WAIT_NOTES=Object.freeze({ko:'학교를 불러오고 있어요',en:'Loading your school…',mn:'Сургуулийг ачаалж байна…'});
 const WAIT_NOTE_STYLE='position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:32px;background:#05060c;color:rgba(250,250,249,.76);font-size:16px;font-weight:550;line-height:1.6;text-align:center;word-break:keep-all;text-wrap:balance';
-const GAME_IDS=new Set(['hangul','drama']);
+const GAME_IDS=new Set(['drama']);
 const PC_CLOSED=new Set(['speaking','drama']);
 const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const list=value=>Array.isArray(value)?value:[];
@@ -220,9 +220,10 @@ const AREA_NAMES=Object.freeze({recheck:{ko:'다시 확인',en:'Recheck',mn:'Д�
 const AREA_ROUTES=Object.freeze({recheck:[{kind:'diagnostic'},'position'],writing:[{kind:'writing'},null],speaking:[{kind:'speaking'},null],life:[{kind:'lesson',mode:'learn'},null],mock:[{kind:'mock'},'mock']});
 const SKILL_AREAS=new Set(['reading','listening']);
 // WORLD 계획의 활동 중 그 영역(읽기 · 듣기)인 첫 줄. 기술 id(ko2.reading.grammar)나 modality로 가린다.
+// 한글 만나기도 소리로 익히지만 시험의 듣기 연습은 아니다. 듣기 줄이 글자를 이미 읽으시는 분을 그리로 보내지 않게 뺀다.
 function areaEntry(rawPlan,area){
  const rows=[rawPlan?.selected,...list(rawPlan?.alternatives),...list(rawPlan?.candidates),...list(rawPlan?.today?.items).map(row=>object(row?.open)?{...row.open,modality:row.open.modality??row.modality,skillId:row.open.skillId??row.skillId}:null)].filter(object);
- return rows.find(row=>typeof row.id==='string'&&row.id&&(row.modality===area||(typeof row.skillId==='string'&&row.skillId.split('.').includes(area))))||null;
+ return rows.find(row=>typeof row.id==='string'&&row.id&&row.gameId!=='hangul'&&(row.modality===area||(typeof row.skillId==='string'&&row.skillId.split('.').includes(area))))||null;
 }
 // 이번 주 계획: 시험을 고른 학생은 그 주의 영역, 아니면 오늘 줄. 둘 다 없으면 빈 목록.
 export function buildSchoolWeek(rawPlan,{dueCount=0,examType=null,targetGrade=null,lang='ko',label=null}={}){
@@ -534,21 +535,26 @@ export function createSchoolEntry({client,life,home={},worldUrl,launchGame,openL
  const soonNow=show=>{try{show();}catch{return {error:true};}return {ok:true};};
  // 준비 중일 때 학교에서 바로 여는 것: 1화 · 내 길 · 설정 · 계정 · 알림 · 목표. 내 위치 · 이번 주 계획은 학교 안 종이(4급 요약 · 이번 주)로 넘긴다.
  // 모의고사와 계획의 문형 연습 · 모의고사는 TOPIK II 4급 목표일 때만 학교 4급 종이로 넘기고, 다른 급수(TOPIK I 등)는 준비 중 안내를 띄운다.
- const SOON_PAPER=new Set(['position','week']),SOON_BLOCKED=new Set(['lesson','cafe','review','hangul','writing','speaking','town','diagnostic']);
+ const SOON_PAPER=new Set(['position','week']),SOON_BLOCKED=new Set(['lesson','cafe','review','writing','speaking','town','diagnostic']);
  const isGrade4=()=>{const v=profileValues();return v.examType==='topik2'&&Number(v.targetGrade)===4;};
  async function open(route){
   if(!same())return {error:true};
   const r=object(route)?route:{},pc=!!native(),ed=education(),showSoon=soonOf();
-  // 새 게임(12-30)은 이미 문을 연 제 주소로 간다 — 「준비 중」이어도 연다. 내린 놀이의 이름(공개 직후 캐시에 남은 옛 학교 화면)도 이어받은 게임으로 보낸다.
+  // 새 게임(12-30)과 한글 만나기(12-31, 골목)는 이미 문을 연 제 주소로 간다 — 「준비 중」이어도 연다. 내린 놀이의 이름(공개 직후 캐시에 남은 옛 학교 화면)도 이어받은 게임으로 보낸다.
   // 데스크톱 앱 창은 그 주소로 가지 못해 안내를 띄운다.
-  const door=r.kind==='play'?playDoor(r.play,currentLang()):r.kind==='game'&&!GAME_IDS.has(r.gameId)?playDoor(r.gameId,currentLang()):null;
-  if(door){if(pc)return showSoon?soonNow(showSoon):{phoneOnly:true};location.assign(door);return {ok:true};}
+  const doorOf=gameId=>GAME_IDS.has(gameId)?null:playDoor(gameId,currentLang());
+  const step=door=>{if(pc)return showSoon?soonNow(showSoon):{phoneOnly:true};location.assign(door);return {ok:true};};
+  const door=r.kind==='play'?playDoor(r.play,currentLang()):r.kind==='hangul'?playDoor('hangul',currentLang()):r.kind==='game'?doorOf(r.gameId):null;
+  if(door)return step(door);
   if(showSoon){
    // 이번 주 계획 종이의 읽기 · 듣기 줄(from:'week')은 이미 이번 주 종이 안이다 — 같은 종이로 돌려보내지 않고 준비 중 안내를 띄운다.
    if(r.kind==='week'&&r.from==='week')return soonNow(showSoon);
    if(SOON_PAPER.has(r.kind))return {unavailable:true};
    if(r.kind==='mock')return isGrade4()?{unavailable:true}:soonNow(showSoon);
    if(r.kind==='speaking'&&pc)return {phoneOnly:true};
+   // 한글을 아직 못 읽는다고 하신 분의 「생활 다섯 묶음」은 배우기 판을 연다. 판의 첫 자리가 한글 만나기(골목)이고, 그새 익히셨으면 바로 아래 「한글을 읽을 수 있어요」를 누르신다.
+   // 앱끼리 답을 나누지 않는 분(따로 쓰기)이 학교에서 답을 바꾸실 길이 이것이다. 판 안의 팩과 레슨은 전처럼 「준비 중」이다.
+   if(r.kind==='lesson'&&life.ui?.hangulReading?.()?.answer==='new')return run(()=>openLife('packs'));
    if(SOON_BLOCKED.has(r.kind))return soonNow(showSoon);
    if(r.kind==='game'&&GAME_IDS.has(r.gameId)&&r.gameId!=='drama')return soonNow(showSoon);
   }
@@ -561,6 +567,9 @@ export function createSchoolEntry({client,life,home={},worldUrl,launchGame,openL
      return {unavailable:true};
     }
     if(pc&&(PC_CLOSED.has(entry.route)||entry.gameId==='drama'))return {phoneOnly:true};
+    // 한글을 아직 못 읽는 분께 권한 한글 만나기(골목)도 문을 연 제 주소로 간다. 내린 놀이가 옛 추천으로 남아 있어도 이어받은 게임으로 보낸다.
+    const planDoor=entry.route==='game'?doorOf(entry.gameId):null;
+    if(planDoor)return step(planDoor);
     if(showSoon&&!(entry.route==='game'&&entry.gameId==='drama')){
      // 추천이 내 위치인 날도 추천이 아닌 날(SOON_PAPER)과 같이 학교 안 내 위치 종이를 연다.
      if(entry.route==='position')return {unavailable:true};
@@ -577,7 +586,6 @@ export function createSchoolEntry({client,life,home={},worldUrl,launchGame,openL
     if(!GAME_IDS.has(r.gameId))return {unavailable:true};
     if(r.gameId==='drama'&&pc)return {phoneOnly:true};
     return run(()=>launchGame(r.gameId));
-   case 'hangul':return run(()=>launchGame('hangul'));
    case 'drama':if(pc)return {phoneOnly:true};return run(()=>launchGame('drama',{seoul:true}));
    case 'speaking':if(pc)return {phoneOnly:true};if(typeof openSpeaking!=='function')return {unavailable:true};return run(()=>openSpeaking({dataset:{speakingRoute:'speaking'}}));
    case 'writing':if(typeof openWriting!=='function')return {unavailable:true};return run(()=>openWriting({dataset:{writingRoute:'writing'}}));

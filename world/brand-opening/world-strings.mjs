@@ -1,6 +1,6 @@
 // SYNK WORLD 화면 글 표 · 1판(2026-10-19): 키 → ko(원문) · en · mn. 쓰는 곳은 world-lang.mjs의 t(키, 값).
 // 이 표에 있는 글이 1판 범위다(첫 화면·언어 고르기·튜터 고르기·목표 창·계정 연결과 로그인·설정·오류와 상태·아래 메뉴와 배우기·놀이 시트·첫 레슨들의 화면 글).
-// 학습 내용(표현·보기·이야기 대사·포스터의 큰 한글)과 튜터 대사는 여기 두지 않는다. 한글 만나기 글은 hangul-stage/lang.mjs, 인사 팩 문제는 synk-world-app/life-content-lang.mjs.
+// 학습 내용(표현·보기·이야기 대사·포스터의 큰 한글)과 튜터 대사는 여기 두지 않는다. 한글 만나기(골목)의 글은 synk-hangul에 있고, 인사 팩 문제는 synk-world-app/life-content-lang.mjs.
 // {name}은 값 자리, 영어 {one,other}는 vars.n으로 고른다. msg.로 시작하는 줄은 다른 모듈이 던진 한국어 문장을 화면에서 바꿔 보일 때(tMessage) 쓴다.
 // 값 자리가 있는 msg 줄은 이름이 든 문장의 틀이다(msg.vellum.* 등 — 맞추는 규칙은 world-lang.mjs tMessage).
 // 몽골어는 tools/몽골어대조.js로 검문한다. 검문 결과는 world-strings-check.json에 줄마다 남는다.
@@ -200,7 +200,7 @@ export default {
  'game.case.title':{ko:'사건 수첩',en:'Mystery',mn:'Нууц'},
  'game.case.detail':{ko:'읽고 무슨 일인지 맞히기, 2분 30초',en:'Read and solve a mystery, 2½ min',mn:'Уншаад юу болсныг таах, 2,5 минут'},
  'game.hangul.title':{ko:'한글 만나기',en:'Meet Hangul',mn:'Солонгос үсэгтэй танилцах'},
- 'game.hangul.detail':{ko:'소리를 듣고 글자를 골라요',en:'Hear a sound and pick the letter',mn:'Авиа сонсоод үсгийг сонгоно'},
+ 'game.hangul.detail':{ko:'글자를 끌어 맞춰 골목에 불 켜기',en:'Drag letters in, light up the alley',mn:'Үсэг чирж эвлүүлээд гудамжинд гэрэл асаах'},
  'game.blank.title':{ko:'빈칸 베기',en:'Slice the Blanks',mn:'Зай хэрчих'},
  'game.blank.detail':{ko:'떡을 썰어 이야기 바꾸기',en:'Slice a rice cake, change the story',mn:'Будааны бялуу хэрчиж үлгэрийг өөрчлөх'},
  'play.note':{ko:'한글이 처음이면 ‘한글 만나기’부터 시작해요.',en:'New to Hangul? Start with Meet Hangul.',mn:'Солонгос үсгийг анх удаа үзэж байгаа бол «Солонгос үсэгтэй танилцах»-аас эхлээрэй.'},
@@ -211,9 +211,6 @@ export default {
  'play.town.detail':{ko:'내 차림 그대로 광장을 걸어요',en:'Walk around the square in your own outfit',mn:'Өөрийн хувцастайгаа талбайгаар алхана'},
  'play.songs.title':{ko:'노래 듣기',en:'Songs',mn:'Дуу сонсох'},
  'play.songs.detail':{ko:'한글 노래와 뮤직비디오',en:'Hangul songs and music videos',mn:'Солонгос үсгийн дуу, клип'},
- 'game.loading':{ko:'놀이를 준비하고 있어요.',en:'Getting the game ready.',mn:'Тоглоомыг бэлтгэж байна.'},
- 'game.openNew':{ko:'새 화면으로 열기',en:'Open it on its own page',mn:'Тусдаа хуудсанд нээх'},
- 'game.slow':{ko:'연결이 조금 늦어지고 있어요. 새 화면으로도 열 수 있어요.',en:'This is taking a little longer. You can also open it on its own page.',mn:'Холболт бага зэрэг удааширч байна. Тусдаа хуудсанд ч нээж болно.'},
  'plan.game.runner':{ko:'바람길 · 짧은 지시 듣기',en:'Wind Run · short spoken directions',mn:'Салхин зам · богино заавар сонсох'},
  'plan.game.rhythm':{ko:'말의 리듬 · 듣고 내용 확인',en:'Speech Rhythm · listen and check',mn:'Үгийн хэмнэл · сонсоод утгыг шалгах'},
  'plan.game.subway':{ko:'환승 러시 · 안내방송 듣고 갈아타기',en:'Transfer Rush · follow station announcements',mn:'Метро дамжин суух · буудал зарлахыг сонсох'},

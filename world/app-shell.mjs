@@ -109,10 +109,8 @@ function lazyAtlasNext(owner){
   health:()=>made?.health()??{early:early.map(([kind,outcome])=>({kind,...outcome}))},
   dispose(){disposed=true;reopeners.clear();gameMisses.clear();made?.dispose();}};
 }
-// 10-19 결정 「WORLD 손님」(공개판 설계 §2): 손님(로그인 전)에게 한글 만나기를 연다 — 진도는 그 기기에 남는다.
-const GUEST_GAMES=new Set(['hangul']);
-// 옛 한국어 놀이 열하나를 내렸다(12-30). WORLD 안에서 여는 배우기 놀이는 한글 만나기뿐이라, 추천과 이번 주 계획도 회원과 손님 모두 이 목록만 본다.
-const openGames=()=>[...GUEST_GAMES];
+// 옛 한국어 놀이 열하나와 한글 무대를 내렸다(12-30, 12-31). 추천과 이번 주 계획이 권하는 놀이는 한글을 아직 못 읽는 분의 한글 만나기(골목)뿐이다. 회원과 손님이 같다.
+const openGames=()=>['hangul'];
 const worldUrl=path=>new URL(connection.basePath+path,location.origin).href;
 // 배우기 · 놀이 판의 레슨 · 게임 단추는 「준비 중 · 2027년 2월」 안내를 띄운다(유호님 11-24). 켜고 끄는 한 줄은 world-learn-soon.mjs의 LEARN_SOON이다.
 const learnSoon=installLearnSoon({lang:currentLang,art:worldUrl('brand-opening/assets/world-felt/plans.webp')});
@@ -464,6 +462,9 @@ async function prepareWorldTutor(){
  // 계정 진도를 못 읽었거나 튜터 화면이 준비되지 않았으면 들어가지 않는다 — 오류로 던져 관문이 상태 줄에 「다시 불러오기」를 적고
  // onError(showEntryRecovery)로 그 창을 띄운다. false는 이어 갈 기록을 고르는 창을 띄운 갈래(prepareTutor)에만 쓴다.
  if(!life.mounted||client.snapshot&&!life.progress?.status().scoped)throw Object.assign(Error('SYNK LEVEL을 열지 못했어요. 「다시 불러오기」를 눌러 주세요.'),{code:'ENTRY_NOT_READY'});
+ // 골목에서 글자를 익히고 돌아오신 분께 옛 답(「아직 못 읽어요」)으로 한글부터 권하지 않게, 마을이든 학교든 문을 열기 전에 상자의 답을 먼저 옮긴다.
+ // 옮기지 못해도 들어가는 것은 막지 않는다.
+ await hangulReading(client.snapshot?.accountId||'guest').catch(()=>null);
  return true;
 }
 function finishDramaInvite(){
@@ -539,7 +540,8 @@ async function hangulReading(owner){
  if(owner!==(client.snapshot?.accountId||'guest')||owner!==life.owner||!ui)return null;
  const answer=ui.hangulReading();
  // 다른 SYNK 앱에서 한글을 읽으신다고 하셨으면 다시 여쭙지 않고, 여기서 답하신 것과 같은 자리에 적어 둔다.
- if(!answer&&synkMe?.seat('한글 물음')?.value===true){void setHangulReading('reads',owner,{tell:false}).catch(()=>{});return {answer:'reads'};}
+ // 「아직 못 읽어요」라고 하셨던 분이 골목에서 첫걸음을 마치셨을 때도 같다. 상자는 가장 나중에 하신 답을 준다.
+ if(answer?.answer!=='reads'&&synkMe?.seat('한글 물음')?.value===true){void setHangulReading('reads',owner,{tell:false}).catch(()=>{});return {answer:'reads'};}
  return answer;
 }
 async function setHangulReading(answer,owner,{via='question',tell=true}={}){
@@ -552,6 +554,15 @@ async function setHangulReading(answer,owner,{via='question',tell=true}={}){
  try{const saved=await ui.setHangulReading(answer,{via});if(tell)synkMe?.pick('script',answer==='reads');return saved;}
  catch(error){if(error.code==='REVISION_CONFLICT')showLifeRecovery();throw error;}
  finally{refreshLife();}
+}
+// 옆 창의 골목에서 방금 글자를 익히셨을 수도 있다. 열어 둔 WORLD로 돌아오시면 그 답부터 옮긴다. 옮기지 못해도 쓰시던 화면은 그대로다.
+async function readAgain(){if(life.mounted)await hangulReading(client.snapshot?.accountId||'guest').catch(()=>null);}
+// 함께 쓰기를 아직 여쭙지 않은 분은 앱끼리 답을 나누지 않는다. 골목에서 글자를 익히셨는데 여기 답이 「아직 못 읽어요」로 남아 있으면, 그것을 여기서도 쓸지 한 번 여쭙는다(play-common/me의 카드).
+// 전에 답하셨으면 카드는 나오지 않는다. 따로 쓰시는 분은 배우기의 「한글을 읽을 수 있어요」로 바꾸신다. 아직 들어오시는 중이거나, 열어 드릴 알림이 기다리거나, 다른 창이 떠 있으면(학교는 창 하나로 떠 있는 첫 화면이라 빼고) 다음에 여쭙는다.
+function offerReading(){
+ const owner=client.snapshot?.accountId||'guest',same=()=>owner===(client.snapshot?.accountId||'guest')&&owner===life.owner&&entryGate?.state().phase==='ready';
+ try{synkMe?.invite?.({lang:currentLang,foot:'set',slots:{'한글 물음':value=>value===true&&same()&&life.ui?.hangulReading()?.answer==='new'&&!reminderWaiting()&&!document.querySelector('dialog[open]:not(#school-layer)')},
+  done(yes){if(yes&&same())void hangulReading(owner).catch(()=>{});}});}catch{/* 카드를 못 띄워도 WORLD는 그대로다 */}
 }
 // 다시 연결·창으로 돌아옴: 계정 진도의 보낼 줄을 보내고, 시트가 열려 있지 않을 때만 계정 진도를 다시 읽는다(life.refresh —
 // 한 번에 하나, 보내는 사이 계정이 바뀌면 옛 진도를 다시 세우지 않는다). 손님·저장 충돌로 막힌 기록은 건드리지 않는다.
@@ -592,7 +603,7 @@ function mountLifeLearning({owner,progress,keep}){
   today:()=>education?.today?.()??null,
   // 배움의 거울(Atlas × WORLD D, 11-08 — life-trail.mjs): 생활 화면이 먼저 서므로 학습 호스트는 늦게 읽는다.
   learning:{coach:()=>education?.lifeLearning?.coach()??null,prepare:()=>education?.lifeLearning?.prepare(),life:worldLearning.life,...(lifeNext?{next:lifeNext}:{})}}));
- // 추천은 WORLD 안에서 열 수 있는 놀이만 고른다(openGames). 공개판(계정 모드)의 손님도 그 놀이는 로그인 없이 연다(launchGame).
+ // 추천은 열려 있는 놀이만 고른다(openGames). 손님도 로그인 없이 연다(launchGame).
  // 「내 성향」 답(life.answers)은 이 주인의 것이 늦게 와도 그때부터 쓴다.
  // 새 길이면 생활 복습 후보도 진도에 넣은 판정(lifeDue)에서 고른다(§19-1 ⑤ M8 — 확인 중이면 복습 후보 없음).
  const createPlan=options=>createWorldLearningPlan({...options,answers:life.answers,openGames:openGames(),...(lifeDue?{due:lifeDue.judge(options.progress,Number.isFinite(+options.now)?+options.now:Date.now())}:{})});
@@ -674,9 +685,10 @@ function openReminder(kind){
  return run(()=>openLife('review'));
 }
 // 2단 알림으로 들어온 자리를 연다: 입구가 끝나고(튜터 고르기 등) 그 주인의 학습이 준비된 뒤에만. 손님이면 한 번 로그인 안내만 하고 기다린다.
+// 기다리는 알림이 없을 때만 골목에서 익히신 것을 여기서도 쓸지 여쭙는다(offerReading). 알림으로 여는 시트 위에 카드가 겹치지 않게 한다.
 function openReminderLink(){
  let link=null;try{link=JSON.parse(sessionStorage.getItem(REMINDER_LINK)||'null');}catch{link=null;}
- if(!link||!['review','plan','exam'].includes(link.kind))return;
+ if(!link||!['review','plan','exam'].includes(link.kind)){offerReading();return;}
  if(!(Date.now()-Number(link.at)<=30*60000)){try{sessionStorage.removeItem(REMINDER_LINK);}catch{}return;}
  if(!worldRequested||entryGate?.state().phase!=='ready'||!life.reminders||!life.mounted)return;
  if(life.owner==='guest'){if(!link.told){home.toast(t('reminder.push.signin'));try{sessionStorage.setItem(REMINDER_LINK,JSON.stringify({...link,told:true}));}catch{}}return;}
@@ -1234,7 +1246,8 @@ function mountRewardTutor(){
   review.querySelectorAll('p')[index]?.append(button);
  }
 }
-const games={hangul:{get title(){return t('game.hangul.title');},path:'hangul-stage/'},
+// WORLD 안에서 틀로 여는 것은 드라마뿐이다. 다른 놀이는 제 주소로 간다(openPlayDoor).
+const games={
  // 드라마 말하기 1화(11-02, 설계 experiences/drama/qa/WORLD올리기-20261102/설계.md): 지금은 코호트 바로가기(?drama=1)로만 연다 — 첫 화면 줄은 입구 작업과 함께 정한다.
  // 제목은 번역 표 밖의 고정 글(새 키를 넣으면 모든 화면 언어의 검수가 따라온다).
  drama:{get title(){return currentLang()==='ko'?'드라마 말하기 · 1화':'Korean drama · Episode 1';},path:'drama/',microphone:true}};
@@ -1342,11 +1355,10 @@ async function launchGame(id,{seoul:fromSeoul=false,ep=null}={}){
  const story=second?season1.story(ep):null,dropStory=()=>{if(story&&window.SYNKStoryHost===story)delete window.SYNKStoryHost;};
  try{
  if(!fromSeoul&&!front?.free()&&!(typeof school!=='undefined'&&school?.free())&&home.ensureTutor&&!home.tutor()?.tutor)return await home.ensureTutor(()=>launchGame(id));
- // 손님의 한글 만나기는 계정 놀이 기록 없이 기기 진도로 연다(계정 호스트를 설치하지 않는다).
  const guest=operating&&!client.snapshot;
  // 서울행 내 길의 1화는 손님도 로그인 없이 연다(받아쓰기 없는 통로 — mountDramaHost guest). 다른 입구(?drama=1 · 놀이)의 드라마는 그대로 로그인부터다.
  const seoulGuest=guest&&fromSeoul&&id==='drama';
- if(operating&&!(guest&&(GUEST_GAMES.has(id)||seoulGuest))){
+ if(operating&&!seoulGuest){
   if(!client.snapshot)return signIn(id);
   const accountId=client.snapshot.accountId;
   show(game.title,`<p class="panel-description" role="status">${t('account.gameLoading')}</p>`,'world-game-loading');loadingShown=true;
@@ -1448,8 +1460,11 @@ window.addEventListener('pagehide',()=>{authBoundary++;flushReminders();writing?
 window.addEventListener('online',()=>{worldPush?.retry?.();void fullMock?.sync.upload();if(client.snapshot)client.refresh().then(refreshTutorAccount).catch(()=>{});});
 // Switching between side-by-side web and desktop windows need not hide either
 // document. Refocus must also restore the latest selected companion.
-window.addEventListener('focus',()=>{if(!document.hidden&&client.snapshot&&!client.busy)void refreshTutorAccount();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){flushReminders();return;}worldPush?.retry?.();if(client.snapshot&&!client.busy)client.refresh().then(refreshTutorAccount).catch(()=>{});});
+// 두 창을 나란히 두셨으면 WORLD는 내내 보이고 초점만 돌아온다. 이때는 골목에서 익히신 답만 옮기고 카드는 띄우지 않는다.
+// 창을 누르신 그 손짓이 막 뜬 카드에 닿아 「따로 쓸게요」로 굳지 않게, 여쭙는 카드는 탭으로 돌아오실 때와 다음에 여실 때 뜬다.
+window.addEventListener('focus',()=>{if(document.hidden)return;if(client.snapshot&&!client.busy)void refreshTutorAccount();void readAgain();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flushReminders();return;}worldPush?.retry?.();if(client.snapshot&&!client.busy)client.refresh().then(refreshTutorAccount).catch(()=>{});
+ if(life.mounted)void readAgain().then(offerReading);});
 // A queued close event from sign-in must not clear a newly opened fitting room.
 const worldPanel=$('#world-panel')||$('#panel');
 worldPanel.addEventListener('close',()=>{if(!worldPanel.open){gameLaunch++;gameRecovery=null;screen='';hangerSignature='';renderHomeHanger(client.snapshot);releaseSheet();}});

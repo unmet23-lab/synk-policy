@@ -13,6 +13,7 @@ import * as motionNext from './brand-opening/world-motion.mjs';
 // 화면 언어(10-19 1판): 레슨 화면의 글(단추·안내·결과)은 고른 언어, 학습 내용(보기·표현·이야기 대사·포스터의 큰 한글)은 한국어 그대로.
 // 인사 팩(첫 레슨들)의 문제 지시·상황·해설과 「뜻 보기」는 life-content-lang.mjs. 다른 팩의 문제 글은 2판까지 원문 그대로다.
 import {t,tMessage,currentLang,formatDate,hasString} from './brand-opening/world-lang.mjs';
+import {playDoor} from './brand-opening/play-doors.mjs';
 import {lifeQuestionText,lifeExpressionText,lifeChoiceMeanings} from './life-content-lang.mjs';
 import * as lifeLangNext from './life-content-lang.mjs';
 const noMotion=()=>{};
@@ -360,11 +361,16 @@ export function createLifeExperience({home,getProgress,show=(title,html,options)
  // 새 길의 그 밖의 줄(한글 먼저 · 짧은 연습): 이름은 홈과 같은 이름표(home.planLabel — 화면 언어), 이유와 걸리는 시간도 홈의 그 줄 그대로다.
  function todayPoster(row){
   const open=row.open,hangul=open.route==='game'&&open.gameId==='hangul';
+  // 한글 만나기는 이미 문을 연 골목으로 가는 링크다. 계정의 놀이 기록을 기다리지 않고 바로 열리고, 「준비 중」 안내에도 걸리지 않는다(world-learn-soon.mjs).
+  // 그 아래 글 단추 하나는 이미 읽으시는 분의 것이다. 골목이나 다른 곳에서 익히셨어도 여기서 한 번 누르시면 그다음 할 일로 넘어간다.
+  const start=`${t('life.start')} <span aria-hidden="true">→</span>`;
+  const reads=hangul&&typeof home.setHangulReading==='function'?`<button class="quiet-button life-poster-reads" data-life-reads>${t('records.answerReads')}</button>`:'';
+  const action=hangul?`<a class="felt-button" data-play="hangul" href="${escape(playDoor('hangul',currentLang()))}">${start}</a>${reads}`:`<button class="felt-button" data-life-next>${start}</button>`;
   // 꼬리표는 그 줄의 일(모든 언어에서 영어 대문자 — UP NEXT · PACK과 같은 관례). 쓰기 · 말하기 줄을 READING으로 쓰지 않는다(검수 s3d GD4).
   const mode=hangul?'HANGUL':({listening:'LISTENING',writing:'WRITING',speaking:'SPEAKING'})[open.modality]||'READING';
   let name='';try{name=home.planLabel?.(open)||'';}catch{name='';}
   const minutes=Number.isFinite(row.minutes)?`<span class="life-poster-count">${escape(t('goal.minutes.n',{n:row.minutes}))}</span>`:'';
-  return {kind:'today',html:`<section class="life-poster life-now" aria-label="${t('life.upNext')}">${print(hangul?'hangul':'goals')}<small class="life-poster-label">UP NEXT · ${mode}</small>${kicker()}<strong class="life-poster-word">${escape(name||open.label||row.title||'')}</strong><span class="life-poster-sub">${escape(row.why?.text||'')}</span>${minutes}<button class="felt-button" data-life-next>${t('life.start')} <span aria-hidden="true">→</span></button></section>`};
+  return {kind:'today',html:`<section class="life-poster life-now" aria-label="${t('life.upNext')}">${print(hangul?'hangul':'goals')}<small class="life-poster-label">UP NEXT · ${mode}</small>${kicker()}<strong class="life-poster-word">${escape(name||open.label||row.title||'')}</strong><span class="life-poster-sub">${escape(row.why?.text||'')}</span>${minutes}${action}</section>`};
  }
  function rowPoster(s,day){
   const row=(day.items||[]).find(item=>item.kind===day.selectedKind&&item.open?.id===day.selected?.id);if(!row)return null;
@@ -725,6 +731,8 @@ export function createLifeExperience({home,getProgress,show=(title,html,options)
  function pause(){if(context?.phase==='cafe')persistCafe();else if(context&&['intro','story','questions'].includes(context.phase))persistStage();home.closePanel();updateHome();home.toast(t('life.saved'));}
  const handlers={
   packs,stories,review,next,home:()=>{home.closePanel();home.goTown?.();updateHome();},pack:el=>pack(el.dataset.lifePack),lesson:el=>start(el.dataset.lifeLesson),
+  // 첫 실행에서 답하신 것과 같은 자리에 적는다(home.setHangulReading). 적힌 답으로 홈의 줄이 바뀌면 이 판도 그 줄로 다시 그려진다.
+  reads:el=>{if(el.disabled)return;el.disabled=true;Promise.resolve(home.setHangulReading('reads','skip')).then(syncToday).catch(error=>home.toast(tMessage(error?.message)||t('firstRun.hangul.failed'))).finally(()=>{el.disabled=false;});},
   begin:()=>{context.phase='story';context.sceneIndex=0;persistStage();renderLesson();},
   'scene-next':()=>turnScene(1),
   choice:el=>context.phase==='review'?chooseReview(el.dataset.lifeChoice):choose(el.dataset.lifeChoice),

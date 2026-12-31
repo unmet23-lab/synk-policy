@@ -476,6 +476,8 @@ export function createWorldEducation({home,getProgress,engine,createPlan,launchG
   // 첫 실행에 「아직 못 읽어요」를 고른 사람에게 한국어 글로 된 목표 창을 먼저 내밀지 않는다. 한글 만나기가 먼저다(10-19).
   let reading=null;try{reading=getProgress().hangulReading?.()?.answer||null;}catch{}
   if(profile.status==='new'&&reading!=='new'){open({continueAfter:true});return;}
+  // 지금 할 일이 한글 만나기면 바로 골목으로 간다. 골목은 WORLD 밖의 제 주소라 계정의 놀이 기록을 기다릴 까닭이 없고, 기록이 늦거나 실패해도 첫걸음은 열려야 한다.
+  if(reading==='new'&&current?.selected?.route==='game'&&current.selected.gameId==='hangul')return launch(current.selected);
   await prepare();check();
   // The account's first memory read is bounded; wait for it so a help style chosen on another
   // screen or device is the one this plan uses. Device-local practice still starts without it.

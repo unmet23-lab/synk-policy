@@ -25,14 +25,10 @@ for(const [key,file] of Object.entries({'paper-button':'button-white-ui.webp','c
 for(const [key,file] of Object.entries({'drinks':'cafe-drinks-v2.png','room':'cafe-room-v1.webp'}))document.documentElement.style.setProperty('--cafe-'+key,`url("${asset('assets/home/'+file)}")`);
 const panel=$('#world-panel'),content=$('#panel-content'),scene=$('.maru-scene');
 const landscape=matchMedia('(orientation:landscape)'),spacious=matchMedia('(min-width:600px) and (min-height:600px) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
-// 이름·설명은 화면 언어로 그때그때 읽는다(game.<id>.title·detail).
-// 옛 한국어 놀이 열하나를 내렸다(12-30 유호님 「나머지는 전부 내려」). WORLD 안에서 여는 놀이는 한글 만나기 하나고, 새 게임 다섯은 제 주소로 간다(play-doors.mjs).
-const games={
- hangul:{get title(){return t('game.hangul.title');},path:'../hangul-stage/'}
-};
-// 놀이 판의 새 게임 카드: 이름과 한 줄은 game.<id>.title·detail, 그림은 그 게임의 장면이다. 앞의 것이 큰 자리다.
+// 놀이 판의 새 게임 카드: 이름과 한 줄은 game.<id>.title·detail(화면 언어로 그때그때 읽는다), 그림은 그 게임의 장면이다. 앞의 것이 큰 자리다.
+// WORLD 안에서 틀로 여는 놀이는 없다. 새 게임도 한글 만나기(골목)도 제 주소에서 열린다(play-doors.mjs).
 const PLAY_CARDS={kitchen:'kitchen',song:'song',road:'road',case:'case',blank:'slice'};
-let lastFocus=null,panelKind='',inView=true,manualReduced=false,frameTimer,displayPreference='auto',layout='portrait';
+let lastFocus=null,panelKind='',inView=true,manualReduced=false,displayPreference='auto',layout='portrait';
 let learningUI=null,learningLoader=null,education=null,reminders=null;
 let host=null,panelResource=null,sceneActive=false,entryPhase='restoring',toastTimer,equipment={slots:{},dyes:{}},accountOwner='guest',learningData={},photoBusy=false,panelEpoch=0;
 // 새 길 홈의 세 줄(Atlas 재설계 단계 4-3 — 단계4_계획 §20-8). 지금 판이면 null이다.
@@ -147,7 +143,6 @@ function setNav(name){
  slidePill($('.world-nav'),now,from);spring(now.querySelector('svg,img'),[{transform:'none'},{transform:'translateY(-4px) scale(1.22)',offset:.4},{transform:'translateY(1px) scale(.96)',offset:.7},{transform:'none'}],{duration:520,fill:'none'});
 }
 function disposePanelContent({keepView=false}={}){
- clearTimeout(frameTimer);
  const resource=panelResource;panelResource=null;
  try{resource?.dispose?.();}catch(error){console.warn('Panel cleanup failed',error);}
  content.querySelectorAll('video,audio').forEach(media=>media.pause());
@@ -201,10 +196,6 @@ function callHost(command,...args){
  Promise.resolve().then(()=>callback(...args)).catch(()=>toast(t('msg.hostOpenFailed')));
  return true;
 }
-function openGame(id){
- if(!games[id]){launchGame(id);return;}
- void openTutor({then:()=>launchGame(id)});
-}
 // 첫 실행 순서(10-19 확정): 화면 언어 고르기 → (한글을 읽을 수 있는지 묻기) → 튜터 고르기. 언어는 튜터를 아직 고르지 않은
 // 첫 실행에서만 묻고, 이미 고른 언어(이 기기 또는 계정에서 되살린 값)가 있으면 건너뛴다. 설정에서 언제든 바꾼다.
 async function openTutor({then=null,force=false}={}){
@@ -218,7 +209,7 @@ async function openTutor({then=null,force=false}={}){
  }
  catch(error){toast(error.message||t('msg.tutorConnect'));}
 }
-// 「한글을 읽을 수 있어요?」의 답은 생활 진도 기록(계정이면 계정, 손님이면 이 기기)에 둔다. 한글 만나기의 졸업·건너뛰기도 여기로 온다.
+// 「한글을 읽을 수 있어요?」의 답은 생활 진도 기록(계정이면 계정, 손님이면 이 기기)에 둔다.
 async function hangulReading(){
  const owner=tutorUI.metrics().owner;
  if(host)return typeof host.hangulReading==='function'?host.hangulReading(owner):{answer:'unknown'};
@@ -229,20 +220,10 @@ async function setHangulReading(answer,via='question'){
  if(host){if(typeof host.setHangulReading!=='function')throw Error('아직 연결을 준비하고 있어요. 잠시 뒤 다시 골라 주세요.');return host.setHangulReading(answer,owner,{via});}
  return (await loadLearning()).setHangulReading(answer,{via});
 }
-// 한글 만나기 졸업 화면의 「생활 한국어 첫 레슨」: 놀이 판을 닫고 그 레슨을 연다.
-function startLifeLesson(id){
- closePanel();
- queueMicrotask(()=>void openTutor({then:async()=>{if(host){callHost('lesson',id);return;}try{(await loadLearning())?.start?.(id);}catch{}}}));
-}
+// 놀이는 모두 제 주소에서 열린다. 내린 놀이의 이름으로 오면(옛 기록 · 옛 단추) 이어받은 놀이로 간다.
 function launchGame(id){
  if(callHost('launchGame',id))return;
- // 내린 놀이의 이름으로 오면(옛 기록 · 옛 단추) 이어받은 게임으로 간다.
- const game=games[id];if(!game){const door=playDoor(id,currentLang());if(door)location.assign(door);return;}
- const path=asset(game.path);
- openPanel(game.title,`<div class="frame-loader" role="status"><p>${t('game.loading')}</p><a href="${path}">${t('game.openNew')}</a></div><iframe class="game-frame" title="${game.title}" src="${path}" allow="autoplay; fullscreen" allowfullscreen></iframe>`,{type:'game',nav:'play'});
- const frame=content.querySelector('iframe');frame.addEventListener('load',()=>{if(!frame.isConnected)return;clearTimeout(frameTimer);content.querySelector('.frame-loader')?.remove();},{once:true});
- const companion=home.mountGameTutor(id,{frame});if(companion)home.attachPanelResource(companion);
- frameTimer=setTimeout(()=>{const label=content.querySelector('.frame-loader p');if(label)label.textContent=t('game.slow');},8000);
+ const door=playDoor(id,currentLang());if(door)location.assign(door);
 }
 async function callLearning(command){
  if(command==='initialize')return callLearningReady(command);
@@ -390,10 +371,10 @@ function updateStudy(plan){
 }
 function showPlay(){
  const more=host?`<section class="play-more" aria-label="${t('play.more')}"><p class="eyebrow">${t('play.more')}</p><button data-world="play"><img src="${asset('assets/world-felt/sentence.webp')}" alt=""><span><strong>${t('play.first.title')}</strong><small>${t('play.first.detail')}</small></span></button><button data-world="town"><img src="${asset('assets/world-felt/town.webp')}" alt=""><span><strong>${t('play.town.title')}</strong><small>${t('play.town.detail')}</small></span></button><button data-world="songs"><img src="${asset('assets/world-felt/songs.webp')}" alt=""><span><strong>${t('play.songs.title')}</strong><small>${t('play.songs.detail')}</small></span></button></section>`:'';
- // 새 게임은 그 주소로 가는 링크다. 한글 만나기는 WORLD 안에서 열리는 단추라 「준비 중」인 동안 막힌다(synk-world-app/world-learn-soon.mjs).
+ // 모두 제 주소로 가는 링크라 「준비 중」 안내가 막지 않는다(synk-world-app/world-learn-soon.mjs). 한글 만나기는 골목으로 간다.
  const words=id=>`<span class="play-words"><strong>${t(`game.${id}.title`)}</strong><small>${t(`game.${id}.detail`)}</small></span>`;
  const doors=Object.entries(PLAY_CARDS).map(([id,art])=>`<a class="play-door" href="${playDoor(id,currentLang())}" data-play="${id}"><span class="play-shot"><img src="${asset(`assets/world-play/${art}.webp`)}" alt=""></span>${words(id)}</a>`).join('');
- openPanel(t('play.title'),`<div class="play-doors">${doors}<button class="play-door is-thing is-row" data-game="hangul"><span class="play-shot"><img src="${asset('assets/world-felt/hangul.webp')}" alt=""></span>${words('hangul')}</button></div><p class="panel-note">${t('play.note')}</p>${more}`,{eyebrow:'PLAY',nav:'play',paper:true});
+ openPanel(t('play.title'),`<div class="play-doors">${doors}<a class="play-door is-thing is-row" href="${playDoor('hangul',currentLang())}" data-play="hangul"><span class="play-shot"><img src="${asset('assets/world-felt/hangul.webp')}" alt=""></span>${words('hangul')}</a></div><p class="panel-note">${t('play.note')}</p>${more}`,{eyebrow:'PLAY',nav:'play',paper:true});
 }
 function showWardrobe(){if(callHost('wardrobe'))return;openPanel(t('wardrobe.title'),`<span class="panel-print w-print"><img src="${asset('assets/world-felt/wardrobe.webp')}" alt="${t('wardrobe.alt')}"></span><p class="panel-description">${t('wardrobe.lead')}</p><div class="panel-actions"><a class="felt-button" href="${asset('../mobile.html?wardrobe=1&opening=off')}">${t('wardrobe.open')} <span aria-hidden="true">↗</span></a></div><p class="panel-note">${t('wardrobe.note')}</p>`,{eyebrow:'MY WARDROBE',nav:'wardrobe'});}
 function showMe(){if(callHost('profile'))return;openPanel(t('home.myAccount'),`<span class="panel-print w-print"><img src="${asset('assets/world-felt/account.webp')}" alt="${t('me.alt')}"></span><p class="panel-description">${t('me.guest')}</p><div class="panel-actions"><a class="felt-button" href="${asset('../mobile.html?opening=off')}">${t('home.account.connect')} <span aria-hidden="true">↗</span></a><button class="quiet-button" data-close>${t('me.later')}</button></div>`,{eyebrow:'ACCOUNT',nav:'me'});}
@@ -428,8 +409,7 @@ async function chooseLanguage(lang){
 }
 document.addEventListener('click',event=>{
  if(event.defaultPrevented)return;
- const button=event.target.closest('[data-view],[data-game],[data-close],[data-world],[data-replay-opening],[data-home-host]');if(!button)return;
- if(button.dataset.game){event.preventDefault();openGame(button.dataset.game);return;}
+ const button=event.target.closest('[data-view],[data-close],[data-world],[data-replay-opening],[data-home-host]');if(!button)return;
  if(button.hasAttribute('data-replay-opening')){closePanel();callHost('replayOpening');return;}
  if(button.dataset.homeHost){callHost(button.dataset.homeHost);return;}
  if(button.dataset.world){if(['play','town','songs'].includes(button.dataset.world))callHost(button.dataset.world,button);return;}
@@ -495,7 +475,7 @@ export const home={
  // 사진은 3D 방에서 찍는다. 동네에서 부르면 문 열림 없이 바로 방으로 들어간다(capture는 방이 다 불러질 때까지 기다린다).
  photo:()=>{if(place!=='room'||trip)void go('room',{instant:true});return photo();},
  connectEducation(value){education=value;},connectReminders(value){reminders=value;},openLearningGame:launchGame,
- hangulReading,setHangulReading,startLifeLesson,firstRun:()=>({order:[...firstRun.order],active:firstRun.active()}),
+ hangulReading,setHangulReading,firstRun:()=>({order:[...firstRun.order],active:firstRun.active()}),
  scene:()=>living.metrics(),memory:()=>memory.snapshot(),town:()=>({place,moving:trip?.to||null,...town.metrics()}),enterRoom:()=>go('room'),leaveRoom:()=>go('town'),
  planLabel:next=>planLabel(next), showPlay:()=>showPlay(),showSettings:()=>showSettings(),
  startTutorial:()=>openTutor(),chooseTutor:()=>openTutor({force:true}),ensureTutor:then=>openTutor({then}),tutor:()=>tutorUI.metrics(),homeTutor:()=>homeTutor?.metrics(),

@@ -216,7 +216,7 @@ dialog .home-toast{position:sticky;bottom:12px;left:auto;transform:none;margin:1
 .play-door:first-child strong{font-size:30px;font-weight:800;letter-spacing:-.04em}
 /* 물건 사진(흰 바탕)은 종이에 바로 놓는다 */
 .play-door.is-thing img{object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.045) contrast(1.04)}
-/* 한글 만나기: WORLD 안에서 열리는 첫걸음이라 끝에 한 줄로 둔다 */
+/* 한글 만나기: 아직 못 읽는 분의 첫걸음이라 끝에 한 줄로 둔다 */
 .play-door.is-row{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:10px 16px 10px 10px;background:var(--w-s1)}
 .play-door.is-row .play-shot{flex:none;width:76px;aspect-ratio:1}
 @media(hover:hover){.play-door:not(.is-row):hover .play-shot{box-shadow:0 0 0 4px var(--w-line)}.play-door.is-row:hover{background:var(--w-s2)}}

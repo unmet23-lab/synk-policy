@@ -15,8 +15,8 @@ const { lang, asked } = tongue(globalThis, box), T = WORDS[lang];
 const still = matchMedia('(prefers-reduced-motion:reduce)'), calm = () => still.matches || box?.calm?.() === true, mouse = matchMedia('(hover:hover) and (pointer:fine)');
 
 html.lang = lang; html.dataset.lang = lang; document.title = T.title; $('h1').textContent = T.ask; $('#letters').textContent = T.letters; $('#mine').textContent = T.mine;
-// 한글 무대는 기기의 말을 보지 않는다. 한글을 아직 못 읽으시는 분이 한국어 화면을 만나지 않게 이 화면의 말을 늘 붙인다
-$('#letters').href = `/world/hangul-stage/?lang=${lang}`;
+// 한글을 아직 못 읽으시는 분은 골목(HANGUL 365)에서 첫걸음을 떼신다. 이 화면에서 고르신 말로 열리게 늘 붙인다
+$('#letters').href = `/korean/mongle/?lang=${lang}`;
 for (const li of list) { li.querySelector('small').textContent = T[name(li)]; if (asked) { const a = li.querySelector('a'), to = new URL(a.getAttribute('href'), location.href); to.searchParams.set('lang', asked); a.href = to.href; } }
 
 /** 맨 앞의 큰 띠. 다른 SYNK 앱에서 아쉬우셨던 영역의 놀이나 하시던 놀이가 있으면 그것이 앞에 서고, 까닭과 「원래대로」가 아래에 한 줄로 선다 */
