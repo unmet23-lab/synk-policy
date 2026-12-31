@@ -1,10 +1,6 @@
 {
  "version": 1,
- "season": {
-  "name": "Season 1 (1 Year)",
-  "start": "2027-02-01",
-  "promised": 52
- },
+ "season": null,
  "weeks": [
   {
    "week": "2026-12-28",

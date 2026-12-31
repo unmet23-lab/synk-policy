@@ -1,10 +1,6 @@
 {
  "version": 1,
- "season": {
-  "name": "시즌 1 (1년)",
-  "start": "2027-02-01",
-  "promised": 52
- },
+ "season": null,
  "weeks": [
   {
    "week": "2026-12-28",
