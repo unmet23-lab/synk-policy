@@ -1,0 +1,4 @@
+// 화면에 보이는 말은 모두 여기 있다.
+const KO = {title: '서울 하루', take: '휴대폰으로 비추면 길 안내가 열려요', day: d => { const [, m, n] = d.split('-').map(Number); return `${m}월 ${n}일, 서울` }, tap: '화면을 누르면 내 방바닥에 서울이 솟아요', floor: '바닥을 한 번 누르세요', camera: '카메라를 허용하면 내 방바닥에서 볼 수 있어요. 화면을 다시 눌러 주세요', fail: '화면을 다 불러오지 못했어요. 한 번 더 누르면 다시 불러와요', open: '길 안내 열기'}
+const EN = {title: 'A Day in Seoul', take: 'Scan to open your route', day: d => `Seoul, ${new Date(d+'T12:00:00Z').toLocaleDateString('en-US', {month: 'long', day: 'numeric', timeZone: 'UTC'})}`, tap: 'Tap to see Seoul rise from your floor', floor: 'Tap the floor', camera: 'Allow camera access to see Seoul on your floor. Tap to try again', fail: "Couldn't load everything. Tap to try again", open: 'Open your route'}
+export const english = !(globalThis.navigator?.language || 'ko').startsWith('ko'), words = english ? EN : KO
