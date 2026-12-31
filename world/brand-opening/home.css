@@ -152,6 +152,24 @@ html:not([data-input=keyboard]) :is(#home-tutor .home-tutor-action,#home-tutor .
 .world-nav button:hover{color:var(--w-ink)}
 .world-nav button[aria-current=page]{background:var(--w-ink);color:var(--w-on-ink);font-weight:var(--wt-strong)}
 .world-nav button:active{transform:scale(.96)}
+/* synk.im이 첫 화면에 얹는 상담 단추(assets/v12/concierge-widget.js)는 세로 화면에서 이 막대 위에 앉는다. 막대와 같은 자리에 떠서 「옷장」을 누르면 상담이 열렸다(12-31).
+ * 올라간 자리가 카드의 오른쪽 아래 모서리라 카드 맨 아래 줄과 알림이 비켜 앉는다. 단추가 늦게 떠도 카드가 움직이지 않게 상담 대본이 든 쪽에서는 처음부터 비워 둔다.
+ * 가로에서는 막대가 왼쪽에 있고 그 높이에 「동네로」가 있어 제자리에 둔다. */
+@media(max-width:599px){
+ :root:not([data-layout=landscape]) #synk-ai-concierge-root{--ask-bottom:calc(87px + var(--safe-bottom))}
+ :root:not([data-layout=landscape]):has(script[src*="concierge-widget"]) .study-home-note{padding-right:54px}
+ :root:not([data-layout=landscape]):has(script[src*="concierge-widget"]) body>.home-toast{bottom:calc(164px + var(--safe-bottom))}
+}
+/* 한 번 연 상담 창은 접어도 높이 60px의 넓은 막대로 남아 네 칸을 모두 덮는다. 창을 64px 올리고, 넓은 막대가 서는 동안 카드와 알림이 그 위에 앉는다.
+ * 64px은 두 끝이 맞닿는 값이다. 더 내리면 막대 밑 작은 글줄이 네 칸을 덮고, 더 올리면 동그란 단추가 「맞춤 연습 시작」을 문다.
+ * 휴대폰은 눌러서 연 화면에서만 넓고 새로 연 탭에서는 동그란 단추로 돌아온다. 태블릿 폭은 새로 연 탭에서도 넓다.
+ * 휴대폰에서 펼친 창은 화면 끝까지 덮어야 그 밑의 네 칸이 눌리지 않는다. 펼친 동안에는 상담 대본이 body를 position: fixed로 묶어 두므로 그때는 올리지 않는다. */
+:root:not([data-layout=landscape]) body:not([style*="position: fixed"])>#synk-ask-window{bottom:calc(max(0px,(100dvh - var(--shell-height))/2) + 64px + var(--safe-bottom))}
+:root:not([data-layout=landscape]):has(#synk-ask-window[default-expanded]) .lobby-action{bottom:calc(164px + var(--safe-bottom))}
+@media(min-width:600px){
+ :root:not([data-layout=landscape]):has(#synk-ask-window) .lobby-action{bottom:calc(164px + var(--safe-bottom))}
+ :root:not([data-layout=landscape]):has(#synk-ask-window) body>.home-toast{bottom:calc(max(0px,(100dvh - var(--shell-height))/2) + 164px + var(--safe-bottom))}
+}
 
 /* ── 시트: 근사 검정 판 하나 ── */
 .world-panel{position:fixed;inset:auto 0 max(0px,calc((100dvh - var(--shell-height))/2));margin:0 auto;border:0;width:var(--shell-width);max-width:none;max-height:calc(var(--shell-height) - 56px - var(--safe-top));padding:10px 20px calc(28px + var(--safe-bottom));border-radius:var(--w-r-xl) var(--w-r-xl) 0 0;background:var(--w-panel);color:var(--w-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 -20px 60px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--w-ink-4) transparent;font-family:var(--w-sans)}
