@@ -224,6 +224,8 @@ async function map(file,color,aniso){
 let kept=null
 /** 모형과 그림. 어미와 새끼가 함께 쓴다. */
 const whaleParts=(anisotropy=8)=>kept??=load(anisotropy).catch(e=>{kept=null;throw e})
+/** 제목이 떠 있는 동안 미리 받는다. 제목의 글씨가 먼저다. 못 받았으면 고래를 부를 때 다시 받는다. */
+export const ahead=anisotropy=>Promise.resolve(globalThis.document?.fonts?.ready).then(()=>whaleParts(anisotropy)).catch(()=>{})
 async function load(anisotropy){
   const [buf,skin,x,y,shade,ex,ey,tone]=await Promise.all([fetch(new URL('../assets/whale.bin',import.meta.url)).then(r=>{if(!r.ok)throw Error('whale.bin');return r.arrayBuffer()}),
     map('skin',true,anisotropy),map('slope-x',false,anisotropy),map('slope-y',false,anisotropy),map('shade',false,4),map('eye-x',false,anisotropy),map('eye-y',false,anisotropy),map('eye-tone',true,anisotropy)])
