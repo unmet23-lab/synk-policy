@@ -1,4 +1,5 @@
 // 여는 곳. 헤드셋이면 첫 손짓이 곧 시작이고, 휴대폰이면 카메라에 비친 바닥을 누르고, PC에서는 같은 체험이 혼자 끝까지 흐른다.
+import './logic/old.mjs'
 import * as THREE from './three.module.js'
 import {Play} from './play.mjs'
 import {gather, dress, shared, Shade} from './art.mjs'

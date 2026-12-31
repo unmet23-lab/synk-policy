@@ -18,7 +18,7 @@ export class Pilot {
     const over = (p, k, near = .56) => { const d = p.map((v, i) => v-eye[i]), l = Math.hypot(...d); return eye.map((v, i) => v+d[i]/l*Math.min(near, l-.02)) }, side = k => k ? 1 : -1
     if (s === 'wait' || s === 'rise') { const f = ease((st-2.4)/2.2); look = s === 'wait' ? [0, -.92] : [0, -.92+.14*f]; if (s === 'rise' && st > 1.6) { for (const k of [0, 1]) want[k] = {at: [side(k)*.30, 1.16, -.46], q: turn(side(k)*.1, .15, -side(k)*.5), shape: SHAPES.open} } }
     else if (s === 'day') {
-      const i = this.day.findIndex(d => st < d[1]), step = this.day[i] || this.day.at(-1), from = i > 0 ? this.day[i-1][1] : 0, f = (st-from)/(step[1]-from), [what, , k = 1, where] = step
+      const i = this.day.findIndex(d => st < d[1]), step = this.day[i] || this.day[this.day.length-1], from = i > 0 ? this.day[i-1][1] : 0, f = (st-from)/(step[1]-from), [what, , k = 1, where] = step
       if (what === 'sun' || what === 'drag') {
         const goal = what === 'drag' ? angleOf(where, play.suns) : play.angle; if (what === 'drag' && this.step !== i) this.from = play.angle; const a = what === 'drag' ? this.from+(goal-this.from)*ease(f/.94) : play.angle, b = beadAt(a), grab = what === 'drag' ? 1 : ease((f-.80)/.14); const reach = what === 'sun' ? ease(f/.78) : 1, home = this.#home(k); quick = what === 'drag' ? 40 : 14
         want[k] = {at: lerp(home.at, b, reach), q: turn(side(k)*(.05-b[0]*.5), .30+(b[1]-1.1)*.5, -side(k)*.25), shape: SHAPES.open.map((v, n) => v+(SHAPES.pinch[n]-v)*grab)}; look = [-b[0]*.30, -.76+(b[1]-1)*.12]

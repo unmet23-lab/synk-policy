@@ -20,7 +20,7 @@ export class Plan {
   }
   // 길 자료가 고른 뒤에 도착하면 어림했던 시각을 실제 이동 시간으로 다시 센다
   #again() { this.stops.forEach((s, i) => { if (!i) return; const was = this.stops[i-1], go = this.travel(was.place, s.place); if (go === null) return; const at = Math.max(s.arrive, was.leave+go), long = s.leave-s.arrive, f = this.#sit(s.place, at, long, 120) || {at: five(at), leave: five(at)+long}; Object.assign(s, {go, arrive: f.at, leave: f.leave}) }) }
-  get last() { return this.stops.at(-1) }
+  get last() { return this.stops[this.stops.length-1] }
   // 이 언저리에서 그때 문을 연 곳 하나. spot: 짚은 자리, time: 해가 가리키는 시각(분)
   look(spot, time) {
     if (this.stops.length >= MOST) return null; time = five(time)
