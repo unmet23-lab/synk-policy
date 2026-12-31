@@ -8,7 +8,7 @@ export const works=[
 export const lessons={
   stage:{
     title:'네 박자 뒤, 첫 번째 춤',
-    intro:'한 차례당 5초예요. 한 번 출 때마다 무대에 내가 남고 바로 다음 차례가 이어져요. 열 명을 채우면 자리를 골라 다시 출 수 있어요.',
+    intro:'비토가 옆에서 먼저 추니 따라 해도 되고 마음대로 춰도 돼요. 5초씩 출 때마다 무대에 내가 남고 바로 다음 차례가 이어져요. 열 명을 채우면 자리를 골라 다시 출 수 있어요.',
     keys:[['팔 올리기','A 왼팔  /  D 오른팔'],['몸 기울이기','←  →'],['앉기와 뛰기','↓  /  스페이스']],
     touch:'한 손가락씩 화면 왼쪽과 오른쪽을 위아래로 움직여 보세요.',
     motion:'팔과 다리, 몸을 기울이는 방향까지 따라 해요. 양발은 바닥에 두세요.'
@@ -42,6 +42,38 @@ export const lessons={
     motion:'잠시 멈춰 물고기를 모은 뒤, 천천히 양팔을 벌려 고래를 부르고 가까워지면 팔을 내리세요.'
   }
 }
+// What the friends say out loud. assets/voice-*.mp3 speaks the same lines
+// (art/voice.mjs), so change a line here and bake it again.
+export const names={mongle:'몽글',yuzu:'유주',bito:'비토',solio:'솔리오',moru:'모루',noya:'노야'}
+export const says={
+  climb:{
+    start:'너 왜 이렇게 커? 나 올려 줄래?', left:'왼팔 좀 들어봐!', right:'오른팔 좀 들어봐!', lower:'팔 내렸다가 다시 들어!', now:'지금!', bow:'고개 숙여!',
+    keep:'그대로!', early:'아직이야!', fly0:'날아간다!', fly1:'한 번 더!', fly2:'하늘 끝까지!',
+    help:'두 팔 들어 받아 줘!', saved:'살았다!', slip:'앗, 흔들려!', again:'다시 해보자!',
+    both:'마지막이야, 두 팔 다 들어!', top:'와, 등이 떠오른다. 달까지 갈까?'
+  },
+  harbor:{
+    call:{mongle:'나도 배 타도 돼?', yuzu:'자, 이리로 와요!', bito:'얼른 와, 타 줄게!', solio:'여기 1명 있습니다.', moru:'저기… 여기예요.', noya:'태우고 가.'},
+    thanks:{mongle:'이 배 빨라? 어디로 가?', yuzu:'자, 다치지 않게 가요.', bito:'내가 너 구하러 탄 거야!', solio:'2배로 안전해졌네요.', moru:'혹시 제가 무겁진 않죠?', noya:'고마워, 한숨 잘게.'}
+  },
+  stage:{
+    count:'내가 제일 잘 추니까 잘 봐!',
+    moves:[
+      '두 팔 들고 좌우로 크게 흔들어!',
+      '몸을 왼쪽 오른쪽 기울여 봐.',
+      '나처럼 한 팔씩 번갈아 올려.',
+      '무릎 굽히고 낮게 박자 타 봐.',
+      '한쪽 팔만 옆으로 길게 뻗어.',
+      '반대쪽 팔로 바꿔 뻗어, 쉽지?',
+      '어깨만 작게 으쓱거리는 거야.',
+      '머리 위로 두 손 들고 무릎 튕겨.',
+      '두 팔 벌려 비행기처럼 기울여.',
+      '맘대로 추다 멋진 자세로 멈춰!'
+    ],
+    retake:'이번엔 나만큼 멋지게 춰 봐.',
+    done:'열 명 다 멋지네, 내 덕분이지?'
+  }
+}
 export const playNames=['첫 걸음','손에서 손으로','하늘의 불빛']
 export function coaching(id,g,cam,touch){
   const hold=cam?'양팔을 벌려 보세요':touch?'화면을 꾹 눌러 보세요':'화면이나 스페이스를 꾹 눌러 보세요'
@@ -62,21 +94,20 @@ export function coaching(id,g,cam,touch){
   if(id==='stage'){
     if(g.stage==='count')return [g.retake?'이 자리만 다시 춰요':'박자를 따라 준비하세요',cam?'양발을 바닥에 두고 팔과 몸을 움직여요':touch?'양손으로 화면 양쪽을 쓸어 보세요':'A와 D로 팔을 들어 보세요']
     if(g.stage==='show')return ['','']
-    const tips=['두 팔로 크게 인사해요','이번엔 어깨를 기울여 봐요','첫 번째 춤에 화답해 보세요','리듬에 맞춰 낮게','한쪽 팔만 길게 뻗어요','첫 사람과 반대로 춰 볼까요?','작은 동작으로 시작해요','손을 머리 위로','양옆의 나와 호흡을 맞춰 봐요','마지막은 나만의 포즈']
-    return [tips[g.slot],cam?'':touch?'양손으로 위아래로 쓸어요':'A D  팔 들기     ← →  기울이기     ↓  앉기     스페이스  뛰기',1-g.timeLeft/5]
+    return [says.stage.moves[g.shown],cam?'':touch?'양손으로 위아래로 쓸어요':'A D  팔 들기     ← →  기울이기     ↓  앉기     스페이스  뛰기',1-g.timeLeft/5]
   }
   if(id==='climb'){
     const side=g.x>0?'오른':'왼'
     const lift=cam||touch?side+'팔':(g.x>0?'D':'A')+'로 '+side+'팔'
     const jump=touch?'뛰기':'스페이스'
     if(g.giggle>0)return ['이런, 너무 빨리 들었어요','몽글이 반대편 어깨에 닿을 때까지 숙여요']
-    if(g.waiting||g.headStart)return g.bow<.82?['친구야, 고개 좀 숙여 봐!',cam?'고개를 숙이거나 무릎을 살짝 굽히세요':touch?'숙여 버튼을 꾹 누르세요':'거인이 S를 꾹 눌러 길을 열어요',g.bow]:['지금 건너요!',touch?'오른쪽 어깨까지 숙여야 해요':'몽글이 오른쪽 어깨에 닿을 때까지 그대로']
-    if(g.slipping)return ['손바닥이 흔들려요!',g.x>0?'왼쪽으로 한 걸음!':'오른쪽으로 한 걸음!']
+    if(g.waiting||g.headStart)return g.bow<.82?[cam?'고개를 숙이거나 무릎을 살짝 굽히세요':touch?'숙여 버튼을 꾹 누르세요':'거인이 S를 꾹 눌러 길을 열어요','',g.bow]:['지금 건너요!',touch?'오른쪽 어깨까지 숙여야 해요':'몽글이 오른쪽 어깨에 닿을 때까지 그대로']
+    if(g.slipping)return [g.x>0?'왼쪽으로 한 걸음!':'오른쪽으로 한 걸음!','']
     if(g.window)return ['지금 뛰어!',(g.round===1?'왼쪽':'오른쪽')+'으로 '+jump,1-(g.t-g.lastLift[g.handSide<0?0:1])/.32]
-    if(g.floor==='crown')return ['마지막이야, 두 팔 다 들어 줘!',cam?'':touch?'왼팔과 오른팔을 같이 눌러요':'A와 D를 함께 누르세요',g.combo/.7]
+    if(g.floor==='crown')return [cam?'두 팔을 올려요':touch?'왼팔과 오른팔을 같이 눌러요':'A와 D를 함께 누르세요','',g.combo/.7]
     if(!g.round&&!g.key&&g.x>1.47&&g.floor)return ['머리 위로 다시 와 줘!','거인이 숙이면 양어깨 사이를 건너요']
     if(g.floor==='pier'&&!g.round&&g.x<0)return ['왼손 위로 점프하세요',touch?'오른쪽으로 이동하면서 뛰기를 톡':'→ 를 누른 채 스페이스']
-    if(g.endangered)return ['친구야, 받아 줘!',cam?'두 팔을 올려요':touch?'왼팔과 오른팔을 함께 눌러요':'A와 D를 같이 누르면 받아 줘요',Math.min(g.left,g.right)/.61]
+    if(g.endangered)return [cam?'두 팔을 올려요':touch?'왼팔과 오른팔을 함께 눌러요':'A와 D를 같이 누르면 받아 줘요','',Math.min(g.left,g.right)/.61]
     if(!g.floor)return [g.boost?g.round===2?'머리 위에서 멈춰요':g.round===1?'왼쪽으로 계속!':'오른쪽으로 계속!':'','']
     if(g.floor==='body'&&Math.abs(g.x)>4.43){
       if(g.round===0&&!g.key&&g.x<0)return ['오른손까지 달려요','가운데 빛을 먼저 챙기세요']
@@ -99,11 +130,11 @@ export function coaching(id,g,cam,touch){
     if(!g.hull)return ['배가 물에 잠겼어요','']
     if(!g.incoming)return ['마지막 공격까지 버텼어요','']
     const wave=g.incoming.kind==='wave'
-    return [g.countdown>1.18?'초록 부표에서 사람을 구하세요':wave?g.countdown<.59?'지금 뛰어요!':'파도를 넘을 준비!':'붉은 물길에서 벗어나세요',cam?'몸을 기울여 피하고 무릎을 굽혔다 펴 파도를 넘으세요':touch?'좌우로 피해 부표로 가고 푸른 파도는 뛰어넘으세요':'← → 피하기   스페이스 파도 넘기   초록 부표 구조',1-g.countdown/1.18]
+    return [g.countdown>1.18?'초록 등 뗏목으로 가서 친구를 태워요':wave?g.countdown<.59?'지금 뛰어요!':'파도를 넘을 준비!':'붉은 물길에서 벗어나세요',cam?'몸을 기울여 피하고 무릎을 굽혔다 펴 파도를 넘으세요':touch?'좌우로 피해 뗏목에서 친구를 태우고 푸른 파도는 뛰어넘어요':'← → 피하기   스페이스 파도 넘기   초록 등 뗏목 친구 태우기',1-g.countdown/1.18]
   }
   if(g.stamp>=0&&(g.contact??g.t)+g.toWater-g.stamp>.21)return ['조금 빨랐어요','다음엔 노란 선에 맞춰 한 번만']
   const warn=g.ready
-  return [warn?'지금!':g.vy>0?'':'물에 닿기 직전에 한 번',cam?'몸을 기울여 방향 바꾸고 무릎을 펴 튕기세요':touch?'가려는 쪽을 톡 누르세요':'← →  방향     스페이스 또는 클릭  튕기기',1-g.toWater/1.2]
+  return [warn?hudText.now:g.vy>0?'':'물에 닿기 직전에 한 번',cam?'몸을 기울여 방향 바꾸고 무릎을 펴 튕기세요':touch?'가려는 쪽을 톡 누르세요':'← →  방향     스페이스 또는 클릭  튕기기',1-g.toWater/1.2]
 }
 
 export const ui={
@@ -168,7 +199,7 @@ export const ui={
   reelFile:'SYNK-함께날던장면.',
   reelError:'영상을 만들지 못했어요. 두 분이 날던 장면은 여기서 다시 볼 수 있어요.',
   challenge:'같은 항구에서 겨룰까요?',
-  challengeInfo:'번의 공격이 같은 순서로 덮쳐 와요. 붉은 물길과 푸른 파도를 피해 초록 부표 근처 사람을 구하세요.',
+  challengeInfo:'번의 공격이 같은 순서로 덮쳐 와요. 붉은 물길과 푸른 파도를 피해 초록 등 뗏목으로 가서 친구를 태워요.',
   sail:'보트 출발',
   sailMotion:'몸으로 출발',
   back:'돌아가기',
@@ -178,11 +209,11 @@ export const ui={
   jumpWave:'파도 넘기',
   space:'스페이스',
   reveal:'지금부터 방금 당신이 한 공격에서 살아남으세요.',
-  attackInfo:'번의 공격이 같은 순서로 나를 덮쳐 와요. 붉은 물길은 피하고 푸른 파도는 뛰어넘어 초록 부표 근처 사람을 구하세요.',
+  attackInfo:'번의 공격이 같은 순서로 나를 덮쳐 와요. 붉은 물길은 피하고 푸른 파도는 뛰어넘어 초록 등 뗏목으로 가서 친구를 태워요.',
   face:'내 공격 피하기',
   pass:'친구에게 넘기기',
   next:'친구가 만든 파도를 넘어 보세요',
-  nextInfo:'앞사람이 공격한 순서대로 붉은 물길과 푸른 파도가 덮쳐 와요. 초록 부표 근처로 가서 사람을 구하세요.',
+  nextInfo:'앞사람이 공격한 순서대로 붉은 물길과 푸른 파도가 덮쳐 와요. 초록 등 뗏목으로 가서 친구를 태워요.',
   newRaid:'공격 다시 만들기',
   secondPlayer:'두 번째 사람',
   menu:'목록',
@@ -214,11 +245,11 @@ export const ui={
   raidAgain:'항구 다시 습격하기',
   survived:'내가 한 공격에서 살아남았어요',
   lostBoat:'최종 보스가 이겼어요',
-  compare:'같은 공격을 친구에게 넘겨 구조 기록을 겨뤄 보세요.',
+  compare:'같은 공격을 친구에게 넘겨 누가 더 많이 태우는지 겨뤄 보세요.',
   tryAgain:'처음과 똑같은 순간에 똑같은 공격이 와요. 이번엔 먼저 피해 볼까요?',
   bases:'무너뜨린 기지',
-  saved:'구조',
-  people:'명',
+  saved:'태운 친구',
+  nobody:'아직 태운 친구가 없어요',
   near:'아슬아슬하게 피한 횟수',
   best:'같은 공격 최고 점수',
   retry:'같은 공격 다시 피하기',
@@ -241,7 +272,8 @@ export const hudText={
   key:'빛을 잡았어요',
   star:'성공!',
   crash:'충돌!',
-  rescue:'구조 성공',
+  rescue:who=>names[who]+' 탑승!',
+  crew:'여섯 친구를 모두 태웠어요!',
   dodge:'피했어요',
   left:'왼팔',
   bow:'숙여',
@@ -253,17 +285,12 @@ export const hudText={
   beat:(number,beat)=>`${number}번째 춤     ${beat}박`,
   stage:'명의 무대',
   now:'지금!',
-  saveMe:'잡아 줘!',
-  slipping:'앗, 흔들려!',
-  raiseLeft:'왼팔!',
-  raiseRight:'오른팔!',
-  duck:'고개 숙여!',
   base:'기지 ',
   attacks:' / 6     공격 ',
   times:'회      ',
   seconds:'초',
   lives:'남은 기회 ',
-  saved:'     구조 ',
+  saved:'     태운 친구 ',
   chainLives:'연속       기회 '
 }
 

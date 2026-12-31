@@ -1,7 +1,8 @@
 import {Act,clamp,approach,mix} from './base.mjs'
 
-export const RAID=18, WARN=1.18, RANGE=7.6
+export const RAID=18, WARN=1.18, RANGE=7.6, THANKS=2.05, CALL=1.3
 export const sites=[-6.4,-3.8,-1.25,1.25,3.8,6.4]
+export const friends=['mongle','yuzu','bito','solio','moru','noya'],SEATS=3
 export function blast(hit){
   if(hit.kind==='wave')return [[0,9]]
   if(hit.kind==='fork')return [[hit.x,1.48],[hit.x>0?hit.x-6:hit.x+6,1.48]]
@@ -29,6 +30,12 @@ export class Harbor extends Act {
   cooldown=0
   hull=4
   saved=0
+  // Six friends adrift. Before each attack the next in line hails from a raft.
+  // Whoever was missed, or made room on the boat, goes to the back of the line.
+  queue=[...friends]
+  aboard=[]
+  met=[]
+  guest=null
   near=0
   chain=0
   shake=0
@@ -49,6 +56,17 @@ export class Harbor extends Act {
     if(!hit)return null
     return clamp(hit.x+(hit.x>0?-1:1)*(hit.kind==='fork'?3:2.9),-7,7)
   }
+  get adrift(){return this.incoming?this.queue[0]:null}
+  // The newest guest gets a word in when the next attack leaves room for it.
+  // Whoever is still out there calling matters more.
+  get answering(){return !!this.guest?.room&&this.t-this.guest.at<THANKS}
+  // Who has the floor right now, by name. The bubble and the voice both follow
+  // it, so nobody is heard over somebody else's words.
+  get line(){
+    if(this.stage!=='boat'||!this.hull)return ''
+    if(this.answering)return 'thanks-'+this.guest.who
+    return this.adrift&&this.countdown>.25?'call-'+this.adrift:''
+  }
   get nextKind(){return (this.claws+1)%3===0?'fork':'claw'}
   hit(c){
     if(this.cooldown>0||this.age>=RAID)return false
@@ -66,7 +84,9 @@ export class Harbor extends Act {
   }
   defend(){
     if(this.tape.length<3)return false
-    this.sank=0;this.takes++;this.impacts=[];this.saved=0;this.hull=4;this.x=this.y=this.speed=this.chain=this.near=0
+    this.sank=0;this.takes++;this.impacts=[];this.saved=0;this.hull=4
+    this.queue=[...friends];this.aboard=[];this.met=[];this.guest=null
+    this.x=this.y=this.speed=this.chain=this.near=0
     this.jumpAge=9;this.shake=0;this.lastJump=true;this.cooldown=0
     this.enter('boat');return true
   }
@@ -120,18 +140,29 @@ export class Harbor extends Act {
       const h=this.incoming
       const gap=damage(h,this.x),rescue=Math.abs(this.buoy-this.x)<1.13
       this.impacts.push({...h})
-      const wave=h.kind==='wave',ok=wave?this.y>.71:gap>0
+      const wave=h.kind==='wave',ok=wave?this.y>.71:gap>0,who=this.queue.shift()
       if(ok&&this.hull>0){
         this.chain++
-        if(rescue)this.saved++
         if(!wave&&gap<1.1)this.near++
-        this.cue(rescue?'rescue':'dodge',this.chain)
+        if(rescue)this.board(who)
+        else{this.queue.push(who);this.cue('dodge',this.chain)}
       }else if(this.hull>0){
+        this.queue.push(who)
         this.shake=1;this.chain=0;this.hull--;this.cue('crash',h)
       }
       this.cue('break',h)
     }
-    if(this.hull&&!this.incoming&&this.age>this.tape.at(-1).time+1.16)this.complete()
+    if(this.hull&&!this.incoming&&this.age>this.tape.at(-1).time+(this.aboard.length?2.1:1.16))this.complete()
+  }
+  board(who){
+    this.saved++;this.aboard.push(who)
+    if(this.aboard.length>SEATS)this.queue.push(this.aboard.shift())
+    // Thanks only if the next in line still has the time to call and be read.
+    this.guest={who,at:this.t,room:this.countdown>THANKS+CALL}
+    this.cue('rescue',who)
+    if(this.met.includes(who))return
+    this.met.push(who)
+    if(this.met.length===friends.length)this.cue('crew')
   }
   complete(){
     this.best=Math.max(this.best,this.score)
