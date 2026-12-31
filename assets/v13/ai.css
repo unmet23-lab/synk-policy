@@ -23,6 +23,8 @@ video.on{opacity:1}
 /* 1. 강의실: 벽을 채운 스크린이 제목이고, 앞 책상에는 수업에서 만든 결과물이 떠 있다. 글은 스크린 폭에 맞춰 커진다 */
 .hall{--H:max(100*var(--sv),520px);position:relative;display:flex;flex-direction:column;height:var(--H);background:#070708;color:#fff}
 .hall .top{position:absolute;z-index:3;left:0;right:0;top:0}
+/* 메뉴의 풀이는 이름 위에 띄운다. 이름 아래까지 사진 속 흰 스크린이 올라오는 화면이 많아 흰 글자가 묻힌다(12-31) */
+@media (min-width:861px){.gnb-told .gnb-d{top:auto;bottom:100%;margin:0 0 -11px}.gnb-told>a:focus-visible .gnb-d{margin:0 0 -7px}}
 .room{position:relative;flex:1;min-height:0;overflow:hidden;container-type:size}
 .room{--fw:max(min(100cqw,218cqh),177.78cqh)}
 .screen{--u:1cqw}

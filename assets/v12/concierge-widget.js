@@ -1,6 +1,7 @@
 // SYNK AI 컨시어지 위젯 로더, 솔리오(Solio) 마스코트 정본 규격(orb-face.css .ofc-orb)
 // 초기 페이지 로딩에는 외부 스크립트를 불러오지 않고, 사람이 누를 때만 공식 위젯을 마운트한다.
 // 꼬리말에 문의 줄(.foot .ask .go)이 있는 쪽은 그 줄에 단추 하나로 들어간다. 떠 있던 솔리오 구슬이 휴대폰에서 본문을 가려서다(2026-12-25).
+// 옆 줄과 같은 꼴로 이름(now)과 풀이(how)를 나란히 적는다(2026-12-31). 풀이는 카본이 쓴 글이다.
 // 꼬리말이 없는 쪽만 예전처럼 오른쪽 아래에 뜬다.
 const AGENT_ID = 'agent_1101m98f053qfbzs7t3k1epcyb0r';
 const EMBED_SRC = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
@@ -11,6 +12,7 @@ const LOAD_TIMEOUT_MS = 12000;
 const COPY = {
   ko: {
     now: 'AI에게 지금 물어보기',
+    how: '현재 화면에 바로 열리는 상담 창',
     tip: 'AI 상담',
     loading: '연결 중…',
     aria: 'SYNK AI 컨시어지 열기',
@@ -25,6 +27,7 @@ const COPY = {
   },
   en: {
     now: 'Ask our AI now',
+    how: 'Chat opens on this page',
     tip: 'Ask SYNK',
     loading: 'Connecting…',
     aria: 'Open SYNK AI Concierge',
@@ -39,6 +42,7 @@ const COPY = {
   },
   mn: {
     now: 'AI-аас одоо асуух',
+    how: '',
     tip: 'AI зөвлөх',
     loading: 'Холбогдож байна…',
     aria: 'SYNK AI зөвлөх нээх',
@@ -153,22 +157,22 @@ function renderFooterAsk(row, lang, t, dockOffset) {
   ask.type = 'button';
   ask.dataset.synkAsk = '';
   ask.setAttribute('data-measure', 'AI 컨시어지 열기');
-  ask.textContent = t.now;
-  // 옆 링크와 같은 모양(글자만, 지나가면 옅어짐)
-  ask.style.cssText = 'padding:0;text-align:left;transition:opacity .2s';
-  ask.addEventListener('pointerenter', () => { ask.style.opacity = '.6'; });
-  ask.addEventListener('pointerleave', () => { ask.style.opacity = ''; });
+  // 모양은 옆 링크와 함께 lando.css의 .f-idx가 정한다
+  const name = document.createElement('b'), how = document.createElement('span');
+  name.textContent = t.now;
+  how.textContent = t.how;
+  ask.append(name, ...(t.how ? [' ', how] : []));
   ask.addEventListener('click', async () => {
     if (ask.getAttribute('aria-busy') === 'true') return;
     ask.setAttribute('aria-busy', 'true');
-    ask.textContent = t.loading;
+    name.textContent = t.loading;
     try {
       await openConsult(lang);
       ask.remove();
       document.getElementById('synk-ai-concierge-root')?.remove(); // 앞서 못 불러와 뜬 안내 상자
     } catch {
       ask.removeAttribute('aria-busy');
-      ask.textContent = t.now;
+      name.textContent = t.now;
       renderLauncher(lang, t, dockOffset, { failed: true });
     }
   });

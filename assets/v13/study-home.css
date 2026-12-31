@@ -27,6 +27,8 @@
   -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 50%,transparent 86%);mask-image:linear-gradient(180deg,#000 0%,#000 50%,transparent 86%)}
 .sh-hero::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,.52) 0,rgba(0,0,0,.38) 70px,rgba(0,0,0,0) 200px)}
+/* 하늘이 이름 아래에서 밝아져 메뉴의 흰 풀이가 묻힌다. 더 어두운 이름 위에 띄운다 */
+@media (min-width:861px){.gnb-told .gnb-d{top:auto;bottom:100%;margin:0 0 3px}}
 .sh-in{position:absolute;z-index:2;left:48px;top:clamp(112px,16vh,160px);max-width:min(900px,72vw)}
 .sh-eyebrow{font-family:var(--kr);font-size:15px;font-weight:600;letter-spacing:-.01em;color:rgba(255,255,255,.9);text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .sh-hero h1{font-family:var(--kr);font-size:calc(min(5.6vw,9vh,92px)/var(--tz,1));line-height:1.08;letter-spacing:-.05em;margin-top:18px;text-shadow:0 2px 28px rgba(0,0,0,.26)}

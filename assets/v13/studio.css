@@ -32,6 +32,8 @@ video[data-src].on,video[data-v].on{opacity:1}
 .one[data-at=night]{--l:#fff}
 .one .top{color:var(--l)}
 .one[data-at=night] .top .logo img{filter:invert(1)}
+/* 메뉴의 풀이는 이름 위에 띄운다. 이름 아래에는 모델의 머리카락이 와서 글자가 묻힌다(12-31) */
+@media (min-width:861px){.gnb-told .gnb-d{top:auto;bottom:100%;margin:0 0 -11px}.gnb-told>a:focus-visible .gnb-d{margin:0 0 -7px}}
 .one .pic{position:relative;flex:1;min-height:0;overflow:hidden;background:#cdbfb0}
 .one .w{position:absolute;inset:0;visibility:hidden}
 .one .w.on{visibility:visible}
