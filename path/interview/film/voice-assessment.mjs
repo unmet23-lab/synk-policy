@@ -42,7 +42,7 @@ function ranges(text, pattern, role, wordList) {
   return [...value.matchAll(pattern)].map(match => {
     const start = offsets[match.index], end = offsets[match.index + match[0].length - 1] + 1;
     const covered = wordList.filter(word => word.start < end && word.end > start);
-    return { start: covered[0].start, end: covered.at(-1).end, role };
+    return { start: covered[0].start, end: covered[covered.length - 1].end, role };
   });
 }
 function includeRepeatedPredicate(text, span, wordList, clauseEnd) {
@@ -60,7 +60,8 @@ function shortSpan(wordList, start = 0, end = Infinity) {
   const selected = wordList.filter(word => word.end > start && word.start < end);
   if (!selected.length) return { start: 0, end: 0 };
   const first = selected[0];
-  const last = selected.filter(word => word.end - first.start <= 120).at(-1) || first;
+  const nearby = selected.filter(word => word.end - first.start <= 120);
+  const last = nearby[nearby.length - 1] || first;
   return { start: first.start, end: last.end };
 }
 
@@ -120,7 +121,7 @@ export function assessVoiceAnswer(result, { turn = 1, availableClipIds = DEFAULT
   if (!actions.length && !(experience.length && polarity.length) && !experienceClaims.length) return output(confirmed(excerpt) ? 'retry' : 'clarify', issue('detail', excerpt, '이 부분에 직접 한 일이나 준비한 일이 맞게 적혔나요?'));
   const other = ranges(rawText, OTHER, 'actor', wordList).find(span => !confirmed(span));
   if (other) return output('clarify', issue('actor', other, '이 일을 한 사람이 맞게 들렸나요?'));
-  for (const span of [actors.at(-1), ...actions, ...experience, ...polarity, ...care].filter(Boolean)) {
+  for (const span of [actors[actors.length - 1], ...actions, ...experience, ...polarity, ...care].filter(Boolean)) {
     if (!criticalSpans.some(item => item.start === span.start && item.end === span.end)) criticalSpans.push(span);
   }
   criticalSpans.sort((a, b) => a.start - b.start || a.end - b.end);

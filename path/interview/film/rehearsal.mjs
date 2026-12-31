@@ -1,6 +1,6 @@
+import { WhisperModel } from '../whisper-model.mjs'; // 구형 사파리 호환 기능을 먼저 설치한다.
 import { chooseFilmSources, createFilmPlayer, evaluateFilmReadiness } from '../film-player.mjs';
 import { createVoiceInput, voiceError, mergeVoiceResults } from '../voice.mjs';
-import { WhisperModel } from '../whisper-model.mjs';
 import { assessVoiceAnswer, replaceVoiceSpan, rebaseConfirmedSpans } from './voice-assessment.mjs';
 import { CLIPS, QUESTIONS, REHEARSAL_DURATION_PROFILES, createRehearsalSession, safeExitWaitMs, rehearsalMediaQualities, selectRehearsalMedia, transcriptReviewPages } from './rehearsal-session.mjs';
 import { createStrictVR } from './strict-vr.mjs';

@@ -1,3 +1,6 @@
+// 창과 별개인 워커 전역에도 transformers를 불러오기 전에 사파리 호환 기능을 설치한다.
+import './whisper-model.mjs';
+
 /** Local Korean Whisper inference. Audio never leaves the device; no model hub requests or WebGPU.
  * The model files come from this site, or in the public build first from the PATH media bucket. */
 export const OUTPUT_RATE = 16_000;
@@ -144,7 +147,7 @@ export function decoderWords(raw, ids, observations, tokenizer) {
   return [...text.matchAll(/\S+/gu)].map((match) => {
     const start = match.index, end = start + match[0].length;
     const covered = spans.filter((span) => span.end > start && span.start < end);
-    const known = covered.length && covered[0].start <= start && covered.at(-1).end >= end && covered.every((span) => Number.isFinite(span.conf));
+    const known = covered.length && covered[0].start <= start && covered[covered.length - 1].end >= end && covered.every((span) => Number.isFinite(span.conf));
     return { word: match[0], ...(known ? { conf: Math.min(...covered.map((span) => span.conf)) } : {}) };
   });
 }

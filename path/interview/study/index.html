@@ -10,7 +10,7 @@
 <meta name="synk-visit-scope" content="excluded">
 <title>SYNK PATH | 대학 입학 면접 연습</title>
 <link rel="icon" href="../../assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./study.css?v=61694304310f3f6f4aff8421337ed624eca73d62983959adf6816bccda0c2de4">
+<link rel="stylesheet" href="./study.css?v=9f695feb91c93741b7720dbc5c5e5d116308cb73382f0cb41c1a1c3725777e8d">
 <script src="/assets/launch-notice.js" defer></script>
 </head>
 <body class="iv">
@@ -26,7 +26,7 @@
           <img id="reference" src="./interviewers-1280.webp" srcset="./interviewers-720.webp 720w, ./interviewers-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 620px" width="1280" height="960" fetchpriority="high" decoding="async" alt="교수와 입학 담당자 역할의 연습용 가상 면접관 2명이 책상 앞에 앉아 있는 모습">
           <div class="screen-top"><span class="chip phase"><span id="phase-label">시작 전</span></span><span id="timer" class="chip timer"></span></div>
           <div class="marks"><span class="virt">연습용 가상 면접관 2명</span><span class="turn" id="turn-label"></span></div>
-          <div id="pause-overlay" class="overlay" hidden><p>일시정지</p><span>「이어서 진행」을 누르면 면접을 재개합니다.</span></div>
+          <div id="pause-overlay" class="overlay" hidden><p>일시정지</p><span><span class="nowrap">「이어서 진행」</span>을 누르면 면접을 재개합니다.</span></div>
           <div id="complete-overlay" class="overlay" hidden><p>면접 연습을 마쳤습니다</p><span>6개 질문에 모두 답했습니다.</span></div>
         </div>
         <ol class="steps" aria-label="면접 진행 순서">
@@ -55,7 +55,7 @@
             <label><input type="radio" autocomplete="off" name="kind" value="ai"><span><b>AI 맞춤형 꼬리 질문</b><small>만 18세 이상, SYNK ID 로그인 시 이용할 수 있습니다. 종료 후 좋았던 점과 보완할 점을 분석합니다.</small></span></label>
           </fieldset>
           <div id="ai-box" class="study-ai" hidden>
-            <p id="ai-signin" hidden>로그인이 필요합니다. <a href="/path/app/">PATH 앱에 로그인</a>한 뒤 「내 길」의 「면접 연습」으로 다시 접속하세요.</p>
+            <p id="ai-signin" hidden>로그인이 필요합니다. <a href="/path/app/">PATH 앱에 로그인</a>한 뒤 <span class="nowrap">「내 길」</span>의 <span class="nowrap">「면접 연습」</span>으로 다시 접속하세요.</p>
             <div id="ai-consent" hidden>
               <div class="study-field"><label for="topik">내 TOPIK 급수</label><select id="topik" autocomplete="off"><option value="0">아직 없음</option><option value="1">1급</option><option value="2">2급</option><option value="3">3급</option><option value="4">4급</option><option value="5">5급</option><option value="6">6급</option></select></div>
               <div class="study-notice">
@@ -84,7 +84,7 @@
         </div>
 
         <div class="console">
-          <div class="status-row"><p id="status" role="status" aria-live="polite">대학을 선택한 뒤 「면접 시작」을 누르세요.</p></div>
+          <div class="status-row"><p id="status" role="status" aria-live="polite">대학을 선택한 뒤 <span class="nowrap">「면접 시작」</span>을 누르세요.</p></div>
           <div class="mode-row">
             <fieldset class="segmented"><legend>답변 방식</legend><label><input type="radio" autocomplete="off" name="mode" value="text" checked><span>직접 입력</span></label><label><input type="radio" autocomplete="off" name="mode" value="voice"><span>마이크로 답변</span></label></fieldset>
             <div class="voice-steps"><button id="voice-prepare" class="subtle" type="button" hidden>1. 한국어 음성 준비</button><button id="microphone-check" class="subtle" type="button" hidden>2. 마이크 확인</button></div>
@@ -120,7 +120,7 @@
           <details class="more">
             <summary>VR 기기, 오디오, 데이터 저장 안내</summary>
             <p class="small" id="speech-note"></p>
-            <p class="small">VR 기기(Meta Quest)에서는 「한국어 음성 준비」와 「마이크 확인」을 마친 뒤 입장합니다. 의자에 앉아 이용하고, 어지러우면 즉시 중단하세요. VR 기기에서 AI 꼬리 질문을 쓰려면 별도 로그인이 필요합니다.</p>
+            <p class="small">VR 기기(Meta Quest)에서는 <span class="nowrap">「한국어 음성 준비」</span>와 <span class="nowrap">「마이크 확인」</span>을 마친 뒤 입장합니다. 의자에 앉아 이용하고, 어지러우면 즉시 중단하세요. VR 기기에서 AI 꼬리 질문을 쓰려면 별도 로그인이 필요합니다.</p>
             <ul class="privacy" aria-label="음성과 답변 처리 안내"><li>마이크만 사용하며 카메라는 켜지 않습니다.</li><li>음성은 서버로 전송하지 않고 이 기기 안에서만 텍스트로 변환합니다.</li><li>질문과 답변은 이 화면에만 표시되며 창을 닫으면 화면에서 사라집니다.</li></ul>
           </details>
         </div>
@@ -138,6 +138,6 @@
   </main>
   <footer><span>SYNK PATH 대학 입학 면접 연습. 면접관 화면과 VR 면접실은 생성된 가상 환경이며 실제 대학 면접이 아닙니다.</span><a href="/path/app/">PATH 앱</a></footer>
   <script defer src="/assets/me/me.js"></script>
-  <script type="module" src="./app.mjs?v=c1b68520e367ec7dc4008bacb96b4c587a15bc33262ac47b2cbb39bddfe4e363"></script>
+  <script type="module" src="./app.mjs?v=492e40a79b95da9755be36e9d5ffb9fb9c5c3a17ea86d58707be304cb923e847"></script>
 </body>
 </html>

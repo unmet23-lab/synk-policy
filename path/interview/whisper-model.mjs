@@ -1,3 +1,66 @@
+// 이 진입점이 실행되는 전역에만 빠진 기능을 채운다.
+(function installSafariFallbacks() {
+  function define(target, name, value) {
+    if (typeof target[name] !== 'function') {
+      Object.defineProperty(target, name, { value, configurable: true, writable: true });
+    }
+  }
+  define(Object, 'hasOwn', (object, key) => Object.prototype.hasOwnProperty.call(object, key));
+  function at(index) {
+    const length = this.length;
+    let i = Math.trunc(index) || 0;
+    if (i < 0) i += length;
+    return i < 0 || i >= length ? undefined : this[i];
+  }
+  define(Array.prototype, 'at', at);
+  define(String.prototype, 'at', at);
+  if (typeof Int8Array === 'function') define(Object.getPrototypeOf(Int8Array.prototype), 'at', at);
+
+  // 순환 참조와 여러 뷰가 가리키는 같은 버퍼를 보존한다.
+  define(globalThis, 'structuredClone', value => {
+    const seen = new Map();
+    function copy(item) {
+      if (typeof item === 'function' || typeof item === 'symbol') throw new DOMException('Cannot clone value', 'DataCloneError');
+      if (item === null || typeof item !== 'object') return item;
+      if (seen.has(item)) return seen.get(item);
+      let result;
+      if (item instanceof Date) result = new Date(item.getTime());
+      else if (item instanceof RegExp) result = new RegExp(item.source, item.flags);
+      else if (item instanceof ArrayBuffer) result = item.slice(0);
+      else if (ArrayBuffer.isView(item)) result = new item.constructor(copy(item.buffer), item.byteOffset, item instanceof DataView ? item.byteLength : item.length);
+      else if (typeof File === 'function' && item instanceof File) result = new File([item], item.name, { type: item.type, lastModified: item.lastModified });
+      else if (typeof Blob === 'function' && item instanceof Blob) result = item.slice(0, item.size, item.type);
+      else if (item instanceof Map) result = new Map();
+      else if (item instanceof Set) result = new Set();
+      else {
+        result = Array.isArray(item) ? new Array(item.length) : {};
+        seen.set(item, result);
+        for (const key of Object.keys(item)) Object.defineProperty(result, key, {
+          value: copy(item[key]), enumerable: true, configurable: true, writable: true
+        });
+        return result;
+      }
+      seen.set(item, result);
+      if (item instanceof Map) item.forEach((v, k) => result.set(copy(k), copy(v)));
+      if (item instanceof Set) item.forEach(v => result.add(copy(v)));
+      return result;
+    }
+    return copy(value);
+  });
+  if (typeof crypto === 'object' && crypto && typeof crypto.getRandomValues === 'function') {
+    try {
+      define(crypto, 'randomUUID', function randomUUID() {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        bytes[6] = (bytes[6] & 15) | 64;
+        bytes[8] = (bytes[8] & 63) | 128;
+        const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+      });
+    } catch { /* 확장할 수 없는 Crypto 객체는 그대로 둔다. */ }
+  }
+})();
+
 /** Same-origin worker adapter for the interview's local speech model: one live worker, replaced once by
  * a worker that loads this site's copy when the bucket copy fails. */
 export const WHISPER_WORKER_URL = new URL('./whisper-worker.mjs', import.meta.url).href;

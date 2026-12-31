@@ -10,7 +10,7 @@ const ORIGIN_FALLBACK = 'https://path.invalid/interview/';
 // Public builds serve the films from the PATH media bucket (tools/upload-path-media.mjs) because
 // GitHub Pages empties its cache on every site deploy. Only this fixed https prefix is accepted
 // besides the page's own origin; the bucket answers synk.im with CORS so the room can draw frames.
-export const TRUSTED_FILM_PREFIXES = Object.freeze(['https://storage.googleapis.com/synk-path-media/path/']);
+export const TRUSTED_FILM_PREFIXES = Object.freeze(['https://storage.googleapis.com/synk-path-media/path/', 'https://cdn.synk.im/path/']);
 const abortError = () => new DOMException('영상 작업을 취소했어요.', 'AbortError');
 function filmError(code, message) { const error = new Error(message); error.name = 'FilmPlaybackError'; error.code = code; return error; }
 const playbackStart = (clip) => clip.playbackStartSeconds === undefined ? 0 : clip.playbackStartSeconds;
@@ -39,20 +39,30 @@ export function resolveFilmClipUrl(src, { moduleUrl = import.meta.url, pageUrl =
 const clipUrl = resolveFilmClipUrl;
 
 /** The public manifest pairs each bucket file with `fallbackSrc`, its copy on this origin. One HEAD
- * request decides for the whole session: when the monthly cap has closed the bucket
- * (tools/path-media-cap/) or it does not answer in time, every clip plays from this origin. */
+ * request per trusted host decides for the whole session: when the monthly cap has closed a bucket
+ * (tools/path-media-cap/) or a host does not answer in time, only the clips from that host play
+ * from this origin; clips on a host that answered keep their hosted copy. */
 export async function chooseFilmSources(manifest, { fetchImpl = globalThis.fetch, timeoutMs = 5000, timers = globalThis } = {}) {
   const clips = Array.isArray(manifest?.clips) ? manifest.clips : [];
-  const probe = clips.flatMap((clip) => [clip, ...Object.values(clip?.variants || {})])
-    .find((media) => typeof media?.fallbackSrc === 'string' && typeof media.src === 'string' && TRUSTED_FILM_PREFIXES.some((prefix) => media.src.startsWith(prefix)));
-  if (!probe) return manifest;
+  const prefixOf = (media) => typeof media?.fallbackSrc === 'string' && typeof media.src === 'string'
+    ? TRUSTED_FILM_PREFIXES.find((prefix) => media.src.startsWith(prefix)) : undefined;
+  const probes = new Map();
+  for (const media of clips.flatMap((clip) => [clip, ...Object.values(clip?.variants || {})])) {
+    const prefix = prefixOf(media);
+    if (prefix && !probes.has(prefix)) probes.set(prefix, media);
+  }
+  if (!probes.size) return manifest;
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   let timer;
   const expired = new Promise((resolve) => { timer = timers.setTimeout(() => { controller?.abort(); resolve(null); }, timeoutMs); });
-  const response = await Promise.race([Promise.resolve().then(() => fetchImpl(probe.src, { method: 'HEAD', mode: 'cors', credentials: 'omit', cache: 'no-store', signal: controller?.signal })).catch(() => null), expired]);
+  const results = await Promise.all([...probes].map(async ([prefix, probe]) => {
+    const response = await Promise.race([Promise.resolve().then(() => fetchImpl(probe.src, { method: 'HEAD', mode: 'cors', credentials: 'omit', cache: 'no-store', signal: controller?.signal })).catch(() => null), expired]);
+    return [prefix, Boolean(response?.ok)];
+  }));
   timers.clearTimeout(timer);
-  if (response?.ok) return manifest;
-  const local = (media) => typeof media?.fallbackSrc === 'string' ? { ...media, src: media.fallbackSrc } : media;
+  const failedPrefixes = new Set(results.filter(([, ok]) => !ok).map(([prefix]) => prefix));
+  if (!failedPrefixes.size) return manifest;
+  const local = (media) => failedPrefixes.has(prefixOf(media)) ? { ...media, src: media.fallbackSrc } : media;
   return { ...manifest, clips: clips.map((clip) => clip?.variants
     ? { ...local(clip), variants: Object.fromEntries(Object.entries(clip.variants).map(([quality, media]) => [quality, local(media)])) }
     : local(clip)) };
@@ -115,15 +125,37 @@ export function createFilmPlayer({ mount, manifest, onState = () => {}, onEnded 
   const snapshot = () => active ? Object.freeze({ id: active.clip.id, playbackId: active.playbackId, kind: active.clip.kind, loop: active.loop, ended: active.ended, time: active.slot.video.currentTime, duration: active.slot.video.duration }) : null;
   const emit = (next, extra = {}) => { state = next; onState({ state, current: snapshot(), queued: queued?.clip.id || deferredQueue?.id || null, ...extra }); };
   const checkLive = () => { if (disposed) throw filmError('disposed', '종료된 영상 재생기예요.'); };
+  const hasNativeFrameCallback = (video) => typeof video.requestVideoFrameCallback === 'function' && typeof video.cancelVideoFrameCallback === 'function';
+  function requestVideoFrame(video, callback) {
+    if (hasNativeFrameCallback(video)) return video.requestVideoFrameCallback(callback);
+    let done = false, timer = null;
+    const events = ['loadeddata', 'canplay', 'playing', 'seeked', 'timeupdate'];
+    const cleanup = () => {
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      for (const e of events) video.removeEventListener(e, check);
+    };
+    const check = () => {
+      if (done || video.seeking) return;
+      if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0 && Number.isFinite(video.currentTime)) {
+        done = true; cleanup();
+        callback(performance.now(), { mediaTime: video.currentTime, presentedFrames: 1, width: video.videoWidth, height: video.videoHeight });
+      }
+    };
+    for (const e of events) video.addEventListener(e, check);
+    timer = setTimeout(check, 16);
+    return { cancel() { done = true; cleanup(); } };
+  }
+  function cancelVideoFrame(video, handle) {
+    if (handle === null || handle === undefined) return;
+    if (typeof handle === 'object' && typeof handle.cancel === 'function') handle.cancel();
+    else if (typeof video.cancelVideoFrameCallback === 'function') video.cancelVideoFrameCallback(handle);
+  }
   function validated(ids) {
     checkLive();
     const readiness = evaluateFilmReadiness(manifest, ids);
     if (!readiness.ready) {
       emit('blocked', { readiness });
       const error = filmError('film-not-ready', '면접 영상이 아직 준비되지 않았어요. 잠시 뒤 다시 열어 주세요.'); error.readiness = readiness; throw error;
-    }
-    if (slots.some(({ video }) => typeof video.requestVideoFrameCallback !== 'function' || typeof video.cancelVideoFrameCallback !== 'function')) {
-      emit('blocked'); throw filmError('decoded-frame-unsupported', '이 브라우저에서는 면접 영상을 재생할 수 없어요. 최신 Chrome이나 Safari에서 다시 열어 주세요.');
     }
     return ids.map((id) => manifest.clips.find((clip) => clip.id === id));
   }
@@ -165,11 +197,11 @@ export function createFilmPlayer({ mount, manifest, onState = () => {}, onEnded 
         // A seek can complete after a previously submitted frame's callback.
         // Keep listening under this job's existing timeout until the requested
         // decoded pose actually arrives; never expose the stale frame.
-        else handle = video.requestVideoFrameCallback(submitted);
+        else handle = requestVideoFrame(video, submitted);
       };
-      handle = video.requestVideoFrameCallback(submitted);
+      handle = requestVideoFrame(video, submitted);
       const error = () => reject(mediaError()); video.addEventListener('error', error);
-      return () => { video.cancelVideoFrameCallback(handle); video.removeEventListener('error', error); };
+      return () => { cancelVideoFrame(video, handle); video.removeEventListener('error', error); };
     });
   }
   function inHead(video, clip, metadata) {
@@ -211,7 +243,7 @@ export function createFilmPlayer({ mount, manifest, onState = () => {}, onEnded 
   }
   function stopWatch(slot) {
     clearTimeout(slot.watch); slot.watch = null;
-    if (slot.frame !== null) slot.video.cancelVideoFrameCallback(slot.frame);
+    if (slot.frame !== null) cancelVideoFrame(slot.video, slot.frame);
     slot.frame = null;
   }
   function clearPendingStart(job) {
@@ -236,6 +268,18 @@ export function createFilmPlayer({ mount, manifest, onState = () => {}, onEnded 
   }
   function watch(record) {
     const slot = record.slot; stopWatch(slot);
+    if (!hasNativeFrameCallback(slot.video)) {
+      const arm = () => {
+        if (disposed || paused || active !== record || record.ended) return;
+        clearTimeout(slot.watch);
+        slot.watch = setTimeout(() => { if (active === record && !paused && !record.ended) fail(filmError('stall-timeout', '영상 재생이 멈췄어요. 「처음부터 다시」를 눌러 주세요.')); }, stallTimeoutMs);
+      };
+      const events = ['playing', 'timeupdate', 'canplaythrough'];
+      for (const e of events) slot.video.addEventListener(e, arm);
+      slot.frame = { cancel() { for (const e of events) slot.video.removeEventListener(e, arm); } };
+      arm();
+      return;
+    }
     const next = () => {
       if (disposed || paused || active !== record || record.ended) return;
       clearTimeout(slot.watch);

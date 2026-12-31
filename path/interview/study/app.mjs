@@ -723,9 +723,9 @@ try {
 if (!knows) globalThis.RegExp = withLookbehind(RegExp);
 
 // experiences/path-vr/interview/study/app.mjs
+import { WhisperModel } from "../whisper-model.mjs";
 import { chooseFilmSources, resolveFilmClipUrl } from "../film-player.mjs";
 import { createVoiceInput, voiceError } from "../voice.mjs";
-import { WhisperModel } from "../whisper-model.mjs";
 import { createStrictVR } from "../film/strict-vr.mjs";
 import { createSpeechTurn } from "../film/speech-turn.mjs";
 import { transcriptReviewPages } from "../film/rehearsal-session.mjs";
@@ -1176,24 +1176,40 @@ function createProductAccount({
   function stopRequests() {
     for (const controller of controllers) controller.abort();
   }
-  function clearSession(error, nextStatus = "signed-out") {
+  function sameLogin(a, b) {
+    try {
+      const read = (token) => JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      const old = read(a), next2 = read(b);
+      return typeof old.sub === "string" && !!old.sub && old.sub === next2.sub && typeof old.session_id === "string" && !!old.session_id && old.session_id === next2.session_id;
+    } catch {
+      return false;
+    }
+  }
+  let openingToken = null;
+  function savedLogin() {
+    const text2 = storage?.getItem(SESSION_KEY);
+    if (!text2 || text2.length > 65536) return null;
+    return JSON.parse(text2);
+  }
+  function clearSession(error, nextStatus = "signed-out", closing) {
     epoch2++;
     session2 = null;
+    openingToken = null;
     pendingExchange = null;
     nativeIdentity = null;
     nativeLoad = null;
     stopRequests();
-    if (!native) {
-      try {
-        storage?.removeItem(SESSION_KEY);
-      } catch {
-        error ||= fault2("STORAGE", "화면의 로그인은 종료했지만 저장을 지우지 못했어요. 이 창을 닫아 주세요.");
-      }
+    if (!native) try {
+      const stored = closing && savedLogin()?.access_token;
+      if (closing === void 0 || closing && (stored === closing.access_token || sameLogin(stored, closing.access_token))) storage?.removeItem(SESSION_KEY);
+    } catch {
+      error ||= fault2("STORAGE", "화면의 로그인은 종료했지만 저장을 지우지 못했어요. 이 창을 닫아 주세요.");
     }
     return emit({ signedIn: false, status: snapshot.configured ? nextStatus : "unconfigured", accountId: null, account: null, error: error ? publicError(error) : null });
   }
   function saveSession(next2) {
     session2 = next2;
+    openingToken = null;
     try {
       storage.setItem(SESSION_KEY, JSON.stringify({ ...next2, configKey: binding() }));
     } catch {
@@ -1256,21 +1272,23 @@ function createProductAccount({
       controllers.delete(abort);
     }
   }
+  const requestRenewal = (source) => core.tokenRequest(config, { grant_type: "refresh_token", client_id: config.clients[clientKey].clientId, refresh_token: source.refresh_token }, fetcher);
   async function refresh(expected) {
-    if (refreshing) return refreshing;
+    if (refreshing && refreshing.source === session2) return refreshing.promise;
     const old = session2;
     if (!old?.refresh_token) throw fault2("AUTH_REQUIRED", "SYNK ID로 다시 로그인해 주세요.");
+    const tokens = requestRenewal(old);
     const promise = (async () => {
-      const next2 = await core.tokenRequest(config, { grant_type: "refresh_token", client_id: config.clients[clientKey].clientId, refresh_token: old.refresh_token }, fetcher);
+      const next2 = await tokens;
       guard(expected);
       saveSession({ ...next2, refresh_token: next2.refresh_token || old.refresh_token });
       return session2.access_token;
     })();
-    refreshing = promise;
+    refreshing = { source: old, tokens, promise };
     try {
       return await promise;
     } finally {
-      if (refreshing === promise) refreshing = null;
+      if (refreshing?.promise === promise) refreshing = null;
     }
   }
   function requestBody(operation, values = {}, validate = validateState) {
@@ -1360,6 +1378,13 @@ function createProductAccount({
   }
   async function begin() {
     const expected = epoch2;
+    if (!native && !session2) {
+      try {
+        openingToken = savedLogin()?.access_token || null;
+      } catch {
+        openingToken = null;
+      }
+    }
     platformEntry?.capture(storage);
     if (native) {
       const environment = await bridge.getEnvironment();
@@ -1435,6 +1460,7 @@ function createProductAccount({
         if (value) {
           if (value.configKey !== binding() || typeof value.access_token !== "string" || !value.access_token || value.access_token.length > 16384 || value.refresh_token !== null && typeof value.refresh_token !== "string" || !Number.isFinite(value.expires_at)) throw Error("INVALID_SESSION");
           session2 = { access_token: value.access_token, refresh_token: value.refresh_token, expires_at: value.expires_at };
+          openingToken = null;
         }
       } catch {
         storage.removeItem(SESSION_KEY);
@@ -1538,35 +1564,60 @@ function createProductAccount({
     } catch (error) {
       entryError = error;
     }
-    const old = session2;
-    clearSession(entryError);
-    if (native) {
-      const result = await bridge.authSignOut();
-      await nativeStatus(await bridge.authStatus());
-      return result;
+    const old = session2, owner = snapshot.accountId, renewing = refreshing && refreshing.source === session2 ? refreshing.tokens : null;
+    const opening = openingToken;
+    let latest;
+    if (old && !native) try {
+      const saved = savedLogin();
+      if (saved?.configKey === binding() && Number.isFinite(saved.expires_at) && saved.expires_at > old.expires_at && typeof saved.access_token === "string" && saved.access_token !== old.access_token && sameLogin(saved.access_token, old.access_token)) latest = saved;
+    } catch {
     }
-    let serverSessionRevoked = !old, refreshRevoked = !old;
-    if (old?.access_token && config) {
-      const accountUrl = `${config.accountApiUrl.replace(/\/$/, "")}/functions/v1/synk-account`;
+    clearSession(entryError, "signed-out", old || (opening ? { access_token: opening } : null));
+    if (native) {
+      const result2 = await bridge.authSignOut();
+      await nativeStatus(await bridge.authStatus());
+      return result2;
+    }
+    const result = (serverSessionRevoked2, refreshRevoked2) => ({ ok: !snapshot.error, status: status(), serverRevoked: serverSessionRevoked2 && refreshRevoked2, serverSessionRevoked: serverSessionRevoked2, refreshRevoked: refreshRevoked2 });
+    if (!old?.access_token || !config) return result(!old && !opening, !old && !opening);
+    const source = latest || old;
+    let access = source.access_token;
+    if (renewing || source.expires_at <= now() + 5e3) {
+      let candidate;
       try {
-        const loaded = await send(accountUrl, old.access_token);
-        const current = loaded.data?.sessions?.find((item) => item.current && !item.revoked);
-        if (current?.id) {
-          const revoked = await send(accountUrl, old.access_token, { action: "revoke-session", session_id: current.id });
-          serverSessionRevoked = revoked.response.ok && revoked.data?.ok === true;
-          refreshRevoked = serverSessionRevoked && revoked.data.current === true && revoked.data.refreshRevoked === true;
-        }
+        if (renewing || source.refresh_token) candidate = (await (renewing || requestRenewal(source)))?.access_token;
       } catch {
       }
-      if (!refreshRevoked) {
-        try {
-          const result = await send(new URL("/auth/v1/logout?scope=local", config.supabaseUrl).href, old.access_token, {}, { logout: true });
-          refreshRevoked = result.response.ok || result.response.status === 404 || serverSessionRevoked && result.response.status === 401;
-        } catch {
-        }
-      }
+      if (candidate) {
+        if (!sameLogin(old.access_token, candidate)) return result(false, false);
+        access = candidate;
+      } else if (source.expires_at <= now()) return result(false, false);
     }
-    return { ok: !snapshot.error, status: status(), serverRevoked: serverSessionRevoked && refreshRevoked, serverSessionRevoked, refreshRevoked };
+    const recheck = access !== old.access_token;
+    if (recheck && !owner) return result(false, false);
+    const accountUrl = `${config.accountApiUrl.replace(/\/$/, "")}/functions/v1/synk-account`;
+    let current;
+    try {
+      const loaded = await send(accountUrl, access);
+      const active = loaded.response.ok && loaded.data?.ok === true && loaded.data.sessions?.filter((s) => s.current === true && s.revoked === false);
+      if (recheck && (!["active", "deletion-requested"].includes(loaded.data?.account?.status) || loaded.data.account.synk_user_id !== owner || active?.length !== 1 || !active[0].id)) return result(false, false);
+      if (active?.length === 1) current = active[0];
+    } catch {
+      if (recheck) return result(false, false);
+    }
+    let serverSessionRevoked = false, refreshRevoked = false;
+    if (current?.id) try {
+      const revoked = await send(accountUrl, access, { action: "revoke-session", session_id: current.id });
+      serverSessionRevoked = revoked.response.ok && revoked.data?.ok === true;
+      refreshRevoked = serverSessionRevoked && revoked.data.current === true && revoked.data.refreshRevoked === true;
+    } catch {
+    }
+    if (!refreshRevoked) try {
+      const local = await send(new URL("/auth/v1/logout?scope=local", config.supabaseUrl).href, access, {}, { logout: true });
+      refreshRevoked = local.response.ok || local.response.status === 404 || serverSessionRevoked && local.response.status === 401;
+    } catch {
+    }
+    return result(serverSessionRevoked, refreshRevoked);
   }
   async function request(operation, values = {}, { resource: res = resource } = {}) {
     if (!snapshot.signedIn || !snapshot.accountId) throw fault2("AUTH_REQUIRED", "SYNK ID로 로그인한 뒤 계정 자료를 확인해 주세요.");
@@ -2682,6 +2733,20 @@ ui["consent-mn"].replaceChildren(...CONSENT_MN.map((text2) => {
   return p;
 }));
 ui.answer.maxLength = MAX_ANSWER_CHARS;
+var lastBarTap = { at: -1e9, x: -1e9, y: -1e9 };
+document.querySelector(".console .actions")?.addEventListener("click", (event) => {
+  const btn = event.target?.closest?.("button");
+  if (!btn || btn.disabled) return;
+  const hasCoords = event.clientX !== 0 || event.clientY !== 0;
+  const now = performance.now();
+  if (hasCoords && now - lastBarTap.at < 450 && Math.hypot(event.clientX - lastBarTap.x, event.clientY - lastBarTap.y) <= 36) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    return;
+  }
+  if (hasCoords) lastBarTap = { at: now, x: event.clientX, y: event.clientY };
+}, true);
 for (const name of ["start", "submit", "confirm", "retry", "repeat", "stop"]) ui[name].addEventListener("click", () => void action(name));
 ui.listen.addEventListener("click", () => void listen().catch(report));
 ui.pause.addEventListener("click", () => void action(interview.snapshot().paused ? "resume" : "pause"));

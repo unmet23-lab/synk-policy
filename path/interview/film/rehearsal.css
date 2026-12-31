@@ -231,7 +231,9 @@ footer a:hover{opacity:.6}
   body.in-session .room{width:100%;padding-top:0}
   body.in-session .screen{border-radius:0}
   body.in-session .console,body.in-session .result{margin:0 20px}
-  body.in-session .console .actions{position:sticky;bottom:0;z-index:4;margin-left:-20px;margin-right:-20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -1px 0 var(--line)}
+  body:not(.in-session) .console .actions{position:fixed;left:0;right:0;bottom:0;z-index:12;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -1px 0 var(--line)}
+  body:not(.in-session) footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  body.in-session:not([data-phase=complete]) .console .actions{position:sticky;bottom:0;z-index:4;margin-left:-20px;margin-right:-20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -1px 0 var(--line)}
   .screen-top{padding:12px}
   .caption:not(:empty){padding:18px 20px 20px;font-size:18px}
   .gauges dd{font-size:16px}

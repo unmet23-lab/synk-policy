@@ -1,3 +1,4 @@
+import '../whisper-model.mjs'; // 연습 화면과 같은 사파리 호환 기능을 먼저 설치한다.
 // Companion module for the live-action care worker interview rehearsal.
 // Adds 6-language hints (ko, mn, en, vi, zh, uz), a 1080x1350 PNG interview record card,
 // local completion stamping for the VR lobby passport, and lobby / pre-registration links
