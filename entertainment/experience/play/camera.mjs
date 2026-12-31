@@ -1,4 +1,5 @@
 import {Motion,neutral} from './logic/motion.mjs'
+import {cameraReader} from './exposure.mjs'
 
 let network
 async function prepare(){
@@ -18,9 +19,9 @@ export function device(send){
   video.className='capture-source';video.setAttribute('aria-hidden','true')
   const monitor=document.createElement('canvas'),ctx=monitor.getContext('2d',{alpha:false})
   monitor.setAttribute('aria-label','동작 인식 미리보기')
-  let stream,task,generation=0,timer,previous=0,frame=-1,live=false,front=true,watchdog
+  let stream,task,readCamera,generation=0,timer,previous=0,frame=-1,live=false,front=true,watchdog
   function stop(state='idle'){
-    generation++;live=false;clearTimeout(timer);clearInterval(watchdog)
+    generation++;live=false;clearTimeout(timer);clearInterval(watchdog);readCamera=null
     stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
     video.remove();monitor.remove();monitor.width=monitor.height=1;pose.reset();if(state)send(neutral(state))
   }
@@ -36,7 +37,7 @@ export function device(send){
           }
           ctx.drawImage(video,0,0)
         }
-        const p=task.detectForVideo(video,t).landmarks[0]
+        const p=readCamera(task,video,t)
         send(pose.read(p,t,video.videoWidth/video.videoHeight))
       }catch{stop('blocked');return}
     }
@@ -63,7 +64,7 @@ export function device(send){
         video.play(),network??=prepare().catch(e=>{network=null;throw e})
       ])
       if(seq!==generation)return
-      task=detector
+      task=detector;readCamera=cameraReader()
       live=true;previous=performance.now();frame=-1
       watchdog=setInterval(()=>{if(performance.now()-previous>2100)stop('blocked')},850)
       tick()

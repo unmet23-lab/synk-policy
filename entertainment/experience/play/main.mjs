@@ -657,7 +657,11 @@ function animate(now){
     if(!panel.open){
       if(phase==='home')sceneTime+=dt
       if(playing()){
-        tick(dt*(duet&&!duet.frame?game.pace:1))
+        // A slow camera frame must not consume the entire landing window.
+        const before=game.t
+        const elapsed=id==='river'&&camWasOn&&game.stage==='run'?Math.min(dt,.05):dt
+        tick(elapsed*(duet&&!duet.frame?game.pace:1))
+        if(id==='climb'&&camWasOn&&!duet?.frame)game.showLift(before)
         if(playing())sound.update(game,duet?.frame)
       }
     }

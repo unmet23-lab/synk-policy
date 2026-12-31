@@ -1,5 +1,8 @@
 import {clamp,approach} from './base.mjs'
 import {pose} from './ensemble.mjs'
+import {resetEstimate,updateStance} from './stance.mjs'
+
+const joints=[11,12,23,24,25,26,27,28]
 
 // Normalized joint angles. Source images and skeletal landmarks stay on the camera device.
 export const neutral=state=>({state})
@@ -17,36 +20,95 @@ export class Motion {
   constructor(){this.reset()}
   reset(){
     this.prev=-1;this.since=-1;this.base=null;this.good=0;this.armed=false;this.low=null
-    this.figure=pose();this.count=0;this.open=0;this.bow=0;this.lastDown=-2000
+    this.figure=pose();this.count=0;this.absent=false;this.hiddenKnee=0;this.open=0;this.bow=0;this.lastDown=-2000
+  }
+  lost(){
+    resetEstimate(this.base)
+    this.armed=false;this.low=null;this.since=-1;this.count=0;this.absent=true;this.hiddenKnee=0
+    return neutral('lost')
   }
   read(p,t,aspect=1){
-    const ok=i=>p?.[i]?.visibility>=.42 && p[i].x>.006 && p[i].x<.994 && p[i].y>.005 && p[i].y<.995
+    const ok=(i,min=.42)=>p?.[i]?.visibility>=min && p[i].x>.006 && p[i].x<.994 && p[i].y>.005 && p[i].y<.995
     const tracked=i=>ok(i)||(p?.[i]?.visibility>.75&&Number.isFinite(p[i].x)&&Number.isFinite(p[i].y)&&p[i].x>-.32&&p[i].x<1.32&&p[i].y>-.24&&p[i].y<1.08)
     const mid=(i,axis)=>(p[i][axis]+p[i+1][axis])*.5
-    const visible=[11,12,23,24,25,26,27,28].every(ok)
-    if(t-this.good>650)this.reset()
-    if(!visible){
-      this.armed=false;this.low=null;this.since=-1;this.count=0
-      return neutral('lost')
+    if(t-this.good>650){
+      // A rendering stall is not a new stance. Forget a pending jump, but
+      // do not teach a crouch as upright unless tracking was actually lost.
+      if(!this.base||this.absent||t-this.good>=1700)this.reset()
+      else{this.armed=false;this.low=null;this.lastDown=-2000;resetEstimate(this.base)}
     }
-    const torso=mid(23,'y')-mid(11,'y'),legs=mid(27,'y')-mid(23,'y')
-    if(torso<.08||legs<(this.base?.045:.085)||(!this.base&&legs+torso<.28)){this.reset();return neutral('lost')}
-    const dt=clamp((t-this.prev)/1000,.003,.09);this.prev=this.good=t
+    // A bent knee can partly hide one ankle. Require a planted, visible
+    // opposite foot at the same height. Both ankles must still be in frame.
+    const bent=this.base&&this.figure[1]>.3&&Math.abs(p?.[27]?.y-p?.[28]?.y)<this.base.legs*.25
+    // In a side view the near leg can hide the far knee. Accept that side
+    // only with a reliable opposite leg and a matching two-foot stance.
+    const covered=i=>{
+      if(i<25)return false
+      const knee=i>26?i-2:i,other=knee===25?26:25
+      const lowered=this.base&&p?.[27]&&p[28]&&mid(27,'y')-mid(23,'y')<this.base.legs*.94
+      if(!ok(knee,bent||lowered||knee===this.hiddenKnee ? .2 : .32)||!ok(knee+2,bent ? .35 : .48)||
+         !ok(other,.85)||!ok(other+2,.85)||!ok(23,.7)||!ok(24,.7))return false
+      const length=this.base?.legs??mid(27,'y')-mid(23,'y')
+      // With one foot farther from the camera, the knees and ankles
+      // should line up on a similar slope, not necessarily horizontally.
+      const dy=p[25].y-p[26].y,feet=p[27].y-p[28].y
+      const matched=Math.abs(dy)<length*.12||Math.abs(dy-feet)<length*.1
+      return matched&&Math.abs(dy)<length*.2&&Math.abs(feet)<length*.25&&
+        Math.abs(p[25].x-p[26].x)*aspect<length*.65
+    }
+    const visible=joints.every(i=>ok(i)||covered(i)||bent&&i>=27&&ok(i===27?28:27,.7)&&ok(i,.35))
+    this.hiddenKnee=visible&&!ok(25)?25:visible&&!ok(26)?26:0
+    if(!visible)return this.lost()
+    const ankle=mid(27,'y'),torso=mid(23,'y')-mid(11,'y'),legs=ankle-mid(23,'y')
+    const short=this.base
+      ? torso<Math.max(.035,.37*this.base.torso)||legs<(this.figure[1]>.5 ? .02 : .045)
+      : torso<.07||legs<.085||legs+torso<(joints.every(i=>ok(i,.8)) ? .20 : .28)
+    if(short)return this.lost()
+    const dt=clamp((t-this.prev)/1000,.003,.09);this.prev=this.good=t;this.absent=false
     const neck=tracked(0)?(mid(11,'y')-p[0].y)/torso:null
-    const bend=(mid(23,'x')-mid(11,'x'))*aspect/torso,ratio=legs/torso
+    const bend=(mid(23,'x')-mid(11,'x'))*aspect/torso
+    const span=i=>Math.hypot((p[i].x-p[i+1].x)*aspect,p[i].y-p[i+1].y)
+    const shin=mid(27,'y')-mid(25,'y')
+    const offset=(mid(25,'x')-mid(11,'x'))*aspect/torso
+    const axis=(p[11].x-p[12].x)*aspect
+    const roll=Math.atan2((p[12].y-p[11].y)*Math.sign(axis),Math.max(Math.abs(axis),torso*.8))
+    const calibrating=!this.base
     if(!this.base){
       if(this.since===-1||Math.abs(bend-this.b)>.17||Math.abs(legs-this.l)>.064){
-        this.b=bend;this.l=legs;this.r=ratio;this.count=0;this.since=t
+        this.b=bend;this.l=legs;this.shin=shin;this.torso=torso;this.ankle=ankle
+        this.roll=roll;this.offset=offset;this.count=0;this.since=t
       }
       this.count++
-      this.b+=(bend-this.b)/this.count;this.r+=(ratio-this.r)/this.count
+      this.b+=(bend-this.b)/this.count;this.l+=(legs-this.l)/this.count
+      this.shin+=(shin-this.shin)/this.count
+      this.torso+=(torso-this.torso)/this.count
+      this.offset+=(offset-this.offset)/this.count
+      this.roll+=(roll-this.roll)/this.count
+      this.ankle+=(ankle-this.ankle)/this.count
       if(t-this.since<1120||this.count<8)return neutral('center')
-      this.base={bend:this.b,ratio:this.r,neck}
+      this.base={bend:this.b,neck,legs:this.l,torso:this.torso,shin:this.shin,
+        roll:this.roll,offset:this.offset,standing:this.l,ground:this.ankle,stance:span(27),retreat:0}
     }
     const lean=bend-this.base.bend
-    const target=pose(Math.sign(lean)*clamp((Math.abs(lean)-.035)/.35),.12,.12,clamp((.96-ratio/this.base.ratio)*3.58))
+    updateStance(this.base,legs,torso,shin,ankle,span(27))
+    const {standing}=this.base
+    // The hips must descend as well. An ankle jumping up to a shadow is
+    // not a squat. Allow floor tracking to wobble by 8% of leg height.
+    const anchored=Math.max(legs,this.base.ground-mid(23,'y')-.08*standing)
+    const squat=clamp((.965-anchored/standing)*3.58)
+    // An oblique view of a squat projects the hips sideways. When bent,
+    // steer only if the shoulder slope and motion over the knees agree.
+    const tilt=roll-this.base.roll
+    const shift=(offset-this.base.offset)*Math.sign(tilt)
+    const lateral=Math.sign(tilt)*clamp((Math.abs(tilt)-.084)/.30)*clamp((shift-.035)/.13)
+    // A step inside the distance tolerance still leaves the rider upright.
+    const bentBy=Math.max(clamp((1-legs/standing-.06)/.06),clamp((this.figure[1]-.1)*5))
+    const side=Math.sign(lean)*clamp((Math.abs(lean)-.035)/.35)
+    const target=pose(side+(lateral-side)*bentBy,.12,.12,squat)
     const order=p[11].x>p[12].x?[0,1]:[1,0]
     const tips=[]
+    const rotation=clamp(Math.atan(lean)/Math.PI,-.14,.14)
+    let raised=1
     for(let i=0;i<2;i++){
       const arm=order[i],dir=i?1:-1
       // Zero is hanging, 0.5 horizontal, 1 overhead.
@@ -56,8 +118,27 @@ export class Motion {
       let upper=tracked(elbow)?angle(shoulder,elbow):ok(hand)?angle(shoulder,hand):.12
       // atan2 crosses its branch cut when the elbow goes just past vertical.
       if(upper<-.6)upper+=2
+      // An arm pointing into the lens can project almost to a single
+      // point. In that case use height rather than the unstable angle.
+      if(tracked(elbow)&&ok(hand)){
+        const dy=p[shoulder].y-p[elbow].y
+        const length=Math.hypot((p[shoulder].x-p[elbow].x)*aspect,dy)/torso
+        const elevation=Math.acos(clamp(-dy/(torso*.58),-1,1))/Math.PI
+        upper=elevation+(upper-elevation)*clamp((length-.24)/.14)
+        // Both hands may sway across the head together. A genuine reach
+        // continues beyond the elbow, unlike a wrist copied across the body.
+        const opposite=j=>(p[j].x-mid(11,'x'))*aspect*dir
+        const otherHand=16-arm
+        if(ok(otherHand)&&opposite(elbow)>0&&opposite(hand)-opposite(elbow)<.2*torso&&
+           opposite(hand)>.1*torso&&opposite(otherHand)>.1*torso&&
+           p[hand].y<mid(11,'y')&&p[otherHand].y<mid(11,'y'))upper=Math.min(.5,upper)
+      }
       target[2+i]=clamp(upper,-.38,1.18)
       target[4+i]=target[2+i]
+      // Leaning can leave one elbow below its shoulder even though that
+      // hand is reaching out. Each side needs its own evidence of a reach.
+      const reach=ok(hand)?Math.max(upper,angle(shoulder,hand)):upper
+      raised=Math.min(raised,clamp((reach+dir*rotation-.165)/.09))
       // A portrait frame can crop the hands. Extend the visible upper arm
       // by one forearm only in the direction the elbow points.
       tips.push(ok(hand)?p[hand].x:tracked(elbow)?2*p[elbow].x-p[shoulder].x:p[shoulder].x)
@@ -70,16 +151,24 @@ export class Motion {
       target[8+i]=clamp(angle(25+arm,27+arm),-.6,.68)
     }
     if(ok(0))target[10]=clamp((mid(11,'x')-p[0].x)*aspect/torso,-.7,.7)
-    this.figure=this.figure.map((v,i)=>approach(v,target[i],i===0?15:21,dt))
-    // A relaxed elbow can leave the wrists far apart, especially when
-    // crouching. A real embrace also rotates the upper arm outward.
-    const raised=clamp((Math.max(target[2],target[3])-.165)/.09)
-    const spread=raised*clamp((Math.abs(tips[0]-tips[1])*aspect/torso-1)/1.48)
+    this.figure=this.figure.map((v,i)=>{
+      // Do not animate the first observed arms up from the default pose.
+      // A player can already have a hand up during calibration.
+      if(calibrating&&i>=2&&i<=5)return target[i]
+      const next=approach(v,target[i],i===0?15:21,dt)
+      // A single swapped elbow must not fling the rider off the other wrist.
+      return i>=2&&i<=5?clamp(next,v-.32,v+.32):next
+    })
+    // Judge each reach from its own shoulder. Wide shoulders and one
+    // raised hand alone cannot substitute for two outstretched arms.
+    const left=(tips[0]-p[11+order[0]].x)*aspect/torso
+    const right=(p[11+order[1]].x-tips[1])*aspect/torso
+    const spread=raised*clamp(Math.min((left+right-.32)/1.32,Math.min(left,right)/.64))
     this.base.neck??=neck
     this.bow=approach(this.bow,neck===null?0:clamp((this.base.neck-neck-.048)/.19),16,dt)
     this.open=approach(this.open,spread,13,dt)
     const down=this.figure[1]
-    if(down>.49){
+    if(down>.49&&(!this.base.retreat||this.armed)){
       this.low??=t
       if(t-this.low>=68){this.armed=true;this.lastDown=t}
     }else if(down<.35)this.low=null

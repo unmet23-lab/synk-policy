@@ -102,11 +102,14 @@ export class Input {
   reset(id=''){
     this.held.clear();this.taps.clear();this.pads.clear();this.touches.clear()
     this.wake=0;this.swipe=null;this.pointer=false;this.mode=id;this.hands.clear()
-    this.jump=false;this.spread=false;this.prevX=.5
-    this.palms=[.21,.21];this.armMemory=[0,0];this.lean=0;this.rise=0
+    this.jump=false;this.spread=false;this.waveInBend=false;this.recentOpen=0;this.prevX=.5
+    this.palms=[.21,.21];this.armMemory=[0,0];this.lowElbows=0;this.lean=0;this.rise=0
     document.querySelectorAll('#pads .pressed').forEach(b=>b.classList.remove('pressed'))
   }
-  disconnect(){this.camera=null;this.jump=false;this.spread=false}
+  disconnect(){
+    this.camera=null;this.jump=false;this.spread=false;this.waveInBend=false;this.recentOpen=0
+    this.armMemory=[0,0];this.lowElbows=0
+  }
   receive(frame){
     if(frame.state!=='ready')return
     this.frameTime=performance.now()
@@ -152,23 +155,56 @@ export class Input {
       }
     }else if(this.mode==='climb'){
       c.walk=dir
-      c.bow=body?Math.max(cam.bow||0,body[1]):Number(key('KeyS'))
+      // A nod or a partial squat should open the path without a deep bend.
+      c.bow=body?clamp(Math.max((cam.bow||0)*1.4,body[1]*1.75)):Number(key('KeyS'))
       c.tilt=body?body[0]:0
       c.jump=jump
+      if(body)c.lift=[false,false]
       for(const [i,k] of ['KeyA','KeyD'].entries()){
-        this.armMemory[i]=key(k)?.167:Math.max(0,this.armMemory[i]-dt)
-        c[i===0?'left':'right']=body?clamp((body[2+i]*.55+body[4+i]*.45-.195)*1.96):Number(this.armMemory[i]>0)
+        const name=i===0?'left':'right'
+        if(body){
+          const upper=body[2+i],forearm=body[4+i]
+          c[name]=clamp((upper*.55+forearm*.45-.195)*1.96)
+          // With the wrist already beside the face the platform can be at
+          // its limit. Detect the elbow itself crossing shoulder height.
+          const arm=1<<i
+          if(forearm<.62)this.lowElbows&=~arm
+          else if(upper<.42)this.lowElbows|=arm
+          else if(upper>.55&&(this.lowElbows&arm)){
+            c.elbow=(c.elbow||0)|arm
+            this.lowElbows&=~arm
+          }
+          // Track an arm held high without repeatedly launching the rider.
+          // A lowered hand primes one short lift window on the next rise.
+          // Match the shoulder-height prompt even with a bent elbow.
+          // A near-vertical forearm uses the elbow crossing above instead.
+          if(c[name]<=.69&&forearm<.78)this.armMemory[i]=1
+          if(c[name]>.55)this.armMemory[i]=Math.min(.22,this.armMemory[i])
+          c.lift[i]=this.armMemory[i]>0
+          if(this.armMemory[i]<1)this.armMemory[i]=Math.max(0,this.armMemory[i]-dt)
+        }else{
+          this.armMemory[i]=key(k)?.167:Math.max(0,this.armMemory[i]-dt)
+          c[name]=Number(this.armMemory[i]>0)
+        }
       }
     }else if(this.mode==='harbor'){
       const wave=key('KeyW')||key('ArrowDown')
       const wide=cam&&cam.open>.72
-      c.strike=jump||wave||this.jump||!!wide&&!this.spread
+      // Arms can lead the knees. Suppress only the release of that bend,
+      // never a new arm opening or the independent jump on the boat.
+      const opening=!!wide&&!this.spread
       c.charged=wave||!!wide||this.jump
       c.body=!!cam
       c.lowered=body&&body[1]>.12
+      this.recentOpen=opening ? .45 : Math.max(0,(this.recentOpen||0)-dt)
+      if(c.lowered&&this.recentOpen>0)this.waveInBend=true
+      c.strike=jump||wave||opening||(this.jump&&!this.waveInBend)
+      if(!body||this.jump||body[1]<.1)this.waveInBend=false
       if(wide)this.spread=true
       if(cam&&cam.open<.34)this.spread=false
-      if(cam)c.aim=lean
+      // The idle sway after standing up should not dwell on a building.
+      // Keep the first building reachable and the boat responsive.
+      if(cam)c.aim=game?.stage==='raid'?Math.sign(lean)*clamp((Math.abs(lean)-.16)/.84):lean
       else if(this.pointer&&!dir){
         const center=world.project(0,game.stage==='raid'?2.19:0,game.stage==='raid'?.58:3.53)
         const bound=world.project(7.6,game.stage==='raid'?2.19:0,game.stage==='raid'?.58:3.53)

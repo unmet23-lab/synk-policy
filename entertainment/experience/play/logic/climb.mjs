@@ -86,6 +86,13 @@ export class Climb extends Act {
   get window(){
     return this.ready&&this.t-this.lastLift[this.handSide<0?0:1]<.32
   }
+  // A slow draw can run many physics steps before the rider sees “now”.
+  // Give that new lift its full response time, once, on the occupied hand.
+  showLift(before){
+    if(!this.cameraArms||!this.window)return
+    const i=this.handSide<0?0:1
+    if(this.lastLift[i]>before)this.lastLift[i]=this.t
+  }
   // The arm is still up from last time. It has to come down before it can throw him.
   get spent(){return this.ready&&!this.window&&(this.handSide<0?this.left:this.right)>.69}
   // Standing where he needs the giant, he hops on the spot.
@@ -111,9 +118,12 @@ export class Climb extends Act {
     this.bow=approach(this.bow,!this.round&&!this.key?clamp(Number(c.bow)||0):0,10,dt)
     for(const [i,id] of ['left','right'].entries()){
       const intent=clamp(c[id]??0),before=this[id]
+      if(c.lift&&!this.cameraArms){this[id]=intent;continue}
       this[id]=approach(before,intent,5.7,dt)
-      if((this[id]-before)/dt>1.15&&intent>.55)this.lastLift[i]=this.t
+      const swing=(this[id]-before)/dt>1.15&&intent>.55&&c.lift?.[i]!==false
+      if(swing||(c.elbow&(1<<i)))this.lastLift[i]=this.t
     }
+    this.cameraArms=!!c.lift
   }
   // Where he is in his little hops, kept with the run so a replay puts him down on the same beat.
   patter(dt){
@@ -196,7 +206,10 @@ export class Climb extends Act {
     else if(this.wing<=0){
       this.vx=approach(this.vx,clamp(c.walk||0,-1,1)*RUN_SPEED+(this.floor?0:this.gust),this.floor?34:14,dt)
     }
-    if(!this.floor&&lift&&this.from===s&&this.t-this.lastLeap<.225&&!this.boost){
+    // The camera samples discrete frames. Keep a jump from this wrist
+    // alive if the moving palm catches the rider before the next frame.
+    const pairing=this.from===s&&!this.boost&&this.t-this.lastLeap<(c.lift ? .32 : .225)
+    if(!this.floor&&lift&&pairing){
       this.launch(s)
     }
     const oldY=this.y
@@ -237,7 +250,8 @@ export class Climb extends Act {
       this.vy-=20.5*dt;this.y+=this.vy*dt
       const by=heightAt(this,this.x),dy=dock(this,sign(this.x))
       if(nextA<=REACH&&!this.boost&&this.vy>0&&by>lastHeight&&oldY>=lastHeight-.2&&this.y<=by){
-        this.land('body',by)
+        if(c.lift&&pairing)this.y=by
+        else this.land('body',by)
       }else if(this.vy<=0){
         if(this.round===2&&nextA<=2.05&&oldY>=7.04&&this.y<=7.18&&this.key){
           this.x=clamp(this.x,-.91,.91);this.vx=0
