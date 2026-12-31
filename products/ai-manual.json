@@ -5,7 +5,8 @@
     {
       "@type": "Book",
       "@id": "https://synk.im/ai/book/#book",
-      "name": "실전 AI & 바이브 코딩 매뉴얼",
+      "name": "살아있는 책, AI로 혼자 일하는 법",
+      "alternateName": "실전 AI & 바이브 코딩 매뉴얼",
       "inLanguage": "ko",
       "bookEdition": "개정 1.3판",
       "bookFormat": "https://schema.org/EBook",
