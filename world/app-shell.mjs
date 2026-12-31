@@ -23,7 +23,7 @@ import {profilePhoto,welcomePhoto} from './brand-opening/tutor-photos.mjs';
 // 화면 언어(10-19 1판): 계정 연결·로그인 안내·저장 확인·오류는 고른 언어로. 첫 문장 놀이·타운·노래 화면은 2판까지 한국어다.
 import {t,tMessage,currentLang,setLang,deviceLang,hasString,situationName,meText} from './brand-opening/world-lang.mjs';
 import {restoreDisplayLanguage,commitDisplayLanguage} from './display-language-sync.mjs';
-import {createSeoulEntry,seoulText,photoView,GUEST_ARRIVAL_KEY} from './seoul-entry.mjs';
+import {createSeoulEntry,seoulText,photoView,GUEST_ARRIVAL_KEY} from './seoul-entry.mjs?v=c496f8c9c5d6';
 import {createFrontEntry} from './world-front-entry.mjs';
 import {createSchoolEntry,readKeep4Mark,KEEP4_PENDING} from './world-school-entry.mjs';
 import {ep2Open,ep3Open,ep4Open,ep5Open,ep6Open,ep7Open,ep8Open,createGuestSeason1} from './season1-store.mjs';
@@ -175,10 +175,19 @@ function startOpening(replay=false){
   const withSeoul=!replay&&seoul.active();
   if(withSeoul&&seoul.beforeTitle())reviveLaunchNotice();
   const opening=mountBrandOpening({replay,reducedMotion:home.state.reduced,onLanguage:language=>{void selectLanguage(language).catch(()=>{});},...(withSeoul?{onTap:()=>seoul.tap()}:{})});window.__synkOpening=opening;
+  let forwarded=false;
+  const unwatch=withSeoul?seoul.watchForward?.(()=>{forwarded=true;seoul.tap();opening.destroy();}):null;
   const reason=await opening.done;
-  if(['pagehide','destroy'].includes(reason))return;
+  unwatch?.();
+  if(reason==='pagehide'||(reason==='destroy'&&!forwarded))return;
   // 서울행 동안은 worldRequested를 거짓으로 둔다 — 로그인 판 닫힘 · 계정 연결이 관문을 서울행 위로 올리지 않게. 끝나면 지금의 관문으로 넘긴다. openingReady를 붙잡지 않는다.
-  if(withSeoul){void seoul.run().catch(()=>{}).then(()=>{worldRequested=true;return initialRestoreReady.then(()=>entryGate?.start());}).catch(showEntryRecovery);return;}
+  if(withSeoul){
+   void seoul.run().catch(()=>{}).then(result=>{
+    if(result==='title')return startOpening();
+    worldRequested=true;return initialRestoreReady.then(()=>entryGate?.start());
+   }).catch(showEntryRecovery);
+   return;
+  }
   worldRequested=true;await initialRestoreReady;return entryGate?.start();
  }).catch(()=>{document.querySelector('.synk-opening')?.remove();document.querySelector('#synk-opening-cover')?.remove();clearTimeout(window.__synkOpeningSafetyTimer);worldRequested=true;return initialRestoreReady.then(()=>entryGate?.start());});
 }

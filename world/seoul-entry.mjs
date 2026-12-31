@@ -202,7 +202,7 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
   const s=session||{};Object.assign(s,{dialog,frame,api:null,closing:false,tapped:false,begun:false,owner:owner(),pending:{},keep:false,reset:false,replay:false,raised:false,gone:false});session=s;
   try{ep2?.season1?.begin();}catch{}
   s.ready=new Promise(res=>{s.markReady=res;});
-  dialog.addEventListener('cancel',event=>event.preventDefault());
+  dialog.addEventListener('cancel',event=>{event.preventDefault();s.backFromDialog?.();});
   // 안드로이드 뒤로 가기 등으로 닫히면 다시 올린다. 페이지를 떠나면 저장된 자리에서 이어진다.
   dialog.addEventListener('close',()=>{if(!s.closing&&dialog.isConnected)try{dialog.showModal();}catch{}});
   installHost();
@@ -216,6 +216,7 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
  }
  function dropFrame(){
   if(!session)return;const s=session;session=null;s.closing=true;
+  s.stopBack?.();
   try{s.dialog?.close();}catch{}s.dialog?.remove();
   if(window.SYNKSeoulHost===host)delete window.SYNKSeoulHost;
  }
@@ -227,6 +228,8 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
  /* ── 부모 통로 ── 틀(같은 출처)이 부른다. 저장은 그때의 주인에게만 쓴다. 다시 보기 중에는 틀이 부르지 않는다(app.mjs save · state.replayOf) */
  function save(patch){
   const s=session;if(!s||s.gone||!patch||typeof patch!=='object'||Array.isArray(patch))return;
+  if(s.returnToTitle)return;
+  s.stopBack?.();
   const who=owner();if(who!==s.owner)return;
   // 틀에서 온 값은 다른 창의 객체라 이 창의 검사(프로토타입 비교)를 못 지난다 — 글자로 옮겨 받는다
   const now=JSON.parse(JSON.stringify(patch));
@@ -398,11 +401,68 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
   void decided().then(d=>{note(d);if(!d.run&&session&&!session.begun&&!session.tapped)dropFrame();});
   return rearmed;
  }
+ // 타이틀을 직접 누른 첫 손님에게만 한 칸을 둔다. 사파리가 손동작 밖에서 만든 칸을 건너뛰므로 tap 안에서 만든다.
+ // 앞으로 가기는 방금 이 창에서 물러난 장면에만 유효하다. 계정, 이어 보기, 저장을 마친 장면에선 쓰지 않는다.
+ const openingKey='synk.seoul.opening';
+ let forwardTo=null;
+ function trackStart(s){
+  if(s.stopBack||s.owner!=='guest'||s.keep||s.reset||mode()!=='auto')return;
+  try{
+   const h=window.history,url=location.href,state=h.state;
+   if(state!=null&&(typeof state!=='object'||Array.isArray(state)))return;
+   // 탭을 새로 불러도 방문 기록은 남는다. 들어올 때 둔 칸 위에 같은 칸을 다시 만들지 않는다.
+   const previous=state?.[openingKey];
+   const marker=typeof previous==='string'&&/^\d+-\d+(?:\.\d+)?$/.test(previous)?previous:Date.now()+'-'+performance.now();
+   if(state?.[openingKey]!==marker)h.pushState({...state,[openingKey]:marker},'');
+   forwardTo=null;
+   function back(event){
+    if(event.state?.[openingKey]===marker||location.href!==url)return;
+    stop(false);
+    if(session!==s||s.closing||s.gone||owner()!=='guest')return;
+    forwardTo=marker;
+    s.returnToTitle=true;
+    s.markReady?.(null);
+    finish();
+   }
+   function stop(rewind=true){
+    window.removeEventListener('popstate',back);
+    s.stopBack=null;s.backFromDialog=null;
+    // 첫 저장 때 우리 칸이 맨 위에 있을 때만 거둔다. 해시나 다른 화면의 기록을 되감지 않는다.
+    try{if(rewind&&location.href===url&&h.state?.[openingKey]===marker)h.back();}catch{}
+   }
+   window.addEventListener('popstate',back);
+   s.stopBack=stop;
+   s.backFromDialog=()=>{try{if(location.href===url&&h.state?.[openingKey]===marker)h.back();}catch{}};
+  }catch{/* 방문 기록을 쓸 수 없는 환경에서도 서울행은 그대로 연다. */}
+ }
+ function watchForward(enter){
+  if(!forwardTo)return;
+  const next=event=>{if(forwardTo&&event.state?.[openingKey]===forwardTo)enter();};
+  // 안드로이드에서는 두 번째 뒤로 가기가 방문 기록 대신 타이틀의 닫기 요청으로 올 수 있다.
+  // 제목의 기본 닫기(시작하기)는 이때만 막는다. 일반 첫 화면과 다른 대화 상자는 그대로 둔다.
+  const title=document.querySelector('dialog.synk-opening[open]');
+  const leave=event=>{
+   if(!forwardTo||event.target!==title)return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   try{window.history.back();}catch{}
+  };
+  title?.addEventListener('cancel',leave,true);
+  window.addEventListener('popstate',next);
+  return ()=>{
+   title?.removeEventListener('cancel',leave,true);
+   window.removeEventListener('popstate',next);
+   forwardTo=null;
+  };
+ }
  function tap(){
-  const s=session;if(!s?.api)return false;
+  const s=session;if(!s)return false;
+  const d=s.decision;
+  s.startedFromTitle=true;
+  if(d?.run&&d.fresh&&!d.keep&&!d.reset&&languageReady())trackStart(s);
+  if(!s.api)return false;
   try{s.api.unlock();}catch{}
   s.tapped=true;
-  const d=s.decision;
   if(d?.run&&d.fresh&&languageReady()){
    if(!hasChosenLang()){setLang('ko');try{selectLanguage?.('ko');}catch{}}
    reveal(s.dialog);s.keep=!!d.keep;s.reset=!!d.reset;
@@ -464,7 +524,10 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
   if(!session?.dialog)mountFrame();
   session.owner=d.owner;note(d);
   if(!session.begun)await language();
+  // 처음 온 외국어 손님은 언어를 확인하는 눌림으로 서울행에 들어간다.
+  if(session.startedFromTitle&&d.fresh&&!d.keep&&!d.reset&&!session.returnToTitle)trackStart(session);
   const api=await Promise.race([session.ready,new Promise(res=>setTimeout(()=>res(null),FRAME_WAIT_MS))]);
+  if(session.returnToTitle){dropFrame();return 'title';}
   if(!api){dropFrame();return 'failed';}
   raise();
   if(!session.begun){
@@ -478,8 +541,9 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
   }
   // 2화 칸에서 로그인한 표시는 계정으로 한 번 들어오면 지운다(손님으로 돌아왔으면 30분 동안 둔다)
   if(d.owner!=='guest')unmark();
-  await new Promise(res=>{finish=res;});
+  if(!session.returnToTitle)await new Promise(res=>{finish=res;});
   finish=()=>{};
+  if(session.returnToTitle){dropFrame();return 'title';}
   flushPending();
   dropFrame();
   syncDoor();
@@ -531,5 +595,5 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
  // 서울행 중 주인이 바뀌면(다른 탭 로그인 · PC 창 연결) 다시 불러 판별부터 한다. 저장은 걸음마다 되어 있다.
  // 서울행 밖이면 「내 길」 문만 새 주인에게 맞춘다(새 계정의 생활 기록이 아직이면 숨고, 관문의 onEnter가 다시 맞춘다).
  function onIdentity(){const s=session;if(s?.raised&&s.owner!==owner())location.reload();else if(!s)syncDoor();}
- return Object.freeze({active,beforeTitle,tap,run,openRoad:showRoad,savedRoad,refreshRoad,syncDoor,onIdentity,arrival:who=>mine(who),moveChoice:value=>moveAnswer?.(value==='yes'?'yes':'no'),get open(){return !!session?.dialog;}});
+ return Object.freeze({active,beforeTitle,tap,run,watchForward,openRoad:showRoad,savedRoad,refreshRoad,syncDoor,onIdentity,arrival:who=>mine(who),moveChoice:value=>moveAnswer?.(value==='yes'?'yes':'no'),get open(){return !!session?.dialog;}});
 }
