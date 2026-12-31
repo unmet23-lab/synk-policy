@@ -41,14 +41,14 @@
 .od[data-turning] .od-side{opacity:0}
 .od-leaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
 .od-leaf>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.od-leaf .od-front{background:url(assets/cover_m.webp?v=9675fd65b0) center/100% 100%}
+.od-leaf .od-front{background:url(assets/cover_m.webp?v=7617225e03) center/100% 100%}
 .od-back{background:linear-gradient(90deg,#d9d4cb,#efeae2 30%,#e6e1d8);transform:rotateY(180deg)}
 .od-mongle{--l:620;--t:869;--w:299;--h:358;z-index:4;pointer-events:none;transform-origin:50% 96%}
 .od .od-mongle{top:min(calc(var(--y) + var(--u)*869),calc(var(--H) - var(--panel) - 46px))}
 
 /* 띠지: 이름을 적고, 계좌가 찍히는 자리 */
 .od-band{--l:59;--t:430;--w:779;--h:475;z-index:3;color:#141414;box-shadow:0 3px 7px rgba(0,0,0,.55),0 -1px 3px rgba(0,0,0,.45)}
-.od-paper{position:absolute;inset:0;background:url(assets/band_m.webp?v=9675fd65b0) center/100% 100%}
+.od-paper{position:absolute;inset:0;background:url(assets/band_m.webp?v=7617225e03) center/100% 100%}
 .od-face{position:absolute;inset:0;padding:0 calc(var(--c)*8)}
 .od-face>*{height:100%;display:flex;flex-direction:column;justify-content:center}
 .od-who{--fs:8.8;display:flex;align-items:flex-end;height:calc(var(--b)*43);padding-bottom:calc(var(--b)*4);font-size:max(16px,calc(var(--c)*var(--fs)));line-height:1.12;letter-spacing:-.06em;white-space:nowrap;cursor:text}
@@ -173,9 +173,9 @@
   .od-title{height:calc(var(--u)*262);padding-left:calc(var(--u)*56)}
   .od .od-title i{font-size:calc(var(--u)*22)}
   .od .od-title b{font-size:calc(var(--u)*80)}
-  .od-leaf .od-front{background-image:url(assets/cover_w.webp?v=9675fd65b0)}
+  .od-leaf .od-front{background-image:url(assets/cover_w.webp?v=7617225e03)}
   .od-band{--l:709;--t:378;--w:541;--h:362}
-  .od-paper{background-image:url(assets/band_w.webp?v=9675fd65b0)}
+  .od-paper{background-image:url(assets/band_w.webp?v=7617225e03)}
   .od-mongle{--l:1223;--t:536;--w:322;--h:456}
   .od .od-mongle{top:calc(var(--y) + var(--u)*536)}
   .od .od-left{display:flex;flex-direction:column;justify-content:center;--l:505;--t:123;--w:478;--h:686;padding:0 calc(var(--p)*9) calc(var(--p)*8)}

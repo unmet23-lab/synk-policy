@@ -93,11 +93,11 @@ try{if(new URL(window.location.href).searchParams.has("from"))snsOrigin1219("lan
 import {
   DEFAULT_API, MARKET, ORDER_ID, PLANS, StoreError, bookLink, cleanName, createClient, dateText, dayText, monthDay, downloadHref, dropOrder, fileSize, forgetRequest,
   keepOrder, missing, orderBody, orderLink, readLink, receiptOf, requestIdFor, savedOrders, stacked, tieRequest, timeText, tokenOf, viewOf, waits, webbookLink, won, writable,
-} from './core.mjs?v=9675fd65b0';
-import { dropConfirm, heldConfirm, heldForm, keepConfirm, keepForm, openPayment, readReturn } from './pay.mjs?v=9675fd65b0';
-import { W, fill } from './words.mjs?v=8caee84f77';
+} from './core.mjs?v=7617225e03';
+import { dropConfirm, heldConfirm, heldForm, keepConfirm, keepForm, openPayment, readReturn } from './pay.mjs?v=7617225e03';
+import { W, fill } from './words.mjs?v=7617225e03';
 
-const V = '?v=db91dfc82e';   // 내보낼 때 files.mjs가 내용 지문으로 바꾼다
+const V = '?v=7617225e03';   // 내보낼 때 files.mjs가 내용 지문으로 바꾼다
 const WIDE = '(min-width:640px) and (min-aspect-ratio:1/1)';
 const asset = (name) => new URL(`assets/${name}${V}`, import.meta.url).href;
 const MAIL_SLOT = /\{문의\}/, TO_SLOT = /\{메일\}/, POLL = 15000, POLL_SLOW = 60000, SLOW_AFTER = 40, NO_ORDER = ['write', 'load', 'closed', 'lost', 'offline'];   // 주문 없이도 서는 장면
@@ -218,15 +218,109 @@ export function orderCopier({ dialog, anchor, h, say, size, live }) {
 }
 
 // 이전 주문의 답을 기다리는 동안 새 주문에서 지금 실행할 수 없는 동작만 표시한다.
-export function setOrderWait(side, view, waiting) {
-  if (view !== 'pay' && view !== 'late') return;
-  for (const name of ['sent', 'renew']) {
+const waitingControls = { pay: ['sent'], late: ['sent', 'renew'], sent: ['save'], write: ['order-go'], card: ['check'] };
+function markWaiting(button, waiting) {
+  if (!button) return;
+  button.disabled = waiting;
+  if (waiting) button.setAttribute('aria-busy', 'true');
+  else button.removeAttribute('aria-busy');
+}
+export function setOrderWait(side, view, waiting, pressed = null) {
+  for (const name of waitingControls[view] || []) {
     const button = side.querySelector(`[data-qa="${name}"]`);
     if (!button) continue;
-    button.disabled = waiting;
-    if (waiting) button.setAttribute('aria-busy', 'true');
-    else button.removeAttribute('aria-busy');
+    // 누른 단추까지 disabled로 바꾸면 실패했을 때 키보드 초점이 사라진다. 중복 실행은 act에서도 막는다.
+    if (waiting && button === pressed) {
+      button.setAttribute('aria-disabled', 'true');
+      button.setAttribute('aria-busy', 'true');
+    } else {
+      button.removeAttribute('aria-disabled');
+      markWaiting(button, waiting);
+    }
   }
+}
+
+// 입금 알림과 기한 연장은 입금 전 화면에서, 입금자 수정은 알림 뒤 화면에서만 이어받는다.
+export function pendingForOrder(requests, orderId, token) {
+  if (orderId && token) for (const r of requests) if (r.orderId === orderId && r.token === token) return r;
+  return null;
+}
+// 저장된 주문을 다시 낸 때도 '낸 차례'를 따른다. 서버가 같은 번호를 돌려줄 수 있다.
+// 답이 뒤섞이면 먼저 낸 번호를 앞선 주문에 더하고, 나중에 다시 낸 번호는 빼 둔다.
+export function orderSubmissions() {
+  const waiting = new Set();
+  return async (rows, create) => {
+    const slot = { prior: new Set(rows.map(row => row.orderId)), newer: new Set() };
+    waiting.add(slot);
+    try {
+      const made = await create(), id = made?.order?.orderId;
+      if (id) {
+        let earlier = true;
+        for (const other of waiting) {
+          if (other === slot) earlier = false;
+          else if (earlier) { other.newer.add(id); other.prior.delete(id); }
+          else if (!other.newer.has(id)) other.prior.add(id);
+        }
+      }
+      // 같은 번호의 더 나중 요청이 먼저 끝났으면 최신 자리에서 상태만 갱신한다.
+      return { made, priorOrders: slot.newer.has(id) ? null : slot.prior };
+    } finally { waiting.delete(slot); }
+  };
+}
+
+// 다시 연결해 보던 주문을 읽는 것은 고객이 그 주문을 새로 고른 것이 아니다.
+// 처음 고른 주문이라도 응답을 기다리는 사이 새 주문이 생겼다면 그 자리를 지킨다.
+export function promoteAfterRead(before, current, reconnecting) {
+  return !reconnecting && before[0]?.orderId === current[0]?.orderId;
+}
+
+// 실패는 창을 닫은 시점과 무관하게 기록한다. 주문 번호와 열쇠가 모두 맞아야 다시 보여 준다.
+// 입력한 영수증 번호는 저장소에 쓰지 않는다. 이 페이지가 살아 있는 동안 최근 열 건까지만 남긴다.
+export function transferFailures() {
+  const failures = new Set();
+  const get = (id, key) => pendingForOrder(failures, id, key);
+  function forget(id, key) { failures.delete(get(id, key)); }
+  function keep({ orderId, token, action, draft, nameOnly, error, denied }) {
+    if (!orderId || !token || !error || denied) return;
+    forget(orderId, token);
+    failures.add({ orderId, token, action, draft: draft && { ...draft }, nameOnly, error });
+    if (failures.size > 10) failures.delete(failures.values().next().value);
+  }
+  function denied(id, key, error, payments) {
+    if (error?.status !== 403 && error?.status !== 404) return false;
+    forget(id, key);
+    const pending = pendingForOrder(payments, id, key);
+    if (pending) { pending.denied = true; pending.draft = null; pending.nameOnly = ''; }
+    return true;
+  }
+  return { get, keep, forget, denied };
+}
+const returnsTo = (request, view) => request.action === 'save' ? view === 'sent' : view === 'pay' || view === 'late';
+// 다른 주문을 거쳐 돌아왔다면 지난 응답을 덮어 씌우지 않고 현재 상태를 다시 읽는다.
+export function recheckReturnedOrder(request, result, current) {
+  return Boolean(request.orderId && request.token && request.orderId === result?.orderId &&
+    request.orderId === current.order?.orderId && request.token === current.token &&
+    returnsTo(request, current.view) && !current.edit?.changed);
+}
+
+// 전송이 끊겨도 같은 주문을 새로 읽어 변경을 확인했다면 다시 누르도록 안내하지 않는다.
+// 영수증 번호는 조회 응답에 없으므로 이름까지 일치한다고 번호가 바뀌었다고 보지 않는다.
+export function returnedChangeVisible(request, order) {
+  if (!request.orderId || order?.orderId !== request.orderId) return false;
+  if (request.action === 'sent') return viewOf(order) === 'sent';
+  if (request.action === 'renew') return viewOf(order) === 'pay';
+  return request.action === 'save' && Boolean(request.nameOnly) && viewOf(order) === 'sent' &&
+    order.payment?.payerName === request.nameOnly;
+}
+
+// 입금 알림의 응답은 먼저 보낸 요청을 기다리는 용도로만 쓴다. 재조회 도중에도 주문이 바뀔 수 있다.
+export async function readAfterTransfer(pending, current, read) {
+  const result = await pending.done;
+  if (!current(result || pending)) return null;
+  let order;
+  try { order = await read(pending.orderId, pending.token); }
+  catch (error) { return current(result || pending) ? { error, result } : null; }
+  return current(order) ? { order } : null;
 }
 
 // 입금이나 기한 연장을 다시 시도할 때 이전 단추가 같은 오류를 읽지 않게 한다.
@@ -265,6 +359,20 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   // turn은 창을 열고 닫거나 다른 주문으로 옮길 때마다, job은 일을 시키거나 주문을 다시 물을 때마다 하나씩 는다. 늦게 온 답이 지금 화면의 것인지 이 번호로 가린다. landed는 답이 와서 이제 그리기만 하면 되는 일이다
   let turn = 0, job = 0, landed = 0, asked = 0, heard = 0;   // asked와 heard는 상품표를 물은 차례와 받은 차례
 
+  // 창을 닫아도 입금 알림과 연장, 입금자 정보 저장은 계속된다. 같은 주문과 열쇠로 다시 열면 결과를 기다린다.
+  const payments = new Set(), failures = transferFailures();
+  // 이 주문과 열쇠의 접근이 거절되면 늦게 실패한 저장도 입력을 되살릴 수 없다.
+  const submitOrder = orderSubmissions();
+  async function readOrder(id, key) {
+    try { return await client.read(id, key); }
+    catch (error) { failures.denied(id, key, error, payments); throw error; }
+  }
+  let watching = -1;
+  const watchingPayment = () => watching === turn && ['pay', 'late', 'sent'].includes(s.view);
+  const ownPending = () => pendingForOrder(payments, s.order?.orderId, s.token);
+  // 입금 알림과 연장이 진행 중이면 저장은 계속 기다린다. 다른 주문의 입금자명 수정은 별개다.
+  const saveBusy = () => s.busy || watchingPayment() || ownPending() ||
+    [...payments].some(p => p.action !== 'save') || el.side.hasAttribute('inert');
   const h = (tag, props = {}, ...kids) => {
     const node = doc.createElement(tag);
     for (const [k, v] of Object.entries(props)) {
@@ -294,7 +402,17 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     el.copier?.clear();
     if (el.live) el.live.textContent = '';
   }
-  const note = (text, button) => showOrderNotice(el, s.view, text, button);
+  const note = (text, button) => {
+    el.reported = null;
+    showOrderNotice(el, s.view, text, button);
+  };
+  // 오류는 화면마다 한 번만 읽는다. 같은 주문을 주기적으로 읽어도 경고와 상품표는 그대로 둔다.
+  function reportFailure(error, button) {
+    if (el.reported === error) return;
+    note(words(error), button);
+    el.reported = error;
+    if (error.code === 'ORDER_OUTDATED') loadCatalog(true);
+  }
   const words = (error) => {
     if (!(error instanceof StoreError) || error.kind === 'network') return W.error.network;
     if (error.kind === 'pg') return W.error.cardStop;
@@ -382,7 +500,7 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     const fit = () => { const v = input.value; grow.dataset.v = v; box.classList.toggle('has', v !== ''); box.classList.toggle('long', units(v) > 12); box.style.setProperty('--fs', v ? nameSize(v, tailEm).toFixed(2) : '8.8'); };
     input.value = value; fit();
     input.addEventListener('input', () => { fit(); onput(input.value); });
-    return { box, input };
+    return { box, input, fit };
   }
   const faces = {
     write() {
@@ -412,10 +530,24 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     },
     sent() {
       const p = s.order.payment, err = h('p', { class: 'od-err', role: 'alert' }), kept = s.order.receiptType && s.order.receiptType !== 'none';
-      const touched = () => { const receipt = line ? line.value.trim() : ''; err.textContent = ''; s.edit = { name: who.input.value, receipt, changed: cleanName(who.input.value) !== (p.payerName || '') || receipt !== '' }; paintSave(); };
+      const touched = (restoring = false) => {
+        if (restoring !== true) failures.forget(s.order?.orderId, s.token);
+        const receipt = line ? line.value.trim() : '';
+        // 저장 결과가 불분명한 상태에서 예전 이름으로 직접 되돌린 경우도 새 입력이다.
+        const chosen = restoring !== true && Boolean(s.edit?.awaiting || s.edit?.chosen);
+        err.textContent = '';
+        s.edit = { name: who.input.value, receipt, chosen,
+          changed: chosen || cleanName(who.input.value) !== (s.order.payment.payerName || '') || receipt !== '' };
+        paintSave();
+      };
       const who = nameBox({ value: p.payerName || '', tail: W.sent.tail, tailEm: 5.9, label: W.sent.payer, hint: W.sent.payer, auto: 'off', onput: touched });
       // 영수증은 회사 서버가 켰을 때만 묻는다(사업자등록 전에는 떼어 드릴 수 없다)
       const line = p.receipts && h('input', { class: 'od-line', inputmode: 'numeric', placeholder: kept ? W.sent.receiptKept : W.sent.receipt, 'aria-label': W.sent.receiptLabel, autocomplete: 'off', maxlength: '24', enterkeyhint: 'done', 'data-qa': 'receipt', oninput: touched });
+      el.restoreEdit = (draft) => {
+        who.input.value = draft.name; who.fit();
+        if (line) line.value = draft.receipt;
+        touched(true);
+      };
       el.err = err;
       return [h('form', { class: 'od-write od-told', novalidate: true, onsubmit: (e) => { e.preventDefault(); if (s.edit?.changed) saveSent(); } }, who.box, h('div', { class: 'od-said' }, h('span', { text: fill(W.sent.at, { 금액: won(p.amount), 시각: timeText(p.sentAt) }) }), h('button', { type: 'button', text: W.sent.edit, 'data-qa': 'edit', onclick: () => { who.input.focus(); who.input.select(); } })), line, err, h('button', { class: 'od-hide', tabindex: '-1', 'aria-hidden': 'true' }))];
     },
@@ -537,11 +669,15 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   const ready = () => { const ok = s.view !== 'write' || !missing(s); dialog.toggleAttribute('data-ok', ok); if (s.view === 'write') el.go?.classList.toggle('on', ok); };
   function paintSide() { el.side.replaceChildren(...(sides[s.view] || sides.line)(s.view).flat().filter(Boolean)); s.drawn = shape(); shown(); size(); }
   function paint(view) {
+    for (const part of [el.side, el.scene]) part.removeAttribute('inert');
     clearFeedback();
+    el.restoreEdit = null;
     s.view = view; dialog.dataset.view = view; s.edit = null; note(); if (landed === job) s.busy = false;   // 답이 와서 그린 장면의 단추는 움직임이 끝나기 전에도 눌린다
     // 보이지 않는 장면의 조각은 비운다. 남겨 두면 Tab이 앞에 본 책의 파일로 간다
     el.face.replaceChildren(...(view === 'open' ? [] : lineView(view) ? faces.line(view) : faces[view]())); el.pages.replaceChildren(); if (view === 'open') pages();
-    paintSide(); if (s.busy) setOrderWait(el.side, view, true); ready();
+    paintSide(); if (s.busy || watchingPayment()) setOrderWait(el.side, view, true);
+    if (view === 'sent' && watchingPayment()) lockFields(true);
+    ready();
   }
   /** 다시 그려도 초점은 있던 자리에 둔다. */
   function holding(work) {
@@ -561,6 +697,11 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   /** 장면을 바꾼다. 앞의 움직임이 끝난 뒤에 이어지고, 그사이 닫았거나 다른 주문을 열었으면 그리지 않는다. next를 주면 차례가 왔을 때와 그리기 직전에 물어보고, 이미 그 장면이면 적던 칸을 그대로 둔다. */
   function to(view, { quick = false, next = null } = {}) {
     if (quick || !dialog.open) { paint(view); return Promise.resolve(); }
+    // 앞 주문의 띠지가 사라지는 동안에도 창 닫기는 남겨 둔다. 새 장면은 그리는 즉시 쓸 수 있다.
+    if (!next && view !== s.view) {
+      for (const part of [el.side, el.scene]) part.setAttribute('inert', '');
+      setOrderWait(el.side, s.view, true);
+    }
     const mine = turn, gone = () => mine !== turn, there = () => { if (next) view = next(); return next && view === s.view; };
     moving = moving.catch(() => {}).then(async () => {
       if (gone()) return;
@@ -593,31 +734,82 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
 
   /* ---------- 하는 일 ---------- */
   /** 답을 기다리는 동안에는 적는 칸과 고르는 칸을 잠근다. 그사이 고친 글이 늦게 온 답에 덮이지 않고, 주문한 구성과 화면이 고른 구성이 어긋나지 않는다. */
-  const busy = (on) => {
-    s.busy = on;
-    if (!on) setOrderWait(el.side, s.view, false);
+  function lockFields(on) {
     for (const n of el.stage.querySelectorAll('input:not(.od-manual)')) { if (n.type === 'radio') n.disabled = on; else n.readOnly = on; }
+    if (s.view === 'sent') {
+      const edit = el.face.querySelector('[data-qa="edit"]');
+      if (edit) { markWaiting(edit, on); edit.textContent = on ? W.load.band : W.sent.edit; }
+    }
+  }
+  const busy = (on, pressed) => {
+    s.busy = on;
+    if (on && s.view === 'late') setOrderWait(el.side, s.view, true, pressed);
+    if (!on && !watchingPayment() && !el.side.hasAttribute('inert')) setOrderWait(el.side, s.view, false);
+    lockFields(on || (s.view === 'sent' && watchingPayment()));
   };
+  const uncertain = error => error?.kind === 'network' ||
+    (error?.kind === 'server' && !(error.status >= 400 && error.status < 500));
+  function trackSave(request) {
+    if (request.action === 'save' && s.edit?.changed && uncertain(request.error)) {
+      // 번호를 함께 보냈다면 이름이 같아도 번호까지 저장됐는지는 알 수 없다.
+      s.edit.awaiting = { nameOnly: request.nameOnly };
+    }
+  }
   /** 일 하나를 시키고 답을 그린다. 그사이 창을 닫았거나 다른 주문으로 옮겼으면 그 주문의 줄만 고쳐 적고 화면은 건드리지 않는다. */
-  async function act(button, work) {
-    if (s.busy) return null;
+  async function act(button, work, nameOnly = '') {
+    if (s.busy || watchingPayment() || el.side.hasAttribute('inert') || button?.isConnected === false) return null;
+    const transfer = s.view === 'pay' || s.view === 'late' || s.view === 'sent';
+    // 같은 주문서를 다시 제출하면 진행 중인 주문이 돌아올 수도 있다.
+    const outstanding = s.view === 'write' ? [...payments] : [];
+    let pending;
     el.copier.clear();
-    const mine = (job += 1), here = turn; busy(true); note(); button?.setAttribute('aria-busy', 'true');
+    const mine = (job += 1), here = turn; busy(true, button); note(); button?.setAttribute('aria-busy', 'true');
     try {
-      const order = await work();
+      const result = work();
+      if (transfer) {
+        pending = { orderId: s.order.orderId, token: s.token, action: s.view === 'sent' ? 'save' : button?.dataset?.qa, nameOnly, draft: s.edit };
+        failures.forget(pending.orderId, pending.token);
+        pending.done = Promise.resolve(result).catch(error => {
+          pending.error = error;
+          if (!failures.denied(pending.orderId, pending.token, error, payments)) failures.keep(pending);
+          return null;
+        });
+        payments.add(pending);
+      }
+      const order = await result;
       if (here !== turn) { if (order?.orderId) remember(order); return null; }
-      if (order?.orderId) { landed = mine; await apply(order); }
+      if (order?.orderId) {
+        landed = mine;
+        await applyReturned(order, pendingForOrder(outstanding, order.orderId, s.token), here);
+      }
       return order;
     } catch (error) {
       if (here !== turn) return null;
       landed = mine;
+      if (pending && uncertain(error)) {
+        // 전송 뒤 응답만 끊겼을 수 있다. 저장을 반복하기 전에 현재 주문을 한 번 읽는다.
+        let latest;
+        try { latest = await readOrder(pending.orderId, pending.token); }
+        catch (readError) {
+          if (here === turn) await offlineAfterTransfer(pending, { error: readError }, here);
+          return null;
+        }
+        if (here !== turn) return null;
+        await apply(latest);
+        if (here !== turn) return null;
+        if (returnedChangeVisible(pending, latest)) return latest;
+        if (!returnsTo(pending, s.view)) return null;
+        trackSave(pending);
+      }
       if (error.code === 'INVALID_EMAIL' && s.view === 'write') complain('email');
       else if (error.status === 402) await declined();
-      else { note(words(error), button); if (error.code === 'ORDER_OUTDATED') loadCatalog(true); }
+      else reportFailure(error, button);
       return null;
     } finally {
-      if (job === mine) busy(false);
-      button?.removeAttribute('aria-busy'); el.check?.removeAttribute('aria-busy'); if (dialog.open) { fresh(); wait(); }
+      if (pending) payments.delete(pending);
+      if (job === mine) { busy(false); el.check?.removeAttribute('aria-busy'); }
+      button?.removeAttribute('aria-busy');
+      if (dialog.open) { if (pending && !s.busy && s.view === 'sent' && s.edit?.changed) paintSave(); fresh(); wait(); }
     }
   }
   /** 모자라거나 틀린 칸으로 데려간다. */
@@ -632,6 +824,7 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     if (plan.price !== price || leftOf(productId) !== back) throw new StoreError('repriced');
   }
   async function order() {
+    if (s.busy || s.view !== 'write' || el.side.hasAttribute('inert')) return;
     const need = missing(s);
     if (need) { complain(need); return; }
     const price = priceOf(s.plan), back = leftNow(), fields = { productId: s.plan, method: s.method, name: cleanName(s.name), email: s.email.trim() }, from = s.from, here = turn;
@@ -641,8 +834,14 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
       await Promise.race([loadCatalog(true), pause(4000)]); if (here !== turn) return null;
       if (!able()) { await to('closed'); return null; }
       recheck(fields, price, back);
-      const ask = requestIdFor(local, fields), made = await client.create(orderBody(fields, ask)), got = made.order, orderId = got?.orderId || '', token = made.receiptToken;
+      const ask = requestIdFor(local, fields);
+      // 공개후보.mjs가 주문을 받은 뒤 이 한 곳에만 유입 측정을 잇는다.
+      const { made, priorOrders } = await submitOrder(savedOrders(local), async () => {
+        const made = await client.create(orderBody(fields, ask));
   void snsCapture1219.order(made.order);
+        return made;
+      });
+      const got = made.order, orderId = got?.orderId || '', token = made.receiptToken;
       if (!ORDER_ID.test(orderId)) throw new StoreError('server');
       // 그 순간 계좌를 걷어 예약으로만 받은 주문이다. 보낼 계좌가 없으니 판매 쪽에도 알리고, 카드도 안 되면 크몽으로 잇는다
       if (viewOf(got) === 'reserved') {
@@ -652,7 +851,7 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
       }
       if (viewOf(got) !== 'open' && got.amount !== price) { forgetRequest(local, ask); loadCatalog(true); throw new StoreError('repriced'); }
       tieRequest(local, ask, orderId);
-      const name = got.name || fields.name; keepOrder(local, { orderId, token, productId: got.productId, view: viewOf(got), name, from });
+      const name = got.name || fields.name; keepOrder(local, { orderId, token, productId: got.productId, view: viewOf(got), name, from }, { promote: here === turn, priorOrders });
       if (here !== turn) return null;
       s.token = token; s.name = name;
       if (got.payment?.mode !== 'pg_live') return got;
@@ -676,22 +875,33 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     catch (error) { if (error.status === 402) { dropConfirm(local, orderId); dropOrder(local, orderId); } throw error; }   // 거절된 승인은 다시 물어도 같다
     dropConfirm(local, orderId);
     // 확인한 답에는 파일과 환불 기한이 없어 한 번 더 읽는다. 못 읽으면 확인한 답으로 연다
-    const whole = await client.read(orderId, token).catch(() => null);
+    const whole = await readOrder(orderId, token).catch(() => null);
     return whole?.status === order.status ? whole : order;
   }
-  function checkCard() { const body = heldConfirm(local, s.order.orderId); return body ? confirmCard(s.order.orderId, body) : client.read(s.order.orderId, s.token); }
+  function checkCard() { const body = heldConfirm(local, s.order.orderId); return body ? confirmCard(s.order.orderId, body) : readOrder(s.order.orderId, s.token); }
   /** 카드 승인이 거절됐다. 적던 주문서로 돌려보내 다른 카드나 계좌로 다시 하게 한다. 내용이 같으면 서버에는 같은 주문으로 남는다. */
   async function declined() { await blank(); note(W.error.cardFail); }
   const tell = (button) => act(button, () => client.sent(s.order.orderId, s.token));
   /** 띠지를 고치는 동안에는 큰 단추가 「저장」이 된다. */
-  function paintSave() { if (s.view !== 'sent') return; el.save.textContent = s.edit?.changed ? W.sent.save : el.rest[0]; el.save.dataset.qa = s.edit?.changed ? 'save' : el.rest[1]; }
+  function paintSave() {
+    if (s.view !== 'sent') return;
+    el.save.textContent = s.edit?.changed ? W.sent.save : el.rest[0];
+    el.save.dataset.qa = s.edit?.changed ? 'save' : el.rest[1];
+    markWaiting(el.save, Boolean(s.edit?.changed && saveBusy()));
+  }
   async function saveSent() {
+    if (s.view !== 'sent' || saveBusy()) return;
     const receipt = receiptOf(s.edit.receipt), payerName = cleanName(s.edit.name);
     if (!payerName) { el.err.textContent = W.write.needName; el.face.querySelector('.od-name').focus(); return; }
     if (receipt === false) { el.err.textContent = W.sent.badReceipt; return; }
-    const saved = await act(el.save, () => client.sent(s.order.orderId, s.token, { payerName, ...(receipt || {}) }));
+    const saved = await act(el.save, () => client.sent(s.order.orderId, s.token, { payerName, ...(receipt || {}) }), receipt ? '' : payerName);
     if (!saved || s.view !== 'sent') return;
-    paint('sent'); say(W.sent.saved); el.save.textContent = W.sent.saved; setTimeout(paintSave, 1800);
+    holding(() => paint('sent')); say(W.sent.saved);
+    const savedButton = el.save;
+    savedButton.textContent = W.sent.saved;
+    setTimeout(() => {
+      if (el.save === savedButton && !s.busy && !s.edit?.changed) paintSave();
+    }, 1800);
   }
   function copyAccount(node) {
     if (!s.order?.payment?.account) return;
@@ -714,7 +924,7 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
 
   /* ---------- 주문 불러오기와 기다리기 ---------- */
   /** 지금 화면이 아닌 주문의 답은 이 브라우저의 줄에만 적는다. */
-  function remember(order) { const row = savedOrders(local).find((r) => r.orderId === order.orderId); if (row) keepOrder(local, { ...row, view: viewOf(order) }); }
+  function remember(order) { const row = savedOrders(local).find((r) => r.orderId === order.orderId); if (row) keepOrder(local, { ...row, view: viewOf(order) }, { promote: false }); }
   /** 이 탭에서 적던 것. 새로고침하거나 결제창에 다녀와도 남는다. */
   const hold = () => keepForm(session, { name: s.name, email: s.email, plan: s.plan, from: s.from, method: s.method, chose: s.chose });
   /** 적던 이름이 먼저다. 앞 주문을 이어 보고 와도 그 주문의 이름으로 바뀌지 않는다. */
@@ -743,11 +953,21 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   }
   /** 주문에서 화면에 보이는 값. 내려받기 표는 물을 때마다 새로 나와서 뺀다. */
   const seen = (o) => JSON.stringify([o.orderId, o.productId, o.name, o.payment, o.files, o.accessCode, o.readUrl, o.webbookUrl, o.linkedToAccount, o.updatesUntil, o.receiptType]);
-  async function apply(order, { quick = false } = {}) {
+  async function apply(order, { quick = false, promote = true } = {}) {
     const here = turn, before = s.order ? seen(s.order) : '', previous = s.order, view = viewOf(order); s.order = order; s.name = order.name || s.name;
-    keepOrder(local, { orderId: order.orderId, token: s.token, productId: order.productId, view, name: s.name }); mark(order.orderId);
+    // 15초마다 보는 주문이, 방금 새로 받은 주문보다 앞에 오지 않게 한다.
+    keepOrder(local, { orderId: order.orderId, token: s.token, productId: order.productId, view, name: s.name },
+      { promote: promote && previous?.orderId !== order.orderId });
+    mark(order.orderId);
+    const failed = failures.get(order.orderId, s.token);
+    if (failed && (!returnsTo(failed, view) || returnedChangeVisible(failed, order))) failures.forget(order.orderId, s.token);
     if (known(order.productId)) pick(order.productId);
     if (view === 'open' || view === 'refunded') { forgetRequest(local, order.orderId); if (heldConfirm(local, order.orderId)) dropConfirm(local, order.orderId); }   // 끝난 주문이다. 같은 내용을 다시 적으면 새 주문이 된다
+    // 전송 직후 조회에는 옛 값이, 그 다음 조회에는 새 값이 보일 수 있다.
+    // 고객이 더 고치면 편집 기록이 바뀌므로 그때에는 칸과 안내를 모두 지킨다.
+    const requestedName = s.edit?.awaiting?.nameOnly;
+    if (view === 'sent' && previous?.orderId === order.orderId && requestedName &&
+        order.payment.payerName === requestedName) { s.edit = null; note(); }
     if (view !== s.view) el.copier.clear();
     if (view !== s.view || quick) {
       await to(view, { quick });
@@ -778,31 +998,80 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   function took() { s.polls = 0; clearTimeout(timer); timer = setTimeout(look, 2000); }
   async function look() {
     clearTimeout(timer);
-    if (!dialog?.open || !s.order || doc.hidden || s.busy) { wait(); return; }
+    if (!dialog?.open || !s.order || doc.hidden || s.busy || watchingPayment() || el.side.hasAttribute('inert')) { wait(); return; }
     const here = turn, mine = (job += 1), late = () => here !== turn || mine !== job, card = s.view === 'card';   // 결제는 끝났는데 확인만 못 했으면 묻는 김에 확인도 다시 한다
-    try { const order = await (card ? checkCard() : client.read(s.order.orderId, s.token)); if (late()) remember(order); else await apply(order); }
+    try {
+      const order = await (card ? checkCard() : readOrder(s.order.orderId, s.token));
+      if (late()) remember(order);
+      else await applyReturned(order, null, here);
+    }
     catch (error) { if (late()) return; if (card && error.status === 402) await declined(); else wait(); }
   }
   doc.addEventListener('visibilitychange', () => { if (!doc.hidden && dialog?.open && s.order && (waits(s.view) || s.view === 'open')) look(); });
+  async function applyReturned(order, pending, here, options) {
+    if (pending && returnsTo(pending, viewOf(order))) watching = here;
+    await apply(order, options);
+    if (pending && watching === here && here === turn) void afterPayment(pending, here);
+    else if (!pending && here === turn) restoreTransfer(failures.get(order.orderId, s.token), order);
+  }
+  function restoreTransfer(pending, order) {
+    if (pending?.denied || !pending?.error || !recheckReturnedOrder(pending, order, s) || returnedChangeVisible(pending, order)) return;
+    if (pending.action === 'save' && pending.draft) {
+      el.restoreEdit?.(pending.draft);
+      trackSave(pending);
+    }
+    reportFailure(pending.error, el.side.querySelector(`[data-qa="${pending.action}"]`));
+  }
+  async function offlineAfterTransfer(pending, update, here) {
+    clearTimeout(timer);
+    const confirmed = update.result && viewOf(update.result) === 'sent';
+    s.failed = (confirmed ? W.sent.head.join(' ') + '. ' : '') + words(update.error);
+    s.wanted = [pending.orderId, pending.token]; s.order = null;
+    await to('offline');
+    if (here === turn) focusHead();
+  }
+  // 먼저 열어 둔 주문 조회가 입금 알림보다 늦게 돌아와도 현재 장면에서 한 번만 갱신한다.
+  async function afterPayment(pending, here) {
+    const current = order => here === turn && dialog.open && recheckReturnedOrder(pending, order, s);
+    try {
+      const update = await readAfterTransfer(pending, current, (id, key) => readOrder(id, key));
+      if (!update || !current(update.order || pending)) return;
+      if (update.order) {
+        await apply(update.order);
+        if (here === turn) restoreTransfer(pending, update.order);
+        return;
+      }
+      await offlineAfterTransfer(pending, update, here);
+    } finally {
+      if (watching === here) watching = -1;
+      if (here === turn && !s.busy && !el.side.hasAttribute('inert')) {
+        setOrderWait(el.side, s.view, false);
+        if (s.view === 'sent') { lockFields(false); if (s.edit?.changed) paintSave(); }
+      }
+    }
+  }
   /** buying은 판매 쪽의 단추로 들어왔다는 뜻이다. 결제창을 열었다가 그만둔 카드 주문이면 적던 주문서를 보인다. */
   async function resume(orderId, token, { quick = false, buying = false, reconnecting = false } = {}) {
     el.copier.clear();
-    const here = (turn += 1), row = savedOrders(local).find((r) => r.orderId === orderId), key = token || row?.token || '';
+    const here = (turn += 1), rows = savedOrders(local), row = rows.find((r) => r.orderId === orderId), key = token || row?.token || '';
     const focusReload = () => { if (!reconnecting || !el.stage.contains(doc.activeElement)) focusHead(); };
+    const pending = pendingForOrder(payments, orderId, key);
     s.token = key; s.name = row?.name || ''; s.order = null; s.polls = 0;
     await to(key ? 'load' : 'lost', { quick }); if (here !== turn) return;
     focusReload(); if (!key) return;
     try {
-      const order = await client.read(orderId, key);
+      const order = await readOrder(orderId, key);
       if (here !== turn) { remember(order); return; }
       if (buying && viewOf(order) === 'card' && !heldConfirm(local, orderId)) { if (known(order.productId)) pick(order.productId); await blank({ quick }); return; }
       s.name ||= order.payment?.payerName || '';
-      await apply(order, { quick: viewOf(order) === 'open' });
+      const promote = promoteAfterRead(rows, savedOrders(local), reconnecting);
+      await applyReturned(order, pending, here, { quick: viewOf(order) === 'open', promote });
     } catch (error) {
       if (here !== turn) return;
       if (error.status === 403 || error.status === 404) {
         const own = tokenOf(local, orderId);   // 열쇠가 틀린 주소로 들어왔어도 이 브라우저에 맞는 열쇠가 있으면 그것으로 연다
-        if (own && own !== key) { await resume(orderId, own, { quick, buying }); return; }
+        if (own && own !== key) { await resume(orderId, own, { quick, buying, reconnecting }); return; }
+        failures.forget(orderId, key);
         dropOrder(local, orderId); await to('lost'); if (here === turn) focusReload(); return;
       }
       s.failed = words(error); s.wanted = [orderId, token]; await to('offline', { quick }); if (here === turn) focusReload();
@@ -893,8 +1162,13 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   win.addEventListener('pagehide', clearFeedback);
   win.addEventListener('pageshow', (e) => {
     if (!e.persisted || !dialog?.open) return;
+    // 진행 중인 주문 접수도 같은 화면이 되살아났다면 응답을 기다린다.
+    // 결제 회사에서 돌아온 경우는 아래에서 별도로 처리한다.
+    if (watchingPayment() || (s.busy && (ownPending() || (s.view === 'write' && !s.paying)))) {
+      modal(true); fresh(); wait(); return;
+    }
     if (s.paying) { dropOrder(local, s.paying); s.paying = ''; }
-    job += 1; busy(false); for (const n of el.side.querySelectorAll('[aria-busy]')) n.removeAttribute('aria-busy'); modal(true); fresh(); if (s.order) look();
+    job += 1; busy(false); for (const n of el.side.querySelectorAll('[aria-busy]')) n.removeAttribute('aria-busy'); modal(true); fresh(); if (s.view === 'sent' && s.edit?.changed) paintSave(); if (s.order) look();
   });
   /* 사는 자리나 묻는 것이 가까워지면 그림과 값을 미리 받는다. 주문서의 「환불 기준」은 묻는 것으로 곧장 온다 */
   const warm = () => { warmed.disconnect(); loadCatalog(); for (const n of ['room', 'band', 'mongle', 'cover']) new win.Image().src = asset(`${n}_${wide.matches ? 'w' : 'm'}.webp`); };

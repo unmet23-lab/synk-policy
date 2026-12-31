@@ -102,10 +102,21 @@ export function savedOrders(storage) {
 /** 더 나아간 상태가 이긴다. 늦게 온 답이 입금을 알린 주문이나 열린 책을 앞 상태로 되돌리지 못하게, 적는 이 한 곳에서 지킨다. */
 const STEPS = ['sent', 'open', 'refunded'], further = (view, before) => (STEPS.indexOf(before) > STEPS.indexOf(view) ? before : view);
 /** from은 이 주문을 연 구매 단추들의 구성이다. 창 안에서 구성을 바꿔 주문했거나 두 단추에서 한 주문이 됐어도, 그 단추들을 다시 누르면 이 주문이 이어진다. */
-export function keepOrder(storage, { orderId, token, productId = '', view = '', name = '', from = [] }) {
+export function keepOrder(storage, { orderId, token, productId = '', view = '', name = '', from = [] }, { promote = true, priorOrders = null } = {}) {
   if (!ORDER_ID.test(orderId || '') || !TOKEN.test(token || '')) return false;
   const rows = savedOrders(storage), before = rows.find((r) => r.orderId === orderId);
-  return writeJSON(storage, ORDERS_KEY, [{ orderId, token, productId, view: further(view, before?.view), name, from: [...new Set((before?.from || []).concat(from || []))] }, ...rows.filter((r) => r !== before)].slice(0, 10));
+  const row = { orderId, token, productId, view: further(view, before?.view), name, from: [...new Set((before?.from || []).concat(from || []))] };
+  // 지난 주문의 응답은 상태만 반영한다. 고객이 방금 열었던 주문이 맨 앞에 남는다.
+  const next = rows.filter((r) => r !== before);
+  // 접수 응답은 그때 있던 주문들보다 앞에 둔다. 같은 번호를 다시 낸 경우도 같다.
+  // 조회 응답은 순서를 바꾸지 않는다. 열 줄이 차면 뒤로 밀린 오래된 주문을 버린다.
+  let index = 0;
+  if (!promote) {
+    index = priorOrders ? next.findIndex(r => priorOrders.has(r.orderId)) : rows.indexOf(before);
+    if (index < 0) index = next.length;
+  }
+  next.splice(index, 0, row);
+  return writeJSON(storage, ORDERS_KEY, next.slice(0, 10));
 }
 export const dropOrder = (storage, orderId) => writeJSON(storage, ORDERS_KEY, savedOrders(storage).filter((r) => r.orderId !== orderId));
 export const tokenOf = (storage, orderId) => savedOrders(storage).find((r) => r.orderId === orderId)?.token || '';
@@ -165,21 +176,40 @@ export function createClient({ base = DEFAULT_API, fetchImpl = (...a) => globalT
     const init = { method, headers: { Accept: 'application/json' }, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' };
     if (token) init.headers['X-Receipt-Token'] = token;
     if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
-    if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) init.signal = AbortSignal.timeout(timeoutMs);
-    let res, data = null;
-    try { res = await fetchImpl(base + path, init); } catch { throw new StoreError('network'); }
-    try { data = await res.json(); } catch { /* 아래에서 오류로 다룬다 */ }
-    if (!res.ok || !data || typeof data !== 'object') throw new StoreError('server', { status: res.status, code: data?.error?.code || '', message: data?.error?.message || '' });
-    return data;
+    async function receive() {
+      let res, data = null;
+      try { res = await fetchImpl(base + path, init); } catch { throw new StoreError('network'); }
+      try { data = await res.json(); } catch { if (init.signal?.aborted) throw new StoreError('network'); }
+      if (!res.ok || !data || typeof data !== 'object') throw new StoreError('server', { status: res.status, code: data?.error?.code || '', message: data?.error?.message || '' });
+      return data;
+    }
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      init.signal = AbortSignal.timeout(timeoutMs);
+      return receive();
+    }
+    // 이전 사파리에서도 본문을 읽는 시간까지 같은 한도를 둔다. 시간 초과로 주문을 다시 보내지 않는다.
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    if (controller) init.signal = controller.signal;
+    let timer;
+    const limit = new Promise((_, reject) => {
+      timer = setTimeout(() => { reject(new StoreError('network')); controller?.abort(); }, timeoutMs);
+    });
+    try { return await Promise.race([receive(), limit]); }
+    finally { clearTimeout(timer); }
   }
   const at = (id) => `/api/store/orders/${encodeURIComponent(id)}`;
+  async function sameOrder(id, path, options) {
+    const { order } = await call(path, options);
+    if (!id || order?.orderId !== id) throw new StoreError('server');
+    return order;
+  }
   return {
     base,
     catalog: async () => parseCatalog(await call('/api/store/books')),
     create: (body) => call('/api/store/orders', { method: 'POST', body }),
-    read: async (id, token) => (await call(at(id), { token })).order,
-    sent: async (id, token, body = {}) => (await call(`${at(id)}/sent`, { method: 'POST', token, body })).order,
-    renew: async (id, token) => (await call(`${at(id)}/renew`, { method: 'POST', token, body: {} })).order,
-    confirm: async (id, body) => (await call(`${at(id)}/confirm`, { method: 'POST', body })).order,
+    read: (id, token) => sameOrder(id, at(id), { token }),
+    sent: (id, token, body = {}) => sameOrder(id, `${at(id)}/sent`, { method: 'POST', token, body }),
+    renew: (id, token) => sameOrder(id, `${at(id)}/renew`, { method: 'POST', token, body: {} }),
+    confirm: (id, body) => sameOrder(id, `${at(id)}/confirm`, { method: 'POST', body }),
   };
 }
