@@ -14,6 +14,9 @@ async function show(){
   if(!/^[a-zA-Z0-9_-]{1,3000}$/.test(encoded))throw Error();
   const bytes=Uint8Array.from(atob(encoded.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
   const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(o.pro!==undefined&&o.pro!==0&&o.pro!==1)throw Error();
+  const footer=get('#plg-foot');
+  if(footer)footer.hidden=o.pro===1;
   if(!/^[a-f0-9]{16}$/.test(o.id)||![o.amount,o.count,o.version,o.price,o.expires].every(n=>Number.isSafeInteger(n)&&n>0)||
     !Number.isInteger(o.rate)||o.rate<0||o.rate>100||o.count>999||o.amount>1e12||o.amount!==Math.round(o.price*o.count*(100+o.rate)/100)||
     !/^\d{4}-\d\d-\d\d$/.test(o.date)||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(o.time)||

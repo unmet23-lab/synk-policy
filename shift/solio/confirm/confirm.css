@@ -7,3 +7,5 @@ button[aria-pressed="true"]::before{content:"";display:inline-block;width:.36em;
 button:focus-visible{outline:2px solid #101010;outline-offset:3px}
 #copy:disabled{opacity:.55;cursor:default}
 #copied{scroll-margin-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#plg-foot{margin-top:32px;border-top:1px solid #ddd;font-size:13px;color:#666;text-align:center}
+#plg-foot a{display:inline-block;padding:12px 0;text-decoration:none}

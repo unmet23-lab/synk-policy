@@ -7,7 +7,7 @@ import { LINES, cleanSheet, countLines, differentShop, exerciseSheet, packSheet,
 import { addSpace, canKeep, forgetSheet, fromDesk, giveWork, heldSheet, holdSheet, loadSheet, mergeSheet, orderBook, putSheet, readHandoff, readWork, sameSheet, shareLines, space, STAFF, switchSpace, takeWork, wiped, workFields, writeWork } from './store.mjs?v=f0901fb7c';
 import { NEED, check, fromKey, send, snsFrom } from './send.mjs?v=4a3a7a69f';
 import { dropSecondPress } from './press.mjs';
-import { downloadReplyWallet } from './wallet.mjs?v=bf343298d';
+import { downloadReplyWallet } from './wallet.mjs?v=bcb0e0a83';
 
 const $ = (s, root = document) => root.querySelector(s), $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };

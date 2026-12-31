@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="synk-visit-scope" content="excluded">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>10초 자동 견적 | SYNK 솔리오</title>
+<link rel="stylesheet" href="./quote.css?v=fdf2e1572186">
+<script src="./quote.js?v=be51b4ad0f96" defer></script>
+</head>
+<body>
+<main>
+  <header>SYNK SOLIO <h1>자동 견적</h1></header>
+  <p id="status" role="status">견적 카드를 읽기 어려우면 받은 전체 링크를 일반 브라우저로 다시 열어 주세요. 안 되면 가게에 직접 문의해 주세요.</p>
+  <article hidden>
+    <h2 id="shop"></h2>
+    <section id="visit" hidden>
+      <h3>언제, 몇 분이 오시나요</h3>
+      <div class="schedule">
+        <label>오실 날<input id="date" type="date" required autocomplete="off"></label>
+        <label>오실 시각<input id="time" type="time" required autocomplete="off"></label>
+        <label>오실 인원<input id="people" type="number" min="1" max="50" value="1" inputmode="numeric" required autocomplete="off"></label>
+      </div>
+    </section>
+    <section id="items" hidden><h3>품목과 수량 고르기</h3></section>
+    <section id="opts" hidden><h3>추가 옵션</h3></section>
+    <section id="guide" hidden><h3>이용 안내</h3><p id="terms"></p></section>
+    <label class="memo">요청 사항 (선택)
+      <textarea id="memo" rows="2" maxlength="400" autocomplete="off" placeholder="원하시는 일정이나 색상만 간단히 적어 주세요. 주민번호나 카드번호는 적지 마세요."></textarea>
+    </label>
+    <p>위 금액은 가게가 공개한 기준표로 계산한 예상 견적입니다. 보내신 뒤 가게의 최종 확인을 거쳐 확정됩니다.</p>
+    <div class="summary">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="row">예상 금액<strong id="total"></strong></div>
+        <div class="row" id="deposit-row" hidden>안내 예약금<span id="deposit"></span></div>
+      </div>
+      <button id="copy">견적서 복사하기</button>
+      <p id="result" role="status"></p>
+    </div>
+    <button id="send-kakao" hidden>복사하고 카카오톡으로 보내기</button>
+    <button id="send-sms" hidden>복사하고 문자로 보내기</button>
+    <button id="send-mail" hidden>복사하고 메일로 보내기</button>
+    <textarea id="reply" rows="7" aria-label="견적서 복사하기" readonly hidden></textarea>
+  </article>
+  <footer id="plg-foot"><a href="/shift/ai-one-task/?from=plg-quote" rel="noopener">10초 자동 견적 페이지, SYNK 솔리오로 3분 만에 만들기</a></footer>
+</main>
+</body>
+</html>

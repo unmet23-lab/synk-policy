@@ -941,7 +941,7 @@ function extractDepositUnitFromLeadingParens(tail) {
   return { unitInfo: null, hasSharedUnit: false };
 }
 
-function extractDepositMaxCap(outsideRaw) {
+export function extractDepositMaxCap(outsideRaw) {
   const chunks = [];
   const withoutParens = String(outsideRaw || '').replace(/\(([^()]*)\)/gu, (_full, inner) => {
     for (const piece of inner.split(CLAUSE_SUBSEP_RE)) {
@@ -1931,6 +1931,7 @@ export function renderWalletHtml(opening) {
   const safeSolioAppUrl = sanitizeSolioAppUrl(opening?.solioAppUrl);
   const statePayload = {
     shopName,
+    pro: Boolean(opening && opening.pro),
     storeKey: safeStoreKey,
     ...(ledgerKey ? {ledgerKey} : {}),
     legacyStoreKeys: !ledgerKey && Array.isArray(opening?.legacyStoreKeys)
@@ -3172,6 +3173,7 @@ a{color:inherit;text-decoration:none}
         price: unitPrice,
         rate: 0
       };
+      if (DATA.pro) payload.pro = 1;
       var encoded = toBase64Url(JSON.stringify(payload));
       confirmUrl = CONFIRM_BASE + encoded;
       replyMark = sha256Hex(encoded).slice(0, 32);
