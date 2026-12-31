@@ -3001,20 +3001,85 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const t = $('#toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
   }
-  function copy(text, done, targetEl) {
-    const fail = () => {
-      if (targetEl && typeof targetEl.select === 'function') { try { targetEl.focus(); targetEl.select(); } catch { /* 무시 */ } }
-      toast(tx('toastCopyFail', '자동 복사에 실패했습니다. 글자를 직접 선택해 복사해 주세요.'));
+  // 새 문구를 고르거나 화면을 벗어나면 늦게 온 결과가 단추와 선택을 바꾸지 않는다.
+  let copyJob, writing = false;
+  function clearCopy(button) {
+    const job = copyJob;
+    if (!job || (button && job.button !== button)) return;
+    copyJob = null;
+    clearTimeout(job.timer);
+    job.button.removeAttribute('aria-busy');
+    if (job.field) { job.field.value = ''; job.field.remove(); }
+    if (job.toast === toastT) {
+      const status = $('#toast'); status.classList.remove('on'); status.textContent = '';
+    }
+    job.restore?.();
+  }
+  addEventListener('pagehide', () => clearCopy());
+  addEventListener('hashchange', () => clearCopy());
+  function copy(text, done, target, button, success) {
+    clearCopy();
+    const job = { button, target };
+    copyJob = job;
+    const focus = document.activeElement, href = location.href;
+    const unchanged = () => copyJob === job && button.isConnected && location.href === href
+      && (!target || (target.isConnected && (target.tagName === 'TEXTAREA' ? target.value : target.textContent) === text));
+    const selected = () => {
+      const range = window.getSelection?.();
+      return [range?.anchorNode, range?.anchorOffset, range?.focusNode, range?.focusOffset,
+        range?.isCollapsed, focus?.selectionStart, focus?.selectionEnd];
+    };
+    const before = selected();
+    const stay = () => document.activeElement === focus && selected().every((v, i) => v === before[i]);
+    const finish = (ok, selectedHere = false) => {
+      if (copyJob !== job || job.finished) return;
+      if (!unchanged()) { clearCopy(); return; }
+      job.finished = true;
+      clearTimeout(job.timer);
+      button.removeAttribute('aria-busy');
+      if (ok) job.restore = success?.();
+      else {
+        // 임시 칸에서 선택이 바뀌기 전에 손님이 옮기신 초점과 선택을 확인한다.
+        const canSelect = selectedHere ? document.activeElement === focus : stay();
+        try {
+          if (canSelect && target?.tagName === 'TEXTAREA') { target.focus(); target.select(); target.setSelectionRange(0, text.length); }
+          else if (canSelect && target) window.getSelection().selectAllChildren(target);
+          else if (!target) {
+            const field = job.field = document.createElement('textarea');
+            field.value = text; field.readOnly = true; field.rows = 3;
+            field.setAttribute('aria-label', button.textContent);
+            field.style.gridColumn = '1 / -1'; field.style.fontSize = '16px';
+            button.parentElement.after(field);
+            if (canSelect) { field.focus(); field.select(); field.setSelectionRange(0, text.length); }
+          }
+        } catch { /* 글이 보이면 직접 선택할 수 있다 */ }
+      }
+      toast(ok ? done : tx('toastCopyFail', '자동 복사에 실패했습니다. 글자를 직접 선택해 복사해 주세요.'));
+      job.toast = toastT;
     };
     const fallback = () => {
-      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.append(ta); ta.select();
+      if (job.finished || !unchanged() || !stay()) { finish(false); return; }
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.readOnly = true; ta.style.position = 'fixed'; ta.style.opacity = '0';
       let ok = false;
-      try { ok = Boolean(document.execCommand('copy')); } catch { ok = false; }
-      ta.remove();
-      if (ok) toast(done); else fail();
+      try { document.body.append(ta); ta.select(); ok = document.execCommand('copy') === true; } catch { /* 직접 선택 */ }
+      finally { ta.remove(); }
+      if (document.activeElement === document.body && focus?.isConnected) focus.focus({ preventScroll: true });
+      finish(ok, true);
     };
-    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(done), fallback); else fallback(); } catch { fallback(); }
+    // 먼저 시작한 쓰기가 실제로 끝나야 두 번째 쓰기를 시작한다. 기다리는 동안은 직접 복사할 수 있다.
+    if (writing) { finish(false); return; }
+    try {
+      const result = navigator.clipboard?.writeText?.(text);
+      if (!result?.then) { fallback(); return; }
+      button.setAttribute('aria-busy', 'true');
+      writing = true;
+      job.timer = setTimeout(() => finish(false), 2000);
+      Promise.resolve(result).then(
+        value => { writing = false; if (value === undefined || value === true) finish(true); else fallback(); },
+        () => { writing = false; fallback(); }
+      );
+    } catch { fallback(); }
   }
 
   /* ───── 각진 에디토리얼 세그먼트 탭 ───── */
@@ -3726,6 +3791,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function wireInq() {
     const ta = $('#inq-text'); if (!ta) return;
     const text = inquiryText();
+    if (copyJob?.target === ta && ta.value !== text) clearCopy();
     ta.value = text;
     const fa = $('#inq-form'), ma = $('#inq-mail'), note = $('#inq-note');
     const f = formUrl(text), mu = mailUrl(subjectOf(), text);
@@ -4274,27 +4340,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }));
 
     // 복사 버튼은 잠깐 '복사 완료'로 바뀌었다가 원래 이름으로 돌아온다
-    const copyBtn = (btn, getText, done) => {
+    const copyBtn = (btn, getText, done, target) => {
       if (!btn) return () => {};
       let t = 0;
       const back = () => { clearTimeout(t); btn.textContent = btn.dataset.label; btn.classList.remove('is-done'); };
-      btn.addEventListener('click', () => {
-        copy(getText(), done);
+      btn.addEventListener('click', () => copy(getText(), done, target, btn, () => {
         btn.textContent = tx('copiedBtn', '복사 완료'); btn.classList.add('is-done');
-        clearTimeout(t); t = setTimeout(back, 1800);
-      });
-      return back;
+        t = setTimeout(back, 1800);
+        return back;
+      }));
+      return () => clearCopy(btn);
     };
 
     // 07 스티커 12종: 누르면 상담 창 말풍선이 그 상황의 추천 응대 문구로 바뀐다
     const stk = $$('.bx-stk-b', box);
     stk.forEach((b) => b.addEventListener('click', () => {
       stk.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      clearCopy($('#bx-chat-copy'));
       $('#bx-chat-face').dataset.face = b.dataset.face;
       $('#bx-chat-who').textContent = $('span', b).textContent.replace(/\s+/g, ' ').trim();
       $('#bx-chat-say').textContent = b.dataset.say;
     }));
-    copyBtn($('#bx-chat-copy'), () => $('#bx-chat-say').textContent, tx('toastStickerCopied', '응대 문구를 복사했습니다.'));
+    copyBtn($('#bx-chat-copy'), () => $('#bx-chat-say').textContent, tx('toastStickerCopied', '응대 문구를 복사했습니다.'), $('#bx-chat-say'));
 
     // 08 가상인물 표시: 매체를 고르면 견본의 표시 자리, 점검표, 넣을 문구와 그 자리가 함께 바뀐다
     const MEDIA = EN && I18N.media ? I18N.media : {
@@ -4316,7 +4383,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       $('#bx-cp-notice').textContent = m.notice;
     };
     if (mediaBtns[0]) setMedia(mediaBtns[0]);
-    const copyBack = copyBtn($('#bx-cp-copy'), () => $('#bx-cp-notice').textContent, tx('toastNoticeCopied', '고지 문구를 복사했습니다.'));
+    const copyBack = copyBtn($('#bx-cp-copy'), () => $('#bx-cp-notice').textContent, tx('toastNoticeCopied', '고지 문구를 복사했습니다.'), $('#bx-cp-notice'));
     // 매체를 바꾸면 앞 매체의 「복사 완료」를 지운다
     mediaBtns.forEach((b) => b.addEventListener('click', () => { setMedia(b); copyBack(); }));
 
@@ -4627,17 +4694,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         case 'save-sheet': { const items = itemsNow(); if (items.length) exportPng(() => drawSheet(items), `SYNK-PULSE-SHORTLIST-${pad2(items.length)}`, tx('sheetLabel', '한 장 시트')); break; }
         case 'share-link': {
           const items = itemsNow(), cc = L.castingCode(items);
-          const base = /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : (D.shareBase || location.href.split('#')[0]);
-          if (cc) copy(`${base}#p-${cc}`, tx('toastShareCopied', '공유 링크를 복사했습니다.'));
+          const base = new URL(/^https?:$/.test(location.protocol) ? location.href
+            : D.shareBase || (EN ? 'https://synk.im/en/pulse/casting/' : 'https://synk.im/pulse/casting/'));
+          base.search = ''; base.hash = ''; base.username = ''; base.password = '';
+          if (cc) copy(`${base.href}#p-${cc}`, tx('toastShareCopied', '공유 링크를 복사했습니다.'), null, t);
           break;
         }
         case 'take-share': {
           (shared || []).forEach((x) => { if (!inPkg(x.code)) state.pkg.push(x.code); selOf(x.code).hair = x.hair; });
           state.inqMode = 'artist'; save(); syncPkg(); location.hash = '#pkg'; break;
         }
-        case 'copy-inq': copy($('#inq-text').value, tx('toastInqCopied', '문의 글을 복사했습니다.'), $('#inq-text')); break;
-        case 'send-form': if (!t.dataset.full) copy($('#inq-text').value, tx('toastFormCopied', '문의 글을 복사했습니다. 열린 양식의 문의 내용 칸에 붙여 넣어 주세요.'), $('#inq-text')); break;
-        case 'send-mail': if (!t.dataset.full) copy($('#inq-text').value, tx('toastMailCopied', '문의 글을 복사했습니다. 열린 이메일 본문에 붙여 넣어 주세요.'), $('#inq-text')); break;
+        case 'copy-inq': copy($('#inq-text').value, tx('toastInqCopied', '문의 글을 복사했습니다.'), $('#inq-text'), t); break;
+        case 'send-form': if (!t.dataset.full) copy($('#inq-text').value, tx('toastFormCopied', '문의 글을 복사했습니다. 열린 양식의 문의 내용 칸에 붙여 넣어 주세요.'), $('#inq-text'), t); break;
+        case 'send-mail': if (!t.dataset.full) copy($('#inq-text').value, tx('toastMailCopied', '문의 글을 복사했습니다. 열린 이메일 본문에 붙여 넣어 주세요.'), $('#inq-text'), t); break;
         case 'lb-prev': lbStep(-1); break;
         case 'lb-next': lbStep(1); break;
         case 'lb-close': closeLb(); break;
