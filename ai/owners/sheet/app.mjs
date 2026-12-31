@@ -656,8 +656,8 @@ $('.v-send .card').addEventListener('submit', async e => {
   receipt = { ...sent, email: put.email, step: performance.timeOrigin + '/' + ++step };
   show('sent', { push: false });
 });
-/** 광고를 맡기실 분은 같은 한 장을 들고 PULSE 의뢰서로 간다. 새 의뢰를 받기 시작하는 때부터 보인다 */
-const toPulse = $('[data-pulse]'), PULSE = toPulse.href, PULSE_OPENS = Date.parse('2027-01-04T00:00:00+09:00');
+/** 광고를 맡기실 분은 같은 한 장을 들고 PULSE 의뢰서로 간다 */
+const toPulse = $('[data-pulse]'), PULSE = toPulse.href;
 /** 솔리오는 Windows용 PC 앱만 웹에서 넘긴 한 장을 받는다(desktop/src/solio-launch.cjs의 solioFill). 주소에 다 실리지 않는 긴 글은 복사해 드리고 앱만 연다 */
 const toSolio = $('[data-solio]'), solioSays = $('[data-solio-says]'), toWallet = $('.v-sent [data-wallet]'), SOLIO = toSolio.href, SOLIO_MAX = 2048;
 const onWin = /^Win/.test(navigator.platform);
@@ -669,7 +669,7 @@ toSolio.addEventListener('click', async () => {
 });
 function drawSent() {
   $('[data-sent-to]').textContent = receipt.email;
-  const sheet = S.sheet; toPulse.hidden = Date.now() < PULSE_OPENS; toSolio.href = SOLIO; solioSays.hidden = true;
+  const sheet = S.sheet; toSolio.href = SOLIO; solioSays.hidden = true;
   packSheet(sheet).then(code => {
     if (sheet !== S.sheet) return;
     toPulse.href = `${PULSE}#sheet=${code}` + (here?.isolated ? '&separate=1' : '');

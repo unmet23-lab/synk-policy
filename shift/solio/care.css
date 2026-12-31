@@ -6,7 +6,7 @@
 .care>.q-anchor{position:absolute;top:0;left:0;width:0;height:0}
 .care [hidden]{display:none!important}
 .q-what{background:#0a0a0a;color:#fff}
-.q-ask-in,.q-got,.q-soon{background:#fff;color:#0a0a0a}
+.q-ask-in,.q-got{background:#fff;color:#0a0a0a}
 .q-hd{flex:none;display:flex;align-items:center;gap:30px;min-height:88px;padding:0 var(--pad);font-size:17px;letter-spacing:-.02em;line-height:1.5}
 .q-hd h2,.q-hd h3{font-size:inherit;font-weight:800;letter-spacing:inherit;line-height:inherit;white-space:nowrap}
 .q-hd p{margin-right:auto;text-wrap:balance}
@@ -84,15 +84,13 @@
 .q-big2 span{display:block;font-weight:300}
 .q-big2 b{font-weight:800}
 .q-big2 i{font-style:normal}
-:is(.q-got,.q-soon) .q-then{padding:26px var(--pad) 0;max-width:36em;font-size:17px;letter-spacing:-.02em;line-height:1.7;text-wrap:balance}
-.q-soon .q-foot{margin-top:auto;border-top:1px solid rgba(10,10,10,.28)}
-@media (hover:hover){.q-soon .q-foot:hover{background:#0a0a0a;color:#fff}}
+.q-got .q-then{padding:26px var(--pad) 0;max-width:36em;font-size:17px;letter-spacing:-.02em;line-height:1.7;text-wrap:balance}
 .q-slip{margin:auto var(--pad) 26px;border-top:1px solid #0a0a0a;font-size:17px;letter-spacing:-.02em;line-height:1.5}
 .q-slip div{display:grid;grid-template-columns:8.4em 1fr;padding:13px 0;border-bottom:1px solid rgba(10,10,10,.2)}
 .q-slip dt{font-weight:400}
 .q-slip dd{font-weight:700;overflow-wrap:anywhere}
 
-@media (max-width:1180px) and (orientation:landscape){.q-yes{min-height:60px}.q-hd,.q-sum small,.q-yes,.q-fact,.q-got .q-again,:is(.q-got,.q-soon) .q-then,.q-slip{font-size:15px}.q-after,.q-terms{font-size:15px}}
+@media (max-width:1180px) and (orientation:landscape){.q-yes{min-height:60px}.q-hd,.q-sum small,.q-yes,.q-fact,.q-got .q-again,.q-got .q-then,.q-slip{font-size:15px}.q-after,.q-terms{font-size:15px}}
 /* 가로로 든 휴대폰: 두 칸은 그대로 두고 머리줄의 설명만 아랫줄로 내린다 */
 @media (max-width:1000px) and (orientation:landscape){
   .q-hd{flex-wrap:wrap;gap:0 20px;padding-top:16px;padding-bottom:8px}
@@ -128,8 +126,7 @@
   .q-terms{padding:14px 0 30px;border-bottom:0;font-size:15px}
   .q-fire{min-height:84px;font-size:min(7.2vw,54px)}
   .q-big2{font-size:min(8.6vw,64px);padding-top:6px}
-  :is(.q-got,.q-soon) .q-then{padding-top:16px;font-size:15px}
-  .q-soon .q-foot{margin-top:30px;border-bottom:0}
+  .q-got .q-then{padding-top:16px;font-size:15px}
   .q-slip{margin:34px var(--pad) 26px;font-size:15px}
   .q-slip div{grid-template-columns:7.2em 1fr}
 }

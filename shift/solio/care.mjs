@@ -87,18 +87,4 @@ $('.q-again', got).addEventListener('click', () => { again = true; agree.checked
 
 settle();
 document.fonts?.ready.then(settle);
-// 시작하는 날을 넘겨 열어 둔 화면도 그 시각이 되면 신청을 받는다. 1분마다, 그리고 다시 볼 때 확인한다
-const soon = $('.q-soon', care);
-if (soon) {
-  const day = Date.parse(soon.dataset.until);
-  const open = () => {
-    if (Date.now() < day) return;
-    clearInterval(watch); removeEventListener('pageshow', open); document.removeEventListener('visibilitychange', open);
-    for (const el of document.querySelectorAll('[data-until]')) el.remove();
-    for (const el of document.querySelectorAll('[data-from]')) el.hidden = false;
-    settle();
-  };
-  const watch = setInterval(open, 60000);
-  addEventListener('pageshow', open); document.addEventListener('visibilitychange', open);
-}
 let rest = 0; addEventListener('resize', () => { clearTimeout(rest); rest = setTimeout(settle, 80); });
