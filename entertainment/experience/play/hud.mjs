@@ -1,4 +1,5 @@
 import {works,playNames,coaching,hudText} from './words.mjs'
+import * as copy from './words.mjs'
 import {clamp} from './logic/base.mjs'
 import {FINISH} from './logic/river.mjs'
 import {showPanel} from './panel.mjs'
@@ -31,7 +32,8 @@ export function message(type,value,g){
   if(type==='star')flash(hudText.star,610)
   if(type==='stage'&&playNames[g.round]&&['relay','summit'].includes(value))flash(playNames[g.round],945)
   if(type==='crash')flash(hudText.crash,420)
-  if(type==='rescue')flash(hudText.rescue,415)
+  if(type==='rescue')flash(typeof hudText.rescue==='string'?hudText.rescue:hudText.rescue(value),640)
+  if(type==='crew')flash(hudText.crew,1700)
   if(type==='dodge'&&g.hull)flash(hudText.dodge,344)
 }
 export function controls(id,g,camera){
@@ -101,6 +103,23 @@ export function update(id,g,hasCamera,world){
   }
   write(el('meters'),output)
   if(id!=='river'&&id!=='climb')hud.hidden=false
+}
+// Everyone rescued in this run, cut from the last rows of the sheet the scene
+// already holds. Whoever is still out at sea stays dim, so there is someone to
+// go back for.
+export function faces(met,sheet){
+  const row=document.createElement('div')
+  row.className='faces'
+  Object.keys(copy.names).forEach((who,i)=>{
+    const face=document.createElement('canvas')
+    face.width=face.height=128
+    face.getContext('2d').drawImage(sheet,0,1152+i*128,128,128,0,0,128,128)
+    if(!met.includes(who))face.className='away'
+    row.append(face)
+  })
+  row.setAttribute('role','img')
+  row.setAttribute('aria-label',met.map(who=>copy.names[who]).join(', ')||copy.ui.nobody)
+  return row
 }
 export function sheet(title,description,options,{tag='',extra=null,dismiss}={}){
   const node=el('panel')
