@@ -81,7 +81,7 @@
 .od .od-acct{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;border-block:1px solid rgba(10,10,10,.24);margin-top:calc(var(--b)*3);padding-block:calc(var(--b)*3)}
 .od-acct span{font-size:max(13px,calc(var(--c)*3.8));font-weight:500;line-height:1.35}
 .od .od-acct strong{grid-row:2;font-size:max(18px,calc(var(--c)*5.8));font-weight:800;line-height:1.25;letter-spacing:-.035em;white-space:nowrap}
-.od .od-acct i{grid-area:1/2/3/3;padding:8px 0 8px 12px;font-size:max(14px,calc(var(--c)*4));font-weight:800}
+.od .od-acct i{grid-area:1/2/3/3;white-space:nowrap;padding:8px 0 8px 12px;font-size:max(14px,calc(var(--c)*4));font-weight:800}
 .od-slip{margin-top:calc(var(--b)*2.6)}
 .od .od-slip p{display:grid;grid-template-columns:max(56px,calc(var(--c)*17)) 1fr;font-size:max(13px,calc(var(--c)*3.7));line-height:1.4}
 .od .od-slip b{font-weight:700}
@@ -126,6 +126,10 @@
 .od-side input:focus-visible+span{outline:2px solid #fff;outline-offset:3px}
 .od .od-how{margin-bottom:10px}
 .od-how label>span{height:44px;font-size:15px;font-weight:700}
+/* 구성마다 길이가 다른 글은 한자리에 겹쳐 두고 고른 것만 보인다 */
+.od .od-each{display:grid}
+.od-each>span{grid-area:1/1;visibility:hidden}
+.od-each>.on{visibility:visible}
 .od .od-what{font-size:15px;line-height:1.45;min-height:22px;margin-block:11px 13px!important;text-align:center}
 .od .od-lead{font-size:16px;line-height:1.5;margin-block:8px 16px!important;text-wrap:pretty}
 .od .od-lead:has(+.od-slow){margin-bottom:0!important}
@@ -139,19 +143,23 @@
 .od-two{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
 .od .od-promise{font-size:14px;line-height:1.45;font-weight:500;margin-block:10px 0!important;text-align:center}
 .od-promise>span{display:block}
+.od .od-promise.od-keep{margin:0!important;visibility:hidden}
+.od-keep:empty{display:none}
 .od .od-fine{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.62);margin-block:4px 0!important;text-align:center}
 .od .od-fine a{font-weight:700}
 .od[data-view=closed] .od-fine{text-wrap:balance}
+.od[data-view=open] .od-promise>span{text-wrap:balance}   /* 환불 안내가 두세 줄이라 끝말 하나가 홀로 떨어지지 않게 */
 .od .od-note{font-size:15px;line-height:1.45;font-weight:700;margin-block:0 10px!important;text-wrap:balance}
 .od[data-view=write] .od-note{text-align:center}
 .od-small{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 22px;margin-top:4px!important;font-size:15px}
 .od .od-small button{min-height:44px;font-weight:700}
 .od .od-small .od-fine{margin:0!important;min-height:36px;display:flex;flex-wrap:wrap;justify-content:inherit;align-items:center;gap:0 12px}
-@media (max-height:740px) and (max-aspect-ratio:1/1){.od:not([data-view=write]) .od-side h2{font-size:23px}.od:not([data-view=write]) .od-side h2 b{display:inline;margin-left:.24em}.od .od-lead{font-size:15px;margin-block:5px 12px!important}.od-side{padding-top:26px}}
+@media (max-height:740px) and (max-aspect-ratio:1/1){.od:not([data-view=write]) .od-side h2{font-size:23px}.od:not([data-view=write]) .od-side h2 b{display:inline}.od .od-lead{font-size:15px;margin-block:5px 12px!important}.od-side{padding-top:26px}}
 
 @media (min-width:640px) and (min-aspect-ratio:1/1){
   .od{--gut:clamp(20px,4.4vw,64px);--col:min(500px,46vw);--u:min(max(calc(100vw/1585),calc(var(--H)/992)),calc(var(--H)/800));
     --x:max(calc(100vw - var(--u)*1585),calc(var(--col) - var(--u)*709));--y:calc((var(--H) - var(--u)*992)*.42);--c:calc(var(--u)*5.41);--b:calc(var(--u)*3.62);--p:calc(var(--u)*4.78);--shift:max(0px,calc(min(452px,43vw) - var(--x) - var(--u)*480))}
+  .od-stage{height:max(var(--H),calc(var(--panel) + 116px))}   /* 글이 길면 제목이 위의 로고에 닿지 않을 만큼 무대만 길어지고, 책은 그대로다 */
   .od-room,.od-open{--w:1585;--h:992;-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%);mask-image:linear-gradient(90deg,#0000,#000 12%)}
   .od[data-view=open] .od-scene{transform:translateX(var(--shift))}
   .od-shut,.od-cover{--l:711;--t:114;--w:528;--h:702}
@@ -178,7 +186,7 @@
   .od-plans label>span{grid-template-columns:1fr auto;align-items:center;height:auto;padding:14px 0;border-radius:0;border-top:1px solid rgba(255,255,255,.16);text-align:left}
   .od .od-plans i{font-size:18px;font-weight:400}
   .od .od-plans b{font-size:19px;font-weight:500}
-  .od .od-plans small{display:block;grid-column:1/3;font-size:15px;line-height:1.45;max-height:0;opacity:0;overflow:hidden;transition:max-height .3s,opacity .3s,margin .3s}
+  .od .od-plans small{display:block;grid-column:1/3;font-size:15px;line-height:1.45;max-height:0;opacity:0;overflow:hidden;min-height:0;transition:max-height .3s,min-height .3s,opacity .3s,margin .3s}
   .od-side .od-plans input:checked+span{background:none;color:#fff}
   .od .od-plans input:checked+span :is(i,b){font-weight:800}
   .od .od-plans input:checked+span small{max-height:48px;opacity:1;margin-top:4px}
@@ -191,6 +199,14 @@
   .od .od-promise{font-size:15px;line-height:1.5;margin-top:14px!important}
   .od .od-fine{font-size:13px}
   .od-small{justify-content:flex-start}
+}
+/* 넓은 짜임 가운데 좁은 쪽(눕힌 작은 휴대폰): 구성마다 풀이가 한 줄이거나 두 줄이라 늘 두 줄을 둔다 */
+@media (min-width:640px) and (max-width:767px) and (min-aspect-ratio:1/1){.od .od-plans input:checked+span small{min-height:2.9em}}
+/* 넓지만 낮은 화면(작은 노트북): 제목과 구성 사이를 좁혀 위의 로고에 닿지 않게 한다 */
+@media (min-width:640px) and (min-aspect-ratio:1/1) and (max-height:700px){
+  .od .od-side h2,.od[data-view=write] .od-side h2{font-size:clamp(28px,min(3.1vw,5.6vh),54px)}
+  .od-plans{margin-top:clamp(12px,3.2vh,34px)!important}
+  .od-plans label>span{padding:10px 0}
 }
 /* 넓지만 두 쪽을 다 펼 자리가 없는 화면(눕힌 태블릿, 눕힌 휴대폰): 왼쪽 쪽은 어둠에 두고 오른쪽 한 쪽에 모두 적는다 */
 @media (min-width:640px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:31/20),(min-width:640px) and (min-aspect-ratio:1/1) and (max-height:560px){

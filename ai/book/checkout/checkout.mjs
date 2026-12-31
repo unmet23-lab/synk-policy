@@ -95,9 +95,9 @@ import {
   keepOrder, missing, orderBody, orderLink, readLink, receiptOf, requestIdFor, savedOrders, stacked, tieRequest, timeText, tokenOf, viewOf, waits, webbookLink, won, writable,
 } from './core.mjs?v=5a9eb1bdd5';
 import { dropConfirm, heldConfirm, heldForm, keepConfirm, keepForm, openPayment, readReturn } from './pay.mjs?v=5a9eb1bdd5';
-import { W, fill } from './words.mjs?v=5a9eb1bdd5';
+import { W, fill } from './words.mjs?v=6bdf11714d';
 
-const V = '?v=5a9eb1bdd5';   // 내보낼 때 files.mjs가 내용 지문으로 바꾼다
+const V = '?v=99639d0b7d';   // 내보낼 때 files.mjs가 내용 지문으로 바꾼다
 const WIDE = '(min-width:640px) and (min-aspect-ratio:1/1)';
 const asset = (name) => new URL(`assets/${name}${V}`, import.meta.url).href;
 const MAIL_SLOT = /\{문의\}/, TO_SLOT = /\{메일\}/, POLL = 15000, POLL_SLOW = 60000, SLOW_AFTER = 40, NO_ORDER = ['write', 'load', 'closed', 'lost', 'offline'];   // 주문 없이도 서는 장면
@@ -135,6 +135,14 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   /** 손님이 고른 구성. 상품표에 맞춰 대신 골라 두었던 것은 잊는다(fit). */
   const pick = (id) => { s.plan = id; s.meant = ''; };
   const priceOf = (id) => (s.catalog?.plans.find((p) => p.productId === id) || PLANS.find((p) => p.productId === id)).price;
+  /** 답이나 화면 공유를 받기 전에 그만두면 책을 연 뒤라도 돌려드리는 돈을 적은 글. 그런 구성이 아니면 글이 없다. */
+  const left = (text, rest) => (text && rest > 0 ? fill(text, { 금액: won(rest) }) : null);
+  /** 주문서에서는 지금 상품표의 값에서 책만 사는 값을 뺀다. 이미 산 주문의 금액은 서버가 주문한 날의 값으로 셈해 준다(helpRefund). */
+  const leftOf = (id) => left(W.write.left[id], priceOf(id) - priceOf(PLANS[0].productId)), leftNow = () => leftOf(s.plan);
+  /** 구성마다 길이가 다른 글을 한자리에 겹쳐 둔다. 보이는 것은 now 하나이고 자리는 늘 가장 긴 글만큼이라, 구성을 바꿔도 누르던 단추가 움직이지 않는다. */
+  const layers = (texts, now) => texts.filter(Boolean).map((text) => h('span', { class: text === now ? 'on' : null, text }));
+  /** 열린 책의 환불 안내 하나. 읽거나 받기 전이면 전액 돌려받는 날까지 함께 말하고, 그 뒤에는 질문이나 화면 공유를 함께 산 분께만 남는다. */
+  const refundLine = (o) => (o.refundBy ? fill(left(W.open.both[o.productId], o.helpRefund) || W.open.refund, { 기한: monthDay(o.refundBy) }) : left(W.open.left[o.productId], o.helpRefund));
   /** 지금 주문을 받을 수 있나. 상품표를 아직 못 받았으면 판매 쪽에 선 글(body의 data-shop)을 따르고, 그런 표시가 없으면 되는 것으로 본다. 주문을 넣기 직전에 다시 확인한다. */
   const able = () => (s.catalog ? s.catalog.plans.length > 0 && (s.catalog.bank || s.catalog.live) : doc.body.dataset.shop !== 'market');
   const onSale = () => PLANS.filter((p) => !s.catalog?.plans.length || s.catalog.plans.some((x) => x.productId === p.productId)), bothWays = () => Boolean(s.catalog?.live && s.catalog?.bank);
@@ -187,15 +195,28 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     if (win.ResizeObserver) new win.ResizeObserver(size).observe(el.side);
     win.addEventListener('resize', size);
   }
+  /** 휴대폰에서 글이 다 보이기에 모자란 높이. 열린 책은 쪽의 마지막 줄이 아래 칸에 가린 만큼, 입금 안내는 계좌와 기한이 띠지를 넘은 만큼(띠지는 높이의 일부만 따라 커진다)이다. */
+  function short(room) {
+    const leaf = el.pages.querySelector('.od-right'), last = leaf?.lastElementChild, slip = el.face.querySelector('.od-pay');
+    if (last) return leaf.offsetTop + last.offsetTop + last.offsetHeight - room;
+    if (!slip) return 0;
+    const [won, account, lines] = slip.children;
+    return Math.max((lines.offsetTop + lines.offsetHeight - won.offsetTop + 10 - slip.offsetHeight) * 2.5, (account.scrollWidth - account.clientWidth) * 1.3);
+  }
   /* 휴대폰 글자판이 올라와도 책이 줄지 않게, 적는 동안에는 높이를 다시 재지 않는다 */
   let lastWidth = 0;
   function size() {
     if (!dialog?.open) return;
-    const least = wide.matches ? 520 : s.view === 'closed' ? Math.max(480, el.side.offsetHeight + 262) : 480;   // 이보다 낮은 화면에서는 밀어서 본다. 크몽 안내는 띠지의 이름과 값이 아래 칸에 가리지 않을 만큼 둔다
-    const typing = touch.matches && doc.activeElement?.tagName === 'INPUT' && dialog.contains(doc.activeElement);
-    if (!typing || win.innerWidth !== lastWidth) dialog.style.setProperty('--H', `${Math.max(win.innerHeight, least)}px`);
+    const panel = el.side.offsetHeight, typing = touch.matches && doc.activeElement?.matches?.('input:not([type=radio])') && dialog.contains(doc.activeElement);
+    // 이보다 낮은 화면에서는 밀어서 본다. 휴대폰은 아래 칸이 띠지의 칸을 덮지 않을 만큼 둔다. 넓은 화면에서는 책이 이 높이를 따라 커지며 글 칸을 좁히므로, 글이 긴 만큼은 무대만 길어진다(checkout.css의 .od-stage)
+    const least = wide.matches ? 520 : Math.max(480, panel + 258), high = (px) => dialog.style.setProperty('--H', `${px}px`);
+    dialog.style.setProperty('--panel', `${panel}px`);
+    if (!typing || win.innerWidth !== lastWidth) {
+      let now = Math.max(win.innerHeight, least); high(now);
+      // 높이를 늘리면 종이도 함께 커져 몇 번 다시 잰다
+      for (let i = 0; !wide.matches && i < 6; i++) { const lack = Math.ceil(short(now - panel)); if (lack <= 0) break; now += lack; high(now); }
+    }
     lastWidth = win.innerWidth;
-    dialog.style.setProperty('--panel', `${el.side.offsetHeight}px`);
     if (s.view === 'write') el.whole?.();
   }
   const raise = (top) => { if (top && dialog.showModal) dialog.showModal(); else dialog.show(); };
@@ -256,7 +277,7 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   };
 
   /* ---------- 옆 칸(휴대폰은 아래 칸) ---------- */
-  const head = ([a, b], values = {}) => h('h2', { tabindex: '-1' }, fill(a, values), h('b', { text: fill(b, values) }));
+  const head = ([a, b], values = {}) => h('h2', { tabindex: '-1' }, fill(a, values), ' ', h('b', { text: fill(b, values) }));
   const go = (text, onclick, props = {}) => h('button', { class: 'od-go on', type: 'button', text, onclick, ...props });
   const small = (...items) => h('div', { class: 'od-small' }, items, number()), smallNo = (...items) => h('div', { class: 'od-small' }, items, number(false));   // 문의 주소가 곁에 이미 있으면 번호만
   const quiet = (text, onclick, props = {}) => h('button', { type: 'button', text, onclick, ...props });
@@ -292,12 +313,12 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
       const other = earlier(), pay = (method, text) => radio('od-how', method, s.method === method, () => { s.method = method; s.chose = true; hold(); shown(); }, text);
       const plans = h('div', { class: 'od-plans', role: 'radiogroup', 'aria-label': W.plansLabel, 'data-qa': 'plans' }, onSale().map((p) => radio('od-plan', p.productId, p.productId === s.plan, () => { pick(p.productId); address(`#buy=${s.plan}`); hold(); shown(); hop(0.4); },
         h('i', { text: W.plans[p.productId][0] }), h('b', { text: won(priceOf(p.productId)) }), h('small', { text: W.plans[p.productId][1] }))));
-      el.what = h('p', { class: 'od-what', 'aria-hidden': 'true' });
+      el.what = h('p', { class: 'od-each od-what', 'aria-hidden': 'true' });
       el.go = h('button', { class: 'od-go', type: 'button', onclick: order, 'data-qa': 'order-go' });
       return [head(W.write.head), plans, el.what,
         bothWays() ? h('div', { class: 'od-how', role: 'radiogroup', 'aria-label': W.write.methods }, pay('card', W.write.card), pay('bank_transfer', W.write.bank)) : null,
         el.note, el.go, el.promise = h('p', { class: 'od-promise' }), h('p', { class: 'od-fine' }, agreeLine()),
-        other ? small(h('span', { text: other.view === 'open' ? W.write.owned : W.write.waiting }), quiet(W.write.resume, () => resume(other.orderId, other.token), { 'data-qa': 'resume' })) : null];
+        other ? small(h('span', { text: other.view === 'open' ? W.write.owned : W.write.waiting }), quiet(W.write.resume, () => resume(other.orderId, other.token), { 'data-qa': 'resume' })) : null, el.keep = h('p', { class: 'od-each od-promise od-keep', 'aria-hidden': 'true' })];
     },
     pay() {
       const copy = go(W.pay.copy, () => copyAccount(copy), { 'data-qa': 'copy' }), sent = h('button', { class: 'od-go', type: 'button', text: W.pay.sent, onclick: () => tell(sent), 'data-qa': 'sent' });
@@ -323,8 +344,8 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     },
     open() {
       const name = units(s.name) > 8 ? '' : s.name, href = bookLink(s.order), web = webbookLink(s.order), values = { 이름: name };   // 긴 이름은 펼친 쪽에만 크게 적는다
-      const read = href ? h('a', { class: 'od-go on', href, text: W.open.read, 'data-qa': 'read' }) : null, weekly = web ? h('a', { class: `od-go${read ? '' : ' on'}`, href: web, text: W.open.weekly, 'data-qa': 'webbook' }) : null;
-      return [head(name ? W.open.head : W.open.headPlain, values), h('p', { class: 'od-lead', text: W.open.lead }), el.note, read && weekly ? h('div', { class: 'od-two' }, read, weekly) : read || weekly, h('p', { class: 'od-promise' }, s.order.mailedTo ? h('span', {}, withTo(W.open.mailed, s.order.mailedTo)) : null, s.order.refundBy ? h('span', {}, withMail(fill(W.open.refund, { 기한: monthDay(s.order.refundBy) }))) : null), smallNo(again())];
+      const read = href ? h('a', { class: 'od-go on', href, text: W.open.read, 'data-qa': 'read' }) : null, weekly = web ? h('a', { class: `od-go${read ? '' : ' on'}`, href: web, text: W.open.weekly, 'data-qa': 'webbook' }) : null, back = refundLine(s.order);
+      return [head(name ? W.open.head : W.open.headPlain, values), h('p', { class: 'od-lead', text: W.open.lead }), el.note, read && weekly ? h('div', { class: 'od-two' }, read, weekly) : read || weekly, h('p', { class: 'od-promise' }, s.order.mailedTo ? h('span', {}, withTo(W.open.mailed, s.order.mailedTo)) : null, back ? h('span', {}, withMail(back)) : null), smallNo(again())];
     },
     /** 우리가 돈을 받을 길이 없는 동안에는 크몽의 같은 책으로 잇는다. 그사이 길이 열려 주문서로 넘어가는 중이면 단추가 밖으로 데려가지 않는다. */
     closed: () => [head(W.closed.head), h('p', { class: 'od-lead', text: W.closed.lead }), el.note,
@@ -340,7 +361,7 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     const row = (tag, props, label, value, use) => h(tag, { class: 'od-row', ...props }, h('span', {}, label, use ? h('small', { text: use }) : null), value ? h('i', { text: value }) : null);
     const file = (kind, label, use) => (files?.[kind] ? row('a', { href: downloadHref(client.base, kind, o.downloads?.[kind]), download: files[kind].fileName, rel: 'noopener', 'data-qa': kind, onclick: took }, label, fileSize(files[kind].size), use) : null);
     const code = o.accessCode ? row('button', { type: 'button', 'data-qa': 'code', onclick: async (e) => { const i = e.currentTarget.querySelector('i'); if (await copyText(o.accessCode)) { i.textContent = W.open.copied; say(W.open.copied); setTimeout(() => { i.textContent = o.accessCode; }, 1800); } } }, W.open.code, o.accessCode, W.open.codeUse) : null;
-    const help = row('a', { href: mailto(), 'data-qa': 'help' }, W.open.help[o.productId] || W.open.helpPlain, '', W.mail);   // 오른쪽 아래에는 몽글이 앉아 있어 주소를 왼쪽에 둔다
+    const help = row('a', { href: mailto(), 'data-qa': 'help' }, (!o.helpBack && W.open.help[o.productId]) || W.open.helpPlain, '', W.mail);   // 오른쪽 아래에는 몽글이 앉아 있어 주소를 왼쪽에 둔다
     const whose = name ? fill(W.open.name, { 이름: name }) : W.open.namePlain;
     const own = h('div', { class: 'od-own', style: `--fs:${ownSize(whose).toFixed(2)}` }, h('h3', { text: whose }), h('p', { text: fill(W.open.until, { 날짜: dateText(o.updatesUntil).replaceAll(' ', '\u00a0') }) }));
     el.pages.replaceChildren(h('div', { class: 'od-at od-left' }, own.cloneNode(true)), h('div', { class: 'od-at od-right' }, own,
@@ -352,10 +373,12 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   const lineView = (view) => !faces[view];
   function shown() {
     if (s.view !== 'write') return;
-    el.what.textContent = W.plans[s.plan][1];
+    const sale = onSale().map((p) => p.productId), mine = leftNow(), lefts = layers(sale.map(leftOf), mine);
+    el.what.replaceChildren(...layers(sale.map((id) => W.plans[id][1]), W.plans[s.plan][1]));
     const card = s.method === 'card';
     el.go.textContent = s.busy ? W.write.busy : fill(card ? W.write.goCard : W.write.go, { 금액: won(priceOf(s.plan)) });
-    el.promise.replaceChildren(...[card ? W.write.onceCard : W.write.once, W.write.id, W.write.refund].map((text) => h('span', { text })));
+    el.promise.replaceChildren(...[card ? W.write.onceCard : W.write.once, W.write.id, W.write.refund].map((text) => h('span', { text })), ...(mine ? [h('span', { class: 'od-each' }, lefts)] : []));
+    el.keep.replaceChildren(...(mine ? [] : lefts));   // 그 줄이 없는 구성에서는 맨 아래에 그만큼을 비워 둔다
     ready();
   }
   const ready = () => { const ok = s.view !== 'write' || !missing(s); dialog.toggleAttribute('data-ok', ok); if (s.view === 'write') el.go?.classList.toggle('on', ok); };
@@ -444,22 +467,22 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
     el.err.textContent = need === 'name' ? W.write.needName : W.write.needEmail; (need === 'name' ? el.name : el.mail).focus();
     move(el.band, [{ transform: 'none' }, { transform: 'translateX(-1.4%)' }, { transform: 'translateX(1%)' }, { transform: 'none' }], { duration: 260 });
   }
-  /** 적은 내용이 방금 받은 상품표와 어긋나면 멈춘다. 상품표를 못 받았으면 그대로 넣고 서버의 답을 따른다. */
-  function recheck({ productId, method }, price) {
+  /** 적은 내용이 방금 받은 상품표와 어긋나면 멈춘다. 책값만 바뀌어도 돌려받는 금액이 달라지므로 그 글까지 견준다. 상품표를 못 받았으면 그대로 넣고 서버의 답을 따른다. */
+  function recheck({ productId, method }, price, back) {
     const plan = s.catalog?.plans.find((p) => p.productId === productId); if (!s.catalog) return;
     if (!plan || !(method === 'card' ? s.catalog.live : s.catalog.bank)) throw new StoreError('changed');
-    if (plan.price !== price) throw new StoreError('repriced');
+    if (plan.price !== price || leftOf(productId) !== back) throw new StoreError('repriced');
   }
   async function order() {
     const need = missing(s);
     if (need) { complain(need); return; }
-    const price = priceOf(s.plan), fields = { productId: s.plan, method: s.method, name: cleanName(s.name), email: s.email.trim() }, from = s.from, here = turn;
+    const price = priceOf(s.plan), back = leftNow(), fields = { productId: s.plan, method: s.method, name: cleanName(s.name), email: s.email.trim() }, from = s.from, here = turn;
     el.go.textContent = W.write.busy;
     await act(el.go, async () => {
       // 주문서를 열어 둔 사이에 값이 바뀌었거나 주문을 닫았을 수 있어, 넣기 직전에 상품표를 다시 본다
       await Promise.race([loadCatalog(true), pause(4000)]); if (here !== turn) return null;
       if (!able()) { await to('closed'); return null; }
-      recheck(fields, price);
+      recheck(fields, price, back);
       const ask = requestIdFor(local, fields), made = await client.create(orderBody(fields, ask)), got = made.order, orderId = got?.orderId || '', token = made.receiptToken;
   void snsCapture1219.order(made.order);
       if (!ORDER_ID.test(orderId)) throw new StoreError('server');
@@ -561,10 +584,11 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   async function blank({ quick = false } = {}) {
     const here = (turn += 1); s.order = null; s.token = ''; recall(); fit(); address(`#buy=${s.plan}`);
     await to(able() ? 'write' : 'closed', { quick }); if (here !== turn) return;
-    aim(); loadCatalog(!able());
+    if (doc.activeElement?.tagName !== 'INPUT') aim();   // 띠지가 자리 잡는 사이에 먼저 누르신 칸이 있으면 그대로 둔다
+    loadCatalog(!able());
   }
   /** 주문에서 화면에 보이는 값. 내려받기 표는 물을 때마다 새로 나와서 뺀다. */
-  const seen = (o) => JSON.stringify([o.name, o.payment, o.files, o.refundBy, o.mailedTo, o.accessCode, o.readUrl, o.linkedToAccount, o.updatesUntil, o.receiptType]);
+  const seen = (o) => JSON.stringify([o.name, o.payment, o.files, o.refundBy, o.helpRefund, o.helpBack, o.mailedTo, o.accessCode, o.readUrl, o.linkedToAccount, o.updatesUntil, o.receiptType]);
   async function apply(order, { quick = false } = {}) {
     const here = turn, before = s.order ? seen(s.order) : '', view = viewOf(order); s.order = order; s.name = order.name || s.name;
     keepOrder(local, { orderId: order.orderId, token: s.token, productId: order.productId, view, name: s.name }); mark(order.orderId);
@@ -577,11 +601,11 @@ export function mountCheckout({ root = document, api = DEFAULT_API } = {}) {
   }
   function wait() {
     clearTimeout(timer);
-    if (!dialog?.open || !s.order || !(waits(s.view) || (s.took === s.order.orderId && s.order.refundBy))) return;
-    timer = setTimeout(look, s.polls++ < SLOW_AFTER ? POLL : POLL_SLOW);
+    if (!dialog?.open || !s.order || !(waits(s.view) || s.order.sending || s.order.refundBy || s.order.helpRefund)) return;
+    timer = setTimeout(look, s.polls++ < SLOW_AFTER ? (s.order.sending ? POLL / 3 : POLL) : POLL_SLOW);
   }
-  /** 파일을 받으면 환불 기준이 달라진다. 받기를 누른 뒤에는 그 안내가 걷힐 때까지 주문을 다시 본다. */
-  function took() { s.took = s.order.orderId; s.polls = 0; clearTimeout(timer); timer = setTimeout(look, 2000); }
+  /** 책이 열린 뒤에도 돌려받으실 돈이 남아 있으면 보고 계신 동안 주문을 다시 본다. 읽거나 받거나 그 값을 돌려받으시면 안내가 저절로 바뀐다. 받기를 누르면 곧바로 보기 시작하고, 받는 중(sending)이면 그만두실 수도 있어 더 자주 본다. */
+  function took() { s.polls = 0; clearTimeout(timer); timer = setTimeout(look, 2000); }
   async function look() {
     clearTimeout(timer);
     if (!dialog?.open || !s.order || doc.hidden || s.busy) { wait(); return; }
