@@ -61,8 +61,28 @@ export function langAttr(code) {
   return code === 'zh' ? 'zh-Hans' : code;
 }
 
-export function cardLinks(lang, boothCfg = null) {
-  return Object.fromEntries(CARDS.map((c) => [c.id, withBoothParams(withLang(c.href, lang), boothCfg)]));
+// An untouched lobby respects each workplace's saved hint. An explicit Korean
+// choice must override it for this visit, without changing storage or booth resets.
+export function cardLinks(lang, boothCfg = null, explicitKo = false) {
+  const pinKo = lang === 'ko' && explicitKo && !boothCfg?.enabled;
+  return Object.fromEntries(CARDS.map(({ id, href }) => {
+    const target = pinKo ? href + '?lang=ko' : withLang(href, lang);
+    return [id, withBoothParams(target, boothCfg)];
+  }));
+}
+
+export function choiceSearch(search, lang, explicitKo) {
+  if (lang !== 'ko' || !explicitKo) return lobbySearch(search, lang);
+  const params = new URLSearchParams(search);
+  params.set('lang', 'ko');
+  return '?' + params.toString();
+}
+
+export function syncLobbyLinks(doc, lang) {
+  const reserve = reserveHref(lang);
+  const partners = partnersHref(lang);
+  for (const a of doc.querySelectorAll('#btn-reserve, [data-reserve-link]')) a.setAttribute('href', reserve);
+  for (const a of doc.querySelectorAll('#link-partners, #link-class-partners, [data-partners-link]')) a.setAttribute('href', partners);
 }
 
 export function publicLobbyUrl(lang) {
@@ -155,8 +175,15 @@ function renderQrModal(doc, lang) {
 }
 
 async function boot() {
-  let lang = pickLang(new URLSearchParams(location.search).get('lang'));
+  const requested = new URLSearchParams(location.search).get('lang');
+  let lang = pickLang(requested);
   const boothCfg = parseBoothConfig(location.search);
+  let explicitKo = !boothCfg.enabled && requested?.trim().toLowerCase() === 'ko';
+  const currentLinks = () => cardLinks(lang, boothCfg, explicitKo);
+  function updateLanguageUrl() {
+    const query = choiceSearch(location.search, lang, explicitKo);
+    try { history.replaceState(history.state, '', location.pathname + query + location.hash); } catch {}
+  }
   const me = boothCfg.enabled ? null : globalThis.SynkMe?.start('vrhub');
   let earlyLang;
   if (me?.ready) {
@@ -169,9 +196,10 @@ async function boot() {
   }
   if (earlyLang) {
     lang = earlyLang;
+    explicitKo = lang === 'ko';
     me.pick('lang', lang);
-    try { history.replaceState(null, '', location.pathname + lobbySearch(location.search, lang) + location.hash); } catch {}
-  } else if (!new URLSearchParams(location.search).has('lang') && LANGS.includes(me?.lang())) lang = me?.lang();
+    updateLanguageUrl();
+  } else if (requested === null && LANGS.includes(me?.lang())) lang = me?.lang();
   const still = (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || me?.calm() === true;
   const cards = [...document.querySelectorAll('.hub-card')];
   const near = { hotel: ['travel-stay'], airport: ['travel-planning'], cafe: ['cooking', 'travel-food'], startup: ['ai-tools'] }; // 관심사와 가까운 일터
@@ -887,7 +915,7 @@ async function boot() {
 
   function renderPhrasebook() {
     const pb = PHRASEBOOK_COPY[lang];
-    const links = cardLinks(lang, boothCfg);
+    const links = currentLinks();
     const practiced = readPracticed(ALL_PHRASE_IDS);
     const setText = (id, text) => {
       const el = document.getElementById(id);
@@ -1042,7 +1070,7 @@ async function boot() {
   function renderExplorer() {
     const ex = EXPLORER_COPY[lang];
     const hub = COPY[lang];
-    const links = cardLinks(lang, boothCfg);
+    const links = currentLinks();
     const setText = (id, text) => {
       const el = document.getElementById(id);
       if (el) el.textContent = text;
@@ -1292,7 +1320,7 @@ async function boot() {
       if (status) status.textContent = done ? dc.stepDone : dc.stepTodo;
     }
     const shiftLink = document.getElementById('link-daily-shift');
-    if (shiftLink) shiftLink.setAttribute('href', cardLinks(lang, boothCfg)[summary.workplace] || '/path/vr/');
+    if (shiftLink) shiftLink.setAttribute('href', currentLinks()[summary.workplace] || '/path/vr/');
     for (const id of ['btn-save-daily', 'btn-share-daily']) {
       const btn = document.getElementById(id);
       if (btn && !btn.dataset.busy) btn.disabled = !summary.canSave;
@@ -1354,11 +1382,6 @@ async function boot() {
     setText('btn-class-present', cc.presentBtn);
     setText('btn-class-worksheet', cc.worksheetBtn);
     setText('link-class-partners', cc.partnersLink);
-    const href = partnersHref(lang);
-    for (const id of ['link-partners', 'link-class-partners']) {
-      const a = document.getElementById(id);
-      if (a) a.setAttribute('href', href);
-    }
     const closeBtn = document.getElementById('btn-close-class');
     if (closeBtn) closeBtn.setAttribute('aria-label', cc.closeBtn);
     document.querySelectorAll('#class-week-group [data-class-week]').forEach((btn) => {
@@ -1757,15 +1780,14 @@ async function boot() {
         if (typeof v === 'string') el.textContent = v;
       });
     });
-    const links = cardLinks(nextLang, boothCfg);
+    const links = cardLinks(nextLang, boothCfg, explicitKo);
     doc.querySelectorAll('[data-card-link]').forEach((a) => {
       const href = links[a.dataset.cardLink];
       if (href) a.setAttribute('href', href);
     });
     const grid = doc.getElementById('hub-grid');
     if (grid) grid.setAttribute('aria-label', t.gridLabel);
-    const reserve = doc.getElementById('btn-reserve');
-    if (reserve) reserve.setAttribute('href', reserveHref(nextLang));
+    syncLobbyLinks(doc, nextLang);
     const sw = doc.getElementById('lang-switch');
     if (sw) {
       sw.setAttribute('aria-label', t.langLabel);
@@ -1789,11 +1811,12 @@ async function boot() {
     btn.addEventListener('click', () => {
       const next = pickLang(btn.dataset.lang);
       me?.pick('lang', next);
-      if (next === lang) return;
+      const pinKo = !boothCfg.enabled && next === 'ko';
+      if (next === lang && pinKo === explicitKo) return;
+      explicitKo = pinKo;
       lang = next;
       applyLang(document, lang);
-      const url = `${location.pathname}${lobbySearch(location.search, lang)}${location.hash}`;
-      try { history.replaceState(null, '', url); } catch {}
+      updateLanguageUrl();
     });
   });
 
