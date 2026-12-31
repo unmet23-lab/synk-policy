@@ -37,7 +37,7 @@ export class Play{
     if(s.wrap<.04){const want=s.stage==='wrap'||s.lean>.3?[clamp(e[0],-.20,.16),clamp(e[2],.42,Math.max(.42,Math.min(.66,c.tail.front-.40)))]:NOOK;const d=Math.hypot(want[0]-this.seat[0],want[1]-this.seat[1]);if(d>.004){this.seat=this.seat.map((x,i)=>near(x,want[i],2.5,dt));c.tail.around(this.seat)}}
     const look=Math.atan2(e[0]+.13,e[2]-.07)
     c.pose({breath:s.breath,sigh:s.sigh,time:time||s.t,lift:s.lift,wrap:s.wrap,sway:s.sway,nod:[-.10*s.nod+.012*s.sigh,clamp(look-.25,-.25,.30)*s.nod,.05*s.nod],ears:s.ears,lid:s.lid,look:v.fromArray(e)})
-    c.press(presses);c.comb(this.renderer,strokes,dt);const puff=s.phase%1>.42?Math.sin((s.phase%1-.42)/.58*Math.PI):0;c.u.uGust.value.set(-.255,.15,.37,puff*.34)      // 날숨마다 콧김이 코앞의 꼬리털을 흔든다
+    c.press(presses);if(s.here)c.comb(this.renderer,strokes,dt);const puff=s.phase%1>.42?Math.sin((s.phase%1-.42)/.58*Math.PI):0;c.u.uGust.value.set(-.255,.15,.37,puff*.34)      // 날숨마다 콧김이 코앞의 꼬리털을 흔든다
     light(c.u,this.kind==='screen'?'screen':'real',s.dark,s.cover)
     c.group.visible=s.here>0||s.print>0;for(const m of [c.skin,c.tube])m.visible=s.here>0;c.u.uFur.value=c.u.uGrey.value?0:s.here;c.floor.material.uniforms.uHere.value=s.here?1:s.lap===false?0:s.print*.55
     c.sort(eye,pix)

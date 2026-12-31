@@ -29,11 +29,18 @@ export function scatter(d,meta,total,seed=7){
   return lists.map((list,c)=>{
     const n=Math.round(total*sums[c]/all),run=new Float64Array(list.length);let s=0;list.forEach((f,i)=>{s+=dense(f);run[i]=s})
     const o={count:n,root:new Float32Array(n*3),normal:new Int8Array(n*4),flow:new Int8Array(n*4),part:new Uint8Array(n*4),shade:new Uint8Array(n*4),uv:new Uint16Array(n*2)},lo=[9,9,9],hi=[-9,-9,-9],mean=[0,0,0]
+    // 모든 가닥에서 같은 세 꼭짓점과 무게, 보간 결과의 자리를 돌려 쓴다.
+    const p=[0,0,0],N=[0,0,0],L=[0,0,0]
+    let i0,i1,i2,u,v,w
+    const mixed=(A,k,j)=>A[i0*k+j]*w+A[i1*k+j]*u+A[i2*k+j]*v
     for(let q=0;q<n;q++){
       const r=g()*s;let a=0,b=run.length-1;while(a<b){const m=a+b>>1;if(run[m]<r)a=m+1;else b=m}
-      const f=list[a]*3,I=[d.index[f],d.index[f+1],d.index[f+2]];let u=g(),v=g();if(u+v>1){u=1-u;v=1-v}const w=[1-u-v,u,v],mixed=(A,k,j)=>A[I[0]*k+j]*w[0]+A[I[1]*k+j]*w[1]+A[I[2]*k+j]*w[2]
-      const p=[0,1,2].map(j=>mixed(d.position,3,j));for(let j=0;j<3;j++){o.root[q*3+j]=p[j];lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j])}
-      const N=[0,1,2].map(j=>mixed(d.normal,4,j)),L=[0,1,2].map(j=>mixed(d.flow,4,j)),ln=Math.hypot(...N)||1,ll=Math.hypot(...L)||1
+      const f=list[a]*3;i0=d.index[f];i1=d.index[f+1];i2=d.index[f+2];u=g();v=g();if(u+v>1){u=1-u;v=1-v}w=1-u-v
+      for(let j=0;j<3;j++){
+        p[j]=mixed(d.position,3,j);N[j]=mixed(d.normal,4,j);L[j]=mixed(d.flow,4,j)
+        o.root[q*3+j]=p[j];lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j])
+      }
+      const ln=Math.hypot(...N)||1,ll=Math.hypot(...L)||1
       for(let j=0;j<3;j++){o.normal[q*4+j]=s8(N[j]/ln);o.flow[q*4+j]=s8(L[j]/ll);mean[j]+=N[j]/ln/n}
       o.normal[q*4+3]=s8(g()*2-1);o.flow[q*4+3]=s8(g()*2-1)
       for(let j=0;j<4;j++)o.part[q*4+j]=mixed(d.part,4,j)

@@ -41,7 +41,8 @@ void main(){vec3 p=vP;vec3 n=normalize(vN);
   const L=P.left,R=P.right,B=P.back,C=P.ceiling,Z=4.2
   quad([L,0,B],[R,0,B],[R,0,Z],[L,0,Z],[0,1,0]);quad([L,C,B],[R,C,B],[R,C,Z],[L,C,Z],[0,-1,0]);quad([L,0,B],[R,0,B],[R,C,B],[L,C,B],[0,0,1]);quad([L,0,B],[L,0,Z],[L,C,Z],[L,C,B],[1,0,0]);quad([R,0,B],[R,0,Z],[R,C,Z],[R,C,B],[-1,0,0])
   quad([L,0,Z],[R,0,Z],[R,C,Z],[L,C,Z],[0,0,-1])
-  box.setAttribute('position',new T.Float32BufferAttribute(pos,3));box.setAttribute('normal',new T.Float32BufferAttribute(nor,3));const walls=new T.Mesh(box,mat(back));walls.renderOrder=-60;walls.frustumCulled=false;group.add(walls)
+  // 고양이와 손에 가린 거실의 빛 계산을 줄인다. 깊이가 같아도 마루가 털을 덮지 않도록 한다.
+  box.setAttribute('position',new T.Float32BufferAttribute(pos,3));box.setAttribute('normal',new T.Float32BufferAttribute(nor,3));const walls=new T.Mesh(box,mat(back));walls.material.depthFunc=T.LessDepth;walls.renderOrder=20;walls.frustumCulled=false;group.add(walls)
   // 가구: 깊이 그림을 그물로 세운다. 가장자리는 한 칸 넓게 세우고 화소에서 도려내 계단이 지지 않는다
   const S=4,nx=Math.floor(W/S),ny=Math.floor(H/S),vp=new Float32Array((nx+1)*(ny+1)*3),z=new Float32Array((nx+1)*(ny+1)),ix=[]
   const zAt=(x,y)=>{x=Math.min(W-1,x);y=Math.min(H-1,y);const i=(y*W+x)*4;return px[i+2]>127?(px[i]*256+px[i+1])/1000:0}
@@ -50,6 +51,6 @@ void main(){vec3 p=vP;vec3 n=normalize(vN);
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const k=j*(nx+1)+i,d=wide[k]||1;vp[k*3]=(i*S-VX)/F*d;vp[k*3+1]=eye-(j*S-VY)/F*d;vp[k*3+2]=-d}
   const ok=(...v)=>{let a=99,b=0;for(const i of v){if(!wide[i])return false;a=Math.min(a,wide[i]);b=Math.max(b,wide[i])}return b<a*1.24}
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;if(ok(a,c,b))ix.push(a,c,b);if(ok(b,c,d))ix.push(b,c,d)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(vp,3));g.setIndex(ix);g.computeVertexNormals();const things=new T.Mesh(g,mat(photo,true));things.renderOrder=-55;things.frustumCulled=false;group.add(things)
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(vp,3));g.setIndex(ix);g.computeVertexNormals();const things=new T.Mesh(g,mat(photo,true));things.renderOrder=21;things.frustumCulled=false;group.add(things)
   return {group,u,data,set(dark,cover){u.uDark.value=dark;u.uCover.value=cover}}
 }

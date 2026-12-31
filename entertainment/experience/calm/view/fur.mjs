@@ -33,7 +33,7 @@ void tail(float s,float a,out vec3 p,out vec3 n,out vec3 f){
 vec3 light(vec3 p,vec3 T,vec3 N,vec3 V,vec3 base,float ao,float t,float shine){
  vec3 c=vec3(0.);
  float up=N.y*.5+.5;c+=base*mix(uGround,uSky,up)*ao;
- for(int i=0;i<2;i++){vec3 L=uKeyDir,I=uKey;if(i==1){L=uLampAt-p;float d=dot(L,L);L/=sqrt(d);I=uLamp/(.12+d);}
+ for(int i=0;i<2;i++){vec3 L=uKeyDir,I=uKey;if(i==1){if(all(equal(uLamp,vec3(0.))))break;L=uLampAt-p;float d=dot(L,L);L/=sqrt(d);I=uLamp/(.12+d);}
   float tl=dot(T,L),wrap=clamp(dot(N,L)*.62+.38,0.,1.),sd=sqrt(max(0.,1.-tl*tl));vec3 H=normalize(L+V);float th=dot(T,H),s=sqrt(max(0.,1.-th*th));
   c+=I*wrap*mix(.35,1.,ao)*(base*(.30+.70*sd)+uSheen*shine*(pow(s,28.)*.045+pow(s,110.)*.075*t)*smoothstep(-.1,.4,dot(N,L)));
  }
@@ -51,10 +51,12 @@ float eyeAt(vec3 p,out vec3 d,out int side){
  float s=side==0?-1.:1.,az=degrees(atan(d.x,d.z)),el=degrees(asin(clamp(d.y,-1.,1.))),t=(az-s*14.)/50.,k=1.-t*t;if(k<0.)return -9.;
  return (el+29.-17.*t*t+7.*s*t)/(58.*sqrt(k)+2.);
 }`
+const dist2=(p,e)=>(p[0]-e[0])**2+(p[1]-e[1])**2+(p[2]-e[2])**2
 /** 같은 셈의 JS판. 가닥을 뿌릴 때 한 번 쓴다 */
 export function eyeAt(p,meta){
-  const D=meta.eye.at.map(e=>[p[0]-e[0],p[1]-e[1],p[2]-e[2]]),n=D.map(d=>d[0]**2+d[1]**2+d[2]**2),k=n[0]<n[1]?0:1,d=D[k],[X,Y,Z]=meta.head.axes,l=Math.sqrt(n[k])||1
+  const eyes=meta.eye.at,a=dist2(p,eyes[0]),b=dist2(p,eyes[1]),k=a<b?0:1,l=Math.sqrt(k?b:a)||1
   if(l>.11)return -9
+  const e=eyes[k],d=[p[0]-e[0],p[1]-e[1],p[2]-e[2]],[X,Y,Z]=meta.head.axes
   const x=(d[0]*X[0]+d[1]*X[1]+d[2]*X[2])/l,y=(d[0]*Y[0]+d[1]*Y[1]+d[2]*Y[2])/l,z=(d[0]*Z[0]+d[1]*Z[1]+d[2]*Z[2])/l;if(z<.05)return -9
   const s=k?1:-1,deg=180/Math.PI,t=(Math.atan2(x,z)*deg-s*14)/50,w=1-t*t;if(w<0)return -9
   return (Math.asin(Math.max(-1,Math.min(1,y)))*deg+29-17*t*t+7*s*t)/(58*Math.sqrt(w)+2)

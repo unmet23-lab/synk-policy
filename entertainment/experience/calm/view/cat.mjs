@@ -9,7 +9,7 @@ import {unpack} from './unpack.mjs'
 export const SIZE=2.4                 // 모형 한 단위가 몇 미터인가. 폭이 2.5미터쯤 된다
 const COMB=256,BAND=64,hex=h=>new T.Color(h),V=()=>new T.Vector3(),W=()=>new T.Vector4()
 export const quality={headset:{body:250000,tail:42000,near:.95,least:.055,wide:.00056},phone:{body:210000,tail:36000,near:1.3,least:.08,wide:.00060},screen:{body:780000,tail:120000,near:3.2,least:.25,wide:.00036}}
-let kept=null
+let kept=null,coat=null
 const fetchCat=()=>kept??=Promise.all([fetch(new URL('../assets/cat.bin',import.meta.url)).then(r=>{if(!r.ok)throw Error('cat');return r.arrayBuffer()}),fetch(new URL('../assets/cat.json',import.meta.url)).then(r=>r.json())]).then(([b,meta])=>({d:unpack(b),meta})).catch(e=>{kept=null;throw e})
 
 export const warm=()=>fetchCat()
@@ -74,6 +74,13 @@ ${isTail?`tail(aAlong.x,aAlong.y,p,n,f);r1=aAlong.z;r2=aAlong.w;rest=vec3(aAlong
  float e=aShade.w>0.?(aShade.w-.02)/.98*1.17-.12:-9.;body(p,n,f,aPart);if(e>-.095&&e<max(.095,uLid+.05))ln=0.;else if(e>0.)ln*=mix(.42,1.,smoothstep(uLid+.05,uLid+.60,e));`}
  vec3 eye=(uInv*vec4(cameraPosition,1.)).xyz,view=eye-p;float far=length(view);view/=far;
  float rank=(float(gl_InstanceID)+.5)/uCount,keep=clamp(pow(uNear/(far*${SIZE.toFixed(2)}),1.35),uLeast,uMost),grow=1.-smoothstep(keep*.86,keep,rank*.999);
+ // 길이 .0205 × 최대 무늬 배율 1.445 × (방향 1 + 휨 1.29) < .071. 뿌리 띄움과 양옆 폭까지 감싼다.
+ // 각 눈의 투영 행렬로 가닥 전체가 화면 밖일 때만 결, 빗질, 조명을 건너뛴다.
+ mat4 clip=projectionMatrix*modelViewMatrix;vec4 root=clip*vec4(p,1.);
+ mat4 plane=transpose(clip);
+ float bound=.0005+.071*ln*grow*uFur+max(uWide*1.31*pow(keep,-.88),uPix*far*.50);
+ vec2 margin=bound*(vec2(length(plane[0].xyz),length(plane[1].xyz))+length(plane[3].xyz));
+ if(grow<=0.||ln==0.||any(greaterThan(abs(root.xy),root.ww+margin))){vC=vec3(0.);gl_Position=vec4(2.,2.,2.,1.);return;}
  // 뭉친 결: 이웃한 가닥이 같은 쪽으로 조금씩 기운다
  vec3 lock=vec3(noise(rest*34.),noise(rest*34.+7.3),noise(rest*34.+19.1))-.5,fine=vec3(noise(rest*110.),noise(rest*110.+5.),noise(rest*110.+11.))-.5;
  vec4 comb=texture2D(uComb,at);
@@ -105,13 +112,15 @@ ${isTail?`tail(aAlong.x,aAlong.y,p,n,f);r1=aAlong.z;r2=aAlong.w;rest=vec3(aAlong
       return {mesh,...o,isTail}
     }
     this.bodyV=strand(false);this.tailV=strand(true)
-    this.tufts=[...scatter(d,meta,q.body).map(o=>make(o,false)),...scatterTail(q.tail).map(o=>make(o,true))]
+    // 한 기기에서 되풀이할 때 바뀌지 않는 뿌리와 살갗 좌표만 남긴다. 손자국과 GPU 자원은 매번 새로 만든다.
+    if(coat?.q!==q)coat={q,body:scatter(d,meta,q.body),tail:scatterTail(q.tail),skin:places(d,COMB)}
+    this.tufts=[...coat.body.map(o=>make(o,false)),...coat.tail.map(o=>make(o,true))]
     // 빗질 그림: 손이 지난 토막을 붓질하고, 천천히 되돌린다
-    const at=new T.DataTexture(places(d,COMB),COMB,COMB,T.RGBAFormat,T.FloatType);at.minFilter=at.magFilter=T.NearestFilter;at.needsUpdate=true;this.at=at
+    const at=new T.DataTexture(coat.skin,COMB,COMB,T.RGBAFormat,T.FloatType);at.minFilter=at.magFilter=T.NearestFilter;at.needsUpdate=true;this.at=at
     this.brush=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{...u,uWas:{value:null},uAt:{value:at},uFrom:{value:[W(),W(),W(),W()]},uTo:{value:[W(),W(),W(),W()]},uBack:{value:new T.Vector2(1,1)}},depthTest:false,depthWrite:false,
       vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:shared+`uniform sampler2D uWas,uAt;uniform vec4 uFrom[4],uTo[4];uniform vec2 uBack;varying vec2 v;
-void main(){vec4 c=texture2D(uWas,v);c.xyz*=uBack.x;c.w*=uBack.y;float line=${(BAND/(COMB+BAND)).toFixed(5)};vec3 p,n,f;bool t=v.y<line;
+void main(){vec4 c=texture2D(uWas,v);c.xyz*=uBack.x;c.w*=uBack.y;if(uFrom[0].w<=0.&&uFrom[1].w<=0.&&uFrom[2].w<=0.&&uFrom[3].w<=0.){gl_FragColor=c;return;}float line=${(BAND/(COMB+BAND)).toFixed(5)};vec3 p,n,f;bool t=v.y<line;
 if(t)tail(v.x,v.y/line*6.2831853,p,n,f);else{vec4 q=texture2D(uAt,vec2(v.x,(v.y-line)/(1.-line)));if(q.w<.5){gl_FragColor=vec4(0.);return;}p=q.xyz;}
 for(int i=0;i<4;i++){float r=uFrom[i].w;if(r<=0.)continue;vec3 a=uFrom[i].xyz,b=uTo[i].xyz-a;float l=length(b),k=l>1e-5?clamp(dot(p-a,b)/(l*l),0.,1.):0.,d=distance(p,a+b*k),w=smoothstep(r,r*.35,d);
  c.w=max(c.w,w*uTo[i].w);if(l>.0004){vec3 way=b/l;if(t)way=vec3(dot(way,f),dot(way,cross(f,n)),0.);c.xyz=mix(c.xyz,way,w*min(1.,l/(r*.45)));}}
@@ -143,10 +152,13 @@ float dark=1.-pow(s,1.25)*t;dark*=uHere*.88;gl_FragColor=vec4(vec3(0.),dark);}`}
   press(list){for(let i=0;i<3;i++){const h=list[i],a=this.u.uPress.value[i],n=this.u.uPressN.value[i];if(!h){n.w=0;continue}a.set(h.at[0],h.at[1],h.at[2],h.wide);n.set(h.normal[0],h.normal[1],h.normal[2],h.depth)}}
   /** 손이 지난 길. [{from,to,wide,weight}] */
   comb(renderer,list,dt){
+    // 첫 손길 전에는 빈 그림 한 장이면 된다. 손을 뗀 뒤에는 결이 계속 풀려야 한다.
+    if(list.length)this.brushed=true
+    else if(this.combReady&&!this.brushed)return
     const b=this.brush.material.uniforms;for(let i=0;i<4;i++){const s=list[i];if(!s){b.uFrom.value[i].w=0;continue}b.uFrom.value[i].set(...s.from,s.wide);b.uTo.value[i].set(...s.to,s.weight??1)}
     b.uBack.value.set(Math.exp(-dt/38),Math.exp(-dt/.5));b.uWas.value=this.target.texture
     const was=renderer.getRenderTarget(),xr=renderer.xr.enabled;renderer.xr.enabled=false;renderer.setRenderTarget(this.spare);renderer.render(this.stage,this.flat);renderer.setRenderTarget(was);renderer.xr.enabled=xr
-    ;[this.target,this.spare]=[this.spare,this.target];this.u.uComb.value=this.target.texture
+    ;[this.target,this.spare]=[this.spare,this.target];this.u.uComb.value=this.target.texture;this.combReady=true
   }
   /** 기기가 힘에 부치면 가닥을 덜 그리고 그만큼 굵게 한다. 그리는 수와 굵기가 같은 값을 봐야 성겨 보이지 않는다 */
   thin(k){this.near=this.q.near*k;this.u.uNear.value=this.near;this.u.uMost.value=clamp(k*2.2,.22,1);this.u.uLeast.value=Math.min(this.q.least*Math.max(.4,Math.sqrt(k)),this.u.uMost.value)}
