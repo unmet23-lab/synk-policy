@@ -7,13 +7,55 @@ import {makeCat,SIZE} from './cat.mjs'
 import {makeRoom} from './room.mjs'
 import {makeHand} from './hand.mjs'
 const HOME=[.30,0,-4.15]               // 사진 속 거실에서 고양이가 누운 자리
-export async function screen({renderer,sound,kind='screen',onEnd,opts={}}){
-  const cat=await makeCat(kind),lit={...Object.fromEntries(['uKeyDir','uKey','uSky','uGround','uLamp'].map(k=>[k,cat.u[k]])),uLampW:{value:new T.Vector3(-3.79,1.42,-1.05)}},[room,hand]=await Promise.all([makeRoom(),makeHand(lit)])
+// 화면 전용. 거실의 실제 화소 비율과 털 굵기를 맞추고 XR이나 빗질용 렌더 타깃은 건드리지 않는다.
+function display(gpu){
+  let active
+  // 가로와 세로를 한 번에 맞춘다. 같은 캔버스로 다시 시작하면 직전의 작은 버퍼가 남기도 한다.
+  function fit(w,h){
+    const gl=gpu.getContext?.()
+    if(!gl?.drawingBufferStorage||gl.drawingBufferFormat!==gl.RGBA8||w<=0||h<=0)return false
+    if(gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)gl.drawingBufferStorage(gl.RGBA8,w,h)
+    return gl.drawingBufferWidth===w&&gl.drawingBufferHeight===h
+  }
+  return {
+    setPixelRatio(r){active=r},
+    setSize(w,h){gpu.setDrawingBufferSize(w,h,active);fit(Math.floor(w*active),Math.floor(h*active));active=undefined},
+    getPixelRatio(){return active??gpu.getPixelRatio()},
+    render(scene,cam){gpu.render(scene,cam)},
+    adapt(r){
+      if(r===this.getPixelRatio())return
+      if(fit(Math.floor(innerWidth*r),Math.floor(innerHeight*r))){
+        const base=gpu.getPixelRatio()
+        gpu.setViewport(0,0,innerWidth*r/base,innerHeight*r/base);active=r
+      }else{gpu.setPixelRatio(r);active=undefined}
+    }
+  }
+}
+async function prepare(gpu,scene,cam,cat){
+  // 첫 손길의 손과 소매까지 미리 올리되 이야기와 털의 상태는 진행하지 않는다.
+  await Promise.all([gpu.compileAsync(scene,cam),gpu.compileAsync(cat.stage,cat.flat)])
+  const target=new T.WebGLRenderTarget(1,1),was=gpu.getRenderTarget()
+  try{
+    gpu.setRenderTarget(target)
+    for(const t of cat.tufts)t.mesh.geometry.instanceCount=0
+    gpu.render(scene,cam)
+  }finally{
+    for(const t of cat.tufts)t.mesh.geometry.instanceCount=t.count
+    gpu.setRenderTarget(was);target.dispose()
+  }
+}
+export async function screen({renderer:gpu,sound,kind='screen',onEnd,opts={}}){
+  const renderer=display(gpu),ready=makeCat(kind)
+  const [cat,room,hand]=await Promise.all([ready,makeRoom(),ready.then(c=>makeHand({
+    ...Object.fromEntries(['uKeyDir','uKey','uSky','uGround','uLamp'].map(k=>[k,c.u[k]])),uLampW:{value:new T.Vector3(-3.79,1.42,-1.05)}
+  }))])
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(48,1,.04,40);room.group.position.set(-HOME[0],0,-HOME[2]);scene.add(room.group,cat.group,hand.group)
-  const pilot=new Pilot(),play=new Play({cat,sound,renderer,kind:'screen'}),look=new T.Vector3(),dirn=new T.Vector3(),up=new T.Vector3(0,1,0),q=new T.Quaternion();if(opts.grey){cat.u.uGrey.value=1}
+  await prepare(gpu,scene,cam,cat).catch(e=>console.warn(e))
+  const pilot=new Pilot(),play=new Play({cat,sound,renderer:gpu,kind:'screen'}),look=new T.Vector3(),dirn=new T.Vector3(),up=new T.Vector3(0,1,0),q=new T.Quaternion();if(opts.grey){cat.u.uGrey.value=1}
   let bend=0,toward=[0,0,-1],goal=null,show=0,palm=[.45,.75,2.6],normal=[0,1,0],ahead=[-.3,-.1,-1],t=0,scale=1;const drag={on:false,x:0,y:0,at:null,hit:null},slow={sum:0,n:0}
-  let hair=1;const size=()=>{const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)*scale);renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:mix(48,54,clamp((1.9-w/h)));cam.updateProjectionMatrix()};size()
+  let hair=1;const size=()=>{const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)*scale);renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:mix(48,54,clamp((1.9-w/h)));cam.updateProjectionMatrix();pilot.tall=clamp((1.25-w/h)/.6)};size()
   const off=new AbortController(),on=(n,f)=>addEventListener(n,f,{signal:off.signal});on('resize',size)
+  gpu.domElement?.addEventListener('webglcontextrestored',size,{signal:off.signal})
   const ray=()=>dirn.set(drag.x/innerWidth*2-1,1-drag.y/innerHeight*2,.5).unproject(cam).sub(cam.position).normalize()
   on('pointerdown',e=>{drag.x=e.clientX;drag.y=e.clientY;drag.on=!!play.hit(cam.position,ray())});on('pointermove',e=>{drag.x=e.clientX;drag.y=e.clientY});on('pointerup',()=>drag.on=false);on('pointercancel',()=>drag.on=false)
   const api={play,pilot,cat,room,cam,scene,story:play.story,
@@ -35,12 +77,15 @@ export async function screen({renderer,sound,kind='screen',onEnd,opts={}}){
       const elbow=shoulder.map((v,i)=>mix(v,palm[i],.12)-(i===1?.22:0));const n2=show>.5?normal:[0,1,0];api.n=(api.n||n2).map((v,i)=>near(v,n2[i],7,dt));hand.set(palm,api.n,ahead,elbow,-.02+.16*(1-show),[.10,.02,.03,.06,.10]);hand.group.visible=show>.02
       const on=spot||aim&&lift<.25&&show>.8,j=hand.joints,tip=[j[14*7]*.5+j[9*7]*.5,j[14*7+1]*.5+j[9*7+1]*.5,j[14*7+2]*.5+j[9*7+2]*.5]
       const pix=cam.fov*Math.PI/180/(innerHeight*renderer.getPixelRatio());play.frame(dt,{eye:cam.position,hands:on?[{id:'r',palm:spot||palm,tip:spot?null:tip}]:[],pix,time:t})
-      room.set(s.dark,s.cover);cam.getWorldDirection(dirn);sound?.place?.({chest:[0,.45,-.1],nose:[-.55,.35,.95],head:cam.position.toArray(),forward:dirn.toArray(),up:[0,1,0]})
+      room.set(s.dark,s.cover,cam.position);cam.getWorldDirection(dirn);sound?.place?.({chest:[0,.45,-.1],nose:[-.55,.35,.95],head:cam.position.toArray(),forward:dirn.toArray(),up:[0,1,0]})
       renderer.render(scene,cam);if(s.stage==='over'&&!api.done){api.done=true;onEnd?.()}
     },
-    run(){let last=0,was=0,top=1,grew=0,cut=false;renderer.setAnimationLoop(now=>{const real=last?(now-last)/1000:1/60;last=now;api.frame(Math.min(real,.05));const alone=real>.2&&was<.1;was=real;if(alone)return;slow.sum+=real;       // 다른 탭에 다녀오거나 한 번 멈칫한 것은 느린 컴퓨터가 아니다
+    run(){let last=0,was=0,top=1,grew=0,cut=false;gpu.setAnimationLoop(now=>{
+      // 그린 직후에 크기를 바꾸면 그 장면이 지워진다.
+      renderer.adapt(Math.min(devicePixelRatio||1,2)*scale)
+      const real=last?(now-last)/1000:1/60;last=now;api.frame(Math.min(real,.05));const alone=real>.2&&was<.1;was=real;if(alone)return;slow.sum+=real;       // 다른 탭에 다녀오거나 한 번 멈칫한 것은 느린 컴퓨터가 아니다
       if(++slow.n===(hair===1&&!api.hz||cut?12:45)){const hz=slow.n/slow.sum;slow.sum=slow.n=0;api.hz=hz;// 느린 컴퓨터에서는 가닥부터 덜고, 그래도 모자라면 화면을 줄인다
-      const h=clamp(hz<45?hair*clamp(hz/58,.35,.9):hz>58.5&&hair<1?hair*1.04:hair,.10,1),k=hz<38&&cut?clamp(scale*clamp(Math.sqrt(hz/52),.6,.92),.55,1):hz>58.5&&hair===1?Math.min(top,scale*1.08):scale;if(k>scale)grew=scale;else if(k<scale&&grew){top=grew;grew=0}cut=h<hair||hair<=.11;if(h!==hair){hair=h;cat.thin(h)}if(k!==scale){scale=k;size()}}})},
-    size,stop(){off.abort();renderer.setAnimationLoop(null);cat.dispose();scene.traverse(o=>{for(const m of [o.material].flat()){if(!m)continue;for(const v of [...Object.values(m),...Object.values(m.uniforms||{}).map(u=>u?.value)])if(v?.isTexture)v.dispose();m.dispose()}o.geometry?.dispose()})}
+      const h=clamp(hz<45?hair*clamp(hz/58,.35,.9):hz>58.5&&hair<1?hair*1.04:hair,.10,1),k=hz<38&&cut?clamp(scale*clamp(Math.sqrt(hz/52),.6,.92),.55,1):hz>58.5&&hair===1?Math.min(top,scale*1.08):scale;if(k>scale)grew=scale;else if(k<scale&&grew){top=grew;grew=0}cut=h<hair||hair<=.11;if(h!==hair){hair=h;cat.thin(h)}scale=k}})},
+    size,stop(){off.abort();gpu.setAnimationLoop(null);cat.dispose();scene.traverse(o=>{for(const m of [o.material].flat()){if(!m)continue;for(const v of [...Object.values(m),...Object.values(m.uniforms||{}).map(u=>u?.value)])if(v?.isTexture)v.dispose();m.dispose()}o.geometry?.dispose()})}
   };return api
 }
