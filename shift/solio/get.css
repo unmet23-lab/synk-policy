@@ -2,7 +2,7 @@
    data-os: 보는 기기(win, mac, phone) / data-way: 받은 파일의 차례(win, mac) / data-at: get, open / data-door: 지금 공개된 앱의 첫 화면(old, new)
    data-chip: 크게 세울 맥 파일(arm, x64). 모두 get.mjs가 정하고, data-os와 data-got(마지막으로 받은 파일)은 html 안의 짧은 줄이 먼저 적는다 */
 .sg{--H:max(580px,min(84*var(--sv),800px));--f:max(25px,min(2.02vw,40px));--t:calc(60px + 45px*var(--tz,1) + 2.48*var(--f));--u:min(calc(100vw/1440),calc((var(--H) - var(--t) + 20px)/600));--k:min(calc(100vw/1440),calc((var(--H) - var(--t) - 14px)/440),1.24px);--line:rgba(10,10,10,.14);--ease:cubic-bezier(.3,0,.1,1);
-  position:relative;height:var(--H);background:#010101;color:#fff;overflow:hidden;isolation:isolate}
+  position:relative;height:var(--H);background:#010101;color:#fff;overflow:hidden;overflow:clip;isolation:isolate}
 .sg [hidden],.sg-ph,.sg .on-ph{display:none}
 .sg[data-way=win] .w-mac,.sg[data-way=mac] .w-win,.sg[data-br=e] .n-e,.sg:not([data-br=e]) .br-e,.sg:not([data-br=c]) .br-c,.sg:not([data-br=o]) .br-o,.sg[data-door=old] .d-new,.sg[data-door=new] .d-old{display:none}
 

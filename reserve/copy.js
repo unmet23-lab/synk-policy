@@ -100,16 +100,18 @@
 
   // 솔리오 전용 사전예약 쪽(/reserve/solio/ — 11-30 유호님 「솔리오도 사전예약 신청 받는 페이지」). 폼과 동작은 이 쪽과 같고,
   // 아래 글만 바꾼다. 관심은 솔리오 하나로 보낸다. 한국어 · 영어만 있다(몽골어 화면은 영어로 연다).
-  // 12-07 두 칸 판부터 바탕 글은 두 앱 이야기라서, 솔리오 쪽 첫 화면과 폼 제목 · 완료 글은 모두 여기에 둔다(솔리오 쪽 글은 11-30 판 그대로).
+  // 12-07 두 칸 판부터 바탕 글은 두 앱 이야기라서, 솔리오 쪽 첫 화면과 폼 제목 · 완료 글은 모두 여기에 둔다(솔리오 쪽 글은 11-30 판이고, 안내와 받는 길은 2027-01-01에 가게 사장님 말로 고쳤다).
   const SOLIO = {
     ko: {
       title: '솔리오 사전예약 — 2027년 2월 출시',
       tag: '2027년 2월 정식 출시',
       formTitle: '이메일로 사전예약',
       doneBody: '신청이 접수되면 솔리오 2027년 2월 출시 소식을 {email} 주소로 보내 드립니다.',
-      description: 'AI 1인 기업가를 위한 솔리오가 2027년 2월에 정식으로 문을 엽니다. 이메일을 남기시면 출시 때 가장 먼저 알려 드립니다.',
+      description: '가게 이야기를 적으면 견적, 손님 답장, 홍보 글을 준비해 두는 PC 앱입니다. 2027년 2월 정식 출시 때 이메일로 먼저 알려 드립니다. 지금도 무료로 받아 쓸 수 있습니다.',
       h1: '솔리오 사전예약',
-      lead: 'AI 1인 기업가에게 필요한 것을 솔리오 하나에 준비하고 있습니다. 2027년 2월에 정식으로 문을 엽니다. 이메일을 남기시면 출시 때 가장 먼저 알려 드립니다.',
+      lead: '가게 이야기를 적으면 견적, 손님 답장, 홍보 글을 준비해 두는 PC 앱입니다. 2027년 2월에 정식으로 엽니다. 이메일을 남기시면 먼저 알려 드립니다.',
+      // 지금 받는 길(2027-01-01). 정식 출시 전에도 미리보기판을 받아 쓸 수 있다. 소개의 받는 자리로 간다
+      now: '지금 무료로 미리보기판 받아 쓰기',
       privacy: '모으는 것은 이메일, 솔리오 사전예약이라는 표시, 이 쪽에 들어온 링크 표시와 화면 언어입니다(이메일을 고쳐 다시 보내면 앞서 적은 이메일도). 솔리오 출시 안내 메일을 보내는 데만 쓰고, 안내를 보낸 뒤 지웁니다. 그 전에 지워 달라고 하시면 바로 지웁니다. Google Forms로 접수·보관됩니다. 동의하지 않으면 사전예약하지 않으셔도 됩니다.',
       shareText: 'AI 1인 기업가를 위한 솔리오가 2027년 2월에 출시합니다. 사전예약은 여기서 할 수 있어요.',
       imgAlt: '노랑 바탕 위에 새틴처럼 검은 솔리오 구가 놓여 있다.',
@@ -118,9 +120,10 @@
       title: 'Pre-register for SOLIO — launching February 2027',
       tag: 'Launching February 2027',
       formTitle: 'Pre-register with your email',
-      description: 'SOLIO, the app for one-person AI companies, officially opens in February 2027. Leave your email and we’ll tell you first when it launches.',
+      description: 'SOLIO prepares quotes, customer replies, and posts on PC for your shop or business. Get the free preview now, and leave your email for the February 2027 launch.',
       h1: 'Pre-register for SOLIO',
-      lead: 'Everything a one-person AI company needs, coming together in SOLIO. It officially opens in February 2027. Leave your email and we’ll tell you first when it launches.',
+      lead: 'Write about your shop or business, and this PC app prepares quotes, customer replies, and posts for you to edit. The app is in Korean. The official launch is in February 2027. Leave your email to hear first.',
+      now: 'Download the free preview now',
       privacy: 'We collect your email, a note that this is a SOLIO pre-registration, which link brought you to this page and your screen language (and your earlier email if you correct it and send again). We use them only to send the SOLIO launch email, then delete them. Ask us before then and we’ll delete them right away. Responses are received and stored with Google Forms. If you don’t agree, you don’t have to pre-register.',
       shareText: 'SOLIO, the app for one-person AI companies, launches in February 2027. You can pre-register here.',
       // 바탕 영어 완료 글은 「when SYNK launches」라서 솔리오 이름으로 바꾼다(11-30 검수). 한국어 완료 글은 이름이 없어 그대로다.
