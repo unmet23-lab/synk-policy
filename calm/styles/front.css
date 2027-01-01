@@ -24,7 +24,9 @@ a.mark { padding-right: 10px; pointer-events: auto; }
 .calm:where(:not(.by-hand)) a.mark:focus-visible svg { stroke-width: 3; }
 .mark .lt, [data-tone="light"] .mark .dk { display: none; }
 [data-tone="light"] .mark .lt { display: block; }
-.front .past { --hair: color-mix(in srgb, currentColor 30%, transparent); position: absolute; right: 24px; top: calc(var(--safe-t) + 14px); pointer-events: auto; }
+.front .past { --hair: rgba(255, 255, 255, 0.3); position: absolute; right: 24px; top: calc(var(--safe-t) + 14px); pointer-events: auto; }
+@supports not (color: color-mix(in srgb, #000 50%, #fff)) { [data-tone="light"] .front .past { --hair: rgba(11, 12, 14, 0.3); } }
+@supports (color: color-mix(in srgb, #000 50%, #fff)) { .front .past { --hair: color-mix(in srgb, currentColor 30%, transparent); } }
 [data-thing="window"] .front .past.past { right: calc(var(--stile) + 12px); } /* 창틀에 걸치지 않게 유리 위에 놓는다 */
 .front h1 { position: absolute; left: 24px; right: 24px; top: calc(var(--safe-t) + 68px); font-size: min(9.4vw, 42px); line-height: 1.2; letter-spacing: -0.045em; white-space: nowrap; transition: opacity 0.5s, transform 0.8s var(--go); }
 .front h1 span { display: block; font-weight: 300; letter-spacing: -0.05em; }
