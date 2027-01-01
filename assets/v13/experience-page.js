@@ -37,7 +37,7 @@ const sit = (hug, dip = 0, turn = 0) => {
 
 /* ── 세계마다의 몸짓. s는 장면의 시각(초)이다 ── */
 // 영상은 저마다 표지로 쓴 순간에서 시작해 한 바퀴를 돈다. [가로, 세로]의 시작 시각과 한 바퀴의 길이
-const FROM = { seoul: [3.6, 3.6], calm: [5.2, 5.2], ocean: [3.9, 4], stage: [0, 0], climb: [3, 3], snow: [3.45, 3.8], closet: [6.9, 6.9] };
+const FROM = { seoul: [3.6, 3.6], calm: [5.2, 5.2], ocean: [4.2, 4.2], stage: [0, 0], climb: [3, 3], snow: [3.45, 3.8], closet: [6.9, 6.9] };
 export const LONG = { seoul: 9, calm: 9, ocean: 9, stage: 247 / 30, climb: 9, snow: 9, closet: 9 };
 const swell = (s, a, b, c, d) => ease((s - a) / (b - a)) * (1 - ease((s - c) / (d - c))); // a에서 b까지 차오르고 c에서 d까지 가라앉는다
 // 몽글이 친구의 왼손에서 뛰어 머리 위 정자에 들렀다가 오른팔로 건너가는 길. 팔 위의 자리는 어깨가 0, 팔꿈치가 1, 손이 2
@@ -60,8 +60,13 @@ const act = {
     const u = (s - 2.75) / 1.05, up = Math.max(0, 4 * u * (1 - u)), low = swell(s, 2.3, 2.6, 2.7, 2.85) + swell(s, 3.72, 3.85, 3.95, 4.3), k = .85 * Math.sin((s - 3.8) * 3.1) * swell(s, 3.9, 4.3, 6.1, 6.8), a = .34 + .12 * up, f = .42 + .14 * up;
     return ride(roll(front({ lean: k * .5, squat: .5 + .45 * low, la: a + .1 * k, ra: a - .1 * k, lf: f + .1 * k, rf: f - .1 * k, lt: .2, ls: .1 }), k * 15), 26 * up);
   },
-  // 고래가 다가와 눈을 맞추는 동안 두 팔을 벌린다
-  ocean: (s) => { const k = swell(s, 2.9, 3.8, 6.2, 7), b = .012 * Math.sin(s * TAU / 3); return front({ la: mix(.08, .53 + b, k), lf: mix(.09, .56 + b, k), squat: .04 }); },
+  // 머리 위로 손뼉을 쳐 불을 끄고(0.8초), 코앞에 드러난 새끼에게 한 손을 내밀었다가(2.1초), 어미가 벽을 열고 들어오면(5.15초) 두 팔을 벌린다. 심장이 뛸 때마다 두 팔이 조금 들린다
+  ocean: (s) => {
+    const q = (s + .6) % 9, up = swell(q, 0, 1.15, 1.6, 2.7), hit = swell(q, 1.18, 1.4, 1.4, 1.62); // q는 다시 켜진 불 아래에서 손을 들기 시작한 뒤로 흐른 시간
+    const meet = swell(s, 2.1, 2.9, 4.5, 5.2), wide = swell(s, 5.1, 6, 7.6, 8.4), b = .012 * Math.sin(s * TAU / 3) + .04 * (swell(s, 6.9, 7.08, 7.12, 7.45) + swell(s, 7.45, 7.62, 7.66, 8));
+    const a = mix(mix(.08, .53 + b, wide), .9 + .05 * hit, up), f = mix(mix(.09, .56 + b, wide), 1.02 + .234 * hit, up);
+    return front({ la: a, lf: f, ra: mix(a, .46, meet), rf: mix(f, .6, meet), lean: -.1 * meet, squat: .04 });
+  },
   // 박자마다 무릎을 번갈아 들고 두 팔을 머리께에서 엇갈린다
   stage: (s) => { const p = s / LONG.stage * 16 * Math.PI, l = Math.max(0, Math.sin(p)), r = Math.max(0, -Math.sin(p)); return front({ lean: .3 * Math.sin(p), squat: .12, la: .5 + .3 * r, lf: 1 - .2 * l, ra: .5 + .3 * l, rf: 1 - .2 * r, lt: .1 + .3 * l, ls: .03, rt: .1 + .3 * r, rs: .03, hop: .05 * Math.abs(Math.sin(p)) }); },
   // 친구가 팔을 벌려 산이 된다. 몸 뒤에 몽글의 자리와 크기를 붙여 보낸다
