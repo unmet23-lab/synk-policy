@@ -791,7 +791,13 @@ html[data-page="solio"] .rs-tag{color:var(--ink)}
   color: #ffffff;
 }
 
-#rs-name-card:focus,
+#rs-name-card:focus {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+  background-color: #000000;
+  color: #ffffff;
+}
+
 #rs-name-card:focus-visible {
   outline: 2px solid #000000;
   outline-offset: 2px;

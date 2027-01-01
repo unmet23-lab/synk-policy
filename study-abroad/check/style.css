@@ -228,8 +228,8 @@ details.policy-fold[open]>summary svg{transform:rotate(180deg)}
 .cta-2 svg{flex:none;width:15px;height:15px}
 /* 결과 카드 저장: 흰 바탕 1px 선 단추(각진 8px). 마우스를 올리면 노란 바탕과 검정 글자 */
 .cta-card{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:100%;min-height:48px;padding:8px 16px;border:1px solid #0b0b0b;border-radius:var(--r-md);background:#ffffff;color:#0b0b0b;font:700 14px/1.35 var(--kr);text-align:center;overflow-wrap:anywhere;transition:background-color .15s,color .15s}
-.cta-card:hover,.cta-card:focus-visible{background:#FED027;border-color:#0b0b0b;color:#0b0b0b}
-.cta-card:focus-visible{outline:2px solid #0b0b0b;outline-offset:2px}
+.cta-card:hover{background:#FED027;border-color:#0b0b0b;color:#0b0b0b}
+.cta-card:focus-visible{background:#FED027;border-color:#0b0b0b;color:#0b0b0b;outline:2px solid #0b0b0b;outline-offset:2px}
 .cta-card[aria-busy="true"]{cursor:progress;color:#595959}
 .cta-card:disabled,.cta-card:disabled:hover{border-color:#cccccc;background:#ffffff;color:#8c8c8c;cursor:not-allowed}
 .copy-note.card-note:empty{display:none}
