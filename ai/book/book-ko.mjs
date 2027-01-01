@@ -117,8 +117,6 @@ if (today) {
   const d = Object.fromEntries(new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(Date.now() + Number(today.dataset.days) * 864e5).map(x => [x.type, x.value]))
   today.textContent = today.dataset.today.replace('{날짜}', `${d.year}년\u00a0${d.month}월\u00a0${d.day}일`); today.hidden = false
 }
-// 때가 지나면 걷는 안내
-$$('[data-until]').forEach(n => { if (Date.now() >= Date.parse(n.dataset.until)) n.remove() })
 
 /* ---------- 주소로 바로 열기 ---------- */
 // #t0-1은 그 이야기를, #refund는 그 답을 펼친다(주문 화면의 「환불 기준」이 새 창으로 여는 주소). #buy 같은 자리는 글꼴이 들어와 높이가 바뀐 뒤 다시 맞춘다. 그사이 손댔으면 그대로 둔다

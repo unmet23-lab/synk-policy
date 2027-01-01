@@ -156,11 +156,12 @@
 .od input.od-manual{display:block;width:100%;min-height:44px;margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff;color:#0a0a0a;font-size:16px;user-select:text;-webkit-user-select:text}
 .od input.od-manual:focus-visible{outline-color:#fff}
 .od[data-manual] .od-stage{height:max(var(--H),calc(var(--panel) + 282px))}
-.od[data-view=open] .od-stage{height:max(var(--H),calc(var(--panel) + 354px))}
+.od[data-view=open]:where([data-manual]) .od-stage{height:max(var(--H),calc(var(--panel) + 354px))}   /* :where는 아래 넓은 화면의 높이가 그대로 이기게 한다 */
 .od-small{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 22px;margin-top:4px!important;font-size:15px}
 .od .od-small button{min-height:44px;font-weight:700}
 .od .od-small .od-fine{margin:0!important;min-height:36px;display:flex;flex-wrap:wrap;justify-content:inherit;align-items:center;gap:0 12px}
-@media (max-height:740px) and (max-aspect-ratio:1/1){.od:not([data-view=write]) .od-side h2{font-size:23px}.od:not([data-view=write]) .od-side h2 b{display:inline}.od .od-lead{font-size:15px;margin-block:5px 12px!important}.od-side{padding-top:26px}}
+@media (max-height:740px) and (max-aspect-ratio:1/1){.od:not([data-view=write]) .od-side h2{font-size:23px}.od:not([data-view=write]) .od-side h2 b{display:inline}.od .od-lead{font-size:15px;margin-block:5px 12px!important}.od-side{padding-top:26px}
+  :where(.od[data-view=open]:not([data-manual])) .od-side{padding-top:18px;background:linear-gradient(#0000,#050505 22px)}}   /* 열린 책의 글이 한 화면에 들어오게 아래 칸을 8px 낮춘다. :where는 아래 넓은 화면의 여백 0이 그대로 이기게 한다 */
 
 @media (min-width:640px) and (min-aspect-ratio:1/1){
   .od{--gut:clamp(20px,4.4vw,64px);--col:min(500px,46vw);--u:min(max(calc(100vw/1585),calc(var(--H)/992)),calc(var(--H)/800));
