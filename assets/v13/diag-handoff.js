@@ -99,7 +99,7 @@ const labelsOf = (p) => ({
 
 const shopLike = (role) => role === 'store' || role === 'brand';
 
-/** 진단 조건으로 /ai/ 의 대상 단추, 먼저 볼 과정, 3분 체험 주소를 고른다(같은 값이면 늘 같은 결과) */
+/** 진단 조건으로 /ai/ 의 대상 단추, 먼저 볼 과정, 가게의 하루 주소를 고른다(같은 값이면 늘 같은 결과) */
 function recommendAcademy(payload) {
   const p = sanitizePayload(payload);
   const { role, bottleneck } = p;
@@ -126,7 +126,7 @@ function recommendAcademy(payload) {
   return { tabId, courseId, courseTitle: COURSE_TITLES[courseId], oneTaskHref, labels: labelsOf(p) };
 }
 
-/** 진단 조건으로 /shift/solio/ 에서 먼저 열 예시 사업(만드는 일, 찾아가는 일, 회사), 첫 자동화 대상 3개, 3분 체험 주소를 고른다 */
+/** 진단 조건으로 /shift/solio/ 에서 먼저 열 예시 사업(만드는 일, 찾아가는 일, 회사), 첫 자동화 대상 3개, 가게의 하루 주소를 고른다 */
 const SHIFT_SHOPS = { store: 'biz-cafe', brand: 'biz-cafe', solo: 'biz-house', org: 'biz-paddy' };
 function recommendSolio(payload) {
   const p = sanitizePayload(payload);
@@ -340,7 +340,7 @@ function applyAcademy(payload) {
   }
   const ask = el('button', { type: 'button', class: 'btn' }, '이 과정으로 출강 문의하기');
   ask.addEventListener('click', () => { const h = ai(); if (h && typeof h.askCourse === 'function') h.askCourse(rec.courseTitle); });
-  const try3 = el('a', { class: 'btn ghost', href: rec.oneTaskHref }, '관련 업무 3분 체험하기');
+  const try3 = el('a', { class: 'btn ghost', href: rec.oneTaskHref }, '가게의 하루 써 보기');
   frame('60초 진단 이어받기', condOf(rec.labels) + '에 맞춰 「' + rec.courseTitle + '」 과정을 먼저 열어 두었습니다.', [ask, try3], false);
 }
 
