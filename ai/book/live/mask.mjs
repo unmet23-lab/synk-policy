@@ -57,6 +57,9 @@ function alone(s) {
 const fits = s => (s.length < 3 ? solo(s) : alone(s))
 
 /* ---------- 번호 ---------- */
+// 한 글자를 한 글자로만 바꿔, 찾은 자리로 원문을 그대로 꺼낼 수 있게 한다.
+const fold = s => s.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+  .replace(/[‐-―−﹘﹣]/g, '-').replace(/[\u3000\u00a0]/g, ' ')
 const luhn = d => [...d].reverse().reduce((n, c, i) => { let v = +c; if (i % 2 && (v *= 2) > 9) v -= 9; return n + v }, 0) % 10 === 0
 const digits = s => s.replace(/\D/g, ''), day = s => { const m = +s.slice(2, 4), d = +s.slice(4, 6); return m > 0 && m < 13 && d > 0 && d < 32 }
 // 「주문번호 2026-1231-0001」처럼 다른 번호라고 적혀 있거나 날짜로 시작하면 계좌가 아니다
@@ -70,8 +73,53 @@ const 은행줄 = /은행|뱅크|농협|신협|수협|금고|우체국|계좌/, 
 const NUM = '^|[^\\d-]', END = '(?![\\d-])'
 const 단위 = '(?:개|명|분|박스|상자|송이|세트|다발|병|잔|권|장|팀|곳|년|차|회|시|월|일|원|만|천|대|인|주|달|킬로|그램|kg|km|퍼센트|%|층|동|호)'
 // 숫자 사이에는 빈칸과 줄표가 섞여 온다: 「010 - 1234 - 5678」, 「010  1234  5678」
-const 칸 = '[ \\u00a0]{0,2}', 줄 = '\\-\\u2010-\\u2015\\u2212', 사이 = `${칸}[${줄}]?${칸}`, 줄표 = `${칸}[${줄}]${칸}`, 점사이 = `${칸}[.\\/()${줄}]{0,2}${칸}`
+const 칸 = '[ \\u00a0]{0,2}', 줄 = '\\-\\u2010-\\u2015\\u2212', 줄표 = `${칸}[${줄}]${칸}`, 점사이 = /(?:[ \t]{0,3}[.·/~()-]{0,2}[ \t]{0,3}|[ \t]{0,3}-?\r?\n[ \t]{0,3}(?!(?:19|20)\d{2}\s*[-./년]))/.source
+const 줄안점사이 = '(?:[ \\t]{0,3}[.·/~()-]{0,2}[ \\t]{0,3})'
+const 면허사이 = /(?:[ \t]*-[ \t]*\r?\n[ \t]*|[ \t._-]*)/.source
+const 카드사이 = /(?:[ \t]*[-._][ \t]*|[ \t]+|[ \t]*-?\r?\n[ \t]*)?/.source
 const 띄운번호 = `(?:\\d{2,7}(?:(?:${줄표}|[ \\u00a0]{1,2})\\d{1,7}){1,4}|\\d{10,16})`
+const 공개번호 = /(?:(?:주문|운송장|송장|택배|(?:우체국|국제|국내|특급|빠른)[ \t]*등기|소포|모델|상품|품목|품번|시리얼|바코드)(?:[ \t]*(?:번호|넘버|코드|명|no\.?|id))?|(?:일련|예약|접수|공고|문서|등기)[ \t]*(?:번호|넘버|코드|우편|소포|no\.?|id)|(?:^|[^a-z])(?:order|tracking|model|serial)(?:[ \t_-]*(?:no\.?|num(?:ber)?|id|code))?)(?:은|는|이|가|을|를|도|만|으로|로)?[\s:=#_("'"「『\[-]*$/i
+const PASSPORT_NO = /(?:(?:^|[^참])여권|(?:^|[^a-z])passport)[\s_-]*(?:번호|no\.?|num(?:ber)?)(?:은|는|이|가)?[\s:=#_*('"\x60\[“‘「『-]*$/i
+const PASSPORT_FILE = /(?:(?:^|[^참])여권|(?:^|[^a-z])passport)(?:[\s_-]*(?:사본|스캔|사진|파일|copy|scan|접수|문서)(?:[\s_-]*(?:번호|no\.?|num(?:ber)?|사본|스캔|사진|파일|copy|scan|접수|문서))?(?:은|는|이|가)?[\s:=#_/('"\[“‘「『-]*|[_/-]+)(?:(?:\([^()\n]{1,20}\)|[가-힣a-z0-9]{1,20})(?:[ _/.-]+|\([^()\n]{1,20}\)[ _/.-]*)){0,8}$/i
+const PHONE_UNIT = /^[ \t]*(?:(?:천|만|백만|천만|억)?[ \t]*원|달러|투그릭|төг|[₩$€£¥₮%]|(?:USD|MNT|KRW|EUR|kg|ml|cm|mm|px)\b|(?:시간|개월|인분|세트|박스|건|명|개|대|곳|장|회|병|권|부|일|년|층|평|분|세|호|부터|까지)(?=$|[^가-힣]|[은는이가을를의에도씩]|부터|까지|이상|이하|입니다))/i
+const AMOUNT_LABEL = /(?:견적(?:가|서)?|예산|한도|지원금|보조금|보증금|자본금|출자|매출|단가|가격|금액|비용|수량|인원|개당|장당|[₩$€£¥₮]|USD|MNT)(?:[ \t]*(?:문의|대표))?(?:은|는|이|가|을|를)?[\s:=]*$/i
+const LIST_GAP = /^(?:[ \t]{1,4}|[ \t]*\r?\n[ \t]*|[ \t]*[)\]"'”’」』]?[ \t]*(?:[,/|&]|및|와|과|또는)[ \t]*(?:\r?\n[ \t]*)?[(\["'“‘「『]?[ \t]*)$/
+function isQuantity(value, before, after) {
+  if (PHONE_UNIT.test(after)) return true
+  const range = /^(\d{2}00)[ \t-]+(\d{2}00)$/.exec(value)
+  return !!(range && range[1] < range[2] && (AMOUNT_LABEL.test(before) || /^[ \t]+\d{3,}/.test(after))
+    || /^[1-9]0{7}$/.test(value) && (AMOUNT_LABEL.test(before) || /^[ \t]*(?:출자|매출|예산|자본금)/.test(after)))
+}
+function passport(s, head, line, after, inherited) {
+  if (/^[_-](?:여권|passport)(?:[ _-]*(?:사본|스캔|사진|copy|scan))?\.(?:pdf|jpe?g|png|heic|webp)\b/i.test(after)) return true
+  if (공개번호.test(head)) return false
+  if (PASSPORT_NO.test(head)) return true
+  if (/^\s*(?:편|호기|탑승|출발|도착|항공|비행기|flight)/i.test(after) || /^[a-z]{2} \d{3,4} (?:19|20)\d\d$/i.test(s)) return false
+  return inherited || PASSPORT_FILE.test(head) || /(?:(?:^|[^참])여권|(?:^|[^a-z])passport)(?:은|는|이|가)?[\s:=#_('"“‘「『/-]*$/i.test(head)
+    || /^[msrgd](?:\d{8}|\d{3}[a-z]\d{4})$/i.test(s) && !/[_/-]$/.test(head) && !/^[_/-]/.test(after)
+}
+const 면허지역 = `(?:${광역}|충청[남북]도|전라[남북]도|경상[남북]도|1[1-9]|2[0-8])`
+const 면허표 = /(?:(?:운전[\s_-]*)?면허(?:증)?(?:[\s_-]*(?:번호|접수|사본))?|(?:driver(?:s|['’]s)?|driving)[\s_-]*licen[cs]e(?:[\s_-]*(?:no\.?|num(?:ber)?))?)(?:은|는|이|가)?[\s:=#_('"\[“‘「『-]*$/i
+const card = (s, head) => {
+  if (공개번호.test(head) || /(?:매출|실적|추이|수량)\s*$/.test(head)) return false
+  const labeled = /(?:카드|card|아멕스)\s*(?:번호|no\.?)?[\s:=#_-]*$/i.test(head)
+  if (!labeled && /^0(?:1[016789]|2|[3-6]\d|[78]0|50\d)\D/.test(s)) return false
+  if (!labeled && s.includes('\n') && !/-\s*\r?\n/.test(s)) return false
+  if (labeled) return true
+  if (/^\d{4}-\d{4}\s+\d{4}-\d{4}$/.test(s) && 전화표.test(head.replace(/(?:\d{4}-\d{4}\s+)+$/, ''))) return false
+  const d = digits(s)
+  if (d.length === 14) return /^(?:30[0-5]|3[689])/.test(d) && luhn(d)
+  if (/^\d{4}\D+\d{6}\D+\d{5}$/.test(s)) return /^3[47]/.test(d) && luhn(d)
+  return /[-._]/.test(s) || (/^[3-69]/.test(d) || +d.slice(0, 4) >= 2221 && +d.slice(0, 4) <= 2720) && luhn(d)
+}
+const 전화표 = /(?:문의처?|대표(?:전화|번호)?|고객\s*센터|연락처?|전화|휴대폰|핸드폰|팩스|☎|☏|tel|phone|mobile|contact|call|утас(?:ны)?(?:\s+дугаар)?|дугаар)(?:\s*번호)?(?:은|는|이|가)?[\s.:=#_('"-]*$/i
+function localPhone(s, head, line, after, inherited) {
+  if (isQuantity(s, head, after)) return false
+  if (/^(?:19|20)\d\d-(?:19|20)\d\d$/.test(s)) return false
+  const call = /^(?:으?로)?[ \t]*(?:전화|연락|문자|통화|문의|call|утас|руу)/i.test(after)
+  if (공개번호.test(head) && !call) return false
+  return inherited || 전화표.test(head) || call || /^1[568]\d\d[-.]/.test(s)
+}
 // 띄어 쓴 마지막 숫자가 금액이나 수량, 날짜, 시각의 앞자리인가: 「110 123 456789 30,000원」, 「… 3 개」, 「… 12.31」. 「91 주세요」의 「주」는 단위가 아니다
 const 띄운끝 = /[ \u00a0]\D*\d+$/, 셈 = new RegExp(`^(?:,\\d{3}(?!\\d)|[./:]\\d|${칸}[~∼〜${줄}]${칸}\\d|${단위}|[ \\u00a0](?:시간|개월|주일|만\\s?원|천\\s?원|${단위})(?![가-힣])|[ \\u00a0]${단위}[을를은는이가도만씩에로](?![가-힣]))`)
 
@@ -134,12 +182,15 @@ const RULE = [
   ['비밀번호', '(?:비밀번호|비번|패스워드|암호|[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]|[Pp][Aa][Ss][Ss][Ww][Dd]|[Pp][Ww])\\s*(?:는|은|[:=])\\s*', '[^\\s,]{4,64}', ''],
   ['비밀번호', '(?:비밀번호|비번|패스워드|암호|현관(?:문)?(?:\\s?(?:출입\\s?)?번호)?)\\s*|(?:^|[^A-Za-z])(?:[Pp][Ww]|[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd])\\s+', '(?=[^\\s,]*\\d)[A-Za-z0-9!@#$%^&*_-]{3,20}', `(?!\\d|\\s?${단위})`],
   ['메일', '', '[A-Za-z0-9가-힣._%+-]+@[A-Za-z0-9가-힣-]+(?:\\.[A-Za-z0-9가-힣-]+)*\\.(?:[A-Za-z]{2,}|한국)', ''],
-  ['주민번호', NUM, `\\d{6}${사이}[1-8]\\d{6}`, END, day],
-  ['카드', NUM, `\\d{4}${사이}\\d{4}${사이}\\d{4}${사이}\\d{3,4}`, END, s => /\D/.test(s) || luhn(s)],
-  ['사업자번호', NUM, `\\d{3}${줄표}\\d{2}${줄표}\\d{5}`, END],
-  ['전화', NUM, `(?:\\+?82${점사이}(?:\\(0\\))?${칸}|\\(?0)(?:1[016789]|2|[3-6]\\d|70|50\\d?)${점사이}\\d{3,4}${점사이}\\d{4}`, END],
-  ['전화', '^|[^\\d+]', `\\+(?!82)\\d{1,3}${점사이}\\d{1,4}(?:${점사이}\\d{2,4}){1,4}`, END, s => digits(s).length > 7 && digits(s).length < 16],
-  ['전화', NUM, '1[568]\\d{2}-\\d{4}', END],
+  ['여권', '^|[^a-zA-Z0-9]', '[a-zA-Z]{1,2}[ -]?\\d{3}[ -]?(?:[a-zA-Z][ -]?\\d{4}|\\d?[ -]?\\d{4})', '(?![a-zA-Z0-9])', passport],
+  ['면허', '^|[^\\d]', `${면허지역}${면허사이}\\d{2}${면허사이}\\d{6}${면허사이}\\d{2}`, '(?!\\d)', (s, head) => !공개번호.test(head) && (면허표.test(head) || /^(?:[가-힣]+ +|(?:[가-힣]+|\d\d)\s*-\s*)\d\d\s*-\s*\d{6}\s*-\s*\d\d$/.test(s))],
+  ['주민번호', NUM, '\\d{6}[ \\t]{0,3}(?:[-./_·][ \\t]{0,3})?[1-8]\\d{6}', '(?![\\d-]|\\.\\d)', (s, head) => day(s) && (!/\d\.$/.test(head) || /^\d{6}\s*-/.test(s)) && (!공개번호.test(head) || /^\d{6}\s*-/.test(s))],
+  ['카드', NUM, `\\d{4}(?:${카드사이}\\d{6}${카드사이}\\d{4,5}|${카드사이}\\d{4}${카드사이}\\d{4}${카드사이}\\d{3,4})`, END, card],
+  ['사업자번호', NUM, `\\d{3}${줄표}\\d{2}${줄표}\\d{5}`, END, (s, head) => !공개번호.test(head)],
+  ['전화', NUM, `(?:(?:\\+|00)?82${점사이}(?:\\(0\\)|0)?${칸}|\\(?0)(?:(?:2|[3-6]\\d|70)${점사이}0)?(?:1[016789]|2|[3-6]\\d|70|80|50\\d?)${점사이}\\d{3,4}${점사이}\\d{4}`, END],
+  ['전화', '^|[^\\d+]', `\\+(?!82)\\d{1,3}${줄안점사이}\\d{1,4}(?:${줄안점사이}\\d{2,4}){1,4}`, END, s => digits(s).length > 7 && digits(s).length < 16],
+  ['전화', NUM, '(?:1[568]|[5-9]\\d)\\d{2}(?:[ \\t]*[-.][ \\t]*|[ \\t]?)\\d{4}', END, localPhone],
+  ['계좌', '(?:^|[^a-zA-Z])(?:[Kk][Bb]|[Nn][Hh]|[Ii][Bb][Kk])\\s*[:.-]?\\s*', 띄운번호, END, bank],
   ['계좌', NUM, `\\d{2,6}${줄표}\\d{2,6}${줄표}\\d{2,7}(?:${줄표}\\d{1,3})?`, END, bank],
   ['계좌', NUM, 띄운번호, END, (s, head, line) => 은행줄.test(line) && bank(s, head)],
   ['계좌', `${짧은은행}\\s?[:：]?\\s?`, 띄운번호, END, bank],
@@ -170,25 +221,50 @@ const 글자 = /[가-힣A-Za-z0-9]/, 한글 = /[가-힣]/
 const 두글자뒤 = `(?=${부름}|${끝말}|에게|한테|께|\\s*(?:$|[\\n,/()|:：·]|0\\d{1,2}[ .)-]?\\d{3}))`
 /** 가릴 자리를 찾는다: [{ kind, a, b, v, tag }]. more는 손으로 눌러 더한 말, keep은 손으로 푼 말이다. 푼 말에는 표시 대신 off가 붙는다 */
 function scan(text, more, keep) {
+  const folded = fold(text)
   const got = [], took = new Uint8Array(text.length)
   const free = (a, v) => { for (let i = a; i < a + v.length; i++) if (took[i]) return false; return true }
   // 「공유하라고 하셔서」의 「공유하」는 이름이 아니다
-  const put = (kind, a, v) => { if (!v.trim() || !free(a, v) || kind === '이름' && /하$/.test(v) && text.startsWith('라고', a + v.length) && !/이름은\s*$/.test(text.slice(0, a))) return; took.fill(1, a, a + v.length); got.push({ kind, a, b: a + v.length, v, off: keep.includes(v) }) }
+  const ends = new Map()
+  const put = (kind, a, v) => {
+    if (!v.trim() || !free(a, v) || kind === '이름' && /하$/.test(v) && text.startsWith('라고', a + v.length) && !/이름은\s*$/.test(text.slice(0, a))) return
+    const b = a + v.length
+    took.fill(1, a, b)
+    got.push({ kind, a, b, v, off: keep.includes(v) })
+    if (kind === '전화' || kind === '여권') ends.set(b, kind)
+  }
+  function follows(kind, a) {
+    if (kind !== '전화' && kind !== '여권') return false
+    for (let i = a - 1; i >= Math.max(0, a - 32); i--) {
+      if (ends.has(i)) return ends.get(i) === kind && LIST_GAP.test(folded.slice(i, a))
+    }
+    return false
+  }
   for (const { kind, re, ok } of made) {
-    for (const m of text.matchAll(re)) {
+    for (const m of folded.matchAll(re)) {
       let a = m.index + m[1].length, v = m[2]
       if (v[0] === '(' && !v.includes(')')) { a++; v = v.slice(1) }
+      if (/^(?:면허|카드|전화)$/.test(kind) && v.split('\n').length > 2) continue
+      if (kind === '전화' && /\d[ \t]*[./:-][ \t]*$/.test(folded.slice(Math.max(0, a - 16), a))) {
+        const area = /^(?:02|0[3-6]\d|070)[\s.·/~-]+(?=0(?:1[016789]|2|[3-6]\d|70|80|50\d)[\d\s.·/~-]|1[568]\d{2}[\s.·/~-])/.exec(v)
+        if (area) { a += area[0].length; v = v.slice(area[0].length) }
+      }
       if (kind === '비밀번호') v = v.replace(/(이에요|예요|입니다|이고|[.)]+)$/, '')
       if (kind === '주소') {
         // 안에 이미 가린 전화나 현관 번호가 있으면 그 앞까지만 주소로 본다
-        v = place(text.slice(a, a + 120).split('\n')[0]); let n = 0; while (n < v.length && !took[a + n]) n++
+        v = place(folded.slice(a, a + 120).split('\n')[0]); let n = 0; while (n < v.length && !took[a + n]) n++
         if (n < v.length) v = v.slice(0, n).replace(/\s*\([^()]*$|[\s,]+$/, '')
       }
       // 계좌 뒤에 바로 이어진 전화번호와 금액, 날짜는 떼어 낸다. 금액과 날짜는 떼고도 계좌 길이가 남을 때만 뗀다
       // 띄어 쓴 범위와 날짜도 뗀다: 「110 123 456789 3-4일」
       if (kind === '계좌') v = v.replace(/^(.*\d)[ \u00a0]+\d+(?:[-\u2010-\u2015\u2212]\d+)+$/, (all, w) => (digits(w).length > 9 ? w : all))
-      if (kind === '계좌') for (let w; (w = v.replace(/\D+\d+$/, '')) !== v && (digits(v).length > 16 || !free(a, v) || digits(w).length > 9 && 띄운끝.test(v) && 셈.test(text.slice(a + v.length)));) v = w
-      v = v.trimEnd(); const line = text.lastIndexOf('\n', a - 1), fit = !ok || ok(v, text.slice(Math.max(0, a - 20), a), text.slice(line < 1 ? 0 : text.lastIndexOf('\n', line - 1) + 1, a)); if (fit) put(kind, a, fit === true ? v : fit)
+      if (kind === '계좌') for (let w; (w = v.replace(/\D+\d+$/, '')) !== v && (digits(v).length > 16 || !free(a, v) || digits(w).length > 9 && 띄운끝.test(v) && (셈.test(folded.slice(a + v.length)) || /^\s*[xX×]\s*\d/.test(folded.slice(a + v.length))));) v = w
+      v = v.trimEnd()
+      const line = folded.lastIndexOf('\n', a - 1)
+      const after = folded.slice(a + v.length, a + v.length + 48)
+      if (kind === '계좌' && /^\d+[ \t]*-[ \t]*\d+$/.test(v) && PHONE_UNIT.test(after)) continue
+      const fit = !ok || ok(v, folded.slice(Math.max(0, a - 96), a), folded.slice(line < 1 ? 0 : folded.lastIndexOf('\n', line - 1) + 1, a), after, follows(kind, a))
+      if (fit) put(kind, a, text.slice(a, a + (fit === true ? v : fit).length))
     }
   }
   // 한 번 찾은 이름은 다시 나온 자리에서도 가린다. 두 글자 이름과 성을 뗀 이름은 흔한 말과 겹쳐, 사람을 적거나 부르는 자리만 본다: 「허준님」, 「민지 씨」, 「수령자 허준」

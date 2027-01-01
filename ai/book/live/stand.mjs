@@ -1,7 +1,7 @@
 // 거치대. 손잡이를 밀면 이름과 번호가 가려지고, 답이 온 뒤 되밀면 제 이름으로 돌아온다. 적은 글은 저장하지도 보내지도 않는다
 import { $, $$, el, copy } from './dom.mjs?v=3f1069e868'
 import { lever } from './lever.mjs?v=5f62d04038'
-import { cut, tail, word } from './mask.mjs?v=02c2bac1f5'
+import { cut, tail, word } from './mask.mjs?v=a4aee6ff65'
 
 /** 띠를 덮거나 걷는다. 덮인 말은 글자를 비우고 그림(::before)으로만 자리를 지켜, 골라 복사하거나 페이지에서 찾거나 소리로 들어도 원래 말이 나오지 않는다 */
 function veil(b, on) {
