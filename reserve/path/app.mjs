@@ -28,25 +28,30 @@ export function pickLang(search, navLangs) {
   return 'en';
 }
 
+// 초기 iOS 15에서도 목록 자체에 등록된 언어만 받는다.
+function hasPracticeGuide(lang) {
+  return Object.prototype.hasOwnProperty.call(PRACTICE_GUIDES, lang);
+}
+
 // 연습 화면으로 돌아가는 링크와 신청서 안의 짧은 안내에 같은 언어를 쓴다.
 function practiceLanguage(search) {
   const query = new URLSearchParams(search || '');
   const lang = query.get('lang');
   const hint = query.get('hint');
   const fromDesk = /^path-(?:(?:medical|airport|cafe|kbeauty|startup)-vr|care-interview)$/.test(query.get('from'));
-  return lang === 'en' && fromDesk && Object.hasOwn(PRACTICE_GUIDES, hint) ? hint : lang;
+  return lang === 'en' && fromDesk && hasPracticeGuide(hint) ? hint : lang;
 }
 
 export function practiceGuide(search) {
   const lang = practiceLanguage(search);
-  return Object.hasOwn(PRACTICE_GUIDES, lang) ? PRACTICE_GUIDES[lang] : null;
+  return hasPracticeGuide(lang) ? PRACTICE_GUIDES[lang] : null;
 }
 
 /** 신청서가 지원하지 않는 언어도 일터로 돌아갈 때에는 원래 고른 안내로 이어 준다. */
 export function practiceHref(target, search) {
   if (!/^\/path\/(?:vr|workday|trade|medical|airport|cafe|kbeauty|startup)\/(?:\?lang=en)?$/.test(target)) return target;
   const choice = practiceLanguage(search);
-  if (!LANGS.includes(choice) && !Object.hasOwn(PRACTICE_GUIDES, choice)) return target;
+  if (!LANGS.includes(choice) && !hasPracticeGuide(choice)) return target;
   return target.split('?')[0] + '?lang=' + choice;
 }
 
