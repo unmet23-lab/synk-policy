@@ -25,6 +25,7 @@ float boxHit(vec3 o,vec3 d){ // 방 안에서 그쪽으로 가면 어디에 닿�
   if(d.y<-1e-4)t=min(t,-o.y/d.y);if(d.y>1e-4)t=min(t,(uCeil-o.y)/d.y);
   return max(t,0.);
 }
+vec3 inward(vec3 r,float y){return normalize(mix(vec3(-r.x,0.,-r.z)/max(length(r.xz),.01),vec3(0.,-1.,0.),smoothstep(uCeil-1.1,uCeil-.03,y)));}   // r로 가서 닿은 높이 y의 겉이 보는 쪽. 벽과 천장을 둥글게 잇는다. 뚝 끊기면 물에 비친 경계가 물결에 부서져 얼룩덜룩한 점으로 흩어진다
 vec3 wallDir(vec3 p){float m=99.;vec2 n=vec2(0.,1.);for(int i=0;i<MAXWALL;i++){if(i>=uWallN)break;float d=abs(dot(uWalls[i].xy,p.xz)+uWalls[i].z);if(d<m){m=d;n=uWalls[i].xy;}}return vec3(n.x,0.,n.y);}   // 가장 가까운 벽이 보는 쪽
 float gateIn(vec3 p){return dot(uGate.xy,p.xz)+uGate.z;}
 float melt(vec3 p){ // 벽이 물낯에서부터 젖어 올라가며 비친다. 가장자리는 밤물결처럼 느리게 너울거린다
@@ -41,6 +42,7 @@ float opened(vec3 p){ // 방이 얼마나 바다가 되었는가
   if(uNight<=0.)return 0.;
   return min(wallIn(p),uCeil-p.y)>.13?0.:melt(p)*frame(p);
 }
+float skyIn(vec3 h){return uNight<=0.?0.:melt(h)*smoothstep(.75,0.,gateIn(h))*smoothstep(uCeil,uCeil-.85,h.y);}   // 물에 비친 열린 벽. 천장과 옆벽으로 넓게 번지게 잇는다. 뚝 끊기면 물결에 부서진 경계가 검은 얼룩으로 떠다닌다
 bool beyond(vec3 o,vec3 d){ // 이 방향으로 보면 열린 벽이나 비친 마루 너머가 보일 수 있는가. 곁의 벽도 앞자락 한 뼘이 함께 열리니, 그 앞에서 방 안을 지나는 줄만 센다
   if(uNight>0.){float s=dot(uGate.xy,d.xz),e=gateIn(o)-.32;if(e<=0.)return true;if(s<0.){vec3 g=o-d*(e/s);if(g.y>-.1&&g.y<uCeil+.1&&wallIn(g)>-.05)return true;}}
   return uDeep>0.&&d.y<0.;
