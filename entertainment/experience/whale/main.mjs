@@ -7,10 +7,10 @@ import {write} from './view/line.mjs'
 
 const $=id=>document.getElementById(id),go=$('go'),line=$('line'),view=$('view'),q=new URLSearchParams(location.search);$('name').textContent=words.title
 const touch=matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0
-const xr=await navigator.xr?.isSessionSupported?.('immersive-ar').catch(()=>false)
 const quest=/OculusBrowser|Quest|VisionOS|Pico|VR/i.test(navigator.userAgent)
-// 안드로이드 휴대폰도 WebXR을 열지만, 벽과 가구를 함께 읽지 못해 카메라 길로 보낸다.
-const mode=xr&&(quest||!touch)?'headset':touch&&navigator.mediaDevices?.getUserMedia?'phone':'desk'
+// 안드로이드 휴대폰도 WebXR을 열지만, 벽과 가구를 함께 읽지 못해 카메라 길로 보낸다. 그 답을 기다리지도 않는다
+const xr=(quest||!touch)&&await navigator.xr?.isSessionSupported?.('immersive-ar').catch(()=>false)
+const mode=xr?'headset':touch&&navigator.mediaDevices?.getUserMedia?'phone':'desk'
 let fails=0;const kit=()=>{const p=import(`./view/${mode}.mjs${fails?'?'+fails:''}`);p.catch(()=>{});return p}
 let part=kit()
 if(mode==='desk'){ // 누를 것 없이 바로 거실이 열린다. 받는 동안에는 제목이 떠 있다
@@ -23,18 +23,21 @@ if(mode==='desk'){ // 누를 것 없이 바로 거실이 열린다. 받는 동�
 }else{
   let renderer=null;try{renderer=new T.WebGLRenderer({canvas:view,antialias:true,alpha:true,powerPreference:'high-performance'});renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.setClearColor(0,0)}catch(e){console.warn(e)}
   write(line,renderer?words.open:words.elsewhere)
-  let next=new Sound(),busy=false,rested=-1,pressed=0
+  let next=new Sound(),busy=false,rested=-1,pressed=0,slowly=0
   // 울림을 짓는 데 반의반 초쯤 걸린다. 누르기 전에 쉬는 틈에 지어 두어 첫 손길에 바로 대답한다
   const ready=()=>{if(!busy&&renderer)try{next.ready()}catch{/* 소리를 못 여는 기기 */}},soon=()=>(globalThis.requestIdleCallback||(f=>setTimeout(f,300)))(ready);soon()
-  const back=text=>{busy=false;rested=performance.now();renderer.setAnimationLoop(null);renderer.xr.enabled=false;renderer.setRenderTarget(null);renderer.clear();go.classList.remove('in','aim');write(line,text||words.open);soon()}
+  const back=text=>{clearTimeout(slowly);busy=false;rested=performance.now();renderer.setAnimationLoop(null);renderer.xr.enabled=false;renderer.setRenderTarget(null);renderer.clear();go.classList.remove('in','aim');write(line,text||words.open);soon()}
   addEventListener('pointerdown',()=>{pressed=performance.now();ready()},true)
   go.addEventListener('click',async e=>{
     if(busy||!renderer||e.detail&&pressed<rested)return   // 끝나는 순간의 누름이 새 시작이 되지 않게 한다
     if(fails>2){location.reload();return}
     busy=true;go.classList.add('in');const sound=next;next=new Sound()
+    // 소리와 휴대폰의 움직임은 누른 그 순간에만 열어 준다. 아직 받는 것이 있어도 먼저 묻는다
+    let tilt;if(mode==='phone'){sound.start();tilt=globalThis.DeviceOrientationEvent?.requestPermission?.().catch(()=>'denied')}
+    slowly=setTimeout(()=>{write(line,words.wait);go.classList.replace('in','aim')},1200)      // 카메라를 허락하고 고래를 받는 동안 말없이 까만 화면으로 두지 않는다
     let made;try{made=await part.catch(()=>{fails++;return part=kit()})}catch(e){console.warn(e);sound.stop();back(words.failed);return}
     try{
-      const now=await made[mode]({renderer,sound,go,line,video:$('cam'),say:$('say'),fresh:q.has('new'),onEnd:back});if(now)window.whale=now
+      const now=await made[mode]({renderer,sound,tilt,video:$('cam'),say:$('say'),fresh:q.has('new'),onEnd:back});if(now){window.whale=now;clearTimeout(slowly);go.classList.add('in')}
     }catch(e){sound.stop();if(e?.name==='OnceMore'){back(words.again);return}console.warn(e);back(e?.name==='NotAllowedError'?mode==='phone'?words.camera:words.space:e?.name==='TiltDenied'?words.tilt:words.failed)}
   })
 }

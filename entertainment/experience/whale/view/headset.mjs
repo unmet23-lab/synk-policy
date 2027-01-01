@@ -9,6 +9,7 @@ import {fitter} from '../logic/fitter.mjs'
 import {recall,remember} from './memory.mjs'
 import {caption,hands as holes} from './stage.mjs'
 import {scannedRoom} from './room.mjs'
+import {ahead} from './whale.mjs'
 import {makeWorld} from './world.mjs'
 
 const rods=[['wrist','thumb-metacarpal',.02],['thumb-metacarpal','thumb-phalanx-proximal',.017],['thumb-phalanx-proximal','thumb-phalanx-distal',.013],['thumb-phalanx-distal','thumb-tip',.011]]
@@ -62,6 +63,7 @@ function tallOf(things,low=.95,high=1.9){
         const id=Math.floor(x/cell)+','+Math.floor(z/cell),e=sum.get(id)||[0,0,0];e[0]+=x;e[1]+=z;e[2]++;sum.set(id,e);e.area=(e.area||0)+area*2/(m*(m+1))}}}
   return [...sum.values()].filter(e=>e.area>.03).sort((x,y)=>y.area-x.area).slice(0,28).map(e=>[e[0]/e[2],e[1]/e[2],.24])
 }
+ahead(4)
 let asked=false
 export async function headset({renderer,sound,fresh=false,onEnd}){
   // 방 안에서는 마이크를 여쭙는 창이 뜨지 않으니 들어가기 전에 먼저 여쭌다. 답하는 사이 누른 힘이 다하면 한 번 더 누르게 한다

@@ -10,15 +10,17 @@ import {frameOf,turnOf} from '../logic/phone.mjs'
 import {finger} from './finger.mjs'
 import {recall,remember} from './memory.mjs'
 import {photoRoom} from './room.mjs'
+import {ahead} from './whale.mjs'
 import {makeWorld} from './world.mjs'
 
 const EYE=1.45,FAR=4.2               // 서서 휴대폰을 든 높이와, 앞에 있다고 보는 벽
 /** 카메라만으로는 벽을 못 읽는다. 앞이 트인 방 하나를 세운다. 세로로 든 화면은 좁아서 옆벽이 보이지 않으니 넉넉히 넓힌다. */
 const roomOf=narrow=>{const w=narrow?3.8:2.6;return {floor:[[-w,-FAR],[w,-FAR],[w,1.6],[-w,1.6]],height:2.4}}
 const Y=new T.Vector3(0,1,0)
-export async function phone({renderer,sound,go,line,video,say:label,fresh=false,onEnd}){
-  // 권한은 누른 그 순간에 함께 물어야 열린다. 마이크를 막으면 카메라만으로 논다.
-  const tilt=globalThis.DeviceOrientationEvent?.requestPermission?.().catch(()=>'denied'),media=navigator.mediaDevices,see={facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},listen={echoCancellation:false,noiseSuppression:false,autoGainControl:false}
+ahead(4)
+/** tilt는 누른 그 순간에 여쭌 움직임의 답이다. 마이크를 막으면 카메라만으로 논다. */
+export async function phone({renderer,sound,tilt,video,say:label,fresh=false,onEnd}){
+  const media=navigator.mediaDevices,see={facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},listen={echoCancellation:false,noiseSuppression:false,autoGainControl:false}
   const lens=media.getUserMedia({audio:listen,video:see}).catch(()=>media.getUserMedia({audio:false,video:see}))
   try{navigator.audioSession.type='play-and-record'}catch{/* 소리 갈래를 고를 수 없는 기기 */}
   sound.start()
@@ -36,11 +38,10 @@ export async function phone({renderer,sound,go,line,video,say:label,fresh=false,
     if(stream.getAudioTracks().length)mic=await openMic(sound.ctx,{stream}).catch(()=>null);if(over)return
     picture=new T.VideoTexture(video);picture.colorSpace=T.NoColorSpace;picture.generateMipmaps=false;picture.minFilter=T.LinearFilter
     const deaf=()=>!mic||mic.deaf,say=id=>put(!id?'':words.touch[id]||words.tap[id]||deaf()&&words.press[id]||words.say[id]||''),shake=(k,ms)=>{if(!over&&k>=.25)try{navigator.vibrate?.(Math.round(Math.min(ms,260)*clamp(k,.3,1)))}catch{/* 떨림이 없는 기기 */}}
-    // 고래를 받는 동안에도 카메라에 비친 방은 바로 보인다
-    const slowly=setTimeout(()=>{if(!over){write(line,words.wait);go.classList.remove('in');go.classList.add('aim')}},600),photo=photoRoom({picture}),narrow=innerWidth<innerHeight*.9,room=roomOf(narrow)
-    const [made,place]=await Promise.all([makeWorld({renderer,photo,sound,say,keep:remember,buzz:(k,ms,wait=0)=>wait>8?setTimeout(()=>shake(k,ms),wait):shake(k,ms),memory:fresh?null:recall(),hands:true,anisotropy:4}),seat.ask({floor:room.floor,height:room.height,eye:EYE,far:FAR,tall:[],narrow,glass:true})]).finally(()=>clearTimeout(slowly))
+    const photo=photoRoom({picture}),narrow=innerWidth<innerHeight*.9,room=roomOf(narrow)
+    const [made,place]=await Promise.all([makeWorld({renderer,photo,sound,say,keep:remember,buzz:(k,ms,wait=0)=>wait>8?setTimeout(()=>shake(k,ms),wait):shake(k,ms),memory:fresh?null:recall(),hands:true,anisotropy:4}),seat.ask({floor:room.floor,height:room.height,eye:EYE,far:FAR,tall:[],narrow,glass:true})])      // 그동안에도 카메라에 비친 방은 바로 보인다
     if(over){made.dispose();return}
-    world=made;world.settle(room,place);go.classList.add('in');document.body.classList.add('cam');const play=world.play,ear=new Ear({learn:true})
+    world=made;world.settle(room,place);document.body.classList.add('cam');const play=world.play,ear=new Ear({learn:true})
     // 고개. 불을 끄는 순간 보고 있는 쪽이 바다로 열릴 벽이 된다
     const cam=new T.PerspectiveCamera(60,1,.04,90),head=new T.Vector3(0,EYE,0),fwd=new T.Vector3(0,0,-1),up=new T.Vector3(0,1,0),want=new T.Quaternion(),tilted=new T.Quaternion(),base=new T.Quaternion(),q=new T.Quaternion(),drag={yaw:0,pitch:-.12};let sensed=false,looking=null
     cam.position.copy(head);const angle=()=>screen.orientation?.angle??globalThis.orientation??0

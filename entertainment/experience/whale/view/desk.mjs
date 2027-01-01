@@ -9,6 +9,7 @@ import {Ear,openMic} from '../logic/ear.mjs'
 import {recall,remember} from './memory.mjs'
 import {finger} from './finger.mjs'
 import {livingRoom} from './photo.mjs'
+import {ahead} from './whale.mjs'
 import {makeWorld} from './world.mjs'
 
 /** 내장 그래픽은 경계를 다듬는 데 그리는 시간의 절반을 쓴다. 그 힘을 또렷한 화면에 준다. */
@@ -20,6 +21,7 @@ export async function desk({canvas,sound,fresh=false}){
   let mic=null,night=0,guest=null,to=0,shown='',idle=0,last=performance.now(),was='lamp';const deaf=()=>!mic||mic.deaf
   const put=t=>{if(shown===t)return;shown=t;clearTimeout(to);line.classList.remove('on');if(t)to=setTimeout(()=>{write(line,t);line.classList.add('on')},line.textContent&&line.textContent!==t?450:60)}
   const say=id=>{if(guest){put(words.join);return}put(!id?'':words.touch[id]||deaf()&&(words.tap[id]||words.press[id])||words.say[id]||'')}
+  ahead(8)      // 거실과 나란히 받는다
   const home=await livingRoom(new URL('../room/',import.meta.url),r),world=await makeWorld({renderer:r,photo:home.photo,sound,say,keep:remember,memory:fresh?null:recall(),hands:true,anisotropy:8,fine:!small()}),play=world.play,camera=home.camera,tip=finger({world,sound,camera,deaf})
   const lay=()=>{const [w,h]=size();r.setSize(w,h,false);home.fit(w/h);const p=new T.Vector3(home.place.lamp.x,home.place.lamp.y,home.place.lamp.z).project(camera);tag.style.transform=`translate(${Math.max(14,(p.x*.5+.5)*innerWidth+innerWidth*.032)}px,${(-p.y*.5+.5)*innerHeight-innerHeight*.045}px)`}
   world.settle(home.room,home.place);lay();tag.textContent=words.lamp;body.classList.add('desk','day')
