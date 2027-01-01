@@ -6,12 +6,17 @@
 export const LANGS = Object.freeze(['ko', 'en', 'mn']);
 export const LANG_NAMES = Object.freeze({ ko: '한국어', en: 'English', mn: 'Монгол' });
 
+// SYNK LAB의 네 채널은 몽골어로 쓴다(docs/마케팅/sns-계정.json). 그 글을 읽고 누른 분은 휴대폰 말이 영어나 한국어여도 몽골어 독자다.
+const MN_POSTS = Object.freeze(['lab-facebook', 'lab-instagram', 'lab-tiktok', 'lab-youtube']);
+export const langOfPost = (search) => (MN_POSTS.includes(new URLSearchParams(search || '').get('from')) ? 'mn' : null);
+
 // 첫 화면의 말을 고른다. 주소 조각이 화면 말 하나(#mn)면 저장된 말과 기기 말보다 먼저 쓰고 저장한다(몽골어 댓글 DM 링크, 12-18).
-// 조각이 없거나 다른 조각이면 전과 같다: 저장된 말, 기기 말, 한국어 차례.
-export function chooseLang({ hash = '', saved = null, nav = '' } = {}) {
+// 조각이 없으면 고르신 말(saved), 읽고 오신 글의 말(post), 기기 말, 한국어 차례다.
+export function chooseLang({ hash = '', saved = null, post = null, nav = '' } = {}) {
   const fromHash = String(hash || '').replace(/^#/, '').toLowerCase();
   if (LANGS.includes(fromHash)) return { lang: fromHash, save: true };
   if (LANGS.includes(saved)) return { lang: saved, save: false };
+  if (LANGS.includes(post)) return { lang: post, save: false };
   const code = String(nav || 'ko').slice(0, 2);
   return { lang: LANGS.includes(code) ? code : 'ko', save: false };
 }

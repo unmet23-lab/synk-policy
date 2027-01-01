@@ -10,10 +10,10 @@ import {
   writingSelfScore, setSelfScore, levelPoints, broadcastPlan, broadcastReady, broadcastStep, notePos, roomTick, recordBook, createSeat, createBack, shortcut,
   underlineParts, mmss, serialize, restore, WARN_MS, SECTION_ORDER, STORAGE_KEY,
 } from './exam.mjs?v=905ad329eb23';
-import { t, LANGS, LANG_NAMES, chooseLang } from './copy.mjs?v=4626de9be5f6';
+import { t, LANGS, LANG_NAMES, chooseLang, langOfPost } from './copy.mjs?v=9eb8c358647b';
 import { chartTree, renderTree } from './chart.mjs?v=b5b682f928ea';
 import { manuscript, marks, sheetRows, checkMockWriting, COLS } from './writing.mjs?v=f66d475fe1cf';
-import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=49ad8b35dbf4';
+import { CARD, cardModel, drawCard, saveCanvas } from './card.mjs?v=1ff8c02775e7';
 import { createAgain } from './again.mjs?v=a7eaa8de15ee';
 import {
   FULL_MOCK_STATE_V, EMBED_EXAM, isEmbed, headNames, createLink, paperOf, copyBrief, planCopy, freshRun, withResult, withScore, rowOf, leftMs,
@@ -27,6 +27,7 @@ const PLAN_ROWS = {
   'topik-ii': [['listening', 1, 50, 60], ['writing', 1, 4, 50], ['reading', 2, 50, 70]],
 };
 const LANG_KEY = `${STORAGE_KEY}.lang`;
+const POST_KEY = `${STORAGE_KEY}.post`; // 읽고 오신 글의 말. 고르신 말이 아니라서 따로 둔다. 다른 SYNK 앱은 LANG_KEY를 고르신 말로 읽는다(play-common/me/old.mjs)
 const TAB = Math.random().toString(36).slice(2);
 const EMBED = isEmbed(window.location.search);
 // 저장소가 막혔는지 열쇠 하나를 읽어 본다. 앱 안 모드는 제 열쇠 머리의 사본 열쇠로 본다(머리 밖의 열쇠는 읽지 않는다).
@@ -66,9 +67,9 @@ const embedWrites = () => EMBED && Boolean(embed.head) && (embed.how === 'copy' 
 const send = (type, body) => (EMBED ? embed.link?.post(type, body) ?? false : false);
 
 function pickLang() {
-  let saved = null;
-  try { saved = storage.getItem(LANG_KEY); } catch { /* 저장소가 막혀 있다 */ }
-  const { lang, save } = chooseLang({ hash: window.location.hash, saved: me?.lang() ?? saved, nav: navigator.language }); // 다른 SYNK 앱에서 나중에 고르신 말이 이 앱에 남은 말보다 먼저다
+  let saved = null, post = langOfPost(window.location.search);
+  try { saved = storage.getItem(LANG_KEY); if (post) storage.setItem(POST_KEY, post); else post = storage.getItem(POST_KEY); } catch { /* 저장소가 막혀 있다 */ }
+  const { lang, save } = chooseLang({ hash: window.location.hash, saved: me?.lang() ?? saved, post, nav: navigator.language }); // 다른 SYNK 앱에서 나중에 고르신 말이 이 앱에 남은 말보다 먼저다
   if (!save) return lang;
   let kept = saved === lang;
   if (!kept) { try { storage.setItem(LANG_KEY, lang); kept = true; } catch { /* 저장이 막혀도 이번 화면은 바뀐다 */ } }
@@ -600,15 +601,21 @@ function pick(item, choice) {
     if (choice !== item.answer) again.one(item, choice);
   }
   say(T('room.marked', { n: item.number, c: choice + 1 }));
+  const top = () => document.querySelector(`[data-key="choice-${item.number}-${choice}"]`)?.getBoundingClientRect().top ?? 0, was = top();
   render();
+  window.scrollBy(0, top() - was); // 펼쳐 둔 대본이 풀이 아래로 옮겨 가면 그만큼 위가 짧아진다. 고른 보기를 보시던 자리에 둔다
   focusAnswer();
 }
-// 연습에서 답을 확정하면 고른 단추가 잠기거나 사라지므로, 키보드 자리를 해설의 첫머리로 옮긴다.
+// 연습에서 답을 확정하면 고른 단추가 잠기거나 사라지므로, 키보드 자리를 맞았는지 알리는 말(쓰기는 모범 답의 첫머리)로 옮긴다.
 const ANSWER_SPOT = { tabindex: '-1', 'data-key': 'answer' };
 function focusAnswer() {
   const spot = document.querySelector('[data-key="answer"]');
   spot?.focus({ preventScroll: true });
-  if (spot?.matches(':focus-visible')) spot.scrollIntoView({ block: 'nearest' }); // 키보드로 풀 때만 화면이 따라간다
+  // 맞았는지는 늘 보이는 아래 줄이 알린다. 풀이의 첫머리가 그 줄에 가렸으면 고른 보기가 화면에 남는 데까지만 올린다. 쓰기는 모범 답의 첫머리가 보이는 데까지다
+  const [why, mine, strip, step] = ['.q .feedback > h3', '.q [aria-pressed="true"]', '.strip', '.step.stand'].map(name => document.querySelector(name)?.getBoundingClientRect());
+  const by = why && mine && strip && step ? Math.min(why.bottom + 84 - step.top, mine.top - strip.bottom - 12) : 0;
+  const behavior = reduced() ? 'auto' : 'smooth';
+  if (by > 0) window.scrollBy({ top: by, behavior }); else if (!why) spot?.scrollIntoView({ block: 'nearest', behavior });
 }
 const focusedNumber = section => ui.state.focus[section] ?? itemsOf(ui.form, section)[0]?.number;
 function focusedItem() {
@@ -842,7 +849,7 @@ function entryView() {
   const exam = ui.pick.exam;
   const sections = SECTION_ORDER[exam];
   if (ui.pick.scope !== 'all' && !sections.includes(ui.pick.scope)) { ui.pick.scope = 'all'; hint.scope = null; }
-  const lead = !going(exam, 'real') && going(exam, 'practice') ? 'practice' : 'real'; // 크고 검게 둘 단추. 풀던 것이 연습뿐이면 연습이다
+  const lead = !going(exam, 'real') && (going(exam, 'practice') || tasting()) ? 'practice' : 'real'; // 크고 검게 둘 단추. 풀던 것이 연습뿐이면 연습이다
   const saved = ['real', 'practice'].map(mode => savedView(exam, mode)).filter(Boolean);
   const pickExam = value => { hint.exam = null; mine.exam = true; ui.pick.exam = value; ui.loadError = ui.anew = false; render(); };
   const pickScope = value => { hint.scope = null; mine.scope = true; mine.exam ||= !hint.exam; ui.pick.scope = value; ui.anew = true; render(); }; // 영역까지 고르셨으면 펴 두신 시험도 고르신 것이다. 골라 둔 시험은 까닭과 되돌리기를 남긴다
@@ -884,6 +891,8 @@ function entryView() {
 }
 
 const going = (exam, mode) => book.peek(exam, mode) === 'open' && !ui.anew;
+/** 우리 글을 읽다 처음 눌러 보신 분. 180분짜리 시험보다 한 문제씩 풀고 바로 풀이를 보는 연습을 큰 단추로 둔다. 화면 말을 바꾸셔도 그대로다 */
+const tasting = () => langOfPost(window.location.search) && !kept('open') && !kept('result');
 /** 실전과 연습의 단추. 풀던 것이 있으면 시작이 아니라 이어 풀기다. lead는 크고 검게 둘 쪽이다 */
 function startButton(exam, mode, lead) {
   const real = mode === 'real', open = going(exam, mode);
@@ -1196,7 +1205,7 @@ function listenControls(item) {
   const script = (silent || failed) && !ui.state.revealed[item.id] ? scriptFold(item) : null;
   if (silent) return h('div', { class: 'listen' }, h('p', { class: 'fine' }, T('notice.noVoice')), script);
   return h('div', { class: 'listen' },
-    h('button', { type: 'button', class: 'go small', 'data-key': `play-${item.number}`, onclick: () => playPractice(item) }, T('listen.play')),
+    h('button', { type: 'button', class: ui.state.revealed[item.id] ? 'second small' : 'go small', 'data-key': `play-${item.number}`, onclick: () => playPractice(item) }, T('listen.play')),
     h('button', { type: 'button', class: 'plain', 'data-key': 'stop', onclick: stopPractice }, T('listen.stop')),
     baked ? null : h('span', { class: 'tag soft' }, T('listen.synth')),
     failed ? h('p', { class: 'fine', role: 'status' }, T('listen.playFailed')) : null,
@@ -1244,9 +1253,8 @@ function feedbackView(item, mine) {
   const right = mine === item.answer;
   const { notes, lang } = choiceNotesFor(item);
   return h('div', { class: 'feedback', role: 'status' },
-    h('p', { class: right ? 'verdict right' : 'verdict wrong', ...ANSWER_SPOT }, right ? T('practice.right') : T('practice.wrong', { c: item.answer + 1 })),
     h('h3', {}, T('result.explain')),
-    h('p', { lang: ui.lang }, tied(explanationOf(item))),
+    h('p', { id: 'explained', lang: ui.lang }, tied(explanationOf(item))),
     h('h3', {}, T('result.why')),
     h('ol', { class: 'why', lang }, notes.map((note, c) => h('li', { class: c === item.answer ? 'right' : c === mine ? 'mine' : null }, h('span', { class: 'n' }, c + 1), h('span', {}, tied(note))))),
     item.script ? scriptFold(item) : null,
@@ -1797,6 +1805,8 @@ function practiceView() {
   const section = item.section;
   const setItems = item.set ? itemsOf(ui.form, section).filter(x => x.set?.id === item.set.id) : [item];
   const lead = setItems[0];
+  // 넘어가는 줄은 풀이가 아무리 길어도 창 바닥에 서 있고, 답을 고르면 맞았는지부터 알린다. 글을 쓰는 동안에는 자판에 자리를 내주려고 글 아래에 둔다
+  const open = Boolean(s.revealed[item.id]), told = open && section !== 'writing', right = s.answers[item.id] === item.answer;
   return h('div', { class: 'shell room practice' },
     h('header', { class: 'strip' }, h('div', { class: 'strip-in' },
       h('div', { class: 'where' }, h('b', { lang: 'en' }, EXAM_NAMES[s.exam]), h('span', {}, `${T('mode.practice')} ${T(`section.${section}`)}`)),
@@ -1811,11 +1821,12 @@ function practiceView() {
           item.set ? h('p', { class: 'guide', ...KO }, `※ [${setItems[0].number}~${__synkAt(setItems, -1).number}] ${section === 'listening' ? '다음을 듣고 물음에 답하십시오.' : '다음을 읽고 물음에 답하십시오.'}`) : null,
           item.set && lead.passage ? passageView(lead) : null,
           itemView(item, { shared: false, focus: item.number, practice: true, inSet: Boolean(item.set) })),
-        h('nav', { class: 'step' },
+        h('nav', { class: section === 'writing' && !open ? 'step' : told ? 'step stand told' : 'step stand' },
           h('button', { type: 'button', 'data-key': 'p-prev', disabled: at === 0, onclick: () => movePractice(-1) }, h('span', { class: 'long' }, T('practice.prev')), h('span', { class: 'short' }, T('room.prevShort'))),
-          h('span', { class: 'pos' }, numIn('practice.position', item.number)),
+          told ? h('p', { class: right ? 'verdict right' : 'verdict wrong', 'aria-describedby': 'explained', ...ANSWER_SPOT }, right ? T('practice.right') : T('practice.wrong', { c: item.answer + 1 }))
+            : h('span', { class: 'pos' }, numIn('practice.position', item.number)),
           at + 1 < items.length
-            ? h('button', { type: 'button', 'data-key': 'p-next', onclick: () => movePractice(1) }, h('span', { class: 'long' }, T('practice.next')), h('span', { class: 'short' }, T('room.nextShort')))
+            ? h('button', { type: 'button', class: open ? 'on' : null, 'data-key': 'p-next', onclick: () => movePractice(1) }, h('span', { class: 'long' }, T('practice.next')), h('span', { class: 'short' }, T('room.nextShort')))
             : h('button', { type: 'button', 'data-key': 'p-again', onclick: () => askRestart('practice', practiceAgain, { here: true }) }, T('practice.restart'))))));
 }
 
