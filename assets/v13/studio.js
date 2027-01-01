@@ -68,6 +68,31 @@
     if (!ready) addEventListener('load', () => { ready = true; run(); });
   }
 
+  /* ── 1.5. 투명 유리와 6pt 성분표 3D 광학 비교 ── */
+  const optics = $('.optics');
+  if (optics) {
+    const btns = all('.seg [data-opt]', optics), panes = all('.pane[data-opt]', optics);
+    let here = false;
+    const run = () => {
+      const go = here && !halted(), cur = optics.dataset.opt;
+      panes.forEach((p) => {
+        const v = $('video', p);
+        if (!v) return;
+        if (go && p.dataset.opt === cur) play(v);
+        else { if (go) load(v); v.pause(); }
+      });
+    };
+    const show = (k) => {
+      optics.dataset.opt = k;
+      btns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.opt === k));
+      panes.forEach((p) => p.classList.toggle('on', p.dataset.opt === k));
+      run();
+    };
+    btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.opt)));
+    onStage(optics, (on) => { here = on; run(); }, '-15% 0px -15% 0px');
+    follow.push(run);
+  }
+
   /* ── 2. 주소 한 줄이 일곱 칸으로 채워진다 ── */
   const draft = $('.draft');
   if (draft) {

@@ -61,6 +61,31 @@ video[data-src].on,video[data-v].on{opacity:1}
 .one .bar .pause{align-self:stretch;width:72px;height:auto;border-right:1px solid #0a0a0a}
 @media (hover:hover){.one .bar .pause:hover{background:#0a0a0a;color:#fff}}
 
+/* 1.5. 광학 3D 정밀 비교: 투명 유리병 굴절과 6pt 성분표가 왜곡되지 않음을 실물로 보인다 */
+.optics{--H:max(calc(100*var(--sv) - var(--nav)),660px);display:grid;grid-template-columns:minmax(0,1fr) min(44vw,calc(var(--H)*.68));min-height:var(--H);background:#0a0a0a;color:#fff;border-top:1px solid rgba(255,255,255,.14)}
+.optics .copy{display:flex;flex-direction:column;justify-content:space-between;gap:26px;padding:44px 56px 34px var(--pad);min-width:0}
+.optics .head{display:flex;flex-direction:column;gap:18px}
+.optics .head .fact{max-width:34em;color:rgba(255,255,255,.86);font-weight:500;text-wrap:pretty}
+.optics .seg{align-self:flex-start}
+.optics .seg button{border-color:rgba(255,255,255,.28);color:#fff}
+.optics .seg [aria-pressed=true]{background:#fff;color:#0a0a0a;border-color:#fff}
+@media (hover:hover){.optics .seg button:hover{background:#fff;color:#0a0a0a;border-color:#fff}}
+.optics .specs{margin:0;border-bottom:1px solid rgba(255,255,255,.14)}
+.optics .specs div{display:grid;grid-template-columns:calc(10.5em*var(--tz,1)) minmax(0,1fr);gap:4px 24px;padding:15px 0;border-top:1px solid rgba(255,255,255,.14);font-size:16px;letter-spacing:-.02em;line-height:1.52}
+.optics .specs dt{font-weight:800;color:#fff}
+.optics .specs dd{margin:0;color:rgba(255,255,255,.84);text-wrap:pretty}
+.optics .ex{font-size:14px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:-.02em;line-height:1.5}
+.optics .stage{display:flex;flex-direction:column;border-left:1px solid rgba(255,255,255,.14);background:#0a0a0a;min-width:0}
+.optics .cols,.optics .zoom{display:grid;grid-template-columns:1fr 1fr;flex:none}
+.optics .cols{border-bottom:1px solid rgba(255,255,255,.14)}
+.optics .zoom{border-top:1px solid rgba(255,255,255,.14)}
+.optics .cols span,.optics .zoom span{padding:13px 16px;font-size:14px;font-weight:600;letter-spacing:-.02em;line-height:1.35;color:rgba(255,255,255,.76)}
+.optics .cols span+span,.optics .zoom span+span{border-left:1px solid rgba(255,255,255,.14);color:#fff;font-weight:800}
+.optics .frame{position:relative;flex:1;min-height:0;aspect-ratio:4/5;overflow:hidden;background:#0a0a0a}
+.optics .pane{position:absolute;top:0;right:0;bottom:0;left:0;visibility:hidden;opacity:0;transition:opacity .25s}
+.optics .pane.on{visibility:visible;opacity:1}
+.optics .pane img,.optics .pane video{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+
 /* 2. 주소 한 줄이 일곱 칸으로 */
 .draft{--H:max(calc(100*var(--sv) - var(--nav)),700px);display:grid;grid-template-columns:min(46vw,var(--H)*.5625) minmax(0,1fr);min-height:var(--H);background:#fff;color:#0a0a0a}
 .draft .pics{position:relative;overflow:hidden;background:#0a0a0a}
@@ -275,6 +300,11 @@ video[data-src].on,video[data-v].on{opacity:1}
   .mv .play{font-size:15px}
   /* 주소 칸과 단추가 한 줄에 서지 못하니 위아래로 쌓는다 */
   .draft{--H:calc(100*var(--sv) - var(--nav));grid-template-columns:40vw minmax(0,1fr)}
+  .optics{--H:calc(100*var(--sv) - var(--nav));grid-template-columns:minmax(0,1fr) 42vw}
+  .optics .copy{padding:24px 26px 20px var(--pad);gap:14px}
+  .optics .specs div{grid-template-columns:1fr;gap:2px;padding:10px 0;font-size:14px}
+  .optics .cols span,.optics .zoom span{padding:9px 12px;font-size:12px}
+  .optics .seg button{min-height:46px;padding:0 14px;font-size:15px}
   .draft .side{justify-content:flex-start;gap:16px;padding:24px var(--pad) 20px 26px}
   .draft .url{flex-wrap:wrap}
   .draft .url .at{flex:1 0 100%;min-height:46px;padding:0 14px;font-size:min(2.6vw,22px)}
@@ -321,6 +351,17 @@ video[data-src].on,video[data-v].on{opacity:1}
   .one .won{display:none}
 
   .draft{grid-template-columns:1fr;min-height:0}
+  .optics{grid-template-columns:minmax(0,1fr);min-height:0}
+  .optics .copy{display:contents}
+  .optics .head{order:1;min-width:0;padding:34px var(--pad) 20px;gap:14px}
+  .optics .seg{width:100%}
+  .optics .seg button{flex:1 1 0;min-width:0;font-size:14px;line-height:1.25;white-space:normal;text-align:center;padding:8px 10px}
+  .optics .stage{order:2;border-left:0;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
+  .optics .cols span,.optics .zoom span{padding:10px 12px;font-size:13px}
+  .optics .specs{order:3;min-width:0;margin:0 var(--pad);border-top:0}
+  .optics .specs div{grid-template-columns:1fr;gap:4px;padding:14px 0;font-size:15px}
+  .optics .specs div:first-child{border-top:0}
+  .optics .ex{order:4;min-width:0;padding:16px var(--pad) 34px;font-size:13px}
   .draft .pics{order:2;aspect-ratio:4/5}
   .draft .side{display:contents}
   .draft .ttl{padding:34px var(--pad) 0}
@@ -435,6 +476,8 @@ video[data-src].on,video[data-v].on{opacity:1}
   .big .rowf .book{font-size:calc(14px*1.12/var(--tz))}
   .big .rowf .book:lang(en){font-size:calc(13px*1.06/var(--tz))}
   .big .draft .url{flex-wrap:wrap}
+  .big .optics .seg button{font-size:calc(15px*1.08/var(--tz));white-space:normal;line-height:1.25;padding:8px 8px}
+  .big .optics .cols span,.big .optics .zoom span{font-size:calc(13px*1.12/var(--tz))}
   .big .draft .url .at{flex:1 0 100%;min-height:52px}
   .big .draft .url b{flex:1 0 100%;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:54px;white-space:normal}
   .big .cells .sound{position:static;height:auto;min-height:44px;padding:0 0 4px 4.6em}
@@ -474,6 +517,7 @@ video[data-src].on,video[data-v].on{opacity:1}
   :lang(en) .notes b{font-size:min(2.15vw,4.2vh);font-size:min(2.15vw,4.2svh)}
   :lang(en) .maker .lead{font-size:min(1.7vw,28px)}
   :lang(en) .credits div{grid-template-columns:calc(8.2em*var(--tz,1)) 1fr}
+  :lang(en) .optics .specs div{grid-template-columns:calc(11.8em*var(--tz,1)) minmax(0,1fr)}
   :lang(en) .credits .by{flex-wrap:wrap}
   :lang(en) .prize article .hon{grid-template-columns:1fr;gap:12px 0;align-content:end}
   :lang(en) .hon h3{font-size:min(4.6vw,8.6vh);font-size:min(4.6vw,8.6svh)}
