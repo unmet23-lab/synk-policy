@@ -585,10 +585,10 @@ const PRESETS = [
       fixedCost: '월 고정비'
     },
     defaults: {
-      price: '4000',
-      qty: '2000',
-      unitCost: '1200',
-      fixedCost: '4000000'
+      price: '4,000',
+      qty: '2,000',
+      unitCost: '1,200',
+      fixedCost: '4,000,000'
     },
     sliders: {
       price: { min: 1000, max: 15000, step: 100 },
@@ -609,10 +609,10 @@ const PRESETS = [
       fixedCost: '월 고정비'
     },
     defaults: {
-      price: '4200000',
+      price: '4,200,000',
       qty: '4',
-      unitCost: '2600000',
-      fixedCost: '3000000'
+      unitCost: '2,600,000',
+      fixedCost: '3,000,000'
     },
     sliders: {
       price: { min: 500000, max: 20000000, step: 100000 },
@@ -633,10 +633,10 @@ const PRESETS = [
       fixedCost: '월 고정비'
     },
     defaults: {
-      price: '65000',
+      price: '65,000',
       qty: '40',
-      unitCost: '15000',
-      fixedCost: '1200000'
+      unitCost: '15,000',
+      fixedCost: '1,200,000'
     },
     sliders: {
       price: { min: 10000, max: 300000, step: 5000 },
@@ -680,7 +680,7 @@ const COPY = {
   missing: '비어 있는 칸이 있습니다. 판매 가격, 월 수량, 건당 원가, 월 고정비 네 칸을 모두 입력하면 바로 계산합니다.',
   invalidDigits: '숫자만 입력할 수 있습니다. 0 이상의 정수로 다시 적으면 바로 계산합니다.',
   invalidRange: '입력 범위를 벗어난 항목이 있습니다. 판매 가격은 1원부터 10억 원까지, 월 수량은 0부터 100만까지, 원가와 월 고정비는 0원부터 10억 원까지 정수로 입력합니다.',
-  noBep: '판매 가격이 건당 원가 이하라 수량을 늘려도 손익분기에 닿지 않습니다. 판매 가격을 높이거나 건당 원가를 낮춰야 이익이 남습니다.',
+  noBep: '판매 가격이 건당 원가 이하라 수량을 늘려도 본전이 되지 않습니다. 판매 가격을 높이거나 건당 원가를 낮춰야 이익이 남습니다.',
   orderHeading: 'PC 앱과 맞춤 설정',
   orderNotice: '무료 회원용 PC 앱 솔리오에서는 가게 가격표를 바탕으로 견적 계산과 매출 장부, 지원사업 공고 비교를 바로 씁니다. 담당자와 주문 업무 하나를 함께 맞추는 유료 맞춤 설정은 1회 49만 원(부가세 별도)이며, 상담을 신청할 때는 결제하지 않습니다.'
 };
@@ -690,6 +690,51 @@ const numFormatter = new Intl.NumberFormat('ko-KR');
 function formatNum(value) {
   const normalized = value === 0 ? 0 : value;
   return numFormatter.format(normalized);
+}
+
+function parsePlainInteger(trimmed) {
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(trimmed)) return null;
+  const digits = trimmed.replace(/,/g, '');
+  const num = Number(digits);
+  return Number.isSafeInteger(num) ? num : null;
+}
+
+function isAutoCommaEdit(prev, next) {
+  if (typeof prev !== 'string' || !prev.includes(',') || !/^[\d,]+$/.test(next) || !/\d/.test(next)) return false;
+  if (Math.abs(prev.length - next.length) > 1) return false;
+  let p = 0;
+  const minLen = Math.min(prev.length, next.length);
+  while (p < minLen && prev.charCodeAt(p) === next.charCodeAt(p)) p += 1;
+  let s = 0;
+  while (s < minLen - p && prev.charCodeAt(prev.length - 1 - s) === next.charCodeAt(next.length - 1 - s)) s += 1;
+  const prevMid = prev.slice(p, prev.length - s);
+  const nextMid = next.slice(p, next.length - s);
+  return prevMid.length <= 1 && nextMid.length <= 1 && !nextMid.includes(',');
+}
+
+function caretAfterDigits(text, digitsBefore, skipLeadingComma) {
+  if (digitsBefore <= 0) return skipLeadingComma && text.charAt(0) === ',' ? 1 : 0;
+  let seen = 0;
+  let pos = 0;
+  while (pos < text.length) {
+    if (/\d/.test(text.charAt(pos))) {
+      seen += 1;
+      if (seen === digitsBefore) {
+        let out = pos + 1;
+        if (skipLeadingComma && text.charAt(out) === ',') out += 1;
+        return out;
+      }
+    }
+    pos += 1;
+  }
+  return text.length;
+}
+
+function bepQuestionLabel(preset) {
+  if (!preset || !preset.unit) return '몇 개 팔아야 본전인지';
+  if (preset.id === 'class' || preset.unit === '명') return '몇 명 모여야 본전인지';
+  if (preset.id === 'house' || preset.unit === '건') return '몇 건 맡아야 본전인지';
+  return '몇 ' + preset.unit + ' 팔아야 본전인지';
 }
 
 function formatSignedMoney(value) {
@@ -810,15 +855,15 @@ export function evaluatePracticeInputs(rawValues, preset) {
       continue;
     }
 
-    if (!/^\d+$/.test(trimmed)) {
+    const num = parsePlainInteger(trimmed);
+    if (num === null) {
       hasNonDigit = true;
       if (!firstInvalidKey) firstInvalidKey = key;
       fieldStates[key] = { valid: false, reason: 'format', hint: '0 이상의 정수만 입력 가능합니다' };
       continue;
     }
 
-    const num = Number(trimmed);
-    if (!Number.isSafeInteger(num) || num < rule.min || num > rule.max) {
+    if (num < rule.min || num > rule.max) {
       hasOutOfRange = true;
       if (!firstInvalidKey) firstInvalidKey = key;
       fieldStates[key] = { valid: false, reason: 'range', hint: rule.rangeHint };
@@ -905,21 +950,21 @@ export function evaluatePracticeInputs(rawValues, preset) {
           ? '예상 매출 ' + formatNum(revenue) + '원에서 총비용 ' + formatNum(totalCost) + '원을 빼고 ' + formatNum(net) + '원이 남습니다.'
           : '예상 매출 ' + formatNum(revenue) + '원이 비용 없이 그대로 남습니다.';
         if (surplusQty > 0) {
-          gapText = '손익분기보다 ' + formatNum(surplusQty) + preset.unit + ' 여유';
-          msg = profitSentence + ' 손익분기 기준인 월 ' + formatNum(bep) + preset.unit + '보다 ' + formatNum(surplusQty) + preset.unit + ' 여유가 있습니다.';
+          gapText = '본전보다 ' + formatNum(surplusQty) + preset.unit + ' 여유';
+          msg = profitSentence + ' 본전이 되는 월 ' + formatNum(bep) + preset.unit + '보다 ' + formatNum(surplusQty) + preset.unit + ' 여유가 있습니다.';
         } else {
           gapText = '최소 흑자 수량 도달';
           msg = profitSentence + ' 현재 수량은 적자를 면하는 최소 기준인 월 ' + formatNum(bep) + preset.unit + '입니다.';
         }
       } else {
-        gapText = '손익분기 수량 일치';
-        msg = '예상 매출과 총비용이 같아 이번 달 예상 남는 돈은 0원입니다. 현재 수량은 손익분기 기준인 월 ' + formatNum(bep) + preset.unit + '입니다.';
+        gapText = '본전 수량 일치';
+        msg = '예상 매출과 총비용이 같아 이번 달 예상 남는 돈은 0원입니다. 현재 수량은 본전이 되는 월 ' + formatNum(bep) + preset.unit + '입니다.';
       }
 
       return {
         ok: true,
         tone: 'positive',
-        badgeText: net > 0 ? '흑자 예상' : '손익분기',
+        badgeText: net > 0 ? '흑자 예상' : '본전',
         firstInvalidKey: null,
         fieldStates,
         net,
@@ -953,7 +998,7 @@ export function evaluatePracticeInputs(rawValues, preset) {
       marginText,
       gapText: formatNum(neededQty) + preset.unit + ' 더 필요',
       shortfallText: formatNum(shortfall) + '원 부족',
-      message: '총비용이 예상 매출보다 ' + formatNum(shortfall) + '원 많아 적자입니다. 손익분기 기준은 월 ' + formatNum(bep) + preset.unit + '이며, 적자를 면하려면 현재보다 ' + formatNum(neededQty) + preset.unit + ' 더 필요합니다.'
+      message: '총비용이 예상 매출보다 ' + formatNum(shortfall) + '원 많아 적자입니다. 본전이 되는 수량은 월 ' + formatNum(bep) + preset.unit + '이며, 적자를 면하려면 현재보다 ' + formatNum(neededQty) + preset.unit + ' 더 필요합니다.'
     };
   }
 
@@ -1153,7 +1198,11 @@ export function initSolioPractice(sectionEl) {
       'aria-invalid': 'false',
       'aria-describedby': metaId + ' sp-unit-guide'
     });
+    function syncPrev(val) {
+      inputEl._spPrev = parsePlainInteger(String(val || '').trim()) !== null ? String(val) : '';
+    }
     inputEl.value = PRESETS[0].defaults[key];
+    syncPrev(inputEl.value);
 
     const unitEl = el('span', {
       className: 'sp-unit-badge',
@@ -1184,25 +1233,73 @@ export function initSolioPractice(sectionEl) {
       min: sliderCfg.min,
       max: sliderCfg.max,
       step: sliderCfg.step,
-      value: PRESETS[0].defaults[key],
+      value: String(parsePlainInteger(PRESETS[0].defaults[key]) ?? 0),
       'aria-label': labelText + ' 조절 막대'
     });
     syncSliderStyle(rangeEl);
     const rangeWrap = el('div', { className: 'sp-range-wrap' }, [rangeEl]);
 
-    inputEl.addEventListener('input', function () {
-      const trimmed = inputEl.value.trim();
-      if (/^\d+$/.test(trimmed)) {
-        const n = Number(trimmed);
-        if (Number.isSafeInteger(n) && n >= rule.min && n <= rule.max) {
+    let singleKeyEdit = false;
+    let sawBeforeInput = false;
+    inputEl.addEventListener('beforeinput', function (event) {
+      sawBeforeInput = true;
+      const t = event && event.inputType ? event.inputType : '';
+      const selSpan = typeof inputEl.selectionStart === 'number' && typeof inputEl.selectionEnd === 'number'
+        ? Math.abs(inputEl.selectionEnd - inputEl.selectionStart)
+        : 0;
+      if ((t === 'deleteContentBackward' || t === 'deleteContentForward') && selSpan <= 1) {
+        singleKeyEdit = true;
+      } else if (t === 'insertText' && typeof event.data === 'string' && /^\d$/.test(event.data) && selSpan <= 1) {
+        singleKeyEdit = true;
+      } else {
+        singleKeyEdit = false;
+      }
+    });
+
+    inputEl.addEventListener('input', function (event) {
+      const allowKeyEdit = sawBeforeInput ? singleKeyEdit : true;
+      singleKeyEdit = false;
+      sawBeforeInput = false;
+      const rawVal = inputEl.value;
+      const prevVal = typeof inputEl._spPrev === 'string' ? inputEl._spPrev : '';
+      const trimmed = rawVal.trim();
+      const sel = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : null;
+      const digitsBefore = sel !== null ? rawVal.slice(0, sel).replace(/\D/g, '').length : null;
+      const commaEdit = allowKeyEdit && isAutoCommaEdit(prevVal, trimmed);
+      let n = parsePlainInteger(trimmed);
+      if (n === null && commaEdit) {
+        const digits = trimmed.replace(/,/g, '');
+        const num = Number(digits);
+        if (Number.isSafeInteger(num)) n = num;
+      }
+      if (n !== null) {
+        const digitsOnly = trimmed.replace(/,/g, '');
+        let targetText = rawVal;
+        if (digitsOnly === '0' || !digitsOnly.startsWith('0')) {
+          targetText = formatNum(n);
+        } else if (commaEdit) {
+          const cleaned = trimmed.replace(/^,+|,+$/g, '').replace(/,{2,}/g, ',');
+          targetText = parsePlainInteger(cleaned) !== null ? cleaned : digitsOnly;
+        }
+        if (targetText !== rawVal) {
+          const onlyCommaRemoved = prevVal.replace(/,/g, '') === digitsOnly && prevVal.length > rawVal.length;
+          const skipComma = Boolean(onlyCommaRemoved && event && event.inputType === 'deleteContentForward');
+          inputEl.value = targetText;
+          if (digitsBefore !== null && typeof inputEl.setSelectionRange === 'function') {
+            const pos = caretAfterDigits(targetText, digitsBefore, skipComma);
+            try { inputEl.setSelectionRange(pos, pos); } catch (err) { /* ignore */ }
+          }
+        }
+        if (n >= rule.min && n <= rule.max) {
           syncRangeToValue(rangeEl, n, PRESETS[currentPresetIndex], key);
-        } else if (Number.isSafeInteger(n)) {
+        } else {
           const sMin = Number(rangeEl.min);
           const sMax = Number(rangeEl.max);
           rangeEl.value = String(Math.max(sMin, Math.min(sMax, n)));
           syncSliderStyle(rangeEl);
         }
       }
+      syncPrev(inputEl.value);
       renderCalculation(false);
       scheduleRemember();
     });
@@ -1214,7 +1311,9 @@ export function initSolioPractice(sectionEl) {
     });
 
     rangeEl.addEventListener('input', function () {
-      inputEl.value = rangeEl.value;
+      const n = Number(rangeEl.value);
+      inputEl.value = Number.isSafeInteger(n) ? formatNum(n) : rangeEl.value;
+      syncPrev(inputEl.value);
       syncSliderStyle(rangeEl);
       renderCalculation(false);
       scheduleRemember();
@@ -1232,9 +1331,11 @@ export function initSolioPractice(sectionEl) {
         inputEl.focus();
         return;
       }
-      const base = parsedVal === '' ? Number(preset.defaults[key]) : parsedVal;
+      const defNum = parsePlainInteger(preset.defaults[key]) ?? 0;
+      const base = parsedVal === '' ? defNum : parsedVal;
       const next = Math.max(rule.min, Math.min(rule.max, base + dir * step));
-      inputEl.value = String(next);
+      inputEl.value = formatNum(next);
+      syncPrev(inputEl.value);
       syncRangeToValue(rangeEl, next, preset, key);
       renderCalculation(false);
       scheduleRemember();
@@ -1333,7 +1434,8 @@ export function initSolioPractice(sectionEl) {
     deficitSubWrap
   ]);
 
-  // 시각 막대 2: 손익분기 수량 비교
+  // 시각 막대 2: 몇 개 팔아야 본전인지 비교
+  const bepTitleEl = el('span', { className: 'sp-viz-title', text: bepQuestionLabel(PRESETS[0]) });
   const bepSumEl = el('span', { className: 'sp-viz-sum' });
   const bepFillEl = el('div', { className: 'sp-bep-fill' });
   const bepMarkEl = el('span', { className: 'sp-bep-mark' });
@@ -1341,7 +1443,7 @@ export function initSolioPractice(sectionEl) {
   const bepNoteEl = el('p', { className: 'sp-bep-note' });
   const bepVizBlock = el('div', { className: 'sp-viz-block' }, [
     el('div', { className: 'sp-viz-head' }, [
-      el('span', { className: 'sp-viz-title', text: '손익분기 수량 비교' }),
+      bepTitleEl,
       bepSumEl
     ]),
     bepTrackEl,
@@ -1350,16 +1452,17 @@ export function initSolioPractice(sectionEl) {
 
   const visualsWrap = el('div', { className: 'sp-visuals' }, [revVizBlock, bepVizBlock]);
 
+  const bepMetricLabelEl = el('dt', { text: bepQuestionLabel(PRESETS[0]) });
   const bepValEl = el('dd');
   const marginMetricVal = el('dd');
   const gapMetricVal = el('dd');
   const shortfallMetricVal = el('dd');
 
   const metricsTable = el('dl', { className: 'sp-table' }, [
-    el('div', { className: 'sp-row sp-row-key' }, [el('dt', { text: '손익분기 기준' }), bepValEl]),
+    el('div', { className: 'sp-row sp-row-key' }, [bepMetricLabelEl, bepValEl]),
     el('div', { className: 'sp-row' }, [el('dt', { text: '건당 남는 금액' }), marginMetricVal]),
-    el('div', { className: 'sp-row' }, [el('dt', { text: '손익분기 대비' }), gapMetricVal]),
-    el('div', { className: 'sp-row' }, [el('dt', { text: '적자 부족 금액' }), shortfallMetricVal])
+    el('div', { className: 'sp-row' }, [el('dt', { text: '본전 수량과 차이' }), gapMetricVal]),
+    el('div', { className: 'sp-row' }, [el('dt', { text: '본전까지 모자란 금액' }), shortfallMetricVal])
   ]);
 
   const liveRegion = el('div', {
@@ -1408,11 +1511,13 @@ export function initSolioPractice(sectionEl) {
       const key = FIELD_ORDER[i];
       const ref = fieldRefs[key];
       const sCfg = preset.sliders[key];
+      const defNum = parsePlainInteger(preset.defaults[key]) ?? 0;
       ref.rangeEl.min = String(sCfg.min);
       ref.rangeEl.max = String(sCfg.max);
       ref.rangeEl.step = String(sCfg.step);
-      ref.inputEl.value = preset.defaults[key];
-      ref.rangeEl.value = preset.defaults[key];
+      ref.inputEl.value = formatNum(defNum);
+      ref.inputEl._spPrev = ref.inputEl.value;
+      ref.rangeEl.value = String(defNum);
       syncSliderStyle(ref.rangeEl);
     }
   }
@@ -1426,6 +1531,9 @@ export function initSolioPractice(sectionEl) {
     }
 
     unitGuide.textContent = preset.guide;
+    const bepLabel = bepQuestionLabel(preset);
+    bepTitleEl.textContent = bepLabel;
+    bepMetricLabelEl.textContent = bepLabel;
 
     for (let i = 0; i < FIELD_ORDER.length; i += 1) {
       const key = FIELD_ORDER[i];
@@ -1511,13 +1619,15 @@ export function initSolioPractice(sectionEl) {
       if (typeof was.v[key] === 'string') {
         const ref = fieldRefs[key];
         const rule = FIELD_RULES[key];
-        ref.inputEl.value = was.v[key];
         const trimmed = was.v[key].trim();
-        if (/^\d+$/.test(trimmed)) {
-          const n = Number(trimmed);
-          if (Number.isSafeInteger(n) && n >= rule.min && n <= rule.max) {
-            syncRangeToValue(ref.rangeEl, n, preset, key);
-          }
+        const n = parsePlainInteger(trimmed);
+        if (n !== null && n >= rule.min && n <= rule.max) {
+          ref.inputEl.value = formatNum(n);
+          ref.inputEl._spPrev = ref.inputEl.value;
+          syncRangeToValue(ref.rangeEl, n, preset, key);
+        } else {
+          ref.inputEl.value = was.v[key];
+          ref.inputEl._spPrev = '';
         }
       }
     }
@@ -1607,7 +1717,7 @@ export function initSolioPractice(sectionEl) {
 
     if (typeof outcome.bep === 'number') {
       bepTrackEl.removeAttribute('hidden');
-      bepSumEl.textContent = '현재 ' + formatNum(b.qty) + preset.unit + ' / 손익분기 ' + formatNum(outcome.bep) + preset.unit;
+      bepSumEl.textContent = '현재 ' + formatNum(b.qty) + preset.unit + ' / 본전 ' + formatNum(outcome.bep) + preset.unit;
       const maxQty = Math.max(b.qty, outcome.bep, 1);
       const scaleMax = maxQty * 1.2;
       const fillPct = Math.min(100, (b.qty / scaleMax) * 100);
@@ -1616,28 +1726,28 @@ export function initSolioPractice(sectionEl) {
       bepFillEl.setAttribute('data-behind', b.qty < outcome.bep ? 'true' : 'false');
       bepMarkEl.style.left = markPct.toFixed(2) + '%';
       if (b.qty > outcome.bep) {
-        bepNoteEl.textContent = '손익분기보다 ' + formatNum(b.qty - outcome.bep) + preset.unit + ' 여유';
+        bepNoteEl.textContent = '본전보다 ' + formatNum(b.qty - outcome.bep) + preset.unit + ' 여유';
       } else if (b.qty === outcome.bep) {
         bepNoteEl.textContent = outcome.net > 0
           ? '적자를 면하는 최소 기준 수량 (' + formatNum(outcome.net) + '원 흑자)'
-          : '손익분기 수량 일치 (손익 0원)';
+          : '본전 수량 일치 (남는 돈 0원)';
       } else {
-        bepNoteEl.textContent = '손익분기까지 ' + formatNum(outcome.bep - b.qty) + preset.unit + ' 부족';
+        bepNoteEl.textContent = '본전까지 ' + formatNum(outcome.bep - b.qty) + preset.unit + ' 부족';
       }
     } else if (b.fixedCost === 0 && b.margin === 0) {
       bepTrackEl.setAttribute('hidden', 'hidden');
-      bepSumEl.textContent = '현재 ' + formatNum(b.qty) + preset.unit + ' / 모든 수량 손익 0원';
-      bepNoteEl.textContent = '판매 가격과 건당 원가가 같고 월 고정비가 0원이라 어느 수량에서든 손익이 0원입니다';
+      bepSumEl.textContent = '현재 ' + formatNum(b.qty) + preset.unit + ' / 모든 수량 남는 돈 0원';
+      bepNoteEl.textContent = '판매 가격과 건당 원가가 같고 월 고정비가 0원이라 어느 수량에서든 남는 돈이 0원입니다';
     } else if (b.fixedCost === 0 && b.margin < 0) {
       bepTrackEl.setAttribute('hidden', 'hidden');
-      bepSumEl.textContent = '현재 ' + formatNum(b.qty) + preset.unit + ' / 0' + preset.unit + '에서만 손익 0원';
+      bepSumEl.textContent = '현재 ' + formatNum(b.qty) + preset.unit + ' / 0' + preset.unit + '에서만 남는 돈 0원';
       bepNoteEl.textContent = b.qty === 0
-        ? '현재 0' + preset.unit + '이라 손익이 0원이며, 1' + preset.unit + ' 이상부터 적자가 납니다'
-        : '월 고정비가 0원이라 0' + preset.unit + '일 때만 손익이 0원이며, 수량이 늘수록 적자가 커집니다';
+        ? '현재 0' + preset.unit + '이라 남는 돈이 0원이며, 1' + preset.unit + ' 이상부터 적자가 납니다'
+        : '월 고정비가 0원이라 0' + preset.unit + '일 때만 남는 돈이 0원이며, 수량이 늘수록 적자가 커집니다';
     } else {
       bepTrackEl.setAttribute('hidden', 'hidden');
       bepSumEl.textContent = '현재 ' + formatNum(b.qty) + preset.unit + ' / 산출 불가';
-      bepNoteEl.textContent = '판매 가격이 건당 원가 이하라 수량을 늘려도 손익분기에 닿지 않습니다';
+      bepNoteEl.textContent = '판매 가격이 건당 원가 이하라 수량을 늘려도 본전이 되지 않습니다';
     }
   }
 
