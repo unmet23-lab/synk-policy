@@ -1,5 +1,6 @@
 // 사람 모양을 읽는다. 원래 판(16비트 한 칸)은 기기에 따라 읽기가 거부되므로, 어느 기기나 읽히는 8비트 판에 옮겨 그린 뒤 읽는다.
-let own
+// 읽는 도구가 둘이면 그림판도 둘이다. 그림판마다 하나씩 만들어 두고 다시 쓴다
+const kept=new WeakMap()
 const VS=`#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`
 const FS=`#version 300 es
@@ -11,10 +12,11 @@ export function readMask(mask,long=400){
   if(!gl)return {data:Float32Array.from(mask.getAsFloat32Array()),w:mask.width,h:mask.height}
   const tex=mask.getAsWebGLTexture(),k=Math.min(1,long/Math.max(mask.width,mask.height)),w=Math.round(mask.width*k),h=Math.round(mask.height*k)
   const P=n=>gl.getParameter(n),was={pr:P(gl.CURRENT_PROGRAM),fb:P(gl.FRAMEBUFFER_BINDING),va:P(gl.VERTEX_ARRAY_BINDING),vp:P(gl.VIEWPORT),ac:P(gl.ACTIVE_TEXTURE),caps:[gl.BLEND,gl.DEPTH_TEST,gl.SCISSOR_TEST,gl.CULL_FACE,gl.STENCIL_TEST].filter(c=>gl.isEnabled(c))}
-  if(own?.gl!==gl){
+  let own=kept.get(gl)
+  if(!own){
     const pr=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(pr,o)}gl.linkProgram(pr)
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error('사람 모양을 읽는 프로그램: '+gl.getProgramInfoLog(pr))
-    own={gl,pr,va:gl.createVertexArray(),fb:gl.createFramebuffer(),to:gl.createTexture(),w:0,h:0,u:[gl.getUniformLocation(pr,'t'),gl.getUniformLocation(pr,'s')]}
+    own={pr,va:gl.createVertexArray(),fb:gl.createFramebuffer(),to:gl.createTexture(),w:0,h:0,u:[gl.getUniformLocation(pr,'t'),gl.getUniformLocation(pr,'s')]};kept.set(gl,own)
   }
   gl.activeTexture(gl.TEXTURE0);const tx=P(gl.TEXTURE_BINDING_2D)
   if(own.w!==w||own.h!==h){own.w=w;own.h=h;own.px=new Uint8Array(w*h*4);gl.bindTexture(gl.TEXTURE_2D,own.to);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,own.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,own.to,0)}

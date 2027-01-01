@@ -114,6 +114,11 @@ export class Body{
     return {line,sh,wr,length:L[3],vis:Math.min(vis[J['wr'+s]],vis[J['el'+s]]),elbow:vis[J['el'+s]],palm:mix(wr,ix,.75),tip}
   }
 }
+// 떨림을 거르기 전의 자리. 사람 모양은 거르지 않은 것이라, 모양을 옮길 때는 이 자리끼리 견준다
+export function bare(b,lm){
+  const at=b.at.map((p,i)=>{const d=-p[2],[u,v]=ray([lm[i].x,lm[i].y],b.aspect,b.focal);return [u*d,v*d,-d]}),mid=(a,c)=>mix(at[a],at[c],.5),arm=s=>({...b.arms[s],palm:mix(at[J['wr'+s]],at[J['ix'+s]],.75)})
+  return {...b,at,neck:mid(J.shL,J.shR),hips:mid(J.hipL,J.hipR),ears:mid(J.earL,J.earR),arms:{L:arm('L'),R:arm('R')}}
+}
 function sample(k,x,y){
   if(x<0||y<0||x>=1||y>=1)return 0
   const fx=clamp(x*k.w-.5,0,k.w-1.001),fy=clamp(y*k.h-.5,0,k.h-1.001),i=fx|0,j=fy|0,a=fx-i,b=fy-j,d=k.data,q=j*k.w+i
