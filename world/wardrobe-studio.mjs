@@ -214,14 +214,14 @@ export function createWardrobeStudio({snapshot,onEquip=async()=>{},onSaveLooks=a
   async function saveLook({replace=false}={}){
     if(busy()||!ownsEdit(draft)||missingEditingLook)return;
     if(!editingLook&&looks().length>=12&&!replace){lookEditor.open=true;$('.atelier-replace').hidden=false;message='12개가 가득 찼어요. 바꿀 차림을 골라 주세요.';renderChrome();return;}
-    const name=$('.atelier-name').value.trim()||`${shownItem().name} 차림`,id=replace?$('[data-field="replace-look"]').value:editingLook||crypto.randomUUID();
+    const name=$('.atelier-name').value.trim()||`${shownItem().name} 차림`,id=replace?$('[data-field="replace-look"]').value:editingLook||__synkUUID();
     const record={id,name,slots:clone(draft.slots),dyes:clone(draft.dyes)},next=looks().some(l=>l.id===id)?looks().map(l=>l.id===id?record:l):[...looks(),record];
     const formVersion=lookFormVersion,formName=$('.atelier-name').value,formDraft=clone(draft);
     await saveLooks(next,'차림과 색을 저장했어요.',{onSaved:()=>{if(lookFormVersion===formVersion&&$('.atelier-name').value===formName&&equal(draft,formDraft)){$('.atelier-name').value='';$('.atelier-replace').hidden=true;lookEditor.open=false;}}});
   }
   async function duplicateLook(id){
     const look=looks().find(l=>l.id===id);if(!look||busy())return;editingLook='';missingEditingLook=false;lookFormVersion++;if(looks().length>=12){selectEdit(lookEdit(look),null,{keepEditing:false});$('.atelier-name').value=(look.name+' 복사').slice(0,40).trimEnd();showTab('looks');lookEditor.open=true;$('.atelier-replace').hidden=false;return;}
-    await saveLooks([...looks(),{id:crypto.randomUUID(),name:(look.name+' 복사').slice(0,40).trimEnd(),slots:clone(look.slots),dyes:clone(look.dyes||{})}],'원래 차림은 두고 복사했어요.');
+    await saveLooks([...looks(),{id:__synkUUID(),name:(look.name+' 복사').slice(0,40).trimEnd(),slots:clone(look.slots),dyes:clone(look.dyes||{})}],'원래 차림은 두고 복사했어요.');
   }
   function moveEntry(array,id,direction){const index=array.findIndex(i=>(typeof i==='string'?i:i.id)===id),next=index+Number(direction);if(index<0||next<0||next>=array.length)return;[array[index],array[next]]=[array[next],array[index]];}
   function prepareBatch(){
@@ -251,7 +251,7 @@ export function createWardrobeStudio({snapshot,onEquip=async()=>{},onSaveLooks=a
       const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('사진 파일을 만들지 못했어요. 다시 찍어 주세요.')),'image/png'));if(disposed)return;
       const result=await album.add(blob,{slots:edit.slots,dyes:edit.dyes,preview:caption!=='저장한 차림',caption,createdAt,filename,width,height,format,view:engine.getView?.(),light:ws.light,pose:ws.pose,background:ws.background});
       if(disposed)return;let record;if(result.photo)record=await album.get(result.photo.id);
-      if(!record){record={id:crypto.randomUUID(),blob,slots:edit.slots,dyes:edit.dyes,caption,createdAt,filename,width,height};message=result.message||'앨범에 저장하지 못했어요. PNG 파일로 먼저 받아 주세요.';}else message=result.mode==='session'?'기기 앨범을 쓸 수 없어 이번 실행에만 저장했어요. PNG로도 받아 두세요.':'사진을 앨범에 저장했어요.';
+      if(!record){record={id:__synkUUID(),blob,slots:edit.slots,dyes:edit.dyes,caption,createdAt,filename,width,height};message=result.message||'앨범에 저장하지 못했어요. PNG 파일로 먼저 받아 주세요.';}else message=result.mode==='session'?'기기 앨범을 쓸 수 없어 이번 실행에만 저장했어요. PNG로도 받아 두세요.':'사진을 앨범에 저장했어요.';
       showPhoto(record);if(saveFile){download(record);message+=' PNG 파일도 받았어요.';}await refreshAlbum();
     }catch(error){if(!disposed)message=error.message||'사진을 저장하지 못했어요. 다시 찍어 주세요.';}
     finally{localBusy=false;if(!disposed){renderChrome();remember();}}
@@ -353,7 +353,7 @@ export function createWardrobeStudio({snapshot,onEquip=async()=>{},onSaveLooks=a
     else if(action==='retry-stage')await mountStage();
     else if(action==='undo-save'){if(undoLooks&&snap?.revision!==undoLooks.revision){message='그사이 차림이 또 바뀌어 바로 되돌릴 수 없어요. 목록에서 차림을 직접 고쳐 주세요.';renderChrome();}else if(undoLooks){const previous=undoLooks;const result=await saveLooks(previous.looks,'마지막 차림 변경을 되돌렸어요.',{keepUndo:false});if(result)undoLooks=null;renderChrome();}}
     else if(action==='undo-photo'){if(undoPhoto){const record=undoPhoto,result=await album.add(record.blob,record);if(result.ok)undoPhoto=null;message=result.ok?'지운 사진을 되돌렸어요.':result.message;await refreshAlbum();renderChrome();}}
-    else if(action==='create-group'){const name=$('[data-field="group-name"]').value.trim();if(name&&ws.groups.length<16){ws.groups.push({id:crypto.randomUUID(),name,icon:$('[data-field="group-icon"]').value,itemIds:[]});$('[data-field="group-name"]').value='';renderGroups();renderItems();remember();}}
+    else if(action==='create-group'){const name=$('[data-field="group-name"]').value.trim();if(name&&ws.groups.length<16){ws.groups.push({id:__synkUUID(),name,icon:$('[data-field="group-icon"]').value,itemIds:[]});$('[data-field="group-name"]').value='';renderGroups();renderItems();remember();}}
     else if(action==='prepare-batch')prepareBatch();
     else if(action==='apply-batch')await applyBatch();
     else if(action==='cancel-batch')$('.atelier-batch-confirm').hidden=true;
@@ -412,3 +412,4 @@ export function createWardrobeStudio({snapshot,onEquip=async()=>{},onSaveLooks=a
   render();queueMicrotask(()=>{if(!disposed){$('.atelier-items').scrollLeft=ws.scroll.itemsLeft;$('.atelier-items').scrollTop=ws.scroll.itemsTop;$('.atelier-looks').scrollTop=ws.scroll.looksTop;const panel=root.closest('.panel-dialog');if(panel)panel.scrollTop=ws.scroll.panelTop;void mountStage();if(ws.tab==='photo')void refreshAlbum();pollGamepad();}});
   return {element:root,update:adopt,dispose,metrics:()=>({tab:ws.tab,draft:{...draft.slots},dyes:clone(draft.dyes),confirmed:{...confirmed.slots},confirmedDyes:clone(confirmed.dyes),owned:ownsEdit(draft),pending:!!pending,disposed,stage:engine?.metrics(),thumbnailCount:thumbnails.size,thumbnailQueue:thumbQueue.metrics(),lookCount:looks().length,photoReady:!!photo,photoStale:photo?.stale||false,history:{undo:history.canUndo,redo:history.canRedo},workbench:clone(ws),candidates:candidates.length,albumCount:albumRows.length,albumStatus:album.status,storage:store.status})};
 }
+function __synkUUID(){if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;let h='';for(let i=0;i<16;i++)h+=(i===4||i===6||i===8||i===10?'-':'')+b[i].toString(16).padStart(2,'0');return h;}

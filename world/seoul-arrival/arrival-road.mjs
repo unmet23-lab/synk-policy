@@ -70,7 +70,7 @@ function syncRoadDoor(){
   return dreamChanged;
 }
 const held=()=>{syncRoadDoor();return heldRaw();};
-function roadNames(){let n='내 길';try{n=내길이름(held());}catch{}if(roadNow&&n!=='내 일정')try{const now=HOST?.roadName?.();if(now!=='내 길'&&Object.hasOwn(ROAD_NAMES,now))n=now;}catch{}return ROAD_NAMES[n]||ROAD_NAMES['내 길'];}
+function roadNames(){let n='내 길';try{n=내길이름(held());}catch{}if(roadNow&&n!=='내 일정')try{const now=HOST?.roadName?.();if(now!=='내 길'&&Object.prototype.hasOwnProperty.call(ROAD_NAMES,now))n=now;}catch{}return ROAD_NAMES[n]||ROAD_NAMES['내 길'];}
 function paintRoadName(){
   const dreamChanged=syncRoadDoor();
   const [name,see,back]=roadNames().map(k=>L(k));
@@ -252,7 +252,7 @@ function paintEp2(){
   // 다시 그릴 때 지난 답의 「곧 열려요」가 남지 않게 4화부터의 칸도 늘 갈아 끼운다(앞 화를 마치지 않았으면 처음 그린 모양과 같다)
   // 그 화의 다리가 있으면 그 칸은 화의 상태를 보인다. 앞 화를 마쳤는데 그 화의 다리가 없으면 「곧 열려요」다(표의 다음 화 칸도 같다)
   LATER.forEach((e,k)=>{const i=spotOf(e.n),before=k?later[k-1]:cell3;put(i,roadNode(ROAD[i],D,marks[i],side(i),says[k]?stepTail(says[k],`ep${e.n}Go`):before?.state==='done'?townLine('곧 열려요'):'',says[k]?`ep${e.n}`:''));});
-  {const i=spotOf(LATER.at(-1).n+1);if(i>=0)put(i,roadNode(ROAD[i],D,marks[i],side(i),later.at(-1)?.state==='done'?townLine('곧 열려요'):''));}
+  {const i=spotOf(LATER[LATER.length-1].n+1);if(i>=0)put(i,roadNode(ROAD[i],D,marks[i],side(i),later[later.length-1]?.state==='done'?townLine('곧 열려요'):''));}
   // 2차 오디션은 4화의 셋째 장면이다. 이번 판에서 거기를 지났거나 5화가 열렸으면 그 칸도 잠기지 않는다. 최종 심사 칸은 5화가 열리면 지금 칸 앞이라 잠기지 않는다
   // 촬영하는 날은 6화의 뒤 부분(다섯째 장면부터)이다. 거기에 들어섰거나 7화가 열렸으면 잠기지 않는다
   put(exam2,examCard(ROAD[exam2],D,!(been(4,3)||openFrom(5))));

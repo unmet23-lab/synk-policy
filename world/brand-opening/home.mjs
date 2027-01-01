@@ -11,7 +11,7 @@ import {createHomeMemory} from './home-memory.mjs';
 import {profilePhoto} from './tutor-photos.mjs';
 import {createWardrobeAlbum} from '../wardrobe-album.mjs';
 import {play,bindTaps,getPref,setPref,hapticAvailable,PREF_LABELS} from './world-sound.mjs';
-import {motionOn,slidePill,spring,bindPress} from './world-motion.mjs';
+import {motionOn,slidePill,spring,bindPress,showDialog} from './world-motion.mjs';
 // 화면 언어(10-19 1판): 기능 글·안내는 고른 언어, 학습 내용은 한국어. 표는 world-strings.mjs, 첫 실행의 언어 고르기는 lang-picker.mjs.
 import {t,tMessage,onLang,translateTree,currentLang,setLang} from './world-lang.mjs';
 import {createLangStep,langSettingsMarkup} from './lang-picker.mjs';
@@ -187,7 +187,7 @@ function openPanel(title,html,{type='',eyebrow='SYNK LEVEL',nav='home',paper=fal
  else if(type==='wardrobe'||type==='world-wardrobe')panel.classList.add('wardrobe-dialog');
  else if(/^[a-z][a-z0-9-]*$/i.test(type))panel.classList.add(`${type}-panel`);
  const activeNav=/^life-/.test(type)?'packs':nav!=='home'?nav:/wardrobe/.test(type)?'wardrobe':/profile/.test(type)?'me':'home';
- $('#panel-title').textContent=title;$('#panel-eyebrow').textContent=eyebrow;content.innerHTML=html;setNav(activeNav);if(!panel.open){panel.showModal();play('open');}panel.scrollTop=0;syncScene();$('#panel-close').focus({preventScroll:true});
+ $('#panel-title').textContent=title;$('#panel-eyebrow').textContent=eyebrow;content.innerHTML=html;setNav(activeNav);if(!panel.open){if(typeof panel.showModal==='function')panel.showModal();else showDialog(panel);play('open');}panel.scrollTop=0;syncScene();$('#panel-close').focus({preventScroll:true});
 }
 function callHost(command,...args){
  if(!host)return false;

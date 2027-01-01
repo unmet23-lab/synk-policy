@@ -52,7 +52,7 @@ export function createYuzuHomeAvatar({low=false,grounded=false,onInvalidate=()=>
  }
 
  // ── 원피스 ── 세로 골이 아래로 갈수록 벌어지고 밑단은 둥글게 말려 들어간다.
- const ribKnit=yarn('rib'),cord=yarn('cream',{normal:.9,shift:.5/3}),creamKnit=yarn('cream',{normal:.8}),leafKnit=yarn('leaf'),dressTop=DRESS.at(-1)[0];
+ const ribKnit=yarn('rib'),cord=yarn('cream',{normal:.9,shift:.5/3}),creamKnit=yarn('cream',{normal:.8}),leafKnit=yarn('leaf'),dressTop=DRESS[DRESS.length-1][0];
  const dress=attach(loft(DRESS,{radial:RIBS.dress*step,rows:low?28:42,uv:[RIBS.dress/2,dressTop/(ROW*4)],
   shape:(p,{angle,y,section})=>{if(section[1]<=0)return;const d=(.0070+.0030*ease(.30,.05,y))*rib(RIBS.dress*(angle+Math.PI)/TAU)*ease(0,.014,y)*ease(.336,.28,y)+ease(.22,.03,y)*.0035*Math.cos(5*angle+.7);p.x+=Math.sin(angle)*d;p.z+=Math.cos(angle)*d;},
   shade:(p,{angle,y})=>dye(rib(RIBS.dress*(angle+Math.PI)/TAU),.80*ease(.235,.300,y)+.34*ease(.040,0,y),p)}),ribKnit,group,'dress');
@@ -68,7 +68,7 @@ export function createYuzuHomeAvatar({low=false,grounded=false,onInvalidate=()=>
  // ── 유자 후드 ── 목을 축으로 함께 갸웃한다. 세로 골이 꼭지로 모이고, 앞은 얼굴 구멍을 따라 납작하게 눌린다.
  const hood=new THREE.Group();hood.name='yuzu-hood-group';hood.position.set(...NECK);group.add(hood);
  const toHood=geometry=>{geometry.translate(-NECK[0],-NECK[1],-NECK[2]);geometry.computeBoundingBox();geometry.computeBoundingSphere();return geometry;};
- const ballBottom=BALL[0][0],ballTop=BALL.at(-1)[0];
+ const ballBottom=BALL[0][0],ballTop=BALL[BALL.length-1][0];
  const ball=loft(BALL,{radial:RIBS.ball*step,rows:low?36:58,uv:[RIBS.ball/2,.80/(ROW*4)],
   shape:(p,{angle,y,section})=>{
    if(section[1]<=0)return;

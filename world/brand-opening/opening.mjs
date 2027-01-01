@@ -1,4 +1,4 @@
-import {motionOn} from './world-motion.mjs';
+import {motionOn,showDialog} from './world-motion.mjs';
 // 화면 언어(10-19 1판): 고른 언어가 있으면 부제·시작 단추·소리 단추를 그 언어로. 고르기 전에는 한국어 원문이다.
 import {t,setLang,currentLang,onLang,LANG_NAMES} from './world-lang.mjs';
 const SEEN='synk.brand-opening.v1.seen';
@@ -283,7 +283,7 @@ export function mountBrandOpening({product='',replay=false,companyOnly=false,red
   dialog.addEventListener('cancel',onCancel);document.addEventListener('visibilitychange',onVisibility);window.addEventListener('pagehide',onPageHide);window.addEventListener('resize',onResize);
   applyLang();
   document.body.append(dialog);setup();
-  try{dialog.showModal();}catch{finish('unavailable');return {done,destroy:finish,stage:()=>stage};}
+  try{showDialog(dialog);}catch{finish('unavailable');return {done,destroy:finish,stage:()=>stage};}
   removeCover();dialog.focus({preventScroll:true});timer=setTimeout(title,reduced?240:2200);
   const status=team=>{const video=videoOf(team),image=panels[team].querySelector('.film-still');return {team,shown:!panels[team].hidden,src:video.currentSrc||null,playing:!video.paused,muted:video.muted,ready:video.readyState,failed:panels[team].dataset.failed!==undefined,still:image.currentSrc||image.src,stillLoaded:image.complete&&image.naturalWidth>0};};
   return {done,destroy:()=>finish('destroy'),stage:()=>stage,

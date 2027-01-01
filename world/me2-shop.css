@@ -9,7 +9,7 @@
   --sans:var(--w-sans,'World Latin','World Cyrillic','World SUIT',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif);
   --mono:var(--w-mono,'World Mono','World SUIT',ui-monospace,monospace);
   --ink:#17181C;--ink-2:#5A5B61;--ink-3:#68696E;--line:rgba(23,24,28,.12);
-  --bg:#F6F5F1;--sheet:var(--bg);--paper:#FFFFFF;--tint-top:#F7F6F2;--tint-bottom:#F1EFE9;
+  --bg:#F6F5F1;--sheet:var(--bg);--sheet-rgb:246,245,241;--paper:#FFFFFF;--tint-top:#F7F6F2;--tint-top-rgb:247,246,242;--tint-bottom:#F1EFE9;
   --ease:cubic-bezier(.2,.75,.2,1);--ease-in:cubic-bezier(.55,0,.75,.2);
   /* 옷 판 760×1040, 고리 끝 26px(2.5%) */
   --art-h:clamp(320px,54vh,540px);--art-w:calc(var(--art-h)*.7308);--slot:calc(var(--art-w)*.42);--hook:.025;
@@ -45,7 +45,8 @@
 .m2s-slot{transition:opacity .4s var(--ease)}
 .m2s[data-mode=detail] .m2s-slot.is-ghost{opacity:0}
 /* 뒤로 흐림은 GPU가 한다(backdrop-filter 막 하나의 불투명도만 바꾼다) — 바닥에 filter를 걸어 옮기면 장마다 다시 그려 끊겼다(11-05 추적: 열 때 버림 2~4%) */
-.m2s-veil{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:color-mix(in srgb,var(--tint-top,var(--bg)) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(.6);backdrop-filter:blur(14px) saturate(.6);transition:opacity .45s var(--ease)}
+.m2s-veil{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:rgba(var(--tint-top-rgb),.86);-webkit-backdrop-filter:blur(14px) saturate(.6);backdrop-filter:blur(14px) saturate(.6);transition:opacity .45s var(--ease)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.m2s-veil{background:color-mix(in srgb,var(--tint-top,var(--bg)) 86%,transparent)}}
 .m2s[data-mode=detail] .m2s-veil{opacity:1}
 .m2s-floor>:is(.m2s-caption,.m2s-more,.m2s-hint,.m2s-dots){transition:opacity .3s}
 .m2s[data-mode=detail] .m2s-floor>:is(.m2s-caption,.m2s-more,.m2s-hint,.m2s-dots){opacity:0}
@@ -165,8 +166,9 @@
 .m2s-print::after{content:'';position:absolute;z-index:2;left:50%;top:-14px;width:12px;height:30px;margin-left:-6px;border-radius:2px;background:linear-gradient(90deg,#C9A57A,#E2C49B 45%,#B98F62);box-shadow:0 2px 3px rgba(0,0,0,.18);transform:rotate(2.2deg)}
 .m2s-turn-wrap[data-m2s-view=worn] .m2s-turn{opacity:.3;translate:-24% 2%;scale:.92;clip-path:inset(15% 0 0 0)}
 /* 입은 나는 베일이 따뜻해진다 — 휴대폰 머리 줄 · 붙은 단추 줄 · PC 단추 페이드가 같은 --sheet를 쓴다(따로 두면 단추 줄만 회백으로 떠 보였다) */
-.m2s:has(.m2s-turn-wrap[data-m2s-view=worn]){--sheet:#F7F3EA}
-.m2s:has(.m2s-turn-wrap[data-m2s-view=worn]) .m2s-veil{background:color-mix(in srgb,var(--sheet) 92%,transparent)}
+.m2s:has(.m2s-turn-wrap[data-m2s-view=worn]){--sheet:#F7F3EA;--sheet-rgb:247,243,234}
+.m2s:has(.m2s-turn-wrap[data-m2s-view=worn]) .m2s-veil{background:rgba(var(--sheet-rgb),.92)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.m2s:has(.m2s-turn-wrap[data-m2s-view=worn]) .m2s-veil{background:color-mix(in srgb,var(--sheet) 92%,transparent)}}
 .m2s-turn{transition:opacity .45s var(--ease),translate .6s var(--ease),scale .6s var(--ease)}
 .m2s-print-note{position:absolute;left:0;right:0;bottom:1.6%;margin:0;text-align:center;font-family:'M2S Pencil',var(--sans);font-size:clamp(17px,1.7vw,22px);line-height:1;color:#3A3833;transform:rotate(-1deg)}
 .m2s-turn-wrap[data-m2s-view=worn] .m2s-print-face img{opacity:1}
@@ -250,11 +252,12 @@
   .m2s-stage{grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);grid-template-rows:1fr;align-items:center;column-gap:clamp(24px,4vw,72px);padding-inline:clamp(72px,9vw,160px)}
   .m2s-turn-wrap{justify-self:end;--big-h:min(66vh,640px)}
   /* 학생 언어 줄 · 한국어 원문 · 팁 뜻 줄이 더해지면 글이 길어진다 — 글 칸만 따로 내려 단추가 화면 밖에 갇히지 않게 */
-  .m2s-info{justify-items:start;text-align:left;width:min(100%,380px);align-self:center;align-content:start;margin-top:0;max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 28px 2px;scrollbar-width:thin}
+  .m2s-info{justify-items:start;text-align:left;width:min(100%,380px);align-self:center;align-content:start;margin-top:0;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 28px 2px;scrollbar-width:thin}
   .m2s-help{max-width:34ch}
   .m2s-actions{max-width:320px}
   /* 주 단추는 글 칸 아래에 붙여 늘 보인다(글이 길면 그 위로 내려 읽는다) */
-  .m2s-info .m2s-actions{position:sticky;bottom:-28px;z-index:2;max-width:none;padding:18px 0 28px;background:linear-gradient(color-mix(in srgb,var(--sheet) 0%,transparent),var(--sheet) 18px);pointer-events:none}
+  .m2s-info .m2s-actions{position:sticky;bottom:-28px;z-index:2;max-width:none;padding:18px 0 28px;background:linear-gradient(rgba(var(--sheet-rgb),0),var(--sheet) 18px);pointer-events:none}
+  @supports (color:color-mix(in srgb,#000 50%,#fff)){.m2s-info .m2s-actions{background:linear-gradient(color-mix(in srgb,var(--sheet) 0%,transparent),var(--sheet) 18px)}}
   .m2s-info .m2s-actions>*{pointer-events:auto;max-width:320px}
 }
 
@@ -330,7 +333,8 @@
   .m2s-info{justify-items:start;text-align:left;padding-bottom:96px}
   .m2s-side{order:-1;justify-self:center;margin:2px 0 14px} /* 앞 · 뒤 · 입은 나는 사진 바로 아래 — 설명 밑에 두면 눌러도 바뀌는 사진이 화면 밖이다 */
   .m2s[data-mode=detail] .m2s-top{min-height:58px;background:var(--sheet);box-shadow:0 1px 0 var(--line)}
-  .m2s-actions{position:sticky;bottom:0;z-index:2;margin-top:-20px;padding:48px 0 max(12px,env(safe-area-inset-bottom));background:linear-gradient(color-mix(in srgb,var(--sheet) 0%,transparent),var(--sheet) 46px);pointer-events:none}
+  .m2s-actions{position:sticky;bottom:0;z-index:2;margin-top:-20px;padding:48px 0 max(12px,env(safe-area-inset-bottom));background:linear-gradient(rgba(var(--sheet-rgb),0),var(--sheet) 46px);pointer-events:none}
+  @supports (color:color-mix(in srgb,#000 50%,#fff)){.m2s-actions{background:linear-gradient(color-mix(in srgb,var(--sheet) 0%,transparent),var(--sheet) 46px)}}
   .m2s-actions>*{pointer-events:auto} /* 위 바탕 페이드가 앞 · 뒤 탭의 누름을 가로채지 않게(11-05 시험에서 잡음) */
   .m2s-help{order:9}
   .m2s-box-text{display:none}

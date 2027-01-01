@@ -23,7 +23,7 @@ html[data-layout="mobile"] .time-control button{min-width:44px;min-height:44px}
 html[data-layout="mobile"] .hero-tools>.glass-button{min-height:44px}
 html[data-layout="mobile"] .hero-tools>.photo-button{right:98px}
 .home-photo{margin:5px 0 14px}
-.home-photo img{width:100%;max-height:52dvh;object-fit:contain;background:#eef1ec;border-radius:18px}
+.home-photo img{width:100%;max-height:52vh;max-height:52dvh;object-fit:contain;background:#eef1ec;border-radius:18px}
 .home-photo figcaption{font-size:12px;line-height:1.5;text-align:center;color:#61716d;margin-top:12px}
 .photo-outfit{font-size:13px;text-align:center;line-height:1.6;color:#3e5650;margin:12px 0}
 .photo-download{display:flex;align-items:center;justify-content:center;min-height:54px}

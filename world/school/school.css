@@ -28,7 +28,8 @@ html,body{height:100%;overflow:hidden;background:#05060c;color:var(--w);font-fam
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit;text-align:inherit}
 button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
 .rail:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:-2px}
-.wall:focus:not(:focus-visible),#room:focus,.rail:focus:not(:focus-visible){outline:none}
+#room:focus{outline:none}
+.wall:focus:not(:focus-visible),.rail:focus:not(:focus-visible){outline:none}
 .layer{position:absolute;inset:0;overflow:hidden;visibility:hidden}
 .layer.on{visibility:visible}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -72,7 +73,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px;b
 .d-top .snd{width:44px;height:44px;margin-left:-12px;display:grid;place-items:center;color:var(--k2)}
 .road{min-height:44px;margin-right:-4px;padding:0 4px;display:flex;align-items:baseline;gap:6px;font-size:var(--t-s);font-weight:600;color:var(--k);line-height:44px}
 .road small{font-size:var(--t-x);font-weight:500;color:var(--k3)}
-.desk:not(.d3) .road::after,.desk:not(.d3) .mom em:not(:has(small))::after,.desk:not(.d3) .mom em small::after{content:"";display:inline-block;flex:none;width:7px;height:7px;border:solid currentColor;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+.desk:not(.d3) .road::after,.desk:not(.d3) .mom em small::after{content:"";display:inline-block;flex:none;width:7px;height:7px;border:solid currentColor;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+.desk:not(.d3) .mom em:not(:has(small))::after{content:"";display:inline-block;flex:none;width:7px;height:7px;border:solid currentColor;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
 .desk:not(.d3) .road::after{align-self:center;margin:0 3px 0 1px}.desk:not(.d3) .mom em::after,.desk:not(.d3) .mom em small::after{margin:0 0 1px 7px}
 .cal{position:relative;width:100%;margin-top:8px;display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .cal>span{position:relative;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -831,7 +833,7 @@ html:lang(mn) .ri small,html:lang(mn) .ask-q small{letter-spacing:-.015em}
 @media (min-width:900px) and (min-height:561px){.desk:not(.d3) .tt{font-size:64px;line-height:1.06}}
 @media (min-width:1000px) and (min-height:560px){
  .k4:has(>.k4-stage){padding-top:0;row-gap:0}
- .k4>.k4-stage{grid-column:1/-1;margin:0 calc(var(--e)*-1) 40px;padding:170px var(--e) 48px;min-height:min(54svh,560px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:96px;align-items:end;align-content:end}
+ .k4>.k4-stage{grid-column:1/-1;margin:0 calc(var(--e)*-1) 40px;padding:170px var(--e) 48px;min-height:min(54vh,560px);min-height:min(54svh,560px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:96px;align-items:end;align-content:end}
  .k4-stage .k4-date,.k4-stage h2{font-size:clamp(44px,5vw,64px);line-height:1.06}:lang(mn) .k4-stage .k4-date,:lang(mn) .k4-stage h2{font-size:46px;line-height:1.1}
  .k4-stage .k4-say{grid-column:1}.k4-stage .k4-do{grid-column:2;margin:0}
  .k4-stage .k4-date{margin-right:-64px}

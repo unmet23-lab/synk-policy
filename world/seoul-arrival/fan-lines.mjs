@@ -51,7 +51,7 @@ export const FAN_LINES = Object.freeze({
   }),
 });
 
-const own = (object, key) => (typeof key === 'string' && Object.hasOwn(object, key) ? object[key] : undefined);
+const own = (object, key) => (typeof key === 'string' && Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined);
 const plain = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 const keyOf = why => {
   const slots = why?.slots;

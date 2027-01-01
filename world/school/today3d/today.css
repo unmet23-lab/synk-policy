@@ -106,7 +106,7 @@
 .t3[data-kind=pc] .t3-head{grid-template-columns:minmax(0,480px) minmax(0,1fr) auto;grid-template-areas:"cal . mom" "tt . mom" "en . mom"}
 .t3[data-kind=pc] .t3-head .tt{font-size:28px}
 .t3[data-kind=pc] .t3-note .mom{width:150px;margin-top:4px}
-.t3[data-kind=pc] .t3-low{position:absolute;right:max(28px,var(--g));bottom:18px;width:clamp(300px,30cqw,392px);padding:0}
+.t3[data-kind=pc] .t3-low{position:absolute;right:max(28px,var(--g));bottom:18px;width:clamp(300px,30vw,392px);width:clamp(300px,30cqw,392px);padding:0}
 .t3[data-kind=pc] .t3-line{text-align:left}
 .t3[data-kind=pc] .t3-voices{justify-content:flex-start;padding-left:2px}
 .t3[data-kind=pc] .t3-foot .sum{text-align:left}

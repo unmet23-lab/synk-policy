@@ -7,7 +7,7 @@ import {createSupportLedger,supportLabel,supportLine} from './game-tutor-support
 import {createTutorReview} from './tutor-review.mjs';
 import {getPref} from './world-sound.mjs';
 import {tutorPhoto,preloadTutorPhotos,idleHabit,bodyTalks} from './tutor-photos.mjs';
-import {motionOn,talk,squish,reshape} from './world-motion.mjs';
+import {motionOn,talk,squish,reshape,showDialog} from './world-motion.mjs';
 import {t,currentLang,onLang} from './world-lang.mjs';
 
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -169,7 +169,7 @@ export function createGameTutor({tutorId,game,container,frame=null,reduced=()=>f
  function openGuide(){
   if(disposed||guideOpen||practice||review)return;refreshSupport();command('help');stopSound();guideOpen=true;if(frame)frame.inert=true;
   const next=markNext();
-  help.dataset.reduced=String(reduced());help.showModal();(next||help.querySelector('.game-tutor-continue')).focus({preventScroll:true});
+  help.dataset.reduced=String(reduced());showDialog(help);(next||help.querySelector('.game-tutor-continue')).focus({preventScroll:true});
  }
  function setPhase(next){
   if(disposed)return;const previous=phase;clear();phase=next;element.dataset.phase=phase;

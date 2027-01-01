@@ -9,6 +9,7 @@ import {
   FULL_MOCK_KEY, keyHead, runKey, resultKey, resultPrefix, isRun, newRun, canon, isRow, readRecord, mergeRecords, recordOfResult,
   recordText, confirmedIn, readRunCopy, envelope, isEnvelope, CHILD_TYPES, AREAS, nextAreas,
 } from './play-common/level-full-mock.mjs';
+import { showDialog } from './brand-opening/world-motion.mjs';
 
 // index.html이 아니라 embed.html을 여는 까닭: 공개 사본은 방문 셈을 index.html에만 넣는다. 앱 안에서 푼 회가 웹 시험장의 방문과 완주로 세어지면
 // 웹 시험장 장의 숫자가 흐려진다(앱은 /world/에서 world_keep4_full_mock으로 따로 센다). embed.html은 시험장 빌드가 검색 제외와 측정 제외만 더해 짓는다.
@@ -577,7 +578,7 @@ export function openFullMockSheet({ from = 'mock', owner, sync, storage = localS
   }
 
   showNote('loading');
-  quiet(() => dialog.showModal());
+  quiet(() => showDialog(dialog));
   // 8초 안에 인사가 없으면(옛 판 시험장이거나 틀이 막혔다) 틀을 떼고 웹 모의시험 줄을 낸다.
   helloTimer = later(() => { if (stage === 'hello') { stage = 'note'; frame.remove(); showNote('noFrame', [webAction]); } }, helloMs);
   paint();

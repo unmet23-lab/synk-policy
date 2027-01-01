@@ -5,6 +5,7 @@ import {내길이름} from './drama/s1/진도기록.mjs';
 import {watchEpisode,EPISODE} from './seoul-watch.mjs';
 import {currentLang,hasChosenLang,setLang,suggestedLang,onLang,t as worldText} from './brand-opening/world-lang.mjs';
 import {openLangPicker} from './brand-opening/lang-picker.mjs';
+import {showDialog} from './brand-opening/world-motion.mjs';
 
 // 스위치: 참이면 새 학생에게 저절로 연다. 거짓이면 ?seoul=1과 이 기기에서 시작한 손님만 열린다 — 로그인한 채 시작한 학생은 우리 동네의 「내 길」 문으로 돌아온다(설계 11절 공개 순서).
 // 설정값(features)은 계정 묶음 안 operating-mode가 걸러 묶음을 다시 만들어야 해서, 이 파일의 상수로 둔다. 켜는 것도 공개 한 번이다.
@@ -198,13 +199,13 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
   const frame=document.createElement('iframe');frame.title=worldText('app.name');frame.setAttribute('allow','autoplay; fullscreen');frame.className='seoul-frame';frame.src=worldUrl('seoul-arrival/');
   dialog.append(frame);document.body.append(dialog);
   // 저장된 내 길로 옮겨 갈 때는 앞 틀을 막 치웠다 — 새 틀이 올라올 때까지 같은 어두운 바탕으로 덮어 뒤의 동네가 번쩍이지 않게 한다.
-  if(moving){dialog.classList.add('is-moving');dialog.showModal();}else{dialog.inert=true;dialog.classList.add('is-waiting');dialog.show();}
+  if(moving){dialog.classList.add('is-moving');showDialog(dialog);}else{dialog.inert=true;dialog.classList.add('is-waiting');if(typeof dialog.show==='function')dialog.show();else showDialog(dialog);}
   const s=session||{};Object.assign(s,{dialog,frame,api:null,closing:false,tapped:false,begun:false,owner:owner(),pending:{},keep:false,reset:false,replay:false,raised:false,gone:false});session=s;
   try{ep2?.season1?.begin();}catch{}
   s.ready=new Promise(res=>{s.markReady=res;});
   dialog.addEventListener('cancel',event=>{event.preventDefault();s.backFromDialog?.();});
   // 안드로이드 뒤로 가기 등으로 닫히면 다시 올린다. 페이지를 떠나면 저장된 자리에서 이어진다.
-  dialog.addEventListener('close',()=>{if(!s.closing&&dialog.isConnected)try{dialog.showModal();}catch{}});
+  dialog.addEventListener('close',()=>{if(!s.closing&&dialog.isConnected)try{showDialog(dialog);}catch{}});
   installHost();
   return s;
  }
@@ -221,7 +222,7 @@ export function createSeoulEntry({dramaPending,restored,client,life,home,worldUr
   if(window.SYNKSeoulHost===host)delete window.SYNKSeoulHost;
  }
  function reveal(d){d.inert=false;d.classList.remove('is-waiting','is-moving');}
- function raise(){const d=session?.dialog;if(!d)return;session.raised=true;reveal(d);try{if(d.open)d.close();d.showModal();}catch{/* 이미 모달 */}}
+ function raise(){const d=session?.dialog;if(!d)return;session.raised=true;reveal(d);try{if(d.open)d.close();showDialog(d);}catch{/* 이미 모달 */}}
  const insets=()=>{const probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.append(probe);const c=getComputedStyle(probe),out={sat:parseFloat(c.paddingTop)||0,sab:parseFloat(c.paddingBottom)||0};probe.remove();return out;};
  onLang(code=>{try{session?.api?.setLang(code);}catch{}if(session?.frame)session.frame.title=worldText('app.name',undefined,code);const door=document.querySelector('#my-road-button');if(door)door.textContent=seoulText(roadName(),code);const band=document.querySelector('#panel-content>.seoul-cta');if(band){band.remove();showBand(code);}});
 

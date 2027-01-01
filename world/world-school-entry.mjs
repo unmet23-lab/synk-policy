@@ -5,6 +5,7 @@
 // 판별이 실패하거나 틀을 못 불러오면 조용히 물러나 지금 길(관문 · 앞면 · 튜터 · 동네)로 넘긴다 — 학교가 앱 입구를 막으면 안 된다.
 import {currentLang,onLang,setLang} from './brand-opening/world-lang.mjs';
 import {onPref,setPref,getPref} from './brand-opening/world-sound.mjs';
+import {showDialog} from './brand-opening/world-motion.mjs';
 import {homeTutorDays} from './brand-opening/home-tutor-days.mjs';
 import {LOOK_FACES} from './seoul-arrival/data.mjs';
 import {꿈바꾸기닫힘,진도칸읽기} from './drama/s1/진도기록.mjs';
@@ -457,8 +458,8 @@ export function createSchoolEntry({client,life,home={},worldUrl,launchGame,openL
   });
   frame.src=worldUrl('school/');
   dialog.addEventListener('cancel',event=>event.preventDefault());
-  dialog.addEventListener('close',()=>{if(!s.closing&&dialog.isConnected)try{dialog.showModal();}catch{}});
-  try{dialog.showModal();}catch{dialog.show?.();}
+  dialog.addEventListener('close',()=>{if(!s.closing&&dialog.isConnected)try{showDialog(dialog);}catch{}});
+  try{showDialog(dialog);}catch{dialog.show?.();}
   const panel=document.querySelector('#world-panel');
   s.panel=panel;
   s.onPanelClose=()=>setTimeout(()=>{if(session!==s||s.owner!==owner()||panel?.open)return;try{s.api?.returned?.();}catch{}},0);

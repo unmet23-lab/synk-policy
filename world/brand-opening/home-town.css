@@ -74,7 +74,8 @@
 .town-hint button svg{width:16px;height:16px}
 .town-hint[hidden]{display:none}
 .town-hint[data-fits=false]{visibility:hidden}
-:root:not([data-layout=landscape]) .town-hint{left:50%;transform:translateX(-50%);top:calc(var(--town-top,0px) + var(--town-fh,177cqw) * .615);width:max-content}
+:root:not([data-layout=landscape]) .town-hint{left:50%;transform:translateX(-50%);top:calc(var(--town-top,0px) + var(--town-fh,min(177vw,849.6px)) * .615);width:max-content}
+@supports (width:100cqw){:root:not([data-layout=landscape]) .town-hint{top:calc(var(--town-top,0px) + var(--town-fh,177cqw) * .615)}}
 [data-layout=landscape] .town-hint{left:calc(max(12px,env(safe-area-inset-left)) + min(380px,44vw) + 16px);right:calc(max(16px,env(safe-area-inset-right)) + 60px);top:calc(16px + var(--safe-top));width:fit-content;max-width:none;margin-inline:auto}
 @media(min-width:600px) and (min-height:600px) and (pointer:fine){[data-layout=landscape] .town-hint{left:416px;right:82px;top:24px}}
 /* 위 막대는 줄 전체에 펼쳐져 있어 그 줄의 안내를 덮는다 — 빈 자리는 누름을 그대로 통과시킨다. */

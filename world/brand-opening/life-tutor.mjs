@@ -3,7 +3,7 @@ import {getTutor,tutorFace} from './game-tutor-lines.mjs';
 import {lifeTutorKind,lifeTutorLine,lifeTutorDifficulties,lifeTutorExercise} from './life-tutor-lines.mjs';
 import {getPref} from './world-sound.mjs';
 import {tutorPhoto,preloadTutorPhotos,idleHabit,bodyTalks} from './tutor-photos.mjs';
-import {motionOn,talk,squish,reshape} from './world-motion.mjs';
+import {motionOn,talk,squish,reshape,showDialog} from './world-motion.mjs';
 import {t,currentLang,onLang} from './world-lang.mjs';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const asset=path=>new URL('assets/tutors/'+path,import.meta.url).href;
@@ -76,7 +76,7 @@ export function createLifeTutor({tutorId,container,state={},snapshot,lessons=[],
   guide.querySelector('.life-tutor-hint')?.addEventListener('click',()=>{closeGuide({focus:false});onHint();});
   guide.querySelectorAll('[data-life-expression]').forEach(button=>button.addEventListener('click',()=>openPractice(button.dataset.lifeExpression)));
   guide.querySelector('.life-tutor-sound').addEventListener('click',event=>{sound=!sound;try{localStorage.setItem('synk.world.tutor.sound',String(sound));}catch{}event.currentTarget.textContent=`반응 소리 ${sound?'켜짐':'꺼짐'}`;event.currentTarget.setAttribute('aria-pressed',String(sound));});
-  guide.showModal();guide.querySelector('.life-tutor-resume').focus({preventScroll:true});guide.querySelector('[data-focus]')?.scrollIntoView({block:'nearest'});
+  showDialog(guide);guide.querySelector('.life-tutor-resume').focus({preventScroll:true});guide.querySelector('[data-focus]')?.scrollIntoView({block:'nearest'});
  }
  function closePractice({completed=false,focus=true}={}){
   if(!practice)return;const id=exercise.id;
@@ -106,7 +106,7 @@ export function createLifeTutor({tutorId,container,state={},snapshot,lessons=[],
     if(message&&practice){const notice=document.createElement('p');notice.className='life-expression-save';notice.setAttribute('role','status');notice.textContent=message;practice.querySelector('.life-expression-feedback').append(notice);}
    }
   }));
-  practice.showModal();practice.querySelector('[data-expression-choice]')?.focus({preventScroll:true});
+  showDialog(practice);practice.querySelector('[data-expression-choice]')?.focus({preventScroll:true});
  }
  helpButton.addEventListener('click',()=>{if(onHelp)onHelp();else openGuide();});
  body.addEventListener('pointerdown',()=>{if(disposed||!motionOn()||isReduced())return;squish(body);if(!getPref('reactions')||guide||practice)return;clearTimeout(timer);clearTimeout(blink);showPhoto('놀람');element.dataset.face='놀람';timer=setTimeout(()=>{if(!disposed)idle();},900);});

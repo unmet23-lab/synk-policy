@@ -3,6 +3,7 @@
 // 틀은 기록을 직접 읽거나 쓰지 않는다 — 이 다리가 서울행 기록 · 학습 계획 · 한글 답을 읽어 state를 짓고, 틀의 요청을 지금 앱 함수로 잇는다.
 // 판별이 실패하거나 틀을 못 불러오면 조용히 물러나 지금 길(관문 · 튜터 · 동네)로 넘긴다 — 앞면이 앱 입구를 막으면 안 된다.
 import {currentLang,onLang,t as worldText} from './brand-opening/world-lang.mjs';
+import {showDialog} from './brand-opening/world-motion.mjs';
 import {LOOK_FACES} from './seoul-arrival/data.mjs';
 import {lessonById} from './life-content.mjs';
 import {createFrontClub} from './world-front-club.mjs';
@@ -222,8 +223,8 @@ export function createFrontEntry({client,life,home,worldUrl,launchGame,openLife,
   const s={dialog,frame,api:null,owner:owner(),view:null,closing:false};session=s;
   s.ready=new Promise(res=>{s.markReady=res;});
   dialog.addEventListener('cancel',event=>event.preventDefault());
-  dialog.addEventListener('close',()=>{if(!s.closing&&dialog.isConnected)try{dialog.showModal();}catch{}});
-  try{dialog.showModal();}catch{dialog.show();}
+  dialog.addEventListener('close',()=>{if(!s.closing&&dialog.isConnected)try{showDialog(dialog);}catch{}});
+  try{showDialog(dialog);}catch{dialog.show();}
   window.SYNKFrontHost=host;
   const panel=document.querySelector('#world-panel');
   s.onPanelClose=()=>setTimeout(()=>{

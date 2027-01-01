@@ -3,7 +3,7 @@ import {supportLine} from './game-tutor-support.mjs';
 import {tutorFace} from './game-tutor-lines.mjs';
 import {verdict,play as playSound,haptic,getPref} from './world-sound.mjs';
 import {tutorPhoto,bodyTalks} from './tutor-photos.mjs';
-import {reshape} from './world-motion.mjs';
+import {reshape,showDialog} from './world-motion.mjs';
 const asset=path=>new URL(path,import.meta.url).href;
 // 다시 풀기(어려웠던 곳 한 문항): 문제 → 고르기 → 판정은 world-sound의 verdict 하나(소리·진동·튜터 자세 한 번).
 // 맞히면 같은 창이 결과 한 장으로 바뀐다(조사 ⑦): 코랄 포스터(부메랑 인화지 + 큰 한글 한 줄 + 맞힌 표현과 다시 듣기) + 흰 알약 「놀이로 돌아가기」.
@@ -66,6 +66,6 @@ export function createTutorReview({tutor,game,entry,container,reduced=()=>false,
  $('.tutor-review-listen').addEventListener('click',()=>void play());$('.tutor-review-again').addEventListener('click',()=>void play());$('.tutor-review-exit').addEventListener('click',cancel);dialog.addEventListener('cancel',cancel);
  $('.tutor-review-return').addEventListener('click',()=>{if(correct)onComplete();});
  const visibility=()=>{if(document.hidden){stop();$('.tutor-review-listen').disabled=false;$('.tutor-review-again').disabled=false;if(!heard)status('소리가 멈췄어요. 다시 끝까지 듣고 골라 보세요.');}};
- document.addEventListener('visibilitychange',visibility);dialog.dataset.reduced=String(reduced());dialog.showModal();(heard?options[0]:$('.tutor-review-listen')).focus({preventScroll:true});
+ document.addEventListener('visibilitychange',visibility);dialog.dataset.reduced=String(reduced());showDialog(dialog);(heard?options[0]:$('.tutor-review-listen')).focus({preventScroll:true});
  return {element:dialog,metrics:()=>({type:entry.type,id:entry.id,heard,correct,selected,voicePlaying:voice?.paused===false}),dispose(){if(disposed)return;disposed=true;stop();document.removeEventListener('visibilitychange',visibility);if(dialog.open)dialog.close();dialog.remove();}};
 }

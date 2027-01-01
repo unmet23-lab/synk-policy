@@ -23,7 +23,7 @@ import {profilePhoto,welcomePhoto} from './brand-opening/tutor-photos.mjs';
 // 화면 언어(10-19 1판): 계정 연결·로그인 안내·저장 확인·오류는 고른 언어로. 첫 문장 놀이·타운·노래 화면은 2판까지 한국어다.
 import {t,tMessage,currentLang,setLang,deviceLang,hasString,situationName,meText} from './brand-opening/world-lang.mjs';
 import {restoreDisplayLanguage,commitDisplayLanguage} from './display-language-sync.mjs';
-import {createSeoulEntry,seoulText,photoView,GUEST_ARRIVAL_KEY} from './seoul-entry.mjs?v=c496f8c9c5d6';
+import {createSeoulEntry,seoulText,photoView,GUEST_ARRIVAL_KEY} from './seoul-entry.mjs?v=501a8e435cb1';
 import {createFrontEntry} from './world-front-entry.mjs';
 import {createSchoolEntry,readKeep4Mark,KEEP4_PENDING} from './world-school-entry.mjs';
 import {ep2Open,ep3Open,ep4Open,ep5Open,ep6Open,ep7Open,ep8Open,createGuestSeason1} from './season1-store.mjs';

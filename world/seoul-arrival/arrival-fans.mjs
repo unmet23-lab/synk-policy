@@ -2,10 +2,10 @@
 import {THEATER,ARENA} from './data.mjs?v=ee79671ab377';
 import {LANG,L,sub} from './strings.mjs?v=86d905e43acb';
 import {FANS,curtainSay,bestSay,faceCount} from './fans.mjs?v=d063ef568f16';
-import {fanLine} from './fan-lines.mjs?v=eb05c1f2cf5b';
+import {fanLine} from './fan-lines.mjs?v=7e2033d69eb3';
 import {IMG,ANTHEM_DROP,$,esc,reduce,sleep,ambient,state,save,DREAM,show,SKIP,bumpRun,guard} from './arrival-runtime.mjs?v=17c7c0a8c250';
 import {SND} from './arrival-sound.mjs?v=9643499f9836';
-import {ROAD,SHOOT_TITLE,EP,EP2,EP3,EP4,EP5,EP6,EP7,EP8,LATER,ep2Cell,ep2Opens,ep3Cell,laterCell,laterOf,buildRoad,roadRest,episodeDone,playScene} from './arrival-road.mjs?v=b8c67b99cfac';
+import {ROAD,SHOOT_TITLE,EP,EP2,EP3,EP4,EP5,EP6,EP7,EP8,LATER,ep2Cell,ep2Opens,ep3Cell,laterCell,laterOf,buildRoad,roadRest,episodeDone,playScene} from './arrival-road.mjs?v=6b95a9ded565';
 let crowdRun=0;
 // 이번 회까지 켜진 자리: 사람은 말한 줄 수만큼, 친구는 테이크 2 · 새 상황을 한 판에 한 마리(지어내지 않는다).
 // 2화는 1화 사람들 다음 자리부터 이어 앉는다. 친구는 셋뿐이라 2화의 한 번 더가 셋째 친구이고, 마지막 두 줄은 사람 한 자리다.
@@ -277,7 +277,7 @@ function renderFans(quiet=true){
   // 이 기기에서 3화 객석을 본 적이 있으면(3화를 마친 것이다) 다시 하는 중이거나 기록을 불러오는 중이어도 4화를 기다린다
   // 4화부터도 같은 꼴이다: 마치지 않은 가장 앞 화가 열렸으면 그 화에서 더 오고, 아니면 그 화가 열리기를 기다린다. 표의 끝 화까지 마쳤으면 그다음 화를 기다린다
   if(stage&&ep2Cell()){const note=$('.fans-goal .gnote'),next=[[EP3,ep3Cell,'3화에서 더 와요.','3화가 열리면 더 와요.'],...LATER.map(e=>[e.ep,()=>laterCell(e),`${e.n}화에서 더 와요.`,`${e.n}화가 열리면 더 와요.`])].find(([ep,read])=>!state.best[ep]&&read()?.state!=='done');
-    const ko=!stage.scene?'2화에서 더 와요.':!next?`${LATER.at(-1).n+1}화가 열리면 더 와요.`:next[1]()&&next[1]().state!=='locked'?next[2]:next[3];note.dataset.l=ko;note.textContent=L(ko);$('.fans-goal').classList.toggle('next',stage.scene>0);}
+    const ko=!stage.scene?'2화에서 더 와요.':!next?`${LATER[LATER.length-1].n+1}화가 열리면 더 와요.`:next[1]()&&next[1]().state!=='locked'?next[2]:next[3];note.dataset.l=ko;note.textContent=L(ko);$('.fans-goal').classList.toggle('next',stage.scene>0);}
   $('#goalN').textContent=Math.min(10,lit);
   $('#goalBar').innerHTML=Array.from({length:10},(_,k)=>`<i class="${k<lit?'on':''}"></i>`).join('');
   $('#fansPick').hidden=!says.length;$('#fansLine').hidden=!says.length;$('#fansNone').hidden=!!says.length;

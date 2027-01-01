@@ -132,7 +132,7 @@ export async function mountWardrobeStage(host,{slots={},dyes={},reducedMotion=fa
   function visibility(){if(document.hidden){cancelAnimationFrame(frame);frame=0;}else schedule();}
   function contextLost(e){e.preventDefault();if(disposed)return;lost=true;cancelAnimationFrame(frame);frame=0;onError('3D 화면이 멈췄어요. 고른 옷은 남아 있어요. 옷장을 다시 열어 주세요.');}
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host);
-  const intersection=new IntersectionObserver(entries=>{inView=entries.at(-1)?.isIntersecting!==false;if(!inView){cancelAnimationFrame(frame);frame=0;}else schedule();},{rootMargin:'100px'});intersection.observe(host);
+  const intersection=new IntersectionObserver(entries=>{inView=entries[entries.length-1]?.isIntersecting!==false;if(!inView){cancelAnimationFrame(frame);frame=0;}else schedule();},{rootMargin:'100px'});intersection.observe(host);
   const events=[['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up],['lostpointercapture',up],['keydown',keys],['webglcontextlost',contextLost]];
   for(const [event,handler]of events)canvas.addEventListener(event,handler);
   canvas.addEventListener('wheel',wheel,{passive:false});

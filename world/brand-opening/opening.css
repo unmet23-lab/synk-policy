@@ -11,6 +11,7 @@
 .synk-opening{--opening-ink:#fff;--opening-black:#0b0b0b;--opening-line:rgba(255,255,255,.18);--opening-soft:rgba(255,255,255,.78);--opening-gap:max(24px,env(safe-area-inset-left));--opening-foot:max(20px,env(safe-area-inset-bottom));--film-w:min(calc(100vh * 9 / 16),calc((100vw - 360px) / 2));position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--opening-black);color:var(--opening-ink);font-family:OpeningCyrillic,OpeningSUIT,system-ui,sans-serif;isolation:isolate;-webkit-font-smoothing:antialiased;word-break:keep-all}
 @supports (height:100dvh){.synk-opening{--film-w:min(calc(100dvh * 9 / 16),calc((100vw - 360px) / 2))}}
 .synk-opening::backdrop{background:#0b0b0b}
+dialog:not([open]){display:none}
 .synk-opening *{box-sizing:border-box}
 .synk-opening button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .synk-opening:focus{outline:none}

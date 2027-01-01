@@ -8,6 +8,13 @@ export const motionOn=()=>{
  if(document.documentElement?.dataset?.motion==='reduced')return false;
  return !matchMedia('(prefers-reduced-motion: reduce)').matches;
 };
+/** 창(<dialog>)을 모달로 연다. 그 기능이 없는 옛 사파리는 world-bootstrap.js가 채우고, 그 파일마저 놓쳤으면 open 속성으로 여닫는다. */
+export function showDialog(dialog){
+ if(typeof dialog.showModal==='function'){dialog.showModal();return;}
+ if(typeof dialog.close!=='function')dialog.close=()=>{if(!dialog.hasAttribute('open'))return;dialog.removeAttribute('open');setTimeout(()=>dialog.dispatchEvent(new Event('close')),0);};
+ if(typeof dialog.open!=='boolean')Object.defineProperty(dialog,'open',{configurable:true,get:()=>dialog.hasAttribute('open')});
+ dialog.setAttribute('open','');
+}
 const EASE='cubic-bezier(.22,.7,.2,1)',SPRING='cubic-bezier(.3,1.35,.45,1)';
 const animate=(el,frames,opts)=>el&&typeof el.animate==='function'?el.animate(frames,opts):null;
 export const spring=(el,frames,opts={})=>motionOn()?animate(el,frames,{easing:'cubic-bezier(.25,.9,.3,1)',fill:'backwards',...opts}):null;

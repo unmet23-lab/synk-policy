@@ -1,5 +1,6 @@
 import {createLifeTutor} from './life-tutor.mjs';
 import {homeTutorDayLine} from './home-tutor-days.mjs';
+import {showDialog} from './world-motion.mjs';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function createHomeTutorRecap({container,tutorId,days,status,onFinish,onClose,reduced=()=>false}){
  let closed=false,signature='';
@@ -27,6 +28,6 @@ export function createHomeTutorRecap({container,tutorId,days,status,onFinish,onC
  const close=()=>{if(!closed)onClose();};
  dialog.querySelector('.home-day-close').addEventListener('click',close);dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
  dialog.querySelector('.home-day-finish').addEventListener('click',()=>{try{onFinish();}catch{dialog.querySelector('.home-day-save').textContent='마무리를 저장하지 못했어요. 인터넷이 연결되면 다시 눌러 주세요.';}});
- render();const heading=dialog.querySelector('#home-day-title');heading.tabIndex=-1;heading.autofocus=true;dialog.showModal();heading.focus({preventScroll:true});dialog.scrollTop=0;
+ render();const heading=dialog.querySelector('#home-day-title');heading.tabIndex=-1;heading.autofocus=true;showDialog(dialog);heading.focus({preventScroll:true});dialog.scrollTop=0;
  return {update(next,nextStatus){days=next;status=nextStatus;render();},dispose(){if(closed)return;closed=true;tutor.dispose();if(dialog.open)dialog.close();dialog.remove();}};
 }

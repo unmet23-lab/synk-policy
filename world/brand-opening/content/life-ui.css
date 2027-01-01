@@ -96,7 +96,8 @@
 .life-pack-card[data-shape=low] .life-pack-foot{align-self:start}
 .life-pack-card[data-shape=low]>.w-print{width:88px;top:auto;bottom:-16px;right:-10px;transform:rotate(7deg)}
 /* 「지금 할 일」과 같은 팩: 사진 대신 「지금」 표시 */
-.life-pack-card[data-current=true]{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--w-face) 70%,transparent)}
+.life-pack-card[data-current=true]{box-shadow:inset 0 0 0 1.5px rgba(var(--w-face-rgb),.7)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.life-pack-card[data-current=true]{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--w-face) 70%,transparent)}}
 .life-pack-now{position:absolute;top:14px;left:16px;display:inline-flex;align-items:center;gap:7px;min-height:28px;padding:0 11px;border-radius:999px;background:var(--w-s3);color:var(--w-ink);font-size:13px;font-weight:var(--wt-label)}
 .life-pack-card[data-current=true]:is([data-shape=wide],[data-shape=wide-left]){padding:56px 16px 16px}
 .life-pack-card[data-current=true][data-shape=low]{padding-top:56px}
@@ -156,7 +157,7 @@
 .cafe-pack-preview .felt-button{width:100%;margin-top:10px}
 
 /* ── 집중 판: 레슨 · 이야기 · 문제 · 복습 · 카페 · 결과 ── */
-#world-panel[class*="life-"]:not(.life-library-panel){inset:0;margin:auto;width:var(--shell-width);height:var(--shell-height);max-width:100vw;max-height:100dvh;padding:calc(10px + var(--safe-top)) var(--life-pad) 0;border-radius:0;display:flex;flex-direction:column;overflow:hidden}
+#world-panel[class*="life-"]:not(.life-library-panel){inset:0;margin:auto;width:var(--shell-width);height:var(--shell-height);max-width:100vw;max-height:100vh;max-height:100dvh;padding:calc(10px + var(--safe-top)) var(--life-pad) 0;border-radius:0;display:flex;flex-direction:column;overflow:hidden}
 #world-panel[class*="life-"]:not(.life-library-panel):not([open]){display:none}
 #world-panel[class*="life-"]:not(.life-library-panel) .sheet-handle{display:none}
 #world-panel[class*="life-"]:not(.life-library-panel) .panel-header{flex-shrink:0;align-items:center;min-height:48px;margin:0 0 4px}
@@ -221,8 +222,8 @@
 .life-story-stage:has(>.life-story-photo)>.life-dialogue{position:relative;z-index:2;margin:-26px 8px 0}
 /* 사진 속 한글(story-signs.mjs): 이름표는 도장처럼, 안내판은 나무에 쓴 글씨, 버스 안내기는 주황 LED. 13px 밑으로 내리지 않는다. */
 .life-sign{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);display:grid;place-items:center;overflow:visible;font-family:var(--w-sans);font-weight:700;line-height:1;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
-.life-sign[data-kind=tag]{font-size:max(13px,3.3cqw);color:#3A2A22;mix-blend-mode:multiply}
-.life-sign[data-kind=board]{font-size:max(13px,3.6cqw);color:#43260F;mix-blend-mode:multiply;filter:blur(.2px)}
+.life-sign[data-kind=tag]{font-size:max(13px,min(3.3vw,14.5px));font-size:max(13px,3.3cqw);color:#3A2A22;mix-blend-mode:multiply}
+.life-sign[data-kind=board]{font-size:max(13px,min(3.6vw,15.8px));font-size:max(13px,3.6cqw);color:#43260F;mix-blend-mode:multiply;filter:blur(.2px)}
 button.life-sign{pointer-events:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s var(--w-ease)}
 /* 글자 상자는 사진 속 자리 크기 그대로 두고(44px 규칙이 키우면 글자가 아래로 밀린다), 누르는 곳만 가운데서 넓힌다. 안내판 둘은 위아래로 붙어 있어 덜 넓힌다. */
 button.life-sign::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
@@ -230,7 +231,7 @@ button.life-sign[data-kind=board]::after{height:max(100%,28px)}
 button.life-sign:active{transform:scale(.96)}
 button.life-sign:focus-visible{outline:2px solid #FAFAF9;outline-offset:2px;border-radius:4px}
 button.life-sign:is([data-kind=tag],[data-kind=board]):hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
-.life-sign[data-kind=led]{font-size:max(13px,3.2cqw);border-radius:4px;background:rgba(18,14,10,.88);color:#FFB547;font-weight:650;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,170,60,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 4px 10px rgba(0,0,0,.25)}
+.life-sign[data-kind=led]{font-size:max(13px,min(3.2vw,14.1px));font-size:max(13px,3.2cqw);border-radius:4px;background:rgba(18,14,10,.88);color:#FFB547;font-weight:650;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,170,60,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 4px 10px rgba(0,0,0,.25)}
 /* 이 레슨에서 배우는 한국어(‘…’)는 굵게, 배울 말 색으로 세운다. 형광펜은 긋지 않는다(DESIGN 머리 11-23).
    말풍선은 판과 반대 색이라 밤 판은 짙은 코랄, 낮 판은 옅은 코랄, 해설 칸은 판 글씨 쪽 코랄이다. */
 mark.life-say{--life-say:var(--w-face-deep);background:none;color:var(--life-say);font-weight:650;border-radius:2px;transition:color .3s ease}
@@ -258,7 +259,8 @@ mark.life-say{--life-say:var(--w-face-deep);background:none;color:var(--life-say
 .life-story-stage[data-speaker=narrator] .life-cast .life-friend{height:104px}
 .life-dialogue{position:relative;padding:16px 20px 18px;border-radius:22px;background:var(--w-ink);color:var(--w-on-ink);box-shadow:0 14px 34px rgba(0,0,0,.3);outline:none}
 .life-dialogue::before{content:'';position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:3px;background:inherit;transform:rotate(45deg)}
-.life-dialogue>small{display:block;margin-bottom:6px;font-size:13px;line-height:1.4;font-weight:var(--wt-label);color:color-mix(in srgb,var(--w-on-ink) 56%,transparent)}
+.life-dialogue>small{display:block;margin-bottom:6px;font-size:13px;line-height:1.4;font-weight:var(--wt-label);color:rgba(var(--w-on-ink-rgb),.56)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.life-dialogue>small{color:color-mix(in srgb,var(--w-on-ink) 56%,transparent)}}
 .life-dialogue>p{font-size:22px;line-height:1.55;font-weight:var(--wt-label);letter-spacing:-.015em;text-wrap:pretty}
 .life-dialogue[data-speaker=narrator]{background:var(--w-s2);color:var(--w-ink-2);box-shadow:var(--w-card-edge)}
 .life-dialogue[data-speaker=narrator]::before{display:none}
@@ -493,7 +495,8 @@ h3.life-poster-sub{margin-bottom:0}
 .cafe-option:disabled:not(.is-chosen)>.cafe-cups{opacity:.55}
 .cafe-option.is-chosen{background:var(--w-ink);color:var(--w-on-ink);box-shadow:none}
 .cafe-option.is-chosen>.cafe-cups{background:rgba(8,9,12,.06)}
-.cafe-option.is-chosen>small{color:color-mix(in srgb,var(--w-on-ink) 58%,transparent)}
+.cafe-option.is-chosen>small{color:rgba(var(--w-on-ink-rgb),.58)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.cafe-option.is-chosen>small{color:color-mix(in srgb,var(--w-on-ink) 58%,transparent)}}
 .cafe-option:focus-visible,.cafe-pick:focus-visible{outline:2px solid var(--w-ink);outline-offset:3px}
 /* 고르기 묶음(듣기/읽기 · 자리): --w-s1 알약 안에서 고른 것만 흰 바탕 */
 .cafe-input-modes,.cafe-seats{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-width:0;margin:30px 0 0;padding:4px;border:0;border-radius:999px;background:var(--w-s1);box-shadow:var(--w-card-edge)}
@@ -518,7 +521,8 @@ h3.life-poster-sub{margin-bottom:0}
 #world-panel .cafe-composer .cafe-pick:disabled{opacity:.55}
 /* 내가 만든 주문: 오른쪽 꼬리의 흰 말풍선(내 말) */
 .cafe-my-sentence{justify-self:end;max-width:94%;margin:2px 0 0;padding:14px 18px 15px;border-radius:20px 20px 6px 20px;background:var(--w-ink);color:var(--w-on-ink);box-shadow:0 14px 34px rgba(0,0,0,.28)}
-.cafe-my-sentence small{display:block;margin-bottom:4px;font-size:13px;line-height:1.4;font-weight:var(--wt-label);color:color-mix(in srgb,var(--w-on-ink) 56%,transparent)}
+.cafe-my-sentence small{display:block;margin-bottom:4px;font-size:13px;line-height:1.4;font-weight:var(--wt-label);color:rgba(var(--w-on-ink-rgb),.56)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.cafe-my-sentence small{color:color-mix(in srgb,var(--w-on-ink) 56%,transparent)}}
 .cafe-my-sentence strong{display:block;font-size:24px;line-height:1.38;font-weight:var(--wt-title);letter-spacing:-.02em;text-wrap:balance}
 .cafe-my-sentence[data-complete=false]{background:transparent;color:var(--w-ink-3);box-shadow:inset 0 0 0 1px var(--w-line-2)}
 .cafe-my-sentence[data-complete=false] small{color:var(--w-ink-3)}
@@ -831,7 +835,8 @@ html[lang=ko] :is(.wpos-run-skill,.wpos-change>.life-section-label){font-family:
  @container scroll-state(stuck:bottom){#world-panel .wpv .wpv-go{translate:0 -14px;box-shadow:0 0 0 14px #0c0d10,0 -18px 14px 2px rgb(12 13 16/.9)}}
 }
 /* 둘째 단추는 모두 선 알약 하나의 꼴: 짧은 진단(이야기가 있을 때) · 이 항목 연습하기(목록 안) · 시험 형식 연습 · 다시 확인 · 쓰기 · 권장 연습 */
-#world-panel .wpv :is(.wpos-practice,[data-position-mock],[data-position-writing],.wfol-open,[data-advisory]),#world-panel .wpv:has(.wpv-go) .wpos-diagnostic>.felt-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--wpv-ink);font-size:14.5px;font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.26)}
+#world-panel .wpv :is(.wpos-practice,[data-position-mock],[data-position-writing],.wfol-open,[data-advisory]){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--wpv-ink);font-size:14.5px;font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.26)}
+#world-panel .wpv:has(.wpv-go) .wpos-diagnostic>.felt-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--wpv-ink);font-size:14.5px;font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.26)}
 #world-panel .wpv:has(.wpv-go) .wpos-diagnostic>.felt-button{width:100%}
 /* 항목 지도: 칸 하나가 항목 하나. 빈 칸 아직 · 아래 반이 찬 칸 연습 중 · 찬 칸 혼자 해냄 · 분홍 테 놓친 곳. */
 .wpv-map{display:grid;padding:18px 18px 16px;min-width:0}
@@ -1126,6 +1131,7 @@ html[lang=ko] :is(.wpos-run-skill,.wpos-change>.life-section-label){font-family:
 @media(min-width:600px) and (min-height:600px) and (pointer:fine){
   :root:not([data-layout=landscape]) #world-panel[class*="life-"]:not(.life-library-panel){border-radius:30px}
   :root[data-layout=landscape] #world-panel[class*="life-"]:not(.life-library-panel){--life-pad:36px;padding-top:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.06),var(--w-shadow)}
+  :root[data-layout=landscape] #world-panel[class*="life-"][data-synk-modal]:not(.life-library-panel){box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.06),var(--w-shadow),0 0 0 100vmax rgba(4,5,7,.5)}
   :root[data-layout=landscape] #world-panel[class*="life-"]:not(.life-library-panel) .panel-header{margin-bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1240,7 +1246,8 @@ html[lang=ko] :is(.wpos-run-skill,.wpos-change>.life-section-label){font-family:
 #world-panel.is-paper .life-choices>.life-choice.is-chosen:not(.is-correct)::after{width:28px;height:28px;margin:0 4px 0 0;border-radius:0;background:var(--w-ink-2);box-shadow:none;-webkit-mask:var(--w-close) center/22px no-repeat;mask:var(--w-close) center/22px no-repeat}
 #world-panel.is-paper .life-choice-note{font-size:15px;font-weight:500;color:var(--w-ink-2)}
 #world-panel.is-paper .life-choices>.life-choice.is-chosen:not(.is-correct) .life-choice-note,#world-panel.is-paper .life-choices>.life-choice:disabled:not(.is-chosen):not(.is-correct) .life-choice-note{color:var(--w-ink-2)}
-#world-panel.is-paper .w-wash{inset:5px 0;border-radius:10px;background:color-mix(in srgb,var(--paper-key) 9%,transparent)}
+#world-panel.is-paper .w-wash{inset:5px 0;border-radius:10px;background:rgba(var(--paper-key-rgb),.09)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){#world-panel.is-paper .w-wash{background:color-mix(in srgb,var(--paper-key) 9%,transparent)}}
 #world-panel.is-paper .life-meanings{border-radius:0;background:none;box-shadow:none;border-bottom:1px solid var(--w-line)}
 #world-panel.is-paper .life-meanings>summary{padding:0 4px}
 #world-panel.is-paper .life-meanings>ul{padding:0 4px 10px}
@@ -1257,7 +1264,8 @@ html[lang=ko] :is(.wpos-run-skill,.wpos-change>.life-section-label){font-family:
 #world-panel.is-paper .life-feedback .life-explanation>summary{min-height:40px;color:var(--paper-band-2)}
 #world-panel.is-paper .life-feedback .life-explanation>p,#world-panel.is-paper .life-feedback:not([data-result=ok]) .life-explanation>p{padding:4px 0 6px;font-size:15.5px;line-height:1.55;color:var(--paper-band-fg)}
 #world-panel.is-paper .life-feedback .life-quote{color:var(--paper-band-fg);font-weight:800}
-#world-panel.is-paper .life-feedback .life-other-notes{justify-self:start;min-height:38px;margin:6px 0 4px;padding:0 15px;border-radius:999px;color:var(--paper-band-key);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--paper-band-key) 60%,transparent);font-size:14.5px;font-weight:650;text-decoration:none}
+#world-panel.is-paper .life-feedback .life-other-notes{justify-self:start;min-height:38px;margin:6px 0 4px;padding:0 15px;border-radius:999px;color:var(--paper-band-key);box-shadow:inset 0 0 0 1.5px rgba(var(--paper-band-key-rgb),.6);font-size:14.5px;font-weight:650;text-decoration:none}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){#world-panel.is-paper .life-feedback .life-other-notes{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--paper-band-key) 60%,transparent)}}
 #world-panel.is-paper .life-feedback-foot{padding:8px 0 6px;border-top-color:var(--w-line)}
 #world-panel.is-paper .life-actions:has(>.life-feedback)>.felt-button{background:var(--paper-band-fg);color:#161513;box-shadow:none}
 #world-panel.is-paper .life-actions:has(>.life-feedback)>.felt-button:hover{box-shadow:0 0 0 4px rgba(243,238,230,.18)}

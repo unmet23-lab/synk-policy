@@ -21,13 +21,15 @@
 .living-target.is-icon{width:40px;height:40px;min-height:40px;padding:0;justify-content:center}
 .living-target.is-icon .pin-icon{width:30px;height:30px}
 .living-target.is-icon .pin-label{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);padding:6px 10px;border-radius:999px;background:var(--w-ink);color:var(--w-on-ink);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s var(--w-ease)}
-.living-target.is-icon:hover .pin-label,.living-target.is-icon:focus-visible .pin-label{opacity:1}
+.living-target.is-icon:hover .pin-label{opacity:1}
+.living-target.is-icon:focus-visible .pin-label{opacity:1}
 /* 친구는 몸을 직접 누른다. 보이는 이름표 없이 넉넉한 손가락 자리만 둔다. */
 .living-friend{width:72px;height:96px;min-height:0;padding:0;justify-content:center;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:transparent}
 .living-friend:hover{background:transparent}
 .living-friend .pin-label{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:6px 11px;border-radius:999px;background:var(--w-glass-strong);color:#FAFAF9;box-shadow:var(--w-glass-edge);font-size:13px;opacity:0;transition:opacity .15s var(--w-ease)}
 .living-friend:focus-visible{outline:none}
-.living-friend:focus-visible .pin-label,.living-friend:hover .pin-label{opacity:1}
+.living-friend:hover .pin-label{opacity:1}
+.living-friend:focus-visible .pin-label{opacity:1}
 .living-friend .pin-icon{display:none}
 .living-target:focus-visible{outline:2px solid #FAFAF9;outline-offset:3px}
 .living-status{position:absolute;z-index:3;left:50%;top:38%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 48px));padding:18px 20px;border-radius:var(--w-r-lg);text-align:center;color:#FAFAF9;background:var(--w-glass-strong);box-shadow:var(--w-glass-edge);-webkit-backdrop-filter:var(--w-blur);backdrop-filter:var(--w-blur);font-size:15px;line-height:1.55}

@@ -241,7 +241,7 @@ export async function mountLivingHomeScene(container,{selectedTutor='mongle',onI
     lifecycle={schedule,resetMotion,pointerUp};
     api={canvas,setTutor(id){selected=tutorId(id);arrange();greet(selected);schedule();return selected;},setEquipment(nextSlots={},nextDyes={}){if(disposed)return;mongle.setEquipment(slotsForOutfit(nextSlots));mongle.setDyes(nextDyes);schedule();},setMemory,setActive(value){active=Boolean(value);if(!active)stop();else schedule();},setReducedMotion(value){reduced=Boolean(value);resetMotion();stop();schedule();},setQuality,greet,capture,getAnchors,metrics,dispose};
     canvas.addEventListener('pointerup',handlePointerUp);document.addEventListener('visibilitychange',visibility);motionQuery.addEventListener('change',motionChange);
-    resizeObserver=new ResizeObserver(resize);resizeObserver.observe(container);intersection=new IntersectionObserver(entries=>{inView=entries.at(-1)?.isIntersecting!==false;if(!inView)stop();else schedule();},{rootMargin:'0px'});intersection.observe(container);
+    resizeObserver=new ResizeObserver(resize);resizeObserver.observe(container);intersection=new IntersectionObserver(entries=>{inView=entries[entries.length-1]?.isIntersecting!==false;if(!inView)stop();else schedule();},{rootMargin:'0px'});intersection.observe(container);
     // 첫 그림은 셰이더가 다 엮인 뒤에 그린다. 창 그림이 아직 오는 중이면 조금만(0.25초) 더 기다리고, 그래도 없으면 먼저 그린 뒤 오는 대로 다시 그린다.
     // 기다리는 사이 화면 밖 판정(inView)이 와도 첫 그림은 예전처럼 그려 둔다(prepare가 숨은 방을 미리 그리는 길).
     drawMemory();setQuality(level);await Promise.all([warmShaders(),Promise.race([viewReady,new Promise(resolve=>setTimeout(resolve,250))])]);

@@ -9,7 +9,16 @@
 /* SYNK WORLD 홈 · 시그널 게임판 (2026-10-14)
  * 3D 방이 화면 전체를 채우고, 그 위에는 어두운 유리 캡슐(위 막대·오늘 카드·탭 막대)만 띄운다.
  * 창은 근사 검정 판 하나(시트). 주 행동은 흰 알약 하나. 펠트 판 그림은 단추·탭 바탕에 깔지 않는다. */
-:root{--sans:var(--w-sans);--ink:var(--w-ink);--muted:var(--w-ink-3);--shell-width:min(100vw,480px);--shell-height:100dvh;--safe-bottom:env(safe-area-inset-bottom,0px);--safe-top:env(safe-area-inset-top,0px);--dock-gap:12px}
+:root{--sans:var(--w-sans);--ink:var(--w-ink);--muted:var(--w-ink-3);--shell-width:min(100vw,480px);--shell-height:100vh;--safe-bottom:env(safe-area-inset-bottom,0px);--safe-top:env(safe-area-inset-top,0px);--dock-gap:12px}
+@supports (height:100dvh){:root{--shell-height:100dvh}}
+/* iOS 15.0~15.3 사파리는 <dialog>를 모르는 태그로 읽는다. 닫힌 창은 감추고, world-bootstrap.js가 대신 연 창(data-synk-modal)에는 브라우저가 주던 자리와 겹침 차례를 준다. 뒤 막은 창마다 그림자로 깐다. */
+dialog:not([open]){display:none}
+:where(dialog[open]){display:block}
+:where(dialog[data-synk-modal][open]){position:fixed;inset:0;width:fit-content;height:fit-content;max-width:calc(100% - 38px);max-height:calc(100% - 38px);margin:auto;padding:16px;border:solid;overflow:auto;background:#fff;color:#000}
+dialog[data-synk-modal][open]{z-index:2147483640}
+dialog[data-synk-modal="2"][open]{z-index:2147483641}
+dialog[data-synk-modal="3"][open]{z-index:2147483642}
+dialog[data-synk-modal="4"][open]{z-index:2147483643}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font-family:var(--w-sans);font-weight:var(--wt-body);color:var(--w-ink);background:radial-gradient(120% 80% at 50% 0%,#15171c 0%,var(--w-bg) 62%);display:grid;place-items:center;word-break:keep-all;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-synthesis:none;text-rendering:optimizeLegibility}
@@ -164,22 +173,27 @@ html:not([data-input=keyboard]) :is(#home-tutor .home-tutor-action,#home-tutor .
  * 64px은 두 끝이 맞닿는 값이다. 더 내리면 막대 밑 작은 글줄이 네 칸을 덮고, 더 올리면 동그란 단추가 「맞춤 연습 시작」을 문다.
  * 휴대폰은 눌러서 연 화면에서만 넓고 새로 연 탭에서는 동그란 단추로 돌아온다. 태블릿 폭은 새로 연 탭에서도 넓다.
  * 휴대폰에서 펼친 창은 화면 끝까지 덮어야 그 밑의 네 칸이 눌리지 않는다. 펼친 동안에는 상담 대본이 body를 position: fixed로 묶어 두므로 그때는 올리지 않는다. */
-:root:not([data-layout=landscape]) body:not([style*="position: fixed"])>#synk-ask-window{bottom:calc(max(0px,(100dvh - var(--shell-height))/2) + 64px + var(--safe-bottom))}
+:root:not([data-layout=landscape]) body:not([style*="position: fixed"])>#synk-ask-window{bottom:calc(max(0px,(100vh - var(--shell-height))/2) + 64px + var(--safe-bottom))}
+@supports (height:100dvh){:root:not([data-layout=landscape]) body:not([style*="position: fixed"])>#synk-ask-window{bottom:calc(max(0px,(100dvh - var(--shell-height))/2) + 64px + var(--safe-bottom))}}
 :root:not([data-layout=landscape]):has(#synk-ask-window[default-expanded]) .lobby-action{bottom:calc(164px + var(--safe-bottom))}
 @media(min-width:600px){
  :root:not([data-layout=landscape]):has(#synk-ask-window) .lobby-action{bottom:calc(164px + var(--safe-bottom))}
- :root:not([data-layout=landscape]):has(#synk-ask-window) body>.home-toast{bottom:calc(max(0px,(100dvh - var(--shell-height))/2) + 164px + var(--safe-bottom))}
+ :root:not([data-layout=landscape]):has(#synk-ask-window) body>.home-toast{bottom:calc(max(0px,(100vh - var(--shell-height))/2) + 164px + var(--safe-bottom))}
+ @supports (height:100dvh){:root:not([data-layout=landscape]):has(#synk-ask-window) body>.home-toast{bottom:calc(max(0px,(100dvh - var(--shell-height))/2) + 164px + var(--safe-bottom))}}
 }
 
 /* ── 시트: 근사 검정 판 하나 ── */
-.world-panel{position:fixed;inset:auto 0 max(0px,calc((100dvh - var(--shell-height))/2));margin:0 auto;border:0;width:var(--shell-width);max-width:none;max-height:calc(var(--shell-height) - 56px - var(--safe-top));padding:10px 20px calc(28px + var(--safe-bottom));border-radius:var(--w-r-xl) var(--w-r-xl) 0 0;background:var(--w-panel);color:var(--w-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 -20px 60px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--w-ink-4) transparent;font-family:var(--w-sans)}
+.world-panel{position:fixed;inset:auto 0 max(0px,calc((100vh - var(--shell-height))/2));margin:0 auto;border:0;width:var(--shell-width);max-width:none;max-height:calc(var(--shell-height) - 56px - var(--safe-top));padding:10px 20px calc(28px + var(--safe-bottom));border-radius:var(--w-r-xl) var(--w-r-xl) 0 0;background:var(--w-panel);color:var(--w-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 -20px 60px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--w-ink-4) transparent;font-family:var(--w-sans)}
+@supports (height:100dvh){.world-panel{inset:auto 0 max(0px,calc((100dvh - var(--shell-height))/2))}}
 /* 시트 전환(유호님 10-14 B안): 열 때 200ms 투명·97%→원래, 닫을 때 160ms →투명·98%(home.mjs closePanel의 .is-closing). 바탕 막도 같은 시간. 위치는 움직이지 않는다. */
 .world-panel[open]{animation:sheet-enter .2s var(--w-ease);transform-origin:50% 100%}
 .world-panel[open]::backdrop{animation:backdrop-in .2s linear}
 .world-panel.is-closing{animation:sheet-exit .16s var(--w-ease) forwards;pointer-events:none}
 .world-panel.is-closing::backdrop{animation:backdrop-out .16s linear forwards}
-:root[data-motion=reduced] .world-panel,:root[data-motion=reduced] .world-panel::backdrop{animation:none!important}
+:root[data-motion=reduced] .world-panel{animation:none!important}
+:root[data-motion=reduced] .world-panel::backdrop{animation:none!important}
 .world-panel::backdrop{background:rgba(4,5,7,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.world-panel[data-synk-modal]{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 -20px 60px rgba(0,0,0,.45),0 0 0 100vmax rgba(4,5,7,.5)}
 .sheet-handle{width:36px;height:4px;border-radius:4px;background:var(--w-ink-4);margin:0 auto 14px}
 .panel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
 .panel-header>div{min-width:0;padding-top:4px}
@@ -197,7 +211,8 @@ html:not([data-input=keyboard]) :is(#home-tutor .home-tutor-action,#home-tutor .
 .panel-actions{display:grid;gap:10px;margin-top:24px}
 .felt-button,.plain-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font-size:15.5px;font-weight:var(--wt-strong);letter-spacing:-.01em;line-height:1.3;text-align:center;transition:transform .12s var(--w-ease),background .18s var(--w-ease),box-shadow .2s var(--w-ease)}
 .felt-button{min-height:56px;background:var(--w-ink);color:var(--w-on-ink);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
-.felt-button:hover{box-shadow:0 0 0 5px color-mix(in srgb,var(--w-glow) 30%,transparent)}
+.felt-button:hover{box-shadow:0 0 0 5px rgba(var(--w-glow-rgb),.3)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.felt-button:hover{box-shadow:0 0 0 5px color-mix(in srgb,var(--w-glow) 30%,transparent)}}
 .plain-button{background:transparent;color:var(--w-ink);box-shadow:inset 0 0 0 1px var(--w-line-2)}
 .plain-button:hover{background:var(--w-s2)}
 .felt-button:active,.plain-button:active{transform:scale(.98)}
@@ -216,7 +231,7 @@ html:not([data-input=keyboard]) :is(#home-tutor .home-tutor-action,#home-tutor .
 .home-toast{position:fixed;z-index:100;left:50%;bottom:calc(92px + var(--safe-bottom));transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100vw - 32px));padding:12px 18px;border-radius:999px;background:var(--w-ink);color:var(--w-on-ink);font-size:14px;font-weight:var(--wt-label);line-height:1.5;box-shadow:0 14px 36px rgba(0,0,0,.35);text-align:center;pointer-events:none}
 dialog .home-toast{position:sticky;bottom:12px;left:auto;transform:none;margin:16px auto 0;display:block}
 .home-toast[hidden]{display:none}
-.song-video{display:block;width:100%;max-height:62dvh;background:#000;border-radius:var(--w-r-md)}
+.song-video{display:block;width:100%;max-height:62vh;max-height:62dvh;background:#000;border-radius:var(--w-r-md)}
 .audio-player{width:100%;margin-top:16px}
 .video-description{font-size:13px;line-height:1.7;color:var(--w-ink-3);margin-top:14px}
 
@@ -319,11 +334,11 @@ noscript{position:fixed;inset:auto 20px 100px;background:var(--w-panel);color:va
 @keyframes backdrop-out{to{opacity:0}}
 
 /* 옷장: 실제 피팅룸이 안쪽을 맡고, 둘레 창만 맞춘다 */
-#world-panel.wardrobe-dialog{inset:0;margin:auto;width:min(1140px,calc(100vw - 40px));height:fit-content;max-height:94dvh;border-radius:var(--w-r-xl);padding:20px 26px 0;overflow:auto}
+#world-panel.wardrobe-dialog{inset:0;margin:auto;width:min(1140px,calc(100vw - 40px));height:fit-content;max-height:94vh;max-height:94dvh;border-radius:var(--w-r-xl);padding:20px 26px 0;overflow:auto}
 #world-panel.wardrobe-dialog .sheet-handle{display:none}
 #world-panel.wardrobe-dialog .panel-header{margin-bottom:12px}
 #world-panel.wardrobe-dialog #panel-content{min-width:0}
-@media(max-width:799px){#world-panel.wardrobe-dialog{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:calc(14px + var(--safe-top)) 16px 0}}
+@media(max-width:799px){#world-panel.wardrobe-dialog{width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0;padding:calc(14px + var(--safe-top)) 16px 0}}
 
 /* 방향 안내 */
 .orientation-notice{position:absolute;z-index:6;top:calc(80px + var(--safe-top));left:16px;right:16px;max-width:380px;margin:auto;padding:14px 14px 14px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between;border-radius:var(--w-r-lg);background:var(--w-glass-strong);box-shadow:var(--w-glass-edge);-webkit-backdrop-filter:var(--w-blur);backdrop-filter:var(--w-blur)}
@@ -335,7 +350,8 @@ noscript{position:fixed;inset:auto 20px 100px;background:var(--w-panel);color:va
 
 /* ── PC: 휴대폰 틀 또는 넓은 틀 ── */
 @media(min-width:600px) and (min-height:600px) and (pointer:fine){
- :root{--shell-width:min(430px,calc((100dvh - 48px)*.5));--shell-height:min(932px,calc(100dvh - 48px));--safe-top:0px;--safe-bottom:0px}
+ :root{--shell-width:min(430px,calc((100vh - 48px)*.5));--shell-height:min(932px,calc(100vh - 48px));--safe-top:0px;--safe-bottom:0px}
+ @supports (height:100dvh){:root{--shell-width:min(430px,calc((100dvh - 48px)*.5));--shell-height:min(932px,calc(100dvh - 48px))}}
  .world-shell{border-radius:34px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 0 8px #0d0e11,0 0 0 9px rgba(255,255,255,.06),0 40px 100px rgba(0,0,0,.6)}
  .world-panel{border-radius:var(--w-r-xl) var(--w-r-xl) 30px 30px}
  .game-panel{border-radius:30px}
@@ -357,7 +373,8 @@ noscript{position:fixed;inset:auto 20px 100px;background:var(--w-panel);color:va
 }
 
 /* ── 가로: 왼쪽 아래에 오늘 카드와 탭 막대를 모으고, 오른쪽 방을 비워 둔다 ── */
-:root[data-layout=landscape]{--shell-width:100vw;--shell-height:100dvh}
+:root[data-layout=landscape]{--shell-width:100vw;--shell-height:100vh}
+@supports (height:100dvh){:root[data-layout=landscape]{--shell-height:100dvh}}
 [data-layout=landscape] .world-topbar{top:calc(12px + var(--safe-top));left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}
 [data-layout=landscape] .place-heading{top:calc(76px + var(--safe-top));left:max(22px,env(safe-area-inset-left))}
 [data-layout=landscape] .place-heading h1{font-size:26px}
@@ -382,7 +399,8 @@ noscript{position:fixed;inset:auto 20px 100px;background:var(--w-panel);color:va
  [data-layout=landscape] #home-tutor .home-tutor-action{min-height:46px}
 }
 @media(min-width:600px) and (min-height:600px) and (pointer:fine){
- :root[data-layout=landscape]{--shell-width:min(1280px,calc(100vw - 48px),calc((100dvh - 48px)*16/9));--shell-height:min(720px,calc(100dvh - 48px),calc((100vw - 48px)*9/16))}
+ :root[data-layout=landscape]{--shell-width:min(1280px,calc(100vw - 48px),calc((100vh - 48px)*16/9));--shell-height:min(720px,calc(100vh - 48px),calc((100vw - 48px)*9/16))}
+ @supports (height:100dvh){:root[data-layout=landscape]{--shell-width:min(1280px,calc(100vw - 48px),calc((100dvh - 48px)*16/9));--shell-height:min(720px,calc(100dvh - 48px),calc((100vw - 48px)*9/16))}}
  [data-layout=landscape] .world-topbar{top:20px;left:22px;right:22px}
  [data-layout=landscape] .place-heading{top:92px;left:30px}
  [data-layout=landscape] .place-heading h1{font-size:34px}
@@ -392,7 +410,8 @@ noscript{position:fixed;inset:auto 20px 100px;background:var(--w-panel);color:va
     짓는다 — 지금 판의 홈 판 높이는 바꾸지 않는다(선택 공개 1단계 본 검수 F3). :has를 모르는 브라우저는 지금 판 높이 그대로다. */
  [data-layout=landscape] .life-home-board:has(#home-today){max-height:calc(var(--shell-height) - 200px)}
  [data-layout=landscape] .world-nav{left:20px;bottom:20px;width:380px}
- [data-layout=landscape] .world-panel{bottom:max(0px,calc((100dvh - var(--shell-height))/2));border-radius:var(--w-r-xl) var(--w-r-xl) 30px 30px}
+ [data-layout=landscape] .world-panel{bottom:max(0px,calc((100vh - var(--shell-height))/2));border-radius:var(--w-r-xl) var(--w-r-xl) 30px 30px}
+ @supports (height:100dvh){[data-layout=landscape] .world-panel{bottom:max(0px,calc((100dvh - var(--shell-height))/2))}}
 }
 /* ── PC 시트 계약(2차): 가로 틀이 넓으면 휴대폰 시트를 키우지 않고 PC 전용으로 둔다.
  * 둘러보기 시트(놀이·설정·나·배우기 허브 등)는 방 오른쪽에 떠 있는 680px 패널 — 방이 왼쪽에 보인 채로 남는다.
@@ -400,7 +419,8 @@ noscript{position:fixed;inset:auto 20px 100px;background:var(--w-panel);color:va
  * 안쪽 배치는 각 화면이 컨테이너 쿼리로 짠다(뷰포트 미디어 쿼리로 시트 폭을 추측하지 않는다).
  * 게임(.game-panel)과 튜터 고르기(.tutor-panel)는 틀 전체를 그대로 쓴다. */
 @media(min-width:1100px) and (min-height:600px) and (pointer:fine){
- [data-layout=landscape] #world-panel:not(.game-panel):not(.tutor-panel):not(.is-wide){inset:calc((100dvh - var(--shell-height))/2 + 12px) calc((100vw - var(--shell-width))/2 + 12px) auto auto;margin:0;width:min(680px,calc(var(--shell-width) - 24px));height:calc(var(--shell-height) - 24px);max-height:none;padding:24px 28px 28px;border-radius:var(--w-r-xl);container-type:inline-size}
+ [data-layout=landscape] #world-panel:not(.game-panel):not(.tutor-panel):not(.is-wide){inset:calc((100vh - var(--shell-height))/2 + 12px) calc((100vw - var(--shell-width))/2 + 12px) auto auto;margin:0;width:min(680px,calc(var(--shell-width) - 24px));height:calc(var(--shell-height) - 24px);max-height:none;padding:24px 28px 28px;border-radius:var(--w-r-xl);container-type:inline-size}
+ @supports (height:100dvh){[data-layout=landscape] #world-panel:not(.game-panel):not(.tutor-panel):not(.is-wide){inset:calc((100dvh - var(--shell-height))/2 + 12px) calc((100vw - var(--shell-width))/2 + 12px) auto auto}}
  [data-layout=landscape] #world-panel.is-wide:not(.game-panel):not(.tutor-panel){inset:0;margin:auto;width:min(1120px,calc(var(--shell-width) - 24px));height:calc(var(--shell-height) - 24px);max-height:none;border-radius:var(--w-r-xl)}
  [data-layout=landscape] #world-panel:not(.game-panel) .sheet-handle{display:none}
  [data-layout=landscape] #world-panel:not(.is-wide){transform-origin:100% 50%}

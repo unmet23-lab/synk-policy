@@ -6,6 +6,7 @@
 // 홈의 「맞춤 연습 시작」(튜터 세션 몫) · 아래 메뉴 · 닫기 · 학습 알림 묻기는 지나간다.
 // 다시 짠 배우기가 준비되면 아래 한 줄을 false로 바꾼다. 판은 그대로 보이고, 누르면 예전처럼 열린다.
 // 로컬 시험 서버(server.mjs)는 기존 레슨 · 게임 시험이 돌도록 <html data-learn-soon="off">로 연다. 그 문서에서는 막지 않는다. 공개본에는 이 표시가 없다.
+import {showDialog} from './brand-opening/world-motion.mjs';
 export const LEARN_SOON=true;
 
 // 배우기 · 놀이 판의 표시: 패널 내용이 이 가운데 하나를 품으면 막는 판이다.
@@ -58,9 +59,11 @@ export function soonMarkup(lang,{art='',desktop=false}={}){
 
 const STYLE=`
 dialog.learn-soon{--soon-paper:#F3EEE6;--soon-ink:#161513;--soon-ink-2:#4C4842;--soon-btn:#2A2420;--soon-line:rgba(42,36,32,.32);
- width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:28px;background:var(--soon-paper);color:var(--soon-ink);
+ width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:28px;background:var(--soon-paper);color:var(--soon-ink);
  box-shadow:0 28px 80px rgba(30,20,10,.32);overflow:auto;color-scheme:light}
 dialog.learn-soon::backdrop{background:rgba(12,10,8,.46)}
+dialog.learn-soon:not([open]){display:none}
+dialog.learn-soon[data-synk-modal]{box-shadow:0 28px 80px rgba(30,20,10,.32),0 0 0 100vmax rgba(12,10,8,.46)}
 dialog.learn-soon[open]{animation:learn-soon-in .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes learn-soon-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){dialog.learn-soon[open]{animation:none}}
@@ -103,7 +106,7 @@ export function installLearnSoon({win=globalThis.window,lang=()=>'ko',art='',des
   if(box.open)box.close();
   returnTo=from;
   box.innerHTML=soonMarkup(lang(),{art,desktop:desktop()});
-  box.showModal();
+  showDialog(box);
   box.querySelector('.learn-soon-reserve,.learn-soon-close')?.focus({preventScroll:true});
  }
  function close(){if(dialog?.open)dialog.close();}

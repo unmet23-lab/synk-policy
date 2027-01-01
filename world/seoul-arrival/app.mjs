@@ -6,8 +6,8 @@ import {HOST,IMG,$,reduce,warm,WARM,ambient,ambientOff,state,show,SKIP,bumpRun,h
 import {SND,syncSndBtn} from './arrival-sound.mjs?v=9643499f9836';
 import {nameTrace,callPart,lookPart,PHOTO,askPhoto,photoWaiting,lookOf,relangCard,refreshCard} from './arrival-gate.mjs?v=407bce634bd9';
 import {typeInto,begin,traceGa,relangDream} from './arrival-prologue.mjs?v=c176565aa832';
-import {dreamLocked,resetRoadNow,syncRoadDoor,paintRoadName,paintBadge,buildRoad,ep2Refresh,roadRest,roadBack,relangRoad,episodeDone} from './arrival-road.mjs?v=b8c67b99cfac';
-import {litCount,seatFans,crowdScene,cineLoad,paintFans,relang,momMaybe,momOptionSubs,momNote} from './arrival-fans.mjs?v=b18cda121f54';
+import {dreamLocked,resetRoadNow,syncRoadDoor,paintRoadName,paintBadge,buildRoad,ep2Refresh,roadRest,roadBack,relangRoad,episodeDone} from './arrival-road.mjs?v=6b95a9ded565';
+import {litCount,seatFans,crowdScene,cineLoad,paintFans,relang,momMaybe,momOptionSubs,momNote} from './arrival-fans.mjs?v=4f23ad8b96ca';
 Object.assign(hooks,{typeInto,cancelTraceGa:()=>traceGa.cancel?.(),paintBadge,buildRoad,roadRest,roadBack,dreamLocked,syncRoadDoor,refreshCard,relangFans:relang,litCount,paintFans,cineLoad,crowdScene,seatFans,momMaybe,loadState});
 /* ══ 시작: 부모가 정한 자리에서 연다 ══ */
 function applyStatic(){

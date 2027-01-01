@@ -6,6 +6,7 @@
 import './play-common/drag-rail.js';
 import {ITEM_TEXT,SHOP_TEXT,PACK_STEPS,printNote,printBack,shopItemsFor,shopEntry} from './me2-shop-items.mjs';
 import {getPref} from './brand-opening/world-sound.mjs';
+import {showDialog} from './brand-opening/world-motion.mjs';
 import {createShopSound} from './me2-shop-sound.mjs';
 
 const STYLE_URL=new URL('./me2-shop.css',import.meta.url).href;
@@ -682,7 +683,7 @@ export function createMe2Shop({doc=globalThis.document,win=globalThis,lang=()=> 
     sound=createShopSound({enabled:soundOn,win});
     sound.unlock(); // 입구 단추를 누른 뒤라 열 수 있다 — 안 열면 열자마자 시작하는 도착 상자가 소리 없이 지나갔다(11-06 검수). 효과음을 끈 사람은 unlock이 바로 돌아간다
     build();wireDialog();
-    dialog.showModal();
+    showDialog(dialog);
     measure();for(const p of P)p.x=null;
     // 휴대폰 봉은 넷째 옷에서 시작한다(양옆이 보이게) — 대화 상자를 띄운 뒤에야 칸 너비를 잴 수 있다.
     const start=firstStop();if(!fit){rail.scrollLeft=start*slotW;pos=start;lastPos=pos;setActive(start);lastCenter=start;dr?.refresh();}else{setActive(0);lastCenter=-1;}

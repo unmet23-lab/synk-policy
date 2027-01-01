@@ -4,7 +4,7 @@ import {practiceLine} from './tutor-practice-lines.mjs';
 import {tutorFace} from './game-tutor-lines.mjs';
 import {verdict,getPref} from './world-sound.mjs';
 import {tutorPhoto,bodyTalks} from './tutor-photos.mjs';
-import {reshape} from './world-motion.mjs';
+import {reshape,showDialog} from './world-motion.mjs';
 
 const asset=path=>new URL(path,import.meta.url).href;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -176,7 +176,7 @@ export function createTutorPractice({tutor,game,container,reduced=()=>false,getS
  dialog.addEventListener('click',click);dialog.addEventListener('pointerdown',pointerdown);dialog.addEventListener('pointerup',pointerup);dialog.addEventListener('pointercancel',losePointer);dialog.addEventListener('lostpointercapture',losePointer);
  dialog.addEventListener('keydown',keydown);dialog.addEventListener('keyup',keyup);dialog.addEventListener('cancel',cancel);
  document.addEventListener('visibilitychange',visibility);
- buildStep();dialog.showModal();dialog.focus({preventScroll:true});
+ buildStep();showDialog(dialog);dialog.focus({preventScroll:true});
  if(run.step.audio){pausedDemo=true;speak(instructionKind());render();$('.practice-primary').textContent='시범 듣기';}
  else void demonstrate();
  return {element:dialog,metrics:()=>({game,index:run.index,step:run.step.id,steps:run.steps.map(s=>s.id),targeted:!run.fullIntro,holding:run.holding!==null,phase:run.phase,passed:[...run.passed],heard:run.heard,complete:run.complete,voicePlaying:voice?.paused===false,cycleStart:run.cycleStart,cueInMs:run.step.timed?BEAT_AT-beatPosition(performance.now(),run.cycleStart)*BEAT_PERIOD:null}),dispose(){

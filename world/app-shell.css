@@ -208,8 +208,10 @@ img.world-account-mascot{height:auto;padding:5px;border-radius:10px;background:#
 .ws-hw-summary,.ws-hw-notice{font-size:var(--t-help);color:var(--w-ink-2)}
 .ws-hw .ws-led[data-tone=idle]{background:var(--w-led-idle);box-shadow:none}
 .ws-hw .ws-led[data-tone=alert]{background:var(--w-led-alert);box-shadow:0 0 10px rgba(249,104,89,.55)}
-.ws-hw-notice:has(.ws-led[data-tone=alert]),.ws-hw-judge:has(.ws-led[data-tone=alert]),.ws-hw-verdict[data-verdict='다시']{color:var(--w-alert-text)}
-.ws-hw-judge:has(.ws-led[data-tone=ok]),.ws-hw-verdict[data-verdict='인정']{color:var(--w-ok-text)}
+.ws-hw-verdict[data-verdict='다시']{color:var(--w-alert-text)}
+.ws-hw-notice:has(.ws-led[data-tone=alert]),.ws-hw-judge:has(.ws-led[data-tone=alert]){color:var(--w-alert-text)}
+.ws-hw-verdict[data-verdict='인정']{color:var(--w-ok-text)}
+.ws-hw-judge:has(.ws-led[data-tone=ok]){color:var(--w-ok-text)}
 .ws-hw-verdict[data-verdict='부분']{color:var(--w-check-text)}
 /* 이번 주 수업: 라벨 · 글 두 줄씩 */
 .ws-hw-lesson{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:12px 0 2px;border-top:1px solid var(--w-line)}
@@ -338,7 +340,7 @@ img.world-account-mascot{height:auto;padding:5px;border-radius:10px;background:#
 .world-answer.selected{background:var(--w-ink);color:var(--w-on-ink);box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .world-answer.selected span{background:var(--w-on-ink);color:var(--w-ink);box-shadow:none}
 .world-play-panel .world-actions{margin-top:20px}
-.panel-dialog:has(.world-game-top){max-height:92dvh}
+.panel-dialog:has(.world-game-top){max-height:92vh;max-height:92dvh}
 /* PC 오른쪽 680 패널: 문장을 더 크게, 선택지는 넓은 줄 */
 @container (min-width:600px){
  .world-play-panel .world-prompt{margin:26px 0 20px;font-size:30px;line-height:1.35}
@@ -479,7 +481,7 @@ img.world-account-mascot{height:auto;padding:5px;border-radius:10px;background:#
 
 /* 가로 휴대폰(앱 안 가로 틀): 첫 문장 놀이는 왼쪽 문장·오른쪽 선택지, 옷장 창은 화면 전체(안쪽은 wardrobe-studio.css) */
 @media(orientation:landscape) and (min-width:560px) and (max-height:500px){
- html[data-connected=true] #world-panel.world-play-panel{inset:8px 12px;margin:auto;width:min(920px,calc(100vw - 24px));height:calc(100dvh - 16px);max-height:none;padding:8px 16px 12px;border-radius:20px;overflow:hidden}
+ html[data-connected=true] #world-panel.world-play-panel{inset:8px 12px;margin:auto;width:min(920px,calc(100vw - 24px));height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:none;padding:8px 16px 12px;border-radius:20px;overflow:hidden}
  html[data-connected=true] .world-play-panel .sheet-handle,html[data-connected=true] .world-play-panel #panel-eyebrow{display:none}
  html[data-connected=true] .world-play-panel .panel-header{height:44px;min-height:44px;margin:0 0 6px}
  html[data-connected=true] .world-play-panel .panel-header h2{font-size:20px;margin:0}
@@ -496,15 +498,17 @@ img.world-account-mascot{height:auto;padding:5px;border-radius:10px;background:#
  html[data-connected=true] .world-play-panel .world-actions{grid-area:actions;display:grid;grid-template-columns:1fr auto;gap:12px;margin:0}
  html[data-connected=true] .world-play-panel .world-actions button{min-height:48px;padding:0 16px;font-size:14px}
 
- html[data-connected=true] #world-panel.wardrobe-dialog{inset:0;width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:8px 14px 0;border-radius:0}
+ html[data-connected=true] #world-panel.wardrobe-dialog{inset:0;width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0;padding:8px 14px 0;border-radius:0}
  html[data-connected=true] #world-panel.wardrobe-dialog .panel-header{height:44px;min-height:44px;margin:0 0 6px}
  html[data-connected=true] #world-panel.wardrobe-dialog .panel-header h2{font-size:18px;margin:0;max-width:150px}
  html[data-connected=true] #world-panel.wardrobe-dialog #panel-eyebrow{display:none}
 }
 
 /* 서울행(새 학생 첫 실행): 앱 위 전체 화면 틀. 드라마 판은 이 위에 뜬다. */
-.seoul-layer{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#050b1a;z-index:2147483000;overflow:hidden}
+.seoul-layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#050b1a;z-index:2147483000;overflow:hidden}
 .seoul-layer::backdrop{background:#000}
+/* <dialog>를 모르는 iOS 15.0~15.3 사파리에서도 닫힌 창은 보이지 않는다(대신 여는 쪽은 world-bootstrap.js, 자리는 home.css). */
+dialog:not([open]){display:none}
 /* 미리 받은 서울행 틀: 올리기 전에는 숨기고 화면 밖에 둔다 — 숨겨도 자리가 남으면 배포 점검의 캡처가 iframe 자리를 분홍으로 덮어 /world/ 첫 화면을 못 본다(11-06). 크기는 그대로라 틀 안 배치는 바뀌지 않는다 */
 .seoul-layer.is-waiting{visibility:hidden;transform:translateX(-200vw)}
 /* 저장된 내 길로 옮겨 가는 동안(seoul-entry follow): 새 틀이 올라올 때까지 같은 어두운 바탕만 보인다 — 뒤의 동네도, 아직 비어 있는 틀도 보이지 않게. */
