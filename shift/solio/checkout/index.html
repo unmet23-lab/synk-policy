@@ -571,22 +571,22 @@
     <section id="checkout-entry" aria-labelledby="entry-title">
       <h1 id="entry-title">솔리오 결제 안내</h1>
       <p id="entry-status" class="status-box" role="status" aria-live="polite">결제 연결 정보를 확인하고 있습니다. 잠시만 기다려 주세요.</p>
-      <noscript><p id="entry-noscript" class="status-box">SYNK 앱의 사업 정보 화면에서 결제를 다시 열어 주세요. 결제 결과 확인은 앱에서 직접 진행합니다.</p></noscript>
+      <noscript><p id="entry-noscript" class="status-box">결제는 PC의 솔리오에서 시작합니다. 솔리오에서 결제를 다시 열어 주세요.</p></noscript>
       <div id="entry-links" hidden>
         <a class="entry-link" href="/shift/solio/#solio-consult">유료 맞춤 설정 상담</a>
-        <a class="entry-link" href="/shift/solio/#platform">회원 무료 미리보기판 내려받기</a>
+        <a class="entry-link" href="/shift/solio/">솔리오 소개 보기</a>
       </div>
     </section>
     <div class="layout" id="checkout-order" hidden>
       <div class="detail">
         <section class="hero">
-          <p class="eyebrow">SYNK 앱 맞춤 세팅</p>
+          <p class="eyebrow">솔리오 맞춤 세팅</p>
           <h1>솔리오 AI 업무 환경 세팅</h1>
           <div class="price-row">
             <span class="price-label">부가세 포함 1회 결제</span>
             <strong class="price-value">539,000원</strong>
           </div>
-          <p class="product-lead">한 번만 결제하며 월 결제나 별도 구독은 없습니다. 제공 내용은 결제를 확인한 뒤 SYNK 앱의 사업 정보 화면에서 바로 열어 보실 수 있습니다.</p>
+          <p class="product-lead">한 번만 결제하며 월 결제나 별도 구독은 없습니다. 제공 내용은 결제를 확인한 뒤 솔리오 앱에서 바로 열어 보실 수 있습니다.</p>
         </section>
 
         <section class="info-section" aria-label="제공 범위 및 이용 조건">
@@ -613,7 +613,7 @@
           </div>
           <div class="info-row">
             <p class="info-term">취소와 환불</p>
-            <p class="info-desc">환불 신청은 SYNK 앱의 사업 정보 화면에서 접수하고, 진행 상태도 같은 화면에서 확인합니다. 취소 처리와 결제사 확인, 카드 반영을 거치므로 바로 입금되지는 않습니다.</p>
+            <p class="info-desc">환불 신청은 솔리오 앱에서 접수하고, 진행 상태도 같은 화면에서 확인합니다. 취소 처리와 결제사 확인, 카드 반영을 거치므로 바로 입금되지는 않습니다.</p>
           </div>
           <div class="info-row">
             <p class="info-term">저장과 계정</p>
@@ -631,7 +631,7 @@
             <div class="sum-total"><dt>총 결제 금액</dt><dd>539,000원</dd></div>
           </dl>
           <div id="status" class="status-box" role="status" aria-live="polite" data-tone="neutral">결제 연결 정보를 확인하고 있습니다. 잠시만 기다려 주세요.</div>
-          <p class="pre-agreed-note" hidden>SYNK 앱의 사업 정보 화면에서 신청과 약관 동의를 마친 주문입니다. 결제 금액과 제공 범위를 한 번 더 확인해 주세요.</p>
+          <p class="pre-agreed-note" hidden>솔리오 앱에서 신청과 약관 동의를 마친 주문입니다. 결제 금액과 제공 범위를 한 번 더 확인해 주세요.</p>
           <label class="consent-label" for="agree">
             <input type="checkbox" id="agree" disabled>
             <span>결제 전 제공 범위와 이용, 취소, 환불 안내를 모두 확인했으며 이에 동의합니다.</span>
@@ -640,19 +640,19 @@
           <button type="button" id="pay" class="pay-button" disabled>539,000원 카드 결제하기</button>
         </section>
         <footer class="footer-notes">
-          <p>카드 결제는 PC 브라우저에 열린 이 화면에서 진행하고, 결제 완료 확인은 SYNK 앱의 사업 정보 화면에서 합니다.</p>
+          <p>카드 결제는 PC 브라우저에 열린 이 화면에서 진행하고, 결제 완료 확인은 솔리오 앱에서 합니다.</p>
           <p>결제 결과가 바로 보이지 않으면 앱에서 재조회를 눌러 최신 상태를 확인해 주세요.</p>
         </footer>
       </aside>
     </div>
   </main>
-  <script type="module" src="./checkout.mjs?v=88aa1d53bb27" id="checkout-module"></script>
+  <script type="module" src="./checkout.mjs?v=9f8cd37def07" id="checkout-module"></script>
   <script>
     document.getElementById('checkout-module').addEventListener('error', () => {
       history.replaceState(null, '', location.pathname);
       document.getElementById('mode-badge').textContent = '연결 지연';
       const status = document.getElementById('entry-status');
-      status.textContent = '결제 연결이 지연되고 있습니다. 잠시 후 다시 확인해 주세요. SYNK 앱의 사업 정보 화면에서 결제를 다시 열어 주세요.';
+      status.textContent = '결제 연결이 지연되고 있습니다. 잠시 후 다시 확인해 주세요. 솔리오 앱에서 결제를 다시 열어 주세요.';
       status.dataset.tone = 'error';
       document.getElementById('entry-links').hidden = false;
     });

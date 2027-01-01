@@ -15,7 +15,7 @@ const SDK_TIMEOUT_MS = 15000;
 const MAX_VALIDITY_MS = 15 * 60 * 1000;
 
 const COPY = Object.freeze({
-  product: '솔리오 AI 업무 환경 세팅은 490,000원에 부가세를 더해 539,000원을 한 번만 결제하며 별도 구독이나 월 결제가 없습니다. 로그인한 사업 정보 화면에서 바로 신청할 수 있습니다.',
+  product: '솔리오 AI 업무 환경 세팅은 490,000원에 부가세를 더해 539,000원을 한 번만 결제하며 별도 구독이나 월 결제가 없습니다. 로그인한 솔리오 앱에서 바로 신청할 수 있습니다.',
   scope: '업종과 상품에 맞춘 5가지 사업 정보 초기 설정, 최근 공고 일부 확인과 손익 계산, 신청 초안과 기기 내 저장, 공고 검토용 맞춤 업무 지침과 준비 목록을 제공합니다. 다시 쓸 수 있는 업무 자료 복사와 첫날, 7일, 30일 방문 시 셀프 점검도 포함됩니다. 제공 내용은 앱에서 텍스트로 복사해 바로 활용할 수 있으며 실제 파일 제공이나 별도 구독은 없습니다.',
   preserve: '기존 무료 정보와 공고 대조 기능, 독자 혜택은 그대로 유지됩니다. 기존에 입력한 정보는 덮어쓰지 않습니다.',
   account: '기기별 정보는 이 PC에만 저장되고 결제는 로그인한 계정에 연결됩니다.',
@@ -24,10 +24,10 @@ const COPY = Object.freeze({
   test_only: '테스트 전용 화면입니다. 실제 결제는 이루어지지 않습니다.',
   consent: '결제 전 제공 범위와 이용, 취소, 환불 안내를 모두 확인했으며 이에 동의합니다.',
   delayed: '결제 연결이 지연되고 있습니다. 잠시 후 다시 확인해 주세요.',
-  declined: '결제창이 닫혔거나 결제사 오류 응답이 전달되었습니다. 브라우저 응답만으로는 승인 여부를 확정할 수 없으니 SYNK 앱의 사업 정보 화면에서 재조회해 상태를 확인해 주세요. 다시 결제해야 하는 경우에는 앱에서 재조회 후 다시 동의해 결제창을 새로 열어 주세요.',
+  declined: '결제창이 닫혔거나 결제사 오류 응답이 전달되었습니다. 브라우저 응답만으로는 승인 여부를 확정할 수 없으니 솔리오 앱에서 재조회해 상태를 확인해 주세요. 다시 결제해야 하는 경우에는 앱에서 재조회 후 다시 동의해 결제창을 새로 열어 주세요.',
   checked: '결제 상태 점검이 완료되었습니다. 화면 안내에 따라 진행해 주세요.',
   canceled: '취소되었거나 부분 취소된 결제 내역이 있어 다시 구매할 수 없습니다.',
-  completed: '솔리오 AI 업무 환경 세팅 결제가 이미 완료되었습니다. SYNK 앱의 사업 정보 화면에서 제공 내용을 확인해 주세요.',
+  completed: '솔리오 AI 업무 환경 세팅 결제가 이미 완료되었습니다. 솔리오 앱에서 제공 내용을 확인해 주세요.',
   requery: '결제 결과가 바로 보이지 않으면 앱에서 재조회를 눌러 최신 상태를 확인해 주세요.',
   aftercare: '제공 내용은 별도 파일이 아니라 앱에서 텍스트로 복사해 다시 쓸 수 있습니다. 적용 후 앱 내 첫날, 7일, 30일 셀프 점검으로 사후 관리를 이어가 주세요.',
 });
@@ -102,7 +102,7 @@ function classifyServerFailure(status, data) {
   let tag = '';
   if (data && typeof data === 'object' && !Array.isArray(data)) {
     if (data.salesClosed === true) {
-      return `${COPY.sales_closed} SYNK 앱의 사업 정보 화면에서 안내를 확인해 주세요.`;
+      return `${COPY.sales_closed} 솔리오 앱에서 안내를 확인해 주세요.`;
     }
     const rawCode = [
       typeof data.code === 'string' ? data.code : '',
@@ -117,21 +117,21 @@ function classifyServerFailure(status, data) {
   }
 
   if (/\b(sales_closed|sale_closed|closed)\b/.test(tag)) {
-    return `${COPY.sales_closed} SYNK 앱의 사업 정보 화면에서 안내를 확인해 주세요.`;
+    return `${COPY.sales_closed} 솔리오 앱에서 안내를 확인해 주세요.`;
   }
   if (/\b((order|payment)_)?(partial(ly)?_)?cancel(l)?ed\b/.test(tag)) {
-    return `${COPY.canceled} SYNK 앱의 사업 정보 화면에서 안내를 확인해 주세요.`;
+    return `${COPY.canceled} 솔리오 앱에서 안내를 확인해 주세요.`;
   }
   if (/\b(completed|paid|already_paid|already_completed)\b/.test(tag)) {
     return `${COPY.completed} ${COPY.requery}`;
   }
   if (/\b(expired|ticket_expired)\b/.test(tag) || status === 410) {
-    return `결제 연결 유효시간 15분이 지났습니다. SYNK 앱의 사업 정보 화면에서 재조회한 뒤 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`;
+    return `결제 연결 유효시간 15분이 지났습니다. 솔리오 앱에서 재조회한 뒤 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`;
   }
   if (status >= 500 || status === 408 || status === 429) {
-    return `${COPY.delayed} SYNK 앱의 사업 정보 화면에서 재조회한 뒤 결제창을 다시 열어 주세요.`;
+    return `${COPY.delayed} 솔리오 앱에서 재조회한 뒤 결제창을 다시 열어 주세요.`;
   }
-  return `유효하지 않거나 만료된 결제 연결입니다. SYNK 앱의 사업 정보 화면에서 재조회한 뒤 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`;
+  return `유효하지 않거나 만료된 결제 연결입니다. 솔리오 앱에서 재조회한 뒤 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`;
 }
 
 function loadPortOneSdk() {
@@ -259,7 +259,7 @@ function runCheckout() {
       timerBadgeEl.textContent = '유효시간 만료';
     }
     setStatus(
-      `결제 연결 유효시간 15분이 만료되었습니다. SYNK 앱의 사업 정보 화면에서 재조회한 뒤 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`,
+      `결제 연결 유효시간 15분이 만료되었습니다. 솔리오 앱에서 재조회한 뒤 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`,
       'error'
     );
   }
@@ -336,7 +336,7 @@ function runCheckout() {
       clearTimers();
       syncControls();
       setStatus(
-        `${COPY.delayed} SYNK 앱의 사업 정보 화면에서 재조회한 뒤 결제창을 다시 열어 주세요.`,
+        `${COPY.delayed} 솔리오 앱에서 재조회한 뒤 결제창을 다시 열어 주세요.`,
         'error'
       );
       return;
@@ -353,7 +353,7 @@ function runCheckout() {
     agreeEl.disabled = true;
     payEl.setAttribute('aria-busy', 'true');
     setStatus(
-      '카드 결제창을 열었습니다. 결제 완료 여부는 브라우저가 아닌 SYNK 앱의 사업 정보 화면에서 확인합니다.',
+      '카드 결제창을 열었습니다. 결제 완료 여부는 브라우저가 아닌 솔리오 앱에서 확인합니다.',
       isTestChannel ? 'test' : 'neutral'
     );
 
@@ -378,7 +378,7 @@ function runCheckout() {
       agreeEl.disabled = true;
       payEl.disabled = true;
       setStatus(
-        `결제창 응답 확인 중 연결이 종료되었습니다. 브라우저 응답만으로는 승인 여부를 확정할 수 없으니 SYNK 앱의 사업 정보 화면에서 재조회해 상태를 확인해 주세요. 다시 결제해야 하는 경우에는 앱에서 재조회 후 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`,
+        `결제창 응답 확인 중 연결이 종료되었습니다. 브라우저 응답만으로는 승인 여부를 확정할 수 없으니 솔리오 앱에서 재조회해 상태를 확인해 주세요. 다시 결제해야 하는 경우에는 앱에서 재조회 후 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`,
         'error'
       );
       return;
@@ -404,7 +404,7 @@ function runCheckout() {
     }
 
     setStatus(
-      `결제창 진행이 종료되었습니다. 브라우저 응답만으로는 승인 여부를 확정할 수 없으니 SYNK 앱의 사업 정보 화면에서 재조회해 최종 결과를 확인해 주세요. 다시 결제해야 하는 경우에는 앱에서 재조회 후 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`,
+      `결제창 진행이 종료되었습니다. 브라우저 응답만으로는 승인 여부를 확정할 수 없으니 솔리오 앱에서 재조회해 최종 결과를 확인해 주세요. 다시 결제해야 하는 경우에는 앱에서 재조회 후 다시 동의해 결제창을 새로 열어 주세요. ${COPY.requery}`,
       isTestChannel ? 'test' : 'ready'
     );
   });
@@ -416,7 +416,7 @@ function runCheckout() {
     phase = 'invalid';
     setModeBadge('앱에서 다시 열기', 'checking');
     setStatus(
-      '유효한 결제 연결 정보가 없습니다. SYNK 앱의 사업 정보 화면에서 결제를 다시 열어 주세요. 결제 결과 확인은 앱에서 직접 진행합니다.',
+      '결제는 PC의 솔리오에서 시작합니다. 솔리오 안의 결제 단추를 눌러 주세요.',
       'error'
     );
     return;
@@ -463,7 +463,7 @@ function runCheckout() {
       phase = 'error';
       setModeBadge('연결 지연', 'checking');
       setStatus(
-        `${COPY.delayed} SYNK 앱의 사업 정보 화면에서 재조회한 뒤 결제창을 다시 열어 주세요.`,
+        `${COPY.delayed} 솔리오 앱에서 재조회한 뒤 결제창을 다시 열어 주세요.`,
         'error'
       );
       return;
@@ -500,7 +500,7 @@ function runCheckout() {
       phase = 'error';
       setModeBadge('확인 필요', 'checking');
       setStatus(
-        `결제 확인 정보가 유효하지 않아 결제를 진행할 수 없습니다. SYNK 앱의 사업 정보 화면에서 재조회한 뒤 결제창을 다시 열어 주세요. ${COPY.requery}`,
+        `결제 확인 정보가 유효하지 않아 결제를 진행할 수 없습니다. 솔리오 앱에서 재조회한 뒤 결제창을 다시 열어 주세요. ${COPY.requery}`,
         'error'
       );
       return;
@@ -551,7 +551,7 @@ function runCheckout() {
       paymentConfig = null;
       syncControls();
       setStatus(
-        `${COPY.delayed} SYNK 앱의 사업 정보 화면에서 재조회한 뒤 결제창을 다시 열어 주세요.`,
+        `${COPY.delayed} 솔리오 앱에서 재조회한 뒤 결제창을 다시 열어 주세요.`,
         'error'
       );
       return;
