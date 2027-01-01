@@ -138,11 +138,13 @@
     box.className = 'full'; box.innerHTML = '<header><span></span><div class="seg" role="group" aria-label="화면 크기"><button type="button" data-w="pc">PC</button><button type="button" data-w="phone">휴대폰</button></div><button class="x" type="button" aria-label="닫기"></button></header><div class="view"></div>';
     document.body.append(box);
     const view = $('.view', box); let now = 'cafe', frame = null;
+    // 창(dialog)을 모르는 iOS 15.3까지의 사파리에서도 멈추지 않는다. 그때는 열림 표시만 달고 떼며, 닫힌 소식도 직접 낸다
+    const shut = () => { if (typeof box.close === 'function') box.close(); else { box.removeAttribute('open'); box.dispatchEvent(new Event('close')); } };
     const size = () => { const z = view.clientWidth / 1440; box.style.setProperty('--z', z); frame?.classList.toggle('small', z < 0.6); };
     // 홈페이지 안에서 차례를 누르셔도 방문 기록이 쌓이지 않고, 닫기 글쇠는 홈페이지 안에서도 듣는다
     const tame = (d) => {
       d.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a) { e.preventDefault(); (d.getElementById(a.hash.slice(1)) ?? d.documentElement).scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); } });
-      d.addEventListener('keydown', (e) => { if (e.key === 'Escape') box.close(); });
+      d.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
     };
     const draw = (w) => { // 크기를 바꾸면 같은 홈페이지가 그 자리에서 다시 짜인다
       box.dataset.w = w; for (const b of $$('.seg button', box)) b.setAttribute('aria-pressed', String(b.dataset.w === w));
@@ -157,7 +159,7 @@
     const keys = $$('[data-full]');
     const show = (shop, w) => {
       now = shop; $('header span', box).textContent = NAME[now];
-      if (!box.open) box.showModal();
+      if (!box.open) { if (typeof box.showModal === 'function') box.showModal(); else box.setAttribute('open', ''); }
       draw(w); document.documentElement.classList.add('watching');
     };
     const entry = () => {
@@ -181,7 +183,7 @@
       draw(b.dataset.w);
       if (entry()) remember(b.dataset.w, true);
     });
-    $('.x', box).addEventListener('click', () => box.close());
+    $('.x', box).addEventListener('click', shut);
     let returning = false;
     const restoreFocus = () => {
       if (box.open) return;
@@ -201,7 +203,7 @@
     const restore = () => {
       const v = entry();
       if (v && box.showModal) show(v.shop, v.w);
-      else if (box.open) box.close();
+      else if (box.open) shut();
       else if (returning) requestAnimationFrame(restoreFocus); // 사파리는 이동하면서 먼저 돌려준 초점을 푼다
       returning = false;
     };

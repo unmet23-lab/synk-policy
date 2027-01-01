@@ -112,7 +112,8 @@ button svg,a svg,label svg{flex:none;width:18px;height:18px}
 
 /* ── 작은 라벨·구역 머리 ── 한글 라벨은 SUIT, 영문·숫자 라벨만 DM Mono */
 .eyebrow{display:inline-flex;align-items:center;gap:9px;margin:0;font-size:13px;font-weight:550;color:var(--ink-3)}
-.eyebrow::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--face);box-shadow:0 0 0 3px color-mix(in srgb,var(--face) 26%,transparent)}
+.eyebrow::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--face);box-shadow:0 0 0 3px rgba(17,17,17,.26)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.eyebrow::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--face) 26%,transparent)}}
 /* 사업 색 점은 화면 머리 라벨에만. 카드 안 라벨은 점 없이 흐린 글자로. */
 .card .eyebrow::before{content:none}
 .kicker{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
@@ -174,21 +175,26 @@ button svg,a svg,label svg{flex:none;width:18px;height:18px}
 /* 포스터: 사업 색 면(촬영 배경지 조명) + 옅은 그레인 + 아주 큰 한글 + 펠트 물건 누끼 하나 */
 .poster{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(340px,40vw,520px);height:100%;border-radius:var(--r-xl);background:var(--face);color:var(--on-face);box-shadow:inset 0 0 0 1px var(--line-2);container-type:inline-size}
 .poster::before{display:none}
-.poster::after{content:attr(data-word);position:absolute;z-index:2;left:22px;bottom:14px;font-size:min(var(--word-max,9.5rem),calc(var(--word-scale,74cqw) / (var(--len,3) * .97)));font-weight:800;line-height:.84;letter-spacing:calc(-.085em + var(--len,3) * .01em);white-space:pre;color:rgba(255,255,255,.16)}
+/* 상자 단위(cqw)를 모르는 iOS 15 사파리는 창 너비로 큰 글자를 세운다. 앱이 --word-scale에 cqw를 담아도 무너지지 않게, 그때는 --word-scale을 읽지 않는다 */
+.poster::after{content:attr(data-word);position:absolute;z-index:2;left:22px;bottom:14px;font-size:min(var(--word-max,9.5rem),calc(min(63vw,272px) / (var(--len,3) * .97)));font-weight:800;line-height:.84;letter-spacing:calc(-.085em + var(--len,3) * .01em);white-space:pre;color:rgba(255,255,255,.16)}
+@supports (width:100cqw){.poster::after{font-size:min(var(--word-max,9.5rem),calc(var(--word-scale,74cqw) / (var(--len,3) * .97)))}}
 .poster[data-len="1"]{--len:1}.poster[data-len="2"]{--len:2}.poster[data-len="3"]{--len:3}.poster[data-len="4"]{--len:4}.poster[data-len="5"]{--len:5}
 .poster .label{position:absolute;z-index:3;left:24px;top:22px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;opacity:.72}
 .poster .cut{position:absolute;z-index:2;top:12%;right:8%;width:min(66%,360px);height:auto;max-height:58%;object-fit:contain;object-position:right top;filter:var(--cut-shadow);transform:none}
 .poster .led-chip{position:absolute;z-index:3;top:16px;right:16px}
 .poster .sticker{position:absolute;z-index:3;left:22px;top:52px}
-.poster.low{min-height:200px;--word-scale:52cqw;--word-max:7rem}
+.poster.low{min-height:200px;--word-max:7rem}
+@supports (width:100cqw){.poster.low{--word-scale:52cqw}}
 .poster.low .cut{top:12%;right:5%;width:auto;height:70%;max-width:42%;max-height:none}
-.poster.band{min-height:150px;--word-scale:40cqw;--word-max:5.6rem;border-radius:var(--r-lg)}
+.poster.band{min-height:150px;--word-max:5.6rem;border-radius:var(--r-lg)}
+@supports (width:100cqw){.poster.band{--word-scale:40cqw}}
 .poster.band .cut{top:10%;right:4%;width:auto;height:80%;max-width:34%;max-height:none}
 .poster.band .label{top:18px;left:20px}
 .poster.band::after{left:18px;bottom:12px}
 /* 흰 인화지: 흰 바탕 사진은 −4° 기울여 붙인다(플랫폼 .art-print와 같은 문법) */
 .poster .print{position:absolute;z-index:2;top:13%;right:8%;width:min(56%,300px);height:auto;aspect-ratio:1;object-fit:cover;border:7px solid #FAFAF9;border-radius:6px;background:#FAFAF9;transform:rotate(-4deg);box-shadow:0 22px 40px rgba(0,0,0,.34),0 4px 8px rgba(0,0,0,.2)}
-.poster.wide{min-height:clamp(210px,24vw,280px);--word-scale:44cqw;--word-max:8.6rem}
+.poster.wide{min-height:clamp(210px,24vw,280px);--word-max:8.6rem}
+@supports (width:100cqw){.poster.wide{--word-scale:44cqw}}
 .poster.wide .cut{top:12%;right:5%;width:auto;height:74%;max-width:34%;max-height:none}
 /* 상태 칩: 어두운 알약 + LED 점 */
 .led-chip{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:4px;background:rgba(10,10,10,.84);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap}
@@ -206,7 +212,8 @@ button svg,a svg,label svg{flex:none;width:18px;height:18px}
 .card .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
 .card.flat{background:transparent}
 .card.face{background:var(--studio),var(--face);color:var(--on-face);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
-.card.face p,.card.face .muted{color:color-mix(in srgb,var(--on-face) 80%,transparent)}
+.card.face p,.card.face .muted{color:rgba(255,255,255,.8)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.card.face p,.card.face .muted{color:color-mix(in srgb,var(--on-face) 80%,transparent)}}
 .card.press{width:100%;border:0;text-align:left;color:var(--ink);transition:background .16s var(--ease),transform .12s var(--ease)}
 .card.press:hover{background:var(--surface-2)}
 .card.press:active{transform:scale(.99)}
@@ -232,7 +239,9 @@ button svg,a svg,label svg{flex:none;width:18px;height:18px}
 .opt small{display:block;margin-top:3px;font-size:14px;line-height:1.5;color:var(--ink-2)}
 .opt .tag{font:500 11.5px/1 var(--mono);letter-spacing:.08em;color:var(--ink-3)}
 .opt[aria-pressed="true"],.opt[aria-checked="true"]{background:var(--ink);color:var(--on-ink);box-shadow:none}
-.opt[aria-pressed="true"] small,.opt[aria-checked="true"] small,.opt[aria-pressed="true"] .tag,.opt[aria-checked="true"] .tag{color:color-mix(in srgb,var(--on-ink) 66%,transparent)}
+/* color-mix()는 iOS 16.2부터 안다. 밤과 낮에 고른 카드의 바탕이 뒤집히므로 옛 값도 테마를 따라가는 변수로 둔다 */
+.opt[aria-pressed="true"] small,.opt[aria-checked="true"] small,.opt[aria-pressed="true"] .tag,.opt[aria-checked="true"] .tag{color:var(--on-ink)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.opt[aria-pressed="true"] small,.opt[aria-checked="true"] small,.opt[aria-pressed="true"] .tag,.opt[aria-checked="true"] .tag{color:color-mix(in srgb,var(--on-ink) 66%,transparent)}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink-2);font-size:14.5px;font-weight:550;line-height:1.25;white-space:nowrap;transition:background .16s var(--ease),color .16s var(--ease)}
 .chip:hover{color:var(--ink)}
@@ -255,7 +264,8 @@ fieldset>legend{margin:0 0 10px;padding:0}
 .input,.field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),.field textarea,.field select,select.input{width:100%;min-height:48px;padding:12px 14px;border:0;border-radius:8px;background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink);font-size:16px;line-height:1.5;transition:box-shadow .16s var(--ease)}
 .field textarea,textarea.input{min-height:120px;resize:vertical}
 .input:focus,.field input:focus,.field textarea:focus,.field select:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--tint)}
-.field input::placeholder,.field textarea::placeholder,.input::placeholder,input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--ink) 42%,transparent)}
+.field input::placeholder,.field textarea::placeholder,.input::placeholder,input::placeholder,textarea::placeholder{color:var(--ink-3)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.field input::placeholder,.field textarea::placeholder,.input::placeholder,input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--ink) 42%,transparent)}}
 .field-row{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:12px}
 @media (max-width:600px){.field-row{grid-template-columns:minmax(0,1fr)}}
 label.check{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:8px 0;font-size:15.5px;color:var(--ink-2);cursor:pointer}
@@ -280,7 +290,8 @@ label.check input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:v
 .level{display:inline-flex;gap:4px;vertical-align:middle}
 .level i{width:16px;height:6px;border-radius:3px;background:var(--surface-3)}
 .level i.on{background:var(--face)}
-.card.face .level i{background:color-mix(in srgb,var(--on-face) 18%,transparent)}
+.card.face .level i{background:rgba(255,255,255,.18)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.card.face .level i{background:color-mix(in srgb,var(--on-face) 18%,transparent)}}
 .card.face .level i.on{background:var(--on-face)}
 
 /* 진행 선 */

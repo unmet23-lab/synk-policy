@@ -1485,7 +1485,6 @@ th {
   position: sticky;
   top: 0;
   max-height: calc(100vh - var(--topbar-h) - 34px);
-  max-height: calc(100dvh - var(--topbar-h) - 34px);
   overflow-y: auto;
   margin-top: -1px;
   padding: 24px 28px 28px;
@@ -1493,6 +1492,10 @@ th {
   border: 0;
   border-left: 1px solid var(--line);
   min-height: 360px;
+}
+/* dvh를 모르는 iOS 15.3까지의 사파리는 var()와 섞인 dvh를 읽을 때 앞줄의 vh까지 잃는다. 그래서 따로 묻고 적는다 */
+@supports (height: 100dvh) {
+  .split > .result { max-height: calc(100dvh - var(--topbar-h) - 34px); }
 }
 .split h2 {
   margin: 0 0 2px;

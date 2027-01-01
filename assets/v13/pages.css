@@ -104,7 +104,8 @@ summary.line::after{transform:rotate(135deg);margin-top:-7px}
 /* 대본이 채우는 칸이 비어 있는 동안에는 그 줄을 보이지 않는다(대본을 못 불러왔을 때 빈 칸만 열리지 않게) */
 .fold:has([data-sf-slot]:empty),.fold:has(#sp-calc-mount:empty){display:none}
 .fold>.in{padding:40px var(--pad) 72px;background:var(--b);color:var(--a);border-bottom:1px solid var(--a)}
-.fold .sf{width:100%;max-width:none;margin:0;padding:0;border:0;background:none;color:inherit;font-size:17px;--sf-ink:currentColor;--sf-text:currentColor;--sf-mute:currentColor;--sf-line:color-mix(in srgb,currentColor 26%,transparent)}
+.fold .sf{width:100%;max-width:none;margin:0;padding:0;border:0;background:none;color:inherit;font-size:17px;--sf-ink:currentColor;--sf-text:currentColor;--sf-mute:currentColor;--sf-line:rgba(128,128,128,.32)}
+@supports (color:color-mix(in srgb,#000 50%,#fff)){.fold .sf{--sf-line:color-mix(in srgb,currentColor 26%,transparent)}}
 .fold .sf>:first-child{display:grid;grid-template-columns:1fr 1fr;gap:10px 96px;align-items:end}
 .fold .sf>:first-child .sf-eyebrow{grid-column:1/-1;margin:0}
 .fold .sf .sf-title{font-size:calc(min(3.2vw,5.8vh)/var(--tz,1));font-weight:800;letter-spacing:-.055em;max-width:none;text-wrap:balance}
@@ -151,7 +152,8 @@ summary.line::after{transform:rotate(135deg);margin-top:-7px}
 .help{background:var(--a);color:var(--b);padding-bottom:22px}
 .help .line{color:var(--b);height:min(6.3vw,12vh);height:min(6.3vw,12svh)}
 .help .line b{font-size:calc(min(4.6vw,8.6*var(--sv))/var(--tz,1))}
-.help .line:focus-visible,.help [open]>summary.line{background:var(--b);color:var(--a)}
+.help .line:focus-visible{background:var(--b);color:var(--a)}
+.help [open]>summary.line{background:var(--b);color:var(--a)}
 @media (hover:hover){.help .line:hover{background:var(--b);color:var(--a)}}
 /* 상담 칸 아래의 작은 안내 */
 .fine{display:grid;grid-template-columns:1fr 1fr;gap:18px 48px;padding:26px var(--pad) 14px;font-size:14px;line-height:1.7;letter-spacing:-.015em}

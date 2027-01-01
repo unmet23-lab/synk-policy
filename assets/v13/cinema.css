@@ -6,7 +6,7 @@
 .label.ps-lab{font-family:var(--kr);font-size:14px;font-weight:700;letter-spacing:-.01em}
 
 /* ───────── 스튜디오 첫 화면: 서울로 당선작 장면 위 선언, 아래 1px 띠에 두 약속 ───────── */
-.say.stage.ps-stage{min-height:max(88svh,640px)}
+.say.stage.ps-stage{min-height:max(88vh,640px);min-height:max(88svh,640px)}
 .say.stage.ps-stage .stage-img{object-position:50% 30%}
 .say.stage.ps-stage .stage-body{padding-bottom:40px}
 .ps-rail{position:relative;z-index:2;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);border-top:1px solid rgba(255,255,255,.18)}

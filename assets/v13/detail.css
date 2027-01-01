@@ -191,10 +191,14 @@
 @media (hover:hover){
   .dp-artist .d-rows:hover a{color:#5c5c5c}
   .dp-artist .d-rows:hover a .name{color:#3a3a3a}
-  .dp-artist .d-rows a:hover,.dp-artist .d-rows a:focus-visible{color:#fff}
-  .dp-artist .d-rows a:hover .name,.dp-artist .d-rows a:focus-visible .name{color:#fff}
-  .dp-artist .d-rows a:hover .thumbs,.dp-artist .d-rows a:focus-visible .thumbs{opacity:1}
-  .dp-artist .d-rows a:hover .thumbs img,.dp-artist .d-rows a:focus-visible .thumbs img{transform:none}
+  .dp-artist .d-rows a:hover{color:#fff}
+  .dp-artist .d-rows a:focus-visible{color:#fff}
+  .dp-artist .d-rows a:hover .name{color:#fff}
+  .dp-artist .d-rows a:focus-visible .name{color:#fff}
+  .dp-artist .d-rows a:hover .thumbs{opacity:1}
+  .dp-artist .d-rows a:focus-visible .thumbs{opacity:1}
+  .dp-artist .d-rows a:hover .thumbs img{transform:none}
+  .dp-artist .d-rows a:focus-visible .thumbs img{transform:none}
   .dp-artist .d-rows a:hover .thumbs img:nth-child(2){transition-delay:.04s}
   .dp-artist .d-rows a:hover .thumbs img:nth-child(3){transition-delay:.08s}
   .dp-artist .d-rows a:hover .thumbs img:nth-child(4){transition-delay:.12s}

@@ -164,7 +164,7 @@
 
 /* ───────── 휴대폰 ───────── */
 @media (max-width:860px){
-  .say{min-height:100svh;padding:84px 16px 16px}
+  .say{min-height:100vh;min-height:100svh;padding:84px 16px 16px}
   .say .sub{margin-top:14px}
   .services{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));margin-top:20px;min-height:300px;max-height:690px}
   .service-img{object-position:var(--pos-m,var(--pos,50% 50%))}
