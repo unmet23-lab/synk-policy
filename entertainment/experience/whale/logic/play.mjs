@@ -5,14 +5,17 @@
 // → 불이 켜지면 아무것도 없다 → 다시 끄면 고래가 내 가락으로 먼저 부른다.
 import {clamp,mix,near,random,smooth} from './base.mjs'
 import {faceAt} from './body.mjs'
+import {clear,dot,far as span,quick} from './hands.mjs'
 import {living} from './place.mjs'
-const keys=['x','y','z','yaw','pitch','roll','hu','hs','tu','ts'],spot=new Set(['x','z','yaw','hs','ts'])      // 뒤의 다섯은 서 있는 자리다
+const keys=['x','y','z','yaw','pitch','roll','hu','hs','tu','ts'],spot=['x','z','yaw','hs','ts']      // 뒤의 다섯은 서 있는 자리다
 export const FILL=4.3                    // 물이 차오르는 시간
 const UP=1.95,GAP=.56,WHIP=.60           // 꼬리를 드는 데 걸리는 시간, 꼬리로 칠 수 있는 가장 짧은 사이, 물낯까지 숙이는 각
 /** 밀물의 높이. 마루보다 낮은 데서 시작해 안쪽 벽에서 발밑까지 천천히 훑고 들어온 뒤(1.8초) 어깨까지 차오른다. */
 const LOW=-.11,SWEEP=1.8,tide=(t,top)=>{if(t<SWEEP)return mix(LOW,.10,t/SWEEP);const u=clamp((t-SWEEP)/(FILL-SWEEP)),s=(.10-LOW)/SWEEP*(FILL-SWEEP)/(top-.10);return mix(.10,top,s*(u-2*u*u+u*u*u)+u*u*(3-2*u))}
 /** 짧은 한마디도 고래는 길게 늘여 부른다. */
 const drawl=long=>clamp(1.3/Math.max(long,.3),1,2.2)
+const unsmooth=y=>.5-Math.sin(Math.asin(1-2*y)/3)      // smooth(0,1,x)가 y인 x
+const MOVE=.36                           // 마주 보던 자리에서 가장 멀리 밀리는 길이(m). 배 밑에도 이만큼은 비어 있다
 const MOST=12                            // 한 번에 돌려주는 손뼉. 그보다 많으면 박수갈채로 듣는다
 /** 이어 친 손뼉만 추린다. 고래가 바쁠 때 드문드문 친 것은 마지막 묶음에만 답한다. */
 const burst=c=>{let i=c.length-1;while(i>0&&c[i]-c[i-1]<1.2)i--;return c.slice(i)}
@@ -35,7 +38,7 @@ export class Play{
   home(){
     Object.assign(this,{at:0,stage:'lamp',cues:[],dark:0,glow:0,level:-1,known:0,open:0,mom:0,come:0,momEye:1,len:0,nears:0,pose:{...this.poses.sleep},vel:Object.fromEntries(keys.map(k=>[k,0])),aim:'sleep',
       blink:1,lid:1,wink:9,talk:0,slaps:0,duet:0,claps:[],told:{},swim:this.swim||0,flex:this.flex||0,mood:0,busy:0,rest:0,heard:0,wide:0,lob:null,whip:0,asked:false,later:null,beat:null,fill:0,hide:1,away:false,go_:0,dive:0,sink:0,base:0,tone:0,loud:0,lift:0,voice:0,line:'',sung:undefined,song:null,wet:this.wet||0,lastSing:-9,dripAt:0,
-      pass:0,deep:0,pulse:0,soon:false,own:false,eared:-9,clapped:-9,sight:false,small:0,first:0,noise:-9,felt:-9,pets:0,stirred:0,gaze:null,hand:{gap:9,face:9,t:-9},cheek:{to:0,t:-9},cozy:0,part:null,palm:0,sway:0,ease:0,coming:false,hug:false})
+      pass:0,deep:0,pulse:0,soon:false,own:false,eared:-9,clapped:-9,sight:false,small:0,first:0,noise:-9,felt:-9,pets:0,stirred:0,gaze:null,hand:{gap:9,face:9,t:-9},cheek:{t:-9},cozy:0,push:[0,0,0],part:null,palm:0,sway:0,ease:0,coming:false,hug:false})
   }
   cue(type,o={}){this.cues.push({type,...o})}
   say(id){if(this.line===id)return;this.line=id;this.cue('text',{id})}
@@ -79,24 +82,43 @@ export class Play{
     if(who==='calf'&&this.stage==='friend'&&!this.busy&&!this.lob){if(fresh){this.mood=Math.min(1,this.mood+.25);this.cue('hum',{notes:purr,soft:true,purr:true,wait:.25})}if(this.line==='pet')this.say('')}
     if(who==='mom'){if(fresh)this.hug=true;if(this.line==='reach')this.say('')}      // 울리는 것은 하던 노래를 마친 다음이다
   }
-  /** 어미에게 내민 손. gap은 손과 살갗 사이, face는 내 눈과 살갗 사이다. 몸 가까이 둔 손은 내민 손이 아니다. */
-  offer(gap,face){if(face-gap<.26)return;const h=this.hand;if(h.t===this.t)h.gap=Math.min(h.gap,gap);else this.hand={gap,face,t:this.t}}
-  /** 어미는 내민 손을 보고 천천히 마저 다가와 손바닥에서 멎고, 밀면 그만큼 물러난다. 손을 거두면 조금 있다 제자리로 돌아간다. */
+  /** 어미에게 내민 손. gap은 손과 살갗 사이, face는 내 눈과 살갗 사이, at은 손끝의 자리다. 몸 가까이 둔 손은 내민 손이 아니다. 여럿이면 가장 가까운 손에 맞춘다. */
+  offer(gap,face,at=null){const h=this.hand,now=h.t===this.t;if(face-gap>=.26&&!(now&&h.gap<=gap))this.hand={gap,face,at,was:now?h.was:this.t-h.t<.11?h.at:null,t:this.t}}
+  /** 어미는 내민 손을 보고 천천히 마저 다가와 손바닥에서 멎고, 밀면 민 만큼 바로 물러난다. 손을 거두면 조금 있다 제자리로 돌아간다. */
   lean(dt){
-    const h=this.hand,live=this.t-h.t<.6&&this.come>.97;      // 손 추적은 잠깐씩 끊긴다. 그동안은 내가 다가간 만큼 손과의 사이를 줄여 셈한다
-    let want=live?h.gap>0?clamp(h.gap/.45):-1.3*clamp(-h.gap/.08):this.t-h.t>1.8?-.5:0;if(live&&h.face<.55)want=Math.min(want,(h.face-.55)*8)
+    const h=this.hand,live=this.t-h.t<.6&&this.come>.97,{in:a,near:b}=this.place.mom,long=b&&Math.hypot(b.x-a.x,b.z-a.z)||1.2,at=()=>smooth(0,1,this.palm)*long,was=at()      // 손까지 마저 다가올 수 있는 길이와, 그 가운데 지금 다가온 만큼
+    let want=live?clamp(h.gap/.45):this.t-h.t>1.8?-.5:0;if(live&&h.face<.55)want=Math.min(want,(h.face-.55)*8)
     this.coming=live&&want>.12&&this.palm<1                       // 손에 닿기 전에 심장 이야기로 넘어가지 않는다
-    this.sway=near(this.sway,want*.34,want>0?1.7:5,dt);const was=this.palm,p=was+this.sway*dt;this.palm=clamp(p);if(p!==this.palm)this.sway=0;h.gap-=(this.palm-was)*1.2;h.face-=(this.palm-was)*1.2;this.ease=near(this.ease,this.t-this.felt<.5&&this.palm>.1?.5:0,1.5,dt)
+    this.sway=near(this.sway,want*.34,want>0?1.7:5,dt);const p=this.palm+this.sway*dt;this.palm=clamp(p);if(p!==this.palm)this.sway=0
+    const deep=live?at()-was-h.gap:0;if(deep>0){this.sway=Math.min(this.sway,0);this.palm=unsmooth(clamp((at()-Math.min(deep,quick(h.at&&h.was?span(h.at,h.was):0,dt)))/long))}
+    const step=at()-was;h.gap-=step;h.face-=step;h.was=h.at;      // 손 추적은 잠깐씩 끊긴다. 그동안은 내가 다가간 만큼 손과의 사이를 줄여 셈한다
+    this.ease=near(this.ease,this.t-this.felt<.5&&this.palm>.1?.5:0,1.5,dt)
   }
-  /** 새끼 앞에 내민 손. gap은 손과 살갗 사이다. 서 있는 데(0)와 다가올 수 있는 끝(1) 사이에서 뺨이 손에 닿을 자리를 셈해 둔다. */
-  lure(gap){
-    const o={size:this.place.size},[a,b,c]=[this.poses.friend,this.poses.nuzzle,this.pose].map(p=>faceAt(p,o)),x=b[0]-a[0],z=b[1]-a[1],d=Math.max(.12,Math.hypot(x,z)),h=this.cheek,to=((c[0]-a[0])*x+(c[1]-a[1])*z)/(d*d)+(gap-.01)/d
-    this.cheek={to:h.t===this.t?Math.min(h.to,to):to,t:this.t}
+  face(pose){const [x,z]=faceAt(pose,{size:this.place.size});return [x,pose.y,z]}
+  /** 새끼에게 내민 손이나 살갗에 닿은 손. gap은 손과 살갗 사이, out은 그 자리의 살갗이 향한 쪽 [x,y,z]이다. 모르면 나를 보고 있다고 본다. at은 손끝의 자리다.
+   *  서 있는 데(0)와 다가올 수 있는 끝(1) 사이에서 뺨이 손에 닿을 자리를 셈해 두고, 손마다 살갗이 넘지 말아야 할 면과 앞 장에서 움직인 길이를 적어 둔다. */
+  lure(gap,out=null,at=null){
+    const [a,b,c]=[this.poses.friend,this.poses.nuzzle,this.pose].map(p=>this.face(p)),l=Math.hypot(c[0],c[2])||1,n=out||[-c[0]/l,0,-c[2]/l]
+    const h=this.cheek.t===this.t?this.cheek:this.cheek={to:1/0,hands:[],was:this.t-this.cheek.t<.11?this.cheek.hands:[],now:true,t:this.t};h.hands.push([n,dot(n,c)+gap,at,at?Math.min(...h.was.map(w=>span(at,w[2]))):0])
+    const x=b[0]-a[0],z=b[2]-a[2],d=Math.max(.12,Math.hypot(x,z));if((n[0]*x+n[2]*z)/d>.3)h.to=Math.min(h.to,((c[0]-a[0])*x+(c[2]-a[2])*z)/(d*d)+(gap-.01)/d)      // 머리 위나 옆구리, 등에 둔 손에는 얼굴을 내밀어도 닿지 않으니, 어디까지 다가올지 정하지 않는다
   }
+  /** 손에 맞춰 서는 중인가. 내민 손이 있으면 듣고 대답하는 동안에도 선 자리는 손이 정하고, 몸짓만 바뀐다. */
+  get atHand(){return /^(friend|nuzzle)$/.test(this.aim)||this.t-this.cheek.t<.6&&/^(listen|sing)$/.test(this.aim)}
+  /** 지금 자세로 설 자리. 손에 맞춰 서는 동안에는 friend와 nuzzle 사이 어디쯤이다. */
+  get seat(){const P=this.poses,g=P[this.aim];if(!this.atHand)return g;const s={...g};for(const k of spot)s[k]=mix(P.friend[k],P.nuzzle[k],this.cozy);return s}
   /** 새끼도 내민 손을 보고 다가온다. 뺨이 손에 닿으면 멎고, 밀면 그만큼 물러난다. 화면으로 쓰다듬을 때는 끝까지 온다. */
   snuggle(dt,held){
-    const h=this.cheek,live=this.t-h.t<.6&&this.t-this.clapped>1.2&&/^(friend|nuzzle)$/.test(this.aim)
-    const to=live?clamp(h.to):!held?0:this.place.glass?1:this.cozy,v=dt*(live?to>this.cozy?1.5:2.4:held?2.7:.54);this.cozy+=clamp(to-this.cozy,-v,v)
+    const h=this.cheek,live=this.t-h.t<.6&&this.t-this.clapped>1.2&&this.atHand
+    const to=live&&h.to<1/0?clamp(h.to):live||held&&!this.place.glass?this.cozy:held?1:0,v=dt*(live?to>this.cozy?1.5:2.4:held?2.7:.54);this.cozy+=clamp(to-this.cozy,-v,v)
+  }
+  /** 살갗은 손끝에서 밀려난다. 어느 대목에서든, 어느 쪽에서 밀든 민 쪽으로 비켜서고, 손을 거두면 천천히 제자리로 돌아온다. */
+  give(dt){
+    const h=this.cheek,p=this.push,[a,s,c]=[this.poses.friend,this.seat,this.pose].map(p=>this.face(p)),gone=c.map((v,i)=>v-s[i]),live=this.t-h.t<.6
+    /** v만큼 비켜서는 길을, 마주 보던 자리에서 MOVE까지로 줄인다. done은 벌써 비켜서 있는 만큼이다 */
+    const within=(v,done)=>{const l=Math.hypot(...v)||1e-9,u=v.map(x=>x/l),most=MOVE+Math.max(0,dot(u,a)-dot(u,s))-dot(u,done);return [u,clamp(l,0,Math.max(0,most))]}
+    const [u,far]=live?within(clear(s,h.hands,.01),[0,0,0]):[p,0],to=u.map(x=>x*far),e=Math.hypot(...to.map((v,i)=>v-p[i])),v=dt*(far>Math.hypot(...p)?1.1:.35),k=e>v?v/e:1;to.forEach((t,i)=>{p[i]+=(t-p[i])*k})
+    // 물에 뜬 몸은 늦게 따라온다. 살갗이 손끝을 넘어온 만큼은 기다리지 않고, 손이 움직인 길이만큼은 그 장에 바로 비켜선다. 없던 손이 몸속에서 나타나거나 손의 자리가 튀면 천천히 비켜선다
+    if(live&&h.now){const [w,deep]=within(clear(c,h.hands,0),gone),go=Math.min(deep,Math.max(...h.hands.map(k=>quick(k[3],dt))));h.now=false;['x','y','z'].forEach((a,i)=>{this.pose[a]+=w[i]*go})}
   }
   // 어둠 속에서 고래가 드러나는 세 걸음. 손님의 소리로도, 기다리다 지친 고래의 소리로도 넘어간다.
   wake(){this.heard=this.t;this.stirred=0;this.say('');this.away=false;if(this.memory&&this.told.recall){this.snap('close');this.pose.y-=1.15;this.vel.y=.8;this.hide=0;this.known=.9;this.cue('slosh',{gain:.9});this.go('close')}else this.go('seen')}
@@ -237,8 +259,8 @@ export class Play{
     const P=this.poses,want=P[this.aim].blink,lid=this.wink<.22&&want<.5?1:0
     this.lid=near(this.lid,want-this.wide*.3,want>.5?1.6:5,dt);this.blink=Math.max(this.lid,lid?Math.sin(Math.PI*(1-this.wink/.22)):-1)
     // 몸: 물에 뜬 것처럼 늦게 따라온다
-    const goal=P[this.aim],w=goal.rate*1.9,by=/^(friend|nuzzle)$/.test(this.aim);let sp=0;if(s!=='friend')this.cozy=near(this.cozy,0,2,dt)
-    for(const k of keys){const to=by&&spot.has(k)?mix(P.friend[k],P.nuzzle[k],this.cozy):goal[k],b=k==='y'?Math.sin(this.t*1.05)*.012+.07*this.lift:k==='hs'?Math.sin(this.t*.43)*.05:k==='ts'?Math.sin(this.t*.77)*.10:k==='roll'?Math.sin(this.t*.6)*.02+.09*this.voice*Math.sin(this.t*2.4):k==='pitch'?.17*this.lift:k==='hu'?.16*this.lift:0
+    if(s!=='friend')this.cozy=near(this.cozy,0,2,dt);this.give(dt);const goal=this.seat,w=goal.rate*1.9,[x,y,z]=this.push,off={x,y,z};let sp=0
+    for(const k of keys){const to=goal[k]+(off[k]||0),b=k==='y'?Math.sin(this.t*1.05)*.012+.07*this.lift:k==='hs'?Math.sin(this.t*.43)*.05:k==='ts'?Math.sin(this.t*.77)*.10:k==='roll'?Math.sin(this.t*.6)*.02+.09*this.voice*Math.sin(this.t*2.4):k==='pitch'?.17*this.lift:k==='hu'?.16*this.lift:0
       const a=(to+b-this.pose[k])*w*w-2*w*this.vel[k];this.vel[k]+=a*dt;this.pose[k]+=this.vel[k]*dt;if(k==='x'||k==='z')sp+=this.vel[k]**2}
     this.speed=Math.sqrt(sp);this.swim+=dt*(.75+this.speed*3.2+(this.busy?1.1:0));this.flex+=dt*(.55+this.speed*1.4+this.mood*.6)
     return this

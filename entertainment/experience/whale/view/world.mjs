@@ -1,7 +1,8 @@
 // 이야기를 화면과 소리에 잇는다. 헤드셋, 휴대폰, PC, 영상, 시험이 모두 이것 하나를 쓴다.
 // 세계의 좌표는 늘 무대의 좌표다. 원점은 불을 끈 사람이 선 마루, 앞(-z)은 녹아 열릴 벽이다.
 import * as T from '../three.module.js'
-import {clamp,mix,near,smooth} from '../logic/base.mjs'
+import {clamp,mix,near,smooth,well} from '../logic/base.mjs'
+import {offered} from '../logic/hands.mjs'
 import {facing} from '../logic/place.mjs'
 import {tidy,wallsOf} from '../logic/room.mjs'
 import {PASS,Play} from '../logic/play.mjs'
@@ -25,7 +26,7 @@ export async function makeWorld({renderer=null,photo=null,scanned=null,sound=nul
   scene.add(calf.root,mom.root,mist.mesh,spray.mesh,fog.mesh,drops.mesh,sky,wide,top);if(photo)scene.add(photo.mesh);if(scanned)scene.add(scanned.group)
   const near_=fine?'full':'mid';calf.root.visible=mom.root.visible=false;calf.detail(near_)
   let place=play.place,box=place.box,ceil=2.4,rip=null,time=11,lit=1,todo=[],songs=[],was=null,wasBig=false,fin=null,finY=0,soak=0,fogTo=0,fogV=0,fogStay=0,flash=0,boom=0,look=V(0,1.5,0),spare=0
-  const head=V(0,place.eye,0),up=V(0,1,0),fwd=V(0,0,-1),later=(s,f)=>todo.push([time+s,f]),K=()=>place.size/.375
+  const skin=V(0,0,0),head=V(0,place.eye,0),up=V(0,1,0),fwd=V(0,0,-1),later=(s,f)=>todo.push([time+s,f]),K=()=>place.size/.375
   const throat=()=>calf.spot(2.6,-.3,.6),vent=()=>calf.spot(2.95,1.18,0),tail=()=>calf.spot(11.2,0,0),rim=k=>calf.spot(11.7+.45*Math.abs(k),.1,k*2.7)   // 꼬리지느러미의 가운데와 뒷가장자리
   // 소리를 내는 이마다 난 자리, 높이, 빛의 세기가 다르다
   const voices={
@@ -102,9 +103,9 @@ export async function makeWorld({renderer=null,photo=null,scanned=null,sound=nul
     },
     /** 손끝 하나가 닿은 곳을 알린다. 살갗에 닿았으면 누구의 살갗인지 돌려준다. */
     feel(p,slack=.09){
-      const big=mom.root.visible&&play.come>.7&&!play.go_?mom.gap(p):9,small=calf.root.visible&&play.hide<.1?calf.gap(p):9,who=play.level<=0?null:small<slack?'calf':big<slack+.05?'mom':null
-      if(big<1.7)play.offer(big,mom.gap(head))
-      if(!photo&&small<.9&&p.y>head.y-.55&&Math.hypot(p.x-head.x,p.z-head.z)>.225*place.eye)play.lure(small)      // 몸 곁에 늘어뜨리거나 무릎에 둔 손은 내민 손이 아니다
+      const big=mom.root.visible&&play.come>.7&&!play.go_?mom.gap(p):9,small=calf.root.visible&&play.hide<.1?calf.gap(p,skin):9,who=play.level<=0?null:small<slack?'calf':big<slack+.05?'mom':null
+      if(big<1.7)play.offer(big,mom.gap(head),[p.x,p.y,p.z])
+      if(!photo&&offered(p,head,place.eye,small,slack))play.lure(small,[skin.x*place.side,skin.y,skin.z],[p.x,p.y,p.z])
       if(who){const u=(who==='mom'?mom:calf).u.uTouch.value;u.set(p.x,p.y,p.z,Math.max(u.w,.8));play.hear({type:'touch',who,at:{x:p.x,y:p.y,z:p.z}})}return who
     },
     /** 물속에서 움직이는 손이 물을 젓는다. */
@@ -126,13 +127,13 @@ export async function makeWorld({renderer=null,photo=null,scanned=null,sound=nul
       const beyond=play.open>0||play.deep>0;if(scanned){scanned.phase(beyond);scanned.group.visible=dark>.001||play.wet>.004}sky.visible=beyond;wide.visible=play.open>0&&L>-.03;top.visible=L>-.03&&dark>.01
       // 새끼
       const q=play.pose,u=calf.u;calf.set(facing({x:q.x,y:q.y-play.hide*1.3,z:q.z,yaw:q.yaw,pitch:q.pitch,roll:q.roll,head:[q.hu,q.hs],tail:[q.tu+play.whip,q.ts]},place.side));calf.root.visible=L>0&&play.hide<.98&&!play.away
-      u.uSwim.value=play.swim;u.uFlex.value=play.flex;u.uFold.value=.42;u.uBlink.value=clamp(play.blink,-.2,1);u.uPupil.value=1.7-.5*play.glow;u.uSeen.value=Math.max(.34,play.known);u.uPulse.value=play.small*.8;u.uTouch.value.w=near(u.uTouch.value.w,0,1.6,dt)   // 불을 끄면 어둠보다 조금 짙은 덩어리로만 있다
+      u.uSwim.value=play.swim;u.uFlex.value=play.flex;u.uFold.value=.42;u.uBlink.value=clamp(play.blink,-.2,1);u.uPupil.value=1.7-.5*play.glow;u.uSeen.value=Math.max(.34,play.known);u.uPulse.value=well(u.uPulse.value,play.small*.8,dt);u.uTouch.value.w=near(u.uTouch.value.w,0,1.6,dt)   // 불을 끄면 어둠보다 조금 짙은 덩어리로만 있다
       if(play.gaze){const a=play.gaze.at;look.lerp(V(a.x,a.y,a.z),1-Math.exp(-dt*6))}else look.lerp(head,1-Math.exp(-dt*9));calf.look(look,dt,Math.sin(time*.9)*.02)
       // 어미
       const M=mom.u,below=play.pass>0;mom.root.visible=L>0&&(below||play.mom>0&&play.sink<1)
       if(mom.root.visible){
         const n=play.come,go=play.go_>0&&play.dive<.2?1:0;mom.set(facing(below?place.beneath(play.pass,time):place.mother(play.mom,n,play.go_,time,play.dive,play.sink,smooth(0,1,play.palm)),place.side))
-        M.uSwim.value+=dt*(below?1.5:.35+go*.7);M.uFlex.value+=dt*(below?.8:.35);M.uFold.value=below?-.28:.62;M.uBlink.value=clamp(play.momEye);M.uPupil.value=mix(1.5,1.75,n);M.uSeen.value=below?1:smooth(0,.4,play.open);M.uDeep.value=play.deep;M.uPulse.value=play.pulse;M.uTouch.value.w=near(M.uTouch.value.w,0,1.6,dt)
+        M.uSwim.value+=dt*(below?1.5:.35+go*.7);M.uFlex.value+=dt*(below?.8:.35);M.uFold.value=below?-.28:.62;M.uBlink.value=clamp(play.momEye);M.uPupil.value=mix(1.5,1.75,n);M.uSeen.value=below?1:smooth(0,.4,play.open);M.uDeep.value=play.deep;M.uPulse.value=well(M.uPulse.value,play.pulse,dt);M.uTouch.value.w=near(M.uTouch.value.w,0,1.6,dt)
         if(!below)mom.look(head,dt,Math.sin(time*.7)*.02);const a=mom.spot(1.2,0,0),b=mom.spot(below?12.6:9.5,0,0);roomU.uMomA.value.copy(a);roomU.uMomB.value.copy(b)
         mom.detail(play.go_>.5||play.mom<.2&&!below?'low':fine&&n>.3?'full':'mid')
       }

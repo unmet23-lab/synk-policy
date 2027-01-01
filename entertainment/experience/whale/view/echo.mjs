@@ -13,10 +13,9 @@ float flash(vec2 q){ // 소리가 물을 지나는 순간에만 물이 푸르게
   if(uRingC[0].w<=0.)return 0.;float s=0.,wob=(vn(q*3.1+uLevel*2.3)-.5)*.13;for(int i=0;i<RINGS;i++){vec4 k=uRingC[i];if(k.w<=0.)break;float d=length(vec2(distance(uRing[i].xz,q),uRing[i].y-uLevel)),e=uRing[i].w-d+wob;
     s+=(k.r+k.g+k.b)*.33*smoothstep(0.,.10+.05*d,e)*exp(-max(e,0.)*3.4/(1.+.12*d))/(1.+.05*d*d);}return s/(1.+.45*s);
 }
-float silk(vec2 q){ // 물결을 따라 늘어난 야광의 결. 점이 아니라 실처럼 흐른다
-  vec2 a=q+vec2(vn(q*1.3+uTime*.10),vn(q*1.3+7.-uTime*.08))*1.6;
-  float r=1.-abs(vn(a*vec2(2.2,5.1))*2.-1.),s=1.-abs(vn(a.yx*vec2(3.1,7.3)+3.)*2.-1.);
-  return r*r*r*.65+s*s*s*s*.55;
+float silk(vec2 q){ // 물결을 따라 흐르는 야광. 은은한 빛 위로 가는 실이 이어졌다 스러진다. 실의 번호(a, b)는 q.y를 따라 커지기만 해서, 어느 실도 제자리로 돌아와 고리로 닫히지 않는다
+  q*=1.2;float u=vn(vec2(q.x*.6+uTime*.10,q.y*.7)),v=vn(vec2(q.x*.8-uTime*.08,q.y*.8+7.)),a=q.y*1.5-q.x*.3+u*1.3,b=q.y*1.9+q.x*.45+v*1.5,r=1.-abs(fract(a)*2.-1.),s=1.-abs(fract(b)*2.-1.);
+  return u*v*1.2+r*r*r*smoothstep(.30,.85,vn(vec2(q.x*.5-uTime*.12,floor(a)*1.37)))*.95+s*s*s*s*smoothstep(.30,.85,vn(vec2(q.x*.65+uTime*.10,floor(b)*1.71+40.)))*.85;
 }
 vec3 soft(vec3 d){float m=max(d.r,max(d.g,d.b));return m>1.1?d*(1.1+(m-1.1)/(1.+.95*(m-1.1)))/m:d;}   // 소리가 겹쳐도 하얗게 타지 않는다
 void echo(vec3 p,vec3 n,vec3 v,float gloss,out vec3 dif,out vec3 spe){
@@ -39,8 +38,8 @@ void beams(vec3 p,float tail,out vec3 col,out vec3 dir){ // 촘촘한 겉면은 
     vec3 c=k.rgb*(exp(-q*3.2)*.85+exp(-q/(k.w*tail)))*smoothstep(0.,.55,q)*(.30+.70*smoothstep(.3,2.4,d))/(1.+.055*d*d);col+=c;dir+=L/max(d,.01)*(c.r+c.g+c.b);}
   dir/=max(col.r+col.g+col.b,1e-5);
 }
-void beamed(vec3 col,vec3 dir,vec3 n,vec3 v,float gloss,out vec3 dif,out vec3 spe){ // 미리 셈한 빛을 살결의 기울기대로 받는다
-  dif=soft(col*max((dot(n,dir)+.28)/1.28,0.));vec3 h=normalize(dir/max(length(dir),.01)+v);spe=col*pow(max(dot(n,h),0.),mix(14.,220.,gloss*gloss))*mix(.10,1.7,gloss*gloss);
+void beamed(vec3 col,vec3 dir,vec3 n,vec3 film,vec3 v,float gloss,out vec3 dif,out vec3 spe){ // 미리 셈한 빛을 살결의 기울기대로 받는다. 번들거림은 살결을 덮은 얇은 물막(film)에서 난다
+  dif=soft(col*max((dot(n,dir)+.28)/1.28,0.));vec3 h=normalize(dir/max(length(dir),.01)+v);spe=col*pow(max(dot(film,h),0.),mix(14.,220.,gloss*gloss))*mix(.10,1.7,gloss*gloss);
 }
 vec3 gleam(vec3 p,vec3 n){ // 물에 되비친 방의 빛. 물결에 흐트러져 보이니 고른 앞자락으로 셈한다
   vec3 c=vec3(0);for(int i=0;i<RINGS;i++){vec4 k=uRingC[i];if(k.w<=0.)break;vec3 L=uRing[i].xyz-p;float d=length(L),q=uRing[i].w-d;if(q<0.)continue;

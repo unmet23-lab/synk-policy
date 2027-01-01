@@ -4,6 +4,7 @@ import * as T from '../three.module.js'
 import {curl,FRONT,PIVOT,REAR,SIZE} from '../logic/body.mjs'
 import {water,waterGLSL} from './water.mjs'
 import {echoGLSL,echoU} from './echo.mjs'
+import {roomU} from './room.mjs'
 
 const f1=v=>v.toFixed(4)
 const spine=`
@@ -21,7 +22,7 @@ vec3 young(vec3 p,float side){ // 코는 짧고 배는 통통하고 눈은 크�
   #ifdef GROWN
   return p;
   #else
-  vec3 cen=vec3(uCen.xy,uCen.z*side),d=p-cen;p=cen+d*mix(1.72,1.,smoothstep(.09,.52,length(d)));
+  vec3 cen=vec3(uCen.xy,uCen.z*side),d=p-cen;float q=length(d)/.22;p=cen+d*(1.+.81/(1.+q*q*q));      // 눈을 1.7배로 키우고 밀려난 살은 넓게 편다. 좁은 띠에 몰면 살결이 눌려 눈 둘레에 둥근 테가 보인다
   float k=smoothstep(1.4,4.6,p.x)*(1.-smoothstep(6.,10.5,p.x));p.y*=1.+.05*k;p.z*=1.+.08*k;
   p.x=p.x<3.?3.-(3.-p.x)*.86:p.x<4.?p.x:4.+(p.x-4.)*.8;return p;
   #endif
@@ -60,30 +61,33 @@ void main(){
   m=normalize(mix(m,r4.xyz,uBlink));vAb=ab*ABK;vOwn=r4.w;
   #endif
   #ifdef LIMB
-  vec3 k=k4.xyz*KK;vK=k;
+  vec3 k=k4.xyz*KK;vK=k;vO=p;   // 살결은 젓기 전의 자리에 붙어 있다
   if(k.z<.5){ // 가슴지느러미는 천천히 노를 젓고, 사람 곁에서는 몸에 붙인다
     float w=k.x*k.x;p.y+=w*(.95*sin(uFlex)-.35);p.x+=w*.35*cos(uFlex);
     float a=-uFold*smoothstep(0.,.25,k.x),c=cos(a),s=sin(a);vec2 o=vec2(4.9,.9),q=vec2(p.x,p.z*vSide)-o;q=vec2(c*q.x-s*q.y,s*q.x+c*q.y);p.x=q.x+o.x;p.z=(q.y+o.y)*vSide;
     m.z-=vSide*k.x*1.1*sin(uFlex)*m.y*.4;
   }
   #endif
-  vO=p;p=bend(young(p,vSide),m);
+  #ifndef LIMB
+  vO=p;
+  #endif
+  p=bend(young(p,vSide),m);
   #ifdef SKIN
   vT=mat3(modelMatrix)*tan4.xyz;vUv=uv2;
   #endif
   vN=mat3(modelMatrix)*m;gl_Position=stand(p,vP);vec3 cam=cameraPosition;if(uMir>.5)cam.y=2.*uLevel-cam.y;vL=transpose(mat3(modelMatrix))*(cam-vP);beams(vP,1.,vBc,vBd);
 }`
 const night=`${waterGLSL}${echoGLSL}
-uniform float uMir,uSeen,uPulse,uDeep;uniform vec4 uTouch;
+uniform float uMir,uSeen,uPulse,uDeep;uniform vec4 uTouch,uGate;
 vec3 camAt;
 float above(vec3 p){float h=p.y-uLevel;return abs(h)<.24?h-wave(p.xz).x:h;}   // 물낯에서 잰 높이. 물결은 그 가까이에서만 셈한다
 vec3 nightLit(vec3 base,vec3 n,vec3 v,vec3 p,float ao,float rough,float dry,vec3 bc,vec3 bd){
-  vec3 d,s;beamed(bc,bd,n,v,mix(.25,.80,1.-rough)*mix(.35,1.,dry),d,s);d*=1.-.85*uDeep;s*=1.-uDeep;
-  float nv=max(dot(n,v),0.),f=.03+.97*pow(1.-nv,4.);
+  vec3 d,s,film=normalize(mix(normalize(vN),n,FILM));beamed(bc,bd,n,film,v,mix(.25,.80,1.-rough)*mix(.35,1.,dry),d,s);d*=1.-.85*uDeep;s*=1.-uDeep;
+  float nv=max(dot(film,v),0.),f=.03+.97*pow(1.-nv,4.);      // 비치는 것은 모두 살결을 고르게 덮은 물막에서 난다. 깊은 주름이 제각기 비추면 은박지처럼 부스러진다
   vec3 c=(base*(vec3(.010,.016,.028)*ao+city(p,n)*.9)+uCityC*f*max(dot(n,normalize(uCityAt-p))+.25,0.)*.05*dry)*uSeen;
   c+=base*d*mix(.6,1.,ao)*1.25+s*mix(.25,1.,ao)*mix(.35,.9,dry);
   #ifdef GROWN
-  if(uNight>0.)c+=nightSky(reflect(-v,n))*f*2.2*dry*mix(.4,1.,ao)*uSeen;   // 젖은 등에 밤하늘이 비친다
+  if(uNight>0.)c+=nightSky(reflect(-v,film))*f*2.2*dry*mix(.4,1.,ao)*uSeen;   // 젖은 등에 밤하늘이 비친다
   #endif
   return c+PLANKTON*uGlow*(base*(1.15-.75*n.y)*ao*2.3+f*.10)*mix(1.,exp(-max(p.y-uLevel,0.)*2.2),dry);
 }
@@ -99,8 +103,9 @@ vec3 flesh(vec3 o,vec3 to,vec3 base,float nv,float ao){ // 심장이 뛰면 살 
 const frag=`precision highp float;
 varying float vRim,vSide;varying vec3 vN,vP,vO,vL,vBc,vBd;
 ${night}
+uniform sampler2D tSkin,tX,tY,tShade;
 #ifdef SKIN
-uniform sampler2D tSkin,tX,tY,tShade;varying vec3 vT;varying vec2 vUv;
+varying vec3 vT;varying vec2 vUv;
 #endif
 #ifdef EYE
 uniform sampler2D tEx,tEy,tTone;varying vec2 vAb;varying float vOwn;
@@ -114,12 +119,10 @@ void main(){
   float h=above(vP),dry=smoothstep(-.003,.003,h);if(uMir>.5&&h<0.)discard;
   vec3 v=normalize(camAt-vP),nn=normalize(vN),base;float ao=1.,rough=.42;
   #ifdef SKIN
-  float far=distance(vP,camAt),face=smoothstep(3.7,2.6,vO.x);
-  vec2 s=vec2(un(texture2D(tX,vUv,1.8*SOFT).r),un(texture2D(tY,vUv,1.8*SOFT).r))*mix(HEAD,1.,smoothstep(3.7,5.2,vO.x));
-  base=light(mix(texture2D(tSkin,vUv,2.2*SOFT).rgb,texture2D(tSkin,vUv,4.6*SOFT).rgb,face));ao=mix(texture2D(tShade,vUv,3.5*SOFT).r,texture2D(tShade,vUv).r,smoothstep(3.4,4.6,vO.x));
+  float far=distance(vP,camAt);vec2 s=vec2(un(texture2D(tX,vUv).r),un(texture2D(tY,vUv).r));base=light(texture2D(tSkin,vUv).rgb);ao=texture2D(tShade,vUv).r;
   #ifdef EYE
-    vec2 e=vec2(vAb.x/.84+.5,.5-vAb.y/.70);vec3 tone=texture2D(tTone,e,2.6*SOFT).rgb;
-    s=mix(s,vec2(un(texture2D(tEx,e).r),un(texture2D(tEy,e).r))*mix(.75,.16,smoothstep(.10,.17,length(vAb))),vOwn);
+    vec2 e=vec2(vAb.x/.84+.5,.5-vAb.y/.70);vec3 tone=texture2D(tTone,e).rgb;
+    s=mix(s,vec2(un(texture2D(tEx,e).r),un(texture2D(tEy,e).r)),vOwn);
     vec3 own=vec3(.056,.066,.076)*(tone.r*1.9)+vec3(.12,.13,.13)*tone.b;
     base=mix(base,mix(own*.86,base,.25),vOwn*.92*smoothstep(.92,.26,length(vec2(vAb.x/.42,vAb.y/.35))));ao=mix(ao,mix(1.,tone.g,.55),vOwn);   // 눈가의 색은 둘레로 천천히 번진다
     float rim=1.-smoothstep(.0,.055,vRim);base=mix(base,vec3(.055,.040,.040),rim*.85);rough=mix(rough,.34,rim);ao*=mix(1.,.55,rim);   // 눈꺼풀 안쪽의 젖은 테
@@ -133,15 +136,19 @@ void main(){
     if(vK.z<.5)pale=max(pale,smoothstep(.16,.40,vK.x+m*.22-.05)*.86);   // 어미의 긴 가슴지느러미는 날개처럼 하얗다
     #endif
     base=mix(vec3(.034,.041,.05),vec3(.30,.33,.33)*(.5+.7*m),vK.z>.5?pale*vK.y:pale);
-    base*=.75+.5*vn(vO.xz*vec2(5.,21.));nn=normalize(nn+(vec3(vn(vO.xz*19.),vn(vO.zx*23.),m)-.5)*.16);rough=.8;
+    // 지느러미도 등의 살결을 빌려 입는다. 끝에서 거울처럼 되돌아 이음매가 없다
+    vec2 q=vec2(.40,.045)+vec2(.30,.265)*abs(fract(vO.xz*vec2(.22,.42)+.2)*2.-1.),sl=vec2(un(texture2D(tX,q).r),un(texture2D(tY,q).r));base*=mix(1.,light(texture2D(tSkin,q).rgb).g*18.,.75)*mix(.7,1.,texture2D(tShade,q).r);
+    vec3 dx=dFdx(vP),dy=dFdy(vP);vec2 ux=dFdx(vO.xz),uy=dFdy(vO.xz);vec3 t1=dx*uy.y-dy*ux.y,t2=dy*ux.x-dx*uy.x;nn=normalize(nn-(t1*sl.x+t2*sl.y)*sign(ux.x*uy.y-ux.y*uy.x)*inversesqrt(max(max(dot(t1,t1),dot(t2,t2)),1e-20))*FINE);rough=.72;
   #endif
   #ifdef EYE
   #ifdef GROWN
-  rough=max(rough,.80);
+  rough=mix(rough,max(rough,.80),vOwn);
   #endif
-  rough=max(rough,.86*smoothstep(.055,.10,length(vAb)));   // 눈가의 주름이 은박지처럼 번들거리지 않게
+  rough=mix(rough,max(rough,.86*smoothstep(.055,.10,length(vAb))),vOwn);   // 눈가의 주름이 은박지처럼 번들거리지 않게. 눈 조각의 가장자리에서는 몸과 같아져야 둥근 선이 남지 않는다
   #endif
-  #ifndef GROWN
+  #ifdef GROWN
+  base*=mix(1.38,1.,uDeep);      // 거실로 들어온 어미는 결이 읽힐 만큼 밝히고, 발밑을 지날 때는 어둠에 묻는다
+  #else
   base=mix(vec3(dot(base,vec3(.34))),base,.75)*1.55+vec3(.020,.024,.028);   // 어린 살갗은 옅은 잿빛이고 흉터가 적다
   #endif
   vec3 c=nightLit(base,nn,v,vP,ao,clamp(rough-.10,0.,1.),dry,vBc,vBd);
@@ -159,8 +166,12 @@ void main(){
   }
   #endif
   if(uTouch.w>.004){vec3 q=vP-uTouch.xyz;float r=dot(q,q),s=silk(vec2(q.x+q.z*.6,q.y-uTime*.05)*2.6+3.);c+=(base*vec3(.40,.85,1.30)*.55*exp(-r*30.)+PLANKTON*(.10+1.15*s*s)*exp(-r*13.))*uTouch.w;}   // 손이 닿은 자리에서 푸른 결이 살갗을 따라 번진다
-  vec3 tr=through(depthIn(camAt,vP));
-  gl_FragColor=vec4(show(c*tr+flesh(vO,vL,base,max(dot(nn,v),0.),ao)*pow(tr,vec3(.22,.35,.35))+murk(tr))+grain(gl_FragCoord.xy),1.);   // 심장의 빛은 물속에서도 붉게 남는다
+  vec3 tr=through(depthIn(camAt,vP));c=c*tr+flesh(vO,vL,base,max(dot(nn,v),0.),ao)*pow(tr,vec3(.22,.35,.35))+murk(tr);   // 심장의 빛은 물속에서도 붉게 남는다
+  if(uNight>0.&&h<0.){ // 벽 너머의 물속에 있는 몸은 마루 끝에 가려진다. 배가 자로 자른 듯 끊기지 않게, 그 언저리는 밤바다로 잠기듯 스러진다
+    float a=dot(uGate.xy,camAt.xz)+uGate.z,b=dot(uGate.xy,vP.xz)+uGate.z;
+    if(a>0.&&b<0.)c=mix(c,nightSky(-v)+PLANKTON*uGlow*.17,(1.-smoothstep(0.,.42,mix(camAt.y,vP.y,a/(a-b))))*smoothstep(0.,.45,-b)*(1.-uDeep));
+  }
+  gl_FragColor=vec4(show(c)+grain(gl_FragCoord.xy),1.);
 }`
 // 눈알. 각막 아래 홍채가 한 겹 깊이 들어앉고, 소리가 지나가면 눈 안쪽이 푸르게 되비친다.
 const ballVert=`${waterGLSL}${spine}
@@ -190,10 +201,10 @@ void main(){
   float lim=smoothstep(iris-.03,iris+.05,r+ringn);vec3 base=mix(ic,wh*mix(.35,1.,smoothstep(iris,iris+.13,r)),lim);
   float edge=vQ.y/.108,lidS=smoothstep(.62,.16,edge+uBlink*.6)*smoothstep(-.52,-.26,edge),wake=1.-max(uBlink,0.);        // 눈꺼풀이 드리운 그늘
   vec3 R=reflect(-v,nn);float f=.021+.979*pow(1.-max(dot(nn,v),0.),5.);
-  vec3 d,s,d1,s1;echo(vP,nn,v,.92,d,s);echo(vP,v,v,0.,d1,s1);
+  vec3 d,s,d1,s1;echo(vP,nn,v,.92,d,s);echo(vP,v,v,.5,d1,s1);
   vec3 c=base*(vec3(.02,.03,.05)+city(vP,nn)*1.4+d*2.2+PLANKTON*uGlow*1.5)*lidS+s*.9*(1.-uBlink);
-  float back=pow(max(dot(v,nn),0.),3.),core=exp(-pr*pr*1.5);
-  c+=(vec3(.07,.50,.62)*(.25+core)+vec3(.42,.52,.50)*core*core)*min(d1,vec3(1.6))*pupil*(.25+.75*back)*.95*wake+vec3(.05,.13,.15)*d1*(1.-lim)*(1.-pupil)*(.3+fib)*.8*wake;
+  float back=pow(max(dot(v,nn),0.),3.),core=exp(-pr*pr*2.6);      // 밤눈은 보는 쪽에서 온 빛만 되비친다. 눈동자 깊은 데서 번져 나와 가장자리로 스러진다
+  c+=(vec3(.07,.50,.62)*(.06+core)+vec3(.42,.52,.50)*core*core)*min(s1*2.2,vec3(1.2))*pupil*(.25+.75*back)*.95*wake+vec3(.05,.13,.15)*d1*(1.-lim)*(1.-pupil)*(.3+fib)*.8*wake;
   float ux=dot(R,normalize(cross(vec3(0,1,0),v))),uy=R.y,lamp=max(max(uCityC.b*2.2,uGlow*.8),uPulse*.4);
   c+=vec3(.30,.44,.72)*smoothstep(.09,.23,ux)*smoothstep(.52,.37,ux)*smoothstep(.05,.21,uy+ux*.10)*smoothstep(.56,.38,uy+ux*.10)*(1.-.60*smoothstep(.034,.010,abs(ux-.30-uy*.05)))*.46*min(lamp,1.)*wake;   // 빛은 젖은 눈 위에서 번진다
   c+=vec3(.10,.42,.95)*uGlow*smoothstep(-.18,-.62,uy)*(f*2.+.16)*(.6+.8*fb(R.xz*5.+uTime*.3))*wake;
@@ -240,9 +251,9 @@ const vec=a=>new T.Vector3(...a)
 /** 고래 한 마리. grown이면 14m 어미다. fine이면 물속의 몸이 잔물결에도 일렁인다. */
 export async function makeWhale({grown=false,anisotropy=8,layer=1,fine=false,mir={value:0}}={}){
   const {geo,eye,skin,x,y,shade,ex,ey,tone,defs}=await whaleParts(anisotropy),mine=geo[grown?'mom':'calf']
-  const u={...water,...echoU,uSwim:{value:0},uFlex:{value:0},uFold:{value:.5},uTouch:{value:new T.Vector4(0,-9,0,0)},uBlink:{value:0},uGaze:{value:new T.Vector2()},uPupil:{value:1},uHead:{value:new T.Vector2()},uTail:{value:new T.Vector2()},uMir:mir,uSeen:{value:0},uPulse:{value:0},uDeep:{value:0},
+  const u={...water,...echoU,uGate:roomU.uGate,uSwim:{value:0},uFlex:{value:0},uFold:{value:.5},uTouch:{value:new T.Vector4(0,-9,0,0)},uBlink:{value:0},uGaze:{value:new T.Vector2()},uPupil:{value:1},uHead:{value:new T.Vector2()},uTail:{value:new T.Vector2()},uMir:mir,uSeen:{value:0},uPulse:{value:0},uDeep:{value:0},
     tSkin:{value:skin},tX:{value:x},tY:{value:y},tShade:{value:shade},tEx:{value:ex},tEy:{value:ey},tTone:{value:tone},uCen:{value:vec(eye.ball)},uAxN:{value:vec(eye.n)},uAxT:{value:vec(eye.t)},uAxB:{value:vec(eye.b)}}
-  const root=new T.Group(),meshes=[],own={BENDS:fine?'wave':'swell',...(grown?{GROWN:'',FINE:'1.05',LAP:'.02',SOFT:'.2',HEAD:'.22'}:{FINE:'.62',LAP:'.006',SOFT:'1.',HEAD:'.07'})};let size=grown?1:SIZE
+  const root=new T.Group(),meshes=[],own={BENDS:fine?'wave':'swell',...(grown?{GROWN:'',FINE:'1.05',FILM:'.24',LAP:'.02'}:{FINE:'.85',FILM:'.42',LAP:'.006'})};let size=grown?1:SIZE
   const add=(g,defines,vs=vert,fs=frag)=>{const m=new T.Mesh(g.full,new T.ShaderMaterial({uniforms:u,defines:{...own,...defines},vertexShader:vs,fragmentShader:fs,side:T.DoubleSide}));m.frustumCulled=false;m.layers.enable(layer);m.userData.g=g;root.add(m);meshes.push(m)}
   add(mine.eye,{SKIN:'',EYE:'',...defs.eye});add(geo.ball,{},ballVert,ballFrag);add(mine.body,{SKIN:''});add(geo.fin,{LIMB:'',...defs.fin});add(geo.fluke,{LIMB:'',...defs.fluke})
   const cen=vec(eye.ball),axis=[vec(eye.t),vec(eye.b),vec(eye.n)],p=new T.Vector3(),q=new T.Vector3(),c=new T.Vector3(),d=new T.Vector3(),e=new T.Euler(0,0,0,'YXZ'),dirs=axis.map(()=>new T.Vector3());root.scale.setScalar(size)
@@ -266,11 +277,11 @@ export async function makeWhale({grown=false,anisotropy=8,layer=1,fine=false,mir
       c.copy(spot(cen.x,cen.y,cen.z*api.side));d.subVectors(target,c);axis.forEach((a,i)=>turn(a,api.side,dirs[i]));const z=Math.max(.05,d.dot(dirs[2])),gx=Math.atan2(d.dot(dirs[0]),z),gy=Math.atan2(d.dot(dirs[1]),Math.hypot(d.dot(dirs[0]),z)),k=1-Math.exp(-dt*8),g=u.uGaze.value
       g.x+=(Math.max(-.46,Math.min(.46,gx+lead))-g.x)*k;g.y+=(Math.max(-.26,Math.min(.30,gy))-g.y)*k
     },
-    /** 손이 살갗에서 얼마나 떨어져 있는가. 등뼈의 토막마다 굵기가 다른 통으로 보고 잰다. 눈 둘레와 지느러미는 넉넉히 본다. */
-    gap(at){
-      let best=9;const k=size*(grown?1:1.08);root.worldToLocal(p.copy(at));if(p.x<-3||p.x>17)return 9
-      for(const [x,ry,rz,y0] of trunk){const a=curl(grown?x:x<3?3-(3-x)*.86:x<4?x:4+(x-4)*.8,y0,H.x,L.x),b=curl(a.x,0,H.y,L.y),m=Math.hypot(p.x-b.x,(p.y-a.h)*rz/ry,p.z-b.h)-rz;if(m*k<best)best=m*k}
-      return best
+    /** 손이 살갗에서 얼마나 떨어져 있는가. 등뼈의 토막마다 굵기가 다른 통으로 보고 잰다. 눈 둘레와 지느러미는 넉넉히 본다. out을 주면 그 자리의 살갗이 향한 쪽을 적어 준다. 토막의 이음매에서 꺾이지 않게 이웃을 섞는다. */
+    gap(at,out=null){
+      let best=9;const k=size*(grown?1:1.08);out?.set(0,0,0);root.worldToLocal(p.copy(at));if(p.x<-3||p.x>17)return 9
+      for(const [x,ry,rz,y0] of trunk){const a=curl(grown?x:x<3?3-(3-x)*.86:x<4?x:4+(x-4)*.8,y0,H.x,L.x),b=curl(a.x,0,H.y,L.y),f=rz/ry,x1=p.x-b.x,y1=(p.y-a.h)*f,z1=p.z-b.h,r=Math.hypot(x1,y1,z1),m=(r-rz)*k;if(m<best)best=m;if(out&&m<1){const e=Math.exp(-m*30)/(r||1);out.x+=x1*e;out.y+=y1*f*e;out.z+=z1*e}}
+      out?.normalize().applyQuaternion(root.quaternion);return best
     }}
   return api
 }

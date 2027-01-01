@@ -23,17 +23,23 @@ export class Sound{
     const soft=ctx.createWaveShaper(),cv=new Float32Array(2049);for(let i=0;i<2049;i++){const x=(i/1024-1)*2,a=Math.abs(x);cv[i]=Math.sign(x)*(a<.7?a:.7+.28*Math.tanh((a-.7)/.28))}soft.curve=cv;const half=g(.5,soft);this.lim.connect(half);soft.connect(ctx.destination)   // 아무리 커도 찢어지지 않는다
     this.out=g(.95,this.lim);this.meter=ctx.createAnalyser();this.meter.fftSize=1024;this.lim.connect(this.meter);this.mx=new Float32Array(1024)
     this.ear=f('lowpass',20000,this.out,.5);this.self=g(1,this.out);this.air=g(1,this.ear)
-    const near=ctx.createConvolver();near.buffer=this.space(1.5,3.4,.55);near.connect(g(.42,this.out));this.room=g(1,near)       // 물이 찬 거실의 울림
-    const far=ctx.createConvolver();far.buffer=this.space(5.2,1.05,.22);far.connect(g(.85,this.out));this.hallIn=g(1,far)         // 바다의 울림
+    const near=ctx.createConvolver(),far=ctx.createConvolver();near.connect(g(.42,this.out));this.room=g(1,near);far.connect(g(.85,this.out));this.hallIn=g(1,far)   // 물이 찬 거실의 울림과 바다의 울림
     this.deep=g(1,this.ear);this.deep.connect(this.room)
-    this.noise=this.brown(6);this.white=this.brown(3,0)
+    const blank=sec=>ctx.createBuffer(1,sec*ctx.sampleRate,ctx.sampleRate);this.noise=blank(6);this.white=blank(3)
+    const hiss=this.white.getChannelData(0);for(let i=0;i<hiss.length;i++)hiss[i]=this.r()-.5      // 불을 끄는 딸깍 소리는 나머지를 짓는 사이에도 난다. 금방 채우는 이것만 먼저 지어 둔다
     this.shore=[[-1,-1],[1,-1],[1,1],[-1,1]].map(k=>({k,pan:this.pan(this.air,1.4),gain:null}))
-    this.loaded=Promise.all([...['tide','slosh','song','tone'].map(n=>this.load(n))]).catch(e=>console.warn(e))
+    this.loaded=Promise.all([this.knead(ctx,near,far),...['tide','slosh','song','tone'].map(n=>this.load(n))]).catch(e=>console.warn(e))
   }
-  space(sec,decay,bright){const c=this.ctx,b=c.createBuffer(2,sec*c.sampleRate,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<d.length;i++){const t=i/c.sampleRate;y+=((this.r()*2-1)-y)*mix(bright,bright*.12,clamp(t/sec*1.6));d[i]=y*Math.exp(-t*decay)*(1-Math.exp(-t*90))}}return b}
+  /** 울림과 낮은 잡음은 조금씩 나눠 짓는다. 한꺼번에 지으면 그사이에 누른 손길에 화면이 늦게 대답한다. 먼저 쓰일 것부터 짓는다. */
+  async knead(ctx,near,far){
+    let from=0,slice=6;const rest=async(full=slice)=>{const t=performance.now();if(t-from<full)return;await new Promise(f=>setTimeout(f));from=performance.now();if(from-t>200)slice=60}   // 기기가 바빠 차례가 늦게 돌아오면 한 번에 더 많이 짓는다
+    const hall=async(node,...shape)=>{const b=ctx.createBuffer(2,shape[0]*ctx.sampleRate,ctx.sampleRate);await this.space(b,...shape,rest);await rest(0);node.buffer=b}
+    await rest(0);await hall(near,1.5,3.4,.55);await this.brown(this.noise,rest);await hall(far,5.2,1.05,.22)
+  }
+  async space(b,sec,decay,bright,rest){const rate=b.sampleRate;for(let k=0;k<2;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<d.length;i++){if(!(i&4095))await rest();const t=i/rate;y+=((this.r()*2-1)-y)*mix(bright,bright*.12,clamp(t/sec*1.6));d[i]=y*Math.exp(-t*decay)*(1-Math.exp(-t*90))}}}
   async load(n){try{const r=await fetch(new URL(n+'.mp3',this.base));this.buf[n]=await this.ctx.decodeAudioData(await r.arrayBuffer());if(n==='tide')this.shore.forEach((s,i)=>{s.gain=this.ctx.createGain();s.gain.gain.value=0;s.gain.connect(s.pan);const b=this.loop(this.buf.tide,s.gain,i*2.7);b.playbackRate.value=.9+.07*i})}catch{/* 소리 하나가 빠져도 체험은 이어진다 */}}
-  brown(sec,k=.02){const c=this.ctx,b=c.createBuffer(1,sec*c.sampleRate,c.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<d.length;i++){const w=this.r()*2-1;if(k){y=(y+k*w)/(1+k);d[i]=y*3.5}else d[i]=w*.5}const n=Math.floor(.2*c.sampleRate);for(let i=0;i<n;i++){const a=i/n;d[i]=d[i]*a+d[d.length-n+i]*(1-a)}return b}
-  loop(buf,to,at=0){const s=this.ctx.createBufferSource();s.buffer=buf;s.loop=true;s.loopEnd=buf===this.noise||buf===this.white?buf.duration-.2:0;s.connect(to);s.start(0,at%buf.duration);return s}
+  async brown(b,rest){const d=b.getChannelData(0);let y=0;for(let i=0;i<d.length;i++){if(!(i&4095))await rest();y=(y+.02*(this.r()*2-1))/1.02;d[i]=y*3.5}const n=Math.floor(.2*b.sampleRate);for(let i=0;i<n;i++){const a=i/n;d[i]=d[i]*a+d[d.length-n+i]*(1-a)}}
+  loop(buf,to,at=0){const s=this.ctx.createBufferSource();s.buffer=buf;s.loop=true;s.loopEnd=buf===this.noise?buf.duration-.2:0;s.connect(to);s.start(0,at%buf.duration);return s}
   pan(to,ref=1){const p=this.ctx.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=ref;p.rolloffFactor=.8;p.connect(to);return p}
   put(p,v){const t=this.ctx.currentTime;if(p.positionX){p.positionX.setTargetAtTime(v.x,t,.03);p.positionY.setTargetAtTime(v.y,t,.03);p.positionZ.setTargetAtTime(v.z,t,.03)}else p.setPosition(v.x,v.y,v.z)}
   play(name,at,{gain=.6,rate=1,to=this.deep,low=0,offset=0,length=0,rise=.05,ref=1.5}={}){

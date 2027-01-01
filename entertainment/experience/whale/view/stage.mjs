@@ -35,7 +35,7 @@ void main(){vec4 w=modelMatrix*vec4(position,1.);vec2 q=w.xz;vW=still(q);vec3 s=
   vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;vF=0.;vR=vec3(0);
   #if !defined(WIDE)&&!defined(PIC)
   // 방 안의 물낯은 촘촘해서, 느린 물결과 소리의 번쩍임과 되비친 방의 빛을 점마다 셈해 둔다
-  vF=flash(q);vec3 r=reflect(normalize(vP-cameraPosition),normalize(vec3(-s.y,1.,-s.z)));r.y=abs(r.y);vec3 h=vP+r*boxHit(vP+vec3(0.,.002,0.),r);vR=gleam(h,h.y<uCeil-.03?normalize(vec3(-r.x,.0,-r.z)):vec3(0.,-1.,0.));
+  vF=flash(q);vec3 r=reflect(normalize(vP-cameraPosition),normalize(vec3(-s.y,1.,-s.z)));r.y=abs(r.y);vec3 h=vP+r*boxHit(vP+vec3(0.,.002,0.),r);vR=gleam(h,inward(r,h.y));
   #endif
 }`,
     fragmentShader:`precision highp float;varying vec3 vP,vW,vR;varying float vF;uniform sampler2D tMir;uniform vec2 uMirAt;${waterGLSL}${echoGLSL}${roomGLSL}
@@ -70,14 +70,14 @@ void main(){
   #ifdef WIDE
     c=nightSky(r);
   #else
-    vec3 h=vP+r*boxHit(vP+vec3(0.,.002,0.),r),hn=h.y<uCeil-.03?normalize(vec3(-r.x,.0,-r.z)):vec3(0.,-1.,0.);
+    vec3 h=vP+r*boxHit(vP+vec3(0.,.002,0.),r),hn=inward(r,h.y);
     #ifdef PIC
       vec4 s=uPV*vec4(h,1.);vec2 uv=s.xy/max(s.w,.01)*.5+.5,e=clamp(uv,.02,.98);float in1=step(.05,s.w)*exp(-dot(uv-e,uv-e)*30.);
       c=mix(vec3(.16,.17,.165),light(texture2D(tPic,e*uCrop.xy+uCrop.zw).rgb),in1);c=inDark(c,c,h,hn,-r,pane(h),0.);
     #else
       c=vec3(.27,.29,.32)*(vec3(.0070,.0100,.0165)+city(h,hn)*.75+vR+PLANKTON*uGlow*.42*exp(-max(h.y-uLevel,0.)*1.35))*uDark;
     #endif
-    c=mix(c,nightSky(r),opened(h));
+    c=mix(c,nightSky(r),skyIn(h));
   #endif
   vec4 mir=texture2D(tMir,gl_FragCoord.xy*uMirAt+vec2(n.x,-n.z*.6)*.16);c=mix(c,light(mir.rgb/max(mir.a,.01)),mir.a*.5);
   c=c*1.12+vec3(1.,.96,.9)*pow(max(dot(r,normalize(vec3(.62,.42,-.35))),0.),160.)*.063;F=min(1.,F*1.25+.02)*thin;

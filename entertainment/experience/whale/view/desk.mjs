@@ -22,7 +22,8 @@ export async function desk({canvas,sound,fresh=false}){
   const put=t=>{if(shown===t)return;shown=t;clearTimeout(to);line.classList.remove('on');if(t)to=setTimeout(()=>{write(line,t);line.classList.add('on')},line.textContent&&line.textContent!==t?450:60)}
   const say=id=>{if(guest){put(words.join);return}put(!id?'':words.touch[id]||deaf()&&(words.tap[id]||words.press[id])||words.say[id]||'')}
   ahead(8)      // 거실과 나란히 받는다
-  const home=await livingRoom(new URL('../room/',import.meta.url),r),world=await makeWorld({renderer:r,photo:home.photo,sound,say,keep:remember,memory:fresh?null:recall(),hands:true,anisotropy:8,fine:!small()}),play=world.play,camera=home.camera,tip=finger({world,sound,camera,deaf})
+  const home=await livingRoom(new URL('../room/',import.meta.url),r);try{sound.ready()}catch{/* 소리를 못 여는 기기 */}      // 소리 장치를 처음 여는 동안에는 화면이 멈춘다. 제목만 떠 있을 때 열어 두어, 거실이 보이자마자 눌러도 바로 불이 꺼진다
+  const world=await makeWorld({renderer:r,photo:home.photo,sound,say,keep:remember,memory:fresh?null:recall(),hands:true,anisotropy:8,fine:!small()}),play=world.play,camera=home.camera,tip=finger({world,sound,camera,deaf})
   const lay=()=>{const [w,h]=size();r.setSize(w,h,false);home.fit(w/h);const p=new T.Vector3(home.place.lamp.x,home.place.lamp.y,home.place.lamp.z).project(camera);tag.style.transform=`translate(${Math.max(14,(p.x*.5+.5)*innerWidth+innerWidth*.032)}px,${(-p.y*.5+.5)*innerHeight-innerHeight*.045}px)`}
   world.settle(home.room,home.place);lay();tag.textContent=words.lamp;body.classList.add('desk','day')
   addEventListener('resize',()=>{fit.reset(full());lay()})
@@ -51,7 +52,7 @@ export async function desk({canvas,sound,fresh=false}){
     for(let s=dt;s>1e-4;s-=.05)world.step(Math.min(.05,s))                              // 그림이 더뎌도 고래의 시간은 제때 흐른다
     if(play.stage!==was){was=play.stage;if(was==='lamp'){const seen=!!guest;guest=null;idle=seen?-3:-34;body.classList.add('day');night++;mic?.stop();mic=null;dot.classList.remove('on');body.style.cursor='';if(seen)put('');invite(seen?1200:5200);if(!seen)setTimeout(()=>{if(play.stage==='lamp')put(words.headset)},9000)}}   // 불이 켜지면 귀도 닫는다. 그 뒤에 허락한 마이크도 열지 않는다
     if(play.stage==='lamp'&&!document.hidden&&world.ready&&(idle+=dt)>6)alone()
-    home.look(world.nod*.56);const [w,h]=[r.domElement.width,r.domElement.height];if(!world.ready&&(world.ready=world.warm()))try{sound.ready()}catch{/* 소리를 못 여는 기기 */}world.before(Math.min(.05,dt),[{camera,x:0,y:0,w,h}]);r.render(world.scene,camera)
+    home.look(world.nod*.56);const [w,h]=[r.domElement.width,r.domElement.height];world.ready||=world.warm();world.before(Math.min(.05,dt),[{camera,x:0,y:0,w,h}]);r.render(world.scene,camera)
     if(dt>0&&fit.tick(dt,innerWidth))lay();requestAnimationFrame(frame)
   }
   requestAnimationFrame(t=>{last=t;frame(t);canvas.classList.add('on');invite(1300)});return api
