@@ -141,7 +141,7 @@ function mount(doc, win) {
   const sharedLang = !new URLSearchParams(win.location.search).has('lang') && me?.lang();
   const state = {
     lang: LANGS.includes(sharedLang) ? sharedLang : pickLang(win.location.search, win.navigator.languages || [win.navigator.language]),
-    from: fromKey(win.location.search),
+    from: snsOrigin1219('land',win) || fromKey(win.location.search),
     openedAt: Date.now(),
     sending: false,
     resubmit: false,
@@ -291,7 +291,7 @@ function mount(doc, win) {
       interests: [...form.querySelectorAll('input[name="interest"]:checked')].map((i) => i.value),
       email: $('f-email').value.trim(),
       consent: $('f-consent').checked,
-      from: state.from,
+      from: ((k=>snsOrigin1219('known',k)?(snsOrigin1219('read',win)===String(k).trim().toLowerCase()?String(k).trim().toLowerCase():''):k)(state.from)),
       lang: state.lang,
       resubmit: state.resubmit,
       prevEmail: state.prevEmail,
@@ -425,3 +425,27 @@ function mount(doc, win) {
 }
 
 if (typeof document !== 'undefined' && typeof window !== 'undefined') mount(document, window);
+
+function snsOrigin1219(mode,win){try{return (function source(win, accounts, mode, at = Date.now()) {
+  try {
+    if(mode==='known')return typeof win==='string'&&accounts.includes(win.trim().toLowerCase())?'1':'';
+    const u=new URL(win.location.href), s=win.sessionStorage, key='synk.sns.source.1';
+    if(u.origin!=='https://synk.im')return '';
+    const rawFrom=String(u.searchParams.get('from')||'').trim().toLowerCase();
+    const rawUtm=String(u.searchParams.get('utm_source')||'').trim().toLowerCase();
+    const v=rawFrom||rawUtm;
+    const clear=()=>{s.removeItem(key);return ''};
+    if(win.navigator?.webdriver||win.navigator?.globalPrivacyControl||win.document?.prerendering||
+       /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pagespeed/i.test(win.navigator?.userAgent||'')||
+       u.searchParams.get('nocount')==='1'||win.localStorage.getItem('synk.count.off')==='1'||
+       s.getItem('synk.visit.skip')==='1'||['qa','self','launch-check'].includes(v))return clear();
+    const match=accounts.includes(v);
+    if(mode==='land'){
+      if(match)s.setItem(key,JSON.stringify({v,at}));
+      else if(v||u.searchParams.has('synk_ref')||(win.document?.referrer&&new URL(win.document.referrer).origin!==u.origin))return clear();
+    }
+    const saved=JSON.parse(s.getItem(key)||'null');
+    if(!saved||!accounts.includes(saved.v)||!Number.isSafeInteger(saved.at)||saved.at>at||at-saved.at>=86400000)return clear();
+    return saved.v;
+  }catch{return ''}
+})(win||window,["synkbrief-youtube","p-synkbrief-youtube","yuhobuilds-youtube","p-yuhobuilds-youtube","lab-youtube","p-lab-youtube","pulse-youtube","p-pulse-youtube","lab-us-youtube","p-lab-us-youtube","lab-br-youtube","p-lab-br-youtube","lab-jp-youtube","p-lab-jp-youtube","lab-tw-youtube","p-lab-tw-youtube","lab-au-youtube","p-lab-au-youtube","lab-ca-youtube","p-lab-ca-youtube","yuhokorean-youtube","p-yuhokorean-youtube","politics-youtube","p-politics-youtube","lab-np-youtube","p-lab-np-youtube","lab-nz-youtube","p-lab-nz-youtube","lab-uz-youtube","p-lab-uz-youtube","lab-mx-youtube","p-lab-mx-youtube","lab-vn-youtube","p-lab-vn-youtube","lab-in-youtube","p-lab-in-youtube","lab-my-youtube","p-lab-my-youtube","lab-mm-youtube","p-lab-mm-youtube","lab-id-youtube","p-lab-id-youtube","lab-py-youtube","p-lab-py-youtube","lab-th-youtube","p-lab-th-youtube","lab-ph-youtube","p-lab-ph-youtube","lab-kg-youtube","p-lab-kg-youtube","lab-lk-youtube","p-lab-lk-youtube","lab-instagram","p-lab-instagram","lab-tiktok","p-lab-tiktok","lab-facebook","p-lab-facebook","lab-uz-instagram","p-lab-uz-instagram","lab-mm-tiktok","p-lab-mm-tiktok","lab-jp-instagram","p-lab-jp-instagram","yuhobuilds-instagram","p-yuhobuilds-instagram","pulse-instagram","p-pulse-instagram","pulse-tiktok","p-pulse-tiktok","pulse-facebook","p-pulse-facebook","lab-vn-instagram","p-lab-vn-instagram","synkbrief-instagram","p-synkbrief-instagram","synkbrief-tiktok","p-synkbrief-tiktok","lab-vn-tiktok","p-lab-vn-tiktok","lab-id-tiktok","p-lab-id-tiktok","lab-th-tiktok","p-lab-th-tiktok","lab-mx-tiktok","p-lab-mx-tiktok","lab-kz-tiktok","p-lab-kz-tiktok","lab-kh-tiktok","p-lab-kh-tiktok","lab-np-facebook","p-lab-np-facebook","lab-kh-facebook","p-lab-kh-facebook","lab-lk-facebook","p-lab-lk-facebook","yuhokorean-instagram","p-yuhokorean-instagram","yuhokorean-tiktok","p-yuhokorean-tiktok","yuhokorean-facebook","p-yuhokorean-facebook","politics-facebook","p-politics-facebook","p-igshift","topik4-p-lab-facebook","ig-ad-pulse-reels","ig-ad-pulse-feed","ig-ad-pulse-story","yt-ad-pulse-shorts","ig-ad-book-reels","ig-ad-book-feed","ig-ad-book-story","yt-ad-book-shorts"],mode)}catch{return ""}}
