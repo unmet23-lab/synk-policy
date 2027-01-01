@@ -1,6 +1,6 @@
 // 겉면에 털의 뿌리를 뿌린다. 받는 파일을 늘리지 않으려고 켤 때마다 같은 씨앗으로 다시 뿌린다.
 import {random} from './base.mjs'
-import {eyeAt} from '../view/fur.mjs'
+import {nearEye} from '../view/fur.mjs'
 export const CLUMPS=44
 const s8=v=>Math.max(-127,Math.min(127,Math.round(v*127))),u8=v=>Math.max(0,Math.min(255,Math.round(v*255)))
 /** 세모를 자리와 방향이 비슷한 것끼리 묶는다. 뒤를 본 묶음과 화면 밖의 묶음은 통째로 그리지 않는다 */
@@ -45,7 +45,7 @@ export function scatter(d,meta,total,seed=7){
       o.normal[q*4+3]=s8(g()*2-1);o.flow[q*4+3]=s8(g()*2-1)
       for(let j=0;j<4;j++)o.part[q*4+j]=mixed(d.part,4,j)
       for(let j=0;j<3;j++)o.shade[q*4+j]=mixed(d.shade,4,j)
-      const e=eyeAt(p,meta);o.shade[q*4+3]=e>-.12&&e<1.05?u8(.02+.98*(e+.12)/1.17):0
+      o.shade[q*4+3]=nearEye(p,meta)?255:0
       for(let j=0;j<2;j++)o.uv[q*2+j]=mixed(d.uv,2,j)
     }
     const l=Math.hypot(...mean)||1;let cone=1;for(let q=0;q<n;q++)cone=Math.min(cone,(o.normal[q*4]*mean[0]+o.normal[q*4+1]*mean[1]+o.normal[q*4+2]*mean[2])/127/l)
@@ -53,9 +53,9 @@ export function scatter(d,meta,total,seed=7){
   }).filter(o=>o.count)
 }
 /** 꼬리의 가닥. 자리는 화면에서 마디를 따라 셈하므로 길이와 둘레의 각만 적는다 */
-export function scatterTail(total,parts=8,seed=11){
-  const g=random(seed),n=Math.round(total/parts)
-  return Array.from({length:parts},(_,k)=>{const a=new Float32Array(n*4);for(let i=0;i<n;i++){a[i*4]=(k+g())/parts;a[i*4+1]=g()*Math.PI*2;a[i*4+2]=g()*2-1;a[i*4+3]=g()*2-1}return {count:n,along:a,from:k/parts,to:(k+1)/parts}})
+export function scatterTail(total,white=.6,parts=10,seed=11){      // white: 흰 털이 시작하는 자리. 흰 털은 빛을 받아 한 올씩 도드라지므로 두 배 반 촘촘하게 심는다
+  const g=random(seed),cut=Math.round(parts*white),each=k=>k<cut?1:2.5,all=cut+(parts-cut)*2.5
+  return Array.from({length:parts},(_,k)=>{const n=Math.round(total*each(k)/all),a=new Float32Array(n*4);for(let i=0;i<n;i++){const u=g();a[i*4]=(k+(k===parts-1&&g()<.38?.52+.44*u:u))/parts;a[i*4+1]=g()*Math.PI*2;a[i*4+2]=g()*2-1;a[i*4+3]=g()*2-1}return {count:n,along:a,from:k/parts,to:(k+1)/parts}})
 }
 /** 그림판의 칸마다 살갗의 자리를 적는다. 가장자리 밖으로 조금 번지게 해 이은 자리가 비지 않는다 */
 export function places(d,size=256,grow=3){

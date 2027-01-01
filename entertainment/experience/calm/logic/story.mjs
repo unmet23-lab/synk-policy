@@ -56,7 +56,8 @@ export class Story{
     if(s==='rest'){ // 가슴에 얹은 동안 골골이 몸으로 건너간다. 들어 올리면 방의 빛이 돌아온다
       this.calm=clamp(this.calm+dt*.03);this.veil=this.rested>5?1:Math.max(near(this.veil,0,1.5,dt),smooth(.2,1,chest));if(this.rested>75||this.rested<=5&&this.st>45+this.rested*20)this.go('night');else if(this.rested>5&&chest<.4)this.leave()}
     if(s==='night'){this.calm=1;this.veil=Math.max(this.rested>5?1:0,chest,smooth(18,24,this.st));if(this.st>24.6&&(this.lap?this.cover>.97||this.st>60:chest<.4||this.st>100)||this.rested>5&&chest<.4)this.leave()}
-    if(s==='dawn'){this.veil=1-smooth(.4,4,this.st);this.print=1-smooth(11,19,this.st);if(this.st>20)this.go('over')}
+    if(s==='dawn'){this.veil=1-smooth(.4,4,this.st);this.print=1-smooth(4,12.5,this.st)      // 누웠던 자리의 온기는 방의 빛이 다 돌아오기 전에 식는다
+     ;if(this.st>20)this.go('over')}
     // 방의 불. 쓰다듬을 때마다 한 칸씩 내려간다
     this.wantDark=this.stage==='over'?0:s==='dawn'?1-smooth(1.5,14,this.st):s==='night'||s==='rest'?1:s==='gaze'?.86:Math.min(.80,this.calm*.86);this.dark=near(this.dark,this.wantDark,s==='dawn'?3:.8,dt)
     // 갑자기 크게 움직이면 발밑이 보이게 불을 돌려준다
