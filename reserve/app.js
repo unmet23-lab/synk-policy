@@ -546,9 +546,9 @@
       live(t[err[first]]);
       return;
     }
-    if (Date.now() - state.openedAt < 2000) { state.sendErr = 'errTooFast'; render(); live(t.errTooFast); return; }
+    if (Date.now() - state.openedAt < 2000) { showSendError('errTooFast'); return; }
     // 보내기 직전 관문(설계 검토 5번): 접수 기록과 어긋나는 요청은 보내지 않고 그 기록의 완료 판으로 돌린다. 어느 입구로 화면이 바뀌었든 마지막에 여기서 막는다.
-    const back = rec => { if (rec) { enter('done', rec); $('#done-title').focus(); } };
+    const back = rec => { if (rec) { enter('done', rec); showSubmitResult($('#done-title')); } };
     if (state.resubmit) {
       // 정정: 고치는 기록과 관심이 똑같고, 그 기록이 아직 그 앱들의 접수 기록이며, 이메일이 실제로 바뀌었을 때만 보낸다.
       const target = state.resubmitTarget;
@@ -588,10 +588,22 @@
       btn.textContent = T().submit;
     }
     // 잠금을 푼 뒤에 화면을 바꾼다(enter는 보내는 동안 아무것도 하지 않는다).
-    if (done) { enter('done', done); $('#done-title').focus(); return; }
+    if (done) { back(done); return; }
+    showSendError(state.sendErr);
+  }
+
+  // 휴대폰에서 보내기 단추가 아래 끝에 걸리면 바로 밑의 안내는 보이지 않는다.
+  // 키보드 초점은 다시 보낼 단추에 두고 안내까지 보이는 만큼만 움직인다.
+  function showSubmitResult(target, message = target) {
+    target.focus();
+    message.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  function showSendError(key) {
+    state.sendErr = key;
     render();
-    live(T().errSend);
-    btn.focus();
+    live(T()[key]);
+    showSubmitResult($('#f-submit'), $('#send-error'));
   }
 
   /** 완료 판 → 다시 적기(이메일을 잘못 적었을 때). 그 접수의 앱만 고를 수 있는 정정 폼을 열고 이메일 칸으로 간다. */
@@ -684,7 +696,7 @@
     const hit = interestsFor(PAGE, r.value).find(x => state.submitted[x]);
     if (!hit) return false;
     enter('done', state.submitted[hit]);
-    $('#done-title').focus();
+    showSubmitResult($('#done-title'));
     return true;
   }
 
