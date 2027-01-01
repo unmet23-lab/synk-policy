@@ -73,7 +73,8 @@ kbd{display:inline-block;padding:0 5px;border:1px solid var(--line);font-family:
 .scrim-top{position:absolute;inset:0 0 auto 0;height:52%;z-index:1;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0))}
 .scrim-bot{position:absolute;inset:auto 0 0 0;height:36%;z-index:1;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.5) 48%,rgba(0,0,0,.78))}
 /* 밝은 창이 사진 글 뒤에 오는 사진은 위쪽 그늘을 조금 더 짙게 */
-#stage[data-ph="visa"] .scrim-top,#stage[data-ph="airport"] .scrim-top,#stage[data-ph="campus"] .scrim-top,#stage[data-ph="jobs"] .scrim-top,body:has(.app-shell.cmp) #stage .scrim-top{height:60%;background:linear-gradient(rgba(0,0,0,.64),rgba(0,0,0,.18) 60%,rgba(0,0,0,0))}
+#stage[data-ph="visa"] .scrim-top,#stage[data-ph="airport"] .scrim-top,#stage[data-ph="campus"] .scrim-top,#stage[data-ph="jobs"] .scrim-top{height:60%;background:linear-gradient(rgba(0,0,0,.64),rgba(0,0,0,.18) 60%,rgba(0,0,0,0))}
+body:has(.app-shell.cmp) #stage .scrim-top{height:60%;background:linear-gradient(rgba(0,0,0,.64),rgba(0,0,0,.18) 60%,rgba(0,0,0,0))}
 #stage[data-ph="airport"] .scrim-bot{height:46%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6) 50%,rgba(0,0,0,.86))}
 /* 대학 사진은 실제 캠퍼스를 봄 아침으로 다시 뽑은 것이다(12-15). 금빛 하늘과 꽃이 눌리지 않게 그늘은 글이 놓이는 왼쪽 위에만 모은다 */
 #stage[data-ph^="uni-"] .scrim-top{height:70%;background:linear-gradient(90deg,rgba(0,0,0,.46),rgba(0,0,0,.2) 36%,rgba(0,0,0,0) 62%),linear-gradient(rgba(0,0,0,.36),rgba(0,0,0,0) 48%);-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}

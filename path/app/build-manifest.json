@@ -2,7 +2,7 @@
   "version": 1,
   "product": "path-app",
   "targetUrl": "https://synk.im/path/app/",
-  "builtOn": "19d3c73a622d98d999f2da9d12c00e1b7c0aa130",
+  "builtOn": "555b7dee15b9289040466720c79e20ee53fee0a6",
   "configFile": "config.json",
   "builder": {
     "file": "tools/prepare-path-app-public.mjs",
@@ -401,7 +401,7 @@
     },
     {
       "file": "experiences/path-app/styles.css",
-      "sha256": "ee5c527962a36f297c6366612aa9e78c57590c2ab1303fa12fdb10bcd1f3066f"
+      "sha256": "fc4f953e2ee4d0c2ea223b9674fc6a682d847944798a06123165243d28dd4da3"
     },
     {
       "file": "experiences/path-app/tactile.mjs",
@@ -703,8 +703,8 @@
     },
     {
       "name": "styles.css",
-      "bytes": 185040,
-      "sha256": "eb360776062676220daf87883a76c93d0f884833f3022a08a425cf81012e5558"
+      "bytes": 185130,
+      "sha256": "c39e66467ccabccc7fe72bef454bf5e027eb760472ea8329a0e8fbaa878b6135"
     },
     {
       "name": "config.json",
@@ -719,7 +719,7 @@
     {
       "name": "index.html",
       "bytes": 23827,
-      "sha256": "7c04fedae90d32799f31bee103ae021986e2868bf45846ba8276de09ab92d386"
+      "sha256": "b9c331079c5207fc5c0c73054dfa6daca8e499c05b3ba6db0d1e113bada2c302"
     }
   ],
   "outputFiles": [
@@ -729,11 +729,11 @@
     },
     {
       "file": "index.html",
-      "sha256": "7c04fedae90d32799f31bee103ae021986e2868bf45846ba8276de09ab92d386"
+      "sha256": "b9c331079c5207fc5c0c73054dfa6daca8e499c05b3ba6db0d1e113bada2c302"
     },
     {
       "file": "styles.css",
-      "sha256": "eb360776062676220daf87883a76c93d0f884833f3022a08a425cf81012e5558"
+      "sha256": "c39e66467ccabccc7fe72bef454bf5e027eb760472ea8329a0e8fbaa878b6135"
     }
   ],
   "transformations": [
@@ -752,5 +752,5 @@
     "browserVerified": false,
     "deployed": false
   },
-  "seal": "76e83d4fad85686d249b31fa612dba243b1c6eba59c68ad96543ab5fa0389cfa"
+  "seal": "224b5639b63b336960c529c2e24914347d8576a5b016c6fe3c6e28dc9d29da99"
 }
