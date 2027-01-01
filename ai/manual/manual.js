@@ -846,7 +846,7 @@
       h('h3', { text: fill(T.endedTitle, { end: endDay(g) }) }), h('p', { text: T.endedBody }), h('p', { text: T.endedRenew }));
   }
   const inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
-  const whyText = why => (why === 'invalid' ? T.codeWrong : why === 'busy' ? T.codeTooMany : why === 'revoked' ? T.revoked : T.codeServer);
+  const whyText = (why, wrong = T.codeWrong) => (why === 'invalid' ? wrong : why === 'busy' ? T.codeTooMany : why === 'revoked' ? T.revoked : T.codeServer);
 
   function renderLatest(state) {
     const root = $('#latest-body');
@@ -922,11 +922,11 @@
       const v = normalizeCode(input.value);
       const p = codeProblem(v);
       if (p) { err.textContent = p.kind === 'char' ? fill(T.codeBadChar, { ch: p.ch }) : fill(T.codeShort, { n: p.n }); input.focus(); return; }
-      if (!P.looksPersonal(v)) { err.textContent = (await checkCode(v).catch(() => null)) ? T.personalSameAsBook : T.codeWrong; input.focus(); return; }
+      if (!P.looksPersonal(v)) { err.textContent = (await checkCode(v).catch(() => null)) ? T.personalSameAsBook : T.personalWrong; input.focus(); return; }
       btn.disabled = true; btn.textContent = T.opening; btn.classList.remove('arr');
       const r = await P.open({ code: v });
       btn.disabled = false; btn.textContent = T.personalGo; btn.classList.add('arr');
-      if (!r.grant) { err.textContent = whyText(r.why); input.focus(); return; }
+      if (!r.grant) { err.textContent = whyText(r.why, T.personalWrong); input.focus(); return; }
       if (state.grant && !state.again && !P.isActive(r.grant)) { err.textContent = T.personalEnded; input.focus(); return; }
       const kept = rememberGrant(r.grant);
       if (kept && moveLang(r.grant)) return;
@@ -1600,7 +1600,12 @@
     if (state.grant && opts && opts.refresh) refreshGrant();
   }
 
-  function gateMessage(msg) { const el = $('#code-err'); el.textContent = msg; }
+  function gateMessage(msg) {
+    const el = $('#code-err'), where = $('.mn-where');
+    el.textContent = msg;
+    if (where) where.hidden = msg === T.codeWrong;
+    if (msg) el.scrollIntoView({ block: 'nearest' });
+  }
   async function tryCode(raw, fromLink) {
     const btn = $('#code-go');
     const p = codeProblem(raw);
