@@ -3,33 +3,35 @@ import * as THREE from './three.module.js'
 import {bones, pose} from './logic/fingers.mjs'
 import {mul, spin} from './logic/body.mjs'
 const GRIP = {left: [-.5, .5, .5, .5], right: [-.5, -.5, -.5, .5]} // 쥔 자리의 축을 손목의 축으로
-export const modeFor = async xr => { if (!xr) return null; for (const m of ['immersive-ar', 'immersive-vr']) if (await xr.isSessionSupported(m).catch(() => false)) return m; return null }
+// 휴대폰의 증강현실에는 손이 없어 아무것도 부술 수 없다. 휴대폰에서는 화면으로 보인다
+const handheld = () => /Android.+Mobile/.test(navigator.userAgent) && !/Quest|Oculus|Pico|VR|XR/i.test(navigator.userAgent)
+export const modeFor = async xr => { if (!xr || handheld()) return null; for (const m of ['immersive-ar', 'immersive-vr']) if (await xr.isSessionSupported(m).catch(() => false)) return m; return null }
 export const ask = (xr, mode) => xr.requestSession(mode, {requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking', 'plane-detection', 'mesh-detection']})
 
 export class Wearer {
   constructor(pack) {
-    this.rest = {left: bones(pack['left.bind']), right: bones(pack['right.bind'])}; this.sides = {left: this.#side(), right: this.#side()}
-    this.out = {head: new Float32Array(7), hands: [null, null], ray: [null, null], stale: [false, false], gap: [0, 0], pulse: (k, v, ms) => { for (const s of k === 2 ? ['left', 'right'] : [k ? 'right' : 'left']) this.sides[s].pad?.pulse?.(Math.min(1, v), ms)?.catch?.(() => {}) }}
+    this.scale = 1; this.rest = {left: bones(pack['left.bind']), right: bones(pack['right.bind'])}; this.sides = {left: this.#side(), right: this.#side()}
+    this.out = {head: new Float32Array(7), hands: [null, null], ray: [null, null], stale: [false, false], swap: [false, false], gap: [0, 0], pulse: (k, v, ms) => { for (const s of k === 2 ? ['left', 'right'] : [k ? 'right' : 'left']) this.sides[s].pad?.pulse?.(Math.min(1, v), ms)?.catch?.(() => {}) }}
   }
-  #side() { return {joints: new Float32Array(175), lost: 9, curl: .3, pad: null} }
+  #side() { return {joints: new Float32Array(175), lost: 9, curl: .3, pad: null, from: null, was: null} }
   // 읽지 못하고 지나간 때. 되찾은 첫 칸의 빠르기를 재려면 손마다 얼마나 비었는지 알아야 한다
   skip(dt) { this.sides.left.lost += dt; this.sides.right.lost += dt }
   read(frame, ref, session, dt) {
-    const v = frame.getViewerPose(ref); if (!v) { this.skip(dt); return null }
+    const v = frame.getViewerPose(ref); if (!v) { this.skip(dt); return null } if (this.scale < 1) for (const w of v.views) w.requestViewportScale?.(this.scale)
     const {position: p, orientation: q} = v.transform; this.out.head.set([p.x, p.y, p.z, q.x, q.y, q.z, q.w])
     const seen = {left: false, right: false}, ray = {left: null, right: null}
     for (const s of session.inputSources) {
       const h = this.sides[s.handedness]; if (!h) continue
-      if (s.hand && frame.getJointPose) { let k = 0, ok = true; for (const j of s.hand.values()) { const t = ok && frame.getJointPose(j, ref)?.transform; if (!t) { ok = false; break } const o = k++*7; h.joints[o] = t.position.x; h.joints[o+1] = t.position.y; h.joints[o+2] = t.position.z; h.joints[o+3] = t.orientation.x; h.joints[o+4] = t.orientation.y; h.joints[o+5] = t.orientation.z; h.joints[o+6] = t.orientation.w } h.pad = null; seen[s.handedness] = ok && k === 25 }
+      if (s.hand && frame.getJointPose) { let k = 0, ok = true; for (const j of s.hand.values()) { const t = ok && frame.getJointPose(j, ref)?.transform; if (!t) { ok = false; break } const o = k++*7; h.joints[o] = t.position.x; h.joints[o+1] = t.position.y; h.joints[o+2] = t.position.z; h.joints[o+3] = t.orientation.x; h.joints[o+4] = t.orientation.y; h.joints[o+5] = t.orientation.z; h.joints[o+6] = t.orientation.w } h.pad = null; if (seen[s.handedness] = ok && k === 25) h.from = 'hand' }
       else if (s.gripSpace) {
         const t = frame.getPose(s.gripSpace, ref)?.transform; if (!t) continue
-        const b = s.gamepad?.buttons || [], want = Math.max(b[0]?.value || 0, b[1]?.value || 0)*.7+.28; h.curl += (want-h.curl)*Math.min(1, dt*18)
+        const b = s.gamepad?.buttons || [], want = Math.max(b[0]?.value || 0, b[1]?.value || 0)*.7+.28; h.curl = h.from === 'grip' ? h.curl+(want-h.curl)*Math.min(1, dt*18) : want // 맨손에서 바꿔 잡은 첫 장부터 누른 만큼 쥐고 있다. 펴진 손에서 오므리면 들고 있던 것을 놓친다
         const o = t.orientation, wq = mul([o.x, o.y, o.z, o.w], GRIP[s.handedness]), back = spin(wq, [0, .02, .085]); pose(this.rest[s.handedness], [t.position.x+back[0], t.position.y+back[1], t.position.z+back[2]], wq, h.curl, h.joints)
         const a = s.gamepad?.hapticActuators?.[0]; h.pad = a || (s.gamepad?.vibrationActuator && {pulse: (x, ms) => s.gamepad.vibrationActuator.playEffect('dual-rumble', {duration: ms, strongMagnitude: x, weakMagnitude: x})}) || null
-        const r = frame.getPose(s.targetRaySpace, ref)?.transform.orientation; if (r) ray[s.handedness] = spin([r.x, r.y, r.z, r.w], [0, 0, -1]); seen[s.handedness] = true
+        const r = frame.getPose(s.targetRaySpace, ref)?.transform.orientation; if (r) ray[s.handedness] = spin([r.x, r.y, r.z, r.w], [0, 0, -1]); seen[s.handedness] = true; h.from = 'grip'
       }
     }
-    ;['left', 'right'].forEach((n, k) => { const h = this.sides[n]; this.out.gap[k] = seen[n] && h.lost > 0 ? h.lost+dt : 0; h.lost = seen[n] ? 0 : h.lost+dt; this.out.stale[k] = h.lost > 0; this.out.hands[k] = h.lost < .25 ? h.joints : null; this.out.ray[k] = ray[n] })
+    ;['left', 'right'].forEach((n, k) => { const h = this.sides[n]; this.out.gap[k] = seen[n] && h.lost > 0 ? h.lost+dt : 0; h.lost = seen[n] ? 0 : h.lost+dt; this.out.stale[k] = h.lost > 0; this.out.swap[k] = seen[n] && !!h.was && h.was !== h.from; if (seen[n]) h.was = h.from; this.out.hands[k] = h.lost < .25 ? h.joints : null; this.out.ray[k] = ray[n] })
     return this.out
   }
 }

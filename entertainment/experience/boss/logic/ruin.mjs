@@ -10,7 +10,10 @@ export function turn(q, x, y, z, out = [0, 0, 0]) {
   return out
 }
 
-const EARTH = 999 // 부두와 시내 바닥은 부서지지 않는다
+export const EARTH = 999 // 부두와 시내 바닥은 부서지지 않는다
+export const HURL = 6 // 이보다 빠르게(초속, 항구 미터) 놓은 것은 던진 것이라, 처음 부딪힌 자리를 따로 센다
+const town = home => home > 59 && home < 80, TAME = .62 // 시내의 집은 서로 덮쳐도 줄줄이 다 넘어지지는 않는다. 나머지는 손님이 던져 무너뜨린다
+const tall = home => home > 59 && home < 84, SAG = 5 // 층층이 쌓은 집에서, 멀쩡할 때보다 옆으로 이만큼(항구 미터) 더 매달리게 된 조각은 떨어진다. 아래층이 날아간 위층이 공중에 걸려 있지 않는다. 크레인과 철탑은 철골이라 팔을 뻗고도 버틴다
 export class Ruin {
   // pack: {center, half, mass, home, anchor, bonds, strength}
   constructor(pack, ground) {
@@ -26,7 +29,7 @@ export class Ruin {
       if (!this.homes.has(h)) this.homes.set(h, [])
       this.homes.get(h).push(i)
     }
-    this.cell = 12; this.reset()
+    this.cell = 12; this.reset(); this.reach = new Map([...this.homes].flatMap(([h, list]) => tall(h) ? [...this.#reach(list)] : []))
   }
   reset() {
     const {pack, n} = this
@@ -37,7 +40,7 @@ export class Ruin {
     for (let i = 0; i < n; i++) {
       this.pose.set(pack.center.subarray(i*3, i*3+3), i*8); this.pose[i*8+3] = 1; this.pose[i*8+7] = 1
     }
-    this.view = this.pose.slice(); this.bodies = new Map(); this.serial = 0; this.fallen = 0; this.events = []
+    this.view = this.pose.slice(); this.bodies = new Map(); this.serial = 0; this.fallen = 0; this.events = []; this.keep = new Map() // 던진 것마다 맞힐 조각들. 맞기 전에는 이웃에 깔리거나 물에 쓸려 넘어지지 않는다
     this.grid = new Map()
     for (let i = 0; i < n; i++) this.#grid(pack.center[i*3], pack.center[i*3+2], true).push(i)
     this.dirty = true
@@ -63,10 +66,10 @@ export class Ruin {
       }
   }
   // 타격 하나. 이음을 끊고, 떨어져 나온 덩어리에 속도를 준다. 끊긴 이음의 수를 돌려준다.
-  blow({x, y, z, vx = 0, vy = 0, vz = 0, r = 8, power = 1}, chain = 0) {
+  blow({kind, x, y, z, vx = 0, vy = 0, vz = 0, r = 8, power = 1}, chain = 0) {
     const hit = new Map(), homes = new Set(), {pack} = this
-    this.near(x, y, z, r, (i, d) => { if (pack.home[i] === EARTH) return; hit.set(i, 1-d/r); homes.add(pack.home[i]) })
-    for (const body of this.bodies.values()) for (const i of body.pieces) {
+    this.near(x, y, z, r, (i, d) => { if (pack.home[i] === EARTH || (!kind && this.keep.size && [...this.keep.values()].some(up => up.has(i)))) return; hit.set(i, 1-d/r); homes.add(pack.home[i]) })
+    for (const body of this.bodies.values()) if (!body.grip) for (const i of body.pieces) {
       const p = i*8, d = Math.hypot(this.pose[p]-x, this.pose[p+1]-y, this.pose[p+2]-z)-Math.max(pack.half[i*3], pack.half[i*3+1], pack.half[i*3+2])*.7
       if (d < r) { hit.set(i, 1-Math.max(0, d)/r); homes.add(pack.home[i]) }
     }
@@ -93,8 +96,33 @@ export class Ruin {
     if (cut) this.events.push({kind: 'crack', x, y, z, force: Math.min(1, cut/14), chain})
     return cut
   }
+  // 조각 몇을 이웃에서 떼어 한 덩어리로 돌려준다
+  pluck(pieces) {
+    const own = new Set(pieces), {bonds, home} = this.pack; for (const i of pieces) { this.held[i] = 0; for (const l of this.links[i]) if (!(own.has(bonds[l*2]) && own.has(bonds[l*2+1]))) this.broken[l] = 1 }
+    this.#settle(home[pieces[0]]); return this.bodies.get(this.owner[pieces[0]])
+  }
+  // 물에 쓸려 가는 것 하나
+  sweep(i, vx, vz) { if (this.owner[i] >= 0) return; this.held[i] = 0; this.#settle(this.pack.home[i]); const b = this.bodies.get(this.owner[i]); if (b) { b.v[0] += vx; b.v[1] += 2.5; b.v[2] += vz; b.w[1] += vx*.05 } }
+  // 손에 쥐고 있는 동안에는 손이 자리를 정한다
+  hold(b, p, q) { for (let k = 0; k < 3; k++) { b.p[k] = p[k]; b.v[k] = b.w[k] = 0 } for (let k = 0; k < 4; k++) b.q[k] = q[k]; b.grip = true; b.was = null; b.still = false; this.#place(b) }
+  // 놓으면 그 빠르기로 날아가고, 세 번까지는 부딪히는 것을 세게 부순다
+  hurl(b, {p, q, v, w}) { Object.assign(b, {p: [...p], q: [...q], v: [...v], w: [...w], grip: false, was: null, still: false, sleep: 0, age: 0, struck: 0, wet: p[1] < -1, hurl: Math.hypot(...v) > HURL ? 3 : 0}); this.#place(b) }
+  // 서 있는 조각마다, 땅에서 올라온 받침을 벗어나 옆으로 얼마나 매달려 있나. 바로 밑의 조각이 받치면 그 조각만큼이고, 옆이나 위에만 이어졌으면 그 거리를 더한다
+  #reach(list) {
+    const {center: c, half: h, bonds} = this.pack, far = new Map(); for (const i of list) if (this.owner[i] < 0) far.set(i, this.held[i] ? 0 : Infinity)
+    for (let go = true; go;) {
+      go = false
+      for (const i of far.keys()) for (const b of this.links[i]) if (!this.broken[b]) {
+        const j = bonds[b*2] === i ? bonds[b*2+1] : bonds[b*2], [x, y, z] = [0, 1, 2].map(k => c[i*3+k]-c[j*3+k]), under = y > .6*(h[i*3+1]+h[j*3+1]) && Math.abs(x) < .6*(h[i*3]+h[j*3]) && Math.abs(z) < .6*(h[i*3+2]+h[j*3+2])
+        const to = (far.get(j) ?? Infinity)+(under ? 0 : Math.hypot(x, y, z)); if (to < far.get(i)-1e-6) { far.set(i, to); go = true }
+      }
+    }
+    return far
+  }
   #settle(home) {
-    const list = this.homes.get(home), {pack} = this, mark = new Map(), groups = []
+    const list = this.homes.get(home), {pack} = this, mark = new Map(), groups = [], far = tall(home) ? this.#reach(list) : new Map(), sag = new Set()
+    for (const [i, d] of far) if (d < Infinity && d > this.reach.get(i)+SAG && ![...this.keep.values()].some(up => up.has(i))) sag.add(i)
+    for (const i of sag) for (const b of this.links[i]) if (!sag.has(pack.bonds[b*2]) || !sag.has(pack.bonds[b*2+1])) this.broken[b] = 1
     for (const s of list) if (!mark.has(s)) {
       const g = [s]; mark.set(s, groups.length)
       for (let k = 0; k < g.length; k++) for (const b of this.links[g[k]]) if (!this.broken[b]) {
@@ -113,7 +141,10 @@ export class Ruin {
         const footed = g.some(i => this.held[i])
         if (footed && (!weak || g.length === 1)) continue
         for (const i of g) this.held[i] = 0
-        this.#free(g, null)
+        this.#free(g, null); if (sag.has(g[0])) { // 붙어 있던 쪽을 축으로 바깥으로 기울며 떨어진다
+          const b = this.bodies.get(this.owner[g[0]]), rest = [...far.keys()].filter(i => !sag.has(i)), x = b.p[0]-rest.reduce((a, i) => a+pack.center[i*3], 0)/rest.length, z = b.p[2]-rest.reduce((a, i) => a+pack.center[i*3+2], 0)/rest.length, l = Math.hypot(x, z) || 1
+          b.w = [z/l*.3, 0, -x/l*.3]
+        }
       } else {
         if (!old.has(from)) old.set(from, [])
         old.get(from).push(g)
@@ -167,13 +198,13 @@ export class Ruin {
   step(dt) {
     if (dt <= 0) return
     const n = Math.max(1, Math.ceil(dt/.034)), h = dt/n
-    for (let k = 0; k < n; k++) for (const b of [...this.bodies.values()]) if (!b.still && this.bodies.has(b.id)) this.#move(b, h)
+    for (let k = 0; k < n; k++) for (const b of [...this.bodies.values()]) if (!b.still && !b.grip && this.bodies.has(b.id)) this.#move(b, h)
   }
   #move(b, dt) {
     const {pack, pose} = this
     b.age += dt; b.was = [[...b.p], [...b.q]]
     const under = b.p[1] < -1
-    if (under && !b.wet) { b.wet = true; this.events.push({kind: 'splash', x: b.p[0], y: 0, z: b.p[2], force: Math.min(1, b.mass/260), size: b.size, speed: -b.v[1]}) }
+    if (under && !b.wet) { b.wet = true; this.events.push({kind: 'splash', x: b.p[0], y: 0, z: b.p[2], force: Math.min(1, b.mass/260+(b.hurl ? .4 : 0)), size: b.size, speed: b.hurl ? Math.hypot(...b.v) : -b.v[1]}); if (b.hurl) this.#smash(b, b.p[0], 0, b.p[2], 0) }
     b.v[1] -= G*(under ? .3 : 1)*dt; const fast = Math.hypot(...b.v)/64; if (fast > 1) for (let k = 0; k < 3; k++) b.v[k] /= fast // 여러 번 맞아도 방 밖으로는 날아가지 않는다
     const drag = Math.exp(-dt*(under ? 1.8 : .04)), spin = Math.exp(-dt*(under ? 1.8 : .12))
     for (let k = 0; k < 3; k++) { b.v[k] *= drag; b.w[k] *= spin; b.p[k] += b.v[k]*dt }
@@ -205,7 +236,8 @@ export class Ruin {
       }
     }
     if (touch) { b.p[1] += deep*.5; const rub = Math.exp(-dt*1.6); b.v[0] *= rub; b.v[2] *= rub; for (let k = 0; k < 3; k++) b.w[k] *= Math.exp(-dt*1.1) }
-    if (worst > 5.5 && b.pieces.length > 1 && !under) {
+    if (b.hurl && touch && !under && b.age-b.struck > .1) { const p = (where < 0 ? b.pieces[0] : where)*8; this.#smash(b, pose[p], pose[p+1], pose[p+2], Math.hypot(...b.v)+worst) }
+    if (worst > 5.5 && b.pieces.length > 1 && !under && this.bodies.has(b.id)) {
       const p = where*8
       this.events.push({kind: 'crash', x: pose[p], y: pose[p+1], z: pose[p+2], force: Math.min(1, b.mass*worst/2600), chain: 1})
       let cut = 0
@@ -217,7 +249,7 @@ export class Ruin {
     }
     // 넘어지는 덩어리가 이웃을 덮친다
     const speed = Math.hypot(...b.v)+Math.hypot(...b.w)*b.size
-    if (speed > 7 && b.mass > 25 && b.age-(b.struck || 0) > .22) {
+    if (speed > 7 && (b.mass > 25 || b.hurl) && b.age-(b.struck || 0) > (b.hurl ? .1 : .22)) {
       let best = null
       for (const i of b.feel) {
         const p = i*8
@@ -225,13 +257,19 @@ export class Ruin {
         if (best) break
       }
       if (best) {
-        b.struck = b.age
-        this.blow({x: best[0], y: best[1], z: best[2], vx: b.v[0]*.5, vy: b.v[1]*.4, vz: b.v[2]*.5, r: 7+Math.min(6, b.size*.25), power: Math.min(1.5, .35+b.mass*speed/7000)}, 1)
-        for (let k = 0; k < 3; k++) { b.v[k] *= .72; b.w[k] *= .8 }
+        b.struck = b.age; if (b.hurl) { this.#smash(b, ...best, speed); for (let k = 0; k < 3; k++) { b.v[k] *= .5; b.w[k] *= .7 } } else {
+        this.blow({x: best[0], y: best[1], z: best[2], vx: b.v[0]*.5, vy: b.v[1]*.4, vz: b.v[2]*.5, r: 7+Math.min(6, b.size*.25), power: Math.min(1.5, .35+b.mass*speed/7000)*(town(pack.home[b.pieces[0]]) ? TAME : 1)}, 1)
+        for (let k = 0; k < 3; k++) { b.v[k] *= .72; b.w[k] *= .8 } }
       }
     }
     if (speed < .55 && (touch || under)) { b.sleep += dt; if (b.sleep > .5) b.still = true } else b.sleep = 0
     if (b.p[1] < -26 || b.age > 26) b.still = true
+  }
+  // 던진 것이 무엇에 부딪히는 순간. 무겁고 빠를수록 넓게 부순다
+  #smash(b, x, y, z, speed) {
+    const first = b.hurl === 3, power = Math.min(2.4, 1+b.mass*speed/3600+speed*.008); b.hurl--; b.struck = b.age; this.keep.delete(b.own)
+    const cut = speed > 0 ? this.blow({kind: 'throw', x, y, z, vx: b.v[0]*.55, vy: b.v[1]*.3, vz: b.v[2]*.55, r: 8.5+Math.min(7, b.size*.45), power}, 1) : 0
+    this.events.push({kind: 'smash', x, y, z, force: Math.min(1, .45+cut/18), size: b.size, own: b.own, first, cut, wet: speed === 0})
   }
   take() { const e = this.events; this.events = []; return e }
   share() { return this.fallen/this.n }
