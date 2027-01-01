@@ -1,0 +1,186 @@
+/* 솔리오 가입·로그인 쪽(synk.im/id/solio/). 솔리오 앱의 첫 화면 「목에 거는 사원증」(desktop/renderer/solio-lobby.css)을 브라우저에서 그대로 잇는다.
+   값(바탕, 카드, 글자, 목줄 각도, 모서리)은 그 파일의 어두운 로비와 같고, 노랑(#fed027)은 다 끝났을 때 찍히는 도장 한 곳에만 쓴다 */
+@font-face{font-family:'SYNK Sans';src:url('../assets/SYNKSans-rest.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+2074,U+2081-2084,U+20A9,U+20AC,U+2103,U+2109,U+2122,U+2194-2196,U+2198-2199,U+2219,U+2248,U+2295-2297,U+2460-246E,U+24C3,U+24D8,U+25A0-25A1,U+25A3,U+25B2-25B3,U+25B6-25B7,U+25BC-25BD,U+25C0-25C1,U+25C6-25C8,U+25CE-25D1,U+260E-260F,U+261C-261F,U+2660-2661,U+2663,U+2665,U+2669-266A,U+266C,U+26A0,U+2713,U+3131-3138,U+313A-314A,U+314C-3163,U+321C,U+327C,U+33A1,U+33A5,U+AC02-AC03,U+AC05-AC07,U+AC09-AC0F,U+AC11,U+AC13-AC14,U+AC17-AC18,U+AC1A-AC1B,U+AC1E-AC30,U+AC32-AC6F,U+AC71-AC73,U+AC75-AC76,U+AC79-AC7F,U+AC82,U+AC84-AC8B,U+AC8D-AC8F,U+AC91-AC9F,U+ACA1-ACA7,U+ACAB,U+ACAD-ACAF,U+ACB1-ACB8,U+ACBA-ACBB,U+ACBE-ACC3,U+ACC5-ACDF,U+ACE2-ACE3,U+ACE5-ACE7,U+ACE9-ACEF,U+ACF2,U+ACF4,U+ACF6-ACFB,U+ACFE-ACFF,U+AD01-AD10,U+AD12-AD1B,U+AD1D-AD48,U+AD4A-AD4F,U+AD51-AD6B,U+AD6E-AD6F,U+AD71-AD73,U+AD76-AD7C,U+AD7E-AD80,U+AD82-AD8B,U+AD8D-ADBF,U+ADC1-ADDB,U+ADDD-ADDF,U+ADE1-ADF7,U+ADF9-ADFB,U+ADFD-ADFF,U+AE01-AE07,U+AE0A,U+AE0C-AE2F,U+AE31-AE33,U+AE35-AE37,U+AE39-AE3F,U+AE42-AE44,U+AE46-AE49,U+AE4B,U+AE4D-AE4F,U+AE51-AE53,U+AE55-AE64,U+AE66-AEBB,U+AEBD,U+AEBF-AECE,U+AED1-AED7,U+AED9-AEF3,U+AEF5-AF2B,U+AF2E-AF33,U+AF35-AF3B,U+AF3E-AF41,U+AF44-AF48,U+AF4A-AF63,U+AF65-AFB7,U+AFB9-AFBB,U+AFBD-AFBF,U+AFC1-AFC7,U+AFC9-AFD3,U+AFD5-AFE7,U+AFE9-B00B,U+B00D-B00F,U+B011-B043,U+B045-B049,U+B04B,U+B04D-B053,U+B056-B05C,U+B05E-B07B,U+B07D-B083,U+B085-B097,U+B099-B09B,U+B09D-B09F,U+B0A2-B0A7,U+B0AA,U+B0AD,U+B0B0,U+B0B2-B0B3,U+B0B5-B0B7,U+B0B9-B0BB,U+B0BD-B0C3,U+B0C6-B0C7,U+B0C9-B107,U+B109-B10F,U+B111-B112,U+B114-B117,U+B119-B122,U+B125-B136,U+B138-B13F,U+B141-B143,U+B145-B14F,U+B151-B154,U+B156-B177,U+B179-B17B,U+B17D-B191,U+B195-B203,U+B205-B207,U+B209-B20B,U+B20D-B21F,U+B221-B273,U+B275-B28F,U+B291-B293,U+B295-B297,U+B299-B2A4,U+B2A7-B2C7,U+B2C9-B2CB,U+B2CD-B2CF,U+B2D1-B2D7,U+B2DA-B2DC,U+B2DE-B2E3,U+B2E6-B2E7,U+B2E9-B2EA,U+B2EE-B2F3,U+B2F6,U+B2F8,U+B2FA-B2FE,U+B301-B353,U+B355-B357,U+B359-B35B,U+B35D-B35E,U+B360-B366,U+B368-B36D,U+B36F,U+B371-B377,U+B379-B3C3,U+B3C6-B3C7,U+B3C9-B3CA,U+B3CD-B3D4,U+B3D6-B3D8,U+B3DA-B3FB,U+B3FD-B40F,U+B411-B417,U+B419-B41B,U+B41D-B41F,U+B421-B427,U+B42A-B44F,U+B451-B453,U+B455-B457,U+B459-B45F,U+B461-B464,U+B466-B46B,U+B46D-B47F,U+B481-B4A3,U+B4A5-B4B6,U+B4B8-B4DB,U+B4DE-B4DF,U+B4E1-B4E2,U+B4E5-B4EB,U+B4ED-B4EE,U+B4F0,U+B4F2-B513,U+B515-B529,U+B52B-B52F,U+B532-B53F,U+B541-B54B,U+B54D-B54F,U+B551-B59F,U+B5A1-B5A3,U+B5A5-B5BA,U+B5BC-B60F,U+B612-B6EF,U+B6F1-B6F7,U+B6F9-B727,U+B729-B73A,U+B73C-B743,U+B745-B75F,U+B761-B77B,U+B77E-B77F,U+B781-B783,U+B785-B78B,U+B78D-B78E,U+B792-B797,U+B79A-B79F,U+B7A1-B7A7,U+B7A9-B7AA,U+B7AD-B7B4,U+B7B6-B7C8,U+B7CA-B7EB,U+B7ED-B7EF,U+B7F1-B7FB,U+B7FE,U+B801-B806,U+B80A-B823,U+B826-B827,U+B829-B82B,U+B82D-B834,U+B836-B837,U+B83A-B83F,U+B841-B85B,U+B85E-B85F,U+B861-B863,U+B865-B86B,U+B86E-B8CB,U+B8CD-B8E7,U+B8E9-B8EB,U+B8ED-B8F8,U+B8FA-B903,U+B905-B917,U+B919-B957,U+B95A-B973,U+B975-B977,U+B979-B97B,U+B97D-B983,U+B985-B9AB,U+B9AE-B9AF,U+B9B1-B9B3,U+B9B5-B9BB,U+B9BE-B9C0,U+B9C2-B9C7,U+B9CA-B9CB,U+B9CD,U+B9CF,U+B9D2-B9D8,U+B9DA,U+B9DC,U+B9DF-B9E0,U+B9E2,U+B9E5-B9E7,U+B9E9-B9F9,U+B9FB-BA37,U+BA3A-BA3B,U+BA3D-BA47,U+BA49-BA53,U+BA55-BA6F,U+BA71-BA73,U+BA75-BA84,U+BA86,U+BA88-BAA7,U+BAAA-BAAF,U+BAB1-BAB7,U+BAB9-BABA,U+BABC,U+BABE-BB33,U+BB37,U+BB39-BB3A,U+BB3D-BB46,U+BB48-BB4F,U+BB51-BB53,U+BB55-BB57,U+BB59-BBBF,U+BBC1-BBF7,U+BBF9-BBFB,U+BBFD-BBFE,U+BC01-BC0E,U+BC10,U+BC12-BC13,U+BC17,U+BC19-BC1A,U+BC1E-BC23,U+BC25-BC28,U+BC2A-BC2F,U+BC32-BC83,U+BC85-BC87,U+BC89-BC8B,U+BC8D-BC93,U+BC96,U+BC98-BC99,U+BC9B-BC9F,U+BCA1-BCA7,U+BCA9-BCBC,U+BCBE-BCBF,U+BCC1-BCC3,U+BCC5-BCCC,U+BCCE-BCD0,U+BCD2-BCF3,U+BCF6-BCF7,U+BCF9-BCFB,U+BCFD-BD04,U+BD06-BD08,U+BD0A-BD0F,U+BD11-BD23,U+BD25-BD7F,U+BD81-BD83,U+BD85-BD87,U+BD89-BD94,U+BD96-BD98,U+BD9A-BDD3,U+BDD5-BE0B,U+BE0D-BE13,U+BE15-BE43,U+BE45-BE47,U+BE49-BE5A,U+BE5C-BE5F,U+BE61-BE67,U+BE69-BE7B,U+BE7D-BE7F,U+BE81-BE8F,U+BE91-BF07,U+BF09-BFCF,U+BFD1-C057,U+C059-C05B,U+C05D-C05F,U+C061-C0AB,U+C0AE-C0AF,U+C0B1-C0B3,U+C0B5-C0BB,U+C0BD-C0C0,U+C0C2-C0C7,U+C0CA-C0D7,U+C0D9-C0DC,U+C0DE-C0F3,U+C0F5-C11B,U+C11F,U+C121-C123,U+C125-C12E,U+C130,U+C132-C137,U+C139-C13B,U+C13D-C14A,U+C14C-C153,U+C155-C157,U+C159-C167,U+C169-C18B,U+C18E-C18F,U+C191-C1DF,U+C1E1-C1FB,U+C1FD-C217,U+C21A-C21B,U+C21D-C227,U+C229-C22A,U+C22C-C26B,U+C26D-C273,U+C275-C27C,U+C27E-C28F,U+C291-C2A3,U+C2A5-C2A7,U+C2A9-C2B4,U+C2B6-C2B8,U+C2BA-C2DB,U+C2DE-C2DF,U+C2E1-C2E3,U+C2E5-C2EA,U+C2EE-C2F0,U+C2F2-C2F5,U+C2F7-C312,U+C314-C367,U+C369-C378,U+C37A-C37B,U+C37D-C383,U+C385-C4EF,U+C4F1-C4F3,U+C4F5-C4F7,U+C4F9-C4FF,U+C502-C527,U+C52A-C52B,U+C52D-C543,U+C546-C547,U+C54B,U+C54D-C553,U+C556-C557,U+C55A-C55D,U+C55F,U+C562-C567,U+C569-C570,U+C572-C57B,U+C57E-C57F,U+C581-C590,U+C592-C597,U+C599-C5B3,U+C5B6-C5B7,U+C5B9-C5BB,U+C5BD-C5C3,U+C5C9-C5CF,U+C5D1-C5D3,U+C5D5-C5D7,U+C5D9-C5EB,U+C5EE-C5EF,U+C5F1-C5F3,U+C5F5-C5FE,U+C602-C605,U+C607,U+C609-C61A,U+C61C-C623,U+C625-C627,U+C629-C62B,U+C62D,U+C62F-C636,U+C638-C63F,U+C641-C643,U+C645-C653,U+C655-C65B,U+C65D-C677,U+C679-C67B,U+C67D-C693,U+C695-C6A8,U+C6AA-C6AF,U+C6B2-C6B3,U+C6B5-C6B7,U+C6B9-C6BF,U+C6C2,U+C6C4-C6CB,U+C6CD-C6CF,U+C6D1-C6D3,U+C6D5-C6DF,U+C6E1-C6F8,U+C6FA-C703,U+C705-C71F,U+C721-C723,U+C725-C73B,U+C73D-C73F,U+C741-C743,U+C745-C74B,U+C74D-C750,U+C752-C757,U+C759-C773,U+C776-C777,U+C779-C77B,U+C77E-C783,U+C786,U+C789,U+C78B-C78D,U+C78F,U+C792-C793,U+C795,U+C797,U+C799-C79F,U+C7A2-C7A4,U+C7A6-C7AB,U+C7AD-C7C0,U+C7C2-C7C7,U+C7C9-C7FF,U+C802-C803,U+C805-C807,U+C809-C80F,U+C812-C814,U+C816-C81B,U+C81D-C837,U+C839-C84B,U+C84D-C86F,U+C872-C873,U+C875-C87F,U+C882-C884,U+C886-C88A,U+C88D-C8DF,U+C8E1-C8FB,U+C8FE-C8FF,U+C901-C903,U+C905-C90B,U+C90D-C910,U+C912-C917,U+C919-C92B,U+C92D-C987,U+C989-C98F,U+C991-C997,U+C999-C99C,U+C99E-C9BF,U+C9C2-C9C3,U+C9C5-C9C7,U+C9C9-C9CF,U+C9D2,U+C9D4-C9D8,U+C9DB,U+C9DE-C9DF,U+C9E1-C9E6,U+C9E8-C9EC,U+C9EE-C9F7,U+C9F9-CA4B,U+CA4D-CABC,U+CABE-CAD2,U+CAD4-CB48,U+CB4A-CB63,U+CB65-CC0C,U+CC0E-CC27,U+CC2A-CC2D,U+CC2F,U+CC31-CC37,U+CC39-CC3A,U+CC3F-CC43,U+CC46-CC53,U+CC56-CC58,U+CC5A-CC97,U+CC9A-CC9B,U+CC9D-CC9F,U+CCA1-CCA7,U+CCAA,U+CCAC,U+CCAE-CCB3,U+CCB5-CCCF,U+CCD1-CCE3,U+CCE5-CD07,U+CD0A-CD2B,U+CD2D-CD5B,U+CD5D-CD93,U+CD96-CD97,U+CD99-CD9B,U+CD9D-CDA3,U+CDA5-CDA8,U+CDAA-CDAF,U+CDB1-CDC3,U+CDC5-CDE7,U+CDE9-CE1F,U+CE22-CE34,U+CE36-CE57,U+CE5A-CE5B,U+CE5D-CE5F,U+CE61-CE67,U+CE6A-CE6C,U+CE6E-CE73,U+CE75-CE77,U+CE79-CE7B,U+CE7D-CE8F,U+CE91-CE9F,U+CEA2-CEE3,U+CEE5-CEE7,U+CEE9-CEEB,U+CEED-CEF3,U+CEF6-CEFF,U+CF01-CF12,U+CF14-CF1B,U+CF1D-CF23,U+CF25-CF2F,U+CF31-CF53,U+CF55-CF57,U+CF59-CF5B,U+CF5D-CF63,U+CF65-D06B,U+D06D-D06F,U+D071-D073,U+D075-D07B,U+D07D-D0A3,U+D0A5-D0A7,U+D0A9-D0AB,U+D0AD-D0B8,U+D0BA-D0BF,U+D0C2-D0C7,U+D0C9-D0CF,U+D0D1-D0D4,U+D0D6-D0DB,U+D0DE-D0EC,U+D0EE-D12F,U+D131-D137,U+D139-D14B,U+D14E-D14F,U+D151-D15B,U+D15D-D19F,U+D1A1-D1B0,U+D1B2-D1B4,U+D1B6-D1F3,U+D1F5-D22B,U+D22D-D22F,U+D231-D29B,U+D29D-D2B7,U+D2BA-D2BB,U+D2BD-D2BF,U+D2C1-D2C7,U+D2C9-D2EF,U+D2F1-D2FF,U+D301-D304,U+D306-D30B,U+D30D-D30F,U+D311-D327,U+D329-D337,U+D339-D37B,U+D37D-D397,U+D399-D39B,U+D39D-D39F,U+D3A1-D3B3,U+D3B5-D3B7,U+D3B9-D3BB,U+D3BD-D3C8,U+D3CA-D3CF,U+D3D1-D3EB,U+D3EE-D3EF,U+D3F1-D3F3,U+D3F5-D3FB,U+D3FD-D45B,U+D45D-D477,U+D47A-D47B,U+D47D-D47F,U+D481-D487,U+D489-D48C,U+D48E-D4E7,U+D4E9-D503,U+D505-D50B,U+D50D-D53B,U+D53E-D543,U+D545-D550,U+D552-D557,U+D55A-D55B,U+D55D-D55F,U+D561-D567,U+D56A-D56C,U+D56E-D573,U+D576-D587,U+D58A-D5A4,U+D5A6-D5C7,U+D5C9-D5D7,U+D5D9-D5E3,U+D5E5-D5EB,U+D5ED-D5F6,U+D5F8-D5FF,U+D601-D603,U+D605-D607,U+D609-D610,U+D612-D613,U+D616-D61B,U+D61D-D637,U+D639-D63B,U+D63D-D647,U+D64A-D64C,U+D64E-D653,U+D656-D657,U+D659-D65B,U+D65D-D668,U+D66A-D68B,U+D68E-D69E,U+D6A0-D6A7,U+D6A9-D6C3,U+D6C5-D6E7,U+D6E9-D71F,U+D721-D733,U+D735-D74F,U+D751-D757,U+D759-D764,U+D766-D76B,U+D76D-D76F,U+D771-D787,U+D789-D78B,U+D78D-D78F,U+D791-D797,U+D799-D7A2,U+FFE6}
+@font-face{font-family:'SYNK Sans';src:url('../assets/SYNKSans-ui.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+20-7E,U+A0,U+A5,U+A9,U+AD-AE,U+B0-B3,U+B6-B7,U+B9,U+D7,U+F7,U+2015,U+2018-2019,U+201C-201D,U+2025-2026,U+2032-2033,U+203B,U+2190-2193,U+2197,U+25CB,U+2605-2606,U+3008-3011,U+3014-3015,U+3139,U+314B,U+AC00-D7A3}
+@font-face{font-family:'Inter Tight';src:url('../assets/InterTight-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Solio Display';src:url('../assets/NotoSerifDisplay-Light-latin.woff2') format('woff2');font-weight:300;font-display:swap;unicode-range:U+0000-00FF}
+
+:root{color-scheme:dark;--ink:#F3F1EC;--dim:rgba(243,241,236,.66);--faint:rgba(243,241,236,.5);--hair:rgba(255,255,255,.13);--card:#0E0E0F;--stamp:#fed027;
+  --lan:clamp(64px,15vh,168px);--long:clamp(84px,23vh,236px);--ease:cubic-bezier(.2,.8,.2,1);
+  --sans:'SYNK Sans','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--latin:'Inter Tight','SYNK Sans',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+body{position:relative;min-height:100vh;min-height:100svh;color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-x:hidden;word-break:keep-all;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+p,h1{margin:0}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{appearance:none;border:0;background:none;padding:0;cursor:pointer}
+a{color:inherit}
+
+/* 뒤 무대: 오른쪽 아래의 검은 구와 왼쪽 아래의 큰 낱말. 앱의 그 자리 그대로다 */
+.stage{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;display:block}
+.orb[data-orb-mode="static"]{background:radial-gradient(circle var(--orb-sr,0px) at var(--orb-sx,50%) var(--orb-sy,50%),#030303 calc(100% - 1.5px),var(--orb-ring,rgba(243,241,236,.3)) calc(100% - .5px),transparent 100%)}
+.word{position:absolute;left:clamp(24px,4vw,64px);bottom:-.2em;font:300 clamp(110px,min(23vh,21.9vw - 105px),214px)/1 'Solio Display',Georgia,serif;letter-spacing:-.045em;white-space:nowrap}
+
+/* 매달린 사원증. 목줄까지 한 몸으로 흔들린다(축은 화면 맨 위) */
+/* 줄이 적은 카드는 앱처럼 목줄을 길게 내려 화면 가운데에 온다 */
+body:not([data-view="boot"],[data-view="join"],[data-view="enter"],[data-view="finish"]){--lan:var(--long)}
+.hang{position:relative;z-index:1;width:min(440px,100% - 32px);margin:0 auto;padding:var(--lan) 0 28px;transform-origin:50% 0;will-change:transform;transition:padding-top .46s var(--ease)}
+.lanyard{position:absolute;top:0;left:50%;width:2px;height:var(--lan);pointer-events:none;transition:height .46s var(--ease)}
+.lanyard i{position:absolute;bottom:4px;width:15px;height:calc(var(--lan)*1.08);background:var(--ink);border-radius:2px;transform-origin:50% 100%;transition:height .46s var(--ease)}
+.lanyard i:first-child{left:-26px;transform:rotate(-17deg)}
+.lanyard i:last-child{left:11px;transform:rotate(17deg)}
+.badge{position:relative;display:block;margin:0;padding:24px 28px 18px;border-radius:26px;background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(255,255,255,.08),0 24px 54px -24px rgba(0,0,0,.85);touch-action:pan-y}
+.clip{position:absolute;left:50%;top:-15px;width:58px;height:30px;transform:translateX(-50%);border-radius:7px;background:linear-gradient(#4A4A52,#2A2A30);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.badge-h,.badge-f{display:flex;justify-content:space-between;align-items:center}
+.badge-logo{display:block;width:88px;height:22px;object-fit:contain;object-position:left;filter:invert(1) brightness(1.06);pointer-events:none}
+.badge-k{font:700 11px/1 var(--latin);letter-spacing:.16em;color:var(--dim)}
+.badge-f{margin-top:20px;padding-top:14px;border-top:1px solid var(--hair);font:700 10.5px/1 var(--latin);letter-spacing:.16em;color:var(--dim)}
+.inside{min-height:300px}
+body[data-ready] .inside{min-height:0}
+.inside.moving{overflow:hidden}
+.inside>*:not([hidden]){animation:part-in .34s var(--ease) both}
+body[data-still] .inside>*{animation:none!important}
+@keyframes part-in{from{opacity:0;transform:translateY(6px)}}
+
+h1{margin-top:22px;font:300 24px/1.36 var(--sans);letter-spacing:-.022em;text-wrap:balance;outline:none}
+.lead{margin-top:10px;color:var(--dim);font-size:15px;text-wrap:pretty}
+.nw{white-space:nowrap}
+.lead b{font-weight:600;color:var(--ink)}
+
+/* 처음인지, 계정이 있는지: 홈 하나에 고른 칸만 밝은 알약이 옮겨 간다 */
+.side{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:20px;padding:4px;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.05)}
+.side button{position:relative;z-index:1;height:40px;border-radius:10px;font-weight:500;color:var(--dim);transition:color .2s ease}
+.side button:hover{color:var(--ink)}
+.side button[aria-pressed="true"]{color:#0B0B0D;font-weight:700}
+.jelly{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;background:var(--ink);box-shadow:0 1px 1px rgba(0,0,0,.4),0 8px 16px -9px rgba(0,0,0,.9);transition:transform .42s var(--ease)}
+.side[data-on="enter"] .jelly{transform:translateX(100%)}
+
+/* 얼굴 칸과 적는 줄: 칸막이 없이 사원증에 찍힌 줄이 곧 적는 자리다 */
+.person{display:grid;grid-template-columns:82px minmax(0,1fr);gap:20px;align-items:stretch;margin-top:20px}
+.face{position:relative;display:grid;place-items:center;width:82px;min-height:110px;border-radius:12px;overflow:hidden;background:rgba(243,241,236,.06)}
+.face::after{content:"";position:absolute;left:50%;top:calc(50% - 20px);width:32px;height:32px;transform:translateX(-50%);border-radius:50%;background:rgba(243,241,236,.13);transition:opacity .25s ease,transform .35s var(--ease)}
+.face::before{content:"";position:absolute;left:50%;bottom:0;width:60px;height:32px;transform:translateX(-50%);border-radius:32px 32px 0 0;background:rgba(243,241,236,.13);transition:opacity .25s ease,transform .35s var(--ease)}
+.face b{position:relative;font:300 46px/1 var(--sans);letter-spacing:-.03em;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .25s ease,transform .35s var(--ease)}
+.face[data-on] b{opacity:1;transform:none}
+.face[data-on]::after{opacity:0;transform:translateX(-50%) scale(.7)}
+.face[data-on]::before{opacity:0;transform:translate(-50%,14px)}
+.lines{display:flex;flex-direction:column;justify-content:center;min-width:0}
+/* 긴 이메일이 두세 줄이 되어도 도장은 늘 글자 아래 빈자리에 찍힌다 */
+body[data-view="done"] .lines{justify-content:flex-start;padding-bottom:58px}
+.line{position:relative;display:block;padding:6px 0 8px;border-bottom:1px solid var(--hair);transition:border-color .2s ease}
+.line:last-child{border-bottom-color:var(--hair)}
+.line:focus-within{border-bottom-color:rgba(243,241,236,.75)}
+.line .k{display:block;font-size:12.5px;line-height:1.4;font-weight:400;color:var(--dim)}
+.line:focus-within .k{color:var(--ink);font-weight:700}
+.line input,.line .v,.line select{display:block;width:100%;height:28px;margin:0;padding:0;border:0;border-radius:0;outline:0;background:none;font-size:17px;line-height:28px;font-weight:500;letter-spacing:-.01em;color:var(--ink);text-overflow:ellipsis}
+/* 어느 계정인지 보고 누르는 자리라 이메일은 자르지 않고 줄을 바꿔 끝까지 보인다 */
+.line .v{height:auto;min-height:28px;line-height:1.4;padding:2px 0;white-space:normal;overflow-wrap:anywhere}
+.line input::placeholder{color:rgba(243,241,236,.44);font-weight:400;opacity:1}
+.line input[type="password"]:not(:placeholder-shown){letter-spacing:.12em}
+.line input:-webkit-autofill{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);transition:background-color 99999s 0s,color 99999s 0s}
+.line select{appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23F3F1EC' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") right 2px center no-repeat;padding-right:22px}
+.line select option{background:#141417;color:var(--ink)}
+.line[data-bad]{border-bottom-color:var(--ink)}
+.under{margin-top:9px;font-size:13px;line-height:1.5;color:var(--dim);text-wrap:pretty}
+#line-password input{padding-right:52px}
+.peek{position:absolute;right:0;bottom:7px;height:30px;padding:0 2px 0 12px;font-size:13.5px;color:var(--dim)}
+.peek:hover{color:var(--ink)}
+.hint{position:absolute;right:0;top:6px;font-size:12.5px;line-height:1.4;color:var(--dim)}
+.hint[data-ok]{color:var(--ink);font-weight:600}
+
+/* 한마디: 막힌 까닭과 다음에 할 일 한 줄 */
+.say{margin-top:14px;font-size:14.5px;font-weight:600;line-height:1.5;text-wrap:pretty}
+.say[data-kind="info"]{font-weight:400;color:var(--dim)}
+.say button{font-weight:700;white-space:nowrap;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(243,241,236,.4);border-radius:9px;padding:3px 10px;margin-left:4px}
+.say button:hover{background:var(--ink);color:#0B0B0D}
+
+.preset{margin-top:14px;font-size:14px;color:var(--dim)}
+.preset .soft{color:var(--ink)}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:4px}
+#line-gender-text{grid-column:1/-1}
+
+.check{display:flex;align-items:center;gap:11px;min-height:44px;margin:10px 0 -8px;cursor:pointer;font-size:15px}
+.check input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
+.box{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px rgba(243,241,236,.5);transition:background-color .18s ease,box-shadow .18s ease,transform .18s var(--ease)}
+.box svg{width:16px;height:16px;fill:none;stroke:#0B0B0D;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:15;stroke-dashoffset:15;transition:stroke-dashoffset .22s ease .04s}
+.check:hover .box{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.check:active .box{transform:scale(.9)}
+.check input:checked+.box{background:var(--ink);box-shadow:none}
+.check input:checked+.box svg{stroke-dashoffset:0}
+.check input:focus-visible~span:last-child{font-weight:700}
+.check[data-bad]{font-weight:700}
+.check[data-bad] .box{box-shadow:inset 0 0 0 2px var(--ink)}
+.note{margin:6px 0 0 35px;font-size:12.5px;line-height:1.55;color:var(--dim)}
+
+.acts{display:flex;gap:10px;margin-top:20px}
+.go,.google{display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background-color .18s ease,box-shadow .18s ease,transform .18s var(--ease),opacity .18s ease}
+.go{flex:1 1 auto;min-width:0;padding:0 16px;background:var(--ink);color:#0B0B0D}
+.go:hover{background:#fff}
+.go:active,.google:active{transform:scale(.985)}
+.google{flex:0 0 auto;gap:9px;padding:0 16px;font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1px rgba(243,241,236,.3)}
+.google:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.google svg{width:18px;height:18px;flex:none}
+.go:disabled,.google:disabled{opacity:.5;cursor:default;transform:none}
+body[data-busy] .go,body[data-busy] .google{pointer-events:none}
+body[data-busy] .go span{animation:breathe 1.1s ease-in-out infinite alternate}
+@keyframes breathe{to{opacity:.35}}
+.go:focus-visible,.google:focus-visible,.side button:focus-visible,.soft:focus-visible,.peek:focus-visible,.say button:focus-visible,.fine a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.quiet{display:flex;flex-wrap:wrap;gap:2px 22px;margin-top:10px;font-size:14.5px;color:var(--dim)}
+.soft{min-height:36px;display:inline-flex;align-items:center;font-size:14.5px;font-weight:500;color:var(--dim);text-decoration:none;border-radius:6px;transition:color .18s ease}
+.soft:hover{color:var(--ink)}
+.soft:disabled{color:var(--dim);cursor:default}
+.preset .soft{min-height:0;font-weight:700}
+
+/* 다 끝나면 찍히는 출근 도장. 이 쪽에서 노랑은 여기 하나다 */
+.person{position:relative}
+.stamp{position:absolute;right:4px;bottom:-9px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 15px 9px;border-radius:10px;color:var(--stamp);box-shadow:inset 0 0 0 2.5px var(--stamp);transform:rotate(-9deg);animation:stamp .26s cubic-bezier(.3,.1,.3,1) .25s both;pointer-events:none}
+.stamp b{font:800 23px/1 var(--sans);letter-spacing:.06em;margin-right:-.06em}
+.stamp i{font:700 11px/1 var(--latin);letter-spacing:.12em;font-style:normal}
+@keyframes stamp{from{opacity:0;transform:rotate(-4deg) scale(1.9)}60%{opacity:1;transform:rotate(-9deg) scale(.95)}}
+
+.fine{margin:16px 6px 0;font-size:12px;line-height:1.6;color:var(--faint)}
+.fine a{color:var(--dim);font-weight:600;text-decoration:none;white-space:nowrap}
+.fine a:hover{color:var(--ink)}
+.noscript{position:relative;z-index:2;max-width:440px;margin:40px auto;padding:0 24px}
+
+/* 처음 열릴 때 한 번: 사원증이 목줄에 걸려 내려온다. 앱에서 이미 보던 물건이라 아래에서 솟지 않고 위에서 온다 */
+.hang{animation:drop .62s cubic-bezier(.2,.9,.25,1) both}
+@keyframes drop{from{transform:translateY(-46px);opacity:0}}
+body[data-still] .hang{animation:none}
+
+/* 큰 낱말은 사원증과 비켜설 수 있을 때만 둔다(앱과 같은 기준) */
+@media (max-width:1023px),(max-height:639px){.word{display:none}}
+/* 좁은 창에서는 구가 카드 옆으로 비켜설 자리가 없다. 화면에 붙박지 않고 쪽의 맨 아래에 작게 두어 글과 겹치지 않는다 */
+@media (max-width:1023px){.stage{position:absolute;inset:auto 0 0;height:510px}.hang{padding-bottom:142px}}
+@media (max-width:759px){.hang{padding-bottom:106px}}
+@media (max-height:700px){
+  :root{--lan:clamp(44px,8vh,60px);--long:clamp(72px,20vh,140px)}
+  .badge{padding-top:20px;padding-bottom:14px}
+  h1{margin-top:15px;font-size:22px}
+  .person,.side{margin-top:14px}
+  .side button{height:36px}
+  .check{margin-top:4px}
+  .acts{margin-top:14px}
+  .go,.google{height:48px}
+  .badge-f{margin-top:14px;padding-top:12px}
+  .fine{margin-top:11px;line-height:1.5}
+}
+@media (min-width:1024px) and (max-height:700px){.hang{padding-bottom:14px}}
+@media (max-width:480px){
+  :root{--lan:clamp(56px,11vh,96px);--long:clamp(72px,19vh,168px)}
+  .hang{width:calc(100% - 28px)}
+  .badge{padding:22px 20px 16px;border-radius:22px}
+  h1{font-size:22px}
+  .person{grid-template-columns:64px minmax(0,1fr);gap:16px}
+  .face{width:64px;min-height:96px}
+  .face b{font-size:38px}
+  .line input,.line .v,.line select{font-size:16px}
+  .acts{gap:8px}
+  .google{padding:0 13px}
+  .stamp{right:0}
+}
+@media (max-width:374px){.google{font-size:14px;padding:0 11px;gap:7px}.go{padding:0 10px}}
+@media (prefers-reduced-motion:reduce){.hang,.inside>*,.stamp,body[data-busy] .go span{animation:none!important}.hang,.lanyard,.lanyard i,.jelly,.face::before,.face::after,.face b,.box svg{transition:none}}
+@media (forced-colors:active){.badge{border:1px solid}.go,.google,.box{border:1px solid}}

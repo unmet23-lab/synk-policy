@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="synk-visit-scope" content="excluded">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>솔리오 시작하기</title>
+<meta name="description" content="솔리오를 쓰는 계정을 만들거나 로그인하는 화면입니다.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/SYNKSans-ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./solio.css?v=e8aadb9e32d0">
+</head>
+<body data-view="boot">
+<!-- 솔리오 앱의 첫 화면(사원증)이 브라우저에서 그대로 이어지는 쪽. 손님은 사원증 위에 바로 적는다.
+     글은 src/solio-door-words.mjs, 움직임과 흐름은 src/solio-door.mjs, 셈은 src/solio-door-core.mjs가 맡는다. data-w는 글을 넣을 자리다. -->
+<div class="stage" id="stage" aria-hidden="true"><canvas class="orb" id="orb"></canvas><p class="word">Solio</p></div>
+<main class="hang" id="hang">
+  <span class="lanyard" aria-hidden="true"><i></i><i></i></span>
+  <form class="badge" id="badge" novalidate>
+    <span class="clip" aria-hidden="true"></span>
+    <p class="badge-h"><img class="badge-logo" src="../assets/synk-logo.svg" alt="SYNK" width="88" height="22"><span class="badge-k">SOLIO</span></p>
+    <div class="inside" id="inside">
+      <h1 id="title" tabindex="-1"></h1>
+      <p class="lead" id="lead" hidden></p>
+
+      <div class="side" id="side" role="group" hidden><span class="jelly" aria-hidden="true"></span><button type="button" data-side="join" aria-pressed="true"></button><button type="button" data-side="enter" aria-pressed="false"></button></div>
+
+      <div class="person" id="person" hidden>
+        <span class="face" id="face" aria-hidden="true"><b id="initial"></b></span>
+        <div class="lines">
+          <p class="line line-still" id="line-still" hidden><span class="k" id="still-k"></span><span class="v" id="still-v"></span></p>
+          <p class="under" id="under" hidden></p>
+          <p class="line" id="line-email" hidden><label class="k" for="email"></label><input id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="254" aria-describedby="say"></p>
+          <p class="line" id="line-password" hidden><label class="k" for="password"></label><input id="password" name="password" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="200" aria-describedby="password-hint say"><span class="hint" id="password-hint"></span><button type="button" class="peek" id="peek" aria-pressed="false" aria-controls="password"></button></p>
+          <p class="line" id="line-age" hidden><label class="k" for="age"></label><input id="age" name="age" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" maxlength="3" aria-describedby="say"></p>
+        </div>
+        <span class="stamp" id="stamp" aria-hidden="true" hidden><b></b><i></i></span>
+      </div>
+
+      <p class="say" id="say" role="status" hidden><span id="say-text"></span> <button type="button" id="say-fix" hidden></button></p>
+
+      <div class="preset" id="preset" hidden>
+        <p id="preset-line"><span id="preset-text"></span> <button type="button" class="soft" id="preset-change"></button></p>
+        <div class="picks" id="picks" hidden>
+          <p class="line"><label class="k" for="country"></label><select id="country" autocomplete="country"></select></p>
+          <p class="line"><label class="k" for="gender"></label><select id="gender"></select></p>
+          <p class="line" id="line-gender-text" hidden><label class="k" for="gender-text"></label><input id="gender-text" type="text" maxlength="60" autocomplete="off"></p>
+        </div>
+      </div>
+
+      <label class="check" id="check" hidden><input type="checkbox" id="agree" aria-describedby="say"><span class="box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.2 8.6l3.1 3.1 6.5-7.2"/></svg></span><span id="agree-text"></span></label>
+      <p class="note" id="agree-note" hidden></p>
+
+      <div class="acts" id="acts" hidden>
+        <button type="submit" class="go" id="go"><span id="go-text"></span></button>
+        <a class="go" id="go-link" hidden></a>
+        <button type="button" class="google" id="google" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.61z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.96 10.71A5.41 5.41 0 0 1 3.68 9c0-.59.1-1.17.28-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.04l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.96l3 2.33C4.67 5.16 6.66 3.58 9 3.58z"/></svg><span id="google-text"></span></button>
+      </div>
+      <p class="quiet" id="quiet" hidden><button type="button" class="soft" data-quiet="a" hidden></button><button type="button" class="soft" data-quiet="b" hidden></button><a class="soft" id="quiet-link" hidden></a></p>
+    </div>
+    <p class="badge-f" aria-hidden="true"><span>SYNK</span><span>STAFF</span></p>
+  </form>
+  <p class="fine" id="fine" hidden><span></span> <a href="https://synk.im/privacy/#synk-id" target="_blank" rel="noopener noreferrer"></a></p>
+</main>
+<noscript><p class="noscript">이 화면을 쓰려면 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
+<script src="../dist/solio-door.js?v=d234e1a9c07a" defer></script>
+</body>
+</html>
