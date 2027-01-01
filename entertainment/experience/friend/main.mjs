@@ -1,8 +1,9 @@
-import {Eye,prepare} from './camera.mjs'
-import {Body,clamp,mix,unit,add,dot,project,shownFrom} from './logic/body.mjs'
+import {Eye,prepare,hire} from './camera.mjs'
+import {Body,bare,J,clamp,mix,unit,add,dot,project,shownFrom} from './logic/body.mjs'
 import {Climb} from './logic/climb.mjs'
 import {Seats,facingHands,union} from './logic/pair.mjs'
 import {Flick} from './logic/flick.mjs'
+import {Flow,Load,SHARP,meet,between} from './logic/flow.mjs'
 import {upward} from './logic/tilt.mjs'
 import {Stage} from './view/stage.mjs'
 import {U} from './view/kit.mjs'
@@ -22,7 +23,7 @@ const SEATS=small?1:2
 // 헤드셋에는 방을 찍어 줄 카메라가 없다. 대신 산이 된 친구의 손바닥 위로 들어간다(vr.mjs)
 const agent=navigator.userAgent;let worn=/OculusBrowser|Quest|Pico|Wolvic|VIVE/i.test(agent)&&!q.has('mirror');const android=/Android/.test(agent)&&!worn
 // 그림을 그릴 수 없는 기기에서도 말은 나와야 한다
-const raise=()=>{try{return new Stage($('view'),{small,people:SEATS})}catch(e){console.error(e);return null}}
+const raise=()=>{try{return new Stage($('view'),{small,people:SEATS,keep:q.has('film')})}catch(e){console.error(e);return null}}
 export const eye=new Eye(),stage=raise(),people=Array.from({length:SEATS},()=>({body:new Body(),b:null,last:null,grow:0,calm:0,lost:0})),body=people[0].body
 const seats=new Seats(SEATS),flick=new Flick()
 export let climb=new Climb('R');let world,lens,up=[0,1,0],cut=0,walk=0,stuck=0
@@ -32,7 +33,38 @@ const host=()=>people[climb.who]??people[0],guest=()=>people[1-climb.who]
 const made={},load=async()=>{const got={};if(!stage)throw Error('그림을 그릴 수 없는 기기');await Promise.all([['m',mountain],['c',clouds],['g',mongle],...SEATS>1?[['n',mountain]]:[]].map(async([k,f])=>{const p=made[k]??=f(stage.scene);p.catch(()=>{if(made[k]===p)made[k]=null});got[k]=await p}));got.ms=[got.m,got.n];return world=got}
 let ready=worn?null:load();ready?.catch(()=>{})
 // 몸 읽는 모델은 크다. 첫 화면을 보는 동안 미리 받아 두고, 못 받았으면 누를 때 다시 받는다
-if(stage&&!worn)prepare(SEATS).catch(()=>{})
+if(stage&&!worn)(SEATS>1&&!feed?hire(SEATS).then(w=>w??prepare(SEATS)):prepare(SEATS)).catch(()=>{})
+// 거울: 일꾼이 다 읽은 한 장으로 몸과 빛을 잡아 흐름에 넣는다. 화면은 show가 앞뒤 두 장 사이에서 그린다
+const flow=new Flow(),strain=new Load();let shape=null,shown=null,heard=[],ahead=-1e9
+const ratio=()=>{const w=eye.video.videoWidth,h=eye.video.videoHeight,aspect=w/h;return {aspect,focal:lens??FOCAL*Math.max(1,aspect)}}
+// 앞서 읽은 장에서 몸의 마디가 화면에서 가장 많이 옮겨 간 거리(화면 너비가 1)
+let where=[]
+const stir=sat=>{const was=where;where=sat.map(f=>f?.lm);let m=0;where.forEach((l,i)=>{if(!l!==!was[i])m=1;else if(l)for(const j of [J.nose,J.shL,J.shR,J.elL,J.elR,J.wrL,J.wrR,J.hipL,J.hipR,J.knL,J.knR])if((l[j].visibility??1)>.5)m=Math.max(m,Math.hypot(l[j].x-was[i][j].x,l[j].y-was[i][j].y))});return m}
+eye.heard=(r,now)=>{
+  const {aspect,focal}=ratio(),sat=seats.sort(r.all,aspect,r.at),list=people.map((o,i)=>o.body.update(sat[i]?.lm,sat[i]?.wl,sat[i]?.mask,aspect,focal,r.at,up)),mask=union(sat.map((f,i)=>list[i]&&f.mask))??null
+  // 가만히 있으면 앞 모양을 조금 섞어 테두리의 떨림을 누르고, 움직이면 새 모양을 그대로 쓴다. 섞으면 움직이는 몸의 테두리가 뒤처진다
+  const k=.72+.28*clamp((stir(sat)-.004)/.008)
+  if(mask){const n=mask.w*mask.h,old=shape?.length===n?shape:(shape=new Float32Array(mask.data));mask.bits=new Uint8Array(n);for(let i=0;i<n;i++){old[i]+=(mask.data[i]-old[i])*k;mask.bits[i]=old[i]*255}}else shape=null
+  if(r.px)stage.setLight(r.px.data,r.px.w,r.px.h,mask)
+  flow.add(r.at,now,{list,mask,raw:list.map((b,i)=>b&&bare(b,sat[i].lm))})
+  heard.push({at:r.at,list})
+}
+// 지금 보일 장면을 고르고, 그 장면의 자세를 앞뒤로 읽은 둘 사이에서 찾는다. 새 장이면 true
+function show(now){
+  if(eye.sick&&now-eye.sick>1000)eye.fire('몸을 읽지 못하고 있음')
+  eye.film(now);flow.pace(now);const f=eye.reel.show(flow.due(now)??now);if(!f||f===shown)return false
+  shown=f;const {aspect,focal}=ratio(),s=flow.at(f.at),list=s?meet(s.a.list,s.b.list,s.k):people.map(()=>null),last=flow.reads.at(-1);if(last&&f.at>last.at+1)ahead=now
+  // 읽은 데를 앞질러 흘린 장면에서만 부드럽게 뒤따른다. 앞뒤를 다 읽은 장면은 그 장면의 자세를 그대로 쓴다
+  const soft=now-ahead<250?1-Math.exp((before-now)/90):1;people.forEach((o,i)=>{o.b=soft<1&&o.b&&list[i]?between(o.b,list[i],soft):list[i]})
+  stage.setCamera(f.pic,aspect,focal);const from=s&&(s.k<1?s.a:s.b).mask;stage.setMasks(from,from&&s.b.mask,s?.k??1,!s||s.b.list.every((b,i)=>!b===!s.a.list[i]));const mid=s&&s.k>0&&s.k<1;stand(aspect,focal,mid?s.a.raw:null,mid?s.b.raw:null)
+  // 튕김도 화면의 때에 맞춘다. 팔이 올라간 장면이 보일 때, 그때 읽은 몸으로 길을 정한다
+  while(heard.length&&heard[0].at<=f.at+1){const {at,list}=heard.shift(),b=list[climb.who]??null;if(flick.update(b,at,climb.side,climb.state,climb.who)&&climb.state!=='sleep'&&(climb.state==='arm'||climb.t>.5))tap(b)}
+  return true
+}
+function stand(aspect,focal,from,to){
+  const here=people.filter(o=>o.b);if(!here.length)return
+  for(const o of here)o.last=o.b;stage.setBodies(people.map(o=>o.b),from,to);const D=here.reduce((s,o)=>s+o.b.D/here.length,0),w=Math.min(2.2,Math.max(1,D*aspect/focal/2.4));U.wide.value=look.w?U.wide.value+(w-U.wide.value)*.06:w;look.w=1
+}
 // 카메라 한 장을 읽어 몸과 빛을 새로 잡는다
 export function look(now,source=eye.video,force=false){
   const w=source.videoWidth??source.width,h=source.videoHeight??source.height,aspect=w/h,focal=lens??FOCAL*Math.max(1,aspect)
@@ -43,7 +75,8 @@ export function look(now,source=eye.video,force=false){
   stage.setCamera(source===eye.video?eye.shot:source,aspect,focal);stage.setMask(here.length?mask:null)
   // 카메라는 켜진 직후 어둡다가 밝아진다. 그동안은 빛을 자주 읽는다
   if(look.n++%8===0||look.n<6||look.n<50&&look.n%2)stage.setLight(eye.pixels(),eye.small.width,eye.small.height,mask)
-  if(here.length){for(const o of here)o.last=o.b;stage.setBodies(people.map(o=>o.b));const D=here.reduce((s,o)=>s+o.b.D/here.length,0),w=Math.min(2.2,Math.max(1,D*aspect/focal/2.4));U.wide.value=look.w?U.wide.value+(w-U.wide.value)*.06:w;look.w=1}// 거울 앞에서는 팔을 튕기는 것이 누르는 것이다
+  stand(aspect,focal)
+  // 거울 앞에서는 팔을 튕기는 것이 누르는 것이다
   if(front){const o=host();if(flick.update(o.b,now,climb.side,climb.state,climb.who)&&climb.state!=='sleep'&&(climb.state==='arm'||climb.t>.5))tap()}
   return true
 }
@@ -98,7 +131,7 @@ function beside(){const me=host(),o=guest();return me.b&&o?.b&&o.grow>=.6?{b:o.b
 const seen=()=>host().grow>=.6
 // 팔이 화면에 보이는 데부터 길이다. 좁은 방에서는 손끝이 화면 밖으로 잘린다
 function path(b){const see=p=>{const [x,y]=project(p,b.aspect,b.focal);return Math.abs(x-.5)<stage.crop.x/2-.02&&Math.abs(y-.5)<stage.crop.y/2-.01};return {L:shownFrom(b.arms.L,see),R:shownFrom(b.arms.R,see)}}
-const tap=()=>{const {b}=host();if(b&&seen())climb.tap(b)}
+const tap=(b=host().b)=>{if(b&&seen())climb.tap(b)}
 export const paint=()=>stage.draw()
 function talk(dt){
   const {b,lost}=host()
@@ -110,17 +143,22 @@ function talk(dt){
   else if(climb.state==='summit'&&climb.t>.8&&beside()?.from===climb.side)say(words.touch)
   else if(climb.trips===0&&((climb.state==='shoulder'||climb.state==='head')&&climb.t>.8||climb.wet(b)))say(!front?words.tap:climb.state==='head'?words.other:words.flick);else say()
 }
-let before=0,run=0
+let before=0,run=0,drew=false
 // 멈추면 카메라를 끄고 첫 화면으로 돌아간다. 다시 누르면 처음부터 연다
-function stop(line){run++;eye.close();look.n=0;seats.reset();flick.reset();for(const o of people){Object.assign(o,{b:null,last:null,grow:0,calm:0,lost:0});o.body.reset()}climb=new Climb('R');begin.on=false;root.classList.remove('on','opening');sound.ambient(null,0,{},0);say(line)}
+function stop(line){run++;eye.close();look.n=0;flow.reset();strain.reset();stage?.sharpen(1);shape=shown=null;where=[];heard=[];ahead=-1e9;seats.reset();flick.reset();for(const o of people){Object.assign(o,{b:null,last:null,grow:0,calm:0,lost:0});o.body.reset()}climb=new Climb('R');begin.on=false;root.classList.remove('on','opening');sound.ambient(null,0,{},0);say(line)}
 eye.onend=()=>{if(root.classList.contains('on'))stop(words.start)}
 function play(){
-  const id=++run;let bad=0;before=performance.now()
+  const id=++run;let bad=0,sharp=1;before=performance.now()
   const tick=now=>{
     if(id!==run)return
-    const dt=Math.min(.15,(now-before)/1000||.016);before=now
+    // 방금 그린 한 장이 얼마나 걸렸는지로 이 기기에 맞는 해상도를 찾는다. 바꾸면 그림판이 비므로 그리기 직전에만 바꾼다
+    if(drew&&eye.far&&!document.hidden)sharp=SHARP[strain.add(now,now-before)];drew=false
+    const dt=Math.min(.15,(now-before)/1000||.016)
     // 새 장을 끝까지 그려야 나은 것이다. 한두 장은 건너뛰고, 1초쯤 이어지면 멈춘다
-    try{const got=eye.ready&&look(now);move(now,dt);talk(dt);paint();if(got)bad=0}
+    try{const got=eye.far?show(now):eye.ready&&look(now)
+      // 느린 그래픽에서는 카메라의 새 장이 걸릴 때만 그려, 남는 힘을 몸 읽기에 준다
+      if(eye.far&&!got&&flow.late>45&&now-before<60)return requestAnimationFrame(tick)
+      before=now;drew=true;if(eye.far)stage.sharpen(sharp);move(now,dt);talk(dt);paint();if(got)bad=0}
     catch(e){if(!bad){bad=now||1;console.error(e)}else if(now-bad>1000)return stop(words.broken)}
     requestAnimationFrame(tick)
   }
@@ -176,9 +214,9 @@ addEventListener('pointerdown',()=>{if(root.classList.contains('on'))tap();else 
 addEventListener('pointercancel',()=>{if(!begin.on&&!root.classList.contains('on')){root.classList.remove('opening');say(palm?words.wear:words.start)}})
 addEventListener('keydown',e=>{if(e.repeat||(e.key!==' '&&e.key!=='Enter'))return;e.preventDefault();if(root.classList.contains('on'))tap();else if(!begin.on)begin()})
 addEventListener('resize',()=>stage?.resize())
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){before=performance.now();eye.video.play?.().catch(()=>{})}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){before=performance.now();drew=false;eye.video.play?.().catch(()=>{})}})
 $('note').textContent=worn?'':words.privacy;say(worn?'':stage?words.start:words.broken);knock();if(feed&&!q.has('film'))begin()
 export {ready}
 export const state=()=>({b:host().b,grow:host().grow,climb,people,lit:stage?.lit})
 export const force=o=>{for(const p of people)for(const k of ['grow','calm'])if(k in o)p[k]=o[k];if('climb' in o)climb=o.climb;if('lens' in o)lens=o.lens;if('up' in o)up=o.up}
-if(local)window.friend={get palm(){return palm},eye,stage,body,people,look,move,paint,get ready(){return ready},state,force,Climb}
+if(local)window.friend={flow,get palm(){return palm},eye,stage,body,people,look,move,paint,get ready(){return ready},state,force,Climb}
