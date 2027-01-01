@@ -48,6 +48,7 @@ export const COPY = Object.freeze({
   'entry.aboutII': { ko: '중급과 고급 학습자를 위한 시험이에요. 듣기, 쓰기, 읽기를 봐요.', en: 'This exam is for intermediate and advanced learners. It covers listening, writing and reading.', mn: 'Дунд болон ахисан шатныханд зориулсан шалгалт. Сонсох, бичих, унших хэсэгтэй.' },
   'entry.structure': { ko: '시험 구성', en: 'Exam format', mn: 'Шалгалтын бүтэц' },
   'entry.startReal': { ko: '실전 모의시험 시작', en: 'Start the timed exam', mn: 'Шалгалт эхлүүлэх' },
+  'entry.full': { ko: '실전 모의시험 시작', en: 'Take the full exam', mn: 'Бүтэн шалгалт өгөх' }, // 첫 문제의 바닥 단추. 눈앞의 문제를 시작하는 말로 읽히지 않게 시험 전체라고 말한다
   'entry.practiceBtn': { ko: '연습으로 풀기', en: 'Practice instead', mn: 'Дадлага хийх' },
   'entry.modeReal': { ko: '실전은 시간을 재고, 끝나면 점수와 놓친 곳을 보여 줘요.', en: 'The exam has a time limit. When you finish, you’ll see your score and what you missed.', mn: 'Шалгалтын горимд цаг хэмжиж, дуусахад оноо болон алдсан хэсгийг тань харуулна.' },
   'entry.modePractice': { ko: '연습은 시간 없이 한 문제씩 풀고 바로 해설을 봐요.', en: 'Practice mode has no time limit. You answer one question at a time and see the explanation right away.', mn: 'Дадлагын горимд цагийн хязгаар байхгүй. Асуултад нэг нэгээр нь хариулаад тайлбарыг нь тэр даруй харна.' },

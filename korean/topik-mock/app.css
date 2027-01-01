@@ -30,8 +30,8 @@ ol, ul { list-style: none; }
 img, svg, canvas { display: block; max-width: 100%; }
 .num { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 :focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
-/* 검은 판(첫 화면 머리, 결과 점수판) 위에서는 초점 테두리를 흰색으로 */
-.entry .hero :focus-visible, .result-head :focus-visible { outline-color: #fff; }
+/* 검은 판(첫 화면과 첫 문제의 머리, 결과 점수판) 위에서는 초점 테두리를 흰색으로 */
+.hero :focus-visible, .result-head :focus-visible { outline-color: #fff; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .boot { min-height: 60vh; display: grid; place-items: center; color: var(--k3); font-size: 15px; }
 .fine { font-size: 13.5px; color: var(--k3); line-height: 1.6; }
@@ -78,11 +78,11 @@ img, svg, canvas { display: block; max-width: 100%; }
 /* ── 첫 화면 ─────────────────────────────── */
 .entry { min-height: 100vh; background: var(--paper); }
 /* 제목과 시험 이름의 크기는 창 높이도 따른다. 노트북 창에서도 시작 단추까지 한 화면에 선다 */
-.entry .hero { background: var(--night); color: #fff; padding: 0 var(--gut) clamp(28px, 5vh, 64px); }
+.hero { background: var(--night); color: #fff; padding: 0 var(--gut) clamp(28px, 5vh, 64px); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 88px; }
 .top .logo { display: block; height: 26px; width: auto; }
-.entry .hero-in { max-width: 1240px; margin: 0 auto; }
-.entry .hero .top { max-width: 1240px; height: clamp(64px, 9vh, 88px); margin: 0 auto; }
+.hero-in { max-width: 1240px; margin: 0 auto; }
+.hero .top { max-width: 1240px; height: clamp(64px, 9vh, 88px); margin: 0 auto; }
 .entry .eyebrow { margin-top: clamp(4px, 2.2vh, 40px); font-size: clamp(20px, min(2.1vw, 3.6vh), 32px); font-weight: 300; line-height: 1.25; letter-spacing: -.035em; color: #fff; }
 .entry h1 { margin-top: 10px; text-wrap: balance; font-size: clamp(40px, min(5vw, 8.6vh), 80px); font-weight: 700; line-height: 1.08; letter-spacing: -.05em; }
 .lang-mn .entry h1, .lang-en .entry h1 { font-size: clamp(34px, min(4.2vw, 7.2vh), 66px); letter-spacing: -.045em; }
@@ -251,7 +251,7 @@ u { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline
 .step button:hover:not(:disabled) { background: var(--hover); color: var(--k); }
 .step button:disabled { color: var(--k4); }
 .step [data-key="prev"]::before, .step [data-key="p-prev"]::before { content: "← "; }
-.step [data-key="next"]::after, .step [data-key="p-next"]::after { content: " →"; }
+.step [data-key="next"]::after, .step [data-key="p-next"]::after, .step [data-key="to-start"]::after { content: " →"; }
 .step .num, .step .pos { font-size: 14px; color: var(--k3); white-space: nowrap; }
 /* 연습에서 넘어가는 줄: 풀이가 창보다 길어도 창 바닥에 서 있고, 다 읽으면 종이의 맨 아래에 선다. 답을 고르면 「다음」이 이 화면의 결정 단추가 된다 */
 .practice .paper { --side: 48px; display: flex; flex-direction: column; min-height: min(calc(100vh - var(--strip) - 64px), 760px); padding-bottom: 1px; }
@@ -264,6 +264,26 @@ u { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline
 .step .on:hover:not(:disabled) { background: var(--solio); color: var(--night); }
 .step .verdict { min-width: 0; line-height: 1.25; }
 .q .feedback > h3:first-child { margin-top: 0; }
+/* 우리 글을 읽다 처음 눌러 보신 분의 첫 화면: 검은 머리판 아래에 쉬운 문제 하나가 펴져 있다. 머리판은 흘러가고 바닥 줄만 선다 */
+.taste { --strip: calc(clamp(64px, 9vh, 88px) + 66px); }
+.taste .hero { padding-bottom: 20px; }
+.taste h1 { font-size: 15px; font-weight: 400; color: #d0d0d0; }
+.taste .step > :only-child { margin-left: auto; }
+.taste .fine { margin-top: 20px; }
+@media (max-width: 760px) { .taste .hero { padding-bottom: 14px; } } /* 320x568에서도 보기 넷이 다 보인다 */
+/* 주소줄과 아래 줄이 창을 깎은 작은 휴대폰(아이폰 SE 375x548, 다른 앱 안에서 연 안드로이드 360x512)에서도 넷이 바닥 줄 위에 선다 */
+@media (max-width: 760px) and (max-height: 567px) {
+  .taste .hero { padding-bottom: 8px; }
+  .taste .hero .top { height: 48px; }
+  .taste .paper { padding-top: 16px; }
+  .taste .q h2 { margin-bottom: 10px; }
+  .taste .passage { padding: 12px 16px; margin-bottom: 16px; }
+  .taste .choices button { padding-top: 10px; padding-bottom: 10px; }
+}
+@media (max-width: 1023px) and (max-height: 420px) { .taste .hero { padding-bottom: 18px; } .taste .hero .top { height: 60px; } .taste h1 { width: max-content; margin: -42px 0 0 128px; } } /* 눕힌 휴대폰에서는 로고 옆에 한 줄로 선다 */
+/* index.html에는 두 첫 화면이 함께 그려져 있다. 그분께는 앱이 뜨기 전에도 문제 쪽을 보인다(taste-paint.js) */
+.shot, .tasting .shot + .entry { display: none; }
+.tasting .shot { display: block; }
 
 /* ── 답안지(숫자만, 표시한 칸만 먹) ─────────────────────────────── */
 .omr { position: sticky; top: calc(var(--strip) + 2px + 22px); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); border-top: 2px solid var(--k); max-height: calc(100vh - var(--strip) - 2px - 22px - 64px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
@@ -616,7 +636,7 @@ details[open] summary::before { content: "− "; }
 }
 @media (min-width: 1024px) and (max-height: 700px) {
   /* 낮은 노트북 창: 못 열었다는 안내가 한 줄 서도 시작하는 두 단추가 첫눈에 들어오게 사이를 줄이고, 긴 몽골어 제목을 한 줄에 세운다 */
-  .entry .hero { padding-bottom: 20px; }
+  .hero { padding-bottom: 20px; }
   .lang-mn .entry h1 { font-size: min(calc((100vw - 2 * var(--gut)) / 31.5), 39px); }
   .entry .body > .notice { margin-top: 10px; }
   .doors { margin-top: 14px; }
@@ -642,8 +662,8 @@ details[open] summary::before { content: "− "; }
   :root { --strip: 56px; --gut: 20px; }
   .top { height: 68px; }
   .top .logo { height: 22px; }
-  .entry .hero { padding-bottom: 28px; }
-  .entry .hero .top { height: 60px; }
+  .hero { padding-bottom: 28px; }
+  .hero .top { height: 60px; }
   .entry .eyebrow { margin-top: 8px; font-size: 19px; text-wrap: balance; }
   .lang-mn .entry .eyebrow, .lang-en .entry .eyebrow { font-size: clamp(15px, calc((100vw - 40px) / 21), 19px); } /* 360px부터 한 줄에 선다 */
   .entry h1 { margin-top: 8px; font-size: min(calc((100vw - 40px) / 9.2), 12vh); line-height: 1.14; } /* 뒤의 값은 휴대폰을 눕혔을 때다. 제목이 시작 단추를 창 밖으로 밀지 않는다 */
@@ -782,11 +802,11 @@ details[open] summary::before { content: "− "; }
 .pick[data-pre] { --n: 4; --i: 0; }
 
 @media (max-width: 389px) {
-  .entry .top {
+  .hero .top {
     gap: 6px;
   }
 
-  .entry .lang button {
+  .hero .lang button {
     height: 44px;
     padding: 0 4px;
     white-space: nowrap;
