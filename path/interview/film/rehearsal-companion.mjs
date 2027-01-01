@@ -237,6 +237,64 @@ export function reserveHref(lang) {
   return `/reserve/path/?from=path-care-interview&lang=${code === 'ko' ? 'ko' : 'en'}${hint}`;
 }
 
+const ACTION_HINTS = new Map([
+  ['직접 입력', { en: 'Type answer', mn: 'Бичиж хариулах', vi: 'Gõ câu trả lời', zh: '打字作答', uz: 'Yozib javob berish' }],
+  ['마이크로 답변', { en: 'Answer with mic', mn: 'Микрофоноор хариулах', vi: 'Trả lời bằng mic', zh: '麦克风作答', uz: 'Mikrofon orqali javob berish' }],
+  ['면접 시작', { en: 'Start interview', mn: 'Ярилцлага эхлүүлэх', vi: 'Bắt đầu phỏng vấn', zh: '开始面试', uz: 'Suhbatni boshlash' }],
+  ['답변 완료', { en: 'Confirm answer', mn: 'Хариултаа батлах', vi: 'Hoàn tất câu trả lời', zh: '完成回答', uz: 'Javobni yakunlash' }],
+  ['질문 다시 듣기', { en: 'Replay question', mn: 'Асуулт дахин сонсох', vi: 'Nghe lại câu hỏi', zh: '重听问题', uz: 'Savolni qayta eshitish' }],
+  ['일시 정지', { en: 'Pause', mn: 'Түр зогсоох', vi: 'Tạm dừng', zh: '暂停', uz: 'Toʻxtatib turish' }],
+  ['이어서 진행', { en: 'Resume', mn: 'Үргэлжлүүлэх', vi: 'Tiếp tục', zh: '继续', uz: 'Davom etish' }],
+  ['종료', { en: 'End interview', mn: 'Ярилцлага дуусгах', vi: 'Kết thúc phỏng vấn', zh: '结束面试', uz: 'Suhbatni tugatish' }],
+  ['방 둘러보기', { en: 'Look around the room', mn: 'Өрөөг тойруулж харах', vi: 'Nhìn quanh phòng', zh: '环顾房间', uz: 'Xonani koʻzdan kechirish' }],
+  ['처음부터 다시', { en: 'Restart interview', mn: 'Ярилцлага дахин эхлүүлэх', vi: 'Phỏng vấn lại từ đầu', zh: '从头开始面试', uz: 'Suhbatni boshidan boshlash' }],
+  ['다시 답변', { en: 'Answer again', mn: 'Дахин хариулах', vi: 'Trả lời lại', zh: '重新回答', uz: 'Qayta javob berish' }],
+  ['수정한 답변 제출', { en: 'Confirm edited answer', mn: 'Зассан хариултаа батлах', vi: 'Xác nhận câu trả lời đã sửa', zh: '确认修改后的回答', uz: 'Tahrirlangan javobni tasdiqlash' }],
+  ['이 부분이 맞아요', { en: 'This part is right', mn: 'Энэ хэсэг зөв', vi: 'Phần này đúng', zh: '这部分正确', uz: 'Bu qism toʻgʻri' }],
+  ['이 부분만 다시 말하기', { en: 'Re-record only this part', mn: 'Энэ хэсгийг л дахин хэлэх', vi: 'Chỉ ghi âm lại phần này', zh: '仅重录这部分', uz: 'Faqat shu qismni qayta aytish' }],
+  ['한국어 음성 준비', { en: 'Prepare Korean speech recognition', mn: 'Солонгос хэлний яриа танигч бэлтгэх', vi: 'Chuẩn bị nhận diện giọng nói tiếng Hàn', zh: '准备韩语语音识别', uz: 'Koreyscha nutqni aniqlash tizimini tayyorlash' }],
+  ['마이크 확인', { en: 'Test mic', mn: 'Микрофон шалгах', vi: 'Kiểm tra mic', zh: '测试麦克风', uz: 'Mikrofonni tekshirish' }],
+  ['마이크 확인 취소', { en: 'Cancel mic test', mn: 'Микрофон шалгахыг цуцлах', vi: 'Hủy kiểm tra mic', zh: '取消麦克风测试', uz: 'Mikrofon tekshiruvini bekor qilish' }],
+  ['마이크 다시 확인', { en: 'Test mic again', mn: 'Микрофон дахин шалгах', vi: 'Kiểm tra lại mic', zh: '重新测试麦克风', uz: 'Mikrofonni qayta tekshirish' }],
+  ['한국어 음성 준비 중…', { en: 'Preparing Korean speech recognition…', mn: 'Солонгос хэлний яриа танигч бэлтгэж байна…', vi: 'Đang chuẩn bị nhận diện giọng nói tiếng Hàn…', zh: '正在准备韩语语音识别…', uz: 'Koreyscha nutqni aniqlash tizimi tayyorlanmoqda…' }],
+  ['Quest 면접실 입장', { en: 'Enter Quest interview room', mn: 'Quest ярилцлагын өрөөнд орох', vi: 'Vào phòng phỏng vấn Quest', zh: '进入 Quest 面试室', uz: 'Quest suhbat xonasiga kirish' }],
+  ['Quest에서 VR 입장', { en: 'Enter VR on Quest', mn: 'Quest-ээр VR-т орох', vi: 'Vào VR trên Quest', zh: '在 Quest 上进入 VR', uz: 'Questda VRga kirish' }]
+]);
+
+// Read only the Korean label of each control. Never inspect an answer or a transcript.
+export function actionHint(label, lang) {
+  const key = String(label || '').trim().replace(/^[12]\.\s*/, '');
+  return ACTION_HINTS.get(key)?.[normalizeLang(lang)] || '';
+}
+
+const VOICE_DOWNLOAD = Object.freeze({
+  en: "This is a one-time download of the Korean speech recognition model (~103MB). While it's downloading, you can still start right away in \"Type answer\" mode.",
+  mn: "Солонгос хэлний яриа таних загварыг (ойролцоогоор 103MB) анх ашиглахад нэг л удаа татаж авна. Татаж байх үед ч «Бичиж хариулах» горимоор шууд эхлэх боломжтой.",
+  vi: "Mô hình nhận dạng giọng nói tiếng Hàn (khoảng 103MB) chỉ cần tải xuống một lần khi sử dụng lần đầu. Trong lúc tải xuống, bạn vẫn có thể bắt đầu ngay bằng chế độ \"Gõ câu trả lời\".",
+  zh: "首次使用仅需下载一次韩语语音识别模型（约103MB）。下载期间也可使用“打字作答”模式立即开始。",
+  uz: "Koreys tilidagi nutqni tanib olish modeli (taxminan 103MB) ilk foydalanishda faqat bir marta yuklab olinadi. Yuklab olish davomida ham \"Yozib javob berish\" rejimida darhol boshlashingiz mumkin."
+});
+
+function syncActionHint(control, lang) {
+  const korean = control.firstChild?.nodeType === 3 ? control.firstChild.nodeValue : '';
+  const hint = actionHint(korean, lang);
+  const previous = control.querySelector('.action-hint');
+  if (!hint) {
+    if (previous) previous.remove();
+    control.classList.remove('has-action-hint');
+    return;
+  }
+  if (!control.classList.contains('has-action-hint')) control.classList.add('has-action-hint');
+  if (control.lang !== 'ko') control.lang = 'ko';
+  const label = previous || document.createElement('small');
+  if (label.lang !== COPY[lang].htmlLang) label.lang = COPY[lang].htmlLang;
+  if (label.textContent !== hint) label.textContent = hint;
+  if (!previous) {
+    label.className = 'action-hint';
+    control.appendChild(label);
+  }
+}
+
 export function questionHintView(questionText, lang) {
   const code = normalizeLang(lang);
   if (code === 'ko') return null;
@@ -522,6 +580,149 @@ export async function downloadInterviewRecord(model, { doc = document, urlApi = 
   }
 }
 
+// A focused response can be below both the visible screen and the sticky controls.
+// Only move when it is obscured, never on the countdown or answer text updates.
+export function answerScrollDelta(rect, top, bottom, hintTop = rect.top) {
+  if (rect.top >= top && rect.bottom <= bottom) return 0;
+  const start = rect.bottom - hintTop <= bottom - top ? hintTop : rect.top;
+  const room = bottom - top - (rect.bottom - start);
+  return Math.round(start - top - Math.max(0, room / 2));
+}
+
+function followFocusedAnswer(answer) {
+  if (!answer) return;
+  const hint = document.getElementById('answer-hint');
+  const bar = document.querySelector('.bar');
+  const actions = document.querySelector('.console .actions');
+  const viewport = window.visualViewport;
+  let frame = 0, lastWidth = 0, lastHeight = 0;
+  const size = () => [viewport?.width || window.innerWidth, viewport?.height || window.innerHeight];
+  const pinned = el => el && ['sticky', 'fixed'].includes(getComputedStyle(el).position);
+  const pinnedTop = () => Math.max(viewport?.offsetTop || 0, pinned(bar) ? bar.getBoundingClientRect().bottom : 0) + 12;
+  function reveal() {
+    frame = 0;
+    if (document.activeElement !== answer || answer.disabled || !answer.getClientRects().length) return;
+    if (viewport && viewport.scale > 1.02) return;
+    const y = viewport?.offsetTop || 0;
+    const edge = y + (viewport?.height || window.innerHeight);
+    const top = pinnedTop();
+    const bottom = Math.min(edge, pinned(actions) ? actions.getBoundingClientRect().top : edge) - 12;
+    const button = ['submit', 'retry', 'confirm'].map(id => document.getElementById(id))
+      .find(el => el && !el.hidden && el.getClientRects?.().length);
+    // Try to keep both controls visible. Give up spare padding before giving
+    // up the action. An overlapping sticky row has no reliable position yet.
+    function pairDelta(field, tool) {
+      if (!tool || tool.top < field.bottom || tool.bottom <= edge - 12) return null;
+      const ceiling = top - 12;
+      const spare = edge - ceiling - (tool.bottom - field.top);
+      if (spare < 0) return null;
+      const pad = Math.min(12, Math.floor(spare / 2));
+      return answerScrollDelta({ top: field.top, bottom: tool.bottom }, ceiling + pad, edge - pad);
+    }
+    const rect = answer.getBoundingClientRect(), tool = button?.getBoundingClientRect();
+    const hintTop = bottom - top >= 340 && hint && !hint.hidden ? hint.getBoundingClientRect().top : undefined;
+    const delta = pairDelta(rect, tool) ?? (bottom > top ? answerScrollDelta(rect, top, bottom, hintTop) : 0);
+    if (!delta) return;
+    window.scrollBy(0, delta);
+    if (tool && tool.top < rect.bottom && tool.bottom > edge - 12) {
+      // Recheck once after scrolling releases the row from its sticky position.
+      const extra = pairDelta(answer.getBoundingClientRect(), button.getBoundingClientRect());
+      if (extra) window.scrollBy(0, extra);
+    }
+  }
+  function schedule() {
+    if (!frame && document.activeElement === answer) frame = requestAnimationFrame(reveal);
+  }
+  // Stopping restores a fixed start button on phones. Keep it off the mode options.
+  document.getElementById('stop')?.addEventListener('click', () => {
+    requestAnimationFrame(() => {
+      if (document.body.dataset.phase !== 'idle' || !actions) return;
+      if (viewport && viewport.scale > 1.02) return;
+      const panel = document.querySelector('.console');
+      const modes = panel?.querySelector('.segmented');
+      if (!modes) return;
+      const ceiling = pinnedTop();
+      const bounds = modes.getBoundingClientRect();
+      const tools = panel.querySelector('.tools')?.getBoundingClientRect();
+      if (getComputedStyle(actions).position !== 'fixed') {
+        if (document.body.dataset.mode !== 'voice' || window.innerWidth > 720) return;
+        const start = document.getElementById('start');
+        if (!start || start.hidden) return;
+        const edge = (viewport?.offsetTop || 0) + (viewport?.height || window.innerHeight) - 12;
+        const end = start.getBoundingClientRect().bottom;
+        if (end > edge || bounds.top < ceiling) {
+          window.scrollBy(0, Math.round(end - bounds.top <= edge - ceiling ? end - edge : bounds.top - ceiling));
+        }
+        return;
+      }
+      const floor = actions.getBoundingClientRect().top;
+      if (bounds.top < ceiling || bounds.bottom > floor || (tools && tools.bottom > floor)) {
+        window.scrollBy(0, Math.round(panel.getBoundingClientRect().top - ceiling));
+      }
+    });
+  });
+  answer.addEventListener('focus', () => {
+    [lastWidth, lastHeight] = size();
+    schedule();
+  });
+  function resized() {
+    if (document.activeElement !== answer || (viewport && viewport.scale > 1.02)) return;
+    const [w, h] = size();
+    // Browser bars often change the height a little when the reader scrolls
+    // back to the interviewer. Only follow a keyboard-sized drop or a rotation.
+    const rotate = Math.abs(w - lastWidth) > 32;
+    if (!rotate && lastHeight - h < 96) {
+      lastHeight = Math.max(lastHeight, h);
+      return;
+    }
+    lastWidth = w;
+    lastHeight = h;
+    schedule();
+  }
+  window.addEventListener('resize', resized);
+  viewport?.addEventListener('resize', resized);
+}
+
+// At the top of a small screen, keep a control whole above or below the
+// fixed Start button. Normal scrolling, zoom and the on-screen keyboard
+// must never snap the visitor back to the top.
+function clearStartBar() {
+  if (typeof ResizeObserver !== 'function') return;
+  const modes = document.querySelector('.console .mode-row');
+  const tools = document.querySelector('.console .tools');
+  const actions = document.querySelector('.console .actions');
+  if (!modes || !tools || !actions) return;
+  const gap = el => parseFloat(el.style.getPropertyValue('--start-clearance')) || 0;
+  const place = (el, value) => {
+    if (gap(el) !== value) el.style.setProperty('--start-clearance', value + 'px');
+  };
+  let alignedWidth;
+  function align() {
+    if (document.body.dataset.phase !== 'idle' || document.body.dataset.mode !== 'text' ||
+      getComputedStyle(actions).position !== 'fixed') return;
+    // Collapsing browser chrome must not move the control the reader just
+    // scrolled to. Recalculate on rotation or once they return to the top.
+    if (window.scrollY > 0 && alignedWidth === window.innerWidth) return;
+    alignedWidth = window.innerWidth;
+    const bar = actions.getBoundingClientRect();
+    function reserve(el, shift = 0) {
+      const box = el.getBoundingClientRect();
+      const top = box.top + window.scrollY - gap(el) + shift;
+      return top < bar.bottom && top + box.height > bar.top
+        ? Math.max(0, Math.ceil(bar.bottom + 6 - top)) : 0;
+    }
+    const beforeMode = reserve(modes);
+    const beforeTools = reserve(tools, beforeMode - gap(modes));
+    place(modes, beforeMode);
+    place(tools, beforeTools);
+  }
+  const observer = new ResizeObserver(align);
+  for (const el of document.querySelectorAll('.bar, .stage, .hero, .status-row, .console .mode-row, .console .tools, .console .actions')) observer.observe(el);
+  window.addEventListener('resize', align);
+  window.addEventListener('scroll', () => { if (window.scrollY <= 0) align(); }, { passive: true });
+  align();
+}
+
 function mount() {
   let lang = langFromSearch(location.search);
   const BOOTH_SESSION_KEY = 'synk-path-vr-booth';
@@ -552,6 +753,7 @@ function mount() {
   })();
   const me = boothKiosk?.enabled ? null : globalThis.SynkMe?.start('interview'), shared = me?.lang(); // 전시장에서는 여러 분이 같은 기기를 쓰시니 아무것도 읽거나 적지 않는다
   if (!new URLSearchParams(location.search).has('lang') && LANGS.includes(shared)) lang = shared;
+  let explicitKo = !boothKiosk && new URLSearchParams(location.search).get('lang')?.trim().toLowerCase() === 'ko';
   let lastQuestion = '';
 
   const elLobbyTop = document.getElementById('btn-back-lobby');
@@ -565,6 +767,8 @@ function mount() {
   const elHintKo = document.getElementById('answer-hint-ko');
   const elHintNative = document.getElementById('answer-hint-native');
   const elAnswerLabel = document.getElementById('answer-label');
+  followFocusedAnswer(document.getElementById('answer'));
+  clearStartBar();
   const elSaveBtn = document.getElementById('btn-save-record');
   const elShareBtn = document.getElementById('btn-share-record');
   const elReserve = document.getElementById('btn-reserve-path');
@@ -573,6 +777,12 @@ function mount() {
 
   const origTitleHtml = elTitle ? elTitle.innerHTML : '';
   const origIntroText = elIntro ? elIntro.textContent : '';
+  const voiceHint = document.querySelector('.voice-hint');
+  const originalVoiceHint = voiceHint?.textContent || '';
+  if (voiceHint) {
+    voiceHint.id = 'voice-download-hint';
+    document.getElementById('voice-prepare')?.setAttribute('aria-describedby', voiceHint.id);
+  }
 
   function currentQuestionText() {
     const cap = (elCaption?.textContent || '').trim();
@@ -580,6 +790,13 @@ function mount() {
     const lbl = (elAnswerLabel?.textContent || '').replace(/^질문\s*\u00b7\s*/, '').trim();
     if (QUESTION_HINTS[lbl]) { lastQuestion = lbl; return lbl; }
     return lastQuestion;
+  }
+
+  const actions = document.querySelectorAll(
+    '.console .segmented input + span, .console .actions button, .console .voice-steps button, #room-preview, #vr'
+  );
+  function syncActions() {
+    for (const control of actions) syncActionHint(control, lang);
   }
 
   function syncQuestionHints() {
@@ -615,6 +832,7 @@ function mount() {
   ];
 
   function lobbyHref(nextLang) {
+    if (nextLang === 'ko' && explicitKo) return '/path/vr/?lang=ko';
     let out = withLang('/path/vr/', nextLang);
     if (boothKiosk?.enabled && !/(?:^|[?&])booth=/.test(out)) {
       const extra = boothKiosk.idleSec !== 30 ? `booth=1&idle=${boothKiosk.idleSec}` : 'booth=1';
@@ -663,7 +881,8 @@ function mount() {
     if (push) {
       me?.pick('lang', lang);
       const url = new URL(location.href);
-      if (lang === 'ko') url.searchParams.delete('lang');
+      explicitKo = !boothKiosk && lang === 'ko';
+      if (lang === 'ko' && !explicitKo) url.searchParams.delete('lang');
       else url.searchParams.set('lang', lang);
       try { history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`); } catch {}
     }
@@ -682,6 +901,7 @@ function mount() {
       else elTitle.textContent = t.title;
     }
     if (elIntro) elIntro.textContent = lang === 'ko' ? origIntroText : t.intro;
+    if (voiceHint) voiceHint.textContent = VOICE_DOWNLOAD[lang] || originalVoiceHint;
     if (elSaveBtn) elSaveBtn.textContent = t.saveRecord;
     if (elShareBtn) elShareBtn.textContent = t.shareRecord;
     if (elReserve) {
@@ -693,6 +913,7 @@ function mount() {
       elResultLobby.setAttribute('href', lobbyHref(lang));
     }
     syncQuestionHints();
+    syncActions();
   }
 
   function readBranchSummary() {
@@ -757,6 +978,7 @@ function mount() {
   let stamped = false;
   const bodyObserver = new MutationObserver(() => {
     syncQuestionHints();
+    syncActions();
     if (document.body.dataset.phase === 'complete' && !stamped) {
       stamped = true;
       const summary = readBranchSummary();

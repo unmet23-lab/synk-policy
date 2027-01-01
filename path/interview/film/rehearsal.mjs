@@ -43,7 +43,12 @@ const activePhases = ['preparing', 'question', 'listening', 'confirming', 'revie
 
 function getState() {
   const state = session.snapshot();
-  return { ...state, mode, voiceReady: !!voice?.ready && microphoneReady, micLevel, micActive, automaticEnd: mode === 'voice', settling, transcript: state.phase === 'confirming' ? ui.answer.value : mode === 'voice' ? partial : ui.answer.value, reviewPages: transcriptReviewPages(ui.answer.value), reviewPage, reviewPrompt: voiceAssessment?.issue?.prompt || '', partialReview: !!voiceAssessment?.issue, clarificationPrompt: clarificationBase ? `이 부분만 다시 말해 주세요: “${clarificationBase.result.text.slice(clarificationBase.issue.start, clarificationBase.issue.end)}”` : '', canConfirm: state.phase === 'confirming' && !state.paused && !busy && !!ui.answer.value.trim(), remainingSeconds: Math.ceil(state.remainingMs / 1000), canSubmit: state.phase === 'listening' && !state.paused && !busy, canStart: ['idle', 'complete', 'error'].includes(state.phase) && !busy && !checkingMic && !preparingVoice && (mode === 'text' || !!voice?.ready && microphoneReady) };
+  return { ...state, mode, voiceReady: !!voice?.ready && microphoneReady, micLevel, micActive, automaticEnd: mode === 'voice', settling, transcript: state.phase === 'confirming' ? ui.answer.value : mode === 'voice' ? partial : ui.answer.value, reviewPages: transcriptReviewPages(ui.answer.value), reviewPage, reviewPrompt: voiceAssessment?.issue?.prompt || '', partialReview: !!voiceAssessment?.issue, clarificationPrompt: clarificationBase ? `이 부분만 다시 말해 주세요: “${clarificationBase.result.text.slice(clarificationBase.issue.start, clarificationBase.issue.end)}”` : '', canConfirm: state.phase === 'confirming' && !state.paused && !busy && !!ui.answer.value.trim(), remainingSeconds: Math.ceil(state.remainingMs / 1000), canSubmit: state.phase === 'listening' && !state.paused && !busy, canStart: ['idle', 'complete', 'error'].includes(state.phase) && !busy && !checkingMic && (mode === 'text' || (!preparingVoice && !!voice?.ready && microphoneReady)) };
+}
+// Keep text and translated child nodes attached between pointerdown and click.
+function actionName(button, name) {
+  const first = button.firstChild;
+  if ((first?.nodeType === 3 ? first.nodeValue : button.textContent) !== name) button.textContent = name;
 }
 function render() {
   if (disposed) return;
@@ -78,39 +83,53 @@ function render() {
   ui['answer-context'].textContent = answerQuote ? `첫 답변에서 고른 말: “${briefQuote}”` : '';
   ui.answer.disabled = state.paused || busy || mode === 'voice' && state.phase !== 'confirming';
   ui.answer.placeholder = state.phase === 'confirming' ? '이 부분이 다르게 들렸다면 고쳐 주세요.' : mode === 'voice' ? '말한 내용은 아래에 글로 나와요. 또렷하게 들리면 알아서 다음으로 넘어가요.' : '여기에 답을 써 주세요.';
-  ui.partial.textContent = partial;
-  ui.partial.hidden = state.phase === 'confirming';
+  const pendingText = mode === 'voice' && state.phase !== 'confirming' ? partial : '';
+  if (ui.partial.textContent !== pendingText) ui.partial.textContent = pendingText;
+  ui.partial.hidden = !pendingText;
   ui.confirm.hidden = state.phase !== 'confirming'; ui.confirm.disabled = !state.canConfirm;
-  ui.confirm.textContent = '이 부분이 맞아요';
+  actionName(ui.confirm, '이 부분이 맞아요');
   ui['recognition-note'].hidden = state.phase !== 'confirming';
   ui['recognition-note'].textContent = `${state.reviewPrompt || '이 부분을 제대로 들었는지 봐 주세요.'} 맞으면 「이 부분이 맞아요」를 누르고, 다르면 고쳐 쓰거나 다시 말해 주세요. 나머지 답은 그대로예요.`;
   $('answer-label').textContent = state.phase === 'confirming' ? '확인할 부분' : clarificationBase ? '이 부분만 다시 답변' : state.question ? `질문 · ${state.question}` : '내 답변';
   $('recognized-full').hidden = state.phase !== 'confirming';
   $('recognized-full-text').textContent = voiceReview?.text || '';
-  ui.start.hidden = active; ui.start.disabled = !state.canStart; ui.start.textContent = state.phase === 'idle' ? '면접 시작' : '처음부터 다시';
+  ui.start.hidden = active; ui.start.disabled = !state.canStart; actionName(ui.start, state.phase === 'idle' ? '면접 시작' : '처음부터 다시');
   ui.submit.hidden = state.phase !== 'listening'; ui.submit.disabled = !state.canSubmit;
-  ui.retry.hidden = !['repair', 'confirming'].includes(state.phase); ui.retry.disabled = busy || state.paused; ui.retry.textContent = state.phase === 'confirming' ? '이 부분만 다시 말하기' : mode === 'text' && ui.answer.value.trim() ? '수정한 답변 제출' : '다시 답변';
+  ui.retry.hidden = !['repair', 'confirming'].includes(state.phase);
+  ui.retry.disabled = busy || state.paused || (mode === 'voice' && state.phase === 'repair' && !voice?.ready);
+  actionName(ui.retry, state.phase === 'confirming' ? '이 부분만 다시 말하기' : mode === 'text' && ui.answer.value.trim() ? '수정한 답변 제출' : '다시 답변');
   ui.repeat.hidden = !['listening', 'repair'].includes(state.phase); ui.repeat.disabled = busy || state.paused;
-  ui.pause.hidden = !active; ui.pause.textContent = state.paused ? '이어서 진행' : '일시 정지'; ui.pause.disabled = state.phase === 'preparing' || roomLoading;
+  ui.pause.hidden = !active; actionName(ui.pause, state.paused ? '이어서 진행' : '일시 정지'); ui.pause.disabled = state.phase === 'preparing' || roomLoading;
   ui.stop.hidden = !active;
   ui['voice-prepare'].hidden = mode !== 'voice' || !!voice?.ready;
+  document.body.dataset.voiceSetup = !ui['voice-prepare'].hidden ? 'needed'
+    : mode === 'voice' && !active && !state.voiceReady ? 'microphone' : 'off';
   ui['voice-prepare'].disabled = preparingVoice || active && state.phase !== 'repair';
-  ui['voice-prepare'].textContent = preparingVoice ? '한국어 음성 준비 중…' : '1. 한국어 음성 준비';
+  actionName(ui['voice-prepare'], preparingVoice ? '한국어 음성 준비 중…' : '1. 한국어 음성 준비');
   ui['microphone-check'].hidden = mode !== 'voice' || !voice?.ready || active;
-  ui['microphone-check'].textContent = checkingMic ? '마이크 확인 취소' : microphoneReady ? '마이크 다시 확인' : '2. 마이크 확인';
+  actionName(ui['microphone-check'], checkingMic ? '마이크 확인 취소' : microphoneReady ? '마이크 다시 확인' : '2. 마이크 확인');
   ui['mic-meter'].hidden = !checkingMic && !micActive;
   ui['mic-meter'].value = micLevel;
   ui['mic-check-result'].hidden = mode !== 'voice' || active;
   ui['room-preview'].disabled = preparingVoice || checkingMic || busy || roomLoading || !!vr?.active;
-  for (const input of document.querySelectorAll('input[name="mode"]')) input.disabled = active && !['repair', 'listening'].includes(state.phase) || !!clarificationBase || busy || preparingVoice || checkingMic || !!vr?.active;
+  // The optional model download never needs to block a typed answer.
+  for (const input of document.querySelectorAll('input[name="mode"]')) input.disabled =
+    active && !['repair', 'listening'].includes(state.phase) ||
+    (!!clarificationBase && !(state.phase === 'repair' && input.value === 'text')) || busy ||
+    (preparingVoice && input.value !== 'text') || checkingMic || !!vr?.active;
   ui.vr.disabled = !vrSupported || !state.voiceReady || mode !== 'voice' || busy || !!vr?.active;
-  ui.vr.textContent = vrSupported ? 'Quest 면접실 입장' : 'Quest에서 VR 입장';
+  actionName(ui.vr, vrSupported ? 'Quest 면접실 입장' : 'Quest에서 VR 입장');
   const messages = {
     idle: mode === 'voice' ? state.voiceReady ? vrSupported ? '마이크 확인을 마쳤어요. 의자에 앉아 「Quest 면접실 입장」을 눌러 주세요.' : '마이크 확인을 마쳤어요. 준비되면 「면접 시작」을 눌러 주세요.' : checkingMic ? '한 문장을 말해 보세요. 그만두려면 「마이크 확인 취소」를 눌러 주세요.' : voice?.ready ? '「마이크 확인」을 누르고 한 문장을 말해 주세요.' : '「한국어 음성 준비」와 「마이크 확인」을 차례로 눌러 주세요.' : '「면접 시작」을 누르면 첫 질문이 나와요.', preparing: settling ? '자리에 앉아 정면을 봐 주세요. 곧 첫 질문이 나와요.' : '면접 영상을 불러오고 있어요.',
     question: '면접관의 질문을 들어 주세요.', followup: '첫 답을 들은 면접관이 이어서 묻고 있어요.',
     listening: busy ? (mode === 'voice' ? voice?.state === 'processing' ? '마이크를 껐어요. 마지막으로 한 말을 글로 바꾸고 있어요.' : '마이크를 켜고 있어요.' : '답변 칸을 여는 중이에요.') : state.clarificationPrompt || (mode === 'voice' ? '이제 말로 답해 주세요. 말을 마치면 알아서 넘어가고, 애매하게 들린 부분만 다시 물어요.' : '답을 다 쓰면 「답변 완료」를 눌러 주세요.'),
     confirming: '마이크를 껐어요. 아래 부분만 봐 주세요. 이때 걸리는 시간은 답변 시간에 들어가지 않아요.',
-    reviewing: '면접관이 답변을 검토하고 있어요.', repair: state.repair?.message,
+    reviewing: '면접관이 답변을 검토하고 있어요.',
+    repair: state.repair?.reason !== 'voice-unprepared' ? state.repair?.message
+      : mode === 'text' ? '답을 적거나 고쳐 주세요.'
+      : voice?.ready ? '한국어 음성을 준비했어요. 「다시 답변」을 누르고 말해 주세요.'
+      : preparingVoice ? '한국어 음성을 준비하고 있어요. 그동안 「직접 입력」으로 바꿔 답해도 돼요.'
+      : state.repair.message,
     complete: '면접을 마쳤어요. 다른 답으로 처음부터 다시 해 볼 수 있어요.', error: state.error,
   };
   ui.status.textContent = state.paused ? (mode === 'voice' && state.phase === 'listening' ? '잠시 멈추고 마이크도 껐어요. 「이어서 진행」을 누르면 다시 켜요.' : '잠시 멈췄어요. 준비되면 「이어서 진행」을 눌러 주세요.') : messages[state.phase] || '';
@@ -271,6 +290,12 @@ async function start() {
 }
 async function startMicrophone(token) {
   if (mode !== 'voice') return;
+  // Replaying or resuming a question is not a request to download the model.
+  // Let the learner start preparation explicitly or return to their typed draft.
+  if (preparingVoice || !voice?.ready) {
+    session.submit('', { repairReason: 'voice-unprepared' });
+    return;
+  }
   voiceFailed = false;
   try { await micStopping?.catch(() => {}); guard(token); speechTurn.start(); await getVoice().start(); guard(token); micActive = true; speechTurn.transcript(voicePrefix); }
   catch (error) {
@@ -280,7 +305,10 @@ async function startMicrophone(token) {
   }
 }
 async function beginListening(token, retainSilentTail = false) {
-  busy = true; partial = ''; voicePrefix = ''; voicePrefixResult = { text: '' }; voiceReview = null; voiceAssessment = null; clarificationBase = null; confirmedSpans = []; reviewPage = 0; ui.answer.value = ''; render();
+  // start and the transition to a new question clear the previous answer.
+  // Replaying this question keeps the current draft, including typed line breaks.
+  const retained = mode === 'text' ? ui.answer.value : voicePrefix;
+  busy = true; partial = retained; voicePrefix = retained; voicePrefixResult = { text: retained }; voiceReview = null; voiceAssessment = null; clarificationBase = null; confirmedSpans = []; reviewPage = 0; ui.answer.value = retained; render();
   // The question's speech ends before the 10-second clip. Open input at its
   // reviewed audio cue while the same actors continue listening in that tail.
   stopListeningSequence();
@@ -313,7 +341,10 @@ async function finishReview(token) {
   await safeExit(token); guard(token);
   const state = session.finishReview();
   if (state.phase === 'complete') film.pause();
-  else if (state.phase === 'followup') await film.play(state.clip);
+  else if (state.phase === 'followup') {
+    ui.answer.value = ''; partial = ''; voicePrefix = ''; voicePrefixResult = { text: '' };
+    await film.play(state.clip);
+  }
   guard(token); busy = false; render();
 }
 function assessResult(result) {
@@ -385,6 +416,7 @@ async function confirm() {
 async function retry() {
   if (busy || session.snapshot().paused || !['repair', 'confirming'].includes(session.snapshot().phase)) return;
   if (session.snapshot().phase === 'confirming' && voiceReview && voiceAssessment?.issue) clarificationBase = { result: voiceReview, issue: voiceAssessment.issue, confirmedSpans: [...confirmedSpans] };
+  if (mode === 'voice' && session.snapshot().phase === 'repair' && (preparingVoice || !voice?.ready)) return;
   const token = epoch; session.retry();
   if (mode === 'text' && ui.answer.value.trim()) { render(); return submit(); }
   busy = true; partial = ''; voicePrefix = ''; voicePrefixResult = { text: '' }; voiceReview = null; voiceAssessment = null; confirmedSpans = []; reviewPage = 0; ui.answer.value = ''; render();
@@ -422,11 +454,22 @@ async function stop() {
   await stopped?.catch(() => {});
 }
 async function changeMode(next) {
-  if (next === mode || busy || vr.active || clarificationBase || session.snapshot().phase === 'confirming') return;
+  const restoring = next === 'text' && clarificationBase && session.snapshot().phase === 'repair';
+  if (next === mode || busy || checkingMic || (preparingVoice && next !== 'text') || vr.active ||
+      (clarificationBase && !restoring) || session.snapshot().phase === 'confirming') return;
   const token = ++epoch; mode = next; micActive = false; busy = true; speechTurn.reset();
   const stopped = voice?.stop(); render();
   const result = await stopped?.catch(() => null); guard(token);
-  if (result?.text) ui.answer.value = [voicePrefix, result.text].filter(Boolean).join(' ');
+  if (next === 'text') {
+    // An interrupted mic may already be closed. Its final sentence can be more
+    // complete than the single phrase last shown in the correction field.
+    if (restoring) {
+      ui.answer.value = clarificationBase.result.text;
+      clarificationBase = null;
+    } else if (result?.text) ui.answer.value = [voicePrefix, result.text].filter(Boolean).join(' ');
+    else if (partial && partial !== ui.answer.value.trim()) ui.answer.value = partial;
+    partial = '';
+  }
   const state = session.snapshot();
   if (next === 'voice' && ['listening', 'repair'].includes(state.phase)) { voicePrefix = ui.answer.value.trim(); voicePrefixResult = { text: voicePrefix }; partial = voicePrefix; }
   if (next === 'voice' && state.phase === 'listening' && !state.paused) {
@@ -440,8 +483,31 @@ async function action(name) {
   try { return await operations[name]?.(); } catch (error) { report(error); }
 }
 const vr = createStrictVR({ mount: ui['vr-stage'], getFrameState: () => film?.getVideos() || [], getState, onAction: action, onExit: () => void pause(), onStatus(event) { ui['vr-status'].textContent = event.message; } });
-for (const name of ['start', 'submit', 'confirm', 'retry', 'repeat', 'stop']) ui[name].addEventListener('click', () => void action(name));
-ui.pause.addEventListener('click', () => void action(session.snapshot().paused ? 'resume' : 'pause'));
+// A label, action or footer link can replace the control under a finger.
+// Only catch a second pointer click inside the original control's footprint.
+// A label may also forward a detail=0 click to its radio. Leave that, keyboard,
+// assistive clicks, Escape and direct VR actions alone.
+let lastPanelTap;
+document.addEventListener('click', (event) => {
+  if (!(event.detail > 0)) return;
+  const control = event.target.closest?.('button, a[href], .segmented label');
+  if (!control) return;
+  const { clientX: x, clientY: y } = event, at = performance.now(), prior = lastPanelTap;
+  if (prior && control !== prior.control && at - prior.at < 430 &&
+      Math.hypot(x - prior.x, y - prior.y) < 32 &&
+      x >= prior.rect.left && x <= prior.rect.right && y >= prior.rect.top && y <= prior.rect.bottom) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+  lastPanelTap = control.closest('.console') ? { control, at, x, y, rect: control.getBoundingClientRect() } : null;
+}, true);
+for (const name of ['start', 'submit', 'confirm', 'retry', 'repeat', 'stop', 'pause']) {
+  ui[name].addEventListener('click', () => {
+    const next = name === 'pause' && session.snapshot().paused ? 'resume' : name;
+    void action(next);
+  });
+}
 ui['voice-prepare'].addEventListener('click', () => void prepareVoice());
 ui['microphone-check'].addEventListener('click', () => void checkMicrophone());
 // The first look-around builds the room. Mid-interview, pause first and hold
