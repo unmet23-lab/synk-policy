@@ -1,0 +1,1 @@
+const p=1500,x=900,c=(t,o)=>Math.max(t.t,(o.timeStamp-t.at)/1e3||0);function r(t,[o,s],e){const n=o-t.x,a=s-t.y;return t.off&&Math.hypot(n,a)<14*e||t.t<.6&&a>64*e&&a>1.6*Math.abs(n)}export{p as HUSH,x as MORE,r as closes,c as spent};

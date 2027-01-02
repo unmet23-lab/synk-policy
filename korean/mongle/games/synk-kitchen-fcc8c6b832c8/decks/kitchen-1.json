@@ -1,0 +1,71 @@
+{
+ "id": "kitchen-1",
+ "app": "hangul",
+ "grade": 1,
+ "title": "부엌의 쉬운 세 밤",
+ "items": [
+  {
+   "id": "w1.w93",
+   "kind": "word",
+   "ko": "떡",
+   "mean": {
+    "mn": "цагаан будааны боов",
+    "en": "rice cake"
+   }
+  },
+  {
+   "id": "w1.w84",
+   "kind": "word",
+   "ko": "라면",
+   "mean": {
+    "mn": "рамён",
+    "en": "ramyeon"
+   }
+  },
+  {
+   "id": "w8.w44",
+   "kind": "word",
+   "ko": "어묵",
+   "mean": {
+    "mn": "омүг, загасан зууш",
+    "en": "fish cake"
+   }
+  },
+  {
+   "id": "w8.w10",
+   "kind": "word",
+   "ko": "계란",
+   "mean": {
+    "mn": "өндөг",
+    "en": "eggs"
+   }
+  },
+  {
+   "id": "w3.w12",
+   "kind": "word",
+   "ko": "하나",
+   "mean": {
+    "mn": "нэг",
+    "en": "one"
+   }
+  },
+  {
+   "id": "w3.w19",
+   "kind": "word",
+   "ko": "두 개",
+   "mean": {
+    "mn": "хоёр ширхэг",
+    "en": "two (pieces)"
+   }
+  },
+  {
+   "id": "w3.w20",
+   "kind": "word",
+   "ko": "세 개",
+   "mean": {
+    "mn": "гурван ширхэг",
+    "en": "three (pieces)"
+   }
+  }
+ ]
+}

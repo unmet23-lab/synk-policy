@@ -22,9 +22,9 @@
 <link rel="preload" href="./art/jelly.webp?v=9534ca206d33" as="image">
 <link rel="preload" href="./art/grain.webp?v=a4d268bc4e4c" as="image">
 <link rel="preload" href="./art/ink.webp?v=608ed8d4e05b" as="image">
-<link rel="preload" href="./fonts/inter-level.woff2?v=ca8e73f61c8a" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/suit-level.woff2?v=fe8f6fe7b570" as="font" type="font/woff2" crossorigin fetchpriority="low">
-<link rel="stylesheet" href="./press.css?v=34217f2c3f1d">
+<link rel="preload" href="./fonts/inter-level.woff2?v=2d6d072ee893" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/suit-level.woff2?v=0e818e59fbc7" as="font" type="font/woff2" crossorigin fetchpriority="low">
+<link rel="stylesheet" href="./press.css?v=df67c716bba9">
 <script>0</script>
 </head>
 <body>
@@ -37,8 +37,22 @@
 </main>
 <dialog id="leaf"></dialog>
 <noscript>SYNK LEVEL needs JavaScript. / SYNK LEVEL은 자바스크립트가 켜져 있어야 해요. / SYNK LEVEL-ийг ашиглахын тулд JavaScript асаалттай байх шаардлагатай.</noscript>
+<script>
+/* 앱 코드(app.js)를 끝내 못 받았을 때. 빈 종이만 두지 않고, 이 쪽에 있는 것만으로 까닭과 다시 여는 단추를 보인다. 글은 content/copy.json의 load_fail과 retry다(copy.test.mjs가 맞춰 본다) */
+function stuck() {
+  var said = {
+    ko: ['내용을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.', '다시 불러오기'],
+    en: ["We couldn't load this. Check your internet connection and try again.", 'Try again'],
+    mn: ['Ачаалж чадсангүй. Интернэт холболтоо шалгаад дахин оролдоорой.', 'Дахин ачаалах']
+  }, lang = (/[?&]lang=(\w+)/.exec(location.search) || [])[1], box = document.createElement('div');
+  try { if (!said[lang]) lang = (window.SynkMe && window.SynkMe.start('level').lang()) || localStorage.getItem('synk.level.lang'); } catch (e) { /* 상자도 저장 칸도 못 읽으면 기기의 말로 */ }
+  if (!said[lang]) lang = String(navigator.language || '').slice(0, 2).toLowerCase(); if (!said[lang]) lang = 'en';
+  box.className = 'stuck'; box.lang = lang; box.setAttribute('role', 'alert'); box.innerHTML = '<p>' + said[lang][0] + '</p><button type="button">' + said[lang][1] + '</button>';
+  box.lastChild.onclick = function () { location.reload(); }; document.getElementById('app').appendChild(box);
+}
+</script>
 <script defer src="/assets/me/me.js"></script>
-<script type="module" src="./app.js?v=67b28bdfd250"></script>
+<script type="module" src="./app.js?v=9d0538563862" onerror="stuck()"></script>
 <script type="module" src="/assets/v10/visit-count.js?v=37cff7e301e4"></script>
 </body>
 </html>
