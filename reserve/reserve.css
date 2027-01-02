@@ -156,9 +156,9 @@ a.rs-submit{display:flex;align-items:center;justify-content:center;gap:.45em;tex
 /* SYNK HANGUL 365 칸의 자막 한 줄: 무엇을 바꿨고 무슨 뜻이 됐는지. 박자가 없으면 첫 줄이 서 있다.
    몽글의 아래끝은 그림 높이의 93.3%에 있다. 자막은 그 밑의 젖은 바닥에만 서도록 칸 높이를 따라 작아지고 낮아진다 */
 .cap{position:absolute;z-index:2;left:0;right:0;bottom:clamp(8px,1.5*var(--ch),16px);display:grid;justify-items:center;padding:0 62px;text-align:center;color:#fff;font:800 clamp(15px,min(2.7*var(--ch),3.3*var(--cw)),27px)/1.25 var(--sans);letter-spacing:-.03em;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 18px rgba(0,0,0,.8);pointer-events:none}
-.cap span{grid-area:1/1;opacity:0}
-.pn-m:not([data-beat]) .cap span:first-child,[data-beat="1"] .cap span:nth-child(1),[data-beat="2"] .cap span:nth-child(2),[data-beat="3"] .cap span:nth-child(3),[data-beat="4"] .cap span:nth-child(4){opacity:1}
-@media (prefers-reduced-motion:no-preference){.cap span{transition:opacity .35s linear}}
+.cap>span{grid-area:1/1;opacity:0} /* 줄만 고른다. 줄 안에는 한글을 감싼 칸이 또 있다(app.js의 keep) */
+.pn-m:not([data-beat]) .cap>span:first-child,[data-beat="1"] .cap>span:nth-child(1),[data-beat="2"] .cap>span:nth-child(2),[data-beat="3"] .cap>span:nth-child(3),[data-beat="4"] .cap>span:nth-child(4){opacity:1}
+@media (prefers-reduced-motion:no-preference){.cap>span{transition:opacity .35s linear}}
 /* 넓은 창: 글이 긴 말에서는 그림이 작아져 몽글 밑 바닥이 자막 한 줄보다 얇다. 그림을 10px 올리고 바닥 끝을 검정으로 녹인다(아래 휴대폰과 같은 법) */
 @media (min-width:900.02px){
   .key-m{bottom:10px;--sg:18px}

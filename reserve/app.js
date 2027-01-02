@@ -26,12 +26,14 @@
   // 몽골어 서수 「2-р」와 「TOPIK-ийн」처럼 숫자 · 라틴 낱말에 붙은 키릴 어미가 하이픈에서 갈리지 않게 묶는다. 띄어 쓰는 서수 「2 дахь」(둘째)와 「2 дугаар сар」(2월)도 한 줄에 둔다.
   // 「수집·이용」처럼 「·」로 이은 말도 한 덩어리로(/ub/ keepDots와 같은 규칙, 11-23 검수). 「ㄹ → ㄴ」처럼 무엇이 무엇으로 바뀌는지도 화살표에서 갈리지 않게.
   // 여는 괄호는 바로 뒤 낱말에 붙인다. 아이폰은 괄호 바로 뒤에서도 줄을 바꿔 「(」가 줄 끝에 홀로 남았다.
-  const keep = s => esc(s)
+  // 영어와 몽골어 글에 섞인 한글에는 한국어라고 적는다. 화면을 읽어 주는 도구와 번역이 「먹어 버렸어요」를 그 나라 말로 읽지 않게 한다.
+  const keep = (s, lang = 'ko') => esc(s)
     .replace(/\(TOPIK [^()]{1,8}\)/g, m => `<span class="nw">${m}</span>`)
     .replace(/[^\s·]+(?:·[^\s·]+)+/g, m => `<span class="nw">${m}</span>`)
     .replace(/[ㄱ-ㅣ가-힣] → [ㄱ-ㅣ가-힣]/g, m => `<span class="nw">${m}</span>`)
     .replace(/\([^\s()<]+/g, m => `<span class="nw">${m}</span>`)
-    .replace(/(?:\d+|[A-Za-z]+)-[а-яёөүА-ЯЁӨҮ]+|\d+ (?:дахь|дэх|дугаар|дүгээр)(?![а-яёөү])/g, m => `<span class="nw">${m}</span>`);
+    .replace(/(?:\d+|[A-Za-z]+)-[а-яёөүА-ЯЁӨҮ]+|\d+ (?:дахь|дэх|дугаар|дүгээр)(?![а-яёөү])/g, m => `<span class="nw">${m}</span>`)
+    .replace(lang === 'ko' ? /(?!)/ : /[ㄱ-ㅣ가-힣]+(?:,? [ㄱ-ㅣ가-힣]+)*/g, m => `<span lang="ko">${m}</span>`);
 
   /** 화면 언어: ?lang이 먼저, 없으면 기기 언어(몽골어 → 몽골어, 한국어 → 한국어), 아니면 영어. */
   function pickLang(search, navLangs) {
@@ -353,7 +355,7 @@
     $$('[data-t]').forEach(el => {
       const key = state.sending && el.id === 'f-submit' ? 'sending' : el.dataset.t;
       if (key === 'doneHelp') withContact(el, t[key]);
-      else if (typeof t[key] === 'string') el.innerHTML = keep(t[key]);
+      else if (typeof t[key] === 'string') el.innerHTML = keep(t[key], state.lang);
     });
     $$('[data-t-attr]').forEach(el => el.dataset.tAttr.split(',').forEach(pair => { const [attr, key] = pair.split(':'); if (t[key] != null) el.setAttribute(attr, t[key]); }));
     $$('[data-app-name]').forEach(el => { const a = C.APPS.find(x => x.id === el.dataset.appName); if (a) el.textContent = a[state.lang]; });
@@ -1247,7 +1249,7 @@
         for (const el of $$('.pn-in > :not(.pn-pick):not([hidden])', p)) b = Math.max(b, el.getBoundingClientRect().bottom - top);
         if (b > 0) p.style.setProperty('--tb', `${Math.ceil(b)}px`);
         const k = $('.key', p).getBoundingClientRect(), foot = k.top + k.height * (p.classList.contains('pn-w') ? .7 : .933);
-        p.classList.toggle('no-line', $$('.scene-q, .cap span', p).some(el => el.getClientRects().length && el.getBoundingClientRect().top < foot));
+        p.classList.toggle('no-line', $$('.scene-q, .cap > span', p).some(el => el.getClientRects().length && el.getBoundingClientRect().top < foot));
       }
     };
     const soon = () => { if (!raf) raf = requestAnimationFrame(measure); };
