@@ -5,14 +5,16 @@ import {clamp,ease} from './logic/base.web.mjs'
 import {pose} from './logic/ensemble.web.mjs'
 
 const limbs=[[11,12,24,23,11],[23,25,27],[24,26,28],[11,13,15],[12,14,16]]
-const joints=[11,12,23,24,25,26,27,28]
+const joints=[11,12,23,24,25,26,27,28],trunk=[11,12,23,24]
 const inside=p=>p?.visibility>=.42&&p.x>.006&&p.x<.994&&p.y>.005&&p.y<.995
 
-/** Which way to step so that the whole body fits. One thing at a time. */
+/** Which way to step so that the whole body fits. One thing at a time.
+ * The whale only needs the shoulders, hips and arms. */
 export const reasons=['none','near','far','side','apart']
 export function fit(a,ocean=false){
-  if(!joints.some(i=>inside(a?.[i])))return 'none'
-  const out=joints.map(i=>a[i]).filter(p=>p&&!inside(p))
+  const need=ocean?trunk:joints
+  if(!need.some(i=>inside(a?.[i])))return 'none'
+  const out=need.map(i=>a[i]).filter(p=>p&&!inside(p))
   if(ocean&&!out.length){
     const loss=[13,14].filter(i=>!inside(a[i])&&!inside(a[i+2]))
     if(loss.length===1&&loss.some(i=>[a[i],a[i+2]].some(j=>j&&(j.x<=.01||j.x>=.99))))return 'side'

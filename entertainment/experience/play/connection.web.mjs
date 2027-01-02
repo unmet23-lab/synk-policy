@@ -144,7 +144,7 @@ export class Connection {
     const {state,source}=this,local=source==='local',on=live.includes(state)
     const other=touch()?words.touch:words.keys
     const [title,info='']=state==='starting'?[words.moves[this.work],words.own]:
-      state==='lost'?[words[this.why||'near'],words.whole]:
+      state==='lost'?[words[this.why||'near'],this.work==='ocean'?words.arms:words.whole]:
       state==='idle'&&source==='remote'?words.phoneOff:
       state==='blocked'&&this.why==='interrupted'?[words.idle[0],local?words.idle[1]:words.phoneOff[1]]:
       state==='blocked'&&this.why==='missing'?web||!local?words.missingHere:words.missing:

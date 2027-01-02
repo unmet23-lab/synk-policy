@@ -36,6 +36,25 @@ function reachShape(p,order,ok,aspect,torso,spread){
   return spread
 }
 
+// The whale reads two arms. Knees and ankles may be below the picture or
+// behind a table, and the detector still guesses at them. Measure the guest
+// as if standing straight under the hips, wherever the legs really are.
+function upright(p,torso,aspect){
+  const q=p.slice()
+  for(const i of [23,24])for(const [j,k] of [[2,.84],[4,1.68]])q[i+j]={...p[i],y:p[i].y+k*torso}
+  // With a level elbow this close to the side, the forearm has left the
+  // picture. The detector squeezes the wrist back in against the edge. A
+  // hand folded back to the shoulder is really there and stays as it is.
+  const sign=Math.sign(p[11].x-p[12].x)||1
+  for(const i of [0,1]){
+    const s=p[11+i],e=p[13+i],w=p[15+i],dir=i?-sign:sign
+    const out=(e.x-s.x)*aspect*dir/torso,room=(dir>0?1-e.x:e.x)*aspect/torso
+    const on=(w.x-e.x)*aspect*dir/torso
+    if(out>.34&&room<.3&&Math.abs(e.y-s.y)<.25*torso&&Math.abs(w.y-e.y)<.3*torso&&on>-.15&&on<.3)q[15+i]={...w,visibility:0}
+  }
+  return q
+}
+
 // Normalized joint angles. Source images and skeletal landmarks stay on the camera device.
 export const neutral=state=>({state})
 export function packet(input){
@@ -61,13 +80,14 @@ export class Motion {
     if(this.since<0)return 0
     return this.ocean ? .5 : clamp((this.good-this.since)/1120)
   }
-  constructor({ocean=false}={}){this.ocean=ocean;this.reset()}
+  constructor({ocean=false}={}){this.ocean=ocean;this.cropped='';this.reset()}
   reset(){
     this.prev=-1;this.since=-1;this.base=null;this.good=0;this.armed=false;this.low=null
     this.figure=pose();this.count=0;this.absent=false;this.hiddenKnee=0;this.open=0;this.bow=0;this.lastDown=-2000
     this.lastReach=-Infinity
   }
-  lost(){
+  lost(cropped=''){
+    this.cropped=cropped
     // The whale never eases in from a missing arm, or uses the previous
     // stance to interpret the person on the other side of the frame.
     if(this.ocean&&this.base)this.reset()
@@ -75,6 +95,22 @@ export class Motion {
     this.lastReach=-Infinity
     this.armed=false;this.low=null;this.since=-1;this.count=0;this.absent=true;this.hiddenKnee=0
     return neutral('lost')
+  }
+  // Which way to move when an arm has left through the side of the picture.
+  // One arm is out and the other shoulder is too close to the edge for its
+  // elbow to fit. Both shoulders that close means the guest is too near, as
+  // do two elbows past the edges, wherever the wrists are pictured.
+  cutArm(p,aspect,torso){
+    if([13,14].every(i=>p[i].x<=.006||p[i].x>=.994))return 'near'
+    const sign=Math.sign(p[11].x-p[12].x)||1
+    const arms=[0,1].map(i=>{
+      const s=p[11+i],e=p[13+i],w=p[15+i],dir=i?-sign:sign
+      const out=(e.x-s.x)*aspect*dir/torso,far=(w.x-s.x)*aspect*dir/torso
+      const room=(dir>0?1-s.x:s.x)*aspect/torso
+      return {room,wide:e.visibility>.42&&out>.36&&(far>.5||e.x<.006||e.x>.994),down:out<.3&&e.y>s.y}
+    })
+    const i=arms.findIndex((a,k)=>a.down&&a.room<.62&&arms[1-k].wide)
+    return i<0?'':arms[1-i].room<.75?'near':'side'
   }
   read(p,t,aspect=1,front,crop=1,resuming=false){
     const ok=(i,min=.42)=>p?.[i]?.visibility>=min && p[i].x>.006 && p[i].x<.994 && p[i].y>.005 && p[i].y<.995
@@ -105,13 +141,23 @@ export class Motion {
       return matched&&Math.abs(dy)<length*.2&&Math.abs(feet)<length*.25&&
         Math.abs(p[25].x-p[26].x)*aspect<length*.65
     }
-    const visible=joints.every(i=>ok(i)||covered(i)||bent&&i>=27&&ok(i===27?28:27,.7)&&ok(i,.35))
+    const visible=this.ocean?[11,12,23,24].every(i=>ok(i)):joints.every(i=>ok(i)||covered(i)||bent&&i>=27&&ok(i===27?28:27,.7)&&ok(i,.35))
     this.hiddenKnee=visible&&!ok(25)?25:visible&&!ok(26)?26:0
     if(!visible)return this.lost()
     // A wrist and elbow beyond the same edge can still have very high
     // model confidence. An inferred arm is neither a reach nor a release.
     if(this.ocean&&(!ok(13)&&!ok(15)||!ok(14)&&!ok(16)))return this.lost()
-    const ankle=mid(27,'y'),torso=mid(23,'y')-mid(11,'y'),legs=ankle-mid(23,'y')
+    const torso=mid(23,'y')-mid(11,'y')
+    if(this.ocean&&torso>.07){
+      // An arm reaching past the side of the picture is reported as hanging
+      // down. Count nothing from the first such frame. The screens wait a
+      // moment of their own before they ask the guest to move.
+      const cut=this.cutArm(p,aspect,torso)
+      if(cut)return this.lost(cut)
+      this.cropped=''
+      p=upright(p,torso,aspect)
+    }
+    const ankle=mid(27,'y'),legs=ankle-mid(23,'y')
     const short=this.base
       ? torso<Math.max(.035,.37*this.base.torso)||legs<(this.figure[1]>.5 ? .02 : .045)
       : torso<.07*crop||legs<.085*crop||legs+torso<crop*(joints.every(i=>ok(i,.8)) ? .20 : .28)

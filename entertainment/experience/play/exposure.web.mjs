@@ -86,7 +86,9 @@ export function cameraReader(pair=false,ocean=false){
     if(ocean&&!pair&&poses[0]){
       const p=poses[0]
       const hips=p[23]?.y+p[24]?.y
-      if(p[11]?.y+p[12]?.y>hips||p[27]?.y+p[28]?.y<hips){
+      // Ankles below the picture are only guessed at, sometimes at the waist.
+      const feet=[27,28].every(i=>p[i]?.visibility>=.42)
+      if(p[11]?.y+p[12]?.y>hips||feet&&p[27].y+p[28].y<hips){
         resetRegion=true
         scale=gain=1;misses=nextCheck=0;dim=false
         return

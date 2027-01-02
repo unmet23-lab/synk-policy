@@ -140,7 +140,7 @@ export function device(send){
         const points=!partner?p:state.state==='lost'?guidePair(p,owner,aspect,pose.together):owner?
           p?.find(q=>Math.abs((q[11]?.x+q[12]?.x+q[23]?.x+q[24]?.x)*aspect/4-owner.x)<1e-6):null
         if(state.state==='lost'){
-          const why=fit(points,pose.ocean)
+          const why=pose.cropped||fit(points,pose.ocean)
           state.why=pose.overlap&&why==='far'?'apart':why
         }
         if(previewing)reflect(monitor,video,points,{state:state.state,hold:partner?owner?.motion.held||0:pose.held})

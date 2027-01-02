@@ -3,16 +3,21 @@
 const copy = {
   ask: '두 팔로 만나기',
   heading: '두 팔을 벌리면 고래가 다가와요',
-  privacy: '어깨부터 발목까지 보이게 서 주세요. 영상은 이 기기에서만 처리하고 저장하지 않아요. 마이크는 쓰지 않아요.',
+  privacy: '두 팔과 허리까지 보이게 서 주세요. 영상은 이 기기에서만 처리하고 저장하지 않아요. 마이크는 쓰지 않아요.',
   allow: '카메라 켜기',
   turnOff: '카메라 끄기',
   cancel: '닫기',
   back: '손끝으로 계속',
   touch: '손끝으로 하기',
   waiting: '카메라를 여는 중이에요',
-  side: '화면 가운데로 와 주세요. 두 팔이 보이면 바로 이어져요.',
-  waitingForYou: '고래가 기다리고 있어요. 어깨부터 발목까지 보이면 바로 이어져요.',
   again: '다시 연결하기',
+  // 화면 밖으로 나갔을 때 어느 쪽으로 움직일지 한 가지만 말한다
+  none: '화면 앞에 서 주세요',
+  near: '뒤로 두 걸음 물러서 주세요',
+  far: '앞으로 한 걸음 다가와 주세요',
+  side: '가운데로 와 주세요',
+  begins: '두 팔과 허리까지 보이면 시작해요.',
+  goesOn: '두 팔과 허리까지 보이면 이어져요.',
 };
 export function mountHands(place, tools, kit, trip, start) {
   const control = document.createElement('button');
@@ -29,19 +34,32 @@ export function mountHands(place, tools, kit, trip, start) {
   }
   dialog.className = 'sea-panel';
   dialog.setAttribute('aria-labelledby', 'sea-heading');
-  dialog.innerHTML = `<h2 id="sea-heading">${copy.heading}</h2>
+  dialog.innerHTML = `<h2 id="sea-heading" aria-live="polite">${copy.heading}</h2>
     <p role="status" aria-live="polite"></p><div class="sea-preview" hidden></div>
     <div><button type="button" class="sea-on"></button><button type="button" class="sea-touch"></button></div>
     <button type="button" class="sea-cancel" aria-label="${copy.cancel}">×</button>`;
-  const line = dialog.querySelector('p'), preview = dialog.querySelector('.sea-preview');
+  const title = dialog.querySelector('h2'), line = dialog.querySelector('p'), preview = dialog.querySelector('.sea-preview');
   const ok = dialog.querySelector('.sea-on'), manual = dialog.querySelector('.sea-touch');
   place.append(control, dialog);
   let sensor = null, seen = 0, confirming = false, closed = false;
-  const show = (message) => {
+  let why = '', said = '', since = 0;
+  // 손님은 몇 걸음 떨어져 있다. 움직일 방향은 제목 자리에 크게 쓴다.
+  // 카메라가 켜진 동안은 제목 자리의 높이가 같아 아래 단추가 움직이지 않는다.
+  const show = (message, way = '') => {
+    if (title.textContent !== (way || copy.heading)) title.textContent = way || copy.heading;
+    dialog.className = preview.hidden ? 'sea-panel' : 'sea-panel sea-way';
     if (line.textContent !== message) line.textContent = message;
     if (kit.showPanel) kit.showPanel(dialog);
     else if (!dialog.open && typeof dialog.showModal === 'function') dialog.showModal();
     manual.textContent = trip.live ? copy.back : copy.touch;
+  };
+  // 걷는 동안에는 까닭이 스치듯 바뀐다. 잠깐 머문 것만 말해 글이 깜빡이지 않게 한다.
+  const guide = (reason, now) => {
+    const next = ['near', 'far', 'side'].includes(reason) ? reason : 'none';
+    if (next !== why) { why = next; since = now; }
+    if (dialog.open && said && now - since < 260) return;
+    said = why;
+    show(trip.live ? copy.goesOn : copy.begins, copy[why]);
   };
   const stop = () => {
     const old = sensor;
@@ -50,6 +68,7 @@ export function mountHands(place, tools, kit, trip, start) {
     trip.arms = null;
     seen = 0;
     confirming = false;
+    why = said = '';
     text.textContent = copy.ask;
     preview.hidden = true;
     ok.hidden = false;
@@ -65,6 +84,7 @@ export function mountHands(place, tools, kit, trip, start) {
       confirming = false;
       if (dialog.open) {
         dialog.close();
+        why = said = '';
         if (!trip.live) start();
         text.textContent = copy.turnOff;
       }
@@ -90,8 +110,10 @@ export function mountHands(place, tools, kit, trip, start) {
       seen = now;
     }
     if (trip.live && !dialog.open && now - seen < 360) return;
-    if (data.state === 'lost' && data.why === 'side') show(copy.side);
-    else show(trip.live && data.state === 'lost' ? copy.waitingForYou : kit.feedback[data.state]);
+    // 돌아온 몸은 두 장이면 확인된다. 그 사이에 글을 바꾸지 않고, 머문 시간도 새로 잰다.
+    if (data.state === 'center' && dialog.open) { why = ''; return; }
+    if (data.state === 'lost') guide(data.why, now);
+    else show(kit.feedback[data.state]);
   }
   control.onclick = () => {
     if (sensor) { stop(); return; }
@@ -102,9 +124,9 @@ export function mountHands(place, tools, kit, trip, start) {
   ok.onclick = () => {
     if (closed || sensor || document.hidden) return;
     tools.claim();
-    show(copy.waiting);
     ok.hidden = true;
     preview.hidden = false;
+    show(copy.waiting);
     sensor = kit.device(receive);
     sensor.video.classList.add('sea-feed');
     sensor.start(preview, false, false, true);
