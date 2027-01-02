@@ -846,7 +846,7 @@ dialog:not([open]){display:none!important}
 /* ───── 뷰 C: 상세 북 ───── */
 #view-model.wrap{padding-top:clamp(20px,2.2vw,32px)}
 .mb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding-bottom:14px;border-bottom:1px solid var(--hair)}
-.mb-back{font:600 14px/1.3 var(--sans);color:var(--ink-2);transition:color .2s}
+.mb-back{display:inline-flex;align-items:center;min-height:44px;font:600 14px/1.3 var(--sans);color:var(--ink-2);transition:color .2s}
 .mb-back:hover{color:var(--ink)}
 .mb-acts{display:flex;flex-wrap:wrap;gap:10px}
 .mb-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;padding:20px 0 22px}
@@ -857,6 +857,7 @@ dialog:not([open]){display:none!important}
 .mb-code{font-size:12.5px;color:var(--ink-3)}
 .mb-tag{margin-top:8px;font-size:15px;line-height:1.55;color:var(--ink-2)}
 .mb-tabs{margin-bottom:0;flex:none}
+#view-model .seg-bar button,#view-pkg .seg-bar button,.vw-ctl .btn,.lb-top .btn,.cc-acts .btn,.inq-acts .btn{min-height:44px}
 .mb-split{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:clamp(28px,3.2vw,48px);align-items:start}
 
 .spec-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 0 16px;border-top:1.5px solid var(--hair-strong);border-bottom:1px solid var(--hair)}
@@ -896,7 +897,7 @@ dialog:not([open]){display:none!important}
 .vw-label{flex:1 1 180px;min-width:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
 .vw-label .lat{margin-right:8px;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--ink)}
 .vw-nav{display:flex;align-items:center;gap:6px}
-.vw-arrow{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--hair);font:400 16px/1 var(--sans);color:var(--ink);transition:border-color .2s}
+.vw-arrow{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--hair);font:400 16px/1 var(--sans);color:var(--ink);transition:border-color .2s}
 .vw-arrow:hover{border-color:var(--ink)}
 .vw-count{min-width:74px;text-align:center;font-size:12.5px;color:var(--ink-2)}
 .vw-strip{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:thin;padding:4px 4px 6px}
@@ -1125,7 +1126,7 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:0}
   .hair-opt span{font-size:12.5px}
   .cc-spec{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mb-acts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .mb-acts .btn{width:100%;padding:0 10px;font-size:13px;min-height:42px}
+  .mb-acts .btn{width:100%;padding:0 10px;font-size:13px;min-height:44px}
   .btn{white-space:normal;text-align:center}
   /* 크게 보기 머리줄: 제목을 두 줄까지 접어 닫기 단추가 화면 안에 남게 한다 */
   .lb-top{gap:8px}
@@ -1168,6 +1169,33 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:0}
   html[lang=en] .hd-lang{min-width:26px;padding:0 2px}
   html[lang=en] .hd-cta{font-size:12px}
   html[lang=en] .cap-btn{padding:0 7px}
+}
+/* 추천, 팀 선택과 문의를 누를 때 글자 위아래도 같은 단추에 속하게 한다. */
+.hd-logo,.hd-nav a{display:inline-flex;align-items:center}
+.hd-sl,.hd-cta,.intro-find,.cap-btn,.chip,.rail-i,.m-filter button{min-height:44px}
+.hd-logo,.hd-nav a,.hd-find,.hd-lang,.team,.cut-pick button,.brief-field .txt-btn{min-width:44px;min-height:44px}
+.hd-find,.hd-nav a{justify-content:center}
+.brief-field .txt-btn{flex:none;white-space:nowrap}
+.intro-row{align-items:center;padding-bottom:6px}
+.switch{margin:8px 0 12px}
+@media (hover:none),(max-width:900px){
+  .pf-tag{opacity:1;min-height:44px}
+}
+@media (max-width:640px){
+  .m-filter{margin-bottom:10px}
+  .intro-row{gap:0 12px;padding-bottom:0}
+  .switch{margin:0}
+}
+@media (max-width:480px){
+  .hd-util{flex:none}
+  .hd-logo{flex:0 1 auto}
+  .hd-logo img{max-width:100%;object-fit:contain}
+}
+@media (max-width:374px){
+  .hd,.hd-util{gap:2px}
+  .hd{padding-left:8px}
+  .hd-sl{padding:0}
+  html[lang=en] .hd-lang{min-width:44px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}
