@@ -1,8 +1,9 @@
 // Identical fragments work on a static host and during an in-page replay.
+// The whale is a room in Calm and the boss has a page of his own, so their addresses carry none.
 const player='/entertainment/experience/play/'
 export const routes=Object.freeze({
   ocean:'/calm/?room=whale',stage:player+'#stage',climb:player+'#climb',
-  harbor:player+'#harbor',river:player+'#river'
+  harbor:'/entertainment/experience/boss/',river:player+'#river'
 })
 export const web=globalThis.document?.documentElement.dataset.edition==='web'
 // The language home pages link to the bare player. Calm and QR links use #works.

@@ -2,7 +2,7 @@ export const works=[
   {id:'ocean',at:'35%',name:'고래의 심장',todo:'바다에 들어가 고래를 기다려요.'},
   {id:'stage',at:'47%',name:'열 명의 나',todo:'날 눌러 봐. 바로 음악 튼다!'},
   {id:'climb',at:'57%',name:'친구야, 팔 좀 들어봐!',todo:'',pull:'끌어 올리기'},
-  {id:'harbor',at:'48%',name:'내가 최종 보스였다',todo:'잠든 산을 건드려 보세요.'},
+  {id:'harbor',at:'48%',name:'내가 최종 보스였다',todo:'잠든 산을 건드려 보세요.',away:'항구를 부수던 나와 눈이 마주쳐요.'},
   {id:'river',at:'24%',name:'인간 물수제비',todo:'돌을 톡 누르면 한강 위로 튀어 나가요.'}
 ]
 export const lessons={
@@ -152,16 +152,11 @@ export const ui={
   tryAgain:'공격은 아까와 똑같은 순서로 와요.',
   retry:'다시 피하기',
   newAttack:'새로 부수기',
-  dare:'친구에게 보내기',
-  dareText:'내가 부순 항구에서 살아남을 수 있어?',
-  dareCopied:'주소를 복사했어요. 친구에게 붙여 넣어 보내세요.',
-  dareFailed:'이 브라우저에서는 주소를 복사할 수 없어요.',
   dared:'친구가 공격을 보냈어요. 건드리면 시작돼요.',
   dareLost:'친구가 보낸 주소가 잘렸어요. 직접 부숴 보세요.',
   revealSent:'지금부터 친구가 한 공격에서 살아남으세요.',
   survivedSent:'친구의 공격을 끝까지 버텼어요.',
   lostSent:'친구의 공격에 졌어요',
-  revenge:'나도 부숴서 보내기',
   dodgeSide:'옆으로 피하기',
   jumpWave:'파도 넘기',
   unsupported:'이 브라우저에서는 체험 화면을 열 수 없어요. 크롬이나 사파리 같은 최신 브라우저로 다시 열어 주세요.',

@@ -23,7 +23,7 @@ const glass = mirror(), face = visor(), turn = new THREE.Quaternion(), eye = new
 const way = still ? Promise.resolve(null) : modeFor(navigator.xr), coming = load(renderer), fog = new THREE.Color()
 // 맨 아래 한 줄. 항구가 떠오를 때와 끝난 방에서는 헤드셋 이야기를 하고, 부수는 동안에는 한 번 눌러 볼 때까지만 말을 건다
 const line = document.querySelector('p'); let said = '', soon = 0, dead = false
-function say(what) { if (what === said) return; clearTimeout(soon); if (what) soon = setTimeout(() => { line.textContent = WORDS[what]; line.classList.add('on') }, said ? 550 : 0); said = what; line.classList.remove('on') }
+function say(what) { if (what === said) return; clearTimeout(soon); if (what) soon = setTimeout(() => { line.textContent = WORDS[what] || line.dataset[what]; line.classList.add('on') }, said ? 550 : 0); said = what; line.classList.remove('on') }
 // 보이지 않는 동안에는 소리도 쉰다. 헤드셋 안에서는 쪽이 가려져도 장면이 보이고, 다른 앱으로 넘어가면 장면까지 숨는다
 const quiet = () => sound.rest(gl.isPresenting ? gl.getSession()?.visibilityState === 'hidden' : document.hidden)
 // 그림을 받는 동안의 첫 집기도 받는다. 손을 뗄 때(click)라야 브라우저가 손님의 허락으로 친다

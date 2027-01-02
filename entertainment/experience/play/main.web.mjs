@@ -21,6 +21,39 @@ import {River} from './logic/river.web.mjs'
 // A cached copy of routes.mjs can precede the web collection.
 const {web,routes,collectionHashes=['','#works']}=entry
 const outside=web&&entry.galleryFor?.(document.referrer,location.origin)
+// An address without a fragment leads out of this player.
+const away=id=>web&&routes[id]?.includes('#')===false
+// The next page may take a while on a phone. The line under the title steps aside at the touch,
+// and a word about the wait takes its place after a second. One touch is enough. Another one
+// asks again after four seconds, because Safari does not tell when the visitor stopped the first.
+let bound='',since=0,sending=false
+async function leave(id){
+  if(bound&&performance.now()-since<4000)return
+  bound=id;since=performance.now()
+  el('app').classList.add('leaving')
+  write(el('waiting'),ui.opening);el('waiting').hidden=false
+  // The whale swims on into Calm as it is. The boss's page begins in the dark,
+  // and nothing behind the dark can be touched.
+  if(id!=='ocean'){
+    el('app').classList.add('dark');el('app').inert=true
+    await new Promise(go=>setTimeout(go,reduced.matches?0:450))
+    if(bound!==id)return
+  }
+  sending=true;location.assign(routes[id]);sending=false
+}
+document.addEventListener('pointerup',()=>{if(bound)leave(bound)})
+function stay(){bound='';el('app').inert=false;el('app').classList.remove('leaving','dark')}
+// Stopped on the way, or Back to a page the browser kept: everything is where it was.
+function returned(){
+  stay();el('waiting').hidden=!id||!!world||away(id)
+  el('gallery').className='';el('gallery').querySelector('.chosen')?.classList.remove('chosen')
+}
+window.navigation?.addEventListener('navigateerror',()=>{
+  if(sending||!el('app').classList.contains('leaving'))return
+  returned()
+  // Behind an old bookmark there is no scene yet, so the list opens.
+  if(!id&&el('gallery').hidden){history.replaceState(history.state,'','#works');openRoute()}
+})
 const catalog=[
   [Dive,async()=>new (await import('./view/ocean.web.mjs')).Ocean()],
   [Ensemble,async()=>new (await import('./view/stage.web.mjs')).Stage()],
@@ -48,10 +81,12 @@ let phase='home',world,game,id,index,revision=0,tick,renderer,running=true,
   camWasOn=false,drawOnce=false,performanceRatio=1,slow=0,fast=0
 let duet=null,usedMotion=false,repeatBody=false,boarding=null
 let rendererError=false,veilTimer=0,early=false,foe=null
-// A legacy whale bookmark also works on phones that cannot create a WebGL context.
-function routeToCalm(){
-  if(!web||works[fromHash()].id!=='ocean')return false
-  location.replace(routes.ocean)
+// Old bookmarks of the whale and the boss also work on phones that cannot create a WebGL context.
+function reroute(){
+  const work=works[fromHash()].id
+  if(!away(work))return false
+  el('app').classList.add('leaving')
+  location.replace(routes[work])
   return true
 }
 // The collection and Calm do not need a 3D stage behind the artwork.
@@ -178,20 +213,20 @@ async function choose(next,{store=true}={}){
   clear();changePhase('home')
   index=(next+catalog.length)%catalog.length
   const item=works[index];id=item.id
-  const calm=web&&id==='ocean'
-  el('camera').hidden=calm
-  // Keep the last game as Back's destination while previewing the external Calm room.
-  if(store&&!calm)history.replaceState(history.state,'','#'+id)
+  const calm=web&&id==='ocean',gone=away(id)
+  el('camera').hidden=gone;stay()
+  // Keep the last game as Back's destination while previewing one that opens elsewhere.
+  if(store&&!gone)history.replaceState(history.state,'','#'+id)
   document.title=item.name+' | SYNK EXPERIENCE'
   Array.from(el('rail').children).forEach(b=>b.setAttribute('aria-current',String(b.dataset.at===String(index))))
-  const prior=world
+  const prior=world,still=el('app').classList.contains('boss-poster')
   world=null;game=null;grab.reset();pull.left=pull.right=0
   el('hint').hidden=true;el('play').disabled=early=false;write(el('waiting'),ui.opening)
   el('hero').style.opacity=0
   const show=await cover(id)
   if(token!==revision){prior?.destroy();return}
-  if(prior||!el('app').dataset.work)show()
-  if(prior)await new Promise(go=>setTimeout(go,290))
+  if(prior||still||!el('app').dataset.work)show()
+  if(prior||still)await new Promise(go=>setTimeout(go,290))
   prior?.destroy()
   if(token!==revision)return
   el('app').dataset.work=id
@@ -203,13 +238,16 @@ async function choose(next,{store=true}={}){
   // Climb positions the whole title over Mongle. Stage positions just
   // Bito's speech. Neither offset belongs to the next scene.
   speak(el('hero'),null);speak(el('todo'),null)
-  write(el('title'),item.name);write(el('todo'),foe?ui.dared:item.todo);el('todo').className=id==='stage'?'bubble':''
+  write(el('title'),item.name);write(el('todo'),foe?ui.dared:gone&&item.away||item.todo);el('todo').className=id==='stage'?'bubble':''
   // The photo is already a link to Calm. The moving preview can arrive later.
   el('app').classList.toggle('sea-poster',calm)
+  el('app').classList.toggle('boss-poster',gone&&!calm)
   canvas.setAttribute('aria-label',item.name+ui.canvasSuffix)
   sceneTime=0;drawOnce=true
-  el('waiting').hidden=calm
-  if(calm)el('hero').style.opacity=''
+  el('waiting').hidden=gone&&!bound
+  if(gone)el('hero').style.opacity=''
+  // The boss has no scene here. His picture stands until his own page opens.
+  if(gone&&!calm)return uncover()
   let view
   try{
     const [Logic,make]=catalog[index]
@@ -219,7 +257,7 @@ async function choose(next,{store=true}={}){
     game=new Logic();world=view
     render(0)
     el('app').classList.remove('sea-poster')
-    el('waiting').hidden=true
+    el('waiting').hidden=!bound
     el('hero').style.opacity='';el('hint').hidden=false
     uncover()
     if(early)setTimeout(()=>{
@@ -250,7 +288,7 @@ function coverPhoto(i,url='assets/'+works[i].id+'-s.webp'){
 }
 for(const [i,item] of works.entries()){
   const b=button('',()=>{
-    if(web&&item.id==='ocean')return location.assign(routes.ocean)
+    if(away(item.id))return leave(item.id)
     if(i===index&&game)start()
     else choose(i)
   },'cover')
@@ -285,6 +323,7 @@ function listWorks(){
 function openWorks(){
   const box=el('gallery')
   const token=++revision
+  stay()
   el('home').hidden=true
   canvas.inert=true
   el('brand').disabled=!outside
@@ -300,11 +339,14 @@ function openWorks(){
   let going=false
   async function enter(i,strip){
     if(going)return
-    going=true;gesture()
+    const out=away(works[i].id)
+    going=true
+    // A page of its own brings its own sound.
+    if(!out)gesture()
     box.classList.add('going');strip.classList.add('chosen')
     await new Promise(go=>setTimeout(go,reduced.matches?0:640))
     if(token!==revision||box.hidden||!strip.isConnected)return
-    if(works[i].id==='ocean'&&web)return location.assign(routes.ocean)
+    if(out){going=false;return leave(works[i].id)}
     history.pushState({synkFromMenu:true},'','#'+works[i].id)
     openRoute()
   }
@@ -329,8 +371,8 @@ el('pause').onclick=pause
 el('play').onclick=()=>start()
 // No menu before the game. The first touch on the thing itself is the first move.
 function start(){
-  if(phase!=='home'||panel.open)return
-  if(web&&id==='ocean')return location.assign(routes.ocean)
+  if(phase!=='home'||panel.open||bound)return
+  if(away(id))return leave(id)
   gesture()
   // A touch that came before the scene still counts: it starts the moment it can.
   if(!world){early=start;write(el('waiting'),ui.soon);return}
@@ -344,7 +386,7 @@ function enter(){
 }
 // The mirror starts the game by itself. Nobody walks back to the PC to confirm.
 function startCamera(){
-  if(phase!=='home'||panel.open)return
+  if(phase!=='home'||panel.open||bound)return
   gesture()
   if(!world){early=startCamera;write(el('waiting'),ui.soon);return}
   early=false;talk.load(id)
@@ -440,16 +482,17 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{resetMovie();camera.stop();sound.silence()})
 window.addEventListener('pageshow',e=>{
   if(!e.persisted||!web)return
+  returned()
   if(collectionHashes.includes(location.hash))return openRoute()
-  if(id==='ocean'&&works[fromHash()].id!=='ocean')choose(fromHash(),{store:false})
+  if(away(id)&&!away(works[fromHash()].id))choose(fromHash(),{store:false})
 })
 window.addEventListener('hashchange',()=>{
   if(camera.source)camera.stop()
-  if(!routeToCalm())openRoute()
+  if(!reroute())openRoute()
 })
 window.addEventListener('keydown',e=>{
   // Escape may already have resumed play in the dialog before it bubbles here.
-  if(e.defaultPrevented||panel.open||!el('gallery').hidden||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+  if(e.defaultPrevented||bound||panel.open||!el('gallery').hidden||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
   if(phase==='home'){
     if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();choose(index+(e.code==='ArrowLeft'?-1:1))}
     if((['Space','Enter'].includes(e.code)||id==='climb'&&e.code==='KeyA')&&!e.target.closest('button,a')){e.preventDefault();start()}
@@ -597,15 +640,6 @@ async function saveMovie(name){
   a.href=filmURL;a.download=file.name
   document.body.append(a);a.click();a.remove()
 }
-// The attack itself is in the link, letter by letter. Nothing is stored anywhere.
-async function dare(){
-  const url=(web?location.origin+location.pathname:'https://synk.im'+routes.harbor.split('#')[0])+'#harbor~'+game.share()+'~go'
-  if(touch()&&navigator.share){
-    try{await navigator.share({title:works[index].name,text:ui.dareText,url});return}catch(e){if(e.name==='AbortError')return}
-  }
-  try{await navigator.clipboard.writeText(url);notice(ui.dareCopied)}
-  catch{notice(ui.dareFailed)}
-}
 function repeat(replay=false,back=result){
   if(!repeatBody||camera.tracking)return begin(replay)
   const prior=camWasOn
@@ -613,7 +647,7 @@ function repeat(replay=false,back=result){
 }
 const next=()=>{
   const i=(index+1)%works.length
-  if(web&&works[i].id==='ocean')return location.assign(routes.ocean)
+  if(away(works[i].id))return leave(works[i].id)
   history.replaceState(history.state,'','#'+works[i].id)
   choose(i)
 }
@@ -669,9 +703,8 @@ function result(status=''){
     const old=g.takes>1?g.best:0
     show={score:won?comma(g.score):g.sent?ui.lostSent:ui.lostBoat,unit:won?ui.points:'',words:!won,
       remark:won?(old>g.score?ui.bestScore(old):g.sent?ui.survivedSent:ui.survived):ui.tryAgain,extra:faces(g.met,world.crew.sheet),
-      choices:[[ui.retry,()=>repeat(true)],[g.sent?ui.revenge:ui.newAttack,()=>repeat()]]}
+      choices:[[ui.retry,()=>repeat(true)],[ui.newAttack,()=>repeat()]]}
     if(g.sent&&won)show.choices.reverse()
-    if(!g.sent)show.choices.push([ui.dare,dare])
   }
   show.choices.push([ui.nextWork,next])
   changePhase('result');sound.silence();sound.cue('stage',won?'win':'lost')
@@ -823,4 +856,4 @@ function openRoute(){
   const opening=choose(fromHash(),{store:false}),token=revision
   opening.finally(()=>{if(token===revision)closeWorks()})
 }
-if(!routeToCalm())openRoute()
+if(!reroute())openRoute()

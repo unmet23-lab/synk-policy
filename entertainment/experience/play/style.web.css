@@ -25,7 +25,13 @@ button,a,nav{pointer-events:auto}
 body[data-phase=result] #app[data-work=river] .shade{background:linear-gradient(180deg,rgba(4,8,14,.3),transparent 16%,transparent 50%,rgba(4,8,14,.7))}
 #app.sea-poster{background:#041d2c url("/calm/assets/home/whale.webp") center/cover no-repeat}
 @media(min-aspect-ratio:4/5){#app.sea-poster{background-image:url("/calm/assets/home/whale-pc.webp")}}
-.sea-poster #scene{opacity:0}
+#app.boss-poster{background:var(--ink) url("assets/harbor-tall.webp") center/cover no-repeat}
+@media(orientation:landscape){#app.boss-poster{background-image:url("assets/harbor.webp")}}
+:is(.sea-poster,.boss-poster) #scene{opacity:0}
+/* His own page begins in this dark. The picture goes there first, so nothing is cut. */
+#app::after{content:"";position:fixed;inset:0;z-index:5;background:#0a0a0a;opacity:0;pointer-events:none;transition:opacity .45s}
+#app.dark::after{opacity:1;pointer-events:auto}
+#app.dark #waiting{color:#fff}
 
 header{position:absolute;top:var(--top);left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:space-between;z-index:4;pointer-events:none}
 #brand,.tools,.tool{display:flex;align-items:center}
@@ -201,7 +207,8 @@ h2{margin:10px 0 0;font-weight:800;font-size:clamp(30px,3.2vw,46px);letter-spaci
  [data-look=mirror] #choices>*{flex:1 1 0;padding:0 10px}
 }
 
-#waiting{position:absolute;left:50%;bottom:calc(var(--foot) + 62px);transform:translateX(-50%);font-size:15px;opacity:0;animation:late .5s 1.1s forwards}
+#waiting{position:absolute;z-index:6;left:50%;bottom:calc(var(--foot) + 62px);transform:translateX(-50%);font-size:15px;opacity:0;animation:late .5s 1.1s forwards}
+.leaving #todo{opacity:0;transition:opacity .25s}
 @keyframes late{to{opacity:.85}}
 #notice{position:absolute;left:50%;top:calc(var(--top) + 58px);transform:translateX(-50%);z-index:6;background:rgba(10,14,20,.88);color:#fff;font-size:15px;padding:10px 16px;border-radius:10px;width:max-content;max-width:90vw;text-align:center}
 #notice:empty{display:none}
@@ -377,4 +384,4 @@ body[data-phase=switch] :is(#pads,#prompt,#meters){opacity:0}
  #app[data-work=harbor] #after{margin-top:8px;gap:6px}
  #app[data-work=harbor] #after>*{min-height:44px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#waiting{animation:late 1ms 1.1s forwards!important}}
