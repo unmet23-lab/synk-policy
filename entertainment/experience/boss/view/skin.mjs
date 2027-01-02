@@ -8,15 +8,18 @@ export async function unpack(url) {
   for (const [name, kind, len] of head) { got[name] = new kinds[kind](raw, at, len); at += Math.ceil(len*kinds[kind].BYTES_PER_ELEMENT/4)*4 }
   return got
 }
-// data.kind가 있으면 옷 입은 몸(0 후드티 1 바지 2 살갗 3 유리 4 헤드셋 5 천 끈 6 신발 7 끈 8 끈 쇠), 없으면 맨손이다. art: 결(n)과 그늘(look) 그림
+const plain = (...c) => { const t = new THREE.DataTexture(new Uint8Array([...c, 255]), 1, 1); t.needsUpdate = true; return t } // 눈 둘레 그림을 끝내 못 받았을 때 쓰는 한 점. 유리 속에 주름 없는 살빛과 눈만 남는다
+// data.kind가 있으면 옷 입은 몸(0 후드티 1 바지 2 살갗 3 유리 4 헤드셋 5 천 끈 6 신발 7 끈 8 끈 쇠), 없으면 맨손이다. art: 결(n)과 그늘(look) 그림, 얼굴만의 그림(faceN, face), 유리 너머 눈 둘레의 그림(eyeN, eye)
 export function skin(data, count, {art = {}, left = false, ghost = false, near = false, eyes = null} = {}) {
+  // 얼굴과 목의 점은 제 그림의 자리로 바꿔 끼운다(bake/face.py가 담은 점 번호, 가로, 세로). 그림과 자리 가운데 하나라도 없으면 몸 그림을 쓴다. 그래야 공개 직후 옛 파일과 새 파일이 섞여도 얼굴이 찢어지지 않는다
+  const head = art.face && art.faceN && data.face; if (head) { const uv = data.uv.slice(); for (let i = 0; i < head.length; i += 3) { uv[head[i]*2] = head[i+1]; uv[head[i]*2+1] = head[i+2] } data = {...data, uv} }
   const geo = new THREE.BufferGeometry(), put = (name, size, norm) => data[name] && geo.setAttribute(name, new THREE.BufferAttribute(data[name], size, norm))
   put('position', 3); geo.setAttribute('normal', new THREE.BufferAttribute(data.normal, data.normal.length/data.position.length*3, data.normal instanceof Int8Array)); put('uv', 2, data.uv instanceof Uint16Array); put('joints', 4); put('weight', 4, data.weight instanceof Uint8Array); put('kind', 4); put('ridge', 2)
   geo.setIndex(new THREE.BufferAttribute(data.index, 1))
   const bones = Array.from({length: count}, () => new THREE.Matrix4())
   // uGloom: 어둠에 잠긴 만큼, uFill: 방의 은은한 빛, uShow: 왼쪽과 오른쪽 소매가 보이는 만큼, uCut: 소매가 덮는 맨손의 팔목을 감춘다(0이면 소매 없이 손목까지 보인다), uEyes: 유리 너머가 켜진 만큼, uGaze: 그 눈이 보는 곳(항구 자리)
-  const own = {uGloom: {value: 0}, uEyes: {value: 0}, uFill: {value: new THREE.Color(0, 0, 0)}, uShow: {value: new THREE.Vector2(1, 1)}, uCut: {value: .34}, uSize: {value: 1}, uGaze: {value: new THREE.Vector3()}, tN: {value: art.n || null}, tLook: {value: art.look || null}, tWeave: {value: weave()}, ...(eyes ? {uBoat: {value: new THREE.Matrix4().makeTranslation(0, 1e6, 0)}, ...eyes} : {})}
-  const mat = new THREE.ShaderMaterial({uniforms: {...shared, ...own, uBone: {value: bones}}, side: data.kind ? THREE.DoubleSide : THREE.FrontSide, defines: {TOWN: 1, ...(data.kind ? {DRESSED: 1} : {}), ...(left ? {LEFT: 1} : {}), ...(near ? {NEAR: 1} : {}), ...(eyes ? {EYES: 1} : {})},
+  const own = {uGloom: {value: 0}, uEyes: {value: 0}, uFill: {value: new THREE.Color(0, 0, 0)}, uShow: {value: new THREE.Vector2(1, 1)}, uCut: {value: .34}, uSize: {value: 1}, uGaze: {value: new THREE.Vector3()}, tN: {value: art.n || null}, tLook: {value: art.look || null}, tWeave: {value: weave()}, ...(head ? {tFace: {value: art.face}, tFaceN: {value: art.faceN}} : {}), ...(eyes ? {uBoat: {value: new THREE.Matrix4().makeTranslation(0, 1e6, 0)}, tEye: {value: art.eye || plain(110, 128, 60)}, tEyeN: {value: art.eyeN || plain(128, 128, 166)}, ...eyes} : {})}
+  const mat = new THREE.ShaderMaterial({uniforms: {...shared, ...own, uBone: {value: bones}}, side: data.kind ? THREE.DoubleSide : THREE.FrontSide, defines: {TOWN: 1, ...(data.kind ? {DRESSED: 1} : {}), ...(left ? {LEFT: 1} : {}), ...(near ? {NEAR: 1} : {}), ...(eyes ? {EYES: 1} : {}), ...(head ? {FACE: 1} : {})},
     blending: ghost ? THREE.CustomBlending : THREE.NormalBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor,
     vertexShader: `${eyed}uniform mat4 uBone[${count}];attribute vec4 joints,weight;varying vec3 vP,vN,vRest,vA,vB,vC;varying vec2 vUv;
 #ifdef EYES
@@ -53,42 +56,56 @@ vec3 grain(vec3 q,vec3 o,float k,bool knit){vec3 w=pow(abs(o),vec3(4.));w/=w.x+w
  vec2 x=(knit?a.xy:a.zw)*2.-1.,y=(knit?b.xy:b.zw)*2.-1.,z=(knit?c.xy:c.zw)*2.-1.;return vec3(0,x.y,x.x)*w.x+vec3(y.x,0,y.y)*w.y+vec3(z.xy,0)*w.z;}
 // 젖은 유리와 물기에 비치는 둘레: 어두운 천장, 창, 발밑 항구의 불빛 띠
 vec3 around(vec3 r,float soft){vec3 c=uSky*(.45+.9*max(0.,r.y));c+=vec3(1.,.60,.30)*uTown*uPower*exp(-sq((r.y+.16)/(.10+soft*.2)))*(.25+1.1*sq(noise(r.xz*6.+r.y*4.)))*1.3;return c;}
+#ifdef FACE
+uniform sampler2D tFace,tFaceN;
+// 기름기 도는 살에 맺히는 빛. 좁고 또렷한 것과 넓고 흐린 것을 겹친다. a: 거친 만큼의 제곱
+float lobe(float nh,float lh,float a){float b=a*a,d=nh*nh*(b-1.)+1.;return b/(4.*d*d*max(.12,lh*lh)*(sqrt(a)+.5));}
+float oily(vec3 n,vec3 v,vec3 l,float a){vec3 h=normalize(v+l);float nh=max(0.,dot(n,h)),lh=max(0.,dot(l,h));return max(0.,dot(n,l))*(lobe(nh,lh,a)*.65+lobe(nh,lh,min(1.,a*2.6))*.35);}
+vec3 gloss(vec3 p,vec3 n,vec3 v,float a,float rim){vec3 c=vec3(0.),d;
+ if(uLamp>.001){float k=lampOn(p,d);c+=vec3(1.,.97,.9)*k*oily(n,v,-d,a);}
+ if(uMoon>0.)c+=PANE*uMoon*rim*oily(n,v,normalize(uMoonAt-p),a);
+ if(uFlash>0.)c+=BOLT*uFlash*oily(n,v,normalize(vec3(.2,.8,.55)),a);
+ if(uTown>0.)for(int i=0;i<2;i++){d=vec3(i==0?-64.:64.,5.,-22.)-p;float l=length(d);c+=vec3(1.,.63,.34)*uTown*uPower*1.5*oily(n,v,d/l,a*1.25)/(1.+l*l*.00042);}
+ return c;}
+#endif
 #ifdef DRESSED
 #ifdef EYES
 uniform sampler2D tNear,tFar;uniform mat4 uNearAt,uFarAt;uniform vec4 uMe;uniform vec3 uWay,uFarEye;
 vec3 bright(vec3 c){c=-log(1.-min(raw(c),vec3(.985)))/uExpose;return c+max(c-.7,0.)*2.2;}
-// 유리에 비친 나와 항구. 되비친 눈길이 내가 선 자리에 닿는 곳을 읽으므로 두 눈에 깊이가 맞고, 내가 움직이면 유리 속의 나도 움직인다
-vec4 seen(vec3 p,vec3 r,out float mine){vec4 o=vec4(0.);mine=0.;float k=dot(r,uWay);if(uMe.w<=0.)return o;
- vec4 f=uFarAt*vec4(uFarEye+r*600.,1.);vec2 u=f.xy/max(f.w,.001),e=min(u,1.-u);if(f.w>0.){o=vec4(bright(texture2D(tFar,u).rgb)*1.7,1.)*smoothstep(0.,.16,min(e.x,e.y));}
+// 유리에 비친 나와 항구. 되비친 눈길이 내가 선 자리에 닿는 곳을 읽으므로 두 눈에 깊이가 맞고, 내가 움직이면 유리 속의 나도 움직인다. town: 먼 도시를 얼마나 비출지. 내 배와 손에는 곱하지 않는다
+vec4 seen(vec3 p,vec3 r,float town,out float mine){vec4 o=vec4(0.);mine=0.;float k=dot(r,uWay);if(uMe.w<=0.)return o;
+ vec4 f=uFarAt*vec4(uFarEye+r*600.,1.);vec2 u=f.xy/max(f.w,.001),e=min(u,1.-u);if(f.w>0.){o=vec4(bright(texture2D(tFar,u).rgb)*1.7*town,1.)*smoothstep(0.,.16,min(e.x,e.y));}
  if(k>.05){vec4 m=uNearAt*vec4(p+r*dot(uMe.xyz-p,uWay)/k,1.);u=m.xy/max(m.w,.001);e=min(u,1.-u);vec4 c=texture2D(tNear,u)*smoothstep(0.,.05,min(e.x,e.y));mine=c.a;if(c.a>.002||c.r>.002)o=vec4(o.rgb*(1.-c.a)+bright(c.rgb/max(c.a,.004)*step(.004,c.a)+c.rgb*step(c.a,.004)),max(o.a,c.a));}
  return o*uMe.w;}
-// 유리 너머의 얼굴. 눈두덩과 콧등, 쌍꺼풀 골의 높낮이를 적어 두고 그 기울기에 빛을 비춘다. x는 눈머리에서 바깥으로, y는 위로(m)
+// 유리 너머의 얼굴. 머리의 꼴에서 빚어 구운 결과 깊이(tEyeN), 그늘과 밝기와 붉은 기(tEye)를 바깥 얼굴과 같은 살빛으로 칠하고 어두운 유리를 한 겹 씌운다(bake/eyes.py). x는 눈머리에서 바깥으로, y는 위로(m)
+uniform sampler2D tEye,tEyeN;
 float lidTop(float x){float t=x/.0148;return .0047-.0043*t*t+.0007*t;}
 float lidLow(float x){float t=x/.0148;return -.0037+.0040*t*t+.0004*t;}
-float relief(vec2 p){float x=abs(p.x)-.0315,h=.0105*exp(-p.x*p.x/7.6e-5)*clamp(.62-p.y*13.,.25,1.3)+.0052*exp(-sq((p.y-.0215)/.0085))*exp(-x*x/1.1e-3),r=(x*x+p.y*p.y*1.2)/1.9e-4;
- h+=.0062*exp(-r*r*.55);h-=.00095*exp(-sq((p.y-lidTop(x)-.0036)/.00085))*smoothstep(.019,.012,abs(x));h-=.0007*exp(-sq((p.y-lidLow(x)+.0052)/.0016))*smoothstep(.018,.008,abs(x));return h;}
-vec3 inside(vec3 q,vec3 d,vec3 lampDir,vec3 lampIn){
- float t0=(-.0925-q.z)/d.z;vec2 p=(q+d*t0).xy-vec2(0.,1.6345);p+=d.xy/d.z*(.010-relief(p));float x=abs(p.x)-.0315,side=p.x<0.?-1.:1.,e1=.00035;
- float h0=relief(p);vec3 n=normalize(vec3(relief(p-vec2(e1,0.))-relief(p+vec2(e1,0.)),relief(p-vec2(0.,e1))-relief(p+vec2(0.,e1)),-2.*e1));
- float blink=1.-smoothstep(.9965,.9995,sin(uTime*.83)*.5+.5),top=mix(lidLow(x)+.0004,lidTop(x),blink),low=lidLow(x),in1=step(abs(x),.0150);
- vec3 glow=vec3(.50,.60,.78)*uEyes*.135*(.35+.65*max(0.,-n.z*.9+n.y*-.25)),spot=lampIn*(.10+1.25*max(0.,dot(n,lampDir)));
- // 살갗: 눈가는 붉고 눈머리와 눈썹 밑은 그늘진다
- float pore=noise(p*2600.)*.5+noise(p*900.)*.5;vec3 b=vec3(.43,.275,.20)*(.86+.22*pore);b=mix(b,b*vec3(1.05,.70,.64),exp(-sq((p.y-(top+low)*.5)/.0085))*exp(-x*x/3.2e-4)*.65);
- float shade=(1.-.55*exp(-(sq(x+.0165)+sq(p.y-.004))/5.5e-5))*(1.-.45*exp(-sq((p.y-top-.0032)/.0013))*in1);
- float u=(x+.016)/.041,mid=.0186+.0052*sin(clamp(u,0.,1.)*2.35)-.0012*u,hw=mix(.0027,.0010,smoothstep(.5,1.,u)),hair=noise(vec2(p.x*side*1500.+p.y*900.,(p.y-p.x*side*.35)*5200.)),br=smoothstep(hw,hw*.25,abs(p.y-mid)+(hair-.5)*.0011)*smoothstep(-.05,.10,u)*smoothstep(1.04,.86,u);
- b*=1.-br*(.55+.40*hair);vec3 c=b*shade*(glow+spot);
+vec3 inside(vec3 q,vec3 d,vec3 lampDir,vec3 lampIn,vec3 qx,vec3 qy){const vec2 at=vec2(.096,-1.708),by=vec2(1./.192,-1./.128);
+ float t=(-.093-q.z)/d.z;vec3 h=q+d*t;for(int i=0;i<3;i++){t+=(-mix(.055,.115,textureLod(tEyeN,(h.xy+at)*by,1.).b)-h.z)/d.z;h=q+d*t;} // 눈길이 살에 닿는 자리. 두 눈이 저마다 찾으므로 유리 뒤로 물러나 보인다
+ vec2 p=h.xy-vec2(0.,1.6345);float x=abs(p.x)-.0315,side=p.x<0.?-1.:1.,in1=step(abs(x),.0150);
+ float blink=1.-smoothstep(.9965,.9995,sin(uTime*.83)*.5+.5),lid=lidTop(x),top=mix(lidLow(x)+.0004,lid,blink),low=lidLow(x);
+ vec2 w=p;float fold=lid+.0040;if(p.y<fold&&p.y>top&&abs(x)<.0158)w.y=mix(p.y,fold-(fold-p.y)*.0040/max(fold-top,.0005),smoothstep(.0158,.0125,abs(x))); // 깜박일 때는 쌍꺼풀 골 아래의 살이 눈꺼풀을 따라 늘어난다
+ w=(w+vec2(0.,1.6345)+at)*by;vec2 dx=qx.xy*by,dy=qy.xy*by;vec3 K=textureGrad(tEye,w,dx,dy).rgb,o=vec3(textureGrad(tEyeN,w,dx,dy).xy*2.-1.,0.);o.z=-sqrt(max(.02,1.-dot(o.xy,o.xy)));
+ // 앞에서 드는 빛: 방의 푸른 빛, 양쪽 부두의 불빛, 내 등불. 유리가 켜지는 만큼 드러난다
+ vec3 n=normalize(mat3(vA,vB,vC)*o),light=uSky*1.9*(1.5+.9*n.y),beam=lampIn*(1.+10.*uEyes);for(int i=0;i<2;i++){vec3 k=vec3(i==0?-64.:64.,5.,-22.)-vP;float l=length(k);light+=vec3(1.,.63,.34)*uTown*uPower*max(vec3(0.),(dot(n,k/l)+vec3(.37,.21,.17))/vec3(1.37,1.21,1.17))/(1.+l*l*.00042);}
+ float brim=smoothstep(1.655,1.695,h.y),ao=K.r*mix(.62,.34,brim);light*=vec3(.45,.43,.45)*uEyes;
+ vec3 b=vec3(.47,.292,.205)*mix(vec3(1.),vec3(1.05,.64,.57),clamp(K.b*1.25,0.,.8))*K.g*2.,c=b*mix(vec3(ao),vec3(1.),vec3(.22,.06,.03)*(1.-.55*brim))*(light*(1.-.35*brim)+beam/(1.+.5*beam.r)*(.25+1.2*max(0.,dot(o,lampDir))));
+ vec3 glow=vec3(.50,.60,.78)*uEyes*.135*(.35+.65*max(0.,-o.z*.9+o.y*-.25));c+=b*ao*vec3(.50,.60,.78)*uEyes*.010*exp(-x*x/3.0e-4-sq(p.y)/1.6e-4); // 켜진 유리의 옅은 빛은 눈 둘레에만 닿는다
  // 눈알: 흰자는 희지 않고, 눈꺼풀 밑은 어둡고, 물기 어린 반짝임 하나가 산다
  float open=smoothstep(-.00025,.00025,top-p.y)*smoothstep(-.00025,.00025,p.y-low)*in1;
- if(open>.001){vec3 e=vec3(side*.0315,1.6345,-.0815),g0=q+vec3(dot(uGaze-vP,vA),dot(uGaze-vP,vB),dot(uGaze-vP,vC))/dot(vA,vA),o=q-e;float bb=dot(o,d),z=bb*bb-dot(o,o)+1.44e-4;
+ if(open>.001){c=mix(c,vec3(.30,.115,.090)*(glow*.55+light*.3)*(.55+.45*smoothstep(.0035,0.,top-p.y)),open); // 눈알이 닿지 않는 눈머리의 젖은 살
+  vec3 e=vec3(side*.0315,1.6345,-.0815),g0=q+vec3(dot(uGaze-vP,vA),dot(uGaze-vP,vB),dot(uGaze-vP,vC))/dot(vA,vA),o=q-e;float bb=dot(o,d),z=bb*bb-dot(o,o)+1.44e-4;
   if(z>0.){vec3 m=normalize(o+d*(-bb-sqrt(z))),g=normalize(normalize(g0-e)+vec3(sin(floor(uTime*.7)*2.7)*.025,sin(floor(uTime*.9)*1.9)*.018,0.));float a=acos(clamp(dot(m,g),-1.,1.)),turn=atan(dot(m,vec3(0.,1.,0.))-g.y,dot(m,vec3(1.,0.,0.))-g.x);
    vec3 ball=vec3(.50,.465,.435)*(1.-.45*smoothstep(.006,.0145,abs(x)));ball=mix(ball,ball*vec3(1.15,.66,.60),smoothstep(-.008,-.0145,x)*.8);
    float ray=noise(vec2(turn*9.,a*14.))*.6+noise(vec2(turn*26.,a*5.))*.4;vec3 iris=mix(vec3(.030,.017,.010),vec3(.135,.070,.034),smoothstep(.46,.22,a)*(.35+.9*ray));iris*=1.-.8*smoothstep(.40,.49,a);
    ball=mix(ball,iris,smoothstep(.505,.465,a));ball=mix(ball,vec3(.003),smoothstep(.215,.185,a));
    float under=1.-.72*smoothstep(.0030,-.0002,top-p.y),n2=max(0.,-m.z*.8+.2);vec3 w=ball*under*(glow*1.1+lampIn*(.12+1.05*max(0.,dot(m,lampDir)))*n2);
-   vec3 r=reflect(d,m);w+=lampIn*9.*smoothstep(.9925,.9985,dot(r,lampDir))*under+vec3(.62,.74,.92)*uEyes*.55*smoothstep(.955,.985,dot(r,normalize(vec3(side*.18,.22,-1.))))*under;c=mix(c,w,open);}}
- float lash=smoothstep(.00075,.00010,abs(p.y-top+.0001))+smoothstep(.0021,.0002,p.y-top)*step(top,p.y)*smoothstep(.35,.8,noise(vec2(p.x*side*2600.-(p.y-top)*900.,3.)))*.55;c*=1.-.93*min(1.,lash)*in1*smoothstep(.0152,.0135,abs(x));
- c*=1.-.35*smoothstep(.0007,.0001,abs(p.y-low))*in1;
- return c*smoothstep(.078,.050,abs(p.x))*smoothstep(-.036,-.018,p.y)*smoothstep(.040,.026,p.y);}
+   vec3 r=reflect(d,m);w+=lampIn*9.*smoothstep(.9925,.9985,dot(r,lampDir))*under+vec3(.62,.74,.92)*uEyes*.55*smoothstep(.9775,.9935,dot(r,normalize(vec3(-.24,.34,-1.))))*under;c=mix(c,w,open*smoothstep(0.,1.6e-5,z));}}
+ float lash=smoothstep(.00085,.00010,abs(p.y-top+.0001))+smoothstep(.0021,.0002,p.y-top)*step(top,p.y)*smoothstep(.35,.8,noise(vec2(p.x*side*2600.-(p.y-top)*900.,3.)))*.55;c*=(1.-.93*min(1.,lash)*in1*smoothstep(.0152,.0135,abs(x)))*(1.-.45*smoothstep(.0007,.0001,abs(p.y-low))*in1);
+ // 유리의 꼴을 따라 가장자리로 스러진다. 코가 지나는 아래 가운데는 그대로 이어진다
+ vec2 g=vec2(atan(q.x,.02-q.z)*.1655,q.y-1.645),k=abs(g)-vec2(.0555,.0122);float edge=length(max(k,0.))+min(max(k.x,k.y),0.)-.0330,fade=mix(smoothstep(-.0015,-.0220,edge),1.,exp(-sq(g.x/.0200))*smoothstep(0.,-.02,g.y));
+ return c*fade*smoothstep(1.,.58,length(vec2(h.x/.0785,(h.y-1.642)/.0640)))*smoothstep(.0004,-.0024,.0165-length(vec2(g.x/1.25,g.y+.05)));}
 #endif
 #endif
 void main(){
@@ -109,13 +126,20 @@ if(show<=.985||plug)discard; // 속을 막는 천은 늘 옅은 겹이 그린다
 #endif
 // 소매는 어깨에서 잘라 낸 가장자리로 갈수록 매끈하게 옅어지고, 눈앞에 바짝 붙으면 한 짝이 통째로 옅어진다. 안감은 손 쪽에서 들여다볼 때만 보이고, 어깨의 열린 끝으로 비치는 뒷면은 겉감처럼 칠해 소매가 이어져 보인다
 #endif
- float px=length(fwidth(vRest));vec3 v=normalize(vEye-vP),o=texture2D(tN,vUv).xyz*2.-1.,L=texture2D(tLook,vUv).rgb,c;
+ vec3 qx=dFdx(vRest),qy=dFdy(vRest);float px=length(abs(qx)+abs(qy));vec3 v=normalize(vEye-vP),o=texture2D(tN,vUv).xyz*2.-1.,L=texture2D(tLook,vUv).rgb,c;
+#ifdef FACE
+ bool head=vKind>1.5&&vKind<2.5&&vRest.y>1.40;vec2 du=dFdx(vUv),dv=dFdy(vUv);if(head){o=textureGrad(tFaceN,vUv,du,dv).xyz*2.-1.;L=textureGrad(tFace,vUv,du,dv).rgb;} // 얼굴과 목은 제 그림을 쓴다(bake/face.py)
+ float even=length(o); // 멀어져 뭉개진 결만큼 번들거림도 흐려진다
+#endif
  mat3 R=mat3(vA,vB,vC);float ao=L.x,tone=L.y*2.;
 #ifdef DRESSED
  int kind=int(vKind+.5);bool cloth=kind<2||kind==5||kind==7;
  if(cloth){float f=smoothstep(.0011,.00035,px);if(f>.01)o+=grain(vRest,o,83.,true)*f*.5;}
- else if(kind==2){float f=smoothstep(.0008,.0002,px);if(f>.01)o+=grain(vRest,o,120.,false)*f*(vRest.y<1.36?.42:.13);}
+ else if(kind==2){float f=smoothstep(.0008,.0002,px);if(f>.01)o+=grain(vRest,o,120.,false)*f*(vRest.y<1.36?.42:.20*(1.-smoothstep(.60,.90,L.z))*smoothstep(1.46,1.54,vRest.y));}
  vec3 n=normalize(R*o),g=normalize(vN);n=normalize(mix(n,g,smoothstep(.2,-.2,dot(n,g))))*(front?1.:-1.); // 겹친 주름의 밑겹이 결 그림에 잘못 옮아 온 자리는 그물의 결을 쓴다. 그대로 두면 소매에 검은 쐐기가 박힌다
+#ifdef FACE
+ if(head&&vRest.z<-.07){vec3 w=normalize(vC);n=normalize(n-w*max(0.,dot(n,w))+v*.001);} // 콧구멍 둘레처럼 뒤를 보는 작은 면에 머리 뒤 창의 빛이 새어 들지 않게 한다. 끝의 v는 면이 딱 뒤를 볼 때 길이가 0이 되지 않게 한다
+#endif
 #ifdef NEAR
  if(!front&&!back)
 #else
@@ -163,11 +187,23 @@ if(show<=.985||plug)discard; // 속을 막는 천은 늘 옅은 겹이 그린다
 #endif
 #ifdef DRESSED
   if(vRest.y<1.36){float w=distance(vec3(abs(vRest.x),vRest.yz),vec3(.493,.994,-.1135));ao=mix(ao*.22,max(ao,.8),smoothstep(.125,.05,w));red*=smoothstep(.12,.05,w);} // 손목은 밝고 소매 속은 어둡다
-  if(vRest.y>1.44){float brim=smoothstep(1.655,1.695,vRest.y);ao*=mix(.62,.13,brim);red*=1.-brim;lit1=1.-.9*brim;} // 얼굴은 모자 그늘에 잠겨 누구인지 바로 보이지 않는다
+  if(vRest.y>1.36){float brim=smoothstep(1.655,1.695,vRest.y);ao*=mix(.62,.13,brim);red*=1.-brim;lit1=1.-.9*brim;} // 얼굴은 모자 그늘에 잠겨 누구인지 바로 보이지 않는다. 목도 옷깃까지 같은 그늘이다. 목 중간에서 끊으면 밝은 띠가 생긴다
 #endif
   vec3 b=vec3(.47,.292,.205)*tone;b=mix(b,b*vec3(1.10,.70,.66),clamp(red,0.,1.)*.75);
-  c=b*mix(vec3(ao),vec3(1.),vec3(.22,.06,.03)*lit1)*(uSky*(1.5+.9*n.y)+uFill*(.55+.45*n.y)+lamps(vP,n,vec3(.34,.14,.09)));
-  float brink=1.-max(nv,dot(g,v)),fr=(.028+.45*p5(brink))*sq(clamp(1.+1.4*dot(r,g),0.,1.)),slick=mix(1.,2.2,wet);c+=ao*fr*(around(r,.8)*.8*slick+uFill*.6*max(0.,r.y)+shine(vP,r,mix(14.,46.,max(nail,wet*.6)))*mix(1.5,4.2,max(nail,wet*.5))); // brink: 가장자리에 서는 빛은 손의 윤곽에만 선다. 결 그림으로 셈하면 손마디 주름과 손톱 둘레가 하얀 고리로 빛난다
+#ifdef FACE
+  float lip=0.,oil=0.;if(head){lip=smoothstep(.60,.90,L.z);vec3 q=vec3(abs(vRest.x),vRest.yz);
+   b=mix(vec3(.47,.292,.205)*mix(vec3(1.),vec3(1.05,.64,.57),clamp(red*1.43,0.,.8)),vec3(.465,.212,.162)*lit1,lip)*tone;
+   oil=exp(-dot(q-vec3(0.,1.598,-.114),q-vec3(0.,1.598,-.114))*3600.)+.55*exp(-dot(q-vec3(0.,1.531,-.095),q-vec3(0.,1.531,-.095))*3000.)+.45*exp(-dot(q-vec3(.036,1.598,-.078),q-vec3(.036,1.598,-.078))*2600.);}
+#endif
+  float sky=1.,rim=1.;vec3 deep=vec3(.34,.14,.09);
+#ifdef FACE
+  if(head){sky=1.9;rim=smoothstep(.026,.056,abs(vRest.x));deep=vec3(.25,.09,.05);} // 얼굴에는 방의 푸른 빛이 더 돌아 갈색 한 가지로 가라앉지 않는다. 뒤쪽 창의 빛은 얼굴 바깥 테두리에만 선다. 콧방울과 턱 끝에도 서면 흰 실을 두른 듯하다
+#endif
+  c=b*mix(vec3(ao),vec3(1.),vec3(.22,.06,.03)*lit1)*(uSky*sky*(1.5+.9*n.y)+uFill*(.55+.45*n.y)+lamps(vP,n,deep));
+#ifdef FACE
+  if(head){float a=mix(mix(.28,.19,min(1.,oil)),.16,lip);a=min(.6,a+(1.-min(1.,even))*1.2);c+=sqrt(ao)*mix(mix(.030,.046,min(1.,oil)),.034,lip)*tone*gloss(vP,n,v,a,rim);}
+#endif
+  float brink=max(0.,1.-max(nv,dot(g,v)))*rim,fr=(.028+.45*p5(brink))*sq(clamp(1.+1.4*dot(r,g),0.,1.)),slick=mix(1.,2.2,wet);c+=ao*fr*(around(r,.8)*.8*slick+uFill*.6*max(0.,r.y)+shine(vP,r,mix(14.,46.,max(nail,wet*.6)))*mix(1.5,4.2,max(nail,wet*.5))); // brink: 가장자리에 서는 빛은 손의 윤곽에만 선다. 결 그림으로 셈하면 손마디 주름과 손톱 둘레가 하얀 고리로 빛난다
   c+=vec3(.40,.24,.17)*pow(brink,3.)*ao*PANE*uMoon*.5*max(0.,dot(-v,normalize(uMoonAt-vP)));}
 #ifdef DRESSED
  else if(kind==3){ // 헤드셋 유리: 창과 항구의 불빛, 내 등불이 통째로 비친다
@@ -178,13 +214,14 @@ if(show<=.985||plug)discard; // 속을 막는 천은 늘 옅은 겹이 그린다
   float f=.045+.95*pow(1.-nv,4.6);c=around(r,0.)*f*1.6+PANE*uMoon*f*smoothstep(.955,.975,dot(r,normalize(uMoonAt-vP)))*2.4+uFill*f*(.4+.6*max(0.,r.y));
   vec3 d;float a=lampOn(vP,d),near=max(0.,dot(r,normalize(uLampAt-vP)));
 #ifdef EYES
-  float mine;vec4 me=seen(vP,r,mine);float g=mix(.52,.85,f);c=c*(1.-.75*me.a)+me.rgb*g+vec3(1.,.96,.88)*uLamp*(pow(near,42000.)*6.+pow(near,6000.)*.16+pow(near,500.)*.035);
+  float town=1.-.75*min(uEyes,1.)*smoothstep(1.,.45,length(vec2(vRest.x/.078,(vRest.y-1.640)/.042))); // 눈이 켜지면 그 둘레에서는 도시의 비침을 덜어 낸다
+  float mine;vec4 me=seen(vP,r,town,mine);float g=mix(.52,.85,f);c=c*(1.-.75*me.a)+me.rgb*g+vec3(1.,.96,.88)*uLamp*(pow(near,42000.)*6.+pow(near,6000.)*.16+pow(near,500.)*.035);
 #else
   c+=vec3(1.,.96,.88)*uLamp*(pow(near,1400.)*9.+pow(near,70.)*.10);
 #endif
 c+=BOLT*uFlash*f*max(0.,r.y+.3)*1.4;
 #ifdef EYES
-  if(vRest.z<-.11&&(uEyes>.001||a>.01)){vec3 e=-vec3(dot(v,vA),dot(v,vB),dot(v,vC));e=normalize(e);if(e.z>.05){vec3 l=normalize(vec3(dot(uLampAt-vP,vA),dot(uLampAt-vP,vB),dot(uLampAt-vP,vC)));c+=(1.-f)*(1.-.80*mine)*inside(vRest,e,l,vec3(1.,.95,.86)*a*.022);}}
+  if(vRest.z<-.11&&(uEyes>.001||a>.01)){vec3 e=-vec3(dot(v,vA),dot(v,vB),dot(v,vC));e=normalize(e);if(e.z>.05){vec3 l=normalize(vec3(dot(uLampAt-vP,vA),dot(uLampAt-vP,vB),dot(uLampAt-vP,vC)));c+=(1.-f)*(1.-.92*mine)*inside(vRest,e,l,vec3(1.,.95,.86)*a*.022,qx,qy);}}
 #endif
  }else{if(kind==4)ao*=mix(.12,1.,smoothstep(1.612,1.655,vRest.y)); // 유리와 볼 사이의 틈은 어둡다. 밝으면 눈처럼 보인다
   vec3 b=kind==6?vec3(.46,.45,.425)*tone:kind==8?vec3(.30,.29,.27):vec3(.016,.017,.019);c=b*ao*(uSky*(1.5+.9*n.y)+uFill*(.55+.45*n.y)+lamps(vP,n,.1));float fr=(kind==8?.5:.04)+.6*p5(1.-nv);c+=ao*fr*(around(r,.5)+shine(vP,r,38.)*1.8+uFill*.7*max(0.,r.y));}

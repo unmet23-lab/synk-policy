@@ -27,8 +27,10 @@ const FOUR = ['hand-look', 'fx-puff', 'fx-fire', 'fx-flame', 'fx-jet'], bring = 
   gl.setRenderTarget(to); gl.render(quad, new THREE.Camera()); gl.setRenderTarget(null); for (const o of [rgb, a, quad.geometry, quad.material]) o.dispose(); return to.texture
 }
 export async function load(gl) {
-  const bin = n => again(() => unpack('assets/'+n+'.bin')), maps = ['port-albedo', 'port-glow', 'boat-albedo', 'boat-glow', 'heli-albedo', 'heli-glow', 'room-albedo', 'room-glow', 'body-n', 'body-look', 'hand-n', 'hand-look', 'fx-puff', 'fx-fire', 'fx-flame', 'fx-jet', 'foam']
-  const [hand, port, boat, heli, room, body, small, folk, {trim}, ...m] = await Promise.all([...['hand-skin', 'port', 'boat', 'heli', 'room', 'body', 'small', 'folk', 'fx-trim'].map(bin), ...maps.map(n => (FOUR.includes(n) ? bring : paint)(n, gl))])
+  // 얼굴 그림과 눈 둘레 그림은 끝내 받지 못해도 시작한다. 그때 거인은 몸 그림의 얼굴로 서고, 유리 속에는 밋밋한 살빛과 눈만 남는다(view/skin.mjs)
+  const pic = n => { const got = (FOUR.includes(n) ? bring : paint)(n, gl); return /^(face|eye)-/.test(n) ? got.catch(() => null) : got }
+  const bin = n => again(() => unpack('assets/'+n+'.bin')), maps = ['port-albedo', 'port-glow', 'boat-albedo', 'boat-glow', 'heli-albedo', 'heli-glow', 'room-albedo', 'room-glow', 'body-n', 'body-look', 'face-n', 'face-look', 'eye-n', 'eye-look', 'hand-n', 'hand-look', 'fx-puff', 'fx-fire', 'fx-flame', 'fx-jet', 'foam']
+  const [hand, port, boat, heli, room, body, small, folk, {trim}, ...m] = await Promise.all([...['hand-skin', 'port', 'boat', 'heli', 'room', 'body', 'small', 'folk', 'fx-trim'].map(bin), ...maps.map(pic)])
   return {hand, port, boat, heli, room, body, small, folk, map: {trim, ...Object.fromEntries(maps.map((n, i) => [n, m[i]]))}}
 }
 const MOON = [0, 82, 146] // 창을 못 찾은 방에서 달이 뜨는 자리
@@ -57,7 +59,7 @@ void main(){float a=uDim;if(uShade>.001){vec3 d=normalize(vD);float t=d.y<0.?-uF
   const boatShape = shape(raw.boat), boat = () => thing(boatShape, {map: map['boat-albedo'], glow: map['boat-glow'], look: 'boat', ...both})
   const moon = thing(new THREE.PlaneGeometry(1.7, 1.5), {tint: [.8, .8, .8], look: 'moon', ...both}); moon.mesh.visible = false; sky.mesh.add(moon.mesh)
   const near = rain(); return {hand, dim, ruin: new Ruin(raw.port, ground), harbor: r => pieces(r, {...raw.port, map: map['port-albedo'], glow: map['port-glow']}), sea: w => sea(w, map.foam, glass), crowd: c => crowd(c, shape(raw.folk)), puffs: puffs({puff: map['fx-puff'], fire: map['fx-fire'], flame: map['fx-flame'], jet: map['fx-jet'], trim: map.trim}), rain: near, veil: rain(1200, near), beam: beam(), halo: halo(), glare: glare(), rotor: rotor(),
-    boat: boat(), toy: boat(), heli: thing(shape(raw.heli), {map: map['heli-albedo'], glow: map['heli-glow']}), sky, moon, room: show, giant: skin(raw.body, RIG.length, {art: wear, eyes: face.uniforms}), tiny: skin(raw.small, RIG.length, {art: wear}), me: skin(raw.small, RIG.length, {art: wear}), cuffs: skin(sleeves(raw.body), RIG.length, {art: wear}), face,
+    boat: boat(), toy: boat(), heli: thing(shape(raw.heli), {map: map['heli-albedo'], glow: map['heli-glow']}), sky, moon, room: show, giant: skin(raw.body, RIG.length, {art: {...wear, face: map['face-look'], faceN: map['face-n'], eye: map['eye-look'], eyeN: map['eye-n']}, eyes: face.uniforms}), tiny: skin(raw.small, RIG.length, {art: wear}), me: skin(raw.small, RIG.length, {art: wear}), cuffs: skin(sleeves(raw.body), RIG.length, {art: wear}), face,
     giantHands: pair(), tinyHands: pair(), myHands: pair(real), deckHands: pair(), sleeves: skin(sleeves(raw.body), RIG.length, {art: wear, near: true}), real, tanks: [[68, 14], [88, 14], [68, 35], [88, 35]].map(([x, z]) => ({x, z}))}
 }
 // 읽어 낸 진짜 방을 2막의 하늘로 바꿔 끼운다. 이번 판에 방을 못 읽었으면 앞 판의 방이 남지 않게 기본 하늘로 되돌린다
