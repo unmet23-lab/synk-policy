@@ -9,6 +9,7 @@ import {unpack} from './unpack.mjs'
 export const SIZE=2.4                 // 모형 한 단위가 몇 미터인가. 폭이 2.5미터쯤 된다
 const COMB=256,BAND=64,hex=h=>new T.Color(h),V=()=>new T.Vector3(),W=()=>new T.Vector4()
 export const quality={headset:{body:250000,tail:76000,near:.95,least:.055,wide:.00056},phone:{body:210000,tail:66000,near:1.3,least:.08,wide:.00060},screen:{body:780000,tail:340000,near:3.2,least:.25,wide:.00036}}
+const grainGLSL=`vec3 lock=vec3(noise(rest*34.),noise(rest*34.+7.3),noise(rest*34.+19.1))-.5,fine=vec3(noise(rest*110.),noise(rest*110.+5.),noise(rest*110.+11.))-.5;`
 const BALL='.0715'
 const ball=/*glsl*/`
 uniform int uSide;varying vec3 vP,vQ;
@@ -46,7 +47,7 @@ class Cat{
       uAir:{value:W()},uNod:{value:new T.Matrix3()},uHeadM:{value:H},uNeck:{value:V().set(-.13,.13,.07)},uHold:{value:V()},uEarAt:{value:meta.ear.map(e=>V().fromArray(e.at))},uEar:{value:new T.Vector2()},
       uPress:{value:[W(),W(),W()]},uPressN:{value:[W(),W(),W()]},uGust:{value:W()},uKnot:{value:Array.from({length:KNOTS},W)},uTurn:{value:Array.from({length:KNOTS},W)},
       uInv:{value:new T.Matrix4()},uDark:{value:0},uLid:{value:0},uCream:{value:1-meta.cream/this.tail.length},uEyeAt:{value:meta.eye.at.map(e=>V().fromArray(e))},uGaze:{value:[V().set(0,0,1),V().set(0,0,1)]},
-      uKeyDir:{value:V().set(.6,.6,.4)},uKey:{value:hex('#fff')},uLampAt:{value:V().set(-2,.7,-.5)},uLamp:{value:hex('#000')},uSky:{value:hex('#888')},uGround:{value:hex('#444')},uSheen:{value:hex('#B9AEDB')},uFace:{value:V()},
+      uKeyDir:{value:V().set(.6,.6,.4)},uKey:{value:hex('#fff')},uLampAt:{value:V().set(-2,.7,-.5)},uLamp:{value:hex('#000')},uSky:{value:hex('#888')},uGround:{value:hex('#444')},uRim:{value:3.2},uSheen:{value:hex('#B9AEDB')},uFace:{value:V()},
       uComb:{value:this.target.texture},uNear:{value:q.near},uLeast:{value:q.least},uMost:{value:1},uSlim:{value:1},uWide:{value:q.wide},uPix:{value:.0008},uGrey:{value:0},uFur:{value:1}
     }
     const add=(m,order)=>{m.frustumCulled=false;m.renderOrder=order;this.group.add(m);return m}
@@ -79,6 +80,9 @@ gl_FragColor=vec4(show(c),1.);}`
     this.balls=[0,1].map(k=>{const b=add(new T.Mesh(new T.SphereGeometry(1,64,40),new T.ShaderMaterial({uniforms:{...u,uSide:{value:k}},toneMapped:false,vertexShader:shared+eyeGLSL+`uniform int uSide;varying vec3 vP,vQ;void main(){vec3 at=uSide==0?uEyeAt[0]:uEyeAt[1],p=at+uHeadM*position*${BALL};vQ=position;p=held(p);vP=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,fragmentShader:shared+eyeGLSL+ball})),9);b.visible=false;return b})
     // 가닥
     const strand=isTail=>shared+(isTail?'':eyeGLSL)+`
+#ifdef BAKED_GRAIN
+uniform int uStart;uniform sampler2D uLock,uFine;
+#endif
 uniform sampler2D uComb;uniform float uNear,uLeast,uMost,uSlim,uWide,uPix,uCount,uFur;
 ${isTail?`attribute vec4 aAlong;`:`attribute vec3 aRoot;attribute vec4 aN,aF,aPart,aShade;attribute vec2 aUv;`}
 varying vec3 vC;
@@ -97,7 +101,12 @@ ${isTail?`tail(aAlong.x,aAlong.y,p,n,f);r1=aAlong.z;r2=aAlong.w;rest=vec3(aAlong
  vec2 margin=bound*(vec2(length(plane[0].xyz),length(plane[1].xyz))+length(plane[3].xyz));
  if(grow<=0.||ln==0.||any(greaterThan(abs(root.xy),root.ww+margin))){vC=vec3(0.);gl_Position=vec4(2.,2.,2.,1.);return;}
  // 뭉친 결: 이웃한 가닥이 같은 쪽으로 조금씩 기운다
- vec3 lock=vec3(noise(rest*34.),noise(rest*34.+7.3),noise(rest*34.+19.1))-.5,fine=vec3(noise(rest*110.),noise(rest*110.+5.),noise(rest*110.+11.))-.5;
+ #ifdef BAKED_GRAIN
+ int id=gl_InstanceID+uStart;ivec2 qGrain=ivec2(id%2048,id/2048);
+ vec3 lock=texelFetch(uLock,qGrain,0).xyz,fine=texelFetch(uFine,qGrain,0).xyz;
+#else
+ ${grainGLSL}
+#endif
  vec4 comb=texture2D(uComb,at);
  ${isTail?`vec3 around=cross(f,n);vec3 way=comb.x*f+comb.y*around;`:`vec3 way=comb.xyz;`}
  way-=n*dot(way,n);float laid=min(1.,length(way));
@@ -144,13 +153,22 @@ gl_FragColor=c;}`}));this.brush.frustumCulled=false
     this.stage=new T.Scene();this.stage.add(this.brush);this.flat=new T.Camera()
     // 바닥: 몸이 누른 그늘은 구워 두었고, 꼬리의 그늘은 마디에서 잰다
     const [FG,FW]=meta.floor,shade=new T.DataTexture(d.floor,FG,FG,T.RedFormat,T.UnsignedByteType);shade.minFilter=shade.magFilter=T.LinearFilter;shade.needsUpdate=true;this.shade=shade
-    this.floor=new T.Mesh(new T.PlaneGeometry(2.6,2.6).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:{...u,uShade:{value:shade},uHere:{value:1},uWarm:{value:0}},transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
-      vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:shared+`uniform sampler2D uShade;uniform float uHere,uWarm;varying vec3 v;void main(){vec2 q=v.xz/${FW.toFixed(2)}+.5;float s=1.;vec2 e=smoothstep(vec2(0.),vec2(.08),q)*smoothstep(vec2(1.),vec2(.92),q);s=mix(1.,texture2D(uShade,q).r,e.x*e.y);
+    this.floor=new T.Mesh(new T.PlaneGeometry(2.6,2.6).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:{...u,uShade:{value:shade},uHere:{value:1},uWarm:{value:0},uGloss:{value:kind==='screen'?1:0}},transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+      vertexShader:'varying vec3 v,vE;void main(){v=position;vE=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:shared+`uniform sampler2D uShade;uniform float uHere,uWarm,uGloss;varying vec3 v,vE;
+// 윤이 나는 마루에 비친 몸. 겉모양을 덩어리 몇 개로 보고, 멀리 비칠수록 흐리게 번진다
+float blob(vec3 o,vec3 d,vec3 r,float s0){o/=r;d/=r;float t=-dot(o,d)/dot(d,d);if(t<=0.)return 0.;float s=s0+.55*t;return smoothstep(1.+s,1.-s,length(o+d*t));}
+void main(){vec2 q=v.xz/${FW.toFixed(2)}+.5;float s=1.;vec2 e=smoothstep(vec2(0.),vec2(.08),q)*smoothstep(vec2(1.),vec2(.92),q);s=mix(1.,texture2D(uShade,q).r,e.x*e.y);
 float t=1.;for(int i=1;i<${KNOTS};i+=2){vec4 k=uKnot[i];float d=distance(v.xz,k.xz),r=k.w,h=max(0.,k.y-r);float a=r*r/(d*d+h*h*1.6+r*r*.55);t*=1.-.30*clamp(a-.10,0.,1.)*smoothstep(.45,.05,h);}
 float dark=1.-pow(s,1.25)*t;dark*=uHere*.88;
 // 떠난 자리에는 그늘 대신 품의 온기만 옅게 남는다
-vec3 warm=vec3(0.);if(uWarm>0.){float h=0.;for(int i=0;i<9;i++){vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)*.042;h+=1.-texture2D(uShade,q+o).r;}h*=e.x*e.y/9.;warm=vec3(.016,.0075,.003)*h*h*uWarm;}gl_FragColor=vec4(show(warm)*step(.0001,uWarm),dark);}`}))
+vec3 warm=vec3(0.);if(uWarm>0.){float h=0.;for(int i=0;i<9;i++){vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)*.042;h+=1.-texture2D(uShade,q+o).r;}h*=e.x*e.y/9.;warm=vec3(.016,.0075,.003)*h*h*uWarm;}
+vec4 o=vec4(show(warm)*step(.0001,uWarm),dark);
+if(uGloss*uHere>0.){vec3 V=normalize(v-vE),r=vec3(V.x,-V.y,V.z);float f=(.17+.70*pow(1.-max(0.,-V.y),4.))*uGloss*uHere,b=0.,w=0.;
+ ${[...meta.lumps.map(l=>[l.at,l.r]),[meta.head.at,meta.skull]].map(([a,r])=>`b=max(b,blob(v-vec3(${a.map(x=>x.toFixed(3))}),r,vec3(${r.map(x=>x.toFixed(3))}),.14));`).join('')}
+ for(int i=1;i<${KNOTS};i+=2){vec4 k=uKnot[i];float h=blob(v-k.xyz,r,vec3(k.w*1.1),.62);if(float(i)>float(${KNOTS})*${(1-meta.cream/this.tail.length).toFixed(3)})w=1.-(1.-w)*(1.-h*.62);else b=max(b,h);}
+ vec3 c=uSky*.9+uKey*.16+uLamp*.10;c=mix(c*vec3(.055,.048,.105),c*vec3(.62,.56,.50),w);float a=f*max(b,w);o=vec4(mix(o.rgb,show(c),a),o.a+(1.-o.a)*a);}
+gl_FragColor=o;}`}))
     this.floor.position.y=.0012;this.floor.renderOrder=-20;this.group.add(this.floor)
     this.knots()
   }
@@ -201,6 +219,42 @@ vec3 warm=vec3(0.);if(uWarm>0.){float h=0.;for(int i=0;i<9;i++){vec2 o=vec2(floa
     }
     this.drawn=drawn;return drawn
   }
-  dispose(){this.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});this.target.dispose();this.spare.dispose();this.at.dispose();this.shade.dispose();this.brush.geometry.dispose();this.brush.material.dispose()}
+  // 뿌리에 고정된 무늬 여섯 값만 한 번 계산한다. 결의 방향, 빗질, 바람, 빛은 매 장 다시 그린다.
+  bakeGrain(gpu){
+    this.grain?.dispose();this.grain=null
+    for(const {mesh:{material:m}} of this.tufts)if(m.defines.BAKED_GRAIN){
+      delete m.defines.BAKED_GRAIN;delete m.uniforms.uLock;delete m.uniforms.uFine;delete m.uniforms.uStart;m.needsUpdate=true
+    }
+    const gl=gpu.getContext?.()
+    if(this.q!==quality.screen||!gl?.getExtension?.('EXT_color_buffer_float'))return
+    const height=Math.ceil(this.tufts.reduce((n,t)=>n+t.count,0)/2048),scene=new T.Scene(),was=gpu.getRenderTarget()
+    const rt=new T.WebGLRenderTarget(2048,height,{count:2,type:T.FloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false})
+    try{
+      gpu.setRenderTarget(rt)
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)return
+      let start=0
+      for(const t of this.tufts){
+        const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(t.along||t.root,t.isTail?4:3))
+        const mat=new T.ShaderMaterial({uniforms:{uStart:{value:start}},depthTest:false,depthWrite:false,
+          vertexShader:shared+`uniform int uStart;varying vec3 l,f;void main(){
+            int i=gl_VertexID+uStart;vec3 rest=${t.isTail?'vec3(position.x*3.,cos(position.y)*.2,sin(position.y)*.2)':'position'};
+            ${grainGLSL}
+            l=lock;f=fine;gl_PointSize=1.;gl_Position=vec4((vec2(i%2048,i/2048)+.5)*2./vec2(2048.,${height}.0)-1.,0.,1.);
+          }`,fragmentShader:`layout(location=1) out highp vec4 other;varying vec3 l,f;void main(){gl_FragColor=vec4(l,1.);other=vec4(f,1.);}`})
+        const points=new T.Points(g,mat);points.frustumCulled=false;scene.add(points);start+=t.count
+      }
+      gpu.render(scene,new T.Camera())
+      for(const [i,t] of this.tufts.entries()){
+        const m=t.mesh.material
+        Object.assign(m.uniforms,{uStart:scene.children[i].material.uniforms.uStart,uLock:{value:rt.textures[0]},uFine:{value:rt.textures[1]}})
+        m.defines.BAKED_GRAIN=1;m.needsUpdate=true
+      }
+      this.grain=rt
+    }catch(e){console.warn(e)}finally{
+      gpu.setRenderTarget(was);if(!this.grain)rt.dispose()
+      for(const o of scene.children){o.geometry.dispose();o.material.dispose()}
+    }
+  }
+  dispose(){this.grain?.dispose();this.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});this.target.dispose();this.spare.dispose();this.at.dispose();this.shade.dispose();this.brush.geometry.dispose();this.brush.material.dispose()}
 }
 const tmp=new T.Matrix4(),rot=new T.Matrix3(),inv=new T.Matrix3(),eul=new T.Euler(),vec=V(),vec2=V(),vec3=V(),vec4=V()

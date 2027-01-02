@@ -50,12 +50,15 @@ export async function screen({renderer:gpu,sound,kind='screen',onEnd,opts={}}){
     ...Object.fromEntries(['uKeyDir','uKey','uSky','uGround','uLamp'].map(k=>[k,c.u[k]])),uLampW:{value:new T.Vector3(-3.79,1.42,-1.05)}
   }))])
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(48,1,.04,40);room.group.position.set(-HOME[0],0,-HOME[2]);scene.add(room.group,cat.group,hand.group)
+  cat.bakeGrain?.(gpu)
   await prepare(gpu,scene,cam,cat).catch(e=>console.warn(e))
   const pilot=new Pilot(),play=new Play({cat,sound,renderer:gpu,kind:'screen'}),look=new T.Vector3(),dirn=new T.Vector3(),up=new T.Vector3(0,1,0),q=new T.Quaternion();if(opts.grey){cat.u.uGrey.value=1}
   let bend=0,toward=[0,0,-1],goal=null,show=0,palm=[.45,.75,2.6],normal=[0,1,0],ahead=[-.3,-.1,-1],t=0,scale=1;const drag={on:false,x:0,y:0,at:null,hit:null},slow={sum:0,n:0}
   let hair=1;const size=()=>{const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)*scale);renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:mix(48,54,clamp((1.9-w/h)));cam.updateProjectionMatrix();pilot.tall=clamp((1.25-w/h)/.6)};size()
   const off=new AbortController(),on=(n,f)=>addEventListener(n,f,{signal:off.signal});on('resize',size)
-  gpu.domElement?.addEventListener('webglcontextrestored',size,{signal:off.signal})
+  // 복구된 문맥에서 옛 무늬를 지우면 이미 사라진 그래픽 자원을 두 번 해제한다.
+  gpu.domElement?.addEventListener('webglcontextlost',()=>{cat.grain?.dispose();cat.grain=null},{signal:off.signal})
+  gpu.domElement?.addEventListener('webglcontextrestored',()=>{size();cat.bakeGrain?.(gpu)},{signal:off.signal})
   const ray=()=>dirn.set(drag.x/innerWidth*2-1,1-drag.y/innerHeight*2,.5).unproject(cam).sub(cam.position).normalize()
   on('pointerdown',e=>{drag.x=e.clientX;drag.y=e.clientY;drag.on=!!play.hit(cam.position,ray())});on('pointermove',e=>{drag.x=e.clientX;drag.y=e.clientY});on('pointerup',()=>drag.on=false);on('pointercancel',()=>drag.on=false)
   const api={play,pilot,cat,room,cam,scene,story:play.story,

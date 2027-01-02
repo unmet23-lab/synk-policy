@@ -2,7 +2,7 @@
 import {mix,smooth} from '../logic/base.mjs'
 const set=(c,a,b,k,m=1)=>c.setRGB(mix(a[0],b[0],k)*m,mix(a[1],b[1],k)*m,mix(a[2],b[2],k)*m)
 const day={
-  screen:{key:[1.05,1.20,1.62],dir:[.88,.34,.30],lamp:[2.6,1.42,.58],sky:[.62,.53,.47],ground:[.36,.235,.165],lampAt:[-1.58,.59,-.44]},
+  screen:{key:[1.05,1.20,1.62],dir:[.88,.34,.30],lamp:[3.5,1.85,.72],sky:[.54,.47,.43],ground:[.34,.22,.15],lampAt:[-1.58,.59,-.44]},
   real:{key:[1.20,1.14,1.06],dir:[.38,.80,.46],lamp:[0,0,0],sky:[.72,.70,.68],ground:[.34,.30,.27],lampAt:[-2,1,-1]},   // 진짜 방의 빛은 모른다. 천장 등 하나로 본다
 },night={key:[.135,.165,.240],lamp:[.0,.0,.0],sky:[.022,.026,.040],ground:[.003,.004,.007]}
 export function light(u,kind,dark,cover=0){

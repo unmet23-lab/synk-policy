@@ -8,7 +8,7 @@ uniform vec4 uPress[3],uPressN[3];   // 눌린 자리와 폭, 바깥 방향과 �
 uniform vec4 uGust;                  // 숨이 불어오는 자리와 세기
 uniform vec4 uKnot[${KNOTS}],uTurn[${KNOTS}];
 uniform mat4 uInv;uniform float uDark,uLid,uCream;
-uniform vec3 uKeyDir,uKey,uLampAt,uLamp,uSky,uGround,uSheen,uFace;
+uniform vec3 uKeyDir,uKey,uLampAt,uLamp,uSky,uGround,uSheen,uFace;uniform float uRim;
 float hash(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 spin(vec4 q,vec3 v){vec3 t=2.*cross(q.xyz,v);return v+q.w*t+cross(q.xyz,t);}
@@ -37,6 +37,8 @@ vec3 light(vec3 p,vec3 T,vec3 N,vec3 V,vec3 base,float ao,float t,float shine){
  for(int i=0;i<2;i++){vec3 L=uKeyDir,I=uKey;if(i==1){if(all(equal(uLamp,vec3(0.))))break;L=uLampAt-p;float d=dot(L,L);L/=sqrt(d);I=uLamp/(.12+d);}
   float tl=dot(T,L),wrap=clamp(dot(N,L)*.62+.38,0.,1.),sd=sqrt(max(0.,1.-tl*tl));vec3 H=normalize(L+V);float th=dot(T,H),s=sqrt(max(0.,1.-th*th));
   c+=I*wrap*mix(.35,1.,ao)*(base*(.30+.70*sd)+uSheen*shine*(pow(s,28.)*.045+pow(s,110.)*.075*t)*smoothstep(-.1,.4,dot(N,L)));
+  // 스탠드를 옆에서 받는 가장자리는 털끝이 빛을 머금어 따뜻하게 빛난다
+  if(i==1)c+=I*(base*.9+vec3(.055,.045,.042))*pow(1.-clamp(dot(N,V),0.,1.),1.7)*smoothstep(-.30,.55,dot(N,L))*mix(.3,1.,ao)*shine*uRim;
  }
  // 솜털: 비스듬히 보이는 끝에 빛이 맺힌다
  float rim=pow(1.-clamp(dot(N,V),0.,1.),2.6);c+=uSheen*rim*ao*(uSky*.17*(.35+.65*up)+uKey*.12*clamp(dot(N,uKeyDir)*.6+.4,0.,1.))*shine;

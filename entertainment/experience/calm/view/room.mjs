@@ -16,7 +16,7 @@ vec3 c=eve*mix(.012,1.,low)+night*mix(0.,NIGHT,k);
 ${isFloor?`// 윤이 나는 마루: 창과 등이 결을 따라 길게 번져 비친다
  vec3 V=normalize(vP-uEyeR),r=vec3(V.x,-V.y,V.z);float grain=dot(eve,vec3(.33))/max(1e-4,uTop.x),fres=.035+.55*pow(1.-max(0.,-V.y),5.),soft=.10+.05*sin(vP.x*33.);
  float t=(${W.x.toFixed(2)}-vP.x)/max(1e-3,r.x);vec2 w=vec2(vP.z+r.z*t,vP.y+r.y*t);float s=.10+.16*t;float win=r.x>0.?smoothstep(${W.z[0].toFixed(2)}-s,${W.z[0].toFixed(2)}+s,w.x)*smoothstep(${W.z[1].toFixed(2)}+s,${W.z[1].toFixed(2)}-s,w.x)*smoothstep(${W.y[1].toFixed(2)}+s*1.6,${W.y[1].toFixed(2)}-s*1.6,w.y):0.;
- vec3 to=vec3(${lamp.map(v=>v.toFixed(2)).join(',')})-vP;float far=length(to);to/=far;vec3 e=to-r;float bulb=exp(-(e.x*e.x+e.z*e.z)*70.-e.y*e.y*9.);
+ vec3 to=vec3(${lamp.map(v=>v.toFixed(2)).join(',')})-vP;float far=length(to);to/=far;vec3 e=to-r;float bulb=exp(-(e.x*e.x+e.z*e.z)*70.-e.y*e.y*9.)+.16*exp(-(e.x*e.x+e.z*e.z)*7.-e.y*e.y*2.2);
  c+=fres*(.55+.9*smoothstep(.1,.6,grain))*(win*vec3(.16,.24,.46)*mix(1.,.30,k)+bulb*vec3(2.6,1.35,.52)*low);`:''}
 c*=1.-uCover*.985;gl_FragColor=vec4(show(c)+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.,1.);}`.replace('NIGHT','1.0')})
   const group=new T.Group(),eyeR=new T.Vector3(),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(d.position,3,true));g.setAttribute('uv',new T.BufferAttribute(d.uv,2,true));g.setIndex(new T.BufferAttribute(d.index,1))
