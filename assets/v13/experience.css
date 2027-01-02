@@ -1,6 +1,6 @@
 /* EXPERIENCE. 엔터테인먼트 쪽의 한 구역(#experience)과 /entertainment/experience/가 함께 쓴다. 바탕은 pages.css
    한 세계가 화면을 채우고, 아래에는 같은 비율로 줄인 창이 --n개 놓인다. 창을 고르면 그 자리에서 커져 세계가 된다 */
-.worlds{--n:7;--H:max(100*var(--sv),640px);--t:calc(var(--H)/var(--n));--name:calc(46px*min(max(1,var(--tz,1)),1.5));--strip:calc(var(--t) + var(--name));--fs:min(6.6vw,12.4*var(--sv));
+.worlds{--n:8;--H:max(100*var(--sv),640px);--t:calc(var(--H)/var(--n));--name:calc(46px*min(max(1,var(--tz,1)),1.5));--strip:calc(var(--t) + var(--name));--fs:min(6.6vw,12.4*var(--sv));
   position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:var(--H);overflow:hidden;background:#0a0a0a;color:#fff;touch-action:pan-y pinch-zoom}
 /* 링크의 몸은 작은 창 자리에 놓인다. 자판으로 고를 때 브라우저가 그 자리를 화면으로 데려온다 */
 .worlds .list{display:flex;flex-wrap:wrap}
@@ -56,6 +56,7 @@
 
 /* 창이 좁으면 이름을 창 안의 아래쪽에 두 줄로 적는다 */
 @media (max-width:1180px){.worlds{--name:0px;--t:max(calc(var(--H)/var(--n)),76px)}:lang(en) .worlds{--t:max(calc(var(--H)/var(--n)),92px)}.world .c b{position:absolute;left:0;right:0;bottom:0;display:block;height:auto;padding:24px 6px 9px 12px;background:linear-gradient(transparent,rgba(6,9,15,.8));font-size:calc(min(13px,3.5vw)/max(1,var(--tz,1)/1.15));line-height:1.25;white-space:normal;text-wrap:balance}.world .c b::after{display:none}}
+@media (max-width:640px) and (orientation:landscape){.world .c b{padding-left:8px;font-size:calc(12.5px/max(1,var(--tz,1)/1.15))}} /* 눕힌 작은 휴대폰에서는 여덟 칸이 좁아 긴 이름이 칸 끝에 붙는다 */
 @media (max-width:560px),(max-width:1100px) and (orientation:portrait){
   /* 창이 두 줄로 놓인다. --k는 그 줄에 놓인 창의 수, --c는 왼쪽에서 센 차례다. 고른 창은 그 자리에서 화면으로 넓어진다 */
   .worlds{--H:max(100*var(--sv),calc(560px + var(--more,275px)*(max(1,var(--tz,1)) - 1)));--fs:min(13vw,9*var(--sv)); /* 글씨를 크게 쓰시면 소개와 이름이 겹치지 않을 만큼 길어진다 */
@@ -67,7 +68,7 @@
   .worlds .veil{background:linear-gradient(rgba(6,9,15,.66),rgba(6,9,15,.42) 15%,transparent 32%),linear-gradient(to top,rgba(6,9,15,.9) var(--strip),rgba(6,9,15,.66) calc(var(--strip) + var(--caps,180px)),transparent calc(var(--strip) + var(--caps,180px) + 64px))} /* 그늘은 가장 긴 이름과 설명까지만 덮는다 */
   .worlds .say,.world .cap{top:auto;bottom:calc(var(--strip) + 18px)}
   /* 볼 것의 맨 아래(--b)가 이름 바로 위에 오게 장면을 올리고, 맨 위(--a)는 소개 글 아래에 남긴다. 사진이 끝나는 자리부터는 어둠으로 이어져 글과 작은 창이 선다 */
-  .world .m{--line:calc(100% - var(--strip) - 18px - var(--cap,160px));--h:max(189.75vw,var(--line)/var(--b));--y:min(0px,max(var(--line) - var(--b)*var(--h),var(--hd,104px)*max(1,var(--tz,1)) - var(--a)*var(--h)))}
+  .world .m{--line:calc(100% - var(--strip) - 18px - var(--cap,160px));--h:max(189.75vw,var(--line)/(var(--b) - var(--cut,0)));--y:min(-1*var(--cut,0)*var(--h),max(var(--line) - var(--b)*var(--h),var(--hd,104px)*max(1,var(--tz,1)) - var(--a)*var(--h)))}
   .world .m :is(img,video){top:var(--y);bottom:auto;height:var(--h)}
   .world .m::after{content:'';position:absolute;left:0;right:0;top:calc(var(--y) + var(--h) - 150px);height:151px;background:linear-gradient(transparent,#0a0a0a)}
   .worlds .say{font-size:calc(var(--fs)*.74/var(--tz,1));text-wrap:balance}

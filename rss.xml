@@ -5,8 +5,22 @@
 <link>https://synk.im/</link>
 <description>SYNK는 버추얼 아티스트와 브랜드 필름, 업무용 AI 앱 솔리오, 한국어 앱 SYNK LEVEL과 SYNK HANGUL 365를 만들고 기업과 사장님에게 찾아가 AI 실무를 가르칩니다.</description>
 <language>ko</language>
-<lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Sat, 02 Jan 2027 00:00:00 +0000</lastBuildDate>
 <atom:link href="https://synk.im/rss.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>SYNK 엔터테인먼트 | 아티스트, 브랜드 필름, 한국어 학습, 체험</title>
+<link>https://synk.im/entertainment/</link>
+<guid isPermaLink="true">https://synk.im/entertainment/</guid>
+<description>STUDIOS는 RIVET, NOCTIN, 몽글을 만들고, PULSE는 브랜드 필름과 AI 광고 모델을 제작합니다. LIFE는 한국어 학습과 유학, 취업, 정착을 돕고, EXPERIENCE는 VR과 증강현실로 온 감각을 쓰는 새로운 콘텐츠를 만듭니다.</description>
+<pubDate>Sat, 02 Jan 2027 00:00:00 +0000</pubDate>
+</item>
+<item>
+<title>온 감각을 쓰는 VR과 증강현실 콘텐츠 | SYNK EXPERIENCE</title>
+<link>https://synk.im/entertainment/experience/</link>
+<guid isPermaLink="true">https://synk.im/entertainment/experience/</guid>
+<description>SYNK EXPERIENCE는 VR과 증강현실로 내 공간을 바꾸고 온 감각을 쓰는 콘텐츠를 만듭니다. 바닥에 서울이 솟고 방에 고래가 들어오며, 친구가 산이 되고 벽 너머 설악산이 열리며 작은 배에서 거인인 나를 올려다보는 여덟 작품을 소개합니다.</description>
+<pubDate>Sat, 02 Jan 2027 00:00:00 +0000</pubDate>
+</item>
 <item>
 <title>강사가 찾아가는 기업 AI 교육과 출강 | SYNK SHIFT</title>
 <link>https://synk.im/ai/</link>
@@ -29,13 +43,6 @@
 <pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
-<title>SYNK 엔터테인먼트 | 아티스트, 브랜드 필름, 한국어 학습, 체험</title>
-<link>https://synk.im/entertainment/</link>
-<guid isPermaLink="true">https://synk.im/entertainment/</guid>
-<description>STUDIOS는 RIVET, NOCTIN, 몽글을 만들고, PULSE는 브랜드 필름과 AI 광고 모델을 제작합니다. LIFE는 한국어 학습과 유학, 취업, 정착을 돕고, EXPERIENCE는 VR과 증강현실로 온 감각을 쓰는 새로운 콘텐츠를 만듭니다.</description>
-<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
 <title>AI 가상 아이돌과 캐릭터 소개 | SYNK 엔터테인먼트</title>
 <link>https://synk.im/entertainment/artist/</link>
 <guid isPermaLink="true">https://synk.im/entertainment/artist/</guid>
@@ -47,13 +54,6 @@
 <link>https://synk.im/entertainment/contents/</link>
 <guid isPermaLink="true">https://synk.im/entertainment/contents/</guid>
 <description>한국어를 배우는 짧은 애니메이션과 드라마 회화, AI 가상 아이돌 영상을 한곳에서 봅니다. AI로 일하는 모습을 그대로 보여 주는 생방송도 있습니다.</description>
-<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
-<title>온 감각을 쓰는 VR과 증강현실 콘텐츠 | SYNK EXPERIENCE</title>
-<link>https://synk.im/entertainment/experience/</link>
-<guid isPermaLink="true">https://synk.im/entertainment/experience/</guid>
-<description>SYNK EXPERIENCE는 VR과 증강현실로 내 공간을 바꾸고 온 감각을 쓰는 콘텐츠를 만듭니다. 바닥에 서울이 솟고 방에 고래가 들어오며, 친구가 산이 되고 벽 너머 설악산이 열리며 불 끈 방 옷장에서 내 목소리가 들리는 일곱 작품을 소개합니다.</description>
 <pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
@@ -187,6 +187,20 @@
 <link>https://synk.im/study-abroad/</link>
 <guid isPermaLink="true">https://synk.im/study-abroad/</guid>
 <description>한국 대학별 등록금과 TOPIK 조건을 비교하고 첫해 유학 비용을 계산합니다. 한국어 입학 면접 연습까지 지금 웹에서 무료로 씁니다.</description>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+</item>
+<item>
+<title>SYNK PULSE 캐스팅북</title>
+<link>https://synk.im/pulse/casting/</link>
+<guid isPermaLink="true">https://synk.im/pulse/casting/</guid>
+<description>SYNK PULSE의 버추얼 아이돌 2팀 8명, 전속 솔로 모델 2명, 오리지널 캐릭터 6종과 업종 독점 전속 캠페인, 3D 마스코트 제작을 화보처럼 둘러보고 바로 섭외하는 캐스팅북입니다.</description>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+</item>
+<item>
+<title>SYNK PULSE 브랜드 전속 제작 제안서</title>
+<link>https://synk.im/pulse/casting/proposal/</link>
+<guid isPermaLink="true">https://synk.im/pulse/casting/proposal/</guid>
+<description>검증된 전속 모델 업종 독점과 전용 3D 마스코트, 3D 제품 모형, 캐릭터 시트, 업종 독점 보증서와 10가지 실전 특전을 한 장으로 확인하세요.</description>
 <pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
@@ -363,20 +377,6 @@
 <guid isPermaLink="true">https://synk.im/prompts/</guid>
 <description>yuhobuilds 쇼츠에서 실제로 막혔다가 푼 문제를 프롬프트로 모았어요. 빈칸만 바꿔 적힌 AI에 붙여 넣으면 돼요. 모두 직접 돌려 본 것이고, 가입 없이 바로 복사해요.</description>
 <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
-<title>SYNK PULSE 캐스팅북</title>
-<link>https://synk.im/pulse/casting/</link>
-<guid isPermaLink="true">https://synk.im/pulse/casting/</guid>
-<description>SYNK PULSE의 버추얼 아이돌 2팀 8명, 전속 솔로 모델 2명, 오리지널 캐릭터 6종과 업종 독점 전속 캠페인, 3D 마스코트 제작을 화보처럼 둘러보고 바로 섭외하는 캐스팅북입니다.</description>
-<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
-<title>SYNK PULSE 브랜드 전속 제작 제안서</title>
-<link>https://synk.im/pulse/casting/proposal/</link>
-<guid isPermaLink="true">https://synk.im/pulse/casting/proposal/</guid>
-<description>검증된 전속 모델 업종 독점과 전용 3D 마스코트, 3D 제품 모형, 캐릭터 시트, 업종 독점 보증서와 10가지 실전 특전을 한 장으로 확인하세요.</description>
-<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>한국어 학습 앱 SYNK HANGUL 365와 SYNK LEVEL 사전예약</title>

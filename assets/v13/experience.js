@@ -8,7 +8,7 @@
     const list = [...box.querySelectorAll('.world')], film = (a) => a.querySelector('video');
     if (!list.length) return;
     const first = list.findIndex((a) => a.classList.contains('first')); // 문장 뒤에 깔려 있는 세계
-    let at = -1, lit = list[first < 0 ? 0 : first], timer = 0, early = 0, soon = 0, hold = false, seen = false;
+    let at = -1, lit = list[first < 0 ? 0 : first], timer = 0, early = 0, soon = 0, hold = false, seen = false, late = true;
 
     // 다음에 열릴 세계의 영상은 열리기 조금 전에 받는다. 스쳐 지나가는 손님에게는 보이는 것만 받게 한다
     const ready = (a) => {
@@ -23,7 +23,7 @@
       list.forEach((x, k) => x.classList.toggle('on', k === i));
       box.toggleAttribute('data-on', i >= 0);
       if (a === lit) return;
-      const old = lit; lit = a;
+      const old = lit; lit = a; late = true;
       list.forEach((x) => x.classList.remove('was'));
       a.classList.remove('first', 'grow');
       const v = film(a);
@@ -39,6 +39,10 @@
       early = setTimeout(() => { if (live()) ready(list[(at + 1) % list.length]); }, stay - 3000);
     };
     const pick = (i) => { show(i, true); next(); };
+    list.forEach((a) => {
+      film(a)?.addEventListener('playing', () => { if (late && a === lit) { late = false; next(); } }); // 늦게 도착한 영상은 돌기 시작한 때부터 한 바퀴를 센다
+      film(a)?.addEventListener('error', () => { delete film(a).dataset.now; });                        // 받다가 끊긴 영상은 다음에 그 작품을 열 때 다시 받는다
+    });
     // 이름과 설명이 차지한 높이를 적어 두면 휴대폰의 장면이 그만큼 올라간다. 언어와 글자 크기에 따라 달라진다
     const caps = list.map((a) => a.querySelector('.cap'));
     const room = new ResizeObserver(() => { const tall = caps.map((c) => c.offsetHeight); list.forEach((a, i) => a.style.setProperty('--cap', `${tall[i]}px`)); box.style.setProperty('--caps', `${Math.max(...tall)}px`); });
