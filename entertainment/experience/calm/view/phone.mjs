@@ -16,7 +16,8 @@ function makePhoto(video){
 export async function phone({renderer,sound,go,say,video,onEnd}){
   // 권한은 누른 그 순간에 함께 물어야 열린다
   const tilt=globalThis.DeviceOrientationEvent?.requestPermission?.().catch(()=>'denied'),lens=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})
-  sound.small=true;sound.start().catch(e=>console.warn(e));const coming=makeCat('phone');coming.catch(()=>{})
+  sound.small=true;sound.start().catch(e=>console.warn(e));// 눌린 것이 먼저 보이게 한 장을 그리고 나서 털을 세운다
+  const coming=new Promise(r=>requestAnimationFrame(()=>setTimeout(r))).then(()=>makeCat('phone'));coming.catch(()=>{})
   let stream=null,over=false,wake=null,photo=null,cat=null
   const off=new AbortController(),on=(t,n,f)=>t.addEventListener(n,f,{signal:off.signal}),shake=v=>{try{return navigator.vibrate?.(v)}catch{return false}}
   const release=()=>{off.abort();stream?.getTracks().forEach(t=>t.stop());if(stream&&video.srcObject===stream){video.srcObject=null;video.hidden=true}photo?.dispose();coming.then(c=>c.dispose(),()=>{});wake?.release?.().catch(()=>{});shake(0)}

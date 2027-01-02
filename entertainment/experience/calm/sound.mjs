@@ -10,10 +10,13 @@ const beats=()=>table??=get('purr-beat.bin').then(b=>new Uint8Array(b)).catch(e=
 const bytes=()=>files??=Promise.all(['purr.mp3','breath_in.mp3','breath_out.mp3'].map(f=>get(f).then(unpack))).catch(e=>{files=null;throw e})
 export class Sound{
   constructor(){this.ctx=null;this.small=false;this.on=false;this.low=1;bytes().catch(()=>{});beats().catch(()=>{})}
+  /** 소리 장치를 여는 데 반 초가 걸리는 기기가 있어, 누르기 전에 잠든 채로 열어 둔다 */
+  make(){const A=globalThis.AudioContext||globalThis.webkitAudioContext;return A?new A({latencyHint:'interactive'}):null}
+  ready(){if(!this.over&&!this.going)try{this.ctx??=this.make()}catch{/* 누를 때 다시 연다 */}}
   /** 누른 그 순간에 부른다 */
   start(){return this.going??=this.open().catch(e=>{this.going=null;throw e})}       // 여는 중에 또 눌러도 같은 결과를 기다린다
   async open(){
-    const A=globalThis.AudioContext||globalThis.webkitAudioContext;if(!A)return;const c=this.ctx=new A({latencyHint:'interactive'});c.resume?.()
+    const c=this.ctx??=this.make();if(!c)return;c.resume?.()
     try{await this.build(c)}catch(e){this.ctx=null;files=null;c.close?.().catch?.(()=>{});throw e}       // 받지 못했으면 다음에 누를 때 처음부터 다시 연다
   }
   async build(c){

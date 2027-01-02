@@ -19,7 +19,8 @@ if(mode==='screen'){
   go.hidden=true;document.addEventListener('visibilitychange',()=>sound.hold(document.hidden));await run().catch(again)
 }else if(renderer){
   let part=import(`./view/${mode}.mjs`);part.catch(()=>{});import('./view/cat.mjs').then(m=>m.warm()).catch(()=>{})
-  const back=text=>{busy=false;app=null;renderer.setAnimationLoop(null);renderer.xr.enabled=false;renderer.setRenderTarget(null);renderer.setClearColor(0,0);renderer.clear();go.classList.remove('in','aim');say(text||words[mode])}
+  const tune=()=>{const mine=sound;if(mode==='phone')requestAnimationFrame(()=>setTimeout(()=>{if(mine===sound)mine.ready()}))};tune()       // 그사이 눌렀으면 그 소리는 이미 열렸다
+  const back=text=>{busy=false;app=null;renderer.setAnimationLoop(null);renderer.xr.enabled=false;renderer.setRenderTarget(null);renderer.setClearColor(0,0);renderer.clear();go.classList.remove('in','aim');say(text||words[mode]);tune()}
   go.addEventListener('click',async()=>{
     if(busy)return;busy=true;go.classList.add('in');const now=sound;sound=new Sound()
     try{const kit=await part.catch(()=>part=import(`./view/${mode}.mjs?${performance.now()|0}`));app=window.calm=await kit[mode]({renderer,sound:now,go,say,video:$('cam'),onEnd:()=>back(),opts:{depth:q.get('depth')!=='0'}})}
