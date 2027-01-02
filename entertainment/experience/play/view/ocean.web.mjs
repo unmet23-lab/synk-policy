@@ -219,7 +219,8 @@ export class Ocean extends World {
     const {rise,near}=g
     const focus=near*(1-ease(rise/.87))
     // Only the shoal is close enough to see until the call crosses the water.
-    const arrive=home||rise>0||g.stage==='sky'?1:g.stage==='meet'?ease(g.age/5.34):g.departure||0
+    const returning=g.stage==='meet'?ease(g.age/5.34):0
+    const arrive=home||rise>0||g.stage==='sky'?1:returning+(1-returning)*(g.departure||0)
     this.u.uMotion.value+=dt*(1.25-.44*focus-.46*rise)*(reduced?.35:1)
     this.u.uHeart.value=reduced?0:g.pulse||0
     this.u.uSwell.value=g.swell||0

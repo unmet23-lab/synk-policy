@@ -203,17 +203,20 @@ function open(place, tools) {
     hands?.update();
     const paused = tools.blocked || hands?.busy;
     if (paused && down) release();
-    if (instrument && instrument.paused !== (paused || !tools.live)) instrument.pause(paused || !tools.live);
+    // 몸이 잠깐 가려져도 물결과 소리는 이어진다. 동작과 안내는 그대로 둔다.
+    const covered = tools.blocked || hands?.showing;
+    const mute = !!(covered || !tools.live);
+    if (instrument && instrument.paused !== mute) instrument.pause(mute);
     if (paused || (assisted && seaAction(trip) !== assisted)) assisted = null;
     trip.held = down || !!assisted;
     trip.frame(dt, paused);
-    if (paused) return;
+    if (covered) return;
     clock += dt;
     const rate = tools.still ? 18 : trip.live && !trip.done ? 60 : 30;
     if (clock - drawn < 1 / rate - 0.001) return;
     const elapsed = Math.min(0.12, clock - drawn);
     drawn = clock;
-    tell();
+    if (!paused) tell();
     paint(elapsed);
   }
   function see(onScreen) {

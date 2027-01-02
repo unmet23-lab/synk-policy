@@ -50,18 +50,27 @@ export function packet(input){
   if(input.bow!==undefined&&(!Number.isFinite(input.bow)||input.bow<0||input.bow>1))return null
   const body={state:'ready',figure:input.figure.slice(),jump:input.jump,open:input.open}
   if(input.bow!==undefined)body.bow=input.bow
+  if(typeof input.lowered==='boolean')body.lowered=input.lowered
+  if(Number.isFinite(input.confirmedSeconds)&&input.confirmedSeconds>0&&input.confirmedSeconds<=.25&&input.open>=.8)body.confirmedSeconds=input.confirmedSeconds
   return body
 }
 export class Motion {
   /** How much of the standing pose has been measured, 0 to 1. */
-  get held(){return this.base?1:this.since<0?0:clamp((this.good-this.since)/1120)}
-  constructor(){this.reset()}
+  get held(){
+    if(this.base)return 1
+    if(this.since<0)return 0
+    return this.ocean ? .5 : clamp((this.good-this.since)/1120)
+  }
+  constructor({ocean=false}={}){this.ocean=ocean;this.reset()}
   reset(){
     this.prev=-1;this.since=-1;this.base=null;this.good=0;this.armed=false;this.low=null
     this.figure=pose();this.count=0;this.absent=false;this.hiddenKnee=0;this.open=0;this.bow=0;this.lastDown=-2000
     this.lastReach=-Infinity
   }
   lost(){
+    // The whale never eases in from a missing arm, or uses the previous
+    // stance to interpret the person on the other side of the frame.
+    if(this.ocean&&this.base)this.reset()
     resetEstimate(this.base)
     this.lastReach=-Infinity
     this.armed=false;this.low=null;this.since=-1;this.count=0;this.absent=true;this.hiddenKnee=0
@@ -74,7 +83,7 @@ export class Motion {
     if(t-this.good>650){
       // A rendering stall is not a new stance. Forget a pending jump, but
       // do not teach a crouch as upright unless tracking was actually lost.
-      if(!this.base||this.absent&&!resuming||t-this.good>=1700)this.reset()
+      if(this.ocean||!this.base||this.absent&&!resuming||t-this.good>=1700)this.reset()
       else{this.armed=false;this.low=null;this.lastDown=-2000;resetEstimate(this.base)}
     }
     // A bent knee can partly hide one ankle. Require a planted, visible
@@ -99,6 +108,9 @@ export class Motion {
     const visible=joints.every(i=>ok(i)||covered(i)||bent&&i>=27&&ok(i===27?28:27,.7)&&ok(i,.35))
     this.hiddenKnee=visible&&!ok(25)?25:visible&&!ok(26)?26:0
     if(!visible)return this.lost()
+    // A wrist and elbow beyond the same edge can still have very high
+    // model confidence. An inferred arm is neither a reach nor a release.
+    if(this.ocean&&(!ok(13)&&!ok(15)||!ok(14)&&!ok(16)))return this.lost()
     const ankle=mid(27,'y'),torso=mid(23,'y')-mid(11,'y'),legs=ankle-mid(23,'y')
     const short=this.base
       ? torso<Math.max(.035,.37*this.base.torso)||legs<(this.figure[1]>.5 ? .02 : .045)
@@ -126,10 +138,13 @@ export class Motion {
       this.offset+=(offset-this.offset)/this.count
       this.roll+=(roll-this.roll)/this.count
       this.ankle+=(ankle-this.ankle)/this.count
-      if(t-this.since<1120||this.count<8)return neutral('center')
+      if(!this.ocean&&(t-this.since<1120||this.count<8))return neutral('center')
       this.base={bend:this.b,neck,legs:this.l,torso:this.torso,shin:this.shin,
         roll:this.roll,offset:this.offset,standing:this.l,ground:this.ankle,stance:span(27),retreat:0}
     }
+    // Walking into view at an angle is not a permanent turn. The shoal
+    // responds to movement, even if a guest rests at a slight tilt.
+    if(this.ocean)this.base.rest=approach(this.base.rest??this.base.bend,bend,2.5,dt)
     const lean=bend-this.base.bend
     updateStance(this.base,legs,torso,shin,ankle,span(27))
     const {standing}=this.base
@@ -144,8 +159,11 @@ export class Motion {
     const lateral=Math.sign(tilt)*clamp((Math.abs(tilt)-.084)/.30)*clamp((shift-.035)/.13)
     // A step inside the distance tolerance still leaves the rider upright.
     const bentBy=Math.max(clamp((1-legs/standing-.06)/.06),clamp((this.figure[1]-.1)*5))
-    const side=Math.sign(lean)*clamp((Math.abs(lean)-.035)/.35)
-    const target=pose(side+(lateral-side)*bentBy,.12,.12,squat)
+    const sway=this.ocean?bend-this.base.rest:lean
+    const side=Math.sign(sway)*clamp((Math.abs(sway)-.035)/.35)
+    // The sea follows changes in sway. A step back can look like a
+    // squat, but the initial angle of the shoulders is not ongoing motion.
+    const target=pose(this.ocean?side:side+(lateral-side)*bentBy,.12,.12,squat)
     const order=(front??(axis>0))?[0,1]:[1,0]
     const tips=[]
     const rotation=clamp(Math.atan(lean)/Math.PI,-.14,.14)
@@ -212,7 +230,23 @@ export class Motion {
     // raised hand alone cannot substitute for two outstretched arms.
     const left=(tips[0]-p[11+order[0]].x)*aspect/torso
     const right=(p[11+order[1]].x-tips[1])*aspect/torso
+    // At the frame edge a missing wrist can snap inside its shoulder at
+    // high confidence. Pause this sample if the opposite arm is still out.
+    // A stable change is read afresh, with no credit for the missing time.
+    if(this.ocean&&!calibrating&&this.open>.59&&(
+      left<-.08&&right>.6&&(1-p[11+order[0]].x)*aspect<.33*torso||
+      right<-.08&&left>.6&&p[11+order[1]].x*aspect<.33*torso))return this.lost()
     const spread=reachShape(p,order,ok,aspect,torso,raised*clamp(Math.min((left+right-.32)/1.32,Math.min(left,right)/.64)))
+    let confirmedSeconds=0
+    if(this.ocean&&calibrating){
+      // The first observation alone does nothing. If the next confirms
+      // both arms, include the interval between those two real frames.
+      if(this.count===1){
+        this.open=spread;this.base=null
+        return neutral('center')
+      }
+      if(this.open>=.8&&spread>=.8)confirmedSeconds=clamp(interval/1000,0,.25)
+    }
     this.base.neck??=neck
     this.bow=approach(this.bow,neck===null?0:clamp((this.base.neck-neck-.048)/.19),16,dt)
     // A foreshortened wrist can jitter for a few frames in dim light.
@@ -220,7 +254,8 @@ export class Motion {
     // still point outwards. A lost body clears the hold immediately.
     const bridge=clamp(2.1*interval,200,510)
     if(spread>.67)this.lastReach=t
-    if(!(t-this.lastReach<bridge&&raised>.8&&spread>.16&&spread<this.open)){
+    if(this.ocean&&calibrating)this.open=spread
+    else if(!(t-this.lastReach<bridge&&raised>.8&&spread>.16&&spread<this.open)){
       this.open=approach(this.open,spread,13,dt)
     }
     const down=this.figure[1]
@@ -230,6 +265,16 @@ export class Motion {
     }else if(down<.35)this.low=null
     const jump=this.armed&&down<.25&&t-this.lastDown<530
     if(down<.25||t-this.lastDown>530)this.armed=false
-    return {state:'ready',figure:this.figure.map(v=>Math.round(1000*v)/1000),open:Math.round(1000*this.open)/1000,bow:Math.round(1000*this.bow)/1000,jump}
+    const result={state:'ready',figure:this.figure.map(v=>Math.round(1000*v)/1000),open:Math.round(1000*this.open)/1000,bow:Math.round(1000*this.bow)/1000,jump}
+    // A partially hidden arm can look folded at the edge, even with a
+    // high confidence score. Check both sides before accepting a release.
+    if(this.ocean)result.lowered=[11,12].every(i=>{
+      const shoulder=p[i],elbow=i+2,hand=i+4
+      if(shoulder.x<.045||shoulder.x>.955)return false
+      if(ok(hand))return p[hand].y>shoulder.y+.32*torso
+      return ok(elbow)&&p[elbow].y>shoulder.y+.34*torso
+    })
+    if(confirmedSeconds)result.confirmedSeconds=confirmedSeconds
+    return result
   }
 }

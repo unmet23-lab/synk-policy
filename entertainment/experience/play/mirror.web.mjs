@@ -10,9 +10,14 @@ const inside=p=>p?.visibility>=.42&&p.x>.006&&p.x<.994&&p.y>.005&&p.y<.995
 
 /** Which way to step so that the whole body fits. One thing at a time. */
 export const reasons=['none','near','far','side','apart']
-export function fit(a){
+export function fit(a,ocean=false){
   if(!joints.some(i=>inside(a?.[i])))return 'none'
   const out=joints.map(i=>a[i]).filter(p=>p&&!inside(p))
+  if(ocean&&!out.length){
+    const loss=[13,14].filter(i=>!inside(a[i])&&!inside(a[i+2]))
+    if(loss.length===1&&loss.some(i=>[a[i],a[i+2]].some(j=>j&&(j.x<=.01||j.x>=.99))))return 'side'
+    if(loss.length)return 'near'
+  }
   if(!out.length)return 'far'
   return !out.some(p=>p.y<=.01||p.y>=.995)&&out.some(p=>p.x<=.01||p.x>=.99)?'side':'near'
 }

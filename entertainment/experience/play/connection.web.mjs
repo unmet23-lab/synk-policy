@@ -7,6 +7,7 @@ import {moves,sketch,standing} from './mirror.web.mjs'
 // The body plays from three steps away, so nothing here waits for a button.
 // The mirror opens, says which way to step and begins once the player stands.
 const live=['ready','center','lost','choose']
+const profile=work=>work==='climb'||work==='ocean'?work:''
 export class Connection {
   source=''
   kind='local'
@@ -22,7 +23,8 @@ export class Connection {
     this.input=input;this.changed=changed
     this.local=device(data=>{if(this.source==='local')this.receive(data)})
     this.timeout=setInterval(()=>{
-      if(this.source&&this.state==='ready'&&performance.now()-this.last>620)this.receive({state:'lost',why:'none'})
+      const timeout=this.work==='ocean'?650:620
+      if(this.source&&this.state==='ready'&&performance.now()-this.last>timeout)this.receive({state:'lost',why:'none'})
     },200)
     this.glass=document.createElement('div');this.glass.className='glass'
     this.person=document.createElement('canvas');this.feed=document.createElement('div')
@@ -30,10 +32,17 @@ export class Connection {
   }
   receive(data){
     if(!this.source)return
-    // A single hidden ankle must not interrupt the choreography. No jump
-    // is repeated in this short window, only the last stable pose is held.
-    if(data.state==='lost'&&this.state==='ready'&&performance.now()-this.last<340)return
-    this.last=performance.now()
+    const now=performance.now()
+    // The mirror can wait out a flicker. The whale must stop counting
+    // the previous gesture immediately, including its second pose check.
+    if(this.state==='ready'&&this.work==='ocean'&&['lost','center'].includes(data.state)){
+      this.input.disconnect()
+      // The first visible frame is waiting for confirmation, not lost.
+      if(data.state==='center'&&!this.confirming){this.confirming=true;this.last=now}
+      if(now-this.last<360)return
+    }else if(data.state==='lost'&&this.state==='ready'&&now-this.last<340)return
+    this.confirming=false
+    this.last=now
     if(data.state==='ready')this.input.receive(data)
     if(data.state!=='ready')this.input.disconnect()
     const same=this.state===data.state
@@ -72,7 +81,8 @@ export class Connection {
     this.stop();this.source=this.kind='remote'
     const seq=this.pending;this.state='waiting';this.update()
     try{
-      const r=await fetch(this.work==='climb'?'/pair?climb':'/pair',{method:'POST'})
+      const mode=profile(this.work)
+      const r=await fetch(mode?'/pair?'+mode:'/pair',{method:'POST'})
       if(!r.ok)throw Error()
       const {qr}=await r.json()
       if(this.pending!==seq)return
@@ -88,11 +98,11 @@ export class Connection {
   }
   pc(){
     this.stop();this.source=this.kind='local';this.state='starting';this.since=performance.now()
-    this.update();this.local.start(this.feed,false,this.work==='climb')
+    this.update();this.local.start(this.feed,false,this.work==='climb',this.work==='ocean')
   }
   // `work` is what the figure in the mirror shows while the camera wakes up.
   open(work,back,manual,cancel){
-    if(this.source&&(this.work==='climb')!==(work==='climb'))this.stop()
+    if(this.source&&profile(this.work)!==profile(work))this.stop()
     this.keepOnDismiss=this.tracking
     this.opened=true;this.work=work;this.back=back;this.manual=manual;this.cancel=cancel;this.mode=''
     // Opened while it already works: the player wants to change something.
@@ -163,6 +173,6 @@ export class Connection {
     clearTimeout(this.go)
     if(state==='ready'&&!this.settled)this.go=setTimeout(()=>{
       if(this.opened&&this.state==='ready'&&!document.hidden)this.finish(true)
-    },this.work==='climb'&&local?1500:900)
+    },this.work==='ocean'?0:this.work==='climb'&&local?1500:900)
   }
 }

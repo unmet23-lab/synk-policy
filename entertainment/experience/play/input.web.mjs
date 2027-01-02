@@ -113,6 +113,9 @@ export class Input {
   receive(frame){
     if(frame.state!=='ready')return
     this.frameTime=performance.now()
+    this.resumed=!this.camera
+    if(this.mode==='ocean')this.onOceanPose?.({frameTime:this.frameTime,resumed:this.resumed,
+      open:frame.open,lowered:frame.lowered,confirmedSeconds:frame.confirmedSeconds})
     if(frame.jump)this.jump=true
     if(this.camera){
       const delta=frame.figure.reduce((a,v,i)=>a+Math.abs(v-this.camera.figure[i]),0)
@@ -129,6 +132,11 @@ export class Input {
     const c={lean,jump:jump||this.jump}
     const touched=this.touches.size>0
     if(this.mode==='ocean'){
+      c.arms=!!cam
+      if(cam){
+        c.frameTime=this.frameTime;c.resumed=this.resumed
+        c.lowered=cam.lowered;c.confirmedSeconds=cam.confirmedSeconds
+      }
       c.open=cam?cam.open:jump||touched?1:0
       c.motion=clamp(this.wake+Math.abs(lean)*.62)
       if(cam)this.x=clamp(.5+lean*.4)

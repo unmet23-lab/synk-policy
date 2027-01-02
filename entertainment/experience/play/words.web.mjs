@@ -82,7 +82,7 @@ export function coaching(id,g,cam,touch){
       return [g.rest.rising?'편안히 들이쉬고':'천천히 내쉬어요','']
     }
     if(g.stage==='shoal')return g.wake>.34?['물고기들이 길을 내요','가만히 기다리면 돌아와요']:['잠시 가만히 있어 보세요','']
-    if(g.stage==='call')return [hold,'멀리서 고래가 대답해요',g.held/.94]
+    if(g.stage==='call')return [hold,'멀리서 고래가 대답해요',g.held/(g.holdTime??.94)]
     if(g.stage==='meet'){
       if(!g.released)return [cam?'팔을 편히 내리세요':'누른 손을 가만히 떼 보세요','']
       if(g.near<1)return ['','']

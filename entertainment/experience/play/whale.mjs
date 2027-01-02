@@ -45,9 +45,13 @@ export class Voyage {
     const {g,sound}=this
     if(!this.live)return
     this.wake*=Math.exp(-dt*5)
-    g.step(dt,{open:this.arms?.open??+this.held,motion:this.wake+Math.abs(this.arms?.lean||0)*.62})
-    // The animal glides beyond the shoal before its answering call.
-    g.departure=g.stage==='shoal'?1-ease(g.age/2.18):0
+    const arms=this.arms
+    g.step(dt,{arms:!!arms,frameTime:arms?.frameTime,resumed:arms?.resumed,confirmedSeconds:arms?.confirmedSeconds,
+      lowered:arms?.lowered,open:arms?.open??+this.held,motion:this.wake+Math.abs(arms?.lean||0)*.62})
+    // When we call immediately, keep the same departure across the
+    // stage change and shorten the glide before the return.
+    g.away=Math.min(1,(g.away||0)+dt/(arms?.open>.59 ? .64 : 2.18))
+    g.departure=1-ease(g.away)
     for(const {type,value} of g.events){
       sound.cue(type,value)
       if(type==='stage'){

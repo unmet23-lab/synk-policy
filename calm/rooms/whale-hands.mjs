@@ -10,8 +10,8 @@ const copy = {
   back: '손끝으로 계속',
   touch: '손끝으로 하기',
   waiting: '카메라를 여는 중이에요',
-  ready: '잠시 그대로 계세요. 곧 바다로 들어가요.',
-  resume: '다시 보여요. 곧 이어 갈게요.',
+  side: '화면 가운데로 와 주세요. 두 팔이 보이면 바로 이어져요.',
+  waitingForYou: '고래가 기다리고 있어요. 어깨부터 발목까지 보이면 바로 이어져요.',
   again: '다시 연결하기',
 };
 export function mountHands(place, tools, kit, trip, start) {
@@ -36,7 +36,7 @@ export function mountHands(place, tools, kit, trip, start) {
   const line = dialog.querySelector('p'), preview = dialog.querySelector('.sea-preview');
   const ok = dialog.querySelector('.sea-on'), manual = dialog.querySelector('.sea-touch');
   place.append(control, dialog);
-  let sensor = null, seen = 0, readyAt = 0, closed = false;
+  let sensor = null, seen = 0, confirming = false, closed = false;
   const show = (message) => {
     if (line.textContent !== message) line.textContent = message;
     if (kit.showPanel) kit.showPanel(dialog);
@@ -48,7 +48,8 @@ export function mountHands(place, tools, kit, trip, start) {
     sensor = null;
     old?.stop();
     trip.arms = null;
-    readyAt = seen = 0;
+    seen = 0;
+    confirming = false;
     text.textContent = copy.ask;
     preview.hidden = true;
     ok.hidden = false;
@@ -61,17 +62,15 @@ export function mountHands(place, tools, kit, trip, start) {
     const now = performance.now();
     if (data.state === 'ready') {
       seen = now;
+      confirming = false;
       if (dialog.open) {
-        if (!readyAt) {
-          readyAt = now;
-          show(trip.live ? copy.resume : copy.ready);
-        }
-        if (now - readyAt < 950) return;
         dialog.close();
         if (!trip.live) start();
         text.textContent = copy.turnOff;
       }
-      trip.arms = { open: data.open, lean: data.figure[0] };
+      trip.arms = { open: data.open, lean: data.figure[0], frameTime: now,
+        resumed: !trip.arms, lowered: data.lowered, confirmedSeconds: data.confirmedSeconds };
+      if (trip.live && !tools.blocked && !document.hidden) trip.g.observe?.(trip.arms);
       return;
     }
     if (data.state === 'blocked') {
@@ -80,10 +79,19 @@ export function mountHands(place, tools, kit, trip, start) {
       show(kit.feedback.blocked);
       return;
     }
-    if (data.state === 'lost' && seen && now - seen < 360) return;
-    readyAt = 0;
+    // Stop counting the old pose immediately. Only the mirror waits out
+    // a momentary loss. The detector already confirms the return.
     trip.arms = null;
-    show(kit.feedback[data.state]);
+    // A first complete body is visible again. Give it one confirmation
+    // without flashing the mirror. A stream of unstable poses must still
+    // lead to guidance, so only extend the grace period once.
+    if (data.state === 'center' && !confirming) {
+      confirming = true;
+      seen = now;
+    }
+    if (trip.live && !dialog.open && now - seen < 360) return;
+    if (data.state === 'lost' && data.why === 'side') show(copy.side);
+    else show(trip.live && data.state === 'lost' ? copy.waitingForYou : kit.feedback[data.state]);
   }
   control.onclick = () => {
     if (sensor) { stop(); return; }
@@ -99,17 +107,18 @@ export function mountHands(place, tools, kit, trip, start) {
     preview.hidden = false;
     sensor = kit.device(receive);
     sensor.video.classList.add('sea-feed');
-    sensor.start(preview);
+    sensor.start(preview, false, false, true);
   };
   manual.onclick = () => { stop(); start(); };
   dialog.querySelector('.sea-cancel').onclick = stop;
   dialog.onkeydown = (e) => e.stopPropagation();
   dialog.oncancel = (e) => { e.preventDefault(); stop(); };
   return {
-    get busy() { return dialog.open; },
+    get busy() { return dialog.open || !!sensor && !trip.arms; },
+    get showing() { return dialog.open; },
     update() {
       if (sensor && (trip.g.stage === 'sky' || document.hidden || tools.blocked)) stop();
-      if (sensor && !dialog.open && performance.now() - seen > 600) receive({ state: 'lost' });
+      if (sensor && !dialog.open && performance.now() - seen > 650) receive({ state: 'lost' });
       control.hidden = trip.live && !sensor;
     },
     stop,

@@ -32,6 +32,9 @@ const canvas=el('scene'),panel=el('panel'),sound=new Sound(),talk=new Talk(sound
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const playing=()=>phase==='live'&&!panel.open&&!!world
 const input=new Input(canvas,el('pads'),playing,()=>{if(sound.enabled)sound.unlock()})
+input.onOceanPose=pose=>{
+  if(id==='ocean'&&camWasOn&&playing()&&!document.hidden)game.observe(pose)
+}
 const camera=new Connection(input,cameraChanged)
 // His arms can be pulled by hand, also on the first screen. That pull starts the game.
 const grab=new Grab(canvas,()=>id==='climb'&&!!world&&!panel.open&&(playing()||phase==='home'),()=>world)
@@ -684,6 +687,11 @@ function refresh(){
 }
 function step(dt){
   if(!playing())return
+  if(id==='ocean'&&camWasOn&&!input.camera){
+    // The sea keeps moving while the gesture and breathing clocks wait.
+    game.drift=(game.drift||0)+dt
+    return
+  }
   if(duet?.frame){
     const old=duet.clip
     const before=duet.time
@@ -727,7 +735,7 @@ function render(dt){
   const aspect=innerWidth/innerHeight
   // The last picture goes on behind the result.
   if(after)game.rest=(game.rest||0)+dt
-  const time=home?sceneTime:game.t+(after?game.rest:0)
+  const time=home?sceneTime:game.t+(after?game.rest:0)+(game.drift||0)
   if(playing()||home||after||drawOnce){
     const frame=duet?.frame
     world.render(frame||game,{t:frame?frame.t:time,dt,aspect,home,replay:frame?duet.clip:null,x:input.x,y:input.y,reduced:reduced.matches,pull})

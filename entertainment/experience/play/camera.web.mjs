@@ -45,6 +45,49 @@ export function watchFrames(video,track){
   }
 }
 
+// The whale draws the sea and watches the camera at the same time.
+// A slow pose estimate should not freeze either animation or controls.
+export async function prepareWhale(){
+  const task=await prepare(false),read=cameraReader(false,true)
+  return (frame,t)=>read(task,frame,t)
+}
+export function whaleThread(){
+  if(typeof Worker!=='function'||typeof createImageBitmap!=='function'||typeof OffscreenCanvas!=='function')return null
+  let worker,resolve,reject,timer
+  try{worker=new Worker(new URL('./whale-camera.web.mjs',import.meta.url))}catch{return null}
+  function close(){
+    clearTimeout(timer)
+    worker?.terminate()
+    worker=null
+    reject?.(Error('camera worker'))
+    resolve=reject=null
+  }
+  function request(frame,t){
+    return new Promise((ok,fail)=>{
+      resolve=ok;reject=fail
+      timer=setTimeout(close,frame?3500:15000)
+      try{worker.postMessage(frame?{frame,t}:null,frame?[frame]:[])}
+      catch{frame?.close();close()}
+    })
+  }
+  worker.onerror=e=>{e.preventDefault();close()}
+  worker.onmessageerror=close
+  worker.onmessage=({data})=>{
+    if(data===false)return close()
+    clearTimeout(timer)
+    resolve?.(data)
+    resolve=reject=null
+  }
+  return {
+    ready:request(),
+    async read(video,t){
+      const frame=await createImageBitmap(video)
+      if(!worker){frame.close();throw Error('closed')}
+      return request(frame,t)
+    },close
+  }
+}
+
 export function device(send){
   const video=document.createElement('video')
   let pose=new Motion()
@@ -54,9 +97,10 @@ export function device(send){
   video.className='capture-source';video.setAttribute('aria-hidden','true')
   const monitor=document.createElement('canvas')
   monitor.setAttribute('aria-label','동작 인식 미리보기')
-  let stream,task,readCamera,generation=0,timer,previous=0,frame=-1,live=false,front=true,watchdog
+  let stream,task,thread,readCamera,generation=0,timer,previous=0,frame=-1,live=false,front=true,watchdog
   function stop(state='idle',why){
     generation++;live=false;clearTimeout(timer);clearInterval(watchdog);readCamera=null
+    thread?.close();thread=null
     stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
     video.remove();monitor.remove();monitor.width=monitor.height=1;pose.reset();if(state)send(why?{state,why}:neutral(state))
   }
@@ -67,16 +111,36 @@ export function device(send){
     if(video.readyState>=2&&video.currentTime!==frame&&t-previous>=34){
       frame=video.currentTime;previous=t
       try{
+        const w=video.videoWidth,h=video.videoHeight
+        let p
+        if(thread){
+          try{p=await thread.read(video,t)}
+          catch{
+            if(seq!==generation)return
+            thread.close();thread=null
+            send(pose.lost())
+            if(seq!==generation)return
+            const local=await detectorFor(false)
+            if(seq!==generation)return
+            task=local
+            // The camera moved during fallback. Read a fresh frame.
+            timer=setTimeout(tick,12)
+            return
+          }
+          if(seq!==generation)return
+          // A rotation or a stalled worker can deliver an old pose over a
+          // different picture. Wait for the next frame instead.
+          if(w!==video.videoWidth||h!==video.videoHeight||performance.now()-t>600)p=undefined
+        }else p=readCamera(task,video,t,pose.pair&&!pose.owner)
         const previewing=monitor.isConnected&&monitor.offsetWidth>0
-        const p=readCamera(task,video,t,pose.pair&&!pose.owner)
-        const aspect=video.videoWidth/video.videoHeight
+        const aspect=w/h
         const state=pose.read(p,t,aspect)
         // Match the local drawing to the selected torso in this frame.
         const partner=pose instanceof Partners,owner=pose.owner
         const points=!partner?p:state.state==='lost'?guidePair(p,owner,aspect,pose.together):owner?
           p?.find(q=>Math.abs((q[11]?.x+q[12]?.x+q[23]?.x+q[24]?.x)*aspect/4-owner.x)<1e-6):null
         if(state.state==='lost'){
-          const why=fit(points)
+          const why=fit(points,pose.ocean)
           state.why=pose.overlap&&why==='far'?'apart':why
         }
         if(previewing)reflect(monitor,video,points,{state:state.state,hold:partner?owner?.motion.held||0:pose.held})
@@ -106,7 +170,7 @@ export function device(send){
     // most once, and leave time for the main thread between detections.
     if(live)timer=setTimeout(tick,Math.max(12,Math.ceil(34-(performance.now()-previous))))
   }
-  async function start(preview,rear=false,pair=false){
+  async function start(preview,rear=false,pair=false,ocean=false){
     stop(null);const seq=generation
     preview?.replaceChildren(monitor)
     document.body.append(video)
@@ -125,12 +189,16 @@ export function device(send){
       video.srcObject=s
       front=(track.getSettings().facingMode??(rear?'environment':'user'))==='user'
       monitor.style.transform=front?'scaleX(-1)':'none'
-      const [,detector]=await Promise.all([
-        video.play(),detectorFor(pair)
-      ])
+      thread=ocean&&!pair?whaleThread():null
+      const vision=thread?thread.ready.catch(()=>{
+        if(seq!==generation)return
+        thread=null
+        return detectorFor(false)
+      }):detectorFor(pair)
+      const [,detector]=await Promise.all([video.play(),vision])
       if(seq!==generation)return
-      task=detector;readCamera=cameraReader(pair)
-      pose=pair?new Partners():new Motion()
+      task=detector;readCamera=cameraReader(pair,ocean)
+      pose=pair?new Partners():new Motion({ocean})
       live=true;previous=performance.now();frame=-1
       const stopped=watchFrames(video,track)
       watchdog=setInterval(()=>{if(stopped())interrupted()},850)
@@ -139,7 +207,7 @@ export function device(send){
   }
   function center(){
     pose.reset()
-    if(live)readCamera=cameraReader(pose instanceof Partners)
+    if(live)readCamera=cameraReader(pose instanceof Partners,!!pose.ocean)
   }
   return {start,stop,center,video}
 }

@@ -1,15 +1,33 @@
+const surface=()=>typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas')
+
 // One pose estimate per camera frame. Leave the normal path alone, including
 // the preview. All pixel buffers belong to this one camera session.
-export function cameraReader(pair=false){
+export function cameraReader(pair=false,ocean=false){
   const peak=pair?4:3
   let view=pair?partnerView():null
+  let scale=1,padded,empty,resetRegion=false
+  // Alternate the full frame with a little extra space around a dark
+  // silhouette, or a closer view of a distant player. The preview always
+  // shows the original image. There is still only one estimate per frame.
+  function reframe(source){
+    const w=source.videoWidth||source.width,h=source.videoHeight||source.height
+    padded??=surface()
+    if(padded.width!==w||padded.height!==h){padded.width=w;padded.height=h}
+    const ctx=padded.getContext('2d',{alpha:false})
+    ctx.fillStyle='#393939'
+    ctx.fillRect(0,0,w,h)
+    ctx.drawImage(source,(w-w/scale)/2,(h-h/scale)/2,w/scale,h/scale)
+    return padded
+  }
   let misses=0,gain=1,dim=false,nextCheck=0,meter,corrected,disabled=false
   function image(video,t){
-    if(disabled||gain===1&&misses<2)return video
-    if(t>=nextCheck){
+    if(disabled||gain===1&&misses<2&&scale===1)return video
+    // Recheck before another high gain pass. The empty background may
+    // have been much darker than the person who just came back.
+    if(t>=nextCheck||ocean&&dim&&gain===1&&misses>=2){
       nextCheck=t+650
       if(!meter){
-        const c=document.createElement('canvas')
+        const c=surface()
         c.width=12;c.height=10
         meter=c.getContext('2d',{alpha:false,willReadFrequently:true})
       }
@@ -18,7 +36,9 @@ export function cameraReader(pair=false){
       let sum=0
       for(let i=0;i<rgb.length;i+=4)sum+=rgb[i]*.25+rgb[i+1]*.625+rgb[i+2]*.125
       // Separate entry and exit levels to avoid flicker near the threshold.
-      dim=sum/120<(dim?88:69)
+      const threshold=ocean?(dim?104:88):(dim?88:69)
+      if(ocean&&dim&&sum/120>=threshold)misses=0
+      dim=sum/120<threshold
     }
     // A dim room may contain a well-lit player. Stick with the last
     // successful exposure, including the original, until it also fails.
@@ -27,7 +47,7 @@ export function cameraReader(pair=false){
     if(gain===1)return video
     const w=video.videoWidth||video.width,h=video.videoHeight||video.height
     if(!w||!h)return video
-    corrected??=document.createElement('canvas')
+    corrected??=surface()
     if(corrected.width!==w||corrected.height!==h){corrected.width=w;corrected.height=h}
     const ctx=corrected.getContext('2d',{alpha:false})
     ctx.globalCompositeOperation='source-over'
@@ -38,16 +58,57 @@ export function cameraReader(pair=false){
     return corrected
   }
   return (model,video,t,searching=true)=>{
+    if(resetRegion){
+      // A video tracker can keep predicting the same inverted skeleton
+      // indefinitely. Use one detection slot to discard that region. The
+      // blank image never reaches the game or replaces the camera preview.
+      resetRegion=false
+      if(!empty){
+        empty=surface()
+        empty.width=empty.height=64
+        empty.getContext('2d',{alpha:false}).fillRect(0,0,64,64)
+      }
+      model.detectForVideo(empty,t)
+      return
+    }
     let source=video
     // A browser can block pixel reads while still supporting video input.
-    try{source=image(video,t)}catch{disabled=true;meter=corrected=null}
+    try{
+      source=image(video,t)
+      if(ocean){
+        if(misses>=2)scale=misses%2?1:dim?1.2:.84
+        else if(dim?scale<1:scale>1)scale=1
+        if(scale!==1)source=reframe(source)
+      }
+    }catch{disabled=true;scale=1;meter=corrected=padded=null;source=video}
     if(view)try{source=view.draw(source)}catch{view=null}
     const poses=model.detectForVideo(source,t).landmarks
+    if(ocean&&!pair&&poses[0]){
+      const p=poses[0]
+      const hips=p[23]?.y+p[24]?.y
+      if(p[11]?.y+p[12]?.y>hips||p[27]?.y+p[28]?.y<hips){
+        resetRegion=true
+        scale=gain=1;misses=nextCheck=0;dim=false
+        return
+      }
+    }
     // In very low light the tracker can put both feet at hip level.
     // Keep searching for the standing pose during calibration only.
     const incomplete=pair&&searching&&poses.length===1&&
       poses[0][27]?.y+poses[0][28]?.y-poses[0][23]?.y-poses[0][24]?.y<.17
     misses=poses[0]?.length&&!incomplete?0:misses+1
+    if(scale!==1&&poses[0]){
+      const span=scale
+      const cropped=j=>j.x<.006||j.x>.994||j.y<.005||j.y>.995
+      // Switch back before a shoulder, elbow or ankle leaves the smaller
+      // search window. Never turn an extrapolated joint into a visible one.
+      if(span<1&&[11,12,13,14,27,28].some(k=>{
+        const p=poses[0][k]
+        return p&&(p.x<.07||p.x>.93||p.y<.04||p.y>.96)
+      }))scale=1
+      return poses[0].map(j=>({...j,x:.5+(j.x-.5)*span,y:.5+(j.y-.5)*span,
+        visibility:span<1&&cropped(j)?0:j.visibility}))
+    }
     if(!pair)return poses[0]
     return view?view.read(poses,t,dim,searching):poses
   }
