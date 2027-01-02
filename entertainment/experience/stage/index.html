@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="synk-visit-scope" content="excluded">
+<meta name="theme-color" content="#0a0a0a">
+<title>열 명의 나 | SYNK EXPERIENCE</title>
+<meta name="description" content="내 방에서 춤추고 비키면 그 자리에 내가 남아요. 열 명이 되면 한 몸처럼 함께 춤춰요.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" href="./suit.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="./main.mjs"></script>
+</head>
+<body data-at="door">
+<main id="app">
+  <canvas id="mirror" aria-hidden="true"></canvas>
+  <video id="film" muted playsinline loop preload="auto" aria-hidden="true"></video>
+  <div id="shade"></div>
+  <a id="brand" href="/entertainment/experience/"><img src="./synk.svg" alt="SYNK" width="78" height="19"></a>
+  <section id="door">
+    <h1 id="title"></h1>
+    <p id="about" role="status" aria-live="polite"></p>
+    <button id="open" type="button"><span></span></button>
+    <p id="safe"></p>
+  </section>
+  <section id="end" hidden>
+    <button id="save" type="button"><i></i><span></span></button>
+    <button id="again" type="button"></button>
+  </section>
+  <button id="leave" type="button" hidden></button>
+</main>
+</body>
+</html>
