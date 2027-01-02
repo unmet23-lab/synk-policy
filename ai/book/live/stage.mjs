@@ -76,7 +76,9 @@ export function stage() {
     const f = frame, T = t / 1000
     tex.list.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x) })
     gl.uniform2f(U.size, f.size[0], f.size[1]); gl.uniform1f(U.k, canvas.width / f.size[0]); gl.uniform1f(U.H, canvas.height); gl.uniform1f(U.T, T % 3600)
-    gl.uniform1f(U.w, now.level * (now.dim ?? 1)); gl.uniform1f(U.rain, tex.list[2] ? (now.shot === 'dawn' ? 1 - now.level : 1) : 0)
+    // 사는 자리(dawn)의 벽과 그림판이 없는 사진은 내려온 만큼 고르게 밝아진다. 위의 식은 빛을 제곱해서 섞어 먼저 밝아지니, 한 번 더 곱해 빠르기를 맞춘다. 어긋나면 사진이 폭을 못 채우는 창의 왼쪽에 어두운 띠가 선다
+    const dawn = now.shot === 'dawn'
+    gl.uniform1f(U.w, now.level * (dawn ? now.level : now.dim ?? 1)); gl.uniform1f(U.rain, tex.list[2] ? (dawn ? 1 - now.level : 1) : 0)
     const d = f.doll, e = f.eyes; gl.uniform4f(U.doll, ...(d || [0, 0, 0, 1])); gl.uniform2f(U.pose, lean.x, squash.x + Math.sin(T * 1.9) * .006)
     gl.uniform3f(U.e1, ...(e ? e.slice(0, 3) : [0, 0, 0])); gl.uniform3f(U.e2, ...(e ? e.slice(3) : [0, 0, 0])); gl.uniform2f(U.lid, ...(f.lid || [0, 2.1]))
     gl.uniform3f(U.look, lx.x, ly.x, t < blinkEnd ? 1 - Math.abs((blinkEnd - t) / 80 - 1) : 0); gl.drawArrays(gl.TRIANGLES, 0, 3)

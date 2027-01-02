@@ -162,7 +162,7 @@ main{container-type:inline-size}
 .photo .live{z-index:1}
 .photo::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,var(--night),transparent 10%)}
 .s-made .photo::after{background:linear-gradient(var(--night),transparent 7%,transparent 88%,var(--night))}
-.s-buy .photo::after{background:linear-gradient(var(--wall),transparent 16%)}
+.s-buy .photo::after{background:linear-gradient(rgb(var(--wall)),rgba(var(--wall),0) 16%)}
 .world{position:absolute;inset:0;z-index:2;--u:clamp(15px,39*var(--s),24px)}
 .head h2>*{display:block}
 .head p{margin-top:16px;max-width:30em;font-size:clamp(17px,1.3vw,20px);line-height:1.62;letter-spacing:-.02em}
@@ -440,7 +440,10 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;transi
 @media (hover:hover){.strip button:hover{transform:translateY(-6px)}}
 .k-folder ul{margin-top:20px}
 .k-folder li{padding:12px 0;border-top:1px solid var(--line);line-height:1.5}
-.s-buy{--ink:calc(255 - 245*clamp(0,(var(--light) - .3)/.3,1));color:rgb(var(--ink),var(--ink),var(--ink));--wall:color-mix(in srgb,#c9c8c5 calc(var(--light)*100%),#080808);background:var(--wall)}
+.s-buy{--turn:.5;--wall:calc(8 + 193*var(--light)),calc(8 + 192*var(--light)),calc(8 + 189*var(--light));background:rgb(var(--wall))}
+.s-buy .head{--turn:.6}
+.s-buy,.s-buy :is(.head,.pg,.more){--ink:calc(255 - 245*clamp(0,(var(--light) - var(--turn))*999,1));transition:color .2s}
+.s-buy,.s-buy :is(.head,.pg){color:rgb(var(--ink),var(--ink),var(--ink))}
 .s-buy .head{padding:calc(var(--top) + 30px) var(--pad) 0;margin-bottom:18px}
 .s-buy .head h2{font-weight:800}
 .plan h3{font-weight:700;font-size:1.3em;line-height:1.35;letter-spacing:-.045em}
@@ -450,7 +453,6 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;transi
 .gets{margin-top:.75em;line-height:1.6}
 .plan.big .for{display:none}
 .plan.big .btn{align-self:flex-start;margin-top:auto;margin-bottom:calc(14*var(--s));font-size:1em;min-height:52px}
-.s-buy .pg{color:rgb(var(--ink),var(--ink),var(--ink))}
 .more{background:var(--wh);color:var(--bk);padding:8px var(--pad) 0}
 .more .plan{padding:28px 0 30px;border-top:1px solid var(--line)}
 .more .plan:first-child{border-top:0}
@@ -502,8 +504,8 @@ dialog::backdrop{background:rgba(0,0,0,.82)}
   .s-book,.s-board,.s-hide,.s-made,.cmp{height:var(--h)}
   .photo{position:absolute;left:var(--x);top:var(--y);margin:0}
   .photo::after,.s-made .photo::after{background:linear-gradient(90deg,var(--night),transparent 9%)}
-    .s-buy{--wall:color-mix(in srgb,#b7b5b3 calc(var(--light)*100%),#080808)}
-  .s-buy .photo::after{background:linear-gradient(90deg,var(--wall),transparent max(0px,min(var(--x)*1.6,20%)))}
+    .s-buy{--wall:calc(8 + 175*var(--light)),calc(8 + 173*var(--light)),calc(8 + 171*var(--light))}
+  .s-buy .photo::after{background:linear-gradient(90deg,rgb(var(--wall)),rgba(var(--wall),0) max(0px,min(var(--x)*1.6,20%)))}
   .world{--u:clamp(15.5px,18.7*var(--s),28px)}
   .panel{display:none}
   .say{left:calc(533*var(--s));top:calc(124*var(--s));width:calc(460*var(--s));height:calc(686*var(--s));padding:calc(44*var(--s)) calc(36*var(--s)) calc(30*var(--s)) calc(46*var(--s))}
@@ -661,7 +663,7 @@ dialog::backdrop{background:rgba(0,0,0,.82)}
 </style>
 <link rel="modulepreload" href="live/dom.mjs?v=3f1069e868">
 <link rel="modulepreload" href="live/shots.mjs?v=676af95295">
-<link rel="modulepreload" href="live/stage.mjs?v=343cff7497">
+<link rel="modulepreload" href="live/stage.mjs?v=c102d6b90d">
 <link rel="modulepreload" href="live/lever.mjs?v=5f62d04038">
 <link rel="modulepreload" href="live/pick.mjs?v=1312f21226">
 <link rel="modulepreload" href="live/spread.mjs?v=2da61d6d83">
@@ -672,7 +674,7 @@ dialog::backdrop{background:rgba(0,0,0,.82)}
 <link rel="modulepreload" href="live/phone.mjs?v=f6b8eede0c">
 <link rel="modulepreload" href="live/hush.mjs?v=f4916f9b18">
 <link rel="modulepreload" href="live/alive.mjs?v=418bcecaa6">
-<script>function plain(){var d=document,h=d.documentElement;if(h.dataset.live)return;h.dataset.plain='1';function go(){d.querySelectorAll('[data-screen] noscript').forEach(function(n){n.parentNode.innerHTML=n.textContent})}d.readyState==='loading'?d.addEventListener('DOMContentLoaded',go):go()}addEventListener('load',plain)</script><script>document.addEventListener('synk-book-store',function(e){var d=document,b=d.body.dataset,s=e.detail.open?'own':'market',t;if(s===b.shop)return;b.shop=s;t=JSON.parse(d.getElementById('live').textContent).says[s];d.querySelectorAll('[data-say]').forEach(function(n){n.innerHTML=t[n.dataset.say]})})</script><script type="module" src="book-ko.mjs?v=443a3a8eff" onerror="plain()" onload="plain()"></script>
+<script>function plain(){var d=document,h=d.documentElement;if(h.dataset.live)return;h.dataset.plain='1';function go(){d.querySelectorAll('[data-screen] noscript').forEach(function(n){n.parentNode.innerHTML=n.textContent})}d.readyState==='loading'?d.addEventListener('DOMContentLoaded',go):go()}addEventListener('load',plain)</script><script>document.addEventListener('synk-book-store',function(e){var d=document,b=d.body.dataset,s=e.detail.open?'own':'market',t;if(s===b.shop)return;b.shop=s;t=JSON.parse(d.getElementById('live').textContent).says[s];d.querySelectorAll('[data-say]').forEach(function(n){n.innerHTML=t[n.dataset.say]})})</script><script type="module" src="book-ko.mjs?v=03e4047b4a" onerror="plain()" onload="plain()"></script>
 </head>
 <body data-shop="own">
 <a class="skip" href="#main">본문으로 바로 가기</a>

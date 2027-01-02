@@ -1,7 +1,7 @@
 // 1호 책 판매 쪽 한국어 판의 들머리. 불이 켜지는 어두운 장면 다섯과 읽는 자리, 머리줄을 잇는다. 주문은 src/checkout/이 맡는다
 //   이 파일이 오지 않아도 모든 글은 불이 켜진 채로 읽힌다(page.css의 scripting 조건, page.mjs의 PLAIN).
 import { $, $$, copy, clamp, glide, still, tabs, wide } from './live/dom.mjs?v=3f1069e868'
-import { stage as makeStage } from './live/stage.mjs?v=343cff7497'
+import { stage as makeStage } from './live/stage.mjs?v=c102d6b90d'
 import { spread } from './live/spread.mjs?v=2da61d6d83'
 import { board } from './live/board.mjs?v=02546d9a5b'
 import { stand } from './live/stand.mjs?v=05ad313d8c'
