@@ -137,7 +137,8 @@ function talk(dt){
   const {b,lost}=host()
   if(!b){say(lost>1.4?words.find:'');return}
   if(!seen()){say();return}
-  if(cut>1.2){say(words.find);return}
+  // 몸은 다 보이는데 팔이 잘려 몽글이 갈 길이 없다
+  if(cut>1.2){say(words.wide);return}
   const wait=climb.hang||climb.state==='head'&&!climb.open(b);stuck=wait?stuck+dt:0
   if(climb.hang&&stuck>.5)say(words.raise);else if(climb.state==='head'&&!climb.open(b)&&stuck>.8)say(words.other)
   else if(climb.state==='summit'&&climb.t>.8&&beside()?.from===climb.side)say(words.touch)
